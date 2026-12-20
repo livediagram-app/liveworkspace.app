@@ -149,6 +149,10 @@ describe('imagesAsLinks', () => {
     expect(imagesAsLinks('````\n```\n![x](y)\n````\n![a](b)')).toBe(
       '````\n```\n![x](y)\n````\n[a](b)',
     );
+    // A tilde fence is code too: its image was rewritten as a link inside the code block.
+    expect(imagesAsLinks('~~~md\n![x](y)\n```\n~~~\n![a](b)')).toBe(
+      '~~~md\n![x](y)\n```\n~~~\n[a](b)',
+    );
   });
 
   it('reads code spans by CommonMark: a run closes only on one as long, and an unclosed run is text', () => {

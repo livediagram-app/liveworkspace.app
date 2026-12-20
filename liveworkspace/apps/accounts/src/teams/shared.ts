@@ -100,6 +100,25 @@ export const appOrNull = (value: unknown): SettingsApp | null =>
 export const BUMP = 'UPDATE team_seq SET value = value + 1 WHERE id = 1';
 export const REV = '(SELECT value FROM team_seq WHERE id = 1)';
 
+/** Whether an open invitation's 28 days have run out, though the hourly sweep may not have marked it yet
+ *  (liveworkspace/docs/specs/003-accounts/accounts.md "Reminders and expiry"). */
+export const isLapsed = (clockStartedAt: number | null, now: number): boolean =>
+  clockStartedAt !== null && clockStartedAt <= now - INVITATION_TTL_MS;
+
+/** Closes one lapsed invitation as the sweep would (`declined`, `expiredAt` stamped), so a join link, an
+ *  organisation's join or a fresh invitation to the same address never takes it up, role and all. */
+export function closeLapsed(db: D1Database, memberId: string, now: number): D1PreparedStatement[] {
+  return [
+    db.prepare(BUMP),
+    db
+      .prepare(
+        `UPDATE team_member SET status = 'declined', expiredAt = ?, updatedAt = ?, rev = ${REV}
+         WHERE id = ? AND status = 'invited' AND clockStartedAt <= ?`,
+      )
+      .bind(now, now, memberId, now - INVITATION_TTL_MS),
+  ];
+}
+
 // An organisation line, or null for none. Anything but a string is treated as none.
 export function cleanOrganisation(value: unknown): string | null {
   if (typeof value !== 'string') return null;

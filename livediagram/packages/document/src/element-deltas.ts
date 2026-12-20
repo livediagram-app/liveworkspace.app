@@ -29,6 +29,7 @@ import type {
   ElementActionStatus,
 } from '@liveworkspace/element-model/element-action';
 import {
+  COMMENT_MAX_TEXT,
   threadResolved,
   threadWithComment,
   threadWithEdit,
@@ -54,9 +55,7 @@ import {
 
 // Bound on the round id, which is otherwise opaque.
 export const COLLAB_ROUND_MAX = 64;
-// Bounds on a comment arriving in a delta. Generous: the editor's own limits
-// are tighter, this only stops a hand-crafted frame from bloating a peer.
-const COMMENT_MAX_TEXT = 5000;
+// Bounds on a comment arriving in a delta (the text's, COMMENT_MAX_TEXT, is shared with the comment routes).
 export const COMMENTS_MAX = 500;
 
 export type ElementDelta =

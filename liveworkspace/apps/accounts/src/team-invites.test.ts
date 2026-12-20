@@ -201,7 +201,7 @@ describe('declining from the email', () => {
   it('declines that one invitation, and says so again after', async () => {
     const id = await team();
     const { declineToken } = await invite(id, BEA.email!);
-    expect(await readDeclineToken(db, declineToken)).toEqual({
+    expect(await readDeclineToken(db, declineToken, T0)).toEqual({
       teamName: 'Design',
       status: 'invited',
       email: BEA.email,
@@ -215,7 +215,7 @@ describe('declining from the email', () => {
       value: { status: 'declined', declined: false },
     });
     // Answered, the address is no longer said.
-    expect(await readDeclineToken(db, declineToken)).toEqual({
+    expect(await readDeclineToken(db, declineToken, T0)).toEqual({
       teamName: 'Design',
       status: 'declined',
     });
@@ -226,18 +226,18 @@ describe('declining from the email', () => {
     const id = await team();
     const { member, declineToken } = await invite(id, BEA.email!);
     await answerInvitation(db, BEA, member.id, true, T0);
-    expect(await readDeclineToken(db, declineToken)).toMatchObject({ status: 'joined' });
-    expect(await declineByToken(db, declineToken)).toMatchObject({ ok: false, status: 409 });
-    expect(await readDeclineToken(db, `${member.id}.wrong`)).toBeNull();
-    expect(await readDeclineToken(db, 'nonsense')).toBeNull();
+    expect(await readDeclineToken(db, declineToken, T0)).toMatchObject({ status: 'joined' });
+    expect(await declineByToken(db, declineToken, T0)).toMatchObject({ ok: false, status: 409 });
+    expect(await readDeclineToken(db, `${member.id}.wrong`, T0)).toBeNull();
+    expect(await readDeclineToken(db, 'nonsense', T0)).toBeNull();
   });
 
   it('stops working once an admin clears the answer or invites the address again', async () => {
     const id = await team();
     const first = await invite(id, BEA.email!);
-    await declineByToken(db, first.declineToken);
+    await declineByToken(db, first.declineToken, T0);
     const second = await invite(id, BEA.email!);
-    expect(await readDeclineToken(db, first.declineToken)).toBeNull();
+    expect(await readDeclineToken(db, first.declineToken, T0)).toBeNull();
     expect((await listMembers(db, id)).filter((m) => m.email === BEA.email)).toEqual([
       expect.objectContaining({ id: second.member.id, status: 'invited' }),
     ]);
@@ -277,11 +277,15 @@ describe('reminders and expiry', () => {
     expect(sent[0]).toMatchObject({ to: BEA.email, teamName: 'Design' });
 
     // Each reminder's own Decline link works, and so does the first email's.
-    expect(await readDeclineToken(db, sent[2]!.declineToken)).toMatchObject({ status: 'invited' });
-    expect(await readDeclineToken(db, declineToken)).toMatchObject({ status: 'invited' });
+    expect(await readDeclineToken(db, sent[2]!.declineToken, T0 + 21 * DAY)).toMatchObject({
+      status: 'invited',
+    });
+    expect(await readDeclineToken(db, declineToken, T0 + 21 * DAY)).toMatchObject({
+      status: 'invited',
+    });
 
     expect(await sweepAnyHour(db, send, T0 + INVITATION_TTL_MS)).toMatchObject({ expired: 1 });
-    expect(await readDeclineToken(db, declineToken)).toMatchObject({ status: 'expired' });
+    expect(await readDeclineToken(db, declineToken, T0)).toMatchObject({ status: 'expired' });
     expect(await listMembers(db, id)).toContainEqual(
       expect.objectContaining({ id: member.id, status: 'declined', expired: true }),
     );
@@ -351,6 +355,50 @@ describe('reminders and expiry', () => {
       await sweepInvitations(db, send, at);
     }
     expect(sent).toHaveLength(2);
+  });
+
+  it('closes an invitation past its 28 days before the sweep marks it, whichever way it is reached', async () => {
+    const id = await team();
+    const lapsedAt = T0 + INVITATION_TTL_MS;
+    const admin = await inviteMember(db, ADA, id, BEA.email!, 'admin', T0);
+    if (!admin.ok) throw new Error(admin.error);
+    const { declineToken } = admin.value;
+    // Its Decline link says it expired, never the address, and saying no records nothing.
+    expect(await readDeclineToken(db, declineToken, lapsedAt)).toEqual({
+      teamName: 'Design',
+      status: 'expired',
+    });
+    expect(await declineByToken(db, declineToken, lapsedAt)).toMatchObject({
+      ok: true,
+      value: { status: 'expired', declined: false },
+    });
+    // The join link lets them in as a member, never as the admin the lapsed invitation offered.
+    const made = await makeInviteLink(db, ADA, id, SECRET, BASE, lapsedAt);
+    if (!made.ok) throw new Error(made.error);
+    expect(await joinByInviteLink(db, BEA, tokenOf(made.value.url), lapsedAt)).toMatchObject({
+      ok: true,
+      value: { acceptedInvite: false },
+    });
+    expect(await listMyTeams(db, BEA.id)).toEqual([
+      expect.objectContaining({ id, role: 'member' }),
+    ]);
+    expect(await listMembers(db, id)).toContainEqual(
+      expect.objectContaining({ id: admin.value.member.id, status: 'declined', expired: true }),
+    );
+  });
+
+  it('lets an admin invite an address again once its invitation is past its 28 days', async () => {
+    const id = await team();
+    const first = await invite(id, BEA.email!);
+    const lapsedAt = T0 + INVITATION_TTL_MS;
+    const again = await inviteMember(db, ADA, id, BEA.email!, 'member', lapsedAt);
+    expect(again).toMatchObject({ ok: true });
+    if (!again.ok) return;
+    expect((await listMembers(db, id)).filter((m) => m.email === BEA.email)).toEqual([
+      expect.objectContaining({ id: again.value.member.id, status: 'invited' }),
+    ]);
+    expect(await readDeclineToken(db, first.declineToken, lapsedAt)).toBeNull();
+    expect(await listMyInvitations(db, BEA.email, lapsedAt)).toHaveLength(1);
   });
 
   it('expires invitations even when no zone is inside the window', async () => {

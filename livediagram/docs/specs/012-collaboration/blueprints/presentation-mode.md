@@ -5,15 +5,16 @@ Transitions) and "Full screen" (refusals logged). The rest of presentation mode 
 
 ## Domain and naming
 
-| Term             | Identifier                                                                                              | Meaning                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Slide surface    | `CANVAS_ROOT_SELECTOR` (`[data-canvas-a11y-root]`, `../packages/workbench/src/lib/canvas-selectors.ts`) | The canvas `<main>`, the one element a slide transition captures   |
-| Surface boundary | `<ViewTransition>` around `<main>` in `Canvas.tsx`                                                      | `default="none"`, `update` keyed by `SLIDE_VIEW_TRANSITION_UPDATE` |
-| Slide type       | `SlideTransitionType`                                                                                   | `slide-in`, `slide-forward`, `slide-back`, `slide-fade`            |
-| Move type        | `slideTransitionType(transition, from, to)`                                                             | The type a move runs as, or `null` for None or no move             |
-| Asked-for slide  | `asked` (ref in `PresentationHost`)                                                                     | The slide last asked for, while React holds the transition         |
-| Pending          | `data-slide-move="pending"` on `<html>`                                                                 | The first slide held hidden until the screen settles               |
-| Settle           | `whenScreenSettles(ready)`                                                                              | Waits for fullscreen (or its refusal, or 600 ms) and two frames    |
+| Term             | Identifier                                                                                              | Meaning                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Slide surface    | `CANVAS_ROOT_SELECTOR` (`[data-canvas-a11y-root]`, `../packages/workbench/src/lib/canvas-selectors.ts`) | The canvas `<main>`, the one element a slide transition captures      |
+| Surface boundary | `<ViewTransition>` around `<main>` in `Canvas.tsx`                                                      | `default="none"`, `update` keyed by `SLIDE_VIEW_TRANSITION_UPDATE`    |
+| Slide type       | `SlideTransitionType`                                                                                   | `slide-in`, `slide-forward`, `slide-back`, `slide-fade`               |
+| Move type        | `slideTransitionType(transition, from, to, step?)`                                                      | The type a move runs as, or `null` for None or no move                |
+| Way of a move    | `slideMoveWay(from, to, step?)`; `travelled` (ref in `PresentationHost`)                                | A step's own way (a Loop wrap is forward), a jump's by where it lands |
+| Asked-for slide  | `asked` (ref in `PresentationHost`)                                                                     | The slide last asked for, while React holds the transition            |
+| Pending          | `data-slide-move="pending"` on `<html>`                                                                 | The first slide held hidden until the screen settles                  |
+| Settle           | `whenScreenSettles(ready)`                                                                              | Waits for fullscreen (or its refusal, or 600 ms) and two frames       |
 
 ## Behaviour and state
 
@@ -25,11 +26,13 @@ Transitions) and "Full screen" (refusals logged). The rest of presentation mode 
    with Loop on, and past the end state it leaves the deck (`exitPresentation`, answering `null`) unless a move there
    is still on its way, when it stops at the end state; a jump keeps `clamp(next, 0 … runnable.length)`. It writes
    `asked` and answers the target.
-3. `type = slideTransitionType(config.transition, asked ?? at, target)`. With no type it calls
+3. `type = slideTransitionType(config.transition, asked ?? at, target, step)`, and `travelled` takes
+   `slideMoveWay(asked ?? at, target, step)`. With no type it calls
    `setPresentingAt(target)` and stops.
 4. Otherwise `startTypedTransition(type, () => setPresentingAt(target))` (`../packages/workbench/src/lib/view-transition.ts`), which
    runs it plainly under `prefersReducedMotion()` and in a typed `startTransition` otherwise.
-5. The layout effect on `[at, shown]` clears `asked` once `at` equals it, records the direction for the HUD and sets
+5. The layout effect on `[at, shown]` clears `asked` once `at` equals it, records the direction for the HUD (`travelled`, kept while a later move is
+   still on its way; by index for a slide that changed under the deck) and sets
    `data-presenting`, `data-hide-pointer` and `--lvd-slide-ms`; it drives no animation itself.
 
 ### The entrance
@@ -74,7 +77,9 @@ export function slideTransitionType(
   transition: SlideTransition,
   from: number,
   to: number,
+  step?: 1 | -1,
 ): Exclude<SlideTransitionType, 'slide-in'> | null;
+export function slideMoveWay(from: number, to: number, step?: 1 | -1): 'forward' | 'back';
 export function whenScreenSettles(ready: () => void): () => void;
 ```
 
@@ -209,7 +214,7 @@ Reduced motion (either source) cuts. The slide announcer, focus and the HUD's co
 
 | Rule                                    | Test                                                                                                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`                                                                                                                                    |
+| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`, `slideMoveWay`                                                                                                                    |
 | A move runs in a typed transition       | `PresentationHost.test.tsx`: `addTransitionType` called with the move's type                                                                                                         |
 | Reduced motion and None start none      | `PresentationHost.test.tsx`                                                                                                                                                          |
 | Quick steps all land                    | `PresentationHost.test.tsx`: three steps before a commit land three slides on                                                                                                        |

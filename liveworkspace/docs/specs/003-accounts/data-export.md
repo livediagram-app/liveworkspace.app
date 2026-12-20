@@ -48,7 +48,8 @@ livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, l
   <Name>.livediagram                the item's whole file, JSON, exactly as the Drive mirror writes it
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
   <Board or Sheet>.csv              liveplanner only: each Board tab's cards and each Sheet's cells
-images/<id> <name>                  a personal export: every image the person uploaded, in every app
+images/<id> <name>                  a personal export: every image and PDF the person uploaded, in every app,
+                                    named with its type's extension (.pdf for a PDF)
 ```
 
 - **The file** is the app's whole-item envelope ([drive.md "The file"](../005-drive/drive.md#the-file)), with the

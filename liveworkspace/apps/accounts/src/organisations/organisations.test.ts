@@ -3,7 +3,7 @@ import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
-import { leaveAllTeams, listMyTeams, teamsClaim } from '../teams.ts';
+import { INVITATION_TTL_MS, leaveAllTeams, listMyTeams, teamsClaim } from '../teams.ts';
 import { organisationBilling } from './reads.ts';
 
 // Organisations (liveworkspace/docs/specs/003-accounts/organisations.md), over the session's door, by role: an
@@ -22,6 +22,7 @@ const PEOPLE = {
 type Who = keyof typeof PEOPLE;
 
 let db: D1Database;
+let sql: ReturnType<typeof testD1>['sql'];
 let env: Env;
 let signedIn: Who = 'ada';
 const auth = {
@@ -64,6 +65,7 @@ let support: string;
 beforeEach(async () => {
   const d1 = testD1();
   db = d1.db;
+  sql = d1.sql;
   for (const p of Object.values(PEOPLE)) addUser(d1.sql, p);
   env = {
     BASE_URL: BASE,
@@ -305,6 +307,28 @@ describe('asking to join a team', () => {
     expect(
       (await as('ada', `/organisations/${org}/requests/${asked.body.id}/refuse`, 'POST')).status,
     ).toBe(404);
+  });
+
+  it('joins as a member, never taking up an invitation past its 28 days, role and all', async () => {
+    const invited = await as('bea', `/teams/${engineering}/members`, 'POST', {
+      email: PEOPLE.dee.email,
+      role: 'admin',
+    });
+    expect(invited.status).toBe(201);
+    // Its 28 days ran out before the hourly sweep marked it.
+    sql
+      .prepare('UPDATE team_member SET clockStartedAt = ? WHERE id = ?')
+      .run(Date.now() - INVITATION_TTL_MS - 60_000, invited.body.id);
+    const asked = await as('dee', `/organisations/${org}/requests`, 'POST', {
+      kind: 'join_team',
+      teamId: engineering,
+    });
+    expect(
+      (await as('bea', `/organisations/${org}/requests/${asked.body.id}/accept`, 'POST')).status,
+    ).toBe(200);
+    expect((await listMyTeams(db, PEOPLE.dee.id)).find((t) => t.id === engineering)?.role).toBe(
+      'member',
+    );
   });
 
   it("is refused by the organisation's admin, and joins nobody", async () => {

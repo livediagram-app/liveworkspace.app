@@ -51,6 +51,26 @@ describe('parseCsv', () => {
     }
   });
 
+  it('chooses the separator past a quote inside a header field, as the rows are read', () => {
+    // A quote anywhere toggled the separator count's quoting: `Screen 5"` hid every `;` after it, and a semicolon file
+    // was read as one column.
+    expect(parseCsv('Screen 5" model;Email Address;Team\nTV;ana@x.com;Design')).toEqual([
+      { row: 1, cells: ['Screen 5" model', 'Email Address', 'Team'] },
+      { row: 2, cells: ['TV', 'ana@x.com', 'Design'] },
+    ]);
+    // A quoted header field still hides its own separators, after a byte order mark too.
+    expect(parseCsv('\ufeff"Team, Role";Email;Name\na;b;c')[0]!.cells).toEqual([
+      'Team, Role',
+      'Email',
+      'Name',
+    ]);
+    expect(parseCsv('"Size ""5"", wide";Email;Name\na;b;c')[0]!.cells).toEqual([
+      'Size "5", wide',
+      'Email',
+      'Name',
+    ]);
+  });
+
   it('reads a long worst case in linear time', () => {
     // Tens of thousands of quotes, commas and spaces: a backtracking pattern would take minutes.
     const quotes = `"${'""'.repeat(50_000)}`;

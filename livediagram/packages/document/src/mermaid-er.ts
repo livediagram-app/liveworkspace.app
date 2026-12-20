@@ -43,10 +43,11 @@ const BLOCK_OPEN_RE = new RegExp(String.raw`^${NAME}\s*\{(.*)$`);
 // A bare entity name declares it.
 const BARE_RE = new RegExp(String.raw`^${NAME}$`);
 // `string name PK, FK "comment"` — keep the type, name and key markers, drop
-// the comment. A type may be generic, as Mermaid writes one (`List~string~`). Sticky: a block's text is read one
-// attribute after another, so several may share a line.
+// the comment. A type may be generic, as Mermaid writes one (`List~string~`), and hold a hyphen (`string-ish`); a
+// name may start with `*`, Mermaid's other way of marking a primary key (`string *id`). Sticky: a block's text is read
+// one attribute after another, so several may share a line.
 const ATTR_RE =
-  /\s*([A-Za-z0-9_()[\]~]+)\s+([A-Za-z0-9_-]+)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s*"[^"]*")?/y;
+  /\s*([A-Za-z0-9_()[\]~-]+)\s+(\*?)([A-Za-z0-9_-]+)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s*"[^"]*")?/y;
 
 export function parseErDiagram(rawLines: string[]): ParseMermaidResult {
   const nodes = new Map<string, GraphNode>();
@@ -84,8 +85,10 @@ export function parseErDiagram(rawLines: string[]): ParseMermaidResult {
     ATTR_RE.lastIndex = 0;
     for (let attr = ATTR_RE.exec(body); attr; attr = ATTR_RE.exec(body)) {
       // The PK / FK / UK markers are the field's key (docs/specs/009-elements/entity.md "Keys").
-      const key = attr[3] ? entityKeyOf(attr[3].split(/\s*,\s*/)) : undefined;
-      block!.attrs.push({ name: attr[2]!, type: attr[1]!, ...(key ? { key } : {}) });
+      const markers = attr[4] ? attr[4].split(/\s*,\s*/) : [];
+      if (attr[2]) markers.push('PK');
+      const key = entityKeyOf(markers);
+      block!.attrs.push({ name: attr[3]!, type: attr[1]!, ...(key ? { key } : {}) });
     }
     if (closes) closeBlock();
   };

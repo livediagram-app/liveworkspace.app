@@ -71,6 +71,7 @@ export const ORDER: readonly string[] = [
   'collaboration/start-a-call',
   'collaboration/live-presence',
   'collaboration/snapshots',
+  'collaboration/walkthroughs',
   'collaboration/teams',
   'collaboration/teams/roles-and-invites',
   'collaboration/teams/team-shared-documents',

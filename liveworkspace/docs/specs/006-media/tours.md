@@ -162,7 +162,9 @@ cut (Work Tracker 1690), never typed by hand, so a re-render cannot leave them b
   transcript when the player opens, its own small chunk), off until the viewer turns it on in the video's own
   controls: a `[Music: …]` line first, then each line as it shows.
 - **Structured data.** The same row carries the tour's `VideoObject` (name, description, poster, upload date,
-  duration, the file's address, the transcript, and each chapter as a `Clip` with its start and end).
+  duration, the file's address, the transcript, and each chapter as a `Clip` with its start and end). The upload date is
+  a full ISO 8601 datetime with an offset (`2026-12-12T00:00:00+00:00`), never a bare date, which Google flags as
+  invalid and as missing a time zone; `toSchemaDateTime` in `tour-transcript.ts` builds it from the tour's `published` day.
 
 ## Telemetry
 

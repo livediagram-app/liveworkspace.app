@@ -2,6 +2,12 @@
 // liveplanner's card comment writes) share them without an import cycle. Generic over the comment, so each product
 // keeps its own Comment type; a thread only needs each comment's id.
 
+// The most characters a comment's text takes in the room: a comment arriving in a delta past it is dropped, and the
+// comment routes' edit-own takes the same, so a long comment posted in the room can still be edited
+// (docs/specs/024-agents/agent-presence.md "Edit and delete own"). Generous: it only stops a hand-crafted frame
+// from bloating a peer.
+export const COMMENT_MAX_TEXT = 5000;
+
 /** A thread as every product stores it: its comments, oldest first, and whether it is resolved. */
 export type CommentThreadOf<C extends { id: string }> = { comments: C[]; resolved: boolean };
 

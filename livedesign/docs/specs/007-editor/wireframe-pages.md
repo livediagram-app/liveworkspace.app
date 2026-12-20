@@ -512,7 +512,8 @@ exporting. Linking the element again, or clearing its link, mends it.
   moves between the hotspots and the bar's controls, wrapping at either end rather than leaving the player for the
   editor hidden behind it, and Enter or Space on a hotspot follows it; Escape (or
   **Close**) returns to the editor, framing the screen last shown. While the player is open the editor's own
-  shortcuts are held off.
+  shortcuts are held off. A dialog opened over the player (the Share dialog that Copy Prototype Link opens with no
+  Viewer link) takes the keys while it is open: Escape closes it, not the player, and Tab and typing stay in it.
 - Nothing in Prototype mode edits: it is a player. It draws the screens live, so a collaborator's edit shows as it
   lands; when the screen shown is deleted the player moves to the first screen, and when the tab stops being a
   wireframe tab it closes.

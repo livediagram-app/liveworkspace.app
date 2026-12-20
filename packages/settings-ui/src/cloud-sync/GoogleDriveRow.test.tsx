@@ -87,6 +87,15 @@ describe('GoogleDriveRow', () => {
     expect(assign).toHaveBeenCalledWith(
       `https://lw.test/drive/connect?return=${encodeURIComponent(back)}`,
     );
+    // Back from Google out of the browser's cache: Connect is let go, and a press leaves again (busy-buttons.md).
+    const button = screen.getByRole('button', { name: 'Connect' });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    const shown = new Event('pageshow');
+    Object.defineProperty(shown, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(shown));
+    expect(button.getAttribute('aria-busy')).not.toBe('true');
+    fireEvent.click(button);
+    expect(assign).toHaveBeenCalledTimes(2);
     // The page's own entry names Cloud Sync, so Back from Google reopens it.
     vi.restoreAllMocks();
     expect(window.location.search).toBe('?tab=2&settings=account%3Aaccount&section=cloud-sync');
