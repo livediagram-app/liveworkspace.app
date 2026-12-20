@@ -9,7 +9,14 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..', '..');
-const APPS = ['livediagram', 'livedocuments', 'liveplanner', 'livedesign', 'liveknowledge'];
+const APPS = [
+  'livediagram',
+  'livedocuments',
+  'liveplanner',
+  'livedesign',
+  'liveknowledge',
+  'livesite',
+];
 
 const probe = (out) => `
 import { it, vi } from 'vitest';

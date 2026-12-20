@@ -1,0 +1,18 @@
+Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesite sites. An archived site is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived sites only with archived true.
+A site holds tabs, and each tab holds pages: wireframe pages, each a page of the site framed as the device it is seen
+on (browser for desktop, ipad for tablet, iphone for phone). change_pages adds, changes, lays out (from a ready-made
+layout), moves, copies and deletes them and answers each page's rectangle on the canvas, where update_design puts
+elements. A new site starts with create_design and one tab whose template is "blank-wireframe-browser" for a desktop
+page (change_pages adds the rest, each change an object such as {"op": "add", "kind": "wireframe", "device": "browser",
+"layout": ...}), "blank-wireframe-tablet" or "blank-wireframe-phone" for the smaller screens, or "blank" (one empty
+page that asks what it is for) otherwise; the other templates (wireframe-website, wireframe-portfolio, wireframe-blog,
+wireframe-online-store, ...) start from a whole site's ready-made pages, and list_templates lists them all. A layout's
+elements hold sample text: read_design with view "pages" lists each page's elements with their refs and text, to
+replace with update_design.
+The calling model produces the elements on a page AND decides their layout; this server validates, persists, and
+renders them, and only auto-arranges boxes and arrows when you ask it to (or leave nodes unplaced). Each tool's element
+argument carries the element format in brief; every field and value of it is in the schema resource
+livesite://schema/elements. Each element has a unique "id"; nodes are "shape" elements (a labelled box) NOT "text" (text is only for titles,
+captions and running copy); pinned arrows (node -> node) track their boxes; and the theme owns colours (a sticky keeps
+its own). Stickies, tables, code blocks and charts carry content fields, documented on each tool's element argument.
+search_icons finds icon ids for "iconId"; list_images lists the user's pictures for an image element's "imageId".

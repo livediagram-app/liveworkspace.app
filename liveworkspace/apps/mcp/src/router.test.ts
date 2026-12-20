@@ -548,6 +548,7 @@ describe('core verbs', () => {
       'livedocuments.find_documents',
       'liveknowledge.find_documents',
       'liveplanner.find_projects',
+      'livesite.find_designs',
     ]);
     expect(finds.every((c) => c.args!.query === 'checkout')).toBe(true);
   });
@@ -905,6 +906,7 @@ describe('everything an app’s MCP offers', () => {
         'show_my_doc',
         'show_my_knowledgebase',
         'show_my_plan',
+        'show_my_site',
       ].toSorted(),
     );
     expect(prompts.find((p) => p.name === 'show_my_diagram')!.description).toBe(

@@ -8902,6 +8902,9 @@ importers:
       '@liveplanner/mcp':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/mcp
+      '@livesite/mcp':
+        specifier: workspace:*
+        version: link:../../../livesite/apps/mcp
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../../../packages/api-kit
@@ -8942,6 +8945,9 @@ importers:
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/api-schema
+      '@livesite/api-schema':
+        specifier: workspace:*
+        version: link:../../../livesite/packages/api-schema
       '@liveworkspace/api-client':
         specifier: workspace:^
         version: link:../../../packages/api-client

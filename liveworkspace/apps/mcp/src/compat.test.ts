@@ -44,6 +44,7 @@ vi.mock('@livedocuments/mcp', () => stub('livedocuments'));
 vi.mock('@liveplanner/mcp', () => stub('liveplanner'));
 vi.mock('@livedesign/mcp', () => stub('livedesign'));
 vi.mock('@liveknowledge/mcp', () => stub('liveknowledge'));
+vi.mock('@livesite/mcp', () => stub('livesite'));
 
 import worker from './index';
 
@@ -133,6 +134,7 @@ beforeEach(() => {
     LIVEPLANNER_API: api('liveplanner-api'),
     LIVEDESIGN_API: api('livedesign-api'),
     LIVEKNOWLEDGE_API: api('liveknowledge-api'),
+    LIVESITE_API: api('livesite-api'),
     OAUTH_KV: kv,
     CONSENT_BASE_URL: 'https://www.liveworkspace.app',
   };
@@ -294,7 +296,14 @@ describe('the same client after the window', () => {
           token: minted,
           expiresAt: AFTER + 180 * DAY,
           tokenId: 'tok_2',
-          apps: ['livediagram', 'livedocuments', 'liveplanner', 'livedesign', 'liveknowledge'],
+          apps: [
+            'livediagram',
+            'livedocuments',
+            'liveplanner',
+            'livedesign',
+            'liveknowledge',
+            'livesite',
+          ],
         }),
       }),
       env,

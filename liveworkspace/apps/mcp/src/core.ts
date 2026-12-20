@@ -27,7 +27,7 @@ const REF = {
 const KIND_LIST =
   'diagram (livediagram), doc (livedocuments: slide decks, articles, infographics), plan (liveplanner: boards of ' +
   'cards, sheets, forms, dashboards), design (livedesign: logos, social posts, mockups), knowledgebase ' +
-  '(liveknowledge: a team wiki)';
+  '(liveknowledge: a team wiki), site (livesite: a website of pages)';
 
 const APP_TOOL_INPUT = {
   type: 'object',
@@ -82,7 +82,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     name: 'read_item',
     title: 'Read an item',
     description:
-      'Read one item by its ref: a diagram’s, doc’s, plan’s or design’s tabs and what is on them; ' +
+      'Read one item by its ref: a diagram’s, doc’s, plan’s, design’s or site’s tabs and what is on them; ' +
       'a knowledgebase’s page tree. For more detail use the kind’s own tools from list_app_tools: a plan’s ' +
       'cards (list_cards), a sheet’s cells (read_sheet), a knowledgebase page (read_knowledge_page).',
     inputSchema: {
@@ -100,7 +100,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     name: 'create_item',
     title: 'Create an item',
     description:
-      'Make a new item: a diagram, a slide deck, an article, an infographic, a plan, a design or a knowledgebase. ' +
+      'Make a new item: a diagram, a slide deck, an article, an infographic, a plan, a design, a knowledgebase or a site. ' +
       'It starts blank (a plan from the kanban template), or from a template (each kind’s list_*_templates tool lists them; list_app_tools). ' +
       'Answers its ref. To fill it (boxes and arrows, slides, article text, cards, pages) use the kind’s editing ' +
       'tools: list_app_tools.',
@@ -250,7 +250,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     description:
       'The editing tools for one kind of item, beyond these core ones: a diagram’s boxes and arrows, a doc’s ' +
       'slides and article text, a plan’s cards, sheets and forms, a design’s pages, a knowledgebase’s ' +
-      'pages, plus each kind’s comments, templates, pictures and automations. Without tools: each tool’s ' +
+      'pages, a site’s pages, plus each kind’s comments, templates, pictures and automations. Without tools: each tool’s ' +
       'name, what it does and whether it only reads. With tools: those tools’ full descriptions and input ' +
       'schemas. read_with_app_tool runs a tool that only reads; change_with_app_tool runs one that changes something.',
     inputSchema: {
