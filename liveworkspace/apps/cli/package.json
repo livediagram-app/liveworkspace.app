@@ -20,6 +20,7 @@
     "@livedocuments/cli": "workspace:*",
     "@liveknowledge/cli": "workspace:*",
     "@liveplanner/cli": "workspace:*",
+    "@livesite/cli": "workspace:*",
     "@liveworkspace/cli-kit": "workspace:*"
   },
   "devDependencies": {

@@ -8307,6 +8307,9 @@ importers:
       '@liveplanner/cli':
         specifier: workspace:*
         version: link:../../../liveplanner/apps/cli
+      '@livesite/cli':
+        specifier: workspace:*
+        version: link:../../../livesite/apps/cli
       '@liveworkspace/cli-kit':
         specifier: workspace:*
         version: link:../../../packages/cli-kit
@@ -8751,6 +8754,9 @@ importers:
       '@liveplanner/tailwind-config':
         specifier: workspace:*
         version: link:../../../liveplanner/packages/tailwind-config
+      '@livesite/agent-verbs':
+        specifier: workspace:*
+        version: link:../../../livesite/packages/agent-verbs
       '@livesite/help-registry':
         specifier: workspace:^
         version: link:../../../livesite/packages/help-registry

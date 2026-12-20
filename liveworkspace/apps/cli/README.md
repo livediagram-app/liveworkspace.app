@@ -1,7 +1,7 @@
 # liveworkspace CLI
 
 `@liveworkspace/cli`, published on npm as `liveworkspace`, is the one package every app's command line ships in: the `liveworkspace` command and
-each app's own (`livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge`). It is specified in
+each app's own (`livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `liveknowledge`, `livesite`). It is specified in
 [One CLI](../../docs/specs/023-cli/cli.md) and its [blueprint](../../docs/specs/023-cli/blueprints/cli.md). Each app's
 commands live in that app's `apps/cli` (`livediagram/apps/cli`, …), which this package runs.
 

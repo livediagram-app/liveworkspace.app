@@ -3,9 +3,16 @@ import { fakeIo } from '@liveworkspace/cli-kit/testing/fake-io';
 import { SUITE, SUITE_SOURCE_VERSION } from '@liveworkspace/cli-kit/suite';
 import { describe, expect, it, vi } from 'vitest';
 
-// Each app's real entry, stood in for: loading all five apps' sources is the build's job (scripts/build.mjs), and
+// Each app's real entry, stood in for: loading all six apps' sources is the build's job (scripts/build.mjs), and
 // what this checks is that each spec loads its own.
-for (const name of ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'])
+for (const name of [
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'liveknowledge',
+  'livesite',
+])
   vi.doMock(`@${name}/cli/entry`, () => ({ run: async () => 0, nodeIo: () => name }));
 import { APPS, appOf, type AppEntry, type AppSpec } from './apps';
 import { runSuite, topHelp } from './main';
@@ -53,12 +60,23 @@ describe('the one CLI', () => {
     expect((await suite(['kb', 'search', 'Wiki', 'deploys'])).ran).toEqual([
       { app: 'knowledge', words: ['search', 'Wiki', 'deploys'] },
     ]);
+    for (const word of ['site', 'website', 'livesite'])
+      expect((await suite([word, 'design', 'ls'])).ran).toEqual([
+        { app: 'site', words: ['design', 'ls'] },
+      ]);
   });
 
   it('searches every app for find', async () => {
     const { code, ran } = await suite(['find', 'auth']);
     expect(code).toBe(0);
-    expect(ran.map((r) => r.app)).toEqual(['diagram', 'plan', 'doc', 'design', 'knowledge']);
+    expect(ran.map((r) => r.app)).toEqual([
+      'diagram',
+      'plan',
+      'doc',
+      'design',
+      'knowledge',
+      'site',
+    ]);
   });
 
   it("answers an app's exit code", async () => {
