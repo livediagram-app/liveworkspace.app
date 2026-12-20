@@ -6,6 +6,7 @@ import {
   mintGuest,
   ownerHeaders,
   seedDesign,
+  putStartSiteAway,
 } from './fixtures';
 
 // Tab-scoped share links (docs/specs/013-workspace/tab-scoped-share-links.md), end to end: the owner scopes a
@@ -57,8 +58,10 @@ test('a tab-scoped link opens its tab and nothing else', async ({ page, browser,
   await adoptGuest(page, owner);
   await page.addInitScript(() => localStorage.setItem('livesite:v2:name-confirmed', '1'));
   await page.goto(`/design/${liveDoc}`);
+  // The seeded tabs hold wireframes and no site: Start a Site, which the owner puts away.
+  await putStartSiteAway(page);
   await page.getByRole('button', { name: /^Share, / }).click();
-  // Named "Share <the design>", headed "Share This Design".
+  // Named "Share <the site>", headed "Share This Site".
   const dialog = page.getByRole('dialog', { name: 'Share Launch plan' });
   await dialog
     .getByRole('region', { name: 'Issue a pass' })
@@ -93,6 +96,9 @@ test('a tab-scoped link opens its tab and nothing else', async ({ page, browser,
     }),
   );
   await visitor.goto(url);
+  // A pass gives Edit by default, so the visitor is offered Start a Site on the tab too (its templates name a Pricing
+  // page): put away, as the owner did.
+  await putStartSiteAway(visitor);
   const canvas = visitor.locator('[data-canvas-a11y-root]');
   await expect(canvas.getByRole('img', { name: /Q3 beta/ })).toBeVisible();
   await expect(visitor.getByRole('button', { name: 'Not shared' })).toHaveCount(2);

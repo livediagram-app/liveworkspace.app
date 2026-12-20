@@ -38,7 +38,7 @@ test.describe('Tools', () => {
 // The search's Rename opens the Explorer panel on the open item's name, focused with the name selected
 // (liveworkspace/docs/specs/004-index/one-explorer.md "Rename from the search"): there is no header bar to rename in.
 test.describe('Rename from the search', () => {
-  test('Rename Design opens the Explorer on its name field, focused', async ({
+  test('Rename Site opens the Explorer on its name field, focused', async ({
     page,
     pageErrors,
   }) => {
@@ -47,8 +47,8 @@ test.describe('Rename from the search', () => {
     // Type only once the search holds focus: keys sent before it does reach the canvas as tool shortcuts.
     const search = page.getByRole('combobox', { name: 'Search' });
     await expect(search).toBeFocused();
-    await search.fill('Rename Design');
-    await expect(page.getByRole('option', { name: /^Rename Design/ })).toBeVisible();
+    await search.fill('Rename Site');
+    await expect(page.getByRole('option', { name: /^Rename Site/ })).toBeVisible();
     await page.keyboard.press('Enter');
     const field = page.getByRole('textbox', { name: /^Rename / });
     await expect(field).toBeFocused();

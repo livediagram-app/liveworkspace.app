@@ -95,11 +95,11 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
     .click();
   await expect(page.locator(`[data-this-browser-row="${id}"]`)).toBeVisible();
 
-  // Sharing needs it on livesite: Share offers Sync Design first, which moves it there in place.
+  // Sharing needs it on livesite: Share offers Sync Site first, which moves it there in place.
   await page.goto(`/design/${id}`);
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: /^Share, / }).click();
-  await page.getByRole('button', { name: 'Sync Design', exact: true }).click();
+  await page.getByRole('button', { name: 'Sync Site', exact: true }).click();
   await expect.poll(() => thisBrowserList(page), { timeout: 15_000 }).not.toContain(id);
   await page.keyboard.press('Escape');
 
@@ -148,7 +148,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   await expect(row(page, 'Roadmap')).toBeVisible();
 
   // Delete it: it goes to the Trash, and Restore brings it back.
-  await rowAction(page, 'Roadmap', 'Delete Design');
+  await rowAction(page, 'Roadmap', 'Delete Site');
   await expect(row(page, 'Roadmap')).toBeHidden();
   await expect(toast(page, 'Moved “\u2068Roadmap\u2069” to the Trash.')).toBeVisible();
   await showMyWorkTrash(page);

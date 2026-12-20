@@ -46,7 +46,8 @@ async function openStill(page: Page, path: string) {
   });
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  // On the server (serverNewUrl): seedTab writes the new board through the api.
+  // On the server (serverNewUrl): seedTab writes the new board through the api, on a tab with no site (Start a Site put
+  // away), as a wireframe tab's elements.
   await page.goto(await serverNewUrl(page, path));
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   await dismissQuickTour(page);
@@ -75,7 +76,7 @@ const framesOverAStillSecond = async (page: Page) => {
 
 test.describe('a still canvas', () => {
   test('asks for no frames on a still diagram with a selection', async ({ page, pageErrors }) => {
-    await openStill(page, '/new?blank=1');
+    await openStill(page, '/new');
     expect(await framesOverAStillSecond(page)).toBe(0);
     expectNoPageErrors(pageErrors);
   });

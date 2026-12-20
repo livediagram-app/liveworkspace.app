@@ -1,6 +1,14 @@
 import { auditContrast, type ContrastReport } from '@liveworkspace/e2e-kit/contrast';
 import { CANVAS, darkVisitor, freshDarkPage, seedDesign, shareLink } from './audit-screens';
-import { dismissQuickTour, expect, expectNoPageErrors, test, mintGuest } from './fixtures';
+import {
+  dismissQuickTour,
+  expect,
+  expectNoPageErrors,
+  test,
+  mintGuest,
+  putStartSiteAway,
+  startSiteDialog,
+} from './fixtures';
 
 // Contrast audit, dark mode (docs/specs/003-system-architecture/e2e-smoke.md; the palette it guards is
 // docs/specs/004-interface-design/color-scheme.md, Dark palette (Steel)). Every visible text node on each
@@ -30,6 +38,11 @@ test.describe('Contrast audit, dark mode', () => {
     await darkVisitor(page, owner);
     await page.goto(`/design/${id}`);
     await page.locator(CANVAS).waitFor();
+    // What an Editor sees first on a tab with no site (docs/specs/004-interface-design/site-editor.md), then put
+    // away for the seeded wireframe's own screens.
+    await startSiteDialog(page).locator('[data-start-template]').first().waitFor();
+    expectAA(await auditContrast(page), 'Start a Site');
+    await putStartSiteAway(page);
     await dismissQuickTour(page);
     await expect(page.getByRole('img', { name: /Spinner/ }).first()).toBeVisible();
     expectAA(await auditContrast(page), 'editor with its default panels');
@@ -50,7 +63,7 @@ test.describe('Contrast audit, dark mode', () => {
     // headed "Share This Design", its composer ending in Create Pass.
     await page.getByRole('button', { name: /^Share, / }).click();
     const dialog = page.getByRole('dialog', { name: /^Share / });
-    await dialog.getByRole('heading', { name: 'Share This Design' }).waitFor();
+    await dialog.getByRole('heading', { name: 'Share This Site' }).waitFor();
     await dialog.getByRole('button', { name: 'Create Pass' }).waitFor();
     expectAA(await auditContrast(page), 'Share dialog');
     await page.keyboard.press('Escape');
@@ -64,6 +77,8 @@ test.describe('Contrast audit, dark mode', () => {
     const code = await shareLink(page, owner, origin, id);
     const visitor = await freshDarkPage(browser);
     await visitor.goto(`/design/shared?s=${code}`);
+    // An edit link makes the visitor an Editor, so the seeded tab with no site offers Start a Site first: put away.
+    await putStartSiteAway(visitor);
     // The name is defaulted, not asked (first-edit.md): the card opens from the name tray's Change Name.
     await visitor.getByRole('button', { name: 'Change Name' }).click();
     await visitor.getByRole('button', { name: /^join$/i }).waitFor();

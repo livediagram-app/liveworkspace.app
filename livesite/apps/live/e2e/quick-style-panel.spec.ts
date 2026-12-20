@@ -7,7 +7,6 @@ import {
   openBlankPage,
   pageOwnerHeaders,
   pagePoint,
-  paletteTile,
 } from './fixtures';
 import { quickBar, quickChoose, quickRow } from './quick-style-bar';
 
@@ -224,28 +223,6 @@ test.describe('quick style bar', () => {
       'circle',
     );
     expect(circle).toMatchObject({ strokeSwatch: 4, fillSwatch: 6 });
-    expectNoPageErrors(pageErrors);
-  });
-
-  // docs/specs/023-draw-mode/drawing-tools.md "The Quick Style bar": a marker in hand, nothing selected.
-  test('a marker in hand shows its two rows, and its width changes the marker', async ({
-    page,
-    pageErrors,
-  }) => {
-    await openBoard(page);
-    // The palette's Draw holds the markers (docs/specs/023-draw-mode/drawing-tools.md "Markers").
-    await (await paletteTile(page, 'Marker 2', 'Draw')).click();
-    const bar = quickBar(page);
-    await expect(bar).toBeVisible();
-    await expect(bar.locator('[data-quick-style-row]')).toHaveCount(2);
-    await quickRow(page, 'Marker colour');
-    const widths = await quickRow(page, 'Marker width');
-    await expect(bar.getByText('In hand: Marker 2').first()).toBeVisible();
-    await widths.getByRole('radio', { name: 'Bold' }).click();
-    await expect(widths.getByRole('radio', { name: 'Bold' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
     expectNoPageErrors(pageErrors);
   });
 

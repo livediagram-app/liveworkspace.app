@@ -8,6 +8,8 @@ import {
   mintGuest,
   seedDesign,
   paletteTile,
+  putStartSiteAway,
+  onPage,
 } from './fixtures';
 
 // Two people on one shared design (docs/specs/012-collaboration/realtime-conflict-resolution.md): each sees
@@ -80,8 +82,11 @@ test('two peers see each other, edit live, and every edit is kept', async ({
 
   const ownerPage = await openAs(browser, baseURL!, `/design/${id}`, owner);
   await ownerPage.locator(CANVAS).waitFor();
+  await putStartSiteAway(ownerPage);
   const peerPage = await openAs(browser, baseURL!, `/design/shared?s=${code}`, null);
-  // A visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it from the name tray.
+  // An edit link makes the visitor an Editor: the seeded tab has no site, so Start a Site comes first, over the
+  // name tray. Put away, then the visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it.
+  await putStartSiteAway(peerPage);
   await peerPage.getByRole('button', { name: 'Keep It' }).click();
   await peerPage.locator(CANVAS).waitFor();
   await dismissQuickTour(ownerPage);
@@ -94,7 +99,9 @@ test('two peers see each other, edit live, and every edit is kept', async ({
   // A peer's edit reaches the owner live.
   await (
     await paletteTile(peerPage, 'Square')
-  ).dragTo(peerPage.locator(CANVAS), { targetPosition: { x: 700, y: 500 } });
+  )
+    // On the page (onPage): a drop off every page places nothing, wherever the chrome leaves the page.
+    .dragTo(peerPage.locator(CANVAS), { targetPosition: await onPage(peerPage, 0.6, 0.4) });
   await peerPage.keyboard.press('Escape');
   await expect(squares(ownerPage)).toHaveCount(2);
 
@@ -102,7 +109,7 @@ test('two peers see each other, edit live, and every edit is kept', async ({
   await (
     await paletteTile(ownerPage, 'Square')
   ).dragTo(ownerPage.locator(CANVAS), {
-    targetPosition: { x: 300, y: 600 },
+    targetPosition: await onPage(ownerPage, 0.3, 0.75),
   });
   await ownerPage.keyboard.press('Escape');
   await expect
@@ -117,6 +124,7 @@ test('two peers see each other, edit live, and every edit is kept', async ({
     .toBe(3);
   await ownerPage.reload();
   await ownerPage.locator(CANVAS).waitFor();
+  await putStartSiteAway(ownerPage);
   await expect(squares(ownerPage)).toHaveCount(3);
 
   await ownerPage.context().close();

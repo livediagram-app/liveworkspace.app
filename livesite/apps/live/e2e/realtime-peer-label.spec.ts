@@ -7,6 +7,7 @@ import {
   mintGuest,
   seedDesign,
   test,
+  putStartSiteAway,
 } from './fixtures';
 import type { StoredTab } from './stored';
 
@@ -83,8 +84,11 @@ for (const gap of WINDOWS) {
 
     const a = await openAs(browser, baseURL!, `/design/${id}`, owner);
     await a.locator(CANVAS).waitFor();
+    await putStartSiteAway(a);
     const b = await openAs(browser, baseURL!, `/design/shared?s=${code}`, null);
-    // A visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it from the name tray.
+    // An edit link makes the visitor an Editor: the seeded tab has no site, so Start a Site comes first, over the
+    // name tray. Put away, then the visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it.
+    await putStartSiteAway(b);
     await b.getByRole('button', { name: 'Keep It' }).click();
     await b.locator(CANVAS).waitFor();
     for (const p of [a, b]) {
@@ -150,6 +154,7 @@ for (const gap of WINDOWS) {
       .toBe('Peer text');
     await a.reload();
     await a.locator(CANVAS).waitFor();
+    await putStartSiteAway(a);
     await expect(elementOf(a, 'box')).toContainText('Peer text');
 
     await a.context().close();

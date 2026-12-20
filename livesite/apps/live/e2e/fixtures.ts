@@ -145,16 +145,62 @@ export async function untilHydrated(locator: Locator): Promise<void> {
 // Start Tour button is the one way in), so there is nothing to dismiss: kept so the specs that call it need not change.
 export async function dismissQuickTour(_page: Page): Promise<void> {}
 
-// A blank canvas straight away: /new?blank=1, the wizard bypass Start Blank
-// links to (docs/specs/007-editor/new-design-route.md), made on livesite (serverNewUrl) so seedTab can write it.
-export async function openStartBlank(page: Page): Promise<void> {
-  await page.goto(await serverNewUrl(page, '/new?blank=1'));
-  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
-  await dismissQuickTour(page);
+// Start a Site (docs/specs/004-interface-design/site-editor.md): what an Editor sees on a tab with no site yet. Every
+// new design but a Start Blank opens on it, and so does a seeded tab (seedTab writes elements, never a site).
+export const startSiteDialog = (page: Page): Locator =>
+  page.getByRole('dialog', { name: 'Start a Site', exact: true });
+
+// Put Start a Site away through its own Cancel, leaving the tab's wireframe pages and the palette: the surface the
+// canvas specs (shapes, arrows, the Quick Style bar, Settings) exercise. It is away until the tab is opened again.
+export async function putStartSiteAway(page: Page): Promise<void> {
+  const dialog = startSiteDialog(page);
+  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+  await cancel.waitFor({ timeout: 30_000 });
+  await untilHydrated(cancel);
+  await cancel.click();
+  await dialog.waitFor({ state: 'detached' });
 }
 
-// A blank design with its start closed: the same /new?blank=1 (kept as its own name for the specs that read as
-// "start a blank design"). livesite has one mode, Pages, so there is no Mode step to pass.
+/** What Start a Site makes: the Blank Site, or one of its templates by id (`bakery`, ...). */
+export type SiteStart = { blank: true } | { template: string };
+
+// A new site made through the real Start a Site: /new on the server (serverNewUrl), then the way and template chosen
+// and Make the Site pressed. Waits for the site's frames and for the autosave that keeps it, so a spec's reload or
+// second visitor finds it saved.
+export async function startSite(page: Page, start: SiteStart): Promise<void> {
+  await page.goto(await serverNewUrl(page, '/new'));
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
+  const dialog = startSiteDialog(page);
+  await dialog.waitFor({ timeout: 30_000 });
+  if ('blank' in start) {
+    const blank = dialog.getByRole('button', { name: /^Blank Site/ });
+    await untilHydrated(blank);
+    await blank.click();
+    await expect(blank).toHaveAttribute('aria-pressed', 'true');
+  } else {
+    const card = dialog.locator(`[data-start-template="${start.template}"]`);
+    await untilHydrated(card);
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+  }
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && /\/api\/designs\/[^/]+\/tabs\//.test(r.url()),
+  );
+  await dialog.getByRole('button', { name: 'Make the Site', exact: true }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.locator('[data-site-frame]').first().waitFor();
+  await saved;
+}
+
+// A blank wireframe tab: a new design made on livesite (serverNewUrl, so seedTab can write it) with Start a Site put
+// away. Its page is still unchosen (What Is This Page For?); openBlankPage chooses it.
+export async function openStartBlank(page: Page): Promise<void> {
+  await page.goto(await serverNewUrl(page, '/new'));
+  await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
+  await putStartSiteAway(page);
+}
+
+// The same blank wireframe tab (kept as its own name for the specs that read as "start a blank design").
 export async function startBlankDesign(page: Page): Promise<void> {
   await openStartBlank(page);
 }
@@ -267,6 +313,8 @@ export async function seedTab(page: Page, elements: Seed): Promise<void> {
   );
   await page.reload();
   await page.locator('[data-canvas-a11y-root]').waitFor();
+  // The seeded tab holds elements and no site, so Start a Site offers itself again: put away, as before the seed.
+  await putStartSiteAway(page);
   await dismissQuickTour(page);
   // The seeded elements pop in (a short scale animation) after the canvas mounts: a test that
   // measures or drags one before it settles works from a box that is still changing.

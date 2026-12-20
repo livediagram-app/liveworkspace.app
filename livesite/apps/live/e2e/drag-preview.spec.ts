@@ -70,7 +70,7 @@ const arrowPath = (page: Page) =>
 async function openBoard(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto(await serverNewUrl(page, '/new?blank=1'));
+  await page.goto(await serverNewUrl(page, '/new'));
   await page.locator(CANVAS).waitFor({ timeout: 30_000 });
   await dismissQuickTour(page);
   await seedTab(page, BOARD);

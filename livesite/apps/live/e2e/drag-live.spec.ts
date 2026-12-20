@@ -7,6 +7,7 @@ import {
   mintGuest,
   seedDesign,
   test,
+  putStartSiteAway,
 } from './fixtures';
 
 // docs/specs/008-canvas/drag-preview.md "Live movement for collaborators": while the owner drags a box,
@@ -104,8 +105,11 @@ test('a collaborator sees a drag live, and where it lands', async ({ page, brows
 
   const ownerPage = await openAs(browser, baseURL!, `/design/${id}`, owner);
   await ownerPage.locator(CANVAS).waitFor();
+  await putStartSiteAway(ownerPage);
   const peerPage = await openAs(browser, baseURL!, `/design/shared?s=${code}`, null);
-  // A visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it from the name tray.
+  // An edit link makes the visitor an Editor: the seeded tab has no site, so Start a Site comes first, over the
+  // name tray. Put away, then the visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it.
+  await putStartSiteAway(peerPage);
   await peerPage.getByRole('button', { name: 'Keep It' }).click();
   await peerPage.locator(CANVAS).waitFor();
   await dismissQuickTour(ownerPage);

@@ -104,14 +104,16 @@ test('a shape drawn to its box edge paints no stroke outside it', async ({ page,
   await openBlankPage(page);
   // Three to a row, 60px apart: wider than both margins, so no neighbour is in the ring. All on the browser page,
   // which is centred on the canvas origin: a shape past a page's edge is clipped by it, and content
-  // off every page is put onto a new page that fits it, which moves and rescales the view mid-measurement.
+  // off every page is put onto a new page that fits it, which moves and rescales the view mid-measurement. Near the
+  // page's left edge: at 100% the 1440px browser page is wider than the window, and the view glides its left edge
+  // in beside the Contents sidebar, so a row about the page's centre would run off the right of a 1280px window.
   await seedTab(
     page,
     EDGE_KINDS.map((shape, i) => ({
       id: `s-${shape}`,
       type: 'shape',
       shape,
-      x: -320 + (i % 3) * 220,
+      x: -640 + (i % 3) * 220,
       y: -200 + Math.floor(i / 3) * 160,
       width: 160,
       height: 100,

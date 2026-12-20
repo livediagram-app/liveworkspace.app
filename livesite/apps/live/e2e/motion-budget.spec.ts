@@ -59,7 +59,7 @@ const transitions = (all: MotionRecord[]) =>
 async function startBlank(page: Page): Promise<void> {
   // Straight to a blank canvas: the /new?blank=1 bypass (Start Blank), made on livesite (openStartBlank). A
   // guest's own /new keeps it Offline, which the index holds no item for, so the Explorer panel would show
-  // no Current Design card and no Design menu to open.
+  // no Current Site card and no Site menu to open.
   await openStartBlank(page);
 }
 
@@ -103,11 +103,11 @@ async function tourTheChrome(page: Page): Promise<void> {
     page.locator('[data-category-bar-button][aria-label="Shapes"]').click(),
   );
   await toggle(page, 'Fit to screen');
-  // The Explorer popover, and the Design menu on its Current Design card.
+  // The Explorer popover, and the Site menu on its Current Site card.
   const explorer = page.getByRole('button', { name: 'Explorer', exact: true });
   await explorer.click();
   await page.waitForTimeout(400);
-  await openAndClose(page, () => page.getByRole('button', { name: 'Design menu' }).click());
+  await openAndClose(page, () => page.getByRole('button', { name: 'Site menu' }).click());
   // The scrim sits over the Explorer button while the panel is open; Escape closes it.
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);

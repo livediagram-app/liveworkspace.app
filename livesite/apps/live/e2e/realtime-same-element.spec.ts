@@ -7,6 +7,7 @@ import {
   designHeaders,
   mintGuest,
   seedDesign,
+  putStartSiteAway,
 } from './fixtures';
 
 // Two people dragging ONE element at the same moment (docs/specs/012-collaboration/realtime-conflict-resolution.md
@@ -85,8 +86,11 @@ test('two peers dragging the same element at once end on the same position', asy
 
   const ownerPage = await openAs(browser, baseURL!, `/design/${id}`, owner);
   await ownerPage.locator(CANVAS).waitFor();
+  await putStartSiteAway(ownerPage);
   const peerPage = await openAs(browser, baseURL!, `/design/shared?s=${code}`, null);
-  // A visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it from the name tray.
+  // An edit link makes the visitor an Editor: the seeded tab has no site, so Start a Site comes first, over the
+  // name tray. Put away, then the visitor joins at once under a defaulted name (first-edit.md); Keep It confirms it.
+  await putStartSiteAway(peerPage);
   await peerPage.getByRole('button', { name: 'Keep It' }).click();
   await peerPage.locator(CANVAS).waitFor();
   for (const p of [ownerPage, peerPage]) {

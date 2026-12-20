@@ -8,6 +8,7 @@ import {
   openBlankPage,
   openStartBlank,
   paletteTile,
+  startSiteDialog,
 } from './fixtures';
 
 // End-to-end smoke suite (docs/specs/003-system-architecture/e2e-smoke.md). Small by design: it answers "does
@@ -15,16 +16,16 @@ import {
 // tests can't reach. Every test also fails on any uncaught page error
 // (the `pageErrors` fixture).
 
-// /new asks nothing (docs/specs/007-editor/new-design-route.md): it makes the design, lands on the editor under the
-// design's own URL, and the empty tab shows its start (docs/specs/007-editor/start-diagramming.md) with template
-// cards in it, proving the client-rendered start mounted, not just the shell.
-const start = (page: Page) => page.getByRole('region', { name: /^Start Designing$/ });
+// /new asks nothing (docs/specs/007-editor/new-design-route.md): it makes the site, lands on the editor under the
+// site's own URL, and the tab with no site yet shows Start a Site (docs/specs/004-interface-design/site-editor.md) with
+// its template cards, proving the client-rendered start mounted, not just the shell.
+const start = (page: Page) => startSiteDialog(page);
 
-test('/new makes a design and opens on its start', async ({ page, pageErrors }) => {
+test('/new makes a site and opens on Start a Site', async ({ page, pageErrors }) => {
   await page.goto('/new');
   await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/, { timeout: 30_000 });
   await expect(start(page)).toBeVisible();
-  await expect(start(page).locator('[data-start-card]').first()).toBeVisible();
+  await expect(start(page).locator('[data-start-template]').first()).toBeVisible();
   expectNoPageErrors(pageErrors);
 });
 
@@ -73,11 +74,12 @@ test('the explorer renders for a guest', async ({ page, pageErrors }) => {
   expectNoPageErrors(pageErrors);
 });
 
-test('create a blank design, add a shape, and it survives a reload', async ({
+test('Start a Site put away leaves a wireframe page: add a shape, and it survives a reload', async ({
   page,
   pageErrors,
 }) => {
-  // Its page chosen a Wireframe first: the unchosen page's What Is This Page For? covers it at this window size.
+  // Start a Site put away through its Cancel, then the page chosen a Wireframe: the unchosen page's What Is This Page
+  // For? covers it at this window size.
   await openBlankPage(page);
   // /new created a real design and routed to it.
   await expect(page).toHaveURL(/\/design\/[0-9a-f-]{36}/);
@@ -102,6 +104,8 @@ test('create a blank design, add a shape, and it survives a reload', async ({
   await page.reload();
   await canvas.waitFor();
   await expect(square).toHaveCount(1);
+  // Still no site on the tab, so Start a Site offers itself again on the next visit.
+  await expect(startSiteDialog(page)).toBeVisible();
 
   expectNoPageErrors(pageErrors);
 });
