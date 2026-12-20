@@ -39,12 +39,12 @@ fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item
   of the variant at Desktop width scaled into the tile, in the site's theme, with its name; a variant already on the
   current page says **In Use**. Above them: "Hero Sections, Shown in Your Clean SaaS Theme".
 - **Press** a tile: the section goes after the selected section, else at the end of the current page (before the
-  footer), is selected and scrolled to, and the panel stays open for the next. **Drag** a tile onto a frame: a line
-  shows between sections where it will land.
+  footer), is selected and scrolled to, and the panel stays open for the next. **Drag** a tile onto any frame of a
+  page: it lands before the section whose middle is below the pointer, else at the end.
 - Each page's **Add Section** line (between sections on the canvas) opens the panel aimed at that place.
-- **Describe a New One**: a line of words ("a menu with prices in two columns") sent through Ask AI with the kinds
-  and variants as context; the answer names a kind, a variant and content, and is inserted like a tile. Without AI
-  access the field is hidden.
+- **Describe a New One**: a line of words ("a menu with prices in two columns") sent through AI with the kinds
+  and variants as context ([Describing with AI](site-ai.md)); the answer names a kind, a variant and content, and is
+  inserted like a tile. Only an Editor sees the field.
 - The note under the tiles: "Each section is a starting point. Change its words, swap its layout, or restyle the whole
   site from Theme Studio."
 
