@@ -258,11 +258,19 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           In livesite, a site you publish is public web content: anyone can visit it at its address,
-          and search engines can index it. You are responsible for what it says and shows, as for
-          anything else you make, and the acceptable use rules below apply to it. If you find a
-          published site that breaks them, report it through our{' '}
-          <a href={CONTACT_URL}>contact form</a>. We may take down a site that breaks them, and
-          suspend its owner&rsquo;s access to publishing.
+          and search engines can index it. Publishing at a lasting address needs an account, so
+          every published site has an owner we can reach. You are responsible for what your site
+          says and shows, as for anything else you make, and the acceptable use rules below apply to
+          it. A site on a free address may not ask visitors for passwords or card details, or use an
+          address made to look like another company&rsquo;s.
+        </p>
+        <p>
+          Anyone can report a published site from the Report page every site has. A site on a free
+          address reported for phishing, fraud or malware from several networks within a day may be
+          put on hold until we look at it. We may take down a site that breaks these terms: it stops
+          being served at every address, its custom domain is removed, and it cannot be published
+          again unless we restore it. You can ask us to review a takedown through our{' '}
+          <a href={CONTACT_URL}>contact form</a>.
         </p>
       </>
     ),
