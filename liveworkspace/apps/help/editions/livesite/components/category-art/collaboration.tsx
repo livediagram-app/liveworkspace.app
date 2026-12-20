@@ -1,14 +1,15 @@
-import { Avatar, Button, Cursor, Label } from '@liveworkspace/help-site/art/primitives';
+import { Avatar, Cursor, Label } from '@liveworkspace/help-site/art/primitives';
 import { Card, Stage } from '@liveworkspace/help-site/art/parts';
-import { FrameLabel, SitePage } from '../site-art';
+import { SitePage } from '../site-art';
+import { CornerCard, PageLine } from '../site-chrome';
 
 // Collaboration: two people on one site at once. Sam's live selection round the hero, Maya's cursor on the cards, a
-// comment pinned to the hero and its thread, and the presence avatars beside Share.
+// comment pinned to the hero and its thread, and the presence avatars beside Share and Sign In.
 export function CollaborationArt() {
   return (
     <Stage>
       {/* The home page at Desktop. */}
-      <FrameLabel x={24} y={22} route="/" at="desktop" />
+      <PageLine x={24} y={22} page="Home" size={8.5} />
       <SitePage x={24} y={30} w={200} h={170} at="desktop" />
 
       {/* Sam's live selection round the hero. */}
@@ -44,13 +45,13 @@ export function CollaborationArt() {
         strokeWidth={1.5}
       />
 
-      {/* Presence and Share. */}
-      <Card x={254} y={12} w={134} h={32} r={10}>
-        <Avatar cx={274} cy={28} r={10} initial="M" colour="violet" />
-        <Avatar cx={290} cy={28} r={10} initial="S" colour="emerald" />
-        <Avatar cx={306} cy={28} r={10} initial="Y" colour="brand" />
-        <Button x={324} y={18} w={56} h={20} label="Share" variant="primary" />
-      </Card>
+      {/* Presence beside Share and Sign In. */}
+      <Avatar cx={232} cy={25} r={8} initial="M" colour="violet" />
+      <Avatar cx={246} cy={25} r={8} initial="S" colour="emerald" />
+      <Avatar cx={260} cy={25} r={8} initial="Y" colour="brand" />
+      <g transform="translate(388 8) scale(1.3)">
+        <CornerCard right={0} y={0} />
+      </g>
 
       {/* The thread. */}
       <Card x={232} y={64} w={156} h={96} r={10}>

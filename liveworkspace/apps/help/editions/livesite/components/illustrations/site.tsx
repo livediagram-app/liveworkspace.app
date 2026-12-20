@@ -18,7 +18,9 @@ import {
   PageLine,
   PagesSidebar,
   StyleCluster,
+  SiteToolbar,
   StylePanel,
+  TOOLBAR_W,
   type MapPage,
 } from '../site-chrome';
 
@@ -158,17 +160,29 @@ export function PagesAndRoutesScene() {
   );
 }
 
-/** Breakpoints: one page at Desktop, Tablet and Phone, the cards reflowing from four across to two to one. */
+/** Breakpoints: one page at a time, the switch in the toolbar on Tablet, the cards two across, and the other two
+ *  sizes as small ghosts of what one press away shows (four across at Desktop, one column at Phone). */
 export function BreakpointsScene() {
+  const k = 1.2;
+  const toolbarX = (400 - TOOLBAR_W * k) / 2;
   return (
     <Scene>
-      <FrameLabel x={14} y={26} route="/" at="desktop" />
-      <SitePage x={14} y={34} w={200} h={150} at="desktop" pick="cards" ghost />
-      <FrameLabel x={226} y={26} at="tablet" />
-      <SitePage x={226} y={34} w={100} h={150} at="tablet" pick="cards" ghost />
-      <FrameLabel x={338} y={26} at="phone" active />
-      <SitePage x={338} y={34} w={48} h={150} at="phone" pick="cards" />
-      <Label x={200} y={208} anchor="middle" size={8.5} weight={600} tone="muted">
+      <g transform={`translate(${toolbarX} 8) scale(${k})`}>
+        <SiteToolbar x={0} y={0} at="tablet" />
+      </g>
+      <PageLine x={146} y={56} page="Home" at="tablet" size={8.5} />
+      <SitePage x={146} y={64} w={108} h={150} at="tablet" pick="cards" />
+      <g opacity={0.7}>
+        <Label x={14} y={104} size={7.5} weight={600} tone="muted">
+          Desktop 1440
+        </Label>
+        <SitePage x={14} y={110} w={112} h={72} at="desktop" pick="cards" ghost />
+        <Label x={342} y={104} size={7.5} weight={600} tone="muted">
+          Phone 402
+        </Label>
+        <SitePage x={342} y={110} w={44} h={96} at="phone" pick="cards" ghost />
+      </g>
+      <Label x={200} y={230} anchor="middle" size={8.5} weight={600} tone="muted">
         Four across · two across · one column
       </Label>
     </Scene>

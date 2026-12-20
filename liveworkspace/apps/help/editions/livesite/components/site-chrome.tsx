@@ -3,7 +3,7 @@
 // in the middle; the Pages sidebar down the left, headed by the mark, the site's name and the menu, its foot holding
 // Tools, Settings, Send Feedback, the bell and Light and Dark; the site toolbar centred at the top (Add Section, the
 // Desktop, Tablet and Phone switch, Preview Dark); Share and Sign In at the top right, heading the right panel while it
-// is open; and Undo and Redo, Style and the zoom at the bottom right. No tab bar and no bottom bar.
+// is open; and Undo and Redo, Style and the zoom at the bottom right. No tab bar and no bottom bar: a site has one tab.
 //
 // Drawn in base units about a third of the real editor's CSS pixels (a 1440 x 900 window is about 470 x 225 with the
 // words nudged up to stay legible); a scene scales a piece up as it needs. Built from the shared help-site kit and
@@ -465,11 +465,14 @@ export function StyleCluster({
   y,
   level = '57%',
   style = false,
+  press,
 }: {
   right: number;
   y: number;
   level?: string;
   style?: boolean;
+  /** Outlines Undo or Redo, as while it is pressed. */
+  press?: 'undo' | 'redo';
 }) {
   const x = right - CLUSTER_W;
   const mid = y + CLUSTER_H / 2;
@@ -481,6 +484,18 @@ export function StyleCluster({
       <VDivider x={x + 19} y={y + 4} h={CLUSTER_H - 8} />
       <SiteGlyph name="undo" x={x + 9.5} y={mid} s={0.75} />
       <SiteGlyph name="redo" x={x + 28.5} y={mid} s={0.75} />
+      {press && (
+        <rect
+          x={press === 'undo' ? x - 0.75 : x + 19.5}
+          y={y - 0.75}
+          width={19.25}
+          height={CLUSTER_H + 1.5}
+          rx={5.5}
+          fill="none"
+          className="stroke-brand-500"
+          strokeWidth={1}
+        />
+      )}
       <Card x={sx} y={y} w={STYLE_W} h={CLUSTER_H} r={6} />
       {style && (
         <rect
