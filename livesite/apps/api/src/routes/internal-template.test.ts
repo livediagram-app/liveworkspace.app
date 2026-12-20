@@ -79,6 +79,8 @@ describe('the template file', () => {
       // Its scaffold, not a blank tab: an article keeps its words beside the elements, and a plan its cards beside
       // its board, so the file is measured whole.
       expect(tabs[0]!.templateChosen, part.template).toBe(true);
+      // A site template's part opens as that site (kits.md "The catalogue"), never on Start a Site.
+      if (part.template === 'saas') expect(tabs[0]!.site?.settings.template).toBe('saas');
       expect(file!.length, part.template).toBeGreaterThan(1500);
       expect(readDesignFile(file!).ok, part.template).toBe(true);
     }
@@ -106,6 +108,16 @@ describe('the template file', () => {
       expect(file, template.id).not.toBeNull();
       expect(readDesignFile(file!).ok, template.id).toBe(true);
     }
+  });
+
+  it('builds a whole site from a site template id, its tab named after it', () => {
+    for (const id of ['saas', 'bakery', 'architect']) {
+      const tabs = tabsOf(templateDesignFile(id, 'Apollo Site')!);
+      expect(tabs, id).toHaveLength(1);
+      expect(tabs[0]!.site?.settings.template, id).toBe(id);
+      expect(tabs[0]!.site!.pages.length, id).toBeGreaterThan(1);
+    }
+    expect(tabsOf(templateDesignFile('saas', 'Apollo Site')!)[0]!.name).toBe('Shiftwell');
   });
 
   it('has no file for a kind the app has no template of', () => {

@@ -40,9 +40,7 @@ describe('the kit catalogue', () => {
     expect(isKitId('nope')).toBe(false);
     expect(kitById('website-build').parts).toHaveLength(4);
     expect(kitPartsOf('livedesign').map((p) => p.template)).toEqual(['wireframe-website']);
-    expect(kitPartsOf('livesite').map((p) => [p.slot, p.template])).toEqual([
-      ['site', 'wireframe-website'],
-    ]);
+    expect(kitPartsOf('livesite').map((p) => [p.slot, p.template])).toEqual([['site', 'saas']]);
     expect(kitPartsOf('liveplanner').length).toBe(KITS.length);
   });
 

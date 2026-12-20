@@ -29,14 +29,15 @@ has, checked by a test in each app (below), so a renamed or retired template bre
 | Software Project | Plan (liveplanner `project-planner`), Architecture (livediagram `system-architecture`), Design Doc (livedocuments `design-doc`), Team Space (livehuddle `team-pod`)             |
 | Product Launch   | Launch Plan (liveplanner `product-launch`), Launch Keynote (livedocuments `launch-keynote`), Roadmap (livediagram `roadmap`), Launch Room (livehuddle `all-hands-hall`)         |
 | Team Workshop    | Kick-off Deck (livedocuments `workshop-kickoff`), Affinity Map (livediagram `affinity-map`), Retro Board (liveplanner `team-retro`), Workshop Room (livehuddle `training-room`) |
-| Website Build    | Build Board (liveplanner `kanban`), Wireframes (livedesign `wireframe-website`), Site (livesite `wireframe-website`), Site Brief (livedocuments `article`)                      |
+| Website Build    | Build Board (liveplanner `kanban`), Wireframes (livedesign `wireframe-website`), Site (livesite `saas`), Site Brief (livedocuments `article`)                                   |
 
 Website Build gained its **Site** with livesite's launch
 ([livesite's registration](../../../../livesite/docs/specs/016-platform/platform-registration.md#launch)). It joins
 the Wireframes rather than replacing them: the Wireframes are where the pages are sketched, in livedesign, and the
 Site is the website they become, in livesite, built and published from the same folder, beside the board that tracks
-the build and the brief that says what it is for. Its template is livesite's Product Site, the one Connect File offers
-first for a site.
+the build and the brief that says what it is for. Its template is livesite's `saas` site template (Shiftwell, a whole
+product site with features, pricing, customers and contact), so the Site opens as a site ready to change, never on
+Start a Site.
 
 ## Starting a kit
 
@@ -114,7 +115,8 @@ Each app (livediagram, liveplanner, livedocuments, livedesign, livehuddle, livek
 `owner` (an account) in `folderId`, from `template` as its own `/new?template=` would start it, and answers its id.
 As /new does, its first tab is named by the template (the template's own name for it, else its title, a board
 template's board title in liveplanner), never a blank tab's "Tab 1", and a presented livediagram template brings its
-slides. It is the Drive import's path with the file built from the template: the index makes the item as the owner's (source
+slides. livesite's door also takes a site template's id (`saas`), which makes one tab holding that whole site, named
+after it, as its `/new?template=<site id>` does. It is the Drive import's path with the file built from the template: the index makes the item as the owner's (source
 `template`), the item's object writes it, and a write that fails takes the index's item away again. An unknown
 template is a 404 (`unknown_template`), so a catalogue that drifted fails loudly. The index alone calls it.
 

@@ -251,7 +251,7 @@ One change, the launch (build plan step 12), on the same branch as the rest:
   has no `mcp.livesite.app`: the apps' own MCP addresses exist only to carry connections made before the fold.
 - **The one CLI folds in `@livesite/cli`**: the `livesite` command and `liveworkspace site` (`sites`, `website`,
   `websites`), and `find` and `image get` take `site:` refs ([CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)).
-- **The Website Build kit gains a Site** (livesite `wireframe-website`) beside livedesign's Wireframes
+- **The Website Build kit gains a Site** (livesite's `saas` site template, made as a whole site) beside livedesign's Wireframes
   ([Project kits](../../../../liveworkspace/docs/specs/004-index/kits.md)).
 - **The help centre**: the livesite note that said the MCP server and the CLI come at launch gave way to livesite in
   their articles' `apps` like every app's, with its own livesite CLI Commands article
