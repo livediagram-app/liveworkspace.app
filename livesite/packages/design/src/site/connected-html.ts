@@ -97,13 +97,25 @@ function coverHtml(a: ConnectedArticle, cls: string, ctx: ConnectedCtx, eager = 
   return `<figure class="${cls}"><img src="${escapeHtml(src)}" alt="${escapeHtml(a.cover!.alt)}"${loading} decoding="async"></figure>`;
 }
 
-function cardHtml(a: ConnectedArticle, ctx: ConnectedCtx, row: boolean): string {
+const titleHtml = (a: ConnectedArticle, ctx: ConnectedCtx) => {
   const href = postHref(ctx.postsBase, a);
-  const title = href
-    ? `<a href="${escapeHtml(href)}">${escapeHtml(a.title)}</a>`
-    : escapeHtml(a.title);
+  return href ? `<a href="${escapeHtml(href)}">${escapeHtml(a.title)}</a>` : escapeHtml(a.title);
+};
+
+function cardHtml(a: ConnectedArticle, ctx: ConnectedCtx, row: boolean): string {
   const cover = row ? '' : coverHtml(a, 'ls-cx-cover', ctx);
-  return `<article class="ls-cx-card${row ? ' ls-cx-row' : ''}">${cover}<div class="ls-cx-body">${metaHtml(a)}<h3 class="ls-t-h3">${title}</h3><p class="ls-cx-excerpt">${escapeHtml(a.excerpt)}</p></div></article>`;
+  return `<article class="ls-cx-card${row ? ' ls-cx-row' : ''}">${cover}<div class="ls-cx-body">${metaHtml(a)}<h3 class="ls-t-h3">${titleHtml(a, ctx)}</h3><p class="ls-cx-excerpt">${escapeHtml(a.excerpt)}</p></div></article>`;
+}
+
+/** The lead article (Featured and List, Magazine): its cover, then its words with the title a size up. */
+function leadHtml(a: ConnectedArticle, ctx: ConnectedCtx): string {
+  return `<article class="ls-cx-card ls-cx-lead">${coverHtml(a, 'ls-cx-cover', ctx)}<div class="ls-cx-body">${metaHtml(a)}<h3 class="ls-t-h2">${titleHtml(a, ctx)}</h3><p class="ls-cx-excerpt">${escapeHtml(a.excerpt)}</p></div></article>`;
+}
+
+/** An Index row: the date in its own column, the title beside it, the author at the end. No first words. */
+function indexRowHtml(a: ConnectedArticle, ctx: ConnectedCtx): string {
+  const author = a.author ? `<span class="ls-cx-ix-by">${escapeHtml(a.author)}</span>` : '';
+  return `<article class="ls-cx-ix-row"><time class="ls-cx-ix-date" datetime="${isoDate(a.publishedAt)}">${siteDate(a.publishedAt)}</time><h3 class="ls-t-h3">${titleHtml(a, ctx)}</h3>${author}</article>`;
 }
 
 function articlesHtml(
@@ -118,18 +130,26 @@ function articlesHtml(
     ctx.postsBase && !ctx.editor
       ? `<p class="ls-cx-feed"><a href="${escapeHtml(`${ctx.postsBase === '/' ? '' : ctx.postsBase}/feed.xml`)}">Subscribe by RSS</a></p>`
       : '';
-  if (source.show === 'featured') {
-    const [first, ...rest] = list;
-    const big = `<article class="ls-cx-card ls-cx-lead">${coverHtml(first!, 'ls-cx-cover', ctx)}<div class="ls-cx-body">${metaHtml(first!)}<h3 class="ls-t-h2">${
-      postHref(ctx.postsBase, first!)
-        ? `<a href="${escapeHtml(postHref(ctx.postsBase, first!)!)}">${escapeHtml(first!.title)}</a>`
-        : escapeHtml(first!.title)
-    }</h3><p class="ls-cx-excerpt">${escapeHtml(first!.excerpt)}</p></div></article>`;
-    const rows = rest.map((a) => cardHtml(a, ctx, true)).join('');
-    return `<div class="ls-cx-posts ls-cx-featured">${big}<div class="ls-cx-rows">${rows}</div></div>${feed}`;
+  const [first, ...rest] = list;
+  switch (source.show) {
+    case 'featured':
+      return `<div class="ls-cx-posts ls-cx-featured">${leadHtml(first!, ctx)}<div class="ls-cx-rows">${rest.map((a) => cardHtml(a, ctx, true)).join('')}</div></div>${feed}`;
+    case 'magazine': {
+      const more = rest.length
+        ? `<div class="ls-cx-posts ls-cx-grid">${rest.map((a) => cardHtml(a, ctx, false)).join('')}</div>`
+        : '';
+      return `<div class="ls-cx-magazine">${leadHtml(first!, ctx)}${more}</div>${feed}`;
+    }
+    case 'index':
+      return `<div class="ls-cx-index">${list.map((a) => indexRowHtml(a, ctx)).join('')}</div>${feed}`;
+    case 'carousel':
+      // A row that scrolls sideways and snaps; focusable so a keyboard can scroll it.
+      return `<div class="ls-cx-carousel" role="group" aria-label="${escapeHtml(source.name || 'Articles')}" tabindex="0">${list.map((a) => cardHtml(a, ctx, false)).join('')}</div>${feed}`;
+    default: {
+      const row = source.show === 'list';
+      return `<div class="ls-cx-posts ls-cx-${source.show}">${list.map((a) => cardHtml(a, ctx, row)).join('')}</div>${feed}`;
+    }
   }
-  const row = source.show === 'list';
-  return `<div class="ls-cx-posts ls-cx-${source.show}">${list.map((a) => cardHtml(a, ctx, row)).join('')}</div>${feed}`;
 }
 
 /** An article's own page: its title as the page's `<h1>`, date, author, reading time, cover and writing. */
@@ -158,16 +178,31 @@ function designHtml(
   content: ConnectedDesign,
   ctx: ConnectedCtx,
 ): string {
+  const lead = source.show === 'showcase' || source.show === 'mosaic' || source.show === 'stack';
   const shots = content.pages
     .map((p, i) => {
       const src = connectedSrc(p.src, ctx.editor);
       if (!src) return '';
-      const eager = i === 0 && source.show === 'showcase' ? '' : ' loading="lazy"';
-      return `<figure class="ls-cx-shot"><img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="${p.width}" height="${p.height}"${eager} decoding="async"><figcaption>${escapeHtml(p.name)}</figcaption></figure>`;
+      const eager = i === 0 && lead ? '' : ' loading="lazy"';
+      const img = `<img src="${escapeHtml(src)}" alt="${escapeHtml(p.name)}" width="${p.width}" height="${p.height}"${eager} decoding="async">`;
+      // Browser Frames: each page in a window's bar of three dots; Stack: each page numbered.
+      const pic =
+        source.show === 'browser'
+          ? `<div class="ls-cx-window"><span class="ls-cx-window-bar" aria-hidden="true"><i></i><i></i><i></i></span>${img}</div>`
+          : img;
+      const caption =
+        source.show === 'stack'
+          ? `<figcaption><span class="ls-cx-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${escapeHtml(p.name)}</figcaption>`
+          : `<figcaption>${escapeHtml(p.name)}</figcaption>`;
+      return `<figure class="ls-cx-shot">${pic}${caption}</figure>`;
     })
     .join('');
   if (!shots) return noticeHtml(`${source.name || 'This design'} has no pages to show.`);
-  return `<div class="ls-cx-design ls-cx-${source.show}">${shots}</div>`;
+  const scroll =
+    source.show === 'filmstrip'
+      ? ` role="group" aria-label="${escapeHtml(source.name || 'Design pages')}" tabindex="0"`
+      : '';
+  return `<div class="ls-cx-design ls-cx-${source.show}"${scroll}>${shots}</div>`;
 }
 
 /** A connected section's content block, drawn inside its section after its own nodes. */
@@ -183,7 +218,7 @@ export function connectedHtml(
     case 'articles':
       return articlesHtml(source as Extract<SectionSource, { kind: 'articles' }>, state, ctx);
     case 'docs':
-      return docsHtml(state, ctx);
+      return docsHtml(state, ctx, (source as Extract<SectionSource, { kind: 'docs' }>).show);
     case 'form':
       return formHtml(source as Extract<SectionSource, { kind: 'form' }>, state, ctx);
     case 'design':
