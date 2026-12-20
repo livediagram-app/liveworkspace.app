@@ -1637,7 +1637,8 @@ the devices, the `push…` switches and the VAPID key, and sends what an app han
   person's presence colour, null for Automatic or someone invited; an older client ignores it), or 404
   for no such team. One query. The app shows it only to someone its token says is in the team, and an
   app sends a mention or an assignment only to these people (`teamTargets`), never to anyone a request
-  names.
+  names. A mention email's button opens the part the comment sits on: one for the whole save (`partId`, a plan's
+  card), or each comment its own (`partOf`, a site's section threads, written in one save across several).
 - **Several teams' member counts.** `POST /api/account/internal/teams/member-counts` `{ teamIds }` (1 to 50 ids of
   1 to 100 characters, `readTeamMemberCounts`) answers `{ counts: { [teamId]: joined } }`: how many people have
   joined each team, nothing else (no names, no addresses), and a deleted or unknown team left out. One query,

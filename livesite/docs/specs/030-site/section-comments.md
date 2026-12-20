@@ -92,7 +92,10 @@ opens its thread on the canvas.
 
 Every thread is indexed as an element's is (its label naming the section), so a comment, a reply or an @mention
 reaches the Inbox, email and phone notifications unchanged. Their link (`#t=<tab>&el=<host id>&open=comments`) opens
-the site tab, brings the section into view and opens its thread.
+the site tab, brings the section into view and opens its thread. A mention email's button (**Open the Comment**) is
+that link too: each mentioning comment carries its thread as the notifier's part (`partOf`, `<tabId>/<host id>`),
+whichever path wrote it (the comment endpoint, a tab save, a changeset). The new-comment email to the owner names
+the site only, as before.
 
 ## Phone and touch
 
