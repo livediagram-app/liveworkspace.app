@@ -176,6 +176,22 @@ describe('POST …/ai-alt-text', () => {
     expect((await write(db, undefined, {}, 'GET')).status).toBe(405);
   });
 
+  it('refuses a one-tab Editor link, and answers an Editor link to the whole canvas', async () => {
+    quiet();
+    const { db, asked } = await setUp();
+    testShareLink(db, 'D', 'TABEDIT', 'edit', 't1');
+    testShareLink(db, 'D', 'EDITCODE', 'edit');
+    const editor = (code: string) => ({ owner: 'user_editor', headers: { 'X-Share-Code': code } });
+    const oneTab = await write(db, { target: 'tab' }, editor('TABEDIT'));
+    expect(oneTab.status).toBe(403);
+    expect((await oneTab.json<{ error: string }>()).error).toBe('forbidden');
+    expect(asked).toHaveLength(0);
+    expect(spent.n).toBe(0);
+    const whole = await write(db, { target: 'tab' }, editor('EDITCODE'));
+    expect(whole.status).toBe(200);
+    expect((await whole.json<AiAltTextResponse>()).text).toBe('A flow of orders.');
+  });
+
   it('says when the AI answers nothing usable', async () => {
     quiet();
     const { db } = await setUp([box('a')], '   ');
