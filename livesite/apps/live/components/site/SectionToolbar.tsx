@@ -1,8 +1,10 @@
 'use client';
 // The selected section's toolbar (docs/specs/004-interface-design/site-editor.md "Sections"): Move Up, Move Down,
-// Duplicate, Swap Layout, Save as Component and Delete, over the section's top-right corner in the frame it was picked
-// in, drawn at screen size whatever the zoom. A site's header and footer offer Swap Layout alone: there is one of each.
-import { useLayoutEffect, useRef } from 'react';
+// Duplicate, Swap Layout, Save as Component and Delete, at the section's top-right corner in the frame it was picked
+// in, drawn at screen size whatever the zoom, and never over the page's content (./toolbar-place.ts: above the section
+// when that covers nothing, else inside its top, below it or inside its foot). A site's header and footer offer Swap
+// Layout alone: there is one of each.
+import { useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 import {
   lucideArrowDown,
   lucideArrowUp,
@@ -22,6 +24,7 @@ import { useSite } from './useSite';
 import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
+import { placeSectionToolbar, type Box } from './toolbar-place';
 
 const Up = lucideGlyph(lucideArrowUp, 16);
 const Down = lucideGlyph(lucideArrowDown, 16);
@@ -44,10 +47,23 @@ export function SectionToolbar({
   const { site } = useSite();
   const actions = useSectionActions();
   const editing = useSiteEditor((s) => s.editing);
-  // Read after the frame has drawn this render's sections (its layout effect runs first: it is the earlier sibling).
+  const nodeId = useSiteEditor((s) => s.selection?.nodeId ?? null);
+  // Placed after the frame has drawn this render's sections (its layout effect runs first: it is the earlier
+  // sibling), and again when the window changes size.
   const box = useRef<HTMLDivElement>(null);
+  const [, onResize] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   useLayoutEffect(() => {
-    if (box.current) box.current.style.top = `${topOf(frame, sectionId, pageId)}px`;
+    const el = box.current;
+    if (!el) return;
+    const at = placeOf(el, frame, sectionId, pageId, nodeId, zoom);
+    if (!at) return;
+    el.style.top = `${at.top}px`;
+    el.style.left = `${at.left}px`;
+    el.dataset.place = at.where;
   });
   if (!site || editing) return null;
   const section = site.sections.find((s) => s.id === sectionId);
@@ -59,11 +75,12 @@ export function SectionToolbar({
   return (
     <div
       ref={box}
-      className="absolute right-0 z-10 origin-bottom-right"
-      style={{ transform: `translateY(-100%) scale(${1 / zoom})` }}
+      data-section-toolbar=""
+      className="absolute left-0 top-0 z-10 origin-top-left"
+      style={{ transform: `scale(${1 / zoom})` }}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="mb-1.5 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         {/* The Phone frame is narrower than the name and the toolbar together: the toolbar alone there. */}
         {frame === 'phone' ? null : (
           <span className="rounded-md bg-cyan-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
@@ -126,14 +143,58 @@ export function SectionToolbar({
   );
 }
 
-/** The section's top in its frame, read from the frame's own drawing (its height is the page's). */
-function topOf(frame: Breakpoint, sectionId: string, pageId: string): number {
-  if (typeof document === 'undefined') return 0;
+// The editor's floating chrome a toolbar keeps off (as useEdgeAwarePlacement's): the panels, the top-centre toolbar.
+const CHROME = '[data-floating-panel], [data-toolbar-obstacle], [data-page-title-bar]';
+// The page's leaves: what a person reads or presses. A box (a card's padding, a band's colour) may be covered.
+const LEAVES =
+  '.ls-text, .ls-btn, .ls-link, .ls-img, .ls-icon, .ls-nav a, .ls-menu, .ls-field, .ls-wordmark';
+
+/** Where the toolbar goes in its frame, in frame px, from the frame's own drawing. */
+function placeOf(
+  toolbar: HTMLElement,
+  frame: Breakpoint,
+  sectionId: string,
+  pageId: string,
+  nodeId: string | null,
+  zoom: number,
+) {
   const host = document.querySelector<HTMLElement>(
     `[data-site-page="${CSS.escape(pageId)}"] [data-site-frame="${frame}"]`,
   );
-  const el = host?.shadowRoot?.querySelector<HTMLElement>(
-    `[data-section="${CSS.escape(sectionId)}"]`,
-  );
-  return el ? el.offsetTop : 0;
+  const root = host?.shadowRoot;
+  const section = root?.querySelector<HTMLElement>(`[data-section="${CSS.escape(sectionId)}"]`);
+  if (!host || !root || !section) return null;
+  const h = host.getBoundingClientRect();
+  const scale = h.width / host.offsetWidth || zoom || 1;
+  const toFrame = (r: DOMRect): Box => ({
+    top: (r.top - h.top) / scale,
+    left: (r.left - h.left) / scale,
+    width: r.width / scale,
+    height: r.height / scale,
+  });
+  const content: Box[] = [];
+  for (const el of root.querySelectorAll(LEAVES)) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) content.push(toFrame(r));
+  }
+  const blocked: Box[] = [];
+  for (const el of document.querySelectorAll(CHROME)) {
+    if (el.contains(toolbar)) continue;
+    if (el.checkVisibility?.({ visibilityProperty: true }) === false) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) blocked.push(toFrame(r));
+  }
+  const selected = nodeId
+    ? root.querySelector(`[data-node="${CSS.escape(nodeId)}"]:not([data-section])`)
+    : null;
+  return placeSectionToolbar({
+    frameWidth: host.offsetWidth,
+    section: toFrame(section.getBoundingClientRect()),
+    selected: selected ? toFrame(selected.getBoundingClientRect()) : null,
+    size: { width: toolbar.offsetWidth / scale, height: toolbar.offsetHeight / scale },
+    content,
+    blocked,
+    visible: { top: -h.top / scale, bottom: (window.innerHeight - h.top) / scale },
+    gap: 6 / scale,
+  });
 }
