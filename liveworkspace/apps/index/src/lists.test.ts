@@ -163,6 +163,16 @@ describe('filters', () => {
     expect((await call('/items?space=team:team9', { auth: ada.auth })).status).toBe(403);
   });
 
+  it('takes every space the chip offers, however many teams the person is in', async () => {
+    const teams = Array.from({ length: 9 }, (_, i) => ({ id: `team${i + 1}` }));
+    const ada = await person('user_a', { teams });
+    await makeItem(ada.auth, { title: 'Mine' });
+    await makeItem(ada.auth, { title: 'Team plan', teamId: 'team9' });
+    // My Work, Shared With Me and nine teams: eleven values, or-ed.
+    const all = ['mine', 'shared', ...teams.map((t) => `team:${t.id}`)].join(',');
+    expect(titles(await list(ada.auth, `space=${all}`)).sort()).toEqual(['Mine', 'Team plan']);
+  });
+
   it('narrows by the apps items open in (Opens in), with app as well', async () => {
     const ada = await person('user_a');
     await makeItem(ada.auth, { title: 'Plan' });

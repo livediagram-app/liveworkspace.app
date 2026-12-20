@@ -14,18 +14,23 @@ export function searchMoreFor(
 ): (q: string) => SearchMore[] {
   // Search results itself is a list too: its words are the ones replaced, so it offers All Results alone.
   const filters = lensViewOf(view.kind) !== null && view.kind !== 'search';
+  // A team's list is its Files tab (or a folder of it): from its Dashboard, People, Usage, Audit Log, Courses or Brand,
+  // none of which takes a lens, Filter This List opens Files filtered.
+  const list: ExplorerView =
+    view.kind === 'team' && !view.folderId ? { kind: 'team', id: view.id, tab: 'files' } : view;
   return (q) => [
     {
       id: 'all-results',
       label: `All Results for ${quoted(q)}`,
-      href: explorerPath({ kind: 'search', q }, basePath),
+      // Through withLens, so the address's words are whitespace collapsed (explorer-filters.md), as Filter's are.
+      href: explorerPath(withLens({ kind: 'search', q: '' }, q), basePath),
     },
     ...(filters
       ? [
           {
             id: 'filter-list',
             label: `Filter This List by ${quoted(q)}`,
-            href: explorerPath(withLens(view, q), basePath),
+            href: explorerPath(withLens(list, q), basePath),
           },
         ]
       : []),

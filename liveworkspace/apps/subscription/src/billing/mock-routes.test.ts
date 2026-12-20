@@ -154,6 +154,17 @@ describe('the mock checkout', () => {
     expect((await page(`/checkout/${id}`)).status).toBe(404);
   });
 
+  it('cancelling comes back without the paid marker the return address carries', async () => {
+    const res = await call(
+      db.env,
+      '/checkout',
+      fromPage(ada, { owner: 'p:user_ada', returnTo: `${BACK}?subscribed=1&tab=x` }),
+    );
+    const id = sessionOf(((await res.json()) as RedirectResponse).url);
+    const back = await page(`/checkout/${id}`, { action: 'cancel' });
+    expect(await back.json()).toEqual({ url: `${BACK}?tab=x` });
+  });
+
   it('a second link for an owner who has paid meanwhile is refused', async () => {
     const first = await open('checkout', 'p:user_ada');
     const second = await open('checkout', 'p:user_ada');

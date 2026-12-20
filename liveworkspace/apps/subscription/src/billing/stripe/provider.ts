@@ -4,6 +4,7 @@
 
 import { isPayerScope } from '@liveworkspace/subscription';
 import { STRIPE_CHECKOUT_TTL_MS } from '../../config';
+import { cancelUrl } from '../cancel-url';
 import type { BillingProvider, CheckoutStart } from '../provider';
 import {
   StripeError,
@@ -14,13 +15,6 @@ import {
 import { STRIPE, type StripeConfig } from './config';
 import { readStripeCustomer, rememberOpenCheckout } from './customers';
 import { syncSubscription } from './sync';
-
-/** Where a cancelled checkout comes back to: the page it left, without the marker a paid one carries. */
-function cancelUrl(returnTo: string): string {
-  const url = new URL(returnTo);
-  url.searchParams.delete('subscribed');
-  return url.href;
-}
 
 /** The fields of a new Checkout Session. Pure, for the tests to read. */
 function checkoutFields(

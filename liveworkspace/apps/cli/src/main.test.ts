@@ -81,6 +81,10 @@ describe('the one CLI', () => {
       { app: 'knowledge', words: ['search', '--help'] },
     ]);
     expect((await suite(['--help', 'plan'])).ran).toEqual([{ app: 'plan', words: ['--help'] }]);
+    // A valued flag's value is never taken for the app.
+    expect((await suite(['--profile', 'local', 'help', 'diagram'])).ran).toEqual([
+      { app: 'diagram', words: ['--profile', 'local', '--help'] },
+    ]);
     const unknown = await suite(['help', 'nope']);
     expect(unknown.out).toBe(topHelp());
   });
@@ -192,6 +196,13 @@ describe('image get through the one CLI', () => {
       (await suite(['image', 'get', '--out', 'a.png', 'knowledgebase:kb1', 'x'])).ran[0]!.app,
     ).toBe('knowledge');
     expect((await suite(['image', 'get', '--json', 'design:d1', 'x'])).ran[0]!.app).toBe('design');
+    // Flags before the app's word are handed on with their values (cli.md "Commands").
+    expect((await suite(['--profile', 'local', 'image', 'get', 'plan:9f2c', 'img-1'])).ran).toEqual(
+      [{ app: 'plan', words: ['image', '--profile', 'local', 'get', 'plan:9f2c', 'img-1'] }],
+    );
+    expect(
+      (await suite(['image', '--host', 'http://localhost:3200', 'get', 'plan:9f2c'])).ran[0]!.app,
+    ).toBe('plan');
   });
 
   it('runs the app whose site a picture’s link is on', async () => {
