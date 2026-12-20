@@ -30,6 +30,9 @@ export type SiteEditorState = {
   /** The site before the last theme change, drawn while Compare is held. */
   compare: Site | null;
   keep: ShuffleKeep;
+  /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
+   *  It changes nothing on the site. */
+  scheme: 'light' | 'dark';
 };
 
 const KEEP_KEY = 'livesite:shuffle-keep';
@@ -61,6 +64,7 @@ const initial = (): SiteEditorState => ({
   editing: null,
   compare: null,
   keep: readKeep(),
+  scheme: 'light',
 });
 
 let state: SiteEditorState = initial();

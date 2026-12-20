@@ -79,6 +79,13 @@ function SiteRows({
   const editing = useSiteEditor((s) => s.editing);
   const currentPage = useSiteEditor((s) => s.pageId);
   const [hover, setHover] = useState<Hover>(null);
+  // The hovered section's box was measured before a change (a swapped layout, a moved section): it no longer says
+  // where the section ends, so the Add Section line goes until the pointer moves again.
+  const [hoverSections, setHoverSections] = useState(site.sections);
+  if (hoverSections !== site.sections) {
+    setHoverSections(site.sections);
+    if (hover) setHover(null);
+  }
   const [pickedFrame, setPickedFrame] = useState<Breakpoint>('desktop');
   const actions = useSectionActions();
 
@@ -185,7 +192,8 @@ function PageRow(props: {
 }) {
   const { site, pageId, frames, zoom } = props;
   const page = site.pages.find((p) => p.id === pageId)!;
-  const render = useMemo(() => renderEditorPage(site, pageId), [site, pageId]);
+  const scheme = useSiteEditor((s) => s.scheme);
+  const render = useMemo(() => renderEditorPage(site, pageId, scheme), [site, pageId, scheme]);
   const own = pageSections(site, pageId);
   const selectedHere = props.selection
     ? own.some((s) => s.id === props.selection!.sectionId)

@@ -3,6 +3,7 @@
 // renders none (sections name the theme's variables, so its new values restyle them). Each render is measured
 // (`performance.measure('livesite:render-section')`) so a slow section shows in a profile.
 import {
+  DARK_CLASS,
   pageSections,
   renderSectionHtml,
   rootOpenTag,
@@ -66,15 +67,30 @@ export type EditorPageRender = {
 
 const sharedCache = new WeakMap<Site['theme'], string>();
 
+/** Whether the frames draw the dark palette: the theme has Dark Mode for Visitors, and it is Always or the preview's
+ *  switch is on Dark. */
+export function framesDark(theme: Site['theme'], scheme: 'light' | 'dark'): boolean {
+  const mode = theme.darkMode ?? 'off';
+  return mode === 'always' || (mode === 'system' && scheme === 'dark');
+}
+
 /** A page as the editor draws it: header, the page's sections, footer. */
-export function renderEditorPage(site: Site, pageId: string): EditorPageRender {
+export function renderEditorPage(
+  site: Site,
+  pageId: string,
+  scheme: 'light' | 'dark' = 'light',
+): EditorPageRender {
   let shared = sharedCache.get(site.theme);
   if (shared === undefined) {
-    shared = siteSharedCss(site, { motion: false });
+    shared = siteSharedCss(site, { motion: false, editor: true });
     sharedCache.set(site.theme, shared);
   }
   return {
-    open: rootOpenTag(site.theme),
+    open: rootOpenTag(
+      site.theme,
+      framesDark(site.theme, scheme) ? DARK_CLASS : '',
+      site.settings.language,
+    ),
     shared,
     sections: pageSections(site, pageId).map((s) => renderSection(site, s, pageId)),
   };

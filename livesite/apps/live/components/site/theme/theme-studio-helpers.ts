@@ -9,6 +9,7 @@ import {
   type PaletteRole,
   type SiteFont,
   type SiteFontCategory,
+  type DarkMode,
   type SiteTheme,
   type ThemePalette,
   type ThemePreset,
@@ -37,7 +38,17 @@ export function setCapitals(theme: SiteTheme, on: boolean): SiteTheme {
 
 /** The theme with one palette role's colour changed. */
 export function editColour(theme: SiteTheme, role: PaletteRole, hex: string): SiteTheme {
-  return editTheme(theme, { palette: { ...theme.palette, [role]: hex.toLowerCase() } });
+  // A dark pair made for the old palette no longer matches it: the dark palette is derived from the new one.
+  const { dark: _dark, ...rest } = editTheme(theme, {
+    palette: { ...theme.palette, [role]: hex.toLowerCase() },
+  });
+  return rest;
+}
+
+/** Dark Mode for Visitors: off, with the visitor's system, or always. Not a look, so the preset's ring stays. */
+export function setDarkMode(theme: SiteTheme, mode: DarkMode): SiteTheme {
+  const { darkMode: _mode, ...rest } = theme;
+  return mode === 'off' ? rest : { ...rest, darkMode: mode };
 }
 
 /** The theme with a role locked or unlocked. Locks are a Shuffle setting, not a look: the preset ring stays. */
@@ -60,6 +71,11 @@ export function applyPreset(current: SiteTheme, preset: ThemePreset): SiteTheme 
   const out: SiteTheme = { ...preset.theme, preset: preset.id, palette };
   if (locks.length) out.locks = [...locks];
   else delete out.locks;
+  // A locked colour changes the palette the preset's dark pair was made for: derive one instead.
+  if (locks.length) delete out.dark;
+  // Dark Mode for Visitors is the site's choice, kept whatever look it wears.
+  if (current.darkMode) out.darkMode = current.darkMode;
+  else delete out.darkMode;
   return out;
 }
 
