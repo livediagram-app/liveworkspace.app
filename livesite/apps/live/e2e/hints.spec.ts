@@ -46,17 +46,20 @@ test.describe('Hover card', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('names a breakpoint and its key on the switch', async ({ page, pageErrors }) => {
+  test('names the device, its breakpoint and the keys on the device selector', async ({
+    page,
+    pageErrors,
+  }) => {
     await openEditor(page);
     await parkPointer(page);
     await page
       .getByRole('toolbar', { name: 'Site' })
-      .getByRole('radio', { name: /^Tablet/ })
+      .getByRole('button', { name: /^Device: / })
       .hover();
     const card = page.locator(HOVER_CARD);
     await expect(card).toBeVisible({ timeout: INSTANT_MS });
-    await expect(card).toContainText('Tablet 834');
-    await expect(card).toContainText('Shortcut: 2.');
+    await expect(card).toContainText('Desktop 1440');
+    await expect(card).toContainText('Shortcuts: 1, 2 and 3.');
     expectNoPageErrors(pageErrors);
   });
 

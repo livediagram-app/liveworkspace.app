@@ -89,15 +89,23 @@ async function toggle(page: Page, name: string): Promise<void> {
 }
 
 // The site editor's chrome (docs/specs/004-interface-design/site-editor.md "The chrome"), each surface opened and
-// closed: the Section Library, a section's Design and its menu, Style and a Fine Tune part, a page's More menu, the
-// Pages sidebar folded and back, the breakpoint switch, the zoom presets, the Explorer, Settings and the Search.
+// closed: a gallery from the category bar, the device selector, a section's Design and its menu, Style and a Fine Tune
+// part, a page's More menu, the Pages sidebar folded and back, the breakpoint keys, the zoom presets, the Explorer,
+// Settings and the Search.
 async function tourTheChrome(page: Page): Promise<void> {
   const frame = page.locator('[data-site-page] [data-site-frame="desktop"]');
+  const bar = page.getByRole('toolbar', { name: 'Site' });
   await openAndClose(
     page,
-    () => page.getByTestId('site-add-section').click(),
-    () => page.getByRole('button', { name: 'Close Section Library', exact: true }).click(),
-    page.getByRole('region', { name: 'Section Library' }),
+    () => bar.getByRole('button', { name: 'Heroes', exact: true }).click(),
+    undefined,
+    page.locator('[data-category-flyout]'),
+  );
+  await openAndClose(
+    page,
+    () => bar.getByRole('button', { name: /^Device: / }).click(),
+    undefined,
+    page.getByRole('dialog', { name: /^Device: / }),
   );
   // A section selected: its toolbar and Design in the right panel; then its menu from a right-click.
   await openAndClose(page, () => frame.click({ position: { x: 400, y: 300 } }));

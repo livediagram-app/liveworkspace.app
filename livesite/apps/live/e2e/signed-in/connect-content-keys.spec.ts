@@ -11,13 +11,15 @@ import { freshUserId, installSession } from './session';
 const sheet = (page: Page) => page.getByRole('region', { name: 'Connect Content' });
 
 async function insertArticles(page: Page) {
-  // Articles lives in the category bar's More, under Connected.
+  // Articles is a kind in the Connected gallery, in the category bar's More.
   await page
     .getByRole('toolbar', { name: 'Site' })
     .getByRole('button', { name: 'More Categories' })
     .click();
-  await page.getByRole('menuitem', { name: 'Articles' }).click();
-  await page.locator('[data-category-flyout] [data-flyout-item]').first().click();
+  await page.getByRole('menuitem', { name: 'Connected' }).click();
+  const gallery = page.locator('[data-category-flyout]');
+  await gallery.getByRole('button', { name: /^Articles/ }).click();
+  await gallery.locator('[data-flyout-item]').first().click();
   await expect(sheet(page)).toBeVisible();
 }
 

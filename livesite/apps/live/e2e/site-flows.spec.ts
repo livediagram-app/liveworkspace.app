@@ -52,9 +52,22 @@ const mapRows = (page: Page) => siteMap(page).locator('[data-site-map-row]');
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Site' });
 const flyout = (page: Page) => page.locator('[data-category-flyout]');
 // A kind's flyout on the category bar, then its first card: added after the selection, else at the page's end.
-async function addFromBar(page: Page, kind: string) {
-  await toolbar(page).getByRole('button', { name: kind, exact: true }).click();
+// Opens a gallery on the bar (Heroes, Content, Proof, Conversion, Footers), turns to a kind down its side if one is
+// named, and adds that kind's first layout.
+async function addFromBar(page: Page, gallery: string, kind?: string) {
+  await toolbar(page).getByRole('button', { name: gallery, exact: true }).click();
+  if (kind)
+    await flyout(page)
+      .getByRole('button', { name: new RegExp(`^${kind}`) })
+      .click();
   await flyout(page).locator('[data-flyout-item]').first().click();
+}
+// The device selector at the toolbar's far left: opens it and picks a device by its id (devices.ts).
+async function pickDevice(page: Page, id: string) {
+  await toolbar(page)
+    .getByRole('button', { name: /^Device: / })
+    .click();
+  await page.locator(`[role="option"][data-option-id="${id}"]`).click();
 }
 const onPage = (site: Site, pageId: string) => site.sections.filter((s) => s.pageId === pageId);
 
@@ -160,7 +173,7 @@ test.describe('a site', () => {
     await startSite(page, { blank: true });
     const before = await saved(page, () => true);
     const home = before.pages[0]!.id;
-    await addFromBar(page, 'Hero');
+    await addFromBar(page, 'Heroes');
     const after = await saved(
       page,
       (s) => onPage(s, home).length === onPage(before, home).length + 1,
@@ -183,16 +196,15 @@ test.describe('a site', () => {
   }) => {
     await startSite(page, { blank: true });
     const home = (await saved(page, () => true)).pages[0]!.id;
-    await addFromBar(page, 'Hero');
+    await addFromBar(page, 'Heroes');
     const withHero = await saved(page, (s) => onPage(s, home).length === 1);
     const hero = onPage(withHero, home)[0]!;
     const design = page.getByRole('complementary', { name: 'Design' });
-    const editAt = design.getByRole('radiogroup', { name: 'Edit At' });
-    await editAt.getByRole('radio', { name: /^Phone/ }).click();
-    await expect(editAt.getByRole('radio', { name: /^Phone/ })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    // The device decides the breakpoint: an iPhone is Phone's, and the Design panel says so in its one line.
+    await pickDevice(page, 'iphone-17');
+    const editing = design.locator('[data-site-editing]');
+    await expect(editing).toHaveAttribute('data-site-editing', 'phone');
+    await expect(editing).toContainText('Changes here override Desktop.');
     // Spacing at Phone: an override, never the section's own (Desktop) value.
     const spacing = design.getByRole('radiogroup', { name: 'Spacing' });
     const desktopSpacing = hero.root.props.spacing ?? 'normal';
@@ -205,13 +217,11 @@ test.describe('a site', () => {
     const section = after.sections.find((x) => x.id === hero.id)!;
     expect(section.root.overrides?.phone?.spacing).toBe(pick.toLowerCase());
     expect(section.root.props.spacing ?? 'normal').toBe(desktopSpacing);
-    // The switch marks Phone as holding settings of its own; Desktop shows its own value still.
-    await expect(
-      editAt
-        .getByRole('radio', { name: /^Phone/ })
-        .getByRole('img', { name: 'Has its own settings' }),
-    ).toBeVisible();
-    await editAt.getByRole('radio', { name: /^Desktop/ }).click();
+    // The line names what Phone holds of its own; Desktop shows its own value still.
+    await expect(editing).toContainText('Own spacing.');
+    await expect(editing.getByRole('button', { name: 'Reset to Desktop' })).toBeVisible();
+    await pickDevice(page, 'desktop');
+    await expect(editing).toHaveAttribute('data-site-editing', 'desktop');
     await expect(
       spacing.getByRole('radio', {
         name: desktopSpacing[0]!.toUpperCase() + desktopSpacing.slice(1),
@@ -255,10 +265,9 @@ test.describe('a site', () => {
     await expect(page.locator('[data-site-frame]')).toHaveCount(1);
     await page.keyboard.press('3');
     await expect(page.locator('[data-site-frame="phone"]')).toBeVisible();
-    await toolbar(page)
-      .getByRole('radio', { name: /^Desktop/ })
-      .click();
+    await pickDevice(page, 'widescreen');
     await expect(page.locator('[data-site-frame="desktop"]')).toBeVisible();
+    await expect(page.locator('[data-site-frame-device]')).toContainText('Widescreen');
     expectNoPageErrors(pageErrors);
   });
 
@@ -364,24 +373,18 @@ test.describe('a site', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('remembers the breakpoint per site across a reload, and the switch names it', async ({
+  test('remembers the device per site across a reload, and the selector names it', async ({
     page,
     pageErrors,
   }) => {
     await startSite(page, { blank: true });
-    const breakpoint = toolbar(page).getByRole('radiogroup', { name: 'Breakpoint' });
-    await breakpoint.getByRole('radio', { name: /^Tablet/ }).click();
-    await expect(breakpoint.getByRole('radio', { name: /^Tablet/ })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    const device = toolbar(page).getByRole('button', { name: /^Device: / });
+    await pickDevice(page, 'ipad');
+    await expect(device).toHaveAccessibleName('Device: iPad, 820 by 1180, Tablet');
     await expect(page.locator('[data-site-page] [data-site-frame="tablet"]')).toBeVisible();
     await page.reload();
     await expect(page.locator('[data-site-page] [data-site-frame="tablet"]')).toBeVisible();
-    await expect(breakpoint.getByRole('radio', { name: /^Tablet/ })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    await expect(device).toHaveAccessibleName('Device: iPad, 820 by 1180, Tablet');
     expectNoPageErrors(pageErrors);
   });
 });
