@@ -420,13 +420,12 @@ export const articles: Article[] = [
       'workbench spinner vs code vscode ide editor embed frame iframe pair pairing selection select agent coding live view developer tool workspace explorer folder whole document project',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
     byApp: {
       livediagram: { title: 'Diagrams in Your Developer Tools' },
       liveplanner: { title: 'liveplanner in Your Developer Tools' },
       livedocuments: { title: 'Documents in Your Developer Tools' },
       livedesign: { title: 'Designs in Your Developer Tools' },
-      livesite: { title: 'Sites in Your Developer Tools' },
     },
   },
   {
@@ -438,7 +437,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/workbenches',
     parentSlug: 'workbenches',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'working-with-documents',

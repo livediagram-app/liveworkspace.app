@@ -251,9 +251,9 @@ export const articles: Article[] = [
     slug: 'section-library',
     title: 'Sections and the Section Library',
     description:
-      'Build a page from sections, each previewed in your site’s own theme: Hero, Work, Text, Gallery and more.',
+      'Build a page from sections, each drawn in your site’s own theme: Hero, Features, Work, Gallery and more.',
     keywords:
-      'section sections band bands block blocks library hero work text gallery team pricing articles docs forms designs add section layout',
+      'section sections band bands block blocks library hero features work text gallery testimonials team pricing faq contact call to action logos stats header footer articles docs forms designs add section layout swap layout',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Pages and Layout',
@@ -275,9 +275,9 @@ export const articles: Article[] = [
     slug: 'theme-studio',
     title: 'Theme Studio',
     description:
-      'Give the whole site its type, colour, shape and motion, with presets, locks, Shuffle and Remix.',
+      'Give the whole site its type, colour, corners and motion, with presets, locks, Shuffle and Remix.',
     keywords:
-      'theme themes theme studio look style brand fonts type pairing typography contrast scale palette colours colors lock from a photo contrast check accessibility wcag shape square soft round motion calm lively snappy shuffle remix preset presets',
+      'theme themes theme studio look style brand fonts type pairing typography contrast between sizes scale palette colours colors lock from a photo contrast check fix accessibility wcag corners shape square soft round motion none calm lively snappy shuffle remix compare preset presets warm craft brutal night clean saas',
     category: 'Your Site',
     categorySlug: 'site',
     group: 'Look and Content',
@@ -322,7 +322,7 @@ export const articles: Article[] = [
     slug: 'speed',
     title: 'Speed Checks',
     description:
-      'How fast each page is before and after you publish, and what to fix where one is not green.',
+      'How fast each page of a publish is, measured and estimated, and what to fix where one is not Good.',
     keywords:
       'speed fast performance page weight core web vitals lcp cls inp lighthouse slow load time images optimise optimize green speed checks',
     category: 'Publishing',

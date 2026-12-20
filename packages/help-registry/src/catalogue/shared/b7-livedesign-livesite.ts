@@ -39,44 +39,6 @@ export const articles: Article[] = [
       },
     },
   },
-  {
-    slug: 'working-with-designs',
-    title: 'Working with Designs',
-    description: 'Worked examples: list, read, create, and update designs, tabs, and folders.',
-    keywords:
-      'examples curl crud create update list read api requests designs outline view text agent share link folders trash',
-    category: 'Developers',
-    categorySlug: 'developers',
-    apps: ['livedesign', 'livesite'],
-    byApp: {
-      livesite: {
-        title: 'Working with Sites',
-        description: 'Worked examples: list, read, create, and update sites, tabs, and folders.',
-      },
-    },
-  },
-  {
-    slug: 'edit-operations',
-    title: 'Edit Operations Reference',
-    description: 'Every changeset operation, selector, placement, flag and lint finding.',
-    keywords:
-      'changeset edit operations ops line form json selector placement flags lint findings label overflow text overflow vocabulary cli mcp agent detach component instance',
-    category: 'Developers',
-    categorySlug: 'developers/working-with-designs',
-    parentSlug: 'working-with-designs',
-    apps: ['livedesign', 'livesite'],
-  },
-  {
-    slug: 'images-and-pages',
-    title: 'Images, Pages and More',
-    description: 'API examples for images, pages, components, renders and copies.',
-    keywords:
-      'images upload pages page logo wireframe photo render svg picture copy duplicate components component main instance api',
-    category: 'Developers',
-    categorySlug: 'developers/working-with-designs',
-    parentSlug: 'working-with-designs',
-    apps: ['livedesign', 'livesite'],
-  },
   // ---- Troubleshooting ----
   {
     slug: 'design-not-loading',
@@ -168,7 +130,13 @@ export const articles: Article[] = [
     categorySlug: 'collaboration/teams',
     parentSlug: 'teams',
     apps: ['livedesign', 'livesite'],
-    byApp: { livesite: { title: 'Team Shared Sites' } },
+    byApp: {
+      livesite: {
+        title: 'Team Shared Sites',
+        description:
+          'Every team has a shared folder tree of sites that its members can create, edit, move and delete.',
+      },
+    },
   },
   // ---- Sub-articles: Wireframe Pages ----
   {
