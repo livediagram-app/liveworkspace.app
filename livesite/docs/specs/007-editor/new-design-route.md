@@ -176,8 +176,8 @@ logging `[new] restored, back out <target>` (`../packages/workbench/src/hooks/ui
 
 - **Which design:** a site template's id in `?template=<id>` (`newDesignSiteTemplate`, [Site templates](../030-site/section-library.md#site-templates)) makes one tab already holding that site, built by `buildSiteFromTemplate` as Start a Site's From a Template builds it, the design named after the site ("Harbour & Hearth"), so it opens on the site with no Start a Site; otherwise the template `?template=<kind>` names (`newDesignKind`), the Blank Site for `?blank=1` (Start
   Blank below), else one tab with an empty wireframe page and no site yet, which an Editor opens on **Start a Site**
-  ([Site editor](../004-interface-design/site-editor.md) "The chrome"); put away, it leaves that wireframe page, asking
-  What Is This Page For? at once (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
+  ([Site editor](../004-interface-design/site-editor.md) "The chrome"); its Cancel makes the Blank Site there, so the
+  wireframe page is never left on screen (`newDesignContent`). An unknown template kind is ignored rather than guessed, so a stale link makes a
   design, not a 404; a retired kind opens its replacement (`templateKindOf`). `blank` wins when both are present.
 - **Stored** where [Save Locations → The default depends on who is creating](../006-design/save-locations.md#the-default-depends-on-who-is-creating)
   says: Offline for a guest, livesite for a signed-in person. Decided at commit by `resolveSaveLocation`

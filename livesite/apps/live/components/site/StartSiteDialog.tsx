@@ -5,7 +5,8 @@
 // cards: From a Template, whose gallery shows each template's home page live, Describe It (an Editor's AI: the words
 // make the closest template, rewritten, in the theme that suits it; docs/specs/030-site/site-ai.md), From a livedesign
 // Wireframe (one of the person's wireframe pages converted; site-ai.md "From a livedesign Wireframe") and Blank Site.
-// Make the Site puts the chosen site on the tab as one undo step. Cancel puts the dialog away until the tab is opened again.
+// Make the Site puts the chosen site on the tab as one undo step. Cancel makes the Blank Site, so a tab never stays a
+// wireframe page with livedesign's palette.
 import { useEffect, useRef, useState } from 'react';
 import {
   lucideCheck,
@@ -72,8 +73,6 @@ export function StartSiteDialog() {
   const phone = useIsMobileViewport();
   const [way, setWay] = useState<StartWay>('template');
   const [templateId, setTemplateId] = useState<string>(SITE_TEMPLATES[0]?.id ?? '');
-  // Put away for this tab only: another tab with no site still offers it.
-  const [closedFor, setClosedFor] = useState<string | null>(null);
   const send = useDescribeSender('site');
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,14 +82,15 @@ export function StartSiteDialog() {
   const [wire, setWire] = useState<WireframeChoice>({ design: null, pageId: null });
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
-  if (!tabId || closedFor === tabId) return null;
+  if (!tabId) return null;
 
-  // Cancel leaves the tab's wireframe page: the fork's own start, which holds the first page back while it is up, is
-  // closed for the tab too, so What Is This Page For? asks at once (site-editor.md "The chrome").
+  // Cancel makes the Blank Site (site-editor.md "The chrome"): a tab with no site is livedesign's wireframe page and
+  // palette (shapes, arrows, stickers), which a website builder has no use for. The fork's own start is closed for the
+  // tab too, so it never asks What Is This Page For? behind the site. Undo takes the Blank Site back to Start a Site.
   const close = () => {
     abort.current?.abort();
     closeStartForBlank(tabId, 'blank');
-    setClosedFor(tabId);
+    replace(makeStartSite('blank', null, designName));
   };
   const describe = async () => {
     const text = words.trim();

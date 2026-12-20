@@ -58,8 +58,9 @@ The chrome is the platform's, in the same places as every editor:
 
 A tab with no site yet shows **Start a Site** (an Editor's) in place of the toolbar's work. A Start Blank (`/new?blank=1`,
 `/new?start=blank`) never does: it opens on the Blank Site already made ([New design route](../007-editor/new-design-route.md)
-"Start Blank"). **Cancel** puts Start a Site away until the tab is opened again, leaving the tab's wireframe pages and
-the palette.
+"Start Blank"). **Cancel** (or Escape) makes the Blank Site, as Blank Site's card does: a tab with no site is the fork's
+wireframe page with livedesign's palette (shapes, arrows, stickers, charts), which a website builder has no use for, so
+Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Start a Site shows again.
 
 ### Pages
 
