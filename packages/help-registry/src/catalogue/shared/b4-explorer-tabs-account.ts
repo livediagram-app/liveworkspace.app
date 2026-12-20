@@ -612,7 +612,7 @@ export const articles: Article[] = [
     keywords: 'read only protect freeze prevent editing lock board unlock padlock',
     category: 'Tabs',
     categorySlug: 'tabs',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'side-by-side',

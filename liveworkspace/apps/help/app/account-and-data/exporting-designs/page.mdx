@@ -11,6 +11,25 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/exporting-designs" title="Exporting Designs" description="Take your pages with you as a PDF, images or a portable file, or drop a live view into another site." categoryTitle="Account and Data" categorySlug="account-and-data">
 
+<ForApps app="livesite">
+
+Your <Noun plural /> are not locked inside <AppName />. You can keep a tab as a file you can import back, and when you want the <Noun /> to stay live wherever you put it, you can embed it.
+
+## Exporting a site tab
+
+Export works on one tab at a time, so switch to the tab you want first. Then either:
+
+- open the tab's **⋯** menu and choose **Export**; or
+- open the Explorer panel's menu and choose **Export**, which exports the tab you are on.
+
+Choose **JSON** for a <code>.livesite-tab.json</code> file that imports back into <AppName /> with everything intact: the site's pages, sections and theme. This is the one to keep as a backup.
+
+The dialog also offers **PNG**, **SVG** and **PDF**, but these draw the tab's canvas elements, not the site's pages, and a site tab has none, so they come out blank. To show someone the site itself, [publish it](/help/publishing/publish-your-site/) or embed it (below). [Exporting a Tab](/help/tabs/export-tabs/) covers the dialog.
+
+</ForApps>
+
+<NotFor app="livesite">
+
 Your <Noun plural /> are not locked inside <AppName />. When you want a copy to print, attach, or drop into a chat, you can export a tab's pages as a PDF or as images, or keep the tab as a file you can import back. And when you want the <Noun /> to stay live wherever you put it, you can embed it instead.
 
 ## Exporting a tab
@@ -28,7 +47,7 @@ Pick a format, then **All pages** or **One page**:
 
 - **PDF** to print or attach: every page in one PDF, in order, each at its own size, so an A4 page comes out a true A4 page. Or just the page you pick.
 - **PNG** or **SVG** for a picture: PNG to paste into docs and chat, SVG to stay sharp at any size. One page gives you that page's image; all pages give you a **.zip** with one image per page.
-- **JSON** for a <Per livedesign={<code>.livedesign-tab.json</code>} livesite={<code>.livesite-tab.json</code>} all={<code>-tab.json</code>} /> file that <NotFor app="livesite">[imports](/help/tabs/import-tabs/)</NotFor><ForApps app="livesite">imports</ForApps> back into <AppName /> with everything intact. This is the one to keep as a backup.
+- **JSON** for a <Per livedesign={<code>.livedesign-tab.json</code>} all={<code>-tab.json</code>} /> file that [imports](/help/tabs/import-tabs/) back into <AppName /> with everything intact. This is the one to keep as a backup.
 
 <AppNote app="livedesign">
 
@@ -42,11 +61,13 @@ A tab with a [photo page](/help/pages/photo-pages/) also offers **Photo**: the p
 
 </AppNote>
 
-<NotFor app="livesite">To export only part of a page, select two or more elements and press **Export** on the toolbar above them: it offers the same JSON, PNG, SVG and PDF, of just those elements.</NotFor>
+To export only part of a page, select two or more elements and press **Export** on the toolbar above them: it offers the same JSON, PNG, SVG and PDF, of just those elements.
 
-Each page exports exactly its sheet: its size, its background and what is on it, cut off at its edges just as the editor shows it. <NotFor app="livesite">[Exporting Pages](/help/pages/exporting-pages/) covers every format and option in detail.</NotFor>
+Each page exports exactly its sheet: its size, its background and what is on it, cut off at its edges just as the editor shows it. [Exporting Pages](/help/pages/exporting-pages/) covers every format and option in detail.
 
 An export is the right choice when you need a fixed snapshot: a handout, a report, an attachment, or a printout.
+
+</NotFor>
 
 ## Embedding a live view
 

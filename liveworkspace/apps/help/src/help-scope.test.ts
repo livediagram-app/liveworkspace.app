@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { answer, helpPath, scopeOf, withHelpHeaders, type HelpManifest } from './help-scope';
+import { articlesFor, HELP_REDIRECTS } from '@liveworkspace/help-registry/catalogue';
+import {
+  answer,
+  helpPath,
+  scopeOf,
+  withHelpHeaders,
+  type App,
+  type HelpManifest,
+} from './help-scope';
 
 // liveworkspace/docs/specs/017-help/help-centre.md "Addresses, canonicals and the old paths".
 
@@ -89,6 +97,32 @@ describe('the help Worker', () => {
     expect(answer(manifest, 'all', '/help/self-hosting/docker/', '')).toEqual({
       kind: 'redirect',
       location: '/help/',
+    });
+  });
+
+  it("moves an article livesite dropped on livesite's address, from the real catalogue", () => {
+    // livesite has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md), so Locking a Tab left its
+    // help, and HELP_REDIRECTS sends the old address to Using Tabs there (the Worker answers a redirect with a 308).
+    const real: HelpManifest = {
+      ...manifest,
+      articles: Object.fromEntries(
+        articlesFor('all').map((a) => [`${a.categorySlug}/${a.slug}`, a.apps as App[]]),
+      ),
+      redirects: HELP_REDIRECTS.map((r) => ({
+        from: r.from,
+        to: r.to,
+        ...(r.apps ? { apps: [...r.apps] as App[] } : {}),
+      })),
+    };
+    expect(real.articles['tabs/locking-tabs']).not.toContain('livesite');
+    expect(answer(real, 'livesite', '/tabs/locking-tabs/', '?q=lock')).toEqual({
+      kind: 'redirect',
+      location: '/tabs/using-tabs/?q=lock',
+    });
+    // The apps that keep the article still get its page.
+    expect(answer(real, 'livedesign', '/tabs/locking-tabs/', '')).toEqual({
+      kind: 'asset',
+      path: '/livedesign/tabs/locking-tabs/',
     });
   });
 

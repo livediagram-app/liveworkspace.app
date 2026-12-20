@@ -129,6 +129,9 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
   },
   { from: 'about/what-is-livedesign', to: 'about/what-is-livesite', apps: ['livesite'] },
   { from: 'about/why-livedesign', to: 'about/why-livesite', apps: ['livesite'] },
+  // A site tab has no Lock Tab (livesite docs/specs/004-interface-design/site-editor.md): the article's livesite
+  // address lands on Using Tabs.
+  { from: 'tabs/locking-tabs', to: 'tabs/using-tabs', apps: ['livesite'] },
 ];
 
 /** The redirect `path` (no slashes at either end) takes on `scope`'s address, or undefined. Exact paths win over

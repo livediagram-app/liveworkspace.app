@@ -183,17 +183,18 @@ For building the picture, the AI can just describe the **graph** (the nodes and 
 
 <AppNote app="livesite">
 
-livesite's editing tools are named for a site: `find_sites`, `read_site`, `list_site_templates`, `create_site`, `add_site_tab`, `update_site`, `share_site`, `rename_site`, `delete_site`, `list_site_trash`, `restore_site`, `archive_site` and `unarchive_site` do what the list above says, and `view_site_tab` and `view_site_live` draw the interactive view. Here they work like this:
+livesite's editing tools are named for a site: `find_sites`, `read_site`, `list_site_templates`, `create_site`, `add_site_tab`, `change_site_tabs`, `share_site`, `rename_site`, `delete_site`, `list_site_trash`, `restore_site`, `archive_site` and `unarchive_site` do what the list above says, and `view_site_tab` and `view_site_live` draw the interactive view. Here they work like this:
 
 - **Create a site** (`create_site`): ask for "a website for my bakery" and the AI starts it the way **Start a Site** does: from one of the site templates, blank, or from your description, which AI turns into pages and sections.
 - **Read a site** (`read_site`): on a site, the AI reads its pages and their addresses, each page's sections with their layout and headline, the header and footer, the theme (with any colours that are hard to read), connected content and whether it is published, and at what address. It can ask for one page or section in full.
 - **Change a site** (`change_site`): the AI changes a site the way you do in the editor, many changes as one edit that everyone with the site open sees at once. It can add, rename, move, copy and remove pages and change their addresses; add sections from the Section Library, move, copy and remove them, and switch one to another layout of its kind; write a section's words, buttons and pictures; change a part's Design settings, for Desktop or just for Tablet or Phone, and set them back to Desktop; change the header and footer; and change the theme (a preset, fonts, colours, corners, motion and dark mode for visitors, or fix colours that fail the contrast check). It can also connect a section to an article, a livedocuments doc, a form or a design from your other apps, and disconnect it. A change it can't make is refused, saying why, and nothing is written. What the AI changes is not on your Undo; change it back in the editor, or ask the AI to.
 - **Publish a site** (`publish_site`): publish the site to its address as the **Publish** panel does, or take it down. Only someone signed in who can edit the site can publish, and only its owner (or their team) can unpublish. A site with problems to fix first is refused, with the problems named. A site with connected content is published from the editor, as it reads your other apps as you.
-- Add a tab: a tab is its own row of pages.
-- Share: the **Participant** link lets people comment, react and add stickies and text, but not reshape the pages.
-- **Change pages** (`change_site_pages`): add, rename, resize, reorder, duplicate and delete a site's wireframe pages, each framed as the device it is seen on (a browser for desktop, a tablet or a phone), and fill one with a ready-made layout.
-- **Change components** (`change_site_components`): turn elements into a reusable component of the site, such as a header used on every page, rename or change one so every copy of it redraws, and detach a copy back into plain elements. The AI places copies with **Update a site**.
-- **List rules** and **Change rules** (`list_site_rules`, `change_site_rules`): read a site's [Automations](/help/tools/automations/) rules and their recent runs, and add, change and run them.
+- Share (`share_site`): the **Participant** link lets people look at every page and comment, but not change the site.
+- **List threads** and **Change threads** (`list_site_threads`, `change_site_threads`): a site's comment threads.
+- **Search icons**, **List images**, **Upload images** and **Delete images** (`search_site_icons`, `list_site_images`, `upload_site_image`, `delete_site_image`): icons and your image gallery, for the pictures in a site's sections.
+- **List rules** and **Change rules** (`list_site_rules`, `change_site_rules`): read a site's [Automations](/help/tools/automations/) rules and their recent runs, and add, change, turn on or off, duplicate, delete, test and run them.
+
+livesite also lists `update_site`, `style_site`, `change_site_pages` and `change_site_components`, the canvas tools it shares with livedesign. They change a tab's drawn pages and elements, which a site tab does not show, so to change a site's pages, sections or theme the AI uses `change_site`.
 
 </AppNote>
 
@@ -227,7 +228,7 @@ livesite's editing tools are named for a site: `find_sites`, `read_site`, `list_
 - **Share a form** (`share_form`) and **Try a form** (`try_form`): publish a form's link, close it or delete the link, and fill the form in once as a test, the way the builder's Preview does, to see the card or row a response makes.
 </AppNote>
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 Beyond plain boxes and arrows, the AI can fill in **sticky notes** (in the sticky colours), **tables**, **code blocks**, <ForApps app="livediagram">**entities** (a titled record with field rows, for data models), **swimlanes**, </ForApps>**bar, line, and pie charts**, and **Sankey diagrams** (from a list of flows: what moves from where to where, and how much).
 
@@ -266,9 +267,15 @@ With a **Read-only access** connection, or on a canvas you can only view or take
 
 </AppNote>
 
-<AppNote app="livedocuments,livedesign,livesite">
+<AppNote app="livesite">
 
-Creating, changing or reading a <Noun /> shows one page at a time: flip pages with the arrows in its header (or Page Up and Page Down), pan and zoom, and click an element to open it in the editor. The view is read-only: nothing you do in it changes the <Noun />. The view uses your own connection, never a share link, and draws only the page you are on, so a long flow of pages stays quick.<ForApps app="livedesign,livesite"> Big photos are left out of the view rather than slowing it down.</ForApps>
+The view draws a tab's canvas, and a site's pages are not drawn on it, so for a site it shows little more than its tabs: click through to the editor, or ask the AI to read the site (`read_site`), to see its pages and sections.
+
+</AppNote>
+
+<AppNote app="livedocuments,livedesign">
+
+Creating, changing or reading a <Noun /> shows one page at a time: flip pages with the arrows in its header (or Page Up and Page Down), pan and zoom, and click an element to open it in the editor. The view is read-only: nothing you do in it changes the <Noun />. The view uses your own connection, never a share link, and draws only the page you are on, so a long flow of pages stays quick.<ForApps app="livedesign"> Big photos are left out of the view rather than slowing it down.</ForApps>
 
 </AppNote>
 

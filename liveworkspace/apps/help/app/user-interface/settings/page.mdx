@@ -31,12 +31,6 @@ The dialog lists its categories down the left, with a **Search settings** field 
 </Figure>
 
 <Figure
-  app="livesite"
-  caption="Settings lists its categories on the left and shows the open one on the right, here Editor."
->
-  <SettingsDialogScene noun="site" />
-</Figure>
-<Figure
   app="livediagram"
   caption="Settings lists its categories on the left and shows the open one on the right, here Editor."
 >
@@ -63,16 +57,24 @@ Only a guest sees **sub-categories**: Account holds <Per livediagram="Notificati
 
 Each category groups its settings into cards, one card per section, with a short line under each setting saying what it does. A setting that only matters while another is on sits indented beneath it, and shows only while that switch is on.
 
-<NotFor app="liveplanner,liveknowledge">
+<AppNote app="livesite">
+
+**Editor.** Under **Mouse**:
+
+- **Middle-Mouse Pan**: hold the middle mouse button and drag to pan the canvas. On by default; turn it off to leave the middle button to your browser.
+
+</AppNote>
+
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 **Editor.** Under **Canvas**:
 
-- **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See <NotFor app="livesite">[Alignment Guides](/help/palette/alignment-guides/)</NotFor><ForApps app="livesite">Alignment Guides</ForApps>.
+- **Alignment Guides**: snap lines while you move or resize, so elements line up with their neighbours. On by default. See [Alignment Guides](/help/palette/alignment-guides/).
 
 <NotFor app="livehuddle">
 
-- **Auto-Attach Arrows**: when a move leaves an arrow running through a shape it connects, its end moves to the side facing the other end. On by default. See <NotFor app="livesite">[Auto-Attach Arrows](/help/palette/auto-attach-arrows/)</NotFor><ForApps app="livesite">Auto-Attach Arrows</ForApps>.
-- **Element Indicators**: how an element shows that it has <Per livedocuments="an action or comments" all="a link, a note, an action or comments" />. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See <NotFor app="livesite">[Element Indicators](/help/canvas/element-indicators/)</NotFor><ForApps app="livesite">Element Indicators</ForApps>.
+- **Auto-Attach Arrows**: when a move leaves an arrow running through a shape it connects, its end moves to the side facing the other end. On by default. See [Auto-Attach Arrows](/help/palette/auto-attach-arrows/).
+- **Element Indicators**: how an element shows that it has <Per livedocuments="an action or comments" all="a link, a note, an action or comments" />. **Top** (the default) puts small icons near its top, **Footer** puts a labelled row along its bottom edge, and **Off** hides them. See [Element Indicators](/help/canvas/element-indicators/).
 
 </NotFor>
 
@@ -82,7 +84,7 @@ Under **Mouse**:
 
 <NotFor app="livehuddle">
 
-- **Quick-Add on Hover**: opens an element's quick-add **+** menu when you hover it, instead of waiting for a click; the **+** buttons still only appear on the selected element. Off by default. See <NotFor app="livesite">[Quick-Add on Hover](/help/palette/quick-add-on-hover/)</NotFor><ForApps app="livesite">Quick-Add on Hover</ForApps>.
+- **Quick-Add on Hover**: opens an element's quick-add **+** menu when you hover it, instead of waiting for a click; the **+** buttons still only appear on the selected element. Off by default. See [Quick-Add on Hover](/help/palette/quick-add-on-hover/).
 
 </NotFor>
 
@@ -90,7 +92,7 @@ Under **Mouse**:
 
 </NotFor>
 
-<ForApps app="livedocuments,livedesign,livesite">
+<ForApps app="livedocuments,livedesign">
 
 Under **Pages**:
 
@@ -133,7 +135,7 @@ Under **Draw**:
 <NotFor app="liveknowledge">
 
 - **Theme**: **Light**, **Dark** or **System**, which follows your device. This is the editor's own chrome, not <Per livediagram="a diagram's" livehuddle="a board's" all="a tab's" /> <Per liveplanner={<a href="/help/user-interface/themes/">theme</a>} livesite={<a href="/help/site/theme-studio/">theme</a>} all={<a href="/help/canvas/themes/">theme</a>} />, although <Per liveplanner="every tab theme has a light and a dark half that follows it" all="a tab on the Default theme follows it" />. The same control sits <Per liveplanner="at the end of the tab bar" all="in the bottom bar" />. Saved on this device only (see below). See [<Per liveplanner="Appearance" all="Dark Mode" />](/help/tools/dark-mode/).
-- **Button Labels**: names the buttons along the bottom (<Per livediagram={<>such as <strong>Learn</strong>, <strong>Tools</strong>, <strong>Layers</strong>, <strong>Style</strong> and <strong>Tidy</strong></>} liveplanner={<><strong>Learn</strong>, <strong>Tools</strong> and the appearance switch in the bottom bar, and <strong>Trash</strong>, <strong>Types</strong>, <strong>Board</strong> and <strong>Style</strong> in the bottom-right corner</>} livedocuments={<>such as <strong>Tools</strong> in the bottom bar, and the buttons in the bottom-right corner</>} livehuddle={<>such as <strong>Learn</strong> and <strong>Tools</strong> in the bottom bar</>} all={<>such as <strong>Learn</strong> and <strong>Tools</strong></>} />) beside their icons, on a screen wide enough for them. <strong>Settings</strong> is always an icon alone; point at it for its name.<ForApps app="livedocuments"> The appearance switch is always an icon.</ForApps> On by default; turn it off for icons alone. A phone always shows icons alone.
+- **Button Labels**: names the buttons along the bottom (<Per livediagram={<>such as <strong>Learn</strong>, <strong>Tools</strong>, <strong>Layers</strong>, <strong>Style</strong> and <strong>Tidy</strong></>} liveplanner={<><strong>Learn</strong>, <strong>Tools</strong> and the appearance switch in the bottom bar, and <strong>Trash</strong>, <strong>Types</strong>, <strong>Board</strong> and <strong>Style</strong> in the bottom-right corner</>} livedocuments={<>such as <strong>Tools</strong> in the bottom bar, and the buttons in the bottom-right corner</>} livehuddle={<>such as <strong>Learn</strong> and <strong>Tools</strong> in the bottom bar</>} livesite={<>such as <strong>Tools</strong> in the bottom bar</>} all={<>such as <strong>Learn</strong> and <strong>Tools</strong></>} />) beside their icons, on a screen wide enough for them. <strong>Settings</strong> is always an icon alone; point at it for its name.<ForApps app="livedocuments"> The appearance switch is always an icon.</ForApps> On by default; turn it off for icons alone. A phone always shows icons alone.
 - **UI Scale**: makes the panels, <Per liveplanner="the menu button" all="the toolbar" /> and the buttons in the bottom-right corner<NotFor app="liveplanner"> (zoom, undo and redo<ForApps app="livediagram">, layers</ForApps>)</NotFor> bigger or smaller, from 80% to 120%, with 100% in the middle of the slider. <Per liveplanner="Your boards, sheets, dialogs and menus" all="The canvas, dialogs and menus" /> stay as they are, so it is not the same as your browser's zoom. Beneath it, **Panel Scale**, **Toolbar Scale** and **Corner Buttons Scale** size each of those on its own (**Toolbar Scale**<ForApps app="livediagram">, which also sizes Draw's dock and its flyouts,</ForApps> goes up to 140%); moving **UI Scale** again sets all three back to the same size. The chrome resizes as you drag. Desktop only: a phone always uses 100%.
 
 </NotFor>
@@ -172,20 +174,6 @@ Below it, **Panels** has a section per panel, in the order below. Each starts wi
 - **Map**: **Enable Map**<ForApps app="livediagram"> (the small overview of the whole tab in the bottom-left corner, once a tab has a few elements)</ForApps>, **Dim Outside the View**, and **Map Size** (**Short**, **Medium** or **Tall**). Desktop only.<ForApps app="livedesign,livedocuments"> The Map is an overview for a canvas without pages, and every <Per livedesign="livedesign" livesite="livesite" livedocuments="livedocuments" /> tab is made of pages, which <NotFor app="livesite">[Contents](/help/pages/working-with-pages/#contents)</NotFor><ForApps app="livesite">Contents</ForApps> lists instead, so these settings change nothing you see here.</ForApps><NotFor app="livedesign"> See [Map](/help/user-interface/minimap/).</NotFor>
 - **Collaborate**: **Enable Collaborate Panel**, the list of a tab's comment threads and actions. It only appears while the tab has a comment or an action. With it off, comments and actions still work from the elements. See [Comments](/help/collaboration/comments/). <Per livedesign="Beneath it," livesite="Beneath it," all="Beside it, where the tab draws other people's cursors," /> **Hide Participant Cursors** stops drawing <Per livedesign="other people's" livesite="other people's" all="their" /> cursors and names on your screen; their avatars and Follow stay. Saved on this device only.
 
-</ForApps><ForApps app="livesite">
-
-Below it, **Panels** has a section per panel, in the order below. Each starts with a switch that turns its panel on or off; the panel's other settings show beneath it only while it is on.
-
-<ForApps app="livediagram">
-
-- **Layers**: **Enable Layers Panel**, then **Layer Thumbnails**, **Layer Element Counts** and **Preview Layer on Hover**. Turning the panel off also hides its button and the **Move to layer** choices in the element menu; your layers keep working. See [Layers](/help/canvas/layers/).
-
-</ForApps>
-
-- **Quick Style**: **Enable Quick Style <Per livediagram="Panel" livedocuments="Bar" livesite="Sidebar" />**, the <Per livediagram="panel of common styles that opens beside a selected shape or arrow" livedocuments="bar of common styles that appears above the page beside a selected shape or arrow" livesite="sidebar of common styles down the canvas's left for a selected shape or arrow, or a marker in hand" all="panel, bar or sidebar of common styles beside a selected shape or arrow" />. With it off, every style is still in the element's right-click menu. See <NotFor app="livesite">[<Per livediagram="Quick Style Panel" livedocuments="Quick Style Bar" livesite="Quick Style" all="Quick Style" />](/help/canvas/quick-style-panel/)</NotFor><ForApps app="livesite"><Per livediagram="Quick Style Panel" livedocuments="Quick Style Bar" livesite="Quick Style" all="Quick Style" /></ForApps>.
-- **Map**: **Enable Map**<ForApps app="livediagram"> (the small overview of the whole tab in the bottom-left corner, once a tab has a few elements)</ForApps>, **Dim Outside the View**, and **Map Size** (**Short**, **Medium** or **Tall**). Desktop only.<ForApps app="livesite,livedocuments"> The Map is an overview for a canvas without pages, and every <Per livesite="livesite" livedocuments="livedocuments" /> tab is made of pages, which <NotFor app="livesite">[Contents](/help/pages/working-with-pages/#contents)</NotFor><ForApps app="livesite">Contents</ForApps> lists instead, so these settings change nothing you see here.</ForApps><NotFor app="livesite"> See [Map](/help/user-interface/minimap/).</NotFor>
-- **Collaborate**: **Enable Collaborate Panel**, the list of a tab's comment threads and actions. It only appears while the tab has a comment or an action. With it off, comments and actions still work from the elements. See [Comments](/help/collaboration/comments/). <Per livesite="Beneath it," all="Beside it, where the tab draws other people's cursors," /> **Hide Participant Cursors** stops drawing <Per livesite="other people's" all="their" /> cursors and names on your screen; their avatars and Follow stay. Saved on this device only.
-
 </ForApps>
 
 <AppNote app="livehuddle">
@@ -197,11 +185,11 @@ Below it, **Panels** has one section, **Collaborate**:
 
 </AppNote>
 
-<AppNote app="liveplanner">
+<AppNote app="liveplanner,livesite">
 
-Below it, the **Collaborate** section holds **Enable Collaborate Panel**: the list of a tab's comment threads and actions, behind a button in the bottom-right corner that only appears while the tab has a comment. With it off, comments still work where they were left. See [Comments](/help/collaboration/comments/).
+Below it, the **Collaborate** section holds **Enable Collaborate Panel**: the list of a tab's comment threads and actions, behind a button in the bottom-right corner that only appears while the tab has a comment<ForApps app="livesite"> or an action</ForApps>. With it off, comments still work where they were left. See [Comments](/help/collaboration/comments/).
 
-On a Dashboard tab, where other people's cursors are drawn, the section also holds **Hide Participant Cursors**: it stops drawing their cursors and names on your screen, while their avatars and Follow stay. Saved on this device only.
+<Per liveplanner="On a Dashboard tab, where other people's cursors are drawn, the section also holds" livesite="Beneath it, the section holds" /> **Hide Participant Cursors**: it stops drawing their cursors and names on your screen, while their avatars and Follow stay. Saved on this device only.
 
 </AppNote>
 
@@ -217,7 +205,7 @@ On a Dashboard tab, where other people's cursors are drawn, the section also hol
 
 <ForApps app="livedesign,livedocuments">
 
-The Pages tour has one tour for each kind of page: **Pages Tours** switches them all at once, with <Per livedesign={<><strong>Wireframe Tour</strong>, <strong>Logo Tour</strong> and <strong>Photo Tour</strong></>} livesite={<strong>Wireframe Tour</strong>} livedocuments={<><strong>Slides Tour</strong>, <strong>Infographic Tour</strong>, <strong>Article Tour</strong> and <strong>Flashcards Tour</strong></>} all="a tour for each kind of page" /> beneath it. Tours never start on their own: you start one from the **Learn** button in the bar at the bottom of the editor, just left of **Tools**, <Per livedocuments="until you've taken every kind of page on the tab, when the button makes room for other tours" all="which lists the tours on offer" />. A switch here turns itself off once you've <Per livedesign="started, finished or skipped" livesite="started, finished or skipped" all="finished or skipped" /> that tour. Switch one back on and close Settings while <Per livedocuments="a document is open" all="you're in Pages" />, and the tour starts straight away. See [The Pages Tour](/help/pages/pages-tour/).
+The Pages tour has one tour for each kind of page: **Pages Tours** switches them all at once, with <Per livedesign={<><strong>Wireframe Tour</strong>, <strong>Logo Tour</strong> and <strong>Photo Tour</strong></>} livedocuments={<><strong>Slides Tour</strong>, <strong>Infographic Tour</strong>, <strong>Article Tour</strong> and <strong>Flashcards Tour</strong></>} all="a tour for each kind of page" /> beneath it. Tours never start on their own: you start one from the **Learn** button in the bar at the bottom of the editor, just left of **Tools**, <Per livedocuments="until you've taken every kind of page on the tab, when the button makes room for other tours" all="which lists the tours on offer" />. A switch here turns itself off once you've <Per livedesign="started, finished or skipped" all="finished or skipped" /> that tour. Switch one back on and close Settings while <Per livedocuments="a document is open" all="you're in Pages" />, and the tour starts straight away. See [The Pages Tour](/help/pages/pages-tour/).
 
 </ForApps>
 
@@ -227,9 +215,15 @@ Watch It Built has a section per mode, **Watch It Built in Diagram**, **Watch It
 
 </AppNote>
 
-<ForApps app="livedesign,livediagram,livedocuments,livesite">
+<AppNote app="livesite">
 
-Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the <Per livediagram={<a href="/help/palette/build/sankey-diagram/">Sankey Diagram</a>} livesite="Sankey Diagram" all={<a href="/help/palette/concept-graphics/sankey-diagram/">Sankey Diagram</a>} />, have a tour of their own: select one and the **Learn** button offers its tour. **Show Me on Every Element** switches them all; beneath it, one switch per element <Per livediagram={<>that has a tour (<strong>Sankey Diagram</strong>, <strong>Layer Stack</strong>, <strong>Pyramid</strong>, <strong>Funnel</strong>, <strong>Cycle</strong>, <strong>Hub and Spoke</strong>, <strong>Onion</strong>, <strong>Chevrons</strong>, <strong>Timeline</strong>, <strong>Mind Map</strong>, <strong>Flowchart</strong>, <strong>Org Chart</strong>, <strong>Sequence</strong>, <strong>Chart</strong>, <strong>Stack</strong>, <strong>Entity</strong>, <strong>Lane</strong>, <strong>Boundary</strong> and <strong>Diagram Key</strong>)</>} all={<>(such as <strong>Sankey Diagram</strong>, <strong>Timeline</strong> and <strong>Stack</strong>)</>} /> shows whether you've taken that one. Once you've taken one, it leaves the button until you switch it back on here.
+Under **Suggestions**, **Suggest Other Apps**: now and then, offers to carry what you are working on into another app. It is one switch for every app: off, no app suggests anything. <AppName /> has no guided tours, so there are no tour switches here.
+
+</AppNote>
+
+<ForApps app="livedesign,livediagram,livedocuments">
+
+Below them, **Show Me** is closed until you open it, and says how many are on. Some elements, such as the <Per livediagram={<a href="/help/palette/build/sankey-diagram/">Sankey Diagram</a>} all={<a href="/help/palette/concept-graphics/sankey-diagram/">Sankey Diagram</a>} />, have a tour of their own: select one and the **Learn** button offers its tour. **Show Me on Every Element** switches them all; beneath it, one switch per element <Per livediagram={<>that has a tour (<strong>Sankey Diagram</strong>, <strong>Layer Stack</strong>, <strong>Pyramid</strong>, <strong>Funnel</strong>, <strong>Cycle</strong>, <strong>Hub and Spoke</strong>, <strong>Onion</strong>, <strong>Chevrons</strong>, <strong>Timeline</strong>, <strong>Mind Map</strong>, <strong>Flowchart</strong>, <strong>Org Chart</strong>, <strong>Sequence</strong>, <strong>Chart</strong>, <strong>Stack</strong>, <strong>Entity</strong>, <strong>Lane</strong>, <strong>Boundary</strong> and <strong>Diagram Key</strong>)</>} all={<>(such as <strong>Sankey Diagram</strong>, <strong>Timeline</strong> and <strong>Stack</strong>)</>} /> shows whether you've taken that one. Once you've taken one, it leaves the button until you switch it back on here.
 
 </ForApps>
 
@@ -283,7 +277,7 @@ When this browser still holds pages, boards or designs that belong in livedocume
 
 </AppNote>
 
-**Reset All Settings** puts every setting back to its default once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage events. As a guest, it is this app's settings in this browser. Tours offer themselves again afterwards.
+**Reset All Settings** puts every setting back to its default once you confirm. Signed in, that is every setting in every liveworkspace app; your profile, API tokens, connections and sign-ins stay as they are, and so does your choice about anonymous usage events. As a guest, it is this app's settings in this browser.<NotFor app="livesite"> Tours offer themselves again afterwards.</NotFor>
 
 <AppNote app="livehuddle">
 
@@ -369,18 +363,24 @@ A few things deliberately stay on the device you are using:
 - **Hide Participant Cursors** in **Panels**.
 - **Explorer view**: List, Card or Details.
 
-<NotFor app="liveplanner,liveknowledge">
+<AppNote app="livesite">
 
 - **Panel positions**: which corner each panel docks into.
-- **Tool settings**: <Per livediagram="the eraser's brush, the laser's pen, the spotlight and Draw mode's pens" livedocuments="the laser's pen, the spotlight and the presenter's settings" livedesign="the laser's pen and the spotlight" livesite="the laser's pen and the spotlight" livehuddle="the avatar" all="the editor's tools, such as the laser's pen and the spotlight" />.
+
+</AppNote>
+
+<NotFor app="liveplanner,liveknowledge,livesite">
+
+- **Panel positions**: which corner each panel docks into.
+- **Tool settings**: <Per livediagram="the eraser's brush, the laser's pen, the spotlight and Draw mode's pens" livedocuments="the laser's pen, the spotlight and the presenter's settings" livedesign="the laser's pen and the spotlight" livehuddle="the avatar" all="the editor's tools, such as the laser's pen and the spotlight" />.
 
 <ForApps app="livediagram">The **Presenting** settings follow your account like the rest. </ForApps>
-The canvas-behaviour toggles (<NotFor app="livesite">[alignment guides](/help/palette/alignment-guides/)</NotFor><ForApps app="livesite">alignment guides</ForApps>
+The canvas-behaviour toggles ([alignment guides](/help/palette/alignment-guides/)
 <NotFor app="livehuddle">
-  , <NotFor app="livesite">[auto-attach arrows](/help/palette/auto-attach-arrows/)</NotFor><ForApps app="livesite">auto-attach arrows</ForApps>, <NotFor app="livesite">[quick-add on
-  hover](/help/palette/quick-add-on-hover/)</NotFor><ForApps app="livesite">quick-add on hover</ForApps>
+  , [auto-attach arrows](/help/palette/auto-attach-arrows/), [quick-add on
+  hover](/help/palette/quick-add-on-hover/)
 </NotFor>
-and <NotFor app="livesite">[panel opacity](/help/palette/panel-opacity/)</NotFor><ForApps app="livesite">panel opacity</ForApps>)
+and [panel opacity](/help/palette/panel-opacity/))
 <ForApps app="livedocuments">used to sit in the palette's own gear menu. They now </ForApps>live
 here, under **Editor** and **Panels**, so every setting has one home.
 

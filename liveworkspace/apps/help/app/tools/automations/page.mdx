@@ -70,7 +70,32 @@ An **automation rule** does the small step that always follows the same thing: e
 </Figure>
 
 <Figure
-  app="livedesign,livesite"
+  app="livesite"
+  caption="The Automations screen: three rules, each with its switch, what it does in a sentence and when it last ran."
+>
+  <AutomationsScreen
+    rules={[
+      {
+        name: 'Feedback to Slack',
+        sentence: 'When Comment Added then Post to Slack',
+        last: '2h ago',
+      },
+      {
+        name: 'Tell Slack When This Changes',
+        sentence: 'When Edited, Then Quiet then Post to Slack',
+        last: 'Yesterday',
+      },
+      {
+        name: 'Snapshot Every Friday',
+        sentence: 'When Weekly on Friday at 17:00 then Take Snapshot',
+        last: 'Friday',
+      },
+    ]}
+  />
+</Figure>
+
+<Figure
+  app="livedesign"
   caption="The Automations screen: three rules, each with its switch, what it does in a sentence and when it last ran."
 >
   <AutomationsScreen
@@ -271,10 +296,17 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 </AppNote>
 
-<AppNote app="livedesign,livesite">
+<AppNote app="livedesign">
 
 - **Component Changed**: a main component of the <Noun />'s library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
 - **Agent Made Changes**: an AI agent or a script changes the canvas, its pages or a component.
+
+</AppNote>
+
+<AppNote app="livesite">
+
+- **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
+- **Component Changed** is in the gallery too, but it hears the main components of a design library, which a site does not use. A section you save as a component is part of the site itself, so changing it starts no Component Changed rule, and nor does the **Library Updated** template built on it.
 
 </AppNote>
 
@@ -498,7 +530,7 @@ A copy of the <Noun /> (**Duplicate** in the Explorer), and the <Noun />'s expor
 
 <NotFor app="livehuddle,liveknowledge">
 
-An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: `list_plan_rules` reads them and their recent runs, and `change_plan_rules` adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
+An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: <Per livesite={<code>list_rules</code>} all={<code>list_plan_rules</code>} /> reads them and their recent runs, and <Per livesite={<code>change_rules</code>} all={<code>change_plan_rules</code>} /> adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
 
 </NotFor>
 

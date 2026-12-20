@@ -33,8 +33,8 @@ export const articles: Article[] = [
     apps: ['livedesign', 'livesite'],
     byApp: {
       livesite: {
-        title: 'Exporting Pages and Tabs',
-        description: 'Export pages as a PDF, PNG or SVG, keep a tab as JSON, or embed a live view.',
+        title: 'Exporting Sites',
+        description: 'Keep a site tab as a JSON file to import back, or embed a live view.',
       },
     },
   },

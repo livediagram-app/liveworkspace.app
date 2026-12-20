@@ -83,7 +83,6 @@ export const ORDER: readonly string[] = [
   'tabs/tab-folders',
   'tabs/connected-files',
   'tabs/side-by-side',
-  'tabs/locking-tabs',
   'tabs/add-to-design',
   'tabs/export-tabs',
   'collaboration/comments',
