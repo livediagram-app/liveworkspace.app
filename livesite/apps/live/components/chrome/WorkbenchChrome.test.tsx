@@ -8,14 +8,14 @@ import { WorkbenchBackButton, WorkbenchOpenLink, WorkbenchReconnectLine } from '
 // docs/specs/013-workspace/blueprints/workbench-embeds.md "Presentation and UX"): its name, its item, and where Back sits.
 
 describe('WorkbenchOpenLink', () => {
-  it('opens the design in livesite, in a new tab', async () => {
+  it('opens the site in livesite, in a new tab', async () => {
     render(<WorkbenchOpenLink href="/design/doc%201" labelled />);
 
     const link = screen.getByRole('link', { name: 'Open in livesite (opens in a new tab)' });
     expect(link.getAttribute('href')).toBe('/design/doc%201');
     expect(link.textContent).toBe('Open in livesite');
     fireEvent.focus(link);
-    expect(await screen.findByText('Opens this design in a full tab.')).toBeTruthy();
+    expect(await screen.findByText('Opens this site in a full tab.')).toBeTruthy();
   });
 });
 

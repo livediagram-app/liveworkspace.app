@@ -12,5 +12,5 @@ import {
 export type TrashedDesign = TrashedFile;
 
 export function DesignTrashedCard(props: Omit<TrashedCardProps, 'noun'>) {
-  return <TrashedCard noun="design" {...props} />;
+  return <TrashedCard noun="site" {...props} />;
 }

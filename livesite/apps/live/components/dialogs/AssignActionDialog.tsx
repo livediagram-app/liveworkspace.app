@@ -288,7 +288,7 @@ export function AssignActionDialog({
             selfRow={selfRow}
             grouped={grouped}
             members={members}
-            noun="design"
+            noun="site"
             memberOfItemTeam={memberOfItemTeam}
             itemTeamId={designTeamId}
             assignee={assignee}

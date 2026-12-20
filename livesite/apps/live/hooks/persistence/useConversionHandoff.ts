@@ -19,7 +19,7 @@ export function useConversionHandoff(ownerId: string | null, signedIn: boolean) 
     ownerId,
     signedIn,
     app: 'livesite',
-    noun: 'design',
+    noun: 'site',
     conversions: useOfflineConversions(ownerId),
     confirm: useConfirm(),
     toastError: toast.error,

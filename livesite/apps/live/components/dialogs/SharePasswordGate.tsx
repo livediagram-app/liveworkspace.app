@@ -8,5 +8,5 @@ import {
 } from '@liveworkspace/workbench/components/dialogs/SharePasswordGate';
 
 export function SharePasswordGate(props: Omit<SharePasswordGateProps, 'noun'>) {
-  return <WorkbenchSharePasswordGate noun="design" {...props} />;
+  return <WorkbenchSharePasswordGate noun="site" {...props} />;
 }

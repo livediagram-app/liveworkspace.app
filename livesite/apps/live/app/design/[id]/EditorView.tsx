@@ -142,7 +142,7 @@ export function EditorView() {
     shareCode: ctx.sessionShareCode,
     apiBase: ITEM_API_BASE,
     collection: 'designs',
-    noun: 'design',
+    noun: 'site',
     apiFetch: itemApiFetch,
     apiHeaders: itemApiHeaders,
   });
@@ -160,7 +160,7 @@ export function EditorView() {
     isStructureReadOnly: ctx.isStructureReadOnly,
     shareCode: ctx.sessionShareCode,
     client: indexClient,
-    noun: 'design',
+    noun: 'site',
     teamMembers: apiTeamMembers,
     snapshots: snapshotsDoor?.api ?? null,
     setShareOpen: ctx.setShareDialogOpen,
@@ -352,7 +352,7 @@ export function EditorView() {
               grantOf={sheetLinkGrantOf}
               ready={ctx.authLoaded && ctx.hydrated}
               onTrack={trackSheetLink}
-              noun="design"
+              noun="site"
             >
               {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the chips' sends and the picker. */}
               <SendToPlanHost

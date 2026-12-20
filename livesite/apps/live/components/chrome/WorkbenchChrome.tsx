@@ -16,5 +16,5 @@ export function WorkbenchOpenLink(props: {
   labelled: boolean;
   description?: string;
 }) {
-  return <SharedWorkbenchOpenLink {...props} appName="livesite" itemNoun="design" />;
+  return <SharedWorkbenchOpenLink {...props} appName="livesite" itemNoun="site" />;
 }
