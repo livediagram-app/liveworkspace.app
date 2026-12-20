@@ -22,6 +22,8 @@ describeTrustedTypesSinks({
     // A site's page as the site renderer builds it (@livesite/design/site renderSectionHtml): every word, address
     // and colour escaped or checked by the renderer, the same markup the published site serves.
     'apps/live/components/site/SiteFrame.tsx',
+    // The same page drawn off screen for Export Site's PNG and PDF.
+    'apps/live/lib/site-export.ts',
     'apps/live/lib/stale-html-guard.ts',
     'packages/ui/src/appearance/appearance-storage.ts',
   ],
