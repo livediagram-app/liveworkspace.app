@@ -2,8 +2,9 @@
 
 // What a Dashboard's rows and slots read (docs/specs/026-plan/plan-tabs.md "Dashboard tab"), handed down once by
 // DashboardPage rather than through every row.
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import type { DashboardLayout, Element, Tab } from '@liveplanner/project';
+import { metricBoard, type Item, type ItemTypeDef, type StatusPhase } from '@liveplanner/items';
 import type { PlanTabActions } from '@/hooks/plan/usePlanTabActions';
 import type { FitGuard } from './useFitGuard';
 
@@ -36,7 +37,53 @@ export type DashboardContextValue = {
   fit?: FitGuard;
   // The slot being moved, drawn faded where it was.
   movingSlotId?: string | null;
+  // The board every metric and field metric slot reads, made once per change of the cards (createMetricBoards).
+  metricBoards?: MetricBoards;
 };
+
+type MetricBoard = ReturnType<typeof metricBoard>;
+export type MetricBoards = (
+  items: ReadonlyMap<string, Item>,
+  phases: ReadonlyMap<string, StatusPhase>,
+  types: readonly ItemTypeDef[],
+) => MetricBoard;
+
+// One metricBoard per list of cards, shared by a Dashboard's metric and field metric slots: every slot reading the
+// same cards (the plan's, or a metric's narrowed list) with the same phases and types gets the board the first one
+// made, so a change of the cards builds it once rather than once per slot. Kept per cards map, weakly, so a map the
+// plan has moved on from is dropped with its board. `build` is metricBoard, a test's counter in its place.
+export function createMetricBoards(
+  build: (
+    items: Iterable<Item>,
+    phases: ReadonlyMap<string, StatusPhase>,
+    types: readonly ItemTypeDef[],
+  ) => MetricBoard = metricBoard,
+): MetricBoards {
+  const kept = new WeakMap<
+    ReadonlyMap<string, Item>,
+    { phases: ReadonlyMap<string, StatusPhase>; types: readonly ItemTypeDef[]; board: MetricBoard }
+  >();
+  return (items, phases, types) => {
+    const hit = kept.get(items);
+    if (hit && hit.phases === phases && hit.types === types) return hit.board;
+    const board = build(items.values(), phases, types);
+    kept.set(items, { phases, types, board });
+    return board;
+  };
+}
+
+// The board a metric reads (plan-views.md "Metrics"): the Dashboard's shared one in a slot, else its own.
+export function useMetricBoard(
+  items: ReadonlyMap<string, Item>,
+  phases: ReadonlyMap<string, StatusPhase>,
+  types: readonly ItemTypeDef[],
+): MetricBoard {
+  const shared = useContext(DashboardContext)?.metricBoards;
+  return useMemo(
+    () => (shared ? shared(items, phases, types) : metricBoard(items.values(), phases, types)),
+    [shared, items, phases, types],
+  );
+}
 
 export const DashboardContext = createContext<DashboardContextValue | null>(null);
 

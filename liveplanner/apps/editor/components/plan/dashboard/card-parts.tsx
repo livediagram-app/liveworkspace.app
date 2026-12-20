@@ -7,7 +7,9 @@ import { DASHBOARD_CARD_TITLE_MAX } from '@liveplanner/project';
 import { useSlotDraft } from './useSlotDraft';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
 
-export const CARD_BODY = 'flex h-full flex-col gap-2 overflow-hidden p-4';
+// Its left padding is the slot grip's gutter while an Editor's grip is drawn (slot-grip.ts).
+export const CARD_BODY =
+  'flex h-full flex-col gap-2 overflow-hidden p-4 pl-[var(--slot-grip,1rem)]';
 const HEADING_TEXT = 'text-[15px] font-semibold text-slate-800 dark:text-slate-100';
 
 export function CardHeading({

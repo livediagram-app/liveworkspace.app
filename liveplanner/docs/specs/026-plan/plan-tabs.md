@@ -370,7 +370,7 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
 - **Add to Slot browses in two levels**, as the palette's Tools do. Its heading, **Add to Slot**, sits over both
   with one short line, "What fits here, as it will look.". It opens on its **categories**, only those with something
   that fits the slot: a grid of two columns of cards, each a small picture of what it holds (the slot pictures below,
-  at three quarters: a Sprint board for This Plan’s Tabs, a Kanban board for New Board, a sheet, a Completion tile for Metrics, a Gantt for
+  at three quarters: a Sprint board for This Plan’s Tabs, a Kanban board for New Board, a sheet, a Completion tile for Metrics, a Sum tile for Fields, a Gantt for
   Visualisations, a Trend for From a Sheet, a stack of cards for Utilities), its own glyph in a brand well, its name,
   how many choices it holds (the shared CountBadge) and a line of what is inside, in full, wrapping (never cut off).
   A card lifts on hover with a brand-tinted edge, shows a focus ring, and the cards cascade in when the picker
@@ -398,7 +398,7 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
   description, over an **Add to Slot** button (the dashed add row Add Card Type wears, kept to 224 px in a wide
   slot) for an Editor; anyone else sees the badge and title alone. **Add to Slot** opens a picker of what a slot
   takes, by category: **This Plan’s Tabs** (every tab but a Dashboard, see Showing a tab), **New Board** (each preset), **New
-  Sheet**, **Card Metrics**, **Form Metrics** (only while the project has a Form tab), **Visualisations**, **From a Sheet** (Sheet Figure, Column Summary, Trend, Sheet Chart) and **Utilities** (Note, Title, Status, Checklist, Key Date, Links); picking
+  Sheet**, **Card Metrics**, **Fields** (only while a card type has a custom field a widget reads), **Form Metrics** (only while the project has a Form tab), **Visualisations**, **From a Sheet** (Sheet Figure, Column Summary, Trend, Sheet Chart) and **Utilities** (Note, Title, Status, Checklist, Key Date, Links); picking
   one fills that slot. Each fill is one undo step, replacing what the slot held (an element it held leaves the tab
   with it).
 - **Its name in the menu box**: as a maximised or tab-filling board's or Sheet's name rides there
@@ -426,6 +426,12 @@ it holds, `add_board` and `add_sheet` take any tab, and a changeset may add one 
     forged layout) says **This tab is not a Board or Sheet.** and offers Clear Slot.
   - **Visualisation** or **Metric**: a plan view ([Plan views](plan-views.md)) of the tile's view kind, an element on
     the dashboard tab drawn in the slot at the slot's size.
+  - **Field metric** (Work Tracker 1995): a plan view of one custom field in one view
+    ([Field metrics](plan-views.md#field-metrics)), placed from Add to Slot's **Fields**. Fields holds one card per
+    custom field that some card holds a value for, in the card types' order, each drawn as its tile with the plan's
+    real figure (Total Cost's "£12,400") and named for the field and its first view ("Total Cost Sum"); picked, it
+    fills the slot in that view, which the slot's Slot Settings **View** row changes (Average, Range, Spread, ...).
+    A field metric fits any slot, as a metric does.
   - **Note**: a heading and short text, typed in place (each field one step when left).
   - **Embed File** (Work Tracker 1375): a file from any of our apps (a canvas, another plan, a page, a design or
     a knowledgebase) shown live and read-only in the slot, each reader with their own access
@@ -707,12 +713,15 @@ Add to Slot's **This Plan’s Tabs** offers each of the project's **Board** and 
 
 ## Moving a slot
 
-An Editor moves a slot by its **grip** (**Move Slot**), shown on hover (on a touch screen always, quietly). A slot
-with a header of its own (a board, a Sheet, a visualisation) carries it in that header's left padding, before the
-title and as tall as the header, so it never lands on the header's controls (a narrow slot brings a Gantt's Today to
-its middle) nor on the row's resize handle in the gap above. Any other slot (a metric, a note, an empty slot) carries
-it as a small pill just inside the middle of its top edge; on a touch screen at its top left corner instead,
-straddling the edge, clear of a metric's glyph.
+An Editor moves a slot by its **grip** (**Move Slot**), shown on hover (on a touch screen always, quietly). Every
+slot carries it in the same place (Work Tracker 1996): inside the slot, 4 px in from its left edge, vertically centred
+on its header row, in a left gutter its content keeps for it, so it sits beside the title and never on the slot's
+border, the gap between slots or the row's resize handle above. While an Editor's grip is drawn the header row's left
+padding is 28 px (the grip's 20 px and a little air) in place of its own: a board's slim 40 px header (a board in a slot is simplified), a Sheet's or a
+visualisation's 40 px header, a metric's and a figure's glyph row, a note's or a card's heading, a Title's line. An
+empty slot keeps the corner where a metric's glyph row sits. A compact metric (90 to 149 px tall) centres its glyph row in the slot, and the grip centres with it. Hover, focus and a carry never move it; its focus ring
+is drawn inside the slot, never clipped, and on a touch screen its tap area stays 44 px, reaching past the slot's
+edge rather than pushing the title.
 Carried, the slot fades where it was and the zone under the pointer is drawn as a drop's is:
 
 - over another slot's middle: the slot is outlined, and letting go **swaps** what the two hold (their spans stay);

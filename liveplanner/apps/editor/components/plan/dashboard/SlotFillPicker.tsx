@@ -43,6 +43,13 @@ import {
 import { dashboardItemOf, type DashboardItem } from '@/hooks/plan/dashboard-drop';
 import { fitKindOf, fitsSlot, type SlotFitKind, type SlotSize } from '@/hooks/plan/slot-fit';
 import { usePlanTabList } from '@/hooks/plan/plan-tab-list-store';
+import { usePlan } from '../PlanContext';
+import {
+  FieldMetricPreview,
+  fieldChoiceTile,
+  useFieldChoices,
+  type FieldChoice,
+} from './field-previews';
 
 // The Dashboard item a palette tile stands for, or null for one a slot does not take.
 export function slotItemOfTile(tile: PaletteTileDef): DashboardItem | null {
@@ -60,6 +67,8 @@ export function slotFillSections(
   size: SlotSize | null = null,
   // Whether the project has a form: Form Metrics are offered only then.
   hasForms = false,
+  // A tile per custom field some card holds a value for (field-previews.tsx): Fields.
+  fieldTiles: PaletteTileDef[] = [],
 ): { sections: Section[]; tooBig: SlotFitKind[] } {
   const sticky = tileById('tools:sticky');
   const all: Section[] = [
@@ -67,6 +76,7 @@ export function slotFillSections(
     { title: 'New Board', tiles: tilesForCategory('plan-boards') },
     { title: 'New Sheet', tiles: tilesForCategory('plan-sheets') },
     { title: 'Card Metrics', tiles: tilesForCategory('plan-metrics') },
+    { title: 'Fields', tiles: fieldTiles },
     { title: 'Form Metrics', tiles: hasForms ? DASHBOARD_FORM_TILES : [] },
     { title: 'Visualisations', tiles: tilesForCategory('plan-visualisations') },
     { title: 'From a Sheet', tiles: DASHBOARD_SHEET_TILES },
@@ -126,10 +136,13 @@ function TilePicture({
   item,
   label,
   palette,
+  fields,
 }: {
   item: DashboardItem;
   label: string;
   palette: PlanPalette;
+  // The Fields choices, each with its real figure.
+  fields: readonly FieldChoice[];
 }) {
   if (item.kind === 'board')
     return (
@@ -146,6 +159,16 @@ function TilePicture({
       <BoardPreview preset="kanban" palette={palette} />
     );
   if (item.kind === 'view' && isPlanViewId(item.view)) {
+    const field = fields.find((f) => f.key === item.view);
+    if (field)
+      return (
+        <FieldMetricPreview
+          view={field.view}
+          label={field.label}
+          model={field.model}
+          palette={palette}
+        />
+      );
     if (item.view.startsWith('metric:')) {
       const kind = item.view.slice(7) as MetricKind;
       return <MetricPreview kind={kind} label={BOARD_WIDGET_INFO[kind].label} palette={palette} />;
@@ -179,9 +202,12 @@ export function SlotFillPicker({
   const palette = planPalette(useCanvasSurface(), {});
   // Form Metrics only while the project has a form (docs/specs/026-plan/plan-tabs.md "Form Metrics").
   const hasForms = useContext(EditorContext)?.tabs.some((t) => t.kind === 'form') ?? false;
+  // Fields: a card per custom field holding a value, its real figure worked out as the picker opens.
+  const plan = usePlan();
+  const fields = useFieldChoices(plan?.items, plan?.statusPhases, plan?.types);
   const { sections, tooBig } = useMemo(
-    () => slotFillSections(dashboardTabTiles(tabs), size, hasForms),
-    [tabs, size, hasForms],
+    () => slotFillSections(dashboardTabTiles(tabs), size, hasForms, fields.map(fieldChoiceTile)),
+    [tabs, size, hasForms, fields],
   );
   const hint = tooBigLine(tooBig);
   // null: the categories. A lone category opens at once, with nowhere to go back to.
@@ -266,7 +292,14 @@ export function SlotFillPicker({
                           key={t.id}
                           label={t.label}
                           caption={tileCaption(t.label, t.caption)}
-                          picture={<TilePicture item={item} label={t.label} palette={palette} />}
+                          picture={
+                            <TilePicture
+                              item={item}
+                              label={t.label}
+                              palette={palette}
+                              fields={fields}
+                            />
+                          }
                           onPick={() => onPick(item)}
                         />
                       );

@@ -19,7 +19,11 @@ import { CanvasCover } from '@/components/plan/MaximisedPlanLayer';
 import { useCanvasLayerInsets } from '@/hooks/ui/useCanvasLayerInsets';
 import { useFillsTab } from '@/hooks/plan/plan-cover-store';
 import { dashboardOf, type PlanTabActions } from '@/hooks/plan/usePlanTabActions';
-import { DashboardContext, type DashboardContextValue } from './dashboard-context';
+import {
+  DashboardContext,
+  createMetricBoards,
+  type DashboardContextValue,
+} from './dashboard-context';
 import { DashboardRowView } from './DashboardRowView';
 import { useFitGuard } from './useFitGuard';
 import { useSlotMove } from './useSlotMove';
@@ -157,8 +161,11 @@ export function DashboardPage({
     },
     [fetchTabs],
   );
+  // One metric board per change of the cards, shared by every metric slot (createMetricBoards).
+  const [metricBoards] = useState(createMetricBoards);
   const value = useMemo<DashboardContextValue>(
     () => ({
+      metricBoards,
       tabs,
       elements,
       canEdit,
@@ -192,6 +199,7 @@ export function DashboardPage({
       dashboard,
       guard,
       moving?.slotId,
+      metricBoards,
     ],
   );
   // A Visualisation tab: its one chart fills the tab from the canvas, as a Board tab's board does (fill-tab.ts), so

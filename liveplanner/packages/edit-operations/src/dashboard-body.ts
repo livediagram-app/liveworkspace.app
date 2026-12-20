@@ -11,7 +11,7 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 
 export function dashboardSpecIssue(input: unknown): string | null {
   if (!isObj(input)) return 'dashboard: expected an object';
-  const { tabs, metrics, charts, notes } = input;
+  const { tabs, metrics, fields, charts, notes } = input;
   if (tabs !== undefined) {
     if (!Array.isArray(tabs)) return 'dashboard.tabs: expected an array';
     for (const [i, t] of tabs.entries())
@@ -27,6 +27,13 @@ export function dashboardSpecIssue(input: unknown): string | null {
     for (const m of metrics)
       if (!(METRIC_KINDS as readonly unknown[]).includes(m))
         return `dashboard.metrics: ${JSON.stringify(m)} is not a metric (${METRIC_KINDS.join(', ')})`;
+  }
+  // Field metrics by their field widget ids (docs/specs/026-plan/plan-views.md "Field metrics").
+  if (fields !== undefined) {
+    if (!Array.isArray(fields)) return 'dashboard.fields: expected an array';
+    for (const f of fields)
+      if (typeof f !== 'string' || !f.startsWith('field:') || !isPlanViewSettings({ view: f }))
+        return `dashboard.fields: ${JSON.stringify(f)} is not a field metric (field:<view>:<fieldId>)`;
   }
   if (charts !== undefined) {
     if (!Array.isArray(charts)) return 'dashboard.charts: expected an array';

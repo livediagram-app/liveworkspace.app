@@ -58,6 +58,32 @@ board ([Board widgets](board-widgets.md)), each free on the canvas:
 - A metric that reads the day (Due Soon, Stale Cards) reads today, and rolls over at local midnight with no reload: a
   card due today turns overdue as the day ends.
 
+### Field metrics
+
+Every custom field a widget reads is a metric too (Work Tracker 1995): a **field metric** is a [field
+widget](board-widgets.md#field-widgets) read over every live card, as the Card Metrics read the whole plan.
+
+- **Which fields**: every custom field of the plan's card types that a field widget reads, across every board (a
+  field on several card types is one field, its cards those of every type offering it), with the same views as on a
+  board: Sum, Average, Range and Spread for a Number or Currency, Breakdown and Donut for a choice or a person,
+  Ticked for a checkbox, Upcoming and Timeline for a date, and the rest of the table in Board widgets.
+- **Its id** is the field widget's own, `field:<view>:<fieldId>` ("Total Cost Sum" is `field:sum:<id>`), and its
+  name the field's and its view's, written as the field writes it ("Total Cost Sum: £12,400").
+- **What it reads** is the field widget's own measure (`fieldSummaryOf`), over every live card. Closed cards count
+  the way a board counts them: a Done or Cancelled card's value is added in like any other, and a date view leaves
+  out cards whose status is Done (the Done phase), as a board leaves out its done columns.
+- **How it looks**: at its small canvas size the field widget's own header pill; with room (a Dashboard slot) a metric
+  tile of the same build: the view's picture as its glyph, its name, a hero figure (the Sum "£12,400", the Average,
+  the lowest "to" the highest, the cards counted for a Spread, the commonest value's count for a Breakdown, its share
+  for a Donut, ticked of all, overdue for Upcoming, due in the next four weeks for a Timeline), a line under it, and
+  its picture where there is room (Spread and Timeline as columns, Breakdown as bars, Donut as a split, Ticked and
+  Stars as a ring, Upcoming as an overdue and soon split).
+- **No values yet**: a field no card holds a value for reads **–** over **No values yet**.
+- **A field gone**: a field deleted from every card type, or turned to a kind its view no longer reads, says **This
+  field was removed** or **This field changed kind**; Clear Slot takes it off.
+- Its view changes from its slot's Slot Settings: a **View** row of the views its field offers (Sum, Average, Range,
+  Spread for a Currency), an Editor's; the change is one undo step and keeps the slot's name.
+
 ## Visualisations
 
 The **Visualisations** palette category charts the cards. Each is resizable (720 × 400 to start; the Gantt

@@ -174,6 +174,12 @@ const dashboardField = z
         'Metric tiles, four to a row: count (cards), progress (percent done), people, types, priorities, due ' +
           '(overdue and due soon), unassigned, points (estimates), top-voted, stale.',
       ),
+    fields: z
+      .array(z.string())
+      .optional()
+      .describe(
+        'Field metric tiles after the metrics, as change_board names them ("Total Cost Sum").',
+      ),
     charts: z
       .array(
         z.object({

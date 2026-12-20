@@ -9,6 +9,7 @@ Derived from [Plan views](../plan-views.md).
 | plan view     | `ShapeKind` `'plan-view'`; element field `planView: PlanViewRef`            |
 | view kind     | `PlanViewId` (`PLAN_VIEW_IDS`, packages/items `plan-views.ts`)              |
 | metric        | `PlanViewId` `metric:<kind>`; `MetricKind` (`METRIC_KINDS`)                 |
+| field metric  | `PlanViewId` `field:<view>:<fieldId>` (`FieldWidgetKey`); `planViewField`   |
 | visualisation | `PlanVisualisation` (`PLAN_VISUALISATIONS`, `PLAN_VISUALISATION_LABELS`)    |
 | status phase  | `StatusPhase` `'todo' \| 'doing' \| 'done'` (`STATUS_PHASES`, `..._LABELS`) |
 | start         | `ItemFieldId` `'start'`, kind `date`; `CardField` `'start'`                 |
@@ -45,7 +46,20 @@ apps/editor/components/palette/palette-plan-view-tiles.tsx PLAN_VIEW_TILES, spre
 - Validation: `planView` must be `{ view }` with `isPlanViewId(view)`, else the `planView` field issue.
 - `plan-view` is a Plan shape (`isPlanShape`), self-drawing and self-painting; no quick-connect pluses;
   `itemIdsShownOnTab` gives every item to a tab holding one; edit-operations stores `planView`.
-- Exports draw `svgPlanView`: a rounded box with the visualisation's name, or "Metric".
+- Exports draw `svgPlanView`: a rounded box with the visualisation's name, or "Metric" (`isTileView`: a metric or
+  a field metric).
+- Field metrics (spec "Field metrics", Work Tracker 1995): `isPlanViewId` takes any `isFieldWidgetKey`;
+  `planViewField(view)` parses it; `isTileView` (metric or field metric) sizes it as a metric (`planViewSize`) and fits
+  it as one (`slot-fit.ts`); `planFields(types, readable)` is `boardFields({}, types)` (every type's fields).
+  `FieldMetricView` (`apps/editor/components/plan/views/`) reads `metricBoard`'s cards with `useFieldWidgets` (its
+  everyField and Calculated reader) and `fieldSummaryOf`: tier `pill` draws `FieldWidgetView` (the board's pill),
+  else `MetricTile` (its `icon` a `FieldWidgetArt`) over `fieldMetricModel(view, summary, colourOf)`
+  (`packages/plan-art/src/field-metric-model.ts`; `MetricVisual` `columns` for Spread and Timeline); a gone field the
+  quiet line. Exports: `plan-view-art.ts` `fieldMetricArt` through `metricTileArt`. Add to Slot's Fields:
+  `field-previews.tsx` (`fieldChoicesOf`: `planFields` with `fieldFills` > 0, first view, `fieldChoiceTile`,
+  `FieldMetricPreview`); the View row: `FieldViewField.tsx` in `SlotSection` (`updateView`, one step). Agents:
+  `dashboard.fields` (`dashboard-input.ts` through `resolveWidget`), `DashboardSpec.fields` (after the metrics),
+  `dashboardSpecIssue` on a replace's ids.
 
 ## Behaviour and state
 
@@ -354,6 +368,9 @@ rangeDays=<flowRangeOf>`, the range always named. `@liveplanner/project` re-expo
 
 ## Performance and limits
 
+- On a Dashboard, every metric and field metric slot reads one `metricBoard` per change of the cards:
+  `createMetricBoards` (`dashboard-context.ts`, made once by DashboardPage, kept per cards map, phases and types)
+  through `useMetricBoard`; off a Dashboard each view makes its own.
 - Each model is linear in the project's items (capped by the item store), memoised on the items map, the phases
   and (calendar) the month; the Gantt recomputes once a day. No timers; a calendar drag adds four window listeners
   only while it runs, one state update per pointer move (the ghost and target ring), and no write until the drop.
@@ -363,6 +380,9 @@ rangeDays=<flowRangeOf>`, the range always named. `@liveplanner/project` re-expo
 | Rule                                                 | Test                                                                                                                                                                                                                                               |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ids, sizes, phases, metric board                     | packages/items/src/plan-views.test.ts                                                                                                                                                                                                              |
+| Field metrics: every field kind, empty, art          | packages/plan-art/src/field-metric-model.test.ts                                                                                                                                                                                                   |
+| Field metrics in a slot, View row, Add to Slot       | apps/editor/components/plan/views/FieldMetricView.test.tsx                                                                                                                                                                                         |
+| Slot grip inside the header row, every content       | apps/editor/components/plan/dashboard/DashboardSlotView.test.tsx                                                                                                                                                                                   |
 | Gantt rows, marks, axis, ticks, drags, scales        | packages/items/src/plan-view-gantt.test.ts                                                                                                                                                                                                         |
 | Calendar, workload, status, priority models          | packages/items/src/plan-view-charts.test.ts                                                                                                                                                                                                        |
 | Calendar moves, Start Calendar model                 | packages/items/src/calendar-move.test.ts                                                                                                                                                                                                           |

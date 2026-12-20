@@ -63,6 +63,7 @@ const METRIC_ROW_STRIP_PX: Partial<Record<NonNullable<MetricVisual>['kind'], num
   people: 20,
   list: 26,
   card: 38,
+  columns: 24,
 };
 
 export function metricStripFits(visual: MetricVisual, height: number, heroPx: number): boolean {
@@ -79,6 +80,9 @@ export type MetricVisual =
   | { kind: 'people'; rows: { person: ItemPerson; count: number }[] }
   | { kind: 'card'; itemId: string; title: string; votes: number }
   | { kind: 'list'; rows: { itemId: string; title: string }[] }
+  // A column per bucket (a field metric's Spread, its eighths; a Timeline, overdue then each week ahead), each its own
+  // colour where `colors` gives one, else the accent.
+  | { kind: 'columns'; counts: number[]; colors?: readonly string[] }
   | null;
 
 export type MetricModel = {
