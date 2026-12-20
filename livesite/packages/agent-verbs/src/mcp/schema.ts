@@ -108,10 +108,11 @@ export const readDesignShape = {
   designId: z.string().describe('The site id (from find_designs).'),
   tabId: z.string().optional().describe('Which tab to read; defaults to the first.'),
   view: z
-    .enum([...TAB_VIEW_NAMES, 'components'])
+    .enum([...TAB_VIEW_NAMES, 'components', 'site'])
     .optional()
     .describe(
-      'How to read the tab. outline (default): one line per element with its ref, label and arrows, ' +
+      'How to read the tab. site (default on a tab holding a site): its pages, routes, sections, header, footer, ' +
+        'theme and publish state; with ref a page or section and its node ids. outline (default otherwise): one line per element with its ref, label and arrows, ' +
         'nested by frame. graph: what connects to what. layout: where things sit. comments: open threads ' +
         'in full. show: one element in full (needs ref). find: elements holding some text (needs q). ' +
         "pages: the tab's wireframe pages with their rectangles and the layouts on offer. components: the site's " +
@@ -137,7 +138,9 @@ export const readDesignShape = {
     .min(1)
     .max(REF_INPUT_MAX_LENGTH)
     .optional()
-    .describe('show: the element, by the ref a view printed, any unique prefix, or its id.'),
+    .describe(
+      'show: the element, by the ref a view printed, any unique prefix, or its id. site: a page (id, route, place, title), a section id, header or footer.',
+    ),
   q: z
     .string()
     .min(1)
@@ -210,6 +213,19 @@ export const createDesignShape = {
     .unknown()
     .optional()
     .describe('A single tab, shaped as one item of "tabs"; accepted as an alias for tabs: [tab].'),
+  site: z
+    .object({
+      template: z
+        .string()
+        .optional()
+        .describe('A site template id (change_site start lists them).'),
+      blank: z.literal(true).optional().describe('An empty site.'),
+      describe: z.string().max(2000).optional().describe('What the site is for; AI drafts it.'),
+    })
+    .optional()
+    .describe(
+      'Make a website (Start a Site) instead of tabs: one tab holding the site, read with read_design and changed with change_site.',
+    ),
   layout: layoutField,
   theme: themeField,
   finish: finishField,

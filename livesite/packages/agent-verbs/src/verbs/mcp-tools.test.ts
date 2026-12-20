@@ -10,6 +10,8 @@ describe('the MCP tool verbs', () => {
     expect(MCP_TOOL_VERBS.map((v) => v.mcp.tool)).toEqual([
       'change_pages',
       'change_components',
+      'change_site',
+      'publish_site',
       'list_images',
       'upload_image',
       'delete_image',

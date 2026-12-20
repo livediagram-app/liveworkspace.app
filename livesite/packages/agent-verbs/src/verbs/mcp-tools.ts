@@ -12,6 +12,12 @@ import { mcpViewLive, mcpViewTab } from '../mcp/view-tool';
 import { mcpArchiveDesign, mcpUnarchiveDesign } from '../mcp/archive-tools';
 import { mcpChangeTabs } from '../mcp/tab-folder-tools';
 import { changePagesOutput, changePagesShape } from '../mcp/pages-schema';
+import {
+  changeSiteOutput,
+  changeSiteShape,
+  publishSiteOutput,
+  publishSiteShape,
+} from '../mcp/site-schema';
 import { changeComponentsOutput, changeComponentsShape } from '../mcp/components-schema';
 import { listImagesOutput, listImagesShape } from '@liveworkspace/agent-verbs/mcp/image-schema';
 import { mcpDeleteImage, mcpUploadImage } from '@liveworkspace/agent-verbs/mcp/image-tools';
@@ -258,10 +264,34 @@ export const mcpChangeComponents = mcpTool('change_components', {
   outputSchema: changeComponentsOutput,
 });
 
+export const mcpChangeSite = mcpTool('change_site', {
+  behaviour: 'destructive',
+  title: 'Change a site',
+  description:
+    'Change a website as its editor does, in order, as one edit: start it, its pages, its sections from the Section ' +
+    'Library (the header and footer too), their words, pictures and Design props per breakpoint, the theme, settings ' +
+    'and connected content. Read it first: read_design view "site". A refusal names the change; nothing is written. ' +
+    'Everyone with the site open sees it at once.',
+  inputSchema: changeSiteShape,
+  outputSchema: changeSiteOutput,
+});
+
+export const mcpPublishSite = mcpTool('publish_site', {
+  behaviour: 'destructive',
+  title: 'Publish a site',
+  description:
+    'Publish the site as the Publish panel does (signed in, an Editor), or unpublish it. read_design view "site" ' +
+    'shows its publish state and address. Problems that stop it are named.',
+  inputSchema: publishSiteShape,
+  outputSchema: publishSiteOutput,
+});
+
 // Every tool, in the order the server registers them.
 export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpChangePages,
   mcpChangeComponents,
+  mcpChangeSite,
+  mcpPublishSite,
   mcpListImages,
   mcpUploadImage,
   mcpDeleteImage,

@@ -118,6 +118,15 @@ export const createDesignOutput = {
   lint: z
     .array(z.string())
     .describe('The page lint summary line of each tab as written, in tabIds order.'),
+  site: z
+    .object({
+      lines: z.array(z.string()).describe('What starting it did, and any checks.'),
+      pages: z
+        .array(z.object({}).passthrough())
+        .describe('Its pages: place, id, route, title, sections.'),
+    })
+    .optional()
+    .describe('With site: how it started and its pages, as change_site answers.'),
 };
 
 // What a changeset answered (docs/specs/024-agents/agent-changesets.md): its id (null when it
