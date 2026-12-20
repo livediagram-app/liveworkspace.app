@@ -13,80 +13,38 @@
 // word (liveworkspace/docs/specs/022-interface-design/action-parity.md "Shortcuts"); only this editor's own keys
 // follow it.
 
-import { ALIGN_SHORTCUT_SECTION } from '@liveworkspace/workbench/lib/align-actions';
 import {
   IN_EVERY_APP_SECTION,
   type ShortcutSection,
 } from '@liveworkspace/workbench/lib/shortcut-sections';
 
+// livesite's own keys (docs/specs/004-interface-design/site-editor.md "Keyboard"): the site's (useSiteKeys), then
+// getting around the canvas. A site tab has no canvas tools and no elements, so the fork's tool, shape, align and
+// element keys are off there (useEditorKeyboardShortcuts) and not listed.
 export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
   IN_EVERY_APP_SECTION,
   {
-    heading: 'Edit',
+    heading: 'Site',
     rows: [
-      { keys: ['⌘', 'X'], label: 'Cut Selection' },
-      { keys: ['⌘', 'C'], label: 'Copy Selection' },
-      { keys: ['⌘', 'V'], label: 'Paste (offset copy)' },
-      { keys: ['⌘', 'D'], label: 'Duplicate Selection' },
-      { keys: ['⌘', '⇧', 'L'], label: 'Lock  /  Unlock Selection' },
-      { keys: ['⌘', 'A'], label: 'Select All' },
-      { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },
-      { keys: ['Del', '/  ⌫'], label: 'Delete Page  (its row selected in Contents)' },
-      { keys: ['⌘', '⇧', ']'], label: 'Bring to Front' },
-      { keys: ['⌘', '⇧', '['], label: 'Send to Back' },
-      { keys: ['⌥', '⌘', 'K'], label: 'Make Component' },
-      { keys: ['⌥', '⌘', 'B'], label: 'Detach Instance' },
-    ],
-  },
-  // Align and Distribute (docs/specs/008-canvas/align-and-distribute.md "Keys"): from the one list the menus read.
-  ALIGN_SHORTCUT_SECTION,
-  {
-    heading: 'Tools',
-    rows: [
-      { keys: ['V'], label: 'Select Tool  (or 1)' },
-      { keys: ['S'], label: 'Search Elements  (Select where there is no strip)' },
-      { keys: ['H'], label: 'Hand Tool' },
-      { keys: ['K'], label: 'Laser Pointer' },
-      { keys: ['E'], label: 'Eraser (click / drag to delete)' },
-      { keys: ['Z'], label: 'Zen Mode (focus)' },
+      { keys: ['Enter'], label: 'Type Into the Selected Words' },
+      { keys: ['Escape'], label: 'Step Out: Words, Then Section, Then Nothing' },
+      { keys: ['Del', '/  ⌫'], label: 'Delete the Selected Section' },
+      { keys: ['⌥', '↑'], label: 'Move the Section Up' },
+      { keys: ['⌥', '↓'], label: 'Move the Section Down' },
+      { keys: ['⌘', 'D'], label: 'Duplicate the Section' },
+      { keys: ['⇧', 'S'], label: 'Shuffle the Look' },
     ],
   },
   {
-    heading: 'Add elements',
-    rows: [
-      { keys: ['R'], label: 'Square' },
-      { keys: ['O'], label: 'Circle' },
-      { keys: ['D'], label: 'Diamond' },
-      { keys: ['C'], label: 'Cylinder' },
-      { keys: ['G'], label: 'Parallelogram' },
-      { keys: ['T'], label: 'Text' },
-      { keys: ['N'], label: 'Note (sticky)' },
-      { keys: ['A'], label: 'Arrow' },
-      { keys: ['F'], label: 'Frame' },
-      { keys: ['9'], label: 'Image' },
-      { keys: ['1', '–', '0'], label: 'Number row also picks tools / shapes' },
-    ],
-  },
-  {
-    heading: 'Navigate & select',
+    heading: 'Navigate',
     rows: [
       { keys: ['⌘', '+'], label: 'Zoom In' },
       { keys: ['⌘', '-'], label: 'Zoom Out' },
       { keys: ['⌘', '0'], label: 'Reset Zoom to 100%' },
       { keys: ['⇧', '1'], label: 'Zoom to Fit' },
-      { keys: ['Tab'], label: 'Select Next Element  (Shift: previous)' },
-      {
-        keys: ['F6'],
-        label: 'Next Region: Header, Palette, Canvas, Controls, Tabs  (Shift: previous)',
-      },
-      { keys: ['Arrow'], label: 'Nudge selection 1 px  (Shift: 10 px)' },
-      { keys: ['Shift', 'Click'], label: 'Toggle element in multi-selection' },
-      { keys: ['Shift', 'drag'], label: 'Drop a duplicate (original stays put)' },
-      { keys: ['Space', 'drag'], label: 'Pan canvas (overrides current tool)' },
-      { keys: ['Space'], label: 'Edit label of selected element' },
-      { keys: ['Type'], label: 'Replace label of selected element' },
-      { keys: ['Escape'], label: 'Cancel current mode, or clear selection' },
-      { keys: ['⌘', 'hold'], label: 'Show shortcut badges on palette' },
+      { keys: ['Space', 'drag'], label: 'Pan the Canvas' },
+      { keys: ['Z'], label: 'Zen Mode (focus)' },
+      { keys: ['F6'], label: 'Next Region  (Shift: previous)' },
     ],
   },
 ];

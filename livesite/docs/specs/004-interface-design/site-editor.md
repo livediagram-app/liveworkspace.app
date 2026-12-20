@@ -102,6 +102,10 @@ selected words. Delete removes the selected section. Alt+Up and Alt+Down move it
 shuffles the look. None act while typing in a field, nor on a key pressed inside a panel or a sheet, which keeps its
 own keys; Escape there closes Connect Content, leaving its section selected.
 
+The fork's single-letter tool and element keys (R for a square, K for the laser, E for the eraser, N for a note and
+the rest) are off on a site tab, which has no canvas tools and no elements; Z still toggles zen mode, and the zoom
+chords, Shift+1 (Fit) and Space-drag (pan) still work. Settings' Keyboard lists exactly these.
+
 ## Theme Studio
 
 See [Theme Studio](../030-site/theme-studio.md).

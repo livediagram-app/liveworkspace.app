@@ -305,6 +305,16 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         }
       }
 
+      // A site tab (docs/specs/004-interface-design/site-editor.md "Keyboard") has no canvas tools and no elements:
+      // of the plain keys only Z (zen) is its, so R never arms a Square nor K the laser over a site's frames.
+      if (live.siteTab) {
+        if (lower === 'z') {
+          e.preventDefault();
+          live.onToggleZen();
+        }
+        return;
+      }
+
       // Non-mutating view tools (Select / Hand / Laser /
       // Zen): before the read-only gate so view-role visitors get them.
       const viewAction = VIEW_TOOL_KEYS[lower];

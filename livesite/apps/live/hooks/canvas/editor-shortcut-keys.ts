@@ -137,6 +137,9 @@ export type EditorKeyboardShortcutsDeps = {
   // while the mode is on.
   zenMode: boolean;
   onToggleZen: () => void;
+  // The tab holds a site (docs/specs/004-interface-design/site-editor.md "Keyboard"): the plain tool and element
+  // keys are off, Z (zen) aside; the site's own keys (useSiteKeys) run before these.
+  siteTab?: boolean;
   // Cmd/Ctrl+. opens the global search panel. Allowed for view-role
   // too (search only navigates, never mutates).
   onOpenSearch: () => void;

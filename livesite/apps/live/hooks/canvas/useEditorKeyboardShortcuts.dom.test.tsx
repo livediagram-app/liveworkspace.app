@@ -31,6 +31,7 @@ function deps(overrides: Overrides = {}) {
     canvasTool: 'select',
     enabled: true,
     zenMode: false,
+    siteTab: false,
     ...spies,
     ...overrides,
   };
@@ -370,5 +371,27 @@ describe('the Align keys', () => {
     renderHook(() => useEditorKeyboardShortcuts(viewer.bag));
     press('a', { code: 'KeyA', altKey: true });
     expect(viewer.bag.onAlignSelection).not.toHaveBeenCalled();
+  });
+});
+
+describe('on a site tab', () => {
+  it('leaves the tool and element keys alone and keeps Z for zen', () => {
+    const addShape = vi.fn();
+    const addSticky = vi.fn();
+    const onToggleZen = vi.fn();
+    const { bag, spies } = deps({
+      siteTab: true,
+      selectedId: null,
+      addShape,
+      addSticky,
+      onToggleZen,
+    });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    for (const key of ['r', 'k', 'e', 'n', 'v', 'h', '2']) press(key);
+    expect(addShape).not.toHaveBeenCalled();
+    expect(addSticky).not.toHaveBeenCalled();
+    expect(spies.setCanvasTool).not.toHaveBeenCalled();
+    press('z');
+    expect(onToggleZen).toHaveBeenCalledTimes(1);
   });
 });

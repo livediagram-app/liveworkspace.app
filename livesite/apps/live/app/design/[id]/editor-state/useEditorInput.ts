@@ -381,6 +381,7 @@ export function useEditorInput({
     editingId,
     // While Inspect is on the keys act as a Viewer's (docs/specs/007-editor/wireframe-pages.md "Inspect").
     isReadOnly: isReadOnly || canvasTool === 'inspect',
+    siteTab: activeTab.site !== undefined,
     participant: participant.participating && canvasTool !== 'inspect',
     deleteSelected,
     deleteMultiSelected,
