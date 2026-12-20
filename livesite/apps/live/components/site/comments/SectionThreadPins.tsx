@@ -11,6 +11,7 @@ import { lucideGlyph } from '@livesite/ui';
 import { lucideMessageCircle } from '@liveworkspace/icons/lucide';
 import type { Breakpoint, SectionThreadHost, Site } from '@livesite/design/site';
 import { kindLabel } from '@livesite/templates/site';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useSiteEditor } from '../site-editor-store';
 import { openCount } from './useSectionThreads';
 import { pinTops, PIN_PX, type PinSpot } from './pin-layout';
@@ -56,6 +57,9 @@ export function SectionThreadPins(props: Props) {
   const { site, pageId, frame, frameWidth, zoom, hosts } = props;
   const open = useSiteEditor((s) => s.thread);
   const [spots, setSpots] = useState<readonly PinSpot[]>([]);
+  // On a phone the one frame fills the screen, so a pin straddling its right edge would be cut in half: it sits
+  // just inside the edge instead.
+  const inside = useIsMobileViewport();
 
   // After the frame has drawn the site's sections (its layout effect runs first: it is the earlier sibling), and
   // again whenever the frame changes size: a font arriving, an edit reflowing the page.
@@ -119,7 +123,7 @@ export function SectionThreadPins(props: Props) {
             className="pointer-events-auto absolute left-0 origin-top-left rounded-full outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 [@media(pointer:coarse)]:p-2"
             style={{
               top: tops[i],
-              transform: `scale(${1 / zoom}) translateX(-50%)`,
+              transform: `scale(${1 / zoom}) translateX(${inside ? 'calc(-100% - 6px)' : '-50%'})`,
             }}
           >
             <span

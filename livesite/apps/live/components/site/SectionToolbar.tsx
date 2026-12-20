@@ -114,13 +114,13 @@ export function SectionToolbar({
   const variant = sectionVariant(section.variant);
   const count = openCount(threads.hosts.get(sectionId));
   const threadOpen = openThread?.sectionId === sectionId;
-  // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): an Editor's last button, a
-  // Participant's only one.
+  // Comments on a section (docs/specs/030-site/section-comments.md "On the canvas"): an Editor's last button, its
+  // count on the glyph; a Participant's only one, labelled, its count in the label.
   const comment = threads.canComment ? (
     <ToolButton
       label={count > 0 ? `Comment (${count})` : 'Comment'}
       description="Leave feedback on this section. Everyone on the site sees it here, and anyone you mention in their Inbox."
-      icon={<CommentGlyph count={count} />}
+      icon={<CommentGlyph count={canEdit ? count : 0} />}
       showLabel={!canEdit}
       pressed={threadOpen}
       onClick={() => (threadOpen ? threads.close() : threads.open(sectionId, { pageId, frame }))}
