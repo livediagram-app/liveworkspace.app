@@ -81,15 +81,32 @@ export function checkRoute(
 
 /** `text` as a route segment: lower case, accents dropped, words joined with single hyphens. */
 export function slugify(text: string): string {
-  return text
+  const slug = text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/g, '');
+    .replace(/[^a-z0-9]+/g, '-');
+  return trimEnd(trimEdges(slug, '-').slice(0, 40), '-');
+}
+
+/** `text` without `ch` at its start. A scan, not `/^-+/`: a run of the character costs one pass. */
+export function trimStart(text: string, ch: string): string {
+  let from = 0;
+  while (text[from] === ch) from++;
+  return text.slice(from);
+}
+
+/** `text` without `ch` at its end. A scan, not `/-+$/`, which retries the run from each of its characters. */
+export function trimEnd(text: string, ch: string): string {
+  let to = text.length;
+  while (to > 0 && text[to - 1] === ch) to--;
+  return text.slice(0, to);
+}
+
+/** `text` without `ch` at either end (`/a/b/` to `a/b` for a slash). */
+export function trimEdges(text: string, ch: string): string {
+  return trimEnd(trimStart(text, ch), ch);
 }
 
 /** A free route for a page titled `title`: `/our-story`, then `/our-story-2`, ... (`/page` for a title with no
@@ -148,6 +165,6 @@ export function tidyRoute(input: string): string {
   let r = input.trim().toLowerCase().replace(/\s+/g, '-');
   if (!r.startsWith('/')) r = `/${r}`;
   r = r.replace(/\/{2,}/g, '/');
-  if (r.length > 1) r = r.replace(/\/+$/, '');
+  if (r.length > 1) r = trimEnd(r, '/');
   return r;
 }
