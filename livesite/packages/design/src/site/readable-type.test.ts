@@ -19,7 +19,7 @@ const withType = (type: ThemeType): SiteTheme => ({ ...base, type });
 function typeProblems(theme: SiteTheme): string[] {
   const out: string[] = [];
   const { type } = theme;
-  if (!isBodyFont(type.body)) out.push(`body face ${type.body} is not a text face`);
+  if (!isBodyFont(type.body)) out.push(`body face ${String(type.body)} is not a text face`);
   const body = textStyleSpec(theme, 'body');
   if (Math.min(body.desktop, body.phone) < READABLE_TYPE.bodyMin) out.push(`body ${body.phone}px`);
   const [lo, hi] = READABLE_TYPE.bodyLine;
