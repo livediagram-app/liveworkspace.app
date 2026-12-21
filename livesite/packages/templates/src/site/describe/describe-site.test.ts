@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { SITE_TEMPLATES, extractContent, pageLink } from '../index';
 import { SITE_FOOTER, SITE_HEADER, type Site, type SiteNode } from '@livesite/design/site';
@@ -27,6 +28,23 @@ describe('Describe It: reading the reply', () => {
     const body = reply({ template: 'bakery', theme: 'soft', pages: [] });
     expect(parseDescribedSite('```json\n' + body + '\n```')?.template).toBe('bakery');
     expect(parseDescribedSite(`Here it is: ${body} Enjoy.`)?.theme).toBe('soft');
+  });
+
+  it('reads the first fenced block, with or without its json label', () => {
+    const body = reply({ template: 'bakery', theme: 'soft', pages: [] });
+    expect(parseDescribedSite('```JSON \t\n' + body + '```')?.template).toBe('bakery');
+    expect(parseDescribedSite('Here:\n```' + body + '```\nand ```{"x":1}```')?.template).toBe(
+      'bakery',
+    );
+    expect(parseDescribedSite('```json\n' + body)?.template).toBe('bakery');
+    expect(parseDescribedSite('```json```')).toBeNull();
+  });
+
+  it('stays linear on an unclosed fence of spaces', () => {
+    const replyText = '```' + '\t'.repeat(50_000);
+    let parsed: unknown;
+    expect(cpuMsOf(() => (parsed = parseDescribedSite(replyText)))).toBeLessThan(cpuBudgetMs(50));
+    expect(parsed).toBeNull();
   });
 
   it('refuses a reply with no known template, and drops an unknown theme and variant', () => {

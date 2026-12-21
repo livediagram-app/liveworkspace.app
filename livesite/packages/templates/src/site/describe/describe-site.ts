@@ -15,6 +15,7 @@ import {
   type TemplatePage,
   type TemplateSection,
 } from '../index';
+import { emailsIn, replaceEmails } from './emails';
 
 // Untrusted words made safe inside a fence: nothing in them can close it or open another.
 const fenced = (text: string): string =>
@@ -100,11 +101,23 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const str = (v: unknown, max = 400): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined;
 
+/** The first fenced block in a reply (after its opening ``` and an optional `json` and spaces, up to the next ```),
+ *  found with indexOf for the pair rather than an expression that retried each run of spaces. */
+function fencedBlock(reply: string): string | undefined {
+  const open = reply.indexOf('```');
+  if (open === -1) return undefined;
+  let from = open + 3;
+  if (reply.slice(from, from + 4).toLowerCase() === 'json') from += 4;
+  while (/\s/.test(reply[from] ?? '')) from++;
+  const close = reply.indexOf('```', from);
+  return close === -1 ? undefined : reply.slice(from, close);
+}
+
 /** The JSON object in a reply: the whole reply, a fenced block, or the outermost braces. */
 function jsonOf(reply: string): unknown {
   const tries = [
     reply,
-    /```(?:json)?\s*([\s\S]*?)```/i.exec(reply)?.[1],
+    fencedBlock(reply),
     reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1),
   ];
   for (const t of tries) {
@@ -286,18 +299,18 @@ export function mergeContent(base: SectionContent, words: SectionContent): Secti
 
 // --- The guard: nothing of the template's business is left --------------------------------------------------------
 
-const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const PHONE = /(?:\+\d{1,3}[\s-]?|\b0)\d[\d\s-]{7,13}\d\b/g;
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/g;
 const STREET =
   /^\d+[a-z]?\s+[A-Z][\w'’ .-]*\b(?:Street|Road|Lane|Yard|Way|Avenue|Place|Square|Row|Hill|Close|Court|Terrace|Quay|Wharf|Mews|Drive|Gardens|Parade|Walk)$/;
 const digitsIn = (s: string) => s.replace(/\D/g, '').length;
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/[.!?,:;]+$/g, '')
-    .trim();
+/** `s` without the sentence's punctuation at its end: a scan, not `/[.!?,:;]+$/`, which retried a run of it. */
+function withoutEndPunctuation(s: string): string {
+  let end = s.length;
+  while (end > 0 && '.!?,:;'.includes(s[end - 1]!)) end--;
+  return s.slice(0, end);
+}
+const norm = (s: string) => withoutEndPunctuation(s.toLowerCase().replace(/\s+/g, ' ')).trim();
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Every word a template shows, from its name to its last item. */
@@ -334,7 +347,7 @@ export type Contact = { email: string; phone: string; emails: string[]; phones: 
 
 /** The contact details the description gives, else the placeholders. */
 export function contactOf(description = ''): Contact {
-  const emails = (description.match(EMAIL) ?? []).map((e) => e.toLowerCase());
+  const emails = emailsIn(description).map((e) => e.toLowerCase());
   const phones = (description.match(PHONE) ?? []).filter((p) => digitsIn(p) >= 9);
   return {
     email: emails[0] ?? CONTACT_PLACEHOLDERS.email,
@@ -370,7 +383,7 @@ function scrubber(t: SiteTemplate, name: string, contact: Contact) {
     let out = s;
     for (const place of marks.places) out = out.split(place).join(CONTACT_PLACEHOLDERS.address);
     out = out.replace(nameRe, name);
-    out = out.replace(EMAIL, (e) => (contact.emails.includes(e.toLowerCase()) ? e : contact.email));
+    out = replaceEmails(out, (e) => (contact.emails.includes(e.toLowerCase()) ? e : contact.email));
     out = out.replace(PHONE, (p) =>
       digitsIn(p) < 9 || contact.phones.includes(p.replace(/\D/g, '')) ? p : contact.phone,
     );
