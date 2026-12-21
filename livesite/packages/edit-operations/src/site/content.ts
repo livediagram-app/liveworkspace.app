@@ -119,7 +119,8 @@ function list<T>(
   return v.map((x, i) => each(x, `${field}[${i}]`));
 }
 
-function itemOf(site: Site, v: unknown, field: string, added: Added): ItemContent {
+/** An agent's item (add_item's content) as the Section Library's. */
+export function itemOf(site: Site, v: unknown, field: string, added: Added): ItemContent {
   if (!isRecord(v))
     throw new SiteRefused(
       'invalid_change',

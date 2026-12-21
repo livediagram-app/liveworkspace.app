@@ -116,7 +116,7 @@ export const siteChange = defineVerb({
   id: 'site.change',
   summary: 'Change pages, sections, theme',
   description:
-    'One edit to a site: --changes a JSON list of up to 50 changes as change_site takes them (add_page, add_section, fill_section, set_node, theme, connect and the rest), or --preset to apply a Theme Studio preset. E.g. [{"op":"add_page","title":"Menu","sections":[{"variant":"hero.split"}]}]',
+    'One edit to a site: --changes a JSON list of up to 50 changes as change_site takes them (add_page, add_section, fill_section, add_item, move_item, set_node, theme, connect and the rest), or --preset to apply a Theme Studio preset. E.g. [{"op":"add_page","title":"Menu","sections":[{"variant":"hero.split"}]}]',
   behaviour: 'destructive',
   input: z.object({
     site: siteArg,

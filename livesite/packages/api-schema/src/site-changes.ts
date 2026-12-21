@@ -18,6 +18,10 @@ export const SITE_CHANGE_OPS = [
   'remove_section',
   'swap_section',
   'fill_section',
+  'add_item',
+  'duplicate_item',
+  'remove_item',
+  'move_item',
   'set_node',
   'reset_node',
   'theme',
@@ -31,6 +35,11 @@ export type SiteChangeOp = (typeof SITE_CHANGE_OPS)[number];
 export type SitePageRef = string | number;
 /** A section: its id, `header` or `footer`; `@new` the section this call added last. */
 export type SiteSectionRef = string;
+/** An item in a section's list (a plan, a question; section-library.md "Items"): its node id, the id of a node inside
+ *  it, its place among its group's (1 first), or `@new` the item this call added last. */
+export type SiteItemRef = string | number;
+/** Which of a section's lists: its items (the default), or a contact form's fields. */
+export type SiteItemGroupInput = 'items' | 'fields';
 /** Where a button or a link goes, as an agent names it. */
 export type SiteLinkInput =
   { page: SitePageRef } | { url: string } | { email: string } | { section: SiteSectionRef };
@@ -110,6 +119,23 @@ export type SiteChange =
   | { op: 'remove_section'; section: SiteSectionRef }
   | { op: 'swap_section'; section: SiteSectionRef; variant?: string }
   | { op: 'fill_section'; section: SiteSectionRef; content: SiteContentInput }
+  | {
+      op: 'add_item';
+      section: SiteSectionRef;
+      /** The new one goes after this item; absent, at the end. */
+      item?: SiteItemRef;
+      content?: SiteItemInput | { title?: string; meta?: string };
+      group?: SiteItemGroupInput;
+    }
+  | { op: 'duplicate_item'; section: SiteSectionRef; item: SiteItemRef; group?: SiteItemGroupInput }
+  | { op: 'remove_item'; section: SiteSectionRef; item: SiteItemRef; group?: SiteItemGroupInput }
+  | {
+      op: 'move_item';
+      section: SiteSectionRef;
+      item: SiteItemRef;
+      to: number;
+      group?: SiteItemGroupInput;
+    }
   | {
       op: 'set_node';
       section: SiteSectionRef;

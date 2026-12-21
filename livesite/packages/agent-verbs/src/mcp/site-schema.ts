@@ -45,6 +45,8 @@ const OPS_GUIDE =
   'duplicate_page {page}; remove_page {page}; add_section {variant, page?, content?, at?}; ' +
   'move_section {section, to, page?}; duplicate_section {section}; remove_section {section}; ' +
   'swap_section {section, variant?} (another layout of its kind; none: the next); fill_section {section, content}; ' +
+  'add_item {section, item? (after it), content?, group? (items|fields)}; duplicate_item, remove_item ' +
+  '{section, item}; move_item {section, item, to} (item: an Item node’s id or its place); ' +
   'set_node {section, node, props, at?: desktop|tablet|phone}; reset_node {section, node, at: tablet|phone, keys}; ' +
   `theme {preset? (${THEME_PRESETS.map((p) => p.id).join(', ')}), heading? (font id), body? (${BODY_FONTS.map((f) => f.id).join(', ')}), headingWeight?, capitals?, ` +
   `scale? (${SCALE_MIN}-${SCALE_MAX}), baseSize? (${BASE_SIZE_MIN}-${BASE_SIZE_MAX}), palette? {${PALETTE_ROLES.join(', ')}: hex}, locks?, ` +

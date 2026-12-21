@@ -8,7 +8,9 @@
 // publish_site, the site view and create_design's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
 // folding change_site's per-op fields into one line on its op rather than a field each. Lowered to 91,000 when a
 // site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_design and delete_design their tabId,
-// 90,468 after.
+// 90,468 after. Raised to 91,200 for change_site's item changes (add_item, duplicate_item, remove_item and move_item:
+// a section's plans, questions and the rest as lists; docs/specs/030-site/section-library.md "Items"), 91,119 after
+// saying their fields in one short clause.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -19,7 +21,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 91_000;
+export const TOOL_LIST_BUDGET_BYTES = 91_200;
 const SCHEMA_RESOURCE = 'livesite://schema/elements';
 
 type Listed = {

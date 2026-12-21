@@ -11,11 +11,20 @@ import {
   type SitePage,
   type SiteSection,
 } from '@livesite/design/site';
-import type { SitePageRef } from '@livesite/api-schema';
+import type { SiteItemGroupInput, SiteItemRef, SitePageRef } from '@livesite/api-schema';
+import {
+  ITEM_GROUPS,
+  groupItems,
+  itemLabel,
+  itemNoun,
+  itemOfNode,
+  sectionItemGroups,
+  type ItemGroup,
+} from '@livesite/templates/site';
 import { SiteRefused } from './refused';
 
-/** What `@new` names: the page and the section this call added last. */
-export type Added = { page: string | null; section: string | null };
+/** What `@new` names: the page, the section and the item this call added last. */
+export type Added = { page: string | null; section: string | null; item?: string | null };
 
 export const NEW_REF = '@new';
 
@@ -90,4 +99,85 @@ export function nodeOf(site: Site, section: SiteSection, id: string | undefined)
       `No node "${id ?? ''}" in section ${section.id}. Read it with the site view's ref "${section.id}" for its node ids.`,
     );
   return hit;
+}
+
+/** Which of a section's lists a change names: `items` (the default) or `fields`. */
+export function groupOf(v: SiteItemGroupInput | undefined): ItemGroup | undefined {
+  if (v === undefined) return undefined;
+  if (!(ITEM_GROUPS as readonly unknown[]).includes(v))
+    throw new SiteRefused(
+      'invalid_change',
+      'group is items (the default) or fields (a form’s fields).',
+    );
+  return v;
+}
+
+export type ItemAt = { group: ItemGroup; id: string; index: number; count: number };
+
+/** An item in a section's list, by its node id, a node inside it, its place (1 first) or `@new`. */
+export function itemRefOf(
+  site: Site,
+  section: SiteSection,
+  ref: SiteItemRef | undefined,
+  group: ItemGroup | undefined,
+  added: Added,
+): ItemAt {
+  const groups = sectionItemGroups(site, section);
+  if (!groups.length)
+    throw new SiteRefused(
+      'not_allowed',
+      `Section ${section.id} (${section.variant ?? section.kind}) has no items to change.`,
+    );
+  const root = sectionRoot(site, section);
+  const wanted = group ?? 'items';
+  const list = groups.find((g) => g.group === wanted);
+  const listing = () =>
+    groups
+      .map(
+        (g) =>
+          `${g.group}: ${g.ids
+            .slice(0, 12)
+            .map((id, i) => `${i + 1} ${id}${g.labels[i] ? ` "${g.labels[i]}"` : ''}`)
+            .join(', ')}`,
+      )
+      .join('; ');
+  if (ref === undefined || ref === '')
+    throw new SiteRefused(
+      'invalid_change',
+      `Name the item: its node id or its place. ${listing()}.`,
+    );
+  const text = String(ref).trim();
+  if (text === NEW_REF) {
+    if (!added.item) throw new SiteRefused('node_unknown', 'No item was added before this change.');
+  }
+  const id = text === NEW_REF ? added.item! : text;
+  if (/^\d+$/.test(id)) {
+    if (!list)
+      throw new SiteRefused('not_allowed', `Section ${section.id} has no ${wanted}. ${listing()}.`);
+    const index = Number(id) - 1;
+    if (index < 0 || index >= list.ids.length)
+      throw new SiteRefused(
+        'node_unknown',
+        `Section ${section.id} has ${list.ids.length} ${itemNoun(section.kind, wanted)[1]}: ${listing()}.`,
+      );
+    return { group: wanted, id: list.ids[index]!, index, count: list.ids.length };
+  }
+  const hit = itemOfNode(root, id);
+  if (!hit || (group && hit.group !== group))
+    throw new SiteRefused(
+      'node_unknown',
+      `No item "${text}" in section ${section.id}. ${listing()}.`,
+    );
+  return { ...hit, count: groupItems(root, hit.group).length };
+}
+
+/** An item's words for a line: its noun and name. */
+export function itemWords(
+  section: SiteSection,
+  item: SiteNode | undefined,
+  group: ItemGroup,
+): string {
+  const noun = itemNoun(section.kind, group)[0];
+  const label = item ? itemLabel(item) : '';
+  return label ? `${noun} "${label}"` : noun;
 }

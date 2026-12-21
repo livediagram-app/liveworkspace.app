@@ -28,7 +28,6 @@ function refusal(change: Record<string, unknown>, from: SiteTheme = theme) {
 
 describe('typography', () => {
   const face = SITE_FONTS[0]!;
-  const other = SITE_FONTS.find((f) => f.id !== face.id)!;
 
   it('sets the heading face, keeping its weight where the face has it and the last weight where not', () => {
     const kept = after(

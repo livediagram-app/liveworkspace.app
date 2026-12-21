@@ -8829,6 +8829,125 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteItemInput"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "meta": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "group": {
+            "$ref": "#/components/schemas/SiteItemGroupInput"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SiteItemRef",
+            "description": "The new one goes after this item; absent, at the end."
+          },
+          "op": {
+            "const": "add_item",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/SiteItemGroupInput"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SiteItemRef"
+          },
+          "op": {
+            "const": "duplicate_item",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "item"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/SiteItemGroupInput"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SiteItemRef"
+          },
+          "op": {
+            "const": "remove_item",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "item"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/SiteItemGroupInput"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SiteItemRef"
+          },
+          "op": {
+            "const": "move_item",
+            "type": "string"
+          },
+          "section": {
+            "$ref": "#/components/schemas/SiteSectionRef"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "op",
+          "section",
+          "item",
+          "to"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
           "at": {
             "$ref": "#/components/schemas/SiteBreakpointInput"
           },
@@ -9161,6 +9280,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "type": "object"
   },
+  "SiteItemGroupInput": {
+    "description": "Which of a section's lists: its items (the default), or a contact form's fields.",
+    "enum": [
+      "items",
+      "fields"
+    ],
+    "type": "string"
+  },
   "SiteItemInput": {
     "additionalProperties": false,
     "properties": {
@@ -9190,6 +9317,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       }
     },
     "type": "object"
+  },
+  "SiteItemRef": {
+    "description": "An item in a section's list (a plan, a question; section-library.md \"Items\"): its node id, the id of a node inside it, its place among its group's (1 first), or `@new` the item this call added last.",
+    "type": [
+      "string",
+      "number"
+    ]
   },
   "SiteLink": {
     "anyOf": [
