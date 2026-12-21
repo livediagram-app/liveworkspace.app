@@ -168,22 +168,30 @@ export function StartSiteDialog() {
         art={startSiteHeroArt}
         titleId={TITLE_ID}
         title="Start a Site"
-        subtitle="Begin from a whole site or from nothing. Every start works at phone, tablet and desktop."
+        // A phone's header has room for one line, so it keeps the first sentence whole rather than cutting the second.
+        subtitle={
+          phone
+            ? 'Begin from a whole site or from nothing.'
+            : 'Begin from a whole site or from nothing. Every start works at phone, tablet and desktop.'
+        }
         help={<HelpArticleLink article="templates" variant="header" />}
         onClose={close}
         underHandle={phone}
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6" data-start-site="">
+        {/* On a phone the four ways are a 2 by 2 grid of names, the chosen way's line under it (explained at the
+            moment of choice), so the templates start on the first screen rather than under four tall cards. */}
         <div
           role="group"
           aria-label="Ways to Start a Site"
-          className={`grid gap-3 ${phone ? 'grid-cols-1' : 'grid-cols-2'}`}
+          className={`grid grid-cols-2 ${phone ? 'gap-2' : 'gap-3'}`}
         >
           <WayCard
             on={way === 'template'}
             icon={<TemplateIcon />}
             title="From a Template"
-            line={`${SITE_TEMPLATES.length} whole sites, each with its own pages, words and look.`}
+            compact={phone}
+            line={wayLine('template', SITE_TEMPLATES.length)}
             onPick={() => setWay('template')}
           />
           {send ? (
@@ -191,7 +199,8 @@ export function StartSiteDialog() {
               on={way === 'describe'}
               icon={<SparklesIcon />}
               title="Describe It"
-              line="Say what the site is for, and AI writes a first version to change."
+              compact={phone}
+              line={wayLine('describe', SITE_TEMPLATES.length)}
               onPick={() => setWay('describe')}
             />
           ) : null}
@@ -199,7 +208,8 @@ export function StartSiteDialog() {
             on={way === 'wireframe'}
             icon={<BrandMark app="livedesign" className="size-5" />}
             title="From a livedesign Wireframe"
-            line="Turn one of your wireframe pages into a first home page."
+            compact={phone}
+            line={wayLine('wireframe', SITE_TEMPLATES.length)}
             onPick={() => {
               setWay('wireframe');
               setError(null);
@@ -209,11 +219,18 @@ export function StartSiteDialog() {
             on={way === 'blank'}
             icon={<PlusIcon />}
             title="Blank Site"
-            line="One empty page, a header and a footer, in the default theme."
+            compact={phone}
+            line={wayLine('blank', SITE_TEMPLATES.length)}
             dashed
             onPick={() => setWay('blank')}
           />
         </div>
+
+        {phone ? (
+          <p data-way-line="" className="mt-2.5 px-1 text-sm text-slate-600 dark:text-slate-300">
+            {wayLine(way, SITE_TEMPLATES.length)}
+          </p>
+        ) : null}
 
         {way === 'template' ? (
           <section aria-labelledby="start-site-templates" className="mt-6">
@@ -322,12 +339,22 @@ export function StartSiteDialog() {
   );
 }
 
+/** Each way's one line: under its name on a computer, under the grid for the chosen way on a phone. */
+function wayLine(way: string, templates: number): string {
+  if (way === 'describe')
+    return 'Say what the site is for, and AI writes a first version to change.';
+  if (way === 'wireframe') return 'Turn one of your wireframe pages into a first home page.';
+  if (way === 'blank') return 'One empty page, a header and a footer, in the default theme.';
+  return `${templates} whole sites, each with its own pages, words and look.`;
+}
+
 function WayCard({
   on,
   icon,
   title,
   line,
   dashed,
+  compact = false,
   onPick,
 }: {
   on: boolean;
@@ -335,6 +362,8 @@ function WayCard({
   title: string;
   line: string;
   dashed?: boolean;
+  // A phone's: the name alone, its glyph over it; the line stays its accessible description.
+  compact?: boolean;
   onPick: () => void;
 }) {
   return (
@@ -342,15 +371,21 @@ function WayCard({
       type="button"
       aria-pressed={on}
       onClick={onPick}
-      className={`${CARD} ${on ? CARD_ON : CARD_OFF} ${dashed && !on ? 'border-dashed' : ''}`}
+      className={`${CARD} ${compact ? 'min-h-[5.5rem] !p-3' : ''} ${on ? CARD_ON : CARD_OFF} ${dashed && !on ? 'border-dashed' : ''}`}
     >
-      <span className="flex items-center gap-2.5 text-brand-700 dark:text-brand-400">
+      <span
+        className={`flex text-brand-700 dark:text-brand-400 ${compact ? 'flex-col items-start gap-2' : 'items-center gap-2.5'}`}
+      >
         {icon}
-        <span className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+        <span
+          className={`font-semibold text-slate-900 dark:text-slate-100 ${compact ? 'text-sm leading-snug' : 'text-[15px]'}`}
+        >
           {title}
         </span>
       </span>
-      <span className="text-sm text-slate-600 dark:text-slate-300">{line}</span>
+      <span className={compact ? 'sr-only' : 'text-sm text-slate-600 dark:text-slate-300'}>
+        {line}
+      </span>
     </button>
   );
 }

@@ -71,7 +71,9 @@ export function DescribeNewOne({
         htmlFor="site-library-describe"
         className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400"
       >
-        Describe a New One
+        {/* The flyout's header already names Describe a New One: the field asks its own question rather than
+            repeating the title over it. */}
+        What Should the Section Hold?
       </label>
       <div className="flex gap-2">
         <input

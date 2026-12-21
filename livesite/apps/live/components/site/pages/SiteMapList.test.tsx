@@ -92,15 +92,16 @@ describe('the site map', () => {
     expect(a.rename).toHaveBeenCalledWith('services', 'What We Do');
   });
 
-  it("opens More with the page's verbs, Home's own greyed where they cannot apply", () => {
+  it("opens More with the page's verbs, leaving out those that cannot apply to Home where it stands", () => {
     const a = actions();
     render(<SiteMapList site={site} canEdit actions={a} commit={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'More for Home' }));
     const menu = screen.getByRole('menu');
     for (const name of ['Page Settings', 'Rename', 'Duplicate', 'Hide from Navigation', 'Delete'])
       expect(within(menu).getByText(name)).toBeTruthy();
-    fireEvent.click(within(menu).getByText('Add Page Inside'));
-    expect(siteEditorState().addingPage).toBeNull();
+    // Home has no page inside, is Home already, and is first with nothing above it or around it.
+    for (const name of ['Add Page Inside', 'Set as Home Page', 'Move Up', 'Move Out'])
+      expect(within(menu).queryByText(name)).toBeNull();
   });
 
   it("opens a page's settings in a popover at its More button, never in the list, and Escape closes it", () => {

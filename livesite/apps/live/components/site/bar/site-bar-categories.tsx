@@ -116,7 +116,7 @@ export function siteBarCategories({
     };
   };
   const kinds = SITE_GALLERIES.map((g) => asCategory(g));
-  const moreOnly: SiteBarCategory[] = [asCategory(CONNECTED_GALLERY, 'Connected')];
+  const moreOnly: SiteBarCategory[] = [asCategory(CONNECTED_GALLERY, 'From Your Work')];
   const components = site.components ?? [];
   if (components.length > 0) {
     // The saved components by their kind, in the library's order.

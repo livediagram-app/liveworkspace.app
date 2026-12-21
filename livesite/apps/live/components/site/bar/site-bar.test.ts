@@ -213,7 +213,7 @@ describe('siteBarCategories', () => {
       gallery,
     });
     expect(moreOnly.map((c) => c.id)).toEqual(['connected', SAVED_CATEGORY, DESCRIBE_CATEGORY]);
-    expect(moreOnly[0]!.section).toBe('Connected');
+    expect(moreOnly[0]!.section).toBe('From Your Work');
     const saved = moreOnly.find((c) => c.id === SAVED_CATEGORY)!;
     expect(saved.count).toBe(1);
     expect(saved.section).toBe('Yours');

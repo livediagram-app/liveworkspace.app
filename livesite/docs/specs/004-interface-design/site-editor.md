@@ -108,6 +108,11 @@ A tab with no site yet shows **Start a Site** (an Editor's) in place of the tool
 wireframe page with livedesign's palette (shapes, arrows, stickers, charts), which a website builder has no use for, so
 Cancel never leaves a tab there. One Undo takes the Blank Site back off, and Start a Site shows again.
 
+Its four ways (From a Template, Describe It, From a livedesign Wireframe, Blank Site) are a 2 by 2 grid of cards. On a
+computer each card holds its glyph, its name and its line; on a phone each holds its glyph over its name, and the chosen
+way's line sits once under the grid (the line stays each card's accessible description), so the templates begin on the
+first screen. The phone's header keeps its first sentence whole ("Begin from a whole site or from nothing.").
+
 ### The category bar
 
 livediagram's category bar (`CategoryBarButtons`, `CategoryBarFlyout` and `CategoryBarMore` in
@@ -127,7 +132,8 @@ added ([The Section Library](../030-site/section-library.md)).
   | Footers    | Footer                                   |
 
 - **More** (named "More Categories" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
-  same gallery), then **Saved** with its count when the site has saved components.
+  same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
+  with its count under **Yours** when the site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
   the light dark mode in the palette"): its own button, a wand, closes the bar immediately left of Preview Dark,
   its glyph alone at every width and the size of Preview Dark (Thomas, 2026-12-20: "remove the label from describe"),
@@ -210,7 +216,9 @@ Pages button.
   (Alt+Right, Alt+Left), **Delete Page** (Delete; one undo step, the toast's **Undo** brings it back with its
   sections). Moving a page into another, or out, changes its address and its children's with it, so the site map
   stays true (`reparentPage`); a move that would pass three levels or clash with another address is refused with
-  the reason.
+  the reason. A verb that can never apply to the page where it stands is left out of its menu, not greyed: Home has no
+  Add Page Inside or Set as Home Page, the first page no Move Up, a top-level page no Move Out. A verb held back by a
+  limit (the site's page limit, its last page's Delete) stays, greyed, with why.
 - **Drag**: rows reorder by drag as every editor's lists do (`useRowReorderDrag`): a mouse or pen drags a row by its
   head, a finger by its grip, a caret shows where it lands, the row dims while it moves, and the move commits on
   release as one undo step. Dropped on the middle of another row, the page moves inside it (the row lights to say

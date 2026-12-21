@@ -631,6 +631,10 @@ function PageMenu({
     onClick: () => void;
     disabled?: boolean;
     why?: string;
+    // A verb that can never apply to this page where it stands (Home's Set as Home Page, the first page's Move Up):
+    // left out rather than greyed (Progressive Disclosure, "hide what has nothing to act on"). A verb that waits on a
+    // limit (the site's page limit, its last page) stays, greyed, with why.
+    hidden?: boolean;
   }[][] = [
     [
       {
@@ -642,7 +646,8 @@ function PageMenu({
       {
         label: 'Add Page Inside',
         icon: M('inside'),
-        disabled: full || home || isCollectionRoute(page.route),
+        hidden: home || isCollectionRoute(page.route),
+        disabled: full,
         onClick: run(() => setSiteEditor({ addingPage: { parentId: page.id } })),
       },
     ],
@@ -650,7 +655,7 @@ function PageMenu({
       {
         label: 'Set as Home Page',
         icon: M('home'),
-        disabled: home,
+        hidden: home,
         onClick: run(() => actions.setHome(page.id)),
       },
       {
@@ -662,7 +667,7 @@ function PageMenu({
       {
         label: page.nav === false ? 'Show in Navigation' : 'Hide from Navigation',
         icon: M(page.nav === false ? 'eye' : 'eyeOff'),
-        disabled: isCollectionRoute(page.route),
+        hidden: isCollectionRoute(page.route),
         onClick: run(() => actions.toggleNav(page.id)),
       },
     ],
@@ -670,25 +675,25 @@ function PageMenu({
       {
         label: 'Move Up',
         icon: M('up'),
-        disabled: !canMoveAmongSiblings(site.pages, page.id, -1),
+        hidden: !canMoveAmongSiblings(site.pages, page.id, -1),
         onClick: run(() => actions.move(page.id, -1)),
       },
       {
         label: 'Move Down',
         icon: M('down'),
-        disabled: !canMoveAmongSiblings(site.pages, page.id, 1),
+        hidden: !canMoveAmongSiblings(site.pages, page.id, 1),
         onClick: run(() => actions.move(page.id, 1)),
       },
       {
         label: above ? `Move Into ${above.title}` : 'Move Into Page Above',
         icon: M('indent'),
-        disabled: !above,
+        hidden: !above,
         onClick: run(() => actions.indent(page.id)),
       },
       {
         label: 'Move Out',
         icon: M('outdent'),
-        disabled: !parent,
+        hidden: !parent,
         onClick: run(() => actions.outdent(page.id)),
       },
     ],
@@ -702,10 +707,13 @@ function PageMenu({
       },
     ],
   ];
+  const shown = groups
+    .map((group) => group.filter((item) => !item.hidden))
+    .filter((group) => group.length > 0);
   return (
     <PortalMenu anchor={anchor} onClose={onClose} landmark="Page menu">
       <MenuHeader title={page.title || 'Untitled Page'} />
-      {groups.map((group, g) => (
+      {shown.map((group, g) => (
         <Fragment key={g}>
           {g > 0 ? <ContextMenuDivider /> : null}
           {group.map((item) => (

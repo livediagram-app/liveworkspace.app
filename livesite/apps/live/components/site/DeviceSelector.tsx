@@ -108,7 +108,7 @@ export function DeviceSelector({ compact }: { compact: boolean }) {
 }
 
 const SEGMENT =
-  'touch-target-y flex h-7 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium outline-none transition-[background-color,color,box-shadow] duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
+  'touch-target-y flex h-7 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium outline-none transition-[background-color,color,box-shadow] duration-micro focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
 
 /** Portrait and Landscape: a segmented pair; a device that does not turn has it disabled, with its reason. */
 function Orientation({ turns }: { turns: boolean }) {
