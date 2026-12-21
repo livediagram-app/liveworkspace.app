@@ -1,6 +1,7 @@
 // A site's HTML (docs/specs/030-site/site-model.md "Rendering"): each section's tree as semantic markup, every node
 // tagged with its id (`data-node`) and every section with its own (`data-section`), so the editor can select what was
 // pressed. No script; links and pictures are checked before they are written.
+import { addressSpans } from './addresses';
 import { docsBase, isConnected, postsBase } from './connected';
 import { connectedHtml, noticeHtml, type ConnectedState } from './connected-html';
 import { artSvg, iconSvg } from './render-art';
@@ -36,19 +37,18 @@ export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 
 // An email address or a web address in words (hello@fieldwork.studio, www.fieldwork.studio/journal): one long "word"
 // a narrow column would otherwise break between any two letters, or hyphenate. It may break only after its @ or a
-// slash, or before a dot (render-css.ts `.ls-addr`). A full stop or a comma after it is the sentence's, not the address's.
-const ADDRESS = /[^\s@]+@[^\s@]+\.[^\s@]*[^\s@.,;:!?)]|\b(?:https?:\/\/|www\.)\S*[^\s.,;:!?)]/g;
+// slash, or before a dot (render-css.ts `.ls-addr`). A full stop or a comma after it is the sentence's, not the
+// address's. addresses.ts finds them in one pass.
 
 /** Words as HTML, each address in them breakable only at its @, a slash or a dot. */
 export function wordsHtml(text: string): string {
   let out = '';
   let at = 0;
-  for (const m of text.matchAll(ADDRESS)) {
-    const start = m.index ?? 0;
+  for (const [start, end] of addressSpans(text)) {
     out += escapeHtml(text.slice(at, start));
-    const parts = m[0].split(/(?<=[@/])|(?=\.)/);
+    const parts = text.slice(start, end).split(/(?<=[@/])|(?=\.)/);
     out += `<span class="ls-addr">${parts.map(escapeHtml).join('<wbr>')}</span>`;
-    at = start + m[0].length;
+    at = end;
   }
   return out + escapeHtml(text.slice(at));
 }
