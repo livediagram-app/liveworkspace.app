@@ -87,6 +87,51 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
   or the editor's floating chrome, and stays on screen. Only when every place covers something does it take the one
   covering least (`placeSectionToolbar`).
 
+## Items in a section
+
+Every repeating group a layout has is a list a person changes by hand, as in Framer's stacks and Squarespace's list
+sections (Thomas, 2026-12-20: every layout "customisable, unique, top quality"): a section's **Items** (features,
+projects, pictures, quotes, people, plans, questions, contact details, logos, figures, footer columns), a contact
+form's **Fields**, and the header's **Links** (its navigation). Each can be added, duplicated, removed and reordered.
+What an item is, each layout's limits and what a new one holds are the Section Library's
+([Items](../030-site/section-library.md#items)); the editor's side is here.
+
+- **On the canvas**: pressing anything inside an item (its title, its picture, its card) marks the item as well as
+  the part: the item has a quiet dashed outline, and a small **item toolbar** sits just above its top-left corner
+  (inside its top when there is no room above), drawn at screen size whatever the zoom: a **grip** (drag it onto
+  another item's place; a caret shows where it lands, and the move commits on release), the item's name and place
+  ("Plan 2 of 3"; pressing it selects the item itself), then **Move Earlier**, **Move Later**, **Duplicate** and,
+  after a hairline, **Remove** (not red). The arrows point the way the items run: left and right in a row or grid,
+  up and down in a column.
+- **+ handles**: two small round **+** buttons on the item's edges in the way the items run (the middles of its left
+  and right edges in a row or grid; its top and bottom edges, near its right, in a column) add a new item **before**
+  or **after** it, with its sibling's structure and placeholder words. The new item is selected.
+- **Limits**: at a layout's most, the + handles go and Duplicate and Add are greyed with why ("Cards shows 4 plans
+  at most"); at its fewest, Remove is greyed with why. The section toolbar steps aside: it never covers the item
+  toolbar or the item.
+- **Right panel**: the Design panel of a section, or of an item or any part of one, has an **Items** group named for
+  what they are (Plans, Questions, Fields, Links) after Look, its count and the layout's most in its label row
+  ("3 of 4"). One row per item: a grip, the item's name (its title, else its words, else "Plan 2"), and a More
+  button with Move Earlier, Move Later, Duplicate and Remove. Pressing a row selects that item on the canvas; the
+  selected one is marked. Rows drag to reorder (a mouse drags the row, a finger its grip) with the Pages sidebar's
+  caret, and Alt+Up and Alt+Down move a focused row. **Add Plan** sits under the rows. Rows slide in and out as they
+  come and go ([motion](motion.md) "Rows that come and go"). A contact section with a form lists its Fields as a
+  second group.
+- **The header's Links** are its navigation: the pages it shows, in the site's page order. Their rows reorder those
+  pages (the order the Pages sidebar shows too), More holds Move Earlier, Move Later and **Hide from Navigation**,
+  and **Add Link** opens a menu of the pages the navigation leaves out (each Shows in Navigation) and **New Page**.
+- **Every change is one commit**: one undo step, saved and sent to everyone in the room as every edit is, through
+  the same pure edits agents use (`@livesite/templates/site` `section-items.ts`). Remove's toast names the item and
+  offers Undo ("“Complete” removed").
+- **Keys**: with an item or a part of one selected, **Alt+Up** or **Alt+Left** moves the item earlier and
+  **Alt+Down** or **Alt+Right** later, **Mod+D** duplicates it, and with the item itself selected **Delete** removes
+  it. Escape steps from a part to its item, then to the section.
+- **Phone**: the item toolbar and the + handles show on the phone frame and on a phone, their buttons finger-sized;
+  the Design sheet carries the same Items group.
+- **Connected sections** have no Items group: their items are their source's
+  ([Connected content](../050-connected-content/connected-content.md)).
+- A Participant and a Viewer see neither the item toolbar nor the + handles, nor the Items group.
+
 ## The chrome
 
 One page preview in the middle, a **Pages sidebar** down the left and the **right panel** down the right, a matching
@@ -352,9 +397,11 @@ multiple tabs"). The storage keeps the platform's shape (an item holds tabs), bu
 ## Keyboard
 
 **1**, **2** and **3** show Desktop 1440, iPad Pro 11" and iPhone 17, unless the device shown is already in that
-breakpoint (anyone, any role; [Device preview](device-preview.md)). Escape steps out (words, then a node to its
-section, then nothing; it also ends Compare and closes Style). Enter types into the
-selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. Shift+S
+breakpoint (anyone, any role; [Device preview](device-preview.md)). Escape steps out (words, then a part of an item
+to its item, then a node to its section, then nothing; it also ends Compare and closes Style). Enter types into the
+selected words. Delete removes the selected section. Alt+Up and Alt+Down move it. Mod+D duplicates it. With an
+item or a part of one selected these act on the item instead ([Items in a section](#items-in-a-section)): Alt and an
+arrow moves it, Mod+D duplicates it, and Delete removes it when the item itself is selected. Shift+S
 shuffles the look. **C** opens the selected section's comment thread, or with nothing selected starts comment mode
 (the next press on a section opens its thread; Escape leaves it), for an Editor and a Participant
 ([Comments on a section](../030-site/section-comments.md#on-the-canvas)). None act while typing in a field, nor on a
