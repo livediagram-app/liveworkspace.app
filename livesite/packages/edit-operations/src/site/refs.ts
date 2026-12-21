@@ -171,13 +171,14 @@ export function itemRefOf(
   return { ...hit, count: groupItems(root, hit.group).length };
 }
 
+/** A count and its noun, "1 plan" or "4 plans". */
+export function counted(n: number, [one, many]: [string, string]): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 /** An item's words for a line: its noun and name. */
-export function itemWords(
-  section: SiteSection,
-  item: SiteNode | undefined,
-  group: ItemGroup,
-): string {
+export function itemWords(section: SiteSection, item: SiteNode, group: ItemGroup): string {
   const noun = itemNoun(section.kind, group)[0];
-  const label = item ? itemLabel(item) : '';
+  const label = itemLabel(item);
   return label ? `${noun} "${label}"` : noun;
 }

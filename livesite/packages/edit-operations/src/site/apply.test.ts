@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tab } from '@livesite/design';
 import {
   SITE_HEADER,
+  SITE_LIMITS,
   findNode,
   resolveProps,
   sectionsOf,
@@ -422,5 +423,223 @@ describe('the batch', () => {
     });
     const site = bakery().site;
     expect(sitePageLines(site)[0]).toMatchObject({ place: 1, route: '/', home: true });
+  });
+});
+
+describe('items: what each refusal and line says', () => {
+  const pricing = () =>
+    run([
+      { op: 'start', blank: true, name: 'Fieldwork' },
+      { op: 'add_section', page: 1, variant: 'pricing.cards' },
+    ]).site;
+  const sectionOfKind = (site: Site, kind: string) => site.sections.find((s) => s.kind === kind)!;
+  /** The site with one section changed. */
+  const edit = (site: Site, id: string, f: (s: Site['sections'][number]) => void): Site => {
+    const next = structuredClone(site);
+    f(next.sections.find((s) => s.id === id)!);
+    return next;
+  };
+  const noVariant = (site: Site, id: string) =>
+    edit(site, id, (s) => {
+      delete s.variant;
+    });
+  const refusal = (site: Site, changes: unknown[]) => {
+    const out = applySiteChanges(withSite(site), changes as SiteChange[], { links });
+    if (!('refusal' in out)) throw new Error(`not refused: ${out.lines.join(' | ')}`);
+    return out.refusal;
+  };
+  /** The section's items with no words at all. */
+  const wordless = (site: Site, id: string) =>
+    edit(site, id, (s) => {
+      for (const n of walkNodes(s.root)) {
+        if (n.props.text !== undefined) n.props.text = '';
+        if (n.props.alt !== undefined) n.props.alt = '';
+      }
+    });
+  /** The section with its tree padded to the most nodes a section holds. */
+  const full = (site: Site, id: string) =>
+    edit(site, id, (s) => {
+      s.root.children = [
+        ...(s.root.children ?? []),
+        ...Array.from({ length: SITE_LIMITS.nodes }, (_, i) => ({
+          id: `pad${i}`,
+          type: 'text' as const,
+          props: { text: 'x' },
+        })),
+      ];
+    });
+  const contact = () =>
+    run([
+      { op: 'start', blank: true },
+      { op: 'add_section', page: 1, variant: 'contact.form' },
+    ]).site;
+
+  it('names the kind when a section has no layout, and counts its most and fewest', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    const bare = noVariant(site, id);
+    const over = refusal(bare, [
+      { op: 'add_item', section: id },
+      { op: 'add_item', section: id },
+    ]);
+    expect(over).toMatchObject({ code: 'limit', change: 1 });
+    expect(over.message).toMatch(/^pricing shows 4 plans at most; it has 4\./);
+    expect(
+      refusal(bare, [
+        { op: 'add_item', section: id },
+        { op: 'duplicate_item', section: id, item: 1 },
+      ]).message,
+    ).toBe('pricing shows 4 plans at most; it has 4.');
+    const few = refusal(noVariant(wordless(site, id), id), [
+      { op: 'remove_item', section: id, item: 1 },
+      { op: 'remove_item', section: id, item: 1 },
+      { op: 'remove_item', section: id, item: 1 },
+    ]);
+    expect(few.message).toBe('pricing keeps 1 plan at least.');
+  });
+
+  it('says one when a layout shows one, on add and on duplicate', () => {
+    const site = run([
+      { op: 'start', blank: true },
+      { op: 'add_section', page: 1, variant: 'testimonials.single' },
+    ]).site;
+    const id = sectionOfKind(site, 'testimonials').id;
+    expect(refusal(site, [{ op: 'add_item', section: id }]).message).toMatch(
+      /^testimonials\.single shows 1 quote at most; it has 1\./,
+    );
+    expect(refusal(site, [{ op: 'duplicate_item', section: id, item: 1 }]).message).toBe(
+      'testimonials.single shows 1 quote at most; it has 1.',
+    );
+  });
+
+  it('refuses a duplicate past the layout’s most', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    const out = refusal(site, [
+      { op: 'add_item', section: id },
+      { op: 'duplicate_item', section: id, item: 2 },
+    ]);
+    expect(out).toMatchObject({ code: 'limit', change: 1 });
+    expect(out.message).toBe('pricing.cards shows 4 plans at most; it has 4.');
+  });
+
+  it('refuses an add or a duplicate that would pass the nodes a section holds', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    const packed = full(site, id);
+    expect(refusal(packed, [{ op: 'add_item', section: id }])).toMatchObject({
+      code: 'limit',
+      message: `Section ${id} has no room for another plan.`,
+    });
+    expect(refusal(packed, [{ op: 'duplicate_item', section: id, item: 1 }])).toMatchObject({
+      code: 'limit',
+      message: `Section ${id} has no room for another plan.`,
+    });
+    const form = contact();
+    const formId = sectionOfKind(form, 'contact').id;
+    expect(
+      refusal(full(form, formId), [{ op: 'add_item', section: formId, group: 'fields' }]),
+    ).toMatchObject({ code: 'limit', message: `Section ${formId} has no room for another field.` });
+  });
+
+  it('names the kind of a section with no items and no layout', () => {
+    const site = run([
+      { op: 'start', blank: true },
+      { op: 'add_section', page: 1, variant: 'hero.split' },
+    ]).site;
+    const id = sectionOfKind(site, 'hero').id;
+    for (const op of ['add_item', 'remove_item', 'move_item', 'duplicate_item']) {
+      const change = { op, section: id, item: 1, to: 1 };
+      expect(refusal(site, [change]).message).toMatch(/\(hero\.split\)/);
+      expect(refusal(noVariant(site, id), [change]).message).toMatch(/\(hero\)/);
+    }
+    // An add that names no item reaches the section's own refusal.
+    expect(refusal(site, [{ op: 'add_item', section: id }]).message).toMatch(/\(hero\.split\)/);
+    expect(refusal(noVariant(site, id), [{ op: 'add_item', section: id }]).message).toMatch(
+      /\(hero\) has no items to add to/,
+    );
+  });
+
+  it('refuses a group that is neither items nor fields', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    expect(refusal(site, [{ op: 'add_item', section: id, group: 'rows' }])).toMatchObject({
+      code: 'invalid_change',
+      message: expect.stringMatching(/^group is items/),
+    });
+  });
+
+  it('refuses a field’s content that is not a label and a kind', () => {
+    const site = contact();
+    const id = sectionOfKind(site, 'contact').id;
+    const add = (content: unknown) =>
+      refusal(site, [{ op: 'add_item', section: id, group: 'fields', content }]);
+    expect(add('Budget').message).toBe('A field’s content is { title, meta }.');
+    expect(add({ title: '  ' }).message).toMatch(/^content\.title is the field’s label/);
+    expect(add({ title: 5 }).message).toMatch(/^content\.title is the field’s label/);
+    expect(add({ title: 'x'.repeat(121) }).message).toMatch(/^content\.title is the field’s label/);
+    expect(add({ meta: 'date' }).message).toMatch(/^content\.meta is the field’s kind/);
+    const ok = run(
+      [
+        { op: 'add_item', section: id, group: 'fields', content: { meta: 'email' } },
+        { op: 'add_item', section: id, group: 'fields', content: { title: 'Budget' } },
+        { op: 'add_item', section: id, group: 'fields', content: null },
+      ],
+      withSite(site),
+    );
+    expect(groupItems(sectionOfKind(ok.site, 'contact').root, 'fields')).toHaveLength(
+      groupItems(sectionOfKind(site, 'contact').root, 'fields').length + 3,
+    );
+  });
+
+  it('asks for the item, listing the section’s, with a place for one that has no words', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    for (const item of [undefined, '']) {
+      const out = refusal(site, [{ op: 'remove_item', section: id, item }]);
+      expect(out.code).toBe('invalid_change');
+      expect(out.message).toMatch(
+        /^Name the item: its node id or its place\. items: 1 \S+ "Starter"/,
+      );
+    }
+    const bare = refusal(wordless(site, id), [{ op: 'move_item', section: id, to: 1 }]);
+    expect(bare.message).toMatch(
+      /^Name the item: its node id or its place\. items: 1 \S+, 2 \S+, 3 \S+\.$/,
+    );
+  });
+
+  it('writes a removed item with no words as its noun alone', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    const out = run([{ op: 'remove_item', section: id, item: 2 }], withSite(wordless(site, id)));
+    expect(out.lines[0]).toMatch(/\(plan\)$/);
+  });
+
+  it('refuses @new before any item was added, a place past the end, and a list the section lacks', () => {
+    const site = pricing();
+    const id = sectionOfKind(site, 'pricing').id;
+    expect(refusal(site, [{ op: 'move_item', section: id, item: '@new', to: 1 }])).toMatchObject({
+      code: 'node_unknown',
+      message: 'No item was added before this change.',
+    });
+    expect(refusal(site, [{ op: 'remove_item', section: id, item: 9 }])).toMatchObject({
+      code: 'node_unknown',
+      message: expect.stringMatching(/^Section \S+ has 3 plans: items: 1 /),
+    });
+    expect(
+      refusal(site, [{ op: 'remove_item', section: id, item: 1, group: 'fields' }]),
+    ).toMatchObject({
+      code: 'not_allowed',
+      message: expect.stringMatching(/has no fields\. items: 1 /),
+    });
+  });
+
+  it('refuses a node that is an item of the other group', () => {
+    const site = contact();
+    const section = sectionOfKind(site, 'contact');
+    const detail = groupItems(section.root)[0]!;
+    expect(
+      refusal(site, [{ op: 'remove_item', section: section.id, item: detail.id, group: 'fields' }]),
+    ).toMatchObject({ code: 'node_unknown', message: expect.stringMatching(/^No item "/) });
   });
 });

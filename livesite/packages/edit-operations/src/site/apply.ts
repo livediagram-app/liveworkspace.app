@@ -66,7 +66,16 @@ import {
 import { parseDescribedSite, siteFromDescription } from '@livesite/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesite/api-schema';
 import { contentOf, itemOf, propsOf } from './content';
-import { groupOf, itemRefOf, itemWords, nodeOf, pageOf, sectionOf, type Added } from './refs';
+import {
+  counted,
+  groupOf,
+  itemRefOf,
+  itemWords,
+  nodeOf,
+  pageOf,
+  sectionOf,
+  type Added,
+} from './refs';
 import { SiteRefused } from './refused';
 import { themeAfter } from './theme';
 
@@ -536,11 +545,12 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
           `Section ${section.id} (${section.variant ?? section.kind}) has no ${group} to add to.`,
         );
       const limits = itemLimits(section, group);
-      const [one, many] = itemNoun(section.kind, group);
+      const noun = itemNoun(section.kind, group);
+      const [one] = noun;
       if (count >= limits.max)
         throw new SiteRefused(
           'limit',
-          `${section.variant ?? section.kind} shows ${limits.max} ${limits.max === 1 ? one : many} at most; it has ${count}. Remove one first, or swap_section to a layout with more room.`,
+          `${section.variant ?? section.kind} shows ${counted(limits.max, noun)} at most; it has ${count}. Remove one first, or swap_section to a layout with more room.`,
         );
       const content =
         c.content === undefined || c.content === null
@@ -566,11 +576,12 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const section = sectionOf(site, c.section, added);
       const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
       const limits = itemLimits(section, item.group);
-      const [one, many] = itemNoun(section.kind, item.group);
+      const noun = itemNoun(section.kind, item.group);
+      const [one] = noun;
       if (item.count >= limits.max)
         throw new SiteRefused(
           'limit',
-          `${section.variant ?? section.kind} shows ${limits.max} ${limits.max === 1 ? one : many} at most; it has ${item.count}.`,
+          `${section.variant ?? section.kind} shows ${counted(limits.max, noun)} at most; it has ${item.count}.`,
         );
       const out = duplicateSectionItem(site, section.id, item.id, { group: item.group });
       if (!out.id)
@@ -587,13 +598,13 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       const section = sectionOf(site, c.section, added);
       const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
       const limits = itemLimits(section, item.group);
-      const [one, many] = itemNoun(section.kind, item.group);
+      const noun = itemNoun(section.kind, item.group);
       if (item.count <= limits.min)
         throw new SiteRefused(
           'limit',
-          `${section.variant ?? section.kind} keeps ${limits.min} ${limits.min === 1 ? one : many} at least.`,
+          `${section.variant ?? section.kind} keeps ${counted(limits.min, noun)} at least.`,
         );
-      const node = groupItems(sectionRoot(site, section), item.group)[item.index];
+      const node = groupItems(sectionRoot(site, section), item.group)[item.index]!;
       state.site = removeSectionItem(site, section.id, item.id);
       lines.push(`- item ${item.id} in ${section.id} (${itemWords(section, node, item.group)})`);
       return;
