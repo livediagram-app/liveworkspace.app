@@ -36,6 +36,8 @@ function typeProblems(theme: SiteTheme): string[] {
     const s = textStyleSpec(theme, id);
     const cap = READABLE_TYPE.phoneMax[id]!;
     if (s.phone > cap) out.push(`${id} ${s.phone}px at Phone`);
+    if (s.tablet > READABLE_TYPE.tabletMax[id]!) out.push(`${id} ${s.tablet}px at Tablet`);
+    if (s.tablet < s.phone || s.tablet > s.desktop) out.push(`${id} ${s.tablet}px at Tablet`);
     if (s.weight < 400) out.push(`${id} weight ${s.weight}`);
     // Capitals never close up below a big heading's size.
     if (s.upper && id === 'h3' && s.tracking < 0)

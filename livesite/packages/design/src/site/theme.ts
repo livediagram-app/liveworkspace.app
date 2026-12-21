@@ -54,12 +54,16 @@ export const READABLE_TYPE = {
   h3MaxRatio: 1.9,
   /** Each heading's largest at Phone, px. */
   phoneMax: { display: 56, h1: 48, h2: 38, h3: 28 } as Partial<Record<TextStyleId, number>>,
+  /** Each heading's largest at Tablet, px: a Split layout gives a heading half of a tablet's width, where a desktop's
+   *  headline would break a word or two to the line. */
+  tabletMax: { display: 72, h1: 58, h2: 46, h3: 32 } as Partial<Record<TextStyleId, number>>,
 } as const;
 
 export type TextStyleSpec = {
   id: TextStyleId;
-  /** Size at Desktop and at Phone, px; between them it scales with the page's width. */
+  /** Size at Desktop, at Tablet and at Phone, px; between them it scales with the page's width (fluidSize). */
   desktop: number;
+  tablet: number;
   phone: number;
   lineHeight: number;
   heading: boolean;
@@ -84,14 +88,21 @@ export function textStyleSpec(theme: SiteTheme, id: TextStyleId): TextStyleSpec 
     READABLE_TYPE.phoneMax[id] ?? Infinity,
     Math.max(Math.min(desktop, base * 0.85), desktop * rule.phone),
   );
+  const phoneSize = round1(Math.min(desktop, phone));
+  const desktopSize = round1(desktop);
+  // Tablet: where the straight line from Phone to Desktop meets Tablet's width, held to the heading's Tablet cap.
+  const { phone: narrow, tablet: mid, desktop: wide } = BREAKPOINT_WIDTHS;
+  const between = phoneSize + ((desktopSize - phoneSize) * (mid - narrow)) / (wide - narrow);
+  const tablet = Math.max(phoneSize, Math.min(READABLE_TYPE.tabletMax[id] ?? Infinity, between));
   const eyebrow = id === 'eyebrow';
   const upper = eyebrow || (rule.heading && !!type.headingUpper);
   // Big type tightens further than small headings; capitals at a small heading's size never close up.
   const headingTracking = type.headingTracking * (rule.step >= 3 ? 1 : 0.5);
   return {
     id,
-    desktop: round1(desktop),
-    phone: round1(Math.min(desktop, phone)),
+    desktop: desktopSize,
+    tablet: round1(tablet),
+    phone: phoneSize,
     lineHeight: rule.line,
     heading: rule.heading,
     weight: rule.heading
@@ -121,14 +132,27 @@ export const TEXT_STYLE_LABELS: Readonly<Record<TextStyleId, string>> = {
   eyebrow: 'Eyebrow',
 };
 
-/** A CSS size that is `phone` px at Phone's width, `desktop` px at Desktop's and in between in proportion, read against the
- *  page root's width (container query units). */
-export function fluidSize(phone: number, desktop: number): string {
+/** The straight line through (`x0`, `y0`) and (`x1`, `y1`) as a CSS length against the page root's width. */
+function lineCss(x0: number, y0: number, x1: number, y1: number): string {
+  const slope = (y1 - y0) / (x1 - x0);
+  const intercept = y0 - slope * x0;
+  return `${round1(intercept)}px + ${(slope * 100).toFixed(3)}cqi`;
+}
+
+/** A CSS size that is `phone` px at Phone's width, `tablet` px at Tablet's and `desktop` px at Desktop's, in a straight
+ *  line between each pair, read against the page root's width (container query units). With no `tablet`, or one on
+ *  the line from Phone to Desktop, it is that one line; otherwise one expression of the two lines that never jumps. */
+export function fluidSize(phone: number, desktop: number, tablet?: number): string {
   if (Math.abs(desktop - phone) < 0.25) return `${desktop}px`;
-  const { phone: narrow, desktop: wide } = BREAKPOINT_WIDTHS;
-  const slope = (desktop - phone) / (wide - narrow);
-  const intercept = phone - slope * narrow;
-  return `clamp(${phone}px, ${round1(intercept)}px + ${(slope * 100).toFixed(3)}cqi, ${desktop}px)`;
+  const { phone: narrow, tablet: mid, desktop: wide } = BREAKPOINT_WIDTHS;
+  const straight = lineCss(narrow, phone, wide, desktop);
+  const onLine = phone + ((desktop - phone) * (mid - narrow)) / (wide - narrow);
+  if (tablet === undefined || Math.abs(tablet - onLine) < 0.25)
+    return `clamp(${phone}px, ${straight}, ${desktop}px)`;
+  const low = lineCss(narrow, phone, mid, tablet);
+  const high = lineCss(mid, tablet, wide, desktop);
+  // Under the line the curve bends upwards and the larger line is it; over the line it bends down and the smaller is.
+  return `clamp(${phone}px, ${tablet < onLine ? 'max' : 'min'}(${low}, ${high}), ${desktop}px)`;
 }
 
 /** Radii a shape gives: for cards and pictures, and for buttons. */

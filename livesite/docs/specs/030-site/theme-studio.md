@@ -59,7 +59,9 @@ to read results, investigate and fix"). The rules live in the type system, not i
   under 15 px at line height 1.55; an **Eyebrow**'s capitals never under 13 px. A steep scale no longer shrinks them.
 - **Headings are capped where a steep scale made them unreadable**: Heading 3 (a card's title) at most 1.9 times the
   body at Desktop, and at Phone Display 56, Heading 1 48, Heading 2 38 and Heading 3 28 px, so a heading never breaks
-  a word or two to a line on a phone. Capitals at Heading 3 are never tracked tighter than 0.01 em.
+  a word or two to a line on a phone. At Tablet (834 wide, where a Split layout gives a heading half the width)
+  Display is at most 72, Heading 1 58, Heading 2 46 and Heading 3 32 px, never under its Phone size, so a desktop's
+  big headline scales down with the page and keeps its shape in half the width. Capitals at Heading 3 are never tracked tighter than 0.01 em.
 - **Shuffle draws only from the vetted pairings** (`TYPE_PAIRINGS`), each held to these rules.
 
 ## Palette

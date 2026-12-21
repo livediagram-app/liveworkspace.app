@@ -346,13 +346,13 @@ function textStyleDecls(id: string): string {
   return `font-family:var(${v}-ff);font-size:var(${v}-fs);line-height:var(${v}-lh);font-weight:var(${v}-fw);letter-spacing:var(${v}-ls);text-transform:var(${v}-tt)`;
 }
 
-/** The theme's text styles as classes (`.ls-t-h1`), fluid between their Phone and Desktop sizes. */
+/** The theme's text styles as classes (`.ls-t-h1`), fluid through their Phone, Tablet and Desktop sizes. */
 export function textStylesCss(theme: SiteTheme): string {
   const rules = TEXT_STYLES.map((id) => {
     const s = textStyleSpec(theme, id);
     // As variables too, so a node whose style changes at Tablet or Phone takes that style there (textStyleDecls).
     const v = `--ls-t-${id}`;
-    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
+    return `.${ROOT_CLASS}{${v}-ff:var(${s.heading ? '--ls-heading-font' : '--ls-body-font'});${v}-fs:${fluidSize(s.phone, s.desktop, s.tablet)};${v}-lh:${s.lineHeight};${v}-fw:${s.weight};${v}-ls:${s.tracking}em;${v}-tt:${s.upper ? 'uppercase' : 'none'}}\n.${ROOT_CLASS} .ls-t-${id}{${textStyleDecls(id)}}`;
   });
   return `@layer ${BASE_LAYER}{${rules.join('\n')}}`;
 }

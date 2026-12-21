@@ -178,7 +178,7 @@ A page's body and styles are drawn by the site model's **one renderer** (`render
 shows is what publishes. The build wraps what it draws in the page around it and never draws a section itself.
 
 - The Theme's tokens are CSS custom properties, so every section names tokens, never raw values.
-- Type is fluid between the Phone and Desktop sizes.
+- Type is fluid through its Phone, Tablet and Desktop sizes ([The site model](../030-site/site-model.md) "Responsive with no work").
 - **Breakpoints** apply through container queries on the page's root: Desktop is the base, **Tablet** below 1024
   pixels wide, **Phone** below 640, each holding only what an override changes
   ([The site model](../030-site/site-model.md) "Breakpoints and overrides").

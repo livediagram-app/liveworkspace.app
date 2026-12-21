@@ -91,7 +91,13 @@ all read the one model. The types are the contract: `packages/design/src/site/ty
   - A grid of N columns has `min(N, 2)` at Phone when its `phoneLayout` is `two-up`, `1` for `stack`, and a
     sideways scrolling row (each child 80% wide, snapping) for `swipe`. At Tablet it has `min(N, 3)`, or 2 when N
     is 4 or more.
-  - Text styles are fluid: each size scales with the page's width between its Phone and Desktop sizes.
+  - Text styles are fluid: each size scales with the page's width through three sizes, its Phone size at 402,
+    its Tablet size at 834 and its Desktop size at 1440, in a straight line between each pair (one CSS expression,
+    `fluidSize`, read against the page root's width, so it never jumps at a breakpoint). A heading's Tablet size
+    is what that straight line from Phone to Desktop gives, held to the Tablet caps of "Readable type"
+    ([Theme studio](theme-studio.md)): a big Display or Heading 1 drops to them, so at Tablet, where a Split
+    layout halves the width, a headline breaks about where it does at Desktop instead of a word or two to a line.
+    A text style changed at Tablet or Phone takes that style's sizes there.
   - Section spacing steps down at Tablet and again at Phone.
   - The navigation folds into its menu button at Phone. A navigation that shares a row with other things (beside
     the brand and a button, as the Classic and Bar headers have it) folds already at Tablet, where its links would
