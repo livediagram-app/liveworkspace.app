@@ -378,6 +378,9 @@ export function baseCss(options: { motion: boolean }): string {
     `${R} .ls-text{white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty;max-width:100%}`,
     `${R} :is(h1,h2,h3).ls-text{hyphens:auto;text-wrap:balance}`,
     `${R} .ls-btn,${R} .ls-link{overflow-wrap:break-word;text-wrap:balance;max-width:100%}`,
+    // An address breaks only where render-html.ts `wordsHtml` lets it (after its @ or a slash, before a dot), never
+    // between letters and never hyphenated: hello@ / fieldwork / .studio.
+    `${R} .ls-addr{overflow-wrap:normal;word-break:normal;hyphens:manual}`,
     `${R} .ls-eq>.ls-stack>:last-child:is(.ls-btn,.ls-link,.ls-stack){margin-top:auto}`,
     `${R} a{color:inherit}`,
     `${R} .ls-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:var(--ls-r-btn);font:600 16px/1.2 var(--ls-body-font);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform var(--ls-hover) var(--ls-ease),background-color var(--ls-hover),color var(--ls-hover),border-color var(--ls-hover)}`,

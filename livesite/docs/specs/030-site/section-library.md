@@ -129,6 +129,54 @@ fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item
   fallback) publishes as made with no route problem, and a Blank Site stays publishable through every header and
   footer layout (`packages/site-build/src/templates.test.ts`).
 
+## Items
+
+A section's repeating group is its **Items**: the nodes named `Item` (a feature, a project, a picture, a quote, a
+person, a plan, a question, a contact line, a logo, a figure, a footer column), in the order the page shows them,
+leaving out the hidden ones Swap Layout keeps. A contact form's **Fields** (the nodes named `Field`) are a second
+group. Both are lists a person and an agent change (`section-items.ts`: `addSectionItem`, `duplicateSectionItem`,
+`removeSectionItem`, `moveSectionItem`; the editor's side is [Site editor](../004-interface-design/site-editor.md#items-in-a-section),
+an agent's [Sites for agents](../024-agents/site-for-agents.md) `add_item` and the rest). Every one is a pure edit of
+the site, so the editor's commit makes it one undo step that reaches the room, and a section showing a component
+changes the component's tree, on every page.
+
+- **Each layout's fewest and most** (`itemLimits`; a variant's own where it differs from its kind's):
+
+  | Kind         | Items           | Fewest to most                                    |
+  | ------------ | --------------- | ------------------------------------------------- |
+  | Features     | features        | 1 to 9 (Steps 1 to 6)                             |
+  | Work         | projects        | 1 to 12                                           |
+  | Gallery      | pictures        | 1 to 24 (Strip 1 to 12)                           |
+  | Testimonials | quotes          | 1 to 9 (Big Quote and Centred show one: 1 to 1)   |
+  | Team         | people          | 1 to 16                                           |
+  | Pricing      | plans           | 1 to 4 (Rows, Split and Price List 1 to 8)        |
+  | FAQ          | questions       | 1 to 20                                           |
+  | Contact      | details, fields | 1 to 6 details (Directory 1 to 12), 1 to 8 fields |
+  | Logos        | names           | 1 to 18                                           |
+  | Stats        | figures         | 1 to 8                                            |
+  | Footer       | columns         | 1 to 4 (Columns 1 to 3, beside the brand)         |
+
+  Hero, Text and Call to Action have no items; a connected section's are its source's.
+
+- **Add** puts a new item after the one named (or at the end), built like its sibling (the same parts, styles and
+  overrides, fresh ids) with **placeholder words** for its kind, never a copy of the sibling's: "New Plan", "Price",
+  "What this plan includes.", "Choose Plan"; "New Question" and "The answer, in a sentence or two."; a picture keeps
+  its sibling's built-in art with no address of its own; links are dropped. A new field is "New Field", a line of
+  text.
+- **Duplicate** puts an exact copy after the item.
+- **Remove** takes the item away, never below the layout's fewest.
+- **Move** places the item at another place among the group's.
+- **Rules between items** stay right: a layout that sets a rule between its items (a ruled list) gets one with a new
+  item and loses one with a removed item, so the list still reads rule, item, rule.
+- **A grid that shows every item in one row** (Pricing's Cards: as many columns as plans, up to four) keeps doing so:
+  when its columns match the count, they follow it, up to four.
+- **Spotlight layouts** (Bento, Feature, Mosaic, Spotlight: the ones that set items in more than one group, the first
+  large and the rest small, or pairs mirrored row by row) are built from the count, so an item change there rebuilds
+  the section in its own layout from its content (as Swap Layout does to the same layout, its look and kept content
+  kept). The large place stays the first place: moving a project into it gives it the large picture.
+- Every other layout changes only the nodes moved, added or removed, so a person's own styling of an item (a card
+  coloured by hand) goes with it.
+
 ## In the category bar
 
 The library has no panel of its own: the category bar is the library ([Site editor](../004-interface-design/site-editor.md)

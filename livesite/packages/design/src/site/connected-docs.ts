@@ -126,7 +126,7 @@ function frontIndexHtml(
     !list.length || depth > 3
       ? ''
       : `<ol>${list.map((p) => `<li><a href="${escapeHtml(href(p))}">${escapeHtml(p.title)}</a>${toc(kids.get(p.id) ?? [], depth + 1)}</li>`).join('')}</ol>`;
-  return `<div class="ls-cx-docs-index ls-cx-docs-contents"><header class="ls-cx-docs-head"><${tag} class="ls-text ls-t-h1">${escapeHtml(front.title)}</${tag}><div class="ls-prose">${body}</div></header><nav class="ls-cx-toc" aria-label="${name}"><p class="ls-cx-toc-label">Contents</p>${toc(tops, 1)}</nav></div>`;
+  return `<div class="ls-cx-docs-index ls-cx-docs-contents"><header class="ls-cx-docs-head"><${tag} class="ls-text ls-t-h1">${escapeHtml(front.title)}</${tag}><div class="ls-prose">${body}</div></header>${tops.length ? `<nav class="ls-cx-toc" aria-label="${name}"><p class="ls-cx-toc-label">Contents</p>${toc(tops, 1)}</nav>` : ''}</div>`;
 }
 
 export function docsHtml(

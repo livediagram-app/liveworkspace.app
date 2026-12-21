@@ -86,8 +86,13 @@ const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
     `${R} .ls-cx-carousel{display:flex;gap:28px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--ls-border) transparent;mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}`,
     `${R} .ls-cx-carousel>.ls-cx-card{flex:0 0 calc((100% - 56px)/2.6);scroll-snap-align:start}`,
     `${R} .ls-cx-carousel:focus-visible{outline:2px solid var(--ls-accent);outline-offset:4px}`,
+    // One post in a Grid, Latest or Carousel is a lead, its cover beside its words, not one small card and two empty
+    // columns. At Phone it is a card again (below).
+    `${R} :is(.ls-cx-grid,.ls-cx-latest,.ls-cx-carousel)>.ls-cx-card:only-child{grid-column:1/-1;flex:1 1 100%}`,
+    `${R} .ls-cx-carousel:has(>.ls-cx-card:only-child){mask-image:none;padding-bottom:0}`,
+    `${R} :is(.ls-cx-grid,.ls-cx-latest,.ls-cx-carousel)>.ls-cx-card:only-child:has(.ls-cx-cover){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}`,
     `${TABLET}{${R} .ls-cx-posts{grid-template-columns:repeat(2,minmax(0,1fr))}${R} .ls-cx-featured,${R} .ls-cx-list{grid-template-columns:1fr}${R} .ls-cx-magazine>.ls-cx-lead:has(.ls-cx-cover){grid-template-columns:1fr;gap:24px}${R} .ls-cx-magazine>.ls-cx-posts{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}${R} .ls-cx-magazine>.ls-cx-posts h3{font-size:min(var(--ls-t-h3-fs),3cqi)}${R} .ls-cx-ix-row{grid-template-columns:150px minmax(0,1fr) auto;gap:20px}${R} .ls-cx-carousel>.ls-cx-card{flex-basis:calc((100% - 28px)/1.7)}}`,
-    `${PHONE}{${R} .ls-cx-posts{grid-template-columns:1fr;gap:28px}${R} .ls-cx-magazine{gap:32px}${R} .ls-cx-magazine>.ls-cx-posts{grid-template-columns:1fr;gap:28px}${R} .ls-cx-magazine>.ls-cx-posts h3{font-size:var(--ls-t-h3-fs)}${R} .ls-cx-magazine>.ls-cx-lead{padding-bottom:32px}${R} .ls-cx-ix-row{grid-template-columns:1fr;gap:6px;padding:18px 0}${R} .ls-cx-ix-by{display:none}${R} .ls-cx-carousel{gap:16px}${R} .ls-cx-carousel>.ls-cx-card{flex-basis:80%}}`,
+    `${PHONE}{${R} .ls-cx-posts{grid-template-columns:1fr;gap:28px}${R} .ls-cx-magazine{gap:32px}${R} .ls-cx-magazine>.ls-cx-posts{grid-template-columns:1fr;gap:28px}${R} .ls-cx-magazine>.ls-cx-posts h3{font-size:var(--ls-t-h3-fs)}${R} .ls-cx-magazine>.ls-cx-lead{padding-bottom:32px}${R} .ls-cx-ix-row{grid-template-columns:1fr;gap:6px;padding:18px 0}${R} .ls-cx-ix-by{display:none}${R} .ls-cx-carousel{gap:16px}${R} .ls-cx-carousel>.ls-cx-card{flex-basis:80%}${R} :is(.ls-cx-grid,.ls-cx-latest,.ls-cx-carousel)>.ls-cx-card:only-child:has(.ls-cx-cover){display:flex;gap:14px}}`,
     ...PROSE,
   ],
   docs: [
@@ -206,7 +211,13 @@ const BLOCKS: Readonly<Record<ConnectedSectionKind, readonly string[]>> = {
     // Mosaic: the first page large over two rows, the rest filling in around it, names on the pictures.
     `${R} .ls-cx-design.ls-cx-mosaic{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:16px}`,
     `${R} .ls-cx-mosaic>.ls-cx-shot{position:relative;gap:0}${R} .ls-cx-mosaic>:first-child{grid-column:span 2;grid-row:span 2}`,
-    `${R} .ls-cx-mosaic img{aspect-ratio:16/10;height:100%;object-fit:cover;box-shadow:none}${R} .ls-cx-mosaic>:first-child img{position:absolute;inset:0;aspect-ratio:auto}`,
+    // A design page is shown whole, never cropped (its words would be cut): set in its tile on the surface, with a band
+    // at the tile's foot for its name.
+    `${R} .ls-cx-mosaic img{box-sizing:border-box;aspect-ratio:16/10;height:100%;object-fit:contain;padding:16px 16px 56px;box-shadow:none}${R} .ls-cx-mosaic>:first-child img{position:absolute;inset:0;aspect-ratio:auto}`,
+    // One or two pages: no tile spans rows it cannot fill.
+    `${R} .ls-cx-mosaic>:only-child{grid-column:1/-1;grid-row:auto}${R} .ls-cx-mosaic>:only-child img{position:static;aspect-ratio:16/9}`,
+    // One page in a Gallery, Browser Frames or Showcase takes the row, as wide as reads well.
+    `${R} .ls-cx-design:is(.ls-cx-gallery,.ls-cx-browser,.ls-cx-showcase)>.ls-cx-shot:only-child{grid-column:1/-1;width:100%;max-width:880px}`,
     `${R} .ls-cx-mosaic figcaption{position:absolute;left:12px;bottom:12px;padding:4px 12px;border-radius:999px;background:var(--ls-background);color:var(--ls-text);font-size:14px;font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12)}`,
     `${TABLET}{${R} .ls-cx-design{grid-template-columns:repeat(2,minmax(0,1fr))}${R} .ls-cx-showcase{grid-template-columns:repeat(3,minmax(0,1fr))}${R} .ls-cx-filmstrip>.ls-cx-shot{flex-basis:80%}${R} .ls-cx-design.ls-cx-stack{gap:56px}${R} .ls-cx-design.ls-cx-mosaic{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}`,
     `${PHONE}{${R} .ls-cx-design,${R} .ls-cx-design.ls-cx-browser{grid-template-columns:1fr}${R} .ls-cx-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}${R} .ls-cx-filmstrip>.ls-cx-shot{flex-basis:86%}${R} .ls-cx-design.ls-cx-filmstrip{gap:16px}${R} .ls-cx-design.ls-cx-stack{gap:40px}${R} .ls-cx-design.ls-cx-mosaic{grid-template-columns:1fr}${R} .ls-cx-mosaic>:first-child{grid-column:auto}${R} .ls-cx-mosaic>:first-child img{position:static;aspect-ratio:16/10}}`,

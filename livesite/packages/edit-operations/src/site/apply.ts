@@ -24,6 +24,7 @@ import {
   parseSource,
   placeSection,
   resetNodeProp,
+  sectionRoot,
   sectionsOf,
   setNodeProps,
   setTheme,
@@ -42,9 +43,16 @@ import {
   chromeContent,
   connectSection,
   disconnectSection,
+  addSectionItem,
+  duplicateSectionItem,
   extractContent,
   fillFromSample,
+  groupItems,
+  itemLimits,
+  itemNoun,
   keepLeftovers,
+  moveSectionItem,
+  removeSectionItem,
   makeStartSite,
   postsRouteProblem,
   sectionVariant,
@@ -57,8 +65,8 @@ import {
 } from '@livesite/templates/site';
 import { parseDescribedSite, siteFromDescription } from '@livesite/templates/site/describe';
 import type { SiteChange, SiteRefusal } from '@livesite/api-schema';
-import { contentOf, propsOf } from './content';
-import { nodeOf, pageOf, sectionOf, type Added } from './refs';
+import { contentOf, itemOf, propsOf } from './content';
+import { groupOf, itemRefOf, itemWords, nodeOf, pageOf, sectionOf, type Added } from './refs';
 import { SiteRefused } from './refused';
 import { themeAfter } from './theme';
 
@@ -164,6 +172,30 @@ function filled(site: Site, section: SiteSection, content: SectionContent): Site
     );
     return { ...kept, props: { ...kept.props, ...look } };
   });
+}
+
+/** A new field's words: its label and kind. */
+function fieldContent(v: unknown): { title?: string; meta?: string } {
+  if (!isRecord(v))
+    throw new SiteRefused('invalid_change', 'A field’s content is { title, meta }.');
+  const out: { title?: string; meta?: string } = {};
+  if (v.title !== undefined) {
+    if (typeof v.title !== 'string' || !v.title.trim() || v.title.length > 120)
+      throw new SiteRefused(
+        'invalid_change',
+        'content.title is the field’s label, 1 to 120 characters.',
+      );
+    out.title = v.title.trim();
+  }
+  if (v.meta !== undefined) {
+    if (v.meta !== 'text' && v.meta !== 'email' && v.meta !== 'textarea' && v.meta !== 'select')
+      throw new SiteRefused(
+        'invalid_change',
+        'content.meta is the field’s kind: text, email, textarea or select.',
+      );
+    out.meta = v.meta;
+  }
+  return out;
 }
 
 function sourceOf(section: SiteSection, input: unknown): SectionSource {
@@ -491,6 +523,90 @@ function applyOne(state: State, c: SiteChange, tab: Tab): void {
       );
       return;
     }
+    case 'add_item': {
+      const site = siteOf(state);
+      const section = sectionOf(site, c.section, added);
+      const group = groupOf(c.group) ?? 'items';
+      const after =
+        c.item !== undefined ? itemRefOf(site, section, c.item, group, added) : undefined;
+      const count = groupItems(sectionRoot(site, section), group).length;
+      if (!count)
+        throw new SiteRefused(
+          'not_allowed',
+          `Section ${section.id} (${section.variant ?? section.kind}) has no ${group} to add to.`,
+        );
+      const limits = itemLimits(section, group);
+      const [one, many] = itemNoun(section.kind, group);
+      if (count >= limits.max)
+        throw new SiteRefused(
+          'limit',
+          `${section.variant ?? section.kind} shows ${limits.max} ${limits.max === 1 ? one : many} at most; it has ${count}. Remove one first, or swap_section to a layout with more room.`,
+        );
+      const content =
+        c.content === undefined || c.content === null
+          ? undefined
+          : group === 'fields'
+            ? fieldContent(c.content)
+            : itemOf(site, c.content, 'content', added);
+      const out = addSectionItem(site, section.id, {
+        group,
+        at: after ? after.index + 1 : count,
+        ...(content ? { content } : {}),
+      });
+      if (!out.id)
+        throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
+      state.site = out.site;
+      added.item = out.id;
+      const place = (after ? after.index + 1 : count) + 1;
+      lines.push(`+ item ${out.id} in ${section.id} (${one} ${place} of ${count + 1})`);
+      return;
+    }
+    case 'duplicate_item': {
+      const site = siteOf(state);
+      const section = sectionOf(site, c.section, added);
+      const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
+      const limits = itemLimits(section, item.group);
+      const [one, many] = itemNoun(section.kind, item.group);
+      if (item.count >= limits.max)
+        throw new SiteRefused(
+          'limit',
+          `${section.variant ?? section.kind} shows ${limits.max} ${limits.max === 1 ? one : many} at most; it has ${item.count}.`,
+        );
+      const out = duplicateSectionItem(site, section.id, item.id, { group: item.group });
+      if (!out.id)
+        throw new SiteRefused('limit', `Section ${section.id} has no room for another ${one}.`);
+      state.site = out.site;
+      added.item = out.id;
+      lines.push(
+        `+ item ${out.id} in ${section.id} (a copy of ${item.id}, ${one} ${item.index + 2} of ${item.count + 1})`,
+      );
+      return;
+    }
+    case 'remove_item': {
+      const site = siteOf(state);
+      const section = sectionOf(site, c.section, added);
+      const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
+      const limits = itemLimits(section, item.group);
+      const [one, many] = itemNoun(section.kind, item.group);
+      if (item.count <= limits.min)
+        throw new SiteRefused(
+          'limit',
+          `${section.variant ?? section.kind} keeps ${limits.min} ${limits.min === 1 ? one : many} at least.`,
+        );
+      const node = groupItems(sectionRoot(site, section), item.group)[item.index];
+      state.site = removeSectionItem(site, section.id, item.id);
+      lines.push(`- item ${item.id} in ${section.id} (${itemWords(section, node, item.group)})`);
+      return;
+    }
+    case 'move_item': {
+      const site = siteOf(state);
+      const section = sectionOf(site, c.section, added);
+      const item = itemRefOf(site, section, c.item, groupOf(c.group), added);
+      const to = placeOf(c.to, 'to', item.count);
+      state.site = moveSectionItem(site, section.id, item.id, to - 1);
+      lines.push(`~ item ${item.id} in ${section.id} to place ${to} of ${item.count}`);
+      return;
+    }
     case 'set_node': {
       const site = siteOf(state);
       const section = sectionOf(site, c.section, added);
@@ -618,7 +734,7 @@ export function applySiteChanges(
 ): SiteChangesOutcome {
   const state: State = {
     site: tab.site,
-    added: { page: null, section: null },
+    added: { page: null, section: null, item: null },
     lines: [],
     links: options.links,
   };

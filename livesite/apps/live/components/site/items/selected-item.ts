@@ -1,0 +1,46 @@
+// The item a selection is, or is inside (docs/specs/004-interface-design/site-editor.md "Items in a section"): its
+// section, group, place and its layout's room. Pure, so the canvas, the panel and the keys read it alike.
+import { isConnectedKind, sectionRoot, type Site, type SiteSection } from '@livesite/design/site';
+import {
+  groupItems,
+  itemLimits,
+  itemNoun,
+  itemOfNode,
+  type ItemGroup,
+  type ItemLimits,
+} from '@livesite/templates/site';
+
+export type SelectedItem = {
+  section: SiteSection;
+  group: ItemGroup;
+  id: string;
+  index: number;
+  /** The group's item ids, in order. */
+  ids: string[];
+  limits: ItemLimits;
+  noun: [string, string];
+  /** The item itself is selected, not a part of it. */
+  whole: boolean;
+};
+
+export function selectedItem(
+  site: Site | null,
+  selection: { sectionId: string; nodeId?: string } | null,
+): SelectedItem | null {
+  if (!site || !selection?.nodeId) return null;
+  const section = site.sections.find((s) => s.id === selection.sectionId);
+  if (!section || isConnectedKind(section.kind)) return null;
+  const root = sectionRoot(site, section);
+  const hit = itemOfNode(root, selection.nodeId);
+  if (!hit) return null;
+  return {
+    section,
+    group: hit.group,
+    id: hit.id,
+    index: hit.index,
+    ids: groupItems(root, hit.group).map((n) => n.id),
+    limits: itemLimits(section, hit.group),
+    noun: itemNoun(section.kind, hit.group),
+    whole: hit.id === selection.nodeId,
+  };
+}

@@ -158,11 +158,17 @@ reflows at Tablet and Phone, and every colour is a theme variable, so it reads t
 |          | **Filmstrip** (`design.filmstrip`)          | Large pages in a row that scrolls sideways and snaps                                          |
 |          | **Browser Frames** (`design.browser`)       | Each page in a browser window, two across                                                     |
 |          | **Stack** (`design.stack`)                  | Each page at full width, one under another, numbered                                          |
-|          | **Mosaic** (`design.mosaic`)                | The first page large over two rows, the rest filling in around it                             |
+|          | **Mosaic** (`design.mosaic`)                | The first page large over two rows, the rest filling in around it, each page whole            |
 
 A sideways row (Carousel, Filmstrip) scrolls with the theme's thin scrollbar and snaps to each item; on a phone each
 item takes most of the width. Help Centre's search field is the docs search (hidden until its script runs); in the
 editor it is drawn, inert, so the layout reads as it will.
+
+Every Show reads well with one item as with many: one post in a Grid, Latest or Carousel is a lead, its cover beside
+its words (a card again on a phone); one page in a Gallery, Browser Frames or Showcase takes the row, up to 880px; one
+page in a Mosaic takes the row; and Contents with no pages under its front page draws no empty Contents. A design page
+is never cropped (its words would be cut): Mosaic sets each page whole in its tile, with a band at the foot for its
+name.
 
 ## Articles: a blog
 

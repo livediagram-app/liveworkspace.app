@@ -34,6 +34,25 @@ const ESC: Record<string, string> = {
 };
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 
+// An email address or a web address in words (hello@fieldwork.studio, www.fieldwork.studio/journal): one long "word"
+// a narrow column would otherwise break between any two letters, or hyphenate. It may break only after its @ or a
+// slash, or before a dot (render-css.ts `.ls-addr`). A full stop or a comma after it is the sentence's, not the address's.
+const ADDRESS = /[^\s@]+@[^\s@]+\.[^\s@]*[^\s@.,;:!?)]|\b(?:https?:\/\/|www\.)\S*[^\s.,;:!?)]/g;
+
+/** Words as HTML, each address in them breakable only at its @, a slash or a dot. */
+export function wordsHtml(text: string): string {
+  let out = '';
+  let at = 0;
+  for (const m of text.matchAll(ADDRESS)) {
+    const start = m.index ?? 0;
+    out += escapeHtml(text.slice(at, start));
+    const parts = m[0].split(/(?<=[@/])|(?=\.)/);
+    out += `<span class="ls-addr">${parts.map(escapeHtml).join('<wbr>')}</span>`;
+    at = start + m[0].length;
+  }
+  return out + escapeHtml(text.slice(at));
+}
+
 /** A link address that is safe to write: http(s), mailto, tel, a site path or an in-page anchor. */
 export function safeHref(href: string): string | null {
   const h = href.trim();
@@ -134,7 +153,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
         if (ctx.h1Left > 0) ctx.h1Left -= 1;
         else tag = 'h2';
       }
-      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}>${escapeHtml(p.text ?? '')}</${tag}>`;
+      return `<${tag} ${attrs(node, `ls-text ls-t-${style}`, ctx)}>${wordsHtml(p.text ?? '')}</${tag}>`;
     }
     case 'button':
     case 'link': {
@@ -144,7 +163,7 @@ function nodeHtml(node: SiteNode, ctx: Ctx, section?: SiteSection): string {
           ? `ls-btn ls-btn-${p.variant ?? 'primary'}`
           : `ls-link${p.variant === 'ghost' ? ' ls-plain' : ''}`;
       const style = p.textStyle ? ` ls-t-${p.textStyle}` : '';
-      const label = escapeHtml(p.text ?? '');
+      const label = wordsHtml(p.text ?? '');
       return href
         ? `<a ${attrs(node, cls + style, ctx)} href="${escapeHtml(href)}">${label}</a>`
         : `<a ${attrs(node, cls + style, ctx)} role="link" aria-disabled="true">${label}</a>`;

@@ -187,6 +187,22 @@ describe('words in narrow columns', () => {
     expect(nodeDecls(text('t', 'Words'), 'desktop', 'grid')['min-width']).toBeUndefined();
     expect(nodeDecls(img('i'), 'desktop', 'row')['min-width']).toBeUndefined();
   });
+
+  it('breaks an email or web address only after its @ or a slash, or before a dot', () => {
+    const out = renderSitePage(
+      siteWith([text('t', 'Write to hello@fieldwork.studio or see www.fieldwork.studio/journal.')]),
+      'home',
+    );
+    expect(out.html).toContain(
+      'Write to <span class="ls-addr">hello@<wbr>fieldwork<wbr>.studio</span> or see ' +
+        '<span class="ls-addr">www<wbr>.fieldwork<wbr>.studio/<wbr>journal</span>.',
+    );
+    expect(out.css).toContain('.ls-addr{overflow-wrap:normal;word-break:normal;hyphens:manual}');
+    // Words with no address in them are as they were, escaped.
+    expect(renderSitePage(siteWith([text('t', 'Tea & cake')]), 'home').html).toContain(
+      '>Tea &amp; cake<',
+    );
+  });
 });
 
 describe('a node hidden everywhere', () => {

@@ -25,6 +25,8 @@ import { EditingLine } from './design/EditingLine';
 import { NodeControls } from './design/NodeControls';
 import { SectionLooks } from './design/SectionLooks';
 import { ConnectedFrom } from './connected/ConnectedFrom';
+import { SectionItemsGroups } from './items/ItemsGroup';
+import { selectedItem } from './items/selected-item';
 
 const NODE_LABEL: Record<SiteNode['type'], string> = {
   section: 'Section',
@@ -94,6 +96,8 @@ export function SiteDesignPanel() {
     },
   });
   const editor = editorFor(node);
+  // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
+  const item = selectedItem(site, selection);
   // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
   const main = node === root ? mainRowOf(root) : null;
   const title =
@@ -118,6 +122,9 @@ export function SiteDesignPanel() {
         <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
       ) : null}
       {node === root ? <SectionLooks section={section} /> : null}
+      {node === root || item || node.type === 'nav' ? (
+        <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
+      ) : null}
       <NodeControls editor={editor} main={main ? editorFor(main) : null} />
     </SitePanel>
   );

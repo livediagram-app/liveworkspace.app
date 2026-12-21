@@ -10,7 +10,7 @@ import {
   walkNodes,
   type Site,
 } from '@livesite/design/site';
-import { SLOTS, extractContent } from '@livesite/templates/site';
+import { SLOTS, extractContent, groupItems, itemLabel } from '@livesite/templates/site';
 import type { SiteChange } from '@livesite/api-schema';
 import { applySiteChanges, parseSiteRequest, siteChecks, sitePageLines } from './index';
 
@@ -161,6 +161,105 @@ describe('sections', () => {
     });
     expect(out).toMatchObject({ refusal: { code: 'variant_unknown' } });
     expect('refusal' in out && out.refusal.message).toMatch(/hero\.split/);
+  });
+});
+
+describe('items', () => {
+  // A page holding one Pricing Cards section and one contact form, to change the items of.
+  const pricing = () =>
+    run([
+      { op: 'start', blank: true, name: 'Fieldwork' },
+      { op: 'add_section', page: 1, variant: 'pricing.cards' },
+    ]);
+  const plans = (site: Site, id: string) => {
+    const s = site.sections.find((x) => x.id === id)!;
+    return groupItems(s.root).map(itemLabel);
+  };
+
+  it('adds after an item by place, duplicates, moves and removes, each in a line', () => {
+    const { site } = pricing();
+    const id = site.sections.find((s) => s.kind === 'pricing')!.id;
+    const out = run(
+      [
+        { op: 'add_item', section: id, item: 1, content: { title: 'Weekend', meta: '£40' } },
+        { op: 'move_item', section: id, item: '@new', to: 4 },
+        { op: 'remove_item', section: id, item: 1 },
+        { op: 'duplicate_item', section: id, item: 3 },
+      ],
+      withSite(site),
+    );
+    expect(plans(out.site, id)).toEqual(['Standard', 'Complete', 'Weekend', 'Weekend']);
+    expect(out.lines[0]).toMatch(/^\+ item \S+ in \S+ \(plan 2 of 4\)$/);
+    expect(out.lines[1]).toMatch(/to place 4 of 4$/);
+    expect(out.lines[2]).toMatch(/\(plan "Starter"\)$/);
+    expect(out.lines[3]).toMatch(/a copy of/);
+  });
+
+  it('names an item by a node inside it', () => {
+    const { site } = pricing();
+    const section = site.sections.find((s) => s.kind === 'pricing')!;
+    const third = groupItems(section.root)[2]!;
+    const title = third.children![0]!.children![0]!;
+    const out = run(
+      [{ op: 'move_item', section: section.id, item: title.id, to: 1 }],
+      withSite(site),
+    );
+    expect(plans(out.site, section.id)[0]).toBe('Complete');
+  });
+
+  it('refuses past the layout’s most and fewest, and a section with no items', () => {
+    const { site } = pricing();
+    const id = site.sections.find((s) => s.kind === 'pricing')!.id;
+    const full = applySiteChanges(
+      withSite(site),
+      [
+        { op: 'add_item', section: id },
+        { op: 'add_item', section: id },
+      ],
+      { links },
+    );
+    expect(full).toMatchObject({ refusal: { code: 'limit', change: 1 } });
+    expect('refusal' in full && full.refusal.message).toMatch(/4 plans at most/);
+    const few = applySiteChanges(
+      withSite(site),
+      [
+        { op: 'remove_item', section: id, item: 1 },
+        { op: 'remove_item', section: id, item: 1 },
+        { op: 'remove_item', section: id, item: 1 },
+      ],
+      { links },
+    );
+    expect(few).toMatchObject({ refusal: { code: 'limit', change: 2 } });
+    const hero = run([{ op: 'add_section', page: 1, variant: 'hero.split' }], withSite(site));
+    const none = applySiteChanges(
+      withSite(hero.site),
+      [{ op: 'add_item', section: hero.site.sections.find((x) => x.kind === 'hero')!.id }],
+      { links },
+    );
+    expect(none).toMatchObject({ refusal: { code: 'not_allowed' } });
+    const unknown = applySiteChanges(
+      withSite(site),
+      [{ op: 'remove_item', section: id, item: 'nope' }],
+      { links },
+    );
+    expect(unknown).toMatchObject({ refusal: { code: 'node_unknown' } });
+    expect('refusal' in unknown && unknown.refusal.message).toMatch(/1 \S+ "Starter"/);
+  });
+
+  it('adds a field to a contact form', () => {
+    const { site } = run([
+      { op: 'start', blank: true },
+      { op: 'add_section', page: 1, variant: 'contact.form' },
+      {
+        op: 'add_item',
+        section: '@new',
+        group: 'fields',
+        content: { title: 'Budget', meta: 'select' },
+      },
+    ]);
+    const s = site.sections.find((x) => x.kind === 'contact')!;
+    const fields = groupItems(s.root, 'fields');
+    expect(fields.at(-1)!.props).toMatchObject({ text: 'Budget', fieldKind: 'select' });
   });
 });
 

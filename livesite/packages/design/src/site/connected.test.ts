@@ -270,6 +270,50 @@ describe('drawing', () => {
     });
   }
 
+  it('draws one post, one page or a front page alone without an empty column or heading', async () => {
+    const one: SectionSource = {
+      kind: 'docs',
+      app: 'liveknowledge',
+      itemId: 'kb',
+      name: 'H',
+      show: 'contents',
+    };
+    const content = await read(one);
+    if (content.kind !== 'docs') throw new Error('kind');
+    const s = site([{ id: 'sd', pageId: 'help', kind: 'docs', root: root('rd'), source: one }]);
+    const alone = renderSitePage(s, 'help', {
+      connected: { sd: { ...content, pages: content.pages.slice(0, 1) } },
+    });
+    expect(alone.html).not.toContain('ls-cx-toc-label');
+    // A lone post is a lead; a lone design page takes the row; a mosaic never crops a page.
+    expect(alone.css).not.toContain('only-child');
+    const css = renderSitePage(
+      site([
+        { id: 'sa', pageId: 'home', kind: 'articles', root: root('ra'), source: articles },
+        {
+          id: 'sg',
+          pageId: 'home',
+          kind: 'design',
+          root: root('rg'),
+          source: {
+            kind: 'design',
+            app: 'livedesign',
+            itemId: 'd',
+            name: 'D',
+            tabId: 't',
+            pages: [],
+            show: 'mosaic',
+          },
+        },
+      ]),
+      'home',
+    ).css;
+    expect(css).toContain(':is(.ls-cx-grid,.ls-cx-latest,.ls-cx-carousel)>.ls-cx-card:only-child');
+    expect(css).toContain('.ls-cx-mosaic>:only-child{grid-column:1/-1');
+    expect(css).toMatch(/\.ls-cx-mosaic img\{[^}]*object-fit:contain/);
+    expect(css).not.toMatch(/\.ls-cx-mosaic img\{[^}]*object-fit:cover/);
+  });
+
   it('draws a Docs link with no Show as Sidebar, Focus with its tree folded', async () => {
     const base = { kind: 'docs', app: 'liveknowledge', itemId: 'kb', name: 'H' } as const;
     const draw = async (src: SectionSource) => {

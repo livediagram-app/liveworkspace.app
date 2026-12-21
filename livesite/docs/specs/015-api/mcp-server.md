@@ -849,8 +849,8 @@ Publish, as [Sites for agents](../024-agents/site-for-agents.md) defines it, ove
   node tree); a tab that holds a site reads as it by default. Read-only, any role that may open the site.
 - **`change_site`** (destructive, as it removes pages and sections): `{ designId, tabId?, changes }`, up to 50 site
   changes in order as one edit (`start`, `add_page`, `set_page`, `move_page`, `duplicate_page`, `remove_page`,
-  `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `set_node`,
-  `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/designs/:id/tabs/:tabId/site`.
+  `add_section`, `move_section`, `duplicate_section`, `remove_section`, `swap_section`, `fill_section`, `add_item`,
+  `duplicate_item`, `remove_item`, `move_item`, `set_node`, `reset_node`, `theme`, `settings`, `connect`, `disconnect`), through `POST /api/designs/:id/tabs/:tabId/site`.
   Answers `{ designId, tabId, rev, lines, pages, checks, url }`. A refusal names the change and writes nothing.
 - **`publish_site`** (destructive: it makes the site public, or takes it down): `{ designId, name?, unpublish? }`
   through the Publish panel's routes; answers the publish state and address.
@@ -1246,7 +1246,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do; livesite's 91,000 since a site became one tab, §4.3a, and add_tab and change_tabs left the list; it was 104,000 for its site tools, §4.9h); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do; livesite's 91,200 since change_site took the item changes (91,000 when a site became one tab, §4.3a, and add_tab and change_tabs left the list); it was 104,000 for its site tools, §4.9h); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,

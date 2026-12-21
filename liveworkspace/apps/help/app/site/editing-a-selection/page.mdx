@@ -4,13 +4,13 @@ import { helpMetadata } from '@/lib/seo';
 export const metadata = helpMetadata({
   title: 'Editing a Selection',
   description:
-    'Change what you select on a livesite page: its words, link, picture, layout, colours and visibility, each in plain words with a picture of every choice.',
+    'Change what you select on a livesite page: its words, link, picture, layout, colours and visibility, and add, copy, remove and reorder the items in a section.',
   path: '/help/site/editing-a-selection/',
 });
 
 <ArticleLayout path="site/editing-a-selection" title="Editing a Selection" description="Change the words, link, picture, layout and colours of what you select." categoryTitle="Your Site" categorySlug="site">
 
-Select anything on the page, a whole section or one heading, button or picture in it, and the **Design** panel on the right shows its settings. On a phone, press **Design** in the toolbar and they open as a sheet. Only what applies to your selection is shown, in groups: **Content**, **Link**, **Image** and **Frame**, **Layout**, **Colour** and **Visibility**.
+Select anything on the page, a whole section or one heading, button or picture in it, and the **Design** panel on the right shows its settings. On a phone, press **Design** in the toolbar and they open as a sheet. Only what applies to your selection is shown, in groups: **Content**, **Link**, **Image** and **Frame**, a section's items, **Layout**, **Colour** and **Visibility**.
 
 Every setting has the same shape: its name on the left, what it is set to on the right of that line, and the control below. A choice you can see is picked by its picture: alignment, direction, how a picture fits and its shape, and a button's look. The panel edits the breakpoint of the device shown; see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
 
@@ -46,6 +46,20 @@ For a section or a group inside one:
 - **Gap**, **Padding**, a section's **Spacing** and **Width**, and **Corners** are sliders: each snaps to its steps and says the step and its size.
 - **More Layout** holds **Reverse Order** (a row drawn last item first) and **Equal Heights** (every item as tall as the tallest).
 - At Phone, **On Phone** lays a row out as a **Stack**, a **Swipe Row** or **Two Up**.
+
+## Items in a Section
+
+Most sections repeat something: features, plans, questions, team members, logos, pictures, a footer's columns. Each one is an item, and you can add, copy, remove and reorder them.
+
+**On the page**: select an item, or anything in one, and a small toolbar sits above it. It names the item (**Plan 2 of 3**; press the name to select the whole item), and holds **Drag to Reorder**, **Move Earlier**, **Move Later**, **Duplicate** and **Remove**. A **+** on either side of the item adds a new one there. A new item is built like the others, with words to replace.
+
+**In the panel**: the **Design** panel of a section, or of an item, lists its items under their name (**Plans**, **Questions**, **Fields**), with how many there are and how many the layout shows. Press a row to select that item on the page. Drag a row (on a phone, by its grip) to move it, or open its **More** menu for **Move Earlier**, **Move Later**, **Duplicate** and **Remove**. **Add Plan** (or **Add Feature**, **Add Question**) under the list adds one at the end.
+
+Each layout has a fewest and a most: pricing cards show 1 to 4 plans, for example. At the most, **Duplicate** and the **+** wait until you remove one; at the fewest, **Remove** does. Rest on them to see why. A layout whose items sit on a grid gains or loses a column as you add or remove one, and a list keeps one line between each pair of items.
+
+With an item selected, **Alt** and an arrow moves it, **Cmd+D** (**Ctrl+D**) copies it, and **Delete** removes it. With a part of an item selected, **Escape** selects the whole item first. Every change is one step for **Undo**, and a removed item's message offers **Undo** too.
+
+The header's links are your pages. Its **Links** list moves them, **Hide from Navigation** takes one out, and **Add Link** shows a hidden page again or starts a **New Page**.
 
 ## Colour
 

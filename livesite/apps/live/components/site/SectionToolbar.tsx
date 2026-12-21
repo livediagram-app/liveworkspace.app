@@ -39,6 +39,7 @@ import { ToolButton } from './site-ui';
 import { useSectionActions } from './useSectionActions';
 import { useSiteEditor } from './site-editor-store';
 import { placeSectionToolbar, type Box } from './toolbar-place';
+import { selectedItem } from './items/selected-item';
 import { openCount, useSectionThreads } from './comments/useSectionThreads';
 
 const Up = lucideGlyph(lucideArrowUp, 16);
@@ -83,8 +84,10 @@ export function SectionToolbar({
   const threads = useSectionThreads();
   const openThread = useSiteEditor((s) => s.thread);
   const editing = useSiteEditor((s) => s.editing);
-  const nodeId = useSiteEditor((s) => s.selection?.nodeId ?? null);
+  const selection = useSiteEditor((s) => s.selection);
   const section = site?.sections.find((s) => s.id === sectionId);
+  // A part of an item: the toolbar keeps off the whole item (its controls are round it).
+  const nodeId = selectedItem(site, selection)?.id ?? selection?.nodeId ?? null;
   const connected = useConnectedActions(section);
   // Placed after the frame has drawn this render's sections (its layout effect runs first: it is the earlier
   // sibling), and again when the window changes size.
