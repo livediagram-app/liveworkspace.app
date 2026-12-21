@@ -39,6 +39,16 @@ export function deferPictures(html: string): string {
   return html.replaceAll(`<img src="${PICTURES_PATH}`, `<img ${PICTURE_ATTR}="${PICTURES_PATH}`);
 }
 
+/** An address `apiFetchImageBlobUrl` made: the only thing the canvas ever puts in an `<img>` it filled. */
+export function isBlobUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  try {
+    return new URL(url).protocol === 'blob:';
+  } catch {
+    return false;
+  }
+}
+
 // One fetch per address for the page's life: every frame and thumbnail that shows it shares the one copy.
 const fetched = new Map<string, Promise<string | null>>();
 
@@ -61,9 +71,12 @@ export function shownPicture(ownerId: string | null, src: string): Promise<strin
 /** Fills each deferred picture under `root` with its fetched copy; one that can't be is left showing nothing. */
 export function fillPictures(root: ParentNode, ownerId: string | null): void {
   for (const img of root.querySelectorAll<HTMLImageElement>(`img[${PICTURE_ATTR}]`)) {
+    // Only an address that parses as one of the editor's own pictures is fetched, and only the blob address its
+    // fetch made is shown: the attribute's text never reaches `src` itself.
     const address = img.getAttribute(PICTURE_ATTR)!;
+    if (!parseSitePicture(address)) continue;
     void shownPicture(ownerId, address).then((url) => {
-      if (url && img.getAttribute(PICTURE_ATTR) !== null) img.src = url;
+      if (isBlobUrl(url) && img.getAttribute(PICTURE_ATTR) !== null) img.src = url;
     });
   }
 }
@@ -76,7 +89,9 @@ export function useShownPicture(ownerId: string | null, src: string | undefined)
     if (!src) return;
     let live = true;
     void shownPicture(ownerId, src).then((url) => {
-      if (live) setShown({ src, url });
+      // An editor picture shows only as the blob its fetch made; any other address is shown as it is.
+      const safe = parseSitePicture(src) && !isBlobUrl(url) ? null : url;
+      if (live) setShown({ src, url: safe });
     });
     return () => {
       live = false;
