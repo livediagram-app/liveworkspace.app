@@ -157,7 +157,9 @@ editor shows is what publishes (`site/render-page.ts`):
   its column (`max-width: 100%`), which matters for a capitalised word, a name or a place, that browsers never
   hyphenate. Words in a row keep their longest part whole
   (`min-width: auto`), so the row's boxes and pictures give way instead. Headings balance their lines, other text
-  avoids a lone last word. The type is never shrunk to fit.
+  avoids a lone last word. The type is never shrunk to fit. An email or web address in words breaks only after its
+  `@` or a slash, or before a dot (`hello@` / `fieldwork` / `.studio`), never between letters and never hyphenated:
+  the renderer marks each address and puts a `<wbr>` at those places only.
 - **A band in the text colour** (a dark hero on a light page) draws its accent (primary buttons, links, eyebrows) in
   one that shows on it: the theme's accent where it stands 3:1 against the band, else the page's background colour
   with the text colour as its ink (`bandAccent`, as `--ls-band-accent`), so a dark accent never melts into a dark
