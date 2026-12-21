@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dropWords } from './DropMarker';
 import { addMenuRows } from './AddSectionMenu';
 import { SAVED_CATEGORY } from './bar/site-bar-categories';
-import { SITE_BAR_ORDER } from './bar/site-bar-model';
+import { SITE_GALLERIES } from './bar/site-galleries';
 
 describe('dropWords', () => {
   it('names the section a drop goes before, else the end', () => {
@@ -15,11 +15,12 @@ describe('dropWords', () => {
 });
 
 describe('addMenuRows', () => {
-  it("lists the bar's kinds in its order, then Connected, then Saved when there is one", () => {
+  it("lists the bar's galleries with their kinds, then Connected, then Saved when there is one", () => {
     const rows = addMenuRows(0);
-    expect(rows.slice(0, SITE_BAR_ORDER.length).map((r) => r.id)).toEqual([...SITE_BAR_ORDER]);
-    expect(rows.find((r) => r.id === 'testimonials')!.label).toBe('Testimonials');
+    expect(rows.map((r) => r.id)).toEqual([...SITE_GALLERIES.map((g) => g.id), 'connected']);
+    expect(rows.find((r) => r.id === 'proof')!.kinds).toBe('Testimonials, Logos, Stats');
     expect(rows.some((r) => r.id === SAVED_CATEGORY)).toBe(false);
-    expect(addMenuRows(2).at(-1)!.id).toBe(SAVED_CATEGORY);
+    expect(addMenuRows(1).at(-1)).toMatchObject({ id: SAVED_CATEGORY, kinds: '1 component' });
+    expect(addMenuRows(2).at(-1)!.kinds).toBe('2 components');
   });
 });
