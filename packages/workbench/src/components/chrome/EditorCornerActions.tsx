@@ -97,6 +97,17 @@ export type EditorCornerActionsProps = {
 // On a phone (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md) the card is not drawn: what it would show is
 // published for the menu card's Apps drawer instead, and its room goes to the palette strip (the card's unmount clears
 // `--corner-card-room` and tells the strip). From the phone breakpoint up, the card.
+/** Whether a joined card's controls, names showing, need more than the panel's width (`room`): measured at the
+ *  content's own width (max-content) for one synchronous layout, then put back, since its flex items shrink rather than
+ *  overflow. */
+export function joinedCrowded(card: HTMLElement, room: number): boolean {
+  const width = card.style.width;
+  card.style.width = 'max-content';
+  const needs = card.getBoundingClientRect().width;
+  card.style.width = width;
+  return needs > room + 1;
+}
+
 export function EditorCornerActions(props: EditorCornerActionsProps) {
   const phone = useIsMobileViewport();
   const { shareable, visibility = {} } = props;
@@ -176,6 +187,7 @@ function CornerCard({
   // so dropping them never undoes the call.
   const [compact, setCompact] = useState(false);
   const wide = useRef(0);
+  const crowded = useRef(false);
   // When each recent change of mind happened: a call that keeps changing (its own width, or the strip's, feeding back,
   // as over livehuddle's Meeting view, Work Tracker 1937) settles on compact, the form that always fits, rather than
   // flipping until React gives up ("Maximum update depth exceeded") and the header falls over.
@@ -184,9 +196,16 @@ function CornerCard({
     const el = cardRef.current;
     if (!el) return;
     const judge = () => {
-      if (!compact) wide.current = el.getBoundingClientRect().width;
-      // Joined, the card is the panel's width whatever it holds, so its names always fit.
-      const next = joined ? false : cornerCardCompact(wide.current);
+      if (!compact) {
+        wide.current = el.getBoundingClientRect().width;
+        crowded.current =
+          joinedWidth !== undefined
+            ? joinedCrowded(el, joinedMenuCardWidth(joinedWidth, scale))
+            : false;
+      }
+      // Joined, the card is the panel's width whatever it holds: its names stay unless they do not fit in it (livesite's
+      // Publish, Share and Sign In in a 300 px panel squeezed Share's glyph), judged while they show.
+      const next = joined ? crowded.current : cornerCardCompact(wide.current);
       if (next === compact) return;
       const now = Date.now();
       flips.current = flips.current.filter((at) => now - at < COMPACT_SETTLE_MS);
@@ -195,6 +214,8 @@ function CornerCard({
       setCompact(next);
     };
     judge();
+    // Joined, the panel settles its width and the card's controls their names a frame on: judge again then.
+    const settle = joined ? requestAnimationFrame(judge) : 0;
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(judge);
     observer?.observe(el);
     const menu = document.querySelector<HTMLElement>('[data-toolbar-menu]');
@@ -202,11 +223,12 @@ function CornerCard({
     window.addEventListener('resize', judge);
     window.addEventListener(STRIP_NAMED_EVENT, judge);
     return () => {
+      cancelAnimationFrame(settle);
       observer?.disconnect();
       window.removeEventListener('resize', judge);
       window.removeEventListener(STRIP_NAMED_EVENT, judge);
     };
-  }, [compact, joined]);
+  }, [compact, joined, joinedWidth, scale]);
   // Names on or off is a new width: said in this commit, so the strip re-measures before the frame paints. Its
   // ResizeObserver alone says it a frame late, and that frame showed the strip under the card's names as they came
   // back (the top-row sweep, editor-header-fit.spec.ts).
