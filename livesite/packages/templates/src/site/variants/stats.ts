@@ -65,7 +65,9 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
                 justify: 'between',
               },
               [
-                text(SLOTS.itemTitle, item.title, 'h1'),
+                // Four or more cards a row: Heading 2, so a figure such as 41% stays whole inside its card in the
+                // biggest type scales.
+                text(SLOTS.itemTitle, item.title, items(c).length >= 4 ? 'h2' : 'h1'),
                 text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
               ],
               SLOTS.item,
@@ -99,7 +101,13 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
                   { gap: 'xs' },
                   [
                     divider(),
-                    text(SLOTS.itemTitle, item.title, 'h1', { color: { token: 'accent' } }),
+                    text(
+                      SLOTS.itemTitle,
+                      item.title,
+                      'h1',
+                      { color: { token: 'accent' } },
+                      { tablet: { textStyle: 'h2' } },
+                    ),
                     text(SLOTS.itemText, item.text, 'body', { color: { token: 'muted' } }),
                   ],
                   SLOTS.item,
@@ -146,7 +154,9 @@ export const STATS_VARIANTS: readonly SectionVariant[] = [
               stack(
                 { gap: 'xs' },
                 [
-                  text(SLOTS.itemTitle, item.title, 'display'),
+                  // The display style for up to three; Heading 1 for four or more, so each figure stays whole in its
+                  // quarter of the band in the biggest type scales.
+                  text(SLOTS.itemTitle, item.title, items(c).length >= 4 ? 'h1' : 'display'),
                   text(SLOTS.itemText, item.text, 'body', { measure: 22 }),
                 ],
                 SLOTS.item,

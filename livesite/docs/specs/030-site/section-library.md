@@ -62,8 +62,8 @@ the floor described):
   line), Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
   names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter; a
   long name in a big type scale wraps at its space rather than running off the page).
-- **Stats**: Big Numbers, Cards, With Intro, **Accent Band** (the numbers in the display style on an accent band,
-  words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
+  display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
   phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
   the foot; the rest running down beside it, each on its rule, the number left and its words right).
 - **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an

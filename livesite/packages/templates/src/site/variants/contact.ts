@@ -325,7 +325,16 @@ export const CONTACT_VARIANTS: readonly SectionVariant[] = [
                     undefined,
                     { phone: { direction: 'row' } },
                   ),
-                  stack({ gap: 'none', grow: 3 }, [text(SLOTS.itemText, item.text, 'h2')]),
+                  // Stepping down at Tablet and Phone, so an email address keeps its line.
+                  stack({ gap: 'none', grow: 3 }, [
+                    text(
+                      SLOTS.itemText,
+                      item.text,
+                      'h2',
+                      {},
+                      { tablet: { textStyle: 'h3' }, phone: { textStyle: 'lead' } },
+                    ),
+                  ]),
                 ],
                 SLOTS.item,
                 { phone: { gap: 'sm' } },
