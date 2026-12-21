@@ -561,7 +561,7 @@ export function PaletteDropdown({
                     connected
                       ? 'px-3.5 py-3 text-xs'
                       : comfortable
-                        ? 'touch-target-y min-h-8 rounded-md px-2.5 py-1.5 text-[12.5px]'
+                        ? 'touch-target-y relative min-h-8 rounded-md px-2.5 py-1.5 text-[12.5px]'
                         : 'px-2.5 py-1.5 text-[11px]'
                   }`}
                 >
