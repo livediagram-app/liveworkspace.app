@@ -6,8 +6,11 @@
 // and the CLI's `design` alias.
 
 // Code inside the text: a word joined to `design` by `_`, `-`, `/`, `.` or `@`, a camelCase id, a quoted literal.
-const CODE =
-  /[\w@./-]*(?:[-/_.@]designs?\b|\bdesigns?[-/_.](?=[\w@])|\bdesigns?[A-Z]\w*)[\w@./-]*|["“]designs?["”]/g;
+// Each run of word, `@`, `.`, `/` and `-` characters is tested whole, rather than by one expression with a run on
+// either side of the `design` part, which retried a long run from each of its characters.
+const CODE_RUN = /[\w@./-]+/g;
+const CODE_PART = /[-/_.@]designs?\b|\bdesigns?[-/_.](?=[\w@])|\bdesigns?[A-Z]/;
+const QUOTED = /["“]designs?["”]/g;
 
 // "design" or "document" as the item: after a word pointing at one, possessive, plural or a Title Case label.
 // "Design" as a craft (design rules, a design system, the Design panel) is not the item. The words are written
@@ -18,5 +21,8 @@ const ITEM =
 
 /** Each place the text calls the item a design or a document; empty when it says site throughout. */
 export function itemAsDesign(text: string): string[] {
-  return text.replace(CODE, ' ').match(ITEM) ?? [];
+  const words = text
+    .replace(CODE_RUN, (run) => (CODE_PART.test(run) ? ' ' : run))
+    .replace(QUOTED, ' ');
+  return words.match(ITEM) ?? [];
 }

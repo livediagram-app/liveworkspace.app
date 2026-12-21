@@ -1,6 +1,7 @@
 // Every word the CLI's verbs, guides and skill give an agent calls the item a site (docs/specs/015-api/cli.md
 // "Principles": "Its words are a site's"). The MCP's tools are held by apps/mcp/src/site-words.test.ts, the CLI's
 // help by apps/cli/src/help/help.test.ts.
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { RESOURCES, VERBS } from './catalogue';
@@ -58,5 +59,18 @@ describe('the guard', () => {
     expect(itemAsDesign('POST /api/designs/<id>/share at /design/shared?s=')).toEqual([]);
     expect(itemAsDesign('archived: Always "design".')).toEqual([]);
     expect(itemAsDesign('Design rules for pages that read well')).toEqual([]);
+  });
+
+  it('reads a code word whole, wherever its design part sits, and a quoted literal', () => {
+    expect(itemAsDesign('see a-b.c/x_design-y and the designs')).toEqual(['the designs']);
+    expect(itemAsDesign('pass designFor or “designs” to the designs')).toEqual(['the designs']);
+    expect(itemAsDesign('the design-y and the design.')).toEqual(['the design']);
+  });
+
+  it('stays linear on a long run of code characters', () => {
+    const hyphens = `the ${'-'.repeat(50_000)} designs`;
+    let words: string[] = [];
+    expect(cpuMsOf(() => (words = itemAsDesign(hyphens)))).toBeLessThan(cpuBudgetMs(50));
+    expect(words).toEqual(['designs']);
   });
 });
