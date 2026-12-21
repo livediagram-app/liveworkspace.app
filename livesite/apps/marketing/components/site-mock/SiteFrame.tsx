@@ -221,6 +221,7 @@ function Lines({
   fill,
   family,
   weight,
+  anchor,
 }: {
   lines: string[];
   x: number;
@@ -230,9 +231,18 @@ function Lines({
   fill: string;
   family: string;
   weight?: number;
+  anchor?: 'middle';
 }) {
   return (
-    <text x={x} y={y} fontSize={size} fill={fill} fontFamily={family} fontWeight={weight}>
+    <text
+      x={x}
+      y={y}
+      fontSize={size}
+      fill={fill}
+      fontFamily={family}
+      fontWeight={weight}
+      textAnchor={anchor}
+    >
       {lines.map((line, i) => (
         <tspan key={i} x={x} dy={i === 0 ? 0 : size * leading}>
           {line}
@@ -242,13 +252,22 @@ function Lines({
   );
 }
 
+/** Where a page's parts sit, in page units: the list and band sections' tops and the hero heading's box. */
+export type PageAnchors = {
+  list: number;
+  band: number;
+  heading: { x: number; y: number; w: number; h: number };
+};
+
 /** The drawing's groups and its height, so a frame can crop it or a caller can stack it. */
 export function sitePage(
   site: ExampleSite,
   bp: Breakpoint,
   theme: SiteTheme = site.theme,
   build?: number,
-): { height: number; body: ReactNode; anchors: { list: number; band: number } } {
+  /** The hero's heading centred, as an alignment set at one breakpoint draws it. */
+  options: { centreHeading?: boolean } = {},
+): { height: number; body: ReactNode; anchors: PageAnchors } {
   const W = BREAKPOINT_WIDTH[bp];
   const m = METRICS[bp];
   const inner = W - m.pad * 2;
@@ -342,7 +361,8 @@ export function sitePage(
       />
       <Lines
         lines={h1}
-        x={m.pad}
+        x={options.centreHeading ? m.pad + textWidth / 2 : m.pad}
+        anchor={options.centreHeading ? 'middle' : undefined}
         y={h1Y}
         size={m.h1}
         leading={0.98}
@@ -475,7 +495,16 @@ export function sitePage(
 
   return {
     height: y,
-    anchors: { list: listTop, band: bandTop },
+    anchors: {
+      list: listTop,
+      band: bandTop,
+      heading: {
+        x: m.pad,
+        y: h1Y - m.h1 * 0.8,
+        w: textWidth,
+        h: (h1.length - 1) * m.h1 * 0.98 + m.h1 * 1.05,
+      },
+    },
     body: (
       <>
         <rect width={W} height={y} fill={theme.bg} />

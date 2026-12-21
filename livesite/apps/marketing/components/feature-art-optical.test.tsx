@@ -4,7 +4,7 @@ import { capBandBaselineY } from '@liveworkspace/icons';
 import { Avatar as CanvasAvatar } from './feature-art/canvas-parts';
 import { Avatar as ModeAvatar } from './feature-art/mode-parts';
 import { CursorMark } from './hero-cursor';
-import { Avatar as SceneAvatar } from './site-scene/scene-chrome';
+import { Avatar as SceneAvatar } from './site-scene/scene-kit';
 
 // The feature art's initials discs centre their letters' cap band, not a guessed offset
 // (docs/specs/004-interface-design/optical-alignment.md "SVG text centres on its cap band too"); the Sites audit read

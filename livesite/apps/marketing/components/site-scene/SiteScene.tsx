@@ -1,45 +1,46 @@
-// The marketing pages' scenes (docs/specs/019-marketing/marketing-site.md "Scenes"): the site editor at work on one
-// of the three example sites, in the shared browser window, one scene per feature. The hero's builds a page section
-// by section and publishes it; each landing beat and feature page plays the one that shows its feature. Every scene
-// is one SVG stage, so it scales to any width, and its motion is CSS (app/hero-scenes/site.css): it plays once as it
-// comes into view (ScenePlayer) and settles; under reduced motion, or with no script, it is its finished frame.
+// The marketing pages' scenes (docs/specs/019-marketing/marketing-site.md "Feature scenes"): the site editor at work
+// on one of the three example sites, in the shared browser window, one scene per feature. The hero's builds a page
+// section by section and publishes it; each landing beat and feature page plays the one that shows its feature. Every
+// scene is one SVG stage, so it scales to any width, and its motion is CSS (app/hero-scenes/site.css): it plays once
+// as it comes into view (ScenePlayer) and settles; under reduced motion, or with no script, it is its finished frame.
 
-import { BrowserWindow, workAddress } from '@liveworkspace/marketing-site/components/BrowserWindow';
 import type { ReactNode } from 'react';
+import { BrowserWindow, workAddress } from '@liveworkspace/marketing-site/components/BrowserWindow';
 import { ARCHITECTS, BAKERY, SOFTWARE, type ExampleSite } from '../site-mock/sites';
-import { at, Avatar, INK, MUTED, PANEL, SceneChrome, STAGE_H, STAGE_W } from './scene-chrome';
+import { SceneChrome } from './scene-chrome';
+import { AskTools } from './scene-ask';
+import { GalleryFlyout } from './scene-flyouts';
 import { fitFrame, PageFrame } from './scene-frames';
-import {
-  AskPanel,
-  ConnectPanel,
-  DesignPanel,
-  PublishPanel,
-  SectionsPanel,
-  SiteMap,
-  StylePanel,
-} from './scene-panels';
+import { at, Avatar, INK, MUTED, PANEL, STAGE_H, STAGE_W } from './scene-kit';
+import { DesignPanel } from './scene-panels';
+import { StylePanel } from './scene-style';
+import { ConnectPanel, PublishSheet } from './scene-sheets';
+import { SiteMap } from './scene-sidebar';
+import { PEOPLE } from './scene-toolbar';
 import { ScenePlayer } from './ScenePlayer';
 
 export type SceneKey =
   'hero' | 'pages' | 'theme' | 'sections' | 'connected' | 'publish' | 'together' | 'ai';
 
 // Every scene's frame is where the editor's Fit sets it: Desktop at the largest zoom across the room, Phone at 100%.
-const DESKTOP_ZOOM = fitFrame('desktop').scale;
+const DESKTOP = fitFrame('desktop');
+const PHONE = fitFrame('phone');
 
 /** What each scene shows, in a line: its text alternative, as the window is one picture to assistive tech. */
 export const SCENE_LABELS: Readonly<Record<SceneKey, string>> = {
   hero: 'The livesite editor building a bakery’s home page section by section at desktop width, its pages in the sidebar, then publishing it',
   pages:
-    'A site’s pages as a site map by route, the page switched from Desktop to Phone, and a heading given its own size on Phone, marked as an override',
-  theme: 'Style changing a whole site’s type, palette and shape in one step',
+    'A site’s pages as a site map by route, the page switched from Desktop to Phone, and its heading centred on Phone alone, marked as an override',
+  theme:
+    'Style’s Shuffle moving a whole site to another preset’s type, palette and shape in one step',
   sections:
-    'The Section Library, each kind previewed in the site’s theme, and a new section added to a page',
+    'The Content gallery open on Team, each layout previewed in the site’s theme, saying where a press puts one',
   connected: 'Connect Content filling a site’s journal with articles from livedocuments',
   publish:
-    'The Publish panel: progress ticked off, the free address live, a custom domain waiting for DNS and speed checks',
+    'The Publish sheet: each step ticked to Published, the free address live, a custom domain waiting for its DNS record, and speed checks',
   together:
     'Two people editing an architecture practice’s site at once, their cursors and a comment on the page',
-  ai: 'Ask AI answering a question about a software product’s site, naming the pages it read',
+  ai: 'Ask AI in Tools answering a question about a software product’s site, naming the pages it read',
 };
 
 const JOURNAL: ExampleSite = {
@@ -53,28 +54,6 @@ const JOURNAL: ExampleSite = {
     { tag: '9 Nov · 6 min', title: 'The new oven', meta: 'Forty years old' },
   ],
 };
-
-function Toast({ x, y, text, delay }: { x: number; y: number; text: string; delay: number }) {
-  const w = text.length * 6.6 + 44;
-  return (
-    <g transform={`translate(${x - w} ${y})`}>
-      <g className="ss-a ss-pop" style={at(delay)}>
-        <rect
-          width={w}
-          height={34}
-          rx={17}
-          className={PANEL}
-          strokeWidth={1}
-          filter="url(#ss-lift)"
-        />
-        <circle cx={20} cy={17} r={5} fill="#059669" />
-        <text x={34} y={21.5} fontSize={12.5} fontWeight={600} className={INK}>
-          {text}
-        </text>
-      </g>
-    </g>
-  );
-}
 
 function Cursor({
   x,
@@ -116,41 +95,54 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={BAKERY.name}
           pages={<SiteMap site={BAKERY} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
+          zoom={DESKTOP.scale}
           publish={{ press: 3.4 }}
+          over={<PublishSheet site={BAKERY} start={3.6} short />}
         >
           <PageFrame id="ss-hero" site={BAKERY} build={0.4} />
-          <Toast x={STAGE_W - 16} y={64} text={`Live at ${BAKERY.address}`} delay={4} />
         </SceneChrome>
       );
     case 'pages':
-      // 3 shows Phone; the heading is selected and given its own size there, the dot appearing in Design.
+      // 3 shows Phone; the heading is selected, and centred there alone, the dot appearing in Design.
       return (
         <SceneChrome
           siteName={BAKERY.name}
           pages={<SiteMap site={BAKERY} />}
           bp="phone"
           from={{ bp: 'desktop', at: 0.8 }}
-          zoom={1}
-          fromZoom={DESKTOP_ZOOM}
-          right={{ panel: <DesignPanel dot={2.2} />, appear: 1.5 }}
+          zoom={PHONE.scale}
+          fromZoom={DESKTOP.scale}
+          right={{
+            panel: (
+              <DesignPanel
+                title="Heading in Hero"
+                bp="phone"
+                words={BAKERY.heading}
+                theme={BAKERY.theme}
+                override={2.4}
+              />
+            ),
+            appear: 1.5,
+          }}
         >
           <PageFrame
             id="ss-pages"
             site={BAKERY}
             bp="phone"
             from={{ bp: 'desktop', at: 0.8 }}
-            overlay={() => (
-              <rect
-                x={18}
-                y={96}
-                width={366}
-                height={150}
-                fill="none"
-                className="ss-a ss-pop stroke-brand-500"
-                strokeWidth={3}
-                style={at(1.5)}
-              />
+            under={{ look: { centreHeading: true }, topClassName: 'ss-a ss-xout', delay: 2.4 }}
+            overlay={(_, anchors) => (
+              <g className="ss-a ss-fade" style={at(1.5)}>
+                <rect
+                  x={anchors.heading.x - 4}
+                  y={anchors.heading.y - 4}
+                  width={anchors.heading.w + 8}
+                  height={anchors.heading.h + 8}
+                  fill="none"
+                  className="stroke-brand-600 dark:stroke-brand-400"
+                  strokeWidth={1.8}
+                />
+              </g>
             )}
           />
         </SceneChrome>
@@ -161,19 +153,14 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={BAKERY.name}
           pages={<SiteMap site={BAKERY} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
-          style
-          right={{
-            panel: (
-              <StylePanel name={BAKERY.name} from={BAKERY.theme} to={BAKERY.remix} shuffle={1.2} />
-            ),
-          }}
+          zoom={DESKTOP.scale}
+          right={{ panel: <StylePanel from={BAKERY.theme} to={BAKERY.remix} shuffle={1.2} /> }}
         >
           <PageFrame
             id="ss-theme"
             site={BAKERY}
-            theme={BAKERY.theme}
-            under={{ theme: BAKERY.remix, topClassName: 'ss-a ss-xout', delay: 1.6 }}
+            look={{ theme: BAKERY.theme }}
+            under={{ look: { theme: BAKERY.remix }, topClassName: 'ss-a ss-xout', delay: 1.6 }}
           />
         </SceneChrome>
       );
@@ -183,39 +170,26 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={ARCHITECTS.name}
           pages={<SiteMap site={ARCHITECTS} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
-          addSection
-          right={{ panel: <SectionsPanel theme={ARCHITECTS.theme} picked={1} /> }}
+          zoom={DESKTOP.scale}
+          gallery="Content"
+          over={<GalleryFlyout theme={ARCHITECTS.theme} open={0.4} point={1.5} />}
         >
-          <PageFrame
-            id="ss-sections"
-            site={ARCHITECTS}
-            overlay={(frame, anchors) => (
-              <g className="ss-a ss-pop" style={at(1)}>
-                <line
-                  x1={0}
-                  x2={frame.w / frame.scale}
-                  y1={anchors.list - 30}
-                  y2={anchors.list - 30}
-                  className="stroke-brand-400"
-                  strokeWidth={4}
-                  strokeDasharray="14 10"
-                />
-              </g>
-            )}
-          />
+          <PageFrame id="ss-sections" site={ARCHITECTS} />
         </SceneChrome>
       );
     case 'connected':
       return (
         <SceneChrome
           siteName={BAKERY.name}
-          pages={<SiteMap site={BAKERY} />}
+          pages={<SiteMap site={BAKERY} appear={{ route: '/journal/*', at: 2 }} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
+          zoom={DESKTOP.scale}
           right={{ panel: <ConnectPanel start={0.6} /> }}
         >
           <PageFrame id="ss-connected" site={JOURNAL} />
+          <g className="ss-a ss-xout" style={at(1.9)}>
+            <PageFrame id="ss-connected-before" site={BAKERY} />
+          </g>
         </SceneChrome>
       );
     case 'publish':
@@ -224,9 +198,9 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={SOFTWARE.name}
           pages={<SiteMap site={SOFTWARE} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
+          zoom={DESKTOP.scale}
           publish={{ press: 0.3 }}
-          right={{ panel: <PublishPanel site={SOFTWARE} start={0.8} /> }}
+          over={<PublishSheet site={SOFTWARE} start={0.5} />}
         >
           <PageFrame id="ss-publish" site={SOFTWARE} />
         </SceneChrome>
@@ -237,29 +211,54 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={ARCHITECTS.name}
           pages={<SiteMap site={ARCHITECTS} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
+          zoom={DESKTOP.scale}
         >
           <PageFrame id="ss-together" site={ARCHITECTS} />
-          <Cursor x={420} y={250} name="Priya" color="#d97706" delay={0.4} />
-          <Cursor x={800} y={420} name="Sam" color="#7c3aed" delay={0.9} />
+          <Cursor x={420} y={250} name={PEOPLE.priya.name} color={PEOPLE.priya.color} delay={0.4} />
+          <Cursor x={790} y={430} name={PEOPLE.sam.name} color={PEOPLE.sam.color} delay={0.9} />
           <g className="ss-a ss-pop" style={at(1.6)}>
-            <Avatar x={560} y={330} initials="RH" color="#7c3aed" r={14} />
-            <g transform="translate(582 300)">
+            <Avatar
+              x={560}
+              y={318}
+              initials={PEOPLE.sam.initials}
+              color={PEOPLE.sam.color}
+              r={13}
+            />
+            <g transform="translate(582 290)">
               <rect
-                width={232}
-                height={66}
+                width={238}
+                height={92}
                 rx={12}
                 className={PANEL}
                 strokeWidth={1}
-                filter="url(#ss-lift)"
+                filter="url(#ss-pop)"
               />
-              <text x={14} y={24} fontSize={12} fontWeight={650} className={INK}>
-                Sam
+              <Avatar
+                x={22}
+                y={22}
+                initials={PEOPLE.sam.initials}
+                color={PEOPLE.sam.color}
+                r={10}
+              />
+              <text x={40} y={26} fontSize={12} fontWeight={650} className={INK}>
+                {PEOPLE.sam.name}
+                <tspan dx={6} fontSize={10.5} fontWeight={500} className={MUTED}>
+                  now
+                </tspan>
               </text>
-              <text x={14} y={44} fontSize={12} className={INK}>
+              <text x={14} y={50} fontSize={12} className={INK}>
                 Can the hero say Lagos first?
               </text>
-              <text x={14} y={59} fontSize={10.5} className={MUTED}>
+              <rect
+                x={10.5}
+                y={60.5}
+                width={217}
+                height={22}
+                rx={11}
+                className="fill-white stroke-slate-200 dark:fill-slate-950 dark:stroke-slate-700"
+                strokeWidth={1}
+              />
+              <text x={22} y={75} fontSize={10.5} className={MUTED}>
                 Reply
               </text>
             </g>
@@ -272,8 +271,24 @@ function Scene({ scene }: { scene: SceneKey }): ReactNode {
           siteName={SOFTWARE.name}
           pages={<SiteMap site={SOFTWARE} />}
           bp="desktop"
-          zoom={DESKTOP_ZOOM}
-          right={{ panel: <AskPanel start={0.8} /> }}
+          zoom={DESKTOP.scale}
+          tools
+          over={
+            <AskTools
+              start={0.8}
+              question="Which pages still say v4.1?"
+              answer={[
+                { text: 'Two still say v4.1: the Product page', cite: 1 },
+                { text: 'and the Pricing page.', cite: 2 },
+                { text: 'The docs and the changelog already' },
+                { text: 'say v4.2.' },
+              ]}
+              sources={[
+                { title: 'Product', route: '/product' },
+                { title: 'Pricing', route: '/pricing' },
+              ]}
+            />
+          }
         >
           <PageFrame id="ss-ai" site={SOFTWARE} />
         </SceneChrome>
