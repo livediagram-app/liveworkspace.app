@@ -561,17 +561,21 @@ export const PROTOTYPES_PLAYED = chart(
 );
 
 // The site editor's view (livesite docs/specs/004-interface-design/site-editor.md "The canvas", "Pages sidebar"): the
-// breakpoint switched to, and the Pages sidebar folded to its rail or opened again.
+// breakpoint switched to, the device it previews and its turn, and the Pages sidebar folded to its rail or opened again.
 export const SITE_EDITOR_VIEW = chart(
   'UI',
   'Changed',
   'Site Editor View',
-  'The one frame switched to Desktop, Tablet or Phone, and the Pages sidebar collapsed to its rail or expanded.',
+  'The one frame switched to Desktop, Tablet or Phone, the device it previews picked (a preset or a custom size) and turned to portrait or landscape, and the Pages sidebar collapsed to its rail or expanded.',
   {
     types: [
       'SiteFrameDesktop',
       'SiteFrameTablet',
       'SiteFramePhone',
+      'SiteDevice',
+      'SiteDeviceCustom',
+      'SiteDevicePortrait',
+      'SiteDeviceLandscape',
       'SitePagesCollapsed',
       'SitePagesExpanded',
     ],
