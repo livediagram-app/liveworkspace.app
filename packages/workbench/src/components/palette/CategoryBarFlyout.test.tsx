@@ -17,6 +17,7 @@ import { DEFAULT_HINT, TILE_HINT } from './category-flyout-items';
 import { flyoutCategoryWidthPx, type FlyoutKit } from './category-flyout-kit';
 import {
   CATEGORIES,
+  NOTE,
   testKit,
   type TestActions,
   type TestPending,
@@ -343,6 +344,37 @@ describe('a tile’s side panel', () => {
     expect(side()!.textContent).not.toContain('Preview of Note');
     fireEvent.click(tileIn(flyout(), 'Note'));
     expect(actions.used).toContain('note');
+  });
+
+  it('keeps an open preview on a second rest on the same tile, and holds a tile with no preview empty', () => {
+    show({
+      preview: (def) =>
+        def.id === 'note' ? { tagline: 'Note drawn.', body: <p>Preview of Note</p> } : null,
+    });
+    open('Build');
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(150);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // A second rest on the tile whose preview is open starts nothing new.
+    fireEvent.pointerEnter(tileIn(flyout(), 'Note'));
+    wait(400);
+    expect(side()!.textContent).toContain('Preview of Note');
+    // A tile the editor has no preview for opens its panel with nothing in it.
+    fireEvent.pointerEnter(tileIn(flyout(), 'Locked'));
+    wait(150);
+    expect(side()?.textContent ?? '').not.toContain('Preview of');
+  });
+
+  it('names a card by its badge too, and shows the badge after its name', () => {
+    const was = NOTE.badge;
+    NOTE.badge = 'In Use';
+    try {
+      show();
+      open('Build');
+      expect(tileIn(flyout(), 'Note, In Use').textContent).toContain('In Use');
+    } finally {
+      NOTE.badge = was;
+    }
   });
 
   it('shows no preview on a touch screen', () => {
