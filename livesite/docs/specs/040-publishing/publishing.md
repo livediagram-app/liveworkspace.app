@@ -48,6 +48,10 @@ needs an owner who can be reached about it.
 - "Owner" is what the index's grant says: an Editor grant that came through the owner's own library or the team's,
   never a share link ([Share roles](../013-workspace/share-roles.md)). A person signed in as a guest may not publish:
   the panel says **Sign In to Publish**.
+- An Editor's site kept Offline (only in this browser) still shows **Publish** in its place, so a first-time person
+  finds it where it always is. Its press opens the shared gate every gated tool uses ("Publish needs this site synced
+  first", **Sync Site**; for a guest, **Sign In to Continue**), and once the site is synced the real pill takes over
+  (`GatedPublishPill`, through the workbench's tool gate).
 - A Participant sees where the site is live and its history, read-only, and no buttons. A Viewer gets no Publish
   button at all.
 - An API token may publish with its Editor grant, the same as the editor; a read-only token may only read the status.

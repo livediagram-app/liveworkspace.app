@@ -16,7 +16,7 @@ import type { useSelectTab } from './useSelectTab';
 import { ItemCallButton } from '@liveworkspace/workbench/components/item-call/ItemCallButton';
 // Publish (docs/specs/040-publishing/blueprints/publish-panel.md "Wiring"): the pill and the sheet (its line is at the
 // Pages sidebar's foot).
-import { PublishPill } from '@/components/publish/PublishPill';
+import { GatedPublishPill, PublishPill } from '@/components/publish/PublishPill';
 import { PublishHost } from '@/components/publish/PublishHost';
 
 type EditorContextValue = ReturnType<typeof useEditorContext>;
@@ -53,11 +53,13 @@ export function editorViewHeader(
   const prototype = offersPrototype(can, activeTab) ? <PrototypeHeaderButton /> : undefined;
   // Publish (docs/specs/040-publishing/publishing.md "The Publish panel"): an Editor's, on a site saved to the cloud.
   const publishing = offersPublish(ctx, view.isOffline);
+  // An Offline site's Editor still finds Publish in its place: it opens the gate that syncs (or signs in) first.
+  const gatedPublish = !publishing && offersGatedPublish(ctx, view.isOffline);
   const lead =
-    prototype || publishing ? (
+    prototype || publishing || gatedPublish ? (
       <>
         {prototype}
-        {publishing ? <PublishPill /> : null}
+        {publishing ? <PublishPill /> : gatedPublish ? <GatedPublishPill /> : null}
       </>
     ) : undefined;
   // Experiment: no header bar. The name and its visibility badge are gone; Prototype, Copy, Share and the account float in a
@@ -113,6 +115,11 @@ export function editorViewHeader(
 // in this browser only), once the design has loaded.
 function offersPublish(ctx: EditorContextValue, isOffline: boolean): boolean {
   return ctx.hydrated && !!ctx.designId && !isOffline && ctx.can.level === 'edit';
+}
+
+// The same Editor on an Offline site: Publish shows, gated (GatedPublishPill), rather than going missing.
+function offersGatedPublish(ctx: EditorContextValue, isOffline: boolean): boolean {
+  return ctx.hydrated && !!ctx.designId && isOffline && ctx.can.level === 'edit';
 }
 
 // No footer (docs/specs/004-interface-design/site-editor.md "One site, one tab"): livesite has no bottom bar and no

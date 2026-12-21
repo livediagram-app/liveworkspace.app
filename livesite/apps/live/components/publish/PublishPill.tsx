@@ -9,6 +9,7 @@ import {
   CORNER_BTN,
   CORNER_ON,
 } from '@liveworkspace/workbench/components/chrome/EditorCornerActions';
+import { useToolGate } from '@liveworkspace/workbench/components/chrome/tools-door';
 import { openPublish, usePublishState } from './publish-store';
 import { usePublishStatus } from './usePublishStatus';
 import { changesWords, pillDescription, pillLabel } from './publish-words';
@@ -46,6 +47,34 @@ export function PublishPill() {
             className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-amber-400 dark:border-slate-900"
           />
         ) : null}
+      </button>
+    </HoverCard>
+  );
+}
+
+/** Publish where the site cannot publish yet: kept only in this browser (Offline), or its person a guest. The same pill
+ *  in the same place, so a first-time person finds Publish where it always is; a press opens the shared gate (Sync
+ *  This Site, or Sign In to Continue for a guest) that every gated tool uses (publishing.md "Who may publish"). */
+export function GatedPublishPill() {
+  const gate = useToolGate();
+  if (!gate) return null;
+  return (
+    <HoverCard
+      title="Publish"
+      description="Put this site on the web at a free address. First it needs saving to your account."
+    >
+      <button
+        type="button"
+        data-publish-pill=""
+        data-publish-gated=""
+        data-tour-id="publish"
+        aria-haspopup="dialog"
+        aria-label="Publish"
+        onClick={() => gate.open('publish')}
+        className={`${CORNER_BTN} ${CORNER_ON} relative`}
+      >
+        <GlobeIcon />
+        <span className="text-optical-centre phone:sr-only [[data-compact]_&]:hidden">Publish</span>
       </button>
     </HoverCard>
   );

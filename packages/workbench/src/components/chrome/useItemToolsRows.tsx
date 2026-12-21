@@ -60,6 +60,7 @@ export type ItemHistoryHost = {
 const SIGN_IN = {
   history: { title: 'History' },
   walkthroughs: { title: 'Walkthroughs' },
+  publish: { title: 'Publish' },
 } as const;
 type SignInFor = keyof typeof SIGN_IN;
 
@@ -181,7 +182,8 @@ export function useItemToolsRows({
         onSynced={() => {
           // Walkthroughs' own row arrives once the synced item lets it record: Tools opens at it then (FM7).
           if (gate === 'walkthroughs') requestToolsView('walkthroughs');
-          else setPending(gate);
+          // Publish's own pill takes over once the site is synced: nothing to open here.
+          else if (gate === 'history') setPending(gate);
           setGate(null);
         }}
         onClose={() => setGate(null)}
