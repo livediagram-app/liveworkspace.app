@@ -583,7 +583,7 @@ describe('items: what each refusal and line says', () => {
       [
         { op: 'add_item', section: id, group: 'fields', content: { meta: 'email' } },
         { op: 'add_item', section: id, group: 'fields', content: { title: 'Budget' } },
-        { op: 'add_item', section: id, group: 'fields', content: null },
+        { op: 'add_item', section: id, group: 'fields', content: null as never },
       ],
       withSite(site),
     );
