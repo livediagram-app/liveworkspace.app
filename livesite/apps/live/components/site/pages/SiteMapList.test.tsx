@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Site } from '@livesite/design/site';
 import { resetSiteEditorForTests, siteEditorState } from '../site-editor-store';
-import { SiteMapList, routeTail } from './SiteMapList';
+import { SiteMapList, routeLabel } from './SiteMapList';
 import type { PageActions } from './usePageActions';
 
 const site = {
@@ -44,12 +44,18 @@ beforeEach(() => resetSiteEditorForTests());
 afterEach(cleanup);
 
 describe('the site map', () => {
-  it('draws Home first, a page inside another under it, its address tail, and a hidden page struck through', () => {
+  it('draws Home first, a page inside another under it, its address, and a hidden page struck through', () => {
     render(<SiteMapList site={site} canEdit={false} actions={actions()} commit={() => {}} />);
     const rows = screen.getAllByRole('listitem');
     expect(rows.map((r) => r.getAttribute('data-depth'))).toEqual(['0', '0', '1', '0']);
     expect(screen.getByRole('button', { name: /^Home, \/, home page$/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Repairs, \/services\/repairs$/ })).toBeTruthy();
+    // A nested page's row shows the same whole address its name gives.
+    expect([...document.querySelectorAll('[data-row-route]')].map((e) => e.textContent)).toEqual([
+      '/',
+      '/services',
+      '/services/repairs',
+    ]);
     expect(
       screen.getByRole('button', { name: /^Visit, \/visit, hidden from the navigation/ }),
     ).toBeTruthy();
@@ -154,11 +160,11 @@ describe('the site map', () => {
     expect(screen.queryByRole('list', { name: 'Sections of Services' })).toBeNull();
   });
 
-  it("shows an address's last part", () => {
-    expect(['/', '/menu', '/services/repairs', '/journal/[slug]'].map(routeTail)).toEqual([
+  it("shows a page's whole address, a collection's entry as a star", () => {
+    expect(['/', '/menu', '/services/repairs', '/journal/[slug]'].map(routeLabel)).toEqual([
       '/',
       '/menu',
-      '/repairs',
+      '/services/repairs',
       '/journal/*',
     ]);
   });

@@ -97,15 +97,12 @@ const CHEVRON_PX = 18;
 const GLYPH_PX = 16;
 const GLYPH_GAP_PX = 8;
 
-/** The last part of a page's address, as its row shows it: "/" on Home, "/repairs" for /services/repairs,
- *  "/journal/*" for a collection's /journal/[slug]. */
-export function routeTail(route: string): string {
+/** A page's address as its row shows it and names it: "/" on Home, "/services/repairs" for a page nested under
+ *  /services, "/journal/*" for a collection's /journal/[slug] (its page per entry reads as its folder and a star). */
+export function routeLabel(route: string): string {
   const parts = route.split('/').filter(Boolean);
-  const last = parts[parts.length - 1];
-  if (!last) return '/';
-  // A collection's page per entry (/journal/[slug]) reads as its folder and a star.
-  if (last.startsWith('[') && parts.length > 1) return `/${parts[parts.length - 2]}/*`;
-  return `/${last}`;
+  if (!parts.length) return '/';
+  return `/${parts.map((p) => (p.startsWith('[') ? '*' : p)).join('/')}`;
 }
 
 export function SiteMapList({
@@ -417,7 +414,7 @@ function PageRow({
         type="button"
         data-site-map-row={page.id}
         aria-current={open ? 'page' : undefined}
-        aria-label={`${title}, ${page.route}${home ? ', home page' : ''}${hidden ? ', hidden from the navigation' : ''}`}
+        aria-label={`${title}, ${routeLabel(page.route)}${home ? ', home page' : ''}${hidden ? ', hidden from the navigation' : ''}`}
         onClick={(e) => onShow(e.timeStamp)}
         onKeyDown={onKeyDown}
         className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch rounded-md pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -458,12 +455,15 @@ function PageRow({
           {hidden ? (
             <RowHidden />
           ) : (
+            // Right to left, so a long address loses its start to the ellipsis and keeps its last part; the address
+            // itself stays left to right inside.
             <span
               data-row-route=""
               aria-hidden
-              className="max-w-24 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
+              dir="rtl"
+              className="max-w-28 truncate pr-1 text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400"
             >
-              {routeTail(page.route)}
+              <span dir="ltr">{routeLabel(page.route)}</span>
             </span>
           )}
         </span>

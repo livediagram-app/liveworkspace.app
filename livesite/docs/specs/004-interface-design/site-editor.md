@@ -234,9 +234,10 @@ Pages button.
   nested under the page whose route is its parent path (`/services/repairs` under `/services`; `siteMap`,
   `packages/design/src/site/site-map.ts`). A page with no parent page among the site's stands at the top level.
 - **A quiet row** (Thomas, 2026-12-20: "the left sidebar with pages needs to look way better"): one line, 32 px, its
-  page glyph (the house on Home), its title, and at its right end its address's last part in a quiet tone ("/menu",
-  "/repairs" under /services; "/" on Home); the full address is in the row's hover card and its name to a screen
-  reader. The current page (the one in the frame) sits on a soft brand tint with its title in semibold and its glyph in
+  page glyph (the house on Home), its title, and at its right end its address in a quiet tone ("/menu",
+  "/services/repairs" under /services, "/journal/*" for a collection's page per entry; "/" on Home), the same
+  address its name gives a screen reader. An address too long for the row loses its start to an ellipsis, so its
+  last part stays in view. The current page (the one in the frame) sits on a soft brand tint with its title in semibold and its glyph in
   the brand colour. Rows share one left edge: a nested page steps in 16 px with a hairline guide down from its parent.
 - **The navigation**: the header lists the site's pages in the site map's order, so a row needs no number. A page left
   out of the navigation shows an eye with a line through it in place of its address's tone, its title quieter
