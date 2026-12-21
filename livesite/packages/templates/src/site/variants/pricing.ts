@@ -79,7 +79,8 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
               [
                 stack({ gap: 'sm' }, [
                   text(SLOTS.itemTitle, item.title, 'h3'),
-                  text(SLOTS.itemMeta, item.meta, 'h1', { nowrap: true }),
+                  // Heading 2 keeps a price whole in a third of the page in the biggest type scales.
+                  text(SLOTS.itemMeta, item.meta, 'h2', { nowrap: true }),
                   text(SLOTS.itemText, item.text, 'small', muted(on)),
                 ]),
                 points(item, on),
@@ -126,7 +127,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                       item,
                       false,
                       { direction: 'row', wrap: true, gap: 'lg' },
-                      { phone: { direction: 'row', gap: 'md' } },
+                      { phone: { direction: 'column', gap: 'xs' } },
                     ),
                   ]),
                   text(SLOTS.itemMeta, item.meta, 'h2', { nowrap: true }),
@@ -278,7 +279,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
     id: 'pricing.columns',
     kind: 'pricing',
     label: 'Ruled Columns',
-    blurb: 'Plans in open columns under a rule, prices set large.',
+    blurb: 'Plans in open columns under bars, prices set large.',
     build: (c) => {
       const items = c.items ?? [];
       const featured = featuredOf(items.length);
@@ -291,10 +292,17 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
             stack(
               { gap: 'xl' },
               [
-                // The plan most people choose has the accent's rule; the others a quiet one.
-                i === featured
-                  ? stack({ gap: 'none', padding: '2xs', background: { token: 'accent' } }, [])
-                  : divider(),
+                // Every plan under a bar of one weight, so their names and prices share a line: the plan most people
+                // choose in the accent, the others in the surface colour.
+                stack(
+                  {
+                    gap: 'none',
+                    padding: '2xs',
+                    background: { token: i === featured ? 'accent' : 'surface' },
+                  },
+                  [],
+                  'Rule',
+                ),
                 stack({ gap: 'sm' }, [
                   text(
                     SLOTS.itemTitle,
@@ -302,15 +310,7 @@ export const PRICING_VARIANTS: readonly SectionVariant[] = [
                     'h3',
                     i === featured ? { color: { token: 'accent' } } : {},
                   ),
-                  text(
-                    SLOTS.itemMeta,
-                    item.meta,
-                    'display',
-                    { nowrap: true },
-                    {
-                      tablet: { textStyle: 'h1' },
-                    },
-                  ),
+                  text(SLOTS.itemMeta, item.meta, 'h1', { nowrap: true }),
                   text(SLOTS.itemText, item.text, 'body', {
                     color: { token: 'muted' },
                     measure: 36,

@@ -201,7 +201,7 @@ export const FAQ_VARIANTS: readonly SectionVariant[] = [
     build: (c) =>
       section({ spacing: 'normal', width: 'wide' }, [
         row(
-          { gap: '3xl', align: 'start' },
+          { gap: '3xl', align: 'stretch' },
           [
             stack(
               {

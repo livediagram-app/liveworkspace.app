@@ -28,39 +28,48 @@ the floor described):
   beside a wide picture) and **Cover** (a wide picture first, the headline and the words in a row under it).
 - **Header**: Classic, Centred, Bar, **Centred Links** (the brand at the left, the links at the page's true centre, a
   button at the right; from Tablet the links fold into their menu at the right and the button steps out, its page
-  being in the menu), **Floating Pill** (brand, links and button on a rounded bar in the surface colour) and **Two
+  being in the menu), **Floating Pill** (brand, links and button on a rounded bar in the surface colour, the brand inset clear of its
+  rounded end) and **Two
   Rows** (the brand and a button over a full row of links under a rule; the links keep their line until a phone,
   where the bar folds back into the brand and the menu).
-- **Features**: Icon Grid, Side List, Alternating, Cards, **Bento** (tiles of mixed widths in pairs, the wide one
-  changing sides row by row and holding a picture; each tile's icon at its head, its words at its foot) and **Steps**
+- **Features**: Icon Grid (four across takes the wide width), Side List, Alternating, Cards, **Bento** (tiles of
+  mixed widths in pairs, the wide one changing sides row by row and holding a picture, the narrow one beside it drawn
+  in the accent; each tile's icon at its head, its words at its foot) and **Steps**
   (numbered accent discs joined by a rule, left to right; one under another on a phone).
 - **Text**: Prose, Split, With Image, Pull Quote, **Statement** (a small heading beside the words set at Heading 3,
   a small round portrait beside the buttons) and **Letter** (the words on a sheet of the page's colour laid on a
   tinted band, signed with a small round portrait).
-- **Gallery**: Grid, Mosaic, Strip, **Lead Picture** (one square picture beside four small, two by two; the rest in
-  rows of three under them, one alone running the full width), **Story** (each picture beside its large number and
-  caption, sides turning) and **Framed** (each picture in a mount of the surface colour, three across, two on a phone).
-- **Work**: Grid, Index Rows, Feature, Swipe Row, **Case Studies** (each project a large picture beside its meta,
-  title and story, sides turning) and **Showcase** (projects one under another, each picture the full width, its
+- **Gallery**: Grid, Mosaic, **Filmstrip** (the intro in the page's gutter, then tall pictures edge to edge on an
+  accent strip that runs the window's full width, captions in the accent's ink; three across from Tablet, a row to
+  swipe on a phone), **Lead Picture** (one square picture beside four small, two by two; the rest in rows of three
+  under them, one alone running the full width), **Story** (ruled rows read top to bottom, each a large number and
+  caption in a narrow column at the left of a wide picture, always on the same side) and **Framed** (each picture in a
+  mount of the surface colour, three across, two on a phone).
+- **Work**: Grid, Index Rows, Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
+  to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
+  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
   title beside its line).
 - **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
   intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
   with small round portraits, level with the lead's name).
 - **FAQ**: Side Intro, Two Columns, Centred, **Numbered** (each question numbered large on its own ruled line),
   **Tiles** (the questions in tiles with a speech mark, two or three across) and **Accent Panel** (the intro on an
-  accent panel, the answers beside it).
+  accent panel as tall as the answers beside it).
 - **Testimonials**: Cards, Big Quote, Columns, **Spotlight** (the first quote large on an accent card, the rest on
   cards beside it), **Centred** (one quote centred and large, its portrait and name under it) and **Rows** (each
   quote on a ruled line, its author to the left).
-- **Logos**: Row, Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
-  names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter).
-- **Stats**: Big Numbers, Cards, With Intro, **Accent Band** (the numbers in the display style on an accent band,
-  words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
-  phone) and **Spotlight** (the first number leading on a card of its own in the display style, the rest beside it on
-  their rules).
+- **Logos**: Row (an even grid of up to six across, three at Tablet, two on a phone, so no name is left alone on a
+  line), Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
+  names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter; a
+  long name in a big type scale wraps at its space rather than running off the page).
+- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
+  display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+  phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
+  the foot; the rest running down beside it, each on its rule, the number left and its words right).
 - **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an
-  accent card, its points beside its price), **Ruled Columns** (open columns under a rule, each price in the display
-  style, the chosen plan's rule in the accent) and **Price List** (a menu: each plan's name and price on a rule, its
+  accent card, its points beside its price), **Ruled Columns** (open columns, each under a bar of one weight so the
+  names and prices share a line, the chosen plan's bar in the accent and the others in the surface colour, each price
+  in Heading 1) and **Price List** (a menu: each plan's name and price on a rule, its
   points ticked under it; one column, two from four plans).
 - **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
   words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
@@ -70,7 +79,8 @@ the floor described):
   from Tablet) and **Directory** (each way to reach you on its own ruled line, its value set large; no form).
 - **Footer**: Simple, Columns, Big Name, **Centred** (the brand, its line, the columns and the small print all
   centred), **Statement** (the site's line set large beside the columns, the name and the small print under a rule)
-  and **Accent Card** (the footer on an accent card inset from the page's edges).
+  and **Accent Card** (the footer on an accent card inset from the page's edges; its columns wrap beside the brand,
+  however many there are).
 
 A layout's numbers (a step's, a story picture's, a question's) and its marks are drawn by the layout, not content: a
 swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
@@ -193,7 +203,10 @@ without its site.
 
 ## Quality bar
 
-Every variant is checked by eye at 1440, 834 and 402 in at least two themes
-(`packages/templates/scripts/preview-site.ts` writes the three frames side by side), and by tests: each builds from
+Every variant is checked by eye at 1440, 834 and 402 in at least two themes, light and dark, with its sample's items
+and with one and with many items (a contact sheet of each kind's layouts side by side), and no two layouts of any
+kind are near-duplicates: a picture-and-words zigzag, a row of pictures or a ruled list appears once in a kind, and a
+second kind using one gives it a structure of its own (Case Studies' joined panels, Story's single numbered column,
+Filmstrip's full-width strip). And by tests: each builds from
 its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
 other variant of its kind keeping its heading.

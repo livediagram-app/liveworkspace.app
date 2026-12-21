@@ -46,7 +46,7 @@ export const TEAM_VARIANTS: readonly SectionVariant[] = [
     id: 'team.list',
     kind: 'team',
     label: 'List',
-    blurb: 'Names and roles in rows, no pictures.',
+    blurb: 'Names and roles in ruled rows, small round portraits.',
     build: (c) =>
       section({ gap: '2xl' }, [
         intro(c, { measure: 20 }),

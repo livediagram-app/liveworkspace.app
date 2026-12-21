@@ -18,7 +18,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
     id: 'logos.row',
     kind: 'logos',
     label: 'Row',
-    blurb: 'Names in one quiet row under a line.',
+    blurb: 'Names in one quiet, even row under a line.',
     build: (c) =>
       section({ spacing: 'compact', width: 'wide', align: 'center', gap: 'xl' }, [
         text(SLOTS.eyebrow, c.eyebrow, 'eyebrow', {
@@ -26,11 +26,13 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
           textAlign: 'center',
         }),
         text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
-        row(
-          { gap: '2xl', align: 'center', justify: 'center', wrap: true },
+        // One even line of names: up to six across (never one left alone on a line), three at Tablet, two on a phone.
+        grid(
+          Math.max(1, Math.min(6, items(c).length)),
+          { gap: 'xl', align: 'center', phoneLayout: 'two-up' },
           items(c).map((item) => mark(item, { textAlign: 'center' })),
           SLOTS.items,
-          { tablet: { gap: 'xl' }, phone: { direction: 'row', gap: 'lg' } },
+          { tablet: { columns: items(c).length === 4 ? 2 : 3, gap: 'lg' }, phone: { gap: 'md' } },
         ),
       ]),
   },
@@ -183,7 +185,8 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
         text(SLOTS.heading, c.heading, 'h3', { textAlign: 'center', measure: 32 }),
         row(
           { gap: '2xl', align: 'center', justify: 'center', wrap: true },
-          // Every other name a shade quieter, so the run reads as names, not one sentence.
+          // Every other name a shade quieter, so the run reads as names, not one sentence. A long name in a big type
+          // scale wraps at its space rather than running off the page.
           list.map((item, i) =>
             stack(
               { gap: 'none' },
@@ -192,7 +195,7 @@ export const LOGOS_VARIANTS: readonly SectionVariant[] = [
                   SLOTS.itemTitle,
                   item.title,
                   'h1',
-                  { nowrap: true, ...(i % 2 ? { color: { token: 'muted' } } : {}) },
+                  i % 2 ? { color: { token: 'muted' } } : {},
                   { tablet: { textStyle: 'h2' }, phone: { textStyle: 'h3' } },
                 ),
               ],
