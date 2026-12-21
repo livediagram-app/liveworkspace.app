@@ -1,4 +1,5 @@
 // A site's picture for its previews (docs/specs/006-design/design-snapshots.md "Site tabs").
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { defaultSiteTheme, htmlToXhtml, siteThumbnailSvg, type Site, type SiteNode } from './index';
 
@@ -95,5 +96,34 @@ describe('a site’s picture', () => {
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0" /></svg>',
     );
     expect(htmlToXhtml('a&nbsp;b & c &amp; d')).toBe('a&#160;b &amp; c &amp; d');
+  });
+
+  it('keeps the first of a repeated attribute and reads spaced and quoted values', () => {
+    expect(htmlToXhtml('<p class="x" CLASS=y id = "z"\n>')).toBe('<p class="x" id="z">');
+    expect(htmlToXhtml("<a b='x'/>")).toBe("<a b='x' />");
+    expect(htmlToXhtml('<svg xmlns="q" viewBox="0 0 1 1"/>')).toBe(
+      '<svg xmlns="q" viewBox="0 0 1 1" />',
+    );
+  });
+
+  it('reads a quote that does not end its attribute as part of an unquoted value', () => {
+    expect(htmlToXhtml('<a b="x>')).toBe('<a b="x>');
+    expect(htmlToXhtml('<a b="x"y>')).toBe('<a b="x"y>');
+  });
+
+  it('leaves alone what is no start tag', () => {
+    for (const text of ['<a b=>', '<a b/c>', '<1> </p> <', '<a <b ='])
+      expect(htmlToXhtml(text)).toBe(text);
+  });
+
+  it('stays linear on a long tag that never closes', () => {
+    const unclosed = `<A\t!=${'""\t!='.repeat(10_000)}`;
+    const nested = `${'<a '.repeat(20_000)}=`;
+    const quotes = `<a b='${" c='".repeat(10_000)}`;
+    for (const html of [unclosed, nested, quotes]) {
+      let out = '';
+      expect(cpuMsOf(() => (out = htmlToXhtml(html)))).toBeLessThan(cpuBudgetMs(200));
+      expect(out.length).toBeGreaterThan(0);
+    }
   });
 });

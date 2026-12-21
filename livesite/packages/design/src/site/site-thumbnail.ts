@@ -15,30 +15,104 @@ export const SITE_THUMBNAIL_SIZE = { width: 1440, height: 900 } as const;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
-const ATTR = /\s+([^\s=>/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/g;
-const TAG =
-  /<([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
+const isSpace = (c: string | undefined) => c !== undefined && /\s/.test(c);
+/** After `i`, past any whitespace. */
+function skipSpace(html: string, i: number): number {
+  while (isSpace(html[i])) i++;
+  return i;
+}
+
+type ScannedTag = {
+  tag: string;
+  attrs: [name: string, value: string | undefined][];
+  closed: boolean;
+  end: number;
+};
+
+/** The value of an attribute at `at` (quoted, else up to a space or `>`) and where it ends; null for none. */
+function readValue(html: string, at: number): { value: string; end: number } | null {
+  const quote = html[at];
+  if (quote === '"' || quote === "'") {
+    const close = html.indexOf(quote, at + 1);
+    // A quoted value ends the attribute: a space, `>` or `/>` comes next. Else the quote is the value's first
+    // character, as the expression this replaced read it.
+    const end = close + 1;
+    if (close !== -1 && (html[end] === '>' || isSpace(html[end]) || html.startsWith('/>', end)))
+      return { value: html.slice(at, end), end };
+  }
+  let end = at;
+  while (end < html.length && html[end] !== '>' && !isSpace(html[end])) end++;
+  return end > at ? { value: html.slice(at, end), end } : null;
+}
+
+/** Start tags read from one document. A tag is read in one pass, not by a regular expression (one with a repeated
+ *  attribute group backtracked exponentially on an unclosed tag), and what a failed read learnt is kept: where the
+ *  attribute list from a point came to nothing, so no `<` reads the same attributes twice. */
+function startTags(html: string): (lt: number) => ScannedTag | null {
+  const dead = new Set<number>();
+  // The start tag at `lt` (`<name attr=value ...>` or `.../>`), or null where none starts.
+  return (lt) => {
+    if (!/[a-zA-Z]/.test(html[lt + 1] ?? '')) return null;
+    let i = lt + 2;
+    while (i < html.length && /[\w:-]/.test(html[i]!)) i++;
+    const tag = html.slice(lt + 1, i);
+    const attrs: ScannedTag['attrs'] = [];
+    // Each point the attribute list was read on from: the rest of the tag reads the same from any of them.
+    const from: number[] = [];
+    for (;;) {
+      if (dead.has(i)) break;
+      from.push(i);
+      const at = skipSpace(html, i);
+      if (html[at] === '>') return { tag, attrs, closed: false, end: at + 1 };
+      if (html.startsWith('/>', at)) return { tag, attrs, closed: true, end: at + 2 };
+      let nameEnd = at;
+      while (nameEnd < html.length && !/[\s=>/]/.test(html[nameEnd]!)) nameEnd++;
+      // An attribute follows whitespace and has a name.
+      if (at === i || nameEnd === at) break;
+      const eq = skipSpace(html, nameEnd);
+      const value = html[eq] === '=' ? readValue(html, skipSpace(html, eq + 1)) : null;
+      attrs.push([html.slice(at, nameEnd), value?.value]);
+      i = value ? value.end : nameEnd;
+    }
+    for (const f of from) dead.add(f);
+    return null;
+  };
+}
+
+/** The tag written back as XML: each attribute quoted once (XML refuses a repeated one: the first wins, as in HTML),
+ *  a bare one valued with its name, inline SVG in its namespace and a void element closed. */
+function xmlTag({ tag, attrs, closed }: ScannedTag): string {
+  const seen = new Set<string>();
+  let fixed = '';
+  for (const [name, value] of attrs) {
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (value === undefined) fixed += ` ${name}="${name}"`;
+    else if (value[0] === '"' || value[0] === "'") fixed += ` ${name}=${value}`;
+    else fixed += ` ${name}="${value}"`;
+  }
+  const ns = tag.toLowerCase() === 'svg' && !seen.has('xmlns') ? ` xmlns="${SVG_NS}"` : '';
+  return `<${tag}${ns}${fixed}${closed || VOID.test(tag) ? ' /' : ''}>`;
+}
 
 /** HTML as the renderer writes it, as well-formed XHTML: void tags closed, bare and unquoted attributes quoted,
  *  inline SVG in its own namespace and any named entity XML does not know written as a number. */
 export function htmlToXhtml(html: string): string {
-  return html
+  const text = html
     .replace(/&nbsp;/g, '&#160;')
-    .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/gi, '&amp;')
-    .replace(TAG, (_m, tag: string, attrs: string, closed: string) => {
-      const seen = new Set<string>();
-      const fixed = attrs.replace(ATTR, (_a, name: string, value: string | undefined) => {
-        // XML refuses a repeated attribute: the first one wins, as in HTML.
-        const key = name.toLowerCase();
-        if (seen.has(key)) return '';
-        seen.add(key);
-        if (value === undefined) return ` ${name}="${name}"`;
-        if (value[0] === '"' || value[0] === "'") return ` ${name}=${value}`;
-        return ` ${name}="${value}"`;
-      });
-      const ns = tag.toLowerCase() === 'svg' && !seen.has('xmlns') ? ` xmlns="${SVG_NS}"` : '';
-      return `<${tag}${ns}${fixed}${closed || VOID.test(tag) ? ' /' : ''}>`;
-    });
+    .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/gi, '&amp;');
+  const tagAt = startTags(text);
+  let out = '';
+  let at = 0;
+  for (let lt = text.indexOf('<'); lt !== -1; lt = text.indexOf('<', lt + 1)) {
+    const tag = tagAt(lt);
+    if (!tag) continue;
+    out += text.slice(at, lt) + xmlTag(tag);
+    at = tag.end;
+    lt = tag.end - 1;
+  }
+  return out + text.slice(at);
 }
 
 /** CSS safe inside an XML element: nothing in it can end the CDATA section. */
