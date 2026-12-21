@@ -104,7 +104,9 @@ Existing ad-hoc shapes move onto these primitives. A new shape that frames a gly
   whole-pixel snap the browser gives the SVG is taken out the same way. The part that comes from the shape's own size
   and type still counts. A shape the viewport cuts is skipped like an overlapped one: the audit reads a viewport
   screenshot, which holds only part of its glyph. An SVG disc follows the same horizontal rules as an
-  HTML one, so a numeral in it is judged by its advance, not its ink.
+  HTML one, so a numeral in it is judged by its advance, not its ink. An SVG disc is judged as if its SVG sat on a whole pixel,
+  both ways: the browser paints the SVG at its position rounded to a whole pixel, and the disc and its text move
+  together, so that snap is the SVG's, not the text's offset in the disc.
 - **A snap guard** holds the browser to that whole-pixel baseline, so the audit's correction fails
   loudly if the browser ever paints text differently.
 - **A static guard** fails when a circle or chip framing text bypasses the primitives or the

@@ -235,7 +235,7 @@ Everything each app's own MCP serves reaches the person through the one MCP, for
 ## Sign-in and per-app consent
 
 OAuth 2.1 with PKCE, dynamic registration and Client ID Metadata Documents (`@liveworkspace/mcp-kit`). The consent
-page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists the six apps,
+page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists the seven apps,
 each ticked; clearing one keeps that app's tools away from this connection. Approving makes an ordinary account
 token named after the client (the Settings panel's API Tokens list it, and revoke it), hands it to the server, which
 keeps it and hands the client tokens of its own ([Tokens](#tokens)), and the server keeps which apps it may reach, by

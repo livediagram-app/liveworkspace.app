@@ -81,14 +81,6 @@ export const NOTE_FORMATTING = chart(
   'Rich-text formatting used inside a note.',
 );
 
-export const TABS_UNFILED = chart(
-  'Tab',
-  'Removed',
-  'Tabs Unfiled',
-  'A tab taken out of a tab folder.',
-  { types: ['Folder'], rising: 'neutral' },
-);
-
 export const MODE_OPTIONS = chart(
   'UI',
   'Changed',
@@ -380,23 +372,6 @@ export const DEFAULT_FOLDERS_CLEARED = chart(
   { rising: 'neutral' },
 );
 
-export const TAB_FOLDERS_CREATED: Metric = {
-  category: 'Folder',
-  action: 'Created',
-  type: 'Tab',
-  title: 'Tab Folders Created',
-  blurb: 'A collapsible folder of tab pills created inside one site.',
-};
-
-export const TABS_FILED: Metric = {
-  category: 'Tab',
-  action: 'Moved',
-  type: 'Folder',
-  title: 'Tabs Filed',
-  blurb:
-    'A tab filed into a tab folder, by the ellipsis menu or by a drag (both report identically).',
-};
-
 export const DESIGNS_FILED: Metric = {
   category: 'Document',
   action: 'Moved',
@@ -461,19 +436,16 @@ export const ORGANISATION: MetricStack = {
   stack: true,
   title: 'Organisation',
   blurb:
-    'Folders made and nested, tab folders, tabs and sites filed, tags, default folders, layers named from their labels, the Explorer sidebar and its filters.',
+    'Folders made and nested, sites filed, tags, default folders, layers named from their labels, the Explorer sidebar and its filters.',
   members: [
     FOLDERS_CREATED,
     FOLDERS_RE_PARENTED,
     FOLDERS_DELETED,
     DEFAULT_FOLDERS_SET,
     DEFAULT_FOLDERS_CLEARED,
-    TAB_FOLDERS_CREATED,
-    TABS_FILED,
     DESIGNS_FILED,
     FOLDERS_RENAMED,
     LAYERS_NAMED,
-    TABS_UNFILED,
     EXPLORER_SIDEBAR_PICKS,
     EXPLORER_FILTERS_PICKED,
   ],

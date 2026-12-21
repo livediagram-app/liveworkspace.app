@@ -27,7 +27,7 @@ call has started.
 
 ## What it may reach
 
-- **Always:** liveworkspace.app and the six apps' sites (production, or the local ports in a development build).
+- **Always:** liveworkspace.app and the seven apps' sites (production, or the local ports in a development build).
 - **On demand:** the open tab, when the person opens the command bar, captures, or opens the side panel on it
   (`activeTab`).
 - **Asked once:** every site, only for Live links. Turning Live links on asks the browser for that permission; turning
@@ -91,7 +91,7 @@ browser and read before the first paint. The grid of cards fills whatever width 
   never raises a browser notification.
 - **Live now:** beside the grid only while a call is on: the space or item, its
   people, and Join.
-- **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the six apps (mark, what
+- **Footer:** Capture and Open Side Panel on the left; New File on the right opens a menu of the seven apps (mark, what
   it makes, app name), naming the space it makes in. Open Side Panel opens the panel from the popup itself, inside the
   click, as the browser requires.
 

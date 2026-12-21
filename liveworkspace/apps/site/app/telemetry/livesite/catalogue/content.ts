@@ -52,13 +52,6 @@ export const TABS_ARRANGED = chart(
   'A tab laid out automatically (tree, flowchart or mindmap), or an infographic page tidied.',
 );
 
-export const TABS_REORDERED = chart(
-  'Tab',
-  'Reordered',
-  'Tabs Reordered',
-  'Tab pills dragged into a new order.',
-);
-
 export const LINKS_ADDED = chart(
   'Element',
   'Linked',
@@ -73,29 +66,6 @@ export const LINKS_REMOVED = chart(
   'Links Removed',
   'A link taken off an element or a table cell.',
   { rising: 'neutral' },
-);
-
-export const TABS_CLEARED = chart(
-  'Tab',
-  'Cleared',
-  'Tabs Cleared',
-  'Everything on a tab removed at once.',
-  { rising: 'neutral' },
-);
-
-export const TABS_LINKED = chart(
-  'Tab',
-  'Linked',
-  'Tabs Linked',
-  'A tab linked into another site, so both sites share it and edits in either show in both.',
-);
-
-export const TABS_LOCKED = chart(
-  'Tab',
-  'Locked',
-  'Tabs Locked & Unlocked',
-  'A tab locked against edits, or unlocked.',
-  { actionIn: ['Unlocked'] },
 );
 
 // Design lifecycle.
@@ -210,13 +180,6 @@ export const TABS_DELETED: Metric = {
   title: 'Tabs Deleted',
 };
 
-export const TABS_DUPLICATED: Metric = {
-  category: 'Tab',
-  action: 'Duplicated',
-  type: null,
-  title: 'Tabs Duplicated',
-};
-
 // Exports sit in the Export & Import stack below.
 
 export const EXPORTS: Metric = {
@@ -289,37 +252,27 @@ const TAB_CHANGES = [
   TABS_CREATED,
   TABS_RENAMED,
   TABS_DELETED,
-  TABS_DUPLICATED,
   TAB_TEXT_DEFAULTS,
   TAB_FINISH,
   TAB_LOOKS_PICKED,
   TABS_ARRANGED,
-  TABS_REORDERED,
-  TABS_LINKED,
-  TABS_LOCKED,
-  TABS_CLEARED,
 ];
 
 export const TAB_ACTIONS: MetricStack = {
   stack: true,
   title: 'Tab Actions',
   blurb:
-    'Tabs opened, then everything done to one: made, renamed, deleted, duplicated, restyled, auto-arranged, reordered, linked into another site, locked and cleared.',
+    'Tabs opened, then everything done to one: made, renamed, deleted, restyled and auto-arranged.',
   headline: TAB_CHANGES,
   members: [
     TABS_LOADED,
     TABS_CREATED,
     TABS_RENAMED,
     TABS_DELETED,
-    TABS_DUPLICATED,
     TAB_TEXT_DEFAULTS,
     TAB_FINISH,
     TAB_LOOKS_PICKED,
     TABS_ARRANGED,
-    TABS_REORDERED,
-    TABS_LINKED,
-    TABS_LOCKED,
-    TABS_CLEARED,
   ],
 };
 
@@ -405,17 +358,8 @@ export const CONNECTED_TABS_OPENED: Metric = {
   blurb: 'Someone opened the file a connected tab stands for. Read against files connected.',
 };
 
-// This app's own (connected-tabs.md "From the tab bar", "A tab's own name"): the tab bar's Connect a File pressed,
-// and a connected tab given a name of its own or renamed back to following its file.
-export const CONNECT_BUTTON_PRESSED: Metric = {
-  category: 'Tab',
-  action: 'Opened',
-  type: 'ConnectButton',
-  title: 'Connect Button Pressed',
-  blurb:
-    "The tab bar's Connect a File pressed, opening the Connect list. Read against files connected.",
-};
-
+// This app's own (connected-tabs.md "A tab's own name"): a connected tab given a name of its own or renamed back to
+// following its file.
 export const CONNECTED_TABS_RENAMED: Metric = {
   category: 'Tab',
   action: 'Changed',
@@ -443,7 +387,6 @@ export const CONNECTED_TABS: MetricStack = {
     FILES_CONNECTED_AGAIN,
     FILES_EMBED_CONNECTED,
     CONNECTED_TABS_OPENED,
-    CONNECT_BUTTON_PRESSED,
     CONNECTED_TABS_RENAMED,
     CONNECTED_TABS_RENAMED_BACK,
   ],

@@ -38,6 +38,24 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Home', 'Opened', 'Welcome')).toBe(false);
   });
 
+  it("retires the tab bar's own features, whose events a site has nothing to send", () => {
+    for (const [c, a, t] of [
+      ['Tab', 'Duplicated', null],
+      ['Tab', 'Reordered', null],
+      ['Tab', 'Linked', null],
+      ['Tab', 'Locked', null],
+      ['Tab', 'Unlocked', null],
+      ['Tab', 'Cleared', null],
+      ['Tab', 'Moved', 'Folder'],
+      ['Tab', 'Removed', 'Folder'],
+      ['Folder', 'Created', 'Tab'],
+      ['Tab', 'Opened', 'ConnectButton'],
+    ] as const)
+      expect(isRetiredEvent(c, a, t), `${c}·${a}·${t}`).toBe(true);
+    expect(isRetiredEvent('Tab', 'Opened', 'Connected')).toBe(false);
+    expect(isRetiredEvent('Folder', 'Created', 'Explorer')).toBe(false);
+  });
+
   it('retires the Activity panel events', () => {
     expect(isRetiredEvent('Document', 'Reverted', null)).toBe(true);
     expect(isRetiredEvent('UI', 'Opened', 'Activity')).toBe(true);
