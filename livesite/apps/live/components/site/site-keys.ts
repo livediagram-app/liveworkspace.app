@@ -6,12 +6,15 @@
 import type { SiteEditorState } from './site-editor-store';
 
 /** What Escape changes, in order: the section menu, the open Connect Content sheet, the open comment thread, comment
- *  mode, then Compare, then Style (a part back to its home, then closed), then a node to its section, then the
+ *  mode, then Compare, then Style (a part back to its home, then closed), then a part of an item to its item, then a
+ *  node to its section, then the
  *  selection. Null when there is nothing to step out of, so
  *  the key goes on to the rest of the editor. */
 export function escapeStep(
   s: Pick<SiteEditorState, 'connectFor' | 'compare' | 'selection'> &
     Partial<Pick<SiteEditorState, 'thread' | 'commenting' | 'menu' | 'panel' | 'styleView'>>,
+  /** The item a selected node is inside, if any: Escape steps from a part to its item first. */
+  itemOf?: (selection: { sectionId: string; nodeId?: string }) => string | null,
 ): Partial<SiteEditorState> | null {
   if (s.menu) return { menu: null };
   if (s.connectFor) return { panel: null, connectFor: null };
@@ -21,7 +24,12 @@ export function escapeStep(
   // Style: a Fine Tune part back to Style's home, then Style closed (site-editor.md "Keyboard").
   if (s.panel === 'style' && s.styleView) return { styleView: null };
   if (s.panel === 'style') return { panel: null };
-  if (s.selection?.nodeId) return { selection: { sectionId: s.selection.sectionId } };
+  if (s.selection?.nodeId) {
+    const item = itemOf?.(s.selection) ?? null;
+    if (item && item !== s.selection.nodeId)
+      return { selection: { sectionId: s.selection.sectionId, nodeId: item } };
+    return { selection: { sectionId: s.selection.sectionId } };
+  }
   if (s.selection) return { selection: null };
   return null;
 }

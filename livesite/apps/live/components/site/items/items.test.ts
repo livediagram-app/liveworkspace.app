@@ -1,0 +1,112 @@
+// The item controls' pure parts (docs/specs/004-interface-design/site-editor.md "Items in a section"): which item a
+// selection is in, where the controls go, where a drag lands, and Escape stepping from a part to its item.
+import { describe, expect, it } from 'vitest';
+import { defaultSiteTheme, sectionRoot, type Site, type SiteNode } from '@livesite/design/site';
+import { buildSection, groupItems } from '@livesite/templates/site';
+import { selectedItem } from './selected-item';
+import { caretBox, dropSlot, flowOf, handlePoints, toolbarPoint, type Box } from './item-geometry';
+import { escapeStep } from '../site-keys';
+
+function siteWith(variantId: string): Site {
+  return {
+    v: 1,
+    settings: { name: 'Fieldwork' },
+    theme: defaultSiteTheme(),
+    pages: [{ id: 'p1', route: '/', title: 'Home' }],
+    sections: [{ ...buildSection(variantId), pageId: 'p1' }],
+  };
+}
+
+const box = (left: number, top: number, width = 100, height = 100): Box => ({
+  left,
+  top,
+  width,
+  height,
+});
+
+describe('selectedItem', () => {
+  const site = siteWith('pricing.cards');
+  const section = site.sections[0]!;
+  const items = groupItems(sectionRoot(site, section), 'items');
+  const second = items[1]!;
+  const part = (second.children ?? [])[0] as SiteNode;
+
+  it('answers the item a part is in, its place, its group’s room and its noun', () => {
+    const got = selectedItem(site, { sectionId: section.id, nodeId: part.id })!;
+    expect(got.id).toBe(second.id);
+    expect(got.index).toBe(1);
+    expect(got.ids).toEqual(items.map((n) => n.id));
+    expect(got.limits).toEqual({ min: 1, max: 4 });
+    expect(got.noun).toEqual(['plan', 'plans']);
+    expect(got.whole).toBe(false);
+    expect(selectedItem(site, { sectionId: section.id, nodeId: second.id })!.whole).toBe(true);
+  });
+
+  it('answers nothing for a section, a heading outside the items, or no site', () => {
+    expect(selectedItem(site, { sectionId: section.id })).toBeNull();
+    expect(selectedItem(site, { sectionId: section.id, nodeId: section.root.id })).toBeNull();
+    expect(selectedItem(null, { sectionId: section.id, nodeId: part.id })).toBeNull();
+  });
+});
+
+describe('item geometry', () => {
+  it('reads a row from a neighbour on the same line, else a column', () => {
+    expect(flowOf(box(0, 0), box(120, 10), 'column')).toBe('row');
+    expect(flowOf(box(0, 0), box(0, 120), 'row')).toBe('column');
+    expect(flowOf(box(0, 0), null, 'row')).toBe('row');
+  });
+
+  it('puts the + handles on the side edges in a row, the top and bottom near the right in a column', () => {
+    expect(handlePoints(box(10, 20), 'row', 24)).toEqual({
+      before: { x: 10, y: 70 },
+      after: { x: 110, y: 70 },
+    });
+    expect(handlePoints(box(0, 0, 400, 100), 'column', 24)).toEqual({
+      before: { x: 376, y: 0 },
+      after: { x: 376, y: 100 },
+    });
+  });
+
+  it('sets the toolbar above the item, inside its top when there is no room, and inside the frame', () => {
+    const size = { width: 200, height: 40 };
+    expect(toolbarPoint(box(50, 100), size, 8, 1000, 0)).toEqual({ top: 52, left: 50 });
+    expect(toolbarPoint(box(50, 20), size, 8, 1000, 0)).toEqual({ top: 28, left: 50 });
+    expect(toolbarPoint(box(900, 100), size, 8, 1000, 0).left).toBe(800);
+  });
+
+  it('lands a drag beside the nearest item, on the side of its centre the pointer is on', () => {
+    const row = [box(0, 0), box(120, 0), box(240, 0)];
+    expect(dropSlot(row, { x: 130, y: 50 }, 'row')).toEqual({ index: 1, side: 'before' });
+    expect(dropSlot(row, { x: 330, y: 50 }, 'row')).toEqual({ index: 2, side: 'after' });
+    expect(dropSlot([], { x: 0, y: 0 }, 'row')).toBeNull();
+    expect(caretBox(box(120, 0), 'before', 'row', 4)).toEqual({
+      top: 0,
+      left: 118,
+      width: 4,
+      height: 100,
+    });
+    expect(caretBox(box(0, 120), 'after', 'column', 4)).toEqual({
+      top: 218,
+      left: 0,
+      width: 100,
+      height: 4,
+    });
+  });
+});
+
+describe('Escape from a part of an item', () => {
+  const none = { connectFor: null, compare: null };
+  it('selects the item first, then the section', () => {
+    const itemOf = () => 'item1';
+    expect(
+      escapeStep({ ...none, selection: { sectionId: 's1', nodeId: 'title1' } }, itemOf),
+    ).toEqual({
+      selection: { sectionId: 's1', nodeId: 'item1' },
+    });
+    expect(
+      escapeStep({ ...none, selection: { sectionId: 's1', nodeId: 'item1' } }, itemOf),
+    ).toEqual({
+      selection: { sectionId: 's1' },
+    });
+  });
+});

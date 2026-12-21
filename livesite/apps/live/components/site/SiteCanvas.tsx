@@ -24,6 +24,7 @@ import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
 import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
 import { useSite } from './useSite';
 import { SectionToolbar } from './SectionToolbar';
+import { ItemControls } from './items/ItemControls';
 import { AddSectionLine } from './AddSectionLine';
 import { DropMarker, dropPlace, dropWords, type DropPlace } from './DropMarker';
 import { addLineFits } from './add-line';
@@ -346,6 +347,10 @@ function PageFrame(props: {
             hosts={props.hosts}
             onToggle={(sectionId) => props.onToggleThread(sectionId, { pageId, frame: bp })}
           />
+        ) : null}
+        {/* The item's controls before the section's toolbar: placed first, so the toolbar steps round them. */}
+        {props.canEdit && !props.commenting && props.selection?.nodeId && selectedHere ? (
+          <ItemControls pageId={pageId} frame={bp} zoom={zoom} />
         ) : null}
         {(props.canEdit || props.canComment) &&
         !props.commenting &&
