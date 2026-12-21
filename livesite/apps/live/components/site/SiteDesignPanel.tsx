@@ -104,6 +104,7 @@ export function SiteDesignPanel() {
     <SitePanel
       name="Design"
       title={title}
+      help="editingASelection"
       side="right"
       width={300}
       onClose={() => setSiteEditor({ selection: null, panel: null })}

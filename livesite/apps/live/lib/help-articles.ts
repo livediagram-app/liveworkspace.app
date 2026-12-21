@@ -94,6 +94,8 @@ export const HELP_ARTICLES = {
   wireframePages: 'site/pages-and-routes',
   // The Inspect panel's header (docs/specs/007-editor/wireframe-pages.md "Inspect").
   inspect: 'site/breakpoints-and-overrides',
+  // The right panel's Design, for the selection (docs/specs/004-interface-design/site-editor.md "The right panel").
+  editingASelection: 'site/editing-a-selection',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
   keyboardShortcuts: 'getting-started/keyboard-essentials',
   // The Contents panel's Help: Working with Pages, where Contents is told.
@@ -123,8 +125,8 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     description: 'Make a page per row of a Sheet or CSV from one template page.',
   },
   workingWithPages: {
-    title: 'Learn about Contents',
-    description: 'Go to a page, reorder pages, and dock Contents or keep it as a button.',
+    title: 'Learn about Pages',
+    description: "Add, nest, reorder and set up the site's pages and their addresses.",
   },
   images: {
     title: 'Learn about images',
@@ -186,6 +188,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     title: 'Learn about the Format Painter',
     description: "Tips for copying one element's look onto others.",
   },
+  editingASelection: {
+    title: 'Learn about Editing a Selection',
+    description: 'Change the words, look and layout of what you selected, per breakpoint.',
+  },
   inspect: {
     title: 'Learn about Inspect',
     description:
@@ -220,8 +226,8 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     description: 'Tips for the background, patterns and the canvas behind what you draw.',
   },
   changingTheme: {
-    title: 'Learn about changing the theme',
-    description: "Tips for restyling a tab's colours in one go.",
+    title: 'Learn about Style',
+    description: "Presets, Shuffle, Remix and the fine tuning of the whole site's look.",
   },
   choosingAFinish: {
     title: 'Learn about finishes',
@@ -296,8 +302,8 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
     description: 'Narrow any list with words, chips or typed filters like made-by:ai.',
   },
   dataElements: {
-    title: 'Learn about data elements',
-    description: 'Charts and data-driven elements, and how to edit their data.',
+    title: 'Learn about Connected Content',
+    description: 'Fill sections from a plan, a sheet or a knowledgebase, and keep them in step.',
   },
   sankeyDiagram: {
     title: 'Learn about Sankey diagrams',

@@ -84,6 +84,7 @@ export function StylePanel() {
     <SitePanel
       name="Style"
       title={view ? VIEW_TITLE[view] : 'Style'}
+      help="changingTheme"
       onClose={close}
       leading={
         view ? (

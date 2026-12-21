@@ -146,6 +146,7 @@ function Sheet({
     <SitePanel
       name="Connect Content"
       title="Connect Content"
+      help="dataElements"
       side="right"
       width={440}
       onClose={onClose}

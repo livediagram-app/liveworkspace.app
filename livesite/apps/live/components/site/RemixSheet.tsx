@@ -82,6 +82,7 @@ export function RemixSheet() {
     <SitePanel
       name="Remix the Look"
       title="Remix the Look"
+      help="changingTheme"
       side="left"
       width={340}
       onClose={() => setSiteEditor({ panel: null })}

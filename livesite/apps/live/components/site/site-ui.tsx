@@ -10,6 +10,8 @@ import { PhoneDrawer } from '@liveworkspace/workbench/components/primitives/Phon
 import { DockedSidebar } from '@liveworkspace/workbench/components/canvas/DockedSidebar';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
+import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
+import type { HelpArticleKey } from '@/lib/help-articles';
 import { SITE_RIGHT_PANEL_WIDTH, useSiteRightPanel } from './chrome/right-panel';
 import { useSite } from './useSite';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -66,6 +68,7 @@ export function ToolButton({
 export function SitePanel({
   name,
   title,
+  help,
   onClose,
   actions,
   leading,
@@ -75,6 +78,9 @@ export function SitePanel({
 }: {
   name: string;
   title: string;
+  // The panel's help article: Help is the left half of the header's Help and close pill (the Modal rules' "Help and
+  // close, one pill"; close-button.md "Help and the close, one well").
+  help: HelpArticleKey;
   // Beside the title in a quieter tone: the Pages sheet's page count, as the Pages sidebar's head shows it.
   count?: number;
   side?: 'left' | 'right';
@@ -92,7 +98,7 @@ export function SitePanel({
   const toolbarScale = useUiScale('toolbar');
   const panelScale = useUiScale('panels');
   const header = (
-    <div className="flex min-h-12 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-1.5 dark:border-slate-800 [&:has(>[data-panel-back])]:pl-1.5">
+    <div className="flex min-h-14 shrink-0 items-center gap-1 border-b border-slate-100 py-1.5 pl-4 pr-2.5 dark:border-slate-800 [&:has(>[data-panel-back])]:pl-1.5">
       {leading}
       <h2 className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
         {title}
@@ -103,7 +109,11 @@ export function SitePanel({
         ) : null}
       </h2>
       {actions}
-      <HeaderCloseWell closeLabel={`Close ${title}`} onClose={onClose} />
+      <HeaderCloseWell
+        help={<HelpArticleLink article={help} variant="header" />}
+        closeLabel={`Close ${title}`}
+        onClose={onClose}
+      />
     </div>
   );
   if (phone) {
