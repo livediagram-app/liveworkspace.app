@@ -4,6 +4,7 @@
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { at } from '@liveworkspace/marketing-site/components/feature-art/page-kit';
 import { BAKERY } from '../site-mock/sites';
+import { Glyph, type GlyphName } from '../site-scene/scene-glyphs';
 import {
   AppMark,
   Chip,
@@ -18,9 +19,9 @@ import {
 } from './site-kit';
 
 /**
- * Pages: the Pages sidebar's site map. Home with its house, the pages by route, a page nested under the one its
- * address sits in, each one in the menu numbered in its order, and a collection page out of it (an eye struck
- * through); the header's menu follows those numbers.
+ * Pages: the Pages sidebar's site map, as the editor draws it. Quiet one-line rows: Home with its house, each page
+ * with its route at the right, a collection's pages (a database glyph) nested under the page their address sits in,
+ * and More on the page open; the header's menu follows the pages' order.
  */
 export function RoutesArt() {
   const rows = BAKERY.routes;
@@ -28,13 +29,17 @@ export function RoutesArt() {
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
         <rect x={20} y={8} width={120} height={80} rx={6} className={CHROME} strokeWidth={0.7} />
-        <text x={28} y={20} fontSize={7} fontWeight={700} className={TEXT}>
+        <text x={28} y={20} fontSize={7} fontWeight={650} className={TEXT}>
           Pages
+          <tspan dx={3} fontWeight={500} className={SOFT}>
+            {rows.length}
+          </tspan>
         </text>
         {rows.map((r, i) => {
           const nested = r.route.split('/').filter(Boolean).length > 1;
-          const navAt = BAKERY.nav.indexOf(r.title);
-          const indent = nested ? 9 : 0;
+          const collection = r.route.endsWith('/*');
+          const indent = nested ? 7 : 0;
+          const glyph: GlyphName = i === 0 ? 'house' : collection ? 'database' : 'page';
           return (
             <g key={r.route} transform={`translate(24 ${25 + i * 12})`}>
               {i === 0 ? (
@@ -42,57 +47,63 @@ export function RoutesArt() {
                   width={112}
                   height={11}
                   rx={3}
-                  className="fill-brand-50 dark:fill-brand-950"
+                  className="fill-brand-50 dark:fill-brand-400/10"
                 />
               ) : null}
-              {i === 0 ? (
-                <path
-                  d="M4.6 6 L7.6 3.4 L10.6 6 V8.6 H4.6 Z"
-                  fill="none"
-                  strokeWidth={0.8}
-                  strokeLinejoin="round"
-                  className="stroke-brand-700 dark:stroke-brand-300"
+              {nested ? (
+                <line
+                  x1={6.5}
+                  x2={6.5}
+                  y1={-1}
+                  y2={12}
+                  strokeWidth={0.5}
+                  className="stroke-slate-200 dark:stroke-slate-700"
                 />
-              ) : navAt >= 0 ? (
-                <text
-                  x={7.6}
-                  y={7.8}
-                  fontSize={5}
-                  fontWeight={700}
-                  textAnchor="middle"
-                  className={SOFT}
-                >
-                  {navAt + 1}
-                </text>
-              ) : (
-                <g
-                  transform={`translate(${indent + 4.6} 3.2)`}
-                  fill="none"
-                  strokeWidth={0.7}
-                  strokeLinecap="round"
-                  className="stroke-slate-400 dark:stroke-slate-500"
-                >
-                  <path d="M0 2.4 Q3 -0.6 6 2.4 Q3 5.4 0 2.4 Z" />
-                  <path d="M0.4 4.6 L5.6 0.2" />
-                </g>
-              )}
+              ) : null}
+              <Glyph
+                name="chevronRight"
+                x={1.5 + indent}
+                y={3.5}
+                size={4}
+                className="text-slate-400 dark:text-slate-500"
+              />
+              <Glyph
+                name={glyph}
+                x={7 + indent}
+                y={2.5}
+                size={6}
+                className={
+                  i === 0
+                    ? 'text-brand-700 dark:text-brand-300'
+                    : 'text-slate-500 dark:text-slate-400'
+                }
+              />
               <text
-                x={13 + indent}
+                x={16 + indent}
                 y={7.8}
                 fontSize={6}
-                fontWeight={i === 0 ? 700 : 500}
-                className={i === 0 ? CYAN_TEXT : navAt < 0 && i > 0 ? SOFT : TEXT}
+                fontWeight={i === 0 ? 650 : 500}
+                className={i === 0 ? 'fill-brand-950 dark:fill-brand-50' : TEXT}
               >
                 {r.title}
               </text>
-              {r.connected ? <AppMark x={70} y={2.5} app={r.connected} size={6} /> : null}
-              <text x={108} y={7.8} fontSize={5.6} textAnchor="end" className={SOFT}>
-                {r.route}
-              </text>
+              {i === 0 ? (
+                <Glyph
+                  name="ellipsis"
+                  x={101}
+                  y={2.5}
+                  size={6}
+                  className="text-slate-500 dark:text-slate-400"
+                />
+              ) : (
+                <text x={108} y={7.8} fontSize={5.2} textAnchor="end" className={SOFT}>
+                  {r.route}
+                </text>
+              )}
             </g>
           );
         })}
-        {/* The site's menu follows the numbers. */}
+        {/* The site's menu follows the pages' order. */}
         <Flow x1={148} x2={170} y={48} />
         <g className="fa-e-pop" style={at(0.6)}>
           <rect
@@ -160,10 +171,10 @@ export function BreakpointsArt() {
             strokeWidth={0.7}
           />
           {/* The galleries. */}
-          {['Heroes', 'Content'].map((name, i) => (
+          {['Heroes', 'Content', 'Proof'].map((name, i) => (
             <text
               key={name}
-              x={70 + i * 30}
+              x={70 + i * 24}
               y={9.9}
               fontSize={5.6}
               fontWeight={500}
@@ -199,7 +210,7 @@ export function BreakpointsArt() {
           <tspan fontWeight={700} className={TEXT}>
             Home
           </tspan>
-          <tspan dx={3} fontWeight={600} className={CYAN_TEXT}>
+          <tspan dx={3} fontWeight={500} className={SOFT}>
             · iPad Pro 11"
           </tspan>
         </text>
@@ -209,43 +220,86 @@ export function BreakpointsArt() {
   );
 }
 
-/** Overrides: the Design panel's Editing line on Phone (as the device chose it), and a size set there marked with a
- *  dot, Reset to Desktop beside it. */
+/** Overrides: the Design panel on Phone (as the device chose it). The heading's Align is set to Centre there, so the
+ *  Align label gains its dot and Reset, and the Editing line says what it has of its own with Reset to Desktop. */
 export function OverrideArt() {
   return (
     <Frame canvas>
       <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
         <MiniSite x={24} y={10} w={40} h={78} bp="phone" />
-        <rect x={26} y={34} width={36} height={14} fill="none" stroke={CYAN} strokeWidth={0.9} />
+        <rect x={26} y={21.5} width={36} height={12} fill="none" stroke={CYAN} strokeWidth={0.9} />
         <rect x={86} y={10} width={190} height={78} rx={6} className={CHROME} strokeWidth={0.7} />
-        <g transform="translate(94 18)">
-          <rect width={28} height={13} rx={6.5} className={WELL} />
-          <text x={14} y={8.8} fontSize={5.6} fontWeight={700} textAnchor="middle" className={TEXT}>
+        {/* The Editing line: the device's chip, the dot, what is its own, Reset to Desktop. */}
+        <g transform="translate(94 17)">
+          <rect width={30} height={12} rx={3.5} className={WELL} />
+          <Glyph name="phone" x={3} y={3} size={6} className="text-slate-600 dark:text-slate-300" />
+          <text x={11} y={8.3} fontSize={5.6} fontWeight={650} className={TEXT}>
             Phone
           </text>
-          <circle cx={34} cy={6.5} r={1.8} fill={CYAN} />
-          <text x={40} y={8.8} fontSize={5.6} className={SOFT}>
-            Own size.
+          <circle cx={36} cy={6} r={1.6} fill={CYAN} className="fa-e-pop" style={at(0.5)} />
+          <text x={41} y={8.3} fontSize={5.6} className={SOFT}>
+            Own alignment.
+          </text>
+          <text
+            x={174}
+            y={8.3}
+            fontSize={5.6}
+            fontWeight={650}
+            textAnchor="end"
+            className={CYAN_TEXT}
+          >
+            Reset to Desktop
           </text>
         </g>
-        {[
-          ['Size', '42'],
-          ['Line', '0.98'],
-        ].map(([k, v], i) => (
-          <g key={k} transform={`translate(94 ${38 + i * 16})`}>
-            <rect width={174} height={12} rx={3} className={WELL} />
-            <text x={6} y={8.2} fontSize={5.8} className={SOFT}>
-              {k}
-            </text>
-            <text x={160} y={8.2} fontSize={5.8} fontWeight={700} textAnchor="end" className={TEXT}>
-              {v}
-            </text>
-          </g>
-        ))}
-        <circle cx={240} cy={44} r={2.4} fill={CYAN} className="fa-e-pop" style={at(0.5)} />
-        <text x={94} y={81} fontSize={5.8} fontWeight={700} className={CYAN_TEXT}>
-          Reset to Desktop
-        </text>
+        <line
+          x1={86}
+          x2={276}
+          y1={35}
+          y2={35}
+          strokeWidth={0.5}
+          className="stroke-slate-200 dark:stroke-slate-700"
+        />
+        {/* Align: its label row with the dot and Reset, then the three choices, Centre picked. */}
+        <g transform="translate(94 44)">
+          <text y={5} fontSize={5.8} fontWeight={600} className={TEXT}>
+            Align
+          </text>
+          <circle cx={20} cy={3} r={1.6} fill={CYAN} className="fa-e-pop" style={at(0.5)} />
+          <text
+            x={150}
+            y={5}
+            fontSize={5.6}
+            fontWeight={600}
+            textAnchor="end"
+            className={CYAN_TEXT}
+          >
+            Reset
+          </text>
+          <text x={174} y={5} fontSize={5.6} fontWeight={600} textAnchor="end" className={TEXT}>
+            Centre
+          </text>
+          <rect y={10} width={174} height={16} rx={4} className={WELL} />
+          <rect
+            x={59}
+            y={11.5}
+            width={56}
+            height={13}
+            rx={3}
+            className="fill-white dark:fill-slate-700"
+          />
+          {(['alignStart', 'alignCentre', 'alignEnd'] as const).map((g, i) => (
+            <Glyph
+              key={g}
+              name={g}
+              x={26 + i * 58}
+              y={14.5}
+              size={7}
+              className={
+                i === 1 ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'
+              }
+            />
+          ))}
+        </g>
       </svg>
     </Frame>
   );

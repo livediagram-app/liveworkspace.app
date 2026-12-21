@@ -7,33 +7,53 @@ import { createLabelPrefix } from '@/lib/create-label';
 // opens on the Blank Site with no templates offered over it. The slot was the tour's, until livesite has one.
 const TITLE = 'Blank Site';
 
-// The editor in small: the toolbar (the device selector at its left on Desktop, then the galleries) over one empty
-// page, as a new site opens (livesite/docs/specs/004-interface-design/site-editor.md "The canvas": one page on one
-// device at a time).
+// The editor in small: the toolbar (the device selector at its left on Desktop, the galleries each a glyph and a
+// name, then Describe and Preview Dark past a divider) over one page as a blank site opens, its header and footer
+// with nothing between them yet but the line that adds a section (livesite/docs/specs/004-interface-design/
+// site-editor.md "The canvas": one page on one device at a time).
 function FirstPage({ className = '' }: { className?: string }) {
-  const line = 'h-[2px] rounded-full bg-slate-200';
+  const gallery = (
+    <span className="flex flex-1 items-center gap-[2px]">
+      <span className="size-[3px] shrink-0 rounded-[1px] ring-1 ring-slate-400 sm:size-[4px]" />
+      <span className="h-[2px] flex-1 rounded-full bg-slate-300" />
+    </span>
+  );
   return (
     <span aria-hidden className={`flex flex-col items-center gap-1.5 sm:gap-2 ${className}`}>
-      <span className="flex h-3 w-[78%] items-center gap-[3px] rounded-[4px] bg-white p-[2px] ring-1 ring-slate-200 sm:h-4 sm:gap-1">
+      <span className="flex h-3 w-[88%] items-center gap-[3px] rounded-[4px] bg-white p-[2px] ring-1 ring-slate-200 sm:h-4 sm:gap-1">
         {/* The device selector: the monitor, its name and a caret, on the brand tint. */}
-        <span className="flex h-full w-[38%] items-center gap-[2px] rounded-[3px] bg-cyan-100 px-[2px] sm:gap-[3px] sm:px-[3px]">
-          <span className="h-[5px] w-[7px] shrink-0 rounded-[1px] ring-1 ring-cyan-600 sm:h-[6px] sm:w-[9px]" />
-          <span className="h-[2px] flex-1 rounded-full bg-cyan-600" />
+        <span className="flex h-full w-[30%] items-center gap-[2px] rounded-[3px] bg-cyan-50 px-[2px] sm:gap-[3px] sm:px-[3px]">
+          <span className="h-[5px] w-[7px] shrink-0 rounded-[1px] ring-1 ring-cyan-700 sm:h-[6px] sm:w-[9px]" />
+          <span className="h-[2px] flex-1 rounded-full bg-cyan-700" />
           <span className="size-[3px] shrink-0 rotate-45 border-b border-r border-cyan-700 sm:size-[4px]" />
         </span>
-        {/* The galleries. */}
-        <span className="h-[2px] flex-1 rounded-full bg-slate-300" />
-        <span className="h-[2px] flex-1 rounded-full bg-slate-300" />
-        <span className="h-[2px] w-[10%] rounded-full bg-slate-300" />
+        {gallery}
+        {gallery}
+        {gallery}
+        {/* Describe and Preview Dark, past the divider. */}
+        <span className="h-[60%] w-px bg-slate-200" />
+        <span className="size-[3px] shrink-0 rounded-full ring-1 ring-slate-500 sm:size-[4px]" />
+        <span className="size-[3px] shrink-0 rounded-full ring-1 ring-slate-500 sm:size-[4px]" />
       </span>
-      <span className="flex w-full flex-1 flex-col gap-[3px] rounded-[3px] bg-white p-[3px] ring-1 ring-cyan-200 sm:gap-1 sm:p-1.5">
-        <span className="h-[3px] w-1/3 rounded-full bg-cyan-500" />
-        <span className="flex-1 rounded-[2px] bg-cyan-100" />
-        <span className="grid grid-cols-3 gap-[3px]">
-          <span className={line} />
-          <span className={line} />
-          <span className={line} />
+      <span className="flex w-full flex-1 flex-col gap-[3px] bg-white p-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12)] sm:gap-1 sm:p-1.5">
+        {/* The header: the site's name and its menu. */}
+        <span className="flex items-center gap-[3px]">
+          <span className="h-[3px] w-1/4 rounded-full bg-slate-700" />
+          <span className="flex-1" />
+          <span className="h-[2px] w-[10%] rounded-full bg-slate-300" />
+          <span className="h-[2px] w-[10%] rounded-full bg-slate-300" />
         </span>
+        {/* Nothing yet: the line that adds a section. */}
+        <span className="flex flex-1 items-center gap-[3px]">
+          <span className="h-px flex-1 bg-cyan-500" />
+          <span className="relative size-[7px] shrink-0 rounded-full bg-cyan-700 sm:size-[9px]">
+            <span className="absolute inset-x-[2px] top-1/2 h-px -translate-y-1/2 bg-white" />
+            <span className="absolute inset-y-[2px] left-1/2 w-px -translate-x-1/2 bg-white" />
+          </span>
+          <span className="h-px flex-1 bg-cyan-500" />
+        </span>
+        {/* The footer. */}
+        <span className="h-[2px] w-1/3 rounded-full bg-slate-200" />
       </span>
     </span>
   );
