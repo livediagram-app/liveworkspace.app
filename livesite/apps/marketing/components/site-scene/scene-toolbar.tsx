@@ -1,7 +1,7 @@
 // The site toolbar and the corner card, drawn for the marketing scenes as the editor draws them at 1440 wide
 // (livesite/docs/specs/004-interface-design/site-editor.md "The chrome", "The category bar", "Joined to the
 // corners"): the device selector at the bar's far left (its device's glyph and name, no size, and a caret), the five
-// galleries' first four by name and More Categories, then Describe's wand alone and Preview Dark; at the top right,
+// galleries' first four by name and More, then Describe's wand alone and Preview Dark; at the top right,
 // who is here, Publish, Share and the account, a card of its own, or the right panel's top row while it is open, its
 // controls then glyphs alone.
 
@@ -22,7 +22,7 @@ import {
   INK,
 } from './scene-kit';
 
-export type GalleryName = 'Heroes' | 'Content' | 'Proof' | 'Conversion' | 'More Categories';
+export type GalleryName = 'Heroes' | 'Content' | 'Proof' | 'Conversion' | 'More';
 
 /** The bar's galleries, each at its place along the bar as the editor sets it at 1440. */
 const GALLERIES: { name: GalleryName; glyph: GlyphName; x: number }[] = [
@@ -30,7 +30,7 @@ const GALLERIES: { name: GalleryName; glyph: GlyphName; x: number }[] = [
   { name: 'Content', glyph: 'layers', x: 197 },
   { name: 'Proof', glyph: 'quote', x: 284 },
   { name: 'Conversion', glyph: 'arrowRight', x: 355 },
-  { name: 'More Categories', glyph: 'ellipsis', x: 464 },
+  { name: 'More', glyph: 'ellipsis', x: 464 },
 ];
 
 const TOOLBAR = { x: 242, y: 10, w: 678, h: 43 };
@@ -45,7 +45,7 @@ export const PEOPLE = {
 } as const;
 
 /**
- * The site toolbar: the device selector at its far left on the brand tint, the galleries, More Categories, then
+ * The site toolbar: the device selector at its far left on the brand tint, the galleries, More, then
  * Describe and Preview Dark. With `from`, the selector starts on that breakpoint's device and turns to `bp`'s at
  * `from.at` (a pick, or the press of 1, 2 or 3). `gallery` shows that gallery pressed, as while its flyout is open.
  */

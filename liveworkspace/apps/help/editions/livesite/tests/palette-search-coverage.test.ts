@@ -9,7 +9,7 @@ import { searchArticles } from '@/lib/articles';
 // thing thoroughly and still be unfindable by its own name. livesite's help is a site's: a site tab holds no loose
 // elements, so the palette's tiles (the shapes, arrows, stickers and the rest, livedesign's) are not what a person
 // looks up. What they press is the site toolbar (docs/specs/004-interface-design/site-editor.md "The chrome"): the
-// category bar (each section kind by its short name, and More Categories), Pages, the Desktop, Tablet and Phone
+// category bar (each section kind by its short name, and More), Pages, the Desktop, Tablet and Phone
 // switch, Preview Dark and Design, and Style at the bottom right.
 //
 // Reading apps/live from apps/help is the coupling ui-labels-in-articles, repo-paths-in-docs and shortcut-coverage
@@ -41,7 +41,7 @@ function toolbarNames(): string[] {
   if (/title="Style"/.test(readFileSync(CHROME, 'utf8'))) names.push('Style');
   // The category bar's kinds, by the short names its buttons show, and its More.
   for (const m of readFileSync(KINDS, 'utf8').matchAll(/\bshort: '([^']+)'/g)) names.push(m[1]!);
-  names.push('More Categories');
+  names.push('More');
   return [...new Set(names)];
 }
 

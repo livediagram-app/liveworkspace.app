@@ -23,7 +23,7 @@ import {
 // own button does. An editor may keep categories in More for good, in named groups (livesite's Connected and Saved,
 // each a `section` heading its first row), with a count on a row; and name More while its bar names its categories.
 
-export const MORE_CATEGORIES_LABEL = 'More Categories';
+export const MORE_CATEGORIES_LABEL = 'More';
 
 // Hover intent, the category buttons' own (CategoryBar's HOVER_OPEN_MS, HOVER_CLOSE_MS): resting a mouse on More opens
 // its list, as resting on a category opens its flyout; leaving both closes it a moment later.

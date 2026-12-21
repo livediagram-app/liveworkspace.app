@@ -269,7 +269,7 @@ export function CategoryBarButtons<C extends BarCategoryBase>({
   ariaLabel?: string;
   // Tour anchors on the buttons: the first category as `palette-category`, the rest as `bar-<id>`.
   tourAnchors?: boolean;
-  // More named ("More Categories") beside its glyph, for a bar that names its categories and folds anyway.
+  // More named ("More") beside its glyph, for a bar that names its categories and folds anyway.
   moreLabel?: boolean;
 }) {
   // What pressed a bar button last (mouse, touch, pen), read by its click: the click alone doesn't say.
