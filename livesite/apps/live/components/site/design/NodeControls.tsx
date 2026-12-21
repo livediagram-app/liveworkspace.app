@@ -131,7 +131,12 @@ export function NodeControls({ editor, main }: { editor: PropEditor; main?: Prop
       {node.type === 'button' || node.type === 'link' ? (
         <PanelSection title="Link">
           <Field label="Goes To" k="link" editor={editor}>
-            <LinkField site={editor.site} value={p.link} onChange={(link) => set({ link })} />
+            <LinkField
+              site={editor.site}
+              value={p.link}
+              onChange={(link) => set({ link })}
+              onNewPage={editor.linkToNewPage}
+            />
           </Field>
         </PanelSection>
       ) : null}

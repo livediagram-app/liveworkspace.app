@@ -100,6 +100,39 @@ describe('words', () => {
     expect(set).toHaveBeenLastCalledWith({ link: { kind: 'email', email: '' } });
   });
 
+  it('adds a new page from the page list and points the link at it', async () => {
+    const linkToNewPage = vi.fn();
+    const site = blankSite('Shop');
+    const n = node('button', { text: 'Book', link: { kind: 'page', pageId: site.pages[0]!.id } });
+    render(<NodeControls editor={{ ...editorFor(n), site, linkToNewPage }} />);
+    const pick = screen.getByRole('combobox', { name: 'Page' });
+    expect(within(pick).getByRole('option', { name: 'New Page…' })).toBeTruthy();
+    fireEvent.change(pick, { target: { value: '__new-page' } });
+    const name = await screen.findByRole('textbox', { name: 'Page Name' });
+    // Cancel puts the list back and adds nothing.
+    fireEvent.keyDown(name, { key: 'Escape' });
+    expect(await screen.findByRole('combobox', { name: 'Page' })).toBeTruthy();
+    expect(linkToNewPage).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Page' }), {
+      target: { value: '__new-page' },
+    });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Page Name' }), {
+      target: { value: 'Menu' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Page' }));
+    expect(linkToNewPage).toHaveBeenCalledWith('Menu');
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it('offers no New Page without a way to add one', () => {
+    const site = blankSite('Shop');
+    const n = node('button', { text: 'Book', link: { kind: 'page', pageId: site.pages[0]!.id } });
+    render(<NodeControls editor={{ ...editorFor(n), site }} />);
+    const pick = screen.getByRole('combobox', { name: 'Page' });
+    fireEvent.change(pick, { target: { value: site.pages[0]!.id } });
+    expect(within(pick).queryByRole('option', { name: 'New Page…' })).toBeNull();
+  });
+
   it('shows a link its words and where it goes, not a look', () => {
     render(<NodeControls editor={editorFor(node('link', { text: 'More' }))} />);
     expect(screen.queryByRole('radiogroup', { name: 'Look' })).toBeNull();

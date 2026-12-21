@@ -5,6 +5,7 @@
 // Desktop the base, Tablet and Phone overrides that cascade down, with Reset to Desktop where there are some. A
 // setting overridden at the shown breakpoint has a dot and its own Reset to Desktop.
 import {
+  addPage,
   overriddenKeys,
   resetNodeProp,
   resolveProps,
@@ -49,6 +50,8 @@ export type PropEditor = {
   set: (patch: NodeProps) => void;
   reset: (key: keyof NodeProps) => void;
   site: Site;
+  /** A new page named `title`, and the node's link pointed at it, in one undo step (Link's New Page). */
+  linkToNewPage?: (title: string) => void;
   /** A typed field's edit, live on the canvas and one undo step (useLiveSiteEdit). `base` writes Desktop's value
    *  whatever breakpoint is shown (words are the page's at every size). */
   live: {
@@ -80,6 +83,15 @@ export function SiteDesignPanel() {
         ? undefined
         : commit((s) => resetNodeProp(s, section.id, target.id, bp, key)),
     site,
+    linkToNewPage: (title) =>
+      commit((s) => {
+        const added = addPage(s, title);
+        return added.pageId
+          ? setNodeProps(added.site, section.id, target.id, bp, {
+              link: { kind: 'page', pageId: added.pageId },
+            })
+          : s;
+      }),
     live: {
       set: (field, patch, base) =>
         live.change(`${target.id}:${field}:${base ? 'desktop' : bp}`, (s) =>

@@ -1,13 +1,17 @@
 'use client';
 // Where a button or link goes (site-editor.md "Right panel", Link): None, a Page of the site, a Website or an Email,
-// as segments, then the page or the address. A website typed without its scheme gets `https://` when the field is
+// as segments, then the page or the address. The page list ends with New Page…, which asks for a name in place and
+// adds that page with the link pointed at it, so a button can lead to a page that doesn't exist yet. A website typed without its scheme gets `https://` when the field is
 // left; an email says when it isn't one. The address is saved when the field is left or Enter is pressed; Escape
 // puts it back.
 import { useId, useState } from 'react';
 import { isComposingKey, Select } from '@livesite/ui';
-import type { Site, SiteLink } from '@livesite/design/site';
+import { SITE_LIMITS, type Site, type SiteLink } from '@livesite/design/site';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { INPUT } from './fields';
+import { AddPageForm } from '../pages/AddPageForm';
+
+const NEW_PAGE = '__new-page';
 
 type Kind = 'none' | 'page' | 'url' | 'email';
 
@@ -32,11 +36,16 @@ export function LinkField({
   site,
   value,
   onChange,
+  onNewPage,
 }: {
   site: Site;
   value: SiteLink | undefined;
   onChange: (link: SiteLink | undefined) => void;
+  /** Adds a page with this name and points the link at it (one undo step). Without it, no New Page… */
+  onNewPage?: (title: string) => void;
 }) {
+  const [naming, setNaming] = useState(false);
+  const canAdd = !!onNewPage && site.pages.length < SITE_LIMITS.pages;
   const kind: Kind =
     value?.kind === 'page' || value?.kind === 'url' || value?.kind === 'email'
       ? value.kind
@@ -56,13 +65,26 @@ export function LinkField({
           else onChange({ kind: 'email', email: '' });
         }}
       />
-      {value?.kind === 'page' ? (
+      {value?.kind === 'page' && naming && onNewPage ? (
+        <AddPageForm
+          site={site}
+          parentId={null}
+          onDone={(title) => {
+            setNaming(false);
+            if (title) onNewPage(title);
+          }}
+        />
+      ) : value?.kind === 'page' ? (
         <Select
           id={pageId}
           aria-label="Page"
           size="md"
           value={value.pageId}
-          onChange={(e) => onChange({ kind: 'page', pageId: e.currentTarget.value })}
+          onChange={(e) => {
+            const next = e.currentTarget.value;
+            if (next === NEW_PAGE) setNaming(true);
+            else onChange({ kind: 'page', pageId: next });
+          }}
           className="w-full"
           selectClassName="h-8 w-full text-[13px]"
         >
@@ -71,6 +93,7 @@ export function LinkField({
               {p.title} ({p.route})
             </option>
           ))}
+          {canAdd ? <option value={NEW_PAGE}>New Page…</option> : null}
         </Select>
       ) : null}
       {value?.kind === 'url' || value?.kind === 'email' ? (

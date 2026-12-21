@@ -67,8 +67,10 @@ spec is the design the owner chose from the Work Tracker 1710 illustrations (202
 
 - Hovering a section draws the **Add Section** line under it (over the header: at the top of the page; over the
   footer: at its end), a dashed line across the frame with an Add Section pill. The pill aims the next section at
-  that place and opens a menu of every kind at the pill, the same rows as the bar's More (the kinds, then Connected,
-  then Saved): choosing one opens the gallery that holds that kind, with it open, still aimed there, so a press on a card
+  that place and opens a short menu at the pill: the bar's galleries (Heroes, Content, Proof, Conversion, Footers), then
+  Connected, then Saved when the site has components, one row each with its kinds in a quiet line under its name
+  (Proof: Testimonials, Logos, Stats), never a long list of every kind. Choosing one opens that gallery, its kinds on
+  the rail down its side, still aimed there, so a press on a card
   inserts at the line and the flyout's footer names the place ("Click to add it before Features"). Closing the
   flyout or the menu drops the aim. Leaving the frame puts the line away, and it shows only over a frame at least 160 px wide on
   screen (`ADD_LINE_MIN_FRAME_PX`): zoomed further out, its screen-sized pill would cover the frame.
@@ -176,7 +178,7 @@ added ([The Section Library](../030-site/section-library.md)).
   | Conversion | Pricing, Call to Action, Contact         |
   | Footers    | Footer                                   |
 
-- **More** (named "More Categories" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
+- **More** (named "More" while the bar is named) holds **Connected** (Articles, Docs, Forms, Designs, the
   same gallery) under the heading **From Your Work** (never a heading that repeats its one row's name), then **Saved**
   with its count under **Yours** when the site has saved components.
 - **Describe** is always on the bar, never in More (Thomas, 2026-12-20: "describe should always be visible to left of
@@ -323,7 +325,10 @@ touch), and a choice that is visual is picked by its picture, never by a word li
   weight and case, with how many places use the one chosen, and **Align**, three alignment glyphs. A button adds
   **Look**, three small buttons drawn as the site draws them (Filled, Outline, Plain).
 - **Link** (a button or link): **Goes To**, as segments, **None**, **Page**, **Website** or **Email**; then the page
-  (a list of the site's pages, each with its address) or the address. A website typed without `https://` gets it
+  (a list of the site's pages, each with its address, ending with **New Page…**) or the address. New Page… asks for a
+  name in place (the address it will get shown under it, Enter to add, Escape to go back to the list) and adds that
+  page with the link pointed at it, in one undo step, so a button can lead to a page that doesn't exist yet. It is
+  left out once the site has its most pages. A website typed without `https://` gets it
   when the field is left; an email is checked as it is typed and says when it isn't one.
 - **Image**: the picture as a thumbnail card with **Replace** and **Remove** (a picture, else its built-in art, the
   card then labelled **Built In** with the art's name). Replace opens the editor's **image picker**, the one every
