@@ -75,6 +75,13 @@ describe('site pictures', () => {
     expect(root.querySelector('img')!.hasAttribute('src')).toBe(false);
   });
 
+  it('fills nothing without a person', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<img data-ls-picture="/api/images/none?d=s">';
+    pictures.fillPictures(root, null);
+    expect(fetchBlob).not.toHaveBeenCalled();
+  });
+
   it('shows a Design panel thumbnail as a blob, and a web picture as it is', async () => {
     fetchBlob.mockResolvedValue('blob:thumb');
     const own = renderHook(() => pictures.useShownPicture('me', '/api/images/t?d=s'));

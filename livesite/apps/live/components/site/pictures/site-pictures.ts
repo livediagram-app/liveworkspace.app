@@ -49,33 +49,41 @@ export function isBlobUrl(url: string | null | undefined): url is string {
   }
 }
 
-// One fetch per address for the page's life: every frame and thumbnail that shows it shares the one copy.
+// One fetch per picture for the page's life: every frame and thumbnail that shows it shares the one copy.
 const fetched = new Map<string, Promise<string | null>>();
 
-/** The picture's address as one the browser can show: its fetched copy for the editor's own, else itself. */
-export function shownPicture(ownerId: string | null, src: string): Promise<string | null> {
-  const named = parseSitePicture(src);
-  if (!named) return Promise.resolve(src);
-  if (!ownerId) return Promise.resolve(null);
-  const key = `${ownerId}\0${src}`;
+type SitePicture = NonNullable<ReturnType<typeof parseSitePicture>>;
+
+/** The blob copy of one of the editor's own pictures, fetched with the person's token; null when it can't be. */
+function fetchSitePicture(ownerId: string, picture: SitePicture): Promise<string | null> {
+  const key = `${ownerId}\0${picture.imageId}\0${picture.siteId ?? ''}`;
   let got = fetched.get(key);
   if (!got) {
-    got = apiFetchImageBlobUrl(ownerId, named.imageId, {
-      designId: named.siteId ?? undefined,
+    got = apiFetchImageBlobUrl(ownerId, picture.imageId, {
+      designId: picture.siteId ?? undefined,
     }).catch(() => null);
     fetched.set(key, got);
   }
   return got;
 }
 
+/** The picture's address as one the browser can show: its fetched copy for the editor's own, else itself. */
+export function shownPicture(ownerId: string | null, src: string): Promise<string | null> {
+  const named = parseSitePicture(src);
+  if (!named) return Promise.resolve(src);
+  if (!ownerId) return Promise.resolve(null);
+  return fetchSitePicture(ownerId, named);
+}
+
 /** Fills each deferred picture under `root` with its fetched copy; one that can't be is left showing nothing. */
 export function fillPictures(root: ParentNode, ownerId: string | null): void {
+  if (!ownerId) return;
   for (const img of root.querySelectorAll<HTMLImageElement>(`img[${PICTURE_ATTR}]`)) {
-    // Only an address that parses as one of the editor's own pictures is fetched, and only the blob address its
-    // fetch made is shown: the attribute's text never reaches `src` itself.
-    const address = img.getAttribute(PICTURE_ATTR)!;
-    if (!parseSitePicture(address)) continue;
-    void shownPicture(ownerId, address).then((url) => {
+    // Only an address that parses as one of the editor's own pictures is fetched, by its id, and only the blob
+    // address that fetch made is shown: the attribute's text never reaches `src`.
+    const named = parseSitePicture(img.getAttribute(PICTURE_ATTR) ?? '');
+    if (!named) continue;
+    void fetchSitePicture(ownerId, named).then((url) => {
       if (isBlobUrl(url) && img.getAttribute(PICTURE_ATTR) !== null) img.src = url;
     });
   }
