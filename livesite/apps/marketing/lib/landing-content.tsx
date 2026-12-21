@@ -82,7 +82,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     id: 'pages',
     label: 'Pages',
     scene: 'pages',
-    cta: 'Explore pages and breakpoints',
+    cta: 'Explore Pages and Breakpoints',
     title: 'Every page, at every breakpoint',
     description:
       'A site’s pages sit in the Pages sidebar as a site map, by route, and the canvas shows one of them at Desktop, Tablet or Phone: press 1, 2 or 3 to switch. A style set at Desktop cascades to the smaller sizes. Set one on Phone and it stays on Phone, marked with a dot, until you clear it.',
@@ -282,9 +282,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
   },
   {
     id: 'connected',
-    label: 'Connected content',
+    label: 'Connected Content',
     scene: 'connected',
-    cta: 'Explore connected content',
+    cta: 'Explore Connected Content',
     title: 'Publish what your team already makes',
     description:
       'A site is filled from the work it is about. Articles from livedocuments become a blog or news, a liveknowledge knowledgebase becomes its docs, a liveplanner form takes its orders and sign-ups, and a livedesign design sits on a page. Change the source and the next publish takes the change: there is no second copy to keep in step.',
@@ -338,7 +338,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     id: 'publishing',
     label: 'Publishing',
     scene: 'publish',
-    cta: 'Explore publishing',
+    cta: 'Explore Publishing',
     title: 'Live at a free address, fast',
     description:
       'Publish builds the site into plain static pages and serves them from Cloudflare at its free name.livesite.app address. With Pro, add your own domain and HTTPS comes with it. What a visitor loads is the page and nothing else: no editor code, titles and a sitemap for search, and a speed check on every page.',
@@ -413,7 +413,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     id: 'collaboration',
     label: 'Collaborate',
     scene: 'together',
-    cta: 'Explore working together',
+    cta: 'Explore Working Together',
     title: 'Build it together, live',
     description:
       'Share a link and the whole team works on the same site at once: live cursors, comments on anything, and edits that land for everyone as they are made. Ask for sign-off before it goes live, keep snapshots to go back to, and send the follow-ups to a plan.',
