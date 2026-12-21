@@ -30,7 +30,7 @@ export function Hero() {
     <section className="hero-band hero-tall relative overflow-x-clip bg-(--hero-bg) text-(--hero-ink) max-sm:flex max-sm:min-h-[calc(100svh-72px)] max-sm:flex-col lg:[--hero-tall-above:1] lg:[--hero-tall-below:0.35]">
       <div aria-hidden className="hero-band-dots pointer-events-none absolute inset-0" />
       <div
-        className={`hero-tall-copy relative z-10 mx-auto flex w-full max-w-6xl flex-col ${RAIL_CLEAR_PADDING} max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:pt-36 lg:pt-16`}
+        className={`hero-tall-copy relative z-10 mx-auto flex w-full max-w-6xl flex-col ${RAIL_CLEAR_PADDING} max-sm:flex-1 max-sm:justify-center pt-16 text-center sm:pt-36 lg:pt-16 lg:pb-10`}
       >
         <div className="relative flex flex-col">
           {/* An arrow drawn on load from the end of the question down onto the search. */}
