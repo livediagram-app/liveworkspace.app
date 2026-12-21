@@ -1,7 +1,7 @@
 // The checks before a publish (docs/specs/040-publishing/abuse.md "Checks before a publish", blueprint site-build.md
 // "Checks"): what stops a build from going anywhere, and what only warns. Each problem is in the panel's words. Pure.
 
-import { isConnected, type Site, type SiteNode } from '@livesite/design/site';
+import { isConnected, trimEnd, type Site, type SiteNode } from '@livesite/design/site';
 import type { ConnectedContent } from '@liveworkspace/connected-content';
 import type { Tag } from '../html';
 import { rootOf } from '../pictures';
@@ -27,8 +27,16 @@ export function pageWords(route: string): string {
 /** The internal path a link names (`/menu`), without its query or fragment, or null for any other link. */
 export function internalPath(href: string): string | null {
   if (!href.startsWith('/') || href.startsWith('//')) return null;
-  const path = href.replace(/[?#].*$/, '');
-  return path.length > 1 ? path.replace(/\/+$/, '') : '/';
+  const query = href.search(/[?#]/);
+  const path = query === -1 ? href : href.slice(0, query);
+  return path.length > 1 ? trimEnd(path, '/') : '/';
+}
+
+/** A collection route's base (`/journal/[slug]` is `/journal`): up to its first `/[slug]`, found with indexOf rather
+ *  than `/\/\[slug\].*$/`, which reran from each one. */
+export function collectionBase(route: string): string {
+  const at = route.indexOf('/[slug]');
+  return at === -1 ? route : route.slice(0, at);
 }
 
 /** The problems with one rendered page's links and headings. `routes` is every route the build writes, `skipped`
@@ -59,7 +67,7 @@ export function checkLinksAndHeadings(
     const path = internalPath(href);
     if (path === null || routes.has(path) || BUILD_FILES.has(path) || path.startsWith('/_'))
       continue;
-    const collection = skipped.some((s) => path.startsWith(s.replace(/\/\[slug\].*$/, '') + '/'));
+    const collection = skipped.some((s) => path.startsWith(collectionBase(s) + '/'));
     problems.push({
       code: 'link_broken',
       route,

@@ -1,7 +1,7 @@
 // Which site a design publishes, and which of its pages (docs/specs/040-publishing/publishing.md "What a publish is",
 // docs/specs/030-site/site-model.md "Where it lives"): the first tab that carries a site is the design's site tab.
 
-import type { Site, SitePage } from '@livesite/design/site';
+import { trimEdges, type Site, type SitePage } from '@livesite/design/site';
 
 const COLLECTION_SEGMENT = '[slug]';
 
@@ -36,6 +36,6 @@ export function publishablePages(site: Site): { pages: SitePage[]; skipped: stri
 
 /** The file a route is written to: `/` is `index.html`, `/menu` is `menu/index.html`. */
 export function filePathOf(route: string): string {
-  const trimmed = route.replace(/^\/+|\/+$/g, '');
+  const trimmed = trimEdges(route, '/');
   return trimmed ? `${trimmed}/index.html` : 'index.html';
 }

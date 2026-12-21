@@ -49,10 +49,10 @@ const TWO_PART_SUFFIXES = new Set([
 export function normaliseHostname(input: string): string {
   let text = input.trim().toLowerCase();
   text = text.replace(/^[a-z]+:\/\//, '');
-  text = text
-    .replace(/[/?#].*$/, '')
-    .replace(/:\d+$/, '')
-    .replace(/\.$/, '');
+  // Up to the first `/`, `?` or `#`: a search, not `/[/?#].*$/`, which reran from each one.
+  const path = text.search(/[/?#]/);
+  if (path !== -1) text = text.slice(0, path);
+  text = text.replace(/:\d+$/, '').replace(/\.$/, '');
   try {
     // URL's parser gives the punycode form (www.café.fr -> www.xn--caf-dma.fr).
     return new URL(`http://${text}`).hostname;

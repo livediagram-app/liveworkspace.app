@@ -1,6 +1,7 @@
 // A site's free address (docs/specs/040-publishing/publishing.md "The address", hosting.md "Reserved names"): the
 // rules a name meets, the reserved list, and a suggestion from the site's name. Pure; the api claims it atomically.
 
+import { trimEdges } from '@livesite/design/site';
 import { lookalikeBrand } from './checks/lookalike';
 
 export const NAME_MIN = 3;
@@ -111,14 +112,13 @@ export function validateName(name: string): NameRefusal | null {
 /** A name from a site's name: `Harbour & Hearth` is `harbour-and-hearth`. Accents are dropped, `&` reads "and",
  *  anything else becomes a hyphen; too short is padded with `site`, too long is cut at a hyphen. */
 export function nameFrom(siteName: string): string {
-  const base = siteName
+  const hyphenated = siteName
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-');
+    .replace(/[^a-z0-9]+/g, '-');
+  const base = trimEdges(hyphenated, '-').replace(/-{2,}/g, '-');
   let name =
     base.length > 40 ? base.slice(0, 40).replace(/-[^-]*$/, '') || base.slice(0, 40) : base;
   if (name.length < NAME_MIN) name = name ? `${name}-site` : 'my-site';
