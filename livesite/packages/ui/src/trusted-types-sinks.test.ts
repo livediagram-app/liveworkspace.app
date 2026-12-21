@@ -22,6 +22,8 @@ describeTrustedTypesSinks({
     // A site's page as the site renderer builds it (@livesite/design/site renderSectionHtml): every word, address
     // and colour escaped or checked by the renderer, the same markup the published site serves.
     'apps/live/components/site/SiteFrame.tsx',
+    // A Built In picture's thumbnail: artSvg (@livesite/templates) draws it from a fixed id and a number seed alone.
+    'apps/live/components/site/design/ImageField.tsx',
     // The same page drawn off screen for Export Site's PNG and PDF.
     'apps/live/lib/site-export.ts',
     'apps/live/lib/stale-html-guard.ts',
