@@ -44,6 +44,8 @@ import { useElementTourOffer } from '@/lib/element-tour-offer';
 import { ElementTourOffer } from '@/components/tour/ElementTourOffer';
 import { useFaceControls } from '@/components/canvas/collab/face-controls';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
+import { useMindGhosts } from '@/hooks/canvas/useMindGhosts';
+import { mindGhostExtent } from '@/lib/mind-ghosts';
 
 // The floating selection toolbars (docs/specs/008-canvas/canvas-and-palette.md): the single-selection popover
 // and the marquee multi-selection toolbar, each riding a sibling wrapper
@@ -93,6 +95,13 @@ export function CanvasSelectionToolbars({
   // canvas. They fade out the same way they do for a quick-connect ring, and
   // come back the moment the drag ends.
   const insertionOpen = useInsertionSlot() !== null;
+  // A mind node's ghosts (docs/specs/009-elements/mind-node.md "Ghost child and sibling"): the popover keeps
+  // clear of them, so on a phone, where it sits below the node, it never covers the ghost sibling.
+  const ghosts = useMindGhosts(selectionInput, props.elements, props, viewportZoom);
+  const popoverBounds =
+    selectionBounds && ghosts.length > 0
+      ? mindGhostExtent(selectionBounds, ghosts)
+      : selectionBounds;
   const commentsShown = useCommentBadges();
   // Edit with AI on the bars, while Draw with AI is offered here (useAiDrawTool).
   const aiDraw = useAiDrawOffered();
@@ -223,7 +232,7 @@ export function CanvasSelectionToolbars({
           }}
         >
           <SelectionPopover
-            bounds={selectionBounds}
+            bounds={popoverBounds ?? selectionBounds}
             canvasOffset={viewportOffset}
             zoom={viewportZoom}
             suspended={moving}
