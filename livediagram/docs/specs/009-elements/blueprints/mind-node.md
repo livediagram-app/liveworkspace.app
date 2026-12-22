@@ -271,7 +271,7 @@ Tab when `ownsTabKey(selectedId)`, unless `selectedId` is `walkedTo` (the elemen
 
 Shown when `mindGhostsShown` holds: one selected element (`multiSelectedIds` empty) that is a mind
 node, not locked, not in `layerInertIds`, no element menu open, not paint mode, not an
-event-storming board, the tab not locked, `!readOnly || participantPalette`, `canGrowMindNode(id)`
+event-storming board, no inert tool in hand (`elementsInertTool`), the tab not locked, `!readOnly || participantPalette`, `canGrowMindNode(id)`
 (absent while presenting, in the share view's Viewer role and the embed), and no move, resize or
 reshape gesture (`selectionMoving`). The label editor open on the node does not hide them.
 
@@ -280,7 +280,7 @@ reshape gesture (`selectionMoving`). The label editor open on the node does not 
    naming a mind node, E1). For each, `planMindGrowth(elements, id, kind, MIND_GHOST_IDS)`; the slot
    is the plan's node box moved by the node's own planned move (`node - move(node)`), so it is drawn
    relative to the node as it stands now. `round` when the plan's `styleFrom` has `borderRadius ===
-   'full'`. The connector joins the parent as drawn now (the node for a child, its parent for a
+'full'`. The connector joins the parent as drawn now (the node for a child, its parent for a
    sibling) to the slot through `mindConnectorAnchors(flow, parent, slot)` at `anchorPosition`: an
    S-curve along x (tree, leftward, balanced), along y (downward, upward), a straight spoke (bubble).
    `side`: a child's from the parent anchor (`e` right, `w` left, `s` below, `n` above; a bubble
@@ -614,10 +614,12 @@ listener only reads keys while a growth it opened is pending, and lets modified 
 - `makeRoom` is `O(t^2)` in trees `t`.
 - Ghosts: two `planMindGrowth` calls per selected node and element list (one for a root), cached
   in a `WeakMap` on the list so the grips layer and the toolbar share one run, and never during a
-  drag (a preview frame does not change the list; the ghosts hide while `selectionMoving`). A zoom
-  re-runs only the placement, a few rect tests against the nearby obstacles. So a selection on a
-  300-node map costs about 5 ms more and on a 1,000-node map about 55 ms, the same planner cost a
-  Tab pays (`mind-ghosts.perf.test.ts` guards a 300-node map).
+  drag (a preview frame does not change the list; the ghosts hide while `selectionMoving`). They
+  plan from `useDeferredValue` copies of the list and selection, so the selection paints first and
+  the planner runs in the deferred render after it. A zoom re-runs only the placement, a few rect
+  tests against the nearby obstacles (about 0.01 ms). Measured (`cpuMsOf`, M-series): 6 ms for a
+  node of a 300-node map, 73 ms at 1,000, the planner cost a Tab pays twice over.
+  `mind-ghosts.perf.test.ts` guards a 300-node map at 60 ms and a placement at 8 ms.
 - A growth re-plans inside its commit only when the tab changed since the render (a label commit
   just before it); the canvas keys plan once. Measured (Node, M-series): `planMindGrowth` on a
   keyboard-built map takes 0.4 ms at 100 nodes, 2.3 ms at 300 and 28 ms at 1 000, so the editor
@@ -647,16 +649,17 @@ listener only reads keys while a growth it opened is pending, and lets modified 
 - Ring: a selected mind node's quick-connect ring holds Duplicate alone, and has no "+" on the
   sides its ghosts grow toward.
 - Ghosts: a full ghost is its box with `rounded-xl` (or `rounded-full` when round), a 2 px dashed
-  border, `slate-300` over `white/40` (dark `slate-600` over `slate-900/30`), its "+" glyph and its
-  name (`MIND_CHILD_OPTION.label`, `MIND_SIBLING_OPTION.label`) in `slate-500` (dark `slate-400`) at
-  14 canvas px, the whole at 70% opacity; the name is left out under `MIND_GHOST_LABEL_MIN_PX`
-  screen px tall or `MIND_GHOST_LABEL_MIN_WIDTH_PX` wide. Hover and focus-visible: `brand-400`
-  border, `brand-50/70` wash (dark `brand-500/10`), `brand-600` ink (dark `brand-300`), full
-  opacity; focus-visible adds a 2 px `brand-500` ring; pressed: `scale(0.98)`. The connector is
-  2 canvas px, dashed 6 5, `slate-400` at 70% (dark `slate-500`). A chip is the same skin, round,
-  `MIND_GHOST_CHIP_PX` on screen (counter-scaled), the "+" alone. Both fade in on the short motion
-  token, `motion-safe` only. Each carries the toolbar button's hover card (`HoverCard`,
-  `MIND_*_OPTION`).
+  `slate-300` border over a `white/50` wash (dark `slate-600` over `slate-900/30`), its "+" glyph
+  and its name (`MIND_CHILD_OPTION.label`, `MIND_SIBLING_OPTION.label`) in `slate-500` (dark
+  `slate-400`) at 14 canvas px. Faintness comes from the dashes, the wash and the muted ink, never
+  from opacity, so the name keeps its contrast. The name is left out under
+  `MIND_GHOST_LABEL_MIN_PX` screen px tall or `MIND_GHOST_LABEL_MIN_WIDTH_PX` wide. Hover and
+  focus-visible: `brand-400` border, `brand-50/70` wash (dark `brand-500/10`), `brand-700` ink
+  (dark `brand-300`); focus-visible adds a 2 px `brand-500` ring; pressed: `scale(0.98)`. The
+  connector is 2 canvas px, dashed 6 5, `slate-400` at 70% (dark `slate-500` at 70%). A chip is
+  the same skin, round, `MIND_GHOST_CHIP_PX` on screen (counter-scaled), the "+" alone. Both fade
+  in (`animate-fade-in`, `motion-safe` only). Each carries the toolbar button's hover card
+  (`HoverCard`, `MIND_*_OPTION`).
 - Keyboard settings list, Navigate & select: "On a mind node: add a child" (Tab), "On a mind
   node: add a sibling" (Enter), "In a mind node’s label: new line" (⇧ Enter), in that order.
 - Growing to fit: the node draws taller as lines are typed (downward), and a tidy map re-lays on
@@ -756,34 +759,34 @@ Abandon, the canvas key guards and `makeRoom` emit nothing [GA1].
 | Templates are tidy, live maps                         | none [GA14]                                                                                              |                                                                                                                                                                            |
 | Ghost child and sibling, in place, every flow         | mindGhostSlots (child, sibling, root, balanced left, flows, round, chip)                                 | `apps/editor/lib/mind-ghosts.test.ts`                                                                                                                                      |
 | Ghosts shown only to who may grow, unlocked           | mindGhostsShown (viewer, participant, locked, inert, multi, gesture)                                     | `apps/editor/lib/mind-ghosts.test.ts`                                                                                                                                      |
-| A ghost press is a keyboard growth, one undo step     | MindGhosts; useMindGrowth (edit on touch)                                                                | `apps/editor/components/canvas/MindGhosts.test.tsx`; `apps/editor/app/document/[id]/useMindGrowth.test.tsx`                                                                 |
+| A ghost press is a keyboard growth, one undo step     | MindGhosts; useMindGrowth (edit on touch)                                                                | `apps/editor/components/canvas/MindGhosts.test.tsx`; `apps/editor/app/document/[id]/useMindGrowth.test.tsx`                                                                |
 | A mind node's ring: Duplicate, no "+" on ghost sides  | QuickConnectPluses (mind node)                                                                           | `apps/editor/components/canvas/QuickConnectPluses.test.tsx`                                                                                                                |
 | Ghost cost on a large map                             | mind ghosts perf                                                                                         | `apps/editor/lib/mind-ghosts.perf.test.ts`                                                                                                                                 |
 
 ## Constants and configuration
 
-| Name                        | Value           | Provenance / safe range                                         |
-| --------------------------- | --------------- | --------------------------------------------------------------- |
-| `MIND_CHILD_GAP_X`          | 64              | Parent to child along the flow at Comfortable; 32 to 120        |
-| `MIND_SIBLING_GAP_Y`        | 18              | Siblings at Comfortable; shifted trees always; 8 to 40          |
-| `MIND_CHILD_GAP_Y`          | 50              | Level gap of the downward and upward flows; derived             |
-| `MIND_SPACING_SCALE`        | ½ … 1½          | Tight 0.5, Compact 0.75, Comfortable 1, Wide 1.5; spec table    |
-| `DEFAULT_MIND_SPACING`      | `'comfortable'` | Maps drawn before spacing keep their gaps                       |
-| `BUBBLE_STEP`               | 50°             | Free-placement fan step; 30° to 60° (`mind-flow.ts`, private)   |
-| `BUBBLE_SEAM`               | π (west)        | Where the tidy bubble circle starts (`mind-layout.ts`, private) |
-| `MIND_TIDY_TOLERANCE`       | 1               | Rounding is the only drift a tidy map has; fixed                |
-| `MIND_HANDOFF_TIMEOUT_MS`   | 1500            | Longer than any render, short enough to go unnoticed; 500+      |
-| `GROWTH_REVEAL_SIDE_MARGIN` | 300             | Screen px clear of the side panels (`useGrowthLanding.ts`)      |
-| `MIND_GHOST_CLEARANCE_PX`   | 4               | Screen px a ghost keeps from a neighbour (`D224`); 2 to 8       |
-| `MIND_GHOST_CHIP_PX`        | 28              | A chip's drawn size, screen px (`D225`); 24 to 32               |
-| `MIND_GHOST_CHIP_GAP_PX`    | 6               | A chip outside the edge, screen px (`D225`); 4 to 12            |
-| `MIND_GHOST_TOUCH_PX`       | 44              | Touch target, WCAG 2.5.5 / the card; fixed                      |
-| `MIND_GHOST_LABEL_MIN_PX`   | 36              | Shortest on-screen ghost that shows its name (`D226`)           |
-| `MIND_GHOST_LABEL_MIN_WIDTH_PX` | 96          | Narrowest on-screen ghost that shows its name (`D226`)          |
-| `MIND_GHOST_REACH`          | 1200            | Canvas px around the node searched for obstacles; past any chip |
-| `DEFAULT_MIND_FLOW`         | `'tree'`        | Maps drawn before flows keep their shape                        |
-| Default size                | 250 × 80        | `SHAPE_DEFAULT_SIZE['mind-node']`; a phrase fits                |
-| Corner radius               | 12px            | Canvas and export, when `borderRadius` is unset                 |
+| Name                            | Value           | Provenance / safe range                                         |
+| ------------------------------- | --------------- | --------------------------------------------------------------- |
+| `MIND_CHILD_GAP_X`              | 64              | Parent to child along the flow at Comfortable; 32 to 120        |
+| `MIND_SIBLING_GAP_Y`            | 18              | Siblings at Comfortable; shifted trees always; 8 to 40          |
+| `MIND_CHILD_GAP_Y`              | 50              | Level gap of the downward and upward flows; derived             |
+| `MIND_SPACING_SCALE`            | ½ … 1½          | Tight 0.5, Compact 0.75, Comfortable 1, Wide 1.5; spec table    |
+| `DEFAULT_MIND_SPACING`          | `'comfortable'` | Maps drawn before spacing keep their gaps                       |
+| `BUBBLE_STEP`                   | 50°             | Free-placement fan step; 30° to 60° (`mind-flow.ts`, private)   |
+| `BUBBLE_SEAM`                   | π (west)        | Where the tidy bubble circle starts (`mind-layout.ts`, private) |
+| `MIND_TIDY_TOLERANCE`           | 1               | Rounding is the only drift a tidy map has; fixed                |
+| `MIND_HANDOFF_TIMEOUT_MS`       | 1500            | Longer than any render, short enough to go unnoticed; 500+      |
+| `GROWTH_REVEAL_SIDE_MARGIN`     | 300             | Screen px clear of the side panels (`useGrowthLanding.ts`)      |
+| `MIND_GHOST_CLEARANCE_PX`       | 4               | Screen px a ghost keeps from a neighbour (`D224`); 2 to 8       |
+| `MIND_GHOST_CHIP_PX`            | 28              | A chip's drawn size, screen px (`D225`); 24 to 32               |
+| `MIND_GHOST_CHIP_GAP_PX`        | 6               | A chip outside the edge, screen px (`D225`); 4 to 12            |
+| `MIND_GHOST_TOUCH_PX`           | 44              | Touch target, WCAG 2.5.5 / the card; fixed                      |
+| `MIND_GHOST_LABEL_MIN_PX`       | 36              | Shortest on-screen ghost that shows its name (`D226`)           |
+| `MIND_GHOST_LABEL_MIN_WIDTH_PX` | 96              | Narrowest on-screen ghost that shows its name (`D226`)          |
+| `MIND_GHOST_REACH`              | 1200            | Canvas px around the node searched for obstacles; past any chip |
+| `DEFAULT_MIND_FLOW`             | `'tree'`        | Maps drawn before flows keep their shape                        |
+| Default size                    | 250 × 80        | `SHAPE_DEFAULT_SIZE['mind-node']`; a phrase fits                |
+| Corner radius                   | 12px            | Canvas and export, when `borderRadius` is unset                 |
 
 Telemetry: `Element·Added·MindNode` per growth, `Element·Deleted·MindNode` per abandon,
 `Element·Changed·MindFlow`, `Element·Changed·MindSpacing`, `Element·Changed·MindTidy` and

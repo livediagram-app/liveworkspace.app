@@ -83,7 +83,8 @@ read-only role, an embed or while presenting. Never:
 
 - on a locked node, a node on a locked or hidden layer, or on a locked tab;
 - with several elements selected, while the element menu is open, while a drag, resize or gesture
-  is under way, or in paint mode;
+  is under way, in paint mode, or while a tool that leaves every element inert is in hand
+  (Spotlight, Laser, the Magnifier, Isometric);
 - on a flowchart step or any other element: they are the mind node's alone, and every other
   element's "+" ring is unchanged. An [org chart](org-chart.md)'s person nodes are mind nodes, so
   they show ghosts too (a report and a peer), in the downward flow.
