@@ -28,6 +28,9 @@ import {
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
+/** How a growth lands: `edit` opens the new node's label editor (a ghost tapped on a touch screen). */
+export type MindGrowOptions = { edit?: boolean };
+
 // Mind-map growth in the editor (docs/specs/009-elements/mind-node.md). Tab grows a child, Enter a
 // sibling, from the keyboard (the label editor or a selected node) or the "+"
 // ring; the new node is placed by the package's planner, dressed like its
@@ -74,8 +77,12 @@ export function useMindGrowth(opts: GrowthHookOpts) {
   // `label`, when given, is written onto the node grown FROM in the same
   // commit: the typing-ahead handoff finishing a node whose editor never
   // opened (lib/mind-handoff.ts).
-  const growMindNode = (id: string, kind: 'child' | 'sibling', label?: string) => {
-    if (editsBlocked) return;
+  const growMindNode = (
+    id: string,
+    kind: 'child' | 'sibling',
+    label?: string,
+  ): string | undefined => {
+    if (editsBlocked) return undefined;
     const withLabel = (els: Element[]) => (label === undefined ? els : withLabelOn(els, id, label));
     const ids = { node: crypto.randomUUID(), arrow: crypto.randomUUID() };
     // Planned once from the tab as rendered, to bail early and to know where the node lands, and
@@ -84,7 +91,7 @@ export function useMindGrowth(opts: GrowthHookOpts) {
     // places the new node clear of it. The ids are fixed, so both plans name the same node.
     const before = activeTab.elements;
     const plan = planMindGrowth(before, id, kind, ids);
-    if (!plan) return;
+    if (!plan) return undefined;
     const root = rootOf(id);
     const build = (p: MindGrowthPlan) => {
       const node = dress(p.node, p.styleFrom, root);
@@ -110,6 +117,7 @@ export function useMindGrowth(opts: GrowthHookOpts) {
       `[mind-grow] ${kind} from=${id} node=${node.id} moves=${plan.moves.length} style=${plan.styleFrom ? 'level' : 'default'}`,
     );
     track('Element', 'Added', 'MindNode');
+    return node.id;
   };
 
   // Escape on the empty node a Tab made one time too many
@@ -147,13 +155,18 @@ export function useMindGrowth(opts: GrowthHookOpts) {
 
   const handoffActions: HandoffActions = {
     settle: (id, text) => latest.current.settleLabel(id, text),
-    grow: (id, kind, label) => latest.current.growMindNode(id, kind, label),
+    grow: (id, kind, label) => void latest.current.growMindNode(id, kind, label),
     abandon: (id) => void latest.current.abandonMindNode(id),
   };
 
   return {
     canGrowMindNode,
-    growMindNode: (id: string, kind: 'child' | 'sibling') => growMindNode(id, kind),
+    // `edit`: a ghost tapped on a touch screen (mind-node.md "Ghost child and sibling"), which has
+    // no keys to type ahead with, so the new node's label editor opens and its keyboard rises.
+    growMindNode: (id: string, kind: 'child' | 'sibling', opts?: MindGrowOptions) => {
+      const grown = growMindNode(id, kind);
+      if (grown && opts?.edit) setEditingId(grown);
+    },
     abandonMindNode,
     escapeGrownMindNode,
   };

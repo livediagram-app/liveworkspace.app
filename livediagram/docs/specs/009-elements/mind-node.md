@@ -12,22 +12,82 @@ from the keyboard.
 - **Shift+Enter**, while typing a node's label, starts a **new line** in it (see "New lines"
   below).
 
-The same two actions are one click away, for anyone who doesn't know the keys:
-**Add Child** and **Add Sibling** buttons on the node's selection toolbar (after
-Edit text), and the same two options on its quick-connect "+" ring. On a mind
-node the ring holds only those two and Duplicate: a free arrow, a freehand
-sketch or a loose text label is not how a map grows, so Arrow, Pencil and Text
-are left off it (they stay on every other element's ring). Each names
-its shortcut in its hover card, and Add Sibling's also says that Shift+Enter starts a new line
-while typing, since that is the key someone reaching for Enter to break a line needs to find. The toolbar buttons are not offered on a locked
-node (growing re-lays the map) or to a Viewer. A Participant grows a map too, from Tab and Enter or the toolbar's
-Add child and Add sibling ([Share roles](../013-workspace/share-roles.md)); the quick-connect ring stays an Editor's.
+The same two actions are one tap away, for anyone who doesn't know the keys or has none (a phone):
+a faint **ghost child** and **ghost sibling** drawn where each new node would land (see "Ghost child
+and sibling" below), and **Add Child** and **Add Sibling** buttons on the node's selection toolbar
+(after Edit text). The ghosts are the canvas's growth control on a mind node, so its quick-connect
+"+" ring no longer offers the two: the "+" on the side a ghost grows toward is gone, and the "+" on
+the other sides holds Duplicate alone. A free arrow, a freehand sketch or a loose text label is not
+how a map grows, so Arrow, Pencil and Text stay off a mind node's ring (they stay on every other
+element's ring). Each ghost and toolbar button names its shortcut in its hover card, and Add
+Sibling's also says that Shift+Enter starts a new line while typing, since that is the key someone
+reaching for Enter to break a line needs to find. Neither is offered on a locked node (growing
+re-lays the map) or to a Viewer. A Participant grows a map too, from Tab and Enter, the ghosts or
+the toolbar's Add child and Add sibling ([Share roles](../013-workspace/share-roles.md)); the
+quick-connect ring stays an Editor's.
 
 Each new node is placed in the map, connected to its parent with a pinned
 arrow, and selected. It is **not** put into label editing: the selection stays on
 the canvas, so Tab and Enter keep growing from it and the toolbar stays in reach. Typing
 on it opens its label editor with that first character (type-to-edit), so a whole branch
 is still typed without touching the mouse.
+
+## Ghost child and sibling
+
+A selected mind node shows, faintly, the two nodes it can grow: a **ghost child** and a **ghost
+sibling**, each where that node would land, joined to where its connector would start by a dashed
+line. One tap or click on a ghost adds that node for real, exactly as Tab or Enter would: the same
+planner places it, it takes its level's look and its siblings' connector, a tidy map re-lays around
+it, and it is one undo step. The new node is selected and shows its own ghosts, so a map grows by
+tapping alone, on a phone as on a desktop.
+
+- **Where it sits.** A ghost is the new node's own size (its level's, the size growth gives it) and
+  round when its level is round, placed where growth would put it relative to the selected node,
+  in the map's flow: a tree's child to the right, a leftward map's to the left, a balanced map's on
+  the branch's side (the root's next child on the side with less), a downward map's below, an
+  upward map's above, a bubble map's at the next angle round the fan. The sibling ghost sits
+  directly after the node, the child ghost after the node's last child, as the keys add them.
+- **The central node** (a root, which includes a node whose parent is gone) shows only its ghost
+  child: Enter on a root starts another map rather than a sibling, which is not what a ghost beside
+  the centre would promise.
+- **Never over a neighbour.** Where a tidy map will slide its nodes apart to make room, today's
+  slot is held by a neighbour. There the ghost draws as a **ghost chip** instead: a round dashed
+  "+" for the same action, against the selected node's edge on the side the node grows toward (just
+  outside the edge when that is clear, else across it off the middle so its resize grip stays free,
+  else just inside it, tucked into a corner of that edge), never over another node, never over the
+  selected node's own label, and with no connector. A ghost never covers the other ghost either.
+- **Fainter than real.** A ghost is a dashed outline over a faint wash with a "+" and its name
+  (Add Child, Add Sibling) in muted ink, its connector dashed and lighter than the map's own, so it
+  never reads as a node. Hovering or focusing it brings it up to the accent colour; pressing it
+  dips it. Light and dark have their own colours. Its name is left off when the ghost is too small
+  on screen to hold it.
+- **Easy to tap.** On a touch screen a ghost takes taps over at least 44 by 44 screen pixels
+  whatever the zoom: a full ghost over its own box, padded where the zoom shrinks it, and a chip
+  over a padded target.
+- **After a tap.** The new node is selected, with its ghosts. On a desktop, typing labels it
+  (type-to-edit), as after Tab. A touch screen has no keys to type ahead with, so a tap there opens
+  the new node's label editor and its on-screen keyboard; its ghosts stay, so the next tap commits
+  the label and adds the next node. A ghost pressed while the selected node's label is being typed
+  commits that label first, in the same way Tab does.
+- **Keyboard.** The ghosts are buttons with names ("Add Child", "Add Sibling") but are not stops of
+  their own in the canvas's keyboard walk: on a selected node Tab and Enter already do what they
+  do, and the toolbar holds the same two buttons.
+
+**Only on this screen.** A ghost is drawn by the editor from the person's own selection and is never
+an element: it is never saved, never sent to collaborators (who see neither it nor the selection it
+comes from), and never in an export, a print, a thumbnail or a presented slide.
+
+**Who sees them.** Anyone who may grow the map, the toolbar's rule: an **Editor** and a
+**Participant**, on one selected mind node. Not a **Viewer**, nor anyone in the share view's
+read-only role, an embed or while presenting. Never:
+
+- on a locked node, a node on a locked or hidden layer, or on a locked tab;
+- with several elements selected, while the element menu is open, while a drag, resize or gesture
+  is under way, in paint mode, or while a tool that leaves every element inert is in hand
+  (Spotlight, Laser, the Magnifier, Isometric);
+- on a flowchart step or any other element: they are the mind node's alone, and every other
+  element's "+" ring is unchanged. An [org chart](org-chart.md)'s person nodes are mind nodes, so
+  they show ghosts too (a report and a peer), in the downward flow.
 
 ## Why this is the gap
 
@@ -663,17 +723,17 @@ Undo brings the whole branch back.
 
 ## Discoverability
 
-A selected mind node's quick-add **"+"** leads with **Add Child** and **Add
-Sibling**, each naming its shortcut in the hover card ("Shortcut: Tab", "Shortcut:
-Enter"). Keyboard-driven expansion is worthless if nobody finds it, and a
-hover card on a palette tile is read once, months before it matters. The "+" is
-where every other per-element action already lives, so the two that grow a
-mind map belong there too, and the actions work by pointer as well as by key,
-which the shortcuts alone never did.
+A selected mind node's **ghosts** show the two growths where they happen, each naming its
+shortcut in its hover card ("Shortcut: Tab", "Shortcut: Enter"). Keyboard-driven expansion is
+worthless if nobody finds it, and a hover card on a palette tile is read once, months before it
+matters. A ghost is found by looking at the map rather than by opening a menu, it says where the
+node will go before it goes there, and it works by touch, by pointer and (through its keys) by
+keyboard. It replaced the "+" ring's Add Child and Add Sibling (Work Tracker 2002), so a mind node
+never shows two controls for one action.
 
 There is **no hint chip** under the selected node. One would announce the two
-shortcuts to everybody forever rather than to whoever is looking for them, and a
-centred one would land underneath the very "+" the actions live in.
+shortcuts to everybody forever rather than to whoever is looking for them; the ghosts' hover
+cards name them to whoever points at one.
 
 ## Element tour
 

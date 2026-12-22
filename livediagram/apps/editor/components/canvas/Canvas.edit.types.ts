@@ -47,7 +47,11 @@ export type CanvasEditProps = {
   // The Page masthead (docs/specs/009-elements/page-element.md): its heading and subtitle are their own
   // fields, so they commit through here rather than the label editor.
   // Mind map (docs/specs/009-elements/mind-node.md): grows the next node from the label editor.
-  onGrowMindNode: (id: string, kind: 'child' | 'sibling') => void;
+  // `edit` opens the new node's label editor: a ghost tapped on a touch screen.
+  onGrowMindNode: (id: string, kind: 'child' | 'sibling', opts?: { edit?: boolean }) => void;
+  // Whether this session may grow the mind map from `id` (mind-node.md "Ghost child and sibling"):
+  // what puts the ghosts on a selected node. Absent while presenting, so no ghost is ever presented.
+  canGrowMindNode?: (id: string) => boolean;
   // Flowchart (docs/specs/009-elements/flowchart.md): a step's type and lane from its toolbar. An
   // Editor's only, so absent for anyone else (who still grows a chart through onGrowMindNode).
   flowchartActions?: import('@/hooks/canvas/useFlowchartSetters').FlowchartActions;

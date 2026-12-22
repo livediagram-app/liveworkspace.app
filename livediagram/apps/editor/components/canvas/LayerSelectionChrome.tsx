@@ -9,6 +9,9 @@ import type { Element } from '@livediagram/document';
 import { UnionResizeHandles } from '@/components/canvas/element-parts';
 import { NextNoteButtons } from '@/components/canvas/NextNoteButtons';
 import { QuickConnectPluses } from '@/components/canvas/QuickConnectPluses';
+import { MindGhosts } from '@/components/canvas/MindGhosts';
+import { useMindGhosts, type MindGhostGrowth } from '@/hooks/canvas/useMindGhosts';
+import { mindGhostSides, type MindGhostKind } from '@/lib/mind-ghosts';
 import {
   useCanvasSelectionView,
   type CanvasSelectionInput,
@@ -18,6 +21,8 @@ import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/Canvas
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 
 const singleId = (s: Selection) => s.selectedId;
+// No grower (the share view's Viewer, an embed, a presented slide): no ghosts.
+const NO_GROWTH: MindGhostGrowth = { layerInertIds: new Set() };
 
 type PlusesProps = ComponentProps<typeof QuickConnectPluses>;
 
@@ -28,6 +33,7 @@ export function LayerSelectionChrome({
   editingId,
   nextNote,
   pluses,
+  mindGhosts,
   onBeginDrag,
 }: {
   selectionInput: CanvasSelectionInput;
@@ -37,7 +43,12 @@ export function LayerSelectionChrome({
   editingId: string | null;
   // The event-storming next-note buttons, when the board offers them.
   nextNote: { blocked: boolean; onAdd: ComponentProps<typeof NextNoteButtons>['onAdd'] } | null;
-  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom'>;
+  pluses: Omit<PlusesProps, 'selectedElement' | 'bounds' | 'zoom' | 'mindGhostSides'>;
+  // A selected mind node's ghost child and sibling (docs/specs/009-elements/mind-node.md "Ghost child and sibling").
+  mindGhosts: {
+    growth: MindGhostGrowth;
+    onGrow: (id: string, kind: MindGhostKind, opts: { edit: boolean }) => void;
+  } | null;
   onBeginDrag: ComponentProps<typeof UnionResizeHandles>['onBeginDrag'];
 }) {
   const { selectionBounds, showPlus, showUnionResize, unionResizeBounds, unionResizePrimaryId } =
@@ -45,8 +56,13 @@ export function LayerSelectionChrome({
   const selectedId = useSelectionOf(singleId);
   // Counter-scaled chrome: the zoom from the canvas's zoom context, so the layer passes none.
   const zoom = useCanvasZoom();
+  const ghosts = useMindGhosts(selectionInput, elements, mindGhosts?.growth ?? NO_GROWTH, zoom);
   return (
     <>
+      {selectedId && mindGhosts ? (
+        <MindGhosts nodeId={selectedId} ghosts={ghosts} zoom={zoom} onGrow={mindGhosts.onGrow} />
+      ) : null}
+
       {/* The next-note buttons on the note you are pointing at or have selected
           (docs/specs/021-event-storming/event-storming.md Phase 7). They stand down while any drag is in
           hand: the board is the drag's for the duration. */}
@@ -64,6 +80,7 @@ export function LayerSelectionChrome({
       {showPlus && selectionBounds ? (
         <QuickConnectPluses
           {...pluses}
+          mindGhostSides={ghosts.length > 0 ? mindGhostSides(ghosts) : undefined}
           selectedElement={selectedId ? elements.find((e) => e.id === selectedId) : undefined}
           bounds={selectionBounds}
           zoom={zoom}

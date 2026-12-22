@@ -89,6 +89,9 @@ type QuickConnectRingProps = {
   onGrowMind?: (relation: 'child' | 'sibling') => void;
   // What `onGrowMind` grows, which names its two options. Absent: a mind map.
   growing?: 'mind' | 'flowchart';
+  // A mind node's ring (docs/specs/009-elements/mind-node.md "Ghost child and sibling"): its ghosts are where
+  // it grows, so the ring holds Duplicate alone.
+  duplicateOnly?: boolean;
   onAddTableColumn?: () => void;
   // An entity (docs/specs/009-elements/entity.md "Growing a model"): Add Related Entity on this side, and
   // Add Field when this is the bottom ring.
@@ -180,6 +183,7 @@ export function QuickConnectRing({
   onAddTableRow,
   onGrowMind,
   growing = 'mind',
+  duplicateOnly = false,
   onAddTableColumn,
   entity,
   onNextStep,
@@ -205,20 +209,22 @@ export function QuickConnectRing({
           ? rowOnly
             ? [webRowOption(webRow.label, webRow.description)]
             : [...OPTIONS, webRowOption(webRow.label, webRow.description)]
-          : onGrowMind
-            ? // A mind node's ring is how a map grows: its two growth actions
-              // and Duplicate. A free arrow, a sketch or a loose label is not
-              // (docs/specs/009-elements/mind-node.md). A flowchart step's is the same, named for steps
-              // (docs/specs/009-elements/flowchart.md).
-              [
-                ...(growing === 'flowchart'
-                  ? [FLOWCHART_NEXT_OPTION, FLOWCHART_PARALLEL_OPTION]
-                  : [MIND_CHILD_OPTION, MIND_SIBLING_OPTION]),
-                ...OPTIONS.filter((o) => o.kind === 'duplicate'),
-              ]
-            : onNextStep
-              ? [NEXT_STEP_OPTION, ...OPTIONS]
-              : OPTIONS;
+          : duplicateOnly
+            ? OPTIONS.filter((o) => o.kind === 'duplicate')
+            : onGrowMind
+              ? // A mind node's ring is how a map grows: its two growth actions
+                // and Duplicate. A free arrow, a sketch or a loose label is not
+                // (docs/specs/009-elements/mind-node.md). A flowchart step's is the same, named for steps
+                // (docs/specs/009-elements/flowchart.md).
+                [
+                  ...(growing === 'flowchart'
+                    ? [FLOWCHART_NEXT_OPTION, FLOWCHART_PARALLEL_OPTION]
+                    : [MIND_CHILD_OPTION, MIND_SIBLING_OPTION]),
+                  ...OPTIONS.filter((o) => o.kind === 'duplicate'),
+                ]
+              : onNextStep
+                ? [NEXT_STEP_OPTION, ...OPTIONS]
+                : OPTIONS;
   // `rendered` keeps the options mounted through the exit transition;
   // `active` drives the per-option fade/scale (off → on for enter, on →
   // off for exit).

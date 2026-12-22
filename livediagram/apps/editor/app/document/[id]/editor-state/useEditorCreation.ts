@@ -555,6 +555,8 @@ export function useEditorCreation({
       restoreOriginal,
       selectMarquee,
       growMindNode,
+      // Who may grow a map from a node: what puts its ghosts on the canvas (mind-node.md "Ghost child and sibling").
+      canGrowMindNode,
       abandonMindNode,
       mindOutline,
       setNote,
