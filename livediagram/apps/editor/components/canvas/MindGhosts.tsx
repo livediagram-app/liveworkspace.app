@@ -25,11 +25,17 @@ const OPTION: Record<MindGhostKind, { label: string; description: string }> = {
 // One skin for both forms: a dashed outline over a faint wash with muted ink, brought up to the accent on
 // hover and keyboard focus, dipped when pressed (blueprint "Presentation and UX").
 const SKIN =
-  'pointer-events-auto absolute flex items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 bg-white/50 font-medium text-slate-500 transition motion-safe:animate-fade-in hover:border-brand-400 hover:bg-brand-50/70 hover:text-brand-700 focus-visible:border-brand-400 focus-visible:bg-brand-50/70 focus-visible:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 active:scale-[0.98] dark:border-slate-600 dark:bg-slate-900/30 dark:text-slate-400 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-300 dark:focus-visible:border-brand-400 dark:focus-visible:bg-brand-500/10 dark:focus-visible:text-brand-300';
+  'pointer-events-auto absolute flex items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 bg-white/50 font-medium text-slate-500 transition motion-safe:animate-fade-in hover:border-brand-400 hover:bg-brand-50/70 hover:text-brand-700 focus-visible:border-brand-400 focus-visible:bg-brand-50/70 focus-visible:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 active:scale-[0.98] dark:border-slate-500 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-brand-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-300 dark:focus-visible:border-brand-400 dark:focus-visible:bg-brand-500/10 dark:focus-visible:text-brand-300';
 
 // On a coarse pointer a ghost smaller than a finger on screen takes taps over a pad round it.
 const TOUCH_PAD =
   "pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:[inset:calc(var(--ghost-pad-y)*-1)_calc(var(--ghost-pad-x)*-1)]";
+
+// A chip sits on the selected node's edge, among its resize grips, which the grips layer paints after its
+// own children: lifted over them so its whole 44px pad takes the tap, not the grip beside it.
+export const CHIP_LAYER = 'z-[1]';
+/** The chip's touch pad each way, screen px: the 28px chip padded to MIND_GHOST_TOUCH_PX. */
+export const MIND_GHOST_CHIP_PAD_PX = 8;
 
 export function MindGhosts({
   nodeId,
@@ -74,7 +80,7 @@ export function MindGhosts({
               strokeWidth={2}
               strokeDasharray="6 5"
               strokeLinecap="round"
-              className="stroke-slate-400/70 dark:stroke-slate-500/70"
+              className="stroke-slate-400/70 dark:stroke-slate-400/80"
             />
           ))}
         </svg>
@@ -104,7 +110,7 @@ export function MindGhosts({
             <HoverCard key={g.kind} title={option.label} description={option.description}>
               <button
                 {...common}
-                className={`${SKIN} rounded-full pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:-inset-[8px] pointer-coarse:before:rounded-full`}
+                className={`${SKIN} ${CHIP_LAYER} rounded-full pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:-inset-[8px] pointer-coarse:before:rounded-full`}
                 style={{
                   left: c.x,
                   top: c.y,

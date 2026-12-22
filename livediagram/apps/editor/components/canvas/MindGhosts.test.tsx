@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MindGhosts } from './MindGhosts';
+import { CHIP_LAYER, MIND_GHOST_CHIP_PAD_PX, MindGhosts } from './MindGhosts';
+import { MIND_GHOST_CHIP_PX, MIND_GHOST_TOUCH_PX } from '@/lib/mind-ghosts';
 import type { MindGhost } from '@/lib/mind-ghosts';
 
 // docs/specs/009-elements/mind-node.md "Ghost child and sibling": a ghost is a button named for its growth;
@@ -115,6 +116,27 @@ describe('MindGhosts', () => {
     fireEvent.contextMenu(ghost);
     expect(onDouble).not.toHaveBeenCalled();
     expect(onMenu).not.toHaveBeenCalled();
+  });
+
+  it("gives a chip a full finger's pad on touch, layered over the node's resize grips", () => {
+    // The grips layer paints the element's grips after its own children, so the chip lifts above them.
+    const tree = render(
+      <div data-selection-grips="" style={{ position: 'absolute', zIndex: 5 }}>
+        <MindGhosts nodeId="n1" ghosts={[chip]} zoom={1} onGrow={vi.fn()} />
+        <div data-ride-plane="" className="absolute inset-0">
+          <div aria-label="Resize height" className="absolute" />
+        </div>
+      </div>,
+    );
+    const ghost = screen.getByRole('button', { name: 'Add Sibling' });
+    expect(MIND_GHOST_CHIP_PX + MIND_GHOST_CHIP_PAD_PX * 2).toBeGreaterThanOrEqual(
+      MIND_GHOST_TOUCH_PX,
+    );
+    expect(ghost.className).toContain(`pointer-coarse:before:-inset-[${MIND_GHOST_CHIP_PAD_PX}px]`);
+    expect(ghost.className).toContain(CHIP_LAYER);
+    // Positioned with a z-index in the layer, so it stacks over the later, z-auto grip host.
+    expect(ghost.className).toMatch(/\babsolute\b/);
+    expect(tree.container.querySelector('[data-ride-plane]')!.className).not.toMatch(/\bz-/);
   });
 
   it('reads a zero zoom as 100%', () => {

@@ -649,15 +649,15 @@ listener only reads keys while a growth it opened is pending, and lets modified 
 - Ring: a selected mind node's quick-connect ring holds Duplicate alone, and has no "+" on the
   sides its ghosts grow toward.
 - Ghosts: a full ghost is its box with `rounded-xl` (or `rounded-full` when round), a 2 px dashed
-  `slate-300` border over a `white/50` wash (dark `slate-600` over `slate-900/30`), its "+" glyph
+  `slate-300` border over a `white/50` wash (dark `slate-500` over `slate-800/60`), its "+" glyph
   and its name (`MIND_CHILD_OPTION.label`, `MIND_SIBLING_OPTION.label`) in `slate-500` (dark
-  `slate-400`) at 14 canvas px. Faintness comes from the dashes, the wash and the muted ink, never
+  `slate-300`) at 14 canvas px. Faintness comes from the dashes, the wash and the muted ink, never
   from opacity, so the name keeps its contrast. The name is left out under
   `MIND_GHOST_LABEL_MIN_PX` screen px tall or `MIND_GHOST_LABEL_MIN_WIDTH_PX` wide. Hover and
   focus-visible: `brand-400` border, `brand-50/70` wash (dark `brand-500/10`), `brand-700` ink
   (dark `brand-300`); focus-visible adds a 2 px `brand-500` ring; pressed: `scale(0.98)`. The
-  connector is 2 canvas px, dashed 6 5, `slate-400` at 70% (dark `slate-500` at 70%). A chip is
-  the same skin, round, `MIND_GHOST_CHIP_PX` on screen (counter-scaled), the "+" alone. Both fade
+  connector is 2 canvas px, dashed 6 5, `slate-400` at 70% (dark `slate-400` at 80%). A chip is
+  the same skin, round, `MIND_GHOST_CHIP_PX` on screen (counter-scaled), the "+" alone, padded `MIND_GHOST_CHIP_PAD_PX` each way on touch and lifted (`z-[1]`) over the node's resize grips, which the grips layer paints after its own children, so the whole 44 px pad takes the tap. Both fade
   in (`animate-fade-in`, `motion-safe` only). Each carries the toolbar button's hover card
   (`HoverCard`, `MIND_*_OPTION`).
 - Keyboard settings list, Navigate & select: "On a mind node: add a child" (Tab), "On a mind
@@ -678,7 +678,7 @@ listener only reads keys while a growth it opened is pending, and lets modified 
 - A ghost is a `button` named by its option label ("Add Child", "Add Sibling"), `tabIndex={-1}`:
   the keys and the toolbar are the keyboard path, and a ghost in the canvas walk would sit between
   a node and its Tab. Its ink meets 4.5:1 on its wash in light and dark (`slate-500` on white,
-  `slate-400` on `slate-900`).
+  `slate-300` on `slate-800`).
 - On a coarse pointer every ghost takes taps over at least `MIND_GHOST_TOUCH_PX` each way.
 - Shift+Tab keeps element traversal on the canvas; inside the label editor it grows nothing [GA9].
 - Hover cards name the shortcuts. Scrolling a grown node into view is the only motion.
