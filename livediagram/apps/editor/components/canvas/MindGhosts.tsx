@@ -34,8 +34,11 @@ const TOUCH_PAD =
 // A chip sits on the selected node's edge, among its resize grips, which the grips layer paints after its
 // own children: lifted over them so its whole 44px pad takes the tap, not the grip beside it.
 export const CHIP_LAYER = 'z-[1]';
-/** The chip's touch pad each way, screen px: the 28px chip padded to MIND_GHOST_TOUCH_PX. */
-export const MIND_GHOST_CHIP_PAD_PX = 8;
+/**
+ * The chip's touch pad each way, screen px, measured from its padding box: the chip's 2px dashed border sits
+ * outside it, so the padding box is 24px and 24 + 2 * 10 gives the MIND_GHOST_TOUCH_PX (44px) target.
+ */
+export const MIND_GHOST_CHIP_PAD_PX = 10;
 
 export function MindGhosts({
   nodeId,
@@ -103,14 +106,14 @@ export function MindGhosts({
           },
         };
         if (g.form === 'chip') {
-          // Counter-scaled, so a chip is the same size on screen at every zoom; its pad, 8px each way,
-          // makes the 28px chip a 44px target (MIND_GHOST_TOUCH_PX).
+          // Counter-scaled, so a chip is the same size on screen at every zoom; its pad, 10px each way
+          // from the 24px padding box inside the border, makes the 28px chip a 44px target (MIND_GHOST_TOUCH_PX).
           const c = { x: g.rect.x + g.rect.width / 2, y: g.rect.y + g.rect.height / 2 };
           return (
             <HoverCard key={g.kind} title={option.label} description={option.description}>
               <button
                 {...common}
-                className={`${SKIN} ${CHIP_LAYER} rounded-full pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:-inset-[8px] pointer-coarse:before:rounded-full`}
+                className={`${SKIN} ${CHIP_LAYER} rounded-full pointer-coarse:before:absolute pointer-coarse:before:content-[''] pointer-coarse:before:-inset-[10px] pointer-coarse:before:rounded-full`}
                 style={{
                   left: c.x,
                   top: c.y,
