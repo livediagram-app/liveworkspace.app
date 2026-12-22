@@ -11,6 +11,7 @@ import {
   MIND_GHOST_CHIP_PX,
   MIND_GHOST_TOUCH_PX,
   isMindCentre,
+  mindLabelBox,
   mindGhostExtent,
   mindGhostSides,
   mindGhostSlots,
@@ -183,7 +184,10 @@ describe('placeMindGhosts', () => {
       connector: '',
     };
     const at = (obstacles: { x: number; y: number; width: number; height: number }[]) =>
-      placeMindGhosts({ nodeId: 'a', node: nodeRect, slots: [slot], obstacles }, 1)[0]!;
+      placeMindGhosts(
+        { nodeId: 'a', node: nodeRect, slots: [slot], obstacles, label: null },
+        1,
+      )[0]!;
     // Held slot, room under the edge: just outside it, centred.
     const outside = at([{ x: 0, y: 140, width: 250, height: 80 }]);
     expect(outside.form).toBe('chip');
@@ -210,7 +214,7 @@ describe('placeMindGhosts', () => {
           : { x: 0, y: -200, width: 250, height: 80 };
       const slot = { kind: 'child' as const, side, rect: held, round: false, connector: '' };
       return placeMindGhosts(
-        { nodeId: 'a', node: nodeRect, slots: [slot], obstacles: [held] },
+        { nodeId: 'a', node: nodeRect, slots: [slot], obstacles: [held], label: null },
         1,
       )[0]!;
     };
@@ -219,6 +223,38 @@ describe('placeMindGhosts', () => {
     expect(left.rect.x + left.rect.width).toBeLessThanOrEqual(0);
     const above = chipOn('above');
     expect(above.rect.y + above.rect.height).toBeLessThanOrEqual(0);
+  });
+
+  it("never lays a chip over the node's own short, centred label", () => {
+    // Idea 2 on a phone: the gap to Idea 3 is too small for the edge spots, so the chip goes inside,
+    // into a corner, clear of the label.
+    const { els, kids } = mapOf(3);
+    const labelled = els.map<Element>((e) =>
+      e.type === 'shape' && kids.includes(e.id)
+        ? { ...e, label: `Idea ${kids.indexOf(e.id) + 1}` }
+        : e,
+    );
+    const middle = byId(labelled, kids[1]!);
+    const box = mindLabelBox(middle)!;
+    // From a phone's fitted view (about half size) in: a chip no taller than the node fits a corner.
+    for (const zoom of [0.5, 0.75, 1, 2]) {
+      const sibling = place(labelled, middle.id, zoom, MIND_GHOST_TOUCH_PX).find(
+        (g) => g.kind === 'sibling',
+      )!;
+      expect(sibling.form).toBe('chip');
+      expect(overlaps(sibling.rect, box)).toBe(false);
+    }
+  });
+
+  it('estimates a label box centred in the node, wrapping a long line, and none for no text', () => {
+    const short = mindLabelBox(node('a', { label: 'Idea 2' }))!;
+    expect(short.x + short.width / 2).toBeCloseTo(125);
+    expect(short.y + short.height / 2).toBeCloseTo(40);
+    expect(short.width).toBeLessThan(120);
+    const long = mindLabelBox(node('b', { label: 'x'.repeat(80) }))!;
+    expect(long.width).toBeLessThan(250);
+    expect(long.height).toBeGreaterThan(short.height);
+    expect(mindLabelBox(node('c', { label: '  ' }))).toBeNull();
   });
 
   it('pads the hit box to a finger on touch, and a pad that reaches a neighbour makes a chip', () => {

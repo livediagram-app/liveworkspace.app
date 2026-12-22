@@ -25,6 +25,7 @@ import {
   type ShapeElement,
 } from '@livediagram/document';
 import type { QuickConnectDirection } from '@/lib/canvas';
+import { mindLabelFontPx, mindLabelPadding } from '@/lib/mind-label-fit';
 
 export type MindGhostKind = 'child' | 'sibling';
 
@@ -45,6 +46,8 @@ export type MindGhostSlots = {
   slots: MindGhostSlot[];
   /** What a ghost must keep clear of: boxed neighbours near the node. */
   obstacles: Rect[];
+  /** Where the node's own label is drawn, estimated: a chip tucked on the node keeps off it. */
+  label: Rect | null;
 };
 
 /** A placed ghost: drawn whole in its slot, or as a chip on the node's edge. */
@@ -65,6 +68,34 @@ export const MIND_GHOST_LABEL_MIN_PX = 36;
 export const MIND_GHOST_LABEL_MIN_WIDTH_PX = 96;
 /** Canvas px around the node searched for obstacles: past any chip at the furthest zoom out. */
 export const MIND_GHOST_REACH = 1200;
+
+// A label's average glyph width and line height, as a share of its font px: generous, so an estimate
+// of where the text sits errs wide (blueprint D228).
+const LABEL_GLYPH_EM = 0.62;
+const LABEL_LINE_EM = 1.3;
+
+/**
+ * Where a node's label is drawn, estimated from its text (blueprint D228): its lines, each as wide as
+ * its characters at the label's px (wrapping at the node's width less its padding), centred in the node
+ * as a mind node draws it. Null for an empty label.
+ */
+export function mindLabelBox(node: ShapeElement): Rect | null {
+  const text = (node.label ?? '').trim();
+  if (!text) return null;
+  const font = mindLabelFontPx(node);
+  const pad = mindLabelPadding(node);
+  const room = Math.max(1, node.width - pad * 2);
+  let width = 0;
+  let lines = 0;
+  for (const line of text.split('\n')) {
+    const w = line.length * font * LABEL_GLYPH_EM;
+    width = Math.max(width, Math.min(room, w));
+    lines += Math.max(1, Math.ceil(w / room));
+  }
+  const height = Math.min(node.height - pad * 2, lines * font * LABEL_LINE_EM);
+  const c = centre(node);
+  return { x: c.x - width / 2, y: c.y - height / 2, width, height };
+}
 
 // Fixed ids for the planner: a ghost is never committed, so its plan's ids only have to be stable.
 const MIND_GHOST_IDS = { node: '__mind-ghost-node__', arrow: '__mind-ghost-arrow__' } as const;
@@ -187,11 +218,13 @@ export function mindGhostSlots(elements: Element[], nodeId: string): MindGhostSl
     if (contains(r, nodeRect)) continue;
     if (overlaps(r, near, 0) || slots.some((s) => overlaps(r, s.rect, 0))) obstacles.push(r);
   }
-  return { nodeId, node: nodeRect, slots, obstacles };
+  return { nodeId, node: nodeRect, slots, obstacles, label: mindLabelBox(node) };
 }
 
-// The chip spots on one side of the node, in the order tried: just outside the edge's middle, across
-// the edge one chip off its middle (clear of the edge's resize grip), then just inside at that offset.
+// The chip spots on one side of the node, in the order tried: just outside the edge's middle; across
+// the edge one chip off its middle (clear of the edge's resize grip); then just inside the edge, tucked
+// into its start corner, then its end corner, clear of a centred label; then, for a chip too big to tuck
+// in (far out of zoom), beside the node past either end of that edge.
 function chipSpots(node: Rect, side: QuickConnectDirection, chip: number, gap: number): Rect[] {
   const c = centre(node);
   const half = chip / 2;
@@ -202,20 +235,28 @@ function chipSpots(node: Rect, side: QuickConnectDirection, chip: number, gap: n
     height: chip,
   });
   const horizontal = side === 'left' || side === 'right';
-  // Along the edge: the middle, then one chip toward the edge's start.
-  const along = (offset: number) => (horizontal ? { x: 0, y: offset } : { x: offset, y: 0 });
   const sign = side === 'right' || side === 'below' ? 1 : -1;
-  const edge = horizontal
-    ? { x: side === 'right' ? node.x + node.width : node.x, y: c.y }
-    : { x: c.x, y: side === 'below' ? node.y + node.height : node.y };
-  const out = (depth: number, offset: number) => {
-    const a = along(offset);
-    return horizontal
-      ? box(edge.x + sign * depth + a.x, edge.y + a.y)
-      : box(edge.x + a.x, edge.y + sign * depth + a.y);
-  };
-  const off = -chip;
-  return [out(gap + half, 0), out(0, off), out(-(half + gap), off)];
+  // A point `depth` out from the edge (negative: inside), `along` from the node's start along it.
+  const at = (depth: number, along: number) =>
+    horizontal
+      ? box((side === 'right' ? node.x + node.width : node.x) + sign * depth, node.y + along)
+      : box(node.x + along, (side === 'below' ? node.y + node.height : node.y) + sign * depth);
+  const length = horizontal ? node.height : node.width;
+  const middle = horizontal ? c.y - node.y : c.x - node.x;
+  // Inside, the corner keeps a gap from each edge and from the corner's own resize grip.
+  const corner = gap * 2 + half;
+  const inside = -(half + gap);
+  // Level with the edge, past the node's start or end: its centre a half chip in from the edge, or level
+  // with the node's middle when the chip is the bigger.
+  const level = -Math.min(half, (horizontal ? node.width : node.height) / 2);
+  return [
+    at(gap + half, middle),
+    at(0, middle - chip),
+    at(inside, Math.min(corner, middle)),
+    at(inside, Math.max(length - corner, middle)),
+    at(level, -gap - half),
+    at(level, length + gap + half),
+  ];
 }
 
 /**
@@ -251,7 +292,16 @@ export function placeMindGhosts(slots: MindGhostSlots, zoom: number, hitPx = 0):
       MIND_GHOST_CHIP_PX / z,
       MIND_GHOST_CHIP_GAP_PX / z,
     );
-    const rect = spots.find(clear) ?? spots[spots.length - 1]!;
+    // A chip on or inside the node keeps off its label, so the node still reads.
+    const clearOfLabel = (r: Rect) => !slots.label || !overlaps(r, slots.label, margin);
+    // Far out of zoom a finger's pad reaches past everything: then a chip clear by sight will do.
+    const seen = (r: Rect) =>
+      !slots.obstacles.some((o) => overlaps(r, o, 0)) && !taken.some((t) => overlaps(r, t, 0));
+    const rect =
+      spots.find((r) => clear(r) && clearOfLabel(r)) ??
+      spots.find((r) => seen(r) && clearOfLabel(r)) ??
+      spots.slice(2, 4).find(clearOfLabel) ??
+      spots[2]!;
     taken.push(hitOf(rect));
     return { ...slot, rect, round: true, form: 'chip' as const };
   });

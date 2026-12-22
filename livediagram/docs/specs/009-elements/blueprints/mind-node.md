@@ -294,7 +294,12 @@ reshape gesture (`selectionMoving`). The label editor open on the node does not 
    clear of every obstacle is drawn whole (`form: 'node'`). Otherwise a chip (`form: 'chip'`,
    `MIND_GHOST_CHIP_PX` square, no connector) on `side`, the first clear of: centred just outside
    the edge (`MIND_GHOST_CHIP_GAP_PX` out); across the edge, its centre on it, one chip along from
-   the middle; just inside the edge at the same offset. None clear: the inside one.
+   the middle; just inside the edge, tucked into its start corner, then its end corner; beside the
+   node, level with the edge, past either end. A spot must also keep clear of the node's own label
+   box (`mindLabelBox(node)`, `slots.label`: the label's lines estimated at its font px, D228,
+   centred as drawn). None clear with the finger's pad: the first clear by sight alone. None at
+   all: the inside corner clear of the label, else the start corner. Far out of zoom (a chip taller
+   than the node) that last can still touch the label; from a phone's fitted view in it never does.
 3. **Press** (`MindGhosts`): `pointerdown` stops propagation (no marquee, pan or deselect) and blurs
    the focused label editor, so its label commits before the growth; `click` calls
    `onGrow(id, kind, { edit })` with `edit` true for a touch or pen press. That is

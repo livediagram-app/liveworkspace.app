@@ -53,9 +53,9 @@ tapping alone, on a phone as on a desktop.
 - **Never over a neighbour.** Where a tidy map will slide its nodes apart to make room, today's
   slot is held by a neighbour. There the ghost draws as a **ghost chip** instead: a round dashed
   "+" for the same action, against the selected node's edge on the side the node grows toward (just
-  outside the edge when that is clear, else across it, else just inside it, off the middle of the
-  edge so its resize grip stays free), never over another node or its label, and with no
-  connector. A ghost never covers the other ghost either.
+  outside the edge when that is clear, else across it off the middle so its resize grip stays free,
+  else just inside it, tucked into a corner of that edge), never over another node, never over the
+  selected node's own label, and with no connector. A ghost never covers the other ghost either.
 - **Fainter than real.** A ghost is a dashed outline over a faint wash with a "+" and its name
   (Add Child, Add Sibling) in muted ink, its connector dashed and lighter than the map's own, so it
   never reads as a node. Hovering or focusing it brings it up to the accent colour; pressing it
