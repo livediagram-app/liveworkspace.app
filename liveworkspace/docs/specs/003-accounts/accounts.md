@@ -603,14 +603,16 @@ quick bounce through the accounts site. The mechanism is shared, in `@liveworksp
    script marks it (`<html data-silent-return>`) and its page view and Web Vitals aren't counted twice.
 2. **The app's Worker** (`startSilentSignIn`) sends it to `/api/auth/oauth2/authorize` with
    `prompt=none`, keeping its PKCE verifier and the return address in its own HttpOnly cookie (so a
-   clicked sign-in in another tab is untouched) and setting a two-minute guard cookie.
+   clicked sign-in in another tab is untouched) and setting a two-minute guard cookie while the
+   bounce is out.
 3. **The accounts Worker** answers at once and never shows a page: a code when there is a session
    (taking a guest's things along, [above](#guests)), `error=login_required` when there isn't.
    Better Auth's OAuth provider does this for `prompt=none`; the apps' clients skip consent, so a
    session is all it needs.
 4. **The app's callback** (`finishSilentSignIn`) knows the bounce by its cookie's `state`: with a
    code it signs in exactly as a clicked sign-in does; with an error, or a code swap that fails, it
-   does nothing. Either way the browser goes back to the same path, query and hash.
+   does nothing. Either way the browser goes back to the same path, query and hash, and the guard is
+   cut to ten seconds: the bounce is over, and the guard only has to cover the page it lands on.
 
 `return` is followed only when it is a path on the app: another origin, `//host`, `/\host`, or a path with a
 space, tab, newline or other control character (which the browser drops, so `/<tab>/host` would land on `//host`)
@@ -620,21 +622,41 @@ as a browser sends it (`normalisedReturnPath`), so `/Équipe` comes back as `/%C
 It never bounces:
 
 - more than once per tab (`sessionStorage`) while the person can't have signed in anywhere else since,
-  nor again in any tab of the app within two minutes (the guard cookie, `<prefix>silent`, which the route
-  also refuses to bounce past, so it can't loop). The tab's mark is dropped when the tab comes back into
+  nor in any tab of the app while a bounce is out or has just come back (the guard cookie,
+  `<prefix>silent`, which the route also refuses to bounce past, so it can't loop): two minutes from the
+  bounce leaving, cut to ten seconds when it comes back, and ten seconds after a sign-out that ended the
+  liveworkspace session. The tab's mark is dropped when the tab comes back into
   view after being hidden (the person was in another tab or app, where they may have signed in) and when
   the page was opened from another site (the same tab may have been through a sign-in there), so the
   tab's next full page load asks again. Without that, a tab that asked as a guest stayed a guest after
-  the person signed in on another app, however often it reloaded;
+  the person signed in on another app, however often it reloaded.
+  The page a bounce lands back on is never "opened from another site": its referrer is the app's own
+  page or none (the route's `no-referrer`), in Safari and Chrome alike, and its guard is still up.
+  **Why the guard is short once the bounce is back** (Work Tracker 2003). The guard used to last its
+  full two minutes whatever happened, and a page opened from another site kept its tab's mark while the
+  guard was up. So someone who opened an app signed out (a guest bounce), went to liveworkspace.app,
+  signed in and opened a file from the Explorer inside those two minutes landed in the app signed out,
+  in a new tab or the same one, and had to press Sign In; the same after signing out and straight back in.
+  On a phone, a sign-in with an emailed code or Google easily fits in two minutes. Ten seconds still
+  covers the page the bounce lands on, which loads within a second of the callback, and leaves no
+  window a person could sign in elsewhere in;
 - with a session in the app already (its hint cookie, `<prefix>signed_in=1`);
 - after the person signed out of that app alone. Signing out ends the liveworkspace session and every
   app's session in that browser ([Signing out](#signing-out)), so a bounce from any app finds no
   session and needs no mark, and the next sign-in asks for an email code or Google. Only when that
   fails (no refresh token, or the accounts site didn't answer) does the app sign out of itself alone
-  while the liveworkspace session may live on; then it sets `<prefix>signed_out=2` (readable, the
-  whole site, 400 days), which the page and the route both respect, and the next sign-in to the app
-  clears it. A mark of `1`, which every sign-out set before signing out became global, means nothing
-  now: it would keep someone signed out of an app after they signed in again elsewhere;
+  while the liveworkspace session may live on; then it sets the signed-out mark,
+  `<prefix>signed_out=t<seconds>` (readable, the whole site, 400 days), naming when, by the app
+  Worker's clock. The page still bounces with it, and the route asks the accounts site with
+  `max_age=<seconds since the sign-out>`, so only a liveworkspace session made after the sign-out
+  answers with a code: the session the person signed out of answers `login_required` and they stay
+  signed out, while a sign-in on liveworkspace.app (or any app) since then carries over, as anywhere
+  else. The callback checks the same of the ID token's `auth_time` and comes back a guest when it is
+  older or missing, so an accounts site that ignored `max_age` still couldn't sign the person back in.
+  The next sign-in to the app clears the mark. A mark of `2`, which named no time (before 2026-12-23),
+  still stops the page and the route outright until then. A mark of `1`, which every sign-out set
+  before signing out became global, means nothing now: it would keep someone signed out of an app after
+  they signed in again elsewhere;
 - inside a frame (embeds, the workbench), for a crawler or a Lighthouse audit (by user agent), or for an automated browser
   (`navigator.webdriver`), which also keeps the apps' own end-to-end suites unbounced;
 - on the sign-in pages, the guest hand-off's way back, embeds, a share link (`?s=`) or liveplanner's
@@ -719,8 +741,8 @@ into view, regains focus or comes back online, when the next request asks once m
 asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour.
 
 **The cost.** One bounce per new tab for a person with no session in the app, and one more on a tab's
-next full page load after it comes back into view or is opened from another site, never more than once
-in two minutes: four extra requests (the
+next full page load after it comes back into view or is opened from another site, never while a bounce
+is out or in the ten seconds after one came back: four extra requests (the
 stopped page, the app's route, the accounts site, the callback, which for a signed-in person also
 swaps the code). Measured locally against the dev stacks (median of seven cold loads), it adds about
 85 ms to a signed-in person's first load and about 50 ms to a guest's; on the deployed apps each hop is
@@ -873,8 +895,9 @@ belong to the account rather than to a browser. The accounts side is `src/end-se
    access and refresh token issued on that session, every app's, then the session, and answers a **ticket**: the
    client and the account, signed with the Worker's secret, good for five minutes.
 2. Clears its own cookies and answers `{ signedIn: false, next }`. With the session ended it clears any signed-out
-   mark and sets the two-minute silent guard, so the page it lands on spends no bounce learning there is no
-   session; without (`next` null) it sets the signed-out mark, since only this app signed out
+   mark and sets the silent guard for ten seconds, so the page it lands on spends no bounce learning there is no
+   session (and a sign-in elsewhere straight after still carries over); without (`next` null) it sets the
+   signed-out mark with the time, since only this app signed out
    ([Signing in without a click](#signing-in-without-a-click)).
    `next` is the accounts site's
    `GET /api/auth/end-session?client_id=…&post_logout_redirect_uri=<app origin><path>&ticket=…`, or null when there

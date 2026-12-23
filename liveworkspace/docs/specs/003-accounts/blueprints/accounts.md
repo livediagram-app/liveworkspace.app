@@ -651,8 +651,10 @@ redo it (or drop it once upstream batches the lookup) and keep that test passing
 | `GUEST_STATE_PATTERN`                | `/^[A-Za-z0-9_-]{8,200}$/`                                               | `oauth.ts`           |
 | `SILENT_SESSION_KEY`                 | `'liveworkspace:silent-sign-in'`                                         | `silent.ts`          |
 | `SILENT_GUARD_MAX_AGE_SECONDS`       | `120`                                                                    | `silent.ts`          |
+| `SILENT_BACK_GUARD_MAX_AGE_SECONDS`  | `10`                                                                     | `silent.ts`          |
 | `SIGNED_OUT_MAX_AGE_SECONDS`         | `400 * 24 * 3600`                                                        | `silent.ts`          |
 | `SIGNED_OUT_VALUE`                   | `'2'`                                                                    | `silent.ts`          |
+| `SIGNED_OUT_SINCE_PREFIX`            | `'t'`                                                                    | `silent.ts`          |
 | `SILENT_RETURN_KEY`                  | `'liveworkspace:silent-return'`                                          | `silent.ts`          |
 | `SILENT_RETURN_ATTRIBUTE`            | `'data-silent-return'`                                                   | `silent.ts`          |
 | `SILENT_RETURN_MAX_LENGTH`           | `1500`                                                                   | `silent.ts`          |
