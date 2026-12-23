@@ -14,9 +14,11 @@
 //   browser (`navigator.webdriver`, which also keeps the apps' own end-to-end suites unbounced), never on the
 //   sign-in pages, embeds or a share link (`?s=`), never with a session already (the app's hint cookie), unless that
 //   hint outlived its session, which the page's first token answer finds out (retrySilentSignIn);
-// - the person: never after they signed out of this app alone (the global sign-out failed), until they sign in
-//   again (the signed-out cookie);
-// - loops: a short-lived guard cookie the bounce sets, which both the page and the route refuse to bounce past.
+// - the person: after they signed out of this app alone (the global sign-out failed), never back into the session
+//   they signed out of: the signed-out cookie names when, and the bounce asks only for a session made since (OIDC
+//   `max_age`, and the ID token's `auth_time` checked again here), so a sign-in elsewhere afterwards still carries over;
+// - loops: a guard cookie the bounce sets, which both the page and the route refuse to bounce past: two minutes while
+//   the bounce is out, cut to seconds once it is back, so it never outlives the bounce it guards (Work Tracker 2003).
 //
 // The editors bounce before the page paints. The marketing pages bounce after it (`afterPaint`): their first load
 // is often a guest's first look at the product, so it paints at full speed and the bounce waits until the page
@@ -39,15 +41,26 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 // The once-per-browser-session mark, in each app's own sessionStorage.
 export const SILENT_SESSION_KEY = 'liveworkspace:silent-sign-in';
-// How long a bounce blocks another. Long enough to cover the round trip on a slow network, short enough that
-// a browser with sessionStorage blocked is asked again on a later visit rather than never.
+// How long a bounce blocks another while it is out. Long enough to cover the round trip on a slow network, short
+// enough that a bounce that never came back (the tab closed mid-way) blocks no later visit for long.
 export const SILENT_GUARD_MAX_AGE_SECONDS = 120;
+// How long the guard lasts once the bounce is back (the callback, either way it went) and after a sign-out that ended
+// the liveworkspace session: long enough to cover the page it lands on, which loads within a second of the redirect,
+// and too short to sign in anywhere in. Before, the two-minute guard outlived the bounce, and someone who opened an
+// app signed out, signed in on liveworkspace.app and opened a file from the Explorer inside those two minutes landed
+// in the app signed out (Work Tracker 2003).
+export const SILENT_BACK_GUARD_MAX_AGE_SECONDS = 10;
 // How long an explicit sign-out is remembered: as long as browsers let a cookie live (Chrome caps at 400 days),
 // and every sign-in clears it.
 export const SIGNED_OUT_MAX_AGE_SECONDS = 400 * 24 * 3600;
-// The signed-out mark's value. `2`, not `1`: before signing out became global, every sign-out set `1`, and those
-// marks must not keep blocking the bounce once the person signs in elsewhere, so a `1` means nothing now.
+// The signed-out mark from before it named a time: `2`, not `1` (before signing out became global, every sign-out set
+// `1`, and those marks must not keep blocking the bounce once the person signs in elsewhere, so a `1` means nothing
+// now). A `2` still blocks the bounce outright, page and route, until the next sign-in to the app clears it.
 export const SIGNED_OUT_VALUE = '2';
+// Today's mark: `t<seconds>`, when the app signed out alone, by the app Worker's clock. The page bounces past it; the
+// route asks only for a liveworkspace session made since (`max_age`), and the callback checks `auth_time` again.
+export const SIGNED_OUT_SINCE_PREFIX = 't';
+const SIGNED_OUT_SINCE = /^t(\d{1,12})$/;
 // What a deferred bounce (`afterPaint`) leaves in the tab's sessionStorage: the path and query it left from. The page
 // it lands back on turns it into `<html data-silent-return>`, so its page view and Web Vitals aren't counted a
 // second time (the visitor already saw the first load). @liveworkspace/ui's trackers read the attribute by name.
@@ -107,27 +120,56 @@ export function readCookie(header: string | null, name: string): string | null {
 const readable = (name: string, value: string, maxAge: number) =>
   `${name}=${value}; Path=/; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
-/** The signed-out mark: set (`true`) by a sign-out of the app alone, cleared (`false`) by any sign-in. */
-export function signedOutCookie(cookies: SilentCookies, signedOut: boolean): string {
+/** The signed-out mark: set (`true`) by a sign-out of the app alone, naming when (`now`), cleared (`false`) by any
+ *  sign-in. */
+export function signedOutCookie(
+  cookies: SilentCookies,
+  signedOut: boolean,
+  now: number = Date.now(),
+): string {
   return signedOut
-    ? readable(cookies.signedOut, SIGNED_OUT_VALUE, SIGNED_OUT_MAX_AGE_SECONDS)
+    ? readable(
+        cookies.signedOut,
+        `${SIGNED_OUT_SINCE_PREFIX}${Math.floor(now / 1000)}`,
+        SIGNED_OUT_MAX_AGE_SECONDS,
+      )
     : readable(cookies.signedOut, '', 0);
 }
 
-const guardCookie = (cookies: SilentCookies) =>
-  readable(cookies.guard, '1', SILENT_GUARD_MAX_AGE_SECONDS);
+/** What the signed-out mark says: `'blocked'` for a mark from before it named a time (no bounce at all), the epoch
+ *  seconds of a sign-out of this app alone (a bounce only for a session made since), or null with no mark that counts
+ *  (none, or the old `1`). */
+export function signedOutSince(
+  header: string | null,
+  cookies: Pick<SilentCookies, 'signedOut'>,
+): 'blocked' | number | null {
+  const mark = readCookie(header, cookies.signedOut);
+  if (mark === SIGNED_OUT_VALUE) return 'blocked';
+  const since = mark ? SIGNED_OUT_SINCE.exec(mark) : null;
+  return since ? Number(since[1]) : null;
+}
+
+const guardCookie = (cookies: SilentCookies, maxAge = SILENT_GUARD_MAX_AGE_SECONDS) =>
+  readable(cookies.guard, '1', maxAge);
+const backGuardCookie = (cookies: SilentCookies) =>
+  guardCookie(cookies, SILENT_BACK_GUARD_MAX_AGE_SECONDS);
 
 /**
  * The silent sign-in's cookies on an app's sign-out (liveworkspace/docs/specs/003-accounts/accounts.md "Signing
  * out"). `everywhere`: the accounts site ended the liveworkspace session, so a bounce from any app finds none and no
- * mark is needed; this app's own is cleared, and the guard saves the page it lands on a bounce to learn that.
- * Otherwise (no refresh token, or the accounts site didn't answer) only this app signed out while the liveworkspace
- * session may live on, so the mark stops the bounce signing the person straight back in.
+ * mark is needed; this app's own is cleared, and the short guard saves the page it lands on a bounce to learn that,
+ * while a sign-in elsewhere straight after still carries over. Otherwise (no refresh token, or the accounts site didn't
+ * answer) only this app signed out while the liveworkspace session may live on, so the mark, naming when, stops the
+ * bounce signing the person back in to that session.
  */
-export function signOutSilentCookies(cookies: SilentCookies, everywhere: boolean): string[] {
+export function signOutSilentCookies(
+  cookies: SilentCookies,
+  everywhere: boolean,
+  now: number = Date.now(),
+): string[] {
   return everywhere
-    ? [signedOutCookie(cookies, false), guardCookie(cookies)]
-    : [signedOutCookie(cookies, true)];
+    ? [signedOutCookie(cookies, false), backGuardCookie(cookies)]
+    : [signedOutCookie(cookies, true, now)];
 }
 
 function pkceCookie(cookies: SilentCookies, value: string, maxAge: number, path: string): string {
@@ -155,12 +197,15 @@ export interface SilentStartInput {
   cookies: SilentCookies;
   // Where the app's other auth cookies live (`/api/auth`).
   cookiePath?: string;
+  // Epoch milliseconds, for tests.
+  now?: number;
 }
 
 /**
  * GET /api/auth/silent?return=<path?query#hash>: off to the accounts site's authorize with `prompt=none`, or
- * straight back to `return` when the bounce mustn't happen (signed out of this app, a bounce already out, a
- * return address too long to carry, no sign-in configured). Never shows a page.
+ * straight back to `return` when the bounce mustn't happen (an old signed-out mark, a bounce already out, a
+ * return address too long to carry, no sign-in configured). Never shows a page. Signed out of this app alone (the
+ * mark names when), it asks only for a liveworkspace session made since then (`max_age`).
  */
 export async function startSilentSignIn(input: SilentStartInput): Promise<Response> {
   const { request, cookies } = input;
@@ -169,8 +214,9 @@ export async function startSilentSignIn(input: SilentStartInput): Promise<Respon
   // Percent-encoded ASCII: it goes back in a Location header, and rides the cookie (pkce-cookie.ts).
   const returnTo = normalisedReturnPath(raw, input.fallbackReturn);
   const header = request.headers.get('cookie');
+  const signedOut = signedOutSince(header, cookies);
   if (
-    readCookie(header, cookies.signedOut) === SIGNED_OUT_VALUE ||
+    signedOut === 'blocked' ||
     readCookie(header, cookies.guard) ||
     returnTo.length > SILENT_RETURN_MAX_LENGTH
   ) {
@@ -187,6 +233,10 @@ export async function startSilentSignIn(input: SilentStartInput): Promise<Respon
     codeChallenge: challenge,
     resource: input.config.resource,
     prompt: 'none',
+    // The seconds since this app signed out alone: a session that old or older is the one signed out of.
+    ...(typeof signedOut === 'number' && {
+      maxAge: Math.max(0, Math.floor((input.now ?? Date.now()) / 1000) - signedOut),
+    }),
   });
   return redirect(to, [
     pkceCookie(
@@ -203,8 +253,8 @@ export async function startSilentSignIn(input: SilentStartInput): Promise<Respon
 export interface SilentFinish {
   returnTo: string;
   tokens: TokenSet | null;
-  // Set-Cookie values the answer carries whatever happened: the bounce's own cookie cleared, and, signed in,
-  // the signed-out mark cleared.
+  // Set-Cookie values the answer carries whatever happened: the bounce's own cookie cleared, the guard cut to
+  // SILENT_BACK_GUARD_MAX_AGE_SECONDS, and, signed in, the signed-out mark cleared.
   cookies: string[];
 }
 
@@ -230,7 +280,12 @@ export async function finishSilentSignIn(input: SilentFinishInput): Promise<Sile
   );
   const state = url.searchParams.get('state');
   if (!pending || !state || pending.state !== state) return null;
-  const cleared = [pkceCookie(input.cookies, '', 0, input.cookiePath ?? '/api/auth')];
+  // The bounce is over: the guard only has to cover the page it lands on now, so a sign-in elsewhere straight after
+  // (liveworkspace.app, then a file opened from the Explorer) is asked about on the next page opened from there.
+  const cleared = [
+    pkceCookie(input.cookies, '', 0, input.cookiePath ?? '/api/auth'),
+    backGuardCookie(input.cookies),
+  ];
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) {
     return { returnTo: pending.returnTo, tokens: null, cookies: cleared };
@@ -247,6 +302,15 @@ export async function finishSilentSignIn(input: SilentFinishInput): Promise<Sile
       input.fetchImpl,
     );
     if (!tokens.refreshToken) return { returnTo: pending.returnTo, tokens: null, cookies: cleared };
+    // Signed out of this app alone: only a session signed in to since then counts, whatever the accounts site made of
+    // `max_age`. Older, or no `auth_time` to tell, is the session signed out of: a guest, and the mark stays.
+    const signedOut = signedOutSince(input.request.headers.get('cookie'), input.cookies);
+    if (typeof signedOut === 'number') {
+      const authTime = authTimeOf(tokens.idToken);
+      if (authTime === null || authTime < signedOut) {
+        return { returnTo: pending.returnTo, tokens: null, cookies: cleared };
+      }
+    }
     return {
       returnTo: pending.returnTo,
       tokens,
@@ -258,6 +322,23 @@ export async function finishSilentSignIn(input: SilentFinishInput): Promise<Sile
       err instanceof Error ? err.message : 'unknown',
     );
     return { returnTo: pending.returnTo, tokens: null, cookies: cleared };
+  }
+}
+
+// The ID token's `auth_time` (epoch seconds: when the liveworkspace session signed in), or null. Read, not verified: it
+// came straight from the accounts site's token endpoint, and it can only stop a sign-in here, never grant one.
+function authTimeOf(idToken: string | null): number | null {
+  const part = idToken?.split('.')[1];
+  if (!part) return null;
+  try {
+    const payload = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      auth_time?: unknown;
+    };
+    return typeof payload.auth_time === 'number' && Number.isFinite(payload.auth_time)
+      ? payload.auth_time
+      : null;
+  } catch {
+    return null;
   }
 }
 
@@ -302,7 +383,8 @@ export function silentSignInBootScript(options: SilentBootOptions): string {
   const retry = JSON.stringify(SILENT_RETRY_GLOBAL);
   const leavingFlag = JSON.stringify(SILENT_LEAVING_GLOBAL);
   const afterPaint = options.afterPaint === true;
-  // A session here already, signed out of this app alone, or a bounce just out.
+  // A session here already, an old signed-out mark (`2`; today's `t<seconds>` bounces, and the route asks only for a
+  // session made since), or a bounce out or just back.
   const settled = `has('${hint}','1')||has('${signedOut}','${SIGNED_OUT_VALUE}')||has('${guard}')`;
   // Once per browser session; no storage, no bounce (nothing to stop the next one).
   const once = `if(st.getItem(${key}))return;st.setItem(${key},'1');if(st.getItem(${key})!=='1')return;`;

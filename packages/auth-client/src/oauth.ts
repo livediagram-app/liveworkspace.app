@@ -43,6 +43,9 @@ export interface AuthorizeUrlOptions {
   // `create` opens the accounts site's registration page instead of sign-in. `none` never shows a page: a code
   // when there is a session, `error=login_required` when not (silent.ts).
   prompt?: 'create' | 'login' | 'none';
+  // OIDC `max_age`: only a liveworkspace session made at most this many seconds ago counts; an older one is asked to
+  // sign in again (with `prompt=none`, `error=login_required`). Silent sign-in past a sign-out of the app alone.
+  maxAge?: number;
 }
 
 export interface TokenSet {
@@ -86,6 +89,7 @@ export function authorizeUrl(options: AuthorizeUrlOptions): string {
     code_challenge_method: 'S256',
     resource: options.resource,
     ...(options.prompt && { prompt: options.prompt }),
+    ...(options.maxAge !== undefined && { max_age: String(options.maxAge) }),
   }).toString();
   return url.toString();
 }
