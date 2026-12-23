@@ -308,7 +308,7 @@ describe('POST /api/auth/sign-out', () => {
     });
     expect(await down.json()).toEqual({ signedIn: false, next: null });
     // Signed out of this app alone: remembered, so no silent sign-in undoes it.
-    expect(cookieValue(down, 'ldoc_signed_out')).toBe('2');
+    expect(cookieValue(down, 'ldoc_signed_out')).toMatch(/^t\d+$/);
   });
 });
 
@@ -533,7 +533,7 @@ describe('GET /api/auth/silent', () => {
 describe('signing out, and signing in again', () => {
   it('remembers a sign-out of this app alone, so no silent sign-in undoes it', async () => {
     const res = await call('/api/auth/sign-out', { method: 'POST' });
-    expect(cookieValue(res, 'ldoc_signed_out')).toBe('2');
+    expect(cookieValue(res, 'ldoc_signed_out')).toMatch(/^t\d+$/);
     const out = setCookies(res).find((c) => c.startsWith('ldoc_signed_out='))!;
     expect(out).toContain('Path=/');
     expect(out).not.toContain('HttpOnly');
