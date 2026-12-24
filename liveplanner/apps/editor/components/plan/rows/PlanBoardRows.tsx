@@ -203,7 +203,10 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     <div
       ref={gridRef}
       data-plan-rows=""
-      className={`@container/rows relative flex min-h-full flex-col pb-2 ${look.endClearance}`}
+      className={`@container/rows relative flex min-h-full flex-col ${
+        // A Board tab's last rows scroll clear of the corner cluster (Undo, Board, Style) that floats over them.
+        look.endClearance || (look.columns === 'maximised' ? 'pb-20' : 'pb-2')
+      }`}
       style={style}
     >
       {v.empty ? (
