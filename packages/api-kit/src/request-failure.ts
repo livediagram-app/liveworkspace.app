@@ -39,6 +39,10 @@ export type RequestFailureAnswer = {
   // Counts a 500 where the Worker reports its crashes (each product's `Error·Api·Internal.<Route>`). Off the response's
   // critical path: it schedules the report, it never awaits it.
   reportCrash?: () => void;
+  // Counts a 503 `storage_unavailable` where the Worker reports its own failures (the media service's
+  // `Error·Api·Unavailable.<Route>`, Work Tracker 2011), with the storage that failed. Off the critical path like
+  // `reportCrash`.
+  reportOutage?: (outage: StorageOutage) => void;
   // A browser page load's answer in place of the JSON (the accounts Worker's sign-in routes, liveworkspace/docs/specs/
   // 003-accounts/sign-in.md "When signing in fails on a page"). Given only for a page load: with it, the failure is
   // logged with a reference (`ref=`) the page shows, so a screenshot finds the log line.
@@ -74,6 +78,12 @@ export function failedRequestResponse(err: unknown, answer: RequestFailureAnswer
   };
   if (outage) {
     console.error(`[${outage}] unavailable route=${answer.route}${ref}`, err);
+    try {
+      answer.reportOutage?.(outage);
+    } catch (reportErr) {
+      // The 503 must still go out.
+      console.error('[telemetry] outage report failed', reportErr);
+    }
     return pageOr(503, () =>
       answer.json(
         { error: 'storage_unavailable' },

@@ -160,6 +160,15 @@ describe('eventExplanation', () => {
     );
   });
 
+  it('reads the shared media service’s own failures on this app’s calls (Work Tracker 2011)', () => {
+    expect(eventExplanation('Error', 'Api', 'Internal.Get.Media.App.Images.Bytes')).toBe(
+      'The shared media service crashed while serving a request from livediagram to its app images bytes endpoint.',
+    );
+    expect(eventExplanation('Error', 'Api', 'Unavailable.Get.Media.App.Images.Bytes')).toBe(
+      'The shared media service could not reach its storage while serving a request from livediagram to its app images bytes endpoint, and answered that it is unavailable so the caller tries again.',
+    );
+  });
+
   it('reads a client error code as where it broke', () => {
     expect(eventExplanation('Error', 'Client', 'Uncaught.Document.TypeError')).toBe(
       'The document page hit an unexpected missing or wrong kind of value that nothing in the code caught.',

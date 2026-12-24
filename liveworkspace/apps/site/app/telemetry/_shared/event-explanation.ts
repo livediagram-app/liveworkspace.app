@@ -133,6 +133,10 @@ export function createEventExplanation(
       return "A signed-in visitor's request was held back because no sign-in token was available to send with it.";
     if (kind === 'SaveFailed')
       return `Saving changes failed with ${errorKind(rest[0])} before any request was answered.`;
+    if (kind === 'Unavailable' && rest[1] === 'Media' && rest.length >= 3)
+      return `The shared media service could not reach its storage while serving a request from ${name} to its ${words(rest.slice(2).join(' '))} endpoint, and answered that it is unavailable so the caller tries again.`;
+    if (kind === 'Internal' && rest[1] === 'Media' && rest.length >= 3)
+      return `The shared media service crashed while serving a request from ${name} to its ${words(rest.slice(2).join(' '))} endpoint.`;
     if (kind === 'Internal' && rest.length >= 2)
       return `A ${name} server crashed while handling a request to its ${words(rest.slice(1).join(' '))} endpoint.`;
     if (kind === 'Internal' && rest.length === 1)

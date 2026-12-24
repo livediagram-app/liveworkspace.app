@@ -83,6 +83,25 @@ describe('failedRequestResponse', () => {
     expect(reportCrash).not.toHaveBeenCalled();
   });
 
+  it('reports an outage with the storage that failed, and still answers 503 when the report throws', async () => {
+    const reportOutage = vi.fn();
+    const first = failedRequestResponse(D1_INTERNAL, { route: 'Get.Images', json, reportOutage });
+    expect(first.status).toBe(503);
+    expect(reportOutage).toHaveBeenCalledExactlyOnceWith('d1');
+
+    errors.length = 0;
+    const boom = new Error('report failed');
+    const second = failedRequestResponse(durableObjectError({ overloaded: true }), {
+      route: 'Get.Images',
+      json,
+      reportOutage: () => {
+        throw boom;
+      },
+    });
+    expect(second.status).toBe(503);
+    expect(errors.at(-1)).toEqual(['[telemetry] outage report failed', boom]);
+  });
+
   it('answers a Durable Object outage 503 storage_unavailable', async () => {
     const err = durableObjectError({ retryable: true });
 

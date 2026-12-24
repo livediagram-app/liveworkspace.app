@@ -122,7 +122,8 @@ error page. One shared guard does it, `@liveworkspace/api-kit/request-failure`.
   own side, not the request: D1 (an internal error, a lost connection, an overloaded or reset database, a storage
   timeout), or a Durable Object's infrastructure (an error it marks retryable or overloaded). The same call succeeds
   once the storage recovers, so the caller retries. Logged as `[d1] unavailable route=<route words>` or
-  `[durable-object] unavailable route=<route words>` with the error.
+  `[durable-object] unavailable route=<route words>` with the error. A Worker that counts its own failures (the media
+  service, below) also counts this one.
 - **The media service is unavailable: `503 images_unavailable`** with `Retry-After: 5`. An app's api reads a
   picture's record or bytes from the media service ([media.md](../006-media/media.md#the-api)); when the service
   fails on its own side (a 5xx, an answer that is not its own, this api's key refused) or cannot be reached at all,
@@ -132,7 +133,9 @@ error page. One shared guard does it, `@liveworkspace/api-kit/request-failure`.
   error. Not a crash: the api's code did nothing wrong (Work Tracker 2010).
 - **Anything else: `500 internal_error`**, logged as `api error route=<route words>` with the error. A D1 error that
   names the query (a constraint, a type, SQL) and an error a Durable Object's own code threw are bugs, so they land
-  here too. An app's api also counts it as a crash in its telemetry; the services only log it.
+  here too. An app's api also counts it as a crash in its telemetry, and so does the media service, in the name of the
+  app that called it ([the media service's telemetry](../006-media/media.md#telemetry), Work Tracker 2011); the other
+  services only log it.
 - Neither body echoes the error's text. The route words are the method and the path's known words, never an id.
 - **A browser page load** can be answered with a page instead of the JSON, where the Worker gives one: the accounts
   Worker does for its sign-in routes ([sign-in.md](../003-accounts/sign-in.md#when-signing-in-fails-on-a-page)). The
