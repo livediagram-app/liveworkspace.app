@@ -89,6 +89,37 @@ describe('textLanguage', () => {
   });
 });
 
+// What the real model wrote in the check of Work Tracker 2007 (Workers AI, 2026-12-24).
+describe('the real model’s answers', () => {
+  it.each([
+    [
+      'fr',
+      "Cette carte de type Feedback concerne la difficulté de trouver le bouton d'exportation sur mobile. Elle se trouve " +
+        "dans la colonne Respond. L'utilisateur signale qu'il ne voyait pas où exporter le plan sur son téléphone.",
+    ],
+    [
+      'es',
+      'Esta tarjeta de feedback trata sobre la dificultad de un usuario para cambiar el idioma de la aplicación en el ' +
+        'móvil. Actualmente se encuentra en la columna Respond.',
+    ],
+    [
+      'en',
+      'Thanks for telling us. The export option now sits at the top of the More menu on mobile, so it is only one tap ' +
+        'away for you.',
+    ],
+    [
+      'de',
+      'Danke für den Hinweis. Wir haben den Fehler behoben, und die E-Mails kommen jetzt nur noch einmal.',
+    ],
+    [
+      'it',
+      'Grazie della segnalazione. Abbiamo risolto il problema e le scadenze sono di nuovo visibili nella vista calendario.',
+    ],
+  ])('tells %s', (language, text) => {
+    expect(textLanguage(text)).toBe(language);
+  });
+});
+
 describe('languageMiss', () => {
   const english = [F6_TITLE, F6_DESCRIPTION, F6_RESPOND].join('\n');
 

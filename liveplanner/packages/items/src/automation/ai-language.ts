@@ -41,10 +41,10 @@ const WORDS: Readonly<Record<WordLanguage, string>> = {
     'from at by an or but been which when what there would should could its into than then them these those',
   fr:
     'le la les des du une est et pour dans sur avec ce cette ces qui que pas sont au aux ne je vous nous il elle ' +
-    'mais ou été très son sa ses leur être avoir fait comme mon votre notre cela ça déjà aussi se de un à où',
+    'mais ou été très son sa ses leur être avoir fait comme mon votre notre cela ça déjà aussi se de un à où en',
   es:
     'el los las del una es y por para con que se su sus al lo como pero más está son muy este esta hay ya ' +
-    'también fue ser desde cuando donde de un',
+    'también fue ser desde cuando donde de un la en ha sobre tanto sin entre',
   de:
     'der die das und ist nicht ein eine mit auf für von zu den dem sich auch wird sind es ich sie wir ihr aber ' +
     'oder bei nach noch wie im vom zum zur kann haben wurde',
@@ -94,13 +94,19 @@ function scriptOf(c: number): 'latin' | Script | null {
 /** The text's language, or null when it is unsure: too short, a mix, no common words, or no letters. */
 export function textLanguage(text: string): TextLanguage | null {
   const letters = new Map<'latin' | Script, number>();
+  // Each language's common words found, and their weight: a word k languages share counts 1/k toward each, so the
+  // words only one language uses tell them apart.
   const hits = new Map<WordLanguage, number>();
+  const weight = new Map<WordLanguage, number>();
   let total = 0;
   let word = '';
   const flush = () => {
     if (word === '') return;
-    for (const language of LOOKUP.get(word) ?? [])
+    const languages = LOOKUP.get(word) ?? [];
+    for (const language of languages) {
       hits.set(language, (hits.get(language) ?? 0) + 1);
+      weight.set(language, (weight.get(language) ?? 0) + 1 / languages.length);
+    }
     word = '';
   };
   for (const ch of text.slice(0, LANGUAGE_READ_MAX)) {
@@ -122,14 +128,14 @@ export function textLanguage(text: string): TextLanguage | null {
   let top = 0;
   let next = 0;
   for (const language of LANGUAGES) {
-    const n = hits.get(language) ?? 0;
+    const n = weight.get(language) ?? 0;
     if (n > top) {
       next = top;
       top = n;
       best = language;
     } else if (n > next) next = n;
   }
-  if (best === null || top < LANGUAGE_MIN_HITS || top < next * 2) return null;
+  if (best === null || (hits.get(best) ?? 0) < LANGUAGE_MIN_HITS || top < next * 2) return null;
   return best;
 }
 

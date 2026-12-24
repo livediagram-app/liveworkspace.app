@@ -844,7 +844,7 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
     keeps the summary it always wrote) or **A Reply to the Reporter**. A summary describes the card for the team: what
     it is about, where it stands, what was done and what is left. A **reply** is written to whoever reported the
     card, to email them (a Send Email to [the card's Email field](#an-email-field-of-the-card) with
-    `{{card.field.Summary}}`): it speaks to them as "you", says plainly what was done or changed for them, and never
+    `{{card.field.Summary}}`): it speaks to them as "you", says plainly what was done or changed for them (only what the card shows was done: with nothing done yet, that it reached the team, promising nothing), and never
     mentions the card, its type, its column, its fields, the planner or what is left for the team; it may open with a
     short thanks, and has no greeting by name and no sign-off (the email's own words frame it). The model is not sent
     the card's type or column for a reply, so it can't name them. The rule's step reads `{"as": "reply"}`; a summary
@@ -911,7 +911,7 @@ Tracker 2007). So a summary's language, and a reply's, is checked in code before
   (Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, Korean, Chinese or Japanese) is that script when at least half
   its letters are in it. A Latin-script text is told by its common short words (English, French, Spanish, German,
   Italian, Portuguese and Dutch): a language is the text's only when at least **3** of its words are that language's
-  and it has at least twice as many as the next. Anything else, such as a short title, a list of names, code or a mix
+  and it has at least twice as many as the next, a word several languages share counting a share toward each. Anything else, such as a short title, a list of names, code or a mix
   of two languages, is **unsure**.
 - **What is checked**: the card's own text (its title, description and the text fields it is sent; not its
   comments or checklist) is told first. When the card is unsure, the answer passes whatever it is: a short or mixed

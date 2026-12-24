@@ -42,7 +42,9 @@ export const AI_SYSTEM_REPLY =
   'Its "card" holds the notes: a title, description, checklist, comments (oldest first) and fields by name; one ' +
   'field may already hold the team\'s answer to them. Reply with JSON only, {"summary": string}: plain text of at ' +
   `most ${AUTOMATION_AI_SUMMARY_MAX} characters, spoken to them as "you", saying plainly what the team did or ` +
-  'changed about what they reported, and what that means for them. You may open with a short thanks. Never mention ' +
+  'changed about what they reported, and what that means for them. Say only what the notes show was done; when ' +
+  'they show nothing done yet, say that it has reached the team, and promise nothing. You may open with a short ' +
+  'thanks. Never mention ' +
   'a card, a board, a planner, a type, a column, a status, a field, a label or what is left for the team to do, and ' +
   "leave out the team's remarks to one another. No greeting by name, no sign-off. " +
   `${LANGUAGE_RULE} No markup, no links, no names of people.`;

@@ -2047,7 +2047,8 @@ comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input`
   range (no regular expression over the text), letters counted per script, Latin words gathered lower case (an
   apostrophe splits a word: "l'export" is "l" and "export") and looked up in each language's set of common short
   words. A script wins when it holds at least half of `LANGUAGE_MIN_LETTERS = 3` or more letters; else a language wins
-  with `LANGUAGE_MIN_HITS = 3` hits and at least twice the next. `languageMiss(answer, cardText)`: null when the card
+  with `LANGUAGE_MIN_HITS = 3` hits and at least twice the next's weight (a word k languages share weighs 1/k
+  toward each). `languageMiss(answer, cardText)`: null when the card
   is unsure, the answer unsure, the same as the card's or English; else `{ got, expected }`. `languageName(code)`
   for the words. `aiLanguageMiss(step, reply, input)`: the check on a summarise reply's `summary` (null for the other
   tasks and for a reply with no string summary, which `aiOutcome` refuses as ever), the card's own text being its
