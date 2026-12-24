@@ -558,6 +558,19 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     },
   },
   {
+    tool: 'change_board',
+    output: 'changeBoardOutput',
+    // docs/specs/026-plan/board-layouts.md "Agents": the layout and Rows' settings.
+    args: {
+      projectId: 'd1',
+      board: 'Sprint',
+      layout: 'rows',
+      sections: 'assignee',
+      rowFields: ['Number', 'Due Date'],
+      tickCircles: false,
+    },
+  },
+  {
     tool: 'change_card_types',
     output: 'changeCardTypesOutput',
     args: {

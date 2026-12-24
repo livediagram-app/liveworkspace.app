@@ -192,9 +192,11 @@ a per-person layout switch in the board's header are not built.
 
 ## Agents
 
-- `list_items` names each board's layout (`columns` or `rows`), and Rows' sections, fields and tick column.
-- `add_board` and `change_board` (the CLI's `board add` and `board set`) take `layout` (`columns` or `rows`), and
+- `list_items` names a Rows board's layout (`layout: "rows"`) and its sections, fields, tick circles and tick
+  column (`rows`); a Columns board lists as it always has.
+- `add_board` (the CLI's `board add --layout rows`) and `change_board` take `layout` (`columns` or `rows`), and
   `change_board` takes Rows' settings by name: `sections` ("column", or a grouping or field by name, as `swimlanes`
   takes), `rowFields` (field names, in order), `tickCircles` (true or false) and `tickColumn` (a done column's name).
-  Each answers with the board's layout and Rows' settings as they now are.
+  The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields`, `--ticks on|off`, `--tick-column`).
+  Each answers with the board's layout, and `change_board` with Rows' settings as they now are.
 - Templates can name a board's layout and Rows' settings in their set-ups, as they name its swimlanes.

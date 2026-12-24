@@ -118,6 +118,9 @@ export interface ListedBoard {
   sortBy?: string[];
   // Its header widgets in order, by the names change_board takes ("Item Count", "Budget Sum").
   widgets?: string[];
+  // A Rows board (docs/specs/026-plan/board-layouts.md "Agents"), with its settings as change_board names them.
+  layout?: 'rows';
+  rows?: PlanBoardOutline['rows'];
   columns: ListedColumn[];
 }
 
@@ -675,6 +678,9 @@ export function listedBoards(
         : 'every type',
       ...(b.sortBy ? { sortBy: boardSortText(b.sortBy, plan.types) } : {}),
       ...(b.widgets ? { widgets: listedWidgets(b.widgets, b.types, plan.types) } : {}),
+      ...(b.layout === 'rows'
+        ? { layout: 'rows' as const, ...(b.rows ? { rows: b.rows } : {}) }
+        : {}),
       columns: b.columns.map((c) => {
         const cards = filed
           ? sortCards(

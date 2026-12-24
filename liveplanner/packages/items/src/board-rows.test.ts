@@ -13,6 +13,7 @@ import {
   rowFieldOptions,
   rowFieldsNamed,
   rowFieldsOf,
+  rowsText,
   rowsDrawnSetup,
   tickColumnOf,
   tickMove,
@@ -158,6 +159,27 @@ describe('row fields', () => {
       [APP],
     );
     expect(!many.ok && many.message).toContain('at most 8');
+  });
+});
+
+describe('rows as the agents read them', () => {
+  it('names every part, defaults included', () => {
+    expect(rowsText(board(), [APP])).toEqual({
+      sections: 'column',
+      rowFields: ['Priority', 'Number', 'App', 'Due Date', 'Assignee'],
+      tickCircles: true,
+      tickColumn: 'Done',
+    });
+    expect(
+      rowsText(board({ rows: { sectionBy: 'field', sectionField: 'f-app' } }), [APP]).sections,
+    ).toBe('App');
+    expect(
+      rowsText(board({ rows: { sectionBy: 'field', sectionField: 'f-gone' } }), [APP]).sections,
+    ).toBe('A removed field');
+    const none = rowsText(board({ columns: [col('a', 'A')], rows: { sectionBy: 'priority' } }), [
+      APP,
+    ]);
+    expect(none).toMatchObject({ sections: 'priority', tickCircles: false, tickColumn: null });
   });
 });
 

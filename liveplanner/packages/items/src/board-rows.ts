@@ -10,6 +10,7 @@ import {
   type SwimlaneBy,
 } from './board-model';
 import { builtInFieldLabel } from './built-in-field-labels';
+import { laneFieldsOf } from './board-lane-fields';
 import { isStampField } from './card-stamps';
 import { doneColumnsOf, isDoneColumn } from './done-columns';
 import {
@@ -213,6 +214,34 @@ export function rowFieldsNamed(
       message: `A row lines up at most ${ROW_FIELDS_MAX} fields.`,
     };
   return { ok: true, fields };
+}
+
+// Rows' settings as the agents read them (docs/specs/026-plan/plan-agents.md "Changing a board"): every part named,
+// defaults included, in the words change_board takes.
+export interface RowsText {
+  sections: string;
+  rowFields: string[];
+  tickCircles: boolean;
+  tickColumn: string | null;
+}
+
+export function rowsText(
+  setup: Pick<PlanBoardSetup, 'rows' | 'columns' | 'doneColumnId' | 'archive' | 'allCards'>,
+  types: readonly ItemTypeDef[],
+): RowsText {
+  const by = setup.rows?.sectionBy;
+  const field = setup.rows?.sectionField;
+  const sections = !by
+    ? 'column'
+    : by === 'field'
+      ? (laneFieldsOf(types, true).find((f) => f.id === field)?.label ?? 'A removed field')
+      : by;
+  return {
+    sections,
+    rowFields: rowFieldsOf(setup, types).map((f) => rowFieldLabel(f, types)),
+    tickCircles: boardShowsTicks(setup),
+    tickColumn: tickColumnOf(setup)?.name ?? null,
+  };
 }
 
 // The set-up a board is projected from (blueprint board-layouts.md): on Rows, its swimlanes are its sections (none by

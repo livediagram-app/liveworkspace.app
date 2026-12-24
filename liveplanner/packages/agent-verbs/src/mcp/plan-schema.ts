@@ -27,6 +27,8 @@ import {
   FORMULA_RESULTS,
   FUNCTION_NAMES,
   PLAN_BOARD_PRESET_IDS,
+  BOARD_LAYOUTS,
+  ROW_FIELDS_MAX,
   PLAN_COLUMNS_MAX,
   PLAN_GLYPH_IDS,
   PLAN_TYPE_COLOURS,
@@ -337,6 +339,13 @@ export const addBoardShape = {
         'takes Actions, roadmap Projects, sprint Stories, Tasks and Bugs...; the answer says), or every type ' +
         'for columns by name. A preset’s Bug or Story the plan lacks is added to its card types.',
     ),
+  layout: z
+    .enum(BOARD_LAYOUTS)
+    .optional()
+    .describe(
+      'How it draws its cards: columns (cards move left to right; the default) or rows (each column a section that ' +
+        'folds, each card one dense row with its fields lined up and a tick circle that moves it to the done column).',
+    ),
 };
 
 export const changeBoardShape = {
@@ -345,6 +354,41 @@ export const changeBoardShape = {
     .string()
     .describe('The board, by its title, or its id when two share a title (list_items lists them).'),
   title: z.string().optional().describe('A new title.'),
+  layout: z
+    .enum(BOARD_LAYOUTS)
+    .optional()
+    .describe(
+      'How it draws its cards: columns (cards move left to right) or rows (each column a section that ' +
+        'folds, each card one dense row with its fields lined up and a tick circle that moves it to the done column).',
+    ),
+  sections: z
+    .string()
+    .optional()
+    .describe(
+      'Rows: what its sections group by: column (the default), assignee, type, priority, status (an All Cards ' +
+        'board only), or a field by name ("App", "List"). A drag between field sections changes that field, not ' +
+        'the column. Kept while the board shows columns.',
+    ),
+  rowFields: z
+    .array(z.string())
+    .max(ROW_FIELDS_MAX)
+    .optional()
+    .describe(
+      'Rows: the fields each row lines up, in order, by name, whole: Number, Priority, Type, Assignee, Status, ' +
+        'Start Date, Due Date, Estimate, Labels, Repeats, or a custom field by name. Kept while columns.',
+    ),
+  tickCircles: z
+    .boolean()
+    .optional()
+    .describe(
+      'Rows: whether each row has a tick circle (on by default where the board has a done column).',
+    ),
+  tickColumn: z
+    .string()
+    .optional()
+    .describe(
+      'Rows: the done column a tick moves a card to, by name; the first done column by default.',
+    ),
   columns: z
     .array(z.string())
     .min(1)
@@ -1138,6 +1182,19 @@ const listedType = z.object({
     ),
 });
 
+// Rows' settings as change_board answers them and list_items lists a Rows board's (plan-agents.md "Changing a board").
+const rowsOutput = z.object({
+  sections: z
+    .string()
+    .describe('What its sections group by: column, or a grouping or field by name.'),
+  rowFields: z.array(z.string()).describe('The fields each row lines up, in order, by name.'),
+  tickCircles: z.boolean().describe('Whether its rows show tick circles now.'),
+  tickColumn: z
+    .string()
+    .nullable()
+    .describe('The done column a tick moves a card to; null with none.'),
+});
+
 const listedBoard = z.object({
   title: z.string().describe('The board’s title.'),
   tab: z.string().describe('The tab it is on.'),
@@ -1161,6 +1218,11 @@ const listedBoard = z.object({
       'Its header widgets, in order, by the names change_board takes ("Item Count", "Budget Sum"); a field ' +
         'widget whose field is gone, by its key (field:<view>:<fieldId>).',
     ),
+  layout: z
+    .literal('rows')
+    .optional()
+    .describe('It draws its cards as rows (board-layouts); absent: columns.'),
+  rows: rowsOutput.optional().describe('A Rows board’s settings, as change_board names them.'),
   columns: z
     .array(
       z.object({
@@ -1306,6 +1368,7 @@ export const addBoardOutput = {
       'Card types the board brought into the plan, by name (a bug-triage board brings Bug when the ' +
         'plan lacks it); empty when it had them all.',
     ),
+  layout: z.enum(BOARD_LAYOUTS).describe('How it draws its cards: columns or rows.'),
   changesetId: z.string().nullable().describe('The changeset that added it (revertible).'),
   rev: z.number().nullable().describe('The tab revision after it.'),
   url,
@@ -1338,6 +1401,8 @@ export const changeBoardOutput = {
       'Its header widgets now, in order, by name ("Item Count", "Budget Sum"); a field widget whose field is gone, ' +
         'by its key (field:<view>:<fieldId>), which remove takes.',
     ),
+  layout: z.enum(BOARD_LAYOUTS).describe('How it draws its cards: columns or rows.'),
+  rows: rowsOutput.describe('Rows’ settings, kept whichever layout it shows.'),
   changesetId: z.string().nullable().describe('The changeset that changed it (revertible).'),
   rev: z.number().nullable().describe('The tab revision after it.'),
   url,

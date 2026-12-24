@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES } from '@liveplanner/items';
 import { VerbRefusal } from '../define';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
-import { boardAdd, boardSet, renamesOf, sortLevels } from './board';
+import { boardAdd, boardLayout, boardSet, renamesOf, sortLevels } from './board';
 import { typeApply, typeLs } from './card-type';
 
 // The board and card type verbs (docs/specs/026-plan/plan-agents.md; docs/specs/015-api/cli.md "Commands").
@@ -82,6 +82,83 @@ describe('board add', () => {
     await expect(
       boardAdd.run!(ctx, boardAdd.input.parse({ project: DOC_A, types: 'Epic' })),
     ).rejects.toBeInstanceOf(VerbRefusal);
+  });
+
+  // docs/specs/026-plan/board-layouts.md "Agents".
+  it('adds a board in Rows', async () => {
+    const { ctx, sent } = ctxWith();
+    const out = await boardAdd.run!(
+      ctx,
+      boardAdd.input.parse({ project: DOC_A, preset: 'todo', title: 'Reminders', layout: 'rows' }),
+    );
+    expect(out.layout).toBe('rows');
+    expect(boardAdd.text!(out)[0]).toMatch(/^\+ board "Reminders": .* \(rows\)$/);
+    expect(sent[0]).toMatchObject({
+      operations: [{ op: 'add', element: { planBoard: { layout: 'rows' } } }],
+    });
+  });
+});
+
+// docs/specs/026-plan/board-layouts.md "Agents": the layout and Rows' settings, through change_board.
+describe('board layout', () => {
+  it('sets Rows and its settings, printing them', async () => {
+    const { ctx, sent } = ctxWith();
+    const out = await boardLayout.run!(
+      ctx,
+      boardLayout.input.parse({
+        project: DOC_A,
+        board: 'Sprint',
+        layout: 'rows',
+        sections: 'Assignee',
+        rowFields: 'Number, Due Date',
+        ticks: 'off',
+      }),
+    );
+    expect(boardLayout.text!(out)).toEqual([
+      '~ board "Sprint": rows',
+      '  rows: sections by assignee; fields Number · Due Date; ticks off',
+    ]);
+    expect(boardLayout.quiet!(out)).toEqual(['b1']);
+    expect(sent[0]).toMatchObject({
+      operations: [
+        {
+          fields: {
+            planBoard: {
+              layout: 'rows',
+              rows: { sectionBy: 'assignee', fields: ['key', 'due'], ticks: false },
+            },
+          },
+        },
+      ],
+    });
+    expect(
+      boardLayout.text!({
+        ...out,
+        rows: { sections: 'column', rowFields: [], tickCircles: true, tickColumn: 'Done' },
+      })[1],
+    ).toBe('  rows: sections by column; fields none; ticks to Done');
+  });
+
+  it('refuses a tick column that is not done, and a field that is not one', async () => {
+    const { ctx } = ctxWith();
+    await expect(
+      boardLayout.run!(
+        ctx,
+        boardLayout.input.parse({ project: DOC_A, board: 'b1', tickColumn: 'To Do' }),
+      ),
+    ).rejects.toMatchObject({ code: 'board_invalid' });
+    await expect(
+      boardLayout.run!(
+        ctx,
+        boardLayout.input.parse({ project: DOC_A, board: 'b1', rowFields: 'Mood' }),
+      ),
+    ).rejects.toMatchObject({ code: 'board_invalid' });
+    await expect(
+      boardLayout.run!(
+        ctx,
+        boardLayout.input.parse({ project: DOC_A, board: 'b1', sections: 'Mood' }),
+      ),
+    ).rejects.toMatchObject({ code: 'board_invalid' });
   });
 });
 
