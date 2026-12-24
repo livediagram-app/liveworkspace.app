@@ -25,6 +25,7 @@ import { text as faceText, wrapLines } from './svg-render-face-kit';
 import { PLAN_BOARD_PAD, planBoardLayout } from './plan-board-layout';
 import { planCardFace, type CardFaceContext } from './svg-render-plan-card';
 import { plural } from '@liveworkspace/model-core/plural';
+import { planRowsFitHeight, svgPlanBoardRows } from './svg-render-plan-rows';
 
 type Shape = BoxedElement & { type: 'shape' };
 
@@ -115,6 +116,7 @@ export function planBoardFitHeight(
   // The plan-wide done statuses, for the blocked badge (as svgPlanBoard).
   itemsDone?: IsDoneStatus,
 ): number {
+  if (isRowsBoard(el)) return planRowsFitHeight(el, items, types);
   const open = { ...el, height: PLAN_BOARD_FIT_PROBE_H };
   const layout = planBoardLayout(
     open,
@@ -131,6 +133,9 @@ export function planBoardFitHeight(
   return Math.max(el.height, Math.ceil(cardsEnd - el.y + PAD * 2));
 }
 
+// A board set to Rows (board-layouts.md); an unknown layout is Columns.
+const isRowsBoard = (el: Shape) => normaliseBoardSetup(el.planBoard)?.layout === 'rows';
+
 // Taller than any board: laying out at it leaves no card cut off.
 const PLAN_BOARD_FIT_PROBE_H = 100_000;
 
@@ -142,6 +147,9 @@ export function svgPlanBoard(
   // The plan-wide done statuses, for the blocked badge; the board's own done columns without them.
   itemsDone?: IsDoneStatus,
 ): string {
+  // A Rows board draws as its sections of rows (svg-render-plan-rows.ts).
+  const rows = isRowsBoard(el) ? svgPlanBoardRows(el, items, surface, types) : null;
+  if (rows !== null) return inFont(rows);
   const p = planPalette(surface, ownColours(el));
   const parts = [
     `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" rx="12" fill="${p.surface}" stroke="${p.border}" stroke-width="1.5"/>`,
