@@ -121,3 +121,14 @@ export function ruleBody(extra: Partial<AutomationRuleBody> = {}): AutomationRul
     ...extra,
   };
 }
+
+// Card F-6 on the Feedback plan (Work Tracker 2007), wholly in English, and what Summarise Card wrote for it on
+// 2026-12-24 (its title and the answer as the card quotes them; the description and Respond as the card describes
+// them, short and in English).
+export const F6_TITLE = 'TEST: the export button is hard to find';
+export const F6_DESCRIPTION = 'On my phone I couldn’t see where to export the plan.';
+export const F6_RESPOND =
+  'Thanks for telling us. Export now sits at the top of the More menu on mobile, so it is one tap away.';
+export const F6_FRENCH =
+  'Cette carte de type Feedback concerne la difficulté de trouver le bouton d’exportation sur mobile... La carte se ' +
+  'trouve dans la colonne Respond...';

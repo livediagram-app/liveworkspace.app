@@ -991,15 +991,20 @@ card at every cap with 50 card types, 50 labels and five filled text fields, and
 
 | Step              | Input, worst card        | Output cap | Neurons, worst | Cost, worst | Input, typical | Neurons, typical |
 | ----------------- | ------------------------ | ---------- | -------------- | ----------- | -------------- | ---------------- |
-| Summarise Card    | 10,537 chars, 2,634 tok. | 300 tokens | 32.1           | $0.00035    | 285 tokens     | about 5          |
-| Suggest Card Type | 11,701 chars, 2,925 tok. | 40 tokens  | 27.7           | $0.00030    | 628 tokens     | about 6          |
-| Triage            | 12,092 chars, 3,023 tok. | 80 tokens  | 29.7           | $0.00033    | 726 tokens     | about 7          |
+| Summarise Card    | 20,421 chars, 5,105 tok. | 300 tokens | 54.6           | $0.00060    | 349 tokens     | about 6          |
+| (as a reply)      | 20,776 chars, 5,194 tok. | 300 tokens | 55.4           | $0.00061    | 437 tokens     | about 7          |
+| Suggest Card Type | 9,673 chars, 2,418 tok.  | 40 tokens  | 23.1           | $0.00025    | 628 tokens     | about 6          |
+| Triage            | 10,064 chars, 2,516 tok. | 80 tokens  | 25.1           | $0.00028    | 726 tokens     | about 7          |
 
-- **One plan at its cap**: 100 steps of the dearest kind, about **3,210 Neurons a day**, a third of the free
-  allowance; all paid, $0.035 a day.
-- **N plans at their caps**: N × 3,210 Neurons a day, so about **3 plans** fit in the free allowance; past it,
-  (N × 3,210 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.24**, 100 plans **$3.42** (about $103 a month), 1,000
-  plans **$35.20** (about $1,056 a month). Typical cards cost about a quarter of that.
+- **Longer fields** (Work Tracker 2007): Summarise Card's fields went from 400 characters each to 4,000 each and
+  8,000 in all, which raised its worst card from about 14,400 characters (41 Neurons) to 20,421 (54.6), a third
+  more; a typical card, whose fields are short, costs the same. A language retry is a second call of the same size,
+  and counts toward the day's 100 like any call, so a plan's day costs no more than 100 calls.
+- **One plan at its cap**: 100 steps of the dearest kind, about **5,540 Neurons a day**, about half the free
+  allowance; all paid, $0.061 a day.
+- **N plans at their caps**: N × 5,540 Neurons a day, so about **1 plan** fits in the free allowance; past it,
+  (N × 5,540 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.50**, 100 plans **$5.98** (about $179 a month), 1,000
+  plans **$60.83** (about $1,825 a month). Typical cards cost about a tenth of that.
 - **The account-wide ceiling** is the owner's: paid usage is their decision. An optional `AI_GATEWAY` variable sends
   every call through that [AI Gateway](https://developers.cloudflare.com/ai-gateway/features/spend-limits/), whose
   **spend limit** (say $1 a day for the whole gateway) blocks calls past it with a 429, which a step reads as "The AI

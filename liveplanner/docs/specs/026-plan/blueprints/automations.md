@@ -2034,7 +2034,7 @@ Spec "What each does" (Write It As), "How a step runs", "The language is checked
 - `aiCardRead(card, outline, step, comments)` answers `{ input, cut }`: `input` as `aiCardInput` builds it with the
   step's caps (a reply leaves out `type` and `column`), `cut` the names of the description and fields that were cut,
   in the card's order (never the title, checklist or comments, which keep their caps). `aiCardInput(card, outline,
-  comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input` for them.
+comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input` for them.
 - `aiRequest(task, input, choices, more?)`: `more.reply` picks `SYSTEM_REPLY` for summarise (the reply's words, the
   same JSON and schema `{"summary": string}`, the same 600 characters and the same language rule); `more.again`, a
   `LanguageMiss`, appends the retry line to the system message: "Your last answer was written in <got>. Write it in
