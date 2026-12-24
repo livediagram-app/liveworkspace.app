@@ -37,6 +37,7 @@ export {
 } from './board-lane-fields';
 export { cardsMatchingFilters, inLane, laneGroups, namedStatus, statusLabel } from './board-lanes';
 export * from './board-setup';
+export * from './board-rows';
 
 export interface ProjectedColumn {
   column: PlanColumn;

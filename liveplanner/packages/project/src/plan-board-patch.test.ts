@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { presetSetup, type PlanBoardSetup } from '@liveplanner/items';
+import {
+  boardLayoutOf,
+  normaliseBoardSetup,
+  presetSetup,
+  type PlanBoardSetup,
+} from '@liveplanner/items';
 import { applyPlanBoardPatch, isPlanBoardPatch, planBoardPatch } from './plan-board-patch';
 
 // docs/specs/012-collaboration/collab-race-hardening.md, phase 6: a board's set-up change as only what changed.
@@ -28,6 +33,33 @@ describe('planBoardPatch', () => {
     expect(patch).toEqual({ set: { filter: filtered.filter } });
     expect(applyPlanBoardPatch(base, patch).filter).toEqual(filtered.filter);
     expect(planBoardPatch(filtered, base)).toEqual({ clear: ['filter'] });
+  });
+
+  // docs/specs/026-plan/board-layouts.md "The set-up": the layout and Rows' settings travel as set-up fields.
+  it('carries the layout and Rows’ settings, and applies them', () => {
+    const rows = {
+      ...base,
+      layout: 'rows' as const,
+      rows: { fields: ['key', 'due'], ticks: false as const },
+    };
+    const patch = planBoardPatch(base, rows);
+    expect(patch).toEqual({ set: { layout: 'rows', rows: rows.rows } });
+    const applied = applyPlanBoardPatch(base, patch);
+    expect(applied.layout).toBe('rows');
+    expect(applied.rows).toEqual(rows.rows);
+    // Back to Columns clears the layout and keeps Rows' settings.
+    const columns = { ...rows, layout: undefined };
+    delete columns.layout;
+    expect(planBoardPatch(rows, columns)).toEqual({ clear: ['layout'] });
+    expect(applyPlanBoardPatch(rows, { clear: ['layout'] })).toEqual({ ...base, rows: rows.rows });
+  });
+
+  // AC 12: an editor that does not know a layout reads it as Columns, and refuses a frame naming a key it does not know.
+  it('reads a layout it does not know as Columns, and refuses a key it does not know', () => {
+    const later = applyPlanBoardPatch(base, { set: { layout: 'agenda' } });
+    expect(boardLayoutOf(later)).toBe('columns');
+    expect(normaliseBoardSetup(later)?.layout).toBeUndefined();
+    expect(applyPlanBoardPatch(base, { set: { gallery: { size: 'big' } } })).toBe(base);
   });
 
   it('is null when nothing changed, and for a missing side', () => {

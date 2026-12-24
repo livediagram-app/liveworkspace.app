@@ -6,6 +6,8 @@ import {
   CARD_FIELDS,
   planBoardHeightFor,
   planBoardWidthFor,
+  type BoardLayout,
+  type BoardRowsSetup,
   type CardField,
   type CardSize,
   type PlanBoardSetup,
@@ -19,7 +21,7 @@ import { statusKey, statusNamed } from './status-names';
 import { slugOf } from './type-catalogue';
 import { CARD_FIELD_LABELS } from './card-display';
 import type { BoardSortLevel } from './board-sort';
-import { settleDoneColumns } from './done-columns';
+import { doneColumnsOf, settleDoneColumns } from './done-columns';
 
 // A placed board's width (blueprints/DEFAULTS.md D5; wider when its columns need it; its height is
 // planBoardHeightFor) and its gap from what the tab holds.
@@ -33,6 +35,14 @@ export interface BoardRequest {
   columns?: readonly string[];
   // The card types it shows and takes, by id (resolved by the caller); absent is the preset's, or every type.
   types?: readonly string[];
+  // Its layout (docs/specs/026-plan/board-layouts.md); absent is Columns.
+  layout?: BoardLayout;
+}
+
+// A layout set on a set-up: Rows stored as `layout: 'rows'`, Columns as no layout; Rows' settings kept either way.
+export function withLayout<T extends PlanBoardSetup>(setup: T, layout: BoardLayout): T {
+  const { layout: _layout, ...rest } = setup;
+  return (layout === 'rows' ? { ...rest, layout: 'rows' } : rest) as T;
 }
 
 interface PlacedBoard {
@@ -139,6 +149,7 @@ export function placeBoard(
     setup = { ...setup, title };
   }
   if (request.types) setup = { ...setup, addTypes: [...request.types] };
+  if (request.layout) setup = withLayout(setup, request.layout);
   return {
     ok: true,
     board: {
@@ -177,6 +188,50 @@ export interface BoardChange {
   cardFields?: readonly string[];
   // Sort Cards, resolved by the caller (boardSortNamed); an empty list turns it off.
   sortBy?: readonly BoardSortLevel[];
+  // Its layout (docs/specs/026-plan/board-layouts.md).
+  layout?: BoardLayout;
+  // Rows' settings, each part given replacing that part: sections by a grouping (none: by column; resolved by the
+  // caller as swimlanes are), the row fields (ids, resolved by rowFieldsNamed), tick circles on or off, the tick column
+  // by name (a done column of the board once the change is made).
+  rows?: {
+    sections?: { by: SwimlaneBy; field?: string };
+    fields?: readonly string[];
+    ticks?: boolean;
+    tickColumn?: string;
+  };
+}
+
+type RowsChange = NonNullable<BoardChange['rows']>;
+
+// Rows' settings after an agent's change, or the refusal.
+function changedRows(setup: PlanBoardSetup, change: RowsChange): BoardRowsSetup | string {
+  let rows: BoardRowsSetup = { ...setup.rows };
+  if (change.sections) {
+    const { sectionBy: _by, sectionField: _field, ...rest } = rows;
+    const { by, field } = change.sections;
+    if (by === 'status' && !setup.allCards)
+      return 'Sections by status are for an All Cards board: a board’s columns are its statuses. Use "column".';
+    if (by === 'field' && !field) return 'Name the field the sections group by.';
+    rows =
+      by === 'none'
+        ? rest
+        : { ...rest, sectionBy: by, ...(by === 'field' && field ? { sectionField: field } : {}) };
+  }
+  if (change.fields) rows = { ...rows, fields: [...change.fields] };
+  if (change.ticks !== undefined) {
+    const { ticks: _ticks, ...rest } = rows;
+    rows = change.ticks ? rest : { ...rest, ticks: false };
+  }
+  if (change.tickColumn !== undefined) {
+    const done = doneColumnsOf(setup);
+    const column = done.find((c) => statusKey(c.name) === statusKey(change.tickColumn!));
+    if (!column)
+      return done.length
+        ? `"${change.tickColumn}" is not a done column of "${setup.title}". Done columns: ${done.map((c) => c.name).join(', ')}.`
+        : `"${setup.title}" has no done column: mark one done (doneColumns) to tick cards off.`;
+    rows = { ...rows, tickColumnId: column.id };
+  }
+  return rows;
 }
 
 // The ids of the columns a change makes done (`doneColumns`, or `doneColumn` and every column after it), undefined
@@ -336,6 +391,13 @@ export function reshapeBoard(
   if (change.types !== undefined) {
     const { addTypes: _types, ...rest } = next;
     next = change.types ? { ...rest, addTypes: [...change.types] } : rest;
+  }
+  if (change.layout) next = withLayout(next, change.layout);
+  if (change.rows) {
+    const rows = changedRows(next, change.rows);
+    if (typeof rows === 'string') return { ok: false, code: 'board_invalid', message: rows };
+    const { rows: _rows, ...rest } = next;
+    next = Object.keys(rows).length ? { ...rest, rows } : rest;
   }
   return { ok: true, setup: next };
 }
