@@ -2015,3 +2015,69 @@ string` (the reason an Email field's send went nowhere) and `field?: true` (the 
   `IncomingWebhook.test.tsx` (the third line).
 - api edges: `automations-made-edges.test.ts` (a number taken while an AI step ran, the next free one used; a made
   card or the triggering card refusing a thread, the card still made and named; a card whose type has no prefix).
+
+## Summarise Card as a reply, its language checked, longer fields (Work Tracker 2007)
+
+Spec "What each does" (Write It As), "How a step runs", "The language is checked", "The model and what it is sent"
+(How much of a field) and "The MCP tools".
+
+### Shapes and pure parts (`packages/items/src/automation`)
+
+- `types.ts`: the summarise step is `{ kind: 'ai'; task: 'summarise'; field?: string; as?: 'reply' }`; absent `as`
+  is the team's summary, so every saved rule reads as before. `AUTOMATION_SUMMARY_AS = ['summary', 'reply']`.
+- `ai-steps.ts` `readAiStep`: `as` absent or `'summary'` reads as no option; `'reply'` is kept; anything else is
+  `automation_invalid` at `.as`, "as must be summary or reply". `aiStepChip`: "Summarise Card as a Reply" (and
+  " into <Field>"); `aiDryWords`: "Would write a reply to the reporter into <Field>" / "in a comment".
+- `ai-steps.ts` caps: `AI_FIELD_TEXT_MAX = 400` (Suggest Card Type, Triage) and, for Summarise Card,
+  `AI_SUMMARY_FIELD_TEXT_MAX = 4000` a field and `AI_SUMMARY_FIELDS_TEXT_MAX = 8000` in all (a field past what is
+  left cut to it; none left, left out and named as cut).
+- `aiCardRead(card, outline, step, comments)` answers `{ input, cut }`: `input` as `aiCardInput` builds it with the
+  step's caps (a reply leaves out `type` and `column`), `cut` the names of the description and fields that were cut,
+  in the card's order (never the title, checklist or comments, which keep their caps). `aiCardInput(card, outline,
+comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input` for them.
+- `aiRequest(task, input, choices, more?)`: `more.reply` picks `SYSTEM_REPLY` for summarise (the reply's words, the
+  same JSON and schema `{"summary": string}`, the same 600 characters and the same language rule); `more.again`, a
+  `LanguageMiss`, appends the retry line to the system message: "Your last answer was written in <got>. Write it in
+  <expected>." The user message is unchanged, so card text never enters the system message.
+- `aiOutcome` ctx gains `cut?: readonly string[]`: a summarise line ends ". The AI read only the start of <names>"
+  (names joined "A, B and C"). The reply's lines: "Wrote a reply to the reporter into <Field>" / "in a comment".
+- `ai-language.ts` (new, pure): `textLanguage(text)` answers a `TextLanguage` code (`en`, `fr`, `es`, `de`, `it`,
+  `pt`, `nl`, or a script: `cyrillic`, `greek`, `arabic`, `hebrew`, `devanagari`, `thai`, `hangul`, `cjk`) or null
+  (unsure). One left-to-right pass over at most `LANGUAGE_READ_MAX = 12_000` characters: each code point classed by
+  range (no regular expression over the text), letters counted per script, Latin words gathered lower case (an
+  apostrophe splits a word: "l'export" is "l" and "export") and looked up in each language's set of common short
+  words. A script wins when it holds at least half of `LANGUAGE_MIN_LETTERS = 3` or more letters; else a language wins
+  with `LANGUAGE_MIN_HITS = 3` hits and at least twice the next's weight (a word k languages share weighs 1/k
+  toward each). `languageMiss(answer, cardText)`: null when the card
+  is unsure, the answer unsure, the same as the card's or English; else `{ got, expected }`. `languageName(code)`
+  for the words. `aiLanguageMiss(step, reply, input)`: the check on a summarise reply's `summary` (null for the other
+  tasks and for a reply with no string summary, which `aiOutcome` refuses as ever), the card's own text being its
+  title, description and fields' values. `aiWrongLanguage(miss)`: "The AI wrote in <got>, not in the card's language
+  (<expected>)".
+
+### The api (`apps/api/src/plan-room/automations/automation-ai.ts`)
+
+- The card is read with `aiCardRead` (the step's caps and `cut`), `cut` passed to `aiOutcome`.
+- After `readAiReply`, `aiLanguageMiss`: a miss asks once more (`aiRequest(..., { again: miss })`) when the day's count
+  has room (`dayNow() < automationAiPerDay(metered)`): the call is marked as any (`made += 1`, `markAiAsked`, the room's
+  and state's counts moved, `called` telemetry), no credit spent. A second miss, or no room, is the outcome
+  `{ failed: aiWrongLanguage(miss) }`, which fails the step as any failure: later AI steps "Not asked", later card
+  steps "Not done", later messages "Not sent". The log line gains `retried: true` when it asked again.
+
+### Editor
+
+- `AiStepPanel.tsx` `SummarisePart`: **Write It As** (a `PanelSelect` in a `PanelField`, A Summary for the Team / A
+  Reply to the Reporter, the hint saying what each writes) above **Where It Goes**; each change keeps the other
+  (`as` is left out for a summary). The same primitives as the panel's other selects, so hover, focus, disabled,
+  dark and touch follow theirs.
+
+### Tests
+
+- items `ai-language.test.ts`: each language and script, short, mixed and unsure text, card F-6's exact text and its
+  French answer, the CPU time of a 12,000-character input (`cpuMsOf`). `ai-steps.test.ts`: `as` read and refused, the
+  chip and dry line, the reply's prompt (no type or column, the reply words), the retry line, the caps and `cut`, the
+  cut line, the prompt sizes for the cost table.
+- api `automations-ai.test.ts`: an English card answered in French, asked again and answered in English (written,
+  two calls counted, one credit); French twice fails the step and a Send Email after it is not sent; no room in the
+  day, no second call; a long Respond field reaches the model whole and the line says when it was cut.
+- editor `AiSteps.test.tsx`: Write It As saves `as: 'reply'` and back, keeps the field, and the field keeps `as`.

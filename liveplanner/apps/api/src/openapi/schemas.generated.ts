@@ -945,6 +945,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "as": {
+            "const": "reply",
+            "type": "string"
+          },
           "field": {
             "type": "string"
           },

@@ -96,7 +96,7 @@ describe('A rule cuts text at its cap, never through an emoji', () => {
   });
 
   it.each(straddling(AUTOMATION_AI_SUMMARY_MAX))('an AI summary and a drafted text', (text) => {
-    const summary = plainSummary(text, { title: 'Card' } as Parameters<typeof plainSummary>[1]);
+    const summary = plainSummary(text, { title: 'Card' });
     expect(summary.endsWith('…')).toBe(true);
     whole(summary.slice(0, -1), AUTOMATION_AI_SUMMARY_MAX - 1);
     whole(String(draftText(text, '', 100)), 100);
