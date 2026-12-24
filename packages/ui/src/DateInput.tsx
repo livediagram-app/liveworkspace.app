@@ -3,10 +3,12 @@
 import {
   forwardRef,
   useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
   type InputHTMLAttributes,
+  type MouseEvent,
 } from 'react';
 import { TextInput, type TextInputProps } from './TextInput';
 
@@ -59,6 +61,56 @@ export function openDatePicker(el: HTMLInputElement): void {
   el.focus();
 }
 
+// The Clear button beside a date field (date-fields.md "Clearing a date"). iOS Safari's picker changes a date but
+// never empties it, so a set date is cleared with this, never the browser's own. In words, a gap right of the box;
+// a 44px tap area on a touch screen (`touch-target`); hidden but keeping its room while there is nothing to clear,
+// so setting or clearing a date never moves the box. Stretches to the box's height in its row.
+export function DateClear({
+  label,
+  shown,
+  onClear,
+  returnFocus,
+  compact = true,
+}: {
+  // Its name to a screen reader, with its field's: "Clear Due".
+  label: string;
+  // Whether there is a date to clear.
+  shown: boolean;
+  onClear: () => void;
+  // Puts focus back in the box once cleared (the button hides). Not after a tap: focusing a date box opens iOS's
+  // picker.
+  returnFocus?: () => void;
+  // The 13px type of a compact field, else 14px.
+  compact?: boolean;
+}) {
+  const touch = useRef(false);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={!shown}
+      aria-hidden={shown ? undefined : true}
+      tabIndex={shown ? undefined : -1}
+      onPointerDown={(e) => {
+        touch.current = e.pointerType === 'touch' || e.pointerType === 'pen';
+      }}
+      onClick={(e: MouseEvent<HTMLButtonElement>) => {
+        // A click with no pointer is the keyboard's.
+        const tapped = e.detail !== 0 && touch.current;
+        touch.current = false;
+        onClear();
+        if (!tapped) returnFocus?.();
+      }}
+      className={`relative shrink-0 cursor-pointer touch-target rounded-md px-2 font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700 ${compact ? 'text-[13px]' : 'text-sm'}${shown ? '' : ' invisible'}`}
+    >
+      Clear
+    </button>
+  );
+}
+
+// A date box and its Clear, in one row that keeps the box's own width.
+export const DATE_CLEAR_ROW = 'flex min-w-0 items-stretch gap-2';
+
 export type DateInputProps = Omit<
   TextInputProps,
   'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max'
@@ -69,12 +121,32 @@ export type DateInputProps = Omit<
   onCommit: (day: string | undefined) => void;
   // Drops the shared field look for the caller's own `className` (a denser menu's fields).
   unstyled?: boolean;
+  // The Clear button beside the box (date-fields.md "Clearing a date"); on unless `false` or the field is disabled.
+  clearable?: boolean;
+  // Clear's name to a screen reader; "Clear <aria-label>" by default, else "Clear date".
+  clearLabel?: string;
+  // Why this date can't be empty (a setting needs it): said in a line under the box, in place of clearing it, when
+  // Clear is pressed or the box is emptied from the keyboard.
+  requiredReason?: string;
 };
 
 const EMPTY_MASK = 'not-focus:[&::-webkit-datetime-edit]:text-slate-400';
 
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function DateInput(
-  { value, onCommit, onBlur, onKeyDown, unstyled = false, compact, invalid, ...rest },
+  {
+    value,
+    onCommit,
+    onBlur,
+    onKeyDown,
+    unstyled = false,
+    compact,
+    invalid,
+    clearable = true,
+    clearLabel,
+    requiredReason,
+    hintId,
+    ...rest
+  },
   ref,
 ) {
   const inner = useRef<HTMLInputElement>(null);
@@ -84,11 +156,18 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
   // segments everywhere; a fresh input does. Bumped only to drop a part-typed date.
   const [resets, setResets] = useState(0);
   const refocus = useRef(false);
+  // Set by Clear: the next saved value shows even with focus back in the box.
+  const cleared = useRef(false);
+  // Whether the line saying why this date can't be empty shows.
+  const [why, setWhy] = useState(false);
+  const whyId = useId();
 
   // A change from elsewhere shows at once, unless the field is being typed in.
   useEffect(() => {
     const el = inner.current;
-    if (el && el.ownerDocument.activeElement !== el && el.value !== saved) el.value = saved;
+    const typing = el?.ownerDocument.activeElement === el && !cleared.current;
+    cleared.current = false;
+    if (el && !typing && el.value !== saved) el.value = saved;
   }, [saved]);
 
   useEffect(() => {
@@ -112,9 +191,15 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
     defaultValue: saved,
     ...rest,
     onChange: (e) => {
+      cleared.current = false;
       const c = dateCommit(e.currentTarget.value, e.currentTarget.validity.badInput);
+      if (c.kind === 'set') setWhy(false);
       if (c.kind === 'set' && c.day !== saved) onCommit(c.day);
-      else if (c.kind === 'clear' && saved !== '') onCommit(undefined);
+      else if (c.kind === 'clear' && saved !== '') {
+        // A date a setting needs stays, and says why; leaving the box puts it back.
+        if (requiredReason) setWhy(true);
+        else onCommit(undefined);
+      }
     },
     onBlur: (e) => {
       restore(e.currentTarget, false);
@@ -133,13 +218,14 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
       onKeyDown?.(e);
     },
   };
-  if (unstyled) return <input key={resets} ref={inner} {...props} />;
   // An empty date's dd/mm/yyyy mask reads as a placeholder (muted, as a text field's), not as a typed value; in full
   // ink again while it is being typed in.
   const className = saved
     ? rest.className
     : `${EMPTY_MASK}${rest.className ? ` ${rest.className}` : ''}`;
-  return (
+  const box = unstyled ? (
+    <input key={resets} ref={inner} {...props} />
+  ) : (
     <TextInput
       key={resets}
       ref={inner}
@@ -147,6 +233,44 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
       className={className}
       compact={compact}
       invalid={invalid}
+      hintId={[hintId, why ? whyId : undefined].filter(Boolean).join(' ') || undefined}
     />
+  );
+  const clear = () => {
+    // Pressable only with a date to clear.
+    if (requiredReason) setWhy(true);
+    else {
+      cleared.current = true;
+      onCommit(undefined);
+    }
+  };
+  const name = rest['aria-label'];
+  const row =
+    !clearable || rest.disabled || rest.readOnly ? (
+      box
+    ) : (
+      <div className={DATE_CLEAR_ROW}>
+        {box}
+        <DateClear
+          label={clearLabel ?? (name ? `Clear ${name}` : 'Clear date')}
+          shown={saved !== ''}
+          compact={compact}
+          onClear={clear}
+          returnFocus={requiredReason ? undefined : () => inner.current?.focus()}
+        />
+      </div>
+    );
+  if (!requiredReason) return row;
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      {row}
+      <p
+        id={whyId}
+        role="status"
+        className="text-[12px] text-amber-700 empty:hidden dark:text-amber-300"
+      >
+        {why ? requiredReason : ''}
+      </p>
+    </div>
   );
 });

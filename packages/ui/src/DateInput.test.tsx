@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DateInput, dateCommit, isWholeDay, openDatePicker } from './DateInput';
+import { DateClear, DateInput, dateCommit, isWholeDay, openDatePicker } from './DateInput';
 
 afterEach(cleanup);
 
@@ -180,6 +181,171 @@ describe('DateInput', () => {
     render(<DateInput aria-label="Due" value={undefined} onCommit={vi.fn()} />);
     expect(field().min).toBe('1000-01-01');
     expect(field().max).toBe('9999-12-31');
+  });
+});
+
+// docs/specs/004-interface-design/date-fields.md "Clearing a date" (Work Tracker 2013): iOS Safari's picker never
+// empties a date, so the field has its own Clear.
+describe('Clear', () => {
+  // A field whose saves land, as the card panel's do.
+  function Saved({
+    start,
+    onCommit,
+  }: {
+    start?: string;
+    onCommit?: (d: string | undefined) => void;
+  }) {
+    const [due, setDue] = useState<string | undefined>(start);
+    return (
+      <DateInput
+        aria-label="Due"
+        compact
+        value={due}
+        onCommit={(d) => {
+          onCommit?.(d);
+          setDue(d);
+        }}
+      />
+    );
+  }
+  const clear = () => screen.getByRole('button', { name: 'Clear Due' });
+  // Hidden from a screen reader while there is nothing to clear, so found by its tag.
+  const hiddenClear = () =>
+    document.querySelector<HTMLButtonElement>('button[aria-label="Clear Due"]')!;
+
+  it('clears a set date with a tap, and the box empties', () => {
+    const onCommit = vi.fn();
+    render(<Saved start="2026-12-24" onCommit={onCommit} />);
+    fireEvent.pointerDown(clear(), { pointerType: 'touch' });
+    fireEvent.click(clear(), { detail: 1 });
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(field().value).toBe('');
+    // A tap leaves focus alone: focusing a date box opens iOS's picker.
+    expect(document.activeElement).not.toBe(field()); // A pencil's tap too.
+    fireEvent.change(field(), { target: { value: '2026-12-25' } });
+    fireEvent.pointerDown(clear(), { pointerType: 'pen' });
+    fireEvent.click(clear(), { detail: 1 });
+    expect(field().value).toBe('');
+    expect(document.activeElement).not.toBe(field());
+  });
+
+  it('keeps its place with no date, hidden, so setting or clearing never moves the box', () => {
+    render(<Saved />);
+    const button = hiddenClear();
+    expect(button.className).toContain('invisible');
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-hidden')).toBe('true');
+    expect(button.tabIndex).toBe(-1);
+    fireEvent.change(field(), { target: { value: '2026-12-24' } });
+    expect(clear()).toBe(button);
+    expect(button.className).not.toContain('invisible');
+    expect(button.disabled).toBe(false);
+  });
+
+  it('is a 44px tap area on a touch screen, a gap from the box, and says Clear in words', () => {
+    render(<Saved start="2026-12-24" />);
+    expect(clear().className).toMatch(/\brelative\b.*\btouch-target\b/);
+    expect(clear().textContent).toBe('Clear');
+    expect(clear().parentElement!.className).toContain('gap-2');
+  });
+
+  it('puts focus back in the box after a keyboard or mouse clear', () => {
+    render(<Saved start="2026-12-24" />);
+    clear().focus();
+    // A keyboard press is a click with no pointer.
+    fireEvent.click(clear(), { detail: 0 });
+    expect(document.activeElement).toBe(field());
+    expect(field().value).toBe('');
+  });
+
+  it('shows the cleared box even with focus back in it, and a refused clear keeps the date', () => {
+    const onCommit = vi.fn();
+    // A required card field refuses: the value never changes.
+    render(<DateInput aria-label="Due" value="2026-12-24" onCommit={onCommit} />);
+    fireEvent.click(clear(), { detail: 0 });
+    expect(onCommit).toHaveBeenCalledWith(undefined);
+    expect(field().value).toBe('2026-12-24');
+    // Typing goes on as before: a later change from elsewhere waits while the box has focus.
+    fireEvent.change(field(), { target: { value: '0002-11-02' } });
+    expect(field().value).toBe('0002-11-02');
+  });
+
+  it('names its field: its own label, else the aria-label, else "date"', () => {
+    const { rerender } = render(
+      <DateInput id="d" clearLabel="Clear Start" value="2026-12-24" onCommit={vi.fn()} />,
+    );
+    expect(screen.getByRole('button', { name: 'Clear Start' })).toBeTruthy();
+    rerender(<DateInput id="d" value="2026-12-24" onCommit={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Clear date' })).toBeTruthy();
+  });
+
+  it('is not drawn where the date can not be changed, or where the caller clears it itself', () => {
+    const { rerender } = render(
+      <DateInput aria-label="Due" disabled value="2026-12-24" onCommit={vi.fn()} />,
+    );
+    expect(screen.queryByRole('button', { hidden: true })).toBeNull();
+    rerender(<DateInput aria-label="Due" readOnly value="2026-12-24" onCommit={vi.fn()} />);
+    expect(screen.queryByRole('button', { hidden: true })).toBeNull();
+    rerender(
+      <DateInput aria-label="Due" clearable={false} value="2026-12-24" onCommit={vi.fn()} />,
+    );
+    expect(screen.queryByRole('button', { hidden: true })).toBeNull();
+  });
+
+  it('keeps an unstyled field its Clear', () => {
+    render(<DateInput aria-label="Due" unstyled value="2026-12-24" onCommit={vi.fn()} />);
+    expect(clear()).toBeTruthy();
+  });
+
+  it('says why a date a setting needs can not be emptied, and keeps it', () => {
+    const onCommit = vi.fn();
+    render(
+      <DateInput
+        aria-label="Due"
+        value="2026-12-24"
+        requiredReason="Pick Never instead."
+        onCommit={onCommit}
+      />,
+    );
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('');
+    fireEvent.click(clear(), { detail: 1 });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(status.textContent).toBe('Pick Never instead.');
+    expect(field().getAttribute('aria-describedby')).toBe(status.id);
+    expect(field().value).toBe('2026-12-24');
+    // Picking a day takes the line away.
+    fireEvent.change(field(), { target: { value: '2026-12-25' } });
+    expect(status.textContent).toBe('');
+  });
+
+  it('says why when such a date is emptied from the keyboard, and leaving puts it back', () => {
+    const onCommit = vi.fn();
+    render(
+      <DateInput
+        aria-label="Due"
+        clearable={false}
+        value="2026-12-24"
+        requiredReason="It needs a day."
+        onCommit={onCommit}
+      />,
+    );
+    fireEvent.change(field(), { target: { value: '' } });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toBe('It needs a day.');
+    fireEvent.blur(field());
+    expect(field().value).toBe('2026-12-24');
+  });
+});
+
+describe('DateClear', () => {
+  it('draws 14px type beside a full-size field, and clears without a focus target', () => {
+    const onClear = vi.fn();
+    render(<DateClear label="Clear Close On" shown compact={false} onClear={onClear} />);
+    const b = screen.getByRole('button', { name: 'Clear Close On' });
+    expect(b.className).toContain('text-sm');
+    fireEvent.click(b, { detail: 0 });
+    expect(onClear).toHaveBeenCalledOnce();
   });
 });
 
