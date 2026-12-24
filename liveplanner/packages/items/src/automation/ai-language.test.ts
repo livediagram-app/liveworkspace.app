@@ -67,6 +67,12 @@ describe('textLanguage', () => {
     expect(textLanguage(text)).toBeNull();
   });
 
+  it('classes the edges of the Latin and Greek ranges', () => {
+    // × and ÷ sit inside Latin-1's letters but are marks; Vietnamese's letters are Latin with no common words.
+    expect(textLanguage('× ÷ × ÷ Ỳ Ỷ Ỹ Ạ')).toBeNull();
+    expect(textLanguage('ἀγαθὸς ἀνήρ ἐστιν')).toBe('greek');
+  });
+
   it('splits words at apostrophes and reads accents', () => {
     expect(textLanguage("l'export d'un fichier est très lent et ça bloque")).toBe('fr');
   });
