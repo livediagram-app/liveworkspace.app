@@ -16,7 +16,7 @@ import { fromLocalInput, localInputValue } from '@liveplanner/items';
 import { CharacterCount } from './CharacterCount';
 import { RatingInput } from './RatingInput';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
-import { Choices, ColourAnswer, Dropdown, RangeAnswer } from './question-answers';
+import { Choices, ColourAnswer, DateAnswerRow, Dropdown, RangeAnswer } from './question-answers';
 
 // What a Checkbox says beside its box when its builder wrote nothing (docs/specs/030-forms/forms.md "Question types").
 export const checkLabelOf = (q: Pick<PublicQuestion, 'checkLabel' | 'required'>) =>
@@ -168,27 +168,44 @@ export function QuestionControl({
           onChange={(e) => onChange(e.target.value)}
         />
       );
+    // With a Clear beside it, since iOS Safari's picker never empties a date (date-fields.md "Clearing a date").
     case 'date':
       return (
-        <input
-          {...common}
-          type="date"
-          className={`${field} max-w-xs`}
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <DateAnswerRow
+          q={q}
+          shown={text !== ''}
+          disabled={disabled}
+          onClear={() => onChange('')}
+          controlId={controlId}
+        >
+          <input
+            {...common}
+            type="date"
+            className={`${field} max-w-xs`}
+            value={text}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </DateAnswerRow>
       );
     // A moment in the respondent's own zone, sent as its UTC instant with that zone (forms.md "Question types").
     case 'datetime':
       return (
-        <input
-          {...common}
-          type="datetime-local"
-          step={60}
-          className={`${field} max-w-xs tabular-nums`}
-          value={localInputValue(text)}
-          onChange={(e) => onChange(fromLocalInput(e.target.value) ?? '')}
-        />
+        <DateAnswerRow
+          q={q}
+          shown={text !== ''}
+          disabled={disabled}
+          onClear={() => onChange('')}
+          controlId={controlId}
+        >
+          <input
+            {...common}
+            type="datetime-local"
+            step={60}
+            className={`${field} max-w-xs tabular-nums`}
+            value={localInputValue(text)}
+            onChange={(e) => onChange(fromLocalInput(e.target.value) ?? '')}
+          />
+        </DateAnswerRow>
       );
     case 'daterange':
       return (

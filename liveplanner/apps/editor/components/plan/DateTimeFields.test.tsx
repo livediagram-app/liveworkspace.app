@@ -89,6 +89,43 @@ describe('a Date and Time in the card panel', () => {
   });
 });
 
+describe('Clear on a Date and Time (date-fields.md "Clearing a date")', () => {
+  it('clears a set moment with its Clear, kept in place but hidden with none', () => {
+    const onSave = panel(CALL, '2026-10-31T17:00:00Z');
+    const clear = screen.getByRole('button', { name: 'Clear Call' });
+    expect(clear.className).toContain('touch-target');
+    fireEvent.click(clear, { detail: 0 });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(document.activeElement).toBe(box('input[type=datetime-local]')[0]);
+    cleanup();
+    panel(CALL, undefined);
+    const none = document.querySelector<HTMLButtonElement>('button[aria-label="Clear Call"]')!;
+    expect(none.disabled).toBe(true);
+    expect(none.className).toContain('invisible');
+    fireEvent.click(none);
+  });
+
+  it('shows the cleared box at once, focus back in it', () => {
+    const onSave = vi.fn();
+    const { rerender } = render(
+      <CustomFieldEditor
+        id="f"
+        field={CALL}
+        value="2026-10-31T17:00:00Z"
+        disabled={false}
+        onSave={onSave}
+      />,
+    );
+    const input = box('input[type=datetime-local]')[0]!;
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Call' }), { detail: 0 });
+    rerender(
+      <CustomFieldEditor id="f" field={CALL} value={undefined} disabled={false} onSave={onSave} />,
+    );
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('');
+  });
+});
+
 describe('a Date Range in the card panel', () => {
   it('fills both ends from the first one picked, and moves the other along when they cross', () => {
     const onSave = panel(TRIP, undefined);
@@ -109,6 +146,27 @@ describe('a Date Range in the card panel', () => {
     const [, to] = box('input[type=date]');
     fireEvent.change(to!, { target: { value: '' } });
     expect(onSave).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('has one Clear for the range, after To, which clears it', () => {
+    const onSave = panel(TRIP, ['2026-10-31', '2026-11-02']);
+    const clears = screen.getAllByRole('button', { name: /^Clear/ });
+    expect(clears.map((b) => b.getAttribute('aria-label'))).toEqual(['Clear Trip']);
+    const group = screen.getByRole('group', { name: 'Trip' });
+    // From, To, then Clear, in reading order.
+    expect([...group.querySelectorAll('input, button')].at(-1)).toBe(clears[0]);
+    fireEvent.click(clears[0]!, { detail: 0 });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(document.activeElement).toBe(document.getElementById('f'));
+  });
+
+  it('keeps a timed range one Clear too, hidden while it is empty', () => {
+    const onSave = panel(SLOT, undefined);
+    const none = document.querySelector<HTMLButtonElement>('button[aria-label="Clear Slot"]')!;
+    expect(none.disabled).toBe(true);
+    expect(document.querySelectorAll('button')).toHaveLength(1);
+    fireEvent.click(none);
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('asks a time at each end with Include Time, and shows a range of the other shape empty', () => {
@@ -155,6 +213,8 @@ describe.each(ROLES)('for a $role', ({ disabled }) => {
     expect(inputs).toHaveLength(4);
     for (const input of inputs) expect(input.disabled).toBe(disabled);
     expect(screen.getByRole('link', { name: 'Call +44 20 7946 0958' })).toBeTruthy();
+    // A Viewer can't change them, so has nothing to clear.
+    expect(screen.queryAllByRole('button', { name: /^Clear/ })).toHaveLength(disabled ? 0 : 2);
   });
 });
 
@@ -307,6 +367,43 @@ describe('the form questions', () => {
     expect(onChange).toHaveBeenLastCalledWith(['2026-10-31', '2026-11-02']);
     fireEvent.change(from!, { target: { value: '' } });
     expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it('clears a date, a moment and a range with a Clear beside it', () => {
+    let onChange = control(q('date'), '2026-12-24');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Q' }), { detail: 0 });
+    expect(onChange).toHaveBeenLastCalledWith('');
+    expect(document.activeElement).toBe(document.getElementById('c'));
+    cleanup();
+    onChange = control(q('datetime'), '2026-10-31T17:00:00Z');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Q' }));
+    expect(onChange).toHaveBeenLastCalledWith('');
+    cleanup();
+    onChange = control(q('daterange'), ['', '2026-11-02']);
+    expect(screen.getAllByRole('button', { name: /^Clear/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Q' }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    // To's label names its box alone.
+    expect(screen.getByLabelText('To')).toBe(document.getElementById('c-to'));
+  });
+
+  it('keeps an empty answer’s Clear hidden, and a builder’s disabled preview has none', () => {
+    control(q('date'), '');
+    expect(document.querySelector<HTMLButtonElement>('button')!.disabled).toBe(true);
+    cleanup();
+    render(
+      <QuestionControl
+        question={q('date')}
+        value="2026-12-24"
+        other=""
+        onChange={vi.fn()}
+        onOther={vi.fn()}
+        labelledBy="p"
+        controlId="c"
+        disabled
+      />,
+    );
+    expect(document.querySelector('button')).toBeNull();
   });
 
   it('sends a timed range’s ends as instants', () => {

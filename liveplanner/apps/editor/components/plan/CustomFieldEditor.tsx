@@ -196,7 +196,9 @@ export function CustomFieldEditor({
     case 'phone':
       return <PhoneField id={id} value={text} disabled={disabled} onSave={(v) => void onSave(v)} />;
     case 'date':
-      return <DateField id={id} value={value} disabled={disabled} onSave={onSave} />;
+      return (
+        <DateField id={id} label={field.label} value={value} disabled={disabled} onSave={onSave} />
+      );
     // A moment in the viewer's zone (docs/specs/026-plan/item-types.md "Date and Time").
     case 'datetime':
       return (

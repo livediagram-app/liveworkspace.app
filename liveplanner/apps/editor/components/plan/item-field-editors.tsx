@@ -251,21 +251,26 @@ export function EstimateSelect({
 
 export function DateField({
   id,
+  label,
   value,
   disabled,
   onSave,
 }: {
   id: string;
+  // The field's name, for its Clear ("Clear Due").
+  label: string;
   value: ItemFieldValue | undefined;
   disabled: boolean;
   onSave: Save;
 }) {
-  // Saves only a whole date (docs/specs/004-interface-design/date-fields.md "Typing and saving").
+  // Saves only a whole date (docs/specs/004-interface-design/date-fields.md "Typing and saving"), and clears with the
+  // Clear beside it ("Clearing a date").
   return (
     <DateInput
       id={id}
       disabled={disabled}
       compact
+      clearLabel={`Clear ${label}`}
       className="min-h-[34px]"
       value={typeof value === 'string' ? value : undefined}
       onCommit={(v) => void onSave(v)}

@@ -194,7 +194,8 @@ export function ForecastToolView() {
                 ]}
               />
               {question === 'how-many' ? (
-                <label className="ml-auto flex items-center gap-2">
+                // Not a label: the date box's line saying why it can't be empty sits under it.
+                <div className="ml-auto flex items-center gap-2">
                   <span className={LABEL}>By</span>
                   <DateInput
                     value={by}
@@ -202,9 +203,11 @@ export function ForecastToolView() {
                       if (day) setBy(day);
                     }}
                     aria-label="Forecast up to"
+                    clearable={false}
+                    requiredReason="How Many counts the cards done by a day, so it needs one. Pick another day."
                     compact
                   />
-                </label>
+                </div>
               ) : null}
             </div>
           </>
