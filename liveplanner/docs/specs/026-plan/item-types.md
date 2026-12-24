@@ -338,7 +338,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       09:00 to 17:00" within one day, in the viewer's zone (with times, the zone line as a Date and Time's, for its start).
     - **Edited** in the panel as two boxes, **From** and **To** (date boxes, or date-and-time boxes with Include
       Time): picking a From with no To sets both to it; moving From past To moves To with it, and To before From
-      moves From, so the range never runs backwards. Clearing either clears the field.
+      moves From, so the range never runs backwards. Clearing either clears the field, as does the range's one
+      Clear button ([date-fields.md](../004-interface-design/date-fields.md#clearing-a-date)).
     - Sorts by its start, and lays no swimlanes. **Past due** when its end has passed (by the day for a range of
       days, to the minute with times), drawn in red on the card.
   - **Dates elsewhere**: a Date and Time or a Date Range is read and written as ISO 8601 by Export and Import CSV,
