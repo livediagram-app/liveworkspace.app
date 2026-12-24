@@ -75,6 +75,14 @@ describe('AssignActionDialog seed', () => {
     expect(myself().getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('has a Clear for the due date that empties it (iOS Safari offers no way to)', () => {
+    render(<AssignActionDialog {...props({ existing: { ...selfAction, due: '2026-12-31' } })} />);
+    const due = document.querySelector<HTMLInputElement>('[data-action-due]')!;
+    expect(due.value).toBe('2026-12-31');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Due date' }));
+    expect(due.value).toBe('');
+  });
+
   it('re-seeds for a new target, dropping the previous edits', () => {
     const { rerender } = render(<AssignActionDialog {...props()} />);
     fireEvent.change(nameInput(), { target: { value: 'typed' } });

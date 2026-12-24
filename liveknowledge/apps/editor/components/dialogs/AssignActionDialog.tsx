@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { assignActionHeroArt } from '@liveworkspace/ui/dialog-hero-art/assign-action';
-import { Button, TextInput, Switch } from '@liveknowledge/ui';
+import { Button, DateInput, TextInput, Switch } from '@liveknowledge/ui';
 import {
   ACTION_STATUSES,
   ACTION_STATUS_LABELS,
@@ -102,6 +102,7 @@ export function AssignActionDialog({
   const [description, setDescription] = useState('');
   // The day it is due, as the date field holds it ('2026-12-03'), '' for none.
   const [due, setDue] = useState('');
+  const dueId = useId();
   // Editing: Open, Done or Won't Do (docs/specs/012-collaboration/assigned-actions.md), saved with the rest.
   const [status, setStatus] = useState<ElementActionStatus>('open');
   const [assignee, setAssignee] = useState<PickableMember | null>(null);
@@ -272,19 +273,22 @@ export function AssignActionDialog({
             />
           </label>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={dueId}
+              className="text-xs font-medium text-slate-700 dark:text-slate-200"
+            >
               Due date{' '}
               <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-            </span>
-            <TextInput
-              type="date"
+            </label>
+            <DateInput
+              id={dueId}
               data-action-due=""
-              value={due}
-              onChange={(e) => setDue(e.target.value)}
-              className="cursor-pointer dark:[color-scheme:dark]"
+              clearLabel="Clear Due date"
+              value={due || undefined}
+              onCommit={(day) => setDue(day ?? '')}
             />
-          </label>
+          </div>
 
           {editing ? (
             <div className="flex flex-col gap-1.5">
