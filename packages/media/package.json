@@ -9,6 +9,7 @@
     "./embed-read-only": "./src/embed-read-only.ts",
     "./oembed": "./src/oembed.ts",
     "./preview-reader": "./src/preview-reader.ts",
+    "./unavailable": "./src/unavailable.ts",
     "./walkthrough": "./src/walkthrough.ts"
   },
   "scripts": {

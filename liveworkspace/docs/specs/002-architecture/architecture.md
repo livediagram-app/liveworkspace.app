@@ -123,6 +123,13 @@ error page. One shared guard does it, `@liveworkspace/api-kit/request-failure`.
   timeout), or a Durable Object's infrastructure (an error it marks retryable or overloaded). The same call succeeds
   once the storage recovers, so the caller retries. Logged as `[d1] unavailable route=<route words>` or
   `[durable-object] unavailable route=<route words>` with the error.
+- **The media service is unavailable: `503 images_unavailable`** with `Retry-After: 5`. An app's api reads a
+  picture's record or bytes from the media service ([media.md](../006-media/media.md#the-api)); when the service
+  fails on its own side (a 5xx, an answer that is not its own, this api's key refused) or cannot be reached at all,
+  the read throws `MediaUnavailableError` and the guard answers as the routes already answer that service failing,
+  so an editor shows a picture it can't show and asks again later. Logged as
+  `[images] media service unavailable route=<route words> status=<the service's status, or unreached>` with the
+  error. Not a crash: the api's code did nothing wrong (Work Tracker 2010).
 - **Anything else: `500 internal_error`**, logged as `api error route=<route words>` with the error. A D1 error that
   names the query (a constraint, a type, SQL) and an error a Durable Object's own code threw are bugs, so they land
   here too. An app's api also counts it as a crash in its telemetry; the services only log it.

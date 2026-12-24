@@ -1,6 +1,8 @@
 // How a Worker answers a request that threw (liveworkspace/docs/specs/002-architecture/architecture.md "When a request
-// fails"): its storage failing on its own side is a retryable 503, anything else a 500. Neither body echoes the
-// error's text, which can name tables.
+// fails"): its storage failing on its own side is a retryable 503, the media service failing a picture's read too,
+// anything else a 500. Neither body echoes the error's text, which can name tables.
+
+import { isMediaUnavailable } from '@liveworkspace/media/unavailable';
 
 // Seconds a caller waits before retrying a request a service could not serve: storage, or accounts out of reach.
 export const UNAVAILABLE_RETRY_AFTER_SECONDS = 5;
@@ -75,6 +77,21 @@ export function failedRequestResponse(err: unknown, answer: RequestFailureAnswer
     return pageOr(503, () =>
       answer.json(
         { error: 'storage_unavailable' },
+        { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
+      ),
+    );
+  }
+  // The media service failing a picture's read (@liveworkspace/media/unavailable): the routes' own answer for that
+  // service failing, never a crash, since the api did nothing wrong (Work Tracker 2010). Not a StorageOutage, so
+  // the Workers that read storageOutageOf for their own D1 never take it for one.
+  if (isMediaUnavailable(err)) {
+    console.error(
+      `[images] media service unavailable route=${answer.route} status=${err.status ?? 'unreached'}${ref}`,
+      err,
+    );
+    return pageOr(503, () =>
+      answer.json(
+        { error: 'images_unavailable' },
         { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
       ),
     );

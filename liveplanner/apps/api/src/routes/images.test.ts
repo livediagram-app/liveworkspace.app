@@ -44,6 +44,9 @@ type Stored = { id: string; owner: string; bytes: Uint8Array; contentType: strin
 let stored: Map<string, Stored>;
 let serviceCalls: { method: string; path: string; headers: Headers }[];
 let refuseUpload: { status: number; body: Record<string, unknown> } | null;
+// The service failing a read (Work Tracker 2010): its picture record (`record`) or bytes (`bytes`) answered with that
+// status, or not reached at all.
+let mediaDown: { record?: number | 'unreached'; bytes?: number | 'unreached' };
 // The grant requests that reached the index (a caller who sent none), and how it answers them.
 let indexGrantAsks: string[];
 let indexGrantAnswer: { status: number; body: Record<string, unknown> };
@@ -85,6 +88,7 @@ beforeEach(() => {
   stored = new Map();
   serviceCalls = [];
   refuseUpload = null;
+  mediaDown = {};
   indexGrantAsks = [];
   indexGrantAnswer = { status: 404, body: { error: 'not_found' } };
   granted = [];
@@ -154,6 +158,16 @@ async function media(req: Request, url: URL): Promise<Response> {
     return Response.json({ image: image(s), deduped: false });
   }
   const bytesOf = /^\/app\/images\/([^/]+)\/bytes$/.exec(path);
+  const down =
+    req.method === 'GET'
+      ? bytesOf
+        ? mediaDown.bytes
+        : /^\/app\/images\/[^/]+$/.test(path)
+          ? mediaDown.record
+          : undefined
+      : undefined;
+  if (down === 'unreached') throw new TypeError('fetch failed');
+  if (down !== undefined) return Response.json({ error: 'storage_unavailable' }, { status: down });
   if (bytesOf) {
     const s = stored.get(decodeURIComponent(bytesOf[1]!));
     if (!s) return Response.json({ error: 'not_found' }, { status: 404 });
@@ -902,6 +916,66 @@ describe('GET /api/images/{id}', () => {
     // Deleted at the service after its owner was remembered here.
     stored.delete(id);
     expect((await read(id)).status).toBe(404);
+  });
+
+  // Work Tracker 2010: the service failing the read threw out of the route, a 500 counted as the api's crash
+  // (`Internal.Get.Images`). It is the service's failure, answered as the routes answer it elsewhere, and who may see
+  // the picture is unchanged: nobody is served bytes the plan would not serve them.
+  describe('when the media service fails the read', () => {
+    let errors: string[];
+    beforeEach(() => {
+      errors = [];
+      vi.spyOn(console, 'error').mockImplementation(
+        (line: unknown) => void errors.push(String(line)),
+      );
+    });
+
+    const expectUnavailable = async (res: Response) => {
+      expect(res.status).toBe(503);
+      expect(res.headers.get('Retry-After')).toBe('5');
+      expect(await res.json()).toEqual({ error: 'images_unavailable' });
+    };
+
+    it('answers every share role 503 images_unavailable, never a crash: Viewer, Participant and Editor', async () => {
+      const id = await uploaded();
+      for (const status of [500, 503, 'unreached'] as const) {
+        mediaDown = { bytes: status };
+        for (const level of ['view', 'participate', 'edit']) {
+          await expectUnavailable(await read(id, { person: 'bob', grant: grantOf('bob', level) }));
+        }
+        expect(errors.at(-1)).toBe(
+          `[images] media service unavailable route=Get.Images status=${status}`,
+        );
+      }
+      expect(errors.some((line) => line.startsWith('api error'))).toBe(false);
+    });
+
+    it("answers the uploader 503 when the picture's record can't be read", async () => {
+      const id = await uploaded();
+      clearMediaOwnersForTests();
+      mediaDown = { record: 'unreached' };
+      await expectUnavailable(await read(id, {}, ''));
+    });
+
+    it('serves no one bytes the plan would not: no access, or a plan that does not serve it, never asks for them', async () => {
+      const id = await uploaded();
+      mediaDown = { bytes: 503 };
+      serviceCalls = [];
+      expect((await read(id, { person: 'eve' })).status).toBe(404);
+      serves = false;
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      expect((await read(id, { person: 'bob', grant: grantOf('bob', 'view') })).status).toBe(404);
+      expect(serviceCalls.some((c) => c.path.endsWith('/bytes'))).toBe(false);
+    });
+
+    it('still counts an answer that is a bug in the read (a 400) as a crash, 500', async () => {
+      const id = await uploaded();
+      mediaDown = { bytes: 400 };
+      const res = await read(id, { person: 'bob', grant: grantOf('bob', 'view') });
+      expect(res.status).toBe(500);
+      expect(await res.json()).toEqual({ error: 'internal_error' });
+      expect(errors.at(-1)).toBe('api error route=Get.Images');
+    });
   });
 
   describe('a project-scope workbench session (docs/specs/013-workspace/workbench-embeds.md)', () => {
