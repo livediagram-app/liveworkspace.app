@@ -2,7 +2,7 @@
 
 // A Plan board's column heads (PlanBoardView.tsx): a slot board's, a collapsed column's strip, or the column's own
 // head with its settings, reorder and card moves (docs/specs/026-plan/plan-board.md "What the board shows").
-import { itemStatus, isTrashed } from '@liveplanner/items';
+import { itemStatus, isTrashed, type PlanBoardSetup, type PlanColumn } from '@liveplanner/items';
 import { track } from '@/lib/telemetry';
 import {
   cardsMovingRefused,
@@ -37,10 +37,6 @@ export function planBoardColumnHeads(v: PlanBoardViewValues) {
     setup,
     setUpHere,
     reorder,
-    plan,
-    element,
-    items,
-    columnName,
   } = v;
   return projection.columns.map((col, position) =>
     simplified ? (
@@ -100,42 +96,50 @@ export function planBoardColumnHeads(v: PlanBoardViewValues) {
         bar={toneOf(col.column.id).bar}
         canEdit={setUpHere}
         reorder={reorder.reorderFor(col.column.id, position)}
-        onChange={(next, part) => {
-          if (part === COLUMN_REORDERED) return reorder.reordered(next, col.column.id);
-          plan?.updateBoard(element.id, next);
-          trackSetup(part);
-        }}
-        onMoveCards={(from, to) => {
-          if (!plan) return;
-          const moving = [...items.values()].filter((it) => itemStatus(it) === from);
-          const stay = cardsMovingRefused(moving, plan.types, to);
-          // One write, one undo step and one room op for the whole column, never one per card.
-          const moves = columnCardMoves(moving, stay, to);
-          if (plan.moveItems && moves.length) {
-            plan.moveItems(moves);
-            track('Plan', 'Moved', 'Board');
-          } else for (const m of moves) plan.moveItem(m.id, m.move);
-          // One announcement for the cards whose type leaves the status out, never one each.
-          if (stay.size) plan.announce(cardsStayedMessage(stay.size, columnName(to)));
-        }}
         onFrame={frameColumn ?? undefined}
-        onRestoreColumn={
-          plan?.editBoard
-            ? (column, at) => plan.editBoard?.(element.id, (now) => restoreColumn(now, column, at))
-            : undefined
-        }
-        onDeleteStatus={(status) => plan?.removeStatusColumns(status, element.id)}
-        onTrashCards={(status) => {
-          if (!plan) return;
-          // Every card in the state, whatever board shows it (the column's removal moves them all).
-          const went = plan.trashItems(
-            [...plan.items.values()]
-              .filter((it) => itemStatus(it) === status && !isTrashed(it))
-              .map((it) => it.id),
-          );
-          if (went) plan.announce(`${went === 1 ? 'Card' : `${went} cards`} moved to the Trash`);
-        }}
+        {...columnSettingsHandlers(v, col.column.id)}
       />
     ),
   );
+}
+
+// What a column's settings write with (PlanColumnPopover): Columns' heads and a Rows board's column settings
+// (board-layouts.md "Column settings in Rows") share them.
+export function columnSettingsHandlers(v: PlanBoardViewValues, columnId: string) {
+  const { plan, element, items, reorder, columnName } = v;
+  return {
+    onChange: (next: PlanBoardSetup, part: string) => {
+      if (part === COLUMN_REORDERED) return reorder.reordered(next, columnId);
+      plan?.updateBoard(element.id, next);
+      trackSetup(part);
+    },
+    onMoveCards: (from: string, to: string) => {
+      if (!plan) return;
+      const moving = [...items.values()].filter((it) => itemStatus(it) === from);
+      const stay = cardsMovingRefused(moving, plan.types, to);
+      // One write, one undo step and one room op for the whole column, never one per card.
+      const moves = columnCardMoves(moving, stay, to);
+      if (plan.moveItems && moves.length) {
+        plan.moveItems(moves);
+        track('Plan', 'Moved', 'Board');
+      } else for (const m of moves) plan.moveItem(m.id, m.move);
+      // One announcement for the cards whose type leaves the status out, never one each.
+      if (stay.size) plan.announce(cardsStayedMessage(stay.size, columnName(to)));
+    },
+    onRestoreColumn: plan?.editBoard
+      ? (column: PlanColumn, at: number) =>
+          plan.editBoard?.(element.id, (now) => restoreColumn(now, column, at))
+      : undefined,
+    onDeleteStatus: (status: string) => plan?.removeStatusColumns(status, element.id),
+    onTrashCards: (status: string) => {
+      if (!plan) return;
+      // Every card in the state, whatever board shows it (the column's removal moves them all).
+      const went = plan.trashItems(
+        [...plan.items.values()]
+          .filter((it) => itemStatus(it) === status && !isTrashed(it))
+          .map((it) => it.id),
+      );
+      if (went) plan.announce(`${went === 1 ? 'Card' : `${went} cards`} moved to the Trash`);
+    },
+  };
 }

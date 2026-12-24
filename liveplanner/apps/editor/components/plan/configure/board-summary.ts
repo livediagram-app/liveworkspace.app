@@ -2,7 +2,13 @@
 // plan-board.md "Configure"): Configure Board's own tiles and a slot board's Configure Board both say it.
 import {
   boardAddTypes,
+  boardShowsTicks,
   boardSortFieldsOf,
+  doneColumnsOf,
+  rowFieldLabel,
+  rowFieldsOf,
+  rowsText,
+  tickColumnOf,
   type ItemTypeDef,
   type PlanBoardSetup,
 } from '@liveplanner/items';
@@ -15,6 +21,14 @@ const LANE_NAMES: Record<PlanBoardSetup['swimlaneBy'], string> = {
   priority: 'A row per priority',
   status: 'A row per status',
   field: 'A row per field value',
+};
+
+// A built-in section grouping by its name; a field's is its own label already (rowsText).
+const SECTION_NAMES: Record<string, string> = {
+  assignee: 'Assignee',
+  type: 'Card Type',
+  priority: 'Priority',
+  status: 'Status',
 };
 
 export function boardSectionSummary(
@@ -38,6 +52,18 @@ export function boardSectionSummary(
         ? `All ${types.length} card ${types.length === 1 ? 'type' : 'types'}`
         : `${shown} of ${types.length} card types`;
     }
+    case 'row-sections': {
+      const by = rowsText(setup, types).sections;
+      return by === 'column' ? 'By column' : `By ${SECTION_NAMES[by] ?? by}`;
+    }
+    case 'row-fields': {
+      const fields = rowFieldsOf(setup, boardAddTypes(setup, types));
+      return fields.length ? fields.map((f) => rowFieldLabel(f, types)).join(', ') : 'No fields';
+    }
+    case 'tick-circles':
+      if (setup.archive || setup.allCards || doneColumnsOf(setup).length === 0)
+        return 'No done column';
+      return boardShowsTicks(setup) ? `On, moves to ${tickColumnOf(setup)!.name}` : 'Off';
     case 'card-layout':
       return setup.cardSize === 'minimal' ? 'Minimal cards' : 'Detailed cards';
   }

@@ -68,12 +68,14 @@ liveplanner board set "Sprint 14" Kanban --add-widgets "Budget Sum,due"    # sho
 liveplanner board set "Sprint 14" Kanban --remove-widgets people           # hide one again
 liveplanner board set "Sprint 14" Kanban --rename-columns Doing="In Progress" # rename a column, keeping its cards
 liveplanner board set "Sprint 14" Kanban --card-size minimal --swimlanes assignee
+liveplanner board layout "Sprint 14" Kanban --layout rows --row-fields "Number,Due Date" # draw it as rows
 liveplanner board import trello-board.json --project "Sprint 14" --preview # see what it would make
 liveplanner type ls "Sprint 14"                      # card types, their fields and card templates
 liveplanner type apply "Sprint 14" -f types.json     # add, change or delete card types
 ```
 
-- `board add` puts a board on a tab, from a preset (`kanban` by default, or `sprint`, `bug-triage`, `roadmap` and others) or columns by name.
+- `board add` puts a board on a tab, from a preset (`kanban` by default, or `sprint`, `bug-triage`, `roadmap` and others) or columns by name. `--layout rows` draws it as rows from the start.
+- `board layout` sets how a board draws: `--layout columns` or `rows`. For Rows, `--sections` is `column` or a field to section by (`assignee`, `priority` or one of your own), `--row-fields` names the fields each row lines up in order (up to 8), `--ticks on|off` shows or hides the tick circles, and `--tick-column` picks the done column a tick moves a card to. Rows' settings are kept while a board is drawn as columns.
 - `board set` changes a board's title, columns, card types, sorting (`--sort`), done columns (`--done`) or header widgets. `--add-widgets` and `--remove-widgets` take widget names or ids, separated by commas. `--rename-columns old=new` renames a column in place, keeping its cards and WIP limit (repeat it for several). `--card-size` is `minimal` (one line) or `detailed` (every field), `--card-fields` names the built-in fields its cards show (or `none`), and `--swimlanes` groups the board by `assignee`, `type`, `priority`, `status` or a field (or `none`).
 - `board import <file>` makes a board from a **Trello** board's JSON, or an **Asana**, **Jira** or **Linear** CSV export: its columns, its cards with their fields and comments, and a card type for them. It goes on a new plan, or on one you have with `--project`; `--preview` prints the result and writes nothing.
 

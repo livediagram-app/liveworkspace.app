@@ -10,12 +10,15 @@ export function PlanCardRun({
   ids,
   count,
   simplified,
+  gapless = false,
   children,
 }: {
   // The run's card ids, space separated.
   ids: string;
   count: number;
   simplified: boolean;
+  // A Rows board's run: its rows touch, each drawing its own rule (board-layouts.md "A busy board").
+  gapless?: boolean;
   // The run's cards, built only while it is near.
   children: ReactNode;
 }) {
@@ -57,7 +60,7 @@ export function PlanCardRun({
       // RUN_IDS_ATTR and RUN_NEAR_ATTR.
       data-plan-run-ids={ids}
       data-plan-run-near={near ? '' : undefined}
-      className={`plan-card-run flex flex-col ${simplified ? 'gap-1.5' : 'gap-2'}`}
+      className={`plan-card-run flex flex-col ${gapless ? '' : simplified ? 'gap-1.5' : 'gap-2'}`}
       style={{
         ['--run-cards' as string]: count,
         ...(h !== undefined ? { ['--run-h' as string]: `${h}px` } : {}),

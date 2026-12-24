@@ -50,7 +50,7 @@ describe('boardMoveFor', () => {
     );
     expect(
       boardMoveFor(setup, p, a, a.id, { status: 'done', laneKey: '', beforeId: null }),
-    ).toEqual({ status: 'done', before: null });
+    ).toEqual({ status: 'done', before: null, set: { doneFrom: 'todo' } });
   });
 
   it('moves a card from another board, whose status this board has no column for', () => {
@@ -100,7 +100,7 @@ describe('boardMoveFor on a board laned by a field', () => {
     const projection = projectBoard(setup, mapOf(a));
     expect(
       boardMoveFor(setup, projection, a, a.id, { status: 'done', laneKey: '', beforeId: null }),
-    ).toEqual({ status: 'done', before: null });
+    ).toEqual({ status: 'done', before: null, set: { doneFrom: 'todo' } });
   });
 });
 
@@ -122,7 +122,7 @@ describe('a sorted board', () => {
     ).toBeNull();
     expect(
       boardMoveFor(setup, p, a, a.id, { status: 'done', laneKey: '', beforeId: null }),
-    ).toEqual({ status: 'done', before: null });
+    ).toEqual({ status: 'done', before: null, set: { doneFrom: 'todo' } });
   });
 
   it('puts the drop slot where the sort puts the card', () => {

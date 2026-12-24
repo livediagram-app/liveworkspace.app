@@ -28,6 +28,10 @@ is about.
 
 Stored on the element, shared by everyone, undone like any element edit:
 
+- <a id="layout"></a>**Layout**: **Columns** (the default, everything below) or **Rows**, folding sections of one-line
+  rows with tick circles, chosen first in Configure Board ([Board layouts](board-layouts.md)). A board whose layout
+  is unknown, or none, draws as Columns.
+
 - **Field names** in every menu below (Swimlanes, Sort Cards, the Filter widget, saved filters, field widgets, the
   selection bar): a built-in field reads as every card type the board shows names it, when they all agree
   ([Edit Field](item-types.md#built-in-full-edit): "Sort By Points" on a board of types calling Estimate Points);
@@ -69,9 +73,11 @@ Stored on the element, shared by everyone, undone like any element edit:
   pressing Board again does too. Its header is the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn as the board's set-up: a faint grid
   fading toward the title, and in the bottom right three columns, the middle one
   lifted and tilted out of its dashed slot as if being dragged, bobbing twice, motion allowing; the title mark is a
-  board's columns, and its line "Start from a preset, then fine-tune any part." It holds **Create
+  board's columns, and its line "Pick how it looks, then fine-tune any part." It holds **Create
   Form** (where the board can take one, as in its element menu: a form whose responses come to this board) beside
   the close button, left out on a phone, where it does not fit beside the title. Its home holds:
+  - **Layout**: Columns or Rows, first ([Board layouts](board-layouts.md#configure-board)). What follows is
+    Columns'; Rows hides the presets and shows its own Fine-Tune parts.
   - **Suggested for This Board**: presets, each a small drawing of what it does, its name, a line on what it does and,
     when the board's cards give one, why it suits them ("5 of 8 cards have someone on them"). A preset sets the
     swimlanes, the sort and the card size at once and never the columns or the cards, so trying one is safe and one

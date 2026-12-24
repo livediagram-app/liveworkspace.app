@@ -14,6 +14,11 @@ import {
   SWIMLANE_BY,
   boardAddTypes,
   boardFields,
+  boardLayoutOf,
+  rowFieldsNamed,
+  rowsText,
+  type BoardLayout,
+  type RowsText,
   boardSortNamed,
   boardSortText,
   laneFieldsOf,
@@ -35,7 +40,16 @@ import { joinBoardStatuses } from './brought-types';
 import { readPlanState } from './plan-state';
 import { tabPath } from '../verbs/shared';
 
-interface ChangeBoardInput extends Omit<BoardChange, 'types' | 'swimlanes' | 'sortBy'> {
+interface ChangeBoardInput extends Omit<BoardChange, 'types' | 'swimlanes' | 'sortBy' | 'rows'> {
+  // Rows' sections (docs/specs/026-plan/board-layouts.md "Sections"): "column", or a grouping or field by name, as
+  // swimlanes are named.
+  sections?: string;
+  // Rows' fields, whole and in order, by name ("Number", "App", "Due Date").
+  rowFields?: readonly string[];
+  // Tick circles on or off.
+  tickCircles?: boolean;
+  // The done column a tick moves a card to, by name.
+  tickColumn?: string;
   // Sort Cards by field name or id; an empty list turns it off.
   sortBy?: readonly { field: string; direction?: 'ascending' | 'descending' | undefined }[];
   // Its swimlanes, as the board's menu names them: none, assignee, type, priority, status (or "column"), or a field
@@ -65,6 +79,9 @@ type ChangeBoardResult =
       cardFields: string[];
       sortBy: string[];
       widgets: string[];
+      // Its layout, and Rows' settings, every part named (rowsText), whichever layout it shows.
+      layout: BoardLayout;
+      rows: RowsText;
       changesetId: string | null;
       rev: number | null;
     }
@@ -89,6 +106,25 @@ export function swimlanesNamed(
     message:
       `No swimlanes "${name}". Swimlanes: none, assignee, type, priority, status` +
       `${fields.length ? `, or a field: ${fields.map((f) => f.label).join(', ')}` : ''}.`,
+  };
+}
+
+type RowSections = NonNullable<NonNullable<BoardChange['rows']>['sections']>;
+
+// Rows' sections by name (docs/specs/026-plan/board-layouts.md "Sections"): "column" (or "none") by column, else a
+// grouping or a field as swimlanes are named.
+export function sectionsNamed(
+  name: string,
+  types: readonly ItemTypeDef[],
+): { ok: true; value: RowSections } | { ok: false; code: string; message: string } {
+  if (['column', 'none'].includes(statusKey(name))) return { ok: true, value: { by: 'none' } };
+  const named = swimlanesNamed(name, types);
+  if (named.ok) return named;
+  return {
+    ...named,
+    message: named.message
+      .replace(/^No swimlanes/, 'No sections')
+      .replace('Swimlanes: none,', 'Sections: column,'),
   };
 }
 
@@ -144,6 +180,12 @@ export async function changeBoard(
       if (!lanes.ok) return lanes;
       swimlanes = lanes.value;
     }
+    let sections: RowSections | undefined;
+    if (input.sections !== undefined) {
+      const named = sectionsNamed(input.sections, state.plan.types);
+      if (!named.ok) return named;
+      sections = named.value;
+    }
     const { tab } = await api.json<TabResponse>(tabPath(projectId, tabId));
     const element = tab.elements.find((e) => e.id === elementId);
     const setup =
@@ -165,6 +207,19 @@ export async function changeBoard(
       if (!named.ok) return named;
       sortBy = named.sortBy;
     }
+    let rowFields: string[] | undefined;
+    if (input.rowFields) {
+      const takes = types === undefined ? setup : { addTypes: types ?? undefined };
+      const named = rowFieldsNamed(input.rowFields, boardAddTypes(takes, state.plan.types));
+      if (!named.ok) return named;
+      rowFields = named.fields;
+    }
+    const rows: BoardChange['rows'] = {
+      ...(sections ? { sections } : {}),
+      ...(rowFields ? { fields: rowFields } : {}),
+      ...(input.tickCircles !== undefined ? { ticks: input.tickCircles } : {}),
+      ...(input.tickColumn !== undefined ? { tickColumn: input.tickColumn } : {}),
+    };
     const reshaped = reshapeBoard(
       setup,
       {
@@ -178,6 +233,8 @@ export async function changeBoard(
         ...(sortBy ? { sortBy } : {}),
         ...(input.columns ? { columns: input.columns } : {}),
         ...(types !== undefined ? { types } : {}),
+        ...(input.layout ? { layout: input.layout } : {}),
+        ...(Object.keys(rows).length ? { rows } : {}),
       },
       state.plan.statuses,
     );
@@ -234,6 +291,8 @@ export async function changeBoard(
       ),
       sortBy: boardSortText(reshaped.setup.sortBy, state.plan.types),
       widgets: widgetsOf(reshaped.setup).map((w) => widgetName(w, fields)),
+      layout: boardLayoutOf(reshaped.setup),
+      rows: rowsText(reshaped.setup, boardAddTypes(reshaped.setup, state.plan.types)),
       changesetId: answer.changeset?.id ?? null,
       rev: answer.changeset?.rev ?? null,
     };

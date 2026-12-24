@@ -3277,6 +3277,38 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     },
     "type": "object"
   },
+  "BoardRowsSetup": {
+    "additionalProperties": false,
+    "properties": {
+      "fields": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "sectionBy": {
+        "enum": [
+          "assignee",
+          "type",
+          "priority",
+          "status",
+          "field"
+        ],
+        "type": "string"
+      },
+      "sectionField": {
+        "type": "string"
+      },
+      "tickColumnId": {
+        "type": "string"
+      },
+      "ticks": {
+        "const": false,
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
   "BoardSortDir": {
     "enum": [
       "asc",
@@ -11511,6 +11543,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "kind": {
         "$ref": "#/components/schemas/PlanBoardKind"
       },
+      "layout": {
+        "const": "rows",
+        "type": "string"
+      },
+      "rows": {
+        "$ref": "#/components/schemas/RowsText"
+      },
       "sortBy": {
         "items": {
           "$ref": "#/components/schemas/BoardSortLevel"
@@ -11601,6 +11640,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "hideWriting": {
         "type": "boolean"
+      },
+      "layout": {
+        "const": "rows",
+        "type": "string"
+      },
+      "rows": {
+        "$ref": "#/components/schemas/BoardRowsSetup"
       },
       "savedFilters": {
         "items": {
@@ -13298,6 +13344,36 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "changeset",
       "reverted",
       "kept"
+    ],
+    "type": "object"
+  },
+  "RowsText": {
+    "additionalProperties": false,
+    "properties": {
+      "rowFields": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "sections": {
+        "type": "string"
+      },
+      "tickCircles": {
+        "type": "boolean"
+      },
+      "tickColumn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "sections",
+      "rowFields",
+      "tickCircles",
+      "tickColumn"
     ],
     "type": "object"
   },

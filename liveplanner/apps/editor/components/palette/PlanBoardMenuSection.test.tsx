@@ -57,11 +57,11 @@ function show(overrides: Record<string, unknown>) {
 
 describe('PlanBoardMenuSections', () => {
   // One less click: the sections are rows of the menu itself, not of a Board flyout inside it.
-  it('puts Columns, Swimlanes, Sort Cards, Supported Cards and Card Layout in the menu, no Board parent', () => {
+  it('puts Layout, then Columns, Swimlanes, Sort Cards, Supported Cards and Card Layout in the menu, no Board parent', () => {
     show({ types: ITEM_TYPES });
     expect(
       [...document.querySelectorAll('[data-flyout]')].map((f) => f.getAttribute('data-flyout')),
-    ).toEqual(['Columns', 'Swimlanes', 'Sort Cards', 'Supported Cards', 'Card Layout']);
+    ).toEqual(['Layout', 'Columns', 'Swimlanes', 'Sort Cards', 'Supported Cards', 'Card Layout']);
     expect(document.querySelector('[data-flyout="Board"]')).toBeNull();
     // Set apart from Style above them.
     expect(document.querySelector('[role="separator"]')).toBeTruthy();

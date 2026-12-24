@@ -73,6 +73,24 @@ describe('planOutline', () => {
     expect(plan.boards[1]!.widgets).toEqual(['due', 'field:sum:f-budget']);
   });
 
+  // docs/specs/026-plan/board-layouts.md "Agents": a Rows board is outlined with its settings named.
+  it('names a Rows board’s layout and settings, and nothing for a Columns board', () => {
+    const rows = { ...kanban, layout: 'rows', rows: { fields: ['key', 'due'], ticks: false } };
+    const plan = planOutline(
+      [{ id: 't1', name: 'Board', elements: [board('b1', rows), board('b2', kanban)] }],
+      null,
+    );
+    expect(plan.boards[0]!.layout).toBe('rows');
+    expect(plan.boards[0]!.rows).toEqual({
+      sections: 'column',
+      rowFields: ['Number', 'Due Date'],
+      tickCircles: false,
+      tickColumn: 'Done',
+    });
+    expect(plan.boards[1]).not.toHaveProperty('layout');
+    expect(plan.boards[1]).not.toHaveProperty('rows');
+  });
+
   it('answers no types without a catalogue, else the stored ones', () => {
     expect(planOutline([], null).types).toEqual([]);
     const bug = { ...ITEM_TYPES[1], id: 'bug', label: 'Bug' };

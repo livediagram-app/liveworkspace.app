@@ -103,8 +103,18 @@ export const ARCHIVED_FIELD = 'archived';
 // dragged off an Archive board loses in the move itself (one write, one undo step), or the status stamp a move's undo
 // puts back.
 export function isMoveSettable(key: string): boolean {
-  return isSwimlaneSettable(key) || key === ARCHIVED_FIELD || key === STATUS_SINCE_FIELD;
+  return (
+    isSwimlaneSettable(key) ||
+    key === ARCHIVED_FIELD ||
+    key === STATUS_SINCE_FIELD ||
+    key === DONE_FROM_FIELD
+  );
 }
+
+// The status a card in a done column came from (docs/specs/026-plan/items.md "Fields"; board-layouts.md "The tick
+// circle"): set by a tick or a board drag into a done column, cleared by one out, so unticking puts the card back. A
+// move carries it, so its undo puts it back too.
+export const DONE_FROM_FIELD = 'doneFrom';
 
 // When the card entered its current status, a ms epoch (docs/specs/026-plan/items.md "Fields"; status-since.ts).
 // A move may carry it, so undoing one puts the card's Age back.

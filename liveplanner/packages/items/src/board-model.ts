@@ -98,8 +98,31 @@ export function cardFieldsAt(
   return fields.filter((f) => allowed.includes(f));
 }
 
+// How a board draws its cards (docs/specs/026-plan/board-layouts.md): Columns (stored as absent) or Rows.
+export const BOARD_LAYOUTS = ['columns', 'rows'] as const;
+export type BoardLayout = (typeof BOARD_LAYOUTS)[number];
+
+// Rows' own settings (docs/specs/026-plan/board-layouts.md "The set-up"), kept while the board shows Columns. Each part
+// absent is its default: sections by column, the board's default row fields, tick circles on, the first done column.
+export interface BoardRowsSetup {
+  // Sections by a field rather than by column: a swimlane grouping ('status' only on an All Cards board).
+  sectionBy?: Exclude<SwimlaneBy, 'none'>;
+  // The field a 'field' section groups by, as `swimlaneField`.
+  sectionField?: string;
+  // The row fields, in order (board-rows.ts ROW_BUILT_IN_FIELDS or a custom field id), at most ROW_FIELDS_MAX.
+  fields?: string[];
+  // Tick circles off; absent is on.
+  ticks?: false;
+  // The done column a tick moves a card to; absent (or not a done column) is the first done column.
+  tickColumnId?: string;
+}
+
 export interface PlanBoardSetup {
   title: string;
+  // Rows (docs/specs/026-plan/board-layouts.md); absent is Columns, as is any layout this editor does not know.
+  layout?: 'rows';
+  // Rows' settings, kept whichever layout the board shows.
+  rows?: BoardRowsSetup;
   columns: PlanColumn[];
   // An older board's one done column, every column after it done too; now written for older editors only, as the
   // first done column (docs/specs/026-plan/plan-board.md "Done columns").

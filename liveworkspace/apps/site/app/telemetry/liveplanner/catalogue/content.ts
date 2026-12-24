@@ -1329,6 +1329,22 @@ export const PLAN_COLUMNS_COLLAPSED = chart(
   { types: ['ColumnCollapsed', 'ColumnExpanded'], rising: 'neutral' },
 );
 
+export const PLAN_ROWS_TICKED = chart(
+  'Plan',
+  'Toggled',
+  'Rows Ticked Off',
+  'A card ticked off on a Rows board (moved to its done column), or unticked back to the column it came from.',
+  { types: ['CardTicked', 'CardUnticked'], rising: 'neutral' },
+);
+
+export const PLAN_ROW_SECTIONS_FOLDED = chart(
+  'Plan',
+  'Toggled',
+  'Rows Sections Folded',
+  "A Rows board's section folded from its head, or opened again: each person's own view.",
+  { types: ['RowSectionFolded', 'RowSectionOpened'], rising: 'neutral' },
+);
+
 export const PLAN_CARD_TYPES_DUPLICATED = chart(
   'Plan',
   'Duplicated',
@@ -1863,6 +1879,8 @@ const PLAN_BOARDS_MEMBERS = [
   PLAN_EMAIL_INTAKES_OFF,
   PLAN_EMAIL_CARDS,
   PLAN_COLUMNS_COLLAPSED,
+  PLAN_ROWS_TICKED,
+  PLAN_ROW_SECTIONS_FOLDED,
   PLAN_SETUP_CHANGED,
   PLAN_CALENDAR_MOVES,
   PLAN_STATUS_FROM_HEADER,

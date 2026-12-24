@@ -4,6 +4,7 @@
 import {
   ARCHIVED_FIELD,
   boardSortComparator,
+  doneFromChange,
   groupMoves,
   isArchived,
   laneDropPatch,
@@ -16,6 +17,29 @@ import {
   type PlanBoardSetup,
 } from '@liveplanner/items';
 import type { PlanDropSlot } from '@/hooks/plan/usePlanCardDrag';
+
+// A Rows section by a field (docs/specs/026-plan/board-layouts.md "Moving rows") holds every column's cards, so its
+// drop target names no column (`data-plan-status=""`): a card dropped there keeps its own status, and a card new to
+// the board (a new card, one from another board) takes the board's first column's.
+export const KEEP_STATUS = '';
+
+// The status a card dropped in a Rows field section keeps: its own while one of the board's columns, else the first.
+function keptStatus(setup: PlanBoardSetup, item: Pick<Item, 'fields'> | undefined): string {
+  const own = item?.fields['status'];
+  return typeof own === 'string' && setup.columns.some((c) => c.status === own)
+    ? own
+    : (setup.columns[0]?.status ?? '');
+}
+
+// Two parts of one move, the second's set and clear added to the first's.
+function joined(
+  a: Pick<ItemMove, 'set' | 'clear' | 'type'>,
+  b: Pick<ItemMove, 'set' | 'clear'>,
+): Pick<ItemMove, 'set' | 'clear' | 'type'> {
+  const set = a.set || b.set ? { ...a.set, ...b.set } : undefined;
+  const clear = a.clear || b.clear ? [...(a.clear ?? []), ...(b.clear ?? [])] : undefined;
+  return { ...a, ...(set ? { set } : {}), ...(clear ? { clear } : {}) };
+}
 
 // The fields a row stands for, set on a card dropped into it.
 // The status a card in a cell has (docs/specs/026-plan/plan-board.md "All Cards"): its column's, or on an
@@ -49,6 +73,7 @@ export function landingStatus(
   lane: LaneHead | undefined,
   item: Pick<Item, 'fields'> | undefined,
 ): string | undefined {
+  if (columnStatus === KEEP_STATUS && !setup.allCards) return keptStatus(setup, item);
   const status = cellStatus(setup, columnStatus, lane);
   if (!setup.allCards || status !== columnStatus) return status;
   const own = item?.fields['status'];
@@ -118,17 +143,36 @@ export function boardMoveFor(
   if (sameCell && slot.beforeId === nextInCell(projection, itemId, currentLane)) return null;
   // A sorted board is not reordered by hand: a card let go in its own cell stays where the sort puts it.
   if (sameCell && projection.sorted) return null;
-  return {
-    ...(status !== undefined ? { status } : {}),
-    before: slot.beforeId,
-    ...(withLanes && currentLane !== slot.laneKey
+  const lanePatch =
+    withLanes && currentLane !== slot.laneKey
       ? laneMove(
           lane,
           item,
           projection.lanes.find((l) => l.key === currentLane),
         )
-      : {}),
+      : {};
+  // A Rows field section mixes the columns: a card lands before its neighbour only when that is in its own column,
+  // else at its column's end.
+  const before =
+    slot.beforeId &&
+    slot.status === KEEP_STATUS &&
+    statusOfCards(projection).get(slot.beforeId) !== status
+      ? null
+      : slot.beforeId;
+  return {
+    ...(status !== undefined ? { status } : {}),
+    before,
+    // Into a done column it remembers where it came from; out of one it forgets (board-layouts.md "The tick circle").
+    ...joined(lanePatch, doneFromChange(setup, item, status)),
   };
+}
+
+// Each card the projection shows, by id, with its column's status.
+function statusOfCards(projection: BoardProjection): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const c of projection.columns)
+    for (const l of c.lanes) for (const i of l.items) out.set(i.id, c.column.status);
+  return out;
 }
 
 // What a canvas Plan card let go in a board's cell writes (docs/specs/026-plan/plan-board.md "Working on a board"): the
@@ -171,16 +215,16 @@ export function sortedSlot(
   if (!projection.sorted || !setup.sortBy || !item) return slot;
   const lane = projection.lanes.find((l) => l.key === slot.laneKey);
   const patch = projection.swimlanes ? laneMove(lane, item) : {};
-  const fields: Item['fields'] = {
-    ...item.fields,
-    status: cellStatus(setup, slot.status, lane),
-    ...patch.set,
-  };
+  const status =
+    landingStatus(setup, slot.status, lane, item) ?? cellStatus(setup, slot.status, lane);
+  const fields: Item['fields'] = { ...item.fields, status, ...patch.set };
   for (const key of patch.clear ?? []) delete fields[key];
   const landed: Item = { ...item, type: patch.type ?? item.type, fields };
+  // A Rows field section sorts the card among its own column's cards there.
+  const column = slot.status === KEEP_STATUS ? status : slot.status;
   const cell =
     projection.columns
-      .find((c) => c.column.status === slot.status)
+      .find((c) => c.column.status === column)
       ?.lanes.find((l) => l.laneKey === slot.laneKey)
       ?.items.filter((x) => x.id !== item.id) ?? [];
   const compare = boardSortComparator(setup.sortBy, types);
@@ -220,14 +264,17 @@ export function groupDropMoves(
             projection.lanes.find((l) => l.key === from),
           )
         : {};
-    if (!item || !isArchived(item)) return lanePatch;
-    return { ...lanePatch, clear: [...(lanePatch.clear ?? []), ARCHIVED_FIELD] };
+    const lands = landingStatus(setup, slot.status, lane, item);
+    const patch = joined(lanePatch, doneFromChange(setup, item, lands));
+    if (!item || !isArchived(item)) return patch;
+    return { ...patch, clear: [...(patch.clear ?? []), ARCHIVED_FIELD] };
   };
   const landing: string[] = [];
   let stayed = 0;
   // On an All Cards board a row that is not a status's leaves each card its own status (landingStatus), so the cards
   // may be in different states: each lands before the same card, in its own state, one after another in order.
-  const ownStatus = setup.allCards && status === slot.status;
+  // So does a Rows field section (KEEP_STATUS): each card keeps its own column.
+  const ownStatus = (setup.allCards && status === slot.status) || slot.status === KEEP_STATUS;
   for (const id of ids) {
     const item = items.get(id);
     if (!item) continue;
