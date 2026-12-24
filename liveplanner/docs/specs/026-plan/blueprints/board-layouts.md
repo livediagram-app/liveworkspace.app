@@ -111,6 +111,10 @@ person?, status, laneKey, count, overLimit, limit?, items }`; a field section's 
 
 - Rows sit in `role="list"` per section (named "<Section>, n items"); a row is a `listitem`, focusable, named as a
   card is. The tick is a `button` with `role="checkbox"`, `aria-checked`, named by the title, 44 by 44.
+- A row field's text value (`RowFieldCell`'s `Tag` and `Quiet`) sits in `Tooltip` (`@liveplanner/ui`), labelled with
+  the value's words, quiet while the value shows whole (Tooltip's own check). The Type value passes `focused` while
+  its row holds focus and its place is laid out (`data-row-place="type"` has client rects), so a row focused at the
+  phone width, where that place is hidden, opens no tooltip over nothing.
 - The section head is a `button` with `aria-expanded`. Reduced motion: the chevron turns without a transition.
 
 ## Performance and limits

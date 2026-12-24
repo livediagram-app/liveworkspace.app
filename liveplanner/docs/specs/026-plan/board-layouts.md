@@ -97,6 +97,10 @@ a per-person layout switch in the board's header are not built.
   ("WI-2013"); Type as its name, quiet; a Choice, Labels or text value as a quiet tag cut with an ellipsis; a date in
   the board's short form ("4 Jan"), **red** once past or due today and not done, amber when due within two days; a
   person's disc; anything else as the one line [Card text](item-types.md#card-display) gives it.
+- A value cut with an ellipsis (a long type name, a status, a tag) shows its whole words in the shared tooltip on
+  hover, as a Columns card's cut type name does; one that shows whole shows none. The Type value's tooltip also opens
+  while its row holds keyboard focus. The value keeps its whole words as its text, so a screen reader reads it in full,
+  and the row's own name already says the type.
 - The title is one line cut with an ellipsis (two lines on a phone). A face-down card (Hide Writing) reads "Hidden
   card", its fields left out.
 - **Headings**: one heading line above the sections, the row fields' names over their places ("Number", "Title",
