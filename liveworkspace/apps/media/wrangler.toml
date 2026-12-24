@@ -33,6 +33,10 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   gallery and an image's bytes alone (liveworkspace/docs/specs/003-accounts/data-export.md).
 #   ACCOUNTS_KEY_MEDIA accounts' ACCOUNTS_KEY_MEDIA: the daily run asks which teams are deleted, so their Libraries
 #   and galleries go (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle").
+#   TELEMETRY_KEY_LIVEDIAGRAM, TELEMETRY_KEY_LIVEPLANNER, TELEMETRY_KEY_LIVEDOCUMENTS, TELEMETRY_KEY_LIVEDESIGN,
+#   TELEMETRY_KEY_LIVEHUDDLE, TELEMETRY_KEY_LIVEKNOWLEDGE: each app's key on the telemetry service, the same value
+#   as that app's api TELEMETRY_KEY. The service counts its own crashes and storage outages under the app that
+#   called it (liveworkspace/docs/specs/006-media/media.md "Telemetry"). An app without its key isn't counted.
 #   INDEX_KEY_MEDIA the index's INDEX_KEY_MEDIA: the one-off team gallery move asks which team each item placing a
 #   picture is (liveworkspace/docs/specs/006-media/media.md "Team galleries"). Unset, the move waits. An embedded
 #   file's picture asks with it whether the file stands in its host's scope (previews.md); unset, it answers 503.
@@ -50,6 +54,8 @@ WALKTHROUGH_MAX_BYTES_PER_OWNER = "1073741824"
 # Previews: who may see an item is the index's to say, reached through the INDEX service binding below (a Worker's
 # fetch to another Worker's route on its own zone isn't routed to it).
 INDEX_URL = "https://www.liveworkspace.app/api/index"
+# The telemetry service (src/telemetry.ts), reached through the TELEMETRY service binding below.
+TELEMETRY_URL = "https://www.liveworkspace.app/api/telemetry"
 # Where each app answers its export door (/api/internal/items/:id/export).
 APP_ORIGIN_LIVEDIAGRAM = "https://www.livediagram.app"
 APP_ORIGIN_LIVEPLANNER = "https://www.liveplanner.app"
@@ -67,6 +73,12 @@ service = "liveworkspace-index"
 [[services]]
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts"
+
+# The telemetry Worker, for the service's own crash and outage counts (src/telemetry.ts). This Worker is on
+# liveworkspace.app's zone, where a fetch to the public TELEMETRY_URL isn't routed to it.
+[[services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry"
 
 # The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), for entitlements and spends.
 # On, now `liveworkspace-subscription` is deployed. Pro itself is switched on for our own deploys by the deploy
@@ -109,6 +121,7 @@ IMAGE_MAX_BYTES_PER_OWNER = "1073741824"
 WALKTHROUGH_MAX_PER_OWNER = "50"
 WALKTHROUGH_MAX_BYTES_PER_OWNER = "1073741824"
 INDEX_URL = "https://staging.liveworkspace.app/api/index"
+TELEMETRY_URL = "https://staging.liveworkspace.app/api/telemetry"
 APP_ORIGIN_LIVEDIAGRAM = "https://staging.livediagram.app"
 APP_ORIGIN_LIVEPLANNER = "https://staging.liveplanner.app"
 APP_ORIGIN_LIVEDOCUMENTS = "https://staging.livedocuments.app"
@@ -123,6 +136,10 @@ service = "liveworkspace-index-staging"
 [[env.staging.services]]
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts-staging"
+
+[[env.staging.services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry-staging"
 
 # The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), for entitlements and spends.
 # On for staging, where `liveworkspace-subscription-staging` is deployed. Pro itself is switched on for our own
