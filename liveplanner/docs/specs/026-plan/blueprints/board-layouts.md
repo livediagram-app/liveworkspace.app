@@ -71,6 +71,9 @@ person?, status, laneKey, count, overLimit, limit?, items }`; a field section's 
   `data-plan-card`, so `usePlanCardDrag`'s hit test is unchanged.
 - `apps/editor/components/plan/rows/TickCircle.tsx`, `RowFieldCell.tsx`, `RowDragGhost.tsx`, `rows-keys.ts`
   (`rowsKey`).
+- `apps/editor/components/plan/rows/RowsColumnSettings.tsx`: takes `requestColumnSettings` for the board's columns
+  (Columns' heads are not drawn) and opens `PlanColumnPopover`, with the handlers Columns' heads use
+  (`columnSettingsHandlers` in `PlanBoardColumnHeads.tsx`), hung from the section head's cog or the headings line.
 - `plan-board-moves.ts`: `KEEP_STATUS`; `landingStatus`, `cellStatus`, `groupDropMoves`, `boardMoveFor` keep a
   card's status for it; `boardMoveFor` and `groupDropMoves` add `doneFromChange`.
 - `PlanBoardView.tsx`: `rowsDrawnSetup` after `slotSetup`; `PlanBoardFrame.tsx` draws `PlanBoardRows` for Rows, and

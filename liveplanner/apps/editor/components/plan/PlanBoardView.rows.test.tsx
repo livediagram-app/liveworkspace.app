@@ -9,6 +9,8 @@ import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-sto
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { RowDragGhost } from './rows/RowDragGhost';
 import { planPalette } from './plan-palette';
+import { requestColumnSettings } from './column-settings-request';
+import { act } from '@testing-library/react';
 
 // docs/specs/026-plan/board-layouts.md "Rows": each column a folding section, each card a row with its tick circle;
 // a tick is a real move to the done column and an untick puts the card back where it came from.
@@ -194,5 +196,57 @@ describe('RowDragGhost', () => {
     );
     expect(screen.getByText('Card 1')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
+  });
+});
+
+describe('Rows column settings and focus', () => {
+  it('opens a column section’s settings from its cog, and from Configure’s request', async () => {
+    draw(plan(CARDS));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open In Progress settings' }));
+    expect(await screen.findByRole('dialog', { name: 'In Progress column' })).toBeTruthy();
+    cleanup();
+    draw(plan(CARDS));
+    await screen.findByText('Card 1');
+    act(() => requestColumnSettings('review', true));
+    expect(await screen.findByRole('dialog', { name: 'Review column' })).toBeTruthy();
+  });
+
+  it('opens a column’s settings on a board sectioned by a field, and offers no cog there', async () => {
+    const people = [
+      item('i1', 1, 'todo', { assignee: { id: 'u1', name: 'Sam', color: '#7c3aed' } }),
+    ];
+    draw(plan(people), { rows: { sectionBy: 'assignee' } });
+    await screen.findByText('Card 1');
+    expect(screen.queryByRole('button', { name: /^Open .* settings$/ })).toBeNull();
+    act(() => requestColumnSettings('todo', true));
+    expect(await screen.findByRole('dialog', { name: 'To Do column' })).toBeTruthy();
+  });
+
+  it('offers a Viewer no section cog', async () => {
+    draw(plan(CARDS, { canEdit: false, canEditCards: false }));
+    await screen.findByText('Card 1');
+    expect(screen.queryByRole('button', { name: /^Open .* settings$/ })).toBeNull();
+  });
+
+  it('keeps focus on a ticked card’s tick in its new section', async () => {
+    const value = plan(CARDS);
+    const view = draw(value);
+    const tick = await screen.findByRole('checkbox', { name: 'Card 2' });
+    tick.focus();
+    fireEvent.click(tick);
+    const moved = CARDS.map((c) =>
+      c.id === 'i2' ? { ...c, fields: { ...c.fields, status: 'done', doneFrom: 'doing' } } : c,
+    );
+    view.rerender(
+      <SelectionStoreProvider store={createSelectionStore()}>
+        <PlanProvider value={{ ...value, items: new Map(moved.map((c) => [c.id, c])) }}>
+          <PlanBoardView element={element()} />
+        </PlanProvider>
+      </SelectionStoreProvider>,
+    );
+    const now = await screen.findByRole('checkbox', { name: 'Card 2' });
+    expect(now.getAttribute('aria-checked')).toBe('true');
+    expect(document.activeElement).toBe(now);
+    expect(now.closest('[data-plan-section]')!.getAttribute('data-plan-section')).toBe('c:done');
   });
 });

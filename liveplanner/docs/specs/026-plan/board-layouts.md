@@ -119,6 +119,16 @@ a per-person layout switch in the board's header are not built.
   and the card lands in that section (a field section: the board's first column, with the section's value).
 - Sorting (**Sort Cards**) orders each section's rows; while sorted, rows are not reordered by hand, as in Columns.
 
+### Column settings in Rows
+
+- A column's own settings (rename, colour, WIP limit, Counts as Done, Add Column After, Remove Column; [Plan board](plan-board.md#the-board-set-up)) are the same popover in Rows. On a board sectioned by column, each
+  section head carries a cog at its right ("Open In Progress settings") for someone who may set the board up, and a
+  right-click on the head opens them too; the popover hangs from that cog.
+- Configure Board's **Columns** list ("Open <column> settings") and **Add Column** (which opens the new column's
+  settings, its name selected) open the same popover: from the column's section head on a board sectioned by column,
+  from the headings line over the rows on a board sectioned by a field (its sections are values, not columns, so they
+  carry no cog). Closing it with Escape returns focus to the cog that opened it.
+
 ### The tick circle
 
 - Shown at every row's start on a board with a done column and tick circles on; never on an Archive or All Cards
@@ -133,7 +143,8 @@ a per-person layout switch in the board's header are not built.
   one Undo.
 - A card whose type leaves the tick column's status out is not moved; the refusal is announced, as a drag's is.
 - The tick's target is at least 44 by 44 px (the ring centred in it). It is a checkbox: named by the card's title
-  ("Book eye tests"), checked when done, in the Tab order after its row, Space or Enter toggles it. Someone who may only
+  ("Book eye tests"), checked when done, in the Tab order after its row, Space or Enter toggles it. Pressed while
+  focused, focus follows the card: it lands on the same card's tick in the section it moved to. Someone who may only
   view sees the rings but cannot press them (they are disabled).
 
 ### Moving rows

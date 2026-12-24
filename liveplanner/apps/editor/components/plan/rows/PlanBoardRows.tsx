@@ -4,7 +4,7 @@
 // headings over the row fields, then a folding section per column (or per value of the field it is sectioned by),
 // each card a row, Add Card at each section's foot; the shared empty state on a board with no cards. Its parts read
 // the board's projection, drag and keys as Columns does (PlanBoardView), so a row moves, opens and syncs as a card.
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
 import { lucideListChecks } from '@liveworkspace/icons/lucide';
 import {
@@ -37,6 +37,8 @@ import { rowGrid } from './row-grid';
 import { rowsKey } from './rows-keys';
 import { ROWS_FOLD_PREFIX, rowSections, type RowSection } from './rows-sections';
 import { RowsSection } from './RowsSection';
+import { RowsColumnSettings } from './RowsColumnSettings';
+import { requestColumnSettings } from '../column-settings-request';
 
 const RowsIcon = lucideGlyph(lucideListChecks, 18);
 
@@ -102,6 +104,23 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     [types, palette, plan?.types, setup.columns, statusNames, lookup],
   );
 
+  // A tick pressed while focused (a key, or a press that focused it) keeps focus once its card has moved: on the
+  // moved row's tick, a new element in its new section (board-layouts.md "The tick circle").
+  const tickFocus = useRef<{ id: string; from: Element; until: number } | null>(null);
+  useLayoutEffect(() => {
+    const want = tickFocus.current;
+    if (!want) return;
+    if (Date.now() > want.until) {
+      tickFocus.current = null;
+      return;
+    }
+    const tick = gridRef.current?.querySelector<HTMLElement>(
+      `[data-plan-card="${CSS.escape(want.id)}"] [data-row-tick]`,
+    );
+    if (!tick || tick === want.from) return;
+    tickFocus.current = null;
+    tick.focus();
+  });
   // Ticking and unticking (docs/specs/026-plan/board-layouts.md "The tick circle"): a real move, the one a drag makes.
   const handlers = useMemo(
     () => ({
@@ -120,6 +139,10 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
         }
         // Tracked before the change is kept, as every flip is (docs/specs/017-telemetry/telemetry.md).
         track('Plan', 'Toggled', ticked ? 'CardUnticked' : 'CardTicked');
+        const focused = document.activeElement?.closest('[data-row-tick]');
+        tickFocus.current = focused
+          ? { id: item.id, from: focused, until: Date.now() + 2000 }
+          : null;
         p.moveItem(item.id, move);
         p.announce(`${ticked ? 'To do' : 'Done'}: ${itemTitle(item) || 'Untitled'}`);
       },
@@ -230,6 +253,7 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
         <>
           <div
             aria-hidden
+            data-rows-headings=""
             className={`${ROW_GRID} sticky top-0 z-[2] min-h-[calc(38px*var(--plan-text-scale,1))] px-2.5 text-[length:calc(12px*var(--plan-text-scale,1))] font-semibold @max-[600px]/rows:hidden`}
             style={{ backgroundColor: palette.surface, color: palette.muted }}
           >
@@ -265,6 +289,7 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
         </div>
       ) : null}
       {v.empty && v.adding ? <RowsEntry v={v} section={sections[0]} /> : null}
+      <RowsColumnSettings v={v} rootRef={gridRef} />
     </div>
   );
 }
@@ -356,6 +381,11 @@ function RowsSectionHost({
       busy={v.busy}
       held={here}
       loading={v.loading}
+      onSettings={
+        section.columnId && v.setUpHere
+          ? () => requestColumnSettings(section.columnId!, false)
+          : undefined
+      }
     >
       {isAdding ? (
         <RowsEntry v={v} section={section} />

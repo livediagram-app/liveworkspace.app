@@ -5,7 +5,7 @@
 // section is the drop target a drag reads (data-plan-status, data-plan-lane; usePlanCardDrag dropSlotAt), so a row let
 // go over its head lands first in it, and a folded or empty section still takes one.
 import { memo, type ReactNode } from 'react';
-import { ChevronDownIcon } from '@liveplanner/ui';
+import { ChevronDownIcon, SettingsIcon } from '@liveplanner/ui';
 import type { Item } from '@liveplanner/items';
 import { cardRuns } from '../card-runs';
 import { ColourDot } from '../ColourSwatches';
@@ -18,6 +18,13 @@ import { PlanBoardRow, type RowsBase } from './PlanBoardRow';
 import type { RowSection } from './rows-sections';
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+
+// A right-click on a column section's head opens its settings, as one on a column's background does.
+const columnBackgroundMenuFor = (open: () => void) => (e: React.MouseEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+  open();
+};
 
 // One section's rows: memoised on its rows and the shared base (as PlanBoardCellCards is), so a drop gap moving in
 // one section, or a row picked up, draws that section alone.
@@ -69,6 +76,7 @@ export function RowsSection({
   busy,
   held,
   loading,
+  onSettings,
   children,
 }: {
   section: RowSection;
@@ -83,6 +91,8 @@ export function RowsSection({
   // A drop gap here: before which row (null at the end), this tall, refused with why.
   held: { beforeId: string | null; height: number; itemId: string; refused?: string } | null;
   loading: boolean;
+  // Opens its column's settings (a section by column, for someone who may set the board up); absent, no cog.
+  onSettings?: (() => void) | undefined;
   // Its foot: Add Card, the title box, the filter's hint.
   children?: ReactNode;
 }) {
@@ -95,50 +105,70 @@ export function RowsSection({
       data-plan-section={section.key}
       className="flex flex-col pt-3 first:pt-1"
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[min(var(--plan-col-r,8px),9px)] px-2.5 text-left outline-none transition-[filter] hover:brightness-[0.97] focus-visible:ring-2 active:brightness-[0.94] motion-reduce:transition-none dark:hover:brightness-110 dark:active:brightness-125"
-        style={
-          {
-            backgroundColor: palette.column,
-            color: palette.text,
-            '--tw-ring-color': palette.focus,
-          } as React.CSSProperties
-        }
-        onPointerDown={stop}
-        onClick={onToggle}
+      <div
+        className="relative"
+        {...(section.columnId ? { 'data-section-column': section.columnId } : {})}
+        onContextMenu={onSettings ? columnBackgroundMenuFor(onSettings) : undefined}
       >
-        <ChevronDownIcon
-          size={16}
-          aria-hidden
-          className={`shrink-0 transition-transform duration-short motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
-          style={{ color: palette.muted }}
-        />
-        {section.person ? (
-          <PersonDisc person={section.person} />
-        ) : section.columnId ? (
-          <span
+        <button
+          type="button"
+          aria-expanded={open}
+          className={`flex min-h-11 w-full cursor-pointer ${onSettings ? 'pr-12' : ''} items-center gap-2.5 rounded-[min(var(--plan-col-r,8px),9px)] px-2.5 text-left outline-none transition-[filter] hover:brightness-[0.97] focus-visible:ring-2 active:brightness-[0.94] motion-reduce:transition-none dark:hover:brightness-110 dark:active:brightness-125`}
+          style={
+            {
+              backgroundColor: palette.column,
+              color: palette.text,
+              '--tw-ring-color': palette.focus,
+            } as React.CSSProperties
+          }
+          onPointerDown={stop}
+          onClick={onToggle}
+        >
+          <ChevronDownIcon
+            size={16}
             aria-hidden
-            className="size-2.5 shrink-0 rounded-[3px]"
-            style={{ backgroundColor: section.colour ?? colour ?? palette.muted }}
+            className={`shrink-0 transition-transform duration-short motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
+            style={{ color: palette.muted }}
           />
-        ) : section.colour ? (
-          <ColourDot colour={section.colour} />
+          {section.person ? (
+            <PersonDisc person={section.person} />
+          ) : section.columnId ? (
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 rounded-[3px]"
+              style={{ backgroundColor: section.colour ?? colour ?? palette.muted }}
+            />
+          ) : section.colour ? (
+            <ColourDot colour={section.colour} />
+          ) : null}
+          <span
+            className="min-w-0 truncate text-[length:calc(13.5px*var(--plan-text-scale,1))]"
+            style={{ ...PLAN_HEADING_STYLE, fontWeight: 600 }}
+          >
+            {name}
+          </span>
+          <span
+            className="shrink-0 text-[length:calc(13px*var(--plan-text-scale,1))] font-medium tabular-nums"
+            style={{ color: overLimit ? palette.warning : palette.muted }}
+          >
+            {limit ? `${count} / ${limit}` : count}
+          </span>
+        </button>
+        {onSettings ? (
+          // The column's settings (board-layouts.md "Column settings in Rows"), as a column head's cog opens them.
+          <button
+            type="button"
+            data-section-cog=""
+            aria-label={`Open ${name} settings`}
+            className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-black/[0.06] focus-visible:ring-2 active:bg-black/10 motion-reduce:transition-none pointer-coarse:size-11 dark:hover:bg-white/10 dark:active:bg-white/15"
+            style={{ color: palette.muted, ['--tw-ring-color' as string]: palette.focus }}
+            onPointerDown={stop}
+            onClick={onSettings}
+          >
+            <SettingsIcon size={15} />
+          </button>
         ) : null}
-        <span
-          className="min-w-0 truncate text-[length:calc(13.5px*var(--plan-text-scale,1))]"
-          style={{ ...PLAN_HEADING_STYLE, fontWeight: 600 }}
-        >
-          {name}
-        </span>
-        <span
-          className="shrink-0 text-[length:calc(13px*var(--plan-text-scale,1))] font-medium tabular-nums"
-          style={{ color: overLimit ? palette.warning : palette.muted }}
-        >
-          {limit ? `${count} / ${limit}` : count}
-        </span>
-      </button>
+      </div>
       {open ? (
         <div role="list" aria-label={listName} className="flex min-h-3 flex-col">
           {loading
