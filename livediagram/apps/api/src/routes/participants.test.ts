@@ -1,4 +1,4 @@
-import { ProfileError } from '@liveworkspace/auth-client';
+import { AccountCallTimeout, ProfileError } from '@liveworkspace/auth-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeTestRouteContext } from './test-route-context';
 
@@ -178,5 +178,28 @@ describe('handleParticipants', () => {
       }),
     );
     expect(res.status).toBe(400);
+  });
+
+  // Work Tracker 2009: liveworkspace failing on its side (a 5xx, a timeout, a dropped connection) is no crash of
+  // ours. It answered `Error·Api·Internal.Put.Participants` and a 500 before; now a 503 the editor shrugs off.
+  it.each([
+    ['a 5xx from liveworkspace', new Error('profile write failed: 503')],
+    ['no answer in time', new AccountCallTimeout('/profiles/write', 10_000, false)],
+    ['a dropped connection', new TypeError('Network connection lost.')],
+  ])('PUT 503 profile_unavailable, never a throw, on %s', async (_case, failure) => {
+    db.setParticipant.mockRejectedValue(failure);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const res = await handleParticipants(
+      makeCtx('PUT', '/api/participants/owner-1', {
+        owner: 'owner-1',
+        body: { name: 'Ann', color: '#abc' },
+      }),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'profile_unavailable' });
+    expect(warn).toHaveBeenCalledWith('[participants] save_failed', {
+      error: String(failure),
+    });
+    warn.mockRestore();
   });
 });
