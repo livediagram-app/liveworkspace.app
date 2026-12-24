@@ -32,6 +32,7 @@ const {
   resetLocalOriginalsForTests,
 } = await import('./images');
 const { API_BASE, setSessionSharePassword, setTokenProvider } = await import('./core');
+const { setApiErrorReporter } = await import('./error-report');
 
 const SCOPE = { ownerId: 'guest_me', projectId: 'p1', shareCode: null };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
@@ -480,6 +481,29 @@ describe('apiImageUrl', () => {
       }),
     );
     expect(await apiImageUrl(SCOPE, 'gone')).toBeNull();
+  });
+
+  // Work Tracker 2010: a failed picture read reached Failed Requests not at all, so only the api's own crash count saw
+  // the media service failing. A 5xx is reported with its code; a 404 (a deleted picture, or one this person may not
+  // see) never is.
+  it('reports a 5xx as Http<status>.LoadImage.<Code>, a 404 not at all', async () => {
+    const reported: string[] = [];
+    setApiErrorReporter((type) => void reported.push(type));
+    try {
+      answer = () => Response.json({ error: 'not_found' }, { status: 404 });
+      expect(await apiImageUrl(SCOPE, 'gone')).toBeNull();
+      expect(reported).toEqual([]);
+      answer = () => Response.json({ error: 'images_unavailable' }, { status: 503 });
+      expect(await apiImageUrl(SCOPE, 'down')).toBeNull();
+      answer = () => Response.json({ error: 'internal_error' }, { status: 500 });
+      expect(await apiImageUrl(SCOPE, 'broken')).toBeNull();
+      expect(reported).toEqual([
+        'Http503.LoadImage.ImagesUnavailable',
+        'Http500.LoadImage.InternalError',
+      ]);
+    } finally {
+      setApiErrorReporter(null);
+    }
   });
 });
 
