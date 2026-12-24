@@ -109,6 +109,8 @@ export function Learners({
           <div className="mt-3 flex items-center gap-2">
             <DateInput
               aria-labelledby="learners-due"
+              // No Due Date, beside it, clears it.
+              clearable={false}
               className="max-w-48"
               value={due}
               onCommit={(day) =>

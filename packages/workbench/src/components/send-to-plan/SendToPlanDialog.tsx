@@ -567,6 +567,7 @@ function CardFields(props: {
           </label>
           <DateInput
             id={ids.due}
+            clearLabel="Clear Due"
             value={props.due || undefined}
             onCommit={(d) => props.onDue(d ?? '')}
           />
