@@ -4,6 +4,7 @@
 // unsupported file) are answers the app passes on to its editor as they are.
 
 import { readMediaAnswer, type MediaAnswer } from './answer';
+import { mediaReadError, MediaUnavailableError } from './unavailable';
 import type { MediaApp } from './apps';
 import { LIBRARY_PATH } from './library';
 import { libraryCalls } from './library-client';
@@ -74,6 +75,15 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     return doFetch(`${base}/app${path}${query}`, { ...init, headers });
   };
   const json = readMediaAnswer;
+  // A read on a request's path: a fetch that rejects (the binding and MEDIA_URL both out of reach) is the service
+  // unreached, not a bug in the read.
+  const read = async (what: string, path: string) => {
+    try {
+      return await call(path);
+    } catch (err) {
+      throw new MediaUnavailableError(what, null, { cause: err });
+    }
+  };
   const send = (method: string, value: unknown): RequestInit => ({
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -106,20 +116,25 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       return json<MediaUploadResponse>(res);
     },
 
-    /** One image and its owner, or null when there is none. */
+    /** One image and its owner, or null when there is none. Throws MediaUnavailableError when the service fails or
+     *  can't be reached (./unavailable.ts), a plain error for any other answer. */
     get: async (id: string): Promise<MediaImageResponse | null> => {
-      const res = await call(`/images/${encodeURIComponent(id)}`);
+      const res = await read('GET image', `/images/${encodeURIComponent(id)}`);
       if (res.status === 404) return null;
       const out = await json<MediaImageResponse>(res);
-      if (!out.ok) throw new Error(`media: GET image answered ${out.status}`);
+      if (!out.ok) throw mediaReadError('GET image', out.status);
       return out.value;
     },
 
-    /** An image's bytes and its owner, or null when there is none. The app decides who may see them. */
+    /** An image's bytes and its owner, or null when there is none. The app decides who may see them. Throws as `get`
+     *  does. */
     bytes: async (id: string): Promise<MediaBytes | null> => {
-      const res = await call(`/images/${encodeURIComponent(id)}/bytes`);
+      const res = await read('GET bytes', `/images/${encodeURIComponent(id)}/bytes`);
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`media: GET bytes answered ${res.status}`);
+      if (!res.ok) {
+        await res.body?.cancel().catch(() => {});
+        throw mediaReadError('GET bytes', res.status);
+      }
       return {
         owner: res.headers.get(MEDIA_OWNER_HEADER) ?? '',
         contentType: res.headers.get('Content-Type') ?? 'application/octet-stream',

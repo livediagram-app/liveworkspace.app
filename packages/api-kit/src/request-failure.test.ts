@@ -6,6 +6,7 @@ import {
   guardRequest,
   storageOutageOf,
 } from './request-failure';
+import { MediaUnavailableError } from '@liveworkspace/media/unavailable';
 
 // liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails": the storage failing on its side
 // is a retryable 503, anything else a 500, and neither body echoes the error's text.
@@ -91,6 +92,33 @@ describe('failedRequestResponse', () => {
     expect(await res.json()).toEqual({ error: 'storage_unavailable' });
     expect(errors).toEqual([['[durable-object] unavailable route=Put.Documents.Tabs', err]]);
   });
+
+  // Work Tracker 2010: the media service failing a picture's read was counted as the api's crash.
+  it.each([
+    [new MediaUnavailableError('GET bytes', 503), 'status=503'],
+    [
+      new MediaUnavailableError('GET image', null, { cause: new TypeError('fetch failed') }),
+      'status=unreached',
+    ],
+  ])(
+    'answers the media service failing a read 503 images_unavailable, no crash (%s)',
+    async (err, logged) => {
+      const reportCrash = vi.fn();
+
+      const res = failedRequestResponse(err, { route: 'Get.Images', json, reportCrash });
+
+      expect(res.status).toBe(503);
+      expect(res.headers.get('Retry-After')).toBe(String(UNAVAILABLE_RETRY_AFTER_SECONDS));
+      expect(res.headers.get('X-Cors')).toBe('yes');
+      expect(await res.json()).toEqual({ error: 'images_unavailable' });
+      expect(errors).toEqual([
+        [`[images] media service unavailable route=Get.Images ${logged}`, err],
+      ]);
+      expect(reportCrash).not.toHaveBeenCalled();
+      // Never a storage outage: accounts, Drive and status read that for their own D1.
+      expect(storageOutageOf(err)).toBeNull();
+    },
+  );
 
   it('answers anything else 500 internal_error and reports the crash', async () => {
     const bug = new TypeError('cannot read properties of undefined');
