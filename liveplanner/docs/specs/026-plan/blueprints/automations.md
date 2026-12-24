@@ -2081,3 +2081,47 @@ comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input`
   two calls counted, one credit); French twice fails the step and a Send Email after it is not sent; no room in the
   day, no second call; a long Respond field reaches the model whole and the line says when it was cut.
 - editor `AiSteps.test.tsx`: Write It As saves `as: 'reply'` and back, keeps the field, and the field keeps `as`.
+
+## Summarise Card's quoted words checked (Work Tracker 2008)
+
+Spec "Quoted words are checked", "How a step runs" and "What each does" (Write It As).
+
+### Pure parts (`packages/items/src/automation`)
+
+- `ai-quotes.ts` (new, pure): `quotedPhrases(text)` answers the quotes' inner text, in order. One left-to-right pass
+  over the code points of at most `QUOTE_READ_MAX = 12_000` characters, no regular expression over the text (a
+  one-character test classes each neighbour as a letter or digit, `\p{L}\p{M}\p{N}`, or a space). Two kinds read
+  apart, each with its own open position: single (`'` U+0027, `‘` `’` `‚` `‛`) and double (`"` U+0022, `“` `”` `„`
+  `‟`, `«` `»` `‹` `›`). A mark opens when its kind is not open, the character before it is absent or not a letter or
+  digit, and the one after is present and not a space (a guillemet: any); it closes an open quote of its kind when the
+  character before it is not a space (a guillemet: any) and the one after is absent or not a letter or digit. A line
+  break drops every open quote. `quoteMiss(answer, source)`: the first quote whose words are not in `source`, or null.
+  Both sides go through one `plain` pass (quotation marks dropped, case folded per character, each run of space one
+  space); the quote also loses spaces and `.,;:!?` at its ends, and is skipped when it has no letter or digit. Found
+  means an `indexOf` hit whose neighbours in the plain source are absent or not letters or digits.
+  `aiMisquoted(quote)`: 'The AI quoted "<quote>", which the card doesn't say word for word', the quote cut to
+  `QUOTE_SHOWN_MAX = 60` characters with an ellipsis.
+- `ai-prompts.ts`: `QUOTE_RULE`, in both Summarise Card prompts (summary and reply): a name in quotation marks is
+  copied exactly as the card writes it, and nothing else goes in quotation marks. `AI_QUOTES_AGAIN`, the retry line:
+  the last answer quoted words the notes don't have; quote only words copied exactly from them, or leave the marks out.
+- `ai-steps.ts`: `aiQuoteMiss(step, reply, input)`: for a summarise reply's string `summary`, `quoteMiss` against all
+  of `input` as sent (title, type, column, description, checklist rows, comments, fields' values, joined by line
+  breaks); null for the other tasks. `AnswerMiss = { language?: LanguageMiss; quote?: string }` and
+  `aiAnswerMiss(step, reply, input)`: both checks, null when both pass. `aiAnswerFailed(miss)`: the language's reason
+  first, else `aiMisquoted`. `AiAsk.misquoted?: true` appends `AI_QUOTES_AGAIN` to the system message, after the
+  language line when both are set.
+
+### The api (`apps/api/src/plan-room/automations/automation-ai.ts`)
+
+- `missOf` is `aiAnswerMiss`: one retry a step whichever check missed (at most two calls), asked with
+  `{ again: miss.language, misquoted: true }` as each applies, counted and marked as before. The second answer's miss,
+  or no room in the day, fails with `aiAnswerFailed(miss)`.
+
+### Tests
+
+- items `ai-quotes.test.ts`: card F-4's exact Respond text and its 'Draw as Shape' answer; straight and curly, single
+  and double, low and angle marks alike; apostrophes in don't, it's, l'export, reporter's and reporters' never quote;
+  nested, unclosed and line-broken quotes; case, end punctuation and word edges; the CPU time of a long hostile input
+  (`cpuMsOf`). `ai-steps-reply.test.ts`: `aiQuoteMiss` and `aiAnswerMiss` on F-4, the prompts' rule and retry line.
+- api `automations-reply.test.ts`: F-4 answered 'Draw as Shape' then 'Drop as Shape' (written, emailed, two calls);
+  misquoted twice fails the step and sends no email; French and misquoted at once ask once with both lines.
