@@ -897,7 +897,8 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
   - a summary or reply in the wrong language, asked again once and wrong again: "The AI wrote in French, not in the
     card's language (English)" ([The language is checked](#the-language-is-checked));
   - a summary or reply that quotes words the card doesn't have, asked again once and wrong again: 'The AI quoted
-    "Draw as Shape", which the card doesn't say word for word' ([Quoted words are checked](#quoted-words-are-checked)).
+    "Draw as Shape", which the card doesn't say word for word', or that stops where a quotation mark opened: "The
+    AI's answer stopped short where a quotation mark opened" ([Quoted words are checked](#quoted-words-are-checked)).
 - **Test on a Card** calls nothing and costs nothing: its line says what the step would do, "Would summarise the card
   into a comment", "Would suggest a card type from Bug, Task or Story and set it", "Would set priority and add labels
   from billing, urgent and 3 more". It can't know the answer, so a step that writes the card (Summarise Card into a
@@ -943,18 +944,25 @@ quoted words, and a reply's, are checked in code before it is written, alongside
   the end of a word (don't, it's, l'export, the reporter's, the reporters' notes) never opens a quote, and 5" is not
   one. A quote still open at the end of a line, or never closed, is not checked. Single and double quotes are read
   apart, so 'X' inside "… 'X' …" is a quote of its own.
-- **What is checked**: each quote's words must be in the text the model was sent (the card's title, description,
-  checklist, comments and fields, as it was sent them) word for word: the same words in the same order, starting and
-  ending on a word's edge. Case, runs of spaces, the quotation marks themselves (so "Drop as Shape" matches 'Drop as
-  Shape' and «Drop as Shape») and a full stop, comma, colon, semicolon, question or exclamation mark at the quote's
-  end are not compared. A quote of no letters or digits is skipped. Words the answer writes without quotation marks
+- **What is checked**: each quote's words must be in the text the model was sent (the card's title, type, column,
+  description, checklist, comments and fields with their names, as it was sent them) word for word: the same words in the same order, starting and
+  ending on a word's edge. Words are runs of letters and digits: case, spaces and punctuation between them are not
+  compared (so 'Drop-as-Shape' and 'Drop as Shape.' match Drop as Shape), and the quotation marks and apostrophes
+  themselves drop out on both sides (so "Drop as Shape" matches 'Drop as Shape' and «Drop as Shape», and Don’t
+  matches don't). A quote of no letters or digits is skipped. Words the answer writes without quotation marks
   are not checked: changing them still gets past, and the prompt asks the model to keep names exact either way.
+- **The prompt asks for single quotation marks**: a name from the app goes in single quotation marks, 'like this',
+  copied exactly, nothing else is quoted, and no double quotation marks are used. Checked against the real model on
+  2026-12-24: told only to copy names exactly, it copied the card's straight double quotation mark unescaped, which
+  ends the JSON string it answers in, so its reply stopped mid-sentence ("...you can turn on the "). So an answer that
+  **ends on a space** is also a miss, the mark of a reply cut where a quotation mark opened.
 - **A mismatch is asked again**, in the same one retry as the language's: a step is asked **at most twice**. The
   second call's instructions gain a line for each check the first answer missed (for quotes: that it quoted words the
-  notes don't have, and to quote only words copied exactly, or to leave the quotation marks out). The answer's own
-  words never go into the instructions. The second answer is checked again for both, and a miss of either **fails
-  the step**, the language's reason first: 'The AI quoted "Draw as Shape", which the card doesn't say word for word'
-  (the quote cut to 60 characters). The second call counts as the language's does; with no room in the day there is
+  card doesn't have or stopped where a quotation mark opened, and to put only the short names of things in the app in
+  single quotation marks, each copied exactly). The answer's own words never go into the instructions. The second
+  answer is checked again for all of it, and any miss **fails the step**, the language's reason first, then the
+  quote's: 'The AI quoted "Draw as Shape", which the card doesn't say word for word' (the quote cut to 60
+  characters), then "The AI's answer stopped short where a quotation mark opened". The second call counts as the language's does; with no room in the day there is
   none and the step fails. Like any failed AI step, the run stops there and **no later email or message is sent**.
 
 ### The daily cap
@@ -1023,20 +1031,22 @@ card at every cap with 50 card types, 50 labels and five filled text fields, and
 
 | Step              | Input, worst card        | Output cap | Neurons, worst | Cost, worst | Input, typical | Neurons, typical |
 | ----------------- | ------------------------ | ---------- | -------------- | ----------- | -------------- | ---------------- |
-| Summarise Card    | 20,421 chars, 5,105 tok. | 300 tokens | 54.6           | $0.00060    | 349 tokens     | about 6          |
-| (as a reply)      | 20,776 chars, 5,194 tok. | 300 tokens | 55.4           | $0.00061    | 437 tokens     | about 7          |
+| Summarise Card    | 20,638 chars, 5,160 tok. | 300 tokens | 55.1           | $0.00061    | 403 tokens     | about 6          |
+| (as a reply)      | 21,120 chars, 5,280 tok. | 300 tokens | 56.2           | $0.00062    | 523 tokens     | about 8          |
 | Suggest Card Type | 9,673 chars, 2,418 tok.  | 40 tokens  | 23.1           | $0.00025    | 628 tokens     | about 6          |
 | Triage            | 10,064 chars, 2,516 tok. | 80 tokens  | 25.1           | $0.00028    | 726 tokens     | about 7          |
 
 - **Longer fields** (Work Tracker 2007): Summarise Card's fields went from 400 characters each to 4,000 each and
   8,000 in all, which raised its worst card from about 14,400 characters (41 Neurons) to 20,421 (54.6), a third
-  more; a typical card, whose fields are short, costs the same. A language or quote retry (at most one a step) is a second call of the same size,
-  and counts toward the day's 100 like any call, so a plan's day costs no more than 100 calls.
-- **One plan at its cap**: 100 steps of the dearest kind, about **5,540 Neurons a day**, about half the free
-  allowance; all paid, $0.061 a day.
-- **N plans at their caps**: N × 5,540 Neurons a day, so about **1 plan** fits in the free allowance; past it,
-  (N × 5,540 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.50**, 100 plans **$5.98** (about $179 a month), 1,000
-  plans **$60.83** (about $1,825 a month). Typical cards cost about a tenth of that.
+  more; a typical card, whose fields are short, costs the same. A language or quote retry (at most one a step) is a
+  second call of the same size, and counts toward the day's 100 like any call, so a plan's day costs no more than 100
+  calls. The quote rule and retry line (Work Tracker 2008) add about 220 characters to Summarise Card's instructions,
+  under 1 Neuron a call.
+- **One plan at its cap**: 100 steps of the dearest kind, about **5,620 Neurons a day**, about half the free
+  allowance; all paid, $0.062 a day.
+- **N plans at their caps**: N × 5,620 Neurons a day, so about **1 plan** fits in the free allowance; past it,
+  (N × 5,620 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.51**, 100 plans **$6.07** (about $182 a month), 1,000
+  plans **$61.71** (about $1,851 a month). Typical cards cost about a tenth of that.
 - **The account-wide ceiling** is the owner's: paid usage is their decision. An optional `AI_GATEWAY` variable sends
   every call through that [AI Gateway](https://developers.cloudflare.com/ai-gateway/features/spend-limits/), whose
   **spend limit** (say $1 a day for the whole gateway) blocks calls past it with a 429, which a step reads as "The AI
