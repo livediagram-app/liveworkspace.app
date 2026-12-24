@@ -70,6 +70,11 @@ export const CLI_COMMANDS: readonly { type: string; command: string; what: strin
   { type: 'BoardAdd', command: 'board add', what: 'adding a Plan board' },
   { type: 'BoardImport', command: 'board import', what: 'importing a board from another tool' },
   { type: 'BoardSet', command: 'board set', what: 'changing a Plan board' },
+  {
+    type: 'BoardLayout',
+    command: 'board layout',
+    what: 'setting how a Plan board draws, Columns or Rows',
+  },
   { type: 'SheetLs', command: 'sheet ls', what: 'listing a project’s sheets' },
   { type: 'SheetGet', command: 'sheet get', what: 'reading a sheet’s cells' },
   { type: 'SheetSet', command: 'sheet set', what: 'setting cells of a sheet' },

@@ -103,21 +103,21 @@ export function rowGrid(
     })),
   ];
   const px = (f: string) => (isRowBuiltIn(f) ? BUILT_IN_PX[f]! : customPx(rowFieldKind(f, types)));
-  const track = (p: RowPlace, at: 0 | 1) => `${px(p.field)[at]}px`;
+  const trackOf = (p: RowPlace, at: 0 | 1) => `${px(p.field)[at]}px`;
   const tick = ticks ? [`${TICK_PX}px`] : [];
   const leadPlaces = places.filter((p) => p.lead);
   const restPlaces = places.filter((p) => !p.lead);
   const wide = [
     ...tick,
-    ...leadPlaces.map((p) => track(p, 0)),
+    ...leadPlaces.map((p) => trackOf(p, 0)),
     TITLE,
-    ...restPlaces.map((p) => track(p, 0)),
+    ...restPlaces.map((p) => trackOf(p, 0)),
   ];
   const mid = [
     ...tick,
-    ...leadPlaces.map((p) => track(p, 1)),
+    ...leadPlaces.map((p) => trackOf(p, 1)),
     TITLE,
-    ...restPlaces.filter((p) => p.mid).map((p) => track(p, 1)),
+    ...restPlaces.filter((p) => p.mid).map((p) => trackOf(p, 1)),
   ];
   const disc = fields.includes('assignee');
   const narrow = [...tick, TITLE, ...(disc ? ['28px'] : [])];
