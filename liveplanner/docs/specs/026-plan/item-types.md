@@ -338,7 +338,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       09:00 to 17:00" within one day, in the viewer's zone (with times, the zone line as a Date and Time's, for its start).
     - **Edited** in the panel as two boxes, **From** and **To** (date boxes, or date-and-time boxes with Include
       Time): picking a From with no To sets both to it; moving From past To moves To with it, and To before From
-      moves From, so the range never runs backwards. Clearing either clears the field.
+      moves From, so the range never runs backwards. Clearing either clears the field, as does the range's one
+      Clear button ([date-fields.md](../004-interface-design/date-fields.md#clearing-a-date)).
     - Sorts by its start, and lays no swimlanes. **Past due** when its end has passed (by the day for a range of
       days, to the minute with times), drawn in red on the card.
   - **Dates elsewhere**: a Date and Time or a Date Range is read and written as ISO 8601 by Export and Import CSV,
@@ -1559,6 +1560,11 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
     part of a size that draws it; the person chooses where.
     A type's Display is, per size, which fields sit in which slot (`display: { detailed: { head: ['key'], foot: ['due']
 } }`); a field in no slot is not shown.
+  - **A long type name** never pushes anything off the card: in the Header and Header End row, the Number and every
+    other bit show whole, and the **Type** chip alone gives way, its glyph kept and its name cut with an ellipsis
+    ("Customer Feedback Inv…" beside "T-1"), at every width, a phone's included. The whole name stays the chip's text
+    (a screen reader reads it in full) and shows in the chip's tooltip on hover while it is cut (no tooltip while it
+    shows whole). The Display's example card does the same inside its Header part.
 - **Defaults**, for a size a type has not set:
 
   | Type                                        | Minimal    | Detailed                                                                                          |

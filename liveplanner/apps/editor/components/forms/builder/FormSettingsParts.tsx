@@ -4,14 +4,14 @@
 // tile of Configure Form (FormConfigure, docs/specs/026-plan/configure.md): Taking Responses (Accepting Responses, the
 // link's switch once published, then Close On and Response Limit side by side), Layout (the form's Width, Narrow or
 // Wide) and Messages (the confirmation and closed messages).
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
   DEFAULT_CLOSED_MESSAGE,
   DEFAULT_CONFIRMATION,
   FORM_RESPONSE_LIMIT_MAX,
   MESSAGE_MAX,
 } from '@liveplanner/forms';
-import { TextInput, SwitchRow } from '@liveplanner/ui';
+import { DATE_CLEAR_ROW, DateClear, TextInput, SwitchRow } from '@liveplanner/ui';
 import { SettingsField } from '@/components/plan/settings-panel-parts';
 import { patchForm } from '@liveplanner/forms';
 import type { FormLinkState } from '@/hooks/forms/useFormLink';
@@ -51,6 +51,7 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
   // The clock as the tab opened: whether Close On has passed, read once.
   const [now] = useState(() => Date.now());
   const past = form.closesAt !== undefined && form.closesAt <= now;
+  const closeId = useId();
   return (
     <div className="flex flex-col gap-3 px-3 py-2">
       <div>
@@ -76,8 +77,10 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
       {published ? <FormMonth link={link.link} /> : null}
       <div className="grid grid-cols-[1fr_8.5rem] gap-2 [&>*]:min-w-0">
         <SettingsField label="Close On">
-          <div className="flex items-center gap-2">
+          {/* The date box's Clear (date-fields.md "Clearing a date"): its place kept, so the box never moves. */}
+          <div className={DATE_CLEAR_ROW}>
             <TextInput
+              id={closeId}
               compact
               type="datetime-local"
               className="min-w-0 flex-1"
@@ -87,15 +90,12 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
                 set({ closesAt: Number.isFinite(t) ? t : undefined });
               }}
             />
-            {form.closesAt !== undefined ? (
-              <button
-                type="button"
-                onClick={() => set({ closesAt: undefined })}
-                className="cursor-pointer text-[12px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
-              >
-                Clear
-              </button>
-            ) : null}
+            <DateClear
+              label="Clear Close On"
+              shown={form.closesAt !== undefined}
+              onClear={() => set({ closesAt: undefined })}
+              returnFocus={() => document.getElementById(closeId)?.focus()}
+            />
           </div>
         </SettingsField>
         <SettingsField label="Response Limit">

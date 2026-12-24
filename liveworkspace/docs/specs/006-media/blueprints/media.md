@@ -388,6 +388,16 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 | `warn`  | `[previews] appearance refused { itemId, appearance }`                 | `previews/routes.ts` |
 | `warn`  | `[previews] embed index unreachable`, `embed index refused { status }` | `previews/embeds.ts` |
 
+### Telemetry (`src/telemetry.ts`, media.md "Telemetry")
+
+`reportMediaFailure(env, ctx, request, kind, route)` is the one emit, called from the guard's `reportCrash` (kind
+`Internal`) and `reportOutage` (kind `Unavailable`) in `index.ts`. The type is `errorTypeToken(kind, route)`. The app is
+`X-Media-App` when it is a media app, else nothing is sent. `ctx.waitUntil` posts one batch of one event with
+`sendTelemetryBatch`, under that app's `TELEMETRY_KEY_<APP>`. Per isolate, `PER_TYPE_CAP` (10) events of one app and
+type go in each `CAP_WINDOW_MS` (60 000); the count map is pruned as windows lapse, so it never grows past the types
+seen in one window. No key, no `TELEMETRY` binding and `TELEMETRY_URL`, or a throw while sending: nothing sent, nothing
+thrown.
+
 ## Testing
 
 | Test                                         | Pins                                                                                                                                                                                                                                                                                                                                                                                                                                 |

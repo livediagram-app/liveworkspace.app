@@ -237,6 +237,8 @@ function ActiveCellChoice({ c, plan }: { c: SheetController; plan: PlanContextVa
         <DateInput
           ref={dateRef}
           unstyled
+          // The cell clears as any cell does (date-fields.md "Clearing a date").
+          clearable={false}
           aria-hidden
           tabIndex={-1}
           className="pointer-events-none absolute opacity-0"

@@ -501,12 +501,13 @@ report`).
 
 ## Configuring an app
 
-| Where      | Setting                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret |
-| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                  |
-| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                            |
-| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                         |
+| Where      | Setting                                                                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret                  |
+| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                                   |
+| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                                             |
+| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                                          |
+| Telemetry  | `TELEMETRY` service binding to `liveworkspace-telemetry` (`-staging`), `TELEMETRY_URL` var, `TELEMETRY_KEY_<APP>` secrets, the same value as that app's `TELEMETRY_KEY` |
 
 **Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
 `MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no
@@ -524,6 +525,27 @@ CLI reach the api through the app's own domain (another zone), so theirs always 
 An app without a key can't use the service, and the sweep doesn't wait for it. The same key lets the service ask
 the app's export door for a drawing: every app's previews (Explorer thumbnails, live images, share cards) live here
 too, under `previews/` in the same bucket ([previews.md](previews.md)), so no app keeps a bucket of pictures.
+
+## Telemetry
+
+The service counts its own failures, like every api Worker (Work Tracker 2011; before it, a media outage showed only
+second-hand in the apps that called it: liveplanner's 16 picture-read crashes of 2026-12-20, Work Tracker 2010). It
+runs inside the shared request guard (`guardRequest`, [architecture.md](../002-architecture/architecture.md#when-a-request-fails)):
+
+- **A crash.** A request that throws anything but a storage outage is `Error·Api·Internal.<Method>.Media.<route words>`
+  (`Internal.Get.Media.App.Images.Bytes`), the route by its words only, never an id. An R2 read or write that throws is
+  one of these.
+- **A storage outage.** A D1 failure (or a Durable Object's) the guard answers `503 storage_unavailable` is
+  `Error·Api·Unavailable.<Method>.Media.<route words>`.
+- **Whose.** Each is counted under the app that called it, the `X-Media-App` its own Worker sent, so the dashboard that
+  shows the picture failing shows the service behind it. A request that names no app (a preview, a walkthrough's public
+  link, a tour or a model, the daily run) is logged and not counted.
+- **Bounded.** An isolate sends at most 10 of one app's one type a minute, and over the `TELEMETRY` binding like every
+  Worker; a missing key or an unreachable service drops the event and never changes the answer. During an outage the
+  count therefore shows that it happened and where, not how many requests it refused.
+
+The dashboards chart them with the apps' own: Server Crashes and Failed Requests (Exceptions tab), the route words
+telling the media service's from the app's own.
 
 ## Running it locally
 

@@ -12,6 +12,9 @@
 //   Token·Removed), under the app the person acting signed up through, so each app keeps its Team
 //   Activity and API Token charts. An account closed from liveworkspace.app's own Settings counts as
 //   Session·Deleted·Account the same way, in that app's Account Activity chart (Work Tracker 1758).
+// - The media Worker counts its own crashes and storage outages (`Error·Api·Internal.<Route>` and
+//   `·Unavailable.<Route>`, liveworkspace/apps/media src/telemetry.ts) under the app that called it, so every app's
+//   Server Crashes and Failed Requests charts show the service behind its pictures (Work Tracker 2011).
 // - The Explorer on liveworkspace.app (apps/site/lib/explorer/telemetry.ts) reports in the name of the
 //   app it is filtered to, or of the item's app for what is done to an item: the Timeline, Home (and its
 //   Retry), the lens, the Inbox, the view toggle, the Share dialog (levels, lifetimes and settings),
@@ -41,6 +44,7 @@ const MONOREPO = resolve(__dirname, '../../../../..');
 // The platform code that reports in an app's name.
 const PLATFORM_ROOTS = [
   'liveworkspace/apps/accounts/src',
+  'liveworkspace/apps/media/src',
   'liveworkspace/apps/site/lib/explorer',
   'liveworkspace/apps/site/lib/community',
 ];
@@ -123,13 +127,28 @@ export function sharedClientEmitters(app?: ScanTree): Emit[] {
   return emits;
 }
 
+// The media Worker's one computed emit site: its route words are the closed list in its index.ts, so one crash and one
+// outage on a route the apps read stand for them (the open note says the rest).
+export const MEDIA_FAILURE_EMITTER = 'liveworkspace/apps/media/src/telemetry.ts';
+export const MEDIA_FAILURE_VALUES = [
+  'Internal.Get.Media.App.Images.Bytes',
+  'Unavailable.Get.Media.App.Images.Bytes',
+] as const;
+
 // The values each of the Explorer's computed emit sites can send, by the scan's site key
 // (`<path> <Category>·<Action>`), for the app's computed-emitters.ts: the Explorer's closed list.
 export function platformComputedEmitters(
   vocabulary?: Vocabulary,
-): Record<string, { values: readonly (string | null)[] }> {
-  const out: Record<string, { values: readonly (string | null)[] }> = {};
+): Record<string, { values: readonly (string | null)[]; open?: string }> {
+  const out: Record<string, { values: readonly (string | null)[]; open?: string }> = {};
   for (const e of platformEmitters(vocabulary)) {
+    if (e.type === COMPUTED && e.path === MEDIA_FAILURE_EMITTER) {
+      out[`${e.path} ${String(e.category)}·${String(e.action)}`] = {
+        values: MEDIA_FAILURE_VALUES,
+        open: 'Internal or Unavailable, then the media route the call was serving',
+      };
+      continue;
+    }
     if (e.type !== COMPUTED || e.path !== EXPLORER_EMITTER) continue;
     const key = `${String(e.category)}·${String(e.action)}`;
     const values = (EXPLORER_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>)[key];

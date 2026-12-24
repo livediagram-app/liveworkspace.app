@@ -2,6 +2,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HeroDialogHeader } from './HeroDialogHeader';
+import { HeaderHelpLink } from '../HeaderHelpLink';
+import { HeaderMenuButton } from '../HeaderMenuButton';
+import { DialogInlineContext } from '../dialog-slot';
 import { HERO_PLACE, heroTexture, type HeroArt } from './hero-art';
 
 // liveworkspace/docs/specs/004-index/dialog-hero-header.md: the frame every dialog's hero header is drawn in.
@@ -112,6 +115,39 @@ describe('the dialog hero header', () => {
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('hands its ⋯ menu to the pill, between Help and the close, after the actions', () => {
+    header({
+      actions: <button type="button">Show Me</button>,
+      help: <HeaderHelpLink href="/help/x/" title="Learn about Sharing" />,
+      menu: <HeaderMenuButton label="More for Sharing" onClick={() => {}} />,
+      onClose: () => {},
+    });
+    const well = document.querySelector('[data-header-close-well]')!;
+    expect(well.querySelector('[data-header-well-part="menu"]')).not.toBeNull();
+    expect(
+      [...document.querySelectorAll('a, button')].map(
+        (b) => b.getAttribute('aria-label') ?? b.textContent,
+      ),
+    ).toEqual(['Show Me', 'Learn about Sharing', 'More for Sharing', 'Close']);
+  });
+
+  it('keeps its ⋯ menu among the actions when drawn inside Tools', () => {
+    render(
+      <DialogInlineContext.Provider value>
+        <HeroDialogHeader
+          art={plain}
+          titleId="t"
+          title="Plain"
+          help={<HeaderHelpLink href="/help/x/" title="Learn" />}
+          menu={<HeaderMenuButton label="More" onClick={() => {}} />}
+          onClose={() => {}}
+        />
+      </DialogInlineContext.Provider>,
+    );
+    expect(screen.getByRole('button', { name: 'More' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
   it('leaves out the line and the action row when there are none', () => {

@@ -280,6 +280,11 @@ now), [id]).ids)` per landed file; "N images added" announced at the end. The ca
   thumbnails pass), else the board's own done columns (the api thumbnail and the MCP images, where a lone Plan card
   shows no badge); `planArtResolver`'s Gantt (`plan-view-time-art.ts`) draws the arrows.
 - `readItemTypeCatalogue(raw)`: a stored value (string or object) that validates, else null (built-ins).
+- A long type name (spec "Card display"): `TypeChip` (`plan-card-parts.tsx`) with its name is `min-w-0 max-w-full`, the
+  name a `truncate` span after the glyph, wrapped in `@liveplanner/ui`'s `Tooltip` (quiet while uncut); every other
+  header bit (`KeyTag` and the rest) keeps its content width, so only the chip shrinks. The compact chip (glyph only)
+  stays `shrink-0` with no tooltip. The Display editor's slot and bit wrappers (`ItemTypeDisplay.tsx`) are `min-w-0`
+  so the example card's chip cuts the same way.
 - Card Age (spec "Card display"): `age` is a built-in card field (`CARD_FIELDS`, both sizes' `CARD_SIZE_FIELDS`),
   labelled "Age", in no `DRAWN` slot and so in no default; `typeOffersCardField` offers it on every type. The editor's
   `AgePill` (`components/plan/card-age.tsx`) reads `cardAgeDays(itemStatusSince(item), today)` with `today` from
@@ -703,7 +708,7 @@ withTime, { local? })` (a list of two, or text split at `/` or " to ", each end 
   - Agents: `plan-schema.ts` adds the kinds and `withTime` (add only); `plan-listing.ts` lists `withTime` and reads a
     value as `instantIso` / `rangeIso`; the OpenAPI schema is regenerated (`gen:openapi`).
   - Editor: `DateTimeInput` (`components/plan/DateTimeInput.tsx`, a `datetime-local` box with `DateInput`'s whole-
-    value rules), `DateRangeField` (`components/plan/DateRangeField.tsx`, From and To), `PhoneField`
+    value rules and its `DateClear`), `DateRangeField` (`components/plan/DateRangeField.tsx`, From and To and one `DateClear`), `PhoneField`
     (`components/plan/PhoneField.tsx`, a `tel` box and its `tel:` link), each from `CustomFieldEditor`; samples in
     `CustomFieldKindParts` and `item-type-display-sample.ts`; Add Field's Date and Time Range tile presets `withTime` (no switch);
     `add-field-kinds.ts` places Phone in Links and Images and Date and Time and Date Range in Dates, with the

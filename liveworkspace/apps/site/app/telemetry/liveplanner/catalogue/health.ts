@@ -16,7 +16,7 @@ export const FAILED_REQUESTS: Metric = {
   typeIn: (type) => !isServerCrash(type),
   title: 'Failed Requests',
   blurb:
-    'Requests a caller saw fail: non-2xx responses and dropped requests in the editor, failed api calls inside MCP tools, and failed email sends. A server crash appears here as the Http500 its caller saw.',
+    'Requests a caller saw fail: non-2xx responses and dropped requests in the editor, failed api calls inside MCP tools, and failed email sends. A server crash appears here as the Http500 its caller saw, and the shared media service answering a call from this app that its storage is unavailable appears as Unavailable.',
 };
 
 export const SERVER_CRASHES: Metric = {
@@ -26,7 +26,7 @@ export const SERVER_CRASHES: Metric = {
   typeIn: isServerCrash,
   title: 'Server Crashes',
   blurb:
-    'Crashes the liveplanner server reported about itself, by endpoint. Most also appear as an Http500 in Failed Requests, so read the two side by side rather than adding them.',
+    'Crashes the liveplanner server reported about itself, by endpoint. Crashes of the shared media service on calls from this app are here too, under Media. Most also appear as an Http500 in Failed Requests, so read the two side by side rather than adding them.',
 };
 
 export const CLIENT_EXCEPTIONS: Metric = {

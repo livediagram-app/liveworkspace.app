@@ -83,6 +83,9 @@ export type HeroDialogHeaderProps = {
   onClose?: () => void;
   /** The dialog's Help, the app's help link in its `header` look: one pill with the close (HeaderCloseWell). */
   help?: ReactNode;
+  /** The dialog's ⋯ menu (its trigger a HeaderMenuButton): inside the pill, between Help and the close. Never in
+   *  `actions`. */
+  menu?: ReactNode;
   /** A phone sheet's header: the band runs up under its grab handle. Unset, it follows the dialog it sits in. */
   underHandle?: boolean;
   /** Extra classes, e.g. `[--hero-centre-end:15rem]` for wider actions. */
@@ -100,6 +103,7 @@ export function HeroDialogHeader({
   actions,
   onClose,
   help,
+  menu,
   underHandle,
   className = '',
   onBack,
@@ -114,7 +118,21 @@ export function HeroDialogHeader({
   const cap = heroCentreCap(art);
   if (inline)
     return (
-      <InlineDialogHeader titleId={titleId} title={title} subtitle={subtitle} actions={actions} />
+      <InlineDialogHeader
+        titleId={titleId}
+        title={title}
+        subtitle={subtitle}
+        actions={
+          menu ? (
+            <>
+              {actions}
+              <HeaderCloseWell menu={menu} />
+            </>
+          ) : (
+            actions
+          )
+        }
+      />
     );
   return (
     // A plain div, not <header>: outside sectioning content that is a banner landmark, so every dialog wearing the
@@ -176,10 +194,10 @@ export function HeroDialogHeader({
           </p>
         ) : null}
       </div>
-      {actions || help || onClose ? (
+      {actions || help || onClose || menu ? (
         <div className="flex shrink-0 items-center gap-2">
           {actions}
-          <HeaderCloseWell help={help} onClose={onClose} />
+          <HeaderCloseWell help={help} menu={menu} onClose={onClose} />
         </div>
       ) : null}
     </div>

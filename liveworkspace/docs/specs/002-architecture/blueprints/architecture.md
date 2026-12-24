@@ -24,15 +24,18 @@ Each storage-owning Worker's `fetch` is `guardRequest(run, answer)`: an app's ap
 service around its own dispatch (`serve` in accounts, index, media, community, telemetry and status; `handle` in
 Drive's `dispatch.ts`). `answer` is built only when `run` threw: the route words, the Worker's own `json` (so CORS and
 caching headers are its usual ones: community adds CORS on public routes only, telemetry `*`, index and Drive
-`private, no-store`, accounts `no-store`), and, in an app's api only, `reportCrash`, its `Error·Api·Internal.<Route>`
-emit (kept in `apps/api/src/index.ts`, where the telemetry emitter scan reads it). `failedRequestResponse`:
+`private, no-store`, accounts `no-store`), and, in an app's api and the media service only, `reportCrash`, its
+`Error·Api·Internal.<Route>` emit (kept in `apps/api/src/index.ts`, or the media service's `src/telemetry.ts`, where the
+telemetry emitter scan reads it), and, in the media service only, `reportOutage(outage)`, its
+`Error·Api·Unavailable.<Route>` emit. `failedRequestResponse`:
 
 1. `storageOutageOf(err)`: `'d1'` when the message matches D1's own failures (`D1_ERROR: internal error`, `network
 connection lost`, `D1 DB is overloaded`, `cannot resolve D1 DB due to transient issue`, `D1 DB storage operation
 exceeded timeout`, `internal error while starting up D1 DB storage`, `D1 DB reset because its code was updated`);
    else `'durable-object'` when the error carries `retryable === true` or `overloaded === true`; else null.
-2. An outage: `console.error('[<outage>] unavailable route=<route>', err)`, then `503 { error: 'storage_unavailable' }`
-   with `Retry-After: 5`. No crash is reported.
+2. An outage: `console.error('[<outage>] unavailable route=<route>', err)`, `reportOutage(outage)` when given (a throw
+   there logs `[telemetry] outage report failed` and is swallowed), then `503 { error: 'storage_unavailable' }` with
+   `Retry-After: 5`. No crash is reported.
 3. Else `isMediaUnavailable(err)` (`@liveworkspace/media/unavailable`: a `MediaUnavailableError` from the media
    client's `get` or `bytes`): `console.error('[images] media service unavailable route=<route> status=<status |
 unreached>', err)`, then `503 { error: 'images_unavailable' }` with `Retry-After: 5`. No crash is reported. It is

@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { isValidTelemetryEvent as isLivediagramEvent } from '@livediagram/api-schema';
 import { isValidTelemetryEvent as isLiveplannerEvent } from '@liveplanner/api-schema';
 import { EXPLORER_TELEMETRY_EVENTS } from '@liveworkspace/telemetry';
-import { EXPLORER_EMITTER, platformComputedEmitters, platformEmitters } from './platform-emitters';
+import {
+  EXPLORER_EMITTER,
+  MEDIA_FAILURE_EMITTER,
+  MEDIA_FAILURE_VALUES,
+  platformComputedEmitters,
+  platformEmitters,
+} from './platform-emitters';
+import { isServerCrash } from './_shared/error-kinds';
 
 // The accounts Worker counts each onboarding email it sends under the app it speaks for, and each team
 // email under the app the inviter signed up through, and each expiring-token warning under the app
@@ -37,6 +44,16 @@ describe('platform emitters', () => {
     ).toBe(true);
   });
 
+  // The media Worker counts its own crashes and storage outages in the calling app's name (Work Tracker 2011).
+  it('see the media Worker’s failures, a crash and an outage, each declared', () => {
+    const media = platformEmitters().filter((e) => e.path === MEDIA_FAILURE_EMITTER);
+    expect(media.map((e) => `${String(e.category)}·${String(e.action)}`)).toEqual(['Error·Api']);
+    const declared = platformComputedEmitters()[`${MEDIA_FAILURE_EMITTER} Error·Api`];
+    expect(declared?.values).toEqual(MEDIA_FAILURE_VALUES);
+    expect(isServerCrash(MEDIA_FAILURE_VALUES[0])).toBe(true);
+    expect(isServerCrash(MEDIA_FAILURE_VALUES[1])).toBe(false);
+  });
+
   it('see every one of the Explorer’s events on liveworkspace.app, and only those', () => {
     const explorer = platformEmitters().filter((e) => e.path === EXPLORER_EMITTER);
     const pairs = new Set(explorer.map((e) => `${String(e.category)}·${String(e.action)}`));
@@ -44,6 +61,7 @@ describe('platform emitters', () => {
     // Its computed types are declared from the Explorer's list, one site per pair.
     const computed = platformComputedEmitters();
     for (const [site, { values }] of Object.entries(computed)) {
+      if (!site.startsWith(EXPLORER_EMITTER)) continue;
       const pair = site.slice(EXPLORER_EMITTER.length + 1);
       expect(values).toEqual(
         (EXPLORER_TELEMETRY_EVENTS as Record<string, readonly (string | null)[]>)[pair],

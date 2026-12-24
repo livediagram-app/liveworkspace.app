@@ -3,10 +3,12 @@
 // The item panel's `⋯` menu (docs/specs/026-plan/plan-board.md "Open an item"): Duplicate, Flag (or Remove
 // Flag), Archive (or Restore), Merge Into… (items.md "Merging cards"), Repeat (or Edit Repeat and Stop Repeating, items.md "Repeating cards") and Edit Card
 // Type for someone who may edit, then Copy Card Link and Help for everyone, then
-// Trash last for an editor, as icon-left rows beside
-// the panel's Close, so the header keeps only the item's type, its key and the two buttons.
+// Trash last for an editor, as icon-left rows. In the panel's header its ⋯ sits inside the Help and close pill
+// (`inPill`, close-button.md "The ⋯ menu, inside the pill"); on a phone it leads with Ask AI (`askAi`), which leaves the
+// header's row so the status pill shows whole (Work Tracker 2012).
 import { useState } from 'react';
-import { DuplicateIcon, PlanCardsIcon, TrashIcon, lucideGlyph } from '@liveplanner/ui';
+import { DuplicateIcon, PlanCardsIcon, SparkleIcon, TrashIcon, lucideGlyph } from '@liveplanner/ui';
+import { HeaderMenuButton } from '@liveworkspace/ui';
 import { lucideLink, lucideMerge } from '@liveworkspace/icons/lucide';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
 import { HelpMarkIcon, openHelpArticle } from '@/components/primitives/HelpArticleLink';
@@ -37,6 +39,8 @@ export function ItemPanelMenu({
   repeat,
   runRules,
   onMerge,
+  inPill = false,
+  askAi,
 }: {
   // Its number as people see it ("WI-12": item-types.md "Card number prefixes").
   itemRef: string;
@@ -61,6 +65,10 @@ export function ItemPanelMenu({
   runRules?: RunRuleChoices | null;
   // Merge Into… (docs/specs/026-plan/items.md "Merging cards"): an Editor's; absent, no row.
   onMerge?: (() => void) | undefined;
+  // Its ⋯ is the pill's middle part (HeaderMenuButton) rather than a loose button.
+  inPill?: boolean;
+  // Ask AI as the menu's first row, a phone's in place of the header's button; absent, no row.
+  askAi?: { label: string; onAsk: () => void } | null;
 }) {
   const [open, setOpen] = useState(false);
   // Held in state so the menu anchors on its first render.
@@ -71,15 +79,39 @@ export function ItemPanelMenu({
   };
   return (
     <>
-      <EllipsisTriggerButton
-        ref={setButton}
-        size="lg"
-        label={`More for ${itemRef}`}
-        expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      />
+      {inPill ? (
+        <HeaderMenuButton
+          ref={setButton}
+          label={`More for ${itemRef}`}
+          expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        />
+      ) : (
+        <EllipsisTriggerButton
+          ref={setButton}
+          size="lg"
+          label={`More for ${itemRef}`}
+          expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        />
+      )}
       {open ? (
         <PortalMenu anchor={button} placement="below" onClose={() => setOpen(false)}>
+          {askAi ? (
+            <>
+              <MenuActionRow
+                plain
+                label={askAi.label}
+                icon={
+                  <span className="text-violet-700 dark:text-violet-300">
+                    <SparkleIcon size={14} aria-hidden />
+                  </span>
+                }
+                onClick={run(askAi.onAsk)}
+              />
+              <MenuGroupSeparator />
+            </>
+          ) : null}
           {canEdit ? (
             <>
               <MenuActionRow

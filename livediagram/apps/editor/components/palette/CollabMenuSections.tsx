@@ -286,16 +286,19 @@ export function DecisionMenuSection({
           <label className={labelClass} htmlFor="lvd-decision-date">
             Date
           </label>
-          <DateInput
-            id="lvd-decision-date"
-            unstyled
-            className={`${fieldClass} mt-1`}
-            value={target?.decisionDate}
-            // Saves only a whole date (docs/specs/004-interface-design/date-fields.md); an emptied
-            // field clears it entirely: an undated card shows nothing rather than "no date"
-            // (docs/specs/012-collaboration/decision-record.md).
-            onCommit={onSetDate}
-          />
+          <div className="mt-1">
+            <DateInput
+              id="lvd-decision-date"
+              unstyled
+              clearLabel="Clear Date"
+              className={fieldClass}
+              value={target?.decisionDate}
+              // Saves only a whole date (docs/specs/004-interface-design/date-fields.md); an emptied
+              // field clears it entirely: an undated card shows nothing rather than "no date"
+              // (docs/specs/012-collaboration/decision-record.md).
+              onCommit={onSetDate}
+            />
+          </div>
         </div>
         <div>
           <span className={labelClass}>Drivers</span>

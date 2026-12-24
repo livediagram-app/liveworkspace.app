@@ -45,6 +45,30 @@ in a segment at a time never loses what is already there.
 
 The Plan card panel's Start, Due and custom Date fields and the decision record's Date all use it.
 
+## Clearing a date
+
+iOS and iPadOS Safari give a set date field no way to be emptied: a tap opens the system picker, which changes the
+date but never removes it (its Reset puts back the date the field had), and there are no segments to delete. So a
+date is cleared with the field's own control, never the browser's (Work Tracker 2013).
+
+- **Clear, beside the box.** Every date field a person can change has a **Clear** button to its right, in words, a
+  gap away from the box so a tap on the date never lands on it. A screen reader hears it with its field's name
+  ("Clear Due"). On a touch screen its tap area is at least 44 × 44px ([touch-targets.md](touch-targets.md)).
+- **Its place is kept.** With no date the button is hidden but keeps its room, so setting or clearing a date never
+  moves the box or what follows it. A field that can't be changed (a Viewer's) has no Clear.
+- **Clearing is one change**, as any edit of the field: on a card, the card face, Due Soon, sorting and due and
+  overdue automations read the empty field at once, and Undo puts the date back.
+- **By keyboard** Clear is the Tab stop after the box; once it clears, focus goes back to the box.
+- **A Date Range has one Clear**, beside its From and To, since clearing either end clears the range.
+- **A date that can't be empty says why** rather than doing nothing. A required card field
+  ([item-types.md](../026-plan/item-types.md#required-fields)) answers "Launch Date is required on Release cards", as any
+  required field does, and keeps its date. A date a setting needs (a repeat's Last Day, a forecast's By) answers in a
+  line under the box, saying what to do instead, and keeps its date; so does emptying it from the keyboard.
+- **Everywhere a date is edited**: `DateInput` (`@liveworkspace/ui`) draws it for every app, and the editor's
+  Date and Time box, a Date Range, a form's Date, Date and Time and Date Range answers, a form's Close On and a
+  dashboard's Key Date draw the same button (`DateClear`). A sheet's date cell clears as any cell does (Delete, or
+  emptying it while editing), so its hidden picker field has none.
+
 ## A dropdown on a date opens the picker
 
 Where a date is chosen from a dropdown rather than typed (a Start or Due column in a
@@ -64,7 +88,7 @@ A [Date and Time](../026-plan/item-types.md#date-and-time-fields) field and a ti
 [Date Range](../026-plan/item-types.md#date-range-fields) use a date-and-time box (`datetime-local`, `DateTimeInput`
 in the editor), a plain Date Range two date boxes (`DateInput`), with the same width rule and the same typing and
 saving rules: a whole value saves at once, a part-typed one waits, leaving puts the saved one back, and clearing
-clears it.
+clears it, with the same Clear button (above).
 
 - **Time zones.** The box shows and reads the moment in the viewer's own zone; the stored moment is UTC with the zone
   it was set in. A plain Date is a day and is never shifted by a viewer's zone; nor are a range's days.
