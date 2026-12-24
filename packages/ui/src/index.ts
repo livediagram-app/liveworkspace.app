@@ -32,7 +32,9 @@ export {
   type CodeDigitsProps,
 } from './CodeDigits';
 export {
+  DATE_CLEAR_ROW,
   DATE_YEAR_MIN,
+  DateClear,
   DateInput,
   dateCommit,
   isWholeDay,

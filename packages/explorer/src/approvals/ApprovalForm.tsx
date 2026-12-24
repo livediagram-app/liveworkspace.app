@@ -249,7 +249,14 @@ export function ApprovalForm({
           <label htmlFor={ids.due} className={SECTION_LABEL}>
             Due <span className="normal-case tracking-normal">(optional)</span>
           </label>
-          <DateInput id={ids.due} compact value={due} onCommit={setDue} className="w-44" />
+          <DateInput
+            id={ids.due}
+            compact
+            clearLabel="Clear Due"
+            value={due}
+            onCommit={setDue}
+            className="w-44"
+          />
         </div>
         {door.takeSnapshot ? (
           <label

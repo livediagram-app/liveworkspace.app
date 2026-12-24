@@ -3,11 +3,11 @@
 // The answers QuestionControl draws with more than one box (docs/specs/030-forms/forms.md "Question types"): the
 // radio buttons or checkboxes of a choice with Other and its text, the dropdown, and a Date Range's From and To.
 
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { OTHER_ANSWER, OTHER_MAX, type PublicQuestion } from '@liveplanner/forms';
+import { OTHER_ANSWER, OTHER_MAX, promptOf, type PublicQuestion } from '@liveplanner/forms';
 import { fromLocalInput, localInputValue } from '@liveplanner/items';
-import { ChevronDownIcon, PlusIcon, Tooltip } from '@liveplanner/ui';
+import { ChevronDownIcon, DATE_CLEAR_ROW, DateClear, PlusIcon, Tooltip } from '@liveplanner/ui';
 
 // The one colour picker (docs/specs/004-interface-design/colour-picker.md), loaded only when Custom is opened, so a
 // form without a Colour question, or a respondent who takes a swatch, never downloads it.
@@ -212,6 +212,38 @@ export function Dropdown({
   );
 }
 
+// A date answer's box and its Clear (docs/specs/004-interface-design/date-fields.md "Clearing a date"): iOS Safari's
+// picker changes a date but never empties it. A builder's disabled preview shows no Clear.
+export function DateAnswerRow({
+  q,
+  shown,
+  disabled,
+  onClear,
+  controlId,
+  children,
+}: {
+  q: Pick<PublicQuestion, 'prompt'>;
+  shown: boolean;
+  disabled: boolean;
+  onClear: () => void;
+  controlId: string;
+  children: ReactNode;
+}) {
+  if (disabled) return <>{children}</>;
+  return (
+    <div className={`${DATE_CLEAR_ROW} [&>input]:min-w-0`}>
+      {children}
+      <DateClear
+        label={`Clear ${promptOf(q)}`}
+        shown={shown}
+        compact={false}
+        onClear={onClear}
+        returnFocus={() => document.getElementById(controlId)?.focus()}
+      />
+    </div>
+  );
+}
+
 // A Date Range question's From and To: two date boxes, or two date-and-time boxes when it includes times. Sends the
 // two ends as a list, or nothing when both are empty; checking the answer says when one is missing or out of order.
 export function RangeAnswer({
@@ -247,13 +279,11 @@ export function RangeAnswer({
     const next = i === 0 ? [v, end(1)] : [end(0), v];
     onChange(next[0] === '' && next[1] === '' ? [] : next);
   };
-  const box = (i: number, word: string) => (
-    <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
-      <span className="form-ink text-[13px] font-medium text-slate-600 dark:text-slate-300">
-        {word}
-      </span>
+  const box = (i: number, word: string) => {
+    const id = i === 0 ? controlId : `${controlId}-to`;
+    const input = (
       <input
-        id={i === 0 ? controlId : `${controlId}-to`}
+        id={id}
         type={timed ? 'datetime-local' : 'date'}
         step={timed ? 60 : undefined}
         disabled={disabled}
@@ -261,12 +291,37 @@ export function RangeAnswer({
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         aria-required={q.required || undefined}
-        className={field}
+        className={`${field} min-w-0`}
         value={timed ? localInputValue(end(i)) : end(i)}
         onChange={(e) => set(i, e.target.value)}
       />
-    </label>
-  );
+    );
+    return (
+      // Its word labels the box alone, so To's Clear is never read as part of its name.
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
+        <label
+          htmlFor={id}
+          className="form-ink text-[13px] font-medium text-slate-600 dark:text-slate-300"
+        >
+          {word}
+        </label>
+        {i === 0 ? (
+          input
+        ) : (
+          // One Clear for the range, after To (date-fields.md "Clearing a date").
+          <DateAnswerRow
+            q={q}
+            shown={end(0) !== '' || end(1) !== ''}
+            disabled={disabled}
+            onClear={() => onChange([])}
+            controlId={controlId}
+          >
+            {input}
+          </DateAnswerRow>
+        )}
+      </div>
+    );
+  };
   return (
     <div role="group" aria-labelledby={labelledBy} className="flex max-w-lg flex-wrap gap-3">
       {box(0, 'From')}

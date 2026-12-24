@@ -60,6 +60,7 @@ export function NewCourseDialog({
 }) {
   const titleId = useId();
   const hintId = useId();
+  const dueId = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const me = useEditorChrome((s) => s.accountUserId ?? null);
@@ -229,16 +230,26 @@ export function NewCourseDialog({
             ) : null}
           </fieldset>
           <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
+            {/* Its label names the box alone, so the box's Clear is never read as part of its name. */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor={dueId}
+                className="text-[13px] font-medium text-slate-800 dark:text-slate-200"
+              >
                 Due{' '}
                 <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
-              </span>
-              <DateInput value={due} onCommit={setDue} hintId={hintId} />
+              </label>
+              <DateInput
+                id={dueId}
+                clearLabel="Clear Due"
+                value={due}
+                onCommit={setDue}
+                hintId={hintId}
+              />
               <span id={hintId} className="text-[12px] text-slate-500 dark:text-slate-400">
                 Learners see it, and late ones are flagged.
               </span>
-            </label>
+            </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
                 Pass Mark

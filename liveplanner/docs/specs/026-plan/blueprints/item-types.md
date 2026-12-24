@@ -703,7 +703,7 @@ withTime, { local? })` (a list of two, or text split at `/` or " to ", each end 
   - Agents: `plan-schema.ts` adds the kinds and `withTime` (add only); `plan-listing.ts` lists `withTime` and reads a
     value as `instantIso` / `rangeIso`; the OpenAPI schema is regenerated (`gen:openapi`).
   - Editor: `DateTimeInput` (`components/plan/DateTimeInput.tsx`, a `datetime-local` box with `DateInput`'s whole-
-    value rules), `DateRangeField` (`components/plan/DateRangeField.tsx`, From and To), `PhoneField`
+    value rules and its `DateClear`), `DateRangeField` (`components/plan/DateRangeField.tsx`, From and To and one `DateClear`), `PhoneField`
     (`components/plan/PhoneField.tsx`, a `tel` box and its `tel:` link), each from `CustomFieldEditor`; samples in
     `CustomFieldKindParts` and `item-type-display-sample.ts`; Add Field's Date and Time Range tile presets `withTime` (no switch);
     `add-field-kinds.ts` places Phone in Links and Images and Date and Time and Date Range in Dates, with the

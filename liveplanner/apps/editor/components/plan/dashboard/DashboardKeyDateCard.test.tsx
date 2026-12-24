@@ -56,3 +56,30 @@ describe('a Key Date’s date', () => {
     expect(setSlotContent).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/004-interface-design/date-fields.md "Clearing a date": iOS Safari's picker never empties a date.
+describe('a Key Date’s Clear', () => {
+  it('clears the date as one step, and keeps its place, hidden, once there is none', () => {
+    const { setSlotContent, field } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Date' }), { detail: 0 });
+    expect(setSlotContent).toHaveBeenCalledExactlyOnceWith('s', {
+      type: 'key-date',
+      title: 'Launch',
+      date: '',
+    });
+    expect(document.activeElement).toBe(field);
+    cleanup();
+    show('');
+    const none = document.querySelector<HTMLButtonElement>('button[aria-label="Clear Date"]')!;
+    expect(none.disabled).toBe(true);
+    expect(screen.getByText('No date set.')).toBeTruthy();
+  });
+
+  it('drops a date typed but not yet saved without writing anything', () => {
+    const { setSlotContent, field } = show('');
+    fireEvent.change(field, { target: { value: '2026-12-25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Date' }));
+    expect(setSlotContent).not.toHaveBeenCalled();
+    expect((field as HTMLInputElement).value).toBe('');
+  });
+});
