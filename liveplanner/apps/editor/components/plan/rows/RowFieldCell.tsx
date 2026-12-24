@@ -3,7 +3,8 @@
 // One row field's value in a Rows board's row (docs/specs/026-plan/board-layouts.md "What a row shows"), drawn as on a
 // card at row size: Priority's signal bars, the number in quiet semibold figures, a date in the board's short form
 // (red once late, amber when due soon), a person's disc, a value as a quiet tag; nothing when the card's type has no
-// such field or the card no value for it, so the fields stay lined up.
+// such field or the card no value for it, so the fields stay lined up. A text value cut with an ellipsis shows its whole
+// words in the shared tooltip on hover (quiet while it shows whole); the Type value's also while its row holds focus.
 import {
   REPEAT_FIELD,
   customFieldText,
@@ -19,6 +20,7 @@ import {
   type ItemPerson,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { Tooltip } from '@liveplanner/ui';
 import { LATE_COLOUR, PrioritySignal, SOON_COLOUR, dueState } from '../plan-card-parts';
 import { PersonDisc } from '../PersonDisc';
 import type { PlanPalette } from '../plan-palette';
@@ -38,20 +40,33 @@ export interface RowFieldContext {
 
 function Tag({ text, palette }: { text: string; palette: PlanPalette }) {
   return (
-    <span
-      className={`inline-block max-w-full truncate rounded-md px-2 py-0.5 align-middle ${ROW_SMALL}`}
-      style={{ backgroundColor: palette.column, color: palette.text }}
-    >
-      {text}
-    </span>
+    <Tooltip label={text}>
+      <span
+        className={`inline-block max-w-full truncate rounded-md px-2 py-0.5 align-middle ${ROW_SMALL}`}
+        style={{ backgroundColor: palette.column, color: palette.text }}
+      >
+        {text}
+      </span>
+    </Tooltip>
   );
 }
 
-function Quiet({ text, palette }: { text: string; palette: PlanPalette }) {
+// `focused`: the row holds keyboard focus, so a cut value's tooltip opens as on hover (the Type value's alone).
+function Quiet({
+  text,
+  palette,
+  focused,
+}: {
+  text: string;
+  palette: PlanPalette;
+  focused?: boolean | undefined;
+}) {
   return (
-    <span className={`block truncate ${ROW_SMALL}`} style={{ color: palette.muted }}>
-      {text}
-    </span>
+    <Tooltip label={text} focused={focused}>
+      <span className={`block truncate ${ROW_SMALL}`} style={{ color: palette.muted }}>
+        {text}
+      </span>
+    </Tooltip>
   );
 }
 
@@ -128,11 +143,14 @@ export function RowFieldCell({
   item,
   done,
   ctx,
+  focused,
 }: {
   field: string;
   item: Item;
   done: boolean;
   ctx: RowFieldContext;
+  // The row holds keyboard focus and this cell is laid out (PlanBoardRow): the Type value's tooltip opens.
+  focused?: boolean | undefined;
 }) {
   const { palette } = ctx;
   const v = item.fields[field];
@@ -162,7 +180,8 @@ export function RowFieldCell({
   }
   const text = rowFieldText(field, item, ctx);
   if (text === null) return null;
-  if (field === 'type' || field === 'estimate' || field === REPEAT_FIELD || field === 'status')
+  if (field === 'type') return <Quiet text={text} palette={palette} focused={focused} />;
+  if (field === 'estimate' || field === REPEAT_FIELD || field === 'status')
     return <Quiet text={text} palette={palette} />;
   if (field === 'labels') return <Tag text={text} palette={palette} />;
   const type = typeIn(ctx.types, item.type);

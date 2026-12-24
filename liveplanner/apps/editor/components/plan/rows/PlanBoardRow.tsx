@@ -5,7 +5,7 @@
 // over a quiet meta line, its assignee's disc at the right. A focusable list item picked up as a card is
 // (data-plan-card, usePlanCardDrag), memoised as PlanBoardCard is: its board hands it stable handlers and one shared
 // base, so a render that changes nothing it shows skips it (plan-board.md "A busy board").
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import {
   cardIsFaceDown,
@@ -104,8 +104,18 @@ export const PlanBoardRow = memo(function PlanBoardRow({
     el.addEventListener('touchmove', holdCardTouch, { passive: false });
     return () => el.removeEventListener('touchmove', holdCardTouch);
   }, [scrolls]);
+  // The row holds focus with its Type place laid out (hidden at the phone width): the Type value's tooltip may open.
+  const [typeFocus, setTypeFocus] = useState(false);
   const cell = (field: string) =>
-    faceDown ? null : <RowFieldCell field={field} item={item} done={done} ctx={ctx} />;
+    faceDown ? null : (
+      <RowFieldCell
+        field={field}
+        item={item}
+        done={done}
+        ctx={ctx}
+        focused={field === 'type' ? typeFocus : undefined}
+      />
+    );
   const disc = !faceDown && grid.disc ? itemAssignee(item) : undefined;
   const ring = selected ? palette.focus : presence ? presence.color : undefined;
   return (
@@ -141,6 +151,14 @@ export const PlanBoardRow = memo(function PlanBoardRow({
           onOpen(item.id);
         }}
         onKeyDown={(e) => onKey(item, e)}
+        onFocus={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const place = e.currentTarget.querySelector('[data-row-place="type"]');
+          setTypeFocus(place !== null && place.getClientRects().length > 0);
+        }}
+        onBlur={(e) => {
+          if (e.target === e.currentTarget) setTypeFocus(false);
+        }}
         onContextMenu={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -166,7 +184,11 @@ export const PlanBoardRow = memo(function PlanBoardRow({
         {grid.places
           .filter((p) => p.lead)
           .map((p) => (
-            <span key={p.field} className="min-w-0 @max-[600px]/rows:hidden">
+            <span
+              key={p.field}
+              data-row-place={p.field}
+              className="min-w-0 @max-[600px]/rows:hidden"
+            >
               {cell(p.field)}
             </span>
           ))}
@@ -185,7 +207,7 @@ export const PlanBoardRow = memo(function PlanBoardRow({
         {grid.places
           .filter((p) => !p.lead)
           .map((p) => (
-            <span key={p.field} className={placeClass(p.mid)}>
+            <span key={p.field} data-row-place={p.field} className={placeClass(p.mid)}>
               {cell(p.field)}
             </span>
           ))}
