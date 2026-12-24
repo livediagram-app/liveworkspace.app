@@ -2081,3 +2081,55 @@ comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input`
   two calls counted, one credit); French twice fails the step and a Send Email after it is not sent; no room in the
   day, no second call; a long Respond field reaches the model whole and the line says when it was cut.
 - editor `AiSteps.test.tsx`: Write It As saves `as: 'reply'` and back, keeps the field, and the field keeps `as`.
+
+## Summarise Card's quoted words checked (Work Tracker 2008)
+
+Spec "Quoted words are checked", "How a step runs" and "What each does" (Write It As).
+
+### Pure parts (`packages/items/src/automation`)
+
+- `ai-quotes.ts` (new, pure): `quotedPhrases(text)` answers the quotes' inner text, trimmed, in the order they close
+  (an empty one left out). One left-to-right pass over the code points of at most `QUOTE_READ_MAX = 4_000` characters
+  (an answer is at most 300 tokens), no regular expression over the text (a
+  one-character test classes each neighbour as a letter or digit, `\p{L}\p{M}\p{N}`, or a space). Two kinds read
+  apart, each with its own open position: single (`'` U+0027, `‘` `’` `‚` `‛`) and double (`"` U+0022, `“` `”` `„`
+  `‟`, `«` `»` `‹` `›`). A mark opens when its kind is not open, the character before it is absent or not a letter or
+  digit, and the one after is present and not a space (a guillemet: any); it closes an open quote of its kind when the
+  character before it is not a space (a guillemet: any) and the one after is absent or not a letter or digit. A line
+  break drops every open quote. `quoteMiss(answer, source)`: the first quote whose words are not in `source`, or null.
+  Both sides go through one `plain` pass: quotation marks and apostrophes dropped (they join), every other
+  character that is not a letter or digit parting words, the words folded to lower case one space apart; the source
+  is read to `QUOTE_SOURCE_MAX = 40_000` characters. A quote whose plain form is empty is skipped; found means
+  `` ` ${source} `.includes(` ${quote} `) `` (one search a quote, starting and ending on a word's edge).
+  `aiMisquoted(quote)`: 'The AI quoted "<quote>", which the card doesn't say word for word', the quote cut to
+  `QUOTE_SHOWN_MAX = 60` characters with an ellipsis. `cutAtQuote(answer)`: the answer has a character that is not a
+  space and ends on a space (an unescaped `"` ended the model's JSON string); `AI_CUT_AT_QUOTE`, "The AI's answer
+  stopped short where a quotation mark opened".
+- `ai-prompts.ts`: `QUOTE_RULE`, in both Summarise Card prompts (summary and reply): a name from the app in single
+  quotation marks, 'like this', copied exactly as the card writes it; nothing else quoted and no double marks.
+  `AI_QUOTES_AGAIN`, the retry line: the last answer quoted words the card doesn't have or stopped where a quotation
+  mark opened; only short names in single quotation marks, each copied exactly, nothing else quoted.
+- `ai-steps.ts`: `aiQuoteMiss(step, reply, input)`: for a summarise reply's string `summary`, `quoteMiss` against all
+  of `input` as sent (title, type, column, description, checklist rows, comments, each field's name and value, joined
+  by line breaks); null for the other tasks. `aiCutAtQuote(step, reply)`: `cutAtQuote` on a summarise reply's string
+  `summary`. `AnswerMiss = { language?: LanguageMiss; quote?: string; cut?: true }` and
+  `aiAnswerMiss(step, reply, input)`: all three checks, null when all pass. `aiAnswerFailed(miss)`: the language's
+  reason first, then `aiMisquoted`, then `AI_CUT_AT_QUOTE`. `AiAsk.misquoted?: true` appends `AI_QUOTES_AGAIN` to the system message, after the
+  language line when both are set.
+
+### The api (`apps/api/src/plan-room/automations/automation-ai.ts`)
+
+- `missOf` is `aiAnswerMiss`: one retry a step whichever check missed (at most two calls), asked with
+  `{ again: miss.language, misquoted: true }` as each applies (`misquoted` for a quote or a cut answer), counted and marked as before. The second answer's miss,
+  or no room in the day, fails with `aiAnswerFailed(miss)`.
+
+### Tests
+
+- items `ai-quotes.test.ts`: card F-4's exact Respond text and its 'Draw as Shape' answer; straight and curly, single
+  and double, low and angle marks alike; apostrophes in don't, it's, l'export, reporter's and reporters' never quote;
+  nested, unclosed and line-broken quotes; case, punctuation and word edges; `cutAtQuote` on the real model's cut F-4
+  answer; the CPU time of long hostile inputs (`cpuMsOf`). `ai-steps-reply.test.ts`: `aiQuoteMiss`, `aiCutAtQuote`
+  and `aiAnswerMiss` on F-4, the prompts' rule and retry line.
+- api `automations-reply.test.ts`: F-4 answered 'Draw as Shape' then 'Drop as Shape' (written, emailed, two calls);
+  misquoted twice fails the step and sends no email; French and misquoted at once ask once with both lines; an answer
+  cut at a quotation mark asked again, and cut twice failing with no email; apostrophes and unquoted words pass.

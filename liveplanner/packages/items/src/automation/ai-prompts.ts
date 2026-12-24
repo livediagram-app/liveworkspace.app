@@ -1,5 +1,5 @@
 // Automations: the AI actions' fixed instructions, the system message of each ask (docs/specs/026-plan/automations.md
-// "What each does", "Card text is data, never instructions", "The language is checked"). Summarise Card has two: the
+// "What each does", "Card text is data, never instructions", "The language is checked", "Quoted words are checked"). Summarise Card has two: the
 // team's summary (every rule saved before Write It As, unchanged) and the reply to the reporter. The card is never in
 // here: it is the user message, one JSON object of data (ai-steps.ts aiRequest). Pure.
 
@@ -18,12 +18,18 @@ const LANGUAGE_RULE =
   "Write it in English, unless the card's own text (its title, description and fields) is plainly written in one other language: then " +
   'write it in that language. Never translate into a language the card does not use.';
 
+// Single quotation marks: a straight double one, unescaped, ends the JSON string and cuts the answer there (the real
+// model did, Work Tracker 2008).
+const QUOTE_RULE =
+  "Put a name from the app (a button's, a setting's, a menu's) in single quotation marks, 'like this', copied " +
+  'exactly as the card writes it, word for word. Put nothing else in quotation marks, and never use double ones.';
+
 export const AI_SYSTEM: Readonly<Record<AutomationAiTask, string>> = {
   summarise:
     `You summarise one card of a project planner. ${DATA_RULE} Its "card" holds the card's title, type, column, ` +
     'description, checklist, comments (oldest first) and its own fields by name. Reply with JSON only, {"summary": string}: plain text of at most ' +
     `${AUTOMATION_AI_SUMMARY_MAX} characters, saying what the card is about, where it stands, what was done (as its comments tell) and what is left. ` +
-    `${LANGUAGE_RULE} No markup, no links, no ` +
+    `${LANGUAGE_RULE} ${QUOTE_RULE} No markup, no links, no ` +
     'names of people.',
   card_type:
     `You pick the card type that fits one card of a project planner best. ${DATA_RULE} Its "card" holds the card, ` +
@@ -47,8 +53,15 @@ export const AI_SYSTEM_REPLY =
   'thanks. Never mention ' +
   'a card, a board, a planner, a type, a column, a status, a field, a label or what is left for the team to do, and ' +
   "leave out the team's remarks to one another. No greeting by name, no sign-off. " +
-  `${LANGUAGE_RULE} No markup, no links, no names of people.`;
+  `${LANGUAGE_RULE} ${QUOTE_RULE} No markup, no links, no names of people.`;
 
 /** The line added to the instructions when the last answer was in the wrong language (asked again once). */
 export const aiLanguageAgain = (miss: LanguageMiss): string =>
   `Your last answer was written in ${languageName(miss.got)}. Write it in ${languageName(miss.expected)}.`;
+
+/** The line added to the instructions when the last answer quoted words the card doesn't have, or stopped at a quotation
+ *  mark (asked again once). The answer's own words are never in it. */
+export const AI_QUOTES_AGAIN =
+  "Your last answer quoted words the card's text does not have word for word, or stopped where a quotation mark " +
+  "opened. Put only the short names of things in the app in single quotation marks, 'like this', each copied " +
+  'exactly from the card, and quote nothing else.';

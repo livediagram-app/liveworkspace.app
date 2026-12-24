@@ -253,3 +253,88 @@ describe('a long Respond field', () => {
     });
   });
 });
+
+// Card F-4 (Work Tracker 2008, spec "Quoted words are checked"): its reply emailed a real user on 2026-12-24 called
+// the Drop as Shape switch 'Draw as Shape'.
+describe('the answer’s quotes', () => {
+  const F4 = {
+    title: 'Icons should drop as shapes',
+    description: 'I want a dragged icon to be a shape I can colour.',
+    'f-respond': 'Turn on "Drop as Shape" in the Icons panel.',
+  };
+  const MISQUOTED = "By turning on 'Draw as Shape' in the Icons panel, your icons drop as shapes.";
+  const QUOTED = "By turning on 'Drop as Shape' in the Icons panel, your icons drop as shapes.";
+  const misquoted = 'The AI quoted "Draw as Shape", which the card doesn\'t say word for word';
+
+  it('asks again once when card F-4 is misquoted, and writes and emails the exact name', async () => {
+    replies = [MISQUOTED, QUOTED];
+    const { card, run } = await replied(undefined, F4);
+    expect(calls).toHaveLength(2);
+    expect(message(0, 0)).toContain('exactly as the card writes it, word for word');
+    expect(message(1, 0)).toMatch(/and quote nothing else\.$/);
+    expect(message(1, 0)).not.toContain('Draw');
+    expect(message(1, 1)).toBe(message(0, 1));
+    expect(card.fields['f-summary']).toBe(QUOTED);
+    expect(run).toMatchObject({ result: 'done' });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.html).toContain('Drop as Shape');
+    expect(sent[0]!.html).not.toContain('Draw as Shape');
+    expect(dayCount()).toBe(2);
+  });
+
+  it('fails the step after a second misquote: nothing written, no email sent', async () => {
+    replies = [MISQUOTED];
+    const { card, run } = await replied(undefined, F4);
+    expect(calls).toHaveLength(2);
+    expect(run).toMatchObject({ result: 'failed', reason: misquoted });
+    expect(card.fields['f-summary']).toBeUndefined();
+    expect(card.fields['flagged']).toBeFalsy();
+    expect(sent).toEqual([]);
+    expect(run.steps.slice(1).map((s) => s.text)).toEqual([
+      misquoted,
+      STEP_NOT_DONE,
+      STEP_NOT_DONE,
+    ]);
+  });
+
+  it('asks once for a French and misquoted answer, both lines said, and never a third time', async () => {
+    const french =
+      "Activez 'Draw as Shape' dans le panneau des icônes pour vous, et c'est fait avec la page.";
+    replies = [french, MISQUOTED];
+    const { run } = await replied(undefined, F4);
+    expect(calls).toHaveLength(2);
+    expect(message(1, 0)).toMatch(/Write it in English\. Your last answer quoted words/);
+    expect(run).toMatchObject({ result: 'failed', reason: misquoted });
+    expect(sent).toEqual([]);
+  });
+
+  it('asks again when the answer stopped where a quotation mark opened', async () => {
+    const cut =
+      'Thanks for your report. To have icons land on the canvas as shapes, you can turn on the ';
+    replies = [cut, QUOTED];
+    const first = await replied(undefined, F4);
+    expect(calls).toHaveLength(2);
+    expect(message(1, 0)).toMatch(/stopped where a quotation mark opened/);
+    expect(first.card.fields['f-summary']).toBe(QUOTED);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('fails the step after a second answer cut at a quotation mark, and sends no email', async () => {
+    replies = ['Thanks for your report. You can turn on the '];
+    const second = await replied(undefined, F4);
+    expect(calls).toHaveLength(2);
+    expect(second.run).toMatchObject({
+      result: 'failed',
+      reason: "The AI's answer stopped short where a quotation mark opened",
+    });
+    expect(sent).toEqual([]);
+  });
+
+  it('passes a reply whose apostrophes and unquoted words the card doesn’t have', async () => {
+    replies = ["Thanks! It's done: we've added a switch so you don't need to redraw your icons."];
+    const { run } = await replied(undefined, F4);
+    expect(calls).toHaveLength(1);
+    expect(run).toMatchObject({ result: 'done' });
+    expect(sent).toHaveLength(1);
+  });
+});

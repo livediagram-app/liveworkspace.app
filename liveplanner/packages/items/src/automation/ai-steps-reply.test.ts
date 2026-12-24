@@ -8,8 +8,11 @@ import {
   aiCardInput,
   aiCardRead,
   aiDryLine,
+  aiAnswerFailed,
+  aiAnswerMiss,
   aiLanguageMiss,
   aiOutcome,
+  aiQuoteMiss,
   aiRequest,
   aiStepChip,
   readAiStep,
@@ -20,6 +23,9 @@ import { readRuleBody } from './validate';
 import { ruleSentence } from './sentence';
 import type { AutomationAi } from './types';
 import {
+  F4_CUT,
+  F4_MISQUOTED,
+  F4_RESPOND,
   F6_DESCRIPTION,
   F6_FRENCH,
   F6_RESPOND,
@@ -274,5 +280,108 @@ describe('how much of a field Summarise Card reads', () => {
     expect(aiOutcome(SUMMARY, summary, ctx([]))).toMatchObject({
       line: 'Summarised the card into Summary',
     });
+  });
+});
+
+// docs/specs/026-plan/automations.md "Quoted words are checked" (Work Tracker 2008): card F-4, whose reply emailed on
+// 2026-12-24 called the Drop as Shape switch 'Draw as Shape'.
+describe('the answer’s quotes', () => {
+  const f4 = (fields: Record<string, string> = {}) =>
+    bug(
+      {
+        title: 'Icons dropped on the canvas should become shapes',
+        description: 'When I drag an icon in, I want a shape I can colour.',
+        'f-respond': F4_RESPOND,
+        ...fields,
+      },
+      { type: 'feedback' },
+    );
+  const input = aiCardRead(f4(), O, REPLY).input;
+
+  it('catches card F-4’s reply, and passes the one that keeps the name', () => {
+    expect(aiQuoteMiss(REPLY, { summary: F4_MISQUOTED }, input)).toBe('Draw as Shape');
+    expect(
+      aiQuoteMiss(REPLY, { summary: "Turn on 'Drop as Shape' in the Icons panel." }, input),
+    ).toBeNull();
+    expect(aiAnswerMiss(REPLY, { summary: F4_MISQUOTED }, input)).toEqual({
+      quote: 'Draw as Shape',
+    });
+    expect(aiAnswerFailed({ quote: 'Draw as Shape' })).toBe(
+      'The AI quoted "Draw as Shape", which the card doesn\'t say word for word',
+    );
+  });
+
+  it('finds a quote in any text the model was sent: comments, checklist and the team summary’s type', () => {
+    const commented = aiCardRead(f4({ 'f-respond': '' }), O, REPLY, [
+      'Shipped: the switch is called Snap to Grid.',
+    ]).input;
+    expect(aiQuoteMiss(REPLY, { summary: "Turn on 'Snap to Grid'." }, commented)).toBeNull();
+    const ticked = {
+      title: 'x',
+      checklist: [{ text: 'Ship the Snap to Grid switch', done: true }],
+    };
+    expect(
+      aiQuoteMiss(REPLY, { summary: "We did 'Ship the Snap to Grid switch'." }, ticked),
+    ).toBeNull();
+    const summary = aiCardRead(f4(), O, SUMMARY).input;
+    expect(aiQuoteMiss(SUMMARY, { summary: 'A "Feedback" card.' }, summary)).toBeNull();
+    expect(aiQuoteMiss(SUMMARY, { summary: F4_MISQUOTED }, summary)).toBe('Draw as Shape');
+  });
+
+  it('asks nothing of the other steps, nor of a reply with no summary', () => {
+    expect(
+      aiQuoteMiss({ kind: 'ai', task: 'card_type', set: true }, { summary: F4_MISQUOTED }, input),
+    ).toBeNull();
+    expect(aiQuoteMiss(REPLY, { summary: 3 }, input)).toBeNull();
+    expect(
+      aiAnswerMiss(REPLY, { summary: 'Thanks, Drop as Shape is in the Icons panel.' }, input),
+    ).toBeNull();
+  });
+
+  it('catches the real model’s answer cut where it wrote the card’s double quotation mark', () => {
+    expect(aiAnswerMiss(REPLY, { summary: F4_CUT }, input)).toEqual({ cut: true });
+    expect(aiAnswerFailed({ cut: true })).toBe(
+      "The AI's answer stopped short where a quotation mark opened",
+    );
+    expect(aiAnswerFailed({ quote: 'Draw as Shape', cut: true })).toContain('Draw as Shape');
+  });
+
+  it('tells the model to quote names in single quotation marks, never double ones', () => {
+    const system = aiRequest('summarise', input, {}, { reply: true }).messages[0]!.content;
+    expect(system).toContain("in single quotation marks, 'like this'");
+    expect(system).toContain('never use double ones');
+  });
+
+  it('reports both misses, the language’s reason first', () => {
+    const french =
+      "Activez 'Draw as Shape' dans le panneau des icônes pour vous, et c'est fait avec la page.";
+    const miss = aiAnswerMiss(REPLY, { summary: french }, input);
+    expect(miss).toEqual({ language: { got: 'fr', expected: 'en' }, quote: 'Draw as Shape' });
+    expect(aiAnswerFailed(miss!)).toBe(
+      "The AI wrote in French, not in the card's language (English)",
+    );
+  });
+
+  it('tells the model to keep quoted names exact, and asks again with a line that never quotes it', () => {
+    const plain = aiRequest('summarise', input, {}, { reply: true });
+    expect(plain.messages[0]!.content).toContain('exactly as the card writes it, word for word');
+    expect(aiRequest('summarise', input).messages[0]!.content).toContain(
+      'exactly as the card writes it, word for word',
+    );
+    const again = aiRequest('summarise', input, {}, { reply: true, misquoted: true });
+    expect(again.messages[0]!.content).toMatch(
+      /each copied exactly from the card, and quote nothing else\.$/,
+    );
+    expect(again.messages[0]!.content).not.toContain('Draw');
+    expect(again.messages[1]!.content).toBe(plain.messages[1]!.content);
+    const both = aiRequest(
+      'summarise',
+      input,
+      {},
+      { reply: true, again: { got: 'fr', expected: 'en' }, misquoted: true },
+    );
+    expect(both.messages[0]!.content).toMatch(
+      /Write it in English\. Your last answer quoted words/,
+    );
   });
 });
