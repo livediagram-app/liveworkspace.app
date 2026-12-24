@@ -1271,6 +1271,14 @@ describe('changeBoard', () => {
         'mcp',
       ),
     ).toMatchObject({ ok: true, sortBy: ['Severity (In Option Order)'] });
+    // Rows' fields name the fields of the types it takes after the change the same way.
+    for (const types of [['Bug'], 'every type' as const])
+      expect(
+        await changeBoard(a, D, { board: 'Sprint', types, rowFields: ['Severity'] }, 'mcp'),
+      ).toMatchObject({ ok: true });
+    expect(
+      await changeBoard(a, D, { board: 'Sprint', rowFields: ['Severity'] }, 'mcp'),
+    ).toMatchObject({ ok: false, code: 'board_invalid' });
   });
 
   it('adds and removes header widgets by name, a field widget stored by its key', async () => {

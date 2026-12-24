@@ -158,7 +158,13 @@ describe('board layout', () => {
         ctx,
         boardLayout.input.parse({ project: DOC_A, board: 'b1', sections: 'Mood' }),
       ),
-    ).rejects.toMatchObject({ code: 'board_invalid' });
+    ).rejects.toMatchObject({ code: 'board_invalid', status: 400 });
+    await expect(
+      boardLayout.run!(
+        ctx,
+        boardLayout.input.parse({ project: DOC_A, board: 'Roadmap', layout: 'rows' }),
+      ),
+    ).rejects.toMatchObject({ code: 'board_unknown', status: 404 });
   });
 });
 
