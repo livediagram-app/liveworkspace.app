@@ -31,8 +31,9 @@ import {
   type AutomationAi,
   type AutomationAiTask,
 } from './types';
-import { AI_SYSTEM, AI_SYSTEM_REPLY, aiLanguageAgain } from './ai-prompts';
-import { languageMiss, type LanguageMiss } from './ai-language';
+import { AI_QUOTES_AGAIN, AI_SYSTEM, AI_SYSTEM_REPLY, aiLanguageAgain } from './ai-prompts';
+import { aiWrongLanguage, languageMiss, type LanguageMiss } from './ai-language';
+import { AI_CUT_AT_QUOTE, aiMisquoted, cutAtQuote, quoteMiss } from './ai-quotes';
 import { fieldDefOf, fieldName, statusName, typeHasField, type AutomationOutline } from './outline';
 import type { PlannedSegment, RunCarry, Walk } from './plan-walk';
 
@@ -429,10 +430,12 @@ function schemaOf(task: AutomationAiTask, choices: AiChoices): Obj {
 }
 
 /** What else shapes an ask: `reply`, Summarise Card written as a reply to the reporter; `again`, the last answer's
- *  wrong language, said in the instructions when it is asked again. */
+ *  wrong language, and `misquoted`, that it quoted words the card doesn't have, each said in the instructions when it
+ *  is asked again. */
 export interface AiAsk {
   reply?: boolean;
   again?: LanguageMiss;
+  misquoted?: boolean;
 }
 
 // The request for one step: the task's fixed instructions, then the card and its choices as one JSON object.
@@ -443,7 +446,11 @@ export function aiRequest(
   more: AiAsk = {},
 ): AiRequest {
   const base = task === 'summarise' && more.reply ? AI_SYSTEM_REPLY : AI_SYSTEM[task];
-  const system = more.again ? `${base} ${aiLanguageAgain(more.again)}` : base;
+  const system = [
+    base,
+    ...(more.again ? [aiLanguageAgain(more.again)] : []),
+    ...(more.misquoted ? [AI_QUOTES_AGAIN] : []),
+  ].join(' ');
   const lists =
     task === 'card_type'
       ? { types: (choices.types ?? []).slice(0, AI_LIST_MAX) }
@@ -627,3 +634,63 @@ export function aiLanguageMiss(
   if (step.task !== 'summarise' || typeof summary !== 'string') return null;
   return languageMiss(summary, ownText(input));
 }
+
+// ---- The answer's quotes -------------------------------------------------------------------------------------------
+
+// All the text the model was sent, the fields' names with their values, as a quote is looked for in it.
+const sentText = (input: AiCardInput): string =>
+  [
+    input.title,
+    input.type ?? '',
+    input.column ?? '',
+    input.description ?? '',
+    ...(input.checklist ?? []).map((c) => c.text),
+    ...(input.comments ?? []),
+    ...(input.fields ?? []).flatMap((f) => [f.name, f.value]),
+  ].join('\n');
+
+/** The first words a Summarise Card answer quotes that the card it was sent doesn't have word for word (spec "Quoted
+ *  words are checked"), or null: the other steps, a reply with no summary (aiOutcome refuses it), every quote there. */
+export function aiQuoteMiss(step: AutomationAi, reply: Obj, input: AiCardInput): string | null {
+  const summary = reply['summary'];
+  if (step.task !== 'summarise' || typeof summary !== 'string') return null;
+  return quoteMiss(summary, sentText(input));
+}
+
+/** Whether a Summarise Card answer stopped where a quotation mark opened (spec "Quoted words are checked"). */
+export function aiCutAtQuote(step: AutomationAi, reply: Obj): boolean {
+  const summary = reply['summary'];
+  return step.task === 'summarise' && typeof summary === 'string' && cutAtQuote(summary);
+}
+
+/** What a Summarise Card answer missed: its language, a quote, or an answer cut at a quotation mark. */
+export interface AnswerMiss {
+  language?: LanguageMiss;
+  quote?: string;
+  cut?: true;
+}
+
+/** The checks on an answer (its language, its quotes, its end), or null when it passes them all. */
+export function aiAnswerMiss(
+  step: AutomationAi,
+  reply: Obj,
+  input: AiCardInput,
+): AnswerMiss | null {
+  const language = aiLanguageMiss(step, reply, input);
+  const quote = aiQuoteMiss(step, reply, input);
+  const cut = aiCutAtQuote(step, reply);
+  if (!language && quote === null && !cut) return null;
+  return {
+    ...(language ? { language } : {}),
+    ...(quote !== null ? { quote } : {}),
+    ...(cut ? { cut } : {}),
+  };
+}
+
+/** The step's failure after a second miss: the language's reason first, then a misquote, then a cut answer. */
+export const aiAnswerFailed = (miss: AnswerMiss): string =>
+  miss.language
+    ? aiWrongLanguage(miss.language)
+    : miss.quote !== undefined
+      ? aiMisquoted(miss.quote)
+      : AI_CUT_AT_QUOTE;
