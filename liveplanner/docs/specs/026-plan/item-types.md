@@ -1560,6 +1560,11 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
     part of a size that draws it; the person chooses where.
     A type's Display is, per size, which fields sit in which slot (`display: { detailed: { head: ['key'], foot: ['due']
 } }`); a field in no slot is not shown.
+  - **A long type name** never pushes anything off the card: in the Header and Header End row, the Number and every
+    other bit show whole, and the **Type** chip alone gives way, its glyph kept and its name cut with an ellipsis
+    ("Customer Feedback Inv…" beside "T-1"), at every width, a phone's included. The whole name stays the chip's text
+    (a screen reader reads it in full) and shows in the chip's tooltip on hover while it is cut (no tooltip while it
+    shows whole). The Display's example card does the same inside its Header part.
 - **Defaults**, for a size a type has not set:
 
   | Type                                        | Minimal    | Detailed                                                                                          |
