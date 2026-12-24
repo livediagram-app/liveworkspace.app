@@ -1,18 +1,28 @@
 'use client';
 
-// A Plan board's settings (docs/specs/026-plan/plan-board.md "The board set-up"), in six sections: in its element
+// A Plan board's settings (docs/specs/026-plan/plan-board.md "The board set-up"; board-layouts.md for Rows' own), in sections: in its element
 // menu (which its own cog opens) a flyout row each, and in Configure Board (a Board tab's corner tool, a slot board's cog) a Fine-Tune tile each: **Columns**, **Swimlanes** (built in or by a field, in one grid), **Sort Cards** (up to two fields), **Supported Cards** (the card types it shows and takes, and Add Card Type) and **Card Layout**
 // (the card size; what a card shows is its type's Display). A column's own settings sit on the column, behind its
 // cog. Each change is one element edit, through PlanContext.
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { ShapeElement } from '@liveplanner/project';
-import { boardAddTypes, normaliseBoardSetup, type PlanBoardSetup } from '@liveplanner/items';
+import {
+  boardAddTypes,
+  boardLayoutOf,
+  normaliseBoardSetup,
+  type BoardLayout,
+  type PlanBoardSetup,
+} from '@liveplanner/items';
 import { Button, ChevronDownIcon, PlanCardsIcon, PlusIcon, lucideGlyph } from '@liveplanner/ui';
 import {
   lucideArrowUpDown,
   lucideClipboardList,
   lucideColumns3,
+  lucideCircleCheck,
   lucideLayoutGrid,
+  lucideListTree,
+  lucideListOrdered,
+  lucidePanelsTopLeft,
   lucideRows2,
 } from '@liveworkspace/icons/lucide';
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
@@ -24,7 +34,6 @@ import { usePlan } from '@/components/plan/PlanContext';
 import { BoardColumnsSection } from '@/components/plan/BoardColumnsSection';
 import { CardSizeOptions, MenuGroup, SwimlaneOptions, CardTypeOptions } from './plan-menu-parts';
 import { BoardSortOptions } from './BoardSortOptions';
-import { trackSetup } from '@/components/plan/track-board-setup';
 import { usePlanTabKind } from '@/hooks/plan/plan-cover-store';
 import { mayCreateCardType } from '@/components/plan/may-create-card-type';
 import {
@@ -32,19 +41,15 @@ import {
   useConfigureSections,
 } from '@/components/plan/configure/configure-parts';
 import { boardSectionSummary } from '@/components/plan/configure/board-summary';
+import { BoardLayoutOptions } from '@/components/plan/configure/BoardLayoutPicker';
+import {
+  PlanRowFieldsSettings,
+  PlanRowSectionsSettings,
+  PlanTickCirclesSettings,
+} from './PlanRowsSettings';
+import { useBoard } from './use-board-setup';
 
 type FlyoutProps = Omit<ComponentProps<typeof MenuFlyoutSection>, 'title' | 'icon' | 'children'>;
-
-function useBoard(element: ShapeElement) {
-  const plan = usePlan();
-  const setup = normaliseBoardSetup(element.planBoard);
-  if (!plan || !setup || !plan.canEdit) return null;
-  const set = (next: PlanBoardSetup, part: string) => {
-    plan.updateBoard(element.id, next);
-    trackSetup(part);
-  };
-  return { setup, set };
-}
 
 // The Swimlanes section: built in, then any field the project's types offer (docs/specs/026-plan/plan-board.md
 // "Swimlanes by a field"), in one grid: a board has one grouping.
@@ -174,11 +179,30 @@ const SortIcon = lucideGlyph(lucideArrowUpDown, 16);
 const ColumnsIcon = lucideGlyph(lucideColumns3, 16);
 const LayoutIcon = lucideGlyph(lucideLayoutGrid, 16);
 const FormIcon = lucideGlyph(lucideClipboardList, 16);
+const SectionsIcon = lucideGlyph(lucideListTree, 16);
+const FieldsIcon = lucideGlyph(lucideListOrdered, 16);
+const TickIcon = lucideGlyph(lucideCircleCheck, 16);
+const BoardLayoutIcon = lucideGlyph(lucidePanelsTopLeft, 16);
 
 // The four sections, in order, for the element menu and the cog alike. `shows` leaves one out where it has nothing
 // (Supported Cards on an Archive board).
 export type PlanBoardSectionId =
-  'columns' | 'swimlanes' | 'sort-cards' | 'supported-cards' | 'card-layout';
+  | 'row-sections'
+  | 'columns'
+  | 'row-fields'
+  | 'tick-circles'
+  | 'swimlanes'
+  | 'sort-cards'
+  | 'supported-cards'
+  | 'card-layout';
+
+const BOTH: readonly BoardLayout[] = ['columns', 'rows'];
+const COLUMNS: readonly BoardLayout[] = ['columns'];
+const ROWS: readonly BoardLayout[] = ['rows'];
+
+// The sections the board's layout uses (docs/specs/026-plan/board-layouts.md "Configure Board"), in order.
+export const boardSectionsFor = (setup: PlanBoardSetup) =>
+  PLAN_BOARD_SECTIONS.filter((x) => x.layouts.includes(boardLayoutOf(setup)) && x.shows(setup));
 
 export const PLAN_BOARD_SECTIONS: readonly {
   id: PlanBoardSectionId;
@@ -190,7 +214,17 @@ export const PLAN_BOARD_SECTIONS: readonly {
     onClose?: (() => void) | undefined;
   }) => ReactNode;
   shows: (setup: PlanBoardSetup) => boolean;
+  // The layouts it applies to: Swimlanes and Card Layout are Columns' own; Sections, Fields and Tick Circles Rows'.
+  layouts: readonly BoardLayout[];
 }[] = [
+  {
+    id: 'row-sections',
+    title: 'Sections',
+    icon: <SectionsIcon />,
+    Body: PlanRowSectionsSettings,
+    shows: (setup) => !setup.archive,
+    layouts: ROWS,
+  },
   {
     id: 'columns',
     title: 'Columns',
@@ -198,6 +232,23 @@ export const PLAN_BOARD_SECTIONS: readonly {
     Body: BoardColumnsSection,
     // Not on an All Cards or Archive board, which have no columns of their own, nor one not set up yet (Setup Board).
     shows: (setup) => !setup.allCards && !setup.archive && setup.columns.length > 0,
+    layouts: BOTH,
+  },
+  {
+    id: 'row-fields',
+    title: 'Fields',
+    icon: <FieldsIcon />,
+    Body: PlanRowFieldsSettings,
+    shows: () => true,
+    layouts: ROWS,
+  },
+  {
+    id: 'tick-circles',
+    title: 'Tick Circles',
+    icon: <TickIcon />,
+    Body: PlanTickCirclesSettings,
+    shows: () => true,
+    layouts: ROWS,
   },
   {
     id: 'swimlanes',
@@ -205,6 +256,7 @@ export const PLAN_BOARD_SECTIONS: readonly {
     icon: <RowsIcon />,
     Body: PlanSwimlaneSettings,
     shows: () => true,
+    layouts: COLUMNS,
   },
   {
     id: 'sort-cards',
@@ -212,6 +264,7 @@ export const PLAN_BOARD_SECTIONS: readonly {
     icon: <SortIcon />,
     Body: PlanSortCardsSettings,
     shows: () => true,
+    layouts: BOTH,
   },
   {
     id: 'supported-cards',
@@ -219,6 +272,7 @@ export const PLAN_BOARD_SECTIONS: readonly {
     icon: <PlanCardsIcon size={16} />,
     Body: PlanSupportedCardsSettings,
     shows: (setup) => !setup.archive,
+    layouts: BOTH,
   },
   {
     id: 'card-layout',
@@ -226,6 +280,7 @@ export const PLAN_BOARD_SECTIONS: readonly {
     icon: <LayoutIcon />,
     Body: PlanCardLayoutSettings,
     shows: () => true,
+    layouts: COLUMNS,
   },
 ];
 
@@ -248,22 +303,20 @@ export function PlanBoardSectionsPanel({
   const types = usePlan()?.types ?? [];
   return (
     <>
-      {PLAN_BOARD_SECTIONS.filter((x) => !setup || x.shows(setup)).map(
-        ({ id, title, icon, Body }) => (
-          <BoardSettingsSection
-            key={id}
-            title={title}
-            icon={icon}
-            open={open === id}
-            onToggle={() => setOpen(open === id ? null : id)}
-            summary={setup ? boardSectionSummary(id, setup, types) : undefined}
-            // Columns lists each column with its controls, so it takes more room.
-            width={id === 'columns' ? 380 : undefined}
-          >
-            <Body element={element} open={open === id} onClose={onClose} />
-          </BoardSettingsSection>
-        ),
-      )}
+      {(setup ? boardSectionsFor(setup) : PLAN_BOARD_SECTIONS).map(({ id, title, icon, Body }) => (
+        <BoardSettingsSection
+          key={id}
+          title={title}
+          icon={icon}
+          open={open === id}
+          onToggle={() => setOpen(open === id ? null : id)}
+          summary={setup ? boardSectionSummary(id, setup, types) : undefined}
+          // Columns lists each column with its controls, so it takes more room.
+          width={id === 'columns' ? 380 : undefined}
+        >
+          <Body element={element} open={open === id} onClose={onClose} />
+        </BoardSettingsSection>
+      ))}
       {more?.((id) => ({ open: open === id, onToggle: () => setOpen(open === id ? null : id) }))}
     </>
   );
@@ -297,19 +350,29 @@ export function PlanBoardMenuSections({
   return (
     <>
       <MenuGroupSeparator />
-      {PLAN_BOARD_SECTIONS.filter((x) => x.shows(board.setup)).map(
-        ({ id, title, icon, Body }, i) => {
-          const props = flyoutProps(`plan-board-${id}`);
-          return (
-            // One surface of settings each, so a flyout row the menu keeps, never promoted inline.
-            <MenuFlyoutSection key={id} title={title} icon={icon} panel {...props} flush={i === 0}>
-              <div className="flex flex-col py-1">
-                <Body element={element} open={props.open ?? true} onClose={onClose} />
-              </div>
-            </MenuFlyoutSection>
-          );
-        },
-      )}
+      {/* Layout first (board-layouts.md "Configure Board"), then the parts that layout uses. */}
+      <MenuFlyoutSection
+        title="Layout"
+        icon={<BoardLayoutIcon />}
+        panel
+        {...flyoutProps('plan-board-layout')}
+        flush
+      >
+        <div className="flex flex-col py-1">
+          <BoardLayoutOptions element={element} />
+        </div>
+      </MenuFlyoutSection>
+      {boardSectionsFor(board.setup).map(({ id, title, icon, Body }) => {
+        const props = flyoutProps(`plan-board-${id}`);
+        return (
+          // One surface of settings each, so a flyout row the menu keeps, never promoted inline.
+          <MenuFlyoutSection key={id} title={title} icon={icon} panel {...props}>
+            <div className="flex flex-col py-1">
+              <Body element={element} open={props.open ?? true} onClose={onClose} />
+            </div>
+          </MenuFlyoutSection>
+        );
+      })}
       {offersForm ? (
         <>
           <MenuGroupSeparator />

@@ -107,6 +107,28 @@ describe('BoardConfigureDialog', () => {
     expect(screen.getByText('Suggested for This Board')).toBeTruthy();
   });
 
+  it('offers Layout first, and on Rows only the parts Rows uses, with no presets', () => {
+    const { updateBoard } = show();
+    expect(screen.getByText('Pick how it looks, then fine-tune any part.')).toBeTruthy();
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(headings.slice(0, 3)).toEqual([
+      'Layout',
+      'Suggested for This Board',
+      'Fine-Tune Columns',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /^Rows/ }));
+    expect(updateBoard).toHaveBeenCalledWith('b', expect.objectContaining({ layout: 'rows' }));
+    expect(track).toHaveBeenCalledWith('Layout');
+    cleanup();
+    show({ ...setup, layout: 'rows' });
+    expect(screen.queryByText('Suggested for This Board')).toBeNull();
+    expect(screen.getByText('Fine-Tune Rows')).toBeTruthy();
+    expect(screen.getByText('By column')).toBeTruthy();
+    expect(screen.getByText('On, moves to Done')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Swimlanes/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Card Layout/ })).toBeNull();
+  });
+
   it('names partial type support and an unsorted board', () => {
     const other = { ...task, id: 'bug', label: 'Bug' };
     show({ ...setup, addTypes: ['task'] }, { types: [task, other] });

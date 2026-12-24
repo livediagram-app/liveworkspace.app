@@ -15,7 +15,7 @@ import { usePlan } from '@/components/plan/PlanContext';
 import { usePlanTabKind } from '@/hooks/plan/plan-cover-store';
 import { PlanBoardSectionsPanel } from '@/components/palette/PlanBoardMenuSection';
 import { boardConfigureHeroArt } from './BoardConfigureHeroArt';
-import { useBoardPresetCards } from './board-preset-cards';
+import { useBoardConfigureProps } from './board-configure-props';
 import { ConfigureDialog } from './ConfigureDialog';
 
 const FormIcon = lucideGlyph(lucideClipboardList, 16);
@@ -29,7 +29,7 @@ export function BoardConfigureDialog({
 }) {
   const plan = usePlan();
   const onBoardTab = usePlanTabKind() === 'board';
-  const presets = useBoardPresetCards(element);
+  const configure = useBoardConfigureProps(element);
   const setup = normaliseBoardSetup(element.planBoard);
   if (!setup || !plan?.canEdit) return null;
   // New Form (docs/specs/030-forms/forms.md "Starting a form"): a form whose responses come to this board.
@@ -43,7 +43,7 @@ export function BoardConfigureDialog({
   return (
     <ConfigureDialog
       kind="Board"
-      subtitle="Start from a preset, then fine-tune any part."
+      {...configure}
       anchorSelector='[data-tour-id="configure-board"]'
       // The dialog hero header (dialog-hero-header.md): the board's columns and swimlanes, one column mid-drag.
       hero={boardConfigureHeroArt}
@@ -67,7 +67,6 @@ export function BoardConfigureDialog({
           </Button>
         ) : undefined
       }
-      presets={presets}
     >
       <PlanBoardSectionsPanel element={element} onClose={onClose} />
     </ConfigureDialog>

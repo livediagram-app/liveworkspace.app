@@ -8,7 +8,7 @@ import { PlanBoardSectionsPanel } from '@/components/palette/PlanBoardMenuSectio
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { track } from '@/lib/telemetry';
 import { boardConfigureHeroArt } from './configure/BoardConfigureHeroArt';
-import { useBoardPresetCards } from './configure/board-preset-cards';
+import { useBoardConfigureProps } from './configure/board-configure-props';
 import { ConfigureDialog } from './configure/ConfigureDialog';
 import { SettingsCog } from './SettingsCog';
 import type { SlotSettingsValue } from './dashboard/slot-menu';
@@ -43,14 +43,13 @@ function SlotBoardConfigure({
   slot: SlotSettingsValue;
   onClose: () => void;
 }) {
-  const presets = useBoardPresetCards(element);
+  const configure = useBoardConfigureProps(element);
   return (
     <ConfigureDialog
       kind="Board"
-      subtitle="Start from a preset, then fine-tune any part."
+      {...configure}
       hero={boardConfigureHeroArt}
       help={<HelpArticleLink article="planConfigureBoard" variant="header" />}
-      presets={presets}
       onClose={onClose}
     >
       <PlanBoardSectionsPanel

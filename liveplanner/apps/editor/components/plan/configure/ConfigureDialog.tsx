@@ -28,6 +28,7 @@ export function ConfigureDialog({
   headerEnd,
   presets,
   before,
+  fineTuneTitle = 'Fine-Tune',
   inline = false,
   onClose,
   children,
@@ -45,6 +46,8 @@ export function ConfigureDialog({
   presets?: readonly ReactNode[] | undefined;
   // Above the groups (a utility's Style row); a Dashboard slot's toolbar comes first on its own.
   before?: ReactNode;
+  // The Fine-Tune group's heading: a board's names its layout ("Fine-Tune Rows"; board-layouts.md).
+  fineTuneTitle?: string;
   // One section, its controls shown in place (Configure Slot), not as a tile.
   inline?: boolean;
   onClose: () => void;
@@ -85,7 +88,7 @@ export function ConfigureDialog({
           {inline ? (
             <div className="flex flex-col">{children}</div>
           ) : (
-            <ConfigureGroup title="Fine-Tune">
+            <ConfigureGroup title={fineTuneTitle}>
               <div className={CONFIGURE_GRID}>{children}</div>
             </ConfigureGroup>
           )}

@@ -13,10 +13,11 @@ import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/
 /** Three tiles a row, two at medium widths, one on a phone. */
 export const CONFIGURE_GRID = 'grid grid-cols-3 gap-2 max-md:grid-cols-2 max-sm:grid-cols-1';
 
-const TILE_REST =
+export const TILE_REST =
   'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-slate-600 dark:hover:bg-slate-800/80';
-const TILE_ON = 'border-brand-400 bg-brand-50/60 dark:border-brand-500/70 dark:bg-brand-500/10';
-const TILE =
+export const TILE_ON =
+  'border-brand-400 bg-brand-50/60 dark:border-brand-500/70 dark:bg-brand-500/10';
+export const TILE =
   'group relative flex cursor-pointer rounded-lg border text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
 
 /** A group of the panel's home under its small heading ("Suggested for This Sheet", "Fine-Tune"). */
