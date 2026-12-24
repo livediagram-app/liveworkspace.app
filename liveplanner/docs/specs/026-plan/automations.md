@@ -846,7 +846,8 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
     card, to email them (a Send Email to [the card's Email field](#an-email-field-of-the-card) with
     `{{card.field.Summary}}`): it speaks to them as "you", says plainly what was done or changed for them (only what the card shows was done: with nothing done yet, that it reached the team, promising nothing), and never
     mentions the card, its type, its column, its fields, the planner or what is left for the team; it may open with a
-    short thanks, and has no greeting by name and no sign-off (the email's own words frame it). The model is not sent
+    short thanks, and has no greeting by name and no sign-off (the email's own words frame it). A name it puts in
+    quotation marks, such as a button's, is the card's word for word ([Quoted words are checked](#quoted-words-are-checked)). The model is not sent
     the card's type or column for a reply, so it can't name them. The rule's step reads `{"as": "reply"}`; a summary
     leaves it out (`"as": "summary"` is read as no option). Test on a Card says "Would write a reply to the reporter
     into Summary", the Audit Trail "Wrote a reply to the reporter into Summary" (or "in a comment"), the step's chip
@@ -894,7 +895,9 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
   - a reply that is not the JSON asked for: "The AI's reply couldn't be read"; one that breaks a constraint, its own
     reason (above);
   - a summary or reply in the wrong language, asked again once and wrong again: "The AI wrote in French, not in the
-    card's language (English)" ([The language is checked](#the-language-is-checked)).
+    card's language (English)" ([The language is checked](#the-language-is-checked));
+  - a summary or reply that quotes words the card doesn't have, asked again once and wrong again: 'The AI quoted
+    "Draw as Shape", which the card doesn't say word for word' ([Quoted words are checked](#quoted-words-are-checked)).
 - **Test on a Card** calls nothing and costs nothing: its line says what the step would do, "Would summarise the card
   into a comment", "Would suggest a card type from Bug, Task or Story and set it", "Would set priority and add labels
   from billing, urgent and 3 more". It can't know the answer, so a step that writes the card (Summarise Card into a
@@ -924,6 +927,35 @@ Tracker 2007). So a summary's language, and a reply's, is checked in code before
   step fails. A second mismatch **fails the step**: "The AI wrote in French, not in the card's language (English)".
   Like any failed AI step, the run stops there: no later card step is written and **no later email or message is
   sent**.
+
+### Quoted words are checked
+
+Steps in a reply are only useful when their names are exact: on 2026-12-24 a reply emailed to a real user (Work
+Tracker 2008, card F-4 of the Feedback plan) said "By turning on 'Draw as Shape' in the Icons panel" where the card's
+Respond field said Turn on "Drop as Shape", so they were told to look for a switch that doesn't exist. So a summary's
+quoted words, and a reply's, are checked in code before it is written, alongside its language.
+
+- **What a quote is**: words between a pair of quotation marks, straight or curly, single or double (`'` `"` `‘` `’`
+  `“` `”`, and `‚` `„` `«` `»` `‹` `›`), all treated alike: any single mark closes a single quote and any double mark
+  a double one, whichever way it curls. A mark opens a quote only when what comes before it is not a letter or digit
+  and what comes after it is not a space, and closes one only when what comes before it is not a space and what
+  comes after it is not a letter or digit (a guillemet may have a space inside it). So an apostrophe inside or at
+  the end of a word (don't, it's, l'export, the reporter's, the reporters' notes) never opens a quote, and 5" is not
+  one. A quote still open at the end of a line, or never closed, is not checked. Single and double quotes are read
+  apart, so 'X' inside "… 'X' …" is a quote of its own.
+- **What is checked**: each quote's words must be in the text the model was sent (the card's title, description,
+  checklist, comments and fields, as it was sent them) word for word: the same words in the same order, starting and
+  ending on a word's edge. Case, runs of spaces, the quotation marks themselves (so "Drop as Shape" matches 'Drop as
+  Shape' and «Drop as Shape») and a full stop, comma, colon, semicolon, question or exclamation mark at the quote's
+  end are not compared. A quote of no letters or digits is skipped. Words the answer writes without quotation marks
+  are not checked: changing them still gets past, and the prompt asks the model to keep names exact either way.
+- **A mismatch is asked again**, in the same one retry as the language's: a step is asked **at most twice**. The
+  second call's instructions gain a line for each check the first answer missed (for quotes: that it quoted words the
+  notes don't have, and to quote only words copied exactly, or to leave the quotation marks out). The answer's own
+  words never go into the instructions. The second answer is checked again for both, and a miss of either **fails
+  the step**, the language's reason first: 'The AI quoted "Draw as Shape", which the card doesn't say word for word'
+  (the quote cut to 60 characters). The second call counts as the language's does; with no room in the day there is
+  none and the step fails. Like any failed AI step, the run stops there and **no later email or message is sent**.
 
 ### The daily cap
 
@@ -998,7 +1030,7 @@ card at every cap with 50 card types, 50 labels and five filled text fields, and
 
 - **Longer fields** (Work Tracker 2007): Summarise Card's fields went from 400 characters each to 4,000 each and
   8,000 in all, which raised its worst card from about 14,400 characters (41 Neurons) to 20,421 (54.6), a third
-  more; a typical card, whose fields are short, costs the same. A language retry is a second call of the same size,
+  more; a typical card, whose fields are short, costs the same. A language or quote retry (at most one a step) is a second call of the same size,
   and counts toward the day's 100 like any call, so a plan's day costs no more than 100 calls.
 - **One plan at its cap**: 100 steps of the dearest kind, about **5,540 Neurons a day**, about half the free
   allowance; all paid, $0.061 a day.
