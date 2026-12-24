@@ -398,8 +398,10 @@ copy-card-link.ts        Copy Card Link: copyCardLink(link, notify) writes the c
 ../palette/PlanBoardMenuSection.tsx  the board menu's five flyout rows and the slot cog panel (a board maximised from a slot): PLAN_BOARD_SECTIONS (Board Setup, Columns,
                          Swimlanes, Supported Cards, Card Layout; Columns `shows` only with columns and not All
                          Cards / Archive), each Body given `open` so it can defer work while shut
-ItemPanel.tsx            item panel: Dialog size 3xl (60rem), header (type, key, phone: ItemStatusPill, ItemPanelMenu ⋯ of Duplicate / Archive / Delete, Copy Card Link,
-                         ItemMaximiseButton (desktop only), Help (planCards) and close in one HeaderCloseWell), main column
+ItemPanel.tsx            item panel: Dialog size 3xl (60rem), header (type, key, phone: ItemStatusPill, Ask AI (desktop; a phone's is the menu's
+                         first row), ItemMaximiseButton (desktop only), then one HeaderCloseWell of Help (planCards), the
+                         ItemPanelMenu ⋯ (`menu`, `inPill`) of Duplicate / Archive / Delete, Copy Card Link, and the close;
+                         a phone's type pill is its glyph and chevron, Flagged its flag, gap-1.5), main column
                          (title, tabs from tabsOf then Linked Cards and Activity (panelTabs), the tab's fields),
                          Details aside (w-80: detailFieldsOf rows,
                          then made/changed); phone: one column, a Details tab first, sheet 85dvh. Maximised

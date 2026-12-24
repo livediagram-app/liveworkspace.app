@@ -61,14 +61,15 @@ function panel(maximised: boolean, onMaximise?: (on: boolean) => void) {
 }
 
 describe('Maximise Card', () => {
-  it('sits between the ⋯ menu and Close, and maximises when pressed (a Viewer too)', () => {
+  it('sits just before the Help, ⋯ and close pill, and maximises when pressed (a Viewer too)', () => {
     const onMaximise = vi.fn();
     panel(false, onMaximise);
     const button = screen.getByRole('button', { name: 'Maximise Card' });
     expect(button.getAttribute('aria-pressed')).toBe('false');
     const order = [
-      screen.getByRole('button', { name: 'More for T-4' }),
       button,
+      screen.getByRole('link', { name: /Learn about/ }),
+      screen.getByRole('button', { name: 'More for T-4' }),
       screen.getByRole('button', { name: 'Close' }),
     ];
     for (let i = 1; i < order.length; i++)

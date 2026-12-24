@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { DialogCloseButton } from './DialogCloseButton';
 import { useDialogInline } from './dialog-slot';
 import {
@@ -16,12 +16,19 @@ import {
 // plain close (allowed only where the guard lists why). `tone="dark"` is the same pill over a picture or a video (the
 // image viewer's bar): a white well, white halves and hairline, Help taking the tone from the pill. `size="compact"` is
 // a compact panel header's Help alone (close-button.md "In a compact panel header"): no well, Help its 20 px `?`.
+// `menu` is the header's ⋯ menu (close-button.md "The ⋯ menu, inside the pill"), its trigger a HeaderMenuButton: the
+// pill's middle part, between Help and the close, a hairline either side. Left out, the pill is exactly as before.
 
 type HeaderCloseWellProps = HeaderCloseWellBase &
   (
-    | { size?: 'default'; onClose?: () => void }
+    | {
+        size?: 'default';
+        onClose?: () => void;
+        /** The header's ⋯ menu (its trigger a HeaderMenuButton), between Help and the close. */
+        menu?: ReactNode;
+      }
     /** A compact panel header's Help alone: a compact header has no close. */
-    | { size: 'compact'; onClose?: never }
+    | { size: 'compact'; onClose?: never; menu?: never }
   );
 
 type HeaderCloseWellBase = {
@@ -44,16 +51,66 @@ const TONES = {
   dark: { well: 'bg-white/10', hairline: 'bg-white/25', close: 'grouped-dark', alone: 'dark' },
 } as const;
 
-export function HeaderCloseWell({
-  help,
-  onClose,
-  closeLabel,
-  tone = 'light',
-  size = 'default',
-}: HeaderCloseWellProps) {
-  // Inside Tools neither shows: Tools' band backs out of the dialog, and Tools' own header carries Help.
-  if (useDialogInline()) return null;
+// A hairline beside the ⋯: hidden while the part before it or after it is hovered or pressed, or is an open menu's
+// trigger, so the lit part reads whole and the hairline beyond it stays.
+const PART_HAIRLINE =
+  'transition-opacity duration-micro motion-reduce:transition-none [:hover+&]:opacity-0 [:active+&]:opacity-0 [:has([aria-expanded=true])+&]:opacity-0 [&:has(+:hover)]:opacity-0 [&:has(+:active)]:opacity-0 [&:has(+*_[aria-expanded=true])]:opacity-0';
+
+export function HeaderCloseWell(props: HeaderCloseWellProps) {
+  const { help, onClose, closeLabel, tone = 'light', size = 'default' } = props;
+  const menu = props.size === 'compact' ? undefined : props.menu;
+  // Inside Tools neither shows: Tools' band backs out of the dialog, and Tools' own header carries Help. A ⋯ menu
+  // stays, as the dialog's other controls do, in a circle of its own.
+  if (useDialogInline())
+    return menu ? (
+      <div data-header-close-well="" className="flex shrink-0 [&_[data-header-menu]]:rounded-full">
+        {menu}
+      </div>
+    ) : null;
   const t = TONES[tone];
+  if (menu && size === 'default') {
+    const parts = [
+      help ? { key: 'help', node: help } : null,
+      { key: 'menu', node: menu },
+      onClose
+        ? {
+            key: 'close',
+            node: <DialogCloseButton onClick={onClose} label={closeLabel} tone={t.close} />,
+          }
+        : null,
+    ].filter((p) => p !== null);
+    // The ⋯ rounds the end of the pill it holds: the left with no Help, the right with no close.
+    const pillClass = [
+      WELL,
+      t.well,
+      help ? '' : '[&_[data-header-menu]]:rounded-l-full',
+      onClose ? '' : '[&_[data-header-menu]]:rounded-r-full',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return (
+      <HeaderWellToneContext.Provider value={tone}>
+        <div
+          data-header-close-well=""
+          data-tone={tone}
+          data-parts={parts.length}
+          className={pillClass}
+        >
+          {parts.map((p, i) => (
+            // Fragments, so each hairline is the parts' sibling and reads which of them is lit.
+            <Fragment key={p.key}>
+              {i > 0 ? (
+                <span aria-hidden className={`h-5 w-px shrink-0 ${t.hairline} ${PART_HAIRLINE}`} />
+              ) : null}
+              <span data-header-well-part={p.key} className="flex shrink-0">
+                {p.node}
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      </HeaderWellToneContext.Provider>
+    );
+  }
   if (size === 'compact')
     return help ? (
       <HeaderWellToneContext.Provider value={tone}>
