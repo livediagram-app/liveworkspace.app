@@ -33,9 +33,14 @@ exceeded timeout`, `internal error while starting up D1 DB storage`, `D1 DB rese
    else `'durable-object'` when the error carries `retryable === true` or `overloaded === true`; else null.
 2. An outage: `console.error('[<outage>] unavailable route=<route>', err)`, then `503 { error: 'storage_unavailable' }`
    with `Retry-After: 5`. No crash is reported.
-3. Anything else: `console.error('api error route=<route>', err)`, `reportCrash()` (a throw there logs
+3. Else `isMediaUnavailable(err)` (`@liveworkspace/media/unavailable`: a `MediaUnavailableError` from the media
+   client's `get` or `bytes`): `console.error('[images] media service unavailable route=<route> status=<status |
+unreached>', err)`, then `503 { error: 'images_unavailable' }` with `Retry-After: 5`. No crash is reported. It is
+   not a `StorageOutage`, so `storageOutageOf` (which accounts, Drive and status read to spot their own D1 failing)
+   never names it.
+4. Anything else: `console.error('api error route=<route>', err)`, `reportCrash()` (a throw there logs
    `[telemetry] crash report failed` and is swallowed), then `500 { error: 'internal_error' }`.
-4. With `answer.page` (given only for a browser page load: the accounts Worker's sign-in routes), a
+5. With `answer.page` (given only for a browser page load: the accounts Worker's sign-in routes), a
    `failureReference()` (`XXXX-XXXX`, from Crockford base32 by `crypto.getRandomValues`) is appended to either log
    line as ` ref=<code>`, and the answer is `page({ status: 503 | 500, reference })` instead of the JSON. A throw from
    `page` logs `[request-failure] error page failed` and answers the JSON.
@@ -492,6 +497,7 @@ drives it with fake timers.
 | A malformed `Set-Cookie` name on a flow route   | dropped                                               |
 | A storage-owning Worker's D1 down               | `503 storage_unavailable`, `Retry-After: 5`           |
 | A Durable Object marked retryable or overloaded | `503 storage_unavailable`, `Retry-After: 5`           |
+| An app's api reading the media service, down    | `503 images_unavailable`, `Retry-After: 5`            |
 | Anything else a request throws                  | `500 internal_error`; the body never echoes the error |
 
 ## The shared element model (`packages/element-model`)

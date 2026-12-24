@@ -154,6 +154,16 @@ sample }` (a 5xx keeps its own status rather than 502), the status it came with,
 shows its fixed copy and an agent hears that the image store did not take the picture, not that the picture was wrong
 (Work Tracker 1632).
 
+**A read the service fails.** The two reads an app's api makes on a request's path, a picture's record (`get`) and
+its bytes (`bytes`), answer the picture or null (a `404`). When the service fails instead (a 5xx, an answer that is
+not its own, `401` for the app's key) or cannot be reached at all (both the binding and `MEDIA_URL` rejected), they
+throw `MediaUnavailableError` (`@liveworkspace/media/unavailable`) with the status, or null for unreached. Every app's
+request guard answers it `503 images_unavailable` with `Retry-After: 5`, never a crash
+([architecture.md](../002-architecture/architecture.md#when-a-request-fails)), as the routes answer the service
+failing an upload. Any other answer (a `400` or `403` to a well-formed read) is a bug in the app and still throws a
+plain error, counted as a crash. Liveplanner's picture read once counted every such failure as a crash with no
+caller's report beside it: 16 `Internal.Get.Images` on 20 December 2026 (Work Tracker 2010).
+
 | Route                                 | What it does                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `GET /images?owner=`                  | The owner's pictures from every app, newest first: `{ images: MediaImage[] }`       |
