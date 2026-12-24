@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ITEM_TYPES,
@@ -7,6 +8,7 @@ import {
   localInputValue,
   type CustomFieldDef,
   type Item,
+  type ItemFieldValue,
   type ItemTypeDef,
 } from '@liveplanner/items';
 import type { PublicQuestion } from '@liveplanner/forms';
@@ -158,6 +160,68 @@ describe('a Date Range in the card panel', () => {
     fireEvent.click(clears[0]!, { detail: 0 });
     expect(onSave).toHaveBeenCalledExactlyOnceWith(undefined);
     expect(document.activeElement).toBe(document.getElementById('f'));
+  });
+
+  // A range whose saves land, as the card panel's do.
+  function Range({ field }: { field: CustomFieldDef }) {
+    const [value, setValue] = useState<ItemFieldValue | undefined>(undefined);
+    return (
+      <CustomFieldEditor
+        id="f"
+        field={field}
+        value={value}
+        disabled={false}
+        onSave={(v) => setValue(v)}
+      />
+    );
+  }
+
+  it.each([
+    { field: TRIP, type: 'date', from: '2026-12-20', to: '2026-12-24' },
+    { field: SLOT, type: 'datetime-local', from: '2026-12-20T09:00', to: '2026-12-24T17:00' },
+  ])(
+    'empties both boxes of a $field.label range on Clear, focus back in From',
+    ({ field, type, from, to }) => {
+      render(<Range field={field} />);
+      const [a, b] = box(`input[type=${type}]`);
+      fireEvent.change(a!, { target: { value: from } });
+      fireEvent.change(b!, { target: { value: to } });
+      a!.focus();
+      expect(a!.value).toBe(from);
+      fireEvent.click(screen.getByRole('button', { name: `Clear ${field.label}` }), { detail: 0 });
+      expect(a!.value).toBe('');
+      expect(b!.value).toBe('');
+      expect(document.activeElement).toBe(a);
+    },
+  );
+
+  it('empties From once a clear that lands later arrives, focus in it all along', () => {
+    const onSave = vi.fn();
+    const value = ['2026-12-20', '2026-12-24'];
+    const { rerender } = render(
+      <CustomFieldEditor id="f" field={TRIP} value={value} disabled={false} onSave={onSave} />,
+    );
+    const [a, b] = box('input[type=date]');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Trip' }), { detail: 0 });
+    expect(onSave).toHaveBeenCalledWith(undefined);
+    expect(document.activeElement).toBe(a);
+    rerender(
+      <CustomFieldEditor id="f" field={TRIP} value={undefined} disabled={false} onSave={onSave} />,
+    );
+    expect(a!.value).toBe('');
+    expect(b!.value).toBe('');
+    // Typing goes on as before afterwards: a change from elsewhere waits while From has focus.
+    fireEvent.change(a!, { target: { value: '2027-01-02' } });
+    rerender(
+      <CustomFieldEditor
+        id="f"
+        field={TRIP}
+        value={['2027-02-01', '2027-02-02']}
+        disabled={false}
+        onSave={onSave}
+      />,
+    );
+    expect(a!.value).toBe('2027-01-02');
   });
 
   it('keeps a timed range one Clear too, hidden while it is empty', () => {

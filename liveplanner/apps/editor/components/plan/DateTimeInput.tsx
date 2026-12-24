@@ -19,6 +19,7 @@ export function DateTimeInput({
   label,
   tz,
   clearable = true,
+  clears = 0,
   onCommit,
 }: {
   id?: string;
@@ -30,21 +31,31 @@ export function DateTimeInput({
   tz?: string;
   // The Clear button beside the box; a Date Range draws one for both its ends instead.
   clearable?: boolean;
+  // Bumped by a caller that clears the moment itself (a Date Range's one Clear): the next saved value shows even
+  // while the box has focus.
+  clears?: number;
   // A whole moment to save, or undefined to clear it. Called only when it differs from `value`.
   onCommit: (value: string | undefined) => void;
 }) {
   const inner = useRef<HTMLInputElement>(null);
   const shown = localInputValue(value, tz);
-  // Set by Clear: the next saved value shows even with focus back in the box.
+  // Set by Clear (its own, or the caller's through `clears`): the next saved value shows even with focus back in the
+  // box. Kept until the saved value changes, which may land after the clear.
   const cleared = useRef(false);
+  const lastClears = useRef(clears);
+  const lastShown = useRef(shown);
 
   // A change from elsewhere shows at once, unless the box is being typed in.
   useEffect(() => {
+    if (clears !== lastClears.current) cleared.current = true;
+    lastClears.current = clears;
+    const changed = shown !== lastShown.current;
+    lastShown.current = shown;
     const el = inner.current;
     const typing = el?.ownerDocument.activeElement === el && !cleared.current;
-    cleared.current = false;
+    if (changed) cleared.current = false;
     if (el && !typing && el.value !== shown) el.value = shown;
-  }, [shown]);
+  }, [shown, clears]);
 
   const props: InputHTMLAttributes<HTMLInputElement> = {
     type: 'datetime-local',

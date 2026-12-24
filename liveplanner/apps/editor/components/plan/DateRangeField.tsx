@@ -11,6 +11,7 @@ import {
   type CustomFieldDef,
   type ItemFieldValue,
 } from '@liveplanner/items';
+import { useState } from 'react';
 import { DateTimeInput } from './DateTimeInput';
 
 export function DateRangeField({
@@ -30,6 +31,8 @@ export function DateRangeField({
   // A stored range of the other shape (days on a timed field, or the reverse) shows empty until the next edit.
   const timed = field.withTime === true;
   const r = range && range.timed === timed ? range : undefined;
+  // Bumped by the range's Clear, for both boxes (DateInput `clears`).
+  const [clears, setClears] = useState(0);
   const set = (role: 'start' | 'due', end: string | undefined) => {
     if (end === undefined) onSave(undefined);
     else onSave(rangeWithEnd(r ? [r.start, r.end] : undefined, role, end));
@@ -52,6 +55,7 @@ export function DateRangeField({
             value={end}
             disabled={disabled}
             clearable={false}
+            clears={clears}
             onCommit={(v) => set(role, v)}
           />
         ) : (
@@ -61,6 +65,7 @@ export function DateRangeField({
             compact
             disabled={disabled}
             clearable={false}
+            clears={clears}
             value={end}
             onCommit={(v) => set(role, v)}
           />
@@ -84,7 +89,11 @@ export function DateRangeField({
           <DateClear
             label={`Clear ${field.label}`}
             shown={r !== undefined}
-            onClear={() => onSave(undefined)}
+            onClear={() => {
+              // Both boxes show the cleared range, From with focus back in it.
+              setClears((n) => n + 1);
+              onSave(undefined);
+            }}
             returnFocus={() => document.getElementById(id)?.focus()}
           />
         </div>

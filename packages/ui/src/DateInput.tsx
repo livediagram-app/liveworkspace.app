@@ -128,6 +128,9 @@ export type DateInputProps = Omit<
   // Why this date can't be empty (a setting needs it): said in a line under the box, in place of clearing it, when
   // Clear is pressed or the box is emptied from the keyboard.
   requiredReason?: string;
+  // Bumped by a caller that clears the date itself (a Date Range's one Clear): the next saved value shows even
+  // while the box has focus, as after the box's own Clear.
+  clears?: number;
 };
 
 const EMPTY_MASK = 'not-focus:[&::-webkit-datetime-edit]:text-slate-400';
@@ -144,6 +147,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
     clearable = true,
     clearLabel,
     requiredReason,
+    clears = 0,
     hintId,
     ...rest
   },
@@ -156,19 +160,26 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
   // segments everywhere; a fresh input does. Bumped only to drop a part-typed date.
   const [resets, setResets] = useState(0);
   const refocus = useRef(false);
-  // Set by Clear: the next saved value shows even with focus back in the box.
+  // Set by Clear (the box's own, or the caller's through `clears`): the next saved value shows even with focus back
+  // in the box. Kept until the saved value changes, which may land after the clear.
   const cleared = useRef(false);
+  const lastClears = useRef(clears);
+  const lastSaved = useRef(saved);
   // Whether the line saying why this date can't be empty shows.
   const [why, setWhy] = useState(false);
   const whyId = useId();
 
   // A change from elsewhere shows at once, unless the field is being typed in.
   useEffect(() => {
+    if (clears !== lastClears.current) cleared.current = true;
+    lastClears.current = clears;
+    const changed = saved !== lastSaved.current;
+    lastSaved.current = saved;
     const el = inner.current;
     const typing = el?.ownerDocument.activeElement === el && !cleared.current;
-    cleared.current = false;
+    if (changed) cleared.current = false;
     if (el && !typing && el.value !== saved) el.value = saved;
-  }, [saved]);
+  }, [saved, clears]);
 
   useEffect(() => {
     if (!refocus.current) return;

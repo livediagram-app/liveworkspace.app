@@ -270,6 +270,47 @@ describe('Clear', () => {
     expect(field().value).toBe('0002-11-02');
   });
 
+  it('shows a clear its caller made (clears) even with focus in the box, whenever it lands', () => {
+    const { rerender } = render(
+      <DateInput aria-label="Due" clearable={false} value="2026-12-24" onCommit={vi.fn()} />,
+    );
+    const el = field();
+    el.focus();
+    // The caller's Clear first, its save after.
+    rerender(
+      <DateInput
+        aria-label="Due"
+        clearable={false}
+        clears={1}
+        value="2026-12-24"
+        onCommit={vi.fn()}
+      />,
+    );
+    expect(el.value).toBe('2026-12-24');
+    rerender(
+      <DateInput
+        aria-label="Due"
+        clearable={false}
+        clears={1}
+        value={undefined}
+        onCommit={vi.fn()}
+      />,
+    );
+    expect(el.value).toBe('');
+    // Then a change from elsewhere waits on typing again.
+    fireEvent.change(el, { target: { value: '0002-11-02' } });
+    rerender(
+      <DateInput
+        aria-label="Due"
+        clearable={false}
+        clears={1}
+        value="2026-12-25"
+        onCommit={vi.fn()}
+      />,
+    );
+    expect(el.value).toBe('0002-11-02');
+  });
+
   it('names its field: its own label, else the aria-label, else "date"', () => {
     const { rerender } = render(
       <DateInput id="d" clearLabel="Clear Start" value="2026-12-24" onCommit={vi.fn()} />,
