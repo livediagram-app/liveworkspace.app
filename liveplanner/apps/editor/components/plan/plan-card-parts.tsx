@@ -279,7 +279,10 @@ export function TypeDot({ accent }: { accent: string }) {
   );
 }
 
-// The card's type: its glyph and name on a tint of its colour.
+// The card's type: its glyph and name on a tint of its colour. Named, it is the one bit of a Detailed header that gives
+// way (docs/specs/026-plan/item-types.md "Card display"): it takes the room the number and the rest leave and cuts a
+// long name with an ellipsis, its glyph kept, the whole name still its text (read by a screen reader) and its tooltip
+// on hover while cut.
 export function TypeChip({
   glyph,
   label,
@@ -291,15 +294,18 @@ export function TypeChip({
   accent: string;
   compact?: boolean;
 }) {
-  return (
+  const chip = (
     <span
-      className="inline-flex h-[calc(1.25rem*var(--plan-text-scale,1))] shrink-0 items-center gap-1 rounded-md px-1.5 text-[length:calc(11px*var(--plan-text-scale,1))] font-semibold"
+      data-type-chip=""
+      className={`inline-flex h-[calc(1.25rem*var(--plan-text-scale,1))] items-center gap-1 rounded-md px-1.5 text-[length:calc(11px*var(--plan-text-scale,1))] font-semibold ${compact ? 'shrink-0' : 'min-w-0 max-w-full'}`}
       style={{ backgroundColor: tint(accent), color: accent }}
     >
       <PlanTypeGlyph glyph={glyph} size={12} color={accent} />
-      {compact ? null : label}
+      {compact ? null : <span className="min-w-0 truncate">{label}</span>}
     </span>
   );
+  // The tooltip stays quiet while the name shows whole (Tooltip's own check).
+  return compact ? chip : <Tooltip label={label}>{chip}</Tooltip>;
 }
 
 export function LabelChips({
