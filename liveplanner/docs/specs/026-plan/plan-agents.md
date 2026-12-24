@@ -187,7 +187,8 @@ caller named one.
 
 - **`add_board`** (MCP; the CLI's `board add`) puts a Plan board on a tab: a preset (`kanban` by default; `todo`,
   `sprint`, `bug-triage`, `retro`, `roadmap`, `weekly`, `archive`, `all-cards`, `blank`) or columns by name, with an
-  optional title and the card types it takes (by name).
+  optional title, the card types it takes (by name) and its `layout` (`columns`, the default, or `rows`:
+  [Board layouts](board-layouts.md#agents)).
 - The tab ([Plan tabs](plan-tabs.md#only-in-plan)): the tab named, else the first tab holding a board, else the first
   tab, read with the board it is placed beside.
 - It is placed as the palette places one: a column named like a status the project's boards already use takes
@@ -241,6 +242,14 @@ caller named one.
   done (null for none); giving both is refused. A column `columns` adds counts as done by its name.
   `list_items` marks each column that counts as done (`done: true`), and the CLI's `board set` takes
   `--done "Done, Won't Do"` (`none` for no done column).
+- `layout` sets the board's [layout](board-layouts.md), `columns` or `rows`; Rows' own settings by name: `sections`
+  (`column`, or a grouping or field by name, as `swimlanes` takes them, Status only on an All Cards board),
+  `rowFields` (the row fields, whole, in order, by name: Number, Priority, Type, Assignee, Status, Start Date, Due
+  Date, Estimate, Labels, Repeats or a custom field's name, at most 8), `tickCircles` (true or false) and `tickColumn`
+  (a done column's name). Each is kept while the board shows Columns. Anything else is refused naming what there is.
+  The answer names the layout and Rows' settings (`layout`, `rows`), as `list_items` does for every board. The CLI's
+  `board set` takes `--layout rows`, `--sections Assignee`, `--row-fields "Number, App, Due Date"`, `--ticks off` and
+  `--tick-column "Won't Do"`.
 - A built-in field shows on a card only when both the board's `cardFields` and the card type's display have it; the
   tool descriptions say so.
 - Card types are named as everywhere; `"every type"` (the CLI's `all`) shows every type again, and an empty list

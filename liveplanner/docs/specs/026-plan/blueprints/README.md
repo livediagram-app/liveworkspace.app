@@ -8,6 +8,7 @@ Follow the references below only as needed; never upfront.
 - ./item-store.md - when implementing items: the items package, the plan's table, REST routes, room op, editor slice, offline store, undo
 - ./automations.md - when implementing Automations: the rule model, the plan's tables, the queue and runner, the routes and the editor's screen
 - ./plan-board.md - when implementing the Plan board or Plan card: element fields, SVG render, editor components, drag, keyboard, item panel, Fill Tab (boards and Sheets), Focus
+- ./board-layouts.md - when implementing board layouts: the layout and Rows' settings, `doneFrom`, the Rows view, ticking, Configure's Layout, the export and the agent doors
 - ./plan-views.md - when implementing plan views: the plan-view element, view ids, the pure models, the view components and their tiles
 - ./plan-tour.md - when implementing the Plan tour: the shared tour engine and stage, the host, the steps on the tour subject, and the old tour content's leftover sweep
 - ./plan-agents.md - when implementing the agent Plan tools: the plan route, naming, card type changes, board placement, the MCP and CLI doors
