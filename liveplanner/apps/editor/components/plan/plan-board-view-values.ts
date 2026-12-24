@@ -32,6 +32,8 @@ export interface PlanBoardViewValues {
   element: ShapeElement;
   plan: PlanContextValue | undefined;
   setup: PlanBoardSetup;
+  // The board draws as Rows (docs/specs/026-plan/board-layouts.md): its projection's lanes are its sections.
+  rows: boolean;
   projection: BoardProjection;
   palette: PlanPalette;
   types: readonly ItemTypeDef[];
@@ -101,6 +103,8 @@ export interface PlanBoardViewValues {
   busy: boolean;
   // The frame's own (PlanBoardFrame).
   boardRef: RefObject<HTMLDivElement | null>;
+  // The card that takes focus once the board redraws (a key's move).
+  focusNextRef: RefObject<string | null>;
   bodyRef: RefObject<HTMLDivElement | null>;
   cardSize: CellCardsBase['cardSize'];
   radius: string;

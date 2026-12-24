@@ -21,6 +21,7 @@ import {
   cardIsFaceDown,
   finishedStatuses,
   normaliseBoardSetup,
+  rowsDrawnSetup,
   todayNumber,
   type Item,
   type LaneHead,
@@ -30,7 +31,7 @@ import {
 import { useCanvasBranchColours, useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { usePlanBoardDrop } from '@/hooks/plan/usePlanBoardDrop';
 import { useBoardCsv } from '@/hooks/plan/useBoardCsv';
-import { laneMove, newCardStatus } from './plan-board-moves';
+import { KEEP_STATUS, laneMove, newCardStatus } from './plan-board-moves';
 import { boardColumnTemplate } from './plan-board-columns';
 import { useBoardCollapsed } from '@/hooks/plan/useBoardCollapsed';
 import { centreCardColumn, shownQuick } from './phone-board';
@@ -134,10 +135,12 @@ export function PlanBoardView({
   // The same without its filter, one object while nothing else changes (useDrawnSetup): what the cards are projected,
   // counted and drawn from, so a filter change (a teammate's too) makes only the filtered projection again.
   const drawnFull = useDrawnSetup(fullSetup);
-  const drawnSetup = useMemo(
-    () => (drawnFull && simplified ? slotSetup(drawnFull) : drawnFull),
-    [drawnFull, simplified],
-  );
+  // A Rows board is projected by its sections, never its swimlanes (docs/specs/026-plan/board-layouts.md "Sections";
+  // rowsDrawnSetup), so its lanes are its field sections; a slot board's simplified past that, as any slot board is.
+  const drawnSetup = useMemo(() => {
+    const drawn = drawnFull ? rowsDrawnSetup(drawnFull) : drawnFull;
+    return drawn && simplified ? slotSetup(drawn) : drawn;
+  }, [drawnFull, simplified]);
   // The column the Practice Sprint ships to, only while there are practice cards (PracticeMarks).
   const shipColumnId = useMemo(
     () => (setup && plan?.practiceIds?.size ? practiceShipColumn(setup)?.id : undefined),
@@ -452,7 +455,9 @@ export function PlanBoardView({
         ...(template ? { template } : {}),
       });
       const label = types.find((t) => t.id === type)?.label ?? 'Card';
-      plan?.announce(`${label} added to ${columnName(status)}`);
+      // A Rows field section is named by its value (board-layouts.md "Sections").
+      const where = status === KEEP_STATUS ? (lane?.label ?? '') : columnName(status);
+      plan?.announce(`${label} added to ${where}`);
       if (open) plan?.openItem(id);
       return id;
     };
@@ -535,6 +540,7 @@ export function PlanBoardView({
   // What the board's parts draw with (plan-board-view-values.ts): this render's values.
   const v: PlanBoardViewValues = {
     element,
+    rows: setup.layout === 'rows',
     plan,
     setup,
     projection,
@@ -591,6 +597,7 @@ export function PlanBoardView({
     cellBase,
     busy,
     boardRef,
+    focusNextRef,
     bodyRef,
     cardSize,
     radius,

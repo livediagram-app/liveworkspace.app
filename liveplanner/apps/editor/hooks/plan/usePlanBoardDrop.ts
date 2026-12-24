@@ -20,6 +20,7 @@ import {
 } from '@liveplanner/items';
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import {
+  KEEP_STATUS,
   boardMoveFor,
   canvasDropWrite,
   groupDropMoves,
@@ -40,6 +41,14 @@ function listOf(names: readonly string[]): string {
   return names.length <= 1
     ? (names[0] ?? '')
     : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+// Where a slot is, as an announcement names it: its column, or a Rows field section's name
+// (docs/specs/026-plan/board-layouts.md "Moving rows").
+function slotName(setup: PlanBoardSetup, projection: BoardProjection, slot: PlanDropSlot): string {
+  if (slot.status === KEEP_STATUS)
+    return projection.lanes.find((l) => l.key === slot.laneKey)?.label ?? 'the section';
+  return setup.columns.find((c) => c.status === slot.status)?.name ?? slot.status;
 }
 
 export function usePlanBoardDrop(opts: {
@@ -85,8 +94,7 @@ export function usePlanBoardDrop(opts: {
     const move = restored ? { ...lands, clear: [...(lands.clear ?? []), ARCHIVED_FIELD] } : lands;
     plan.moveItem(itemId, move);
     if (restored) track('Plan', 'Restored', 'Card');
-    const column = setup.columns.find((c) => c.status === slot.status);
-    plan.announce(`Moved to ${column?.name ?? slot.status}`);
+    plan.announce(`Moved to ${slotName(setup, projection, slot)}`);
   };
 
   // A group of selected cards let go in one of this board's cells (docs/specs/026-plan/plan-board.md "Several cards at
@@ -109,7 +117,9 @@ export function usePlanBoardDrop(opts: {
       return;
     }
     const columnName = (s: string) =>
-      setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s;
+      s === KEEP_STATUS
+        ? slotName(setup, projection, slot)
+        : (setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s);
     const { moves, stayed } = groupDropMoves(
       setup,
       projection,
@@ -203,8 +213,7 @@ export function usePlanBoardDrop(opts: {
         draft: true,
       });
       plan.openNewItem(id);
-      const column = setup.columns.find((c) => c.status === slot.status);
-      plan.announce(`${def.label} added to ${column?.name ?? slot.status}`);
+      plan.announce(`${def.label} added to ${slotName(setup, projection, slot)}`);
     },
     canvasDrop: (itemId: string, slot: PlanDropSlot) => {
       const item = items.get(itemId);

@@ -3,7 +3,7 @@
 // or in a Dashboard slot) shows one column a screen, snapping each to the centre, its empty space taking a finger as a
 // scroll (down natively; across only through the board's own swipe, phone-swipe.ts), and a tap on a column's empty
 // space gliding that column to the centre. Pure but for the tap's scroll.
-import type { CardSize, QuickFilter } from '@liveplanner/items';
+import type { BoardLayout, CardSize, QuickFilter } from '@liveplanner/items';
 import type { BoardColumnLayout } from './plan-board-columns';
 
 export type BoardPlace = {
@@ -60,11 +60,33 @@ export const PHONE_END_CLEARANCE = 'pb-[calc(8.5rem+env(safe-area-inset-bottom))
 
 const NO_QUICK: QuickFilter = {};
 
-export function boardLook(place: BoardPlace, cardSize: CardSize | undefined): BoardLook {
+export function boardLook(
+  place: BoardPlace,
+  cardSize: CardSize | undefined,
+  // Rows (docs/specs/026-plan/board-layouts.md "On a phone"): never sideways, so no column a screen, no snap and no
+  // swipe; where the board scrolls a finger on a row scrolls it and a row held still is carried; its width is read
+  // by container queries.
+  layout: BoardLayout = 'columns',
+): BoardLook {
   const { phone, covering, inSlot, interactive, dragging, simple = false } = place;
   // Scrolls on its own: nothing under it to pan, so its body scrolls under a finger (each card stays touch-none).
   const scrolls = covering || inSlot || simple;
   const oneAScreen = phone && scrolls;
+  if (layout === 'rows')
+    return {
+      columns: covering ? 'maximised' : simple ? 'slot' : 'canvas',
+      cardSize,
+      numberFrom: undefined,
+      widgets: !simple,
+      container: true,
+      touch: interactive ? (scrolls ? 'touch-pan-y' : 'touch-none') : '',
+      cardTouch: scrolls && interactive ? 'touch-pan-y' : 'touch-none',
+      swipe: false,
+      holdToDrag: scrolls && interactive,
+      snap: false,
+      overscroll: scrolls ? 'overscroll-contain' : '',
+      endClearance: phone && covering ? PHONE_END_CLEARANCE : '',
+    };
   return {
     columns: oneAScreen ? 'phone' : covering ? 'maximised' : simple ? 'slot' : 'canvas',
     cardSize: phone ? 'minimal' : cardSize,

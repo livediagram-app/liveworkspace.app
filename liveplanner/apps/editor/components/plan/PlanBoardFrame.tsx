@@ -16,6 +16,8 @@ import { BoardSelectionBar } from './BoardSelectionBar';
 import { boardSurface, keepBoardPress } from './plan-board-view-consts';
 import { planBoardViewHeader } from './PlanBoardViewHeader';
 import { planBoardGrid } from './PlanBoardGrid';
+import { PlanBoardRows } from './rows/PlanBoardRows';
+import { RowDragGhost } from './rows/RowDragGhost';
 import type { PlanBoardViewValues } from './plan-board-view-values';
 
 export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
@@ -129,7 +131,7 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           canEdit={canEdit}
           pickable={pickable}
         />
-        {setup.columns.length === 0 ? null : planBoardGrid(v)}
+        {setup.columns.length === 0 ? null : v.rows ? <PlanBoardRows v={v} /> : planBoardGrid(v)}
       </div>
       {menu && plan ? (
         <PlanCardMenuHost
@@ -143,7 +145,16 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           {...(canEditCards && !simplified ? { onSelect: selection.start } : {})}
         />
       ) : null}
-      {dragging && items.get(dragging.itemId) ? (
+      {dragging && items.get(dragging.itemId) && v.rows ? (
+        // A row carried is drawn as a row (board-layouts.md "Moving rows").
+        <RowDragGhost
+          drag={dragging}
+          pointer={drag.pointer}
+          item={items.get(dragging.itemId)!}
+          palette={palette}
+          count={dragging.group?.length ?? 1}
+        />
+      ) : dragging && items.get(dragging.itemId) ? (
         <PlanDragGhost
           drag={dragging}
           pointer={drag.pointer}

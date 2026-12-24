@@ -4,7 +4,7 @@
 // dragging a column head, edge scrolling, the board's look, a phone's column swipe, a slot board's width, and the
 // column hover, spotlight and fan-in.
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import type { BoardProjection, PlanBoardSetup } from '@liveplanner/items';
+import { boardLayoutOf, type BoardProjection, type PlanBoardSetup } from '@liveplanner/items';
 import type { ShapeElement } from '@liveplanner/project';
 import { useObservedSize } from '@liveworkspace/workbench/hooks/canvas/useObservedSize';
 import type { SlotSettingsValue } from '@/components/plan/dashboard/slot-menu';
@@ -166,6 +166,7 @@ export function usePlanBoardMotion({
       simple: simplified,
     },
     setup?.cardSize,
+    setup ? boardLayoutOf(setup) : 'columns',
   );
   // On a phone board that shows one column a screen, a column changes only on a swipe meant for it (phone-swipe.ts).
   usePhoneColumnSwipe(bodyRef, look.swipe, !!dragging || !!incoming);
