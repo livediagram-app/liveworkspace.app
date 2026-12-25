@@ -10,7 +10,7 @@ import {
 } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
 import { parseCourse } from './courses';
-import { body, call, h, makeItem, person, useHarness, type AppCall } from './test-support';
+import { body, call, h, makeItem, person, settle, useHarness, type AppCall } from './test-support';
 
 useHarness();
 
@@ -150,6 +150,35 @@ describe('the courses push', () => {
     expect(await asked(carl.auth)).toEqual([1, 1]);
     await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
     for (const auth of [ada.auth, bob.auth, carl.auth]) expect(await asked(auth)).toEqual([0, 0]);
+  });
+
+  it('moved to another organisation’s team, is asked of that one at once, never of the one it left', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }, { id: 'team3' }] });
+    const old = await person('user_b', { teams: [{ id: 'team2' }] });
+    const next = await person('user_c', { teams: [{ id: 'team4' }] });
+    const item = await makeItem(ada.auth, { title: 'Handbook', teamId: 'team1' });
+    organisation(['team1', 'team2']);
+    await push(item.id, [
+      course({ audience: 'organisation' }),
+      course({ id: 'c2' }),
+      course({ id: 'c3', audience: 'people', people: ['user_a'] }),
+    ]);
+    expect((await inbox(old.auth)).courses).toHaveLength(1);
+    organisation(['team3', 'team4']);
+    const moved = await call(`/items/${item.id}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { teamId: 'team3' },
+    });
+    expect(moved.status).toBe(200);
+    await settle();
+    expect((await inbox(old.auth)).courses).toEqual([]);
+    expect((await inbox(next.auth)).courses!.map((c) => c.courseId)).toEqual(['c1']);
+    const asked = h.db.sql
+      .prepare('SELECT course_id AS c, member AS m FROM item_course_audience ORDER BY c, m')
+      .all()
+      .map((r) => `${String(r.c)} ${String(r.m)}`);
+    expect(asked).toEqual(['c1 t:team3', 'c1 t:team4', 'c2 t:team3', 'c3 user_a']);
   });
 
   it('keeps the organisation it knew while accounts cannot say', async () => {

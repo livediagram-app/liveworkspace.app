@@ -308,6 +308,56 @@ export async function pushCourses(
   return noContent();
 }
 
+// The teams of an item's courses put anew: `everyone` and `organisation` ask the teams in the list. Only while the item
+// is still in the team it was moved to.
+const reask = (db: D1Database, itemId: string, teamId: string, scopes: readonly string[]) =>
+  db
+    .prepare(
+      `INSERT OR IGNORE INTO item_course_audience (member, item_id, course_id, asked_at)
+       SELECT t.value, c.item_id, c.course_id, c.asked_at FROM item_courses c JOIN json_each(?1) t
+       WHERE c.item_id = ?2 AND c.audience IN ('everyone', 'organisation')
+         AND (c.audience = 'organisation' OR t.value = ?4)
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?2 AND team_id = ?3)`,
+    )
+    .bind(JSON.stringify(scopes), itemId, teamId, teamScope(teamId));
+
+/** The statements, in the batch that moves an item into `teamId`, that ask its courses of that team in place of the
+ *  teams they reached before: its app pushes only when a course changes, and until then the old team, or every team of
+ *  the old organisation, would keep them in the Inbox. The rest of the new organisation follows
+ *  (`askNewOrganisation`). */
+export const movedCourseStatements = (
+  db: D1Database,
+  itemId: string,
+  teamId: string,
+): D1PreparedStatement[] => [
+  db
+    .prepare(
+      `DELETE FROM item_course_audience WHERE item_id = ?1 AND member LIKE 't:%'
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND team_id = ?2)`,
+    )
+    .bind(itemId, teamId),
+  reask(db, itemId, teamId, [teamScope(teamId)]),
+];
+
+/** After that move, off its path: an `organisation` course is asked of every team of the new team's organisation.
+ *  While accounts can't say which they are, only the new team is asked, until the item's next push. */
+export async function askNewOrganisation(
+  env: Env,
+  itemId: string,
+  teamId: string,
+  organisationTeams: OrganisationTeams = accountsOrganisationTeams(env),
+): Promise<void> {
+  const asked = await env.INDEX_DB.prepare(
+    "SELECT 1 FROM item_courses WHERE item_id = ? AND audience = 'organisation' LIMIT 1",
+  )
+    .bind(itemId)
+    .first();
+  if (!asked) return;
+  const teams = await organisationTeams(teamId);
+  if (teams && teams.length > 0)
+    await reask(env.INDEX_DB, itemId, teamId, teams.map(teamScope)).run();
+}
+
 export type CourseRow = {
   app: App;
   item_id: string;

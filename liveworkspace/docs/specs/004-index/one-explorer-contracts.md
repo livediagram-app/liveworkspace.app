@@ -1179,7 +1179,9 @@ learners}]}`, the item's whole set of **open courses** (liveknowledge's
 askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and never the same, `learnerName` cut to 80
   characters and `what` (what the signer confirms) to 300, one per `(questionId, learnerId)`.
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
-  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Read by the Inbox (below) and a team's and an
+  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Moved into another team, the item's `everyone` and `organisation`
+  courses are asked of that team, and of its organisation's other teams, at once and no longer of the ones before
+  (while accounts can't name the organisation's teams, only of the new team, until the next push). Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
   log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
   every sign-off it asked or was asked.

@@ -1,5 +1,6 @@
 // One item's routes, /items/:id and below (items.ts): reading, renaming and moving, the Trash, copies and grants.
 
+import { askNewOrganisation, movedCourseStatements } from '../courses';
 import { inTeamNow } from '../fresh-teams';
 import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
@@ -215,6 +216,8 @@ async function tryUpdate(
           ...(moving ? [row.scope] : []),
         ),
       ...events,
+      // Into another team: its courses are asked of that team now, never of the one it left.
+      ...(teamId && teamId !== row.team_id ? movedCourseStatements(db, id, teamId) : []),
       // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
       ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
     ]);
@@ -222,6 +225,12 @@ async function tryUpdate(
     // Deleted for good since (a rename), or moved or archived (a move: read again, which finds a deleted one gone).
     if (!after) return moving ? null : notFound();
     stored = after;
+    if (teamId && teamId !== row.team_id)
+      ctx.waitUntil(
+        askNewOrganisation(env, id, teamId).catch((err: unknown) =>
+          console.warn('[index] moved courses not asked', { error: String(err) }),
+        ),
+      );
   }
   // Moved out of Archived: its app starts what it runs on its own clock for it again (one-explorer-contracts.md
   // "Where an item stands").
@@ -354,11 +363,13 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     );
   }
   await db.batch(statements);
+  // Deleted for good at the same moment: nothing came back.
+  const row = await getItemRow(env, id);
+  if (!row) return notFound();
   // Out of the Trash (back to Archived, for an archived item): its mirror, its app and the knowledgebases reading it
   // hear. One that was not in the Trash changed nothing.
   if (loaded.row.trashed_at !== null) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
-  const row = await getItemRow(env, id);
-  return json({ item: await itemFor(env, caller.person, row!, loaded.access) });
+  return json({ item: await itemFor(env, caller.person, row, loaded.access) });
 }
 
 // `?from=trash`: the call came through an app's Trash door, which acts only on what is in the Trash.
