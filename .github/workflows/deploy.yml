@@ -75,7 +75,7 @@ jobs:
           fetch-tags: true
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 9.15.0
 
@@ -146,9 +146,10 @@ jobs:
           DEPLOYS2: ${{ steps.plan.outputs.deploys2 }}
         run: |
           set -euo pipefail
-          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install).
+          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install). Installed
+          # without the token and with no install scripts, which wrangler's secret commands don't need.
           version="$(node -p "require('./package.json').devDependencies.wrangler.replace(/^[^0-9]*/, '')")"
-          npm install --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
+          env -u CLOUDFLARE_API_TOKEN npm install --ignore-scripts --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
           export WRANGLER="${RUNNER_TEMP}/wrangler/node_modules/.bin/wrangler"
           planned="$(node -e 'console.log(JSON.stringify([0, 1, 2].flatMap((i) => JSON.parse(process.env[`DEPLOYS${i}`] || "[]"))))')"
           node "${SCRIPTS}/service-keys.mjs" top-up --env "${ENVIRONMENT}" --planned "${planned}"
