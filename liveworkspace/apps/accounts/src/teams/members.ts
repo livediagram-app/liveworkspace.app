@@ -364,7 +364,7 @@ export async function removeMember(
     // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
     // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
     if (self && (joined?.n ?? 0) <= 1) {
-      const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId));
+      const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId, actor.id));
       if (deleted?.meta?.changes) return ok({ id: memberId, teamDeleted: true, removed });
       // Someone joined since the count: the team is theirs too, so its only admin can't leave.
     }

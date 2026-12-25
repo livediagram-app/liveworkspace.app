@@ -62,6 +62,11 @@ export function removalOf(m: TeamMember, self: boolean): Removal {
   return 'member';
 }
 
+// Where a deleted team's work goes (one-explorer-contracts.md "A deleted team"), as whoever deletes it reads it: an admin,
+// its organisation's, or the last member leaving.
+const WORK_GOES =
+  'Work kept in the team goes to whoever made it, or to you if their account is closed.';
+
 /** The question asked before a removal, and its button. */
 export function removalCopy(
   kind: Removal,
@@ -74,7 +79,7 @@ export function removalCopy(
       return alone
         ? {
             title: 'Leave Team?',
-            message: `You’re the only member of ${teamName}, so leaving deletes the team. Any paid plan of its own ends straight away.`,
+            message: `You’re the only member of ${teamName}, so leaving deletes the team. ${WORK_GOES} Any paid plan of its own ends straight away.`,
             confirm: 'Leave and Delete',
           }
         : {
@@ -106,7 +111,7 @@ export function removalCopy(
 export function deleteCopy(teamName: string) {
   return {
     title: 'Delete Team?',
-    message: `${teamName} goes from every app, for everyone in it. Work kept in the team stays with whoever made it. Any paid plan of its own ends straight away.`,
+    message: `${teamName} goes from every app, for everyone in it. ${WORK_GOES} Any paid plan of its own ends straight away.`,
     confirm: 'Delete Team',
   };
 }

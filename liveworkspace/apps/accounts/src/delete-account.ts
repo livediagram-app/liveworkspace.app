@@ -33,6 +33,9 @@ export type DeleteAccountConfig = CloseAccountConfig & CallerConfig;
 export interface CloseAccountConfig {
   auth: CallerConfig['auth'];
   index?: IndexPurgeConfig;
+  // The teams that closed with it: the index hands everyone else's work in them back (deleted-team-work.ts), after the
+  // purge took the account's own. Never fails the close.
+  returnTeamsWork?: (teamIds: string[]) => void;
   // The account's workbench: its store dropped and its rooms closed (workbench/revoke.ts). Never fails the close.
   closeWorkbench?: (userId: string) => Promise<void>;
   // The account's Google Drive mirror: disconnected by the Drive service (drive-disconnect.ts). Never fails the close.
@@ -95,6 +98,7 @@ export async function closeAccount(
   config.endBilling?.(userId, closedTeams);
   // A failure is logged and left for the cron; it never keeps the account open.
   await purgeFromIndex(db, config.index ?? {}, userId, Date.now(), names);
+  if (closedTeams.length > 0) config.returnTeamsWork?.(closedTeams);
   await config.closeWorkbench?.(userId);
   config.disconnectDrive?.(userId);
   config.removeExport?.(userId);

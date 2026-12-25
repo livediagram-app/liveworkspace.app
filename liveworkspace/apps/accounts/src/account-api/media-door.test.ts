@@ -3,7 +3,8 @@ import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
-import { MAX_DELETED_TEAM_IDS, MAX_TEAM_MEMBER_PAIRS } from './media-door.ts';
+import { MAX_DELETED_TEAM_IDS } from '../deleted-team-work.ts';
+import { MAX_TEAM_MEMBER_PAIRS } from './media-door.ts';
 
 // The media service's door (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"): it hears
 // only of teams that are really deleted, whoever asked for what.

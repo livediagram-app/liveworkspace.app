@@ -7,6 +7,7 @@ import { getAuth, type Auth } from './auth.ts';
 import { pokeBilling } from './billing-poke.ts';
 import { removePersonalExport } from './data-export/routes.ts';
 import type { DeleteAccountConfig } from './delete-account.ts';
+import { returnTeamsWork } from './deleted-team-work.ts';
 import type { DeletionCodeConfig } from './deletion-code.ts';
 import { disconnectDrive, driveDisconnectConfig } from './drive-disconnect.ts';
 import { sendDeletionCodeEmail } from './email.ts';
@@ -37,6 +38,7 @@ export function deleteAccountConfig(
     auth,
     checkLimiter: env.CODE_IP_LIMITER,
     index: indexPurgeConfig(env),
+    returnTeamsWork: (teamIds) => returnTeamsWork(env, teamIds, waitUntil),
     closeWorkbench: (userId) => closeAccountWorkbench(env, userId, waitUntil),
     // After the answer: Google's revoke never holds the close up.
     disconnectDrive: (userId) => waitUntil(disconnectDrive(driveDisconnectConfig(env), userId)),

@@ -1,5 +1,6 @@
 // The account API's routes both doors answer, the session's and the bearer's (account-api.ts).
 
+import { returnTeamsWork } from '../deleted-team-work.ts';
 import type { Env } from '../env.ts';
 import { sendTeamInviteEmail } from '../email.ts';
 import { signupAppOf } from '../lifecycle.ts';
@@ -161,6 +162,7 @@ export async function teamRoutes(
         const result = await deleteTeam(db, actor, id);
         if (result.ok) {
           reportServerEvent(env, 'Team', 'Deleted', null, home);
+          returnTeamsWork(env, [id], waitUntil);
           pokeBilling(env, waitUntil, { teams: [id] });
         }
         return answer(result);
@@ -238,6 +240,7 @@ export async function teamRoutes(
         }
         if (method === 'DELETE') {
           const result = await removeMember(db, actor, id, subId);
+          if (result.ok && result.value.teamDeleted) returnTeamsWork(env, [id], waitUntil);
           if (result.ok) {
             reportServerEvent(env, 'Team', 'Removed', REMOVED_TYPES[result.value.removed], home);
             if (result.value.teamDeleted) pokeBilling(env, waitUntil, { teams: [id] });

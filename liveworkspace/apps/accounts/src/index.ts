@@ -133,6 +133,7 @@ const routeLabel = createApiRouteLabel(
     'workbench',
     'index',
     'legacy-guests',
+    'teams-deleted',
     'claim',
     'data-export',
     'download',

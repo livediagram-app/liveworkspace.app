@@ -261,6 +261,9 @@ export function deleteTeamRows(
   teamId: string,
   now: number,
   lastMemberId: string | null = null,
+  // Who deleted it (null: it closed with an account). Their row alone keeps `admin`, so the team's rows go on saying who
+  // it was (deleted-team-work.ts).
+  deletedBy: string | null = null,
 ): D1PreparedStatement[] {
   return [
     db.prepare(BUMP),
@@ -279,11 +282,12 @@ export function deleteTeamRows(
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV}
+        `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV},
+           role = CASE WHEN userId = ? THEN 'admin' ELSE 'member' END
          WHERE teamId = ? AND status IN ('invited', 'joined')
            AND EXISTS (SELECT 1 FROM team WHERE id = team_member.teamId AND deletedAt IS NOT NULL)`,
       )
-      .bind(now, teamId),
+      .bind(now, deletedBy, teamId),
     // Its AI key goes with it (ai-keys.md "Deletion and export").
     deleteTeamAiKeyStatement(db, teamId),
     // And its brand kit (brand-kit.md "Where it is kept").
@@ -306,7 +310,7 @@ export async function deleteTeam(
   if (me.role !== 'admin') return fail(403, 'admin_only');
   // Nothing goes to the team's own audit log: the team is gone, so nobody can read it. Its organisation's log says so.
   await db.batch([
-    ...deleteTeamRows(db, teamId, now),
+    ...deleteTeamRows(db, teamId, now, null, actor.id),
     ...(me.organisationId && me.organisation
       ? [
           organisationEvent(db, {
