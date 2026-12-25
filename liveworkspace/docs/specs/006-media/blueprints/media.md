@@ -341,6 +341,7 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 | No door configured for an app           | its items have no previews (`app_not_configured`)                                                                     |
 | Share password                          | the share doors answer `404` (an `<img>` can't send one)                                                              |
 | An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }` (a 5xx keeps its status); apps log, `503` |
+| The service can't be reached at all     | `createMediaClient`: its result calls answer `503 media_unreached`; the rest throw `MediaUnavailableError`            |
 
 ## Security and trust
 

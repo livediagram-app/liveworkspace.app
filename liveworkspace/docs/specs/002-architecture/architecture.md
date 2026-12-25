@@ -127,7 +127,8 @@ error page. One shared guard does it, `@liveworkspace/api-kit/request-failure`.
 - **The media service is unavailable: `503 images_unavailable`** with `Retry-After: 5`. An app's api reads a
   picture's record or bytes from the media service ([media.md](../006-media/media.md#the-api)); when the service
   fails on its own side (a 5xx, an answer that is not its own, this api's key refused) or cannot be reached at all,
-  the read throws `MediaUnavailableError` and the guard answers as the routes already answer that service failing,
+  the read throws `MediaUnavailableError` (as do the writes an api tries again later: a references report, an owner
+  merged or forgotten, a purge) and the guard answers as the routes already answer that service failing,
   so an editor shows a picture it can't show and asks again later. Logged as
   `[images] media service unavailable route=<route words> status=<the service's status, or unreached>` with the
   error. Not a crash: the api's code did nothing wrong (Work Tracker 2010).

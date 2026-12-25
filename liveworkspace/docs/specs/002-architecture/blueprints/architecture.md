@@ -37,7 +37,7 @@ exceeded timeout`, `internal error while starting up D1 DB storage`, `D1 DB rese
    there logs `[telemetry] outage report failed` and is swallowed), then `503 { error: 'storage_unavailable' }` with
    `Retry-After: 5`. No crash is reported.
 3. Else `isMediaUnavailable(err)` (`@liveworkspace/media/unavailable`: a `MediaUnavailableError` from the media
-   client's `get` or `bytes`): `console.error('[images] media service unavailable route=<route> status=<status |
+   client's `get`, `bytes`, `syncRefs`, `mergeOwner`, `forgetOwner` or a purge): `console.error('[images] media service unavailable route=<route> status=<status |
 unreached>', err)`, then `503 { error: 'images_unavailable' }` with `Retry-After: 5`. No crash is reported. It is
    not a `StorageOutage`, so `storageOutageOf` (which accounts, Drive and status read to spot their own D1 failing)
    never names it.
