@@ -168,6 +168,10 @@ async function syncSources(
   return listed.length > 0 ? now + SOURCE_SYNC_EVERY_MS : null;
 }
 
+const stillKept = async (env: DocumentEnv, itemId: string): Promise<boolean> =>
+  (await rowsOf(env, sqlOf('SELECT 1 AS kept FROM source_items WHERE item_id = ?', itemId)))
+    .length > 0;
+
 // One source read through the index: its chunks replace the old ones, unless the knowledgebase's chunk cap would be
 // passed (then it is listed as capped). A source the index no longer counts (404) is dropped; one whose app did not
 // answer is tried again later, SOURCE_MAX_TRIES times.
@@ -204,6 +208,8 @@ async function readSource(
     ]);
     return tries >= SOURCE_MAX_TRIES ? null : now + SOURCE_RETRY_MS;
   }
+  // Dropped while the index was asked (the room takes other work then): what it said is not kept.
+  if (!(await stillKept(env, itemId))) return null;
   if (!text) {
     await runAll(env, deleteSourceIndex(itemId));
     console.info('[knowledge] source dropped', { documentId });
