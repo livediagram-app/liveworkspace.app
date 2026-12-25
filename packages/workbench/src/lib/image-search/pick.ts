@@ -120,7 +120,7 @@ export function pickFailureMessage(failure: PickFailure): string {
     case 'gallery-full':
       return 'Your image gallery is full. Delete some images and try again.';
     case 'images-unavailable':
-      return 'Image uploads are not available on this server.';
+      return "Images aren't available right now. Try again later.";
     case 'too-large':
     case 'offline-budget':
       return 'That image is too large to add.';

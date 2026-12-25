@@ -111,7 +111,7 @@ differ, and the second copy is stored once more.
 | `unsupported`        | The browser cannot decode the bytes, or the gallery refuses the type (`unsupported_type`, `malformed_jpeg`). |
 | `too-large`          | The source is over 50 MB, or the encoded image is over the 10 MB per-file cap (`file_too_large`).            |
 | `gallery-full`       | The owner's gallery is at its byte cap (`gallery_full`, 1 GB hosted).                                        |
-| `images-unavailable` | The deployment stores no images (`images_unavailable`: a deployment without the media service).              |
+| `images-unavailable` | `images_unavailable`: the media service is failing, or the deployment has none.                              |
 | `offline-budget`     | An Offline Mode import has already embedded 8 MB of images.                                                  |
 | `upload-failed`      | Anything else: the network dropped, the server erred.                                                        |
 
@@ -139,7 +139,7 @@ Image search shows a failed pick as one line under the grid (`pickFailureMessage
 | Failure                       | Line                                                          |
 | ----------------------------- | ------------------------------------------------------------- |
 | `gallery-full`                | Your image gallery is full. Delete some images and try again. |
-| `images-unavailable`          | Image uploads are not available on this server.               |
+| `images-unavailable`          | Images aren't available right now. Try again later.           |
 | `too-large`, `offline-budget` | That image is too large to add.                               |
 | any other                     | Couldn’t download that image. Try another one.                |
 

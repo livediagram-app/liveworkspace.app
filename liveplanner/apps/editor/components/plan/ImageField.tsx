@@ -80,11 +80,10 @@ export function ImageFieldControl({
   const [error, setError] = useState<string | null>(null);
   // A tier's limit refused the upload (Pro on): drawn as the shared notice in place of the plain line.
   const [limit, setLimit] = useState<ImageLimitRefusal | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
   const [over, setOver] = useState(false);
   // The upload going now's stop (Cancel Upload, Work Tracker 794).
   const stopRef = useRef<AbortController | null>(null);
-  const canUpload = !disabled && !unavailable && !!scope;
+  const canUpload = !disabled && !!scope;
 
   const upload = async (file: File | undefined) => {
     if (!file || !scope || uploading || turns.turning) return;
@@ -109,7 +108,6 @@ export function ImageFieldControl({
       // Stopped by Cancel Upload: nothing to say.
       if (stop.signal.aborted) return;
       const failure = err instanceof ImageUploadError ? err : new ImageUploadError('upload_failed');
-      if (failure.code === 'images_unavailable') setUnavailable(true);
       if (failure.limit) setLimit(failure.limit);
       else setError(failure.message);
     } finally {
@@ -155,7 +153,7 @@ export function ImageFieldControl({
       }}
     />
   );
-  const message = unavailable ? "Image uploads aren't available here." : (error ?? turns.error);
+  const message = error ?? turns.error;
   const limitNotice = <ImageUploadLimit refusal={limit ?? turns.limit} onChooseAnother={choose} />;
   const turningWords = PICTURE_TURNS.find((t) => t.turn === turns.turning)?.saving;
 

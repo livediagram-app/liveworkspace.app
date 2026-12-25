@@ -235,7 +235,7 @@ describe('apiUploadImage', () => {
   it('words each refusal from the api as the panel shows it', async () => {
     const cases: [number, string, string][] = [
       [409, 'gallery_full', 'Your image gallery is full. Delete some images and try again.'],
-      [503, 'images_unavailable', "Image uploads aren't available here."],
+      [503, 'images_unavailable', "Images aren't available right now. Try again later."],
       [415, 'unsupported_type', 'Use a PNG, JPEG, WebP or GIF image.'],
       [413, 'file_too_large', 'That image is over 10 MB.'],
       [403, 'forbidden', IMAGE_UPLOAD_MESSAGES.upload_failed],

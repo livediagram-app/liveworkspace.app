@@ -485,7 +485,7 @@ read a 503 as `null` and `{}`.
   - A dedupe answer flashes "Already in your gallery" before closing. `[QB5]`
   - Footer, when the element has an image: "Detaches the image from this element. The gallery
     copy is kept." and "Remove Image".
-  - 503: "Image uploads are not enabled on this deployment." `[QB10]`
+  - 503: "Images aren't available right now. Try again later." `[QB10]`
 - Upload errors render inline under the drop zone with the mapped copy.
 
 ## Accessibility

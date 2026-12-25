@@ -209,7 +209,7 @@ in an embed. A cut-out is drawn with no white under it, on the canvas and in eve
 Images need liveworkspace's media service. To keep [Open source + distribution](../002-project-scope/open-source-and-business-model.md)'s optional-services promise intact:
 
 - `apps/api/src/types.ts`: `Env.MEDIA_KEY` is optional. When unset, every `/api/images*` endpoint returns 503 with `{ error: 'images_unavailable' }`, as it does when the service refuses this api's key or is down.
-- `apps/editor/components/panels/ImagePicker.tsx`: a 503 response surfaces as a friendly "Image uploads aren't enabled on this deployment" notice instead of a generic error.
+- `apps/editor/components/panels/ImagePicker.tsx`: a 503 response surfaces as a friendly "Images aren't available right now. Try again later" notice instead of a generic error.
 - The Image palette entry hides entirely when a probe `GET /api/images` returns 503, so other deployments without the media service don't see a dead-end button.
 - Every call to the service goes through `apps/api/src/media.ts`, so another store could be slotted in from there without changing the client.
 

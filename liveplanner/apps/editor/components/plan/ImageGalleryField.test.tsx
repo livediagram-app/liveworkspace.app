@@ -332,16 +332,16 @@ describe('the card panel, for an Editor or a Participant', () => {
     expect(grid.className).not.toMatch(/(^| )@xs:grid-cols-4( |$)/);
   });
 
-  it('says a failed upload by file, and stops offering uploads where the server has none', async () => {
+  it('says a failed upload by file, and still offers the upload when the media service fails', async () => {
     const { ImageUploadError } = await import('@/lib/api/images');
     api.upload.mockRejectedValue(new ImageUploadError('images_unavailable'));
     gallery([]);
     pick([file('a.png')]);
     await flush();
     expect(screen.getByRole('alert').textContent).toContain(
-      "a.png: Image uploads aren't available here.",
+      "a.png: Images aren't available right now. Try again later.",
     );
-    expect(screen.getByRole('button', { name: /Add Images/ }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: /Add Images/ }).hasAttribute('disabled')).toBe(false);
   });
 
   it('says when the card could not take the picture', async () => {

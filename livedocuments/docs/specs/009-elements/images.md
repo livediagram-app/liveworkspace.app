@@ -261,7 +261,7 @@ The same `renderElementsToSvg` draws the document for liveworkspace's previews (
 Images need liveworkspace's media service. To keep [Open source + distribution](../002-project-scope/open-source-and-business-model.md)'s no-required-SaaS rule intact:
 
 - `apps/api/src/types.ts`: `Env.MEDIA_KEY` is optional. When unset, every `/api/images*` endpoint returns 503 with `{ error: 'images_unavailable' }`, as it does when the service refuses this api's key or is down.
-- `apps/editor/components/panels/ImagePicker.tsx`: a 503 response surfaces as a friendly "Image uploads aren't enabled on this deployment" notice instead of a generic error.
+- `apps/editor/components/panels/ImagePicker.tsx`: a 503 response surfaces as a friendly "Images aren't available right now. Try again later" notice instead of a generic error.
 - The Image palette entry hides entirely when a probe `GET /api/images` returns 503, so a deployment without the media service shows no dead-end button.
 - Every call to the service goes through `apps/api/src/media.ts`, so another store could be slotted in from there without changing the client.
 

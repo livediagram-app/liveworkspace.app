@@ -117,7 +117,7 @@ function imageWhy(reason: ImageReason): string {
     case 'gallery-full':
       return 'your image gallery is full';
     case 'images-unavailable':
-      return "image uploads aren't available on this server";
+      return "images can't be stored right now";
     case 'offline-budget':
       return 'an Offline knowledgebase takes at most 8 MB of images an import';
     case 'upload-failed':
