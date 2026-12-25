@@ -15,6 +15,7 @@ import {
   cimdUrl,
   isCimdClientId,
 } from './oauth-cimd';
+import type { Resolve } from '@liveworkspace/api-kit/public-address';
 import { isAllowedRedirectUri, registeredName } from './oauth';
 
 type Stored = { value: string; ttl?: number };
@@ -60,7 +61,13 @@ function served(body: unknown, init: ResponseInit = {}) {
 async function lookup(
   kv: KVNamespace,
   fetcher: typeof fetch,
-  opts: { redirectUri?: string; now?: number; ip?: string; clientId?: string } = {},
+  opts: {
+    redirectUri?: string;
+    now?: number;
+    ip?: string;
+    clientId?: string;
+    resolve?: Resolve;
+  } = {},
 ) {
   return cimdClient({ OAUTH_KV: kv }, opts.clientId ?? URL_ID, {
     request: request(opts.ip),
@@ -68,6 +75,7 @@ async function lookup(
     allowedRedirect: isAllowedRedirectUri,
     cleanName: registeredName,
     fetcher,
+    resolve: opts.resolve ?? (async () => ['93.184.216.34']),
     now: opts.now,
   });
 }
@@ -98,6 +106,10 @@ describe('cimdUrl', () => {
     'https://printer.local/client.json',
     'https://app.localhost/client.json',
     'https://intranet/client.json',
+    'https://localhost./client.json',
+    'https://metadata.google.internal./client.json',
+    'https://router.lan/client.json',
+    'https://wiki.intranet/client.json',
     'https://user:pw@client.example.com/client.json',
     'https://client.example.com:8443/client.json',
     'https://client.example.com/a/../client.json',
@@ -167,6 +179,17 @@ describe('cimdClient', () => {
       'http://client.example.com/c',
     ])
       expect(await lookup(kv, fetcher, { clientId })).toMatchObject({ ok: false });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('never fetches a name that resolves to a private address, or to none', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fetcher = served(doc());
+    for (const addresses of [['10.0.0.5'], ['93.184.216.34', '169.254.169.254'], ['::1'], [], null])
+      expect(await lookup(memoryKV().kv, fetcher, { resolve: async () => addresses })).toEqual({
+        ok: false,
+        reason: 'The client metadata document’s host does not resolve to a public address.',
+      });
     expect(fetcher).not.toHaveBeenCalled();
   });
 

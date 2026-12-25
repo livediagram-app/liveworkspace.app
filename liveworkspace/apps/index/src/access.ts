@@ -88,7 +88,8 @@ export async function linkAccess(
     }
   }
   return {
-    level: link.level,
+    // A public link is a viewing surface for everyone, whatever level its row holds.
+    level: link.public ? 'view' : link.level,
     tabId: link.tab_id,
     via: 'link',
     code: link.code,

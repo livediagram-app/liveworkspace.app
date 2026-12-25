@@ -81,7 +81,8 @@ are one copy too, `@liveworkspace/api-schema/room-wire`, re-exported by each pro
 
 Some Workers fetch a URL a person, an AI assistant or a stored document chose: the index's connections
 ([webhooks.md](../004-index/webhooks.md#security)), livediagram's live service status, an MCP's `upload_image` by URL
-(`fetchPublicBytes`, `@liveworkspace/api-kit/public-fetch`) and every product's link-card unfurl (`isBlockedHost`,
+(`fetchPublicBytes`, `@liveworkspace/api-kit/public-fetch`), an MCP client's metadata document
+([mcp.md](../021-mcp/mcp.md#client-id-metadata-documents), `checkPublicHop`) and every product's link-card unfurl (`isBlockedHost`,
 `@liveworkspace/api-kit/unfurl`, then `checkPublicHop` on every hop). Each refuses the same hosts (SSRF), by one shared rule,
 `@liveworkspace/model-core/private-host`:
 
