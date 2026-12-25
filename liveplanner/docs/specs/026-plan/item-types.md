@@ -2083,7 +2083,8 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
         which has no pencil, "Title names the card, so it keeps its type."
       - **What stops reading it**: before Save, under the values line, a list (at most 6 rows, then "and 3 more")
         says what in the plan reads the built-in for this type and won't any more, from one bounded scan of the
-        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), board
+        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), a Rows
+        board sectioned by it or showing it in its rows, board
         widgets reading it, views drawn from it (a Gantt's or calendar's dates, Cards by Field, a metric's
         measure), saved filters and view filters on it (counted above), forms asking for it ("Bug Report asks for
         Due Date"), Formula, Rollup and Lookup fields naming it ("Days Left reads Due Date"), and a board's CSV

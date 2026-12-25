@@ -4,12 +4,15 @@
 import {
   boardShowsTicks,
   cardRef,
+  dayLabel,
   isDoneColumn,
   itemStatus,
   itemTitle,
   normaliseBoardSetup,
   projectBoard,
   rowsDrawnSetup,
+  typeHasRowField,
+  typeIn,
   type Item,
   type ItemTypeDef,
 } from '@liveplanner/items';
@@ -36,6 +39,7 @@ interface DrawnSection {
   name: string;
   colour: string | undefined;
   count: string;
+  over?: boolean;
   items: readonly Item[];
 }
 
@@ -64,6 +68,7 @@ function sectionsOf(
         name: c.column.name,
         colour: c.column.color,
         count: c.column.wipLimit ? `${c.count} / ${c.column.wipLimit}` : `${c.count}`,
+        over: c.overLimit,
         items: c.lanes[0]?.items ?? [],
       }));
   return { setup: full, projection, sections };
@@ -124,7 +129,11 @@ export function svgPlanBoardRows(
         color: p.text,
         weight: 600,
       }),
-      text(left + width - 12, y + 21, s.count, { size: 12, color: p.muted, anchor: 'end' }),
+      text(left + width - 12, y + 21, s.count, {
+        size: 12,
+        color: s.over ? p.warning : p.muted,
+        anchor: 'end',
+      }),
     );
     y += BAR;
     const room = Math.max(0, Math.floor((bottom - y) / ROW));
@@ -146,7 +155,11 @@ export function svgPlanBoardRows(
         parts.push(text(x, mid + 4.5, ref, { size: 12, color: p.muted, weight: 600 }));
         x += ref.length * 7.2 + 12;
       }
-      const due = typeof item.fields['due'] === 'string' ? item.fields['due'].slice(0, 10) : '';
+      const day = item.fields['due'];
+      const due =
+        typeof day === 'string' && typeHasRowField(typeIn(types, item.type), 'due')
+          ? dayLabel(day)
+          : '';
       const titleW = left + width - x - (due ? 96 : 12);
       const title = fit(itemTitle(item) || 'Untitled', titleW, 13.5);
       parts.push(text(x, mid + 4.5, title, { size: 13.5, color: ticked ? p.muted : p.text }));
@@ -163,7 +176,8 @@ export function svgPlanBoardRows(
       );
       y += ROW;
     }
-    if (shown < s.items.length) {
+    // With no room for even this line, the bar's own count says how many there are.
+    if (room > 0 && shown < s.items.length) {
       parts.push(
         text(left + width / 2, y + 22, `+${s.items.length - shown} more`, {
           size: 12,

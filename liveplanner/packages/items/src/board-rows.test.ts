@@ -7,6 +7,7 @@ import {
   boardShowsTicks,
   defaultRowFields,
   doneFromChange,
+  drawnRowFields,
   isTicked,
   readBoardRows,
   rowFieldLabel,
@@ -50,6 +51,20 @@ const APP: ItemTypeDef = {
     { id: 'f-photo', label: 'Photo', kind: 'image' },
   ],
 };
+
+// docs/specs/026-plan/board-layouts.md "The set-up": a custom field no type offers any more is kept and draws nothing.
+describe('drawnRowFields', () => {
+  it('leaves out a custom field no type offers, and one a newer liveplanner made', () => {
+    const later = { id: 'f-sign', label: 'Signed', kind: 'signature' as never };
+    const types: ItemTypeDef[] = [
+      { ...APP, fields: [...APP.fields, 'f-sign'], custom: [...APP.custom!, later] },
+    ];
+    const setup = board({ rows: { fields: ['key', 'f-gone', 'f-app', 'f-sign'] } });
+    expect(drawnRowFields(setup, types)).toEqual(['key', 'f-app']);
+    expect(rowFieldsOf(setup, types)).toHaveLength(4);
+    expect(rowFieldOptions(types).map((o) => o.id)).not.toContain('f-sign');
+  });
+});
 
 // docs/specs/026-plan/board-layouts.md "The set-up".
 describe('reading the layout', () => {

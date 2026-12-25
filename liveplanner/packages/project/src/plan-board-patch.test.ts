@@ -54,6 +54,43 @@ describe('planBoardPatch', () => {
     expect(applyPlanBoardPatch(rows, { clear: ['layout'] })).toEqual({ ...base, rows: rows.rows });
   });
 
+  // docs/specs/026-plan/plan-board.md "Swimlanes by a field": a grouping without its field groups nothing on a peer.
+  it('carries the field the swimlanes group by, and a change of it', () => {
+    const app = { ...base, swimlaneBy: 'field' as const, swimlaneField: 'f-app' };
+    const patch = planBoardPatch(base, app);
+    expect(patch).toEqual({ set: { swimlaneBy: 'field', swimlaneField: 'f-app' } });
+    expect(applyPlanBoardPatch(base, patch).swimlaneField).toBe('f-app');
+    const list = { ...app, swimlaneField: 'f-list' };
+    expect(planBoardPatch(app, list)).toEqual({ set: { swimlaneField: 'f-list' } });
+    expect(applyPlanBoardPatch(app, planBoardPatch(app, list)).swimlaneField).toBe('f-list');
+  });
+
+  // Every set-up field travels: a field added to the set-up and not to the patch never reaches a teammate live.
+  it('carries every field of the set-up', () => {
+    const every: Record<Exclude<keyof PlanBoardSetup, 'columns'>, true> = {
+      title: true,
+      layout: true,
+      rows: true,
+      doneColumnId: true,
+      swimlaneBy: true,
+      swimlaneField: true,
+      sortBy: true,
+      cardFields: true,
+      cardSize: true,
+      archive: true,
+      allCards: true,
+      addTypes: true,
+      widgets: true,
+      hideWriting: true,
+      fillTab: true,
+      collects: true,
+      savedFilters: true,
+      filter: true,
+    };
+    for (const key of Object.keys(every))
+      expect(isPlanBoardPatch({ clear: [key] }), `${key} is not in the patch`).toBe(true);
+  });
+
   // AC 12: an editor that does not know a layout reads it as Columns, and refuses a frame naming a key it does not know.
   it('reads a layout it does not know as Columns, and refuses a key it does not know', () => {
     const later = applyPlanBoardPatch(base, { set: { layout: 'agenda' } });

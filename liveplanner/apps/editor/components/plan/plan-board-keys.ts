@@ -38,13 +38,18 @@ type SelectionKeys = {
 
 type Cell = { col: number; lane: number; index: number };
 
-function locate(p: BoardProjection, itemId: string): Cell | null {
+// Where the card is drawn: in `laneKey`'s row when it is there (a card holding several values sits in several rows),
+// else the first row it is in.
+function locate(p: BoardProjection, itemId: string, laneKey?: string): Cell | null {
+  let first: Cell | null = null;
   for (const [col, c] of p.columns.entries())
     for (const [lane, l] of c.lanes.entries()) {
       const index = l.items.findIndex((i) => i.id === itemId);
-      if (index >= 0) return { col, lane, index };
+      if (index < 0) continue;
+      if (laneKey === undefined || l.laneKey === laneKey) return { col, lane, index };
+      first ??= { col, lane, index };
     }
-  return null;
+  return first;
 }
 
 const cellItems = (p: BoardProjection, col: number, lane: number) =>
@@ -72,8 +77,10 @@ export function planBoardKey(
   selection?: SelectionKeys,
   // The plan's card types, so an announcement names a card by its prefixed number ("WI-12").
   types?: readonly ItemTypeDef[],
+  // The row the focused card is drawn in.
+  laneKey?: string,
 ): PlanKeyAction | null {
-  const at = locate(p, itemId);
+  const at = locate(p, itemId, laneKey);
   if (!at) return null;
   if (selection?.canSelect && shift && key === ' ') return { kind: 'select' };
   if (selection?.grouped) {

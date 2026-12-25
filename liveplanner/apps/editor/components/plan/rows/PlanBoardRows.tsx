@@ -9,32 +9,33 @@ import { CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
 import { lucideListChecks } from '@liveworkspace/icons/lucide';
 import {
   boardShowsTicks,
-  doneFromChange,
+  cardIsFaceDown,
+  drawnRowFields,
   isDoneColumn,
   isTicked,
   itemTitle,
   rowFieldLabel,
-  rowFieldsOf,
   tickMove,
   untickMove,
   type Item,
-  type ItemMove,
 } from '@liveplanner/items';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { track } from '@/lib/telemetry';
 import { moveStatusRefusal } from '@/hooks/plan/status-refusal';
 import { focusPlanCard } from '@/hooks/plan/useCardRunReveal';
+import { DropGap } from '../PlanBoardCells';
 import { AddCardButton } from '../AddCardButton';
 import { CardEntryBox } from '../CardEntryBox';
-import { entryDefaultType } from '../card-entry';
+import { entryCellType } from '../card-entry';
+import { cardHeld, cardHeldText, freeCards, heldStayed } from '../card-held';
 import { cardRefIn } from '../card-ref';
 import { FilterEmptyHint } from '../FilterEmptyHint';
-import { KEEP_STATUS, laneMove } from '../plan-board-moves';
+import { KEEP_STATUS, groupDropMoves, laneMove } from '../plan-board-moves';
 import type { PlanBoardViewValues } from '../plan-board-view-values';
 import { ROW_GRID, type RowsBase } from './PlanBoardRow';
 import type { RowFieldContext } from './RowFieldCell';
 import { rowGrid } from './row-grid';
-import { rowsKey } from './rows-keys';
+import { rowAfterTrash, rowsKey } from './rows-keys';
 import { ROWS_FOLD_PREFIX, rowSections, type RowSection } from './rows-sections';
 import { RowsSection } from './RowsSection';
 import { RowsColumnSettings } from './RowsColumnSettings';
@@ -49,7 +50,6 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     projection,
     palette,
     types,
-    items,
     addTypes,
     cellBase,
     collapse,
@@ -61,17 +61,14 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     gridRef,
   } = v;
   const sections = useMemo(() => rowSections(setup, projection), [setup, projection]);
-  const fields = useMemo(() => rowFieldsOf(setup, addTypes), [setup, addTypes]);
+  const fields = useMemo(() => drawnRowFields(setup, addTypes), [setup, addTypes]);
   const ticks = boardShowsTicks(setup);
   const grid = useMemo(() => rowGrid(fields, addTypes, ticks), [fields, addTypes, ticks]);
   const done = useMemo(
     () => new Set(setup.columns.filter((c) => isDoneColumn(setup, c)).map((c) => c.status)),
     [setup],
   );
-  // A Card field's value reads its card's title from the store as it is now; a stable look-up, so a card edited
-  // elsewhere redraws only its own row.
   const latest = useLatest({
-    items,
     plan,
     setup,
     projection,
@@ -83,15 +80,8 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     boardRef,
     focusNextRef: v.focusNextRef,
   });
-  const lookup = useMemo(
-    () =>
-      ({
-        get: (id: string) => latest.current.items.get(id),
-        has: (id: string) => latest.current.items.has(id),
-      }) as unknown as ReadonlyMap<string, Item>,
-    [latest],
-  );
   const statusNames = plan?.statusNames;
+  const statusPhases = plan?.statusPhases;
   const ctx = useMemo<RowFieldContext>(
     () => ({
       types,
@@ -99,9 +89,9 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       refOf: cardRefIn(plan?.types),
       statusName: (s) =>
         setup.columns.find((c) => c.status === s)?.name ?? statusNames?.get(s) ?? s,
-      items: lookup,
+      statusPhases,
     }),
-    [types, palette, plan?.types, setup.columns, statusNames, lookup],
+    [types, palette, plan?.types, setup.columns, statusNames, statusPhases],
   );
 
   // A tick pressed while focused (a key, or a press that focused it) keeps focus once its card has moved: on the
@@ -126,7 +116,7 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     () => ({
       onTick: (item: Item) => {
         const { plan: p, setup: s } = latest.current;
-        if (!p) return;
+        if (!p || cardHeld(p, item.id)) return;
         const ticked = isTicked(s, item);
         const move = ticked ? untickMove(s, item) : tickMove(s, item);
         if (!move) return;
@@ -148,14 +138,21 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       },
       onKey: (item: Item, e: React.KeyboardEvent<HTMLElement>) => {
         const { sections: secs, collapse: c, cellBase: base } = latest.current;
-        const action = rowsKey(secs, c.lanes, item.id, e.key, e.shiftKey);
+        const here =
+          e.currentTarget.closest<HTMLElement>('[data-plan-section]')?.dataset.planSection;
+        const action = rowsKey(secs, c.lanes, item.id, e.key, e.shiftKey, here);
         if (action.kind === 'pass') {
+          const { focusNextRef } = latest.current;
           base.onKey(item, e);
+          // Trashed: focus goes to the row beside it here, never to a card in a folded section, which is not drawn.
+          if ((e.key === 'Delete' || e.key === 'Backspace') && focusNextRef.current)
+            focusNextRef.current = rowAfterTrash(secs, c.lanes, item.id, here);
           return;
         }
         e.preventDefault();
         e.stopPropagation();
-        if (action.kind === 'focus') focusPlanCard(latest.current.boardRef.current, action.itemId);
+        if (action.kind === 'focus')
+          focusPlanCard(latest.current.boardRef.current, action.itemId, undefined, action.laneKey);
         else if (action.kind === 'section')
           moveToSection(latest.current, item, action.from, action.to);
       },
@@ -233,7 +230,12 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       style={style}
     >
       {v.empty ? (
-        <div className="flex flex-1 items-center justify-center py-10">
+        // The whole empty state is the first column's place, so a chip or a card from another board can be let go on it.
+        <div
+          data-plan-status={first?.status}
+          data-plan-lane=""
+          className="flex flex-1 flex-col items-center justify-center gap-4 py-10"
+        >
           <CompactEmptyState
             icon={<RowsIcon />}
             title="No Cards Yet"
@@ -248,6 +250,15 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
               ) : undefined
             }
           />
+          {v.held && v.held.slot.status === first?.status && v.held.slot.laneKey === '' ? (
+            <div className="w-full px-1">
+              <DropGap
+                height={Math.min(v.held.height, 60)}
+                palette={palette}
+                refused={v.held.refused}
+              />
+            </div>
+          ) : null}
         </div>
       ) : (
         <>
@@ -288,57 +299,88 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
           />
         </div>
       ) : null}
-      {v.empty && v.adding ? <RowsEntry v={v} section={sections[0]} /> : null}
+      {v.empty && v.adding && v.mayAdd ? (
+        <RowsEntry v={v} section={sections.find((s) => isAddingIn(s, v.adding))} />
+      ) : null}
       <RowsColumnSettings v={v} rootRef={gridRef} />
     </div>
   );
 }
 
 // Shift+Left/Right (board-layouts.md "Moving rows"): the card (or the selected cards with it) to the section before or
-// after, as a drop at its end would: a column section's status, or a field section's value.
+// after, exactly as a drop at its end does (groupDropMoves).
 function moveToSection(
-  at: {
-    plan: PlanBoardViewValues['plan'];
-    setup: PlanBoardViewValues['setup'];
-    projection: PlanBoardViewValues['projection'];
-    selection: PlanBoardViewValues['selection'];
-    canEditCards: boolean;
-    focusNextRef: PlanBoardViewValues['focusNextRef'];
-  },
+  at: Pick<
+    PlanBoardViewValues,
+    | 'plan'
+    | 'setup'
+    | 'projection'
+    | 'selection'
+    | 'canEditCards'
+    | 'focusNextRef'
+    | 'collapse'
+    | 'boardRef'
+  >,
   item: Item,
   from: RowSection,
   to: RowSection,
 ) {
   const { plan: p, setup: s, projection, selection: sel } = at;
   if (!p || !at.canEditCards) return;
-  const group = sel.ids.has(item.id) && sel.ids.size > 1 ? sel.ordered : [item.id];
-  const fromLane = projection.lanes.find((l) => l.key === from.laneKey);
-  const toLane = projection.lanes.find((l) => l.key === to.laneKey);
+  const picked = sel.ids.has(item.id) && sel.ids.size > 1 ? sel.ordered : [item.id];
+  // A card somebody else holds stays where they have it (the card lock).
+  const group = freeCards(p, picked);
+  const held = heldStayed(picked.length - group.length);
+  const title = cardIsFaceDown(item, s, p.self?.id ?? '') ? 'Hidden card' : itemTitle(item);
   const name = (st: string) =>
     s.columns.find((c) => c.status === st)?.name ?? p.statusNames.get(st) ?? st;
-  const moves = group.flatMap((id) => {
-    const it = p.items.get(id);
-    if (!it) return [];
-    const move: ItemMove =
-      to.status === KEEP_STATUS
-        ? { before: null, ...laneMove(toLane, it, fromLane) }
-        : { status: to.status, before: null, ...doneFromChange(s, it, to.status) };
-    if (moveStatusRefusal(p.types, it, move, name)) return [];
-    return [{ id, move }];
-  });
+  // A worked-out value's section, a stamp's or No status sets nothing on a card, so nothing moves there.
+  const lane = projection.swimlanes
+    ? projection.lanes.find((l) => l.key === to.laneKey)
+    : undefined;
+  const fixed =
+    !!lane &&
+    (lane.field === 'status' ? lane.value === null : Object.keys(laneMove(lane)).length === 0);
+  const moves = fixed
+    ? []
+    : groupDropMoves(
+        s,
+        projection,
+        p.items,
+        group,
+        { status: to.status, laneKey: to.laneKey, beforeId: null },
+        (it, move) => moveStatusRefusal(p.types, it, move, name) !== null,
+        from.laneKey,
+      ).moves;
   if (moves.length === 0) {
-    p.announce(`${itemTitle(item) || 'This card'} can’t move to ${to.name}`);
+    const why = picked.length === 1 ? cardHeldText(p, item.id) : null;
+    p.announce(
+      why
+        ? `${title || 'This card'} stays: ${why}`
+        : `${title || 'This card'} can’t move to ${to.name}${held}`,
+    );
     return;
   }
-  at.focusNextRef.current = item.id;
+  // Into a folded section, whose rows are not drawn, focus goes to its head.
+  if (at.collapse.lanes.has(ROWS_FOLD_PREFIX + to.key))
+    at.boardRef.current
+      ?.querySelector<HTMLElement>(`[data-plan-section="${CSS.escape(to.key)}"] [aria-expanded]`)
+      ?.focus();
+  else at.focusNextRef.current = item.id;
   if (moves.length === 1) p.moveItem(moves[0]!.id, moves[0]!.move);
   else p.moveItems?.(moves);
   p.announce(
     moves.length === 1
-      ? `${itemTitle(item) || 'Card'} moved to ${to.name}`
-      : `${moves.length} cards moved to ${to.name}`,
+      ? `${title || 'Card'} moved to ${to.name}`
+      : `${moves.length} cards moved to ${to.name}${held}`,
   );
 }
+
+// Whether the open title box is this section's.
+const isAddingIn = (section: RowSection, adding: PlanBoardViewValues['adding']): boolean =>
+  !!adding &&
+  adding.laneKey === section.laneKey &&
+  (section.status === KEEP_STATUS || adding.status === section.status);
 
 // One section with its fold, its drop gap and its foot (Add Card, the title box).
 function RowsSectionHost({
@@ -363,10 +405,7 @@ function RowsSectionHost({
         }
       : null;
   const tone = section.columnId ? toneOf(section.columnId) : null;
-  const isAdding =
-    !!adding &&
-    adding.laneKey === section.laneKey &&
-    (section.status === KEEP_STATUS || adding.status === section.status);
+  const isAdding = mayAdd && isAddingIn(section, adding);
   return (
     <RowsSection
       section={section}
@@ -402,16 +441,21 @@ function RowsSectionHost({
 }
 
 // A section's title box (plan-board.md "Add a card"): the card lands in that section, a field section's in the board's
-// first column with the section's value.
+// first column with the section's value. A chip's goes to its own column there (plan-board.md "Card type chips"); on an
+// empty board, with no section, it takes no value.
 function RowsEntry({ v, section }: { v: PlanBoardViewValues; section: RowSection | undefined }) {
   const { adding, addTypes, palette, setup, projection } = v;
   if (!adding) return null;
-  const status =
-    section?.status === KEEP_STATUS || !section ? (setup.columns[0]?.status ?? '') : section.status;
+  const mixed = !section || section.status === KEEP_STATUS;
+  const status = !mixed
+    ? section.status
+    : adding.start
+      ? adding.status
+      : (setup.columns[0]?.status ?? '');
+  const lane = section && projection.lanes.find((l) => l.key === section.laneKey);
   const type =
-    addTypes.find((t) => t.id === adding.start?.type) ?? entryDefaultType(addTypes, status);
+    addTypes.find((t) => t.id === adding.start?.type) ?? entryCellType(addTypes, status, lane);
   if (!type) return null;
-  const lane = projection.lanes.find((l) => l.key === (section?.laneKey ?? ''));
   // The card goes after the last row of its own column in the section.
   const cell = (section?.items ?? []).filter((i) => i.fields['status'] === status);
   return (
@@ -423,7 +467,7 @@ function RowsEntry({ v, section }: { v: PlanBoardViewValues; section: RowSection
         type={type}
         {...(adding.start ? { start: adding.start } : {})}
         columnName={section?.name ?? v.columnName(status)}
-        onAdd={v.addInto(section?.status ?? status, lane, cell)}
+        onAdd={v.addInto(status, lane, cell)}
         onClose={v.closeAdding}
       />
     </div>

@@ -140,7 +140,8 @@ export function boardMoveFor(
   const status = landingStatus(setup, slot.status, lane, item);
   const sameCell =
     shown && item?.fields['status'] === status && (!withLanes || currentLane === slot.laneKey);
-  if (sameCell && slot.beforeId === nextInCell(projection, itemId, currentLane)) return null;
+  const before = slotNeighbour(projection, slot, status, new Set([itemId]));
+  if (sameCell && before === nextInCell(projection, itemId, currentLane)) return null;
   // A sorted board is not reordered by hand: a card let go in its own cell stays where the sort puts it.
   if (sameCell && projection.sorted) return null;
   const lanePatch =
@@ -151,14 +152,6 @@ export function boardMoveFor(
           projection.lanes.find((l) => l.key === currentLane),
         )
       : {};
-  // A Rows field section mixes the columns: a card lands before its neighbour only when that is in its own column,
-  // else at its column's end.
-  const before =
-    slot.beforeId &&
-    slot.status === KEEP_STATUS &&
-    statusOfCards(projection).get(slot.beforeId) !== status
-      ? null
-      : slot.beforeId;
   return {
     ...(status !== undefined ? { status } : {}),
     before,
@@ -167,12 +160,31 @@ export function boardMoveFor(
   };
 }
 
-// Each card the projection shows, by id, with its column's status.
-function statusOfCards(projection: BoardProjection): Map<string, string> {
-  const out = new Map<string, string>();
+// A move to `status` by hand other than a drag (a key, a menu, the selection's bar), keeping where a card that lands in a
+// done column came from as a drag does (docs/specs/026-plan/items.md `doneFrom`), so unticking it puts it back.
+export const withDoneFrom = (
+  setup: PlanBoardSetup,
+  item: Item | undefined,
+  move: ItemMove,
+): ItemMove => ({ ...move, ...joined(move, doneFromChange(setup, item, move.status)) });
+
+// The card a drop at `slot` lands before, for a card landing in `status`: the slot's own neighbour, except in a Rows
+// field section, whose rows are every column's one after another (board-layouts.md "Moving rows"), where it is the
+// first row at or after the slot in the card's own column (none of `carried`), or null at that column's end.
+export function slotNeighbour(
+  projection: BoardProjection,
+  slot: PlanDropSlot,
+  status: string | undefined,
+  carried: ReadonlySet<string>,
+): string | null {
+  if (!slot.beforeId || slot.status !== KEEP_STATUS) return slot.beforeId;
+  let past = false;
   for (const c of projection.columns)
-    for (const l of c.lanes) for (const i of l.items) out.set(i.id, c.column.status);
-  return out;
+    for (const i of c.lanes.find((l) => l.laneKey === slot.laneKey)?.items ?? []) {
+      past ||= i.id === slot.beforeId;
+      if (past && c.column.status === status && !carried.has(i.id)) return i.id;
+    }
+  return null;
 }
 
 // What a canvas Plan card let go in a board's cell writes (docs/specs/026-plan/plan-board.md "Working on a board"): the
@@ -243,6 +255,8 @@ export function groupDropMoves(
   ids: readonly string[],
   slot: PlanDropSlot,
   refused: (item: Item, move: ItemMove) => boolean,
+  // The row the group was picked up in, when it is known: a card holding several values swaps that one.
+  fromLane?: string,
 ): { moves: ItemMoveOf[]; stayed: number } {
   const lane = projection.lanes.find((l) => l.key === slot.laneKey);
   const status = cellStatus(setup, slot.status, lane);
@@ -255,7 +269,7 @@ export function groupDropMoves(
   const before = at < 0 ? null : (cell.slice(at).find((i) => !group.has(i.id))?.id ?? null);
   const perCard = (id: string): Pick<ItemMove, 'set' | 'clear' | 'type'> => {
     const item = items.get(id);
-    const from = laneOfItem(projection, id);
+    const from = laneOfItem(projection, id, fromLane);
     const lanePatch =
       projection.swimlanes && from !== slot.laneKey
         ? laneMove(
@@ -273,7 +287,7 @@ export function groupDropMoves(
   let stayed = 0;
   // On an All Cards board a row that is not a status's leaves each card its own status (landingStatus), so the cards
   // may be in different states: each lands before the same card, in its own state, one after another in order.
-  // So does a Rows field section (KEEP_STATUS): each card keeps its own column.
+  // A Rows field section (KEEP_STATUS) keeps each card's own column, each landing beside its own column's cards.
   const ownStatus = (setup.allCards && status === slot.status) || slot.status === KEEP_STATUS;
   for (const id of ids) {
     const item = items.get(id);
@@ -290,9 +304,11 @@ export function groupDropMoves(
   if (ownStatus) {
     const moves = landing.map((id) => {
       const lands = landingStatus(setup, slot.status, lane, items.get(id));
+      const at =
+        slot.status === KEEP_STATUS ? slotNeighbour(projection, slot, lands, group) : before;
       return {
         id,
-        move: { ...(lands !== undefined ? { status: lands } : {}), before, ...perCard(id) },
+        move: { ...(lands !== undefined ? { status: lands } : {}), before: at, ...perCard(id) },
       };
     });
     return { moves, stayed };

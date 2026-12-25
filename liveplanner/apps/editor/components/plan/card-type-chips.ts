@@ -38,8 +38,8 @@ export function chipsShown(input: {
 }
 
 // The cell a chip's click opens its title box in (plan-board.md "Card type chips", "Add a card"): the column of the
-// type's starting status when the board has one, else the board's first column, in the first row. Null on a board with
-// no columns.
+// type's starting status when the board has one, else the board's first column, in the first row (the type's own on a
+// board with rows by Type). Null on a board with no columns.
 export function chipEntryCell(
   projection: BoardProjection,
   types: readonly ItemTypeDef[],
@@ -49,5 +49,7 @@ export function chipEntryCell(
   const starting = newCardStatus(typeIn(types, typeId), statusNames);
   const col = projection.columns.find((c) => c.column.status === starting) ?? projection.columns[0];
   if (!col) return null;
-  return { status: col.column.status, laneKey: projection.lanes[0]?.key ?? '' };
+  const lane =
+    projection.lanes.find((l) => l.field === 'type' && l.value === typeId) ?? projection.lanes[0];
+  return { status: col.column.status, laneKey: lane?.key ?? '' };
 }

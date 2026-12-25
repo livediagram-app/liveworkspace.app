@@ -102,8 +102,9 @@ export function usePlanBoardMotion({
       ?.focus({ preventScroll: true });
   });
   // Columns collapse for this person on a board they work in Plan mode, but not on a phone nor in a Dashboard slot's
-  // compact board, which draw every column open.
-  const canCollapse = interactive && !phone && !simplified;
+  // compact board, which draw every column open, nor in Rows, whose sections fold instead (board-layouts.md "Sections").
+  const layout = setup ? boardLayoutOf(setup) : 'columns';
+  const canCollapse = interactive && !phone && !simplified && layout !== 'rows';
   const shutColumns = canCollapse ? collapse.columns : NONE_SHUT;
   const shutKey = [...shutColumns].join(',');
 
@@ -166,7 +167,7 @@ export function usePlanBoardMotion({
       simple: simplified,
     },
     setup?.cardSize,
-    setup ? boardLayoutOf(setup) : 'columns',
+    layout,
   );
   // On a phone board that shows one column a screen, a column changes only on a swipe meant for it (phone-swipe.ts).
   usePhoneColumnSwipe(bodyRef, look.swipe, !!dragging || !!incoming);

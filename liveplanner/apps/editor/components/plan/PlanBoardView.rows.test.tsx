@@ -7,6 +7,7 @@ import { PlanBoardView } from './PlanBoardView';
 import { PlanProvider, type PlanContextValue } from './PlanContext';
 import { createSelectionStore } from '@liveworkspace/workbench/lib/selection-store';
 import { SelectionStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
+import { PlanDragGhost } from './PlanBoardCells';
 import { RowDragGhost } from './rows/RowDragGhost';
 import { planPalette } from './plan-palette';
 import { requestColumnSettings } from './column-settings-request';
@@ -196,6 +197,29 @@ describe('RowDragGhost', () => {
     );
     expect(screen.getByText('Card 1')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
+  });
+});
+
+// plan-board.md "Hide writing": a face-down card's writing never shows on the copy under the pointer either.
+describe('a face-down card carried', () => {
+  it('hides its title, in Rows and in Columns', () => {
+    const at = { clientX: 10, clientY: 10, offsetX: 0, offsetY: 0, width: 300, height: 44 };
+    const shared = {
+      drag: at,
+      pointer: { get: () => null, subscribe: () => () => {} },
+      item: { ...CARDS[0]!, createdBy: { id: 'u9', name: 'Kim', color: '#0ea5e9' } },
+      palette: planPalette('light'),
+      faceDown: true,
+    };
+    render(
+      <PlanProvider value={plan(CARDS)}>
+        <RowDragGhost {...shared} />
+        <PlanDragGhost {...shared} fields={[]} size="detailed" />
+      </PlanProvider>,
+    );
+    expect(screen.queryByText('Card 1')).toBeNull();
+    expect(screen.getByText('Hidden card')).toBeTruthy();
+    expect(screen.getByText('Hidden until reveal')).toBeTruthy();
   });
 });
 

@@ -13,7 +13,7 @@ import { columnBackgroundMenu } from './column-settings-request';
 import { CellAddRow } from './CellAddRow';
 import { AddCardButton } from './AddCardButton';
 import { CardEntryBox } from './CardEntryBox';
-import { entryDefaultType } from './card-entry';
+import { entryCellType } from './card-entry';
 import { columnPartStyle } from './column-part';
 import { planBoardColumnHeads } from './PlanBoardColumnHeads';
 import { FilterEmptyHint } from './FilterEmptyHint';
@@ -167,11 +167,11 @@ function planBoardLaneCell(
   // Every type the board takes may be added in any cell: a type's left-out statuses only
   // stop a card moving there (docs/specs/026-plan/item-types.md "An item type").
   const cellTypes = addTypes;
-  // The cell's title box, open (plan-board.md "Add a card"): the chip's type, else the column's.
+  // The cell's title box, open (plan-board.md "Add a card"): the chip's type, else the row's or the column's.
   const entryType =
     mayAdd && isAdding
       ? (cellTypes.find((t) => t.id === adding.start?.type) ??
-        entryDefaultType(cellTypes, col.column.status))
+        entryCellType(cellTypes, col.column.status, lane))
       : undefined;
   // A phone's covering board: the bottom controls' clearance inside its last cells, so the columns run to the foot and
   // their last cards still scroll up clear of the controls (phone-board.ts endClearance).

@@ -139,8 +139,8 @@ describe('BoardSelectionBar', () => {
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Done' }));
     expect(plan.moveItems).toHaveBeenCalledOnce();
     expect(plan.moveItems.mock.calls[0]![0]).toEqual([
-      { id: 'a', move: { status: 'done', before: null } },
-      { id: 'b', move: { status: 'done', after: 'a' } },
+      { id: 'a', move: { status: 'done', before: null, set: { doneFrom: 'todo' } } },
+      { id: 'b', move: { status: 'done', after: 'a', set: { doneFrom: 'todo' } } },
     ]);
     expect(track).toHaveBeenCalledWith('Plan', 'Moved', 'Cards');
     expect(plan.announce).toHaveBeenCalledWith('2 cards moved to Done');
@@ -170,6 +170,40 @@ describe('BoardSelectionBar', () => {
     } as unknown as PlanBoardSetup;
     render(<BoardSelectionBar {...props} setup={archive} />);
     expect(screen.queryByRole('button', { name: 'Move To' })).toBeNull();
+  });
+
+  // items.md `doneFrom`: unticking puts the card back in the column it came from, however it was moved.
+  it('keeps where a card moved to a done column came from', () => {
+    const plan = planOf(false);
+    render(
+      <BoardSelectionBar
+        plan={plan}
+        setup={setup}
+        ordered={['a']}
+        palette={planPalette('light')}
+        onClear={vi.fn()}
+      />,
+    );
+    pick('Move To');
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Done' }));
+    expect(plan.moveItems.mock.calls[0]![0]).toEqual([
+      { id: 'a', move: { status: 'done', before: null, set: { doneFrom: 'todo' } } },
+    ]);
+  });
+
+  // docs/specs/012-collaboration/README.md "The card lock".
+  it('leaves a card somebody else is editing as it is, and says so', () => {
+    const plan = { ...planOf(true), cardLocks: new Map([['a', [ann]]]) };
+    bar(plan);
+    expect(screen.getByRole('toolbar').textContent).toContain('2 cards selected');
+    pick('Move To');
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Done' }));
+    expect(plan.moveItems.mock.calls[0]![0]).toMatchObject([{ id: 'b', move: { status: 'done' } }]);
+    expect(plan.announce).toHaveBeenCalledWith(
+      '1 card moved to Done; 1 card someone is editing stayed',
+    );
+    pick('Move to Trash');
+    expect(plan.trashItems).toHaveBeenCalledWith(['b']);
   });
 
   it('says so when the cards are already in that column', () => {
