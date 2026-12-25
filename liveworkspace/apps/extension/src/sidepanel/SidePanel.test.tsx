@@ -343,7 +343,8 @@ describe('SidePanel', () => {
     rpc.session.mockResolvedValue({ signedIn: true, sub: 'u2', email: null, teams: [] });
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(screen.queryByText('What is our margin?')).toBeNull());
-    expect(port.disconnect).toHaveBeenCalled();
+    // The old panel's clean-up runs just after its page goes.
+    await waitFor(() => expect(port.disconnect).toHaveBeenCalled());
   });
 
   it('streams an answer over the Ask port with the page as a removable chip and sources as chips', async () => {
