@@ -117,7 +117,8 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
     const { data } = sql.prepare("SELECT data FROM tabs WHERE id = 'holidays'").get() as {
       data: string;
     };
-    expect(JSON.parse(data).elements[0].comments[0]).toMatchObject({
+    const page = JSON.parse(data) as { elements: { comments: unknown[] }[] };
+    expect(page.elements[0]!.comments[0]).toMatchObject({
       authorId: ANONYMISED_PERSON,
       authorName: ANONYMISED_NAME,
       text: 'Hi',
