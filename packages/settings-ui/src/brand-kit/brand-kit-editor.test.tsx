@@ -105,6 +105,26 @@ describe('a person’s own kit', () => {
     expect(screen.getByRole('status').textContent).toBe('Unsaved changes');
   });
 
+  it('keeps what was changed, and the other logo, while a logo was being read', async () => {
+    const decoded: (() => void)[] = [];
+    const slow: LogoCodec<{ width: number; height: number }> = {
+      decode: () =>
+        new Promise((resolve) => decoded.push(() => resolve({ width: 200, height: 50 }))),
+      encode: () => LOGO,
+    };
+    render(<BrandKitView source={ownKit} team={null} codec={slow as never} />);
+    const name = await screen.findByRole('textbox', { name: 'Name' });
+    const input = (side: string) =>
+      document.querySelector<HTMLInputElement>(`[data-brand-logo-input="${side}"]`)!;
+    fireEvent.change(input('light'), { target: { files: [new File(['a'], 'a.png')] } });
+    fireEvent.change(input('dark'), { target: { files: [new File(['b'], 'b.png')] } });
+    fireEvent.change(name, { target: { value: 'Mine' } });
+    await act(async () => decoded[0]!());
+    await act(async () => decoded[1]!());
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save Kit' })));
+    expect(saves.at(-1)).toMatchObject({ name: 'Mine', logos: { light: LOGO, dark: LOGO } });
+  });
+
   it('removes a kit made empty again, and discards a draft', async () => {
     stored = { kit: { ...KIT, startBranded: false }, canEdit: true };
     render(<BrandKitView source={ownKit} team={null} />);
