@@ -31,6 +31,8 @@ const SETUP_KEYS = new Set([
   'title',
   'doneColumnId',
   'swimlaneBy',
+  // The custom field `swimlaneBy: 'field'` groups by (docs/specs/026-plan/plan-board.md "Swimlanes by a field").
+  'swimlaneField',
   // Sort Cards (docs/specs/026-plan/plan-board.md "The board set-up").
   'sortBy',
   'cardFields',
