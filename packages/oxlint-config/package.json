@@ -13,7 +13,7 @@
   "dependencies": {
     "@oxlint/plugins": "^1.98.0",
     "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2008"
+    "oxlint-tsgolint": "^7.1.2000"
   },
   "scripts": {
     "lint": "oxlint",
@@ -23,7 +23,7 @@
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

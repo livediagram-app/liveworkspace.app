@@ -26,7 +26,7 @@
     "@liveworkspace/mcp-kit": "workspace:*",
     "@liveworkspace/media": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -43,7 +43,7 @@
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",
     "oxlint": "^1.98.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.174.0"
   }

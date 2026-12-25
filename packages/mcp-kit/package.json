@@ -53,7 +53,7 @@
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "hono": "^5.0.4",
@@ -65,7 +65,7 @@
     "@liveworkspace/vitest-config": "workspace:*",
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.98.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
