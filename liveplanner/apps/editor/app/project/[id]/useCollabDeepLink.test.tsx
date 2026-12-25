@@ -92,7 +92,7 @@ describe('useCollabDeepLink', () => {
   it('opens nothing when the tab failed to load', () => {
     const { calls } = arrive(
       { at: { tabId: 't1', elementId: 'b1' }, open: null, itemId: 'it1' },
-      { state: 'error' as TabLoadState },
+      { state: 'error' },
     );
     expect(calls.openItem).not.toHaveBeenCalled();
     expect(calls.select).not.toHaveBeenCalled();

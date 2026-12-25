@@ -8,7 +8,7 @@ and the optical guard (`../packages/style-guards/src/optical-guard.ts`). They pa
 TypeScript syntax trees and walk them.
 
 They parse with `parseSourceFiles(paths)` from `@liveworkspace/source-ast` (`../packages/source-ast`), and
-walk the trees with `typescript/unstable/ast`: its `is*` guards, `SyntaxKind`, and each node's
+walk the trees with `typescript/ast`: its `is*` guards, `SyntaxKind`, and each node's
 `forEachChild`, `parent`, `getStart` and `getText`.
 
 ## Why
@@ -20,9 +20,9 @@ read.
 
 ## How parsing works
 
-- One call parses a batch: the files are opened as one project whose `tsconfig.json` exists only in
-  memory (served through the API's virtual file system). It lists exactly the files, with no lib, no
-  import resolution and no type checking, so the compiler only parses.
+- One call parses a batch: the files are opened as one throwaway program (the API's `createProgram`)
+  that lists exactly the files, with no lib, no import resolution and no type checking, so the
+  compiler only parses.
 - Trees come back in the order of the paths; every node knows its parent, and `.tsx` files parse as
   JSX.
 - One compiler process serves a batch and is closed when the batch is parsed.

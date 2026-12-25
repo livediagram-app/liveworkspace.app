@@ -150,7 +150,7 @@ describe('LinkSheetDialog', () => {
     readSheetRange.mockRejectedValue(new IndexError(400, 'invalid_range'));
     render(
       <LinkSheetDialog
-        chart={bar({ chartSheetSource: { ...sourceOf(), a1: 'nope' } as ChartSheetSource })}
+        chart={bar({ chartSheetSource: { ...sourceOf(), a1: 'nope' } })}
         itemId="doc_1"
         grantOf={grantOf}
         noun="document"
@@ -379,7 +379,7 @@ describe('SheetLinkSection', () => {
   it('says a first read is on its way, with Update off, and names an unnamed sheet', () => {
     show(
       links({ statusOf: () => ({ kind: 'reading' }) }),
-      bar({ chartSheetSource: { ...sourceOf(), sheetName: '' } as ChartSheetSource }),
+      bar({ chartSheetSource: { ...sourceOf(), sheetName: '' } }),
     );
     expect(screen.getByText('Reading the plan…')).toBeTruthy();
     expect(screen.getByText(/^Sheet ·/)).toBeTruthy();

@@ -45,6 +45,7 @@
     "@liveworkspace/automations-ui": "workspace:^",
     "@liveworkspace/capture": "workspace:*",
     "@liveworkspace/community-ui": "workspace:^",
+    "@liveworkspace/element-model": "workspace:^",
     "@liveworkspace/explorer": "workspace:*",
     "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/icons": "workspace:*",

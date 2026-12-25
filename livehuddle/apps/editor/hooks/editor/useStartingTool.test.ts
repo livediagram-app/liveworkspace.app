@@ -14,9 +14,8 @@ describe('startingTool', () => {
 describe('useStartingTool', () => {
   it('picks the starting tool once, and leaves a later pick alone', () => {
     const set = vi.fn();
-    const { rerender } = renderHook(({ tool }) => useStartingTool(tool, set), {
-      initialProps: { tool: 'avatar' as 'avatar' | 'select' },
-    });
+    const initialProps: { tool: 'avatar' | 'select' } = { tool: 'avatar' };
+    const { rerender } = renderHook(({ tool }) => useStartingTool(tool, set), { initialProps });
     expect(set).toHaveBeenCalledTimes(1);
     expect(set).toHaveBeenCalledWith('select');
     rerender({ tool: 'avatar' });

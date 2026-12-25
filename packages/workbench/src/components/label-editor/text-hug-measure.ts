@@ -131,3 +131,6 @@ export function createTextHugMeasure(runStyle: LabelRunStyle) {
 
   return { measureLabelBlock, measureTextHug, measureDrawnText };
 }
+
+/** The measurers createTextHugMeasure binds, named so an editor's binding of them has a portable type. */
+export type TextHugMeasure = ReturnType<typeof createTextHugMeasure>;

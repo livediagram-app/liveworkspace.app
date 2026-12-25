@@ -36,7 +36,7 @@ function setup(commit = vi.fn<Commit>()) {
       const { selectedId, multiSelectedIds: multi } = selection.get();
       return { drawing, selectedId, multi, editingId };
     },
-    { initialProps: { tool: 'select' as CanvasTool } },
+    { initialProps: { tool: 'select' } },
   );
 }
 

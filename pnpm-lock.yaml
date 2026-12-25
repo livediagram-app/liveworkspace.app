@@ -331,6 +331,9 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
+      '@liveworkspace/element-model':
+        specifier: workspace:^
+        version: link:../../../packages/element-model
       '@liveworkspace/explorer':
         specifier: workspace:*
         version: link:../../../packages/explorer
@@ -2790,6 +2793,9 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:^
         version: link:../../../packages/community-ui
+      '@liveworkspace/element-model':
+        specifier: workspace:^
+        version: link:../../../packages/element-model
       '@liveworkspace/explorer':
         specifier: workspace:*
         version: link:../../../packages/explorer
@@ -4866,6 +4872,9 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:^
         version: link:../../../packages/community-ui
+      '@liveworkspace/element-model':
+        specifier: workspace:^
+        version: link:../../../packages/element-model
       '@liveworkspace/explorer':
         specifier: workspace:*
         version: link:../../../packages/explorer
