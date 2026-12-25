@@ -141,8 +141,11 @@ An element's style fields are read by name or done arithmetic with: `padding`, `
 `shadow` its offsets, blur and strength, and `strokeWidth` a named weight (px on an arrow). One of the wrong type
 (`padding: 12`, `opacity: "50%"`) is dropped by the stored-element migrations wherever elements enter, as a colour
 that is no colour is, and the element draws with that style's default. Only the type is checked: a name this build
-does not know is still a name and is kept, so an older browser never drops what a newer one wrote. A tab's own
-background colours and pattern scale are held to their types the same way (`settleTabFields`).
+does not know is still a name and is kept, so an older browser never drops what a newer one wrote. The other fields a
+renderer reads raw are held to their types the same way: a picture's `alt` and a picker's result are text, `progress`
+and a lane's `headerSize` numbers, a table's `colWidths` and `rowHeights` lists of numbers or null, and an arrow's
+`labelOffset` its `t` and `offset`. A tab's own background colours, pattern scale and background opacity are too
+(`settleTabFields`).
 
 ### Why element IDs are unique across the whole document, not per tab
 
