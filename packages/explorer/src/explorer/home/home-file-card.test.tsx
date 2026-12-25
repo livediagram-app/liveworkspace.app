@@ -30,7 +30,12 @@ const MIN = 60_000;
 
 function draw(
   ui: React.ReactNode,
-  { items = [] as Item[], pins = [] as string[], local = [] as ThisBrowserItem[] } = {},
+  {
+    items = [] as Item[],
+    pins = [] as string[],
+    local = [] as ThisBrowserItem[],
+    elsewhere = false,
+  } = {},
 ) {
   const index = createFakeIndex({ items, pins });
   render(
@@ -48,7 +53,11 @@ function draw(
         <HostExtrasProvider
           value={{
             sidebarLinks: [],
-            thisBrowser: { items: local, itemHref: (i) => `/local/${i.id}` },
+            thisBrowser: {
+              items: local,
+              itemHref: (i) => `/local/${i.id}`,
+              ...(elsewhere ? { elsewhere: true } : {}),
+            },
           }}
         >
           <ReadPins />
@@ -167,7 +176,35 @@ describe("Recent's wide cards", () => {
     ).toBe('/local/local-1');
     expect(el.textContent).toContain('Offline');
     fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local 1' }));
-    await screen.findByRole('menu', { name: 'Actions for Local 1' });
+    const menu = await screen.findByRole('menu', { name: 'Actions for Local 1' });
+    expect(within(menu).getByRole('menuitem', { name: 'Move to Archived' })).toBeTruthy();
+    expect(el.getAttribute('draggable')).toBe('true');
+  });
+
+  // liveworkspace.app's carried copy (one-explorer.md "Offline comes along", Work Tracker 2018): read-only here.
+  it('offers only Open and its place for a carried copy, and drags nothing', async () => {
+    const local: ThisBrowserItem = {
+      id: 'local-1',
+      title: 'Local 1',
+      createdAt: 1,
+      updatedAt: 2,
+      lastOpenedAt: NOW - MIN,
+      trashedAt: null,
+    };
+    draw(<RecentWidget recent={[opened(local)]} look="wide" elastic={false} />, {
+      local: [local],
+      elsewhere: true,
+    });
+    const el = await waitFor(() => card('local-1'));
+    expect(el.getAttribute('draggable')).not.toBe('true');
+    fireEvent.click(within(el).getByRole('button', { name: 'Menu for Local 1' }));
+    const menu = await screen.findByRole('menu', { name: 'Actions for Local 1' });
+    const names = within(menu)
+      .getAllByRole('menuitem')
+      .map((m) => m.textContent);
+    expect(names).toContain('Open');
+    for (const gone of ['Move to Folder', 'Move to Archived', 'Delete Plan', 'Sync Plan'])
+      expect(names).not.toContain(gone);
   });
 });
 

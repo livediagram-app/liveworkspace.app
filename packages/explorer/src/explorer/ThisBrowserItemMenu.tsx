@@ -143,7 +143,9 @@ export function ThisBrowserItemMenu({
     fn();
   };
   if (!host) return null;
-  const sync = syncLocal ? () => syncLocal(item) : null;
+  // A carried copy (liveworkspace.app): Open and its place alone, the rest is the app's Offline view's.
+  const here = !host.elsewhere;
+  const sync = here && syncLocal ? () => syncLocal(item) : null;
   return (
     <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
       <MenuHeader title={title} aside={<ThisBrowserPill inLink />} />
@@ -162,17 +164,21 @@ export function ThisBrowserItemMenu({
       {sync ? (
         <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />
       ) : null}
-      <MenuActionRow
-        label="Move to Folder"
-        icon={<FolderOutlineIcon />}
-        onClick={run(() => openDialog({ kind: 'move-local-item', item }))}
-      />
-      <MenuActionRow
-        label="Move to Archived"
-        icon={<ArchiveIcon />}
-        onClick={run(() => archive(item))}
-      />
-      {host.remove ? (
+      {here ? (
+        <>
+          <MenuActionRow
+            label="Move to Folder"
+            icon={<FolderOutlineIcon />}
+            onClick={run(() => openDialog({ kind: 'move-local-item', item }))}
+          />
+          <MenuActionRow
+            label="Move to Archived"
+            icon={<ArchiveIcon />}
+            onClick={run(() => archive(item))}
+          />
+        </>
+      ) : null}
+      {here && host.remove ? (
         <>
           <MenuGroupSeparator />
           <MenuActionRow

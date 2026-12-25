@@ -1641,10 +1641,10 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   page load lists every record again). Known and accepted: it lasts only while such a tab stays open.
 - **On Home.** Offline's opened items are among Continue's and Recent's ([Offline on Home](#offline-on-home)); its
   folders and Trash are reached from the sidebar and the panel.
-- **liveworkspace.app** can't read an app's origin storage, so it can't know whether Offline holds anything
-  and never shows it as a Space (an always-shown Space would break the rule above, and one that guesses would lie).
-  Nor does it show a link to it (owner, 2026-11-25: Offline is in Spaces when it holds something, and not shown at
-  all when it doesn't): the sidebar has no Offline row there. `/explorer/offline` there still leaves for the app's
+- **liveworkspace.app** can't read an app's origin storage, so it knows what Offline holds only from the copy the
+  app's last door carried ([Offline comes along](#one-explorer-on-liveworkspaceapp), Work Tracker 2018), and shows it
+  as a Space only while that copy holds a live item, by the rule above (owner, 2026-11-25: Offline is in Spaces when
+  it holds something, and not shown at all when it doesn't); with no copy the sidebar has no Offline row there. `/explorer/offline` there still leaves for the app's
   own `/explorer/offline`, where the Space and its folders are, so old links keep working. The
   Explorer on each app's address reads the store and follows the rule; the editors' panel has no Offline of its own
   (its foot's Explorer link is the way there) beyond an Offline open item's This <Kind> card.
@@ -1795,6 +1795,43 @@ app's address and are still forwarded as below:
 - **Offline** (`/explorer/offline…`): what it lists is kept in the app's own browser storage, which liveworkspace.app
   can't read. On liveworkspace.app, Offline is a link into each app.
 - **A page's payloads** (`….txt`), asked for only by a page already open on the app's address (Offline's).
+
+**Offline comes along** (Work Tracker 2018). A guest's new item is kept Offline (each app's Save Locations), and
+liveworkspace.app can't read the app's browser storage, so before this a guest who made a mind map and went to the
+Explorer found Home empty ("Whatever you make lands here") and the work looked lost, though Back opened it. So every
+door from an app's editor to the Explorer carries the app's Offline list with it, and the open item's door goes to
+the place that already holds it:
+
+- **The open item's door** (`/explorer?item=<id>`: the logo, Open Explorer, the phone's Apps drawer tile) for an item
+  in the app's Offline list goes to the app's own `/explorer/offline?item=<id>` instead, on the app's address, which
+  reads the list: Offline at the item's local folder, the item marked ([Opening from an open
+  item](#opening-from-an-open-item)). No hop through liveworkspace.app.
+- **Every other door** (the account menu's Explorer, the panel's Home and Explorer links, the Inbox links, any link
+  to `/explorer…` but Offline's) carries the list in the address's fragment, `#lw-offline=<payload>`, added as the
+  link is followed (a click or a middle click, so a new tab carries it too) and as an editor leaves for the Explorer
+  by itself. A fragment never leaves the browser: no server, the app's router and liveworkspace.app's included, sees
+  it, so Offline stays what it says, nothing uploaded. The payload is base64url JSON
+  `{ v: 1, app, at, n, items: [[id, title, createdAt, updatedAt, lastOpenedAt, folderId]] }`: the live items only
+  (out of the Trash and Archived), newest change first, at most 100 (`n` is how many there are), titles cut to 200
+  characters; never content. An empty list carries too (`items: []`), so a list emptied in the app empties the copy.
+- **liveworkspace.app keeps a copy.** The page takes the fragment as it loads (and drops it from the address, so a
+  reload, a bookmark or a shared link never holds it), and keeps it in its own localStorage under
+  `liveworkspace:offline-copy:<app>`, replacing the app's last copy whole. It takes it only when it names the app the
+  page is opened from (`?from=`) and the page's referrer is that app's origin, so a link from anywhere else can't put
+  items in someone's Explorer; a payload that doesn't parse, or isn't the app's, is dropped unread.
+- **What the copy shows.** The app's copy (the app the page is opened from, else the last app this browser used) is
+  the Explorer's Offline there, read-only: Offline's Space in the sidebar with its count, and its opened items in
+  Home's Continue and Recent (so Home is no first run). Each opens in its app, on its own address. Its menu is
+  **Open** and **Open Containing Folder**; Offline's Space, a folder and Open Containing Folder go to the app's own
+  `/explorer/offline`, where Sync, Delete, Move, Archive and the folders are. Nothing on liveworkspace.app changes the
+  copy but the next carry, so it can't drift from what the app holds for longer than the next door.
+- **Stale by design.** The copy is as the app's list stood at the last door followed. An item made in another tab
+  shows at the next door; one deleted shows until then and opens the app's own "not found". Reloads, a closed and
+  reopened browser, and a later visit straight to liveworkspace.app keep it.
+- **Signing in** moves nothing Offline (each app's "Moving offline items after signing in") and the guest merge only
+  moves the index's items, so the copy lists the same items before and after, once each.
+- **Who sees it.** Offline belongs to the browser, not the person, on the app's address as here: the copy is this
+  browser's, never sent anywhere, so nobody else's browser ever shows it.
 
 The header is liveworkspace's alone (owner, 2026-12-12): the liveworkspace logo with no second app logo beside it,
 and the site header's Product and Support menus, whichever app the person came from; which apps are shown is the Which
@@ -2140,7 +2177,9 @@ editor, resolves it).
 
 - **Where it lands** (`viewOfItem` in `packages/explorer/src/item-view.ts`), first match wins:
   - kept only in this browser (in Offline's list, read on the app's address): **Offline** at its local
-    folder (`{ kind: 'offline', folder }`), or its root;
+    folder (`{ kind: 'offline', folder }`), or its root. Since the Explorer moved to liveworkspace.app the editor
+    sends such an item's door to its own `/explorer/offline?item=<id>` (`explorerDoorHref`), and liveworkspace.app,
+    handed an id its Offline copy holds, goes on there too;
   - in the Trash: the **Trash** of its space (a team's the person is in, else My Work's); in the person's Archived: **Archived**;
   - in a team the person is in: that **team's library** at its folder (`{ kind: 'team', id, folderId }`), or the
     team's root;

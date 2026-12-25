@@ -16,6 +16,7 @@ import {
 } from '@/components/chrome/tab-bar-icons';
 import { REPO_URL, Glyph } from '@livehuddle/ui';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import type { ExplorerMenuActions } from './Explorer.types';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 
@@ -62,7 +63,7 @@ export function ExplorerHeaderMenu({
           icon={<OpenIcon />}
           label="Open Explorer"
           onClick={run(() => {
-            assignAppLocation(explorerItemHref(itemId));
+            assignAppLocation(carryToExplorer(explorerItemHref(itemId)));
           })}
         />,
       ],

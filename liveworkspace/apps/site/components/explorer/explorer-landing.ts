@@ -5,6 +5,8 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { ITEM_PARAM } from '@liveworkspace/explorer';
 import type { AppName } from '@liveworkspace/sites';
 import { pageApp, workspaceHref } from '@/lib/explorer/page-app';
+import { readOfflineCopy } from '@liveworkspace/explorer/this-browser';
+import { takeOfflineCarryOnArrival } from '@/lib/explorer/offline-copy';
 import {
   arrival,
   arrivalNotice,
@@ -63,6 +65,9 @@ function readLanding(): Landing {
   const host = pageApp();
   const found: Arrival = host ? { app: host, via: 'host' } : arrival(search, document.referrer);
   const lastApp = readLastApp();
+  // On liveworkspace.app, the Offline list an app's door carried in the fragment (one-explorer.md "Offline comes
+  // along"): kept as this origin's copy, and dropped from the address.
+  if (!host) takeOfflineCarryOnArrival(found.app, document.referrer);
   // A retired address gives way to its successor. Offline is a view of its own on the app's address.
   const retired = retiredView(window.location.pathname);
   if (retired === 'offline' && !host)
@@ -76,6 +81,14 @@ function readLanding(): Landing {
     return { leave: keepFrom('/explorer/invites', keptApp(found)) };
   const trashedId = params.get(TRASHED_PARAM);
   const archivedId = params.get(ARCHIVED_PARAM);
+  const item = params.get(ITEM_PARAM) || null;
+  // An open item's door naming an item the app's Offline copy holds: the place that holds it is the app's own
+  // Offline view, which reads the list itself.
+  const copyOf = found.app ?? lastApp;
+  if (!host && item && copyOf && readOfflineCopy(copyOf)?.items.some((i) => i.id === item)) {
+    const offline = offlineHref(copyOf);
+    if (offline) return { leave: `${offline}?${new URLSearchParams({ [ITEM_PARAM]: item })}` };
+  }
   return {
     leave: null,
     arrived: found,
@@ -83,7 +96,7 @@ function readLanding(): Landing {
     notice: arrivalNotice(search, found.app),
     trashed: trashedId ? { id: trashedId, title: params.get(TITLE_PARAM) } : null,
     archived: archivedId ? { id: archivedId, title: params.get(TITLE_PARAM) } : null,
-    item: params.get(ITEM_PARAM) || null,
+    item,
     strip: params.has(ENDED_PARAM) || trashedId !== null || archivedId !== null,
   };
 }
