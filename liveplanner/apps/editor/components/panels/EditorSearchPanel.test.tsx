@@ -56,7 +56,7 @@ describe('EditorSearchPanel', () => {
     const onSelectFolder = panelProps.current?.onSelectFolder as ((id: string) => void) | undefined;
     expect(onSelectFolder).toBeTypeOf('function');
     onSelectFolder!('f 1');
-    expect(assign).toHaveBeenCalledWith('https://example.test/explorer/folder?id=f%201');
+    expect(assign).toHaveBeenCalledWith('/explorer/folder?id=f%201');
   });
 
   // A card picked opens in its panel, on the tab whose board shows it (canvas-and-palette.md "Search panel").
