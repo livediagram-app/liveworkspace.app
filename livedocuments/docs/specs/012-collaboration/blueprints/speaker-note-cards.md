@@ -72,16 +72,17 @@ Derived from [Speaker note cards](../speaker-note-cards.md). The model is pure a
   **413** `payload_too_large`, as it does for a `presentation` past `MAX_DECK_LEN` or a `presentationBase` past
   `MAX_DECK_BASE_LEN`. The deck checks and write run before the rename, so a refused save changes nothing.
 - `presentationPatch` (the unload save of a large deck, below) in place of `presentation`:
-  `{ slides: { slide: Slide; baseCards: NoteCard[]; after: string | null }[] }`, its JSON at most `MAX_DECK_LEN`
-  (413 past it). Sent with `presentation` it is 400 `bad_request`; unreadable (`parseDeckSlidePatch` null) 400.
+  `{ slides: { slide: Slide; baseCards: NoteCard[]; baseHidden?: boolean; after: string | null }[] }`, its JSON at most
+  `MAX_DECK_LEN` (413 past it). Sent with `presentation` it is 400 `bad_request`; unreadable (`parseDeckSlidePatch` null) 400.
   `patchDocumentPresentation` reads the stored deck and applies `applyDeckSlidePatch(stored, patch)` (first deck): each
   patched slide replaces the stored slide of its id, its cards `mergeNoteCards(baseCards, slide's cards, stored
-slide's cards)` (so the `notes` mirror follows through `withNoteCards`); a slide the stored deck no longer holds goes
+slide's cards)` (so the `notes` mirror follows through `withNoteCards`) and
+  its `hidden` the stored slide's when it equals `baseHidden` (absent, the slide's own); a slide the stored deck no longer holds goes
   after the stored slide `after` names, else first (NC7); no stored deck starts one. The same cap check, then the
   write, in the same object with no other I/O between.
 - `deckSlidePatch(mine, base)` (`packages/document/src/slide-deck-patch.ts`, pure): null unless both have one deck at
   most and the same slide ids in the same order; else the slides whose JSON differs from the base's, each with
-  `slideNoteCards(base slide)` and the id of the slide before it in `mine`. Null too when nothing differs.
+  `slideNoteCards(base slide)`, whether the base slide was hidden and the id of the slide before it in `mine`. Null too when nothing differs.
 - `mergePresentationNoteCards(mine, base, theirs)`: for each slide of `mine` (deck by index, slide by id), when the
   merged cards differ from `mine`'s, the slide is `withNoteCards(slide, merged)` (so the `notes` mirror follows); every
   other field of the deck is `mine`'s. Cards read through `slideNoteCards`, so an old `notes` slide is its one card.
