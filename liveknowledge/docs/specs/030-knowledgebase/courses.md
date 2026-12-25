@@ -240,7 +240,8 @@ who can build a course will mostly take them. The Courses view therefore has two
   it (its answers leave the score too) until it is restored or the step removed.
 - When an Editor deletes a question, removes a page or lowers the pass mark, or a step's page goes to the Trash, what is
   left may already be finished: each learner not yet passed is settled then, so nobody waits on a question or page that
-  is gone. It only finishes: nobody loses a step or Passed by it.
+  is gone. It only finishes: nobody loses a step or Passed by it. A page back from the Trash (a restore, or an Undo of
+  the delete) settles its courses the same way, and either way the index is told of the course's pages and progress.
 
 ## Progress and who sees it
 

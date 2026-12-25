@@ -15,9 +15,10 @@ import type {
   QuestionBody,
 } from '@liveknowledge/api-schema';
 import { markAnswer } from '../knowledge/course-marking';
+import { COURSES_PUSH_DELAY_MS } from '../knowledge/course-settle';
 import { __forgetReadingTeams } from '../knowledge/reading-people';
 import { ACCOUNTS_ON, stubAccounts } from '../test-accounts';
-import { knowledgeKit, type Kit, type Who } from './knowledge-test-kit';
+import { knowledgeKit, PAGES, type Kit, type Who } from './knowledge-test-kit';
 
 // docs/specs/030-knowledgebase/courses.md "When a page changes": a learner never waits on a question or a page that is
 // gone, and a step asked to be read again can always be finished again.
@@ -103,6 +104,39 @@ describe('a course that changes under its learners', () => {
     expect(await mine(id)).toMatchObject({ score: 67 });
     await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/holidays');
     expect(await mine(id)).toMatchObject({ done: 1, total: 1, score: 100, passed: T0 });
+  });
+
+  it.each([
+    ['a restore', () => kit.call('editor', 'POST', '/api/documents/kb/trash/holidays/restore')],
+    [
+      'an Undo that lists the page',
+      () =>
+        kit.call('editor', 'PUT', '/api/documents/kb', {
+          tabs: ['deploys', 'rollbacks', 'holidays'].map((id) => ({ id })),
+        }),
+    ],
+    [
+      'an Undo that saves the page',
+      () => kit.call('editor', 'PUT', '/api/documents/kb/tabs/holidays', PAGES[2]),
+    ],
+  ])('tells the index when %s brings a step’s page back', async (_way, back) => {
+    const { id } = await course();
+    await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/holidays');
+    expect(await mine(id)).toMatchObject({ total: 1 });
+    const owed = vi.fn();
+    Object.assign(kit.db.env, { COURSES_OWED: owed });
+    expect((await back()).status).toBeLessThan(300);
+    expect(await mine(id)).toMatchObject({ total: 2 });
+    expect(owed).toHaveBeenCalledWith(T0 + COURSES_PUSH_DELAY_MS);
+  });
+
+  it('says nothing to the index when the page brought back is in no course', async () => {
+    await course();
+    await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/rollbacks');
+    const owed = vi.fn();
+    Object.assign(kit.db.env, { COURSES_OWED: owed });
+    await kit.call('editor', 'POST', '/api/documents/kb/trash/rollbacks/restore');
+    expect(owed).not.toHaveBeenCalled();
   });
 
   it('leaves a learner with something still to do as they were', async () => {

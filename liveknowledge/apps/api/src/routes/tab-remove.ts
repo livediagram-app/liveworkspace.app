@@ -5,7 +5,7 @@
 import { SOMEONE, asTabWriter, writerOf } from '@liveworkspace/automations/room';
 import { deleteTabRow } from '../db';
 import type { DeletedTab } from '../db/tabs';
-import { COURSES_PUSH_DELAY_MS, settleCoursesOnPage } from '../knowledge/course-settle';
+import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { goesToTrash, trashPage } from '../document-room/page-trash';
 import { authorOf } from './changesets';
 import type { DocumentRouteContext } from './context';
@@ -57,7 +57,6 @@ export async function removeTab(
         : deleteTabRow(env, documentId, tabId, opts),
   );
   // Its courses go on without the page (courses.md "When a page changes"), and the index hears of it.
-  if (removed !== null && removed !== 'last' && (await settleCoursesOnPage(env, tabId, Date.now())))
-    env.COURSES_OWED?.(Date.now() + COURSES_PUSH_DELAY_MS);
+  if (removed !== null && removed !== 'last') await settleCoursesOnPages(env, [tabId], Date.now());
   return { removed, trashed: toTrash };
 }
