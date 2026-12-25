@@ -21,7 +21,9 @@ a drag's cost to what it moves, whatever the size of the board
   the selection moves). Alignment guides and snapping read the project, which is the board
   without the dragged elements' movement, as they do today.
 - **On release the preview becomes the project in one change**: one undo step, one autosave,
-  one set of element ops to the room, as a drag makes today.
+  one set of element ops to the room, as a drag makes today. A dragged element takes only what the
+  gesture changed (its place, its size, its ends): whatever a collaborator changed on it while the
+  drag lasted, a comment or a new label, stays.
 - **What the release adds is part of that change.** A freshly drawn arrow's collision bow
   ([Arrow collision avoidance](arrow-collision-avoidance.md)) is applied to the preview before it
   is written, not written after it: a later write through `commit` starts from the project as

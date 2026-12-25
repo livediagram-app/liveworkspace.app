@@ -28,6 +28,24 @@ describe('the settings store and the Open Explorer cookie', () => {
     expect(hasOpenExplorerCookie(document.cookie)).toBe(false);
   });
 
+  it('keeps a change made while another app’s read was still out', async () => {
+    let answer!: (value: unknown) => void;
+    const request = ((path: string) =>
+      path.endsWith('liveplanner.app')
+        ? new Promise((resolve) => (answer = resolve))
+        : Promise.resolve({ ok: true, data: { all: {}, app: {} } })) as unknown as SettingsRequest;
+    const store = createSettingsStore(request);
+    await store.loadApp('livediagram.app');
+    const slow = store.loadApp('liveplanner.app');
+    store.rememberShared({ autoOpenExplorer: true });
+    answer({ ok: true, data: { all: { autoOpenExplorer: false }, app: { x: 1 } } });
+    expect(await slow).toEqual({
+      ok: true,
+      data: { all: { autoOpenExplorer: true }, app: { x: 1 } },
+    });
+    expect(hasOpenExplorerCookie(document.cookie)).toBe(true);
+  });
+
   it('leaves the cookie as it was when a read fails', async () => {
     document.cookie = 'lw_open_explorer=1; Path=/';
     const failing = (async () => ({ ok: false, error: 'offline' })) as unknown as SettingsRequest;

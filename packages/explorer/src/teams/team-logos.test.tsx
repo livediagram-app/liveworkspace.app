@@ -127,6 +127,20 @@ describe('the kept logos', () => {
     stop();
   });
 
+  it('keeps a logo saved while a read asked before it is still out', async () => {
+    const before = deferred<SpaceLogos>();
+    const own = { light: null, dark: null, own: OWN };
+    const read = vi
+      .fn<() => Promise<SpaceLogos>>()
+      .mockReturnValueOnce(before.promise)
+      .mockResolvedValue(only({ t1: own }));
+    const store = createTeamLogoStore(read);
+    store.load();
+    store.setOwn('t1', OWN);
+    await act(async () => before.resolve(only({})));
+    expect(store.snapshot().teams.get('t1')).toEqual(own);
+  });
+
   it('keeps what it had when a read fails, and a later refresh tries again', async () => {
     const read = vi.fn(async (): Promise<SpaceLogos> => {
       throw new Error('offline');

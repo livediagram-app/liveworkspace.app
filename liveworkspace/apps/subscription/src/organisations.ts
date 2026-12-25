@@ -187,7 +187,8 @@ async function endWithItsPeriod(
   return false;
 }
 
-async function rowsOf(
+/** Several owners' rows by owner, however many they are. */
+export async function rowsOf(
   db: D1Database,
   owners: readonly OwnerScope[],
 ): Promise<Map<string, SubscriptionRow>> {

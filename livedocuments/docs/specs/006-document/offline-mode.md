@@ -59,7 +59,9 @@ have cloud documents and offline documents side by side.
 - **Each read-modify-write is one transaction.** A write reads the whole record and
   writes it back; the two happen in one IndexedDB `readwrite` transaction
   (`OfflineBackend.update`), so another tab's write cannot land between them and be
-  overwritten. Writes from the same tab are also queued one after another.
+  overwritten. Writes from the same tab are also queued one after another. A
+  change to the name or order keeps a tab its list does not name (one made in another window), after the listed
+  ones, as the server does: only deleting a tab removes it.
 - **A write is done when it is on disk.** Every write answers once its transaction commits, not when its
   request succeeds: a browser refuses a write past its storage quota at commit, and Take Offline deletes the
   server copy on that answer. A refused write fails the conversion and the server copy stays.

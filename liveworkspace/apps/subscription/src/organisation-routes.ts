@@ -21,13 +21,14 @@ import {
   organisationNow,
   paysItself,
   readCoverage,
+  rowsOf,
   syncOrganisation,
   tellBilling,
   type Coverage,
 } from './organisations';
 import { withinBudget } from './rate';
-import { isLive, stateAt, type SubscriptionRow } from './subscriptions/state';
-import { readSubscription, subscriptionsOf } from './subscriptions/store';
+import { isLive, stateAt } from './subscriptions/state';
+import { readSubscription } from './subscriptions/store';
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 const NO_STORE = { headers: { 'Cache-Control': 'no-store' } };
@@ -64,13 +65,7 @@ export async function organisationView(
   const owner = organisationScope(read.organisation.id);
   const db = env.SUBSCRIPTION_DB;
   const owners: OwnerScope[] = read.teams.map((team) => teamScope(team.id));
-  const [row, teamRows] = await Promise.all([
-    readSubscription(db, owner),
-    owners.length > 0
-      ? subscriptionsOf(db, owners.slice(0, 90)).all<SubscriptionRow>()
-      : Promise.resolve({ results: [] as SubscriptionRow[] }),
-  ]);
-  const rows = new Map(teamRows.results.map((r) => [r.owner, r]));
+  const [row, rows] = await Promise.all([readSubscription(db, owner), rowsOf(db, owners)]);
   const live = row && isLive(row, now) ? row : null;
   const currency = live ? live.currency : currencyOf(request, env, url);
   const unitAmount = live ? live.unit_amount : PRICES[currency].team;

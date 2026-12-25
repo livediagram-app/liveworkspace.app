@@ -570,6 +570,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     status,
     onPresence,
     peers,
+    resumeKey,
     elements,
     fences,
     poseStore,

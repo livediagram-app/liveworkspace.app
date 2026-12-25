@@ -54,6 +54,10 @@ Three details it has to get right:
   peer's article ops do: the blocks written here since the last save are applied to
   the fetched article, so the blocks a peer wrote in the same article meanwhile stay.
   The next save then sends exactly those edits. A reconnect after offline work keeps it.
+- **What everyone shares on an element is never taken back with it** (`rebaseSharedFields` in
+  `@liveworkspace/workbench`): its comments and ticks. An element changed here holds that content as it was before the gap, so each
+  such field is settled on its own against the save baseline: unchanged here, the fetched value; changed on both sides, both
+  sides' additions and removals. Moving a box offline loses no comment a peer left on it meanwhile.
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.

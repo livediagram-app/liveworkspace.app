@@ -50,4 +50,27 @@ describe('accounts when D1 is unavailable', () => {
     expect(await res.json()).toEqual({ error: 'storage_unavailable' });
     expect(error).toHaveBeenCalledWith(`[d1] unavailable route=${route}`, expect.any(Error));
   });
+
+  // Better Auth's own sign-out answers 200 and clears the cookie with its database down, which would leave the
+  // session and every app's refresh token alive behind a page that says signed out.
+  it('does not say signed out when nothing could be ended', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await worker.fetch(
+      new Request(`${BASE}/api/auth/sign-out`, {
+        method: 'POST',
+        headers: {
+          Cookie: await sessionCookie(),
+          Origin: BASE,
+          'content-type': 'application/json',
+        },
+        body: '{}',
+      }),
+      env,
+      ctx,
+    );
+
+    expect(res.status).toBe(503);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
 });

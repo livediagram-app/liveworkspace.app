@@ -16,6 +16,7 @@ import { cookieDomain, domainAttribute } from './cookie-scope.ts';
 import { GUEST_COOKIE, readGuestCookie, signGuestCookie } from './guests.ts';
 import { networkOf } from './rate-limit.ts';
 import { RESOURCES } from './resources.ts';
+import { readSession } from './session-read.ts';
 import { teamsClaim } from './teams.ts';
 
 export const WORKSPACE_TOKEN_PATH = '/workspace-token';
@@ -54,7 +55,8 @@ export async function workspaceToken(
     exp,
   };
 
-  const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
+  // A session that couldn't be read is no guest: it throws, and the request-failure guard answers.
+  const session = await readSession(request, auth);
   if (session?.user) {
     const user = session.user;
     const { token } = await auth.api.signJWT({

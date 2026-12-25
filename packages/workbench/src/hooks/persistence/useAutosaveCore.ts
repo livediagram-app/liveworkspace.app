@@ -279,6 +279,14 @@ export function useAutosaveCore<
   // again"). The tick re-runs the save effect for them.
   const resaveTabIdsRef = useRef(new Set<string>());
   const [resaveTick, setResaveTick] = useState(0);
+  // A failed save may have reached the server all the same, and what it held may be undone before the retry, when
+  // nothing differs from the baseline any more ("Retrying a failed save"): its tabs join the set above, its name and
+  // order are owed by this flag, and `failedRef` lets a retry with nothing left to send clear the failure.
+  const resaveMetaRef = useRef(false);
+  const failedRef = useRef(false);
+  // A debounce fired with nothing to save while a save was on the wire: that save's change was undone under it, so
+  // once it lands, what is on screen is compared again ("Saving").
+  const undoneInFlightRef = useRef(false);
   const resaveTimersRef = useRef(new Set<number>());
   useEffect(() => {
     const timers = resaveTimersRef.current;
@@ -315,6 +323,8 @@ export function useAutosaveCore<
   // A different item gets a clean slate: the block is about THIS one.
   useEffect(() => {
     writesForbiddenRef.current = false;
+    resaveMetaRef.current = false;
+    failedRef.current = false;
     noteSaveFailing(false);
     noteTabTooLarge(false);
     noteSignInLapsed(false);
@@ -395,7 +405,17 @@ export function useAutosaveCore<
               loadedTabIdsRef.current.has(t.id),
           );
       resaveTabIdsRef.current.clear();
-      if (!hasChanges && resaveTabs.length === 0) {
+      const writeMeta = !participant && (orderChanged || nameChanged || resaveMetaRef.current);
+      if (!hasChanges && resaveTabs.length === 0 && !writeMeta) {
+        if (savesInFlightRef.current > 0) undoneInFlightRef.current = true;
+        else if (failedRef.current) {
+          failedRef.current = false;
+          retryAttemptsRef.current = 0;
+          setSaveStatus('saved' as S);
+          noteSaveFailing(false);
+          noteTabTooLarge(false);
+          noteSignInLapsed(false);
+        }
         // Same content, different objects (a peer's op applied to both sides): adopt ours so the next diff is an
         // identity check again.
         lastSavedTabsRef.current = tabs;
@@ -490,44 +510,43 @@ export function useAutosaveCore<
           ),
         );
       }
-      if (!participant && (orderChanged || nameChanged)) {
+      if (writeMeta) {
         // The order only places tab rows that exist ("New tabs and the tab order"): written beside the saves that
         // create them, it could land first, and the new tabs then sat at the end in id order. Settled, not
-        // succeeded: a failed new tab is retried with the next save, which writes the order again.
+        // succeeded: a failed new tab is retried with the next save, which writes the order again. Queued as a tab's
+        // writes are, or a slow older name or order could land over the newer one.
         writes.push(
-          Promise.allSettled(newTabWrites)
-            .then(() =>
-              deps.apiSaveMeta(
-                selfId,
-                {
-                  id: itemId,
-                  name: itemName,
-                  // A foldered tab's colour too, null for Automatic; the unload flush sends the same list.
-                  tabs: metaTabEntries(tabs, deps.metaTabFields),
-                },
-                sessionShareCode,
-              ),
-            )
-            .then(() => {
-              roomRef.current?.send({
-                kind: 'op',
-                op: {
-                  kind: deps.metaKind,
-                  name: itemName,
-                  // Which tabs this save added and deleted, so a peer whose own list change crossed this one keeps
-                  // it rather than taking this list whole (collab-race-hardening.md "Tab lists").
-                  ...tabListChanges(tabs, savedIds, deletedIds),
-                  tabs: tabs.map((t, i) => ({
-                    ...deps.metaTabFields?.(t),
-                    id: t.id,
-                    name: t.name,
-                    orderIndex: i,
-                    folder: t.folder,
-                    folderColor: t.folderColor,
-                  })),
-                },
-              } as never);
-            }),
+          saveQueueRef.current!.run(META_WRITES, async () => {
+            await Promise.allSettled(newTabWrites);
+            await deps.apiSaveMeta(
+              selfId,
+              {
+                id: itemId,
+                name: itemName,
+                // A foldered tab's colour too, null for Automatic; the unload flush sends the same list.
+                tabs: metaTabEntries(tabs, deps.metaTabFields),
+              },
+              sessionShareCode,
+            );
+            roomRef.current?.send({
+              kind: 'op',
+              op: {
+                kind: deps.metaKind,
+                name: itemName,
+                // Which tabs this save added and deleted, so a peer whose own list change crossed this one keeps
+                // it rather than taking this list whole (collab-race-hardening.md "Tab lists").
+                ...tabListChanges(tabs, savedIds, deletedIds),
+                tabs: tabs.map((t, i) => ({
+                  ...deps.metaTabFields?.(t),
+                  id: t.id,
+                  name: t.name,
+                  orderIndex: i,
+                  folder: t.folder,
+                  folderColor: t.folderColor,
+                })),
+              },
+            } as never);
+          }),
         );
       }
       Promise.all(writes)
@@ -540,6 +559,10 @@ export function useAutosaveCore<
             lastSavedTabsRef.current = next.tabs;
             lastSavedNameRef.current = next.name;
             tellLanded({ tabs: next.tabs, name: next.name, revs });
+            // Written since any older save failed over them.
+            for (const id of savedTabIds) resaveTabIdsRef.current.delete(id);
+            if (writeMeta) resaveMetaRef.current = false;
+            failedRef.current = false;
           }
           // Peers' element changes to what we just wrote, from the snapshot to a moment after the write: ours may
           // have landed over theirs in the stored tab, so those tabs are written again with what is on screen.
@@ -567,8 +590,10 @@ export function useAutosaveCore<
         })
         .catch((err: unknown) => {
           timing.cancel();
-          // What was to be written again still is.
-          for (const t of resaveTabs) resaveTabIdsRef.current.add(t.id);
+          // What was to be written again still is, and so is what this save held, undone since or not.
+          for (const id of [...savedTabIds, ...deletedIds]) resaveTabIdsRef.current.add(id);
+          if (writeMeta) resaveMetaRef.current = true;
+          failedRef.current = true;
           if (deps.isItemTrashedError(err)) {
             writesForbiddenRef.current = true;
             reportTrashed();
@@ -594,6 +619,10 @@ export function useAutosaveCore<
           savesInFlightRef.current--;
           // A save that landed keeps its window open a little longer (above).
           if (!windowHeld) deps.baseline.close(journal);
+          if (undoneInFlightRef.current && savesInFlightRef.current === 0) {
+            undoneInFlightRef.current = false;
+            setResaveTick((t) => t + 1);
+          }
         });
     }, saveDelayMs());
     return () => window.clearTimeout(handle);
@@ -627,6 +656,9 @@ export function useAutosaveCore<
 
   return { hasUnsavedChanges };
 }
+
+// The metadata's own lane in the save queue, beside each tab's (no tab has this id).
+const META_WRITES = ' meta';
 
 // The autosave's debounce: none while the page is in the background, where it may not live to the next.
 const SAVE_DEBOUNCE_MS = 600;

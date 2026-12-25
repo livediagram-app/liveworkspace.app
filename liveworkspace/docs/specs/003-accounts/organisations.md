@@ -246,7 +246,9 @@ outside it).
   sweeping bar and "Nothing is saved until you confirm." (one request: no row count to show). The
   options are named above the rows ("Create Missing Teams off · Emails off"). With no row that can be imported it says
   so ("No row can be imported") and the button reads **Nothing to Import**. **Back** returns to the file with it and
-  the options kept; **Cancel**, the close and Escape change nothing.
+  the options kept; **Cancel**, the close and Escape change nothing. Import only ever sends what the report on screen
+  was checked with: another file dropped, or Back, while a check is on its way drops that check, and a **Create <Team>**
+  whose check fails is not made.
 - **Import** (**Import 41 People**) applies only the rows that pass. Accounts checks the admin role and every row
   again, so anything that changed since the report (someone joined, a team was made) is skipped then with its reason.
   Each team's rows are written together in one batch, its creation included, so a team is never half imported: a team

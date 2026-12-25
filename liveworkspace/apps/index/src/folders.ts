@@ -218,14 +218,17 @@ async function updateFolder(ctx: PersonContext, folder: FolderRow): Promise<Resp
     )
       .bind(parentId, now, folder.id, parentId, folder.id)
       .run();
-    if (res.meta.changes === 0) return conflict('cycle');
+    // Deleted since it was read, or a move under itself.
+    if (res.meta.changes === 0)
+      return (await getFolderRow(env, folder.id)) ? conflict('cycle') : notFound();
   }
   if (name !== undefined) {
     await env.INDEX_DB.prepare('UPDATE folders SET name = ?, updated_at = ? WHERE id = ?')
       .bind(name, now, folder.id)
       .run();
   }
-  if (name !== undefined || parentId !== undefined) touchItem(ctx.drive, folder);
   const updated = await getFolderRow(env, folder.id);
-  return json({ folder: toFolder(updated!) });
+  if (!updated) return notFound();
+  if (name !== undefined || parentId !== undefined) touchItem(ctx.drive, folder);
+  return json({ folder: toFolder(updated) });
 }

@@ -59,12 +59,17 @@ export function createTeamLogoStore(
       },
     );
   };
+  // Something saved while a read is out: that read may be from before it, so it is asked again.
+  const saved = () => {
+    emit();
+    if (state === 'reading') fetchLogos();
+  };
   const putTeam = (teamId: string, next: TeamLogos) => {
     const teams = new Map(logos.teams);
     if (next.light || next.dark || next.own) teams.set(teamId, next);
     else teams.delete(teamId);
     logos = { ...logos, teams };
-    emit();
+    saved();
   };
   return {
     subscribe: (listener) => {
@@ -90,7 +95,7 @@ export function createTeamLogoStore(
       if (logo) organisations.set(organisationId, logo);
       else organisations.delete(organisationId);
       logos = { ...logos, organisations };
-      emit();
+      saved();
     },
   };
 }

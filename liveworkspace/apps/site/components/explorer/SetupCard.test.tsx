@@ -18,13 +18,20 @@ import type { OnboardingState } from '@liveworkspace/platform-kit/onboarding';
 const store = vi.hoisted(() => ({
   all: {} as Record<string, unknown>,
   patches: [] as Record<string, unknown>[],
+  gate: null as Promise<void> | null,
+  refuse: false,
 }));
 vi.mock('@/lib/app-settings', () => ({
   settingsStore: {
-    loadApp: async () => ({ ok: true, data: { all: store.all, app: {} } }),
+    loadApp: async () => {
+      const all = store.all;
+      await store.gate;
+      return { ok: true, data: { all, app: {} } };
+    },
     rememberShared: () => {},
     patchShared: async (patch: Record<string, unknown>) => {
       store.patches.push(patch);
+      if (store.refuse) return { ok: false, error: 'offline' };
       return { ok: true, data: { all: { ...store.all, ...patch } } };
     },
   },
@@ -36,12 +43,15 @@ vi.mock('@/lib/explorer/telemetry', () => ({
 }));
 
 const { SetupCard, stepsLeftLine } = await import('./SetupCard');
-const { useExplorerSettings } = await import('@/lib/explorer/settings');
+const { SETUP_LAST_KEY, useExplorerSettings } = await import('@/lib/explorer/settings');
 
 afterEach(() => {
   cleanup();
   store.all = {};
   store.patches = [];
+  store.gate = null;
+  store.refuse = false;
+  localStorage.clear();
 });
 
 const state = (s: Partial<OnboardingState>): OnboardingState => ({
@@ -165,6 +175,38 @@ describe('on the first paint', () => {
     expect(result.current.setup).toBeNull();
     expect(store.patches[0]).toEqual({
       onboarding: { status: 'done', skipped: [], done: ['you'] },
+    });
+  });
+
+  it('keeps the banner hidden and the card dismissed when the settings land after', async () => {
+    let open = () => {};
+    store.gate = new Promise((resolve) => (open = resolve));
+    const onboarding = { status: 'later', done: ['you'] };
+    store.all = { homeBanner: true, onboarding };
+    // The card as this browser last saw it, shown before the read.
+    localStorage.setItem(SETUP_LAST_KEY('user_a'), JSON.stringify(onboarding));
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account', 'user_a'));
+    expect(result.current.setup).not.toBeNull();
+    act(() => {
+      result.current.onHideHero();
+      result.current.onDismissSetup();
+    });
+    await act(async () => open());
+    await waitFor(() => expect(result.current.heroHidden).toBe(true));
+    expect(result.current.setup).toBeNull();
+  });
+
+  it('says whether a space’s layout was kept', async () => {
+    const { result } = renderHook(() => useExplorerSettings('livediagram', 'account'));
+    // Before the settings are read there is no map to write it into.
+    expect(await result.current.spaceLayouts!.save('personal', [['trash'], [], []])).toBe(false);
+    await waitFor(() => expect(result.current.spaceLayouts?.layouts).not.toBeNull());
+    await act(async () => {
+      expect(await result.current.spaceLayouts!.save('personal', [['trash'], [], []])).toBe(true);
+    });
+    store.refuse = true;
+    await act(async () => {
+      expect(await result.current.spaceLayouts!.save('personal', [[], ['trash'], []])).toBe(false);
     });
   });
 });

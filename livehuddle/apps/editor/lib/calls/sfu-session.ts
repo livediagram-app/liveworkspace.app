@@ -251,12 +251,20 @@ export class SfuSession {
       this.byMid.set(mid, key);
     });
     if (notHeard) this.events.onNotHeard?.();
-    if (answer.requiresImmediateRenegotiation && answer.sessionDescription) {
+    if (!answer.requiresImmediateRenegotiation || !answer.sessionDescription) return;
+    try {
       await this.pc.setRemoteDescription(answer.sessionDescription);
       await this.pc.setLocalDescription(await this.pc.createAnswer());
       const sdp = this.pc.localDescription?.sdp;
       if (!sdp) throw new Error('no local answer');
       await apiCallRenegotiate(this.caller, { ...this.proof, sdp });
+    } catch (error) {
+      // Realtime never heard the answer: these tracks would stay silent and it refuses every later change, so the
+      // connection is as good as failed. A refusal the queue names (paused, audio only, gone) is acted on there.
+      const named =
+        error instanceof CallsApiError && (error.paused || error.audioOnly || error.sessionGone);
+      if (!named && !this.closed) this.events.onFailed();
+      throw error;
     }
   }
 

@@ -168,6 +168,7 @@ export async function joinByInviteLink(
   actor: Actor,
   token: unknown,
   now = Date.now(),
+  again = false,
 ): Promise<
   Result<{ teamId: string; teamName: string; alreadyMember: boolean; acceptedInvite: boolean }>
 > {
@@ -266,10 +267,12 @@ export async function joinByInviteLink(
     ]);
   } catch (err) {
     // Two joins at once by one person: the unique index lets one through, and they are in. Anything else (D1 down,
-    // or a clash that left them out) is no join, never answered as one.
+    // or a clash that left them out twice) is no join, never answered as one.
     if (isUniqueClash(err) && (await getMembership(db, team.id, actor.id))) {
       return ok({ ...result, alreadyMember: true, acceptedInvite: false });
     }
+    // An invitation to their address sent as they joined: once more, which accepts it.
+    if (isUniqueClash(err) && !again) return joinByInviteLink(db, actor, token, now, true);
     throw err;
   }
   if (!joined[1]?.meta.changes) {

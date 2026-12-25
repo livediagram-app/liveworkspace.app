@@ -12,6 +12,7 @@ import {
   isLocalWithin,
   localPath,
   moveThisBrowserFolder,
+  THIS_BROWSER_REFUSED,
   type ThisBrowserFolder,
 } from '../../this-browser';
 import { useMoveLocal } from '../../drag/drag';
@@ -62,7 +63,7 @@ export function LocalSpaceDialog({
     teamId: string | null,
   ) => Promise<PickerFolder | null>;
 }): ReactNode {
-  const { app, openDialog, navigate, view } = useExplorer();
+  const { app, openDialog, navigate, view, toast } = useExplorer();
   const { thisBrowser } = useHostExtras();
   const folders = useThisBrowserFolders(thisBrowser ? app : null);
   const moveLocal = useMoveLocal();
@@ -119,7 +120,11 @@ export function LocalSpaceDialog({
           currentTeamId={LOCAL_SPACE_ID}
           currentFolderId={folder.parentId}
           subtitle="Pick the folder it should live inside."
-          onPick={(to) => void moveThisBrowserFolder(app, folder.id, to.folderId)}
+          onPick={(to) => {
+            if (to.folderId === folder.parentId) return;
+            if (!moveThisBrowserFolder(app, folder.id, to.folderId))
+              toast.error(THIS_BROWSER_REFUSED);
+          }}
           onClose={close}
         />
       );
@@ -141,7 +146,8 @@ export function LocalSpaceDialog({
             const open = view.kind === 'offline' ? (view.folder ?? null) : null;
             const onScreen =
               open !== null && localPath(folders, open).some((f) => f.id === folder.id);
-            if (deleteThisBrowserFolder(app, folder.id) && onScreen)
+            if (!deleteThisBrowserFolder(app, folder.id)) toast.error(THIS_BROWSER_REFUSED);
+            else if (onScreen)
               navigate(
                 folder.parentId
                   ? { kind: 'offline', folder: folder.parentId }

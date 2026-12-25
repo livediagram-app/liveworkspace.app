@@ -287,6 +287,37 @@ describe('Edit Layout', () => {
     expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull();
   });
 
+  it('waits for the saved layout before arranging, and keeps it while Which apps reads Home again', async () => {
+    const index = createFakeIndex({
+      items: opened(),
+      layout: { main: ['used'], side: ['recent', 'inbox', 'live'] },
+    });
+    index.hold.add('listItems');
+    const props: ExplorerProps = {
+      app: 'liveplanner',
+      client: index.client,
+      view: { kind: 'home' },
+      onNavigate: vi.fn(),
+      itemHref: (i) => `/p/${i.id}`,
+      onCreate: vi.fn(),
+      viewerId: 'user_me',
+      heroHidden: true,
+    };
+    render(<Explorer {...props} inApp={false} />);
+    // Arranged now, the default would be saved over the layout still being read.
+    const edit = await screen.findByRole('button', { name: 'Edit Layout' });
+    expect(edit).toHaveProperty('disabled', true);
+    await act(async () => index.release());
+    await waitFor(() => expect(columns().main).toEqual(['used']));
+    expect(screen.getByRole('button', { name: 'Edit Layout' })).toHaveProperty('disabled', false);
+    index.hold.add('listItems');
+    fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /liveplanner/ }));
+    await waitFor(() => expect(index.count('listItems')).toBeGreaterThan(1));
+    expect(columns().main).toEqual(['used']);
+    await act(async () => index.release());
+  });
+
   it('puts the default back with Reset, and Escape leaves the saved one as it was', async () => {
     const { index } = home(
       createFakeIndex({

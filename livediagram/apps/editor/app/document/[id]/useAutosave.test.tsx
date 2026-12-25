@@ -74,13 +74,14 @@ function setup() {
     changesetSeen: ReadonlyMap<string, number> = noneSeen,
     noteTabRevision?: (tabId: string, rev: number) => void,
     onSaveLanded?: Parameters<typeof useAutosave>[0]['onSaveLanded'],
+    documentName = 'D',
   ) =>
     useAutosave({
       hydrated: true,
       documentId: 'd1',
       isReadOnly: false,
       tabs,
-      documentName: 'D',
+      documentName,
       selfId: 'me',
       sessionShareCode: null,
       opsApplied,
@@ -527,5 +528,95 @@ describe('useAutosave and the last seen copy', () => {
     rerender({ tabs: [tab('again')] });
     await act(async () => vi.advanceTimersByTime(600));
     expect(landed).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/specs/006-document/per-tab-storage.md "Saving": what is on screen is compared again once a save lands, so a
+// change undone while its save was on the wire never stays saved.
+describe('useAutosave and a change undone under its save', () => {
+  // Two steps: the landing's state change re-arms the debounce only once React has rendered it.
+  const settle = async () => {
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1)));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+  };
+  const labels = () =>
+    apiSaveTab.mock.calls.map(
+      (c) => ((c as unknown[])[2] as { elements: { label: string }[] }).elements[0]!.label,
+    );
+
+  it('writes the undone content once the save lands', async () => {
+    const { useSubject } = setup();
+    let land!: (rev: number | null) => void;
+    apiSaveTab.mockImplementationOnce(() => new Promise((r) => (land = r)));
+    const { rerender, result } = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [tab('mine')] },
+    });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    rerender({ tabs: [tab('saved')] });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    expect(labels()).toEqual(['mine']);
+    land(1);
+    await settle();
+    expect(labels()).toEqual(['mine', 'saved']);
+    expect(result.current.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('writes it when the save failed, which may have landed all the same, and clears the failure', async () => {
+    const { useSubject } = setup();
+    const { isSaveFailing } = await import('@liveworkspace/workbench/lib/save-health');
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    const { rerender } = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [tab('mine')] },
+    });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    expect(isSaveFailing()).toBe(true);
+    rerender({ tabs: [tab('saved')] });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    expect(labels()).toEqual(['mine', 'saved']);
+    expect(isSaveFailing()).toBe(false);
+    // The retry timer finds nothing left to send.
+    await act(async () => void (await vi.advanceTimersByTimeAsync(10_000)));
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+  });
+
+  it('writes a name put back after its save failed', async () => {
+    const { useSubject } = setup();
+    apiSaveDocumentMeta.mockImplementationOnce(() => Promise.reject(new TypeError('offline')));
+    const tabs = [tab('saved')];
+    const { rerender } = renderHook(
+      ({ name }) => useSubject(tabs, 0, undefined, undefined, undefined, undefined, name),
+      { initialProps: { name: 'New' } },
+    );
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    rerender({ name: 'D' });
+    await settle();
+    expect(apiSaveDocumentMeta.mock.calls.map((c) => (c as unknown[])[1])).toEqual([
+      expect.objectContaining({ name: 'New' }),
+      expect.objectContaining({ name: 'D' }),
+    ]);
+  });
+});
+
+// docs/specs/012-collaboration/collab-race-hardening.md "Saves": the name and tab order are queued as a tab's writes.
+describe('useAutosave and the name', () => {
+  it('holds a newer name until the older one has landed', async () => {
+    const { useSubject } = setup();
+    let land!: () => void;
+    apiSaveDocumentMeta.mockImplementationOnce(() => new Promise((r) => (land = r)));
+    const tabs = [tab('saved')];
+    const { rerender } = renderHook(
+      ({ name }) => useSubject(tabs, 0, undefined, undefined, undefined, undefined, name),
+      { initialProps: { name: 'First' } },
+    );
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    rerender({ name: 'Second' });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    expect(apiSaveDocumentMeta).toHaveBeenCalledTimes(1);
+    land();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+    expect(apiSaveDocumentMeta.mock.calls.map((c) => (c as unknown[])[1])).toEqual([
+      expect.objectContaining({ name: 'First' }),
+      expect.objectContaining({ name: 'Second' }),
+    ]);
   });
 });

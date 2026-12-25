@@ -261,6 +261,24 @@ describe('Empty Trash', () => {
     expect(toast.show).toHaveBeenCalledWith('Deleted 2300 items for good.');
     expect(reloadLists).toHaveBeenCalledTimes(1);
   });
+
+  it('reads the lists again when a later batch fails, since the first is gone', async () => {
+    const emptyTrash = vi
+      .fn()
+      .mockResolvedValueOnce({ purged: EMPTY_TRASH_MAX })
+      .mockRejectedValueOnce(new IndexError(500, 'unknown'));
+    const toast = { show: vi.fn(), error: vi.fn() };
+    const reloadLists = vi.fn();
+    const actions = createItemActions({
+      client: { emptyTrash } as unknown as IndexClient,
+      overlay: createItemOverlay(),
+      toast,
+      reloadLists,
+    });
+    await expect(actions.emptyTrash({ teamId: null })).resolves.toBe(false);
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(reloadLists).toHaveBeenCalledTimes(1);
+  });
 });
 
 // Work Tracker 1582: with Pro on the toast says how long the item waits, from the index's purge date.

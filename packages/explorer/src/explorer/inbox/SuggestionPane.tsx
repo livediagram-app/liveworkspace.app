@@ -7,7 +7,7 @@
 // row leaves (the pane's `onGone`) and the pane moves on as after Resolve; refused, the pane says why and the row
 // stays. Everything shown is other people's text, drawn as text, never as HTML.
 
-import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, type MutableRefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { InboxActionError } from '../../inbox-refusal';
@@ -17,6 +17,7 @@ import { PRIMARY, SECONDARY } from './pane-buttons';
 import { entryTarget } from './inbox-entry-place';
 import type { InboxEntry, InboxSuggestionEntry } from './sections';
 import { suggestionOffered } from './suggestion-answer';
+import { useRowPress } from './useRowPress';
 
 type Verb = 'accept' | 'dismiss';
 type SuggestionFailureKind = 'editor' | 'stale' | Verb;
@@ -59,14 +60,7 @@ function useSuggestionAnswer({
   announce: (message: string) => void;
   onTelemetry?: InboxTelemetry;
 }): SuggestionAnswer {
-  const [state, setState] = useState<{
-    key: string;
-    busy: Verb | null;
-    failed: SuggestionFailureKind | null;
-  }>({ key: entry.key, busy: null, failed: null });
-  // A new row on show: no stale press or error.
-  const held = state.key === entry.key ? state : { key: entry.key, busy: null, failed: null };
-  const busyRef = useRef(false);
+  const { busy, failed, start } = useRowPress<Verb, SuggestionFailureKind>(entry.key);
   const offered = suggestionOffered(entry, actions);
   const page = entry.kind === 'Suggestion' ? entry.row.tabName || 'the page' : '';
 
@@ -74,33 +68,31 @@ function useSuggestionAnswer({
     async (verb: Verb) => {
       const fn = verb === 'accept' ? actions?.accept : actions?.dismiss;
       const row = entryTarget(entry);
-      if (busyRef.current || !offered || !row || !fn) return;
-      busyRef.current = true;
+      if (!offered || !row || !fn) return;
+      const end = start(verb);
+      if (!end) return;
       const key = entry.key;
-      setState({ key, busy: verb, failed: null });
       try {
         await fn(row);
         onTelemetry?.('Resolved', 'Suggestion');
         announce(verb === 'accept' ? `Accepted the edit to ${page}` : 'Dismissed the edit');
-        setState({ key, busy: null, failed: null });
+        end();
         onGone(key);
       } catch (e) {
         if (isAlreadyAnswered(e)) {
           announce('Already answered');
-          setState({ key, busy: null, failed: null });
+          end();
           onGone(key);
         } else {
-          setState({ key, busy: null, failed: suggestionFailureOf(e, verb) });
+          end(suggestionFailureOf(e, verb));
         }
-      } finally {
-        busyRef.current = false;
       }
     },
-    [actions, offered, entry, page, announce, onGone, onTelemetry],
+    [actions, offered, entry, page, start, announce, onGone, onTelemetry],
   );
   const accept = useCallback(() => answer('accept'), [answer]);
   const dismiss = useCallback(() => answer('dismiss'), [answer]);
-  return { offered, busy: held.busy, failed: held.failed, accept, dismiss };
+  return { offered, busy, failed, accept, dismiss };
 }
 
 /** What the pane says when a press fails: the app's 403 (not an Editor), its 409 `suggestion_stale` (the passage

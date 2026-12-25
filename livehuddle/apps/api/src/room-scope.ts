@@ -15,6 +15,8 @@ const TAB_LESS_DELIVERED = new Set([
   'nudge',
   // The Space's owner's call minutes (docs/specs/012-collaboration/call-minutes.md): a scoped visitor's call ends too.
   'call-minutes',
+  // The calls kill switch (docs/specs/016-platform/calls-kill-switch.md "The room tells its clients"): every socket.
+  'calls-mode',
 ]);
 
 // The tab-less ops a scoped session may itself send.

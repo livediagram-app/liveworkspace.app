@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
 import { Explorer } from '../Explorer';
+import type { ExplorerProps } from '../explorer-props';
 import { LayoutBar } from '../home/LayoutBar';
 
 const NOW = Date.UTC(2026, 11, 10, 15, 0);
@@ -38,7 +39,7 @@ function stubResize() {
   );
 }
 
-const dash = () =>
+const dash = (over: Partial<ExplorerProps> = {}) =>
   render(
     <Explorer
       app="liveplanner"
@@ -49,6 +50,7 @@ const dash = () =>
       onCreate={vi.fn()}
       viewerId="user_me"
       heroHidden
+      {...over}
     />,
   );
 
@@ -69,6 +71,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
   // @ts-expect-error jsdom has none; a test that stubbed it takes it away again.
   delete window.matchMedia;
+});
+
+describe('Edit Layout on the account’s layouts', () => {
+  it('waits until they are read, and says so when a change is not kept', async () => {
+    stubWide(true);
+    const save = vi.fn(async () => false);
+    const { unmount } = dash({ spaceLayouts: { layouts: null, save } });
+    const unread = await within(await slot()).findByRole('button', { name: 'Edit Layout' });
+    expect(unread).toHaveProperty('disabled', true);
+    unmount();
+    dash({ spaceLayouts: { layouts: {}, save } });
+    const end = await slot();
+    fireEvent.click(await within(end).findByRole('button', { name: 'Edit Layout' }));
+    fireEvent.keyDown(await screen.findByRole('button', { name: 'Drag Recently Changed' }), {
+      key: 'ArrowRight',
+    });
+    fireEvent.click(within(end).getByRole('button', { name: 'Done' }));
+    expect(await screen.findByText(/Couldn’t save this Dashboard’s layout/)).toBeTruthy();
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Edit Layout on a wide screen', () => {

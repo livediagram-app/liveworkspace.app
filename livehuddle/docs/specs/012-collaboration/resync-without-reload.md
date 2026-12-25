@@ -74,6 +74,10 @@ Three details it has to get right:
   changed here, including one cleared here (a look reset's font, an ended
   timer), which the fetched copy loses too. The next save then sends exactly those edits. A reconnect after
   offline work keeps it.
+- **What everyone shares on an element is never taken back with it** (`rebaseSharedFields` in
+  `@liveworkspace/workbench`): its comments, a board's strokes and notes, High Scores, a clock, a game. An element changed here holds that content as it was before the gap, so each
+  such field is settled on its own against the save baseline: unchanged here, the fetched value; changed on both sides, both
+  sides' additions and removals. Moving a box offline loses no comment a peer left on it meanwhile. A clock pressed on both sides is the one pressed here, whose held press lands last; a game played on both sides is the room's.
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.

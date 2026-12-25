@@ -821,6 +821,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   outlook.com, icloud.com and the like), where it is null; the dialog starts its domain box with it. A team item's
   answer also carries `teamName`, the team's name as the asker's own token names it (its `teams` claim), or null when
   the token names none (a delegated caller); the Team tab says it.
+- **The Share dialog before its passes are read** says "Checking who can open this <kind>…", and when they can't be
+  read "Couldn't check who can open this <kind>.", in its status line: never "Private" on a guess. The access card
+  takes no press until the read is in, and is left out when the read failed, since it would show every rule as off.
 - **The Share dialog's access card**: Password Protection, Require Sign In and Anybody With Email Address Domain are
   three rows of one settings card, a hairline between them and no section rule, each with an icon tile (a lock, a
   person, an at sign), its words and its switch. Password Protection and Require Sign In carry a help icon beside
@@ -1179,7 +1182,9 @@ learners}]}`, the item's whole set of **open courses** (liveknowledge's
 askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and never the same, `learnerName` cut to 80
   characters and `what` (what the signer confirms) to 300, one per `(questionId, learnerId)`.
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
-  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Read by the Inbox (below) and a team's and an
+  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Moved into another team, the item's `everyone` and `organisation`
+  courses are asked of that team, and of its organisation's other teams, at once and no longer of the ones before
+  (while accounts can't name the organisation's teams, only of the new team, until the next push). Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
   log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
   every sign-off it asked or was asked.

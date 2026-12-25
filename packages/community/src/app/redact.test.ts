@@ -299,4 +299,64 @@ describe("the people each app's own pieces carry", () => {
       expect(copied).not.toContain(secret);
     }
   });
+
+  it("keeps a Chess Table's game and a Karaoke Mic's song without who played or sang", () => {
+    const chess = {
+      id: 'c',
+      type: 'shape',
+      piecePlay: {
+        piece: 'board',
+        game: {
+          rules: 'chess',
+          id: 'g1',
+          moves: ['e2e4', 'e7e5'],
+          white: { by: 'user_jane', name: 'Jane Doe' },
+          black: { by: 'adder-sam', name: 'Sam' },
+          at: 7,
+        },
+      },
+    };
+    const mic = {
+      id: 'k',
+      type: 'shape',
+      piecePlay: {
+        piece: 'karaoke',
+        song: { title: 'Song', lines: ['La'] },
+        startedAt: 3,
+        by: 'user_jane',
+      },
+    };
+    const garden = {
+      id: 'g',
+      type: 'shape',
+      piecePlay: { piece: 'garden', minutes: 4, ids: ['v1'] },
+    };
+    const opening = {
+      id: 'o',
+      type: 'shape',
+      piecePlay: { piece: 'board', game: { rules: 'chess', id: '', moves: [], at: 0 } },
+    };
+    const [c, k, g, o] = redactElementsForCommunity<Record<string, unknown>>([
+      chess,
+      mic,
+      garden,
+      opening,
+    ]);
+    expect(c!.piecePlay).toEqual({
+      piece: 'board',
+      game: {
+        ...chess.piecePlay.game,
+        white: { by: 'p1', name: 'Player 1' },
+        black: { by: 'p2', name: 'Player 2' },
+      },
+    });
+    expect(k!.piecePlay).toEqual({ ...mic.piecePlay, by: '' });
+    // Nobody is named, so nothing changes.
+    expect(g).toEqual(garden);
+    expect(o).toEqual(opening);
+    const copied = redactTabDataForCommunity(JSON.stringify({ elements: [chess, mic] })).data;
+    for (const secret of ['Jane', 'Sam', 'user_jane', 'adder-sam']) {
+      expect(copied).not.toContain(secret);
+    }
+  });
 });

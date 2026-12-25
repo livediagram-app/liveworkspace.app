@@ -66,11 +66,16 @@ async function call(
   const headers = new Headers(init.headers);
   if (bearer) headers.set('Authorization', `Bearer ${bearer}`);
   const res = await fetch(url, { ...init, headers, signal });
-  if (!res.ok && res.status !== 503) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new LibraryError(res.status, body?.error ?? null, body);
-  }
-  return res;
+  if (res.ok) return res;
+  const body = (await res
+    .clone()
+    .json()
+    .catch(() => null)) as { error?: string } | null;
+  // A 503 to a list says the service isn't set up here, which the caller words. To a change it is a refusal like any
+  // other, and `storage_unavailable` is the app's own storage failing, never an empty library.
+  const reading = (init.method ?? 'GET') === 'GET';
+  if (res.status === 503 && reading && body?.error !== 'storage_unavailable') return res;
+  throw new LibraryError(res.status, body?.error ?? null, body);
 }
 
 /** What an upload refusal says. */
@@ -344,7 +349,11 @@ function walkthroughsHost(
       return body.walkthroughs;
     },
     usage: () => usage,
-    media: async (entry, signal) => (await call(token, at(entry, '/media'), {}, signal)).blob(),
+    media: async (entry, signal) => {
+      const res = await call(token, at(entry, '/media'), {}, signal);
+      if (!res.ok) throw new LibraryError(res.status, null);
+      return res.blob();
+    },
     remove: async (entry) => {
       await call(token, at(entry), { method: 'DELETE' });
     },

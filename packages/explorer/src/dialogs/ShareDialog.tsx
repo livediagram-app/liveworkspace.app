@@ -298,6 +298,8 @@ export function ShareDialog({
     team: Boolean(item.teamId),
     word,
     publicNote,
+    // Never "Private" before the passes are read, nor when they couldn't be.
+    read: share.loading ? ('loading' as const) : share.error ? ('failed' as const) : undefined,
   };
 
   return (
@@ -503,33 +505,35 @@ export function ShareDialog({
             </section>
           ) : null}
 
-          {/* Who may open the passes: the password, sign-in and email domains, three rows of one card. */}
-          <section
-            aria-label="Who can open passes"
-            className="border-t border-slate-100 pt-4 dark:border-slate-800"
-          >
-            <div className={SETTING_CARD}>
-              <PasswordSection
-                passwordSet={share.passwordSet}
-                busy={share.busy}
-                helpHref={helpHref}
-                lockedReason={passwordLockedReason}
-                onSet={async (p) => {
-                  const ok = await share.setPassword(p);
-                  if (ok) onTelemetry?.('Shared', p ? 'PasswordSet' : 'PasswordCleared');
-                  return ok;
-                }}
-              />
-              <SignInSection
-                signIn={share.signIn}
-                suggestedDomain={share.suggestedDomain}
-                busy={share.busy}
-                helpHref={helpHref}
-                lockedReason={signInLockedReason}
-                onSet={(rule) => share.setSignIn(rule)}
-              />
-            </div>
-          </section>
+          {/* Left out when the read failed: every rule would read as off. Who may open the passes: the password, sign-in and email domains, three rows of one card. */}
+          {share.error ? null : (
+            <section
+              aria-label="Who can open passes"
+              className="border-t border-slate-100 pt-4 dark:border-slate-800"
+            >
+              <div className={SETTING_CARD}>
+                <PasswordSection
+                  passwordSet={share.passwordSet}
+                  busy={share.busy || share.loading}
+                  helpHref={helpHref}
+                  lockedReason={passwordLockedReason}
+                  onSet={async (p) => {
+                    const ok = await share.setPassword(p);
+                    if (ok) onTelemetry?.('Shared', p ? 'PasswordSet' : 'PasswordCleared');
+                    return ok;
+                  }}
+                />
+                <SignInSection
+                  signIn={share.signIn}
+                  suggestedDomain={share.suggestedDomain}
+                  busy={share.busy || share.loading}
+                  helpHref={helpHref}
+                  lockedReason={signInLockedReason}
+                  onSet={(rule) => share.setSignIn(rule)}
+                />
+              </div>
+            </section>
+          )}
           {appSection}
           {note ? (
             <p

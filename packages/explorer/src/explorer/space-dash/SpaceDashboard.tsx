@@ -631,6 +631,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
         {inTabs && (narrow || !slot) ? null : (
           <LayoutBar
             editing={editing}
+            ready={layoutState.ready}
             isDefault={layoutState.isDefault}
             hint={
               inTabs

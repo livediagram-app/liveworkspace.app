@@ -313,6 +313,7 @@ function WalkthroughCard({
   const loading = playing && !url && !failed;
   const [confirmAt, setConfirmAt] = useState<HTMLElement | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [shareButton, setShareButton] = useState<HTMLButtonElement | null>(null);
   const [sharing, setSharing] = useState(false);
 
@@ -336,11 +337,13 @@ function WalkthroughCard({
   async function remove() {
     setConfirmAt(null);
     setDeleting(true);
+    setDeleteFailed(false);
     try {
       await host.remove(entry);
       onDeleted();
     } catch {
       setDeleting(false);
+      setDeleteFailed(true);
     }
   }
 
@@ -362,7 +365,10 @@ function WalkthroughCard({
         {
           <button
             type="button"
-            onClick={() => onPlay(true)}
+            onClick={() => {
+              setDeleteFailed(false);
+              onPlay(true);
+            }}
             aria-label={`Play ${entry.title}`}
             className="group/play absolute inset-0 flex cursor-pointer items-center justify-center bg-gradient-to-br from-brand-500 via-brand-600 to-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
           >
@@ -418,12 +424,12 @@ function WalkthroughCard({
             </Chip>
           </button>
         }
-        {failed ? (
+        {failed || deleteFailed ? (
           <p
             role="alert"
             className="absolute inset-x-3 top-3 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-medium text-white"
           >
-            Couldn’t play it. Try again.
+            {failed ? 'Couldn’t play it. Try again.' : 'Couldn’t delete it. Try again.'}
           </p>
         ) : null}
       </div>

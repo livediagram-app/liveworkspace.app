@@ -54,9 +54,18 @@ const upsert = (db: D1Database, owner: string, scope: string, url: string, now: 
 const remove = (db: D1Database, owner: string, scope: string) =>
   db.prepare('DELETE FROM settings WHERE owner_id = ? AND scope = ?').bind(owner, scope);
 
-/** A team's logo goes in the batch that deletes the team (teams/manage.ts deleteTeamRows). */
-export const deleteTeamLogoStatement = (db: D1Database, teamId: string) =>
+/** A team's logo, taken off by its admins. */
+const removeTeamLogoStatement = (db: D1Database, teamId: string) =>
   remove(db, teamLogoOwner(teamId), TEAM_LOGO_SCOPE);
+
+/** A team's logo goes in the batch that deletes the team (teams/manage.ts deleteTeamRows), once it is deleted. */
+export const deleteTeamLogoStatement = (db: D1Database, teamId: string) =>
+  db
+    .prepare(
+      `DELETE FROM settings WHERE owner_id = ? AND scope = ?
+         AND EXISTS (SELECT 1 FROM team WHERE id = ? AND deletedAt IS NOT NULL)`,
+    )
+    .bind(teamLogoOwner(teamId), TEAM_LOGO_SCOPE, teamId);
 
 /** An organisation's logo goes when it is deleted or merged into another. */
 export const deleteOrganisationLogoStatement = (db: D1Database, organisationId: string) =>
@@ -141,7 +150,7 @@ export async function setTeamLogo(
   }
   await db.batch([
     removing
-      ? deleteTeamLogoStatement(db, teamId)
+      ? removeTeamLogoStatement(db, teamId)
       : upsert(db, teamLogoOwner(teamId), TEAM_LOGO_SCOPE, logo as string, now),
     teamEvent(db, {
       id: `team_logo_changed:${teamId}:${now}:${crypto.randomUUID()}`,

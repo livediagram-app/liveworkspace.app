@@ -298,6 +298,8 @@ export function createItemActions({
         toast.show(purged === 1 ? 'Deleted 1 item for good.' : `Deleted ${purged} items for good.`);
         return true;
       } catch (e) {
+        // A big Trash goes a batch a call: some may be gone, so the list and its count are read again.
+        reloadLists();
         toast.error(failureText(e, 'Couldn’t empty the Trash. Try again.'));
         return false;
       }

@@ -471,7 +471,9 @@ It never changes the plan or a team's seats: seats follow the team's joined memb
 **Stripe's word is the truth.** Its webhooks (`checkout.session.completed`, `customer.subscription.created`,
 `.updated` and `.deleted`, `invoice.paid`, `invoice.payment_failed`) only say that something changed. For each, the
 Worker checks the event's signature, reads the subscription fresh from Stripe and writes the owner's row from it, so
-an event that comes twice, late or out of order writes the same thing. The hourly sweep also reads a few subscriptions
+an event that comes twice, late or out of order writes the same thing. Two events handled at once can't leave the older
+answer behind: Stripe is read after the owner's row, and the write lands only on that row as it was read, or both are
+read again (three times, then `500`, so Stripe sends the event again). The hourly sweep also reads a few subscriptions
 it has not heard of in a day, so a missed webhook is put right within a day.
 
 | Stripe says                                    | The state  |

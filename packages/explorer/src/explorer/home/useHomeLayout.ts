@@ -23,6 +23,8 @@ export type HomeLayoutState = {
   /** What Home draws: the draft while editing, else the saved layout. */
   layout: HomeLayout;
   editing: boolean;
+  /** Whether the saved layout is known: until then there is nothing to arrange, as saving would write over it. */
+  ready: boolean;
   start: () => void;
   /** Lays a moved draft in place (Edit Layout's buttons and drags). */
   change: (next: HomeLayout) => void;
@@ -56,11 +58,17 @@ export function useHomeLayout(saved: HomeLayout | null, answered: boolean): Home
   const local = useMemo(() => (signedIn ? null : parseLocal(localRaw)), [signedIn, localRaw]);
   // What this page saved last: shown at once, before (and whatever) the next read says.
   const [mine, setMine] = useState<HomeLayout | null>(null);
+  // The account's layout as last read, kept while Home reads again (Which apps changed, say), so the widgets never fall
+  // back to the default in between.
+  const [known, setKnown] = useState<{ layout: HomeLayout | null } | null>(null);
+  if (answered && (!known || known.layout !== saved)) setKnown({ layout: saved });
+  const account = known?.layout ?? null;
+  const ready = !signedIn || mine !== null || known !== null;
   const settled = useMemo(() => {
     if (mine) return mine;
     if (!signedIn) return local ?? HOME_LAYOUT_DEFAULT;
-    return answered && saved ? normaliseHomeLayout(saved) : HOME_LAYOUT_DEFAULT;
-  }, [mine, signedIn, local, answered, saved]);
+    return account ? normaliseHomeLayout(account) : HOME_LAYOUT_DEFAULT;
+  }, [mine, signedIn, local, account]);
   const [draft, setDraft] = useState<HomeLayout | null>(null);
   const editing = draft !== null;
 
@@ -100,6 +108,7 @@ export function useHomeLayout(saved: HomeLayout | null, answered: boolean): Home
   return {
     layout,
     editing,
+    ready,
     start,
     change,
     update,

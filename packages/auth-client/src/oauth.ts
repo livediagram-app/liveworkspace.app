@@ -134,8 +134,12 @@ export function basicAuthorization(credentials: ClientCredentials): string {
 // request is given up on rather than held until the browser gives up.
 export const TOKEN_REQUEST_TIMEOUT_MS = 8_000;
 
+// 4xx answers about the asking, not the session: timed out, too early, too many requests.
+const PASSING_STATUSES = new Set([408, 425, 429]);
+
 /** A token request that failed. `status` is the accounts site's answer, or null when there was none in time (a
- *  stall, a network error). Only a 4xx says the session is over (`refused`); anything else may pass. */
+ *  stall, a network error). Only a 4xx says the session is over (`refused`), and not the ones that say ask
+ *  again later (PASSING_STATUSES); anything else may pass. */
 export class TokenRequestError extends Error {
   readonly status: number | null;
   constructor(status: number | null, message: string) {
@@ -144,7 +148,12 @@ export class TokenRequestError extends Error {
     this.status = status;
   }
   get refused(): boolean {
-    return this.status !== null && this.status >= 400 && this.status < 500;
+    return (
+      this.status !== null &&
+      this.status >= 400 &&
+      this.status < 500 &&
+      !PASSING_STATUSES.has(this.status)
+    );
   }
 }
 

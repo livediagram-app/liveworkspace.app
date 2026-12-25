@@ -1,6 +1,7 @@
 // Stripe's word is the truth (subscription.md "Stripe"): a webhook only says that something changed, so the Worker
 // reads the subscription fresh from Stripe and writes the owner's row from it. The same subscription read twice
-// writes the same row, so an event that comes twice, late or out of order can't leave a wrong state behind.
+// writes the same row, so an event that comes twice, late or out of order can't leave a wrong state behind. Nor can
+// two handled at once: Stripe is read after the owner's row, and the write lands only on the row that was read.
 
 import {
   anchorDayOf,
@@ -113,10 +114,31 @@ export function rowFromStripe(
 
 type Synced = { owner: PayerScope; row: SubscriptionRow } | Unsynced;
 
+// How often a sync starts again because the owner's row was written under it, before it gives up.
+const SYNC_TRIES = 3;
+
+/** The subscription as Stripe has it now, or null for one it doesn't have. Throws when Stripe can't be read. */
+async function readFromStripe(
+  call: StripeCall,
+  subscriptionId: string,
+): Promise<StripeSubscription | null> {
+  try {
+    return await call<StripeSubscription>(
+      'GET',
+      `/subscriptions/${encodeURIComponent(subscriptionId)}`,
+    );
+  } catch (error) {
+    // One Stripe has no such subscription for (another account's id, a test event) is never ours to write; anything
+    // else is thrown, for Stripe to send the event again.
+    if (error instanceof StripeError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 /**
  * Reads a subscription from Stripe and writes its owner's row. A duplicate (a second live subscription for one
- * owner) is cancelled at once and logged, for the service's owner to refund. Throws when Stripe can't be read, for
- * the webhook to answer 500 and Stripe to send it again.
+ * owner) is cancelled at once and logged, for the service's owner to refund. Throws when Stripe can't be read, or
+ * when the row keeps changing under it, for the webhook to answer 500 and Stripe to send it again.
  */
 export async function syncSubscription(
   db: D1Database,
@@ -125,21 +147,33 @@ export async function syncSubscription(
   subscriptionId: string,
   now: number,
 ): Promise<Synced> {
-  let sub: StripeSubscription;
-  try {
-    sub = await call<StripeSubscription>(
-      'GET',
-      `/subscriptions/${encodeURIComponent(subscriptionId)}`,
-    );
-  } catch (error) {
-    // One Stripe has no such subscription for (another account's id, a test event) is never ours to write; anything
-    // else is thrown, for Stripe to send the event again.
-    if (error instanceof StripeError && error.status === 404) return 'not_ours';
-    throw error;
+  for (let tries = 0; tries < SYNC_TRIES; tries++) {
+    const synced = await trySync(db, config, call, subscriptionId, now);
+    if (synced) return synced;
   }
+  throw new Error('the subscription kept changing while it was written');
+}
 
+/** One go at it: null when the owner's row was written by another sync meanwhile, so nothing was written here. */
+async function trySync(
+  db: D1Database,
+  config: StripeConfig,
+  call: StripeCall,
+  subscriptionId: string,
+  now: number,
+): Promise<Synced | null> {
+  let sub = await readFromStripe(call, subscriptionId);
+  if (!sub) return 'not_ours';
+  // Whose it is comes from Stripe, so the row is read after it.
   const owner = sub.metadata?.owner;
   const held = isPayerScope(owner) ? await readSubscription(db, owner) : null;
+  // The row already holds this subscription, perhaps from a later read than the one above: Stripe is asked again, so
+  // what is written is never older than what the row says.
+  if (held?.provider === STRIPE && held.provider_ref === sub.id) {
+    sub = await readFromStripe(call, subscriptionId);
+    if (!sub) return 'not_ours';
+    if (sub.metadata?.owner !== owner) return null;
+  }
   const made = rowFromStripe(config, sub, held, now);
   if (made === 'duplicate') {
     console.error(
@@ -167,12 +201,12 @@ export async function syncSubscription(
   }
   const becameLive =
     isLive(made.row, now) && !(held && held.provider_ref === sub.id && isLive(held, now));
-  await db.batch([
-    writeSubscriptionStatement(db, made.row),
+  const [written] = await db.batch([
+    writeSubscriptionStatement(db, made.row, held),
     rememberCustomer(db, made.owner, sub.customer, now),
     ...(becameLive
       ? [clearOpenCheckout(db, made.owner, now), clearTeamRequests(db, made.owner)]
       : []),
   ]);
-  return made;
+  return written!.meta.changes === 1 ? made : null;
 }

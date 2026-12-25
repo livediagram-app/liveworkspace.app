@@ -1,5 +1,5 @@
 // The Invites view (livediagram's TeamInvitesPane): a card per invitation waiting, answered in place.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnsweredInvitation, PendingInvitation, TeamsHost } from '../data/teams';
 import { teamChanges } from '../data/teamChanges';
@@ -19,12 +19,16 @@ const invite = (over: Partial<PendingInvitation> = {}): PendingInvitation => ({
   ...over,
 });
 
-function fakeTeams(invitations: PendingInvitation[]) {
+function fakeTeams(waiting: PendingInvitation[]) {
+  let invitations = waiting;
   const answer = vi.fn(
-    async (_id: string, accept: boolean): Promise<{ ok: true; value: AnsweredInvitation }> => ({
-      ok: true,
-      value: { teamId: 't9', teamName: 'Ops Crew', status: accept ? 'joined' : 'declined' },
-    }),
+    async (id: string, accept: boolean): Promise<{ ok: true; value: AnsweredInvitation }> => {
+      invitations = invitations.filter((i) => i.id !== id);
+      return {
+        ok: true,
+        value: { teamId: 't9', teamName: 'Ops Crew', status: accept ? 'joined' : 'declined' },
+      };
+    },
   );
   const onTeamsChanged = vi.fn();
   const host = {
@@ -127,6 +131,39 @@ describe('Invites', () => {
     await waitFor(() => expect(answer).toHaveBeenCalledWith('i1', false));
     expect(await screen.findByText('You declined the invitation to Ops Crew.')).toBeTruthy();
     expect(await screen.findByText('No pending invites')).toBeTruthy();
+  });
+
+  it('keeps a declined card gone when a list read asked before the answer lands after it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
+    try {
+      const { host } = page({ kind: 'invites' }, [invite()]);
+      const decline = await screen.findByRole('button', {
+        name: 'Decline the invitation to Ops Crew',
+      });
+      // Back to the tab a while later: the list is being read again as the card is declined.
+      let land = () => {};
+      const myTeams = vi.mocked(host.myTeams);
+      myTeams.mockImplementationOnce(
+        (signal?: AbortSignal) =>
+          new Promise((resolve, reject) => {
+            signal?.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            );
+            land = () => resolve({ teams: [], invitations: [invite()] });
+          }),
+      );
+      const reads = myTeams.mock.calls.length;
+      vi.setSystemTime(Date.now() + 60_000);
+      act(() => void window.dispatchEvent(new Event('focus')));
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+      await waitFor(() => expect(myTeams.mock.calls.length).toBe(reads + 1));
+      fireEvent.click(decline);
+      expect(await screen.findByText('No pending invites')).toBeTruthy();
+      await act(async () => land());
+      expect(screen.getByText('No pending invites')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says so when none wait; with an Inbox there is no Invites row (owner, 2026-12-12)', async () => {

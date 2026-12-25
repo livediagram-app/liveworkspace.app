@@ -137,6 +137,10 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   With `meeting: true` (Work Tracker 1937): the default path, its template `ITEM_CALL_MEETING_TEMPLATE` with
   `opensAs: 'meeting'` and no `screen`; the same row (`made = 1`), link and mark. The start's log line carries
   `meeting: true`. An index from before ignores `meeting` and makes A New Space.
+- **Two presses at once** (`NO_LIVE_CALL`): the call's row is inserted only while the item still has no live call (and,
+  in a Calls Space, the Space has none), asked in the `INSERT` itself. A press that lost writes nothing else: the Space
+  made for it is purged, and it answers the other press's call, `200 {call, started: false}` (503 `call_unavailable`
+  when that one is over already). In a Calls Space taken by another item's call meanwhile, it is `fallback: 'busy'`.
 - **Through a public link** (`access.public`, the Community's): `POST /items/:id/calls` is 404, `GET /items/:id/calls`
   answers `{live: null, meetings: []}`, `GET /items/:space/call` `{call: null}`, `summary` and `end` 404, and `people`
   and `invite` 403 (a public link is `view`). None of a call's rows leave the index.

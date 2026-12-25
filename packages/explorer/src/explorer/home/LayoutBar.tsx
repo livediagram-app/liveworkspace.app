@@ -18,6 +18,7 @@ export function LayoutBar({
   slot = null,
   start = null,
   hintShown = false,
+  ready = true,
   touch = false,
   onStart,
   onReset,
@@ -40,6 +41,8 @@ export function LayoutBar({
   start?: { label: string; icon: ReactNode } | null;
   /** In the slot, the hint shown at every width (the panel's header has the room), not only from `2xl`. */
   hintShown?: boolean;
+  /** False until the saved layout is known: Edit Layout waits for it. */
+  ready?: boolean;
   /** Every control at least 44 px tall (a phone's sheet). */
   touch?: boolean;
   onStart: () => void;
@@ -103,7 +106,7 @@ export function LayoutBar({
       </Button>
     </>
   ) : (
-    <Button variant="ghost" size="sm" className={tall} onClick={onStart}>
+    <Button variant="ghost" size="sm" className={tall} disabled={!ready} onClick={onStart}>
       {start ? start.icon : <LayoutIcon size={14} />}
       {start ? start.label : 'Edit Layout'}
     </Button>

@@ -34,7 +34,8 @@ type PurgeResult = { ok: true } | { ok: false; error: string };
 
 // The request, written while the account still exists (with the teams that closed, in the batch closing them). A
 // request already there (an earlier try at closing the account that stopped part way) keeps its teams and gains
-// these: a retry finds the teams it ran alone already gone, and must still name them.
+// these: a retry finds the teams it ran alone already gone, and must still name them. A team still open is never named,
+// so one somebody joined as the account closed keeps its items.
 export function pendingPurgeStatement(
   db: D1Database,
   userId: string,
@@ -43,7 +44,9 @@ export function pendingPurgeStatement(
 ): D1PreparedStatement {
   return db
     .prepare(
-      `INSERT INTO pending_purges (userId, teamIds, createdAt) VALUES (?, ?, ?)
+      `INSERT INTO pending_purges (userId, teamIds, createdAt)
+       VALUES (?, (SELECT json_group_array(value) FROM json_each(?)
+                   WHERE value NOT IN (SELECT id FROM team WHERE deletedAt IS NULL)), ?)
        ON CONFLICT (userId) DO UPDATE SET teamIds = (
          SELECT json_group_array(value) FROM (
            SELECT value FROM json_each(pending_purges.teamIds) UNION SELECT value FROM json_each(excluded.teamIds)))`,

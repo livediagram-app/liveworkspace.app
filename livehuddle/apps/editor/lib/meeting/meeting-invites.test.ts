@@ -94,6 +94,15 @@ describe('receiving an invite', () => {
     expect(pendingInvites().size).toBe(0);
   });
 
+  it("joins the tab's own Meeting or a Room's as that Meeting, not as a side meeting", () => {
+    receiveMeetingOp('sam', invite('space'));
+    answerInvite(pendingInvites().get('sam')!, 'join', vi.fn<(signal: CallSignal) => void>());
+    expect(meetingState()).toEqual({ meetingId: 'space', kind: 'space' });
+    receiveMeetingOp('sam', invite('room-r1'));
+    answerInvite(pendingInvites().get('sam')!, 'join', vi.fn<(signal: CallSignal) => void>());
+    expect(meetingState()).toEqual({ meetingId: 'room-r1', kind: 'room' });
+  });
+
   it('joins on Join and tells the inviter; Decline only tells them', () => {
     const send = vi.fn<(signal: CallSignal) => void>();
     receiveMeetingOp('sam', invite('side-a'));

@@ -72,6 +72,71 @@ describe('useFolderStore', () => {
     expect(result.current.byId.get('a')!.name).toBe('A');
   });
 
+  describe('two changes to one folder before the first is answered', () => {
+    const start = async () => {
+      const index = createFakeIndex({ folders: [folder('a'), folder('b')] });
+      const answers: { ok: () => void; no: () => void }[] = [];
+      index.client.updateFolder = () =>
+        new Promise((resolve, reject) =>
+          answers.push({
+            ok: () => resolve({ folder: folder('a') }),
+            no: () => reject(new IndexError(409, 'folder_exists')),
+          }),
+        );
+      const { result } = renderHook(() => useFolderStore(index.client, vi.fn(), vi.fn()));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      act(() => void result.current.rename('a', 'First'));
+      act(() => void result.current.rename('a', 'Second'));
+      return { answers, name: () => result.current.byId.get('a')?.name };
+    };
+
+    it('keeps the newer name when the older is refused after it was taken', async () => {
+      const { answers, name } = await start();
+      await act(async () => answers[1]!.ok());
+      await act(async () => answers[0]!.no());
+      expect(name()).toBe('Second');
+    });
+
+    it('goes back to the older name, not the one before it, when only the newer is refused', async () => {
+      const { answers, name } = await start();
+      await act(async () => answers[0]!.ok());
+      await act(async () => answers[1]!.no());
+      expect(name()).toBe('First');
+    });
+
+    it('goes back to the first name when both are refused, newest first or last', async () => {
+      const one = await start();
+      await act(async () => one.answers[0]!.no());
+      expect(one.name()).toBe('Second');
+      await act(async () => one.answers[1]!.no());
+      expect(one.name()).toBe('A');
+      const two = await start();
+      await act(async () => two.answers[1]!.no());
+      await act(async () => two.answers[0]!.ok());
+      expect(two.name()).toBe('First');
+    });
+
+    it('puts a folder back at the top, where the older move left it', async () => {
+      const index = createFakeIndex({ folders: [folder('a', 'b'), folder('b'), folder('c')] });
+      const { result } = renderHook(() => useFolderStore(index.client, vi.fn(), vi.fn()));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      const answers: { ok: () => void; no: () => void }[] = [];
+      index.client.updateFolder = () =>
+        new Promise((resolve, reject) =>
+          answers.push({
+            ok: () => resolve({ folder: folder('a') }),
+            no: () => reject(new IndexError(500, 'unknown')),
+          }),
+        );
+      act(() => void result.current.move('a', null));
+      act(() => void result.current.move('a', 'c'));
+      await act(async () => answers[1]!.no());
+      expect(result.current.byId.get('a')?.parentId).toBeNull();
+      await act(async () => answers[0]!.ok());
+      expect(result.current.byId.get('a')?.parentId).toBeNull();
+    });
+  });
+
   it('reports a rename once the index took it, and not a refused one', async () => {
     const index = createFakeIndex({ folders: [folder('a')] });
     const onOrganise = vi.fn();

@@ -14,6 +14,8 @@
 // - a Notice Board's or Calendar Wall's notes (`noticeNotes`, livehuddle) keep their words, read as pinned by
 //   "Someone" and lose their signer key; an Arcade Machine's High Scores (`arcadeScores`) keep their scores and
 //   read as "Player n", with no signer key;
+// - a gathering piece's play (`piecePlay`, livehuddle) keeps its state: a Chess Table's two players read as "Player 1"
+//   and "Player 2" and lose their signer keys, and a Karaoke Mic's song loses its singer's;
 // - a component instance with its edit session open (`componentEditBy`, livedesign) names nobody: it reads
 //   `someone`, still set, so the design draws as before;
 // - a chart or table with live data from a plan (`chartSheetSource`, liveworkspace/docs/specs/004-index/live-data.md)
@@ -61,6 +63,7 @@ type PeopleFields = {
   pickerDrawn?: unknown;
   noticeNotes?: { author?: unknown; by?: unknown }[];
   arcadeScores?: { name?: unknown; by?: unknown }[];
+  piecePlay?: unknown;
   componentEditBy?: unknown;
   chartSheetSource?: unknown;
   dataLink?: unknown;
@@ -68,6 +71,24 @@ type PeopleFields = {
   // A Screen's tab (livehuddle, Work Tracker 1427): goes with its link.
   liveTab?: unknown;
 };
+
+// A gathering piece's play (livehuddle docs/specs/009-elements/gathering-pieces.md "The wire") without its people: a
+// board's players are `{ by, name }` per side, a song's singer is a bare `by`. Balloons and gardens name nobody.
+function redactPlay(play: unknown): unknown {
+  if (!play || typeof play !== 'object') return play;
+  const p = play as { by?: unknown; game?: unknown };
+  const out = { ...p };
+  if (p.by !== undefined) out.by = '';
+  if (p.game && typeof p.game === 'object') {
+    const game = p.game as { white?: unknown; black?: unknown };
+    out.game = {
+      ...game,
+      ...(game.white ? { white: { by: 'p1', name: 'Player 1' } } : {}),
+      ...(game.black ? { black: { by: 'p2', name: 'Player 2' } } : {}),
+    };
+  }
+  return out;
+}
 
 function hasPeople(e: PeopleFields): boolean {
   return Boolean(
@@ -80,6 +101,7 @@ function hasPeople(e: PeopleFields): boolean {
     Array.isArray(e.rollCall) ||
     Array.isArray(e.noticeNotes) ||
     Array.isArray(e.arcadeScores) ||
+    Boolean(e.piecePlay) ||
     e.addedBy !== undefined ||
     Boolean(e.componentEditBy) ||
     ((e.pickerResult !== undefined || e.pickerDrawn !== undefined) &&
@@ -144,6 +166,7 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
         by: ids[i]!,
       }));
     }
+    if (e.piecePlay) out.piecePlay = redactPlay(e.piecePlay);
     return out;
   });
 }

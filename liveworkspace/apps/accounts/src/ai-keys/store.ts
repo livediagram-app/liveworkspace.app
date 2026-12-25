@@ -145,9 +145,14 @@ export const deleteAiKeyStatement = (
 ): D1PreparedStatement =>
   db.prepare('DELETE FROM ai_key WHERE owner_kind = ? AND owner_id = ?').bind(kind, id);
 
-/** A team's key goes in the batch that deletes the team (teams/manage.ts deleteTeamRows). */
+/** A team's key goes in the batch that deletes the team (teams/manage.ts deleteTeamRows), once it is deleted. */
 export const deleteTeamAiKeyStatement = (db: D1Database, teamId: string): D1PreparedStatement =>
-  deleteAiKeyStatement(db, 'team', teamId);
+  db
+    .prepare(
+      `DELETE FROM ai_key WHERE owner_kind = 'team' AND owner_id = ?1
+         AND EXISTS (SELECT 1 FROM team WHERE id = ?1 AND deletedAt IS NOT NULL)`,
+    )
+    .bind(teamId);
 
 /** An account's own key, when the account closes (delete-account.ts). */
 export async function deleteAccountAiKey(db: D1Database, userId: string): Promise<void> {

@@ -153,7 +153,9 @@ export function useItemList({
       .then((page) => {
         overlayRef.current.observe(page.items, startedAt);
         setLoaded((prev) =>
-          prev && prev.key === from.key
+          // A first page read again meanwhile starts the list from its own cursor: the page after the old one would
+          // skip what lies between.
+          prev && prev.key === from.key && prev.cursor === from.cursor
             ? {
                 ...prev,
                 // A row already listed (it changed while paging) is not listed twice.
@@ -273,7 +275,8 @@ export function countsLess(
 /**
  * The list once its first page is read. A quiet read again of the same list (a raced move, a return to the page)
  * swaps in the new first page and keeps the later pages already loaded, less any row the new page now holds, with
- * their cursor: rows the person scrolled to never drop, and the next scroll goes on from where the list was.
+ * their cursor: rows the person scrolled to never drop, and the next scroll goes on from where the list was. New rows at
+ * the top push as many off the end of the first page, which neither page then holds: they stay, between the two.
  */
 function firstPageRead(had: Loaded | null, key: string, startedAt: number, page: ListPage): Loaded {
   const first: Loaded = {
@@ -290,7 +293,9 @@ function firstPageRead(had: Loaded | null, key: string, startedAt: number, page:
   };
   if (!had || had.key !== key || had.error || had.items.length <= had.firstLen) return first;
   const fresh = new Set(page.items.map((i) => i.id));
-  const later = had.items.slice(had.firstLen).filter((i) => !fresh.has(i.id));
+  const last = page.items.at(-1);
+  const end = last ? had.items.findIndex((i) => i.id === last.id) + 1 : had.firstLen;
+  const later = had.items.slice(Math.min(end, had.firstLen)).filter((i) => !fresh.has(i.id));
   return {
     ...first,
     items: [...page.items, ...later],

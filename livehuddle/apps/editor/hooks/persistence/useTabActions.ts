@@ -36,7 +36,7 @@ import { trackTabFolderTransition } from '@liveworkspace/workbench/hooks/persist
 import type { useToast } from '@/hooks/ui/useToast';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { linkTabFailure } from '@liveworkspace/workbench/lib/link-tab-failure';
-import { stripIdentity } from '@/lib/clipboard-payload';
+import { stripIdentityForTab } from '@/lib/clipboard-payload';
 
 type TabActionsDeps = {
   tabs: Tab[];
@@ -193,8 +193,9 @@ export function useTabActions(deps: TabActionsDeps) {
     // the copy too, since remote selections resolve by element id.
     // What belongs to the original stays with it (ORIGINAL_ONLY_FIELDS, as a paste strips it): a comment thread, poll
     // responses, an assigned action. Carried, the copy held a second action under the same id, which the Inbox
-    // listed twice under one key (livediagram/docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action").
-    const reminted = remintTabElements({ ...src, elements: src.elements.map(stripIdentity) });
+    // listed twice under one key (livediagram/docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action"). A machine's High
+    // Scores and a Whiteboard's drawing are the tab's own content and come along.
+    const reminted = remintTabElements({ ...src, elements: src.elements.map(stripIdentityForTab) });
     // Capped like every name the editor makes (docs/specs/006-document/name-length.md): a full-length name's copy ran
     // past it.
     const name = copyName(src.name, ' copy');

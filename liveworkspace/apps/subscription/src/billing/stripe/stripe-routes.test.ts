@@ -238,6 +238,52 @@ describe('webhooks', () => {
     });
   });
 
+  // Runs `meanwhile` once, after Stripe has answered the `nth` read of a subscription and before the caller has it.
+  const during = (nth: number, meanwhile: () => Promise<unknown>) => {
+    let reads = 0;
+    vi.stubGlobal('fetch', (async (input, init) => {
+      const read = (init?.method ?? 'GET') === 'GET' && String(input).includes('/subscriptions/');
+      const mine = read ? ++reads : 0;
+      const answer = await stripe.fetcher(input, init);
+      if (mine === nth) await meanwhile();
+      return answer;
+    }) as typeof fetch);
+  };
+
+  // The first read, the read after the row, and a first subscription's only read.
+  it.each([
+    ['its first read of Stripe', 1, true],
+    ['its read of Stripe after the row', 2, true],
+    ["a new subscription's first read of Stripe", 1, false],
+  ])(
+    'never leaves an older answer over a newer one, written during %s',
+    async (_, nth, subscribed) => {
+      const sub = stripe.put(stripeSub('p:user_ada', NOW));
+      if (subscribed) await hook('customer.subscription.updated', { id: 'sub_1' });
+      during(nth, async () => {
+        sub.status = 'canceled';
+        sub.ended_at = Math.floor(NOW / 1000);
+        expect((await hook('customer.subscription.deleted', { id: 'sub_1' })).status).toBe(200);
+      });
+      expect((await hook('customer.subscription.updated', { id: 'sub_1' })).status).toBe(200);
+      expect(await readSubscription(db.env.SUBSCRIPTION_DB, 'p:user_ada')).toMatchObject({
+        state: 'ended',
+      });
+    },
+  );
+
+  it('answers 500 when the row keeps changing under it, so Stripe sends the event again', async () => {
+    stripe.put(stripeSub('p:user_ada', NOW));
+    await hook('customer.subscription.updated', { id: 'sub_1' });
+    let at = NOW;
+    vi.stubGlobal('fetch', (async (input, init) => {
+      const answer = await stripe.fetcher(input, init);
+      db.sql.prepare('UPDATE subscriptions SET updated_at = ?').run(++at);
+      return answer;
+    }) as typeof fetch);
+    expect((await hook('customer.subscription.updated', { id: 'sub_1' })).status).toBe(500);
+  });
+
   it('cancels a second live subscription for one owner', async () => {
     await subscribe(db.env, 'p:user_ada', NOW, { provider: 'stripe', provider_ref: 'sub_live' });
     stripe.put(stripeSub('p:user_ada', NOW, { id: 'sub_2' }));

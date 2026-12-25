@@ -80,6 +80,8 @@ large in the middle at its own aspect, and a toolbar along its top.
   Erase Something or Ask an Editor to Clear It** and draws nothing more until there is room.
 - **Who drew what**: each mark carries its drawer's signing key (the adder key a Notice Board note carries), never a
   name.
+- **Copies**: a copied board (Duplicate, or copy and paste) starts blank. A duplicated tab or a copied Space keeps
+  every board's drawing, as it keeps everything else on the tab.
 
 ## How a change travels
 

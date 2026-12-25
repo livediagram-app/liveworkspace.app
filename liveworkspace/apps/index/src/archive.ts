@@ -10,7 +10,7 @@ import { archivedScope } from './auth';
 import type { RouteContext } from './context';
 import { touchItem } from './drive';
 import type { Env } from './env';
-import { conflict, forbidden, json } from './http';
+import { conflict, fail, forbidden, json, notFound } from './http';
 import { decorate, getItemRow, type Access, type ItemRow } from './rows';
 import { eventStatements } from './events';
 import { tellStanding } from './standing';
@@ -32,7 +32,9 @@ const INBOX_TABLES = [
   'collab_suggestions',
 ] as const;
 
-/** The statements that archive `row` at `now`, in the order blueprints/archive.md lists them. */
+/** The statements that archive `row` at `now`, in the order blueprints/archive.md lists them. The first writes only while
+ *  the item is still its owner's, in the team read and out of Archived and the Trash; every one after it only once it
+ *  has, so an item that moved, was trashed or was archived meanwhile keeps its links, its Inbox and its History. */
 function archiveStatements(
   env: Env,
   row: ItemRow,
@@ -41,15 +43,16 @@ function archiveStatements(
 ): D1PreparedStatement[] {
   const db = env.INDEX_DB;
   const to = archivedScope(row.owner_id);
+  const landed = 'EXISTS (SELECT 1 FROM items i WHERE i.id = ? AND i.archived_at = ?)';
   const byItem = (table: string) =>
-    db.prepare(`DELETE FROM ${table} WHERE item_id = ?`).bind(row.id);
+    db.prepare(`DELETE FROM ${table} WHERE item_id = ? AND ${landed}`).bind(row.id, row.id, now);
   return [
     db
       .prepare(
         `UPDATE items SET archived_at = ?, scope = ?, team_id = NULL, folder_id = NULL
-         WHERE id = ? AND archived_at IS NULL AND trashed_at IS NULL`,
+         WHERE id = ? AND owner_id = ? AND team_id IS ? AND archived_at IS NULL AND trashed_at IS NULL`,
       )
-      .bind(now, to, row.id),
+      .bind(now, to, row.id, row.owner_id, row.team_id),
     // "To Archived", in its team's audit log when it left one.
     ...eventStatements(db, {
       itemId: row.id,
@@ -58,6 +61,7 @@ function archiveStatements(
       detail: { folderName: 'Archived', teamId: null, fromTeamId: row.team_id, archived: '1' },
       at: now,
       auditTeams: row.team_id ? [row.team_id] : [],
+      when: { sql: 'archived_at = ?', args: [now] },
     }),
     // Its links, its password and what they let people keep, for good.
     byItem('shared_with'),
@@ -74,8 +78,20 @@ function archiveStatements(
   ];
 }
 
+// An item moved, trashed or archived between the read and the write is read again and decided afresh, this many times.
+const ARCHIVE_TRIES = 3;
+
 // POST /items/:id/archive: its owner's alone.
 export async function archiveItem(ctx: RouteContext, id: string): Promise<Response> {
+  for (let i = 0; i < ARCHIVE_TRIES; i++) {
+    const res = await tryArchive(ctx, id);
+    if (res) return res;
+  }
+  return fail(503, 'storage_unavailable');
+}
+
+// One try: its answer, or null when the item changed place since it was read.
+async function tryArchive(ctx: RouteContext, id: string): Promise<Response | null> {
   const { env, caller } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
@@ -96,7 +112,8 @@ export async function archiveItem(ctx: RouteContext, id: string): Promise<Respon
     .bind(id)
     .all<{ code: string }>();
   const now = Date.now();
-  await env.INDEX_DB.batch(archiveStatements(env, row, person.id, now));
+  const [written] = await env.INDEX_DB.batch(archiveStatements(env, row, person.id, now));
+  if ((written?.meta.changes ?? 0) === 0) return null;
   // Its app stops what it runs on its own clock for it (one-explorer-contracts.md "Where an item stands").
   const told = tellStanding(env, ctx.waitUntil, row.app, id, {
     archived: true,
@@ -126,5 +143,6 @@ export async function archiveItem(ctx: RouteContext, id: string): Promise<Respon
     team: row.team_id !== null,
     links: codes.length,
   });
-  return answer((await getItemRow(env, id))!);
+  const archived = await getItemRow(env, id);
+  return archived ? answer(archived) : notFound();
 }

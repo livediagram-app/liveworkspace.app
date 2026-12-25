@@ -80,6 +80,12 @@ async function answer(ctx: RouteContext, read: ApprovalRead, status = 200): Prom
   return json({ approval: approvalOf(read, names) }, { status });
 }
 
+// Only when this batch cancelled the request: a decision may have closed it since it was read.
+const cancelledAt = (approvalId: string, now: number) => ({
+  sql: "EXISTS (SELECT 1 FROM approvals WHERE id = ? AND state = 'cancelled' AND closed_at = ?)",
+  args: [approvalId, now],
+});
+
 const event = (
   itemId: string,
   type: EventType,
@@ -180,7 +186,11 @@ async function requestRoute(ctx: RouteContext, id: string, person: Person): Prom
       ...eventStatements(
         db,
         // A millisecond before the new request, so History always reads them in order.
-        event(id, 'approval_cancelled', person, myName, now - 1, { replaced: 'true' }),
+        // None when it closed since it was read: nothing was replaced.
+        {
+          ...event(id, 'approval_cancelled', person, myName, now - 1, { replaced: 'true' }),
+          when: cancelledAt(open.id, now),
+        },
       ),
     );
   }
@@ -254,34 +264,36 @@ async function decideRoute(ctx: RouteContext, id: string, person: Person): Promi
   if (mine.decision === decision && mine.note === note) return answer(ctx, read);
 
   const now = Date.now();
-  const complete =
-    decision === 'approved' &&
-    read.approvers.every((a) => a.person_id === person.id || a.decision === 'approved');
   const names = await accountsPeopleNames(env)(namedIn(read));
   const db = env.INDEX_DB;
-  const detail: Record<string, string | null> = { note };
-  if (complete) detail.complete = 'true';
-  const statements = [
-    db
-      .prepare(
-        `UPDATE approval_people SET decision = ?, note = ?, decided_at = ?
-         WHERE approval_id = ? AND person_id = ?`,
-      )
-      .bind(decision, note, now, request.id, person.id),
-    ...eventStatements(
-      db,
-      event(
+  const decided = (extra: Record<string, string>, state: 'open' | 'approved') =>
+    eventStatements(db, {
+      ...event(
         id,
         decision === 'approved' ? 'approval_approved' : 'approval_changes_requested',
         person,
         names?.get(person.id) ?? null,
         now,
-        detail,
+        { note, ...extra },
       ),
-    ),
+      when: {
+        sql: `EXISTS (SELECT 1 FROM approvals a JOIN approval_people p ON p.approval_id = a.id
+                WHERE a.id = ? AND a.state = ? AND a.closed_at IS ? AND p.person_id = ? AND p.decided_at = ?)`,
+        args: [request.id, state, state === 'approved' ? now : null, person.id, now],
+      },
+    });
+  const statements = [
+    // Only while the request is open: one approved, cancelled or replaced since it was read takes no decision.
+    db
+      .prepare(
+        `UPDATE approval_people SET decision = ?, note = ?, decided_at = ?
+         WHERE approval_id = ? AND person_id = ?
+           AND EXISTS (SELECT 1 FROM approvals WHERE id = ? AND state = 'open')`,
+      )
+      .bind(decision, note, now, request.id, person.id, request.id),
   ];
-  // Checked in the statement, never on `complete` alone: two last approvers at the same moment each read the other as
-  // pending, and the request would stay open for good.
+  // Checked in the statement, never on the rows read: two last approvers at the same moment each read the other as
+  // pending, and the request would stay open for good, with neither event saying it was the last.
   if (decision === 'approved') {
     statements.push(
       db
@@ -290,9 +302,12 @@ async function decideRoute(ctx: RouteContext, id: string, person: Person): Promi
              AND NOT EXISTS (SELECT 1 FROM approval_people WHERE approval_id = ?2 AND decision <> 'approved')`,
         )
         .bind(now, request.id),
+      ...decided({ complete: 'true' }, 'approved'),
     );
   }
-  await db.batch(statements);
+  statements.push(...decided({}, 'open'));
+  const [mineWritten] = await db.batch(statements);
+  if ((mineWritten?.meta.changes ?? 0) === 0) return notFound('approval_not_found');
   return json({ approval: approvalOf(await readApproval(env, id), names) });
 }
 
@@ -309,16 +324,18 @@ async function cancelRoute(ctx: RouteContext, id: string, person: Person): Promi
   const now = Date.now();
   const names = await accountsPeopleNames(env)([person.id]);
   const db = env.INDEX_DB;
-  await db.batch([
+  const [cancelled] = await db.batch([
     db
       .prepare(
         "UPDATE approvals SET state = 'cancelled', closed_at = ? WHERE id = ? AND state = 'open'",
       )
       .bind(now, open.id),
-    ...eventStatements(
-      db,
-      event(id, 'approval_cancelled', person, names?.get(person.id) ?? null, now, {}),
-    ),
+    ...eventStatements(db, {
+      ...event(id, 'approval_cancelled', person, names?.get(person.id) ?? null, now, {}),
+      when: cancelledAt(open.id, now),
+    }),
   ]);
+  // Approved, or cancelled by someone else, since it was read.
+  if ((cancelled?.meta.changes ?? 0) === 0) return notFound('approval_not_found');
   return noContent();
 }

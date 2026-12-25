@@ -576,6 +576,7 @@ async function addJoinedMember(
   actor: Actor,
   now: number,
   alongside: D1PreparedStatement[] = [],
+  again = false,
 ): Promise<Done> {
   if (await getMembership(db, team.id, person.id)) {
     if (alongside.length) await db.batch(alongside);
@@ -643,6 +644,9 @@ async function addJoinedMember(
       if (alongside.length) await db.batch(alongside);
       return DONE;
     }
+    // An invitation to their address sent as they were added: once more, which accepts it.
+    if (isUniqueClash(err) && !again)
+      return addJoinedMember(db, team, person, actor, now, alongside, true);
     throw err;
   }
   if (!written[1]?.meta.changes) {

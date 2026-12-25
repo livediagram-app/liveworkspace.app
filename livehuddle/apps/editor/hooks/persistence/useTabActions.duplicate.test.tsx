@@ -54,4 +54,18 @@ describe('duplicating a tab', () => {
     expect(copy.elements[0]).not.toHaveProperty('commentThread');
     expect(noted).toHaveProperty('action');
   });
+
+  // docs/specs/009-elements/social-pieces.md "Copies", whiteboard.md "Copies": a duplicated tab keeps them.
+  it("keeps every machine's High Scores and every Whiteboard's drawing", () => {
+    const arcadeScores = [{ id: 'r1', name: 'Sam', score: 40, ms: 9000, by: 'k', at: 1 }];
+    const whiteboardMarks = [{ id: 'm1', by: 'k', tool: 'pen', ink: 'black', size: 2, p: [1, 1] }];
+    const elements = [
+      { ...square, id: 'a1', shape: 'arcade-machine', arcadeScores, action: { id: 'act1' } },
+      { ...square, id: 'w1', shape: 'whiteboard', whiteboardMarks },
+    ] as unknown as Element[];
+    const copy = duplicate({ id: 't1', name: 'Games', elements });
+    expect(copy.elements[0]).toMatchObject({ shape: 'arcade-machine', arcadeScores });
+    expect(copy.elements[0]).not.toHaveProperty('action');
+    expect(copy.elements[1]).toMatchObject({ shape: 'whiteboard', whiteboardMarks });
+  });
 });

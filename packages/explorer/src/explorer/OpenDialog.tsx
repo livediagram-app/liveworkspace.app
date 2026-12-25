@@ -23,7 +23,12 @@ import {
   ShareDialog,
   UseAsDefaultDialog,
 } from './lazy-dialogs';
-import { noteSyncPlace, setThisBrowserArchived, thisBrowserDeleteCopy } from '../this-browser';
+import {
+  noteSyncPlace,
+  setThisBrowserArchived,
+  THIS_BROWSER_REFUSED,
+  thisBrowserDeleteCopy,
+} from '../this-browser';
 import { LocalSpaceDialog } from './this-browser-space/LocalDialogs';
 import { ArchiveIcon } from '../ui/icons';
 import { canArchive } from './menus';
@@ -204,7 +209,10 @@ export function OpenDialog() {
           currentSpace={ARCHIVED_PLACEMENT}
           onPickSpace={(value) => {
             if (value !== THIS_BROWSER_PLACEMENT) return;
-            setThisBrowserArchived(ctx.app, item.id, null);
+            if (!setThisBrowserArchived(ctx.app, item.id, null)) {
+              toast.error(THIS_BROWSER_REFUSED);
+              return;
+            }
             toast.show(
               `Moved ${quoted(item.title || 'Untitled')} to ${SIDEBAR_LABELS.thisBrowser}.`,
               {

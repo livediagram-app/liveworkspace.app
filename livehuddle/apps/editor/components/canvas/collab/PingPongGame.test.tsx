@@ -167,6 +167,29 @@ describe('PingPongGame', () => {
     expect(avatarKeyClaimed({ key: 'ArrowUp' })).toBe(false);
   });
 
+  it('stops the paddle when its key is let go under Ctrl, and when Command is pressed', () => {
+    seat([me(0), ann]);
+    render(<PingPongGame element={table()} />);
+    frames(50);
+    act(() => receiveGameOp('ann', annInput()));
+    const paddle = () =>
+      document.querySelector('[data-pong-paddle="0"]')!.getAttribute('transform');
+    const stillAfter = (letGo: () => void) => {
+      letGo();
+      frames(20);
+      const at = paddle();
+      frames(100);
+      expect(paddle()).toBe(at);
+    };
+    fireEvent.keyDown(window, { key: 's' });
+    frames(40);
+    stillAfter(() => fireEvent.keyUp(window, { key: 's', ctrlKey: true }));
+    // A Mac sends no keyup for a key let go while Command is down.
+    fireEvent.keyDown(window, { key: 'w' });
+    frames(40);
+    stillAfter(() => fireEvent.keyDown(window, { key: 'Meta', metaKey: true }));
+  });
+
   it('makes the table your paddle’s control: the pointer’s height moves it, and the press is the table’s', () => {
     seat([me(0), ann]);
     render(<PingPongGame element={table()} />);

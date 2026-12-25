@@ -106,14 +106,43 @@ export function presenceOf(
   publisherSessionId: string,
   trackName: string,
 ): string | null {
-  for (const [id, peer] of peers) {
-    const locator =
-      trackName === CALL_VIDEO_TRACK_NAME
-        ? peer.video
-        : trackName === CALL_SCREEN_TRACK_NAME
-          ? peer.screen
-          : peer.track;
-    if (locator?.sessionId === publisherSessionId) return id;
-  }
+  for (const [id, peer] of peers) if (sends(peer, publisherSessionId, trackName)) return id;
   return null;
+}
+
+// Whether a peer's locator for this track names the publishing session.
+function sends(peer: CallPeer | undefined, publisherSessionId: string, trackName: string): boolean {
+  const locator =
+    trackName === CALL_VIDEO_TRACK_NAME
+      ? peer?.video
+      : trackName === CALL_SCREEN_TRACK_NAME
+        ? peer?.screen
+        : peer?.track;
+  return locator?.sessionId === publisherSessionId;
+}
+
+/**
+ * Who a track received for `from` belongs to now, or null to leave it: the same person's newer connection (their
+ * roster key, the last to join), or, once `from` no longer names the track, whoever does.
+ */
+export function followedTo(
+  peers: ReadonlyMap<string, CallPeer>,
+  keys: ReadonlyMap<string, string>,
+  publisherSessionId: string,
+  trackName: string,
+  from: string,
+): string | null {
+  const held = sends(peers.get(from), publisherSessionId, trackName);
+  const key = keys.get(from);
+  let to: string | null = null;
+  for (const [id, peer] of peers) {
+    if (id === from) {
+      // Only a connection newer than the one held counts while it still names the track.
+      if (held) to = null;
+      continue;
+    }
+    if (!sends(peer, publisherSessionId, trackName)) continue;
+    if (!held || (key !== undefined && keys.get(id) === key)) to = id;
+  }
+  return to;
 }

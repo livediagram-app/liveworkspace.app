@@ -30,7 +30,8 @@ can't step down or leave while others remain, and the last member leaving delete
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
 Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
-admin passes to the longest-standing member. Its address then comes off every team row it had (joined, removed, left
+admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
+nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
 off every invitation it sent, which then names no inviter. An invitation still waiting for its address is withdrawn
 (`removed`, the address off it too), so no reminder goes to an address whose account closed.
@@ -563,7 +564,8 @@ cookie rather than an OAuth client. It asks `GET /api/auth/workspace-token` (`sr
 token for the browser's `lw_guest` guest (made here on a first visit), the same guest every app's hand-off names.
 Its audiences are every app's API, so the index takes it, and so does an app's API when the Explorer asks it for
 an item's preview. It lasts 15 minutes; the page asks again a minute before it runs out. It answers only this
-origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused.
+origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused. A session that couldn't be read
+(the database down) answers `503`, never a guest's token.
 
 On an app's own address the Explorer asks as that app, with a token addressed to that app's API alone, yet it
 draws every app's items. So each app's API takes a token addressed to any of the four apps' APIs (in the same
@@ -808,10 +810,10 @@ another Worker's public route can stall: on 2026-11-15 every app's token answer 
 stayed on its placeholders. So:
 
 - **Bounded.** Each token request gives up after 8 s (`TOKEN_REQUEST_TIMEOUT_MS`).
-- **A stall never signs anyone out.** With no answer in time, a network error or a 5xx from the accounts site,
-  `POST /api/auth/token` answers **503** `{ "error": "accounts_unreachable" }` and leaves every cookie as it
-  is (the refresh token, the hint, the name). Only a 4xx from the accounts site (revoked, expired, a closed
-  account) is signed out: 401 and the cookies cleared, as before.
+- **A stall never signs anyone out.** With no answer in time, a network error, a 5xx, or a `408`, `425` or `429`
+  (asked too slowly, too early or too often) from the accounts site, `POST /api/auth/token` answers **503** `{ "error":
+"accounts_unreachable" }` and leaves every cookie as it is (the refresh token, the hint, the name). Only another 4xx
+  from the accounts site (revoked, expired, a closed account) is signed out: 401 and the cookies cleared, as before.
 - **The pages.** The Explorer's token ask gives up after 10 s, and treats a 5xx, a network error and no answer
   alike: not signed out (no guest handoff), but its error state with **Try Again**
   ([site.md](../010-site/site.md#the-explorer)). The account menu's own ask gives up after 10 s too and reads
@@ -946,7 +948,9 @@ fail (the accounts site down), step 1 has already ended the session in every app
 **On liveworkspace.app.** Its Sign out (Better Auth's `POST /api/auth/sign-out`, same site) first deletes every app's
 tokens issued on the session, then Better Auth deletes the session and its cookie. Settings › Security's Sign Out of
 another device and Sign Out Others (Better Auth's `revoke-session`, `revoke-other-sessions`, and `revoke-sessions`)
-do the same for the sessions they end, so that device's apps are signed out with it.
+do the same for the sessions they end, so that device's apps are signed out with it. When the session can't be read or
+its tokens can't be deleted (the database down), the request fails with `503`, the cookie kept, rather than answer
+signed out with the session and its apps' tokens still alive.
 
 **From the Explorer.** Signing out from the Explorer (its header's account menu, or Settings › Your Account) leaves
 it for the signed-out home page: `/` on liveworkspace.app, and on an app's own address that app's landing page, `/`,

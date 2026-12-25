@@ -765,6 +765,8 @@ still pinned, unpinned and reordered there.
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
+- **Edit Layout** is disabled until the saved layout has been read (Home's and a space's Dashboard's alike), so an
+  arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
   widget removed); Escape leaves without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
@@ -1393,7 +1395,8 @@ the rows on the page, the counts staying every app's.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
   in the account's shared settings as `spaceLayouts` (`@liveworkspace/settings/space-layouts`): a map from the space
   (`personal`, or the team's id) to its three columns, bounded to 60 spaces and 16 widgets a column, the least
-  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A guest's stay
+  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A layout the account
+  would not keep stays on the page and says so. A guest's stay
   in this browser. A card the space can no longer show (People once it isn't a team, the images with no gallery) is
   skipped, never a gap.
 
@@ -1591,6 +1594,9 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   its folders and items move up a level, to its parent, as an account folder's delete does; nothing is deleted with
   it. They nest as deep as My Work's. Names are trimmed, at most 120 characters, and need not be unique (as My
   Work's). At most 200 folders are kept; New Folder past that says so.
+- **A change this browser won't keep.** Its storage can be full or blocked: a move, rename, new folder, delete or
+  archive it refuses changes nothing and says "Couldn't save that change. This browser's storage is full or blocked.",
+  never "Moved".
 - **Moving items.** A live item has **Move to Folder** (a folder button on its row, beside Move to Archived, and on
   its card's menu on Home), which picks among Offline's root and its folders (the placement browser's tree, Offline's
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a
@@ -2287,7 +2293,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 
 `/explorer/organisation?id=<id>` (`&tab=people`, `billing`, `requests`, `audit`), opened by the Organisation button on
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
-[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
+[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open. One the reader
+can't reach says Organisation not found; a read that fails says "Couldn't load this organisation." with **Try Again**,
+and a page already up (an organisation's or a team's) stays as last read when reading it again fails.
 
 - **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an

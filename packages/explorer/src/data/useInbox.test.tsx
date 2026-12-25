@@ -61,6 +61,29 @@ describe('useInbox', () => {
     expect(listeners.size).toBe(0);
   });
 
+  it("keeps the host's newer rows when an index read that began before them answers late", async () => {
+    const index = createFakeIndex();
+    index.inbox.threads.push(thread('server', 1));
+    let local: InboxLocalRows = { actions: [], threads: [thread('old', 5)] };
+    const listeners = new Set<() => void>();
+    const host: InboxHost = {
+      localRows: () => Promise.resolve(local),
+      subscribeLocal: (onChange) => {
+        listeners.add(onChange);
+        return () => listeners.delete(onChange);
+      },
+    };
+    index.hold.add('inbox');
+    const { result } = renderHook(() => useInbox(index.client, host));
+    await waitFor(() => expect(index.count('inbox')).toBe(1));
+    local = { actions: [], threads: [thread('new', 6)] };
+    await act(async () => listeners.forEach((l) => l()));
+    await act(async () => index.release());
+    await waitFor(() =>
+      expect(result.current.data?.threads.map((t) => t.itemId)).toEqual(['new', 'server']),
+    );
+  });
+
   it("reads the host's rows again when it reads for someone else (the person settled after the first read)", async () => {
     const index = createFakeIndex();
     const nobody: InboxHost = { localRows: () => Promise.resolve({ actions: [], threads: [] }) };

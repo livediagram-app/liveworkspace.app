@@ -316,8 +316,8 @@ Editor's Clear High Scores, copies starting empty, the answers flush's no-op and
   `packages/document`, and the game imports it, so the rule the room checks and the rule the game plays cannot
   drift apart.
 - A copied machine starts empty: `arcadeScores` is in `ORIGINAL_ONLY_FIELDS` (`packages/document/src/duplicate.ts`),
-  so Duplicate (`freshCopyFields`) and the clipboard (`stripIdentity`) both drop it. Duplicate Tab and a copied Space
-  re-mint the tab's elements whole and keep it. An export draws the cabinet without it.
+  so Duplicate (`freshCopyFields`) and the clipboard (`stripIdentity`) both drop it. Duplicate Tab
+  (`stripIdentityForTab`) and a copied Space keep it. An export draws the cabinet without it.
 
 ### Arcade behaviour and state
 
