@@ -3,7 +3,7 @@
 // built on, and the server merges each into the stored deck card by card. Making the patch (the editor), reading it
 // and applying it (the api). Pure.
 import { parseStoredPresentation, type Slide, type StoredPresentation } from './slide-deck';
-import { slideWithMergedNoteCards } from './slide-notes-merge';
+import { isHiddenSlide, slideWithMergedNoteCards } from './slide-notes-merge';
 import { parseNoteCards, slideNoteCards, type NoteCard } from './slide-notes';
 
 export type DeckSlidePatchEntry = {
@@ -11,6 +11,8 @@ export type DeckSlidePatchEntry = {
   slide: Slide;
   /** Its cards in the deck this editor built on: what the merge tells this editor's changes from another's by. */
   baseCards: NoteCard[];
+  /** Whether it was hidden there, for the same reason; absent from an editor that does not say. */
+  baseHidden?: boolean;
   /** The slide before it in this editor's deck (null: it is first), where it goes if the stored deck lost it. */
   after: string | null;
 };
@@ -39,6 +41,7 @@ export function deckSlidePatch(
     slides.push({
       slide,
       baseCards: [...slideNoteCards(before)],
+      baseHidden: isHiddenSlide(before),
       after: i > 0 ? now[i - 1]!.id : null,
     });
   });
@@ -58,13 +61,24 @@ export function parseDeckSlidePatch(raw: unknown): DeckSlidePatch | null {
   const slides: DeckSlidePatchEntry[] = [];
   for (const entry of entries as unknown[]) {
     if (typeof entry !== 'object' || entry === null) return null;
-    const { slide: rawSlide, baseCards, after } = entry as Partial<Record<string, unknown>>;
+    const {
+      slide: rawSlide,
+      baseCards,
+      baseHidden,
+      after,
+    } = entry as Partial<Record<string, unknown>>;
     const slide = parseSlide(rawSlide);
     if (!slide || seen.has(slide.id)) return null;
     if (!Array.isArray(baseCards)) return null;
+    if (baseHidden !== undefined && typeof baseHidden !== 'boolean') return null;
     if (after !== null && (typeof after !== 'string' || after.length === 0)) return null;
     seen.add(slide.id);
-    slides.push({ slide, baseCards: parseNoteCards(baseCards) ?? [], after });
+    slides.push({
+      slide,
+      baseCards: parseNoteCards(baseCards) ?? [],
+      ...(baseHidden === undefined ? {} : { baseHidden }),
+      after,
+    });
   }
   return { slides };
 }
@@ -80,10 +94,10 @@ export function applyDeckSlidePatch(
 ): StoredPresentation {
   const decks = stored && stored.decks.length > 0 ? stored.decks : [{ slides: [] }];
   const slides = [...decks[0]!.slides];
-  for (const { slide, baseCards, after } of patch.slides) {
+  for (const { slide, baseCards, baseHidden, after } of patch.slides) {
     const at = slides.findIndex((s) => s.id === slide.id);
     if (at >= 0) {
-      slides[at] = slideWithMergedNoteCards(slide, baseCards, slides[at]!);
+      slides[at] = slideWithMergedNoteCards(slide, baseCards, slides[at]!, baseHidden);
       continue;
     }
     const prev = after === null ? -1 : slides.findIndex((s) => s.id === after);

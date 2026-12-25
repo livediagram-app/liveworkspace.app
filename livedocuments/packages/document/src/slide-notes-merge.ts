@@ -51,18 +51,28 @@ const sameCards = (a: readonly NoteCard[], b: readonly NoteCard[]) =>
 const slideIn = (deck: Deck | undefined, id: string): Slide | undefined =>
   deck?.slides.find((s) => s.id === id);
 
+/** Whether a slide is left out of the show. */
+export const isHiddenSlide = (slide: Slide | undefined): boolean => slide?.hidden === true;
+
 /**
- * `slide` (the saving editor's) with its note cards merged against the cards it was built on and the stored slide's;
- * everything else is `slide`'s, and `slide` itself comes back when the merged cards are its own.
+ * `slide` (the saving editor's) with its note cards merged against the cards it was built on and the stored slide's,
+ * and Hide in Slides the stored slide's when this editor left it as it was (`baseHidden`; left out, from an editor
+ * that does not say, it is `slide`'s). Everything else is `slide`'s, and `slide` itself comes back when nothing of the
+ * stored slide's is taken.
  */
 export function slideWithMergedNoteCards(
   slide: Slide,
   baseCards: readonly NoteCard[],
   stored: Slide,
+  baseHidden?: boolean,
 ): Slide {
   const own = slideNoteCards(slide);
   const merged = mergeNoteCards(baseCards, own, slideNoteCards(stored));
-  return sameCards(merged, own) ? slide : withNoteCards(slide, merged);
+  const noted = sameCards(merged, own) ? slide : withNoteCards(slide, merged);
+  const hidden = isHiddenSlide(slide);
+  if (hidden !== baseHidden || hidden === isHiddenSlide(stored)) return noted;
+  const { hidden: _was, ...shown } = noted;
+  return hidden ? shown : { ...shown, hidden: true };
 }
 
 /**
@@ -82,7 +92,7 @@ function slidesAddedByOthers(
 }
 
 /**
- * The deck `mine` with each slide's note cards merged against `base` and `theirs` (decks by index, slides by id), and
+ * The deck `mine` with each slide's note cards and Hide in Slides merged against `base` and `theirs` (decks by index, slides by id), and
  * the slides someone else added since `base` kept after its own: an editor that never opened their tab knows nothing
  * of those slides, and its save would take their notes with them. Everything else in the deck is `mine`'s; a slide
  * whose merged cards are `mine`'s own is left as it is.
@@ -101,7 +111,8 @@ export function mergePresentationNoteCards(
         const now = slideIn(stored, slide.id);
         if (!now) return slide;
         const was = slideIn(before, slide.id);
-        return slideWithMergedNoteCards(slide, was ? slideNoteCards(was) : [], now);
+        const cards = was ? slideNoteCards(was) : [];
+        return slideWithMergedNoteCards(slide, cards, now, isHiddenSlide(was));
       });
       const added = slidesAddedByOthers(deck.slides, before?.slides ?? [], stored?.slides ?? []);
       return { slides: [...slides, ...added] };
