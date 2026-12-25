@@ -137,7 +137,8 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
   applied by the room against the stored tab (a compare-and-swap on the tab's revision, retried up to
   `TAB_CAS_MAX_ATTEMPTS`, 8), stored, and relayed as what was accepted.
 - **The adder is stamped by the server**, never read from the request, from the caller's identity on the design.
-  A copy is nobody's addition: duplicating or pasting an element never carries its adder along.
+  A copy is nobody's addition: duplicating or pasting an element, or duplicating its tab, never carries its
+  adder along.
 - **Peers take only what a Participant changed.** The room relays a Participant's update as the fields it changed,
   never the stored element whole, so an Editor's change that has not been saved yet is never undone by it.
 - **A held-back gesture says so.** When the editor holds back a change a Participant may not make (deleting

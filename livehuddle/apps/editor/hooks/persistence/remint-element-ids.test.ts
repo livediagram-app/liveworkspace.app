@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Element, ShapeElement } from '@livehuddle/document';
+import { createSticky, type Element, type ShapeElement } from '@livehuddle/document';
 import { remintElements } from './useTabImport';
 
 const remintElementIds = (elements: Element[]) => remintElements(elements).elements;
@@ -32,4 +32,12 @@ describe('remintElementIds', () => {
     ]);
     expect(out.map((e) => e.type)).toEqual(['arrow', 'shape']);
   });
+});
+
+// docs/specs/013-workspace/share-roles.md: a copy is nobody's addition.
+it("leaves the adder with the original, so a duplicated tab's notes are not a Participant's to delete", () => {
+  const note = { ...createSticky(0, 0), addedBy: 'participant-key' } as Element;
+  const [copy] = remintElements([note]).elements;
+  expect(copy).not.toMatchObject({ addedBy: 'participant-key' });
+  expect(JSON.stringify(copy)).not.toContain('addedBy');
 });
