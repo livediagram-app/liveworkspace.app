@@ -125,6 +125,30 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
     expect(await anonymiseDocument(kit.db.env, 'kb', CLOSED, [])).toBe(0);
   });
 
+  it('takes them off Recent and forgets the agents they connected', async () => {
+    const kit = await knowledgeKit();
+    const { sql } = kit.db;
+    sql.exec(`DELETE FROM page_activity; DELETE FROM agent_seen;
+      INSERT INTO page_activity (tab, tab_name, kind, actor_id, actor_name, agent, first_at, at) VALUES
+        ('deploys', 'Deploys', 'saved', '${CLOSED}', 'Priya', '', 1, 1),
+        ('deploys', 'Deploys', 'saved', '${GUEST}', 'Pri', 'Claude', 2, 2),
+        ('deploys', 'Deploys', 'saved', '${OTHER}', 'Olu', '', 3, 3);
+      INSERT INTO agent_seen (token_id, name, door, person_role, last_seen, person) VALUES
+        ('t1', 'Claude', 'mcp', 'edit', 1, '${CLOSED}'), ('t2', 'Claude', 'mcp', 'edit', 1, '${OTHER}');`);
+
+    await anonymiseDocument(kit.db.env, 'kb', CLOSED, [GUEST]);
+
+    expect(sql.prepare('SELECT actor_id, actor_name FROM page_activity ORDER BY at').all()).toEqual(
+      [
+        { actor_id: ANONYMISED_PERSON, actor_name: ANONYMISED_NAME },
+        { actor_id: ANONYMISED_PERSON, actor_name: ANONYMISED_NAME },
+        { actor_id: OTHER, actor_name: 'Olu' },
+      ],
+    );
+    expect(sql.prepare('SELECT token_id FROM agent_seen').all()).toEqual([{ token_id: 't2' }]);
+    expect(await anonymiseDocument(kit.db.env, 'kb', CLOSED, [GUEST])).toBe(0);
+  });
+
   it('takes them off the courses they made, asked for, wrote questions in or sign off', async () => {
     const kit = await knowledgeKit();
     const { sql } = kit.db;

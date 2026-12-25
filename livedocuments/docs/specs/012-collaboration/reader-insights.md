@@ -191,6 +191,8 @@ or no: Free has none, Pro and Pro for Teams have it.
   pages. Reads never show an open past its expiry, even before the upkeep runs.
 - **With the document.** Every open lives in the document's own storage, so deleting the document for good (out of
   the Trash) deletes them with it. A document in the Trash records nothing.
+- **A closed account.** A reader whose account closes stops being named: their opens stay in the totals as one
+  anonymous reader's, under a key made of nothing of theirs (`forgetReaderStatement`).
 - **Bounded.** At most 500 pages an open (`READER_VIEW_PAGES_MAX`), ids up to 64 characters, and at most 20,000 opens a
   document in 180 days (`READER_VIEWS_MAX`): past it the oldest open goes as a new one arrives.
 

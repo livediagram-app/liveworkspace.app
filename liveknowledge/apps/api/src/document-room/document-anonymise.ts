@@ -191,6 +191,14 @@ function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1Prepar
              WHERE ${isAnySql('requested_by', '?2')} OR ${isAnySql('decided_by', '?2')}`,
       )
       .bind(ANONYMISED_PERSON, idList),
+    // Recent's log of what they did (page-activity.ts), and the agents they connected, whose tokens went with the
+    // account (agent-seen.ts).
+    db
+      .prepare(
+        `UPDATE page_activity SET actor_id = ?1, actor_name = ?2 WHERE ${isAnySql('actor_id', '?3')}`,
+      )
+      .bind(ANONYMISED_PERSON, ANONYMISED_NAME, idList),
+    db.prepare(`DELETE FROM agent_seen WHERE ${isAnySql('person')}`).bind(idList),
     // Who put a page in the Trash, by id and by name (page-trash.ts).
     db
       .prepare(
