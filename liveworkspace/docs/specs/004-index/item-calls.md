@@ -230,7 +230,7 @@ else is refused before any row is written, and an invite leaves the Inbox of any
 reaches the item (owner, Work Tracker 1458). A Viewer of the Space watches and invites no one: livehuddle shows them
 no Invite, and the index refuses their invite and the list of whom to invite (`403`). A call's Space is shared by its
 Participant link, so everyone who joins from the item may invite; a Viewer is someone holding a view link to the Space
-itself (a public link, or a Viewer link made before livehuddle stopped offering them).
+itself (made before livehuddle stopped offering Viewer links).
 
 ## After the call
 
@@ -332,6 +332,9 @@ Built-in AI for the summary is Ask AI's allowance ([Ask AI](../020-ask/ask.md) "
   members, is checked again at every start, and its call link stops a week after the latest call
   ([Your Calls Space](#your-calls-space) "Who gets in").
 - **Names, not ids, and only to the item's readers.** Who is in a call reaches those who can open the item.
+- **Never through the Community.** A public link (a Community post's) opens the item to anyone, so through one the item
+  has no calls: its read answers no live call and no meetings, a start is refused (`404`), and a Space opened through
+  one shows, invites to and ends no call. The item's owner and team meet as ever when they open it as their own.
 - **No backdoor.** The summary is written by the knowledgebase's own door with the host's grant at their own access;
   the actions are Send to Plan's sends, each checked as any.
 - **The signal carries ids only.** A `source-changed` with `calls` says nothing of who or how many.

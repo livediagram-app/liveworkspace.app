@@ -929,6 +929,34 @@ describe('what a link opens, and Shared with me', () => {
 
   // A Community post's link is a viewing surface for its author too: their own access does not open the post's
   // view (the embed on the post's page, the viewer) for editing.
+  it('keeps a public link at view: made so, never raised, and read so whatever its row holds', async () => {
+    const ada = await person('user_ada');
+    const item = await makeItem(ada.auth);
+    const link = await share(ada.auth, item.id, { level: 'edit', public: true });
+    expect(link).toMatchObject({ level: 'view', public: true });
+    expect(await share(ada.auth, item.id, { public: true })).toMatchObject({ level: 'view' });
+    const raised = await call(`/share/${link.code}`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { level: 'edit' },
+    });
+    expect(raised.status).toBe(400);
+    expect(await body(raised)).toEqual({ error: 'level_not_offered' });
+    h.db.sql.prepare("UPDATE share_links SET level = 'edit' WHERE code = ?").run(link.code);
+    const bob = await person('user_bob');
+    expect(await body(await call(`/share/${link.code}`, { auth: bob.auth }))).toMatchObject({
+      level: 'view',
+      item: { access: 'view' },
+    });
+    const renamed = await call(`/items/${item.id}`, {
+      method: 'PATCH',
+      auth: bob.auth,
+      headers: { 'X-Share-Code': link.code },
+      body: { title: 'Taken over' },
+    });
+    expect(renamed.status).toBe(403);
+  });
+
   it('opens a public link at its own level for the owner, and for a signed-out visitor', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);
