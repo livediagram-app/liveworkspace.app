@@ -8,6 +8,10 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # A release waits a week before it is proposed: a hijacked package is usually found and pulled within days.
+    # Security updates don't wait (docs/ci.md "What can run beside a secret").
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(deps)'
@@ -42,6 +46,8 @@ updates:
     directories: ['/', '/.github/actions/*']
     schedule:
       interval: 'weekly'
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'chore(actions)'
     groups:

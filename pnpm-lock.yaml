@@ -57,14 +57,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedesign:
     devDependencies:
@@ -87,14 +87,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedesign/apps/api:
     dependencies:
@@ -181,8 +181,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
@@ -214,8 +214,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedesign/apps/cli:
     dependencies:
@@ -390,7 +390,7 @@ importers:
         version: link:../../../packages/workbench
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       polygon-clipping:
         specifier: 0.15.7
         version: 0.15.7
@@ -423,8 +423,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -508,7 +508,7 @@ importers:
         version: link:../../../packages/sites
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -623,8 +623,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -663,8 +663,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@livedesign/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -690,8 +690,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedesign/packages/agent-verbs:
     dependencies:
@@ -1232,7 +1232,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -1264,14 +1264,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livediagram/apps/api:
     dependencies:
@@ -1358,8 +1358,8 @@ importers:
         version: 6.3.1
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/community-service':
         specifier: workspace:*
         version: link:../../../liveworkspace/apps/community
@@ -1394,8 +1394,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livediagram/apps/cli:
     dependencies:
@@ -1615,7 +1615,7 @@ importers:
         version: 4.22.0(@tensorflow/tfjs-core@4.22.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1645,8 +1645,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -1727,7 +1727,7 @@ importers:
         version: link:../../../packages/sites
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1845,8 +1845,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -1882,8 +1882,8 @@ importers:
         version: link:../../../packages/sites
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@livediagram/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -1909,8 +1909,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livediagram/packages/agent-verbs:
     dependencies:
@@ -2323,8 +2323,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.12
@@ -2505,7 +2505,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -2537,14 +2537,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedocuments/apps/api:
     dependencies:
@@ -2631,8 +2631,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/agent-verbs':
         specifier: workspace:^
         version: link:../../../packages/agent-verbs
@@ -2670,8 +2670,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedocuments/apps/cli:
     dependencies:
@@ -2861,7 +2861,7 @@ importers:
         version: 1.0.3
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -2915,8 +2915,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -2994,7 +2994,7 @@ importers:
         version: link:../../../packages/sites
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3109,8 +3109,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -3149,8 +3149,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@livedocuments/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -3176,8 +3176,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livedocuments/packages/agent-verbs:
     dependencies:
@@ -3648,7 +3648,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -3680,14 +3680,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livehuddle/apps/api:
     dependencies:
@@ -3768,8 +3768,8 @@ importers:
         version: 6.3.1
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/community-service':
         specifier: workspace:*
         version: link:../../../liveworkspace/apps/community
@@ -3804,8 +3804,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livehuddle/apps/editor:
     dependencies:
@@ -3922,7 +3922,7 @@ importers:
         version: link:../../../packages/workbench
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3952,8 +3952,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -4040,7 +4040,7 @@ importers:
         version: link:../../../packages/sites
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -4122,8 +4122,8 @@ importers:
         version: link:../../../packages/sites
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@livehuddle/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -4149,8 +4149,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   livehuddle/packages/api-schema:
     dependencies:
@@ -4239,7 +4239,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -4593,7 +4593,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -4625,14 +4625,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveknowledge/apps/api:
     dependencies:
@@ -4713,8 +4713,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
@@ -4746,8 +4746,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveknowledge/apps/cli:
     dependencies:
@@ -4934,7 +4934,7 @@ importers:
         version: link:../../../packages/workbench
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       prosemirror-commands:
         specifier: ^1.7.2
         version: 1.7.2
@@ -4988,8 +4988,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -5076,7 +5076,7 @@ importers:
         version: link:../../../packages/ui
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -5185,8 +5185,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -5225,8 +5225,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -5252,8 +5252,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveknowledge/packages/agent-verbs:
     dependencies:
@@ -5795,7 +5795,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -5827,14 +5827,14 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       turbo:
-        specifier: ^2.11.16
-        version: 2.11.16
+        specifier: ^2.11.17
+        version: 2.11.17
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveplanner/apps/api:
     dependencies:
@@ -5930,8 +5930,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/community-service':
         specifier: workspace:^
         version: link:../../../liveworkspace/apps/community
@@ -5960,8 +5960,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveplanner/apps/cli:
     dependencies:
@@ -6148,7 +6148,7 @@ importers:
         version: link:../../../packages/workbench
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -6181,8 +6181,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -6263,7 +6263,7 @@ importers:
         version: link:../../../packages/sites
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -6381,8 +6381,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -6421,8 +6421,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveplanner/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
@@ -6448,8 +6448,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveplanner/packages/agent-verbs:
     dependencies:
@@ -7037,7 +7037,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -7052,7 +7052,7 @@ importers:
     dependencies:
       '@better-auth/oauth-provider':
         specifier: 1.7.16
-        version: 1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))
+        version: 1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))
       '@liveworkspace/ai':
         specifier: workspace:^
         version: link:../../../packages/ai
@@ -7091,14 +7091,14 @@ importers:
         version: link:../../../packages/telemetry
       better-auth:
         specifier: 1.7.30
-        version: 1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+        version: 1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       jose:
         specifier: ^6.3.1
         version: 6.3.1
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/api-kit':
         specifier: workspace:^
         version: link:../../../packages/api-kit
@@ -7121,8 +7121,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/cli:
     dependencies:
@@ -7195,8 +7195,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/api-kit':
         specifier: workspace:^
         version: link:../../../packages/api-kit
@@ -7219,8 +7219,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/drive:
     dependencies:
@@ -7259,8 +7259,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.12
@@ -7277,8 +7277,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/export:
     dependencies:
@@ -7311,8 +7311,8 @@ importers:
         version: link:../../../packages/render-png
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../../../packages/vitest-config
@@ -7332,8 +7332,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/extension:
     dependencies:
@@ -7405,8 +7405,8 @@ importers:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
       playwright:
-        specifier: 1.66.0
-        version: 1.66.0
+        specifier: 1.66.1
+        version: 1.66.1
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -7520,7 +7520,7 @@ importers:
         version: 16.5.3(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.3.4)(react@19.3.1))
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -7631,8 +7631,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/index:
     dependencies:
@@ -7680,8 +7680,8 @@ importers:
         version: 6.3.1
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../../../packages/vitest-config
@@ -7701,8 +7701,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/mcp:
     dependencies:
@@ -7738,11 +7738,11 @@ importers:
         version: 1.32.2(zod@4.6.7)
     devDependencies:
       '@anthropic-ai/sdk':
-        specifier: ^1.21.0
-        version: 1.21.0(zod@4.6.7)
+        specifier: ^1.23.0
+        version: 1.23.0(zod@4.6.7)
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@livedesign/api-schema':
         specifier: workspace:*
         version: link:../../../livedesign/packages/api-schema
@@ -7786,8 +7786,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/media:
     dependencies:
@@ -7817,8 +7817,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/api-kit':
         specifier: workspace:^
         version: link:../../../packages/api-kit
@@ -7835,8 +7835,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/migrate:
     dependencies:
@@ -7900,8 +7900,8 @@ importers:
         version: link:../../../packages/sites
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -7924,8 +7924,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/site:
     dependencies:
@@ -8069,7 +8069,7 @@ importers:
         version: link:../../../packages/workbench
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8129,8 +8129,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -8162,8 +8162,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/status:
     dependencies:
@@ -8181,8 +8181,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -8202,8 +8202,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/subscription:
     dependencies:
@@ -8224,8 +8224,8 @@ importers:
         version: link:../../../packages/subscription
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/api-kit':
         specifier: workspace:^
         version: link:../../../packages/api-kit
@@ -8248,8 +8248,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/apps/telemetry:
     dependencies:
@@ -8285,8 +8285,8 @@ importers:
         version: link:../../../packages/telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.12
@@ -8300,8 +8300,8 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       wrangler:
-        specifier: ^4.174.0
-        version: 4.174.0(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: ^4.176.0
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   liveworkspace/packages/app-doors:
     dependencies:
@@ -8316,8 +8316,8 @@ importers:
         version: link:../../../packages/sites
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -8402,7 +8402,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -8432,8 +8432,8 @@ importers:
         version: link:../../../packages/api-kit
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
@@ -8683,8 +8683,8 @@ importers:
         version: link:../subscription
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
@@ -8929,8 +8929,8 @@ importers:
         version: link:../telemetry
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
@@ -9425,8 +9425,8 @@ importers:
         specifier: workspace:*
         version: link:../vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.12
@@ -9704,8 +9704,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       lucide-static:
-        specifier: 1.93.0
-        version: 1.93.0
+        specifier: 1.94.0
+        version: 1.94.0
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -9747,8 +9747,8 @@ importers:
         version: link:../model-core
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../vitest-config
@@ -9863,8 +9863,8 @@ importers:
         specifier: workspace:*
         version: link:../vitest-config
       '@playwright/test':
-        specifier: ^1.66.0
-        version: 1.66.0
+        specifier: ^1.66.1
+        version: 1.66.1
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -9927,8 +9927,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261214.1
-        version: 5.20261214.1
+        specifier: ^5.20261217.1
+        version: 5.20261217.1
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
@@ -10022,7 +10022,7 @@ importers:
     dependencies:
       next:
         specifier: ^16.5.0
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
@@ -10626,7 +10626,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -10873,7 +10873,7 @@ importers:
         version: 31.3.0(@noble/hashes@2.4.0)
       next:
         specifier: ^16.5.2
-        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -10896,8 +10896,8 @@ packages:
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
 
-  '@anthropic-ai/sdk@1.21.0':
-    resolution: {integrity: sha512-9hYt+VatxGY+JGHesj7HWZ8UIi42o0uXMrJdVISjrmye/XnquLUIm2wowj33yeMN6X8DDxeAFCeRNz0J+MStbw==}
+  '@anthropic-ai/sdk@1.23.0':
+    resolution: {integrity: sha512-R0eEORr+MLywbXVkUHniDBcCpsan3kLsBrgTS9UUkrCXpO63ZNkN45CfbfRYGZQb47bg2tsBkjYESmUgxJad9A==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -11032,44 +11032,44 @@ packages:
       workerd:
         optional: true
 
-  '@cloudflare/workerd-darwin-64@1.20261210.1':
-    resolution: {integrity: sha512-NAP6o5Vgc+hPkCKXmAgdMH2tl0ZsDEEWhh8+qYYKK89ACHnn3YIoA8aiPCddniU+QAmBmDDh0R7HIYyoXZYreQ==}
+  '@cloudflare/workerd-darwin-64@1.20261216.1':
+    resolution: {integrity: sha512-XFP9KgirC6CxlvQ/DJKrXcBhj7CnJiqXvsVD+QAN+A/4n0nq8APbczNO+THaGnWOVkNOY+f4CrM2JLdaFYqynQ==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [darwin]
 
-  '@cloudflare/workerd-darwin-arm64@1.20261210.1':
-    resolution: {integrity: sha512-ZeZI9Mqfl5bevpUY98MGpaYMM+P0dlJLQlAkgBwaYSBxIQ0bIIIodv3wJYzqDuTVDrx9vvfaH36YfhTVjKpfjg==}
+  '@cloudflare/workerd-darwin-arm64@1.20261216.1':
+    resolution: {integrity: sha512-D1o0w5IcIeF+5p1c/M6RO9BbS0F9cbei3/QRs/u4q05zOR/dpEQLoJRbqighqMP8uJjW/TV+e9zSeDvb8gv/Ig==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [darwin]
 
-  '@cloudflare/workerd-linux-64@1.20261210.1':
-    resolution: {integrity: sha512-LP2W9+naqSaYLCY3nU+DL8cPfskJjiriCQ3s7p7MBGvCqv6jrS5zavvy7t7nhtrJ98s3LjU6pEWxzEmAHdITpw==}
+  '@cloudflare/workerd-linux-64@1.20261216.1':
+    resolution: {integrity: sha512-mcPzUwI/QA3mBcf/9SQ8i1dVFbbtsahvwzn2cgBsV1vjkA9GW6qTGwNx351B566WItJFQQ9fnOfNTIbaw2qqfw==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [linux]
 
-  '@cloudflare/workerd-linux-arm64@1.20261210.1':
-    resolution: {integrity: sha512-9tbo15YeNmmnYorwOFFM+4UwFyLlVsusn1Qinhmk4Xvz601TZRZj8lsD/zAE9apM3EHaIsbx6XjRVtS4rjhsvw==}
+  '@cloudflare/workerd-linux-arm64@1.20261216.1':
+    resolution: {integrity: sha512-WC00qx7cPPHfOqog1e0hKKCxUegZ6b8DAd053OO9K9o+kF+F+cqt/cR4SFRD4PLxY3lDWSgtfGDD5edlkC6lCA==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [linux]
 
-  '@cloudflare/workerd-windows-64@1.20261210.1':
-    resolution: {integrity: sha512-ALECM7UFvYkW3Cpw8hyXHGFcMEyI+RwIbUVeRbcoKRQQzfMtSY+Osp/3GaActFKviUV5I6GjgyI9F5+tzF66JQ==}
+  '@cloudflare/workerd-windows-64@1.20261216.1':
+    resolution: {integrity: sha512-vMyI14LGhWcsybnwvDnljGclj0InGN9THPcDeFndl+f+RS2v7CivM9ytk+gZdEfYb0t2XW8FcdVq0oLSadpJzg==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
 
-  '@cloudflare/workers-types@5.20261210.1':
-    resolution: {integrity: sha512-Vd0mQBI15mjxeXNt8Md6pALkdVQmVoMzN96TEFQscaku8O//kbYFBQI9KDLMPFNZs2sEFutGhwWgYiS0sfgsGg==}
+  '@cloudflare/workers-types@5.20261216.1':
+    resolution: {integrity: sha512-/mL94z0tfDmCqzcRegW8hJ/O8R8qMXXcTISmmmbWWVg7+t3m9O7s4h9o+NeIES5ZQH1i7C/rx6jg4Z4W5AgATw==}
 
-  '@cloudflare/workers-types@5.20261214.1':
-    resolution: {integrity: sha512-31ZwUWHenjsDI5VVOqv3BGbgHbxw6GKOLrE9udoIhUAIOFbC9dbnt+zFc+nqtDGWd7hDV8xGu0ZJTCc05GEpSA==}
+  '@cloudflare/workers-types@5.20261217.1':
+    resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
 
-  '@cloudflare/workers-utils@0.65.0':
-    resolution: {integrity: sha512-40zHUW3M2Ep/4o8RABeXnYro+q7AH0O4pEPWTm/CjZmykcgILg88m9/WqbavKsypAeE72OB57is5htlYw7ku9w==}
+  '@cloudflare/workers-utils@0.67.0':
+    resolution: {integrity: sha512-7ZCqJV2qiOYJ91rF+2GZXSlT9IJnTEnVsYUhgujRsnd1OYw3Eq2FBlpsSxHVTG2TWF1vS+0OReZWUStmkPkV8w==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       vitest: ^5.0.1
@@ -11750,8 +11750,8 @@ packages:
     resolution: {integrity: sha512-yOZ4Fq7szYty3KwAYADr66WhT27kwK41U26WgV08pWkp27WZFtdjuwJSzzgp5bTmSQe/q9DA1MU0W+j+KbXtZw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@playwright/test@1.66.0':
-    resolution: {integrity: sha512-P+EWb/ZNUIcVi5ohPAEZaNk1udV7Q+aW+AuQ4P2QKKOrU90AGjBL4TV0zZKNTON7KkEX6i7OQJisgwIqfozbAw==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -12061,33 +12061,33 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@turbo/darwin-64@2.11.16':
-    resolution: {integrity: sha512-aAr51BpWcjhMxKGZVvwW7pndXpG1VpZChdxmsCkx1s76QfppWn5Fk+KNdnkZcgssYZ16VtY6+9JAh6YSrZEPLg==}
+  '@turbo/darwin-64@2.11.17':
+    resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
     cpu: [x64]
     os: [darwin]
 
-  '@turbo/darwin-arm64@2.11.16':
-    resolution: {integrity: sha512-tLBvoJGvPmO+nTzmJJo+UENn1n376IngVZYHekygs8cgeVr9cKlDeGAwY+Q8vUbs7LRamO/BETa/VwWe7BWO6Q==}
+  '@turbo/darwin-arm64@2.11.17':
+    resolution: {integrity: sha512-vlLEfRblrxKhhe+V2GjogzaLK0r1KmHljcnll+ZPtfJ8Ywt9RANhey1i7P6wFgxU30My0MBW2Ud+aYiyXe0Gig==}
     cpu: [arm64]
     os: [darwin]
 
-  '@turbo/linux-64@2.11.16':
-    resolution: {integrity: sha512-i/zM+F63oz669vC7QkpINstE+L/7QiQEImMUBWV6QEcVvjeSr7ZEQmM0o0pW13JYglyc321nEHLRNHj0FGW4nQ==}
+  '@turbo/linux-64@2.11.17':
+    resolution: {integrity: sha512-5mMPoTqd0t/ysG/C8MwVzGtYvEd6D5X7TfUfLho7sgHwVkpo4qZCuK2xvkpA03dr54yVSDS0PDqdiR8eDylEaA==}
     cpu: [x64]
     os: [android, linux]
 
-  '@turbo/linux-arm64@2.11.16':
-    resolution: {integrity: sha512-1dvIrhaHQXxqF4+b7kJ6F+3vul9VlzpveZVvZS/1SA5b6iDsSa1kbpgCdDw3KoYLK0x6MssxzevpEMIvnmsNlQ==}
+  '@turbo/linux-arm64@2.11.17':
+    resolution: {integrity: sha512-Zn6KWvQHJXdhionK/dshA7AQSdu6x/vwpG2COXWJo6za3b93bHVYJnHilKbGtTuom+X1qMtmyySC2iLnKtW/Lw==}
     cpu: [arm64]
     os: [android, linux]
 
-  '@turbo/windows-64@2.11.16':
-    resolution: {integrity: sha512-6AA1QU64VK9lrs02s7KjR2NhzKZorpuFMKPFV/VkOY+O0aQ8jplQ0zT3TO2AlDAllZohn6cyu26xrPnT5Eid4A==}
+  '@turbo/windows-64@2.11.17':
+    resolution: {integrity: sha512-KMDGd+pWezbzjY8u7ThpDTUdAjMq0joj+SlfjgFCiMTf0vuQgvFE1YEd4vQydeHWYao7MZrvYIf2fJMrkA9IUw==}
     cpu: [x64]
     os: [win32]
 
-  '@turbo/windows-arm64@2.11.16':
-    resolution: {integrity: sha512-YVaD0/pmFWUXy/CrgI35vASCRpyIAJmvyY7oZ/nXJYtYSFmfrZWErofckpnMaTgJMSAgV1oJr+Pv6/0izMKpeA==}
+  '@turbo/windows-arm64@2.11.17':
+    resolution: {integrity: sha512-5/uqWt1QcGV9uMcIhAwVmr3iN4KiQNV6a16+MgXjl77Qqcg+guwerDfwvWoJ6vqEIz3oY6srD+NLbUWSNcGScQ==}
     cpu: [arm64]
     os: [win32]
 
@@ -13189,8 +13189,8 @@ packages:
     resolution: {integrity: sha512-bRx0MIfLd1NVOLmgnbTRw81pAj6UkXquFg2M3n6e2f8Bsw2C3Woh0gNMIgYdeZ8pbiPCEGAMBC1iy1FOjVLosg==}
     engines: {node: 20 || >=22}
 
-  lucide-static@1.93.0:
-    resolution: {integrity: sha512-8DDSwY2UG8jX19WMYLoLbpKphvJiRDcTua4E6S/vk6/HeMh6HupR49I5+UwYzIHvzS54Uoj+m719+O3cwzv09w==}
+  lucide-static@1.94.0:
+    resolution: {integrity: sha512-g/BZwgqPboPZwtf7CUJgHCK//zBBzVB4xbFRSBEgY6vad5fFY+YkgIWvRtsxQHnW8QM1WlAkrL/wD48xk8QmuQ==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -13403,8 +13403,8 @@ packages:
     resolution: {integrity: sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==}
     engines: {node: '>=18'}
 
-  miniflare@5.20261210.0:
-    resolution: {integrity: sha512-qATBxbLkP/KME6jti28OziYu9PAIbVhbFVmrY4SAbWfl1dkgWC2xKlekh5LzflY5QxROwqq/rsf6FMbrEtyB+w==}
+  miniflare@5.20261216.0:
+    resolution: {integrity: sha512-IRoX6RGIohfKz+atTFlTRwazumYCZ+8Ne+JSGuEUEECHqgByRR5H8ZwVoE0CMK3sCThnDA3VekZ2hbHgFXwd7A==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       kerberos: ^2.0.0
@@ -13606,13 +13606,13 @@ packages:
   platform@1.3.6:
     resolution: {integrity: sha512-fnWVljUchTro6RiCFvCXBbNhJc2NijN7oIQxbwsyL0buWJPG85v81ehlHI9fXrJsMNgTofEoWIQeClKpgxFLrg==}
 
-  playwright-core@1.66.0:
-    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.66.0:
-    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -13997,8 +13997,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  turbo@2.11.16:
-    resolution: {integrity: sha512-Ut0tuEUux6VniivDtLdxKN/qWNZGck/kVId1niAco5XXt4xJjeUMJ1OubOEf5ueBOGenTy4l/yBB1QBvZZpBsQ==}
+  turbo@2.11.17:
+    resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
     hasBin: true
 
   type-fest@0.20.2:
@@ -14212,13 +14212,13 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
-  workerd@1.20261210.1:
-    resolution: {integrity: sha512-UC2x7nJDaaLp+gx4Ouw8+9Mqp5O+NXs9yYnn4oBqoP28I8tpBqgYt34eNH/D1SOqx3ivcUpxTe05Hoc3pvYQrA==}
+  workerd@1.20261216.1:
+    resolution: {integrity: sha512-8BS6jUt+QqE/Qo0ilwHvwLNoUxjGrStQ8lg7hkXxnVqsLsg+f0muZZtF1WtapjWyH4w5fQW0JXu6SIKW3+w+yw==}
     engines: {node: '>=16'}
     hasBin: true
 
-  wrangler@4.174.0:
-    resolution: {integrity: sha512-LDSclEvIBjB95L6TlqHBVNeeMdage0hbI8ojgqPLLaDgKBWS+QrjFup/32FzbMsgM2Dx4t854ra5ldEXQpOdVg==}
+  wrangler@4.176.0:
+    resolution: {integrity: sha512-dqkn9gfTwHyv5e+H2QgCWJu4/LmY4YSQWPJkAOXqbpinOWr5fknltH9xJt6/FidaV32DtgK7yR0J6dlMQFI0KQ==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
@@ -14287,7 +14287,7 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@anthropic-ai/sdk@1.21.0(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.23.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       json-schema-to-ts: 3.1.1
@@ -14353,12 +14353,12 @@ snapshots:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.2
 
-  '@better-auth/oauth-provider@1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))':
+  '@better-auth/oauth-provider@1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.2
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+      better-auth: 1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       better-call: 1.4.6(zod@4.6.7)
       jose: 6.3.1
       zod: 4.6.7
@@ -14382,32 +14382,32 @@ snapshots:
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 
-  '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261210.1)':
+  '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261216.1)':
     dependencies:
       unenv: 2.0.0-rc.24
     optionalDependencies:
-      workerd: 1.20261210.1
+      workerd: 1.20261216.1
 
-  '@cloudflare/workerd-darwin-64@1.20261210.1':
+  '@cloudflare/workerd-darwin-64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workerd-darwin-arm64@1.20261210.1':
+  '@cloudflare/workerd-darwin-arm64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workerd-linux-64@1.20261210.1':
+  '@cloudflare/workerd-linux-64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workerd-linux-arm64@1.20261210.1':
+  '@cloudflare/workerd-linux-arm64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workerd-windows-64@1.20261210.1':
+  '@cloudflare/workerd-windows-64@1.20261216.1':
     optional: true
 
-  '@cloudflare/workers-types@5.20261210.1': {}
+  '@cloudflare/workers-types@5.20261216.1': {}
 
-  '@cloudflare/workers-types@5.20261214.1': {}
+  '@cloudflare/workers-types@5.20261217.1': {}
 
-  '@cloudflare/workers-utils@0.65.0(vitest@5.1.2)':
+  '@cloudflare/workers-utils@0.67.0(vitest@5.1.2)':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
@@ -14891,9 +14891,9 @@ snapshots:
 
   '@oxlint/plugins@1.98.0': {}
 
-  '@playwright/test@1.66.0':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.66.0
+      playwright: 1.66.1
 
   '@poppinss/colors@4.1.6':
     dependencies:
@@ -15153,22 +15153,22 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@turbo/darwin-64@2.11.16':
+  '@turbo/darwin-64@2.11.17':
     optional: true
 
-  '@turbo/darwin-arm64@2.11.16':
+  '@turbo/darwin-arm64@2.11.17':
     optional: true
 
-  '@turbo/linux-64@2.11.16':
+  '@turbo/linux-64@2.11.17':
     optional: true
 
-  '@turbo/linux-arm64@2.11.16':
+  '@turbo/linux-arm64@2.11.17':
     optional: true
 
-  '@turbo/windows-64@2.11.16':
+  '@turbo/windows-64@2.11.17':
     optional: true
 
-  '@turbo/windows-arm64@2.11.16':
+  '@turbo/windows-arm64@2.11.17':
     optional: true
 
   '@tweenjs/tween.js@23.1.3': {}
@@ -15449,7 +15449,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
+  better-auth@1.7.30(@opentelemetry/api@1.10.0)(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
     dependencies:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.2)
@@ -15469,7 +15469,7 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      next: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
@@ -16266,7 +16266,7 @@ snapshots:
 
   lru-cache@11.6.3: {}
 
-  lucide-static@1.93.0: {}
+  lucide-static@1.94.0: {}
 
   lz-string@1.5.0: {}
 
@@ -16745,14 +16745,14 @@ snapshots:
     dependencies:
       mime-db: 1.54.0
 
-  miniflare@5.20261210.0(@types/node@26.6.12):
+  miniflare@5.20261216.0(@types/node@26.6.12):
     dependencies:
-      '@cloudflare/workers-types': 5.20261210.1
+      '@cloudflare/workers-types': 5.20261216.1
       '@cspotcode/source-map-support': 0.8.1
       '@types/ws': 8.5.10
       sharp: 0.35.6(@types/node@26.6.12)
       undici: 7.30.5
-      workerd: 1.20261210.1
+      workerd: 1.20261216.1
       ws: 8.23.4
       youch: 4.1.0-beta.10
       zod: 4.6.6
@@ -16783,7 +16783,7 @@ snapshots:
     dependencies:
       content-type: 2.1.0
 
-  next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
@@ -16804,7 +16804,7 @@ snapshots:
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
       '@opentelemetry/api': 1.10.0
-      '@playwright/test': 1.66.0
+      '@playwright/test': 1.66.1
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@babel/core'
@@ -16949,11 +16949,11 @@ snapshots:
 
   platform@1.3.6: {}
 
-  playwright-core@1.66.0: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.66.0:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.66.0
+      playwright-core: 1.66.1
 
   polygon-clipping@0.15.7:
     dependencies:
@@ -17443,14 +17443,14 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  turbo@2.11.16:
+  turbo@2.11.17:
     optionalDependencies:
-      '@turbo/darwin-64': 2.11.16
-      '@turbo/darwin-arm64': 2.11.16
-      '@turbo/linux-64': 2.11.16
-      '@turbo/linux-arm64': 2.11.16
-      '@turbo/windows-64': 2.11.16
-      '@turbo/windows-arm64': 2.11.16
+      '@turbo/darwin-64': 2.11.17
+      '@turbo/darwin-arm64': 2.11.17
+      '@turbo/linux-64': 2.11.17
+      '@turbo/linux-arm64': 2.11.17
+      '@turbo/windows-64': 2.11.17
+      '@turbo/windows-arm64': 2.11.17
 
   type-fest@0.20.2: {}
 
@@ -17639,30 +17639,30 @@ snapshots:
 
   why-is-node-running@3.2.1: {}
 
-  workerd@1.20261210.1:
+  workerd@1.20261216.1:
     optionalDependencies:
-      '@cloudflare/workerd-darwin-64': 1.20261210.1
-      '@cloudflare/workerd-darwin-arm64': 1.20261210.1
-      '@cloudflare/workerd-linux-64': 1.20261210.1
-      '@cloudflare/workerd-linux-arm64': 1.20261210.1
-      '@cloudflare/workerd-windows-64': 1.20261210.1
+      '@cloudflare/workerd-darwin-64': 1.20261216.1
+      '@cloudflare/workerd-darwin-arm64': 1.20261216.1
+      '@cloudflare/workerd-linux-64': 1.20261216.1
+      '@cloudflare/workerd-linux-arm64': 1.20261216.1
+      '@cloudflare/workerd-windows-64': 1.20261216.1
 
-  wrangler@4.174.0(@types/node@26.6.12)(vitest@5.1.2):
+  wrangler@4.176.0(@types/node@26.6.12)(vitest@5.1.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
-      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261210.1)
-      '@cloudflare/workers-types': 5.20261210.1
-      '@cloudflare/workers-utils': 0.65.0(vitest@5.1.2)
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261216.1)
+      '@cloudflare/workers-types': 5.20261216.1
+      '@cloudflare/workers-utils': 0.67.0(vitest@5.1.2)
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261210.0(@types/node@26.6.12)
+      miniflare: 5.20261216.0(@types/node@26.6.12)
       path-to-regexp: 6.3.0
       undici: 7.30.5
       unenv: 2.0.0-rc.24
-      workerd: 1.20261210.1
+      workerd: 1.20261216.1
     optionalDependencies:
       fsevents: 2.3.3
     transitivePeerDependencies:

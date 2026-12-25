@@ -244,6 +244,27 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
   [Deploys](#deploys).
 
+### What can run beside a secret
+
+A deploy's token can replace every Worker and read every database, so what runs beside it is kept to what needs it. A
+package or an action someone else publishes can be hijacked, and its code runs as soon as it is installed or used.
+
+- **A secret belongs to a step.** No workflow or job puts one in its `env`, where every step and action would hold it,
+  and none is written to `GITHUB_ENV`. The deploy job's token goes to its Deploy step alone, and within it a site's
+  build runs without it (`without` in `deploy-group.mjs`). A step that installs a tool and then uses a secret
+  installs it without the secret and without install scripts. This keeps a token out of reach of code that reads its
+  own environment; code running in the same job as a token can still go looking for it, which is why the rules below
+  limit what runs there at all.
+- **Install scripts are listed.** pnpm runs only those of the packages in the root `package.json`'s
+  `pnpm.onlyBuiltDependencies` (esbuild and workerd, whose scripts place their binaries), in CI and on a laptop alike.
+  A dependency that turns out to need its own is added there on purpose.
+- **Actions are pinned.** An action from outside GitHub's own (`actions/`, `github/`) is named by its full commit, with
+  its version in a comment, which Dependabot moves together: a tag can be moved to other code, a commit cannot.
+- **Releases wait a week.** Dependabot proposes a version once it is seven days old (`cooldown`); security updates
+  come at once.
+
+`.github/scripts/workflow-secrets.test.mjs` holds the first three.
+
 ### E2E image
 
 The E2E container jobs run in Playwright's image for the `@playwright/test` version `pnpm-lock.yaml` holds

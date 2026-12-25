@@ -51,8 +51,9 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
-          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install).
+          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install). Installed
+          # without the token and with no install scripts, which wrangler's secret commands don't need.
           version="$(node -p "require('./package.json').devDependencies.wrangler.replace(/^[^0-9]*/, '')")"
-          npm install --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
+          env -u CLOUDFLARE_API_TOKEN npm install --ignore-scripts --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
           export WRANGLER="${RUNNER_TEMP}/wrangler/node_modules/.bin/wrangler"
           node .github/scripts/service-keys.mjs rotate --env "${ENVIRONMENT}"

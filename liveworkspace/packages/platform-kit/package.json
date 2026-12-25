@@ -22,7 +22,7 @@
     "@liveworkspace/api-kit": "workspace:*"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261214.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
