@@ -172,7 +172,7 @@ export function useInbox(
   useEffect(() => {
     if (!enabled) return;
     const watch = inboxWatchFor(client);
-    return watch.subscribe(() => {
+    const hear = () => {
       const { data: answer, at } = watch.current();
       const prev = held.current;
       if (!answer || !prev.raw || prev.key !== key || at < readAt.current) return;
@@ -180,8 +180,9 @@ export function useInbox(
       setState((p) =>
         p.key === key && p.raw ? { ...p, raw: answer, error: false, readStarted: at } : p,
       );
-    });
-  }, [client, key, enabled]);
+    };
+    return watch.subscribe(hear, { reader: viewerId });
+  }, [client, key, enabled, viewerId]);
   // The host's rows alone, read again: the latest read wins, and the index's rows stay as they are.
   const rereadLocal = useCallback(() => {
     const read = ++localReads.current.asked;

@@ -31,9 +31,9 @@ One per index client on a page (`inboxWatchFor(client)`, a `WeakMap`), started b
 with its last. State: `data` (the last answer, or null), `at` (its time).
 
 - **Reading.** `client.inbox({})` with no app and the default limit. Before it, the time is written to
-  `localStorage['liveworkspace:inbox-watch:read-at']`; a read is skipped when that time is under
+  `localStorage['liveworkspace:inbox-watch:read-at:<reader>']` (the reader's account id); a read is skipped when that time is under
   `INBOX_WATCH_POLL_MS` (30 s) old, the next turn set for when it will be. An answer is kept, given to the
-  subscribers, and posted on `BroadcastChannel('liveworkspace:inbox-watch')` as `{ type: 'answer', at, data }`.
+  subscribers, and posted on `BroadcastChannel('liveworkspace:inbox-watch')` as `{ type: 'answer', at, data, reader }`.
   A failure keeps the data; an abort (stopped) is silent.
 - **Turns.** One `setTimeout` at a time, only while the tab is visible and was used (`pointerdown`, `keydown`,
   passive, on `window`) in the last `INBOX_WATCH_IDLE_MS` (10 min). Hidden, or idle at the turn: no timer.
@@ -41,7 +41,7 @@ with its last. State: `data` (the last answer, or null), `at` (its time).
   tab's) is over `INBOX_WATCH_RETURN_MS` (15 s) old and an eager listener is subscribed, else set the turn for 30 s
   after it. A page of passive listeners only (the Explorer, which reads for itself on coming back) waits at least
   `INBOX_WATCH_RETURN_MS` before its turn.
-- **Hearing another tab.** An `answer` with a newer `at` replaces `data` and is given to the subscribers; the turn
+- **Hearing another tab.** An `answer` for another reader is ignored: two tabs may be signed in as two people. One with a newer `at` replaces `data` and is given to the subscribers; the turn
   moves to 30 s after it.
 - `subscribe(listener, { readNow })`: the first listener starts the watch, the last one gone stops it (timer,
   listeners, channel, any read still out). The editor's notices subscribe eager (`readNow`, they need the reader's

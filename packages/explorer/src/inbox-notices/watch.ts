@@ -30,7 +30,9 @@ const TURN_SLACK_MS = 1_000;
 const INBOX_WATCH_READ_AT_KEY = 'liveworkspace:inbox-watch:read-at';
 const INBOX_WATCH_CHANNEL = 'liveworkspace:inbox-watch';
 
-type Message = { type: 'answer'; at: number; data: InboxResponse };
+// `reader`: whose Inbox it is. Two tabs of an address may be signed in as two people (one signed out and in again
+// beside the other), and neither ever hears the other's rows.
+type Message = { type: 'answer'; at: number; data: InboxResponse; reader: string | null };
 
 /** What a channel needs to be: a BroadcastChannel, or a test's stand-in. */
 export type WatchChannel = {
@@ -58,8 +60,12 @@ export type InboxWatch = {
   /** Listens; the first listener starts the watch, the last one gone stops it. `readNow` (the editor's notices): read
    *  at once when nothing has been read on this page yet, and again on coming back to the tab when the last read is
    *  stale. Without it (the Explorer's Inbox list, which reads for itself on mount and on coming back) the listener
-   *  only hears, and the watch's own reads keep their turns. */
-  subscribe: (listener: () => void, options?: { readNow?: boolean }) => () => void;
+   *  only hears, and the watch's own reads keep their turns. `reader` is whose Inbox the listener shows: the turns
+   *  and the answers are shared only with tabs reading for the same person. */
+  subscribe: (
+    listener: () => void,
+    options?: { readNow?: boolean; reader?: string | null },
+  ) => () => void;
 };
 
 const isAnswer = (value: unknown): value is Message => {
@@ -97,6 +103,10 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
   // This page's own last read, for a browser whose storage refuses writes.
   let ownReadAt = 0;
   let running = false;
+  // Whose Inbox this page reads; null until a listener says.
+  let reader: string | null = null;
+  const readAtKey = () =>
+    reader === null ? INBOX_WATCH_READ_AT_KEY : `${INBOX_WATCH_READ_AT_KEY}:${reader}`;
   // Listeners that asked for `readNow`.
   let eager = 0;
 
@@ -107,7 +117,7 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
   const lastRead = () => {
     let stored: number;
     try {
-      stored = Number(storage?.getItem(INBOX_WATCH_READ_AT_KEY)) || 0;
+      stored = Number(storage?.getItem(readAtKey())) || 0;
     } catch {
       stored = 0;
     }
@@ -116,7 +126,7 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
   const stamp = (t: number) => {
     ownReadAt = t;
     try {
-      storage?.setItem(INBOX_WATCH_READ_AT_KEY, String(t));
+      storage?.setItem(readAtKey(), String(t));
     } catch {
       // Private mode or a full store: this page keeps its own time.
     }
@@ -165,7 +175,7 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
         inFlight = null;
         take(data, at);
         try {
-          channel?.postMessage({ type: 'answer', at, data });
+          channel?.postMessage({ type: 'answer', at, data, reader });
         } catch {
           // A channel closed under us: the other tabs read on their own turns.
         }
@@ -194,7 +204,7 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
     if (idle) comeBack();
   };
   const onMessage = (e: { data: unknown }) => {
-    if (!isAnswer(e.data)) return;
+    if (!isAnswer(e.data) || (e.data.reader ?? null) !== reader) return;
     take(e.data.data, e.data.at);
     if (!inFlight) schedule();
   };
@@ -233,6 +243,17 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
     },
     subscribe(listener, options) {
       const wantsRead = options?.readNow === true;
+      const who = options?.reader ?? reader;
+      if (who !== reader) {
+        // Someone else's now: nothing read for the last person is shown or waited on.
+        if (reader !== null) {
+          inFlight?.abort();
+          inFlight = null;
+          state = { data: null, at: 0 };
+          ownReadAt = 0;
+        }
+        reader = who;
+      }
       listeners.add(listener);
       if (wantsRead) eager++;
       // A listener that read the Inbox itself just now: its read counts as this page's last.
