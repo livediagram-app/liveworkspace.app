@@ -43,7 +43,8 @@ in a segment at a time never loses what is already there.
 - **An empty date reads as a placeholder.** Its dd/mm/yyyy mask is muted, as a text field's placeholder is, so
   it never looks like a typed value; it takes the full ink again while the field has focus.
 
-The Plan card panel's Start, Due and custom Date fields and the decision record's Date all use it.
+The Plan card panel's Start, Due and custom Date fields, the decision record's Date, a form's Date and Date Range
+answers, a dashboard's Key Date, a Sprint Review's From and To and a Show When or Entry Rule's day all use it.
 
 ## Clearing a date
 
@@ -88,7 +89,12 @@ A [Date and Time](../026-plan/item-types.md#date-and-time-fields) field and a ti
 [Date Range](../026-plan/item-types.md#date-range-fields) use a date-and-time box (`datetime-local`, `DateTimeInput`
 in the editor), a plain Date Range two date boxes (`DateInput`), with the same width rule and the same typing and
 saving rules: a whole value saves at once, a part-typed one waits, leaving puts the saved one back, and clearing
-clears it, with the same Clear button (above).
+clears it, with the same Clear button (above). A form's Date and Time answers and its Close On use the same box, so a
+year being typed never closes a form or empties an answer.
+
+- **Typing one end past the other.** Typing the 15th passes through the 1st, which may cross the range's other end.
+  While the box has focus the other end is worked out from where it was as the typing began, so an end only passed on
+  the way is given back; leaving the box keeps the range as it then stands.
 
 - **Time zones.** The box shows and reads the moment in the viewer's own zone; the stored moment is UTC with the zone
   it was set in. A plain Date is a day and is never shifted by a viewer's zone; nor are a range's days.

@@ -6,7 +6,7 @@
 // ("Clearing a date"). Saves the UTC instant with the zone it was set in.
 import { DATE_CLEAR_ROW, DateClear, TextInput } from '@liveplanner/ui';
 import { fromLocalInput, localInputValue } from '@liveplanner/items';
-import { useEffect, useRef, type InputHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
 
 // Four-digit years only, as the date box.
 const MIN = '1000-01-01T00:00';
@@ -20,6 +20,9 @@ export function DateTimeInput({
   tz,
   clearable = true,
   clears = 0,
+  unstyled = false,
+  compact = true,
+  inputProps,
   onCommit,
 }: {
   id?: string;
@@ -34,6 +37,15 @@ export function DateTimeInput({
   // Bumped by a caller that clears the moment itself (a Date Range's one Clear): the next saved value shows even
   // while the box has focus.
   clears?: number;
+  // Drops the shared field look for the caller's own `inputProps.className` (a form's answers).
+  unstyled?: boolean;
+  // Its Clear's 13px type, else 14px.
+  compact?: boolean;
+  // The caller's own attributes for the box: its look, what describes it, what follows leaving it.
+  inputProps?: Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'type' | 'value' | 'defaultValue' | 'onChange' | 'onKeyDown' | 'min' | 'max' | 'step'
+  >;
   // A whole moment to save, or undefined to clear it. Called only when it differs from `value`.
   onCommit: (value: string | undefined) => void;
 }) {
@@ -44,6 +56,10 @@ export function DateTimeInput({
   const cleared = useRef(false);
   const lastClears = useRef(clears);
   const lastShown = useRef(shown);
+  // Bumped to drop a part-typed moment: it reads as '' already, so setting '' does not empty its parts in every
+  // browser; a fresh box does (as DateInput).
+  const [resets, setResets] = useState(0);
+  const refocus = useRef(false);
 
   // A change from elsewhere shows at once, unless the box is being typed in.
   useEffect(() => {
@@ -57,7 +73,24 @@ export function DateTimeInput({
     if (el && !typing && el.value !== shown) el.value = shown;
   }, [shown, clears]);
 
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    inner.current?.focus();
+  }, [resets]);
+
+  // Puts the saved moment back over whatever is typed.
+  const restore = (el: HTMLInputElement, keepFocus: boolean) => {
+    if (el.validity.badInput) {
+      refocus.current = keepFocus;
+      setResets((n) => n + 1);
+    } else if (el.value !== shown) el.value = shown;
+  };
+
   const props: InputHTMLAttributes<HTMLInputElement> = {
+    ...inputProps,
+    id,
+    disabled,
     type: 'datetime-local',
     min: MIN,
     max: MAX,
@@ -76,19 +109,29 @@ export function DateTimeInput({
       if (next !== undefined) onCommit(next);
     },
     onBlur: (e) => {
+      restore(e.currentTarget, false);
+      inputProps?.onBlur?.(e);
+    },
+    onKeyDown: (e) => {
       const el = e.currentTarget;
-      if (el.value !== shown || el.validity.badInput) el.value = shown;
+      if (e.key !== 'Escape' || (el.value === shown && !el.validity.badInput)) return;
+      // Escape undoes the typing; a second one goes on to close whatever holds the box. Stopped immediately, as
+      // DateInput's is: a Dialog's own Escape listener can sit on the node React listens on.
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation();
+      restore(el, true);
     },
   };
-  const box = (
+  const box = unstyled ? (
+    <input key={resets} ref={inner} {...props} />
+  ) : (
     <TextInput
+      key={resets}
       ref={inner}
-      id={id}
       aria-label={label}
-      disabled={disabled}
       compact
-      className="tabular-nums"
       {...props}
+      className={`tabular-nums${inputProps?.className ? ` ${inputProps.className}` : ''}`}
     />
   );
   if (!clearable || disabled) return box;
@@ -98,6 +141,7 @@ export function DateTimeInput({
       <DateClear
         label={label ? `Clear ${label}` : 'Clear date'}
         shown={value !== undefined}
+        compact={compact}
         // Drawn only with a moment to clear.
         onClear={() => {
           cleared.current = true;
