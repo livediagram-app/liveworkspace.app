@@ -21,11 +21,11 @@ export function takeOfflineCarryOnArrival(
   app: AppName | null,
   referrer: string,
   location: Pick<Location, 'hash' | 'pathname' | 'search'> = window.location,
-  history: Pick<History, 'replaceState' | 'state'> = window.history,
+  history: Pick<History, 'replaceState'> = window.history,
 ): boolean {
   const { payload, rest } = takeOfflineCarry(location.hash);
   if (payload === null) return false;
-  history.replaceState(history.state, '', `${location.pathname}${location.search}${rest}`);
+  history.replaceState(null, '', `${location.pathname}${location.search}${rest}`);
   if (!app || appOfUrl(referrer) !== app) return false;
   const carry = decodeOfflineCarry(payload, app);
   return carry ? writeOfflineCopy(carry) : false;
