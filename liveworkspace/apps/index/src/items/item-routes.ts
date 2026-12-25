@@ -263,10 +263,18 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     offline && row.team_id !== null && caller.person !== null && caller.person.id !== row.owner_id;
   if (url.searchParams.get('permanent') === 'true' && !teammate) {
     const now = Date.now();
-    await purgeRows(env, [{ id: row.id, app: row.app }], now, {
-      actorId: caller.person?.id ?? null,
-      ...(offline ? { detail: { reason: 'offline' } } : {}),
-    });
+    // From the Trash, only while it is still there: a restore that landed since keeps it.
+    const purged = await purgeRows(
+      env,
+      [{ id: row.id, app: row.app }],
+      now,
+      {
+        actorId: caller.person?.id ?? null,
+        ...(offline ? { detail: { reason: 'offline' } } : {}),
+      },
+      { trashed: fromTrash(url) },
+    );
+    if (purged.length === 0) return conflict('not_trashed');
     // Deleted for good while live it leaves no trace a read of what changed can see: the signal names it. (From the
     // Trash, the mirror's read of the Trash shows it gone.)
     touchItem(ctx.drive, row, row.trashed_at === null ? row.id : undefined);

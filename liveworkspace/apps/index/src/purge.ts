@@ -27,15 +27,32 @@ const ITEMS_PER_BATCH = 50;
 // Who deleted them for good, for the team audit log (team-audit.ts); the Trash's own sweep names no one.
 type PurgeAudit = { actorId: string | null; detail?: Record<string, string> };
 
-export async function purgeRows(
+// Purges `items` and answers those that went. `trashed` (the daily sweep, Empty Trash, a purge from the Trash): only
+// those still in the Trash, asked again before each batch and held inside its delete, so one restored since it was
+// listed is never deleted.
+export async function purgeRows<T extends Purgeable>(
   env: Env,
-  items: Purgeable[],
+  items: T[],
   now = Date.now(),
   audit?: PurgeAudit,
-): Promise<void> {
+  { trashed = false }: { trashed?: boolean } = {},
+): Promise<T[]> {
   const db = env.INDEX_DB;
+  const purged: T[] = [];
+  const still = trashed ? ' AND trashed_at IS NOT NULL' : '';
   for (let i = 0; i < items.length; i += ITEMS_PER_BATCH) {
-    const chunk = items.slice(i, i + ITEMS_PER_BATCH);
+    let chunk = items.slice(i, i + ITEMS_PER_BATCH);
+    if (trashed) {
+      const { results } = await db
+        .prepare(
+          'SELECT id FROM items WHERE id IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL',
+        )
+        .bind(JSON.stringify(chunk.map((item) => item.id)))
+        .all<{ id: string }>();
+      const there = new Set(results.map((r) => r.id));
+      chunk = chunk.filter((item) => there.has(item.id));
+      if (chunk.length === 0) continue;
+    }
     const ids = chunk.map((item) => item.id);
     await db.batch([
       // Passes the chunk's connected tabs made on other items go first; the connections cascade with the items.
@@ -48,14 +65,19 @@ export async function purgeRows(
       ...chunk.flatMap((item) => [
         db
           .prepare(
-            `INSERT INTO purge_tombstones (item_id, app, created_at) VALUES (?, ?, ?)
-             ON CONFLICT (item_id) DO NOTHING`,
+            trashed
+              ? `INSERT INTO purge_tombstones (item_id, app, created_at)
+                 SELECT id, ?, ? FROM items WHERE id = ?${still} ON CONFLICT (item_id) DO NOTHING`
+              : `INSERT INTO purge_tombstones (app, created_at, item_id) VALUES (?, ?, ?)
+                 ON CONFLICT (item_id) DO NOTHING`,
           )
-          .bind(item.id, item.app, now),
-        db.prepare('DELETE FROM items WHERE id = ?').bind(item.id),
+          .bind(item.app, now, item.id),
+        db.prepare(`DELETE FROM items WHERE id = ?${still}`).bind(item.id),
       ]),
     ]);
+    purged.push(...chunk);
   }
+  return purged;
 }
 
 type TombstoneRow = { item_id: string; app: App };
@@ -168,8 +190,8 @@ export async function sweep(
   )
     .bind(now, SWEEP_ITEMS_MAX)
     .all<Purgeable & DueRow>();
-  const due = await settleDue(env, results, now);
-  await purgeRows(env, due, now);
+  const settled = await settleDue(env, results, now);
+  const due = await purgeRows(env, settled, now, undefined, { trashed: true });
   for (const row of due) touchItem(touched, row);
   await sendDriveSignals(env, touched, now);
   const confirmed = await drainTombstones(env, {}, now);

@@ -42,6 +42,36 @@ function trashedRow(id: string, trashedAt: number, days: number | null): void {
 const off = (): Env => ({ ...h.db.env, PRO_ENABLED: 'false' });
 const unknown = (): Env => ({ ...h.db.env, SUBSCRIPTION_KEY: undefined });
 
+describe('an item restored while the Trash is being purged', () => {
+  it('is kept by the daily sweep, with its links and no tombstone', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const due = await makeItem(ada.auth);
+    await call(`/items/${item.id}/share`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { level: 'view' },
+    });
+    const now = Date.now();
+    for (const id of [item.id, due.id]) trashedRow(id, now - 8 * DAY, 7);
+    // The sweep lists what is due, then asks whose tier it is: the restore lands there.
+    const env = {
+      ...h.db.env,
+      SUBSCRIPTION: {
+        fetch: async (...args: Parameters<typeof fake.fetcher.fetch>) => {
+          await call(`/items/${item.id}/restore`, { method: 'POST', auth: ada.auth });
+          return fake.fetcher.fetch(...args);
+        },
+      } as typeof fake.fetcher,
+    };
+    expect((await sweep(env, now)).purged).toBe(1);
+    expect(ids()).toEqual([item.id]);
+    const rows = (sql: string) => h.db.sql.prepare(sql).all(item.id);
+    expect(rows('SELECT code FROM share_links WHERE item_id = ?')).toHaveLength(1);
+    expect(rows('SELECT item_id FROM purge_tombstones WHERE item_id = ?')).toEqual([]);
+  });
+});
+
 describe('a delete sets the purge date by the space’s owner’s tier', () => {
   it('gives a Free account’s item 7 days and a Pro account’s 30', async () => {
     fake.tiers.set('p:user_pro', 'pro');
