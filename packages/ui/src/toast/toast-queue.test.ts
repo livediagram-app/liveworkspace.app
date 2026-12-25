@@ -30,6 +30,20 @@ describe('pushToast', () => {
     expect(live(pushToast(leaving, { message: 'Saved', tone: 'success' }, 2))).toEqual(['Saved']);
   });
 
+  it('shows the same words again beside the first when each has its own Undo', () => {
+    const input = { message: 'Marked done.', tone: 'info' as const };
+    const second = { label: 'Undo', onSelect: vi.fn() };
+    const one = pushToast([], { ...input, actions: [undo] }, 1);
+    const two = pushToast(one, { ...input, actions: [second] }, 2);
+    expect(two.map((t) => t.actions?.[0])).toEqual([undo, second]);
+    // A standing toast, a warning and an error still show once, and so does a toast with nothing to press.
+    expect(pushToast(two, { ...input, actions: [undo], sticky: true }, 3)).toBe(two);
+    expect(pushToast(two, input, 3)).toBe(two);
+    const failed = { message: 'Couldn’t save.', tone: 'error' as const, actions: [undo] };
+    const bad = pushToast([], failed, 1);
+    expect(pushToast(bad, failed, 2)).toBe(bad);
+  });
+
   it(`keeps at most ${TOAST_LIMIT} up, retiring the oldest without answers before any with them`, () => {
     let list = upsertActionToast([], { key: 'd', message: 'Document deleted', actions: [undo] }, 1);
     for (let i = 2; i <= TOAST_LIMIT + 1; i++) {
