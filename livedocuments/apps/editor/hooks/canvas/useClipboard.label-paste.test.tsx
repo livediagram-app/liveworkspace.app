@@ -127,6 +127,18 @@ describe('pasting copied elements into a note open for typing', () => {
     expect(h.setEditingId).not.toHaveBeenCalled();
   });
 
+  it('does the same from a table cell being typed in, leaving the cell', () => {
+    const h = harness(null);
+    const cell = editor(true);
+    cell.setAttribute('data-table-cell-editor', '');
+    const blur = vi.spyOn(cell, 'blur');
+    const event = paste(cell, serialiseElements([copied]));
+    expect(event.defaultPrevented).toBe(true);
+    expect(blur).toHaveBeenCalled();
+    expect(h.elements()).toHaveLength(2);
+    expect(paste(cell, 'Activity cancelled').defaultPrevented).toBe(false);
+  });
+
   it('ignores a middle-click paste of copied elements', () => {
     const h = harness('open');
     window.dispatchEvent(new MouseEvent('pointerup', { button: 1 }));

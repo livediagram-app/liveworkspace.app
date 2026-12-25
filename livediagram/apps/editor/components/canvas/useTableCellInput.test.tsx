@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_TABLE_ROWS, createTable } from '@livediagram/document';
+import { serialiseElements } from '@/lib/clipboard-payload';
 import { useTableCellInput } from './useTableCellInput';
 
 // A selected cell's keys (docs/specs/008-canvas/canvas-and-palette.md "Selected-cell keyboard layer"): a printable key
@@ -10,6 +11,7 @@ function setup(element = createTable(0, 0), selectedCell = { r: 0, c: 0 }) {
   const setEditing = vi.fn();
   const setSelectedCell = vi.fn();
   const addRow = vi.fn();
+  const onCommitTable = vi.fn();
   const initialTextRef = { current: '' };
   renderHook(() =>
     useTableCellInput({
@@ -25,18 +27,20 @@ function setup(element = createTable(0, 0), selectedCell = { r: 0, c: 0 }) {
       readOnly: false,
       addRow,
       selectionCells: () => [{ r: 0, c: 0 }],
-      onCommitTable: vi.fn(),
+      onCommitTable,
       initialTextRef,
       typeToEditRef: { current: false },
     }),
   );
-  return { setEditing, setSelectedCell, addRow, initialTextRef };
+  return { setEditing, onCommitTable, setSelectedCell, addRow, initialTextRef };
 }
 
 const press = (init: KeyboardEventInit) =>
   document.dispatchEvent(
     new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
   );
+
+afterEach(cleanup);
 
 describe('useTableCellInput', () => {
   it('starts the cell with a character composed with Option or AltGr', () => {
@@ -66,5 +70,39 @@ describe('useTableCellInput', () => {
     press({ key: 'Tab' });
     expect(capped.addRow).not.toHaveBeenCalled();
     expect(capped.setSelectedCell).not.toHaveBeenCalled();
+  });
+});
+
+describe('pasting with a cell selected', () => {
+  const paste = (text: string) => {
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', {
+      value: {
+        getData: (type: string) => (type === 'text/plain' ? text : ''),
+        files: [],
+        items: [],
+      },
+    });
+    document.dispatchEvent(event);
+    return event;
+  };
+
+  it('fills the cell with words', () => {
+    const h = setup();
+    expect(paste('Ready').defaultPrevented).toBe(true);
+    expect(h.onCommitTable.mock.calls[0]![1]).toMatchObject({ cells: [['Ready', '', ''], [], []] });
+  });
+
+  it('takes nothing from a middle-click, which pans', () => {
+    const h = setup();
+    window.dispatchEvent(new MouseEvent('pointerup', { button: 1 }));
+    expect(paste('Selected elsewhere').defaultPrevented).toBe(false);
+    expect(h.onCommitTable).not.toHaveBeenCalled();
+  });
+
+  it('leaves copied elements to the canvas, never their JSON in the cell', () => {
+    const h = setup();
+    expect(paste(serialiseElements([createTable(0, 0)])).defaultPrevented).toBe(false);
+    expect(h.onCommitTable).not.toHaveBeenCalled();
   });
 });
