@@ -133,4 +133,18 @@ describe("liveworkspace.app's own token", () => {
   it('refuses a request from another site', async () => {
     expect((await ask({ 'sec-fetch-site': 'cross-site' })).status).toBe(403);
   });
+
+  it('never makes someone a guest because their session could not be read', async () => {
+    const cookie = await sessionCookie();
+    vi.spyOn(auth.api, 'getSession').mockRejectedValueOnce(
+      Object.assign(new Error('Failed to get session'), { statusCode: 500 }),
+    );
+    await expect(ask({ cookie })).rejects.toThrow('Failed to get session');
+
+    // Ended while it was being read: signed out, so a guest.
+    vi.spyOn(auth.api, 'getSession').mockRejectedValueOnce(
+      Object.assign(new Error('Failed to get session'), { statusCode: 401 }),
+    );
+    expect(((await (await ask({ cookie })).json()) as { kind: string }).kind).toBe('guest');
+  });
 });
