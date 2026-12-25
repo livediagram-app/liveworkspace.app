@@ -137,6 +137,9 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   With `meeting: true` (Work Tracker 1937): the default path, its template `ITEM_CALL_MEETING_TEMPLATE` with
   `opensAs: 'meeting'` and no `screen`; the same row (`made = 1`), link and mark. The start's log line carries
   `meeting: true`. An index from before ignores `meeting` and makes A New Space.
+- **Through a public link** (`access.public`, the Community's): `POST /items/:id/calls` is 404, `GET /items/:id/calls`
+  answers `{live: null, meetings: []}`, `GET /items/:space/call` `{call: null}`, `summary` and `end` 404, and `people`
+  and `invite` 403 (a public link is `view`). None of a call's rows leave the index.
 - `GET /items/:id/calls`: `loadItem(view)` with the caller (a guest with the link included); the newest
   `ITEM_CALLS_READ_MAX` rows; the summary's knowledgebase and the plan checked with the reader's own access (at most
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.

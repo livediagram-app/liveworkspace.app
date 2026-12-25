@@ -1,9 +1,12 @@
 // Client ID Metadata Documents (liveworkspace/docs/specs/021-mcp/mcp.md "Client ID Metadata Documents"; Work Tracker
 // 1449; draft-ietf-oauth-client-id-metadata-document): a client whose `client_id` is an https URL is described by the
 // JSON document at that URL, so it needs no registration per connection. Fetching a URL a client names is a server
-// fetch of a stranger's address, so it is held tight: https to a host name only, no redirects, 5 KB, 3 seconds, a
-// per-address limit on fetches, and a 24-hour cache (a refusal 5 minutes).
+// fetch of a stranger's address, so it is held tight: https to a host name that resolves only to public addresses
+// (architecture.md "Fetching a URL someone gave"), no redirects, 5 KB, 3 seconds, a per-address limit on fetches, and
+// a 24-hour cache (a refusal 5 minutes).
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
+import { classifyHost, dohResolve, type Resolve } from '@liveworkspace/api-kit/public-address';
+import { checkPublicHop } from '@liveworkspace/api-kit/public-fetch';
 import { isAnthropicEgress } from './anthropic-egress';
 import type { ClientReg, OauthEnv } from './oauth-clients';
 import { reservedNameRefusal } from './oauth-names';
@@ -28,9 +31,6 @@ export function isCimdClientId(clientId: string): boolean {
   return clientId.startsWith('https://');
 }
 
-const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
-const LOCAL_SUFFIXES = ['.localhost', '.local', '.internal', '.home.arpa'];
-
 /** The document's URL when this server will fetch it, or null: https, a host name, a path, nothing else. */
 export function cimdUrl(clientId: string): URL | null {
   if (clientId.length > CIMD_URL_MAX || clientId.includes('#')) return null;
@@ -42,9 +42,9 @@ export function cimdUrl(clientId: string): URL | null {
   }
   if (url.protocol !== 'https:' || url.username || url.password) return null;
   if (url.port && url.port !== '443') return null;
-  const host = url.hostname;
-  if (host.startsWith('[') || IPV4.test(host) || !host.includes('.')) return null;
-  if (host === 'localhost' || LOCAL_SUFFIXES.some((s) => host.endsWith(s))) return null;
+  // The platform's one rule for internal names; an address, public or not, is never a client's.
+  const target = classifyHost(url.hostname);
+  if (target.kind === 'address' || target.private) return null;
   if (url.pathname === '/' || url.pathname.length < 2) return null;
   // The URL as given must be the URL as parsed: no dot segments, case or encoding the parser would change.
   if (url.href !== clientId) return null;
@@ -125,6 +125,7 @@ export function cimdRegistration(
 async function fetchDocument(
   url: URL,
   fetcher: typeof fetch,
+  resolve: Resolve,
   allowedRedirect: (uri: string) => boolean,
   cleanName: (name: unknown) => string,
 ): Promise<CimdResult> {
@@ -137,6 +138,13 @@ async function fetchDocument(
     }, CIMD_TIMEOUT_MS);
   });
   const load = (async (): Promise<CimdResult> => {
+    // Where the name leads, not how it is spelt: one that resolves to a private address is never fetched.
+    const hop = await checkPublicHop(url.href, resolve);
+    if (!hop.ok)
+      return {
+        ok: false,
+        reason: 'The client metadata document’s host does not resolve to a public address.',
+      };
     const response = await fetcher(url.href, {
       redirect: 'manual',
       signal: controller.signal,
@@ -180,6 +188,7 @@ type CimdOptions = {
   allowedRedirect: (uri: string) => boolean;
   cleanName: (name: unknown) => string;
   fetcher?: typeof fetch;
+  resolve?: Resolve;
   now?: number;
 };
 
@@ -217,6 +226,7 @@ export async function cimdClient(
   const result = await fetchDocument(
     url,
     options.fetcher ?? fetch,
+    options.resolve ?? dohResolve,
     options.allowedRedirect,
     options.cleanName,
   );

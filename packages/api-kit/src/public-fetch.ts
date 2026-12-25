@@ -121,7 +121,9 @@ export async function fetchPublicBytes(
   } = options;
   if (raw.length > PUBLIC_URL_MAX) return { ok: false, reason: 'invalid_url', url: raw };
   const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Set before the Promise constructor returns (its executor runs at once). Neither null nor undefined: the Workers
+  // types take only null for clearTimeout, the DOM and Node types only undefined.
+  let timer!: ReturnType<typeof setTimeout>;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort();

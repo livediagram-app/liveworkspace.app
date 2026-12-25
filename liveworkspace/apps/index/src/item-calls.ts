@@ -26,6 +26,7 @@ import {
   readItemCallAsk,
   type CallSpaceFallback,
   type ItemCallStart,
+  type ItemCallsRead,
   type Level,
   type SpaceCall,
 } from '@liveworkspace/index-client';
@@ -95,6 +96,8 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   if (!ask) return badRequest();
   const item = await loadItem(env, itemId, ctx.caller, 'view');
   if (item instanceof Response) return item;
+  // The Community (a public link) starts and joins no calls (item-calls.md "Who may do what").
+  if (item.access.public) return notFound();
   if (item.row.app === ITEM_CALL_APP) return badRequest('not_for_spaces');
   if (item.row.trashed_at !== null || item.row.archived_at !== null) return notFound();
   const now = Date.now();
@@ -272,6 +275,8 @@ async function readCalls(ctx: RouteContext, itemId: string): Promise<Response> {
   const { env, caller } = ctx;
   const item = await loadItem(env, itemId, caller, 'view');
   if (item instanceof Response) return item;
+  // A Community visitor hears of no call: neither who was in one, nor its way in.
+  if (item.access.public) return json({ live: null, meetings: [] } satisfies ItemCallsRead);
   return json(await readMeetings(env, itemId, caller.person, Date.now()));
 }
 
@@ -293,6 +298,8 @@ async function callOfSpace(
   if (!call) return null;
   const space = await loadItem(env, spaceId, ctx.caller, level);
   if (space instanceof Response) return space;
+  // A Space opened through the Community shows none of its call.
+  if (space.access.public) return null;
   const item = await getItemRow(env, call.item_id);
   if (!item || item.trashed_at !== null) return null;
   return { call, item };
