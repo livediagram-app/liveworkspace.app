@@ -574,6 +574,7 @@ export function HomeDashboard() {
           {single ? null : (
             <LayoutBar
               editing={editing}
+              ready={layoutState.ready}
               isDefault={layoutState.isDefault}
               hint="Drag a widget by its grip, or use its buttons. Escape leaves without saving."
               onStart={layoutState.start}

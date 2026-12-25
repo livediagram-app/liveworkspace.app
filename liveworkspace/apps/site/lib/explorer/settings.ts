@@ -7,7 +7,7 @@
 // app a page asks about, shared with the Settings panel (lib/app-settings.ts). A guest has no synced
 // settings: Home's banner is then this browser's own choice, and telemetry follows the browser.
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { joinSettings } from '@liveworkspace/settings';
 import {
   ONBOARDING_KEY,
@@ -43,7 +43,7 @@ type ExplorerSettings = {
   spaceLayouts:
     | {
         layouts: SpaceLayouts | null;
-        save: (space: string, columns: readonly (readonly string[])[] | null) => void;
+        save: (space: string, columns: readonly (readonly string[])[] | null) => Promise<boolean>;
       }
     | undefined;
 };
@@ -120,6 +120,8 @@ export function useExplorerSettings(
     }
   }, [keptRaw]);
   const [keptDismissed, setKeptDismissed] = useState(false);
+  // What was changed here before the read landed: laid over it, as a read asked first would bring the old value back.
+  const early = useRef<AppScopes['all']>({});
   const storedOnboarding = scopes?.all[ONBOARDING_KEY];
   useEffect(() => {
     if (scopes) keep(keptKey, storedOnboarding);
@@ -131,7 +133,10 @@ export function useExplorerSettings(
     let live = true;
     // The same read as the consent's (the store shares one).
     void settingsStore.loadApp(site).then((result) => {
-      if (live && result.ok) setRead({ site, scopes: result.data });
+      if (!live || !result.ok) return;
+      const over = early.current;
+      early.current = {};
+      setRead({ site, scopes: { ...result.data, all: { ...result.data.all, ...over } } });
     });
     return () => {
       live = false;
@@ -141,6 +146,7 @@ export function useExplorerSettings(
   const onHideHero = useCallback(() => {
     trackHomeBannerOff();
     if (kind !== 'account') return;
+    early.current = { ...early.current, homeBanner: false };
     // Shown hidden at once; written so every device, and every app's Home, opens without it. Any app's Settings
     // turns it back on.
     setRead((now) => {
@@ -161,6 +167,7 @@ export function useExplorerSettings(
       if (!kept) return;
       const value = onboardingValue({ ...kept, status: 'done' });
       setKeptDismissed(true);
+      early.current = { ...early.current, [ONBOARDING_KEY]: value };
       keep(keptKey, value);
       void settingsStore.patchShared({ [ONBOARDING_KEY]: value }).then((result) => {
         if (result.ok) settingsStore.rememberShared(result.data.all);
@@ -180,8 +187,8 @@ export function useExplorerSettings(
 
   // A layout saved shows at once; written so every device and every app's Explorer opens on it.
   const saveSpaceLayout = useCallback(
-    (space: string, columns: readonly (readonly string[])[] | null) => {
-      if (kind !== 'account' || read?.site !== site) return;
+    async (space: string, columns: readonly (readonly string[])[] | null) => {
+      if (kind !== 'account' || read?.site !== site) return false;
       // The whole map is the setting: written as it stands after this change.
       const value = withSpaceLayout(
         readSpaceLayouts(read.scopes.all[SPACE_LAYOUTS_KEY]),
@@ -192,9 +199,9 @@ export function useExplorerSettings(
       const all = { ...read.scopes.all, [SPACE_LAYOUTS_KEY]: value };
       settingsStore.rememberShared(all);
       setRead({ site, scopes: { ...read.scopes, all } });
-      void settingsStore.patchShared({ [SPACE_LAYOUTS_KEY]: value }).then((result) => {
-        if (result.ok) settingsStore.rememberShared(result.data.all);
-      });
+      const result = await settingsStore.patchShared({ [SPACE_LAYOUTS_KEY]: value });
+      if (result.ok) settingsStore.rememberShared(result.data.all);
+      return result.ok;
     },
     [kind, site, read],
   );

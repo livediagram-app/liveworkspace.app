@@ -765,6 +765,8 @@ still pinned, unpinned and reordered there.
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
+- **Edit Layout** is disabled until the saved layout has been read (Home's and a space's Dashboard's alike), so an
+  arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
   widget removed); Escape leaves without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
@@ -1393,7 +1395,8 @@ the rows on the page, the counts staying every app's.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
   in the account's shared settings as `spaceLayouts` (`@liveworkspace/settings/space-layouts`): a map from the space
   (`personal`, or the team's id) to its three columns, bounded to 60 spaces and 16 widgets a column, the least
-  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A guest's stay
+  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A layout the account
+  would not keep stays on the page and says so. A guest's stay
   in this browser. A card the space can no longer show (People once it isn't a team, the images with no gallery) is
   skipped, never a gap.
 

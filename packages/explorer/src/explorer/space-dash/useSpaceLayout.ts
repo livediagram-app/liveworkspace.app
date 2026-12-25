@@ -14,6 +14,7 @@ import {
 } from '@liveworkspace/settings/space-layouts';
 import { readStored, writeStored } from '../../ui/storage';
 import { useBrowserValue } from '../../ui/useChanged';
+import { useExplorer } from '../context';
 import { normaliseSpaceColumns, sameColumns, type SpaceColumns } from './space-layout';
 import { SpaceLayoutsContext } from './space-layouts-context';
 
@@ -25,6 +26,8 @@ const readLocalRaw = () => readStored(LOCAL_KEY);
 export type SpaceLayoutState = {
   columns: SpaceColumns;
   editing: boolean;
+  /** Whether the saved layout is known: until then there is nothing to arrange, as saving would write over it. */
+  ready: boolean;
   start: () => void;
   change: (next: SpaceColumns) => void;
   /** The draft while editing, else saved at once. */
@@ -38,6 +41,7 @@ export type SpaceLayoutState = {
 /** `team`: the space (null for My Work); `fallback`: its default, the Dashboard as it always was. */
 export function useSpaceLayout(team: string | null, fallback: SpaceColumns): SpaceLayoutState {
   const host = useContext(SpaceLayoutsContext);
+  const { toast } = useExplorer();
   const space = team ?? PERSONAL_SPACE;
   const localRaw = useBrowserValue(readLocalRaw, null);
   const local = useMemo(() => {
@@ -57,6 +61,7 @@ export function useSpaceLayout(team: string | null, fallback: SpaceColumns): Spa
   }, [mine, space, stored, fallback]);
   const [draft, setDraft] = useState<{ space: string; columns: SpaceColumns } | null>(null);
   const editing = draft?.space === space;
+  const ready = !host || host.layouts !== null || mine?.space === space;
 
   const persist = useCallback(
     (next: SpaceColumns) => {
@@ -64,7 +69,9 @@ export function useSpaceLayout(team: string | null, fallback: SpaceColumns): Spa
       setMine({ space, columns: next });
       const isDefault = sameColumns(next, fallback);
       if (host) {
-        host.save(space, isDefault ? null : next);
+        void host.save(space, isDefault ? null : next).then((kept) => {
+          if (!kept) toast.error('Couldn’t save this Dashboard’s layout. It is kept on this page.');
+        });
         return;
       }
       writeStored(
@@ -72,7 +79,7 @@ export function useSpaceLayout(team: string | null, fallback: SpaceColumns): Spa
         JSON.stringify(withSpaceLayout(local, space, isDefault ? null : next, Date.now())),
       );
     },
-    [settled, space, fallback, host, local],
+    [settled, space, fallback, host, local, toast],
   );
   const start = useCallback(() => setDraft({ space, columns: settled }), [space, settled]);
   const cancel = useCallback(() => setDraft(null), []);
@@ -94,6 +101,7 @@ export function useSpaceLayout(team: string | null, fallback: SpaceColumns): Spa
   return {
     columns,
     editing,
+    ready,
     start,
     change,
     update,
