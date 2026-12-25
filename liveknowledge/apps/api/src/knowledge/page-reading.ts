@@ -80,7 +80,7 @@ export async function requirementOf(env: DocumentEnv, tab: string): Promise<Requ
   return row ? requirementOfRow(row) : null;
 }
 
-/** Every requirement in the knowledgebase (at most REQUIRED_READING_PAGES_MAX rows). */
+/** Every requirement in the knowledgebase: at most REQUIRED_READING_PAGES_MAX, and those of the pages in the Trash. */
 export async function allRequirements(env: DocumentEnv): Promise<Requirement[]> {
   const { results } = await knowledgeDb(env)
     .prepare(`SELECT ${COLUMNS} FROM page_required_reading ORDER BY set_at, tab`)
@@ -117,7 +117,8 @@ export async function allConfirmations(env: DocumentEnv): Promise<Map<string, Se
 type SetOutcome = { refusal: 'reading_pages_full' } | { ok: true };
 
 /** Require the page for this audience, or change who it is for: a page already required keeps its round and its
- *  confirmations. A new row only while the knowledgebase holds fewer than the bound: one statement. */
+ *  confirmations. A new row only while the knowledgebase holds fewer than the bound, a page in the Trash (no link row)
+ *  not counted, as it is listed nowhere: one statement. */
 export async function setRequirement(
   env: DocumentEnv,
   tab: string,
@@ -131,7 +132,8 @@ export async function setRequirement(
       `INSERT INTO page_required_reading (tab, audience, people, set_by, set_at, asked_at, round)
          SELECT ?1, ?2, ?3, ?4, ?5, ?5, 1
           WHERE EXISTS (SELECT 1 FROM page_required_reading WHERE tab = ?1)
-             OR (SELECT COUNT(*) FROM page_required_reading) < ?6
+             OR (SELECT COUNT(*) FROM page_required_reading r
+                  WHERE EXISTS (SELECT 1 FROM document_tabs l WHERE l.tab_id = r.tab)) < ?6
        ON CONFLICT (tab) DO UPDATE SET audience = excluded.audience, people = excluded.people,
          set_by = excluded.set_by, set_at = excluded.set_at`,
     )

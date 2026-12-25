@@ -9,6 +9,7 @@ import { imageOwners } from '../db/image-grants';
 import { mediaOwner } from '../media';
 import { knowledgePagesMax, pageTreeConflict } from '../knowledge/tier-limits';
 import { relinkTrashedTab } from '../document-room/page-trash';
+import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
 import { pageCreatorOf } from '../knowledge/knowledge-caller';
 import { keepStoredKnowledge, ownerPatch } from '../knowledge/page-knowledge';
@@ -159,7 +160,10 @@ export async function writeTabSave(
     ]);
     // A page in the Trash saved again (an Undo, or a peer still writing in it): linked back first, and read again as
     // stored (knowledgebases-and-pages.md "The page Trash").
-    if (!existingTab && !scoped && (await relinkTrashedTab(env, id, tabId))) continue;
+    if (!existingTab && !scoped && (await relinkTrashedTab(env, id, tabId))) {
+      await settleCoursesOnPages(env, [tabId], Date.now());
+      continue;
+    }
     // A tab-scoped editor never makes a tab (below) and never moves its page in the tree: its save keeps the stored
     // parent, whatever the body names or leaves out (links-and-embeds.md "Share roles": the tree is structure).
     if (scoped && !existingTab) return notFound();

@@ -109,19 +109,23 @@ async function linkedTabs(env: DocumentEnv, courseId: string): Promise<Set<strin
   return new Set((results ?? []).map((r) => r.tab));
 }
 
-/** A page left the knowledgebase: the courses it was a step of are settled without it. Answers whether there were
- *  any (what the index holds of them is out of date). One indexed read when it was in none. */
-export async function settleCoursesOnPage(
+/** Pages left the knowledgebase or came back (the page Trash, a restore, an Undo): the courses they are steps of are
+ *  settled on the pages there now, and the index hears of them. One indexed read when they are in none. */
+export async function settleCoursesOnPages(
   env: DocumentEnv,
-  tab: string,
+  tabs: readonly string[],
   now: number,
-): Promise<boolean> {
+): Promise<void> {
+  if (tabs.length === 0) return;
   const { results } = await knowledgeDb(env)
-    .prepare('SELECT DISTINCT course FROM course_steps WHERE tab = ?')
-    .bind(tab)
+    .prepare(
+      'SELECT DISTINCT course FROM course_steps WHERE tab IN (SELECT value FROM json_each(?))',
+    )
+    .bind(JSON.stringify(tabs))
     .all<{ course: string }>();
-  for (const { course } of results ?? []) await settleCourse(env, course, now);
-  return (results ?? []).length > 0;
+  const courses = results ?? [];
+  for (const { course } of courses) await settleCourse(env, course, now);
+  if (courses.length > 0) env.COURSES_OWED?.(now + COURSES_PUSH_DELAY_MS);
 }
 
 /** The whole knowledgebase was rewritten (a revert to a snapshot): every open course is settled on the pages it now

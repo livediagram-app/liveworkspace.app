@@ -20,6 +20,7 @@ import {
   pagesTextsLeftOut,
 } from '@livedocuments/edit-operations';
 import { lastChangesetRev } from '../db';
+import { copiedPageSlidesStatement } from '../document-room/document-content';
 import { readRoomHolds, relayPages, withArticleWriter } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { heldArticleTargets, heldMessage } from './held-paragraphs';
@@ -110,6 +111,15 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
         body: { error: 'paragraphs_held', message: heldMessage(stored.tab, held), held },
       };
     }
+    // A duplicated slide keeps its notes and Hide in Slides (docs/specs/007-editor/pages-mode.md "Slides"), in the
+    // batch that writes the pages. Past the deck cap the pages are still written, and the answer says so.
+    const deck =
+      'copied' in out ? await copiedPageSlidesStatement(env, document.id, tabId, out.copied) : null;
+    if (deck === 'too_large') {
+      console.warn('[pages-agent] copied notes past the deck cap', where);
+      out.lines.push(DECK_FULL);
+    }
+    const withTab = deck && deck !== 'too_large' ? [deck] : [];
     const elementsChanged = diffToElementOps(stored.tab.elements, next.elements).length > 0;
     let rev: number;
     let changesetId: string | null = null;
@@ -130,6 +140,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
         results: [],
         textFor: () => out.lines.join('\n'),
         revertOf: null,
+        preStatements: withTab,
       });
       if (written.kind === 'stale') {
         console.warn('[pages-agent] stale-retry', { ...where, attempt });
@@ -148,6 +159,7 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
         author: args.author,
         tokenId: args.tokenId,
         tokenName: args.tokenName ?? null,
+        withTab,
       });
       if (w.kind === 'too_large') return tooLarge();
       if (w.kind === 'stale') {
@@ -196,6 +208,9 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     body: { error: 'tab_busy', message: 'The tab kept changing; read it again and resubmit.' },
   };
 }
+
+const DECK_FULL =
+  "The copy was made without its speaker notes and Hide in Slides: the document's speaker notes are as long as they can be.";
 
 const tooLarge = (): PagesResult => ({
   status: 413,

@@ -131,6 +131,32 @@ describe('mergePresentationNoteCards', () => {
     ).toBe('t:Theirs|m:Mine');
   });
 
+  // The deck follow pass of an open editor adds the bare slide of a page it hears of, before the stored one reaches it.
+  it('keeps the notes and Hide in Slides of a slide this editor only has bare, on every save', () => {
+    const was = deck(slide('s1'));
+    const mine = deck(slide('s1'), slide('copy'));
+    const theirs = deck(slide('s1'), slide('copy', [c('a', 'Said')], { hidden: true }));
+    const first = mergePresentationNoteCards(mine, was, theirs);
+    expect(first.decks[0]!.slides[1]).toEqual({
+      ...slide('copy', [c('a', 'Said')], { hidden: true }),
+      notes: 'Said',
+    });
+    // Its next save builds on the deck it sent, still bare.
+    const later = deck(slide('s1', [c('m', 'Mine')]), slide('copy'));
+    const second = mergePresentationNoteCards(later, mine, first);
+    expect(second.decks[0]!.slides[1]).toEqual(first.decks[0]!.slides[1]);
+  });
+
+  it('takes Hide in Slides from whichever editor changed it', () => {
+    const hidden = deck(slide('s1', undefined, { hidden: true }));
+    const shown = deck(slide('s1'));
+    const slideOf = (d: StoredPresentation) => d.decks[0]!.slides[0]!;
+    // I hid it; I showed it; they showed it and I left it hidden.
+    expect(slideOf(mergePresentationNoteCards(hidden, shown, shown)).hidden).toBe(true);
+    expect(slideOf(mergePresentationNoteCards(shown, hidden, hidden))).not.toHaveProperty('hidden');
+    expect(slideOf(mergePresentationNoteCards(hidden, hidden, shown))).not.toHaveProperty('hidden');
+  });
+
   // An editor open since before another person's tab arrived never holds that tab's slides.
   it('keeps a slide someone else added since, and lets go of one this editor took out', () => {
     const was = deck(slide('s1', base), slide('gone', [c('g', 'Gone')]));
