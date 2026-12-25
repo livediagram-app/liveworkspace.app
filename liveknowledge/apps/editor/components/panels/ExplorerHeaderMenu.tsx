@@ -18,6 +18,7 @@ import { REPO_URL, Glyph } from '@liveknowledge/ui';
 import type { ExplorerMenuActions } from './Explorer.types';
 import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { explorerItemHref } from '@liveworkspace/workbench/lib/explorer-href';
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 
 // The Explorer panel header's ⋯ menu (docs/specs/013-workspace/folders.md): the document-level verbs that
 // used to be split between a "+ New" chip here and the editor's bottom bar.
@@ -62,7 +63,7 @@ export function ExplorerHeaderMenu({
           icon={<OpenIcon />}
           label="Open Explorer"
           onClick={run(() => {
-            assignAppLocation(explorerItemHref(itemId));
+            assignAppLocation(carryToExplorer(explorerItemHref(itemId)));
           })}
         />,
       ],

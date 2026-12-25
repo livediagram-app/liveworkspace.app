@@ -6,6 +6,7 @@ import { ErrorTelemetryBoot } from '@/components/providers/ErrorTelemetryBoot';
 import { PageViewBoot } from '@/components/providers/PageViewBoot';
 import { TimingTelemetryBoot } from '@/components/providers/TimingTelemetryBoot';
 import { StaleBuildBoot } from '@liveworkspace/workbench/components/providers/StaleBuildBoot';
+import { OfflineCarryBoot } from '@liveworkspace/workbench/components/providers/OfflineCarryBoot';
 import { KeyboardAvoidanceBoot } from '@liveworkspace/workbench/components/providers/KeyboardAvoidanceBoot';
 import { ConfirmProvider } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { ToastProvider } from '@/hooks/ui/useToast';
@@ -161,6 +162,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script {...htmlProps(REDUCE_MOTION_BOOT_SCRIPT)} />
         <ErrorTelemetryBoot />
         <StaleBuildBoot />
+        {/* Doors to the Explorer carry Offline along (one-explorer.md "Offline comes along"). */}
+        <OfflineCarryBoot app="livehuddle" />
         <PageViewBoot />
         <TimingTelemetryBoot />
         <KeyboardAvoidanceBoot />

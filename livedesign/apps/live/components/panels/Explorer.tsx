@@ -2,6 +2,7 @@
 
 import { leaveArchivedItem } from '@liveworkspace/workbench/lib/archived';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { memo, useCallback, useEffect, useMemo } from 'react';
 import {
   EXPLORER_POPOVER_HEIGHT,
@@ -215,7 +216,9 @@ function ExplorerImpl({
           // The whole Explorer page, on the same view (@liveworkspace/workbench/lib/explorer-href.ts says where it is).
           onOpenExplorer={(view) => {
             const [path = '', query = ''] = explorerPath(view).split('?');
-            window.location.assign(explorerHref(path.replace(/^\/?explorer\/?/, ''), query));
+            window.location.assign(
+              carryToExplorer(explorerHref(path.replace(/^\/?explorer\/?/, ''), query)),
+            );
           }}
           onOpenItem={(href) => go(href)}
           renderThumbnail={renderDesignThumbnail}
