@@ -184,7 +184,9 @@ The owning app decides, as for any comment: a **Participant** or an **Editor** o
 from the index (`GET /items/:id`, `item.access`, already read for its thumbnail) and offers Reply and Resolve only
 at `participate` or above; for a Viewer it says **You can view this <kind> but not reply or resolve.** under the
 verbs, and Open in the app stays. A refusal the pane could not foresee (a role changed since) says **Couldn't send
-your reply.** or **Couldn't resolve this thread.**, as before.
+your reply.** or **Couldn't resolve this thread.**, as before. A verb that finishes after the
+person chose another row touches neither that row nor their choice; a reply that fails then says so in a toast, and its
+row shows its words again.
 
 ## Done and Snooze, kept by the index
 

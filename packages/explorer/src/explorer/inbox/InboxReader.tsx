@@ -53,7 +53,9 @@ import { Body, Byline } from './InboxReaderBody';
 import { AccessRequestFailure, AccessRequestVerbs, useAccessAnswer } from './AccessRequestPane';
 import { KBD, PRIMARY, SECONDARY } from './pane-buttons';
 import { suggestionOffered } from './suggestion-answer';
+import { useRowPress } from './useRowPress';
 import { openInPlace } from './open-in-place';
+import { quoted } from '../../quoted';
 import { withQuery } from '../../place';
 import { containingPlace, useOpenContainingFolder } from '../containing-folder';
 
@@ -116,7 +118,7 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   { entry, onBack, onGone, announce, unread = false, onToggleRead, onActed, onDone, onSnooze },
   ref,
 ) {
-  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName, teams } =
+  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName, teams, toast } =
     useExplorer();
   const actions = inboxHost?.actions;
   const f = entryFacts(entry, viewerId);
@@ -170,13 +172,14 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   const replyRef = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
   const openRef = useRef<HTMLSpanElement>(null);
-  const [busy, setBusy] = useState<InboxVerb | null>(null);
-  const [failed, setFailed] = useState<InboxVerb | null>(null);
+  const { busy, failed, start } = useRowPress<InboxVerb, InboxVerb>(entry.key);
   const [draft, setDraft] = useState('');
   // Replies sent from here this visit, shown and counted under the thread until a read of it holds them, even a
   // read that comes back before the app has them (InboxReaderBody `sentMissingFrom`).
   const [sent, setSent] = useState<InboxComment[]>([]);
   const [threadBump, setThreadBump] = useState(0);
+  // The last reply that failed after the choice moved on: its row shows it again, with why.
+  const [unsent, setUnsent] = useState<{ key: string; text: string } | null>(null);
   // A new row: a fresh draft, no stale error.
   const [shownKey, setShownKey] = useState(entry.key);
   // The row on show now, for a reply that finishes after the choice moved on (the pane is patched in place).
@@ -186,8 +189,7 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   });
   if (shownKey !== entry.key) {
     setShownKey(entry.key);
-    setDraft('');
-    setFailed(null);
+    setDraft(unsent?.key === entry.key ? unsent.text : '');
     setSent([]);
   }
 
@@ -232,35 +234,36 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   const run = useCallback(
     async (verb: 'resolve' | 'done') => {
       const fn = verb === 'resolve' ? actions?.resolve : actions?.done;
-      if (!fn || !target || busy) return;
-      setBusy(verb);
-      setFailed(null);
+      if (!fn || !target) return;
+      const end = start(verb);
+      if (!end) return;
       try {
         await fn(target);
         inboxHost?.onTelemetry?.('Resolved', verb === 'resolve' ? 'Thread' : entry.kind);
         onActed?.(entry);
         announce(verb === 'resolve' ? `Resolved ${f.title}` : `Marked ${f.title} done`);
+        end();
         onGone(entry.key);
       } catch {
-        setFailed(verb);
-      } finally {
-        setBusy(null);
+        end(verb);
       }
     },
-    [actions, target, busy, inboxHost, entry, f.title, announce, onGone, onActed],
+    [actions, target, start, inboxHost, entry, f.title, announce, onGone, onActed],
   );
 
   const send = async () => {
     const text = draft.trim();
-    if (!text || !actions?.reply || !target || busy) return;
-    setBusy('reply');
-    setFailed(null);
+    if (!text || !actions?.reply || !target) return;
+    const end = start('reply');
+    if (!end) return;
     const from = entry.key;
+    setUnsent(null);
     try {
       await actions.reply(target, text);
       inboxHost?.onTelemetry?.('Added', 'Reply');
       onActed?.(entry);
       announce('Reply sent');
+      end();
       // Sent, but the choice has moved on: the row on show keeps its own draft and thread.
       if (entryKeyRef.current !== from) return;
       // The emptied draft disables Send: the keyboard goes back to the reply box rather than the page body.
@@ -272,9 +275,11 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
       ]);
       if (threadKey) setThreadBump((n) => n + 1);
     } catch {
-      if (entryKeyRef.current === from) setFailed('reply');
-    } finally {
-      setBusy(null);
+      end('reply');
+      if (entryKeyRef.current !== from) {
+        setUnsent({ key: from, text });
+        toast.error(`Couldn’t send your reply on ${quoted(f.title)}.`);
+      }
     }
   };
 

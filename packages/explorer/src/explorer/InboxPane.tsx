@@ -397,11 +397,17 @@ export function InboxPane({
   };
 
   // A row done from the pane leaves, and the pane moves on to the row below it (the one above when it was the last),
-  // never back to the first (one-explorer-contracts.md "Inbox"), so a run of resolves works down the list.
+  // never back to the first (one-explorer-contracts.md "Inbox"), so a run of resolves works down the list. One that
+  // finishes after the person chose another row leaves alone, and their choice stands.
+  const selectedNow = useRef<string | null>(null);
+  useInsertionEffect(() => {
+    selectedNow.current = selected?.key ?? null;
+  });
   const moveOff = useCallback(
     (key: string, settles: boolean) => {
       const at = visible.findIndex((e) => e.key === key);
       if (at >= 0 && settles) settle(visible[at]!);
+      if (selectedNow.current !== null && selectedNow.current !== key) return;
       const next = at < 0 ? undefined : (visible[at + 1] ?? visible[at - 1]);
       if (next) {
         setSelectedKey(next.key);
