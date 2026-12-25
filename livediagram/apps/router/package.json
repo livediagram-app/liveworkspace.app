@@ -14,7 +14,7 @@
     "clean": "rm -rf dist .wrangler node_modules .turbo"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261214.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@livediagram/api-schema": "workspace:*",
     "@livediagram/help-registry": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
@@ -23,7 +23,7 @@
     "oxlint": "^1.98.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.174.0"
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
     "@liveworkspace/community-site": "workspace:*",
