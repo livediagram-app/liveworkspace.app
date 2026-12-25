@@ -3,9 +3,9 @@
 // Durable Object runs this over what it stores, with @liveworkspace/index-app's anonymiseJsonText: the comments and
 // assignments in each tab's elements and articles and in its versions, the changesets they wrote and the versions
 // that name them, the email claims they sent, the knowledgebase's own rows about its pages (threads, reactions,
-// watches, reading, authors, writers, approvals, the page Trash, the site's publisher, the emails' marks), and the
-// document's owner when it was their team document. Only rows that mention them are read and rewritten, in
-// one batch; running it again changes nothing.
+// watches, reading, courses, authors, writers, approvals, the page Trash and the pages in it, the site's publisher,
+// the emails' marks), and the document's owner when it was their team document. Only rows that mention them are read
+// and rewritten, in one batch; running it again changes nothing.
 //
 // The person is every id they had: the account's and the guests merged into it (the door's `guests`, Work Tracker
 // 1241), so what they left as a guest reads Deleted account as theirs does. Their comment reactions are found by the
@@ -53,6 +53,58 @@ async function pageThreadWrites(
   });
 }
 
+// The pages in the page Trash: they keep their body and have no link row, so the room's own pass over the tabs never
+// meets them, and a page put back inside its 30 days came back with the person's comments and assignments still
+// naming them.
+async function trashedPageWrites(
+  db: D1Database,
+  ctx: AnonymiseContext,
+): Promise<D1PreparedStatement[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT t.id, t.data, t.rev FROM tabs t JOIN page_trash p ON p.tab_id = t.id
+        WHERE ${mentionsAnySql('t.data', '?1')}
+          AND NOT EXISTS (SELECT 1 FROM document_tabs l WHERE l.tab_id = t.id)`,
+    )
+    .bind(ctx.needles)
+    .all<{ id: string; data: string; rev: number }>();
+  return (results ?? []).flatMap((tab) => {
+    const data = ctx.rewrite(tab.data);
+    return data === null
+      ? []
+      : [
+          db
+            .prepare('UPDATE tabs SET data = ?, rev = ? WHERE id = ? AND rev = ?')
+            .bind(data, tab.rev + 1, tab.id, tab.rev),
+        ];
+  });
+}
+
+// Courses' questions (courses.md): who wrote one, and a Sign-off's signer, by id and by name.
+async function courseQuestionWrites(
+  db: D1Database,
+  ctx: AnonymiseContext,
+): Promise<D1PreparedStatement[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT id, body, author FROM course_questions
+        WHERE ${mentionsAnySql('body', '?1')} OR ${mentionsAnySql('author', '?1')}`,
+    )
+    .bind(ctx.needles)
+    .all<{ id: string; body: string; author: string }>();
+  return (results ?? []).flatMap((q) => {
+    const body = ctx.rewrite(q.body);
+    const author = ctx.rewrite(q.author);
+    return body === null && author === null
+      ? []
+      : [
+          db
+            .prepare('UPDATE course_questions SET body = ?, author = ? WHERE id = ?')
+            .bind(body ?? q.body, author ?? q.author, q.id),
+        ];
+  });
+}
+
 // The knowledgebase's own rows about its pages, beside the page threads.
 function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1PreparedStatement[] {
   return [
@@ -83,6 +135,15 @@ function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1Prepar
              WHERE EXISTS (SELECT 1 FROM json_each(courses.people) WHERE value IN (SELECT value FROM json_each(?1)))`,
       )
       .bind(idList),
+    // Who made a course and who last asked its audience to complete it.
+    db
+      .prepare(
+        `UPDATE courses SET
+               created_by = CASE WHEN ${isAnySql('created_by', '?2')} THEN ?1 ELSE created_by END,
+               asked_by = CASE WHEN ${isAnySql('asked_by', '?2')} THEN ?1 ELSE asked_by END
+             WHERE ${isAnySql('created_by', '?2')} OR ${isAnySql('asked_by', '?2')}`,
+      )
+      .bind(ANONYMISED_PERSON, idList),
     // And who they were in what changed on watched pages: their ids and their names leave the updates.
     db
       .prepare(
@@ -173,7 +234,12 @@ export function anonymiseDocument(
     itemId: documentId,
     personId,
     guestIds,
-    writes: async (ctx) => [...(await pageThreadWrites(db, ctx)), ...knowledgeWrites(db, ctx)],
+    writes: async (ctx) => [
+      ...(await trashedPageWrites(db, ctx)),
+      ...(await pageThreadWrites(db, ctx)),
+      ...(await courseQuestionWrites(db, ctx)),
+      ...knowledgeWrites(db, ctx),
+    ],
     // The versions they wrote and hold (docs/specs/006-document/version-history.md), then the named versions' (VH24).
     // A document snapshot's body is the owner's file, and stays.
     versions: (ctx) =>

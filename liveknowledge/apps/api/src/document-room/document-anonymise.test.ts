@@ -100,4 +100,59 @@ describe('anonymiseDocument, the knowledgebase rows', () => {
     // Running it again changes nothing.
     expect(await anonymiseDocument(kit.db.env, 'kb', CLOSED, [GUEST])).toBe(0);
   });
+
+  it('reaches a page in the Trash, whose comments would come back with it', async () => {
+    const kit = await knowledgeKit();
+    const { sql } = kit.db;
+    const comment = { id: 'c1', text: 'Hi', authorId: CLOSED, authorName: 'Priya', ts: 1 };
+    sql
+      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 'holidays'")
+      .run(JSON.stringify({ elements: [{ id: 'e1', comments: [comment] }] }));
+    sql.exec(`DELETE FROM document_tabs WHERE tab_id = 'holidays';
+      INSERT INTO page_trash (tab_id, document_id, parent, order_index, trashed_at, trashed_by, trashed_by_name)
+        VALUES ('holidays', 'kb', NULL, 0, 1, '${OTHER}', 'Olu');`);
+
+    await anonymiseDocument(kit.db.env, 'kb', CLOSED, []);
+
+    const { data } = sql.prepare("SELECT data FROM tabs WHERE id = 'holidays'").get() as {
+      data: string;
+    };
+    expect(JSON.parse(data).elements[0].comments[0]).toMatchObject({
+      authorId: ANONYMISED_PERSON,
+      authorName: ANONYMISED_NAME,
+      text: 'Hi',
+    });
+    expect(await anonymiseDocument(kit.db.env, 'kb', CLOSED, [])).toBe(0);
+  });
+
+  it('takes them off the courses they made, asked for, wrote questions in or sign off', async () => {
+    const kit = await knowledgeKit();
+    const { sql } = kit.db;
+    const signOff = { style: 'sign_off', signer: CLOSED, signerName: 'Priya', what: 'A deploy' };
+    sql.exec(`
+      INSERT INTO courses (id, title, asked_by, asked_at, created_by, created_at, updated_at)
+        VALUES ('c1', 'Deploying', '${GUEST}', 1, '${CLOSED}', 1, 1),
+               ('c2', 'Holidays', '${OTHER}', 1, '${OTHER}', 1, 1);
+      INSERT INTO course_questions (id, course, step, position, prompt, body, author, created_at)
+        VALUES ('q1', 'c1', 's1', 0, 'Done?', '${JSON.stringify(signOff)}',
+                '{"kind":"person","id":"${CLOSED}"}', 1);`);
+
+    await anonymiseDocument(kit.db.env, 'kb', CLOSED, [GUEST]);
+
+    expect(sql.prepare('SELECT id, asked_by, created_by FROM courses ORDER BY id').all()).toEqual([
+      { id: 'c1', asked_by: ANONYMISED_PERSON, created_by: ANONYMISED_PERSON },
+      { id: 'c2', asked_by: OTHER, created_by: OTHER },
+    ]);
+    const q = sql.prepare('SELECT body, author FROM course_questions').get() as {
+      body: string;
+      author: string;
+    };
+    expect(JSON.parse(q.body)).toEqual({
+      ...signOff,
+      signer: ANONYMISED_PERSON,
+      signerName: ANONYMISED_NAME,
+    });
+    expect(JSON.parse(q.author)).toEqual({ kind: 'person', id: ANONYMISED_PERSON });
+    expect(await anonymiseDocument(kit.db.env, 'kb', CLOSED, [GUEST])).toBe(0);
+  });
 });
