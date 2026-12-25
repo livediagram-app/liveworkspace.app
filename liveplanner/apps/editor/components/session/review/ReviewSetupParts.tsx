@@ -2,9 +2,10 @@
 
 // Set Up Sprint Review's own parts (docs/specs/026-plan/session-tabs.md "Sprint Review"): the Done Range in the set-up's
 // Cards and the Presenter in its Outcomes. The range is kept as dates, so a running session's queue holds still.
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { doneRangeFrom, type ReviewRangePreset } from '@liveplanner/items';
 import type { SessionSetup } from '@liveplanner/project';
+import { DateInput } from '@liveplanner/ui';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
 
 const LABEL = 'text-[13px] font-semibold text-slate-700 dark:text-slate-200';
@@ -65,6 +66,7 @@ export function DoneRangePart({
 }) {
   // The dialog's clock, read once as it opens.
   const [now] = useState(() => Date.now());
+  const ids = useId();
   const chips = lastReviewAt
     ? [{ id: 'since-last' as const, label: 'Since Last Review' }, ...DAY_CHIPS]
     : DAY_CHIPS;
@@ -89,27 +91,33 @@ export function DoneRangePart({
         }
       />
       <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 dark:text-slate-300">
-        <label className="inline-flex items-center gap-1.5">
-          From
-          <input
-            type="date"
+        {/* Each label names its box alone, so the box's Clear is never read as part of its name. */}
+        <div className="inline-flex items-center gap-1.5">
+          <label htmlFor={`${ids}-from`}>From</label>
+          <DateInput
+            id={`${ids}-from`}
+            unstyled
+            clearLabel="Clear From"
             className={DATE}
-            value={dateValue(setup.since)}
-            onChange={(e) => onChange((s) => withRange(s, dayStart(e.target.value), s.until))}
+            value={dateValue(setup.since) || undefined}
+            onCommit={(day) =>
+              onChange((s) => withRange(s, day ? dayStart(day) : undefined, s.until))
+            }
           />
-        </label>
-        <label className="inline-flex items-center gap-1.5">
-          To
-          <input
-            type="date"
+        </div>
+        <div className="inline-flex items-center gap-1.5">
+          <label htmlFor={`${ids}-to`}>To</label>
+          <DateInput
+            id={`${ids}-to`}
+            unstyled
+            clearLabel="Clear To"
             className={DATE}
-            value={dateValue(setup.until)}
-            onChange={(e) => {
-              const end = dayEnd(e.target.value);
-              onChange((s) => withRange(s, s.since, end));
-            }}
+            value={dateValue(setup.until) || undefined}
+            onCommit={(day) =>
+              onChange((s) => withRange(s, s.since, day ? dayEnd(day) : undefined))
+            }
           />
-        </label>
+        </div>
         <span className="text-[12px] text-slate-500 dark:text-slate-400">
           By when each card entered its stage.
         </span>

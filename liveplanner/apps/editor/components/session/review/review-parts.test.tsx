@@ -423,6 +423,18 @@ describe('DoneRangePart and PresenterPart', () => {
     expect(m.get().presenter).toBeUndefined();
   });
 
+  // date-fields.md "Typing and saving": 0002 read as the year 1902, put back over the typing.
+  it('waits for a whole year, and clears with a Clear on each date', () => {
+    const m = mount(base, null);
+    const from = screen.getByLabelText('From') as HTMLInputElement;
+    fireEvent.change(from, { target: { value: '2026-11-01' } });
+    fireEvent.change(from, { target: { value: '0002-11-01' } });
+    expect(m.get().since).toBe(new Date(2026, 10, 1).getTime());
+    expect(from.value).toBe('0002-11-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear From' }));
+    expect(m.get().since).toBeUndefined();
+  });
+
   it('dates read and write in local days, and an end before the start is dropped', () => {
     expect(dateValue(undefined)).toBe('');
     expect(dateValue(new Date(2026, 0, 5).getTime())).toBe('2026-01-05');
