@@ -142,11 +142,13 @@ describe('Invites', () => {
       });
       // Back to the tab a while later: the list is being read again as the card is declined.
       let land = () => {};
-      const myTeams = host.myTeams as ReturnType<typeof vi.fn>;
+      const myTeams = vi.mocked(host.myTeams);
       myTeams.mockImplementationOnce(
         (signal?: AbortSignal) =>
           new Promise((resolve, reject) => {
-            signal?.addEventListener('abort', () => reject(signal.reason));
+            signal?.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError')),
+            );
             land = () => resolve({ teams: [], invitations: [invite()] });
           }),
       );

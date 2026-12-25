@@ -142,7 +142,7 @@ describe('the Space in the sidebar', () => {
     page({ kind: 'all' });
     await screen.findByRole('navigation', { name: 'Sections' });
     expect(browserRow()).toBeNull();
-    act(() => writeThisBrowserStore(APP, { items: [local(1)], folders: [] }));
+    act(() => void writeThisBrowserStore(APP, { items: [local(1)], folders: [] }));
     const row = await waitFor(() => {
       const found = browserRow();
       expect(found).toBeTruthy();
@@ -159,7 +159,7 @@ describe('the Space in the sidebar', () => {
         name: /Offline/,
       }),
     ).toBeNull();
-    act(() => writeThisBrowserStore(APP, { items: [], folders: [] }));
+    act(() => void writeThisBrowserStore(APP, { items: [], folders: [] }));
     await waitFor(() => expect(browserRow()).toBeNull());
   });
 

@@ -76,13 +76,13 @@ describe('useFolderStore', () => {
     const start = async () => {
       const index = createFakeIndex({ folders: [folder('a'), folder('b')] });
       const answers: { ok: () => void; no: () => void }[] = [];
-      index.client.updateFolder = (() =>
+      index.client.updateFolder = () =>
         new Promise((resolve, reject) =>
           answers.push({
             ok: () => resolve({ folder: folder('a') }),
             no: () => reject(new IndexError(409, 'folder_exists')),
           }),
-        )) as typeof index.client.updateFolder;
+        );
       const { result } = renderHook(() => useFolderStore(index.client, vi.fn(), vi.fn()));
       await waitFor(() => expect(result.current.loading).toBe(false));
       act(() => void result.current.rename('a', 'First'));
@@ -121,13 +121,13 @@ describe('useFolderStore', () => {
       const { result } = renderHook(() => useFolderStore(index.client, vi.fn(), vi.fn()));
       await waitFor(() => expect(result.current.loading).toBe(false));
       const answers: { ok: () => void; no: () => void }[] = [];
-      index.client.updateFolder = (() =>
+      index.client.updateFolder = () =>
         new Promise((resolve, reject) =>
           answers.push({
             ok: () => resolve({ folder: folder('a') }),
             no: () => reject(new IndexError(500, 'unknown')),
           }),
-        )) as typeof index.client.updateFolder;
+        );
       act(() => void result.current.move('a', null));
       act(() => void result.current.move('a', 'c'));
       await act(async () => answers[1]!.no());
