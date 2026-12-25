@@ -36,6 +36,7 @@ import {
   takeItemTitle,
 } from '@liveworkspace/index-app';
 import type { TabConnection } from '@liveworkspace/index-client';
+import { pageApprovalsAgain } from '../knowledge/page-approvals';
 import type { DocumentEnv, TabSummaryDTO } from '../types';
 import { KINDS } from '@liveknowledge/document/automations';
 import {
@@ -697,5 +698,7 @@ export async function importDocumentCopy(
   // Its rules, turned off, in the same transaction (@liveworkspace/automations/room rules-file.ts). All off, so
   // nothing is heard or scheduled until someone turns one on.
   stmts.push(...landedRuleStatements(env.DOCUMENT_DB, KINDS, copy.automations, now));
+  // Its pages waiting for approval, as their fields say (approval.md "The field").
+  stmts.push(...pageApprovalsAgain(db));
   await db.batch(stmts);
 }

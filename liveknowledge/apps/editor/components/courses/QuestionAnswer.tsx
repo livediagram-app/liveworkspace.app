@@ -321,7 +321,7 @@ export function QuestionAnswer({
             {order.map((id, i) => (
               <li
                 key={id}
-                className={`${choiceClass(false, key ? (key[i] === id ? 'right' : 'wrong') : undefined)} cursor-default`}
+                className={`${choiceClass(false, key ? (byId.get(key[i] ?? '') === byId.get(id) ? 'right' : 'wrong') : undefined)} cursor-default`}
               >
                 <span className="w-5 text-center text-[13px] font-semibold text-slate-500 dark:text-slate-400">
                   {i + 1}
@@ -361,6 +361,8 @@ export function QuestionAnswer({
             : 'pairs' in draft
               ? draft.pairs
               : {};
+        const meaning = (id: string | undefined) =>
+          body.rights.find((r) => r.id === id)?.text.trim();
         return (
           <div className="flex flex-col gap-2">
             {body.lefts.map((left) => (
@@ -379,7 +381,7 @@ export function QuestionAnswer({
                       'pairs' in d ? { pairs: { ...d.pairs, [left.id]: e.target.value } } : d,
                     )
                   }
-                  className={`h-10 rounded-lg border bg-white px-3 text-[14px] dark:bg-slate-900 ${mine?.key ? (pairs[left.id] === left.id ? 'border-emerald-500' : 'border-red-400') : 'border-slate-200 dark:border-slate-700'}`}
+                  className={`h-10 rounded-lg border bg-white px-3 text-[14px] dark:bg-slate-900 ${mine?.key ? (meaning(pairs[left.id]) === meaning(left.id) ? 'border-emerald-500' : 'border-red-400') : 'border-slate-200 dark:border-slate-700'}`}
                 >
                   <option value="">Choose…</option>
                   {body.rights.map((r) => (

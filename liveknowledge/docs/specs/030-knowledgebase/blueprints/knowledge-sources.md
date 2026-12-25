@@ -35,7 +35,8 @@ Derived from [search-and-ask.md "Sources"](../search-and-ask.md#sources) and
     read; changed or unread ones owed a read; gone ones deleted; past `SOURCES_MAX` (100) kept as `capped` with no
     chunks. Owed again a day on while any is listed. Owed `SOURCE_SYNC_SOON_MS` (5 s) after a connected tab settles
     (the knowledge index's `onRemoved`), after Sources changes, and after the index names an item not yet read.
-  - `<item id>`: `text(kb, itemId, folderId)`; null drops it; a failure counts a try and retries after 15 minutes, at
+  - `<item id>`: `text(kb, itemId, folderId)`; null drops it; one dropped while the index was asked keeps
+    nothing of the answer; a failure counts a try and retries after 15 minutes, at
     most 3; past `SOURCE_CHUNKS_MAX` (6,000) in all it is `capped`; else its chunks replace the old ones in one batch.
 - **The signal** (`knowledgeSourceChanged` RPC, from the internal door): gone drops now; a known source is owed a read
   after `SOURCE_REFRESH_SETTLE_MS` (60 s, the earliest owed stands, so a burst is one read); an unknown one owes

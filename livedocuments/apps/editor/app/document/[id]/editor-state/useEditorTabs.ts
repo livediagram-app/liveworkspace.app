@@ -119,6 +119,7 @@ export function useEditorTabs({
     requestFit,
     noteImport: historySlice.importUndoView.noteImport,
     onSlidesImported: slideDeck.adoptImportedSlides,
+    onPagesCopied: slideDeck.copyPageSlides,
     refreshDocumentList: () => refreshDocumentList(),
     toast,
   });

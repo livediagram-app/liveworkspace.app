@@ -12,7 +12,8 @@ import {
   type LearnerQuestion,
   type SignOffAsk,
 } from '@liveknowledge/api-schema';
-import { learnerBody, scoreOf } from '../knowledge/course-marking';
+import { learnerBody } from '../knowledge/course-marking';
+import { scoreOnSteps } from '../knowledge/course-settle';
 import {
   allCourses,
   allLearners,
@@ -48,13 +49,13 @@ export function mineOf(
   course: Course,
   steps: Step[],
   done: Set<string>,
-  marks: AnswerMark[],
+  answers: readonly { step: string; mark: AnswerMark }[],
   assigned: boolean,
   started: number | undefined,
   passed: number | undefined,
   now: number,
 ): CourseMine {
-  const score = scoreOf(marks);
+  const score = scoreOnSteps(answers, new Set(steps.map((s) => s.id)));
   return {
     assigned,
     ...(started ? { started } : {}),
@@ -91,8 +92,7 @@ export async function listCourses(route: KnowledgeRoute): Promise<Response> {
     const audienceSet = new Set(audience.ids);
     const mineRow = person ? its.find((l) => l.person === person) : undefined;
     const assigned = person !== null && audienceSet.has(person);
-    const mineMarks =
-      person && mineRow ? (await answersOf(ctx.env, course.id, person)).map((a) => a.mark) : [];
+    const mineAnswers = person && mineRow ? await answersOf(ctx.env, course.id, person) : [];
     out.push(
       summaryOf(
         course,
@@ -102,7 +102,7 @@ export async function listCourses(route: KnowledgeRoute): Promise<Response> {
           course,
           courseSteps,
           done.get(course.id) ?? new Set(),
-          mineMarks,
+          mineAnswers,
           assigned,
           mineRow?.startedAt,
           mineRow?.passedAt,
@@ -246,7 +246,7 @@ export async function courseAnswer(
     course,
     live,
     new Set(doneAt.keys()),
-    mineAnswers.map((a) => a.mark),
+    mineAnswers,
     person !== null && audience.ids.includes(person),
     mineRow?.startedAt,
     mineRow?.passedAt,

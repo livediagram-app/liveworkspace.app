@@ -35,6 +35,7 @@ import {
   setStepCheck,
   stepsOf,
 } from '../knowledge/courses-store';
+import { COURSES_PUSH_DELAY_MS, settleCourse } from '../knowledge/course-settle';
 import { json, methodNotAllowed } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
 import {
@@ -83,8 +84,7 @@ export function isCoursePath(segments: readonly string[]): boolean {
   return false;
 }
 
-/** How long after a change the courses' push to the index waits, gathering the changes after it (course-push.ts). */
-export const COURSES_PUSH_DELAY_MS = 60_000;
+export { COURSES_PUSH_DELAY_MS };
 
 export async function handleCourseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   const response = await courseRoutes(route);
@@ -195,6 +195,7 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
       // A course always keeps one page (courses.md "Making a course").
       if (all.length <= 1) return refused('last_step');
       await removeStep(ctx.env, step.id);
+      await settleCourse(ctx.env, course.id, Date.now());
       return json(await courseAnswer(route, course, true));
     }
     if (method === 'PUT') {
@@ -210,6 +211,7 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   if (method === 'PUT') return changeQuestionRoute(route, course, question);
   if (method === 'DELETE') {
     await removeQuestion(ctx.env, question.id);
+    await settleCourse(ctx.env, course.id, Date.now());
     return json({ ok: true });
   }
   return methodNotAllowed();

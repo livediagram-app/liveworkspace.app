@@ -131,10 +131,8 @@ livedocuments/packages/document/src/shape-factory.ts	liveknowledge/packages/docu
 livedocuments/packages/document/src/shape-hit.ts	liveknowledge/packages/document/src/shape-hit.ts
 livedocuments/packages/document/src/shape-variants.ts	liveknowledge/packages/document/src/shape-variants.ts
 livedocuments/packages/document/src/slide-builds.ts	liveknowledge/packages/document/src/slide-builds.ts
-livedocuments/packages/document/src/slide-deck-pages.ts	liveknowledge/packages/document/src/slide-deck-pages.ts
 livedocuments/packages/document/src/slide-deck-patch.ts	liveknowledge/packages/document/src/slide-deck-patch.ts
 livedocuments/packages/document/src/slide-deck.ts	liveknowledge/packages/document/src/slide-deck.ts
-livedocuments/packages/document/src/slide-notes-merge.ts	liveknowledge/packages/document/src/slide-notes-merge.ts
 livedocuments/packages/document/src/svg-render-body.ts	liveknowledge/packages/document/src/svg-render-body.ts
 livedocuments/packages/document/src/svg-render-describe.ts	liveknowledge/packages/document/src/svg-render-describe.ts
 livedocuments/packages/document/src/svg-render-map.ts	liveknowledge/packages/document/src/svg-render-map.ts

@@ -247,3 +247,13 @@ export async function readerKeyOf(documentId: string, subject: string): Promise<
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
+
+/** A closed account's opens (reader-insights.md "Keeping"): they stay in the totals as one anonymous reader, under a
+ *  key made of nothing of theirs. */
+export const forgetReaderStatement = (db: D1Database, idList: string): D1PreparedStatement =>
+  db
+    .prepare(
+      `UPDATE reader_views SET kind = 'anonymous', person = NULL, reader_key = ?1
+        WHERE person IN (SELECT value FROM json_each(?2))`,
+    )
+    .bind(crypto.randomUUID().replaceAll('-', ''), idList);

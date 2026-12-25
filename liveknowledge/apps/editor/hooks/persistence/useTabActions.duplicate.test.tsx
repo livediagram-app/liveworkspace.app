@@ -68,4 +68,16 @@ describe('duplicating a tab', () => {
     expect(copy.elements[0]).not.toHaveProperty('commentThread');
     expect(noted).toHaveProperty('action');
   });
+
+  // docs/specs/030-knowledgebase/knowledgebases-and-pages.md "Duplicate".
+  it("takes none of the page's owner, verification or approval", () => {
+    const src = {
+      id: 't1',
+      name: 'Refunds',
+      elements: [],
+      knowledge: { owner: 'user_a', verifiedAt: 1, verifiedBy: 'user_a' },
+    } as unknown as Tab;
+    expect(duplicate(src)).not.toHaveProperty('knowledge');
+    expect(src).toHaveProperty('knowledge');
+  });
 });

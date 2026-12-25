@@ -7,6 +7,7 @@
 // Each is one segment under the page, as every page route is (the route-parity probe walks each depth).
 // Reading is every role's. Who has read it is an Editor's and the page's owner's alone: every other answer carries
 // counts and the caller's own state, never a name or an id. None of it is an edit.
+import { COURSES_PUSH_DELAY_MS } from '../knowledge/course-settle';
 import { askStepsAgain } from '../knowledge/courses-store';
 import { isAccountId } from '@liveworkspace/auth-client';
 import {
@@ -251,6 +252,8 @@ export async function handlePageReading(
     const cleared = await askAgain(env, tab, now);
     // The courses that take this page ask again too (courses.md "Read again"): their learners read it again.
     const coursesCleared = await askStepsAgain(env, tab);
+    // Those learners are no longer Passed: the index hears it, so their Inbox row comes back.
+    if (coursesCleared > 0) env.COURSES_OWED?.(now + COURSES_PUSH_DELAY_MS);
     console.info('[reading] asked again', {
       documentId: document.id,
       tabId: tab,
