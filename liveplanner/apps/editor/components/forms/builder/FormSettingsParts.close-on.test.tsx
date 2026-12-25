@@ -28,6 +28,21 @@ describe('Close On', () => {
     expect((document.activeElement as HTMLInputElement).type).toBe('datetime-local');
   });
 
+  // date-fields.md "Typing and saving": each digit of a year reads as a whole date, 0002 first.
+  it('saves nothing until the year is whole, so typing one never closes a live form', () => {
+    const changeForm = show(new Date(2026, 11, 25, 9).getTime());
+    const box = document.querySelector<HTMLInputElement>('input[type=datetime-local]')!;
+    expect(box.value).toBe('2026-12-25T09:00');
+    for (const v of ['0002-12-25T09:00', '0020-12-25T09:00', '0202-12-25T09:00'])
+      fireEvent.change(box, { target: { value: v } });
+    expect(changeForm).not.toHaveBeenCalled();
+    expect(box.value).toBe('0202-12-25T09:00');
+    fireEvent.change(box, { target: { value: '2027-12-25T09:00' } });
+    expect(changeForm).toHaveBeenCalledOnce();
+    const patch = changeForm.mock.calls[0]![0] as (f: object) => { closesAt?: number };
+    expect(patch({}).closesAt).toBe(new Date(2027, 11, 25, 9).getTime());
+  });
+
   it('keeps the Clear in place, hidden, with no time set', () => {
     show(undefined);
     const none = document.querySelector<HTMLButtonElement>('button[aria-label="Clear Close On"]')!;

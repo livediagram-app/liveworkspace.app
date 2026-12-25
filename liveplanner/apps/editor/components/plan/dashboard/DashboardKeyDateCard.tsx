@@ -6,8 +6,8 @@
 // is one step, not four; the count follows the date as it is typed). The count moves on with the shared clock.
 import { calendarDayAfter, daysUntil, isCalendarDay } from '@liveplanner/project';
 import { keyDateCount } from '@liveplanner/plan-art';
-import { DateClear } from '@liveplanner/ui';
-import { useId } from 'react';
+import { DateClear, DateInput } from '@liveplanner/ui';
+import { useId, useState } from 'react';
 import { useRelativeNow } from '@/lib/relative-time';
 import { useDashboard } from './dashboard-context';
 import { CARD_BODY, CardHeading } from './card-parts';
@@ -33,6 +33,8 @@ export function DashboardKeyDateCard({
   const { canEdit, actions } = useDashboard();
   const [date, setDate] = useSlotDraft(keyDate.date);
   const dateId = useId();
+  // Bumped by Clear, so the box shows it with focus back in it (DateInput `clears`).
+  const [clears, setClears] = useState(0);
   const now = useRelativeNow();
   const today = now > 0 ? calendarDayAfter(new Date(now), 0) : '';
   const days = daysUntil(isCalendarDay(date) ? date : keyDate.date, today);
@@ -72,12 +74,16 @@ export function DashboardKeyDateCard({
       {canEdit ? (
         // With a Clear beside it, as iOS Safari's picker never empties a date (date-fields.md "Clearing a date").
         <div className="flex items-stretch gap-2">
-          <input
+          {/* Only a whole date reaches the draft, so leaving a part-typed one never clears it (date-fields.md
+              "Typing and saving"). */}
+          <DateInput
             id={dateId}
-            type="date"
+            unstyled
+            clearable={false}
+            clears={clears}
             aria-label="Date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
+            value={date || undefined}
+            onCommit={(day) => setDate(day ?? '')}
             onBlur={commitDate}
             onKeyDown={(e) => {
               if (e.key === 'Enter') commitDate();
@@ -88,6 +94,7 @@ export function DashboardKeyDateCard({
             label="Clear Date"
             shown={keyDate.date !== '' || date !== ''}
             onClear={() => {
+              setClears((n) => n + 1);
               setDate('');
               if (keyDate.date !== '') save({ date: '' });
             }}

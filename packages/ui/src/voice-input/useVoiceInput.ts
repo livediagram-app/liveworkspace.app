@@ -83,10 +83,11 @@ export function useVoiceInput({
   const [note, setNote] = useState<VoiceNote | null>(null);
   const [status, setStatus] = useState('');
   const recognizer = useRef<SpeechRecognitionLike | null>(null);
-  // Where the speech goes after (the field's words when listening began), and the words it last wrote: the field
-  // holding anything else means the person typed or sent, which stops it.
+  // Where the speech goes after (the field's words when listening began), and the words the field may hold by its hand:
+  // what it holds now, then each write the page has not drawn yet (results can come faster than a busy page draws).
+  // The field holding anything else means the person typed or sent, which stops it.
   const base = useRef('');
-  const wrote = useRef('');
+  const wrote = useRef<string[]>([]);
   const latest = useRef({ value, onText, max, field });
   useLayoutEffect(() => {
     latest.current = { value, onText, max, field };
@@ -121,15 +122,15 @@ export function useVoiceInput({
     r.maxAlternatives = 1;
     const now = latest.current.value;
     base.current = speechBase(now);
-    wrote.current = now;
+    wrote.current = [now];
     r.onresult = (event) => {
       const { value: shown, onText: write, max: limit } = latest.current;
-      if (shown !== wrote.current) {
+      if (!wrote.current.includes(shown)) {
         cancel();
         return;
       }
       const next = withSpeech(base.current, heardText(event), limit);
-      wrote.current = next;
+      if (wrote.current.at(-1) !== next) wrote.current.push(next);
       write(next);
     };
     r.onerror = (event) => {
@@ -175,7 +176,10 @@ export function useVoiceInput({
 
   // Typing or sending (the field no longer holds what speech wrote) stops it, and so does a busy field.
   useEffect(() => {
-    if (recognizer.current && value !== wrote.current) cancel();
+    if (!recognizer.current) return;
+    const at = wrote.current.indexOf(value);
+    if (at < 0) cancel();
+    else wrote.current = wrote.current.slice(at);
   }, [value, cancel]);
   useEffect(() => {
     if (disabled) cancel();

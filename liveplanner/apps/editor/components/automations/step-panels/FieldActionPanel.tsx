@@ -8,7 +8,7 @@
 // both leave out the fields no write changes.
 
 import { type AutomationAction, type AutomationSetValue } from '@liveplanner/items';
-import { TextInput } from '@liveplanner/ui';
+import { DateInput, TextInput } from '@liveplanner/ui';
 import { fieldChangeFields, outlineFields, type AutomationOutline } from '../automation-outline';
 import { fieldPick, OWN_ACTION_FIELDS, startText, type Choice } from '../field-pick';
 import { fieldClass } from '../field-kinds';
@@ -236,12 +236,12 @@ export function FieldActionPanel({
         ) : (
           <PanelField label="Day">
             {(id) => (
-              <TextInput
+              <DateInput
                 compact
                 id={id}
-                type="date"
-                value={'day' in value.date ? value.date.day : ''}
-                onChange={(e) => onChange({ ...action, value: { date: { day: e.target.value } } })}
+                clearLabel="Clear Day"
+                value={('day' in value.date && value.date.day) || undefined}
+                onCommit={(next) => onChange({ ...action, value: { date: { day: next ?? '' } } })}
               />
             )}
           </PanelField>

@@ -91,6 +91,45 @@ describe('a Date and Time in the card panel', () => {
   });
 });
 
+describe('typing a Date and Time (date-fields.md "Typing and saving")', () => {
+  const partial = (el: HTMLInputElement) =>
+    Object.defineProperty(el, 'validity', { configurable: true, value: { badInput: true } });
+
+  it('puts the saved moment back on Escape, which goes no further; the next one does', () => {
+    const outer = vi.fn();
+    const onSave = vi.fn();
+    render(
+      <div onKeyDown={outer}>
+        <CustomFieldEditor
+          id="f"
+          field={CALL}
+          value="2026-10-31T17:00:00Z"
+          disabled={false}
+          onSave={onSave}
+        />
+      </div>,
+    );
+    const input = box('input[type=datetime-local]')[0]!;
+    input.focus();
+    input.value = '0002-10-31T17:00';
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(input.value).toBe(localInputValue('2026-10-31T17:00:00Z'));
+    expect(outer).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(outer).toHaveBeenCalledOnce();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('drops a part-typed moment on leaving with a fresh box, which every browser empties', () => {
+    const onSave = panel(CALL, undefined);
+    const input = box('input[type=datetime-local]')[0]!;
+    partial(input);
+    fireEvent.blur(input);
+    expect(box('input[type=datetime-local]')[0]).not.toBe(input);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
 describe('Clear on a Date and Time (date-fields.md "Clearing a date")', () => {
   it('clears a set moment with its Clear, kept in place but hidden with none', () => {
     const onSave = panel(CALL, '2026-10-31T17:00:00Z');
@@ -194,6 +233,37 @@ describe('a Date Range in the card panel', () => {
       expect(document.activeElement).toBe(a);
     },
   );
+
+  // date-fields.md "Typing and saving": typing 15 passes through the 1st, a whole day that saves at once.
+  it('gives the other end back when typing an end only passed it on the way', () => {
+    const saved: (ItemFieldValue | undefined)[] = [];
+    function Saving() {
+      const [value, setValue] = useState<ItemFieldValue | undefined>(['2026-12-10', '2026-12-20']);
+      return (
+        <CustomFieldEditor
+          id="f"
+          field={TRIP}
+          value={value}
+          disabled={false}
+          onSave={(v) => {
+            saved.push(v);
+            setValue(v);
+          }}
+        />
+      );
+    }
+    render(<Saving />);
+    const [, to] = box('input[type=date]');
+    to!.focus();
+    fireEvent.change(to!, { target: { value: '2026-12-01' } });
+    fireEvent.change(to!, { target: { value: '2026-12-15' } });
+    expect(saved.at(-1)).toEqual(['2026-12-10', '2026-12-15']);
+    // Left on a day before the start, the start does move, and the next typing begins from there.
+    fireEvent.change(to!, { target: { value: '2026-12-01' } });
+    fireEvent.blur(to!);
+    fireEvent.change(to!, { target: { value: '2026-12-15' } });
+    expect(saved.at(-1)).toEqual(['2026-12-01', '2026-12-15']);
+  });
 
   it('empties From once a clear that lands later arrives, focus in it all along', () => {
     const onSave = vi.fn();
@@ -468,6 +538,22 @@ describe('the form questions', () => {
       />,
     );
     expect(document.querySelector('button')).toBeNull();
+  });
+
+  // date-fields.md "Typing and saving": each digit of a year reads as a whole date, 0002 first.
+  it.each([
+    { type: 'date' as const, value: '2026-12-24', time: '' },
+    { type: 'datetime' as const, value: fromLocalInput('2026-12-24T09:00')!, time: 'T09:00' },
+  ])('keeps a $type answer while its year is typed again', ({ type, value, time }) => {
+    const onChange = control(q(type), value);
+    const input = document.getElementById('c') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: `0002-12-24${time}` } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.value).toBe(`0002-12-24${time}`);
+    fireEvent.change(input, { target: { value: `2027-12-24${time}` } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      time ? fromLocalInput(`2027-12-24${time}`) : '2027-12-24',
+    );
   });
 
   it('sends a timed range’s ends as instants', () => {

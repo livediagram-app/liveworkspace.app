@@ -3,11 +3,17 @@
 // The answers QuestionControl draws with more than one box (docs/specs/030-forms/forms.md "Question types"): the
 // radio buttons or checkboxes of a choice with Other and its text, the dropdown, and a Date Range's From and To.
 
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { OTHER_ANSWER, OTHER_MAX, promptOf, type PublicQuestion } from '@liveplanner/forms';
-import { fromLocalInput, localInputValue } from '@liveplanner/items';
-import { ChevronDownIcon, DATE_CLEAR_ROW, DateClear, PlusIcon, Tooltip } from '@liveplanner/ui';
+import {
+  ChevronDownIcon,
+  DATE_CLEAR_ROW,
+  DateClear,
+  DateInput,
+  PlusIcon,
+  Tooltip,
+} from '@liveplanner/ui';
 
 // The one colour picker (docs/specs/004-interface-design/colour-picker.md), loaded only when Custom is opened, so a
 // form without a Colour question, or a respondent who takes a swatch, never downloads it.
@@ -15,6 +21,7 @@ const ColourPopover = dynamic(
   () => import('../colour/ColourPopover').then((m) => m.ColourPopover),
   { ssr: false },
 );
+import { DateTimeInput } from '../plan/DateTimeInput';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
 
 // Radio buttons or checkboxes, each option a row the whole width can be clicked on, with Other and its text.
@@ -212,38 +219,6 @@ export function Dropdown({
   );
 }
 
-// A date answer's box and its Clear (docs/specs/004-interface-design/date-fields.md "Clearing a date"): iOS Safari's
-// picker changes a date but never empties it. A builder's disabled preview shows no Clear.
-export function DateAnswerRow({
-  q,
-  shown,
-  disabled,
-  onClear,
-  controlId,
-  children,
-}: {
-  q: Pick<PublicQuestion, 'prompt'>;
-  shown: boolean;
-  disabled: boolean;
-  onClear: () => void;
-  controlId: string;
-  children: ReactNode;
-}) {
-  if (disabled) return <>{children}</>;
-  return (
-    <div className={`${DATE_CLEAR_ROW} [&>input]:min-w-0`}>
-      {children}
-      <DateClear
-        label={`Clear ${promptOf(q)}`}
-        shown={shown}
-        compact={false}
-        onClear={onClear}
-        returnFocus={() => document.getElementById(controlId)?.focus()}
-      />
-    </div>
-  );
-}
-
 // A Date Range question's From and To: two date boxes, or two date-and-time boxes when it includes times. Sends the
 // two ends as a list, or nothing when both are empty; checking the answer says when one is missing or out of order.
 export function RangeAnswer({
@@ -274,27 +249,35 @@ export function RangeAnswer({
   };
   const timed = q.withTime === true;
   const field = `${FIELD} ${invalid ? FIELD_BAD : FIELD_OK} tabular-nums`;
-  const set = (i: number, raw: string) => {
-    const v = timed ? (fromLocalInput(raw) ?? '') : raw;
+  // Bumped by the range's Clear, for both boxes (DateInput `clears`).
+  const [clears, setClears] = useState(0);
+  const set = (i: number, v: string) => {
     const next = i === 0 ? [v, end(1)] : [end(0), v];
     onChange(next[0] === '' && next[1] === '' ? [] : next);
   };
   const box = (i: number, word: string) => {
     const id = i === 0 ? controlId : `${controlId}-to`;
-    const input = (
-      <input
-        id={id}
-        type={timed ? 'datetime-local' : 'date'}
-        step={timed ? 60 : undefined}
-        disabled={disabled}
-        onBlur={onBlur}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        aria-required={q.required || undefined}
-        className={`${field} min-w-0`}
-        value={timed ? localInputValue(end(i)) : end(i)}
-        onChange={(e) => set(i, e.target.value)}
-      />
+    const own = {
+      onBlur,
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': describedBy,
+      'aria-required': q.required || undefined,
+      className: `${field} min-w-0`,
+    };
+    const shared = {
+      id,
+      disabled,
+      unstyled: true,
+      // One Clear for the range, after To (date-fields.md "Clearing a date").
+      clearable: false,
+      clears,
+      value: end(i) || undefined,
+      onCommit: (v: string | undefined) => set(i, v ?? ''),
+    };
+    const input = timed ? (
+      <DateTimeInput {...shared} inputProps={own} />
+    ) : (
+      <DateInput {...own} {...shared} />
     );
     return (
       // Its word labels the box alone, so To's Clear is never read as part of its name.
@@ -305,19 +288,22 @@ export function RangeAnswer({
         >
           {word}
         </label>
-        {i === 0 ? (
+        {i === 0 || disabled ? (
           input
         ) : (
-          // One Clear for the range, after To (date-fields.md "Clearing a date").
-          <DateAnswerRow
-            q={q}
-            shown={end(0) !== '' || end(1) !== ''}
-            disabled={disabled}
-            onClear={() => onChange([])}
-            controlId={controlId}
-          >
+          <div className={DATE_CLEAR_ROW}>
             {input}
-          </DateAnswerRow>
+            <DateClear
+              label={`Clear ${promptOf(q)}`}
+              shown={end(0) !== '' || end(1) !== ''}
+              compact={false}
+              onClear={() => {
+                setClears((n) => n + 1);
+                onChange([]);
+              }}
+              returnFocus={() => document.getElementById(controlId)?.focus()}
+            />
+          </div>
         )}
       </div>
     );

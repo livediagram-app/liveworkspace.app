@@ -11,6 +11,7 @@ const ALLOWED = new Map([
   // Its Enter and Escape are the list's (a listbox, focused), never a text field's.
   ['plan/PersonPicker.tsx', 'listbox keys only'],
   // Its only field is a date input, which no input method composes into.
+  ['plan/DateTimeInput.tsx', 'date and time input only'],
   ['plan/dashboard/DashboardKeyDateCard.tsx', 'date input only'],
 ]);
 

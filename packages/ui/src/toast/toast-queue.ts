@@ -123,7 +123,13 @@ function applyLimit(list: ToastEntry[]): ToastEntry[] {
   }
 }
 
-/** Add a plain toast or an offer; the same tone and message already up is not shown twice. */
+// A passing toast with an action of its own (Undo): one with the same words undoes something else, so neither stands
+// for the other.
+const ownAction = (t: Pick<ToastEntry, 'tone' | 'actions' | 'sticky'>): boolean =>
+  !t.sticky && (t.tone === 'info' || t.tone === 'success') && (t.actions?.length ?? 0) > 0;
+
+/** Add a plain toast or an offer; the same tone and message already up is not shown twice, unless this one carries an
+ *  action of its own. */
 export function pushToast(
   list: ToastEntry[],
   input: {
@@ -138,7 +144,10 @@ export function pushToast(
   id: number,
 ): ToastEntry[] {
   if (!input.message) return list;
-  if (list.some((t) => !t.leaving && t.message === input.message && t.tone === input.tone)) {
+  if (
+    !ownAction(input) &&
+    list.some((t) => !t.leaving && t.message === input.message && t.tone === input.tone)
+  ) {
     return list;
   }
   return appendToast(list, { id, ...input });
