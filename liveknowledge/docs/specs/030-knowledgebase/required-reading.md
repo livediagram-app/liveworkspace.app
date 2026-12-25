@@ -98,7 +98,8 @@ Status: **built, not yet verified on a deployed Worker** ([blueprint](blueprints
 
 At most 200 Required Reading pages a knowledgebase (`reading_pages_full`, 409); at most 200 chosen people a page
 (`too_many_people`, 400); at most 30 confirmations or changes a minute a person (`reading_too_fast`, 429); a page's
-lists name at most 500 people.
+lists name at most 500 people. A page in the Trash is listed nowhere, so it does not count towards the 200; one restored
+past them stays Required Reading, and no other page can be asked for until there is room.
 
 ## Telemetry
 
