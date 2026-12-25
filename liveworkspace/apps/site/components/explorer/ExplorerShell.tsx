@@ -75,6 +75,7 @@ import {
   defaultFolderOptionsFor,
   lensTemplatesFor,
   newItemHref,
+  offlineHref,
   platformHelpHref,
   startHref,
   rememberApp,
@@ -258,13 +259,20 @@ export function ExplorerShell() {
   useEffect(() => preloadExplorerView(view), [view]);
   const onNavigate = useCallback(
     (next: ExplorerView, href: string, options?: NavigateOptions) => {
+      // Offline's view is the app's own address's alone (one-explorer.md "Offline comes along"): from here, its
+      // Space, a folder or an item's place leave for it there.
+      const offline = !host && next.kind === 'offline' ? offlineHref(app) : null;
+      if (offline) {
+        window.location.assign(`${offline}${new URL(href, window.location.origin).search}`);
+        return;
+      }
       const to = keepFrom(href, kept);
       if (options?.replace) router.replace(to, { scroll: false });
       // A move between one space's tabs keeps the page where it is: Next would scroll it to the top (Work Tracker 1719).
       else if (sameSpacePage(view, next)) router.push(to, { scroll: false });
       else router.push(to);
     },
-    [router, kept, view],
+    [router, kept, view, host, app],
   );
   // New makes the chosen app's kind, where the page offers every app's (newApps), else this app's.
   const onCreate = useCallback(
@@ -366,7 +374,7 @@ export function ExplorerShell() {
     [host, viewerId, signedIn],
   );
   // Offline: the app's own list on its address; nothing on liveworkspace.app, which can't read it.
-  const { thisBrowser, itemMenu } = useExplorerThisBrowser(host, signedIn);
+  const { thisBrowser, itemMenu } = useExplorerThisBrowser(host, signedIn, app);
 
   // An editor's door from an open item: the place that holds it, then the item marked there (useItemArrival).
   const viewer = useMemo(
@@ -387,7 +395,8 @@ export function ExplorerShell() {
     item: stay?.item ?? null,
     viewer,
     client,
-    local: thisBrowser?.items ?? NO_LOCAL,
+    // A carried copy's item already left for the app's Offline view on landing (explorer-landing.ts).
+    local: thisBrowser && !thisBrowser.elsewhere ? thisBrowser.items : NO_LOCAL,
     view,
     replace: replaceTo,
   });
