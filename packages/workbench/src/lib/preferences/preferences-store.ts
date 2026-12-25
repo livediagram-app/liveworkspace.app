@@ -127,6 +127,8 @@ export function createPreferencesStore<P extends object>(
   let timer: ReturnType<typeof setTimeout> | null = null;
   // Bumped by the test seam, so a drain begun before a reset stops rather than taking the next save.
   let generation = 0;
+  // How many saves the server has confirmed: a load read across one is older than it (below).
+  let confirmed = 0;
 
   function agree(ownerId: string, prefs: PreferencesBlob): void {
     server = { ownerId, prefs };
@@ -163,6 +165,7 @@ export function createPreferencesStore<P extends object>(
         } else if (result === 'failed') {
           console.warn('[preferences] save-not-confirmed, device copy kept');
         } else {
+          confirmed += 1;
           agree(job.ownerId, config.upgrade({ ...job.prefs }) as PreferencesBlob);
           if (!waiting) removeLocalStorageSafe(config.unsyncedKey);
         }
@@ -229,7 +232,13 @@ export function createPreferencesStore<P extends object>(
   const loads = new Map<string, Promise<P | null>>();
 
   async function load(ownerId: string): Promise<P | null> {
-    const remote = await config.get(ownerId);
+    // A save confirmed while the read was out is newer than its answer, which would put the old choice back: read again.
+    let remote: PreferencesRead;
+    let since: number;
+    do {
+      since = confirmed;
+      remote = await config.get(ownerId);
+    } while (since !== confirmed);
     if (remote === 'local') {
       debugLog('[preferences] kept in this browser only');
       keepLocally(ownerId);

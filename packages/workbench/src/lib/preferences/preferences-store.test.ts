@@ -293,6 +293,21 @@ describe('loading', () => {
     expect(get).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a change saved while the read was out', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ a: 1 }));
+    localStorage.setItem(SERVER, JSON.stringify({ ownerId: 'user_1', prefs: { a: 1 } }));
+    let land!: (r: PreferencesRead) => void;
+    get.mockImplementationOnce(() => new Promise((r) => (land = r)));
+    get.mockResolvedValue({ a: 2 });
+    const loading = store.fetch('user_1');
+    store.write({ a: 2 }, 'user_1');
+    await flushAsync();
+    expect(localStorage.getItem(UNSYNCED)).toBeNull();
+    land({ a: 1 });
+    expect(await loading).toEqual({ a: 2 });
+    expect(cache()).toEqual({ a: 2 });
+  });
+
   it('a second caller after a failed first answers null too', async () => {
     let answer: (r: PreferencesRead) => void = () => {};
     get.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));

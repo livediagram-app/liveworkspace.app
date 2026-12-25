@@ -36,7 +36,8 @@ copy, so it merges and saves as any other key does.
 ## Loading
 
 Once per page load and owner: the Explorer and then the editor it opens both ask, and the second waits for the first's
-answer and then reads the browser's copy. A failed read is asked again the next time; an answer stands for the page.
+answer and then reads the browser's copy. A failed read is asked again the next time, and one whose answer a confirmed save overtook is asked again at once (the
+answer is older than the save, and would put the old choice back); an answer stands for the page.
 
 The answer is merged with the browser's copy key by key, against the last copy agreed:
 
