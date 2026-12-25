@@ -691,7 +691,8 @@ Built in `apps/api/src/knowledge/` and `apps/api/src/routes/knowledge-*.ts` ([ap
   `KNOWLEDGE_SCHEMA`, then three tables of the room's. `knowledge_dirty (tab, queued, tries)`: the pages whose index
   is behind their tab. `knowledge_pages (tab, index_hash, trust_hash, chars, verified_print)`: what the index was
   last built from, the page's size, and the writing's print at Verify. `knowledge_work (kind, key, due_at,
-payload)`: what the alarm owes.
+payload)`: what the alarm owes. A piece under way is put off ten minutes while it runs (`startWork`), so one asked
+  for again meanwhile stays owed (`endWork`), and one cut short is picked up again.
 - **How a write reaches the index.** Three triggers on `tabs` (insert, update of `data` or `name`, delete) mark the
   page in `knowledge_dirty`, so every writer is covered (the save, a seed, an import, a rename, a room op's swap, a
   revert, a delete) and a compare-and-swap that lost marks nothing. The room's database hooks

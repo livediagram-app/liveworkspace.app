@@ -36,17 +36,52 @@ export function dueWork(sql: ItemSql, now: number, limit: number): Work[] {
     .toArray() as Work[];
 }
 
-export function doneWork(sql: ItemSql, kind: WorkKind, key: string): void {
-  sql.exec('DELETE FROM knowledge_work WHERE kind = ? AND key = ?', kind, key);
+// How long a piece of work under way is put off, so one cut short (the room evicted mid-run) is picked up again.
+const WORK_LEASE_MS = 10 * 60_000;
+
+/** Start a piece of work: put off while it runs, and answers the time it was put off to. Work asked for again while
+ *  it runs (a course passed as the last push was in flight) moves that time earlier (`oweWork`), which is how
+ *  `endWork` knows to keep it. */
+export function startWork(sql: ItemSql, work: Pick<Work, 'kind' | 'key'>, now: number): number {
+  const lease = now + WORK_LEASE_MS;
+  sql.exec(
+    'UPDATE knowledge_work SET due_at = ? WHERE kind = ? AND key = ?',
+    lease,
+    work.kind,
+    work.key,
+  );
+  return lease;
+}
+
+/** End it: done with, or due again at `again`; asked for again while it ran, it stays owed as asked, or at `again`
+ *  when that is sooner. */
+export function endWork(
+  sql: ItemSql,
+  work: Pick<Work, 'kind' | 'key'>,
+  lease: number,
+  again: number | null,
+): void {
+  if (again === null)
+    sql.exec(
+      'DELETE FROM knowledge_work WHERE kind = ? AND key = ? AND due_at = ?',
+      work.kind,
+      work.key,
+      lease,
+    );
+  else
+    sql.exec(
+      `UPDATE knowledge_work SET due_at = CASE WHEN due_at = ? THEN ? ELSE MIN(due_at, ?) END
+        WHERE kind = ? AND key = ?`,
+      lease,
+      again,
+      again,
+      work.kind,
+      work.key,
+    );
 }
 
 /** When the next piece of work is due; null for none, or for a room with no knowledge tables yet. */
 export function knowledgeWorkDueAt(sql: ItemSql): number | null {
   const row = sql.exec('SELECT MIN(due_at) AS at FROM knowledge_work').toArray()[0];
   return typeof row?.at === 'number' ? row.at : null;
-}
-
-/** Put a piece of work off until `dueAt`. */
-export function deferWork(sql: ItemSql, kind: WorkKind, key: string, dueAt: number): void {
-  sql.exec('UPDATE knowledge_work SET due_at = ? WHERE kind = ? AND key = ?', dueAt, kind, key);
 }

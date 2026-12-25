@@ -4,7 +4,7 @@ import type { ItemSql } from '@liveworkspace/index-app';
 import type { DocumentEnv } from '../types';
 import { pushCourses } from './course-push';
 import { runConflictCheck } from './conflict-check';
-import { deferWork, doneWork, dueWork, knowledgeWorkDueAt } from './knowledge-work';
+import { dueWork, endWork, knowledgeWorkDueAt, startWork } from './knowledge-work';
 import { runKnowledgeEmail } from './knowledge-emails';
 import { runWatchWork } from './watch-work';
 import { runSourceWork } from './source-work';
@@ -21,6 +21,7 @@ export async function runKnowledgeWork(
 ): Promise<number | null> {
   for (const work of dueWork(sql, now, WORK_PER_TURN)) {
     let again: number | null = null;
+    const lease = startWork(sql, work, now);
     try {
       again =
         work.kind === 'conflict'
@@ -39,8 +40,7 @@ export async function runKnowledgeWork(
         error: String(error),
       });
     }
-    if (again === null) doneWork(sql, work.kind, work.key);
-    else deferWork(sql, work.kind, work.key, again);
+    endWork(sql, work, lease, again);
   }
   return knowledgeWorkDueAt(sql);
 }
