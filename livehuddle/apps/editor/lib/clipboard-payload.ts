@@ -68,13 +68,28 @@ type ClipboardEnvelope = {
 // Exported for the in-app buffer, which a paste falls back to when the OS
 // clipboard write is refused, so both routes carry the same thing.
 export function stripIdentity(el: Element): Element {
+  return withoutOriginalOnly(el, ORIGINAL_ONLY_FIELDS);
+}
+
+// What a machine's table and a Whiteboard's drawing are to a duplicated TAB: part of the board, kept as everything
+// else on it is (docs/specs/009-elements/social-pieces.md "Copies", whiteboard.md "Copies").
+const TAB_ONLY_FIELDS = ORIGINAL_ONLY_FIELDS.filter(
+  (field) => field !== 'arcadeScores' && field !== 'whiteboardMarks',
+);
+
+/** An element as Duplicate Tab carries it: what belongs to the original left behind, the board's content kept. */
+export function stripIdentityForTab(el: Element): Element {
+  return withoutOriginalOnly(el, TAB_ONLY_FIELDS);
+}
+
+function withoutOriginalOnly(el: Element, fields: readonly string[]): Element {
   // Most elements hold none of them: a plain copy, since deleting keys slows every later read of the object (a
   // 10,000-element tab's Duplicate goes through here).
-  if (!ORIGINAL_ONLY_FIELDS.some((field) => field in el)) return { ...el };
+  if (!fields.some((field) => field in el)) return { ...el };
   const out: Record<string, unknown> = { ...el };
   // The same list a Duplicate drops (freshCopyFields), so the two routes to a copy agree: a link and a note too
   // (droppedAttachments), which livehuddle no longer offers.
-  for (const field of ORIGINAL_ONLY_FIELDS) delete out[field];
+  for (const field of fields) delete out[field];
   for (const field of droppedAttachments(el)) delete out[field];
   return out as Element;
 }
