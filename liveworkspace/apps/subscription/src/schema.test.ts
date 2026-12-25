@@ -1,6 +1,7 @@
 // The database as the migrations leave it (blueprints/README.md "Tables"): every table the Worker reads, and an
 // index under every statement on a hot path or in the sweep, so none of them walks a whole table.
 import { describe, expect, it } from 'vitest';
+import { COUNT_HELD, PAGE_HELD } from './gone-owners';
 import { ENDS_RUN_OUT, ENDS_UNRENEWED } from './sweep';
 import { ownRequests, requestsOfTeams } from './team-requests';
 import { testDb } from './test-sqlite-d1';
@@ -70,6 +71,8 @@ describe('the schema', () => {
     ['an entitlement', 'SELECT * FROM subscriptions WHERE owner = ?', ['p:a']],
     ['the sweep of renewals that never came', ENDS_UNRENEWED, [1, 1, 1]],
     ['the sweep of cancelled and past due ones run out', ENDS_RUN_OUT, [1, 1, 1]],
+    ['the count of owners to ask about', COUNT_HELD, []],
+    ['a page of owners to ask about', PAGE_HELD, [500, 0]],
     ['old requests for Pro for Teams', 'DELETE FROM team_requests WHERE created_at <= ?', [1]],
     ["several teams' requests", requestsOfTeams('?, ?'), ['t:a', 't:b', 1, 5]],
     ["a member's own requests today", ownRequests('?, ?'), ['t:a', 't:b', 'acc', '2026-11-21']],

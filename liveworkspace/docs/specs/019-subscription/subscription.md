@@ -514,6 +514,33 @@ notice can be met in a minute. It is off unless set: `.dev.vars.example` carries
 shows Free's real figures (owner, 2026-11-22). Staging and production ignore it. The comparison still shows the real figures; the
 meters and notices show what the server enforced.
 
+## When the owner is deleted
+
+When an account is closed, or a team or an organisation is deleted, what it paid for is **cancelled at once** (owner,
+2026-12-25): not at the period's end, and deleting is never held up by it, or refused because of it. However it went:
+Delete Account (with the teams that close with it), Delete Team, the last member leaving, Delete Organisation, or an
+organisation's last team leaving it.
+
+- **At Stripe** the subscription is deleted, with Stripe's defaults: no last invoice and no proration. Nothing is
+  refunded by itself; a refund is made by hand in Stripe's dashboard. One in grace (`past_due`) or already set to end
+  (`cancelling`) is cancelled too. One already cancelled, or that Stripe no longer has, is done. The row is then
+  written from what Stripe holds, as every change is, so it reads `ended`.
+- **A covered team's row** only mirrors its organisation's: it ends here and Stripe is not asked. An organisation's
+  own going ends its teams' rows with it.
+- **Asked, never assumed.** The hourly sweep asks accounts about the owner of every subscription not ended
+  (`POST /api/account/internal/owners/gone`), and cancels only on the word `gone`. No answer, an error, an answer that
+  makes no sense, or `unknown` cancels nothing, and the owner is asked about again next time.
+- **A closed account leaves nothing behind to say so**, so accounts says `gone` of an account whose id is an account's
+  and that it no longer has. In case its database is ever the wrong one, or half restored, more than 5 accounts gone at
+  once, when they are half or more of the accounts asked about, is not believed: none of them is cancelled and an error
+  is logged. Teams and organisations keep the date they were deleted, so theirs go ahead.
+- **At once.** Accounts nudges this service right after a deletion (`POST /api/subscription/owners-gone`), so the
+  cancel doesn't wait for the hour. The nudge only names owners and is never believed: this service asks accounts about
+  each first, so a forged one does nothing. One that is lost costs nothing but the wait for the sweep.
+- **Stripe failing** leaves the row as it was and is tried again by the next sweep, until it is done.
+- **A checkout paid after its owner went** is cancelled the same way, by the next sweep (an organisation's at once,
+  when Stripe reports it).
+
 ## Organisations
 
 An [organisation](../003-accounts/organisations.md) pays for Pro for Teams once, for the teams it chooses (owner,
@@ -548,7 +575,8 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
   organisation covers it, and counts its people, only from then on.
 - **Coverage taken away** (its switch off, Chosen teams after All teams, the team moved to another organisation or
   deleted): the team's organisation row ends at once and it is Free, unless it subscribes itself.
-- **The organisation's subscription ending** ends every row it holds for its teams.
+- **The organisation's subscription ending** ends every row it holds for its teams, and the organisation being deleted
+  ends its subscription ([When the owner is deleted](#when-the-owner-is-deleted)).
 - **Kept in step.** The organisation's teams and seats are read again, and its team rows and its Stripe quantity
   written, after every checkout, coverage change and provider report, and by the hourly sweep (the organisations
   read longest ago, a few a run), so a new team under All teams, a team moved in and a member joining reach billing

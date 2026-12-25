@@ -41,9 +41,9 @@ import { teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
 import { isLive, type SubscriptionRow } from './subscriptions/state';
-import { dismissEnded, readSubscription } from './subscriptions/store';
+import { dismissEnded, ORGANISATION_PROVIDER, readSubscription } from './subscriptions/store';
 import { organisationCoverage, organisationMerge, organisationView } from './organisation-routes';
-import { ORGANISATION_PROVIDER, organisationNow, readCoverage } from './organisations';
+import { organisationNow, readCoverage } from './organisations';
 
 function prices(request: Request, env: Env, url: URL): Response {
   const body: PricesResponse = { prices: priceList(currencyOf(request, env, url)) };

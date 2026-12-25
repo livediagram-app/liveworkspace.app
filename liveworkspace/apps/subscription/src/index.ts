@@ -13,14 +13,16 @@ import { handleBrowser } from './browser-routes';
 import { API_PATH } from './config';
 import { readDevLimits } from './dev-limits';
 import { subscriptionEnabled, type Env } from './env';
+import { handleOwnersGone, OWNERS_GONE_PATH } from './gone-owners';
 import { json, notFound, preflight, withCors } from './http';
 import { handleInternal } from './internal-routes';
 import { sweepSubscriptions } from './sweep';
 
-// Internal routes and Stripe's webhook are server to server: no browser is ever let in, so no CORS.
+// Internal routes, accounts' poke and Stripe's webhook are server to server: no browser is ever let in, so no CORS.
 const isInternal = (pathname: string): boolean =>
   under(pathname, API_PATH) &&
   (under(pathname.slice(API_PATH.length), '/internal') ||
+    pathname.slice(API_PATH.length) === OWNERS_GONE_PATH ||
     pathname.slice(API_PATH.length) === '/stripe/webhook');
 
 // The route words a failure is logged under (`POST /internal/spend`, `GET /mock/checkout`), never an id.
@@ -38,6 +40,7 @@ const ROUTE_WORDS = new Set([
   'mock',
   'stripe',
   'webhook',
+  'owners-gone',
 ]);
 
 function routeLabel(request: Request): string {
@@ -48,7 +51,7 @@ function routeLabel(request: Request): string {
   return `${request.method} /${words.join('/')}`;
 }
 
-async function serve(request: Request, env: Env): Promise<Response> {
+async function serve(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   if (!under(url.pathname, API_PATH)) return new Response('Not found', { status: 404 });
   // Switched off, there is no subscription service to answer for: not even a preflight.
@@ -58,6 +61,9 @@ async function serve(request: Request, env: Env): Promise<Response> {
   if (under(path, '/internal')) return handleInternal(request, env, path.slice('/internal'.length));
   // Stripe's, server to server: no CORS.
   if (path === '/stripe/webhook') return handleStripeWebhook(request, env);
+  // Accounts', right after a deletion: answered at once, the work after it.
+  if (path === OWNERS_GONE_PATH)
+    return handleOwnersGone(request, env, ctx && ((work) => ctx.waitUntil(work)));
   if (request.method === 'OPTIONS') return preflight(request, env);
   if (under(path, '/mock')) {
     return withCors(request, env, await handleMock(request, env, path.slice('/mock'.length)));
@@ -68,9 +74,9 @@ async function serve(request: Request, env: Env): Promise<Response> {
 const worker = {
   // One guard for the whole request (liveworkspace/docs/specs/002-architecture/architecture.md "When a request
   // fails"), its answer with the CORS a browser route's answer has.
-  fetch(request: Request, env: Env): Promise<Response> {
+  fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     return guardRequest(
-      () => serve(request, env),
+      () => serve(request, env, ctx),
       () => ({
         route: routeLabel(request),
         json: (body, init) => {
