@@ -12,6 +12,7 @@
 // file for liveworkspace's Drive mirror, which calls it and the import door with DRIVE_KEY
 // (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", routes/internal-file.ts), and its comment threads
 // for liveworkspace's data export, which calls with DATA_EXPORT_KEY (liveworkspace/docs/specs/003-accounts/data-export.md).
+import { mediaReadError } from '@liveworkspace/media/unavailable';
 import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   askIndexCommunityStates,
@@ -116,8 +117,7 @@ export function handleInternalItems(
             await mediaOwner(guestId),
             await mediaOwner(userId),
           );
-          if (!merged.ok)
-            throw new Error(`media: merging the guest's images answered ${merged.status}`);
+          if (!merged.ok) throw mediaReadError("merging the guest's images", merged.status);
         }
         await communityService.mergeCopier(env, guestId, userId);
       },

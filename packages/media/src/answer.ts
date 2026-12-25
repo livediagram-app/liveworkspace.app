@@ -11,6 +11,8 @@ export type MediaAnswer<T> =
   | { ok: false; status: number; body: { error: string } & Record<string, unknown> };
 
 export const MEDIA_UNREADABLE = 'media_unreadable';
+// No answer came at all (./client.ts): a 503, the service failing.
+export const MEDIA_UNREACHED = 'media_unreached';
 
 // How much of an unreadable answer the log keeps: enough to tell an HTML error page's title from an empty body.
 export const MEDIA_UNREADABLE_SAMPLE_CHARS = 200;

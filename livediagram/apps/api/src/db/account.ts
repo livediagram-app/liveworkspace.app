@@ -3,6 +3,7 @@
 // canvas's Durable Object drop its content; it moves a guest's to the account when accounts merge them.
 
 import { forgetCommunityCopier, mergeCommunityCopier } from '../community-service';
+import { mediaReadError } from '@liveworkspace/media/unavailable';
 import { mediaClient, mediaOwner } from '../media';
 import { personStore } from '../person-client';
 import type { Env } from '../types';
@@ -23,8 +24,7 @@ export async function deleteAccount(env: Env, ownerId: string): Promise<{ images
   let images = 0;
   if (media) {
     const forgotten = await media.forgetOwner(await mediaOwner(ownerId));
-    if (!forgotten.ok)
-      throw new Error(`media: deleting the owner's images answered ${forgotten.status}`);
+    if (!forgotten.ok) throw mediaReadError("deleting the owner's images", forgotten.status);
     images = forgotten.value.deleted;
   }
   await personStore(env, ownerId).purge();
@@ -44,7 +44,7 @@ export async function mergeGuest(env: Env, guestId: string, userId: string): Pro
   const media = mediaClient(env);
   if (media) {
     const merged = await media.mergeOwner(await mediaOwner(guestId), await mediaOwner(userId));
-    if (!merged.ok) throw new Error(`media: merging the guest's images answered ${merged.status}`);
+    if (!merged.ok) throw mediaReadError("merging the guest's images", merged.status);
   }
   await migrateShapeLibraries(env, guestId, userId);
   await mergeCommunityCopier(env, guestId, userId);

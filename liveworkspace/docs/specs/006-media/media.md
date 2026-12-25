@@ -160,7 +160,10 @@ not its own, `401` for the app's key) or cannot be reached at all (both the bind
 throw `MediaUnavailableError` (`@liveworkspace/media/unavailable`) with the status, or null for unreached. Every app's
 request guard answers it `503 images_unavailable` with `Retry-After: 5`, never a crash
 ([architecture.md](../002-architecture/architecture.md#when-a-request-fails)), as the routes answer the service
-failing an upload. Any other answer (a `400` or `403` to a well-formed read) is a bug in the app and still throws a
+failing an upload. Every other call an app makes for a person (the gallery's list, an upload, a delete, the usage, the
+Library, a walkthrough) answers its result, so the service out of reach reads there as `503 { error:
+"media_unreached" }`, a failure of its own like its 5xx, and each app answers its own `503`. The calls that must be
+tried again (`syncRefs`, `mergeOwner`, `forgetOwner`, a purge) throw `MediaUnavailableError`. Any other answer (a `400` or `403` to a well-formed read) is a bug in the app and still throws a
 plain error, counted as a crash. Liveplanner's picture read once counted every such failure as a crash with no
 caller's report beside it: 16 `Internal.Get.Images` on 20 December 2026 (Work Tracker 2010).
 

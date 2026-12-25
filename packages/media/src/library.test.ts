@@ -259,6 +259,22 @@ describe('an app’s door', () => {
     expect((await door({ library: null })).status).toBe(503);
   });
 
+  it("hides a failure of the service's own, and passes on a refusal", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const [status, error] of [
+      [401, 'unauthorized'],
+      [502, 'media_unreadable'],
+      [503, 'media_unreached'],
+    ] as const) {
+      const list = async () => ({ ok: false, status, body: { error, sample: '<html>' } });
+      const res = await door({ library: { ...service(), list } as never });
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'library_unavailable' });
+    }
+    const list = async () => ({ ok: false, status: 409, body: { error: 'library_full' } });
+    expect((await door({ library: { ...service(), list } as never })).status).toBe(409);
+  });
+
   it('saves only elements this app keeps, with its drawing', async () => {
     const lib = service();
     const res = await door({ method: 'POST', library: lib as never, readBody: async () => SAVE });

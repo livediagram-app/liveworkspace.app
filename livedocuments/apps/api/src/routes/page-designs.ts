@@ -30,7 +30,14 @@ export async function handlePageDesigns(ctx: RouteContext): Promise<Response> {
   );
   const actor = libraryActorOf(await mediaOwner(owner), teams);
   const listed = await library.list(actor, [SAVED_DESIGN_KIND]);
-  if (!listed.ok) return json(listed.body, { status: listed.status });
+  if (!listed.ok) {
+    // This api's own key refused, or the service failing: neither is the caller's (their 401 would read as signed out).
+    if (listed.status === 401 || listed.status >= 500) {
+      console.error('[page-designs] media service answered', { status: listed.status });
+      return json({ error: 'library_unavailable' }, { status: 503 });
+    }
+    return json(listed.body, { status: listed.status });
+  }
   const teamName = new Map(listed.value.teams.map((t) => [t.id, t.name]));
   const designs: SavedPageDesign[] = [];
   for (const item of listed.value.items) {

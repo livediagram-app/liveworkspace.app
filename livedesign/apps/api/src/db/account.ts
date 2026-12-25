@@ -3,6 +3,7 @@
 // the index purges them when the account closes, and has each design's Durable Object drop its content.
 
 import { communityService } from '../community-service';
+import { mediaReadError } from '@liveworkspace/media/unavailable';
 import { mediaClient, mediaOwner } from '../media';
 import type { Env } from '../types';
 
@@ -19,8 +20,7 @@ export async function deleteAccount(env: Env, ownerId: string): Promise<{ images
   let images = 0;
   if (media) {
     const forgotten = await media.forgetOwner(await mediaOwner(ownerId));
-    if (!forgotten.ok)
-      throw new Error(`media: deleting the owner's images answered ${forgotten.status}`);
+    if (!forgotten.ok) throw mediaReadError("deleting the owner's images", forgotten.status);
     images = forgotten.value.deleted;
   }
   await communityService.forgetCopier(env, ownerId);

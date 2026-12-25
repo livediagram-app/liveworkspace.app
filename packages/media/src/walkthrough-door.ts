@@ -32,7 +32,8 @@ import {
   type WalkthroughLibraryEntry,
   type WalkthroughSummary,
 } from './walkthrough';
-import type { WalkthroughCalls, WalkthroughResult } from './walkthrough-client';
+import type { WalkthroughCalls, WalkthroughMedia, WalkthroughResult } from './walkthrough-client';
+import { isMediaUnavailable } from './unavailable';
 
 /** The caller's hold on the item, as the app's grant says it. */
 export type WalkthroughAccess = {
@@ -102,6 +103,17 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
       return json({ error: UNAVAILABLE }, { status: 503 });
     }
     return json(result.body, { status: result.status });
+  };
+
+  // Media or a poster read as bytes: a failure of the service's own is thrown (./unavailable.ts), said as passOn says it.
+  const bytesOf = async (read: Promise<WalkthroughMedia | null>) => {
+    try {
+      return await read;
+    } catch (err) {
+      if (!isMediaUnavailable(err)) throw err;
+      console.error('[walkthroughs] media service answered', { status: err.status });
+      return 'unavailable' as const;
+    }
   };
 
   const id = path[0];
@@ -229,7 +241,8 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
   }
 
   if (route === 'media') {
-    const media = await calls.media(id!, itemId);
+    const media = await bytesOf(calls.media(id!, itemId));
+    if (media === 'unavailable') return json({ error: UNAVAILABLE }, { status: 503 });
     if (!media?.body) return refuse('not_found', 404);
     const headers = new Headers(input.corsHeaders);
     headers.set('Content-Type', media.contentType);
@@ -260,7 +273,8 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
   }
 
   if (route === 'poster') {
-    const poster = await calls.poster(id!, itemId);
+    const poster = await bytesOf(calls.poster(id!, itemId));
+    if (poster === 'unavailable') return json({ error: UNAVAILABLE }, { status: 503 });
     if (!poster?.body) return refuse('not_found', 404);
     const headers = new Headers(input.corsHeaders);
     headers.set('Content-Type', WALKTHROUGH_POSTER_TYPE);
