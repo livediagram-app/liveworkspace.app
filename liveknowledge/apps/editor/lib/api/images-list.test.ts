@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiListImages, apiListPickerImages } from './images';
+import { setApiErrorReporter } from './error-report';
+import { apiFetchImageBlob, apiListImages, apiListPickerImages } from './images';
 
 // The gallery lists (liveworkspace/docs/specs/006-media/media.md "In the editors"): asked with the caller's Bearer, and
 // never asked by a link visitor with no identity (an Embed in a frame), whom the api would answer 400 auth_required.
@@ -35,5 +36,28 @@ describe('the gallery lists', () => {
     expect(await apiListImages('visitor-1')).toEqual([]);
     expect(await apiListPickerImages('visitor-1', 'item-1')).toEqual({ images: [] });
     expect(urls).toEqual([]);
+  });
+});
+
+// docs/specs/017-telemetry/telemetry.md 'Error': the read checks its own response, so it reports a failure itself.
+describe('a picture read', () => {
+  it('reports a 5xx as Http<status>.LoadImage.<Code>, a 404 not at all', async () => {
+    const reported: string[] = [];
+    setApiErrorReporter((type) => void reported.push(type));
+    const answers = [
+      Response.json({ error: 'not_found' }, { status: 404 }),
+      Response.json({ error: 'images_unavailable' }, { status: 503 }),
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => answers.shift()),
+    );
+    try {
+      expect(await apiFetchImageBlob('guest_1', 'gone')).toBeNull();
+      expect(await apiFetchImageBlob('guest_1', 'down')).toBeNull();
+      expect(reported).toEqual(['Http503.LoadImage.ImagesUnavailable']);
+    } finally {
+      setApiErrorReporter(null);
+    }
   });
 });
