@@ -158,7 +158,8 @@ a per-person layout switch in the board's header are not built.
   between rows; let go in another section and the card moves there.
 - **By column**: a drop in another section moves the card to that column, in place. **By a field**: a drop in another
   section sets that field to the section's value (a person, a priority, an option; **No <Field>** clears it) and never
-  changes the card's column; within its own section a row reorders within its own column.
+  changes the card's column; within its own section a row reorders within its own column. Let go among another column's rows, it lands beside
+  the nearest of its own column's rows below that place, or last of them when there is none.
 - A drop on another board, on the canvas or on the Trash does what a card's does.
 - **Keyboard**: with a row focused, Up and Down move focus to the row above or below, across sections; Enter opens the
   card; **Shift+Up/Down** reorders it in its section; **Shift+Left/Right** moves it to the section before or after

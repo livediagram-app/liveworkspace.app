@@ -98,11 +98,9 @@ describe('a group carried', () => {
     const { opts, press, carry } = drag();
     press(['a', 'b']);
     carry(100, 100);
-    expect(opts.onDropGroup).toHaveBeenCalledWith(['a', 'b'], {
-      status: 'todo',
-      laneKey: '',
-      beforeId: null,
-    });
+    // With the row it was picked up in, so a card holding several values swaps that row's.
+    const slot = { status: 'todo', laneKey: '', beforeId: null };
+    expect(opts.onDropGroup).toHaveBeenCalledWith(['a', 'b'], slot, '');
     expect(opts.onDrop).not.toHaveBeenCalled();
   });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/items';
 import { boardLook, type BoardPlace } from '../phone-board';
-import { KEEP_STATUS, boardMoveFor } from '../plan-board-moves';
+import { KEEP_STATUS, boardMoveFor, groupDropMoves } from '../plan-board-moves';
 import { rowGrid } from './row-grid';
 import { rowsKey } from './rows-keys';
 import { ROWS_FOLD_PREFIX, drawnRowIds, rowSections, sectionOf } from './rows-sections';
@@ -147,6 +147,56 @@ describe('a drop on a field section', () => {
     const p = projectBoard(s, mapOf(a), undefined, ITEM_TYPES);
     const move = boardMoveFor(s, p, a, a.id, { status: 'done', laneKey: '', beforeId: null });
     expect(move).toMatchObject({ status: 'done', set: { doneFrom: 'doing' } });
+  });
+});
+
+// board-layouts.md "Moving rows": a field section's rows are every column's, one after another, so a card let go among
+// another column's rows lands beside the nearest of its own column's below that place.
+describe('a drop among another column’s rows of a field section', () => {
+  const s = { ...setup(), swimlaneBy: 'assignee' as const };
+  const todo = item('todo', { assignee: sam });
+  const d1 = item('doing', { assignee: sam });
+  const d2 = item('doing', { assignee: sam });
+  const loose = item('doing');
+  const cards = mapOf(todo, d1, d2, loose);
+  const p = projectBoard(s, cards, undefined, ITEM_TYPES);
+  const laneKey = p.lanes.find((l) => l.label === 'Sam')!.key;
+  const at = (beforeId: string | null) => ({ status: KEEP_STATUS, laneKey, beforeId });
+
+  it('lands above its own column’s rows when let go above them all', () => {
+    expect(boardMoveFor(s, p, loose, loose.id, at(todo.id))).toMatchObject({ before: d1.id });
+    expect(boardMoveFor(s, p, d2, d2.id, at(todo.id))).toMatchObject({ before: d1.id });
+    expect(boardMoveFor(s, p, todo, todo.id, at(d2.id))).toBeNull();
+  });
+
+  it('keeps a group’s place, each beside its own column’s rows', () => {
+    const { moves } = groupDropMoves(s, p, cards, [loose.id, todo.id], at(d2.id), () => false);
+    expect(moves.map((m) => [m.id, m.move.status, m.move.before])).toEqual([
+      [loose.id, 'doing', d2.id],
+      [todo.id, 'todo', null],
+    ]);
+  });
+});
+
+// item-types.md "Holds Several": a drop swaps the value of the section it was picked up in, a group's too.
+describe('a group picked up in a card’s second section', () => {
+  it('swaps that section’s value and keeps the first', () => {
+    const ana = { id: 'u2', name: 'Ana', color: '#0ea5e9' };
+    const bo = { id: 'u3', name: 'Bo', color: '#0ea5e9' };
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const job = {
+      ...task,
+      fields: [...task.fields, 'f-who'],
+      custom: [{ id: 'f-who', label: 'Who', kind: 'person' as const, multiple: true }],
+    };
+    const s = { ...setup(), swimlaneBy: 'field' as const, swimlaneField: 'f-who' };
+    const both = item('todo', { 'f-who': [ana, bo] });
+    const cards = mapOf(both, item('todo', { 'f-who': [sam] }));
+    const p = projectBoard(s, cards, undefined, [job]);
+    const key = (name: string) => p.lanes.find((l) => l.label === name)!.key;
+    const slot = { status: KEEP_STATUS, laneKey: key('Sam'), beforeId: null };
+    const { moves } = groupDropMoves(s, p, cards, [both.id], slot, () => false, key('Bo'));
+    expect(moves[0]!.move.set).toEqual({ 'f-who': [ana, sam] });
   });
 });
 
