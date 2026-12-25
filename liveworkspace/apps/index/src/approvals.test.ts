@@ -300,6 +300,24 @@ describe('deciding', () => {
     expect((await decide(bo.auth, item.id, 'request_changes')).status).toBe(404);
   });
 
+  it('closes when the last two approve at the same moment', async () => {
+    const { ada, bo, cy, item } = await setup();
+    await ask(ada.auth, item.id, { approverIds: ['user_b', 'user_c'] });
+    // Accounts is asked for the names between a decision's read and its write: Cy's whole approval lands there.
+    const accountsAnswer = h.appAnswer!;
+    let raced = false;
+    h.appAnswer = async (c: AppCall) => {
+      if (!raced && c.url.endsWith('/api/account/index/people')) {
+        raced = true;
+        expect((await decide(cy.auth, item.id, 'approve')).status).toBe(200);
+      }
+      return accountsAnswer(c);
+    };
+    const done = await approvalOf(await decide(bo.auth, item.id, 'approve'));
+    expect(raced).toBe(true);
+    expect(done).toMatchObject({ state: 'approved', status: 'approved', approved: 2 });
+  });
+
   it('changes nothing for the same decision again', async () => {
     const { ada, bo, item } = await setup();
     await ask(ada.auth, item.id, { approverIds: ['user_b', 'user_c'] });
