@@ -74,7 +74,7 @@ export function removalCopy(
       return alone
         ? {
             title: 'Leave Team?',
-            message: `You’re the only member of ${teamName}, so leaving deletes the team.`,
+            message: `You’re the only member of ${teamName}, so leaving deletes the team. Any paid plan of its own ends straight away.`,
             confirm: 'Leave and Delete',
           }
         : {
@@ -106,7 +106,7 @@ export function removalCopy(
 export function deleteCopy(teamName: string) {
   return {
     title: 'Delete Team?',
-    message: `${teamName} goes from every app, for everyone in it. Work kept in the team stays with whoever made it.`,
+    message: `${teamName} goes from every app, for everyone in it. Work kept in the team stays with whoever made it. Any paid plan of its own ends straight away.`,
     confirm: 'Delete Team',
   };
 }
