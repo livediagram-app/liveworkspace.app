@@ -87,7 +87,12 @@ function harness() {
     });
   const arrow = () =>
     elements.find((e) => e.type === 'arrow') as Extract<Element, { type: 'arrow' }>;
-  return { view, press, pointer, key, calls, xOf, drawFromAnchor, arrow };
+  // A collaborator's change arriving: the board moves on under the gesture.
+  const peer = (m: (els: Element[]) => Element[]) => {
+    elements = m(elements);
+  };
+  const element = (id: string) => elements.find((e) => e.id === id);
+  return { view, press, pointer, key, calls, xOf, drawFromAnchor, arrow, peer, element };
 }
 
 beforeEach(() => {
@@ -125,6 +130,19 @@ describe('a drag draws from a preview', () => {
     expect(h.xOf('a')).toBe(100);
     expect(h.xOf('b')).toBe(400);
     expect(localPreview()).toBeNull();
+  });
+
+  it('keeps what a collaborator changed on the dragged element while the drag lasted', () => {
+    const h = harness();
+    h.press();
+    h.pointer('pointermove', 100);
+    const commentThread = { comments: [{ id: 'c1' }], resolved: false };
+    h.peer((els) =>
+      els.map((e) => (e.id === 'a' ? ({ ...e, label: 'Ship it', commentThread } as Element) : e)),
+    );
+    h.pointer('pointermove', 150);
+    h.pointer('pointerup', 150);
+    expect(h.element('a')).toMatchObject({ x: 100, label: 'Ship it', commentThread });
   });
 
   it('writes nothing for a click', () => {

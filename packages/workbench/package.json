@@ -622,6 +622,7 @@
     "./lib/explorer-accounts": "./src/lib/explorer-accounts.ts",
     "./lib/drag-affected-arrows": "./src/lib/drag-affected-arrows.ts",
     "./lib/drag-look": "./src/lib/drag-look.ts",
+    "./lib/gesture-landing": "./src/lib/gesture-landing.ts",
     "./lib/drag-ride": "./src/lib/drag-ride.ts",
     "./lib/drawn-cursors": "./src/lib/drawn-cursors.ts",
     "./lib/drag-ride-dom": "./src/lib/drag-ride-dom.ts",

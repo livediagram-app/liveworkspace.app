@@ -48,6 +48,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { applyOverlay, clearLocalPreview, localPreview, setLocalPreview } from '@/lib/drag-preview';
+import { landOverlay } from '@liveworkspace/workbench/lib/gesture-landing';
 import { dragWaitsToEngage, gestureOfDrag } from './drag-gesture';
 
 // Screen-pixel distance the pointer must travel before a body drag
@@ -137,7 +138,8 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
       depsRef.current.markCheckpoint();
       checkpointPendingRef.current = false;
     }
-    depsRef.current.tick((els) => applyOverlay(els, overlay));
+    // Over the board as it is now: a collaborator's change to a dragged element since the grab stays.
+    depsRef.current.tick((els) => applyOverlay(els, landOverlay(overlay, p.base, els)));
     debugLog('[drag-preview] commit', { count });
   });
   const cancelPreview = useEffectEvent(() => {
