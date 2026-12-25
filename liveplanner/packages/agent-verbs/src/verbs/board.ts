@@ -244,7 +244,10 @@ export const boardLayout = defineVerb({
     board: z.string().describe('The board, by title or element id'),
     layout: z.enum(BOARD_LAYOUTS).optional().describe('columns or rows'),
     sections: z.string().optional().describe('column, assignee, type, priority or a field'),
-    rowFields: z.string().optional().describe('The fields each row lines up, comma separated'),
+    rowFields: z
+      .string()
+      .optional()
+      .describe('The fields each row lines up, comma separated, or none'),
     ticks: z.enum(['on', 'off']).optional().describe('Tick circles on or off'),
     tickColumn: z.string().optional().describe('The done column a tick moves a card to'),
   }),
@@ -261,7 +264,8 @@ export const boardLayout = defineVerb({
   }),
   run: async (ctx, input) => {
     const project = await projectOf(ctx, input.project);
-    const rowFields = csv(input.rowFields);
+    // "none" is what an answer with no row fields prints, as `board set --card-fields none` takes it.
+    const rowFields = input.rowFields?.trim().toLowerCase() === 'none' ? [] : csv(input.rowFields);
     const result = await changeBoard(
       ctx.api,
       project.id,

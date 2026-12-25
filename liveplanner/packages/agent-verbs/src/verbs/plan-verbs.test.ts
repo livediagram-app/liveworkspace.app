@@ -139,6 +139,48 @@ describe('board layout', () => {
     ).toBe('  rows: sections by column; fields none; ticks to Done');
   });
 
+  it('takes --row-fields none, as it prints it', async () => {
+    const { ctx, sent } = ctxWith();
+    const out = await boardLayout.run!(
+      ctx,
+      boardLayout.input.parse({ project: DOC_A, board: 'b1', layout: 'rows', rowFields: 'None' }),
+    );
+    expect(boardLayout.text!(out)[1]).toContain('fields none');
+    expect(sent[0]).toMatchObject({
+      operations: [{ fields: { planBoard: { rows: { fields: [] } } } }],
+    });
+  });
+
+  // board-layouts.md "The set-up": a field the board's own card types offer, as Configure lists them.
+  it('refuses sections by a field only another board’s card type has', async () => {
+    const deal = {
+      ...ITEM_TYPES[0]!,
+      id: 'deal',
+      label: 'Deal',
+      fields: ['title', 'f-stage'],
+      custom: [{ id: 'f-stage', label: 'Stage', kind: 'choice' as const, options: ['Won'] }],
+    };
+    const tab = (addTypes?: string[]) => ({
+      tab: {
+        id: TAB,
+        elements: [
+          { ...BOARD_EL, planBoard: { ...BOARD_EL.planBoard, ...(addTypes ? { addTypes } : {}) } },
+        ],
+        rev: 3,
+      },
+    });
+    const at = (addTypes?: string[]) =>
+      ctxWith('', {
+        [`/projects/${DOC_A}/plan`]: { ...PLAN, types: [...ITEM_TYPES, deal] },
+        [`/projects/${DOC_A}/tabs/${TAB}`]: tab(addTypes),
+      }).ctx;
+    const ask = boardLayout.input.parse({ project: DOC_A, board: 'b1', sections: 'Stage' });
+    await expect(boardLayout.run!(at(['task']), ask)).rejects.toMatchObject({
+      code: 'board_invalid',
+    });
+    expect((await boardLayout.run!(at(), ask)).rows.sections).toBe('Stage');
+  });
+
   it('refuses a tick column that is not done, and a field that is not one', async () => {
     const { ctx } = ctxWith();
     await expect(

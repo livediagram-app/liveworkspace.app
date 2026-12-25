@@ -180,12 +180,6 @@ export async function changeBoard(
       if (!lanes.ok) return lanes;
       swimlanes = lanes.value;
     }
-    let sections: RowSections | undefined;
-    if (input.sections !== undefined) {
-      const named = sectionsNamed(input.sections, state.plan.types);
-      if (!named.ok) return named;
-      sections = named.value;
-    }
     const { tab } = await api.json<TabResponse>(tabPath(projectId, tabId));
     const element = tab.elements.find((e) => e.id === elementId);
     const setup =
@@ -206,6 +200,15 @@ export async function changeBoard(
       const named = boardSortNamed(input.sortBy, boardAddTypes(takes, state.plan.types));
       if (!named.ok) return named;
       sortBy = named.sortBy;
+    }
+    // Sections and row fields name the fields of the types it takes after this change, as Configure offers them
+    // (docs/specs/026-plan/board-layouts.md "The set-up").
+    let sections: RowSections | undefined;
+    if (input.sections !== undefined) {
+      const takes = types === undefined ? setup : { addTypes: types ?? undefined };
+      const named = sectionsNamed(input.sections, boardAddTypes(takes, state.plan.types));
+      if (!named.ok) return named;
+      sections = named.value;
     }
     let rowFields: string[] | undefined;
     if (input.rowFields) {

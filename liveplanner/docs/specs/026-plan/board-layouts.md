@@ -220,6 +220,6 @@ a per-person layout switch in the board's header are not built.
 - `add_board` (the CLI's `board add --layout rows`) and `change_board` take `layout` (`columns` or `rows`), and
   `change_board` takes Rows' settings by name: `sections` ("column", or a grouping or field by name, as `swimlanes`
   takes), `rowFields` (field names, in order), `tickCircles` (true or false) and `tickColumn` (a done column's name).
-  The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields`, `--ticks on|off`, `--tick-column`).
+  The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields` (or `none`), `--ticks on|off`, `--tick-column`).
   Each answers with the board's layout, and `change_board` with Rows' settings as they now are.
 - Templates can name a board's layout and Rows' settings in their set-ups, as they name its swimlanes.
