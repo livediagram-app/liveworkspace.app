@@ -110,6 +110,16 @@ describe('the welcome', () => {
     expect(sent.map((e) => e.to)).toEqual(['user_ada@example.com', 'user_bea@example.com']);
   });
 
+  it('counts the apps in the win-back too, in words and markup alike', () => {
+    const email = lifecycleEmail(
+      { ENVIRONMENT: 'production', BASE_URL: 'https://www.liveworkspace.app' },
+      'winback',
+      { home: null },
+    );
+    for (const part of [email.text, email.html])
+      expect(part).toContain(`in any of the ${appCountWord()} apps`);
+  });
+
   it('speaks for the app the sign-up came through, before any app has seen them', async () => {
     await account('user_ada', T0, true, 'livedocuments.app');
     await sendWelcomes(db, env, send, ['user_ada'], T0);
