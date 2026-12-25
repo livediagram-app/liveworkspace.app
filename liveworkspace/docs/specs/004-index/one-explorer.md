@@ -2293,7 +2293,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 
 `/explorer/organisation?id=<id>` (`&tab=people`, `billing`, `requests`, `audit`), opened by the Organisation button on
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
-[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
+[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open. One the reader
+can't reach says Organisation not found; a read that fails says "Couldn't load this organisation." with **Try Again**,
+and a page already up (an organisation's or a team's) stays as last read when reading it again fails.
 
 - **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an

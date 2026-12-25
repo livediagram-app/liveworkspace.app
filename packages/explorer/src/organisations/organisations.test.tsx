@@ -2,7 +2,7 @@
 // organisation's page", Work Tracker 1540), by role: an organisation's admin runs it from its page and enters any
 // team in it; an organisation's member sees its directory and asks to join; a team's admin answers requests for their
 // team; nobody's sidebar lists a team they only entered, and no space there wears a Pro badge.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganisationPage, TeamDetails, TeamsHost } from '../data/teams';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
@@ -439,6 +439,47 @@ describe("an organisation's page", () => {
     );
     expect(await screen.findByText('Organisation not found')).toBeTruthy();
   });
+
+  it('says a failed read failed, with Try Again, never that it does not exist', async () => {
+    const organisation = vi
+      .fn<NonNullable<TeamsHost['organisation']>>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(orgPage('member'));
+    page({ kind: 'organisation', id: ORG }, fakeHost('member', { organisation }));
+    expect(await screen.findByText('Couldn’t load this organisation.')).toBeTruthy();
+    expect(screen.queryByText('Organisation not found')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Northwind' })).toBeTruthy();
+  });
+
+  it('keeps its page when reading it again after a change fails', async () => {
+    const organisation = vi
+      .fn<NonNullable<TeamsHost['organisation']>>()
+      .mockResolvedValueOnce(
+        orgPage('admin', {
+          requests: [
+            {
+              id: 'r1',
+              kind: 'join_team',
+              teamId: 't1',
+              teamName: 'Design',
+              userId: 'user_cy',
+              name: 'Cy Lu',
+              createdAt: 1,
+            },
+          ],
+        }),
+      )
+      .mockRejectedValue(new Error('offline'));
+    const host = fakeHost('admin', { organisation });
+    page({ kind: 'organisation', id: ORG, tab: 'requests' }, host);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Approve: Cy Lu asks to join Design' }),
+    );
+    await waitFor(() => expect(organisation).toHaveBeenCalledTimes(2));
+    await act(async () => {});
+    expect(screen.getByRole('heading', { level: 1, name: 'Northwind' })).toBeTruthy();
+  });
 });
 
 describe('a team entered as its organisation’s admin', () => {
@@ -458,6 +499,19 @@ describe('a team entered as its organisation’s admin', () => {
     expect(screen.queryByRole('button', { name: 'Leave Team' })).toBeNull();
     fireEvent.click(within(banner).getByRole('button', { name: 'Join Team' }));
     await waitFor(() => expect(host.joinEnteredTeam).toHaveBeenCalledWith(ORG, 't2'));
+  });
+
+  it('keeps its page when reading it again after joining fails', async () => {
+    const team = vi
+      .fn<TeamsHost['team']>()
+      .mockResolvedValueOnce(entered)
+      .mockRejectedValue(new Error('offline'));
+    page({ kind: 'team', id: 't2', tab: 'people' }, fakeHost('admin', { team }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Join Team' }));
+    await waitFor(() => expect(team.mock.calls.length).toBeGreaterThan(1));
+    await act(async () => {});
+    expect(screen.queryByText('Team not found')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invite People' })).toBeTruthy();
   });
 
   it("is not found for someone who doesn't run its organisation", async () => {

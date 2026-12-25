@@ -48,7 +48,13 @@ export function useTeamDetails(teamId: string) {
         setLoad({ teamId, load: details ? { state: 'found', details } : { state: 'gone' } });
       },
       (e: unknown) => {
-        if (!isAbort(e)) setLoad({ teamId, load: { state: 'unknown' } });
+        // The page already up stays when reading it again fails, rather than losing its tabs to a passing error.
+        if (!isAbort(e))
+          setLoad((was) =>
+            was.teamId === teamId && was.load.state === 'found'
+              ? was
+              : { teamId, load: { state: 'unknown' } },
+          );
       },
     );
     return () => controller.abort();

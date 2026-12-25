@@ -17,6 +17,7 @@ import {
   useRefreshSubscription,
 } from '@liveworkspace/subscription-ui';
 import { ConfirmDialog } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import {
   joinRequestErrorMessage,
   teamErrorMessage,
@@ -101,7 +102,13 @@ function useOrganisation(organisationId: string) {
       (page) =>
         setLoad({ id: organisationId, load: page ? { state: 'found', page } : { state: 'gone' } }),
       (e: unknown) => {
-        if (!isAbort(e)) setLoad({ id: organisationId, load: { state: 'unknown' } });
+        // A page already up stays when reading it again fails: it is there, as last read.
+        if (!isAbort(e))
+          setLoad((was) =>
+            was.id === organisationId && was.load.state === 'found'
+              ? was
+              : { id: organisationId, load: { state: 'unknown' } },
+          );
       },
     );
     return () => controller.abort();
@@ -112,7 +119,7 @@ function useOrganisation(organisationId: string) {
     : load.id === organisationId
       ? load.load
       : { state: 'loading' };
-  return [current, reload] as const;
+  return [current, reload, Boolean(host?.organisation)] as const;
 }
 
 /** The organisation's billing, for its admins with Pro on: null until read, or where it can't be. */
@@ -151,8 +158,19 @@ export function OrganisationPane({
   organisationId: string;
   tab?: OrganisationTab;
 }) {
-  const [load, reload] = useOrganisation(organisationId);
+  const [load, reload, canRead] = useOrganisation(organisationId);
   if (load.state === 'loading') return <OrganisationSkeleton />;
+  if (load.state === 'unknown' && canRead)
+    return (
+      <Callout
+        tone="error"
+        size="md"
+        role="alert"
+        action={{ label: 'Try Again', onSelect: reload }}
+      >
+        Couldn’t load this organisation.
+      </Callout>
+    );
   if (load.state !== 'found') return <OrganisationNotFound />;
   return <OrganisationView page={load.page} tab={tab} reload={reload} />;
 }
