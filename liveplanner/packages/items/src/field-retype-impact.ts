@@ -3,6 +3,7 @@
 // views and forms (handed in by the editor, which holds the tabs) and the catalogue's own Formula, Rollup and Lookup
 // fields, each place said as a line ("Sprint sorts by Priority"). Only places covering the type count. Pure.
 import { boardAddTypes, type PlanBoardSetup } from './board';
+import { boardLayoutOf, rowFieldsOf } from './board-rows';
 import { BOARD_WIDGET_INFO } from './board-widget-names';
 import { widgetsOf, type BoardWidgetKind } from './board-widgets';
 import type { CardSearchFilter } from './card-search';
@@ -96,7 +97,13 @@ export function fieldRetypeImpact(input: RetypeImpactInput): string[] {
     if (!covers(boardAddTypes(setup, types))) continue;
     onBoard = true;
     if (setup.sortBy?.some((l) => l.field === field)) out.push(`${title} sorts by ${name}`);
-    if (groupsBy(setup.swimlaneBy, setup.swimlaneField, field))
+    if (boardLayoutOf(setup) === 'rows') {
+      // A Rows board reads its sections and row fields, never its swimlanes (board-layouts.md "The set-up").
+      if (groupsBy(setup.rows?.sectionBy, setup.rows?.sectionField, field))
+        out.push(`${title} sections by ${name}`);
+      if (rowFieldsOf(setup, boardAddTypes(setup, types)).includes(field))
+        out.push(`${title} shows ${name} in its rows`);
+    } else if (groupsBy(setup.swimlaneBy, setup.swimlaneField, field))
       out.push(`${title} lanes by ${name}`);
     for (const w of widgetsOf(setup)) {
       const reads = w.startsWith('field:')
