@@ -34,8 +34,8 @@ Ten, in five groups, each a tile in the Add a Question gallery:
 | Pick an Answer | Multiple Choice   | picks one option, or every option that applies | exactly the right option, or exactly the right set       |
 | Pick an Answer | True or False     | judges a statement                             | the right value                                          |
 | Pick an Answer | Scenario          | reads a short situation, picks what to do      | as Multiple Choice (one right option)                    |
-| Arrange        | Put in Order      | drags 3 to 8 items into order                  | the exact order                                          |
-| Arrange        | Match Pairs       | joins 2 to 6 terms to their meanings           | every pair right                                         |
+| Arrange        | Put in Order      | drags 3 to 8 items into order                  | the exact order (items worded the same may swap)         |
+| Arrange        | Match Pairs       | joins 2 to 6 terms to their meanings           | every pair right (terms may share a meaning)             |
 | Type an Answer | Fill the Gap      | types the missing word or number               | any accepted answer, case and spacing ignored            |
 | Type an Answer | Short Answer      | writes a sentence or two                       | by AI against a model answer, or by a person (see below) |
 | On the Page    | Spot It           | picks the sentence on the page that answers it | the right passage                                        |
@@ -234,9 +234,13 @@ who can build a course will mostly take them. The Courses view therefore has two
 - A step's page saved with Required Reading's **Ask Everyone to Read Again** also asks every learner who finished that
   step to read it again: the step goes back to not done, their answers kept in Results (decided: one toggle, the same
   meaning). A course passed before the change shows **Read Again** for those steps; passing them again restores
-  Passed.
+  Passed. A step whose questions are all still answered has nothing left to answer, so it offers **I've Read This**
+  above them, and that finishes it.
 - A page moved to the Trash leaves its step **missing**: Build marks it, Study skips it, and progress counts without
-  it until it is restored or the step removed.
+  it (its answers leave the score too) until it is restored or the step removed.
+- When an Editor deletes a question, removes a page or lowers the pass mark, or a step's page goes to the Trash, what is
+  left may already be finished: each learner not yet passed is settled then, so nobody waits on a question or page that
+  is gone. It only finishes: nobody loses a step or Passed by it.
 
 ## Progress and who sees it
 

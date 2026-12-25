@@ -117,13 +117,18 @@ export function markAnswer(body: QuestionBody, answer: QuestionAnswer): AnswerMa
     case 'put_in_order': {
       if (answer.style !== 'put_in_order') return 'wrong';
       const want = body.items.map((i) => i.id);
-      return answer.order.length === want.length && answer.order.every((id, i) => id === want[i])
+      // Two items with the same words are the same to a learner: either may stand in either's place.
+      const words = new Map(body.items.map((i) => [i.id, i.text.trim()]));
+      return sameSet(answer.order, want) &&
+        answer.order.every((id, i) => words.get(id) === words.get(want[i]!))
         ? 'right'
         : 'wrong';
     }
     case 'match_pairs': {
       if (answer.style !== 'match_pairs') return 'wrong';
-      return body.pairs.every((p) => answer.pairs[p.id] === p.id) &&
+      // Two terms may share a meaning ("France" and "Spain", both "Europe"): either copy of the words is right.
+      const meaning = new Map(body.pairs.map((p) => [p.id, p.right.trim()]));
+      return body.pairs.every((p) => meaning.get(answer.pairs[p.id] ?? '') === p.right.trim()) &&
         Object.keys(answer.pairs).length === body.pairs.length
         ? 'right'
         : 'wrong';

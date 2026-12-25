@@ -1,6 +1,6 @@
 // A course's results (knowledge-course-routes.ts): every learner's progress and answers, or the same as CSV.
 import { type CourseResultRow, type CourseResultsResponse } from '@liveknowledge/api-schema';
-import { scoreOf } from '../knowledge/course-marking';
+import { scoreOnSteps } from '../knowledge/course-settle';
 import {
   answersOf,
   learnersOf,
@@ -31,6 +31,7 @@ export async function resultsRoute(
     stepsDoneOf(ctx.env, course.id),
   ]);
   const live = liveSteps(document, steps);
+  const liveIds = new Set(live.map((s) => s.id));
   const audience = await audienceIds(
     document,
     ctx.env,
@@ -46,7 +47,7 @@ export async function resultsRoute(
     const own = answers.filter((a) => a.person === person);
     const ownDone = new Set(done.filter((d) => d.person === person).map((d) => d.step));
     const learner = learners.find((l) => l.person === person);
-    const score = scoreOf(own.map((a) => a.mark));
+    const score = scoreOnSteps(own, liveIds);
     const named = names.get(person) ?? { name: 'Someone' };
     return {
       person,
