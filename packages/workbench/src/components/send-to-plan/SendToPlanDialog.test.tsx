@@ -143,7 +143,7 @@ describe('SendToPlanDialog', () => {
         app: 'liveplanner',
         title: id,
         boards: [{ id: 'b1', name: 'Board', columns: ['To Do'] }],
-        people: [{ name: id === 'P' ? 'Ben Ito' : 'Ben Smith' }],
+        people: [{ name: id === 'P' ? 'Ben Ito' : 'Ben Smith' }, { name: 'Asha Rao' }],
       })),
     });
     open(c);
@@ -152,6 +152,11 @@ describe('SendToPlanDialog', () => {
     await waitFor(() => expect(assignee()).toBe('Ben Ito'));
     fireEvent.click(screen.getByRole('button', { name: /Launch/ }));
     await waitFor(() => expect(assignee()).toBe('Ben Smith'));
+    // Someone both plans have stays picked.
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'Asha Rao' } });
+    fireEvent.click(screen.getByRole('button', { name: /Sprint/ }));
+    await screen.findByRole('option', { name: /Ben Ito/ });
+    expect(assignee()).toBe('Asha Rao');
   });
 
   it('makes one card each, or one with a checklist, from several places', async () => {
