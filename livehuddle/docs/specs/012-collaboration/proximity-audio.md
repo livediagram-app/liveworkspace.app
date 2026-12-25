@@ -214,7 +214,10 @@ and the editor:
   `{ sessionId, trackName, token }`: where a listener asks the mint route for this speaker's microphone. Sent when
   the speaker starts publishing and again whenever a new walker appears on their tab (a late joiner never receives a
   replay), at most once a second. The speaker's own new connection says the latest one again at once: a presence id
-  is per connection, so after a dropped connection peers know the speaker by a new id with no locator on it.
+  is per connection, so after a dropped connection peers know the speaker by a new id with no locator on it. A
+  listener already subscribed keeps the subscription and moves the voice and the bubbles to the new id (the same
+  person by roster key, even while the room has not yet found the old connection dead), so they still fade, pan and
+  show where the speaker walks.
   Relayed to the whole room, unbatched.
 
 - `calls-check`: `{ kind, tabId }`, sent by a publishing call that has sent the room nothing for 5 seconds, so a
@@ -288,7 +291,9 @@ live, with your own equaliser and bubble, while nothing reached anyone).
   for the dead session's microphone.
 - A session that is gone again straight after renewing is a broken call, not an idle one: after 3 renewals inside a
   minute the call fails into **Retry** (Audio Unavailable), as a failed connection does. No loop.
-- A publish that fails leaves nothing behind that claims it worked, so the next attempt publishes afresh.
+- A publish that fails leaves nothing behind that claims it worked, so the next attempt publishes afresh. An open
+  microphone is published again by itself after 4 seconds, doubling, at most 3 times, and on the next unmute, so
+  nobody is left reading Live with no one hearing them.
 - A microphone, camera or screen the browser is still asking for when the session goes is published on the session
   as it is when the browser answers: the renewed one, or, while that is still being minted, by the renewal once it
   is up. Never on the closed one the press found, where it would look live to you and reach nobody. A press of
@@ -312,7 +317,10 @@ me, I have to reload the page in order to hear them"). Three things used to stop
   starts the sound.
 - **A connection that fails renews.** A connection to the SFU that fails (a laptop that slept, a network change,
   relay credentials that ran out) renews the session as one that expires does, with no press, counted in the same
-  budget: only after 3 renewals inside a minute does the call fail into **Retry**.
+  budget: only after 3 renewals inside a minute does the call fail into **Retry**. A renewal nothing answered (the
+  laptop is awake before its network is, or the service failed) is tried again 5 seconds later, then 10, in that
+  budget; one the server refused fails at once. A subscription whose answer never reached Realtime counts as a failed
+  connection.
 
 ## Turning calls on
 

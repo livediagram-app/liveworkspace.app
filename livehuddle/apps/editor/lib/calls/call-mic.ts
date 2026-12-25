@@ -9,6 +9,8 @@ import { setCallSelf } from './calls-store';
 import {
   MIC_CONSTRAINTS,
   MIC_IDLE_CLOSE_MS,
+  PUBLISH_RETRY_MAX,
+  PUBLISH_RETRY_MS,
   userMediaOf,
   type CallSignal,
   type ProximityCallInput,
@@ -50,6 +52,9 @@ export class CallMic {
   private opening = false;
   /** Published once in this call: the locator carries it from then on, even while closed. */
   published = false;
+  // The next try of a publish that failed, and how many have failed in a row.
+  private publishRetry: ReturnType<typeof setTimeout> | null = null;
+  private publishFails = 0;
 
   constructor(host: CallMicHost) {
     this.host = host;
@@ -101,17 +106,39 @@ export class CallMic {
   }
 
   // Publish the open microphone. A refused publish (already logged by the session) leaves it unpublished, and a
-  // session Realtime dropped is renewed by the call, which publishes it again (republish).
+  // session Realtime dropped is renewed by the call, which publishes it again (republish). Any other is tried again
+  // after a wait and on the next unmute, so you are never left reading Live with nobody hearing you.
   private async publish(sfu: SfuSession | null, track: MediaStreamTrack): Promise<void> {
     if (!sfu) return;
+    this.clearPublishRetry();
     this.published = true;
     try {
       await sfu.publish(track);
     } catch {
+      // A publish on a session since replaced: the renewal has published this microphone on the new one, or will.
+      if (this.host.sfu() !== sfu) return;
       this.published = false;
+      if (this.publishFails++ < PUBLISH_RETRY_MAX && !this.host.stopped()) {
+        this.publishRetry = setTimeout(
+          () => this.publishAgain(),
+          PUBLISH_RETRY_MS * 2 ** (this.publishFails - 1),
+        );
+      }
       return;
     }
+    this.publishFails = 0;
     this.host.announce();
+  }
+
+  // Publish an open microphone whose publish failed; nothing while there is none, or it is published.
+  private publishAgain(): void {
+    const track = this.stream?.getAudioTracks()[0];
+    if (track && !this.published && !this.host.stopped()) void this.publish(this.host.sfu(), track);
+  }
+
+  private clearPublishRetry(): void {
+    if (this.publishRetry) clearTimeout(this.publishRetry);
+    this.publishRetry = null;
   }
 
   private close(): void {
@@ -183,6 +210,10 @@ export class CallMic {
     if (this.muted) this.applyVoice(silenceVoice(this.voice, performance.now()));
     setCallSelf({ muted: this.muted });
     if (!this.muted && !this.stream && this.host.input.canSpeak) void this.open();
+    if (!this.muted) {
+      this.publishFails = 0;
+      this.publishAgain();
+    }
     this.keepFor(this.company);
   }
 
@@ -202,8 +233,9 @@ export class CallMic {
     if (!this.muted && !this.blocked && this.host.input.canSpeak) await this.open();
   }
 
-  /** The call is ending: no idle close is due. */
+  /** The call is ending: no idle close and no retry is due. */
   clearIdle(): void {
+    this.clearPublishRetry();
     if (this.idleTimer) clearTimeout(this.idleTimer);
   }
 

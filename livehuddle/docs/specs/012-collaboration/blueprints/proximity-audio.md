@@ -161,13 +161,20 @@ held frames for one step. The editor's store is memory only and empties on leavi
   `onSessionGone` (only the current session's counts), and `ProximityCall.renew` closes it, mints and proves a new one,
   republishes the open microphone (`CallMic.republish`; a released one is unpublished, so the next unmute publishes
   afresh), the camera and the screen (`CallVideo.republish`), sends its locators and hears again. More than
-  `RENEW_MAX` (3) renewals inside `RENEW_WINDOW_MS` (60 s) fail the call (`fail('session')`).
+  `RENEW_MAX` (3) renewals inside `RENEW_WINDOW_MS` (60 s) fail the call (`fail('session')`). A mint that threw or
+  answered 5xx (`calls_off` excepted) is tried again after `RENEW_RETRY_MS` times the tries so far, `renewing` held
+  until then; a session that goes while it is being set up is renewed once that settles (`renewAgain`).
+- A peer reconnects (a new presence id, the same publishing session): `CallReceiver.follow`, on every locator change,
+  moves the voice (`AudioGraph.rename`) and the streams to the id `followedTo` names.
 - A capture still being asked for when the session goes (`CallMic.open`, `CallVideo.toggleCamera` /
   `toggleScreen`) reads the call's session again once the browser answers and publishes there; with none (the
   renewal still minting) it keeps the stream and the renewal's `republish` sends it. A camera or screen press while
   `ProximityCall.renewing` (no session) starts the capture too (`CallVideoHost.renewing`).
 - A publish that fails forgets its sender and stops its transceiver, so a later publish of that name negotiates
-  afresh instead of swapping a track into a sender Realtime never accepted.
+  afresh instead of swapping a track into a sender Realtime never accepted. `CallMic` publishes an open microphone
+  again after `PUBLISH_RETRY_MS`, doubling, at most `PUBLISH_RETRY_MAX` times, and on an unmute.
+- A subscribe's `renegotiate` that fails (other than paused, audio only or gone) raises `onFailed`: Realtime refuses
+  every later change until it has the answer, so the call renews.
 - A locator for a session that ended: the subscribe's per-track error is ignored; the peer is retried only when it
   sends a new locator.
 - A peer who walks out of range mid-subscribe: the queue's reconciliation closes it on the next run.
@@ -273,6 +280,7 @@ token. The editor logs through `debugLog('calls', …)`.
 | Join, leave with the mode or tab, rejoin after failure         | `apps/editor/lib/calls/useProximityCall.test.tsx`                                    |
 | Held sound resumes on a voice, a show, a focus, a press        | `apps/editor/lib/calls/audio-wake.test.ts`                                           |
 | A failed connection renews, within the budget                  | `apps/editor/lib/calls/proximity-call.test.ts`                                       |
+| A speaker who reconnects keeps their voice and bubble          | `apps/editor/lib/calls/call-receiver.test.ts`                                        |
 | Characters committed while the page is hidden                  | `apps/editor/app/document/[id]/presence-coalescer.test.ts`                           |
 | Click to Hear while held and someone is heard                  | `apps/editor/components/calls/CallStripGroup.test.tsx`                               |
 | Media Session: handlers toggle the dock's state, report, clear | `apps/editor/lib/calls/call-media-session.test.tsx`                                  |
@@ -305,6 +313,9 @@ token. The editor logs through `debugLog('calls', …)`.
 | `MIC_IDLE_CLOSE_MS`      | 15000     | Alone on a tab                                   |
 | `RENEW_MAX`              | 3         | Renewals of a gone session before the call fails |
 | `RENEW_WINDOW_MS`        | 60000     | The window those renewals are counted in         |
+| `RENEW_RETRY_MS`         | 5000      | A laptop's Wi-Fi is back within a few seconds    |
+| `PUBLISH_RETRY_MS`       | 4000      | A failed publish, tried again, doubling          |
+| `PUBLISH_RETRY_MAX`      | 3         | Then only on the next unmute                     |
 | `LOCATOR_RESEND_MS`      | 1000      | Late joiners learn the locator                   |
 | `WALK_TO_TALKER_STOP_PX` | 60        | Stop short of shoving                            |
 | `TURN_TTL_S`             | 14400     | 4 hours, a long session                          |
