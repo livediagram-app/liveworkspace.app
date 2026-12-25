@@ -31,6 +31,12 @@ export const LANGUAGE_READ_MAX = 12_000;
 // The fewest letters a script needs to be the text's, and the fewest common words a language does.
 export const LANGUAGE_MIN_LETTERS = 3;
 export const LANGUAGE_MIN_HITS = 3;
+// One in this many of the Latin words, at least, must be the common words of a language other than English: a plain
+// text's are a third or more, while a language not in the lists (Swedish, Hungarian) only brushes against another's.
+// English, whose terse notes hold fewer, needs none: an answer told as English always passes.
+export const LANGUAGE_HIT_SHARE = 4;
+// One in this many letters in other scripts makes a Latin-script text a mix.
+export const LANGUAGE_MIX_SHARE = 10;
 
 // Each language's common short words, lower case. A word English also uses often ("in", "no", "do", "as", "is") is
 // left out of the others' lists, so an English text never counts toward them; words two other languages share
@@ -99,9 +105,11 @@ export function textLanguage(text: string): TextLanguage | null {
   const hits = new Map<WordLanguage, number>();
   const weight = new Map<WordLanguage, number>();
   let total = 0;
+  let words = 0;
   let word = '';
   const flush = () => {
     if (word === '') return;
+    words += 1;
     const languages = LOOKUP.get(word) ?? [];
     for (const language of languages) {
       hits.set(language, (hits.get(language) ?? 0) + 1);
@@ -109,7 +117,7 @@ export function textLanguage(text: string): TextLanguage | null {
     }
     word = '';
   };
-  for (const ch of text.slice(0, LANGUAGE_READ_MAX)) {
+  for (const ch of text.slice(0, LANGUAGE_READ_MAX).normalize('NFC')) {
     const script = scriptOf(ch.codePointAt(0)!);
     if (script === null) {
       flush();
@@ -124,6 +132,8 @@ export function textLanguage(text: string): TextLanguage | null {
   if (total < LANGUAGE_MIN_LETTERS) return null;
   for (const [script, count] of letters)
     if (script !== 'latin' && count * 2 >= total) return script;
+  const latin = letters.get('latin') ?? 0;
+  if ((total - latin) * LANGUAGE_MIX_SHARE >= total) return null;
   let best: WordLanguage | null = null;
   let top = 0;
   let next = 0;
@@ -135,7 +145,9 @@ export function textLanguage(text: string): TextLanguage | null {
       best = language;
     } else if (n > next) next = n;
   }
-  if (best === null || (hits.get(best) ?? 0) < LANGUAGE_MIN_HITS || top < next * 2) return null;
+  const found = best === null ? 0 : (hits.get(best) ?? 0);
+  if (found < LANGUAGE_MIN_HITS || top < next * 2) return null;
+  if (best !== 'en' && found * LANGUAGE_HIT_SHARE < words) return null;
   return best;
 }
 

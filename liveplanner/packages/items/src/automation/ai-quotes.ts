@@ -38,6 +38,28 @@ const GUILLEMETS = new Set(['\u00ab', '\u00bb', '\u2039', '\u203a']);
 const WORDISH = /^[\p{L}\p{M}\p{N}]$/u;
 const SPACE = /^\s$/u;
 const isWordish = (ch: string | undefined): boolean => ch !== undefined && WORDISH.test(ch);
+
+// Scripts written with no space between words, or with endings joined on (Korean): first and last code point. A
+// letter of one is a word of its own here, so a name in quotation marks is told with letters either side of it
+// (点击'导出'按钮) and found inside a longer run (导出按钮).
+const UNSPACED: readonly (readonly [number, number])[] = [
+  [0x0e00, 0x0fff], // Thai, Lao, Tibetan
+  [0x1000, 0x109f], // Burmese
+  [0x1100, 0x11ff], // Korean
+  [0x1780, 0x17ff], // Khmer
+  [0x3005, 0x3007], // Chinese and Japanese marks
+  [0x3040, 0x9fff], // Japanese, Korean, Chinese
+  [0xac00, 0xd7ff], // Korean
+  [0xf900, 0xfaff], // Chinese
+  [0xff66, 0xffdc], // half-width Japanese and Korean
+  [0x20000, 0x3ffff], // Chinese
+];
+const isUnspaced = (ch: string): boolean => {
+  const c = ch.codePointAt(0)!;
+  return c >= 0x0e00 && UNSPACED.some(([from, to]) => c >= from && c <= to);
+};
+// Whether a quotation mark beside `ch` touches a word, as an apostrophe does.
+const joins = (ch: string | undefined): boolean => isWordish(ch) && !isUnspaced(ch!);
 const isSpace = (ch: string | undefined): boolean => ch !== undefined && SPACE.test(ch);
 
 /** The inner text of each quote in `text`, trimmed, in the order they close. An empty quote, and one still open at a
@@ -59,32 +81,40 @@ export function quotedPhrases(text: string): string[] {
     const after = chars[i + 1];
     const loose = GUILLEMETS.has(ch);
     if (open[kind] >= 0) {
-      if ((loose || (before !== undefined && !isSpace(before))) && !isWordish(after)) {
+      if ((loose || (before !== undefined && !isSpace(before))) && !joins(after)) {
         const inner = chars.slice(open[kind], i).join('').trim();
         if (inner !== '') out.push(inner);
         open[kind] = -1;
+      } else if (kind === 'single' && !isWordish(before) && isWordish(after)) {
+        // A single mark that can only open: the one before it was an apostrophe at a word's start ('s avonds, the
+        // '90s), never a quote.
+        open.single = i + 1;
       }
       continue;
     }
-    if (!isWordish(before) && after !== undefined && (loose || !isSpace(after))) open[kind] = i + 1;
+    if (!joins(before) && after !== undefined && (loose || !isSpace(after))) open[kind] = i + 1;
   }
   return out;
 }
 
 // The text as compared: its words (runs of letters and digits) folded to lower case, one space between each.
 // Quotation marks and apostrophes join what is either side of them (don't is dont, both sides alike); any other
-// character, punctuation or a space, only parts words.
+// character, punctuation or a space, only parts words. A letter of a script written without spaces is a word alone.
+// An accent typed apart from its letter (as macOS may) is the same letter.
 function plain(text: string): string {
   let out = '';
   let parted = false;
-  for (const ch of text) {
+  let unspaced = false;
+  for (const ch of text.normalize('NFC')) {
     if (MARKS.has(ch)) continue;
     if (!isWordish(ch)) {
       parted = out !== '';
       continue;
     }
-    if (parted) out += ' ';
+    const alone = isUnspaced(ch);
+    if (parted || (out !== '' && (alone || unspaced))) out += ' ';
     parted = false;
+    unspaced = alone;
     out += ch.toLowerCase();
   }
   return out;
@@ -105,11 +135,25 @@ export function quoteMiss(answer: string, source: string): string | null {
   return null;
 }
 
+// What a finished sentence ends on, with any closing mark after it.
+const SENTENCE_ENDS = new Set([
+  '.',
+  '!',
+  '?',
+  '\u2026',
+  '\u3002',
+  '\uff01',
+  '\uff1f',
+  ')',
+  ...MARKS.keys(),
+]);
+
 /** Whether `answer` stopped where a quotation mark opened: the model wrote a straight double quotation mark unescaped,
- *  which ended its JSON string, so the answer ends on the space before it ("...turn on the "). */
+ *  which ended its JSON string, so the answer ends on the space before it ("...turn on the "). A finished sentence with
+ *  a space or line break after it is whole. */
 export function cutAtQuote(answer: string): boolean {
-  const last = answer.at(-1);
-  return isSpace(last) && answer.trim() !== '';
+  const said = answer.trimEnd();
+  return said !== '' && said !== answer && !SENTENCE_ENDS.has(said.at(-1)!);
 }
 
 /** The step's failure after a second answer cut at a quotation mark. */
