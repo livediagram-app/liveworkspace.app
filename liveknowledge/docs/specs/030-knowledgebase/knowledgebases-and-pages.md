@@ -165,7 +165,8 @@ Web](publishing.md)): its "public site", never its "Public".
   [Required Reading](required-reading.md)'s and [Insights](insights.md)'s, and an Editor's.
 - A row shows a Review Due pill at its right when its page is due; no Verified tick (owner 2026-11-21). The state is part of the row's name for a screen reader.
 - **Search** stands at the sidebar's head, beside the knowledgebase's name ([Search and Ask](search-and-ask.md); [The sidebar's views](sidebar-views.md) "The switch").
-- **Duplicate** copies the page beside it, under the same parent, without its subpages.
+- **Duplicate** copies the page beside it, under the same parent, without its subpages. The copy is a new page nobody has
+  vouched for: it takes none of the page's owner, verification or approval.
 - **Copy Link** copies the page's address: the knowledgebase's, with the page in its fragment (`#t=<page>`). The
   open knowledgebase follows that fragment whenever it changes, not only when it loads: a page's address pasted into
   the same browser tab, a plain link to it, or the browser's Back and Forward over such addresses open the page it
