@@ -2296,7 +2296,8 @@ The journeys, one way each:
      restarts the 28 days) and **Withdraw**; an ended or declined one **Invite Again** and **Remove**.
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
-     (admins). **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
+     (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
      Leaving or deleting goes to My Work, with a toast, and the keyboard lands on My Work's row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most

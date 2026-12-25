@@ -50,6 +50,22 @@ team takes effect when the person's token is next minted.
 back `{ deleted }`: those of the ids, up to 100 a call, whose team is deleted (`deletedAt` set). A live team and an
 id that is no team are left out, so the service never deletes for a team that still stands.
 
+**How the index learns a team is gone.** A deleted team's work goes to whoever made it, or to whoever deleted the team
+where their account is closed; the index holds the work and moves it
+([../004-index/one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-deleted-team) "A deleted team").
+Right after any of the ways a team ends (Delete Team, the last member leaving, the account that ran it alone closing),
+and after the answer, accounts names the team to it (`POST /internal/teams-deleted {teamIds}`, `INDEX_MERGE_KEY`). For a
+closed account that is after the index has purged the account's own things. A call that fails is logged and never fails or
+delays what the person did: the index asks for itself every 15 minutes. Either way it asks
+`POST /api/account/index/teams-deleted {ids}` (the same key, up to 100 a call) and gets back `{ deleted }`: those of the
+ids whose team is deleted, each with what is known of who deleted it:
+
+- `deletedBy`: the actor of the organisation's `team_deleted` event, while it still waits here to be sent;
+- `organisations`: whose audit log at the index may hold that event since: the team's, and any merged into it;
+- `admin`: the one admin whose membership ended with the team. A deletion leaves the role `admin` on the row of whoever
+  deleted the team and on no other, so the rows go on saying who it was. In a team deleted before they did, it is the
+  only admin the team had, and null where it had several or one of its admins' accounts has closed since.
+
 **Who is a team's member, for the media service.** Its one-off move of pictures from before team galleries
 ([../006-media/media.md](../006-media/media.md) "Team galleries") asks `POST /api/account/media/team-members {pairs}`
 (the same key) with up to 100 `{ team, person }` pairs, and gets back `{ members }`: the pairs whose person is a

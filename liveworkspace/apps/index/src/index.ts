@@ -17,6 +17,7 @@ import { handleKnowledgeSends, readKnowledgeSends } from './knowledge-sends';
 import { handleItemCalls, handleSpaceCall } from './item-calls';
 import { handleWriteUp } from './write-up';
 import { callerOf, isGrantRoute } from './auth';
+import { handleTeamsDeleted, sweepDeletedTeams } from './deleted-teams';
 import { sendDriveSignals, type DriveTouched } from './drive';
 import { API_PATH, JWKS_MAX_AGE_S } from './config';
 import { sweepUnconfirmedConnections } from './connection-doors';
@@ -209,6 +210,7 @@ const routeLabel = createApiRouteLabel(
     'internal',
     'merge',
     'purge-person',
+    'teams-deleted',
     'assistant-revoked',
     'workbench-close',
     'jwks',
@@ -311,6 +313,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (segments[0] === 'internal' && segments[1] === 'purge-person' && segments.length === 2) {
     return handlePersonPurge(request, env, waitUntil);
   }
+  // Accounts naming teams just deleted, whose work goes to whoever made it (deleted-teams.ts).
+  if (segments[0] === 'internal' && segments[1] === 'teams-deleted' && segments.length === 2) {
+    return handleTeamsDeleted(request, env);
+  }
   // Accounts telling the apps an AI tool's last token was revoked (assistant-notices.ts).
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {
     return handleAssistantRevoked(request, env, waitUntil);
@@ -385,7 +391,7 @@ const worker = {
     return response;
   },
 
-  // Every 15 minutes: carry on closed accounts' purges, tell the apps what was purged and which guests
+  // Every 15 minutes: carry on closed accounts' purges, hand deleted teams' work back to whoever made it, tell the apps what was purged and which guests
   // became accounts, and move Spaces made by Call whose call ended to the Trash. Once a day: move empty, unchanged items to the Trash, purge items 30 days in it, retry apps that missed a purge, and
   // delete events past their 30 days (events.ts) and team audit rows past their year (team-audit.ts).
   async scheduled(event: ScheduledController, env: Env): Promise<void> {
@@ -393,6 +399,10 @@ const worker = {
     if (event.cron === FREQUENT_CRON) {
       await step('purges', async () => {
         console.info('[index] purges', JSON.stringify(await continuePurges(env)));
+      });
+      // Deleted teams' work, to whoever made it (deleted-teams.ts): after the purges, which take a closed account's own.
+      await step('deleted teams', async () => {
+        console.info('[index] deleted teams', JSON.stringify(await sweepDeletedTeams(env)));
       });
       // Connected tabs whose tab never reached their host (connection-doors.ts).
       await step('connections', async () => {

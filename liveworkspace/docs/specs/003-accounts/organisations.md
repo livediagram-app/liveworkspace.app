@@ -334,8 +334,9 @@ rows show the names alone.
 ## Deleting a team from the organisation
 
 Delete on a team's row (an organisation admin, or the team's admin) is the team's own Delete Team: the same
-confirmation and the same deletion ([accounts.md](accounts.md#teams)): its documents go where a deleted team's
-always go, and a team's Trash empties on its own schedule.
+confirmation and the same deletion ([accounts.md](accounts.md#teams)): each of its documents goes to whoever made it, or
+to the admin who deleted the team where their account is closed, one in the team's Trash to that person's Trash
+([../004-index/one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-deleted-team)).
 
 ## The audit log
 
