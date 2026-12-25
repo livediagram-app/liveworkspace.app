@@ -145,6 +145,10 @@ renders immediately rather than showing a spinner over real content.
   come back as its first letter.
 - A tab's writes land in the order made: a save or delete of a tab waits for that tab's previous one to settle
   ([Collaboration race hardening](../012-collaboration/collab-race-hardening.md#saves)); other tabs never wait.
+  The name and tab order are queued the same way in a lane of their own, so a slow older name never lands over a
+  newer one.
+- A change undone while its save is on the wire leaves nothing to save at that moment: once the save lands, what is
+  on screen is compared again and written, so the store never keeps the undone change.
 
 ### New tabs and the tab order
 
@@ -192,6 +196,8 @@ would otherwise wait for an edit that may never come. The retry waits 5 seconds,
 20, 40) up to a minute between attempts, and resets after a save succeeds. Each attempt re-sends
 whatever still differs from the last saved state, so nothing is sent twice
 (`apps/editor/app/document/[id]/useAutosave.ts`, `saveRetryDelayMs`).
+A save that failed may have reached the server all the same, so what it held is sent again as it is now even when it
+was undone before the retry, and the failure clears once that lands or nothing is left to send.
 
 The debounce, the retry, the write-again over a peer's change and the baseline are one copy every editor shares
 (`@liveworkspace/workbench/hooks/persistence/useAutosaveCore`); `app/document/[id]/useAutosave.ts` binds it with
