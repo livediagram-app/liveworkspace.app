@@ -151,16 +151,19 @@ space-separated (default `''`); `reminder1SentAt`..`reminder3SentAt`, `reminderA
 
 ## Errors and edge cases
 
-| Case                                    | Answer                                                                                       |
-| --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Two invitations to one address at once  | the unique index lets one in: `409 already_invited`                                          |
-| Two admins removing each other          | one wins, the other `409 last_admin`                                                         |
-| A join by one person twice at once      | the unique index admits one; they are in                                                     |
-| A decline link opened by a mail scanner | `GET` reads only; declining needs the `POST`                                                 |
-| An invitation email that fails          | logged; the invitation stands                                                                |
-| A resend that fails to email            | logged; the clock was restarted all the same                                                 |
-| Two resends at once                     | the update holds `clockStartedAt <= now - 10 min`: one wins, the other `429 resend_too_soon` |
-| A resend of an expired invitation       | `404 invite_not_found`: it is closed; invite the address again                               |
+| Case                                      | Answer                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Two invitations to one address at once    | the unique index lets one in: `409 already_invited`                                                          |
+| Two admins removing each other            | one wins, the other `409 last_admin`                                                                         |
+| A join by one person twice at once        | the unique index admits one; they are in                                                                     |
+| An invitation sent as they join by link   | the index refuses the second row; the join runs once more and accepts the invitation                         |
+| Someone joins as the last member leaves   | the delete holds "nobody else joined": the leaver is `409 last_admin`; an account closing passes the team on |
+| An invitation accepted as it is withdrawn | the removal holds the status it read, so it runs again as a member's, logged                                 |
+| A decline link opened by a mail scanner   | `GET` reads only; declining needs the `POST`                                                                 |
+| An invitation email that fails            | logged; the invitation stands                                                                                |
+| A resend that fails to email              | logged; the clock was restarted all the same                                                                 |
+| Two resends at once                       | the update holds `clockStartedAt <= now - 10 min`: one wins, the other `429 resend_too_soon`                 |
+| A resend of an expired invitation         | `404 invite_not_found`: it is closed; invite the address again                                               |
 
 ## Security and trust
 

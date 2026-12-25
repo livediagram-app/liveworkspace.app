@@ -253,22 +253,35 @@ export async function updateTeam(
 }
 
 // The team and every open row in it go; the apps' copies follow from the change feed. Also a team closing with the
-// account that ran it alone.
-export function deleteTeamRows(db: D1Database, teamId: string, now: number): D1PreparedStatement[] {
+// account that ran it alone. With `lastMemberId` (the last member leaving, or their account closing) only while nobody
+// else is in it, checked inside the second statement, the team's own: someone who joined since it was counted keeps
+// the team, and every statement after it then changes nothing.
+export function deleteTeamRows(
+  db: D1Database,
+  teamId: string,
+  now: number,
+  lastMemberId: string | null = null,
+): D1PreparedStatement[] {
   return [
     db.prepare(BUMP),
     db
       .prepare(
         `UPDATE team SET deletedAt = ?, updatedAt = ?, rev = ${REV},
            inviteLinkNonce = NULL, inviteLinkHash = NULL, inviteLinkExpiresAt = NULL
-         WHERE id = ?`,
+         WHERE id = ?${
+           lastMemberId === null
+             ? ''
+             : ` AND NOT EXISTS (SELECT 1 FROM team_member o
+                 WHERE o.teamId = team.id AND o.status = 'joined' AND o.id != ?)`
+         }`,
       )
-      .bind(now, now, teamId),
+      .bind(now, now, teamId, ...(lastMemberId === null ? [] : [lastMemberId])),
     db.prepare(BUMP),
     db
       .prepare(
         `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV}
-         WHERE teamId = ? AND status IN ('invited', 'joined')`,
+         WHERE teamId = ? AND status IN ('invited', 'joined')
+           AND EXISTS (SELECT 1 FROM team WHERE id = team_member.teamId AND deletedAt IS NOT NULL)`,
       )
       .bind(now, teamId),
     // Its AI key goes with it (ai-keys.md "Deletion and export").

@@ -50,9 +50,14 @@ export async function readBrandKit(db: D1Database, owner: string): Promise<Brand
 export const deleteBrandKitStatement = (db: D1Database, owner: string): D1PreparedStatement =>
   db.prepare(`DELETE FROM settings WHERE owner_id = ? AND ${IN_SCOPES}`).bind(owner);
 
-/** A team's kit goes in the batch that deletes the team (teams/manage.ts deleteTeamRows). */
+/** A team's kit goes in the batch that deletes the team (teams/manage.ts deleteTeamRows), once it is deleted. */
 export const deleteTeamBrandKitStatement = (db: D1Database, teamId: string): D1PreparedStatement =>
-  deleteBrandKitStatement(db, brandKitOwner('team', teamId));
+  db
+    .prepare(
+      `DELETE FROM settings WHERE owner_id = ? AND ${IN_SCOPES}
+         AND EXISTS (SELECT 1 FROM team WHERE id = ? AND deletedAt IS NOT NULL)`,
+    )
+    .bind(brandKitOwner('team', teamId), teamId);
 
 const upsert = (db: D1Database, owner: string, scope: string, value: unknown, now: number) =>
   db

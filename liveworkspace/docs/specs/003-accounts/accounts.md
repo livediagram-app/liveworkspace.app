@@ -30,7 +30,8 @@ can't step down or leave while others remain, and the last member leaving delete
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
 Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
-admin passes to the longest-standing member. Its address then comes off every team row it had (joined, removed, left
+admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
+nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
 off every invitation it sent, which then names no inviter. An invitation still waiting for its address is withdrawn
 (`removed`, the address off it too), so no reminder goes to an address whose account closed.
