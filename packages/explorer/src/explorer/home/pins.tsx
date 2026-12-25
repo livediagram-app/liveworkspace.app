@@ -11,7 +11,6 @@ import {
   Suspense,
   useCallback,
   useContext,
-  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -61,6 +60,7 @@ export function usePins(): PinsStore {
 }
 
 type State = { ids: string[] | null; items: Map<string, Item> };
+type Change = { apply: (now: State) => State; taken: boolean };
 
 const isPinsFull = (error: unknown) =>
   error instanceof IndexError && error.status === 409 && error.code === 'pins_full';
@@ -76,19 +76,32 @@ export function PinsProvider({
 }) {
   const [state, setState] = useState<State>({ ids: null, items: new Map() });
   const [full, setFull] = useState<Item | null>(null);
-  // Changes made here still out: a read that lands meanwhile doesn't put back what they changed.
-  const pending = useRef(0);
-  const asked = useRef(false);
-  const stateRef = useRef(state);
-  useInsertionEffect(() => {
-    stateRef.current = state;
-  });
-
-  const seed = useCallback((pins: readonly Item[]) => {
-    if (pending.current > 0) return;
-    asked.current = true;
-    setState({ ids: pins.map((p) => p.id), items: new Map(pins.map((p) => [p.id, p])) });
+  // What the index last said, and the changes made here since, oldest first: each is kept until it and every one before
+  // it is answered, so a refusal takes back its own change alone and leaves the others in their order.
+  const base = useRef<State>(state);
+  const changes = useRef<Change[]>([]);
+  const stateRef = useRef<State>(state);
+  const show = useCallback(() => {
+    const next = changes.current.reduce((now, change) => change.apply(now), base.current);
+    stateRef.current = next;
+    setState(next);
   }, []);
+  const asked = useRef(false);
+
+  const seed = useCallback(
+    (pins: readonly Item[]) => {
+      // A read that lands while a change is still out doesn't put back what it changed, unless it is the first word on
+      // what is pinned: the change then stands over it.
+      if (changes.current.length > 0 && base.current.ids !== null) return;
+      asked.current = true;
+      base.current = {
+        ids: pins.map((p) => p.id),
+        items: new Map(pins.map((p) => [p.id, p])),
+      };
+      show();
+    },
+    [show],
+  );
 
   const load = useCallback(() => {
     asked.current = true;
@@ -107,37 +120,44 @@ export function PinsProvider({
     if (!asked.current && stateRef.current.ids === null) load();
   }, [load]);
 
-  // Lays `next` over the pins at once, runs `write`, and puts the pins back if the index refuses.
+  // Lays a change over the pins at once, runs `write`, and takes that change back if the index refuses.
   const change = useCallback(
-    (next: State, write: () => Promise<unknown>, failed: (error: unknown) => void) => {
-      const before = stateRef.current;
-      setState(next);
-      pending.current += 1;
-      write()
-        .catch((error: unknown) => {
-          setState(before);
+    (apply: Change['apply'], write: () => Promise<unknown>, failed: (error: unknown) => void) => {
+      const mine: Change = { apply, taken: false };
+      changes.current.push(mine);
+      show();
+      write().then(
+        () => {
+          mine.taken = true;
+          while (changes.current[0]?.taken)
+            base.current = changes.current.shift()!.apply(base.current);
+          show();
+        },
+        (error: unknown) => {
+          changes.current = changes.current.filter((c) => c !== mine);
+          while (changes.current[0]?.taken)
+            base.current = changes.current.shift()!.apply(base.current);
+          show();
           failed(error);
-        })
-        .finally(() => {
-          pending.current -= 1;
-        });
+        },
+      );
     },
-    [],
+    [show],
   );
 
   const pin = useCallback(
     (item: Item) => {
-      const { ids, items } = stateRef.current;
+      const { ids } = stateRef.current;
       if (ids?.includes(item.id)) return;
       if (ids && ids.length >= PINS_MAX) {
         setFull(item);
         return;
       }
       change(
-        {
-          ids: [...(ids ?? []), item.id],
-          items: new Map(items).set(item.id, item),
-        },
+        (now) => ({
+          ids: now.ids?.includes(item.id) ? now.ids : [...(now.ids ?? []), item.id],
+          items: new Map(now.items).set(item.id, item),
+        }),
         () => client.pinItem(item.id),
         (error) => {
           if (isPinsFull(error)) {
@@ -153,9 +173,8 @@ export function PinsProvider({
 
   const unpin = useCallback(
     (item: Pick<Item, 'id' | 'title'>) => {
-      const { ids, items } = stateRef.current;
       change(
-        { ids: (ids ?? []).filter((id) => id !== item.id), items },
+        ({ ids, items }) => ({ ids: ids?.filter((id) => id !== item.id) ?? null, items }),
         () => client.unpinItem(item.id),
         () => toast.error(`Couldn’t unpin ${item.title || 'Untitled'}.`),
       );
@@ -165,13 +184,11 @@ export function PinsProvider({
 
   const replace = useCallback(
     (item: Item, replaceId: string) => {
-      const { ids, items } = stateRef.current;
-      const order = ids ?? [];
       change(
-        {
-          ids: order.map((id) => (id === replaceId ? item.id : id)),
+        ({ ids, items }) => ({
+          ids: ids?.map((id) => (id === replaceId ? item.id : id)) ?? null,
           items: new Map(items).set(item.id, item),
-        },
+        }),
         () => client.pinItem(item.id, replaceId),
         () => toast.error(`Couldn’t pin ${item.title || 'Untitled'}.`),
       );
@@ -181,9 +198,14 @@ export function PinsProvider({
 
   const reorder = useCallback(
     (next: readonly string[]) => {
-      const { items } = stateRef.current;
+      // One pinned or unpinned meanwhile keeps its own change: the order names the ones it knew.
       change(
-        { ids: [...next], items },
+        ({ ids, items }) => ({
+          ids: ids
+            ? [...next.filter((id) => ids.includes(id)), ...ids.filter((id) => !next.includes(id))]
+            : [...next],
+          items,
+        }),
         () => client.orderPins(next),
         () => toast.error('Couldn’t save the order of your pins.'),
       );
