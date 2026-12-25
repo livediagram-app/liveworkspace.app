@@ -212,6 +212,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     trashTeam !== null &&
     !lensOn &&
     !only &&
+    !apps &&
     !state.loading &&
     !state.error &&
     !state.hasMore &&
