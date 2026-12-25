@@ -19,6 +19,7 @@ import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import { createItemOverlay, type ItemOverlay } from '../data/overlay';
 import { useFolderStore, type FolderStore } from '../data/useFolders';
 import { DragProvider } from '../drag/store';
+import { withApps } from './apps-param';
 import { PinsProvider } from './home/pins';
 import type { ThisBrowserItem } from '../this-browser';
 import {
@@ -425,7 +426,6 @@ export function ExplorerProvider({
     return ExplorerLink;
   }, [HostLink]);
 
-  const viewHref = useCallback((v: ExplorerView) => explorerPath(v, basePath), [basePath]);
   // Read when moving, so `navigate` stays the same function across lens writes.
   const viewRef = useRef(view);
   useInsertionEffect(() => {
@@ -475,6 +475,11 @@ export function ExplorerProvider({
     [askedApps, inApp, askedFilter, app],
   );
   const only = apps && apps.length === 1 ? apps[0]! : null;
+  // A page's address, the chosen apps in it where the address keeps them (./apps-param).
+  const viewHref = useCallback(
+    (v: ExplorerView) => withApps(explorerPath(v, basePath), askedApps ?? null),
+    [basePath, askedApps],
+  );
   const filter: AppFilter = only ? 'app' : 'all';
   const setApps = useCallback(
     (next: readonly App[] | null) => {

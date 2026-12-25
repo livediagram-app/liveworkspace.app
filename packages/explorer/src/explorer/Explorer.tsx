@@ -81,6 +81,7 @@ import { useDriveMarks } from '../drive/useDriveMarks';
 import { DriveSyncProvider, LazyDriveSyncButton } from '../drive/drive-context';
 import { quoted } from '../quoted';
 import { moveTrashCount, trashKeyOfItem } from '../data/trash-count';
+import { APPS_PARAM, withApps } from './apps-param';
 import { useHeroHidden } from './explorer-prefs';
 import type { ExplorerProps } from './explorer-props';
 export { type ExplorerProps } from './explorer-props';
@@ -211,10 +212,12 @@ function ExplorerInner({
   const navigate = useCallback(
     (v: ExplorerView, href: string, options?: NavigateOptions) => {
       setNavOpenAt(null);
-      if (options) onNavigate(v, href, options);
-      else onNavigate(v, href);
+      // The page moved to names the chosen apps too, so a reload there, its link and Back keep them.
+      const to = withApps(href, apps);
+      if (options) onNavigate(v, to, options);
+      else onNavigate(v, to);
     },
-    [onNavigate],
+    [onNavigate, apps],
   );
   const openNav = useCallback(() => {
     void SectionsDrawer.preload();
@@ -599,5 +602,3 @@ function useAppsInAddress(): [readonly App[] | null, (apps: readonly App[] | nul
   }, []);
   return [apps, set];
 }
-
-const APPS_PARAM = 'apps';
