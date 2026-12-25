@@ -329,6 +329,31 @@ function assignAddresses(
   return out;
 }
 
+// What a refresh is drawn from: the tabs as linked and saved, the name and style, and the site's settings. A refresh
+// waits on the network (an embed's picture, a writer's name), and a save, a page put in the Trash or a publish of
+// another section can land meanwhile, its mark lost among those the refresh is about to clear. Compared at the end.
+type Basis = { site: string; pages: string };
+async function basisOf(env: DocumentEnv, documentId: string): Promise<Basis> {
+  const [site, tabs, head] = await knowledgeDb(env).batch([
+    knowledgeDb(env).prepare(
+      'SELECT address, root, noindex, show_writers, published_at FROM published_site',
+    ),
+    knowledgeDb(env)
+      .prepare(
+        `SELECT t.id, t.name, t.rev, t.updated_at, l.order_index
+           FROM document_tabs l JOIN tabs t ON t.id = l.tab_id WHERE l.document_id = ? ORDER BY t.id`,
+      )
+      .bind(documentId),
+    knowledgeDb(env)
+      .prepare('SELECT name, knowledge_style FROM document WHERE id = ?')
+      .bind(documentId),
+  ]);
+  return {
+    site: JSON.stringify(site!.results),
+    pages: JSON.stringify([tabs!.results, head!.results]),
+  };
+}
+
 /** Bring the snapshot up to the knowledgebase as it stands. Reads nothing more when nothing is marked. */
 export async function refreshPublished(
   env: DocumentEnv,
@@ -346,6 +371,7 @@ export async function refreshPublished(
     ),
   );
   if (!site.stale && dirty.size === 0) return;
+  const basis = await basisOf(env, documentId);
 
   const [outline, meta] = await Promise.all([
     readDocumentOutline(env, documentId),
@@ -413,6 +439,9 @@ export async function refreshPublished(
 
   if (site.showWriters) await nameWriters(env, [...drawn.values()]);
 
+  const after = await basisOf(env, documentId);
+  // Unpublished, or published anew with other settings, meanwhile: that write drew its own, and this one is dropped.
+  if (after.site !== basis.site) return;
   const keep = new Set(final.pages.map((p) => p.id));
   const statements: D1PreparedStatement[] = [];
   for (const tab of rows.keys())
@@ -498,14 +527,17 @@ export async function refreshPublished(
   statements.push(db.prepare('DELETE FROM published_empty'));
   for (const tab of empty)
     statements.push(db.prepare('INSERT OR IGNORE INTO published_empty (tab) VALUES (?)').bind(tab));
-  for (const tab of dirty)
-    statements.push(db.prepare('DELETE FROM published_dirty WHERE tab = ?').bind(tab));
+  // A page changed meanwhile: every mark stays, and the next read draws them again.
+  const settled = after.pages === basis.pages;
+  if (settled)
+    for (const tab of dirty)
+      statements.push(db.prepare('DELETE FROM published_dirty WHERE tab = ?').bind(tab));
   for (const tab of retry)
     if (keep.has(tab))
       statements.push(
         db.prepare('INSERT OR IGNORE INTO published_dirty (tab) VALUES (?)').bind(tab),
       );
-  statements.push(db.prepare('UPDATE published_site SET stale = 0'));
+  statements.push(db.prepare(`UPDATE published_site SET stale = ${settled ? 0 : 1}`));
   await db.batch(statements);
   console.info('[publishing] refresh', {
     documentId,
