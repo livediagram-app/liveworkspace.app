@@ -84,8 +84,8 @@ slide's cards)` (so the `notes` mirror follows through `withNoteCards`) and
   most and the same slide ids in the same order; else the slides whose JSON differs from the base's, each with
   `slideNoteCards(base slide)`, whether the base slide was hidden and the id of the slide before it in `mine`. Null too when nothing differs.
 - `mergePresentationNoteCards(mine, base, theirs)`: for each slide of `mine` (deck by index, slide by id), when the
-  merged cards differ from `mine`'s, the slide is `withNoteCards(slide, merged)` (so the `notes` mirror follows); every
-  other field of the deck is `mine`'s. Cards read through `slideNoteCards`, so an old `notes` slide is its one card.
+  merged cards differ from `mine`'s, the slide is `withNoteCards(slide, merged)` (so the `notes` mirror follows); `hidden`
+  is `theirs`' where `mine` left it as in `base`; every other field of the deck is `mine`'s. Cards read through `slideNoteCards`, so an old `notes` slide is its one card.
 - `mergeNoteCards(base, mine, theirs)` (by id): a card in `mine` whose text differs from `base` (or is not in `base`)
   keeps `mine`'s text; a card in `mine` the same as in `base` takes `theirs`' text, and goes when `theirs` removed it; a
   card in `base` and `theirs` but not `mine` (removed here) goes unless `theirs` changed it; a card only in `theirs`
