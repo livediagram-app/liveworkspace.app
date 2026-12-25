@@ -48,8 +48,12 @@ write both in one statement.
 
 ### `archiveStatements` (in order, one batch)
 
+Every statement after the first asks that `archived_at` is this archive's moment, so an item moved to someone else, out
+of its team or to the Trash since it was read keeps its links, Inbox and History: the first writes nothing, no step
+after the batch runs, and the item is read again and decided afresh, 3 times at most (`503 storage_unavailable`).
+
 1. `UPDATE items SET archived_at = now, scope = 'a:' || owner_id, team_id = NULL, folder_id = NULL WHERE id = ? AND
-archived_at IS NULL AND trashed_at IS NULL`.
+owner_id = <as read> AND team_id IS <as read> AND archived_at IS NULL AND trashed_at IS NULL`.
 2. Events: its History stays, read by its owner alone since no one else reaches it now ([events.md](events.md)).
    (An old `favourited` event stays too; History never shows one.)
 3. The `moved` event, `detail {archived: true, fromTeamId?}`; in the team's audit log when it left one
@@ -174,6 +178,7 @@ one `items_live` range: pinned by `lists.test.ts` "query plans".
 | Test                                                            | Pins                                                                                                     |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/index/src/archive.test.ts`                  | the archive, its deletions, the refusals, previews, lists, move out, Trash, team, roles, guest merge     |
+| `liveworkspace/apps/index/src/write-races.test.ts`              | an item moved or trashed as it is archived keeps its links                                               |
 | `liveworkspace/apps/index/src/lists.test.ts`                    | the Archived, Search and Trash plans                                                                     |
 | `liveworkspace/apps/index/src/standing.test.ts`                 | the app told on archive and move out, once, a failed call retried once, then dropped                     |
 | `packages/explorer/src/explorer/archived.test.tsx`              | the sidebar row, the view and empty state, the menu, the dialog, Change Folder's space, `?move=`         |
