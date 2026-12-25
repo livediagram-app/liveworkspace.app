@@ -103,6 +103,20 @@ describe('the pure transforms', () => {
     });
   });
 
+  // offline-mode.md "Each read-modify-write is one transaction": a rename in one browser tab never deletes a tab
+  // added in another.
+  it('keeps a tab the list does not name, after the listed ones', () => {
+    const r = rec({
+      tabs: [
+        { id: 'a', name: 'A' },
+        { id: 'elsewhere', name: 'Made in another window' },
+        { id: 'b', name: 'B' },
+      ],
+    });
+    const next = applyMeta(r, { name: 'Two', tabs: [{ id: 'b' }, { id: 'a' }] }, 5);
+    expect(next.tabs.map((t) => t.id)).toEqual(['b', 'a', 'elsewhere']);
+  });
+
   it('upserts in place or appends, stamping the tab, and removes a tab', () => {
     const r = rec({
       tabs: [
