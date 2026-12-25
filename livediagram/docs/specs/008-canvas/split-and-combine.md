@@ -39,8 +39,8 @@ its whole label; when an item's longest word would not fit the original's width,
 width for all, so the grid stays even; up to 480 px; a fixed-size element keeps its size), so no word is cut in two (rich-text runs are dropped: the formatting belonged to the whole list). They sit in a tidy grid where
 the original stood: `ceil(sqrt(N))` columns, rows filled left to right, `SPLIT_GRID_GAP` (24px) between them, the grid
 centred on the original's centre across and starting at its top. They take the original's place in the stacking
-order. The **first item keeps the original's id**, so its comments, note, link, action and attached badges stay with
-it; the other items are new elements with none of those. In that sense the original goes: nothing shows the list any
+order. The **first item keeps the original's id**, so its comments, answers, note, link, action, adder and attached badges stay
+with it; the other items are new elements with none of those. In that sense the original goes: nothing shows the list any
 more.
 
 **Arrows.** Every arrow with an end pinned to the original stays on the first item, and a copy of it is pinned to

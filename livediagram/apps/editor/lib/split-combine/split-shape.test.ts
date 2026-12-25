@@ -79,6 +79,7 @@ describe('splitShape', () => {
       richText: [{ text: 'site, help, media', bold: true }] as never,
       note: 'mine',
       commentThread: { comments: [] } as never,
+      responses: [{ participantId: 'p1', value: 3 }] as never,
     });
     const out = splitShape([original], 'list', none, counter())!;
     expect(out.ids).toEqual(['list', 'n1', 'n2']);
@@ -91,6 +92,18 @@ describe('splitShape', () => {
     expect(made[0]!.note).toBe('mine');
     expect(made[1]!.note).toBeUndefined();
     expect(made[1]!.commentThread).toBeUndefined();
+    // Answers were given to the original: a new box starts with none.
+    expect(made[0]).toMatchObject({ responses: [{ participantId: 'p1' }] });
+    expect(made[1]).not.toHaveProperty('responses');
+  });
+
+  it("leaves whoever added a sticky with the first box: the others are nobody's addition", () => {
+    const sticky = { ...createSticky(0, 0), id: 'list', label: 'x, y, z', addedBy: 'key-1' };
+    const made = splitShape([sticky], 'list', none, counter())!.elements;
+    expect(made).toHaveLength(3);
+    expect(made[0]).toMatchObject({ addedBy: 'key-1' });
+    expect(made[1]).not.toHaveProperty('addedBy');
+    expect(made[2]).not.toHaveProperty('addedBy');
   });
 
   it('widens every box to keep the longest word whole, one width for the grid, unless it is fixed size', () => {

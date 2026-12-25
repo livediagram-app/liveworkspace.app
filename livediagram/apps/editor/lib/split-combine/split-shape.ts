@@ -2,6 +2,7 @@
 // one box per item, in a grid where it stood, each arrow that touched it copied onto every new box. Pure: the hook
 // commits the result as one change.
 import {
+  ORIGINAL_ONLY_FIELDS,
   elementSupportsText,
   isChip,
   isEventStormingNote,
@@ -85,6 +86,9 @@ export function gridSlots(
 const repin = (ep: Endpoint, from: ElementId, to: ElementId): Endpoint =>
   ep.kind === 'pinned' && ep.elementId === from ? { ...ep, elementId: to } : ep;
 
+// What stays on the first box: what no copy carries (ORIGINAL_ONLY_FIELDS), and the original's note, link and adder.
+const OWN_FIELDS = [...ORIGINAL_ONLY_FIELDS, 'note', 'noteRich', 'link', 'addedBy'];
+
 const touches = (arrow: ArrowElement, id: ElementId) =>
   (arrow.from.kind === 'pinned' && arrow.from.elementId === id) ||
   (arrow.to.kind === 'pinned' && arrow.to.elementId === id);
@@ -114,16 +118,10 @@ export function splitShape(
     const { richText: _richText, ...rest } = source;
     const base = { ...rest, label, width, x: slots[i]!.x, y: slots[i]!.y } as ListBox;
     if (i === 0) return base;
-    // A new box: the look and none of the original's own attachments.
-    const {
-      commentThread: _thread,
-      note: _note,
-      noteRich: _noteRich,
-      link: _link,
-      action: _action,
-      ...fresh
-    } = base;
-    return { ...fresh, id: newId() };
+    // A new box: the look and none of the original's own attachments, its answers and whoever added it among them.
+    const fresh: Record<string, unknown> = { ...base };
+    for (const field of OWN_FIELDS) delete fresh[field];
+    return { ...fresh, id: newId() } as ListBox;
   });
   const out: Element[] = [];
   for (const el of elements) {
