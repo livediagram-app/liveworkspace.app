@@ -22,6 +22,7 @@ import {
 } from './item';
 import type { CustomFieldDef, ItemTypeDef } from './item-types';
 import { LEGACY_PARENT_GROUPING, PARENT_FIELD_ID } from './item-types';
+import { isNewerField } from './newer-fields';
 import { statusKey } from './status-names';
 import { CUSTOM_FIELD_ID_PATTERN } from './type-catalogue';
 import { isObj } from './validate';
@@ -130,11 +131,16 @@ function rowCustomFields(types: readonly ItemTypeDef[]): CustomFieldDef[] {
   const out: CustomFieldDef[] = [];
   for (const t of types)
     for (const c of t.custom ?? []) {
-      if (!t.fields.includes(c.id) || UNDRAWN_KINDS.has(c.kind)) continue;
+      if (!t.fields.includes(c.id) || UNDRAWN_KINDS.has(c.kind) || isNewerField(c)) continue;
       if (!out.some((o) => o.id === c.id)) out.push(c);
     }
   return out;
 }
+
+// Whether a card of a type can hold a row field (docs/specs/026-plan/board-layouts.md "What a row shows"): a value left
+// from the type it had before draws nothing, as on its card.
+export const typeHasRowField = (type: Pick<ItemTypeDef, 'fields'>, field: string): boolean =>
+  isRowBuiltIn(field) && !OFFERED_BY_TYPE.has(field) ? true : type.fields.includes(field);
 
 export interface RowFieldOption {
   id: string;
@@ -183,6 +189,16 @@ export function rowFieldsOf(
   shownTypes: readonly ItemTypeDef[],
 ): string[] {
   return setup.rows?.fields ?? defaultRowFields(shownTypes);
+}
+
+// The row fields a board lines up: its row fields less a custom one no type it shows offers any more, which is kept in
+// the set-up and draws nothing, its heading and place included.
+export function drawnRowFields(
+  setup: Pick<PlanBoardSetup, 'rows'>,
+  shownTypes: readonly ItemTypeDef[],
+): string[] {
+  const custom = new Set(rowCustomFields(shownTypes).map((c) => c.id));
+  return rowFieldsOf(setup, shownTypes).filter((f) => isRowBuiltIn(f) || custom.has(f));
 }
 
 // Row fields by name or id ("Number", "Due Date", "App"), whole, for the agents; the first refused name stops it.

@@ -43,7 +43,7 @@ a per-person layout switch in the board's header are not built.
     **Assignee**, **Status**, **Start Date**, **Due Date**, **Estimate**, **Labels**, **Repeats**, or a custom field
     by its id. Absent, the board's own default: Priority, Number, the first Choice field its types offer, Type (when it
     shows more than one type), Due Date and Assignee, each only when one of its types offers it (Number always). An
-    unknown id is dropped; a custom field no type offers any more is kept and draws nothing.
+    unknown id is dropped; a custom field no type offers any more is kept and draws nothing, its heading left out.
   - **Tick circles** (`ticks`): on (absent) or off (`false`).
   - **Tick column** (`tickColumnId`): which done column a tick moves to. Absent, or not a done column of the board, it
     is the board's first done column.
@@ -96,7 +96,8 @@ a per-person layout switch in the board's header are not built.
 - Each field draws as on a card, at row size: Priority as its signal bars; Number in quiet semibold figures
   ("WI-2013"); Type as its name, quiet; a Choice, Labels or text value as a quiet tag cut with an ellipsis; a date in
   the board's short form ("4 Jan"), **red** once past or due today and not done, amber when due within two days; a
-  person's disc; anything else as the one line [Card text](item-types.md#card-display) gives it.
+  person's disc (several people stacked); anything else as the one line [Card text](item-types.md#card-display) gives
+  it, a [worked-out value](item-types.md#calculated-fields) and a linked card's title following the cards they read.
 - A value cut with an ellipsis (a long type name, a status, a tag) shows its whole words in the shared tooltip on
   hover, as a Columns card's cut type name does; one that shows whole shows none. The Type value's tooltip also opens
   while its row holds keyboard focus. The value keeps its whole words as its text, so a screen reader reads it in full,
@@ -199,7 +200,8 @@ a per-person layout switch in the board's header are not built.
   redraws its row, peers' presence rings show on rows.
 - **Export**: a board's picture (PNG, SVG, PDF, thumbnails and agent previews) draws the layout the board shows: Rows
   draws its sections and rows (tick, number, title and the due date), cut off at the board's foot with "+n more" as
-  columns are. **CSV** is the same in both layouts: the cards, their columns and fields.
+  columns are. A row's due date shows in the board's short form and an over-limit section's count in the warning
+  colour, as on screen. **CSV** is the same in both layouts: the cards, their columns and fields.
 - **Dashboard slots** draw a Rows board as rows, simplified as any slot board is.
 - **A busy board** (over 100 cards) builds only the rows near the view, as Columns builds its cards, so a board of
   several hundred cards opens and scrolls smoothly, a phone included.

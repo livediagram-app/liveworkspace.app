@@ -9,11 +9,12 @@ import { CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
 import { lucideListChecks } from '@liveworkspace/icons/lucide';
 import {
   boardShowsTicks,
+  cardIsFaceDown,
+  drawnRowFields,
   isDoneColumn,
   isTicked,
   itemTitle,
   rowFieldLabel,
-  rowFieldsOf,
   tickMove,
   untickMove,
   type Item,
@@ -48,7 +49,6 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     projection,
     palette,
     types,
-    items,
     addTypes,
     cellBase,
     collapse,
@@ -60,17 +60,14 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     gridRef,
   } = v;
   const sections = useMemo(() => rowSections(setup, projection), [setup, projection]);
-  const fields = useMemo(() => rowFieldsOf(setup, addTypes), [setup, addTypes]);
+  const fields = useMemo(() => drawnRowFields(setup, addTypes), [setup, addTypes]);
   const ticks = boardShowsTicks(setup);
   const grid = useMemo(() => rowGrid(fields, addTypes, ticks), [fields, addTypes, ticks]);
   const done = useMemo(
     () => new Set(setup.columns.filter((c) => isDoneColumn(setup, c)).map((c) => c.status)),
     [setup],
   );
-  // A Card field's value reads its card's title from the store as it is now; a stable look-up, so a card edited
-  // elsewhere redraws only its own row.
   const latest = useLatest({
-    items,
     plan,
     setup,
     projection,
@@ -82,15 +79,8 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     boardRef,
     focusNextRef: v.focusNextRef,
   });
-  const lookup = useMemo(
-    () =>
-      ({
-        get: (id: string) => latest.current.items.get(id),
-        has: (id: string) => latest.current.items.has(id),
-      }) as unknown as ReadonlyMap<string, Item>,
-    [latest],
-  );
   const statusNames = plan?.statusNames;
+  const statusPhases = plan?.statusPhases;
   const ctx = useMemo<RowFieldContext>(
     () => ({
       types,
@@ -98,9 +88,9 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       refOf: cardRefIn(plan?.types),
       statusName: (s) =>
         setup.columns.find((c) => c.status === s)?.name ?? statusNames?.get(s) ?? s,
-      items: lookup,
+      statusPhases,
     }),
-    [types, palette, plan?.types, setup.columns, statusNames, lookup],
+    [types, palette, plan?.types, setup.columns, statusNames, statusPhases],
   );
 
   // A tick pressed while focused (a key, or a press that focused it) keeps focus once its card has moved: on the
@@ -337,6 +327,7 @@ function moveToSection(
   const { plan: p, setup: s, projection, selection: sel } = at;
   if (!p || !at.canEditCards) return;
   const group = sel.ids.has(item.id) && sel.ids.size > 1 ? sel.ordered : [item.id];
+  const title = cardIsFaceDown(item, s, p.self?.id ?? '') ? 'Hidden card' : itemTitle(item);
   const name = (st: string) =>
     s.columns.find((c) => c.status === st)?.name ?? p.statusNames.get(st) ?? st;
   // A worked-out value's section, a stamp's or No status sets nothing on a card, so nothing moves there.
@@ -358,7 +349,7 @@ function moveToSection(
         from.laneKey,
       ).moves;
   if (moves.length === 0) {
-    p.announce(`${itemTitle(item) || 'This card'} can’t move to ${to.name}`);
+    p.announce(`${title || 'This card'} can’t move to ${to.name}`);
     return;
   }
   // Into a folded section, whose rows are not drawn, focus goes to its head.
@@ -371,7 +362,7 @@ function moveToSection(
   else p.moveItems?.(moves);
   p.announce(
     moves.length === 1
-      ? `${itemTitle(item) || 'Card'} moved to ${to.name}`
+      ? `${title || 'Card'} moved to ${to.name}`
       : `${moves.length} cards moved to ${to.name}`,
   );
 }
