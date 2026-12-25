@@ -11,7 +11,7 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { CallSignal } from '@/lib/calls/call-config';
 import { track } from '@/lib/telemetry';
-import { enterMeeting, meetingState } from './meeting-store';
+import { enterMeeting, meetingKindOf, meetingState } from './meeting-store';
 
 /** An invite lapses after this (as a decline said to nobody). */
 export const MEETING_INVITE_TTL_MS = 60_000;
@@ -119,7 +119,7 @@ export function receiveMeetingOp(from: string, raw: unknown): void {
   for (const l of answerListeners) l({ from, answer: answer.answer });
 }
 
-/** Answer an invite: Join puts you in its Meeting; either way the inviter is told. */
+/** Answer an invite: Join puts you in its Meeting (the tab's or a Room's, invited from there); the inviter is told either way. */
 export function answerInvite(invite: MeetingInvite, answer: MeetingInviteAnswer, send: Send): void {
   dropInvite(invite.from);
   send({
@@ -128,7 +128,7 @@ export function answerInvite(invite: MeetingInvite, answer: MeetingInviteAnswer,
     meetingId: invite.meetingId,
     answer,
   });
-  if (answer === 'join') enterMeeting(invite.meetingId, 'side');
+  if (answer === 'join') enterMeeting(invite.meetingId, meetingKindOf(invite.meetingId));
   track('Canvas', 'Used', answer === 'join' ? 'MeetingInviteJoin' : 'MeetingInviteDecline');
   debugLog('[meeting] answered', answer);
 }

@@ -145,7 +145,8 @@ meetings, and the tab's own.
   asking.
 - **Join** puts the invitee in that meeting group; the inviter sees "Sam joined the meeting". **Decline** tells the
   inviter "Sam can't join right now". Each acceptance adds to the same Meeting, so two, three or more people can be in
-  it.
+  it. Joining the tab's Meeting or a Room's by an invite is being in that Meeting (its title, its Go to Space, the
+  call's pinned item), never a side meeting.
 - Accepted invitees hear only that group, and the rest of the Space cannot hear them. Leaving returns each to their
   spot, with the badge gone. When everyone has left, the side meeting is over: nothing remains of it.
 - One invite per sender and invitee every 5 seconds (the room drops the rest), so a script cannot flood a person.
