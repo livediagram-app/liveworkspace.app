@@ -128,3 +128,16 @@ export async function grantPlacedImages(
   if (!design) return 0;
   return grantsFor(env).grantPlaced(sqlOf(env), design, ids, editorKeys, now);
 }
+
+// As the design leaves team `left` for `next` (design-room/design-outbox.ts keepLeftTeamPictures): grant each of `ids`
+// that is in that team's gallery, so the design keeps showing it (liveworkspace/docs/specs/006-media/media.md "Team
+// galleries"). Answers how many it granted.
+export async function grantLeavingImages(
+  env: DesignEnv,
+  left: string,
+  next: ImageGrantItem,
+  ids: readonly string[],
+  now: number,
+): Promise<number> {
+  return grantsFor(env).grantLeaving(sqlOf(env), left, next, ids, now);
+}

@@ -13,7 +13,7 @@ import { deleteOldChangesets } from '../db/changesets';
 import { deleteOldVisits } from '../db/tab-attendance';
 import { documentRoom } from '../document-client';
 import { COMMUNITY_CHECK_MS as COMMUNITY_CHECK_EVERY_MS } from './community-post';
-import { drainOutbox } from './document-outbox';
+import { drainOutbox, keepLeftTeamPictures } from './document-outbox';
 import { hasDocumentSchema, migrateDocumentSchema } from './document-schema';
 import { documentShares } from './tab-shares';
 import { restoreRoomAutomations } from '@liveworkspace/automations/room';
@@ -36,6 +36,7 @@ export function roomHeadSync(room: DocumentRoom): ItemHeadSync {
     itemId: () => room.documentId,
     stored: () => room.hasSchema(),
     ensureSchema: () => room.ensureSchema(),
+    leaving: (left, next) => keepLeftTeamPictures(room.requireEnv(), room.documentId!, left, next),
     taken: () => {
       room.state.storage.sql.exec(
         "INSERT OR IGNORE INTO outbox (document_id, kind, key) VALUES (?, 'summary', '')",

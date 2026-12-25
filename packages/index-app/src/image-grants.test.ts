@@ -148,6 +148,57 @@ describe('a team\'s pictures (media.md "Team galleries")', () => {
   });
 });
 
+describe('leaving a team (media.md "Team galleries")', () => {
+  const home = { ownerId: 'user_ada', teamId: null };
+
+  it("grants what it holds from that team's gallery, and nobody else's", async () => {
+    owners
+      .set('t1pic', 'team:t1')
+      .set('t2pic', 'team:t2')
+      .set('bobs', 'user_bob')
+      .set('mine', 'user_ada');
+    const g = createImageGrants(deps);
+    const held = ['t1pic', 't2pic', 'bobs', 'mine', 'nope'];
+    expect(await g.grantLeaving(sql(), 't1', home, held, 1)).toBe(1);
+    expect(granted()).toEqual(['t1pic']);
+    expect([...(await g.servableImageIds(sql(), home, held, []))].sort()).toEqual([
+      'mine',
+      't1pic',
+    ]);
+    // Again, and with nothing held: nothing more to do, and the granted one is not asked about.
+    deps.lookupOwner.mockClear();
+    expect(await g.grantLeaving(sql(), 't1', home, ['t1pic'], 2)).toBe(0);
+    expect(await g.grantLeaving(sql(), 't1', home, [], 2)).toBe(0);
+    expect(deps.lookupOwner).not.toHaveBeenCalled();
+  });
+
+  it("asks again about a person's picture that has since moved to the team's gallery", async () => {
+    owners.set('moved', 'user_bob').set('own', 'user_ada');
+    const g = createImageGrants(deps);
+    await g.imageOwners(sql(), ['moved', 'own']);
+    owners.set('moved', 'team:t1').set('own', 'team:t1');
+    deps.lookupOwner.mockClear();
+    // The next owner's own, as remembered, serves without a grant, so it is not asked about.
+    expect(await g.grantLeaving(sql(), 't1', home, ['moved', 'own'], 1)).toBe(1);
+    expect(deps.lookupOwner.mock.calls).toEqual([['moved']]);
+    expect([...(await g.servableImageIds(sql(), home, ['moved', 'own'], []))].sort()).toEqual([
+      'moved',
+      'own',
+    ]);
+    // Left to someone else, it is asked about too.
+    exec.exec('DELETE FROM image_grants');
+    const admin = { ownerId: null, teamId: 't9' };
+    expect(await g.grantLeaving(sql(), 't1', admin, ['own'], 1)).toBe(1);
+  });
+
+  it('grants nothing when the service cannot be asked', async () => {
+    deps.lookupOwner.mockRejectedValue(new Error('unreached'));
+    const g = createImageGrants(deps);
+    await expect(g.grantLeaving(sql(), 't1', home, ['t1pic'], 1)).rejects.toThrow('unreached');
+    expect(granted()).toEqual([]);
+  });
+});
+
 describe('grants', () => {
   it("grants an editor's placed images and keeps serving them once the editor is gone", async () => {
     owners.set('bobs', 'user_bob');

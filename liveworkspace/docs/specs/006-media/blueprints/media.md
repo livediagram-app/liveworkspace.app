@@ -13,7 +13,7 @@ Scope, by file:
 | `liveworkspace/apps/media/src/env.ts`                         | `Env`, `appKey`, `keyedApps`, `mediaEnabled`, `parsePositiveCap`, `appDoor`, `indexAppOf`                                                                                                                                                         |
 | `liveworkspace/apps/media/src/http.ts`                        | `ok`, `notFound`, `badRequest`, `forbidden`, `unauthorized`, `unavailable`                                                                                                                                                                        |
 | `liveworkspace/apps/media/src/routes.ts`                      | `handleApp`: images, previews purge, usage, refs, owner merge and delete; `upload`; `originalNameOf`                                                                                                                                              |
-| `liveworkspace/apps/media/src/images.ts`                      | `images` reads and writes: `listImages`, `getImage`, `findBySha`, `ownerTotals`, `insertImage` (atomic caps), `deleteImageRow`, `usageOf`, `mergeOwner`, `deleteOwnerRows`                                                                        |
+| `liveworkspace/apps/media/src/images.ts`                      | `images` reads and writes: `listImages`, `getImage`, `findBySha`, `ownerTotals`, `insertImage` (atomic caps), `deleteImageRow`, `usageOf`, `mergeOwner`, `deleteOwnerRows`, `deleteUnplacedRows`                                                  |
 | `liveworkspace/apps/media/src/release.ts`                     | `releaseImage`: a document's release of a picture it claimed, re-checked in one statement, then the bytes                                                                                                                                         |
 | `liveworkspace/apps/media/src/refs.ts`                        | `syncRefs` (with unconfirmed references), `claimRef`, `pendingApps`                                                                                                                                                                               |
 | `liveworkspace/apps/media/src/retention.ts`                   | `sweepUnusedImages`, `sweepTripped`, `reap`                                                                                                                                                                                                       |
@@ -232,6 +232,14 @@ Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves 
 `teamId` is `T`; `entitled` counts a `team:<T>` picture when an editor since the last push is one of `T`'s joined
 members; `grantOwn` grants one to a member of `T`. Each team's members are read once per isolate per
 `teamTtlMs` (30 s), as for an item's own team.
+
+Leaving a team: `sqlItemHeadSync` (`room/sessions/head.ts`) calls its `leaving(left, next)` hook before it writes a
+row whose team was `left` and is not any more, and only then, so a grant that agrees costs nothing. The five apps with
+a `document` or `design` room pass `keepLeftTeamImages` (`room/storage/outbox.ts`), which gives the ids the item places
+and its kept save points name to `grantLeaving`: the ungranted ones whose owner is `team:<left>` are granted. An
+`image_owners` row naming a person other than the next owner is asked again first, since `moveTeamPictures` may have
+moved the picture since. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
+liveplanner plan serves by its own grants (`card_image_grants`), which name no team, so its pictures never depended on one.
 
 ### The one-off team gallery move (the daily cron, `moveTeamPictures`, media.md "Team galleries")
 
