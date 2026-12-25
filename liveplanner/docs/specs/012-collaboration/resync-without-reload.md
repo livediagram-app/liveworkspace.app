@@ -71,8 +71,13 @@ Three details it has to get right:
   not yet saved (offline, or inside the debounce) is not on the server, so each
   element changed, added or deleted since the last save, judged against the save
   baseline by content, is applied to the fetched copy, as is each tab field
-  changed here. The next save then sends exactly those edits. A reconnect after
+  changed here, including one cleared here (a look reset's font, an ended vote or timer), which the fetched
+  copy loses too. The next save then sends exactly those edits. A reconnect after
   offline work keeps it.
+- **What everyone shares on an element is never taken back with it** (`rebaseSharedFields` in
+  `@liveworkspace/workbench`): its comments and cell comments, answers, assigned actions, and a board's set-up, column by column. An element changed here holds that content as it was before the gap, so each
+  such field is settled on its own against the save baseline: unchanged here, the fetched value; changed on both sides, both
+  sides' additions and removals. Moving a box offline loses no comment a peer left on it meanwhile. Answers of two rounds are never mixed: a round started on either side brings its own.
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.

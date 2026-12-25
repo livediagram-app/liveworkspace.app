@@ -910,6 +910,7 @@
     "./lib/changeset-seen": "./src/lib/changeset-seen.ts",
     "./lib/changeset-unseen": "./src/lib/changeset-unseen.ts",
     "./lib/resync-own-saves": "./src/lib/resync-own-saves.ts",
+    "./lib/resync-shared-fields": "./src/lib/resync-shared-fields.ts",
     "./hooks/editor/useChangesetSeen": "./src/hooks/editor/useChangesetSeen.ts",
     "./components/palette/StylePresets": "./src/components/palette/StylePresets.tsx",
     "./components/palette/context-menu-tiles": "./src/components/palette/context-menu-tiles.tsx",

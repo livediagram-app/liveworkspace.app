@@ -100,4 +100,30 @@ describe('rebaseLocalEdits', () => {
     const out = rebaseLocalEdits(tab([el('a')], { articles: { f, g: f } }), screen, baseline);
     expect(Object.keys(out.articles ?? {})).toEqual(['g']);
   });
+
+  it('keeps the comments a peer added to an element changed here', () => {
+    const said = (...ids: string[]) => ({
+      commentThread: {
+        comments: ids.map((id) => ({
+          id,
+          text: id,
+          authorName: 'Peer',
+          authorColor: '#123456',
+          createdAt: 1,
+        })),
+        resolved: false,
+      },
+    });
+    const baseline = tab([{ ...el('a'), ...said('old') }]);
+    const screen = tab([{ ...el('a', 50), ...said('old') }]);
+    const fetched = tab([{ ...el('a'), ...said('old', 'theirs') }]);
+    const [out] = rebaseLocalEdits(fetched, screen, baseline).elements;
+    expect(out).toEqual({ ...el('a', 50), ...said('old', 'theirs') });
+    // A comment posted here in the gap joins theirs.
+    const both = tab([{ ...el('a'), ...said('old', 'mine') }]);
+    expect(rebaseLocalEdits(fetched, both, baseline).elements[0]).toEqual({
+      ...el('a'),
+      ...said('old', 'theirs', 'mine'),
+    });
+  });
 });
