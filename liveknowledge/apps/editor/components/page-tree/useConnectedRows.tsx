@@ -4,6 +4,7 @@
 // in the sidebar"): where each leads (the knowledgebase's row store, asked with the host's grant), whether Connect
 // File is offered, the Connect File dialog, and the row's verbs: Open in a new browser tab, Copy Link, Connect Again
 // and Remove from Sidebar. The name the index answers is the row's name: a writer's editor renames the row to match.
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { App } from '@liveworkspace/index-client';
@@ -174,9 +175,7 @@ export function useConnectedRows(): {
           );
         }}
         onGoTo={() => setDialog(null)}
-        onOpenExplorer={() =>
-          window.open(`${window.location.origin}/explorer`, '_blank', 'noopener')
-        }
+        onOpenExplorer={() => window.open(carryToExplorer('/explorer'), '_blank', 'noopener')}
         onClose={() => setDialog(null)}
       />
     ) : null;

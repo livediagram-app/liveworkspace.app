@@ -36,8 +36,15 @@ export function startOfflineCarry(app: App): () => void {
   const onFollow = (e: MouseEvent) => {
     const a = followedLink(e);
     if (!a) return;
+    const drawn = a.getAttribute('href')!;
     const next = carryToExplorer(a.href);
-    if (next !== a.href) a.setAttribute('href', next);
+    if (next === a.href) return;
+    a.setAttribute('href', next);
+    // Put back once it is followed (a new tab leaves this page open): the next follow reads the list as it is then,
+    // and an item since synced opens where it is now, not Offline.
+    setTimeout(() => {
+      if (a.getAttribute('href') === next) a.setAttribute('href', drawn);
+    }, 0);
   };
   document.addEventListener('click', onFollow, true);
   document.addEventListener('auxclick', onFollow, true);

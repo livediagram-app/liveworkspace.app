@@ -36,9 +36,9 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
   copy (`liveworkspace:offline-copy:<app>`: `writeOfflineCopy`, `readOfflineCopy`, `subscribeOfflineCopy`; the site's `useOfflineCopy` reads it).
 - `packages/workbench/src/components/providers/OfflineCarryBoot.tsx` and `src/lib/offline-carry.ts`: every editor's
   root layout mounts `<OfflineCarryBoot app="…" />`, which listens for `click` and `auxclick` in the capture phase and
-  rewrites a followed Explorer link's `href` through `explorerDoorHref` just before the browser follows it;
-  `carryToExplorer(href)` does the same for an editor's own `location.assign` to the Explorer (Open Explorer in the
-  panel's menu).
+  rewrites a followed Explorer link's `href` through `explorerDoorHref` just before the browser follows it, putting it
+  back after; `carryToExplorer(href)` does the same for an editor's own move to the Explorer, which every one of them
+  goes through (`offline-carry-doors.test.ts` fails for a bare one).
 - `liveworkspace/apps/site/components/explorer/useExplorerThisBrowser.ts`: on liveworkspace.app, the app's copy as a
   read-only `ThisBrowserHost` (`elsewhere: true`, items opening on the app's own address); `explorer-landing.ts` takes
   the fragment first (only with `?from=` naming the app and the referrer that app's origin) and leaves for the app's
