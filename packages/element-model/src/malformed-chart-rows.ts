@@ -19,16 +19,22 @@ export function isChartSlice(v: unknown): boolean {
   );
 }
 
-// A slice's value as the marks can draw it: a number, or a numeric text read as its number, else 0.
-// Text reached `toFixed` in Show Values and threw; a missing value made a pie's total NaN.
+// A slice's or a series' value as the marks can draw it: a number, or a numeric text read as its number, else 0.
+// Text reached `toFixed` in Show Values and threw; a missing value made a pie's total NaN, and text in a series drew
+// its line at NaN (gone).
 const sliceValue = (v: unknown): number => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : 0;
 };
 
-/** Whether a line series reads as one: an object with a text name and a list of values. */
+/** Whether a line series reads as one: an object with a text name and a list of finite number values. */
 export function isChartSeries(v: unknown): boolean {
-  return isRecord(v) && typeof v.name === 'string' && Array.isArray(v.values);
+  return (
+    isRecord(v) &&
+    typeof v.name === 'string' &&
+    Array.isArray(v.values) &&
+    v.values.every((n) => typeof n === 'number' && Number.isFinite(n))
+  );
 }
 
 /** Whether a line category reads as one: text. */
@@ -49,7 +55,11 @@ const ROWS: readonly [string, (v: unknown) => boolean, (v: unknown) => unknown][
     isChartSeries,
     (v) =>
       isRecord(v)
-        ? { ...v, name: asText(v.name), values: Array.isArray(v.values) ? v.values : [] }
+        ? {
+            ...v,
+            name: asText(v.name),
+            values: Array.isArray(v.values) ? v.values.map(sliceValue) : [],
+          }
         : null,
   ],
   ['lineCategories', isChartCategory, asText],

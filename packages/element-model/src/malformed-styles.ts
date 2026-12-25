@@ -22,6 +22,10 @@ const isShadowLike = (v: unknown) =>
   isNumber(v.offsetY) &&
   isNumber(v.blur) &&
   isNumber(v.opacity);
+// A table's sizes: one per column (or row), null where it is left to share.
+const isSizes = (v: unknown) => Array.isArray(v) && v.every((n) => n === null || isNumber(n));
+// Where an arrow's label was dragged to: how far along, and how far off the line.
+const isLabelOffset = (v: unknown) => isRecord(v) && isNumber(v.t) && isNumber(v.offset);
 
 // Each style field and the type it holds on every element. An arrow's stroke width is px; every other element's is
 // a named border weight.
@@ -39,6 +43,15 @@ const STYLE_TYPES: readonly StyleType[] = [
   ['fontWeight', isNumber],
   ['shadow', isShadowLike],
   ['strokeWidth', (v, el) => (el.type === 'arrow' ? isNumber(v) : isText(v))],
+  // Not styles, but read raw by the same renderers: a mistyped one put NaN into the drawing, or threw and left the
+  // tab with no picture at all.
+  ['alt', isText],
+  ['pickerResult', isText],
+  ['progress', isNumber],
+  ['headerSize', isNumber],
+  ['colWidths', isSizes],
+  ['rowHeights', isSizes],
+  ['labelOffset', isLabelOffset],
 ];
 
 // The products with pages (livedesign, livedocuments) also scale a text's or shape's label (their pages-mode spec,
