@@ -173,6 +173,22 @@ describe('the Space in the sidebar', () => {
     expect(browserRow()).toBeNull();
   });
 
+  // liveworkspace.app's carried copy (one-explorer.md "Offline comes along", Work Tracker 2018): its row leads to the
+  // app's Offline view, with no menu, folders or drops of its own.
+  it('shows a carried copy read-only: its count, no menu, no folders, and leads to Offline', async () => {
+    writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
+    const { onNavigate } = page({ kind: 'all' }, { bits: { elsewhere: true } });
+    const row = await waitFor(() => browserRow()!);
+    expect(row.getAttribute('aria-label')).toBe('Offline (1 kept Offline)');
+    expect(within(row).queryByRole('button', { name: 'Menu for Offline' })).toBeNull();
+    expect(within(row).queryByRole('button', { name: 'Expand Offline' })).toBeNull();
+    expect(spaces().queryByRole('treeitem', { name: 'Trips' })).toBeNull();
+    fireEvent.click(within(row).getAllByRole('button')[0] ?? row);
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, expect.anything()),
+    );
+  });
+
   it('stays while its view is open and empty, saying so with the way back', async () => {
     const { onNavigate } = page({ kind: 'offline' });
     expect(await screen.findByRole('heading', { name: 'Nothing kept Offline' })).toBeTruthy();

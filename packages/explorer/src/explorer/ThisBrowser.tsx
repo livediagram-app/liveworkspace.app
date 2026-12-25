@@ -64,6 +64,10 @@ export type ThisBrowserHost = {
   // stale picture on an idle moment and kept in this browser's preview store for every Explorer on the origin. Only
   // a host running the app's code has it (the editor's panel); without it the Explorer shows what the app kept.
   drawPreview?: (item: ThisBrowserItem) => Promise<ThisBrowserDrawing>;
+  // A copy carried from the app's address (liveworkspace.app, one-explorer.md "Offline comes along"): read-only here.
+  // Its items open and their place opens (on the app's own address); every other verb (Sync, Delete, Move, Archive,
+  // the folders) is the app's Offline view's, so none is offered and nothing drags.
+  elsewhere?: boolean;
 };
 
 export { BROWSER_STORAGE_COPY };

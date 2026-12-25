@@ -97,7 +97,9 @@ export function useFolderDrag(folder: Folder | null, renaming = false): SourcePr
 /** What a card of an item kept only in this browser spreads to drag it (to the Trash, or to a place to sync it). */
 export function useThisBrowserDrag(item: ThisBrowserItem): SourceProps {
   const store = useDragStore();
-  if (item.trashedAt !== null) return {};
+  const { thisBrowser } = useHostExtras();
+  // A carried copy (liveworkspace.app) moves nothing: its moves are the app's Offline view's.
+  if (item.trashedAt !== null || thisBrowser?.elsewhere) return {};
   return {
     draggable: true,
     onDragStart: (e) => {

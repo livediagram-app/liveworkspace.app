@@ -15,6 +15,8 @@ import { VISIBILITY_TONE } from './visibility-tones';
 export * from './this-browser-inbox';
 // Offline's folders, kept in the same list (this-browser-folders.ts).
 export * from './this-browser-folders';
+// Offline carried to liveworkspace.app's Explorer in a door's fragment (this-browser-carry.ts).
+export * from './this-browser-carry';
 
 export type ThisBrowserItem = {
   id: string;
