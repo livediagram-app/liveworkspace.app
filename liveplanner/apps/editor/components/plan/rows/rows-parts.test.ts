@@ -232,4 +232,11 @@ describe('boardLook in Rows', () => {
     expect(look.touch).toContain('touch-pan-y');
     expect(look.cardTouch).toContain('touch-pan-y');
   });
+  it('keeps its scroll to itself only while it covers the canvas, so a slot still scrolls the Dashboard', () => {
+    const slot = boardLook(place({ inSlot: true, simple: true }), 'detailed', 'rows');
+    expect(slot.overscroll).toBe('');
+    expect(boardLook(place({ covering: true }), 'detailed', 'rows').overscroll).toContain(
+      'contain',
+    );
+  });
 });

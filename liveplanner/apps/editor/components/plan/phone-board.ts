@@ -84,7 +84,8 @@ export function boardLook(
       swipe: false,
       holdToDrag: scrolls && interactive,
       snap: false,
-      overscroll: scrolls ? 'overscroll-contain' : '',
+      // As Columns': in a Dashboard slot, scrolling past the last row still scrolls the Dashboard.
+      overscroll: covering ? 'overscroll-contain' : '',
       endClearance: phone && covering ? PHONE_END_CLEARANCE : '',
     };
   return {
