@@ -7,7 +7,7 @@
 // it is a bottom sheet. Nothing is saved before Import; Cancel, the close and Escape change nothing.
 // Its steps are in import-people/: ChooseStep, ReportStep and DoneStep.
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { teamInviteHeroArt } from '@liveworkspace/ui/dialog-hero-art/team-invite';
@@ -55,9 +55,14 @@ export function ImportPeopleDialog({
   const [done, setDone] = useState<ImportDone | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const org = organisation.name;
+  // Import sends what the report on screen was checked with. A check whose file or options have moved on since (another
+  // file dropped, Back) is passed over when it answers, and so is a file read after a newer one was chosen.
+  const turn = useRef(0);
 
   const choose = async (picked: File | undefined) => {
     if (!picked) return;
+    const mine = ++turn.current;
+    setBusy(null);
     setError(null);
     setReport(null);
     setAlsoCreate([]);
@@ -75,6 +80,7 @@ export function ImportPeopleDialog({
       });
     }
     const text = await picked.text();
+    if (mine !== turn.current) return;
     if (text.includes('\u0000')) {
       return setFile({
         ...base,
@@ -154,11 +160,14 @@ export function ImportPeopleDialog({
 
   const check = async (create: string[] = alsoCreate) => {
     if (!host?.checkPeopleImport || !file?.rows) return;
+    const mine = ++turn.current;
     setBusy('checking');
     setError(null);
     const result = await host.checkPeopleImport(organisation.id, input(create));
+    if (mine !== turn.current) return;
     setBusy(null);
     if (!result.ok) return setError(teamErrorMessage(result.error));
+    setAlsoCreate(create);
     setReport(result.value);
     setStep('report');
   };
@@ -175,11 +184,8 @@ export function ImportPeopleDialog({
     if (result.value.counts.add > 0) onImported();
   };
 
-  const createTeam = (name: string) => {
-    const next = [...alsoCreate, name];
-    setAlsoCreate(next);
-    void check(next);
-  };
+  // The team counts as asked for once the report shows it: a check that fails leaves Import as the report says.
+  const createTeam = (name: string) => void check([...alsoCreate, name]);
 
   const wide = step === 'report';
   return (
@@ -252,6 +258,8 @@ export function ImportPeopleDialog({
               variant="ghost"
               size="sm"
               onClick={() => {
+                turn.current += 1;
+                setBusy(null);
                 setStep('choose');
                 setFilter('all');
               }}
