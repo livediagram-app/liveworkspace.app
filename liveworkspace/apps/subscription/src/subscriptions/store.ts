@@ -30,15 +30,38 @@ export function subscriptionsOf(
     .bind(...owners);
 }
 
+// What an owner's row is known by, for a write that must land only on the row it was worked out from.
+const KNOWN_BY = [
+  'updated_at',
+  'state',
+  'seats',
+  'period_end',
+  'cancel_at_period_end',
+  'provider_ref',
+  'ended_seen',
+] as const;
+
 /** The statement that writes a new subscription over whatever the owner had (a first one, or one after an earlier
- *  one ended), for a batch or on its own. */
+ *  one ended), for a batch or on its own. Given `over`, what the owner's row was when it was read (null for none), it
+ *  writes nothing if the row is any other by now. */
 export function writeSubscriptionStatement(
   db: D1Database,
   row: SubscriptionRow,
+  over?: SubscriptionRow | null,
 ): D1PreparedStatement {
+  const guard =
+    over === undefined
+      ? { sql: '1', args: [] }
+      : over === null
+        ? { sql: 'NOT EXISTS (SELECT 1 FROM subscriptions WHERE owner = ?)', args: [row.owner] }
+        : {
+            sql: `EXISTS (SELECT 1 FROM subscriptions WHERE owner = ? AND ${KNOWN_BY.map((c) => `${c} IS ?`).join(' AND ')})`,
+            args: [row.owner, ...KNOWN_BY.map((c) => over[c])],
+          };
   return db
     .prepare(
-      `INSERT INTO subscriptions (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO subscriptions (${COLUMNS})
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard.sql}
        ON CONFLICT (owner) DO UPDATE SET
          tier = excluded.tier, state = excluded.state, seats = excluded.seats, currency = excluded.currency,
          unit_amount = excluded.unit_amount, period_start = excluded.period_start, period_end = excluded.period_end,
@@ -67,6 +90,7 @@ export function writeSubscriptionStatement(
       row.ended_seen,
       row.created_at,
       row.updated_at,
+      ...guard.args,
     );
 }
 
