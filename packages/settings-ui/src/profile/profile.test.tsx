@@ -565,6 +565,18 @@ describe('Name and Colour, in place', () => {
     expect(profile.onColour).toHaveBeenLastCalledWith('#8b5cf6');
   });
 
+  it('sends the old name typed back as the panel goes while the new one is on its way', async () => {
+    const saveOnLeave = vi.fn();
+    const profile = fakeProfile({ saveOnLeave, save: vi.fn(() => new Promise(() => {})) as never });
+    const field = (await editor(profile)) as HTMLInputElement;
+    const old = field.value;
+    fireEvent.change(field, { target: { value: 'Ada Byron' } });
+    fireEvent.blur(field);
+    fireEvent.change(field, { target: { value: old } });
+    window.dispatchEvent(new Event('pagehide'));
+    expect(saveOnLeave).toHaveBeenCalledWith({ name: old });
+  });
+
   it('sends a name still waiting as the panel goes', async () => {
     const saveOnLeave = vi.fn();
     const profile = fakeProfile({ saveOnLeave });
