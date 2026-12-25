@@ -315,6 +315,28 @@ describe('the banner (a Viewer’s one write)', () => {
     );
   });
 
+  it('keeps the answer when a read asked before it lands after', async () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    const client = fakeClient(approvalOf());
+    const now = vi.spyOn(Date, 'now');
+    try {
+      wrap(doorOf(client), <ApprovalBanner />);
+      await screen.findByRole('button', { name: 'Approve' });
+      let land = (_: { approval: Approval }) => {};
+      client.getApproval.mockImplementationOnce(() => new Promise((resolve) => (land = resolve)));
+      now.mockReturnValue(NOW + APPROVAL_REFRESH_MS * 2);
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+      expect(client.getApproval).toHaveBeenCalledTimes(2);
+      fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+      await screen.findByText(/You approved this/);
+      await act(async () => land({ approval: approvalOf() }));
+      expect(screen.getByText(/You approved this/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it('says when an answer fails, and reads again', async () => {
     const client = fakeClient(approvalOf(), { fail: { decideApproval: new Error('x') } });
     wrap(doorOf(client), <ApprovalBanner />);
