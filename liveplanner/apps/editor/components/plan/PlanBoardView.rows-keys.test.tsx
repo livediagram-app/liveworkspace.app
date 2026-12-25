@@ -117,6 +117,52 @@ const typeTitle = (title: string) => {
   fireEvent.keyDown(box, { key: 'Enter' });
 };
 
+// items.md `doneFrom`, and docs/specs/012-collaboration/README.md "The card lock".
+describe('A card moved by key', () => {
+  const columns = { layout: undefined, swimlaneBy: 'none' as const };
+  const cardEl = (id: string) => document.querySelector<HTMLElement>(`[data-plan-card="${id}"]`)!;
+
+  it('keeps the column it came from into a done one, and drops it on the way out', async () => {
+    const value = plan([item('i1', 1, 'review'), item('i2', 2, 'done', { doneFrom: 'review' })]);
+    draw(value, columns);
+    await screen.findByText('Card 1');
+    press(cardEl('i1'), 'ArrowRight', true);
+    expect(value.moveItem).toHaveBeenLastCalledWith(
+      'i1',
+      expect.objectContaining({ status: 'done', set: { doneFrom: 'review' } }),
+    );
+    press(cardEl('i2'), 'ArrowLeft', true);
+    expect(value.moveItem).toHaveBeenLastCalledWith(
+      'i2',
+      expect.objectContaining({ status: 'review', clear: ['doneFrom'] }),
+    );
+  });
+
+  it.each([
+    ['Columns', columns],
+    ['Rows', {}],
+  ])('stays where somebody else has it open, in %s', async (_, setup) => {
+    const trashItem = vi.fn();
+    const value = plan([item('i1', 1, 'todo')], {
+      trashItem,
+      cardLocks: new Map([['i1', [{ id: 'u1', name: 'Sam', color: '#7c3aed' }]]]),
+      presence: new Map([['i1', { name: 'Sam', color: '#7c3aed', locked: true } as never]]),
+    });
+    draw(value, setup);
+    await screen.findByText('Card 1');
+    press(cardEl('i1'), 'ArrowRight', true);
+    press(cardEl('i1'), 'Delete');
+    expect(value.moveItem).not.toHaveBeenCalled();
+    expect(trashItem).not.toHaveBeenCalled();
+    expect(value.announce).toHaveBeenLastCalledWith(expect.stringContaining('Sam is editing it'));
+    const tick = document.querySelector<HTMLButtonElement>('[data-row-tick]');
+    if (tick) {
+      fireEvent.click(tick);
+      expect(value.moveItem).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe('Rows keys', () => {
   it('works a card whose column is collapsed in Columns', async () => {
     const shut = serialiseBoardCollapsed({ columns: new Set(['todo']), lanes: new Set() })!;

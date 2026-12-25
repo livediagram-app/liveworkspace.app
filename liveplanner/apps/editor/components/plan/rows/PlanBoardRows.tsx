@@ -27,6 +27,7 @@ import { DropGap } from '../PlanBoardCells';
 import { AddCardButton } from '../AddCardButton';
 import { CardEntryBox } from '../CardEntryBox';
 import { entryCellType } from '../card-entry';
+import { cardHeld, cardHeldText, freeCards, heldStayed } from '../card-held';
 import { cardRefIn } from '../card-ref';
 import { FilterEmptyHint } from '../FilterEmptyHint';
 import { KEEP_STATUS, groupDropMoves, laneMove } from '../plan-board-moves';
@@ -115,7 +116,7 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
     () => ({
       onTick: (item: Item) => {
         const { plan: p, setup: s } = latest.current;
-        if (!p) return;
+        if (!p || cardHeld(p, item.id)) return;
         const ticked = isTicked(s, item);
         const move = ticked ? untickMove(s, item) : tickMove(s, item);
         if (!move) return;
@@ -326,7 +327,10 @@ function moveToSection(
 ) {
   const { plan: p, setup: s, projection, selection: sel } = at;
   if (!p || !at.canEditCards) return;
-  const group = sel.ids.has(item.id) && sel.ids.size > 1 ? sel.ordered : [item.id];
+  const picked = sel.ids.has(item.id) && sel.ids.size > 1 ? sel.ordered : [item.id];
+  // A card somebody else holds stays where they have it (the card lock).
+  const group = freeCards(p, picked);
+  const held = heldStayed(picked.length - group.length);
   const title = cardIsFaceDown(item, s, p.self?.id ?? '') ? 'Hidden card' : itemTitle(item);
   const name = (st: string) =>
     s.columns.find((c) => c.status === st)?.name ?? p.statusNames.get(st) ?? st;
@@ -349,7 +353,12 @@ function moveToSection(
         from.laneKey,
       ).moves;
   if (moves.length === 0) {
-    p.announce(`${title || 'This card'} can’t move to ${to.name}`);
+    const why = picked.length === 1 ? cardHeldText(p, item.id) : null;
+    p.announce(
+      why
+        ? `${title || 'This card'} stays: ${why}`
+        : `${title || 'This card'} can’t move to ${to.name}${held}`,
+    );
     return;
   }
   // Into a folded section, whose rows are not drawn, focus goes to its head.
@@ -363,7 +372,7 @@ function moveToSection(
   p.announce(
     moves.length === 1
       ? `${title || 'Card'} moved to ${to.name}`
-      : `${moves.length} cards moved to ${to.name}`,
+      : `${moves.length} cards moved to ${to.name}${held}`,
   );
 }
 

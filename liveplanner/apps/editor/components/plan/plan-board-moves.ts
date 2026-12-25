@@ -160,6 +160,14 @@ export function boardMoveFor(
   };
 }
 
+// A move to `status` by hand other than a drag (a key, a menu, the selection's bar), keeping where a card that lands in a
+// done column came from as a drag does (docs/specs/026-plan/items.md `doneFrom`), so unticking it puts it back.
+export const withDoneFrom = (
+  setup: PlanBoardSetup,
+  item: Item | undefined,
+  move: ItemMove,
+): ItemMove => ({ ...move, ...joined(move, doneFromChange(setup, item, move.status)) });
+
 // The card a drop at `slot` lands before, for a card landing in `status`: the slot's own neighbour, except in a Rows
 // field section, whose rows are every column's one after another (board-layouts.md "Moving rows"), where it is the
 // first row at or after the slot in the card's own column (none of `carried`), or null at that column's end.

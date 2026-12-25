@@ -26,6 +26,7 @@ import {
 import { PlanBoardTileArt } from './plan-tile-art';
 import { duplicateItem } from './duplicate-item';
 import { toggleFlag } from './item-flag';
+import { withDoneFrom } from './plan-board-moves';
 import { moveToColumns } from './board-selection';
 import { PlanTypeGlyph } from './plan-type-glyph';
 import { track } from '@/lib/telemetry';
@@ -267,7 +268,7 @@ export function PlanCardMenuHost({
       onEditType={() => plan.editType({ id: item.type })}
       onDuplicate={() => duplicateItem(plan, item)}
       onMove={(to) => {
-        plan.moveItem(item.id, { status: to, before: null });
+        plan.moveItem(item.id, withDoneFrom(setup, item, { status: to, before: null }));
         plan.announce(`Moved to ${moveColumns.find((c) => c.status === to)?.name ?? to}`);
       }}
       onTrash={() => {

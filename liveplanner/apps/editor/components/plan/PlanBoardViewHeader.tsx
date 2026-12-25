@@ -4,6 +4,9 @@
 // and controls (docs/specs/026-plan/plan-board.md "What the board shows").
 import { track } from '@/lib/telemetry';
 import { typeStatusRefusal } from '@/hooks/plan/status-refusal';
+import { cardHeld, cardHeldText } from './card-held';
+import { cardRefIn } from './card-ref';
+import { withDoneFrom } from './plan-board-moves';
 import { trackSetup } from './track-board-setup';
 import { BoardSettingsButton } from './BoardSettingsButton';
 import { SlotBoardCog } from './SlotBoardCog';
@@ -135,7 +138,9 @@ export function planBoardViewHeader(v: PlanBoardViewValues) {
         if (!plan) return;
         const refused = typeStatusRefusal(plan.types, item.type, status, columnName, item);
         if (refused) plan.announce(refused);
-        else plan.moveItem(item.id, { status, before: null });
+        else if (cardHeld(plan, item.id))
+          plan.announce(`${cardRefIn(plan.types)(item)} stays: ${cardHeldText(plan, item.id)}`);
+        else plan.moveItem(item.id, withDoneFrom(setup, item, { status, before: null }));
       }}
       end={
         // Nothing at the header's end on a Board tab an Editor configures from the cluster: no Focus or

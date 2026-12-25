@@ -103,7 +103,8 @@ and the room's `plan-room/plan-room-card-locks.ts`.
   A state a build does not know reads as `view`.
 - **What a lock does.** The card wears its holder's ring and a padlock on their name tag. It cannot be picked up, and
   a press or a double-click opens it to read: its panel offers nothing to change until the holder lets go, then
-  becomes editable where it stands. Whoever held it first keeps it: a later hold never takes it from them. Two people
+  becomes editable where it stands. A board changes it no other way either: its tick circle, its keys (Shift+arrows,
+  Delete) and a selection's bar, keys and drag leave it as it is and say so. Whoever held it first keeps it: a later hold never takes it from them. Two people
   opening one card at the same instant both keep it, last writer wins, as before the lock.
 - **Held until the change lands.** After you close a card you edited, it stays held while a write to it is on its way
   to the api, up to the workbench's `WRITE_HOLD_MAX_MS` (10 seconds), as `selection-write-hold` keeps an element

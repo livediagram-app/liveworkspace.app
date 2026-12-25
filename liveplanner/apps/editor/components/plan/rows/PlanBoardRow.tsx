@@ -189,7 +189,7 @@ export const PlanBoardRow = memo(function PlanBoardRow({
             checked={done}
             title={title}
             palette={palette}
-            disabled={!canTick || faceDown}
+            disabled={!canTick || faceDown || presence?.locked === true}
             onToggle={() => onTick(item)}
           />
         ) : null}

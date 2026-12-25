@@ -88,6 +88,8 @@ export function groupColumnMoves(
   p: BoardProjection,
   ordered: readonly string[],
   step: -1 | 1,
+  // A card that stays where it is (its type leaves the column out): nothing is placed after it.
+  stays: (id: string, move: ItemMove) => boolean = () => false,
 ): ItemMoveOf[] {
   const out: ItemMoveOf[] = [];
   // The last card placed in each target column, so the next one lands after it.
@@ -99,6 +101,7 @@ export function groupColumnMoves(
     const status = target.column.status;
     const prev = lastIn.get(status);
     const move: ItemMove = prev ? { status, after: prev } : { status, before: null };
+    if (stays(id, move)) continue;
     out.push({ id, move });
     lastIn.set(status, id);
   }

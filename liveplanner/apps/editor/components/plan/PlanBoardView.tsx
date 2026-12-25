@@ -4,6 +4,7 @@
 // its set-up projected over the project's items into columns, rows and cards. In Plan mode cards
 // take the pointer and the keyboard; in the other modes the board is an element like any other and a
 // double-click opens a card. Everything the board changes goes through PlanContext.
+import { cardHeld, freeCards } from './card-held';
 import { usePlanTextScale } from './PlanTextScaleContext';
 import { useSlotSettings } from '@/components/plan/dashboard/slot-menu';
 import { useInDashboard } from '@/components/plan/dashboard/dashboard-context';
@@ -288,12 +289,14 @@ export function PlanBoardView({
         return;
       }
     }
-    const group = selection.ids.has(id) && selection.ids.size > 1 ? selection.ordered : undefined;
+    const group =
+      selection.ids.has(id) && selection.ids.size > 1
+        ? freeCards(plan, selection.ordered)
+        : undefined;
     if (!group && selection.ids.size) selection.clear();
     // A card somebody else is editing or dragging stays where they have it (the card lock): a press opens it to read.
     // Only a primary press: a right-click is the card's menu (an Editor's Release), never a read.
-    if (canEditCards && !plan?.cardLocks?.has(id))
-      drag.onCardPointerDown(id, e, look.holdToDrag, group);
+    if (canEditCards && !cardHeld(plan, id)) drag.onCardPointerDown(id, e, look.holdToDrag, group);
     else if (e.button === 0) {
       stop(e);
       openTapped(id);
