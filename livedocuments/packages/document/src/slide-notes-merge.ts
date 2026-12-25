@@ -66,8 +66,26 @@ export function slideWithMergedNoteCards(
 }
 
 /**
- * The deck `mine` with each slide's note cards merged against `base` and `theirs` (decks by index, slides by id).
- * Everything else in the deck is `mine`'s; a slide whose merged cards are `mine`'s own is left as it is.
+ * The slides only `theirs` holds that the saving editor never had: in neither its deck nor the one it built on, so
+ * someone else added them since. One the base holds is a slide this editor took out. A page `mine` already has a slide
+ * of (both people pressed Add to Slides) takes no second one.
+ */
+function slidesAddedByOthers(
+  mine: readonly Slide[],
+  base: readonly Slide[],
+  theirs: readonly Slide[],
+): Slide[] {
+  const pageOf = (s: Slide) => `${s.tabId}\n${s.pageId}`;
+  const known = new Set([...mine, ...base].map((s) => s.id));
+  const pages = new Set(mine.filter((s) => s.pageId).map(pageOf));
+  return theirs.filter((s) => !known.has(s.id) && !(s.pageId && pages.has(pageOf(s))));
+}
+
+/**
+ * The deck `mine` with each slide's note cards merged against `base` and `theirs` (decks by index, slides by id), and
+ * the slides someone else added since `base` kept after its own: an editor that never opened their tab knows nothing
+ * of those slides, and its save would take their notes with them. Everything else in the deck is `mine`'s; a slide
+ * whose merged cards are `mine`'s own is left as it is.
  */
 export function mergePresentationNoteCards(
   mine: StoredPresentation,
@@ -76,13 +94,17 @@ export function mergePresentationNoteCards(
 ): StoredPresentation {
   if (!theirs) return mine;
   return {
-    decks: mine.decks.map((deck, d) => ({
-      slides: deck.slides.map((slide) => {
-        const stored = slideIn(theirs.decks[d], slide.id);
-        if (!stored) return slide;
-        const before = slideIn(base?.decks[d], slide.id);
-        return slideWithMergedNoteCards(slide, before ? slideNoteCards(before) : [], stored);
-      }),
-    })),
+    decks: mine.decks.map((deck, d) => {
+      const stored = theirs.decks[d];
+      const before = base?.decks[d];
+      const slides = deck.slides.map((slide) => {
+        const now = slideIn(stored, slide.id);
+        if (!now) return slide;
+        const was = slideIn(before, slide.id);
+        return slideWithMergedNoteCards(slide, was ? slideNoteCards(was) : [], now);
+      });
+      const added = slidesAddedByOthers(deck.slides, before?.slides ?? [], stored?.slides ?? []);
+      return { slides: [...slides, ...added] };
+    }),
   };
 }

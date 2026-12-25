@@ -130,4 +130,22 @@ describe('mergePresentationNoteCards', () => {
       show(mergePresentationNoteCards(mine, null, theirs).decks[0]!.slides[0]!.noteCards!),
     ).toBe('t:Theirs|m:Mine');
   });
+
+  // An editor open since before another person's tab arrived never holds that tab's slides.
+  it('keeps a slide someone else added since, and lets go of one this editor took out', () => {
+    const was = deck(slide('s1', base), slide('gone', [c('g', 'Gone')]));
+    const mine = deck(slide('s1', [c('a', 'One, mine')]), slide('m', undefined, { pageId: 'p' }));
+    const theirs = deck(
+      slide('new', [c('n', 'New tab, new notes')], { tabId: 'other', pageId: 'p' }),
+      slide('s1', base),
+      slide('gone', [c('g', 'Gone')]),
+      slide('twice', undefined, { pageId: 'p' }),
+    );
+    const slides = mergePresentationNoteCards(mine, was, theirs).decks[0]!.slides;
+    expect(slides.map((s) => s.id)).toEqual(['s1', 'm', 'new']);
+    expect(slides[2]).toBe(theirs.decks[0]!.slides[0]);
+    // The next save is built on this editor's own deck, which still has none of it: kept again.
+    const next = mergePresentationNoteCards(mine, mine, { decks: [{ slides }] });
+    expect(next.decks[0]!.slides.map((s) => s.id)).toEqual(['s1', 'm', 'new']);
+  });
 });
