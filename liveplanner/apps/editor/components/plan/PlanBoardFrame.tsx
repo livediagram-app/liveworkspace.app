@@ -2,7 +2,7 @@
 
 // A Plan board's frame (PlanBoardView.tsx): its region with the header, the selection bar and example-cards notice,
 // the scrolling body holding Setup Board and the grid, a card's menu and the dragged card's ghost.
-import { CARD_FIELDS } from '@liveplanner/items';
+import { CARD_FIELDS, cardIsFaceDown } from '@liveplanner/items';
 import { planBoardBodyCursor } from './board-cursors';
 import { planBoardFontStyle } from '@/lib/plan-font';
 import { PlanDragGhost } from './PlanBoardCells';
@@ -153,6 +153,7 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           item={items.get(dragging.itemId)!}
           palette={palette}
           count={dragging.group?.length ?? 1}
+          faceDown={cardIsFaceDown(items.get(dragging.itemId)!, setup, v.self?.id ?? '')}
         />
       ) : dragging && items.get(dragging.itemId) ? (
         <PlanDragGhost
@@ -165,6 +166,7 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           palette={palette}
           fields={CARD_FIELDS}
           count={dragging.group?.length ?? 1}
+          faceDown={cardIsFaceDown(items.get(dragging.itemId)!, setup, v.self?.id ?? '')}
         />
       ) : null}
     </div>
