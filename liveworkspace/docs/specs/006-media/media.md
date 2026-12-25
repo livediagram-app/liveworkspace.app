@@ -45,7 +45,7 @@ the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is
 `parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
 
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
-or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
+the document leaving a team ([Team galleries](#team-galleries), "Leaving a team"), or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
 person, so their editor first asks the app to let the document serve the pictures those ops place
 (`POST /api/images/grants?d=<document>`, `{ ids }`, at most `IMAGE_GRANT_IDS_MAX` = 100 a request). The app
 grants only the caller's own images, and only while the index lets the caller add to the document (a
@@ -130,7 +130,17 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   Only the Explorer's explicit `?team=<id>` uploads to a team's gallery there; a plan's upload (`?p=`) never does.
   Its gallery routes answer the person themself only: an API token and a workbench session are refused (`403`), as
   its picker always was, since no liveplanner tool reads or deletes the gallery.
-- **A team deleted** takes its gallery with it ([libraries.md](libraries.md#account-and-guest-lifecycle)). A member
+- **Leaving a team.** An item that leaves a team, by a move to My Work or to another team or because the team was
+  deleted, keeps showing the team's pictures it places. The app learns that its item's team changed from the first
+  grant that says so, and before it takes the new team it grants the item the pictures it holds at that moment (in its
+  tabs, and in the snapshots and versions kept of it, so a restore shows them too) that are in the old team's gallery.
+  Until then the item still counts as the team's and serves them, however long nobody opens it. The pictures stay in
+  the team's gallery. Another team's picture is granted nothing by this, and one of the old team's added afterwards
+  follows the rules above. If the service can't be asked, the item takes its new team at the next grant instead. An
+  item whose team has not changed reads nothing for this.
+- **A team deleted** loses the pictures in its gallery that nothing places; one an item still places stays, and goes
+  on the daily run after the last item placing it does
+  ([libraries.md](libraries.md#account-and-guest-lifecycle)). A kept one is in nobody's gallery or storage. A member
   leaving, or being removed, moves nothing: the pictures they added stay the team's.
 - **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers

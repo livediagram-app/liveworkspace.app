@@ -63,7 +63,11 @@ logs `[library] deleted teams skipped` and does nothing.
    the run (logged `[library] deleted teams not answered`); what was already found is still deleted. An id in
    `deleted` that wasn't asked is ignored.
 3. Each deleted team (`deleteTeamLibrary`): its items' ids, then `deleteRows` (rows and their `library` refs), then
-   `deleteOwnerRows('team:<id>')` and the bytes from R2, 1,000 keys a call. Idempotent: a second run finds nothing.
+   `deleteUnplacedRows('team:<id>', now - NEW_PICTURE_MS)` (`images.ts`) and the bytes from R2, 1,000 keys a call. That is
+   one `DELETE` of the owner's rows that no `refs` and no `pending_refs` row names, older than `NEW_PICTURE_MS` (a day)
+   and no older than `team_gallery_backfill.started_at` (a moved picture could be in a plan that has not reported).
+   Idempotent: a second run finds nothing to delete. A team with a kept picture is still held, so it is asked about
+   each day and loses each picture on the run after its last reference goes.
    A run that deleted any logs `[library] deleted a team's library` once, with counts, never names.
 
 Accounts' side (`liveworkspace/apps/accounts/src/account-api/media-door.ts`): `POST` only (else `404`), the bearer

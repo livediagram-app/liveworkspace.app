@@ -12,18 +12,20 @@
 // refused for good, or failed 12 times, is parked (@liveworkspace/index-app outbox.ts). The drain is every room's
 // (@liveworkspace/index-app room/storage/outbox.ts); this names the Space's tables and its numbers.
 
-import type { ContentSummary } from '@liveworkspace/index-app';
+import type { ContentSummary, ItemHead } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
   forgetRoomImageRefs,
+  keepLeftTeamImages,
   readRoomContentSummary,
   roomItemSummary,
   roomOutbox,
   type RoomDrainResult,
+  type RoomImages,
   type RoomSummaryShape,
 } from '@liveworkspace/index-app/room/storage/outbox';
-import { grantPlacedImages } from '../db/image-grants';
+import { grantLeavingImages, grantPlacedImages } from '../db/image-grants';
 import { documentImageIds, keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import { documentStatsSql, readDocumentStats } from '../db/tab-stats';
 import { indexAppClient } from '../index-service';
@@ -59,6 +61,29 @@ export const forgetImageRefs = (
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 
+// The images the Space places and how it grants them, for the drain below and for leaving a team.
+const imagesOf = (env: DocumentEnv, documentId: string): RoomImages => ({
+  media: mediaClient(env),
+  placed: () => documentImageIds(env, documentId),
+  grant: (placed, editorKeys, now) => grantPlacedImages(env, documentId, placed, editorKeys, now),
+  // The pictures the kept snapshots name count too, after the tabs' own (liveworkspace/docs/specs/014-snapshots/
+  // snapshots.md "Pictures a snapshot holds"). Granted only where placed.
+  kept: async () => {
+    await scanSnapshotImages(env, documentId);
+    return keptSnapshotImageIds(env, documentId);
+  },
+  leaving: (left, next, ids, now) => grantLeavingImages(env, left, next, ids, now),
+});
+
+// The Space is leaving team `left` for `next`, as a grant names them: it keeps the team's pictures it shows
+// (room/storage/outbox.ts keepLeftTeamImages).
+export const keepLeftTeamPictures = (
+  env: DocumentEnv,
+  documentId: string,
+  left: string,
+  next: ItemHead,
+): Promise<void> => keepLeftTeamImages(imagesOf(env, documentId), left, next);
+
 // One drain (room/storage/outbox.ts drainRoomOutbox). A connected tab that has left (`connection_left`, keyed by its
 // connection id and tab id and written with the tab's delete, db/tabs.ts) goes to the index as its removal, and a
 // failed one waits and is tried again like any key (liveworkspace/docs/specs/004-index/connected-tabs.md "Removing").
@@ -76,17 +101,6 @@ export function drainOutbox(
     // comments or actions (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes").
     collab: null,
     summary: { ...SUMMARY, of: itemSummaryOf },
-    images: {
-      media: mediaClient(env),
-      placed: () => documentImageIds(env, documentId),
-      grant: (placed, editorKeys, now) =>
-        grantPlacedImages(env, documentId, placed, editorKeys, now),
-      // The pictures the kept snapshots name count too, after the tabs' own (liveworkspace/docs/specs/014-snapshots/
-      // snapshots.md "Pictures a snapshot holds"). Granted only where placed.
-      kept: async () => {
-        await scanSnapshotImages(env, documentId);
-        return keptSnapshotImageIds(env, documentId);
-      },
-    },
+    images: imagesOf(env, documentId),
   });
 }

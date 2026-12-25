@@ -21,18 +21,20 @@ import {
   type CollabIndexRows,
   type Element,
 } from '@livedocuments/document';
-import type { ContentSummary } from '@liveworkspace/index-app';
+import type { ContentSummary, ItemHead } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
   forgetRoomImageRefs,
+  keepLeftTeamImages,
   readRoomContentSummary,
   roomItemSummary,
   roomOutbox,
   type RoomDrainResult,
+  type RoomImages,
   type RoomSummaryShape,
 } from '@liveworkspace/index-app/room/storage/outbox';
-import { grantPlacedImages } from '../db/image-grants';
+import { grantLeavingImages, grantPlacedImages } from '../db/image-grants';
 import {
   documentImageIds,
   keptSnapshotImageIds,
@@ -98,6 +100,35 @@ const parsedTabBody = (data: string): object | undefined => {
   }
 };
 
+// The images the document places and how it grants them, for the drain below and for leaving a team.
+const imagesOf = (env: DocumentEnv, documentId: string): RoomImages => ({
+  media: mediaClient(env),
+  placed: () => documentImageIds(env, documentId),
+  grant: (placed, editorKeys, now) => grantPlacedImages(env, documentId, placed, editorKeys, now),
+  // The pictures the kept versions hold count too, after the tabs' own, so restoring a version never meets a
+  // swept picture (docs/specs/006-document/version-history.md "Pictures a version holds"), and so do those the
+  // kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds").
+  // Granted only where placed.
+  kept: async () => {
+    await scanVersionImages(env, documentId);
+    await scanSnapshotImages(env, documentId);
+    return [
+      ...(await keptVersionImageIds(env, documentId)),
+      ...(await keptSnapshotImageIds(env, documentId)),
+    ];
+  },
+  leaving: (left, next, ids, now) => grantLeavingImages(env, left, next, ids, now),
+});
+
+// The document is leaving team `left` for `next`, as a grant names them: it keeps the team's pictures it shows
+// (room/storage/outbox.ts keepLeftTeamImages).
+export const keepLeftTeamPictures = (
+  env: DocumentEnv,
+  documentId: string,
+  left: string,
+  next: ItemHead,
+): Promise<void> => keepLeftTeamImages(imagesOf(env, documentId), left, next);
+
 // One drain (room/storage/outbox.ts drainRoomOutbox). A connected tab that has left (`connection_left`, keyed by its
 // connection id and tab id and written with the tab's delete, db/tabs.ts) goes to the index as its removal, and a
 // failed one waits and is tried again like any key (liveworkspace/docs/specs/004-index/connected-tabs.md "Removing").
@@ -117,23 +148,6 @@ export function drainOutbox(
       participant: (personId) => getParticipant(env, personId),
     },
     summary: { ...SUMMARY, of: itemSummaryOf },
-    images: {
-      media: mediaClient(env),
-      placed: () => documentImageIds(env, documentId),
-      grant: (placed, editorKeys, now) =>
-        grantPlacedImages(env, documentId, placed, editorKeys, now),
-      // The pictures the kept versions hold count too, after the tabs' own, so restoring a version never meets a
-      // swept picture (docs/specs/006-document/version-history.md "Pictures a version holds"), and so do those the
-      // kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds").
-      // Granted only where placed.
-      kept: async () => {
-        await scanVersionImages(env, documentId);
-        await scanSnapshotImages(env, documentId);
-        return [
-          ...(await keptVersionImageIds(env, documentId)),
-          ...(await keptSnapshotImageIds(env, documentId)),
-        ];
-      },
-    },
+    images: imagesOf(env, documentId),
   });
 }

@@ -198,3 +198,25 @@ export async function deleteOwnerRows(env: Env, owner: string): Promise<string[]
     .all<{ id: string }>();
   return gone.results.map((r) => r.id);
 }
+
+// The pictures of a gallery whose team is gone (library/deleted-teams.ts) that nothing places, their rows deleted:
+// answers whose bytes go. In one statement, so a reference that lands meanwhile keeps its picture. Kept: one any
+// reference names, unconfirmed ones included; one newer than `before`, whose item may not have reported it yet; and one
+// from before team galleries began (team-move.ts), which a liveplanner plan that has not reported could still hold.
+export async function deleteUnplacedRows(
+  env: Env,
+  owner: string,
+  before: number,
+): Promise<string[]> {
+  const gone = await env.MEDIA_DB.prepare(
+    `DELETE FROM images
+      WHERE owner = ?1 AND created_at < ?2
+        AND created_at >= COALESCE((SELECT started_at FROM team_gallery_backfill WHERE id = 1), 0)
+        AND NOT EXISTS (SELECT 1 FROM refs WHERE refs.image_id = images.id)
+        AND NOT EXISTS (SELECT 1 FROM pending_refs WHERE pending_refs.image_id = images.id)
+      RETURNING id`,
+  )
+    .bind(owner, before)
+    .all<{ id: string }>();
+  return gone.results.map((r) => r.id);
+}

@@ -1,12 +1,14 @@
-// A deleted team's Library and gallery go (liveworkspace/docs/specs/006-media/libraries.md "Account and guest
-// lifecycle"). Once a day the service lists the teams it holds items or pictures for and asks accounts which are
+// A deleted team's Library goes, and with it the pictures of its gallery that nothing places
+// (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"): its items went to their makers, and
+// keep the pictures they show. Once a day the service lists the teams it holds items or pictures for and asks accounts which are
 // deleted (`POST /api/account/media/teams-deleted`, ACCOUNTS_KEY_MEDIA, through the ACCOUNTS binding). Only a team
 // accounts names as deleted is touched; anything else (a live team, an unknown id, no answer) keeps everything, and
-// the next run asks again. Deleting a team's Library twice finds nothing the second time.
+// the next run asks again. Deleting a team's Library twice finds nothing the second time. A team whose pictures are
+// still placed is asked about each day, and each goes on the run after its last placement does.
 
 import { teamMediaOwner } from '@liveworkspace/media';
 import type { Env } from '../env';
-import { deleteOwnerRows } from '../images';
+import { deleteUnplacedRows } from '../images';
 import { deleteRows } from './store';
 
 // Ids per call, the accounts door's own limit (MAX_DELETED_TEAM_IDS).
@@ -16,6 +18,9 @@ const DELETED_TEAMS_ASK_MAX = 5_000;
 const ASK_TIMEOUT_MS = 10_000;
 // Reached through the binding: the host is never looked up.
 const DOOR_URL = 'https://accounts/api/account/media/teams-deleted';
+// A picture this new is left for the next run: the item it was uploaded for reports it within minutes, or after a
+// failed push within the hour.
+export const NEW_PICTURE_MS = 24 * 60 * 60 * 1000;
 // R2 deletes take at most this many keys a call.
 const R2_DELETE_MAX = 1_000;
 
@@ -71,7 +76,8 @@ async function askAccounts(
   }
 }
 
-// One deleted team's Library items (with their picture references) and its gallery, rows and bytes.
+// One deleted team's Library items, with their picture references, then the pictures of its gallery nothing places,
+// rows and bytes.
 async function deleteTeamLibrary(
   env: Env,
   bucket: R2Bucket | undefined,
@@ -84,7 +90,11 @@ async function deleteTeamLibrary(
     .all<{ id: string }>();
   const items = results.map((r) => r.id);
   await deleteRows(env, items);
-  const pictures = await deleteOwnerRows(env, teamMediaOwner(teamId));
+  const pictures = await deleteUnplacedRows(
+    env,
+    teamMediaOwner(teamId),
+    Date.now() - NEW_PICTURE_MS,
+  );
   for (let i = 0; bucket && i < pictures.length; i += R2_DELETE_MAX) {
     try {
       await bucket.delete(pictures.slice(i, i + R2_DELETE_MAX));
@@ -112,6 +122,8 @@ export async function sweepDeletedTeams(env: Env): Promise<DeletedTeamsOutcome> 
       outcome.asked += ids.length;
       for (const teamId of deleted) {
         const gone = await deleteTeamLibrary(env, env.MEDIA, teamId);
+        // One only its placed pictures keep here: nothing of it went.
+        if (gone.items === 0 && gone.pictures === 0) continue;
         outcome.teams += 1;
         outcome.items += gone.items;
         outcome.pictures += gone.pictures;

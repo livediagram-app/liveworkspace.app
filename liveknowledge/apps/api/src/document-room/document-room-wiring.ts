@@ -6,6 +6,7 @@ import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DocumentRoom } from './document-room';
+import { keepLeftTeamPictures } from './document-outbox';
 import { ensureSchema, noteWrite } from './document-room-content';
 import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import {
@@ -35,6 +36,7 @@ export function roomHead(room: DocumentRoom): ItemHeadSync {
     // The owner the knowledgebase is leaving, whose count its published site comes off (publishing/
     // published-gauge.ts; Pro on only). Null for a guest's, which the service never counted.
     before: () => (room.tier.on ? { from: room.tier.scope() } : null),
+    leaving: (left, next) => keepLeftTeamPictures(room.requireEnv(), room.documentId!, left, next),
     taken: (_head, moving) => {
       noteWrite(room);
       // A new owner or team can open or close a Community post: it asks where it stands now.

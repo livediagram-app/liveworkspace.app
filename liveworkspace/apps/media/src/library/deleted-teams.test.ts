@@ -1,12 +1,12 @@
 // A deleted team's Library and gallery (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"):
-// they go once accounts names the team deleted, and nothing else does: another team's, a Personal library, a team
+// the Library and the pictures nothing places go once accounts names the team deleted, and nothing else does: another team's, a Personal library, a team
 // accounts calls live or doesn't know, and everything when accounts can't be asked.
 import type { LibraryItemSummary, MediaUploadResponse } from '@liveworkspace/media';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import type { Env } from '../env';
 import { testDb, type TestDb } from '../test-sqlite-d1';
-import { DELETED_TEAMS_CHUNK, heldTeams, sweepDeletedTeams } from './deleted-teams';
+import { DELETED_TEAMS_CHUNK, heldTeams, NEW_PICTURE_MS, sweepDeletedTeams } from './deleted-teams';
 
 const BASE = 'https://liveworkspace.app/api/media';
 const KEY = 'accounts-media-key';
@@ -69,6 +69,21 @@ const png = (seed: number) =>
     0x0a,
     ...Array.from({ length: 32 }, (_, i) => (seed + i) % 256),
   ]);
+
+// Pictures as old as a gallery's usually are: past the day a new one is left alone.
+const age = (by = NEW_PICTURE_MS + 1) =>
+  db.sql.prepare('UPDATE images SET created_at = created_at - ?').run(by);
+
+// The images `document` places, as its app reports them.
+async function reports(document: string, images: string[], pending = false) {
+  const entry = [{ document, images }];
+  const res = await asDiagram('/app/refs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(pending ? { documents: [], pending: entry } : { documents: entry }),
+  });
+  expect(res.status).toBe(200);
+}
 
 async function uploaded(owner: string, seed: number) {
   const bytes = png(seed);
@@ -134,6 +149,7 @@ describe("a deleted team's Library", () => {
     expect(goneGallery).toHaveLength(1);
     expect(db.objects.has(goneGallery[0]!)).toBe(true);
     expect(await heldTeams(db.env)).toEqual(['team_1', 'team_2']);
+    age();
 
     const outcome = await sweepDeletedTeams(db.env);
     expect(outcome).toEqual({ skipped: false, asked: 2, teams: 1, items: 1, pictures: 1 });
@@ -165,10 +181,65 @@ describe("a deleted team's Library", () => {
     await uploaded('team:team_3', 4);
     await saved('team_2', 5);
     expect(await heldTeams(db.env)).toEqual(['team_2', 'team_3']);
+    age();
     await sweepDeletedTeams(db.env);
     expect(galleryOf('team:team_3')).toEqual([]);
     expect(itemsOf('team_2')).toHaveLength(1);
     expect(galleryOf('team:team_2')).toHaveLength(1);
+  });
+
+  it('keeps the pictures its items place, and each goes once the last item placing it does', async () => {
+    await saved('team_1', 20);
+    const [inLibrary] = galleryOf('team:team_1');
+    const placed = await uploaded('team:team_1', 21);
+    const copied = await uploaded('team:team_1', 22);
+    const unplaced = await uploaded('team:team_1', 23);
+    await reports('doc_1', [placed.id]);
+    await reports('doc_copy', [copied.id], true);
+    age();
+    const nothing = { skipped: false, asked: 1, teams: 0, items: 0, pictures: 0 };
+
+    // The Library goes with the picture only its item held, and the one nothing placed.
+    expect(await sweepDeletedTeams(db.env)).toEqual({
+      ...nothing,
+      teams: 1,
+      items: 1,
+      pictures: 2,
+    });
+    expect(galleryOf('team:team_1').sort()).toEqual([placed.id, copied.id].sort());
+    expect(db.objects.has(placed.id)).toBe(true);
+    expect(db.objects.has(inLibrary!)).toBe(false);
+    expect(db.objects.has(unplaced.id)).toBe(false);
+    expect(await sweepDeletedTeams(db.env)).toEqual(nothing);
+
+    // The copy reports for itself, then neither document places anything.
+    await reports('doc_copy', [copied.id]);
+    expect(await sweepDeletedTeams(db.env)).toEqual(nothing);
+    await reports('doc_1', []);
+    expect(await sweepDeletedTeams(db.env)).toEqual({ ...nothing, teams: 1, pictures: 1 });
+    expect(galleryOf('team:team_1')).toEqual([copied.id]);
+    await reports('doc_copy', []);
+    await sweepDeletedTeams(db.env);
+    expect(galleryOf('team:team_1')).toEqual([]);
+    // Nothing is held for the team any more, so it is not asked about.
+    expect(await sweepDeletedTeams(db.env)).toEqual({ ...nothing, asked: 0 });
+  });
+
+  it("keeps a picture whose placement may not be recorded: a day's new one, and one from before team galleries", async () => {
+    const fresh = await uploaded('team:team_1', 24);
+    await sweepDeletedTeams(db.env);
+    expect(galleryOf('team:team_1')).toEqual([fresh.id]);
+    age();
+    const started = db.sql.prepare(
+      'INSERT OR REPLACE INTO team_gallery_backfill (id, started_at) VALUES (1, ?)',
+    );
+    started.run(Date.now());
+    await sweepDeletedTeams(db.env);
+    expect(galleryOf('team:team_1')).toEqual([fresh.id]);
+    // Added since team galleries began, so any item placing it has reported it.
+    started.run(1);
+    await sweepDeletedTeams(db.env);
+    expect(galleryOf('team:team_1')).toEqual([]);
   });
 
   it('runs from the daily cron', async () => {
@@ -221,6 +292,7 @@ describe('when accounts cannot say', () => {
   it('keeps the bytes it could not delete logged, never thrown', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await saved('team_1', 9);
+    age();
     const bucket = db.env.MEDIA!;
     vi.spyOn(bucket, 'delete').mockRejectedValue(new Error('r2 down'));
     expect(await sweepDeletedTeams(db.env)).toMatchObject({ teams: 1, pictures: 1 });

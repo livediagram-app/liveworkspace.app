@@ -28,6 +28,7 @@ describe('the item head', () => {
       itemId: () => 'D',
       ensureSchema: vi.fn(),
       before: () => 'was',
+      leaving: vi.fn(async () => {}),
       taken,
     };
     const head = sqlItemHeadSync(row);
@@ -43,11 +44,47 @@ describe('the item head', () => {
       'D',
     ]);
     expect(row.ensureSchema).toHaveBeenCalled();
+    // It was in no team, so there was none to leave.
+    expect(row.leaving).not.toHaveBeenCalled();
+  });
+
+  it('lets the item keep what it must from the team it is leaving, before the row says it left', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const stored = { owner_id: 'user_a', team_id: 'team_1' as string | null };
+    const { sql } = rowStore(stored);
+    const seen: unknown[] = [];
+    let fail = true;
+    const head = sqlItemHeadSync({
+      sql: () => sql,
+      table: 'document',
+      itemId: () => 'D',
+      ensureSchema: () => {},
+      leaving: async (left, next) => {
+        seen.push([left, next, stored.team_id]);
+        if (fail) throw new Error('unreached');
+      },
+      taken: () => {},
+    });
+    const away = { owner: 'user_a', team: null };
+    // One that fails leaves the row as it was, and the next grant tries again.
+    await expect(head.sync(away)).rejects.toThrow('unreached');
+    expect(stored.team_id).toBe('team_1');
+    fail = false;
+    await head.sync(away);
+    expect(stored.team_id).toBeNull();
+    const asked = ['team_1', { ownerId: 'user_a', teamId: null }, 'team_1'];
+    expect(seen).toEqual([asked, asked]);
+    // A new owner in the same team leaves nothing, and neither does a grant that agrees.
+    stored.team_id = 'team_2';
+    head.forget();
+    await head.sync({ owner: 'user_b', team: 'team_2' });
+    await head.sync({ owner: 'user_b', team: 'team_2' });
+    expect(seen).toHaveLength(2);
   });
 
   it('reads no head for an item with no id, no schema, or no row, and an owner never stamped as empty', async () => {
     const taken = vi.fn();
-    const base = { table: 'document', ensureSchema: () => {}, taken };
+    const base = { table: 'document', ensureSchema: () => {}, leaving: async () => {}, taken };
     expect(
       await sqlItemHeadSync({ ...base, sql: () => rowStore(null).sql, itemId: () => null }).sync({
         owner: 'u',

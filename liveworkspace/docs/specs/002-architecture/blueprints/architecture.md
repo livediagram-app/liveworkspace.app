@@ -149,8 +149,8 @@ api-kit importing it back would make a package cycle. All five rooms run it. A r
   and huddle; the other three turn a full room away inside their `acceptSession`), a join its link change left
   behind, then the product's `accept` and `join`. `revokeLinkSessions` ends a revoked or rescoped link's sessions
   (every product's `revokeCodes`).
-- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`, `taken`
-  hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
+- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`,
+  `leaving`, `taken` hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
 - `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in index-app's
   `vitest.config.ts`).
 
