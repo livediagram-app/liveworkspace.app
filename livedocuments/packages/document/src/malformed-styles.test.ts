@@ -67,4 +67,17 @@ describe('a mistyped style on the way in', () => {
     }) as Tab;
     expect(renderElementsToSvg(tab)).not.toMatch(/NaN/);
   });
+
+  it('writes no markup into an exported drawing from a font weight that is text', () => {
+    const tab = migrateIncomingTab({
+      id: 't',
+      name: 'T',
+      elements: [
+        shape({ label: 'Hello', fontWeight: '700"/><script>1</script><g a="', letterSpacing: 0.1 }),
+      ],
+    }) as Tab;
+    const svg = renderElementsToSvg(tab);
+    expect(svg).toContain('Hello');
+    expect(svg).not.toContain('<script');
+  });
 });

@@ -35,6 +35,8 @@ const STYLE_TYPES: readonly StyleType[] = [
   ['textSize', isTextSizeLike],
   ['rotation', isNumber],
   ['opacity', isNumber],
+  // Validated on a text alone, but every box's label is drawn in it.
+  ['fontWeight', isNumber],
   ['shadow', isShadowLike],
   ['strokeWidth', (v, el) => (el.type === 'arrow' ? isNumber(v) : isText(v))],
 ];

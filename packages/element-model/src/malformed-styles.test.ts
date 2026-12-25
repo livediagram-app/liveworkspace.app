@@ -38,6 +38,17 @@ describe('dropMalformedStyles', () => {
     expect(out!.label).toBe('Hi');
   });
 
+  // The renderers write a label's weight straight into the drawing, so text in it would be markup in an exported SVG.
+  it('drops a font weight that is not a number, on any element', () => {
+    const markup = '700"/><script>1</script><g a="';
+    const [bad, good] = dropMalformedStyles([
+      shape({ fontWeight: markup }),
+      shape({ fontWeight: 700 }),
+    ]) as unknown as Record<string, unknown>[];
+    expect(bad).not.toHaveProperty('fontWeight');
+    expect(good!.fontWeight).toBe(700);
+  });
+
   it('drops a shadow missing a number', () => {
     const [out] = dropMalformedStyles([
       shape({ shadow: { offsetX: 1, offsetY: 2, blur: 'soft', opacity: 1 } }),

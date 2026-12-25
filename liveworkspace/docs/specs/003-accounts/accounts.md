@@ -1919,6 +1919,14 @@ corepack pnpm db:migrate:local
 node scripts/map-clients.ts --local
 ```
 
+## How big a request may be
+
+Every request to the accounts Worker, signed in or not, is held to 2 MB before any route reads it, by its declared
+length and then by counting the bytes that arrive, since a body sent in pieces declares none. Past it the answer is
+`413 payload_too_large` and the rest is never read. Signing in is one Worker for every app, so one caller's huge body
+must not take the memory everyone else's sign-in needs. The largest honest body is an organisation's import (1,000 rows,
+from a file of at most 1 MB); routes that take less keep their own smaller limits.
+
 ## The API
 
 On liveworkspace.app, routed to the accounts Worker (`/api/account/*`).

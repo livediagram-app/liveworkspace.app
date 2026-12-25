@@ -143,7 +143,7 @@ blanked in a room hello).
 ### Styles have their types
 
 An element's style fields are read by name or done arithmetic with: `padding`, `borderRadius`, `strokeStyle`,
-`textAlignX` and `textAlignY` are names, `textSize` a name or a size in px, `rotation`, `opacity` and `textScale` numbers,
+`textAlignX` and `textAlignY` are names, `textSize` a name or a size in px, `rotation`, `opacity`, `fontWeight` and `textScale` numbers,
 `shadow` its offsets, blur and strength, and `strokeWidth` a named weight (px on an arrow). One of the wrong type
 (`padding: 12`, `opacity: "50%"`) is dropped by the stored-element migrations wherever elements enter, as a colour
 that is no colour is, and the element draws with that style's default. Only the type is checked: a name this build

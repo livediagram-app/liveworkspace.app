@@ -40,7 +40,9 @@ Workbench pairings, tickets and sessions run in this Worker too; they are bluepr
 1. No `BETTER_AUTH_SECRET`: every request `503 { error: 'not_configured' }` (logged). Shorter than 32 characters,
    `getAuth` throws. Then the Cookie header is narrowed (`withOwnCookies`, own-cookies.ts): a doubled signed cookie
    keeps its first copy signed here; outside production every Better Auth cookie and `lw_guest` not signed here goes,
-   doubled or not, and production's nonce `lw_handoff` goes outright.
+   doubled or not, and production's nonce `lw_handoff` goes outright. Then the body is held to
+   `ACCOUNTS_BODY_MAX_BYTES` (`withinBodyCap`, body-cap.ts: `Content-Length`, then a count of the bytes), before any
+   route or Better Auth reads it: past it `413 { error: 'payload_too_large' }`, logged `[accounts] body refused`.
 2. `GET`: `/api/auth/sign-in-options`; `/api/auth/guest` (first `GUEST_LIMITER` keyed `ip:<network>`, `429 {
 error: 'rate_limited' }`); `/api/auth/workspace-token`; `/api/auth/end-session` (the browser's hop); the two
    discovery documents at the root.
@@ -171,6 +173,7 @@ own Settings (the editors count their own), under the signup app read before the
 | Case                        | Answer                                                                                                                |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | No secret                   | `503 not_configured` on every route                                                                                   |
+| A body over 2 MB            | `413 payload_too_large` on every route, the rest of it never read                                                     |
 | A write from another origin | `403 cross_origin`                                                                                                    |
 | No session                  | `401 signed_out`                                                                                                      |
 | D1 down reading the session | `503 storage_unavailable`, never `401 signed_out`                                                                     |
@@ -283,6 +286,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/link-google.ts`              | Sign-in Methods over an app's bearer (liveworkspace/docs/specs/003-accounts/accounts.md "Every account setting in every app"): whether Google is connected, and connecting it through a hop here                   |
 | `liveworkspace/apps/accounts/src/own-sessions.ts`             | Where You're Signed In over an app's bearer (liveworkspace/docs/specs/003-accounts/accounts.md "Every account setting in every app"): the account's sessions, never their tokens                                   |
 | `liveworkspace/apps/accounts/src/bench-accounts.ts`           | Throwaway accounts for the apps' local evaluation benches (each app's apps/mcp/eval/bench): an account and one API token each, so every bench run gets its own empty libra…                                        |
+| `liveworkspace/apps/accounts/src/body-cap.ts`                 | The body cap every request is held to before any route reads it: `withinBodyCap`                                                                                                                                   |
 | `liveworkspace/apps/accounts/src/clients.ts`                  | Registering an app (a confidential OAuth client) with this Worker                                                                                                                                                  |
 | `liveworkspace/apps/accounts/src/closing-config.ts`           | The deletion code's and the close's configs, built once for the apps' door (`index.ts`) and liveworkspace.app's (`account-api/signed-in.ts`)                                                                       |
 | `liveworkspace/apps/accounts/src/delete-account.ts`           | Closing a liveworkspace account, asked for by an app's own server with the code emailed to the person                                                                                                              |
@@ -531,6 +535,7 @@ redo it (or drop it once upstream batches the lookup) and keep that test passing
 
 | Constant                             | Value                                                                    | File                 |
 | ------------------------------------ | ------------------------------------------------------------------------ | -------------------- |
+| `ACCOUNTS_BODY_MAX_BYTES`            | `2 * 1024 * 1024`                                                        | `body-cap.ts`        |
 | `ACCOUNT_API_PATH`                   | `'/api/account'`                                                         | `account-api.ts`     |
 | `MAX_EMAIL_IDS`                      | `100`                                                                    | `account-apps.ts`    |
 | `AUTH_BASE_PATH`                     | `'/api/auth'`                                                            | `auth-options.ts`    |
@@ -699,6 +704,7 @@ pin it; these pin the Worker as a whole:
 | `liveworkspace/apps/accounts/src/drive-disconnect.test.ts` (4)        | `disconnectDrive`: done, skipped, failed, a `404`                                                                                                                            |
 | `liveworkspace/apps/accounts/src/telemetry.test.ts` (7)               | server events: held, bounded, one batch per app, keys                                                                                                                        |
 | `liveworkspace/apps/accounts/src/index-events.test.ts`                | team events (and no token events); sending to the index; the outbox's bound                                                                                                  |
+| `liveworkspace/apps/accounts/src/body-cap.test.ts`                    | the body cap: declared, streamed, signed out, and a body under it reaching its route                                                                                         |
 | `liveworkspace/apps/accounts/src/ids.test.ts` (1)                     | account ids keep the `user_` shape                                                                                                                                           |
 | `liveworkspace/apps/accounts/scripts/import-clerk-users.test.ts`      | the Clerk import ([012-migrate](../../012-migrate/blueprints/migrate.md))                                                                                                    |
 | `packages/auth-client/src/*.test.ts`                                  | each app's side: OAuth, silent sign-in, return paths, verification, the account API client, invitations, notify rules, account names, the workbench client, the e2e stand-in |
