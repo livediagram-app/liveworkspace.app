@@ -27,9 +27,9 @@
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2008",
     "prettier": "^3.10.3",
-    "turbo": "^2.11.16",
+    "turbo": "^2.11.17",
     "typescript": "^7.0.2",
-    "wrangler": "^4.174.0"
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=22",
