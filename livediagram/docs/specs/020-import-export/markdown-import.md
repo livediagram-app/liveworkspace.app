@@ -81,7 +81,8 @@ brings it back. The warning is on this first screen only: a format's own step, r
 
 - **JSON**: a `.json` tab export, restored exactly: its elements and every tab-level look the file holds (kind,
   opening mode, layers, theme, background and its animation speed, font, text size, finish, tag colours and Custom
-  Colours); what the file leaves out, the receiving tab keeps.
+  Colours); what the file leaves out, the receiving tab keeps. The tab's alt text is the import's alone, in every
+  format: the old one described what the import replaced.
 - **Mermaid**: a flowchart, keeping every connection ([Mermaid import & export](mermaid.md)).
 - **Markdown**: a `.md` outline, built into a themed tree as above.
 
