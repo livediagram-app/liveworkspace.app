@@ -92,7 +92,10 @@ export function createPreferencesRoute<Env, Ctx extends PreferencesContext<Env>>
           console.warn('[preferences] refused', { status: err.status, code: err.code });
           return json({ error: err.code }, { status: err.status === 413 ? 413 : 400 });
         }
-        throw err;
+        // liveworkspace failed on its side or didn't answer: a retryable 503, never this Worker's crash. The editor
+        // keeps its own copy until a save lands.
+        console.warn('[preferences] write_failed', { error: String(err) });
+        return json({ error: 'preferences_unavailable' }, { status: 503 });
       }
       return noContent();
     }

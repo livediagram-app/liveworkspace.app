@@ -930,6 +930,7 @@ event on the preferences key.
   stay. Shared keys go to the `all` scope, the rest to `livehuddle.app`.
   Returns 204; 409 `preferences_local_only` where nothing is kept; 400 for a
   body that is not an object or is past 8,192 characters; the accounts
-  Worker's refusal passed on (413 past its 16 KB a scope). The values are
+  Worker's refusal passed on (413 past its 16 KB a scope); 503
+  `preferences_unavailable` when it fails or can't be reached. The values are
   opaque to the api worker: the client is responsible for the shape, and
   a malformed client just reflects malformed prefs back to itself.
