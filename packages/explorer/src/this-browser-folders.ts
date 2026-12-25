@@ -1,7 +1,8 @@
 // Offline's folders (liveworkspace/docs/specs/004-index/one-explorer.md "Offline, a Space"): kept in the same
 // localStorage list as the items (this-browser.ts, version 2), each `{ id, name, parentId, … }`, and each item's
 // `folderId`. Every write here reads the list, changes it and writes it whole, as the item writes do; the readers hear
-// it through the same event. Plain TypeScript, no React.
+// it through the same event. Each answers false when nothing changed, a storage that would not keep it included. Plain
+// TypeScript, no React.
 
 import type { App } from '@liveworkspace/index-client';
 import {
@@ -89,9 +90,10 @@ export function createThisBrowserFolder(
     createdAt: now,
     updatedAt: now,
   };
-  writeThisBrowserStore(app, { ...was, folders: [...was.folders, folder] }, store);
-  // Read back: a full or blocked storage keeps nothing.
-  return readThisBrowserStore(app, store).folders.some((f) => f.id === folder.id) ? folder : null;
+  // A full or blocked storage keeps nothing.
+  return writeThisBrowserStore(app, { ...was, folders: [...was.folders, folder] }, store)
+    ? folder
+    : null;
 }
 
 /** Renames one; nothing when the name is blank or the same. */
@@ -106,7 +108,7 @@ export function renameThisBrowserFolder(
   const was = readThisBrowserStore(app, store);
   const folder = was.folders.find((f) => f.id === id);
   if (!clean || !folder || folder.name === clean) return false;
-  writeThisBrowserStore(
+  return writeThisBrowserStore(
     app,
     {
       ...was,
@@ -114,7 +116,6 @@ export function renameThisBrowserFolder(
     },
     store,
   );
-  return true;
 }
 
 /** Deletes one folder: its folders and items move up a level, to its parent (nothing is deleted with it). */
@@ -127,7 +128,7 @@ export function deleteThisBrowserFolder(
   const folder = was.folders.find((f) => f.id === id);
   if (!folder) return false;
   const up = folder.parentId;
-  writeThisBrowserStore(
+  return writeThisBrowserStore(
     app,
     {
       folders: was.folders
@@ -137,7 +138,6 @@ export function deleteThisBrowserFolder(
     },
     store,
   );
-  return true;
 }
 
 /** Moves one folder into `parentId` (null: the root); never into itself or below itself. */
@@ -155,12 +155,11 @@ export function moveThisBrowserFolder(
     (!was.folders.some((f) => f.id === parentId) || isLocalWithin(was.folders, parentId, id))
   )
     return false;
-  writeThisBrowserStore(
+  return writeThisBrowserStore(
     app,
     { ...was, folders: was.folders.map((f) => (f.id === id ? { ...f, parentId } : f)) },
     store,
   );
-  return true;
 }
 
 function withFolder(item: ThisBrowserItem, folderId: string | null): ThisBrowserItem {
@@ -181,12 +180,11 @@ export function moveThisBrowserItem(
   const item = was.items.find((i) => i.id === id);
   if (!item || (item.folderId ?? null) === folderId) return false;
   if (folderId && !was.folders.some((f) => f.id === folderId)) return false;
-  writeThisBrowserStore(
+  return writeThisBrowserStore(
     app,
     { ...was, items: was.items.map((i) => (i.id === id ? withFolder(i, folderId) : i)) },
     store,
   );
-  return true;
 }
 
 // ---------- Sync keeping its place -----------------------------------------------------------------------------------

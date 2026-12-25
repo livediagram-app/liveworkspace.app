@@ -64,6 +64,10 @@ export const THIS_BROWSER_COPY = {
  *  since the owner renamed "Browser Storage" to "Offline" on 2026-11-19. */
 export const BROWSER_STORAGE_COPY = THIS_BROWSER_COPY;
 
+/** What a verb here says when this browser would not keep its change. */
+export const THIS_BROWSER_REFUSED =
+  'Couldn’t save that change. This browser’s storage is full or blocked.';
+
 /**
  * The Offline pill's tone, the Explorer's and every editor's: grey (owner 2026-11-19), from the visibility tones
  * (visibility-tones.ts), where Private is green: offline reaches nobody, not even your other devices.
@@ -182,25 +186,27 @@ export function readThisBrowserStore(
   }
 }
 
-/** Writes the whole list, items and folders, as they are given, and tells this tab's readers. Removed when empty. */
+/** Writes the whole list, items and folders, as they are given, and tells this tab's readers. Removed when empty. False
+ *  when this browser would not keep it (its storage full or blocked): the list is as it was. */
 export function writeThisBrowserStore(
   app: App,
   next: ThisBrowserStore,
   store: Storage | null = storage(),
-): void {
+): boolean {
   const items = [...next.items].sort(newestFirst).slice(0, THIS_BROWSER_MAX);
   const folders = next.folders.slice(0, THIS_BROWSER_FOLDER_MAX);
   try {
-    if (!store) return;
+    if (!store) return false;
     if (items.length === 0 && folders.length === 0) store.removeItem(thisBrowserKey(app));
     else store.setItem(thisBrowserKey(app), JSON.stringify({ v: VERSION, items, folders }));
   } catch {
     // Storage full or blocked: the Explorer goes without Offline, the app's own view still lists them.
-    return;
+    return false;
   }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(SAME_TAB_EVENT, { detail: app }));
   }
+  return true;
 }
 
 /** The list as this app last wrote it: newest change first, never more than THIS_BROWSER_MAX. */
@@ -217,7 +223,7 @@ export function writeThisBrowser(
   app: App,
   items: readonly ThisBrowserItem[],
   store: Storage | null = storage(),
-): void {
+): boolean {
   // The archive marks and folders the list already held stay on their items, and the folders stay: the app
   // republishes its records, which carry none of them.
   const before = readThisBrowserStore(app, store);
@@ -231,7 +237,7 @@ export function writeThisBrowser(
     if (i.folderId === undefined && was.folderId) next = { ...next, folderId: was.folderId };
     return next;
   });
-  writeThisBrowserStore(app, { items: kept, folders: before.folders }, store);
+  return writeThisBrowserStore(app, { items: kept, folders: before.folders }, store);
 }
 
 const sameItem = (a: ThisBrowserItem, b: ThisBrowserItem) =>
@@ -257,17 +263,19 @@ export function putThisBrowserItem(
   writeThisBrowser(app, [item, ...items.filter((i) => i.id !== item.id)], store);
 }
 
-/** Archives one item in this browser (`at`), or moves it out again (null). Nothing leaves the browser. */
+/** Archives one item in this browser (`at`), or moves it out again (null). Nothing leaves the browser. False when it isn't
+ *  so after: the item is gone, or this browser would not keep the change. */
 export function setThisBrowserArchived(
   app: App,
   id: string,
   at: number | null,
   store: Storage | null = storage(),
-): void {
+): boolean {
   const items = readThisBrowser(app, store);
   const item = items.find((i) => i.id === id);
-  if (!item || (item.archivedAt ?? null) === at) return;
-  writeThisBrowser(
+  if (!item) return false;
+  if ((item.archivedAt ?? null) === at) return true;
+  return writeThisBrowser(
     app,
     items.map((i) => (i.id === id ? { ...i, archivedAt: at } : i)),
     store,

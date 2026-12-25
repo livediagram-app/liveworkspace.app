@@ -1591,6 +1591,9 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   its folders and items move up a level, to its parent, as an account folder's delete does; nothing is deleted with
   it. They nest as deep as My Work's. Names are trimmed, at most 120 characters, and need not be unique (as My
   Work's). At most 200 folders are kept; New Folder past that says so.
+- **A change this browser won't keep.** Its storage can be full or blocked: a move, rename, new folder, delete or
+  archive it refuses changes nothing and says "Couldn't save that change. This browser's storage is full or blocked.",
+  never "Moved".
 - **Moving items.** A live item has **Move to Folder** (a folder button on its row, beside Move to Archived, and on
   its card's menu on Home), which picks among Offline's root and its folders (the placement browser's tree, Offline's
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a

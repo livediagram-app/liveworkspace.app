@@ -7,6 +7,7 @@
 import { useCallback, useState } from 'react';
 import {
   setThisBrowserArchived,
+  THIS_BROWSER_REFUSED,
   BROWSER_STORAGE_COPY,
   THIS_BROWSER_FOCUS,
   THIS_BROWSER_HOVER,
@@ -45,7 +46,10 @@ export function useArchiveLocal(): (item: ThisBrowserItem) => void {
   const { app, toast, hostArchived } = useExplorer();
   return useCallback(
     (item: ThisBrowserItem) => {
-      setThisBrowserArchived(app, item.id, Date.now());
+      if (!setThisBrowserArchived(app, item.id, Date.now())) {
+        toast.error(THIS_BROWSER_REFUSED);
+        return;
+      }
       // The one open in the editor is closed now: the host leaves for the Explorer, which says it there.
       if (hostArchived?.(item)) return;
       toast.show(`Moved ${quoted(item.title || 'Untitled')} to Archived.`, { tone: 'success' });

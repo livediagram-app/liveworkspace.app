@@ -30,7 +30,12 @@ import { useExplorer } from '../explorer/context';
 import { useHostExtras } from '../explorer/host';
 import { canManage } from '../explorer/menus';
 import { openThisBrowserItem } from '../explorer/ThisBrowser';
-import { moveThisBrowserItem, readThisBrowserStore, type ThisBrowserItem } from '../this-browser';
+import {
+  moveThisBrowserItem,
+  readThisBrowserStore,
+  THIS_BROWSER_REFUSED,
+  type ThisBrowserItem,
+} from '../this-browser';
 import { SIDEBAR_LABELS } from '../views';
 import { useDragPayload, useDragStore, type Payload } from './store';
 import { quoted } from '../quoted';
@@ -116,9 +121,15 @@ export function useMoveLocal(): (item: ThisBrowserItem, folderId: string | null)
   const { app, toast } = useExplorer();
   return useCallback(
     (item: ThisBrowserItem, folderId: string | null) => {
-      const from = readThisBrowserStore(app).items.find((i) => i.id === item.id)?.folderId ?? null;
-      if (!moveThisBrowserItem(app, item.id, folderId)) return;
-      const folders = readThisBrowserStore(app).folders;
+      const { items, folders } = readThisBrowserStore(app);
+      const kept = items.find((i) => i.id === item.id);
+      const from = kept?.folderId ?? null;
+      if (!kept || from === folderId) return;
+      if (folderId && !folders.some((f) => f.id === folderId)) return;
+      if (!moveThisBrowserItem(app, item.id, folderId)) {
+        toast.error(THIS_BROWSER_REFUSED);
+        return;
+      }
       const where = folderId
         ? (folders.find((f) => f.id === folderId)?.name ?? 'the folder')
         : SIDEBAR_LABELS.thisBrowser;

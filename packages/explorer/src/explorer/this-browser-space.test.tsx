@@ -459,6 +459,31 @@ describe('the view', () => {
     expect(await screen.findByText('Moved “⁨Local 1⁩” to Trips.')).toBeTruthy();
   });
 
+  it('says so, and moves nothing, when this browser’s storage is full', async () => {
+    writeThisBrowserStore(APP, {
+      items: [local(1)],
+      folders: [lf('a', 'Trips'), lf('b', 'Rome', 'a')],
+    });
+    const { onNavigate } = page({ kind: 'offline' });
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    const refused = 'Couldn’t save that change. This browser’s storage is full or blocked.';
+    try {
+      const source = (await screen.findByText('Local 1')).closest('li')!;
+      dragOnto(source, await found('[data-local-folder-card="a"]'));
+      expect(await screen.findByText(refused)).toBeTruthy();
+      expect(screen.queryByText(/^Moved/)).toBeNull();
+      expect(readThisBrowserStore(APP).items[0]?.folderId).toBeUndefined();
+      fireEvent.click(screen.getByRole('button', { name: 'Move to Archived: Local 1' }));
+      await waitFor(() => expect(screen.queryByText(/^Moved/)).toBeNull());
+      expect(screen.getByText('Local 1')).toBeTruthy();
+      expect(onNavigate).not.toHaveBeenCalled();
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
   it('drops an item on a folder card', async () => {
     writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
     page({ kind: 'offline' });

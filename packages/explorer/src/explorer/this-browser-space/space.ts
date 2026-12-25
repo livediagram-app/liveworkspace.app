@@ -8,7 +8,11 @@ import { useCallback } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import {
   createThisBrowserFolder,
+  LOCAL_FOLDER_NAME_MAX,
+  readThisBrowserStore,
   renameThisBrowserFolder,
+  THIS_BROWSER_FOLDER_MAX,
+  THIS_BROWSER_REFUSED,
   type ThisBrowserFolder,
   type ThisBrowserItem,
 } from '../../this-browser';
@@ -114,7 +118,8 @@ export function useCreateLocalFolder(): (
     (parentId, rename) => {
       const made = createThisBrowserFolder(app, NEW_FOLDER_NAME, parentId);
       if (!made) {
-        toast.show(LOCAL_FOLDER_COPY.full, { tone: 'error' });
+        const full = readThisBrowserStore(app).folders.length >= THIS_BROWSER_FOLDER_MAX;
+        toast.error(full ? LOCAL_FOLDER_COPY.full : THIS_BROWSER_REFUSED);
         return;
       }
       // The rows above it open, so the new row is in sight.
@@ -127,8 +132,16 @@ export function useCreateLocalFolder(): (
 
 /** Renames one local folder from a rename field's commit. */
 export function useRenameLocalFolder(): (id: string, name: string) => void {
-  const { app } = useExplorer();
-  return useCallback((id, name) => void renameThisBrowserFolder(app, id, name), [app]);
+  const { app, toast } = useExplorer();
+  return useCallback(
+    (id, name) => {
+      const kept = readThisBrowserStore(app).folders.find((f) => f.id === id);
+      const next = name.trim().slice(0, LOCAL_FOLDER_NAME_MAX);
+      if (!kept || !next || kept.name === next) return;
+      if (!renameThisBrowserFolder(app, id, name)) toast.error(THIS_BROWSER_REFUSED);
+    },
+    [app, toast],
+  );
 }
 
 /** The sidebar's open-row keys: Offline's own row, and each local folder's. */
