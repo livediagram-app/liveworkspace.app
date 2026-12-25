@@ -49,7 +49,7 @@ jobs:
           filter: blob:none
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 9.15.0
 
@@ -210,7 +210,7 @@ jobs:
       # A Codecov outage must not hold back a merge: the upload logs its error and the job passes.
       - name: Upload coverage
         if: matrix.coverage != ''
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           flags: ${{ matrix.group }}
@@ -274,7 +274,7 @@ jobs:
         run: pnpm --filter ${{ matrix.editor }} exec vitest run --coverage --shard=${{ matrix.shard }}/${{ matrix.total }}
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           flags: ${{ matrix.group }}-editor

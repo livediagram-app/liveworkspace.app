@@ -155,6 +155,7 @@ test("a site's steps: its build with the build id and hosted build vars, then de
       NEXT_PUBLIC_PRO_ENABLED: 'true',
       NEXT_PUBLIC_MCP_ORIGIN: 'https://mcp-staging.liveworkspace.app',
     },
+    without: ['CLOUDFLARE_API_TOKEN'],
     envFrom: {
       cwd: 'livediagram/apps/api',
       cmd: 'node',
@@ -294,6 +295,22 @@ test('a step takes its captured env and args, and never logs their values', () =
     logged.join('\n'),
   );
   assert.match(logged.at(-1), /plus its hosted vars/);
+});
+
+test('a site builds without the deploy token, and only its deploy is given it', () => {
+  const { exec, calls } = fakeExec({ outputs: { 'build-env': '' } });
+  const site = EVERY.find((w) => w.name === '@livediagram/editor');
+  const baseEnv = { CLOUDFLARE_API_TOKEN: 'token', KEEP: '1' };
+  for (const step of workerSteps(site, { environment: 'production', ref: REF, exists: noModels }))
+    runStep(step, { exec, baseEnv, log: () => {} });
+  const builds = calls.filter((c) => /turbo run build|build-env/.test(c.line));
+  assert.ok(builds.length > 0);
+  for (const { env } of builds) {
+    assert.ok(!('CLOUDFLARE_API_TOKEN' in env));
+    assert.equal(env.KEEP, '1');
+  }
+  const deploy = calls.find((c) => c.line.includes('wrangler deploy'));
+  assert.equal(deploy.env.CLOUDFLARE_API_TOKEN, 'token');
 });
 
 test('an editor a model manifest names puts the models in the media bucket before its build', () => {

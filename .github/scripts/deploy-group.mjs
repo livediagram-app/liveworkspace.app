@@ -96,9 +96,9 @@ export const PRO_ON = { staging: true, production: true };
 const envFlag = (environment) => (environment === 'staging' ? ['--env', 'staging'] : []);
 
 /**
- * One Worker's steps, in order. A step runs `cmd args` in `cwd`; `envFrom` first runs a command whose
- * output lines (`NAME=value`) join its environment, and `argsFrom` one whose output lines join its
- * arguments, followed by `append`.
+ * One Worker's steps, in order. A step runs `cmd args` in `cwd`; `envFrom` first runs a command whose output lines
+ * (`NAME=value`) join its environment, `without` names what it is never given, and `argsFrom` one whose output
+ * lines join its arguments, followed by `append`.
  */
 export function workerSteps(
   worker,
@@ -135,6 +135,8 @@ export function workerSteps(
       cmd: 'pnpm',
       args: ['turbo', 'run', 'build', `--filter=${worker.name}`],
       env: extraEnv,
+      // A build runs every bundler plugin and dependency it has, and never talks to Cloudflare.
+      without: ['CLOUDFLARE_API_TOKEN'],
       ...(worker.builds > 1 && { seconds: MINUTES.command * 60 * worker.builds }),
       ...(hasHosted && {
         envFrom: {
@@ -274,6 +276,7 @@ export function spawnExec(cmd, args, { cwd, env, capture, tee, seconds = MINUTES
  */
 export function runStep(step, { exec, baseEnv, log, sleep = sleepSync }) {
   let env = { ...baseEnv, ...step.env };
+  for (const name of step.without ?? []) delete env[name];
   let args = step.args;
   if (step.envFrom) {
     const got = exec(step.envFrom.cmd, step.envFrom.args, {

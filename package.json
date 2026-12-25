@@ -83,6 +83,10 @@
       "@better-auth/oauth-provider@1.7.16": "patches/@better-auth__oauth-provider@1.7.16.patch",
       "vitest@5.1.2": "patches/vitest@5.1.2.patch"
     },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ],
     "ignoredOptionalDependencies": [
       "@napi-rs/canvas"
     ]
