@@ -19,7 +19,8 @@ export function remintElements(elements: Element[]): {
   const minted = elements.map((el) => {
     const id = crypto.randomUUID();
     ids.set(el.id, id);
-    return { ...el, id };
+    // Nobody added a copy (docs/specs/013-workspace/share-roles.md): the adder stays with the original.
+    return ('addedBy' in el ? { ...el, id, addedBy: undefined } : { ...el, id }) as Element;
   });
   // Arrow endpoints follow the new ids. Element links are left alone: a link names its tab too, and
   // that is still the source tab, where the original element still is.

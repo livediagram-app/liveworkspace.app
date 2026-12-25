@@ -21,7 +21,8 @@ export function remintElements(elements: Element[]): {
   const minted = elements.map((el) => {
     const id = crypto.randomUUID();
     ids.set(el.id, id);
-    return { ...el, id };
+    // Nobody added a copy (docs/specs/013-workspace/share-roles.md): the adder stays with the original.
+    return ('addedBy' in el ? { ...el, id, addedBy: undefined } : { ...el, id }) as Element;
   });
   // Arrow endpoints and portal partners (docs/specs/009-elements/portal-element.md) follow the new ids. Missed,
   // a duplicated tab's paired portals lost their partner. Element links are left alone: a link names its tab too, and

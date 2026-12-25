@@ -145,7 +145,8 @@ once a plan is open.
 - **A Participant's answers persist without an editor.** Each content write also folds the room's recorded answers
   (dots, responses) into the stored tab, and the editor flushes one after an answer.
 - **The adder is stamped by the server**, never read from the request, from the caller's identity on the project.
-  A copy is nobody's addition: duplicating or pasting an element never carries its adder along.
+  A copy is nobody's addition: duplicating or pasting an element, or duplicating its tab, never carries its
+  adder along.
 - **Peers take only what a Participant changed.** The room relays a Participant's update as the fields it changed,
   never the stored element whole, so an Editor's change that has not been saved yet is never undone by it.
 - **A Participant answers as itself.** Its dots, responses and reactions must name the collab key the server pinned
