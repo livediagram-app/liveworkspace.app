@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import type { PagesAnswer } from '@livedocuments/api-schema';
+import type { StoredPresentation } from '@livedocuments/document';
+import { MAX_DECK_LEN } from '../limits';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
@@ -38,10 +40,10 @@ function roomRecorder(status = 204) {
 const call = (
   db: SqliteD1,
   body: unknown,
-  { owner = 'user_o', token = true, path = '/api/documents/D/tabs/t1/pages' } = {},
+  { owner = 'user_o', token = true, path = '/api/documents/D/tabs/t1/pages', method = 'POST' } = {},
 ) =>
   handleDocuments(
-    makeTestRouteContext('POST', path, {
+    makeTestRouteContext(method, path, {
       env: db.env,
       owner,
       accountUserId: token ? null : owner,
@@ -83,6 +85,86 @@ const stored = (db: SqliteD1) => {
 };
 
 afterEach(() => vi.restoreAllMocks());
+
+// docs/specs/007-editor/pages-mode.md "Slides": a copy keeps its slide's notes and Hide in Slides.
+describe('a duplicated slide', () => {
+  const SLIDE = { id: 's', kind: 'slide', size: 'slide', orientation: 'landscape', x: 0, y: 0 };
+  const SAID = { noteCards: [{ id: 'c1', text: 'Say this' }], notes: 'Say this', hidden: true };
+  const source = { id: 'page:t1:s', tabId: 't1', elementIds: [], pageId: 's', ...SAID };
+  const deckOf = (db: SqliteD1) => {
+    const row = db.sql.prepare("SELECT presentation FROM document WHERE id = 'D'").get() as {
+      presentation: string;
+    };
+    return (JSON.parse(row.presentation) as StoredPresentation).decks[0]!.slides;
+  };
+  const withDeck = async (slides: unknown[], elements: unknown[] = []) => {
+    const made = await setUp(204, { pages: [SLIDE], elements });
+    made.db.sql
+      .prepare("UPDATE document SET presentation = ? WHERE id = 'D'")
+      .run(JSON.stringify({ decks: [{ slides }] }));
+    return made;
+  };
+  const duplicate = (db: SqliteD1) => call(db, { pages: [{ op: 'duplicate', page: 's' }] });
+  const box = { id: 'b', type: 'shape', shape: 'square', x: 40, y: 40, width: 80, height: 80 };
+
+  it.each([
+    ['an empty slide', []],
+    ['a slide with something on it', [box]],
+  ])('keeps its speaker notes and Hide in Slides: %s', async (_what, elements) => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { db } = await withDeck([source], elements);
+    const res = await duplicate(db);
+    const body = await res.json<PagesAnswer>();
+    expect([res.status, body.changesetId !== null]).toEqual([200, elements.length > 0]);
+    const copy = body.pages[1]!.id;
+    expect(deckOf(db)).toEqual([
+      source,
+      { id: `page:t1:${copy}`, tabId: 't1', elementIds: [], pageId: copy, ...SAID },
+    ]);
+  });
+
+  it('is not undone by the next saves of an editor that has only the page', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { db } = await withDeck([source]);
+    await duplicate(db);
+    const wrote = deckOf(db);
+    const save = (slides: unknown[], base: unknown[]) =>
+      call(
+        db,
+        {
+          presentation: JSON.stringify({ decks: [{ slides }] }),
+          presentationBase: JSON.stringify({ decks: [{ slides: base }] }),
+        },
+        { token: false, path: '/api/documents/D', method: 'PUT' },
+      );
+    // Not heard of yet, then the bare slide its follow pass adds for the page, then a save on top of that.
+    const { id, tabId, elementIds, pageId } = wrote[1]!;
+    const heard = [source, { id, tabId, elementIds, pageId }];
+    for (const [slides, base] of [
+      [[source], [source]],
+      [heard, [source]],
+      [heard, heard],
+    ]) {
+      expect((await save(slides!, base!)).status).toBeLessThan(300);
+      expect(deckOf(db)).toEqual(wrote);
+    }
+  });
+
+  it('is still copied past the deck cap, without its notes, and says so', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { notes: _mirror, ...rest } = source;
+    const long = { ...rest, noteCards: [{ id: 'c1', text: 'x'.repeat(MAX_DECK_LEN / 2) }] };
+    const { db } = await withDeck([long]);
+    const before = deckOf(db);
+    const res = await duplicate(db);
+    const body = await res.json<PagesAnswer>();
+    expect([res.status, body.pages.length]).toEqual([200, 2]);
+    expect(body.lines.at(-1)).toMatch(/^The copy was made without its speaker notes/);
+    expect(deckOf(db)).toEqual(before);
+    expect(warn).toHaveBeenCalled();
+  });
+});
 
 describe('page changes', () => {
   it('writes the pages at the next revision and relays them', async () => {
