@@ -88,6 +88,29 @@ describe('useShareLinks', () => {
     expect(hook.result.current.links[0]!.level).toBe('edit');
   });
 
+  it('an older answer that lands after the newer one does not undo it', async () => {
+    const { hook, updates } = setup([link('a')]);
+    await waitFor(() => expect(hook.result.current.links).toHaveLength(1));
+    act(() => void hook.result.current.update('a', { tabId: 't1' }));
+    act(() => void hook.result.current.update('a', { level: 'edit' }));
+    await act(async () => updates[1]!.resolve({ link: link('a', { tabId: 't1', level: 'edit' }) }));
+    // The index answered this one first: its copy still has the old level.
+    await act(async () => updates[0]!.resolve({ link: link('a', { tabId: 't1' }) }));
+    expect(hook.result.current.links[0]).toMatchObject({ tabId: 't1', level: 'edit' });
+  });
+
+  it('keeps a pass issued before the list was read', async () => {
+    const list = deferred<{ links: ShareLink[]; passwordSet: boolean }>();
+    const client = {
+      listShareLinks: () => list.promise,
+      createShareLink: async () => ({ link: link('new') }),
+    } as unknown as IndexClient;
+    const { result } = renderHook(() => useShareLinks(client, 'item-1', vi.fn()));
+    await act(async () => void (await result.current.create({ level: 'view' } as never)));
+    await act(async () => list.resolve({ links: [link('old')], passwordSet: false }));
+    expect(result.current.links.map((l) => l.code)).toEqual(['new', 'old']);
+  });
+
   it('a refused revoke puts the link back where it was, not at the top', async () => {
     const { hook, revokes } = setup([link('a'), link('b'), link('c')]);
     await waitFor(() => expect(hook.result.current.loading).toBe(false));

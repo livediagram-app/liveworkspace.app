@@ -36,6 +36,8 @@ type ShareLinksState = {
   setSignIn: (rule: ShareSignInRule) => Promise<boolean>;
 };
 
+type Since = { made: ShareLink[]; password: boolean; signIn: boolean };
+
 export function useShareLinks(
   client: IndexClient,
   itemId: string,
@@ -57,16 +59,22 @@ export function useShareLinks(
     latest.current = links;
   });
 
+  // What was made or set here since the read went out: its answer may be older, and never takes them back.
+  const since = useRef<Since>({ made: [], password: false, signIn: false });
+
   if (useChanged(client, itemId)) setLoading(true);
   useEffect(() => {
     let live = true;
+    const here = { made: [], password: false, signIn: false } as Since;
+    since.current = here;
     client
       .listShareLinks(itemId)
       .then((res) => {
         if (!live) return;
-        setLinks(res.links);
-        setPasswordSet(res.passwordSet);
-        setSignInState(res.signIn ?? SHARE_SIGN_IN_OFF);
+        const listed = new Set(res.links.map((l) => l.code));
+        setLinks([...here.made.filter((l) => !listed.has(l.code)), ...res.links]);
+        if (!here.password) setPasswordSet(res.passwordSet);
+        if (!here.signIn) setSignInState(res.signIn ?? SHARE_SIGN_IN_OFF);
         setSuggestedDomain(res.suggestedDomain ?? null);
         setTeamName(res.teamName ?? null);
         setError(false);
@@ -83,6 +91,7 @@ export function useShareLinks(
       setBusy(true);
       try {
         const { link } = await client.createShareLink(itemId, input);
+        since.current.made.unshift(link);
         setLinks((all) => [link, ...all]);
         return link;
       } catch (e) {
@@ -95,48 +104,61 @@ export function useShareLinks(
     [client, itemId, onError, forItem],
   );
 
-  const replace = (link: ShareLink) =>
-    setLinks((all) => all.map((l) => (l.code === link.code ? link : l)));
-
   // The newest change to each link's field, by `code:field`. A change that settles after a newer one to the same
   // field leaves that field alone: a refusal takes back only the fields it was still the newest change to, and
-  // an answer keeps any field changed since it was sent. Entries go once their change settles.
+  // an answer keeps any field changed since it was sent. A refused change's entries go with it; the rest stand
+  // until no change is out, since an older answer may still land.
   const newest = useRef(new Map<string, number>());
   const seq = useRef(0);
+  const out = useRef(0);
+
+  // Starts a change to these fields of a link; answers, once it settles, the fields a newer one has changed since.
+  const begin = useCallback((code: string, keys: readonly string[]) => {
+    const mine = ++seq.current;
+    out.current += 1;
+    for (const k of keys) newest.current.set(`${code}:${k}`, mine);
+    // Read when the answer comes (not inside the state updater, which may run after a newer change settles).
+    return (taken: boolean) => {
+      const later = new Set<string>();
+      for (const [key, at] of newest.current) {
+        if (at > mine && key.startsWith(`${code}:`)) later.add(key.slice(code.length + 1));
+      }
+      if (!taken) {
+        for (const k of keys) {
+          if (newest.current.get(`${code}:${k}`) === mine) newest.current.delete(`${code}:${k}`);
+        }
+      }
+      out.current -= 1;
+      if (out.current === 0) newest.current.clear();
+      return later;
+    };
+  }, []);
+
+  // The index's answer, but for the fields changed since it was asked.
+  const land = useCallback((link: ShareLink, later: ReadonlySet<string>) => {
+    setLinks((all) =>
+      all.map((l) => {
+        if (l.code !== link.code) return l;
+        const next = { ...link } as Record<string, unknown>;
+        for (const k of later) next[k] = (l as Record<string, unknown>)[k];
+        return next as ShareLink;
+      }),
+    );
+  }, []);
 
   const update = useCallback<ShareLinksState['update']>(
     async (code, input) => {
       const old = latest.current.find((l) => l.code === code);
       if (!old) return false;
-      const mine = ++seq.current;
       const keys = Object.keys(input) as (keyof UpdateShareLinkInput)[];
-      for (const k of keys) newest.current.set(`${code}:${k}`, mine);
-      // Read when the answer comes (not inside the state updater, which may run after a newer change settles).
-      const changedSince = () => {
-        const later = new Set<string>();
-        for (const [key, at] of newest.current) {
-          if (at > mine && key.startsWith(`${code}:`)) later.add(key.slice(code.length + 1));
-        }
-        for (const k of keys) {
-          if (newest.current.get(`${code}:${k}`) === mine) newest.current.delete(`${code}:${k}`);
-        }
-        return later;
-      };
+      const settled = begin(code, keys);
       setLinks((all) => all.map((l) => (l.code === code ? { ...l, ...input } : l)));
       try {
         const { link } = await client.updateShareLink(code, input);
-        const later = changedSince();
-        setLinks((all) =>
-          all.map((l) => {
-            if (l.code !== code) return l;
-            const next = { ...link } as Record<string, unknown>;
-            for (const k of later) next[k] = (l as Record<string, unknown>)[k];
-            return next as ShareLink;
-          }),
-        );
+        land(link, settled(true));
         return true;
       } catch (e) {
-        const later = changedSince();
+        const later = settled(false);
         setLinks((all) =>
           all.map((l) => {
             if (l.code !== code) return l;
@@ -149,13 +171,14 @@ export function useShareLinks(
         return false;
       }
     },
-    [client, onError, forItem],
+    [client, onError, forItem, begin, land],
   );
 
   const revoke = useCallback<ShareLinksState['revoke']>(
     async (code) => {
       const at = latest.current.findIndex((l) => l.code === code);
       const old = latest.current[at];
+      since.current.made = since.current.made.filter((l) => l.code !== code);
       setLinks((all) => all.filter((l) => l.code !== code));
       try {
         await client.revokeShareLink(code);
@@ -176,16 +199,18 @@ export function useShareLinks(
 
   const extend = useCallback<ShareLinksState['extend']>(
     async (code) => {
+      const settled = begin(code, ['expiresAt']);
       try {
         const { link } = await client.extendShareLink(code);
-        replace(link);
+        land(link, settled(true));
         return true;
       } catch (e) {
+        settled(false);
         onError(failureText(e, `Couldn’t extend that link${forItem}. Try again.`));
         return false;
       }
     },
-    [client, onError, forItem],
+    [client, onError, forItem, begin, land],
   );
 
   const setPassword = useCallback<ShareLinksState['setPassword']>(
@@ -193,6 +218,7 @@ export function useShareLinks(
       setBusy(true);
       try {
         const res = await client.setSharePassword(itemId, password);
+        since.current.password = true;
         setPasswordSet(res.passwordSet);
         return true;
       } catch (e) {
@@ -210,6 +236,7 @@ export function useShareLinks(
       setBusy(true);
       try {
         const res = await client.setShareSignIn(itemId, rule);
+        since.current.signIn = true;
         setSignInState(res.signIn);
         return true;
       } catch (e) {
