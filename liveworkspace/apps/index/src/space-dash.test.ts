@@ -227,16 +227,41 @@ describe('GET /space-dash?all=1: every space (Home, owner 2026-12-12)', () => {
     expect(got.trash?.count).toEqual({ count: 0, more: false });
   });
 
-  it('builds one capped arm a space, filtered by app when an app reads it', () => {
+  // D1 takes at most five terms in a compound SELECT and 100 bound parameters a statement (Home went without its
+  // widgets for anyone in five teams or more); accounts caps a person at 50 teams.
+  it('answers someone in the most teams an account may join, whole and by app', async () => {
+    const teams = Array.from({ length: 50 }, (_, i) => ({ id: `team_sd_many_${i}` }));
+    const ada = await person('user_sd_many', { teams });
+    const now = Date.now();
+    const mine = await makeItem(ada.auth, { title: 'Mine' });
+    const last = await makeItem(ada.auth, { title: 'Last team', teamId: teams[49]!.id });
+    const gone = await makeItem(ada.auth, { title: 'Gone', teamId: teams[30]!.id });
+    setTimes(mine.id, now - MINUTE);
+    setTimes(last.id, now);
+    trashAt(gone.id, now - DAY, now + 2 * DAY);
+    link(last.id, 'edit');
+    for (const query of ['', '&app=liveplanner']) {
+      const res = await call(`/space-dash?all=1${query}`, { auth: ada.auth });
+      expect(res.status, query).toBe(200);
+      const got = await body<SpaceDash>(res);
+      expect(got.items).toEqual({ count: 2, more: false });
+      expect(got.today).toEqual({ count: 2, more: false });
+      expect(got.recent.map((r) => r.item.title)).toEqual(['Last team', 'Mine']);
+      expect(got.activity.map((a) => a.item.title)).toContain('Last team');
+      expect(got.trash?.items.map((i) => i.title)).toEqual(['Gone']);
+      expect(got.links?.items.map((l) => l.item.title)).toEqual(['Last team']);
+    }
+  });
+
+  it('takes every space as one parameter, each capped, filtered by app when an app reads it', () => {
     const scopes = ['p:a', 't:b'];
     const count = buildSpaceCountQuery(scopes, 'livediagram', { column: 'created_at', at: 1 });
-    expect(count.sql).toContain('UNION ALL');
     expect(count.sql).toContain('items_new_app');
-    expect(count.args).toEqual(['p:a', 'livediagram', 1, 't:b', 'livediagram', 1]);
+    expect(count.args).toEqual(['livediagram', 1, '["p:a","t:b"]']);
     const recent = buildSpaceRecentQuery(scopes, 'livediagram');
     expect(recent.sql).toContain('items_live_app');
-    expect(recent.args).toEqual(['p:a', 'livediagram', 't:b', 'livediagram']);
-    expect(buildSpaceRecentQuery(scopes, undefined).args).toEqual(['p:a', 't:b']);
+    expect(recent.args).toEqual(['["p:a","t:b"]', 'livediagram']);
+    expect(buildSpaceRecentQuery(scopes, undefined).args).toEqual(['["p:a","t:b"]']);
     expect(buildSpaceActivityQuery(scopes, 'livediagram').args.length).toBeGreaterThan(0);
     expect(buildSpaceActivityQuery(scopes, undefined).args.length).toBeGreaterThan(0);
     expect(buildLinkCountQuery(scopes, 'livediagram', 5).sql).toContain('?');
@@ -392,6 +417,15 @@ describe('the bound', () => {
               : 'items_live';
         expect(lines.join('\n')).toContain(index);
       }
+      for (const q of [
+        buildSpaceCountQuery(['p:a', 't:team'], app, null),
+        buildSpaceRecentQuery(['p:a', 't:team'], app),
+        buildSpaceActivityQuery(['p:a', 't:team'], app),
+      ]) {
+        const every = plan(q.sql, q.args);
+        noScan(every);
+        expect(every.join('\n')).toContain(app ? 'items_live_app' : 'items_live');
+      }
       const r = buildSpaceRecentQuery('t:team', app);
       const recent = plan(r.sql, r.args);
       noScan(recent);
@@ -417,6 +451,7 @@ describe('the bound', () => {
       for (const q of [
         buildLinkCountQuery('t:team', app, 1),
         buildLinkItemsQuery('t:team', app, 1),
+        buildLinkCountQuery(['p:a', 't:team'], app, 1),
       ]) {
         const lines = plan(q.sql, q.args);
         noScan(lines);

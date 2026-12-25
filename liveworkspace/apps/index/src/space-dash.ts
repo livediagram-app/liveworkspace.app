@@ -60,17 +60,19 @@ const scopeList = (s: string | readonly string[]): readonly string[] =>
   typeof s === 'string' ? [s] : s;
 
 /** Several scopes' last changed live items (Home's "every space"): each scope's newest `limit` through its live
- *  index, then the newest `limit` of them all, as `id, updated_at`. Bounded by the scopes' count times `limit`. */
+ *  index, then the newest `limit` of them all, as `id, updated_at`. Bounded by the scopes' count times `limit`. The
+ *  scopes go in as one `json_each` parameter: a union of one arm each would pass D1's five terms at five teams, and
+ *  its 100 bound parameters at a person's most teams. */
 function liveScan(scopes: readonly string[], app: App | undefined, limit: number): BuiltQuery {
   const index = app ? 'items_live_app' : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
-  const one = `SELECT * FROM (SELECT x.id AS id, x.updated_at AS updated_at FROM items x INDEXED BY ${index}
-        WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}
-        ORDER BY x.updated_at DESC, x.id DESC LIMIT ${limit})`;
   return {
-    sql: `SELECT id, updated_at FROM (${scopes.map(() => one).join(' UNION ALL ')})
-        ORDER BY updated_at DESC, id DESC LIMIT ${limit}`,
-    args: scopes.flatMap((scope) => [scope, ...(app ? [app] : [])]),
+    sql: `SELECT y.id, y.updated_at FROM json_each(?) s JOIN items y ON y.id IN (
+          SELECT x.id FROM items x INDEXED BY ${index}
+          WHERE x.scope = s.value AND x.trashed_at IS NULL${inApp}
+          ORDER BY x.updated_at DESC, x.id DESC LIMIT ${limit})
+        ORDER BY y.updated_at DESC, y.id DESC LIMIT ${limit}`,
+    args: [JSON.stringify(scopes), ...(app ? [app] : [])],
   };
 }
 
@@ -92,19 +94,15 @@ export function buildSpaceCountQuery(
       : 'items_live';
   const inApp = app ? ' AND x.app = ?' : '';
   const after = since ? ` AND x.${since.column} >= ?` : '';
-  const one = `SELECT 1 FROM items x INDEXED BY ${index}
-    WHERE x.scope = ? AND x.trashed_at IS NULL${inApp}${after} LIMIT ${SPACE_DASH_COUNT_CAP + 1}`;
-  const args = scopes.flatMap((scope) => [
-    scope,
-    ...(app ? [app] : []),
-    ...(since ? [since.at] : []),
-  ]);
-  if (scopes.length === 1) return { sql: `SELECT COUNT(*) AS n FROM (${one})`, args };
-  // Every space the person is in (Home): each scope's own capped range, the whole capped again.
-  const arms = scopes.map(() => `SELECT * FROM (${one})`).join(' UNION ALL ');
+  const capped = (scope: string) => `SELECT COUNT(*) FROM (SELECT 1 FROM items x INDEXED BY ${index}
+    WHERE x.scope = ${scope} AND x.trashed_at IS NULL${inApp}${after} LIMIT ${SPACE_DASH_COUNT_CAP + 1})`;
+  const rest = [...(app ? [app] : []), ...(since ? [since.at] : [])];
+  if (scopes.length === 1)
+    return { sql: `SELECT (${capped('?')}) AS n`, args: [scopes[0]!, ...rest] };
+  // Every space the person is in (Home): each scope's own capped range, added up (the answer caps the whole).
   return {
-    sql: `SELECT COUNT(*) AS n FROM (SELECT 1 FROM (${arms}) LIMIT ${SPACE_DASH_COUNT_CAP + 1})`,
-    args,
+    sql: `SELECT COALESCE(SUM((${capped('s.value')})), 0) AS n FROM json_each(?) s`,
+    args: [...rest, JSON.stringify(scopes)],
   };
 }
 
@@ -172,15 +170,16 @@ export function buildTrashCountQuery(scopes: readonly string[], app: App | undef
 }
 
 /** Each scope's trashed items, at most SPACE_DASH_TRASH_SCAN of each through `items_trash`, as `cols` with their due
- *  date (`due`). One bounded walk a scope, so a vast Trash costs the same. */
+ *  date (`due`). One bounded walk a scope, so a vast Trash costs the same; the scopes are one parameter (`liveScan`). */
 function trashScan(scopes: readonly string[], app: App | undefined, cols: string) {
-  const inApp = app ? ' AND x.app = ?' : '';
-  const one = `SELECT * FROM (SELECT ${cols}, ${PURGE_DUE_SQL.replace(/(purge_at|trashed_at)/g, 'x.$1')} AS due
-      FROM items x INDEXED BY items_trash WHERE x.scope = ? AND x.trashed_at IS NOT NULL${inApp}
-      ORDER BY x.updated_at ASC, x.id ASC LIMIT ${SPACE_DASH_TRASH_SCAN})`;
+  const inApp = app ? ' AND y.app = ?' : '';
   return {
-    sql: scopes.map(() => one).join(' UNION ALL '),
-    args: scopes.flatMap((scope) => [scope, ...(app ? [app] : [])]),
+    sql: `SELECT ${cols}, ${PURGE_DUE_SQL.replace(/(purge_at|trashed_at)/g, 'x.$1')} AS due
+      FROM json_each(?) s JOIN items x ON x.id IN (
+        SELECT y.id FROM items y INDEXED BY items_trash
+        WHERE y.scope = s.value AND y.trashed_at IS NOT NULL${inApp}
+        ORDER BY y.updated_at ASC, y.id ASC LIMIT ${SPACE_DASH_TRASH_SCAN})`,
+    args: [JSON.stringify(scopes), ...(app ? [app] : [])],
   };
 }
 
