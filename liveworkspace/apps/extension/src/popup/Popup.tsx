@@ -72,7 +72,13 @@ export function Popup() {
       style={{ width: size.w, height: size.h }}
       className="relative flex flex-col bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100"
     >
-      <Body appearance={appearance} team={team} teams={session.teams} onTeam={chooseTeam} />
+      <Body
+        key={session.sub}
+        appearance={appearance}
+        team={team}
+        teams={session.teams}
+        onTeam={chooseTeam}
+      />
       <ResizeGrip side="left" size={size} onResize={resize} />
       <ResizeGrip side="right" size={size} onResize={resize} />
     </div>

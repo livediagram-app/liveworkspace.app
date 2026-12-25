@@ -50,7 +50,8 @@ export function SidePanel() {
         <SignedOut compact />
       </div>
     );
-  return <Panel appearance={appearance} />;
+  // Another account signed in on the website while the panel stood open: a new panel, never the last one's Ask.
+  return <Panel key={session.sub} appearance={appearance} />;
 }
 
 function Panel({ appearance }: { appearance: 'light' | 'dark' }) {

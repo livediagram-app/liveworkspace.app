@@ -102,6 +102,27 @@ describe('the new tab', () => {
     expect(screen.queryByText('Jump Back In')).toBeNull();
   });
 
+  it('never leaves the last account’s day on show for the one signed in now', async () => {
+    await writeSettings({ newTab: true });
+    localStorage.setItem('lw-cache:owner', 'someone-else');
+    localStorage.setItem(
+      'lw-cache:home:',
+      JSON.stringify({ recent: [item], pins: [], live: [], editing: 0 }),
+    );
+    // Home never answers: what shows is what was kept.
+    answer({ session: { signedIn: true, sub: 'me', email: 'ada@example.com', teams: [] } });
+    const answered = mock(chrome.runtime.sendMessage).getMockImplementation()!;
+    mock(chrome.runtime.sendMessage).mockImplementation((message) =>
+      (message as { rpc: string }).rpc === 'home'
+        ? new Promise(() => undefined)
+        : answered(message),
+    );
+    render(<NewTab />);
+    await screen.findByText(/, Ada/);
+    await act(async () => undefined);
+    expect(screen.queryByText('Checkout Flow')).toBeNull();
+  });
+
   it('when on, greets the person and fills in their day', async () => {
     await writeSettings({ newTab: true });
     answer({

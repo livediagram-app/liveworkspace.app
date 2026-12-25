@@ -1,13 +1,16 @@
 // The surfaces' shared reads: who is signed in (asked fresh on opening), and a call's result with its state.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '../background/auth';
 import { RpcError } from '../shared/rpc';
 import { rpc } from './rpc';
 
 export function useSession(): { session: Session | null; recheck: () => void } {
   const [session, setSession] = useState<Session | null>(null);
+  const answered = useRef(false);
   const take = useCallback((next: Session) => {
-    if (!next.signedIn) forgetCached();
+    answered.current = true;
+    if (next.signedIn) keepCachedFor(next.sub);
+    else forgetCached();
     setSession(next);
   }, []);
   const recheck = useCallback(() => {
@@ -16,7 +19,9 @@ export function useSession(): { session: Session | null; recheck: () => void } {
   useEffect(() => {
     // The held token paints at once; the fresh check (two reads over the network) follows and corrects it.
     void rpc.session({}).then(
-      (held) => setSession((s) => s ?? held),
+      (held) => {
+        if (!answered.current) take(held);
+      },
       () => undefined,
     );
     recheck();
@@ -24,7 +29,7 @@ export function useSession(): { session: Session | null; recheck: () => void } {
     const onFocus = () => recheck();
     globalThis.addEventListener('focus', onFocus);
     return () => globalThis.removeEventListener('focus', onFocus);
-  }, [recheck]);
+  }, [recheck, take]);
   return { session, recheck };
 }
 
@@ -36,9 +41,10 @@ export type Loaded<T> = {
 };
 
 // The extension's own pages keep their last answers (`useLoad`'s `cache`) so a page paints at once and the network
-// answer replaces it: localStorage, read synchronously before the first paint, dropped on sign-out. Never in a content
-// script, where localStorage is the visited site's.
+// answer replaces it: localStorage, read synchronously before the first paint, dropped on sign-out and when another
+// account signs in. Never in a content script, where localStorage is the visited site's.
 const CACHE_PREFIX = 'lw-cache:';
+const CACHE_OWNER = `${CACHE_PREFIX}owner`;
 const CACHE_MAX_BYTES = 400_000;
 
 function readCached<T>(name: string | undefined): T | undefined {
@@ -61,6 +67,35 @@ function writeCached(name: string | undefined, data: unknown) {
   }
 }
 
+/** Whose the kept answers are, or null with none kept. */
+function cachedOwner(): string | null {
+  try {
+    return localStorage.getItem(CACHE_OWNER);
+  } catch {
+    return null;
+  }
+}
+
+/** A key for a page that paints its kept answers before the session is known: new only when the account they were
+ *  kept for isn't the one signed in, so the usual start mounts (and reads) once. */
+export function useAccountKey(sub: string | undefined): number {
+  const [at, setAt] = useState(() => ({ sub: cachedOwner(), n: 0 }));
+  if (sub && sub !== at.sub) setAt({ sub, n: at.sub ? at.n + 1 : at.n });
+  return at.n;
+}
+
+/** Drops the kept answers unless they are `sub`'s own: signing out and in on the website, with no page of the
+ *  extension open between, is never seen as a sign-out here. */
+function keepCachedFor(sub: string) {
+  try {
+    if (localStorage.getItem(CACHE_OWNER) === sub) return;
+    forgetCached();
+    localStorage.setItem(CACHE_OWNER, sub);
+  } catch {
+    // Unavailable: nothing was kept.
+  }
+}
+
 /** Drops every kept answer: on sign-out, so another account never sees the last one's items. */
 export function forgetCached() {
   try {
@@ -73,28 +108,33 @@ export function forgetCached() {
 
 /**
  * `load()`'s answer, again whenever `deps` change; an older answer never overwrites a newer one. With `cache`, a name
- * for this list (the deps folded in by the caller), the last answer shows at once while the new one loads.
+ * for this list (the deps folded in by the caller), the last answer shows at once while the new one loads; a list by
+ * another name never shows this one's answer.
  */
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[], cache?: string): Loaded<T> {
   const [tick, setTick] = useState(0);
   const key = JSON.stringify([...deps, tick]);
   // The latest answer and the key it answered; a different key reads as loading, keeping the last data on show.
-  const [held, setHeld] = useState<{ key: string; data: T | undefined; error: RpcError | null }>(
-    () => ({ key: '', data: readCached<T>(cache), error: null }),
-  );
+  const [held, setHeld] = useState<{
+    key: string;
+    cache: string | undefined;
+    data: T | undefined;
+    error: RpcError | null;
+  }>(() => ({ key: '', cache, data: readCached<T>(cache), error: null }));
   useEffect(() => {
     let live = true;
     load().then(
       (data) => {
         if (!live) return;
         writeCached(cache, data);
-        setHeld({ key, data, error: null });
+        setHeld({ key, cache, data, error: null });
       },
       (e: unknown) =>
         live &&
         setHeld((h) => ({
           key,
-          data: h.data,
+          cache,
+          data: h.cache === cache ? h.data : readCached<T>(cache),
           error: e instanceof RpcError ? e : new RpcError('failed', String(e)),
         })),
     );
@@ -107,7 +147,7 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[], cache?: stri
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- read again per key: a reload's kept answer is the newest
   const kept = useMemo(() => readCached<T>(cache), [cache, key]);
   return {
-    data: held.key === key ? held.data : (kept ?? held.data),
+    data: held.key === key ? held.data : (kept ?? (held.cache === cache ? held.data : undefined)),
     error: held.key === key ? held.error : null,
     loading: held.key !== key,
     reload: () => setTick((t) => t + 1),
