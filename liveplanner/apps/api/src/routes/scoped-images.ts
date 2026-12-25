@@ -110,16 +110,4 @@ export async function foreignTabImages(
 }
 
 /** The answer to a scoped changeset, revert or agent form write naming a picture beyond its tab. */
-export function foreignImageRefusal(): {
-  status: 403;
-  body: { error: 'foreign_image'; message: string };
-} {
-  return {
-    status: 403,
-    body: {
-      error: 'foreign_image',
-      message:
-        'a link to one tab can place only a picture its tab already shows or one you uploaded, not another tab’s',
-    },
-  };
-}
+export { foreignImageRefusal } from '@liveworkspace/api-kit/image-refs';
