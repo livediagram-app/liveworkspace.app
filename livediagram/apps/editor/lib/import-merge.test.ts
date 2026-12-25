@@ -20,6 +20,14 @@ describe('mergeImportedTab', () => {
     expect(mergeImportedTab(tab({ sources }), tab({ sources: next })).sources).toBe(next);
   });
 
+  it('takes the alt text from the import alone, since the old one described what it replaced', () => {
+    const old = tab({ description: 'A login flow' });
+    expect(mergeImportedTab(old, tab({ description: 'A payment flow' })).description).toBe(
+      'A payment flow',
+    );
+    expect(mergeImportedTab(old, tab())).not.toHaveProperty('description');
+  });
+
   it('carries the tab KIND, so an imported workshop board is still one', () => {
     // Without this the export/import round trip quietly downgraded a
     // workshop board to an ordinary diagram: the notes came back, but the

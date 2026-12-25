@@ -2,6 +2,7 @@ import {
   isEventStormingTab,
   migrateStoredTab,
   settleNotesOnLanes,
+  withTabDescription,
   type Tab,
 } from '@livediagram/document';
 
@@ -34,9 +35,11 @@ export function mergeImportedTab(receiving: Tab, imported: Tab): Tab {
 function mergeFields(receiving: Tab, imported: Tab): Tab {
   // The files a drawing came from are the import's alone (infrastructure-import.md "Updating a tab from its
   // files"): an infrastructure import brings its own, any other import replaces the tab with something no file drew.
-  const { sources: _forgotten, ...kept } = receiving;
+  // So is its alt text (diagram-check.md "Alt text"): the receiving tab's describes what the import replaced.
+  const { sources: _forgotten, description: _described, ...kept } = receiving;
+  const { description } = imported;
   return {
-    ...kept,
+    ...withTabDescription(kept, typeof description === 'string' ? description : ''),
     ...(imported.sources ? { sources: imported.sources } : {}),
     elements: imported.elements,
     kind: imported.kind ?? receiving.kind,
