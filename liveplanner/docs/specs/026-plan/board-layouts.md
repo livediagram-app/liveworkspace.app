@@ -117,10 +117,12 @@ a per-person layout switch in the board's header are not built.
 - A section's head is a full-width bar on the column's tint: a chevron, the column's colour as a small square (a
   person's disc, a value's colour), its name, and its count; a column over its WIP limit shows "6 / 5" in the warning
   colour. Pressing it folds the section to its head or unfolds it, the chevron turning; folded sections are this
-  person's, remembered on this browser, apart from the columns they fold in Columns. Every section starts open.
+  person's, remembered on this browser, apart from the columns they fold in Columns (a column collapsed there is a
+  section like any other here). Every section starts open.
 - A section with no rows still shows its head and a slim space a row can be dropped into.
 - **Add Card** follows each section's rows, for someone who may add (as a column's does): the title box opens there,
-  and the card lands in that section (a field section: the board's first column, with the section's value).
+  and the card lands in that section (a field section: the board's first column, with the section's value; a section by
+  Type makes a card of its type). Adding from a chip unfolds the section its title box opens in.
 - Sorting (**Sort Cards**) orders each section's rows; while sorted, rows are not reordered by hand, as in Columns.
 
 ### Column settings in Rows
@@ -164,7 +166,9 @@ a per-person layout switch in the board's header are not built.
 - **Keyboard**: with a row focused, Up and Down move focus to the row above or below, across sections; Enter opens the
   card; **Shift+Up/Down** reorders it in its section; **Shift+Left/Right** moves it to the section before or after
   (folded sections included), announced ("Moved to Today"); Delete trashes it, N opens the title box in its section,
-  and Shift+Space selects it, as on Columns.
+  and Shift+Space selects it, as on Columns. Moved into a folded section, focus goes to that section's head; after
+  Delete, to the next row there, else the nearest drawn. A card holding several values is a row in each of its
+  sections, and each key works the row that has focus.
 - Several selected rows move together, as cards do.
 
 ### On a phone
@@ -181,7 +185,8 @@ a per-person layout switch in the board's header are not built.
 
 - **Empty**: a board with no cards shows the shared empty state in the board's colours, the Rows glyph, **No Cards
   Yet**, "Each column becomes a section of rows. Add the first card and it lands in <first column>.", and **Add Card**
-  for someone who may add.
+  for someone who may add (on a board sectioned by a field, a card with no value for it). A card let go anywhere on it
+  lands in the first column.
 - **Loading**: three skeleton rows.
 - **Filtered**: the board's filter narrows the rows as it does the cards; a filter that hides every card shows the
   filter's hint in place of the rows ([Board widgets](board-widgets.md#when-the-filter-hides-every-card)).

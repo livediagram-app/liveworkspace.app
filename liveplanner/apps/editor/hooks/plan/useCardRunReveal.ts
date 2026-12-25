@@ -65,18 +65,25 @@ export function cardOrRunSelector(id: string): string {
   return `${cardSelector(id)}, ${farRunSelector(id)}`;
 }
 
-// Focus a card by id: at once when it is built, else its run is drawn and the card focused once it is.
+// Focus a card by id: at once when it is built, else its run is drawn and the card focused once it is. `laneKey`: the
+// row it is wanted in, as a card holding several values is drawn in several (docs/specs/026-plan/item-types.md "Holds
+// Several"); wherever it is first drawn when it is not in that one.
 export function focusPlanCard(
   root: ParentNode | null | undefined,
   id: string | null | undefined,
   opts?: FocusOptions,
+  laneKey?: string,
 ): void {
   if (!root || !id) return;
-  const card = root.querySelector<HTMLElement>(cardSelector(id));
-  if (card) card.focus(opts);
-  else {
-    const run = root.querySelector(farRunSelector(id));
-    if (run) handles.get(run)?.focusAfter(id, opts);
+  const cells =
+    laneKey === undefined
+      ? []
+      : root.querySelectorAll<HTMLElement>(`[data-plan-lane=${quoted(laneKey)}]`);
+  for (const within of [...cells, root]) {
+    const card = within.querySelector<HTMLElement>(cardSelector(id));
+    if (card) return card.focus(opts);
+    const run = within.querySelector(farRunSelector(id));
+    if (run) return handles.get(run)?.focusAfter(id, opts);
   }
 }
 

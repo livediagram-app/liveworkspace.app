@@ -27,6 +27,10 @@ export interface RowSection {
 // Folds kept apart from Columns' collapsed lanes (useBoardCollapsed), so neither layout folds the other's.
 export const ROWS_FOLD_PREFIX = 'rows:';
 
+// A section's key: its column's, or its field value's.
+export const columnSectionKey = (columnId: string) => `c:${columnId}`;
+export const laneSectionKey = (laneKey: string) => `l:${laneKey}`;
+
 const NO_ITEMS: readonly Item[] = [];
 
 export function rowSections(
@@ -35,7 +39,7 @@ export function rowSections(
 ): RowSection[] {
   if (!projection.swimlanes)
     return projection.columns.map((c) => ({
-      key: `c:${c.column.id}`,
+      key: columnSectionKey(c.column.id),
       name: c.column.name,
       columnId: c.column.id,
       ...(c.column.color ? { colour: c.column.color } : {}),
@@ -57,7 +61,7 @@ export function rowSections(
             (c) => c.lanes.find((l) => l.laneKey === lane.key)?.items ?? NO_ITEMS,
           );
     return {
-      key: `l:${lane.key}`,
+      key: laneSectionKey(lane.key),
       name: lane.label,
       ...(lane.colour ? { colour: lane.colour } : {}),
       ...(lane.person ? { person: lane.person } : {}),
@@ -70,17 +74,23 @@ export function rowSections(
   });
 }
 
-// The rows as drawn, top to bottom, folded sections left out: what Up and Down move through.
-export function drawnRowIds(
+// The rows as drawn, top to bottom, folded sections left out: what Up and Down move through. A card holding several
+// values is a row in each of its sections.
+export function drawnRows(
   sections: readonly RowSection[],
   folded: ReadonlySet<string>,
-): string[] {
-  return sections.flatMap((s) =>
-    folded.has(ROWS_FOLD_PREFIX + s.key) ? [] : s.items.map((i) => i.id),
+): { itemId: string; section: RowSection }[] {
+  return sections.flatMap((section) =>
+    folded.has(ROWS_FOLD_PREFIX + section.key)
+      ? []
+      : section.items.map((i) => ({ itemId: i.id, section })),
   );
 }
 
-// The section a card is drawn in (the first, for a card holding several values).
-export function sectionOf(sections: readonly RowSection[], itemId: string): number {
-  return sections.findIndex((s) => s.items.some((i) => i.id === itemId));
+// The section a card is drawn in: `key`'s when it is there (a card holding several values is in several), else the
+// first.
+export function sectionOf(sections: readonly RowSection[], itemId: string, key?: string): number {
+  const holds = (s: RowSection) => s.items.some((i) => i.id === itemId);
+  const at = key === undefined ? -1 : sections.findIndex((s) => s.key === key && holds(s));
+  return at >= 0 ? at : sections.findIndex(holds);
 }

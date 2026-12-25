@@ -602,7 +602,8 @@ In Plan mode:
     type this board adds."); at the right an
     **Open** button (an expand glyph, its hover card "Open in Full" over "Add it and open the whole card.
     Shift+Enter.") and an **Add** button in the board's ink.
-  - **The default type** is the column's: the first type the board takes (in the project's order) whose Default
+  - **The default type** is the row's on a board with rows by Type, so the card lands in the row it was added in; else
+    the column's: the first type the board takes (in the project's order) whose Default
     State is the column's status, else the first that uses the column's status, else the board's first type. A
     chip's click starts with its own type. The box keeps the type picked while it stays open.
   - **The type chip** switches the type before saving: it opens the **Add a Card** menu (below) hung from it, headed
@@ -654,7 +655,7 @@ In Plan mode:
   over "Click to add one, or drag it onto the board.", and its accessible name is "Add a Task".
   - **A click** (or Enter or Space on a focused chip) opens the [title box](#card-entry) of the type at the foot of the
     column of the type's starting status (its Default State, as New {Type} uses) when the board has one, else the
-    board's first column, in the first row (taking that row's field), the column expanded first if collapsed and
+    board's first column, in the first row (taking that row's field; on a board with rows by Type, the type's own row), the column expanded first if collapsed and
     brought into view, exactly as that cell's Add Card does but with the chip's type. For a type with
     [card templates](item-types.md#the-add-card-picker), the press opens the Add a Card menu hung from the chip with
     that type alone (blank first, then its templates), and the choice opens the same title box with it. The chip's

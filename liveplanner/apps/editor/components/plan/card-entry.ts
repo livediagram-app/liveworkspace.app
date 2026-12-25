@@ -1,7 +1,12 @@
 // A board's title box (docs/specs/026-plan/plan-board.md "Add a card", Work Tracker 1642): the type a cell's box starts
 // with, the title it saves, what a key does in it, and what its type chip reads. Pure, so the rules are tested without
 // a board.
-import { defaultStatusOf, typeAllowsStatus, type ItemTypeDef } from '@liveplanner/items';
+import {
+  defaultStatusOf,
+  typeAllowsStatus,
+  type ItemTypeDef,
+  type LaneHead,
+} from '@liveplanner/items';
 import { hasTemplates, type NewCard } from './card-template-start';
 
 // The column's type: the first the board takes whose Default State is the column's status, else the first that uses
@@ -15,6 +20,17 @@ export function entryDefaultType(
     types.find((t) => typeAllowsStatus(t, status)) ??
     types[0]
   );
+}
+
+// The type a cell's box starts with: in a row (or Rows section) by Type, that row's, so the card lands in the row it was
+// added in; anywhere else the column's.
+export function entryCellType(
+  types: readonly ItemTypeDef[],
+  status: string,
+  lane: Pick<LaneHead, 'field' | 'value'> | undefined,
+): ItemTypeDef | undefined {
+  const row = lane?.field === 'type' ? types.find((t) => t.id === lane.value) : undefined;
+  return row ?? entryDefaultType(types, status);
 }
 
 // The title a box saves: one line (a pasted line break is a space), trimmed; '' when there is nothing but space.

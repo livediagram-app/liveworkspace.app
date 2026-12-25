@@ -3,8 +3,8 @@ import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/i
 import { boardLook, type BoardPlace } from '../phone-board';
 import { KEEP_STATUS, boardMoveFor, groupDropMoves } from '../plan-board-moves';
 import { rowGrid } from './row-grid';
-import { rowsKey } from './rows-keys';
-import { ROWS_FOLD_PREFIX, drawnRowIds, rowSections, sectionOf } from './rows-sections';
+import { rowAfterTrash, rowsKey } from './rows-keys';
+import { ROWS_FOLD_PREFIX, drawnRows, rowSections, sectionOf } from './rows-sections';
 
 // docs/specs/026-plan/board-layouts.md "Sections", "What a row shows", "Moving rows", "On a phone".
 let n = 0;
@@ -69,8 +69,9 @@ describe('rowSections', () => {
     const a = item('todo');
     const b = item('doing');
     const secs = rowSections(s, projectBoard(s, mapOf(a, b), undefined, ITEM_TYPES));
-    expect(drawnRowIds(secs, new Set())).toEqual([a.id, b.id]);
-    expect(drawnRowIds(secs, new Set([ROWS_FOLD_PREFIX + 'c:todo']))).toEqual([b.id]);
+    const ids = (folded: Set<string>) => drawnRows(secs, folded).map((r) => r.itemId);
+    expect(ids(new Set())).toEqual([a.id, b.id]);
+    expect(ids(new Set([ROWS_FOLD_PREFIX + 'c:todo']))).toEqual([b.id]);
     expect(sectionOf(secs, b.id)).toBe(1);
     expect(sectionOf(secs, 'nope')).toBe(-1);
   });
@@ -85,10 +86,12 @@ describe('rowsKey', () => {
     expect(rowsKey(secs, new Set(), a.id, 'ArrowDown', false)).toEqual({
       kind: 'focus',
       itemId: b.id,
+      laneKey: '',
     });
     expect(rowsKey(secs, new Set(), b.id, 'ArrowUp', false)).toEqual({
       kind: 'focus',
       itemId: a.id,
+      laneKey: '',
     });
     expect(rowsKey(secs, new Set(), a.id, 'ArrowUp', false)).toEqual({ kind: 'stay' });
   });
@@ -101,6 +104,20 @@ describe('rowsKey', () => {
     expect(rowsKey(secs, new Set(), a.id, 'Enter', false)).toEqual({ kind: 'pass' });
     expect(rowsKey(secs, new Set(), a.id, 'ArrowUp', true)).toEqual({ kind: 'pass' });
     expect(rowsKey(secs, new Set(), a.id, 'ArrowLeft', false)).toEqual({ kind: 'stay' });
+  });
+});
+
+describe('rowAfterTrash', () => {
+  const s = setup();
+  const [a, b, c] = [item('todo'), item('todo'), item('done')];
+  const secs = rowSections(s, projectBoard(s, mapOf(a, b, c), undefined, ITEM_TYPES));
+  it('takes the next row of the section, else the one before, else the nearest drawn', () => {
+    expect(rowAfterTrash(secs, new Set(), a.id)).toBe(b.id);
+    expect(rowAfterTrash(secs, new Set(), b.id)).toBe(a.id);
+    expect(rowAfterTrash(secs, new Set(), c.id)).toBe(b.id);
+  });
+  it('never names a row of a folded section', () => {
+    expect(rowAfterTrash(secs, new Set([ROWS_FOLD_PREFIX + 'c:todo']), c.id)).toBeNull();
   });
 });
 

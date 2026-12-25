@@ -34,6 +34,10 @@ interface BoardCardKeyContext {
   setAdding: Dispatch<SetStateAction<EntryCell | null>>;
 }
 
+// The row (or Rows section) an element on the board sits in, as its cell names it (`data-plan-lane`).
+export const laneKeyOf = (el: Element): string | undefined =>
+  el.closest<HTMLElement>('[data-plan-lane]')?.dataset.planLane;
+
 export function boardCardKey(
   ctx: BoardCardKeyContext,
   item: Item,
@@ -70,6 +74,8 @@ export function boardCardKey(
           ),
         }
       : projection;
+  // The row it is focused in: a card holding several values is drawn in several.
+  const laneKey = laneKeyOf(e.currentTarget);
   const action = planBoardKey(
     drawn,
     item.id,
@@ -83,6 +89,7 @@ export function boardCardKey(
       canRetire: canEdit,
     },
     plan.types,
+    laneKey,
   );
   if (!action) return;
   e.preventDefault();
@@ -106,7 +113,7 @@ export function boardCardKey(
     if (went) plan.announce(`${went === 1 ? '1 card' : `${went} cards`} moved to the Trash`);
     selection.clear();
   } else if (action.kind === 'focus') {
-    focusPlanCard(boardRef.current, action.itemId);
+    focusPlanCard(boardRef.current, action.itemId, undefined, laneKey);
   } else if (action.kind === 'open') plan.openItem(item.id);
   else if (action.kind === 'trash') {
     // Focus goes on to a neighbour rather than falling to the page with the card.
