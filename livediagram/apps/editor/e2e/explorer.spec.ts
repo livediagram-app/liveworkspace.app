@@ -158,3 +158,41 @@ test('the old Offline page sends people to the Explorer, its query kept', async 
   await page.goto('/offline?convert=sync&item=x');
   await page.waitForURL(/\/explorer\/offline\?convert=sync&item=x$/);
 });
+
+// Work Tracker 2018: a guest's new canvas is kept Offline, and the Explorer lives on liveworkspace.app, which can't
+// read this browser's list (liveworkspace/docs/specs/004-index/one-explorer.md "Offline comes along"). The editor's
+// door from the open canvas goes to its own Offline view, where it is listed and marked, and opens again from there;
+// every other door carries the list along (unit tests in @liveworkspace/explorer and the site cover the copy).
+test('a guest’s new mind map is in the Explorer straight away, from the editor’s door', async ({
+  page,
+  pageErrors,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto('/new?template=mindmap');
+  await page.waitForURL(/\/document\/[^/?#]+/, { timeout: 30_000 });
+  await page.locator(CANVAS).waitFor({ timeout: 30_000 });
+  await dismissQuickTour(page);
+  const id = new URL(page.url()).pathname.split('/').pop()!;
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (docId) =>
+          (localStorage.getItem('liveworkspace:this-browser:livediagram') ?? '').includes(docId),
+        id,
+      ),
+    )
+    .toBe(true);
+
+  // The logo is the door from the open canvas: its link was drawn before the canvas was made.
+  await page.locator(`a[href="/explorer?item=${id}"]`).first().click();
+  await page.waitForURL(/\/explorer\/offline/);
+  const listed = page
+    .locator('main')
+    .getByRole('link', { name: /Untitled Mind Map/ })
+    .first();
+  await expect(listed).toBeVisible({ timeout: 15_000 });
+  await listed.click();
+  await page.waitForURL(new RegExp(`/document/${id}`));
+  await page.locator(CANVAS).waitFor({ timeout: 30_000 });
+  expectNoPageErrors(pageErrors);
+});
