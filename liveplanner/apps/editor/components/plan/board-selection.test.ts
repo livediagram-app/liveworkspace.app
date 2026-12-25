@@ -99,6 +99,15 @@ describe('board selection', () => {
     expect(groupColumnMoves(p, [a.id, 'missing'], -1)).toEqual([]);
   });
 
+  it('places no card after one that stays', () => {
+    const [a, b] = [item('todo', 'a'), item('todo', 'b')];
+    const setup = { ...presetSetup('kanban'), swimlaneBy: 'none' as const };
+    const p = projectBoard(setup, new Map([a, b].map((i) => [i.id, i])));
+    expect(groupColumnMoves(p, [a.id, b.id], 1, (id) => id === a.id)).toEqual([
+      { id: b.id, move: { status: 'doing', before: null } },
+    ]);
+  });
+
   it('counts the selection', () => {
     expect(selectionCountLabel(1)).toBe('1 card selected');
     expect(selectionCountLabel(3)).toBe('3 cards selected');

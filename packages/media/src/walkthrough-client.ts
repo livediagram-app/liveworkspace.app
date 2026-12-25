@@ -10,6 +10,7 @@ import {
   type WalkthroughLimits,
   type WalkthroughStart,
 } from './walkthrough';
+import { mediaReadError } from './unavailable';
 import { MEDIA_ITEM_OWNER_HEADER } from './wire';
 
 export const WALKTHROUGHS_PATH = '/walkthroughs';
@@ -60,7 +61,8 @@ export function fixedLength(
   return body.pipeThrough(new Fixed(length));
 }
 
-export function walkthroughCalls(call: WalkthroughCall) {
+// `purgeCall`: the purge's own, which throws when the service is unreached, so its caller logs what it left behind.
+export function walkthroughCalls(call: WalkthroughCall, purgeCall: WalkthroughCall = call) {
   // An answer that does not read as JSON is a 502 `media_unreadable` (./answer.ts), which the door logs.
   const json = readMediaAnswer;
   const at = (id: string, rest = '') => `${WALKTHROUGHS_PATH}/${encodeURIComponent(id)}${rest}`;
@@ -141,7 +143,7 @@ export function walkthroughCalls(call: WalkthroughCall) {
     media: async (id: string, item: string): Promise<WalkthroughMedia | null> => {
       const res = await call(at(id, '/media'), {}, { item });
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`media: GET walkthrough media answered ${res.status}`);
+      if (!res.ok) throw mediaReadError('GET walkthrough media', res.status);
       const length = Number(res.headers.get('Content-Length'));
       return {
         contentType: res.headers.get('Content-Type') ?? 'application/octet-stream',
@@ -171,7 +173,7 @@ export function walkthroughCalls(call: WalkthroughCall) {
     poster: async (id: string, item: string): Promise<WalkthroughMedia | null> => {
       const res = await call(at(id, '/poster'), {}, { item });
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`media: GET walkthrough poster answered ${res.status}`);
+      if (!res.ok) throw mediaReadError('GET walkthrough poster', res.status);
       const length = Number(res.headers.get('Content-Length'));
       return {
         contentType: res.headers.get('Content-Type') ?? WALKTHROUGH_POSTER_TYPE,
@@ -206,7 +208,7 @@ export function walkthroughCalls(call: WalkthroughCall) {
 
     /** An item purged: every walkthrough on it goes. */
     purge: async (item: string) =>
-      json<{ deleted: number }>(await call(WALKTHROUGHS_PATH, { method: 'DELETE' }, { item })),
+      json<{ deleted: number }>(await purgeCall(WALKTHROUGHS_PATH, { method: 'DELETE' }, { item })),
   };
 }
 

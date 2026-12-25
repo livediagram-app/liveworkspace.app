@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Walkthrough } from './walkthrough';
 import type { WalkthroughCalls } from './walkthrough-client';
+import { MediaUnavailableError } from './unavailable';
 import {
   handleWalkthroughDoor,
   type WalkthroughAccess,
@@ -375,6 +376,17 @@ describe('playing', () => {
     expect((await door({ path: ['w1'] })).status).toBe(404);
     calls.read.mockResolvedValueOnce(null);
     expect((await door({ path: ['w1'] })).status).toBe(404);
+  });
+
+  it('answers 503 when the service fails its media or poster, never a throw', async () => {
+    for (const kind of ['media', 'poster'] as const) {
+      calls[kind].mockRejectedValueOnce(new MediaUnavailableError('GET', 503));
+      const res = await door({ path: ['w1', kind] });
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'walkthroughs_unavailable' });
+      calls[kind].mockRejectedValueOnce(new Error('a bug'));
+      await expect(door({ path: ['w1', kind] })).rejects.toThrow('a bug');
+    }
   });
 
   it('serves its media privately', async () => {

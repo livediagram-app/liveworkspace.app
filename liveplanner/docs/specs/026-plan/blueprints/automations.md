@@ -2048,7 +2048,8 @@ comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input`
   apostrophe splits a word: "l'export" is "l" and "export") and looked up in each language's set of common short
   words. A script wins when it holds at least half of `LANGUAGE_MIN_LETTERS = 3` or more letters; else a language wins
   with `LANGUAGE_MIN_HITS = 3` hits and at least twice the next's weight (a word k languages share weighs 1/k
-  toward each). `languageMiss(answer, cardText)`: null when the card
+  toward each), one in `LANGUAGE_HIT_SHARE = 4` of the Latin words being its common words (not asked of English), and fewer than one letter in
+  `LANGUAGE_MIX_SHARE = 10` being in another script. `languageMiss(answer, cardText)`: null when the card
   is unsure, the answer unsure, the same as the card's or English; else `{ got, expected }`. `languageName(code)`
   for the words. `aiLanguageMiss(step, reply, input)`: the check on a summarise reply's `summary` (null for the other
   tasks and for a reply with no string summary, which `aiOutcome` refuses as ever), the card's own text being its
@@ -2098,12 +2099,13 @@ Spec "Quoted words are checked", "How a step runs" and "What each does" (Write I
   character before it is not a space (a guillemet: any) and the one after is absent or not a letter or digit. A line
   break drops every open quote. `quoteMiss(answer, source)`: the first quote whose words are not in `source`, or null.
   Both sides go through one `plain` pass: quotation marks and apostrophes dropped (they join), every other
-  character that is not a letter or digit parting words, the words folded to lower case one space apart; the source
+  character that is not a letter or digit parting words, a letter of a script written without spaces (`UNSPACED`) a
+  word alone, accents composed (NFC), the words folded to lower case one space apart; the source
   is read to `QUOTE_SOURCE_MAX = 40_000` characters. A quote whose plain form is empty is skipped; found means
   `` ` ${source} `.includes(` ${quote} `) `` (one search a quote, starting and ending on a word's edge).
   `aiMisquoted(quote)`: 'The AI quoted "<quote>", which the card doesn't say word for word', the quote cut to
   `QUOTE_SHOWN_MAX = 60` characters with an ellipsis. `cutAtQuote(answer)`: the answer has a character that is not a
-  space and ends on a space (an unescaped `"` ended the model's JSON string); `AI_CUT_AT_QUOTE`, "The AI's answer
+  space, ends on a space and does not finish a sentence before it (an unescaped `"` ended the model's JSON string); `AI_CUT_AT_QUOTE`, "The AI's answer
   stopped short where a quotation mark opened".
 - `ai-prompts.ts`: `QUOTE_RULE`, in both Summarise Card prompts (summary and reply): a name from the app in single
   quotation marks, 'like this', copied exactly as the card writes it; nothing else quoted and no double marks.

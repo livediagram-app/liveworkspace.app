@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMediaClient } from './client';
 import { isMediaUnavailable, MediaUnavailableError } from './unavailable';
 
@@ -64,6 +64,47 @@ describe('get', () => {
       .catch((e: unknown) => e);
     expect(isMediaUnavailable(err)).toBe(true);
     expect((err as MediaUnavailableError).status).toBe(502);
+  });
+});
+
+// Every other call an app makes for a person reads the service's answer: unreached reads as the service failing, so
+// the app answers its own 503 and counts no crash. A purge, a merge and a deleted account throw, so they are tried again.
+describe('the service unreached', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const down = () => clientAnswering(() => Promise.reject(new TypeError('fetch failed')));
+  const upload = {
+    owner: 'o',
+    bytes: new ArrayBuffer(1),
+    contentType: 'image/png',
+    byteSize: 1,
+    width: 1,
+    height: 1,
+  };
+
+  it.each([
+    ['list', (c: ReturnType<typeof down>) => c.list('o')],
+    ['upload', (c: ReturnType<typeof down>) => c.upload(upload)],
+    ['remove', (c: ReturnType<typeof down>) => c.remove('o', 'i')],
+    ['usage', (c: ReturnType<typeof down>) => c.usage('o')],
+    ['unused', (c: ReturnType<typeof down>) => c.unused('o', 'd', ['i'])],
+    ['the Library', (c: ReturnType<typeof down>) => c.library.list({ owner: 'o', teams: [] }, [])],
+    ['walkthroughs', (c: ReturnType<typeof down>) => c.walkthroughs.list('d')],
+  ])('answers %s as a 503', async (_name, ask) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await ask(down())).toEqual({
+      ok: false,
+      status: 503,
+      body: { error: 'media_unreached' },
+    });
+  });
+
+  it.each([
+    ['syncRefs', (c: ReturnType<typeof down>) => c.syncRefs({ documents: [] })],
+    ['mergeOwner', (c: ReturnType<typeof down>) => c.mergeOwner('a', 'b')],
+    ['forgetOwner', (c: ReturnType<typeof down>) => c.forgetOwner('a')],
+    ['a walkthrough purge', (c: ReturnType<typeof down>) => c.walkthroughs.purge('d')],
+  ])('throws MediaUnavailableError from %s', async (_name, ask) => {
+    expect(isMediaUnavailable(await ask(down()).catch((e: unknown) => e))).toBe(true);
   });
 });
 

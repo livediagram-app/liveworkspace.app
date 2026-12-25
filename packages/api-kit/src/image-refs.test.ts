@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   IMAGE_REF_ID_MAX_LENGTH,
   foreignImageIds,
+  foreignImageRefusal,
   imageIdsNamedByOp,
   namesForeignImage,
   imageRefIds,
@@ -296,5 +297,14 @@ describe('namesForeignImage', () => {
     expect(namesForeignImage(sql, 't1', ['g'])).toBe(true);
     expect(namesForeignImage(sql, 't2', ['b', 'a'])).toBe(false);
     expect(namesForeignImage(sql, 't1', [])).toBe(false);
+  });
+});
+
+describe('foreignImageRefusal', () => {
+  it('is a 403 the caller can act on', () => {
+    const { status, body } = foreignImageRefusal();
+    expect(status).toBe(403);
+    expect(body.error).toBe('foreign_image');
+    expect(body.message).toContain('or one you uploaded');
   });
 });

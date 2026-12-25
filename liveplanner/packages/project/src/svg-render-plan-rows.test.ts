@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presetSetup, type Item } from '@liveplanner/items';
+import { dayLabel, presetSetup, type Item } from '@liveplanner/items';
 import { svgBoxed } from './svg-render';
 import { planBoardFitHeight } from './svg-render-plan';
 import { createShape } from './shape-factory';
@@ -38,7 +38,7 @@ describe('a Rows board image', () => {
     const svg = svgBoxed(board(), { items });
     expect(svg).toContain('To Do');
     expect(svg).toContain('Card 2');
-    expect(svg).toContain('2026-12-30');
+    expect(svg).toContain(dayLabel('2026-12-30'));
     expect(svg).toMatch(/\+\d+ more/);
     const fit = planBoardFitHeight(board(), items, 'light');
     expect(fit).toBeGreaterThan(420);
@@ -54,6 +54,28 @@ describe('a Rows board image', () => {
     );
     expect(svgBoxed(board(), { items: new Map() })).toContain('Backlog');
     expect(planBoardFitHeight(board(), new Map(), 'light')).toBe(420);
+  });
+
+  // As on screen: a section over its WIP limit counts in the warning colour, and the foot is never drawn past.
+  it('warns of a section over its limit, and draws nothing below the board', () => {
+    const setup = presetSetup('kanban');
+    const columns = setup.columns.map((c) => (c.status === 'todo' ? { ...c, wipLimit: 1 } : c));
+    const items = new Map(['a', 'b', 'c'].map((id, i) => [id, item(id, i + 1, 'todo')]));
+    expect(svgBoxed(board({ columns }), { items })).toMatch(/#b45309[^>]*>3 \/ 1</);
+    // Tall enough for To Do's bar and none of its rows.
+    for (let height = 90; height < 260; height += 5) {
+      const svg = svgBoxed({ ...board({ columns }), height }, { items });
+      const ys = [...svg.matchAll(/<text[^>]* y="([\d.]+)"/g)].map((m) => Number(m[1]));
+      expect(Math.max(...ys), `${height} px`).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it('leaves out a due date the card’s type no longer has', () => {
+    const note = { ...item('b', 2, 'todo'), type: 'note' };
+    const svg = svgBoxed(board({ addTypes: undefined }), { items: new Map([['b', note]]) });
+    expect(svg).toContain('Card 2');
+    expect(svg).not.toContain(dayLabel('2026-12-30'));
+    expect(svg).not.toContain('2026-12-30');
   });
 
   it('draws a field-sectioned board by its sections', () => {

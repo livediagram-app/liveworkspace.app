@@ -521,7 +521,7 @@ What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
 Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
 `space-dash.ts`.
 
-- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list a bounded union over them, for Home's widgets) → `{items, added, changed, today, recent, activity,
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list bounded per space, the spaces going in as one `json_each` parameter, so it holds at the most teams an account may join, for Home's widgets) → `{items, added, changed, today, recent, activity,
 trash, links}`.
   A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
   the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of
@@ -1587,7 +1587,7 @@ courseId, title, steps, done, dueAt?, askedBy?, askedAt}` (`done` my own pages d
   ([inbox-notices.md](inbox-notices.md)): **Bo asked you to complete a course**, its title.
 - **Sign-offs** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md), Work
   Tracker 1880): `signOffs` answers each Sign-off waiting on me (`signOffs` of the courses push, `signerId` mine), on
-  items I reach or, for an `organisation` course, on any item of my organisation, not in the Trash, newest `askedAt`
+  items I reach or, for an `organisation` course, on any item in a team of my organisation, in neither the Trash nor Archived, newest `askedAt`
   first, at most the read's limit, each `{id, app, itemId, itemTitle, itemTeamId, courseId, courseTitle, stepId,
 questionId, learnerId, learnerName, what, askedAt}`. One indexed query, from `item_course_sign_offs (signer_id,
 asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm) and the item; and **why** as a

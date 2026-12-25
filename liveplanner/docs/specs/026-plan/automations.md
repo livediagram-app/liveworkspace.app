@@ -915,7 +915,7 @@ Tracker 2007). So a summary's language, and a reply's, is checked in code before
   (Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, Korean, Chinese or Japanese) is that script when at least half
   its letters are in it. A Latin-script text is told by its common short words (English, French, Spanish, German,
   Italian, Portuguese and Dutch): a language is the text's only when at least **3** of its words are that language's
-  and it has at least twice as many as the next, a word several languages share counting a share toward each. Anything else, such as a short title, a list of names, code or a mix
+  and (for any but English, whose notes can be terse) they are at least a quarter of its words, and it has at least twice as many as the next, a word several languages share counting a share toward each. A language not on the list (Swedish, Hungarian) shares only a few of them, so it is not taken for German or Dutch. A Latin-script text with a tenth or more of its letters in another script is a mix. Anything else, such as a short title, a list of names, code or a mix
   of two languages, is **unsure**.
 - **What is checked**: the card's own text (its title, description and the text fields it is sent; not its
   comments or checklist) is told first. When the card is unsure, the answer passes whatever it is: a short or mixed
@@ -942,20 +942,25 @@ quoted words, and a reply's, are checked in code before it is written, alongside
   and what comes after it is not a space, and closes one only when what comes before it is not a space and what
   comes after it is not a letter or digit (a guillemet may have a space inside it). So an apostrophe inside or at
   the end of a word (don't, it's, l'export, the reporter's, the reporters' notes) never opens a quote, and 5" is not
-  one. A quote still open at the end of a line, or never closed, is not checked. Single and double quotes are read
+  one. A single mark that can only open, met while a single quote is open, starts the quote afresh (the one before
+  it was an apostrophe at a word's start: 's avonds, the '90s). A letter of a script written without spaces
+  (Chinese, Japanese, Thai) or with endings joined on (Korean) beside a mark never makes it an apostrophe, so
+  点击'导出'按钮 quotes 导出. A quote still open at the end of a line, or never closed, is not checked. Single and double quotes are read
   apart, so 'X' inside "… 'X' …" is a quote of its own.
 - **What is checked**: each quote's words must be in the text the model was sent (the card's title, type, column,
   description, checklist, comments and fields with their names, as it was sent them) word for word: the same words in the same order, starting and
   ending on a word's edge. Words are runs of letters and digits: case, spaces and punctuation between them are not
   compared (so 'Drop-as-Shape' and 'Drop as Shape.' match Drop as Shape), and the quotation marks and apostrophes
   themselves drop out on both sides (so "Drop as Shape" matches 'Drop as Shape' and «Drop as Shape», and Don’t
-  matches don't). A quote of no letters or digits is skipped. Words the answer writes without quotation marks
+  matches don't). In those scripts each letter counts as a word, so 导出 is found in 导出按钮. An accent typed apart
+  from its letter is the same letter. A quote of no letters or digits is skipped. Words the answer writes without quotation marks
   are not checked: changing them still gets past, and the prompt asks the model to keep names exact either way.
 - **The prompt asks for single quotation marks**: a name from the app goes in single quotation marks, 'like this',
   copied exactly, nothing else is quoted, and no double quotation marks are used. Checked against the real model on
   2026-12-24: told only to copy names exactly, it copied the card's straight double quotation mark unescaped, which
   ends the JSON string it answers in, so its reply stopped mid-sentence ("...you can turn on the "). So an answer that
-  **ends on a space** is also a miss, the mark of a reply cut where a quotation mark opened.
+  **ends on a space** is also a miss, the mark of a reply cut where a quotation mark opened, unless what comes
+  before the space finishes a sentence (a full stop, a closing quotation mark).
 - **A mismatch is asked again**, in the same one retry as the language's: a step is asked **at most twice**. The
   second call's instructions gain a line for each check the first answer missed (for quotes: that it quoted words the
   card doesn't have or stopped where a quotation mark opened, and to put only the short names of things in the app in

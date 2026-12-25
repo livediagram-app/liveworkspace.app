@@ -75,8 +75,7 @@ The user's search terms and IP address reach Openverse. The hosted service's
   and Load more wait. Under the grid a status box says the stage in full ("Downloading the full-size
   picture…", then "Adding it to your gallery…") over a two-step bar, the active step running. On success the
   picker behaves as for an upload: the element gets the image and the modal closes. On failure the
-  tile's error shows under the grid in the upload copy ("Your image gallery is full…", "Image uploads
-  are not available on this server.", or "Couldn't download that image. Try another one.").
+  tile's error shows under the grid in the upload copy ("Your image gallery is full…", "Images aren't available right now. Try again later.", or "Couldn't download that image. Try another one.").
 - **Footer credit.** "Images from Openverse" links to openverse.org, at the foot of the tab.
 
 The tab is the last of the three and the picker still opens on Upload.

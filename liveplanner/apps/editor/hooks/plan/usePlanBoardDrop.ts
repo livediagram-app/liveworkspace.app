@@ -27,6 +27,7 @@ import {
   landingStatus,
   laneMove,
   newCardStatus,
+  slotNeighbour,
   sortedSlot,
 } from '@/components/plan/plan-board-moves';
 import { cardsStayedMessage, moveStatusRefusal } from './status-refusal';
@@ -35,6 +36,8 @@ import { registerPlanBoardTarget, sameIncoming, type PlanIncoming } from './plan
 
 import { track } from '@/lib/telemetry';
 import { usePlanCardDrag, type PlanDropSlot } from './usePlanCardDrag';
+
+const NONE_CARRIED: ReadonlySet<string> = new Set();
 
 // "A, B and C".
 function listOf(names: readonly string[]): string {
@@ -99,7 +102,7 @@ export function usePlanBoardDrop(opts: {
 
   // A group of selected cards let go in one of this board's cells (docs/specs/026-plan/plan-board.md "Several cards at
   // once"): one write landing them together, in order; the cards the cell's status refuses stay, announced once.
-  const dropGroup = (ids: readonly string[], slot: PlanDropSlot) => {
+  const dropGroup = (ids: readonly string[], slot: PlanDropSlot, fromLane?: string) => {
     if (!plan || !setup || !projection) return;
     // A card of a type this board does not show stays where it is (a group dropped from another board).
     const shown = ids.filter((id) => {
@@ -127,6 +130,7 @@ export function usePlanBoardDrop(opts: {
       shown,
       slot,
       (item, move) => moveStatusRefusal(plan.types, item, move, columnName) !== null,
+      fromLane,
     );
     if (moves.length) {
       plan.moveItems?.(moves);
@@ -202,13 +206,14 @@ export function usePlanBoardDrop(opts: {
       const lane = projection.lanes.find((l) => l.key === slot.laneKey);
       const set = projection.swimlanes ? laneMove(lane) : {};
       const id = newItemId();
+      const status = newCardStatus(setup, slot.status, lane);
       void plan.addItem({
         id,
         type: def.id,
         fields: { title: def.newTitle, ...(set.set ?? {}) },
-        status: newCardStatus(setup, slot.status, lane),
+        status,
         after: null,
-        before: slot.beforeId,
+        before: slotNeighbour(projection, slot, status, NONE_CARRIED),
         // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
         draft: true,
       });

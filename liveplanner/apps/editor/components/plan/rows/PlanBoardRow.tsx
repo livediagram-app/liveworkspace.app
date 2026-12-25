@@ -13,6 +13,8 @@ import {
   itemAssignee,
   itemStatus,
   itemTitle,
+  typeHasRowField,
+  typeIn,
   type Item,
 } from '@liveplanner/items';
 import { holdCardTouch } from '@/hooks/plan/usePlanCardDrag';
@@ -21,7 +23,14 @@ import { CardPeerMark } from '../CardPeerMark';
 import { DropGap } from '../PlanBoardCells';
 import { PersonDisc, PresenceTag } from '../PersonDisc';
 import type { PlanPalette } from '../plan-palette';
-import { ROW_SMALL, RowFieldCell, rowFieldText, type RowFieldContext } from './RowFieldCell';
+import {
+  ROW_SMALL,
+  RowFieldCell,
+  customRowField,
+  readsOtherCards,
+  rowFieldText,
+  type RowFieldContext,
+} from './RowFieldCell';
 import type { RowGrid } from './row-grid';
 import { TickCircle } from './TickCircle';
 
@@ -116,7 +125,10 @@ export const PlanBoardRow = memo(function PlanBoardRow({
         focused={field === 'type' ? typeFocus : undefined}
       />
     );
-  const disc = !faceDown && grid.disc ? itemAssignee(item) : undefined;
+  const disc =
+    !faceDown && grid.disc && typeHasRowField(typeIn(ctx.types, item.type), 'assignee')
+      ? itemAssignee(item)
+      : undefined;
   const ring = selected ? palette.focus : presence ? presence.color : undefined;
   return (
     <>
@@ -177,7 +189,7 @@ export const PlanBoardRow = memo(function PlanBoardRow({
             checked={done}
             title={title}
             palette={palette}
-            disabled={!canTick || faceDown}
+            disabled={!canTick || faceDown || presence?.locked === true}
             onToggle={() => onTick(item)}
           />
         ) : null}
@@ -242,7 +254,11 @@ function RowMeta({
   done: boolean;
   ctx: RowFieldContext;
 }) {
-  const parts = grid.meta.filter((f) => rowFieldText(f, item, ctx) !== null);
+  // A value read from other cards is known only in its own cell, which hides when it has none.
+  const parts = grid.meta.filter(
+    (f) =>
+      readsOtherCards(customRowField(f, item, ctx.types)) || rowFieldText(f, item, ctx) !== null,
+  );
   if (parts.length === 0) return null;
   return (
     <span
@@ -250,7 +266,7 @@ function RowMeta({
       style={{ color: ctx.palette.muted }}
     >
       {parts.map((f) => (
-        <span key={f} className="inline-flex min-w-0 max-w-full items-center">
+        <span key={f} className="inline-flex min-w-0 max-w-full items-center empty:hidden">
           <RowFieldCell field={f} item={item} done={done} ctx={ctx} />
         </span>
       ))}

@@ -78,7 +78,7 @@ export const IMAGE_UPLOAD_MESSAGES: Record<ImageUploadFailure, string> = {
   empty_file: 'That file is empty.',
   unreadable: "That image can't be read.",
   gallery_full: 'Your image gallery is full. Delete some images and try again.',
-  images_unavailable: "Image uploads aren't available here.",
+  images_unavailable: "Images aren't available right now. Try again later.",
   upload_failed: "The image couldn't be uploaded. Try again.",
 };
 

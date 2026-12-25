@@ -110,8 +110,16 @@ export async function handleLibraryDoor(input: LibraryDoorInput): Promise<Respon
   if (!actor) return refuse('unauthorized', 401);
   if (!library) return refuse('library_unavailable', 503);
   const current = () => (input.currentActor ? input.currentActor(actor) : Promise.resolve(actor));
-  const answer = <T>(result: LibraryResult<T>, status = 200) =>
-    result.ok ? json(result.value, { status }) : json(result.body, { status: result.status });
+  // A refusal from the service, passed on as it came, except one about this app's key or the service itself: its 401
+  // would read as the caller signed out.
+  const answer = <T>(result: LibraryResult<T>, status = 200) => {
+    if (result.ok) return json(result.value, { status });
+    if (result.status === 401 || result.status >= 500) {
+      console.error('[library] media service answered', { status: result.status });
+      return json({ error: 'library_unavailable' }, { status: 503 });
+    }
+    return json(result.body, { status: result.status });
+  };
 
   if (path.length === 0 && method === 'GET') {
     return answer(await library.list(await current(), [...kit.kinds]));

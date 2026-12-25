@@ -180,12 +180,6 @@ export async function changeBoard(
       if (!lanes.ok) return lanes;
       swimlanes = lanes.value;
     }
-    let sections: RowSections | undefined;
-    if (input.sections !== undefined) {
-      const named = sectionsNamed(input.sections, state.plan.types);
-      if (!named.ok) return named;
-      sections = named.value;
-    }
     const { tab } = await api.json<TabResponse>(tabPath(projectId, tabId));
     const element = tab.elements.find((e) => e.id === elementId);
     const setup =
@@ -198,19 +192,31 @@ export async function changeBoard(
         code: 'board_unknown',
         message: 'That board changed since it was read: list_items again.',
       };
+    // The card types the board takes after this change.
+    const offered = () =>
+      boardAddTypes(
+        types === undefined ? setup : { addTypes: types ?? undefined },
+        state.plan.types,
+      );
     // Sort Cards names the fields the board's own card types offer: those it takes after this change, so a call that
     // takes a type may sort by its field.
     let sortBy: BoardChange['sortBy'];
     if (input.sortBy) {
-      const takes = types === undefined ? setup : { addTypes: types ?? undefined };
-      const named = boardSortNamed(input.sortBy, boardAddTypes(takes, state.plan.types));
+      const named = boardSortNamed(input.sortBy, offered());
       if (!named.ok) return named;
       sortBy = named.sortBy;
     }
+    // Sections and row fields name the fields of the types it takes after this change, as Configure offers them
+    // (docs/specs/026-plan/board-layouts.md "The set-up").
+    let sections: RowSections | undefined;
+    if (input.sections !== undefined) {
+      const named = sectionsNamed(input.sections, offered());
+      if (!named.ok) return named;
+      sections = named.value;
+    }
     let rowFields: string[] | undefined;
     if (input.rowFields) {
-      const takes = types === undefined ? setup : { addTypes: types ?? undefined };
-      const named = rowFieldsNamed(input.rowFields, boardAddTypes(takes, state.plan.types));
+      const named = rowFieldsNamed(input.rowFields, offered());
       if (!named.ok) return named;
       rowFields = named.fields;
     }

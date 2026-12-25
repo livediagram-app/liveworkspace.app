@@ -39,7 +39,9 @@ export function sameOriginPath(path: string | null | undefined): string | null {
   } catch {
     return null;
   }
-  if (url.origin !== base) return null;
+  // `/.//evil.example` passes as written, but resolving drops the dot segment and leaves `//evil.example`, which the
+  // browser follows off the site: the normalised path is what gets sent, so it is checked too.
+  if (url.origin !== base || url.pathname.startsWith('//')) return null;
   return `${url.pathname}${url.search}${url.hash}`;
 }
 

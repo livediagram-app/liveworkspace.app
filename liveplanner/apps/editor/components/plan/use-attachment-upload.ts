@@ -25,7 +25,6 @@ import { uploadPercent } from './UploadRing';
 
 export const ATTACHMENTS_FULL = `A card holds up to ${ITEM_ATTACHMENTS_MAX} images.`;
 export const ATTACHMENTS_OFFLINE = 'Save this plan to your account to add images.';
-const IMAGE_UNAVAILABLE = "Image uploads aren't available here.";
 const IMAGE_NOT_SAVED = "The images couldn't be added to the card. Try again.";
 
 type AttachmentUpload = {
@@ -67,12 +66,11 @@ export function useAttachmentUpload(
   const [progress, setProgress] = useState<number | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState<ImageLimitRefusal | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
   // The plan as it is now, read when the uploads end (the closure's would be stale by then).
   const planRef = usePlanLatest();
   // Each add's stop, while it uploads.
   const stops = useRef(new Set<AbortController>());
-  const blocked = offline ? ATTACHMENTS_OFFLINE : unavailable ? IMAGE_UNAVAILABLE : null;
+  const blocked = offline ? ATTACHMENTS_OFFLINE : null;
   const canAdd = canEdit && !!scope && !blocked;
 
   const add = useCallback(
@@ -126,7 +124,6 @@ export function useAttachmentUpload(
           if (stop.signal.aborted) break;
           const refused =
             err instanceof ImageUploadError ? err : new ImageUploadError('upload_failed');
-          if (refused.code === 'images_unavailable') setUnavailable(true);
           failure ??= refused.message;
           if (refused.limit) met = refused.limit;
           else shown ??= refused.message;

@@ -3,6 +3,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ITEM_TYPES, type Item, type ItemTypeDef } from '@liveplanner/items';
 import { planPalette } from '../plan-palette';
+import { dayKey } from '../day-label';
+import { LATE_COLOUR } from '../plan-card-parts';
+import { PlanProvider, type PlanContextValue } from '../PlanContext';
 import { RowFieldCell, rowFieldText, type RowFieldContext } from './RowFieldCell';
 import { rowFieldKind, rowGrid } from './row-grid';
 
@@ -14,7 +17,7 @@ const custom: ItemTypeDef = {
   ...task,
   id: 'job',
   label: 'Job',
-  fields: [...task.fields, 'f-app', 'f-owner', 'f-when', 'f-size', 'f-note'],
+  fields: [...task.fields, 'start', 'f-app', 'f-owner', 'f-when', 'f-size', 'f-note'],
   custom: [
     { id: 'f-app', label: 'App', kind: 'choice', options: [{ id: 'web', label: 'Web' }] },
     { id: 'f-owner', label: 'Owner', kind: 'person' },
@@ -38,7 +41,6 @@ const ctx: RowFieldContext = {
   palette: planPalette('light'),
   refOf: (c) => `#${c.key}`,
   statusName: (s) => (s === 'todo' ? 'To Do' : s),
-  items: new Map(),
 };
 const cell = (field: string, item: Item, done = false) =>
   render(<RowFieldCell field={field} item={item} done={done} ctx={ctx} />).container;
@@ -92,6 +94,77 @@ describe('RowFieldCell', () => {
     expect(rowFieldText('status', card({ status: 3 }), ctx)).toBeNull();
     render(<RowFieldCell field="repeat" item={item} done={false} ctx={ctx} />);
     expect(screen.queryByText(/./)).toBeDefined();
+  });
+});
+
+describe('RowFieldCell, as the card reads it', () => {
+  it('draws a due date red on its day, and not once done', () => {
+    const today = card({ due: dayKey() });
+    const colourOf = (el: HTMLElement) => el.querySelector<HTMLElement>('span')!.style.color;
+    const probe = document.createElement('span');
+    probe.style.color = LATE_COLOUR;
+    expect(colourOf(cell('due', today))).toBe(probe.style.color);
+    expect(colourOf(cell('due', today, true))).not.toBe(probe.style.color);
+  });
+
+  it('draws nothing for a value left from a type that had the field', () => {
+    const bare: ItemTypeDef = { ...task, id: 'bare', label: 'Bare', fields: ['title'] };
+    const at = { ...ctx, types: [...types, bare] };
+    const left = card(
+      { priority: 'high', assignee: sam, due: '2020-01-02', labels: ['ux'] },
+      'bare',
+    );
+    for (const field of ['priority', 'assignee', 'due', 'labels']) {
+      const { container } = render(
+        <RowFieldCell field={field} item={left} done={false} ctx={at} />,
+      );
+      expect(container.textContent, field).toBe('');
+      expect(container.querySelector('svg'), field).toBeNull();
+      expect(rowFieldText(field, left, at), field).toBeNull();
+    }
+  });
+
+  // item-types.md "Holds Several", "Calculated fields" and "Card fields".
+  it('stacks several people, works values out, and follows a linked card’s title', () => {
+    const rich: ItemTypeDef = {
+      ...task,
+      id: 'rich',
+      label: 'Rich',
+      fields: [...task.fields, 'f-team', 'f-sum', 'f-link'],
+      custom: [
+        { id: 'f-team', label: 'Team', kind: 'person', multiple: true },
+        {
+          id: 'f-sum',
+          label: 'Double',
+          kind: 'calculated',
+          calculation: 'formula',
+          formula: '{estimate} * 2',
+        },
+        { id: 'f-link', label: 'Link', kind: 'card', linkType: 'task' },
+      ],
+    };
+    const at = { ...ctx, types: [...types, rich], statusPhases: new Map<string, string>() };
+    const ana = { id: 'u2', name: 'Ana', color: '#0ea5e9' };
+    const item = card({ 'f-team': [sam, ana], estimate: 4, 'f-link': 'other' }, 'rich');
+    const other = (title: string): Item => ({ ...card({ title }, 'task'), id: 'other' });
+    const tree = (title: string) => {
+      const value = { types: at.types, items: new Map([['other', other(title)]]) };
+      return (
+        <PlanProvider value={value as unknown as PlanContextValue}>
+          {['f-team', 'f-sum', 'f-link'].map((f) => (
+            <div key={f} data-testid={f}>
+              <RowFieldCell field={f} item={item} done={false} ctx={at} />
+            </div>
+          ))}
+        </PlanProvider>
+      );
+    };
+    const view = render(tree('First'));
+    expect(screen.getByRole('img', { name: 'Team: Sam and Ana' })).toBeTruthy();
+    expect(screen.getByTestId('f-sum').textContent).toBe('8');
+    expect(screen.getByTestId('f-link').textContent).toContain('First');
+    view.rerender(tree('Second'));
+    expect(screen.getByTestId('f-link').textContent).toContain('Second');
   });
 });
 

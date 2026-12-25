@@ -107,11 +107,11 @@ describe('the picker’s list', () => {
     expect(await online.result.current.pick(img('b'))).toEqual(img('b'));
   });
 
-  it('says when uploads are off here', async () => {
+  it('says when images are not available', async () => {
     const use = createImageGallery(deps({ apiListPickerImages: vi.fn(async () => null) }));
     const { result } = renderHook(() => use('me', 'doc'));
     await waitFor(() =>
-      expect(result.current.error).toBe('Image uploads are not enabled on this deployment.'),
+      expect(result.current.error).toBe("Images aren't available right now. Try again later."),
     );
     await act(async () => {});
   });

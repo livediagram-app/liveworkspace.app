@@ -1366,7 +1366,7 @@ included (`GET /space-dash?app=`, which an app acting for a person can't widen p
 the rows on the page, the counts staying every app's.
 
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
-  read every space at once (`GET /space-dash?all=1`, one bounded union, contracts "[A space's
+  read every space at once (`GET /space-dash?all=1`, one bounded read, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
   and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
   Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a

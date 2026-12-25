@@ -18,6 +18,7 @@ export function RowDragGhost({
   pointer,
   item,
   palette,
+  faceDown = false,
   count = 1,
 }: {
   drag: {
@@ -31,6 +32,8 @@ export function RowDragGhost({
   pointer: PlanDragPointerStore;
   item: Item;
   palette: PlanPalette;
+  // Hide Writing: the row it carries is face-down to this person, so its copy is too.
+  faceDown?: boolean;
   count?: number;
 }) {
   const at = usePlanDragPointer(pointer) ?? drag;
@@ -59,7 +62,7 @@ export function RowDragGhost({
         </span>
       ) : null}
       <span className="min-w-0 truncate text-[length:calc(13.5px*var(--plan-text-scale,1))] font-medium">
-        {itemTitle(item) || 'Untitled'}
+        {faceDown ? 'Hidden card' : itemTitle(item) || 'Untitled'}
       </span>
       {count > 1 ? (
         <CountBadge

@@ -43,7 +43,7 @@ a per-person layout switch in the board's header are not built.
     **Assignee**, **Status**, **Start Date**, **Due Date**, **Estimate**, **Labels**, **Repeats**, or a custom field
     by its id. Absent, the board's own default: Priority, Number, the first Choice field its types offer, Type (when it
     shows more than one type), Due Date and Assignee, each only when one of its types offers it (Number always). An
-    unknown id is dropped; a custom field no type offers any more is kept and draws nothing.
+    unknown id is dropped; a custom field no type offers any more is kept and draws nothing, its heading left out.
   - **Tick circles** (`ticks`): on (absent) or off (`false`).
   - **Tick column** (`tickColumnId`): which done column a tick moves to. Absent, or not a done column of the board, it
     is the board's first done column.
@@ -96,7 +96,8 @@ a per-person layout switch in the board's header are not built.
 - Each field draws as on a card, at row size: Priority as its signal bars; Number in quiet semibold figures
   ("WI-2013"); Type as its name, quiet; a Choice, Labels or text value as a quiet tag cut with an ellipsis; a date in
   the board's short form ("4 Jan"), **red** once past or due today and not done, amber when due within two days; a
-  person's disc; anything else as the one line [Card text](item-types.md#card-display) gives it.
+  person's disc (several people stacked); anything else as the one line [Card text](item-types.md#card-display) gives
+  it, a [worked-out value](item-types.md#calculated-fields) and a linked card's title following the cards they read.
 - A value cut with an ellipsis (a long type name, a status, a tag) shows its whole words in the shared tooltip on
   hover, as a Columns card's cut type name does; one that shows whole shows none. The Type value's tooltip also opens
   while its row holds keyboard focus. The value keeps its whole words as its text, so a screen reader reads it in full,
@@ -117,10 +118,12 @@ a per-person layout switch in the board's header are not built.
 - A section's head is a full-width bar on the column's tint: a chevron, the column's colour as a small square (a
   person's disc, a value's colour), its name, and its count; a column over its WIP limit shows "6 / 5" in the warning
   colour. Pressing it folds the section to its head or unfolds it, the chevron turning; folded sections are this
-  person's, remembered on this browser, apart from the columns they fold in Columns. Every section starts open.
+  person's, remembered on this browser, apart from the columns they fold in Columns (a column collapsed there is a
+  section like any other here). Every section starts open.
 - A section with no rows still shows its head and a slim space a row can be dropped into.
 - **Add Card** follows each section's rows, for someone who may add (as a column's does): the title box opens there,
-  and the card lands in that section (a field section: the board's first column, with the section's value).
+  and the card lands in that section (a field section: the board's first column, with the section's value; a section by
+  Type makes a card of its type). Adding from a chip unfolds the section its title box opens in.
 - Sorting (**Sort Cards**) orders each section's rows; while sorted, rows are not reordered by hand, as in Columns.
 
 ### Column settings in Rows
@@ -158,12 +161,15 @@ a per-person layout switch in the board's header are not built.
   between rows; let go in another section and the card moves there.
 - **By column**: a drop in another section moves the card to that column, in place. **By a field**: a drop in another
   section sets that field to the section's value (a person, a priority, an option; **No <Field>** clears it) and never
-  changes the card's column; within its own section a row reorders within its own column.
+  changes the card's column; within its own section a row reorders within its own column. Let go among another column's rows, it lands beside
+  the nearest of its own column's rows below that place, or last of them when there is none.
 - A drop on another board, on the canvas or on the Trash does what a card's does.
 - **Keyboard**: with a row focused, Up and Down move focus to the row above or below, across sections; Enter opens the
   card; **Shift+Up/Down** reorders it in its section; **Shift+Left/Right** moves it to the section before or after
   (folded sections included), announced ("Moved to Today"); Delete trashes it, N opens the title box in its section,
-  and Shift+Space selects it, as on Columns.
+  and Shift+Space selects it, as on Columns. Moved into a folded section, focus goes to that section's head; after
+  Delete, to the next row there, else the nearest drawn. A card holding several values is a row in each of its
+  sections, and each key works the row that has focus.
 - Several selected rows move together, as cards do.
 
 ### On a phone
@@ -180,7 +186,8 @@ a per-person layout switch in the board's header are not built.
 
 - **Empty**: a board with no cards shows the shared empty state in the board's colours, the Rows glyph, **No Cards
   Yet**, "Each column becomes a section of rows. Add the first card and it lands in <first column>.", and **Add Card**
-  for someone who may add.
+  for someone who may add (on a board sectioned by a field, a card with no value for it). A card let go anywhere on it
+  lands in the first column.
 - **Loading**: three skeleton rows.
 - **Filtered**: the board's filter narrows the rows as it does the cards; a filter that hides every card shows the
   filter's hint in place of the rows ([Board widgets](board-widgets.md#when-the-filter-hides-every-card)).
@@ -193,7 +200,8 @@ a per-person layout switch in the board's header are not built.
   redraws its row, peers' presence rings show on rows.
 - **Export**: a board's picture (PNG, SVG, PDF, thumbnails and agent previews) draws the layout the board shows: Rows
   draws its sections and rows (tick, number, title and the due date), cut off at the board's foot with "+n more" as
-  columns are. **CSV** is the same in both layouts: the cards, their columns and fields.
+  columns are. A row's due date shows in the board's short form and an over-limit section's count in the warning
+  colour, as on screen. **CSV** is the same in both layouts: the cards, their columns and fields.
 - **Dashboard slots** draw a Rows board as rows, simplified as any slot board is.
 - **A busy board** (over 100 cards) builds only the rows near the view, as Columns builds its cards, so a board of
   several hundred cards opens and scrolls smoothly, a phone included.
@@ -212,6 +220,6 @@ a per-person layout switch in the board's header are not built.
 - `add_board` (the CLI's `board add --layout rows`) and `change_board` take `layout` (`columns` or `rows`), and
   `change_board` takes Rows' settings by name: `sections` ("column", or a grouping or field by name, as `swimlanes`
   takes), `rowFields` (field names, in order), `tickCircles` (true or false) and `tickColumn` (a done column's name).
-  The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields`, `--ticks on|off`, `--tick-column`).
+  The CLI's `board layout` takes them (`--layout`, `--sections`, `--row-fields` (or `none`), `--ticks on|off`, `--tick-column`).
   Each answers with the board's layout, and `change_board` with Rows' settings as they now are.
 - Templates can name a board's layout and Rows' settings in their set-ups, as they name its swimlanes.

@@ -3,7 +3,7 @@
 // The selection bar's pickers (docs/specs/026-plan/plan-board.md "Several cards at once"): Move To, Assign, Priority,
 // Labels and Set Field, each a small panel of option rows drawn over the page (AnchoredPopover), so it reads at its own
 // size whatever the canvas zoom. Picking writes once for every selected card and closes the panel.
-import { isComposingKey } from '@liveworkspace/ui';
+import { isComposingKey, isWholeDay } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   PRIORITIES,
@@ -180,7 +180,7 @@ export function fieldValueOf(
 ): ItemFieldValue | undefined {
   const t = raw.trim();
   if (field.kind === 'text') return t ? t : undefined;
-  if (field.kind === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : undefined;
+  if (field.kind === 'date') return isWholeDay(t) ? t : undefined;
   const n = Number(t);
   if (!t || !Number.isFinite(n)) return undefined;
   if (field.kind === 'percent') return Math.max(0, Math.min(100, Math.round(n)));

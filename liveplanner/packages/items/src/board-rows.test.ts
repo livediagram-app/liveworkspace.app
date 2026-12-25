@@ -7,6 +7,7 @@ import {
   boardShowsTicks,
   defaultRowFields,
   doneFromChange,
+  drawnRowFields,
   isTicked,
   readBoardRows,
   rowFieldLabel,
@@ -17,6 +18,7 @@ import {
   rowsDrawnSetup,
   tickColumnOf,
   tickMove,
+  typeHasRowField,
   untickMove,
 } from './board-rows';
 import { DONE_FROM_FIELD, isMoveSettable } from './item';
@@ -50,6 +52,33 @@ const APP: ItemTypeDef = {
     { id: 'f-photo', label: 'Photo', kind: 'image' },
   ],
 };
+
+// docs/specs/026-plan/board-layouts.md "The set-up": a custom field no type offers any more is kept and draws nothing.
+describe('drawnRowFields', () => {
+  it('leaves out a custom field no type offers, and one a newer liveplanner made', () => {
+    const later = { id: 'f-sign', label: 'Signed', kind: 'signature' as never };
+    const types: ItemTypeDef[] = [
+      { ...APP, fields: [...APP.fields, 'f-sign'], custom: [...APP.custom!, later] },
+    ];
+    const setup = board({ rows: { fields: ['key', 'f-gone', 'f-app', 'f-sign'] } });
+    expect(drawnRowFields(setup, types)).toEqual(['key', 'f-app']);
+    expect(rowFieldsOf(setup, types)).toHaveLength(4);
+    expect(rowFieldOptions(types).map((o) => o.id)).not.toContain('f-sign');
+  });
+});
+
+// docs/specs/026-plan/board-layouts.md "What a row shows": a field the card's type does not have leaves its place empty.
+describe('typeHasRowField', () => {
+  it('holds Number, Type, Status and Repeats on every card, and the rest only where the type lists them', () => {
+    const bare = { fields: ['title'] };
+    for (const f of ['key', 'type', 'status', 'repeat'])
+      expect(typeHasRowField(bare, f)).toBe(true);
+    for (const f of ['priority', 'assignee', 'due', 'f-app'])
+      expect(typeHasRowField(bare, f)).toBe(false);
+    expect(typeHasRowField({ fields: ['due', 'f-app'] }, 'due')).toBe(true);
+    expect(typeHasRowField({ fields: ['due', 'f-app'] }, 'f-app')).toBe(true);
+  });
+});
 
 // docs/specs/026-plan/board-layouts.md "The set-up".
 describe('reading the layout', () => {

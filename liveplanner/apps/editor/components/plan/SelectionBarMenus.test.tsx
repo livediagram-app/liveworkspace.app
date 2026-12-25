@@ -18,6 +18,7 @@ describe('fieldValueOf', () => {
     expect(fieldValueOf(f('text'), '  ')).toBeUndefined();
     expect(fieldValueOf(f('date'), '2026-11-01')).toBe('2026-11-01');
     expect(fieldValueOf(f('date'), 'soon')).toBeUndefined();
+    expect(fieldValueOf(f('date'), '0002-11-01')).toBeUndefined();
     expect(fieldValueOf(f('number'), '4.5')).toBe(4.5);
     expect(fieldValueOf(f('currency'), 'x')).toBeUndefined();
     expect(fieldValueOf(f('number'), '')).toBeUndefined();

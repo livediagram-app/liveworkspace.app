@@ -1,5 +1,7 @@
 // Image gallery calls (docs/specs/009-elements/images.md): list, upload, delete, usage index, and
 // the authenticated blob-URL fetch for rendering.
+import { readErrorCode } from '@livedocuments/api-schema';
+import { reportApiError } from './error-report';
 import { unusedImageIdsParam, type MediaUnusedResponse } from '@liveworkspace/media';
 import type { PickerGalleryList } from '@liveworkspace/workbench/hooks/ui/useImageGallery';
 import type { ImageSummary } from '@livedocuments/api-schema';
@@ -200,5 +202,9 @@ async function fetchImage(
   }`;
   const headers = new Headers(await apiHeaders(ownerId, { share: opts.shareCode ?? null }));
   const res = await apiFetch(url, { headers });
-  return res.ok ? res : null;
+  if (res.ok) return res;
+  // Its own report, as this read never goes through `expectOk*` (docs/specs/017-telemetry/telemetry.md 'Error'): a 5xx
+  // is the service failing (`Http503.LoadImage.ImagesUnavailable`), a 404 a picture deleted or not theirs to see.
+  if (res.status >= 500) reportApiError(res.status, 'load image', await readErrorCode(res));
+  return null;
 }

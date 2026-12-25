@@ -1164,9 +1164,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     Full at 20, Add Images is disabled with the tooltip "{Field} holds up to 20".
   - **What it refuses**, inline under the control, before anything is sent: a file that is not PNG, JPEG, WebP or
     GIF ("Use a PNG, JPEG, WebP or GIF image."), one over 10 MB ("That image is over 10 MB."), an empty file; and
-    from the service, a full gallery ("Your image gallery is full. Delete some images and try again."). A server
-    without the media service answers 503: the control then says "Image uploads aren't available here." and
-    offers no upload.
+    from the service, a full gallery ("Your image gallery is full. Delete some images and try again."). The media
+    service failing, or a server without one, answers 503: the control then says "Images aren't available right now. Try again later." and keeps offering the upload.
   - **With Pro on** ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md) "With Pro on") the largest
     picture is a tier's, not 10 MB: the better of the uploader's own tier and the tier of the owner of plan `p` (its
     team's for a team's plan), so Free takes 5 MB and Pro and Pro for Teams 25 MB, and anyone adding to a team's plan
@@ -2084,7 +2083,8 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
         which has no pencil, "Title names the card, so it keeps its type."
       - **What stops reading it**: before Save, under the values line, a list (at most 6 rows, then "and 3 more")
         says what in the plan reads the built-in for this type and won't any more, from one bounded scan of the
-        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), board
+        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), a Rows
+        board sectioned by it or showing it in its rows, board
         widgets reading it, views drawn from it (a Gantt's or calendar's dates, Cards by Field, a metric's
         measure), saved filters and view filters on it (counted above), forms asking for it ("Bug Report asks for
         Due Date"), Formula, Rollup and Lookup fields naming it ("Days Left reads Due Date"), and a board's CSV

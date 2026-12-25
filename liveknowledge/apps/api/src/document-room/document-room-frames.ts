@@ -5,7 +5,13 @@ import { imageIdsNamedByOp, namesForeignImage } from '@liveworkspace/api-kit/ima
 import { OP_REFUSED_ID_MAX } from '@liveworkspace/api-schema/room-refusal';
 import { knowledgePagesMax } from '../knowledge/tier-limits';
 import { readStoredPagesSync, treeOpRefusal, type StoredPage } from './page-tree-store';
-import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId } from '@liveknowledge/api-schema';
+import {
+  DOCUMENT_FORMAT,
+  isRoomOpRef,
+  levelAtLeast,
+  parseBuildId,
+  parseStoredLevel,
+} from '@liveknowledge/api-schema';
 import { opForTheWire, stampCommentAuthor } from '@liveknowledge/document';
 import { selectionFromOp } from '../room-selections';
 import type { ClientMessage, ParticipantPresence } from '../types';
@@ -328,20 +334,20 @@ function notePageEditing(
   room.broadcastPresence();
 }
 
-// A tab-scoped Editor's op naming a picture the knowledgebase already knows (placed on another tab, or granted)
+// A tab-scoped writer's op naming a picture the knowledgebase already knows (placed on another tab, or granted)
 // that its tab does not place (docs/specs/009-elements/images.md "A tab-scoped writer places only its own
 // pictures"): dropped, so no unscoped peer applies it and saves it into the tab, which would make the picture the
 // tab's and serve it to the scoped link. The room knows no person, so it cannot tell the sender's own upload: an id
 // the knowledgebase does not know yet relays, and the sender's own save keeps it only if it is theirs
-// (tab-put-route.ts). One indexed read, only for a scoped Editor's op that names a picture. A Participant's placement
-// is left as it is.
+// (tab-put-route.ts). One indexed read, only for a scoped writer's op that names a picture. A Participant writes
+// pages here as an Editor does (docs/specs/013-workspace/share-roles.md), so the rule is theirs too.
 function namesForeignPicture(
   room: DocumentRoom,
   tabScope: string | null,
   role: unknown,
   op: unknown,
 ): boolean {
-  if (tabScope === null || role !== 'edit') return false;
+  if (tabScope === null || !levelAtLeast(parseStoredLevel(role), 'participate')) return false;
   const ids = imageIdsNamedByOp(op);
   if (ids.length === 0 || !room.storedSchema()) return false;
   return namesForeignImage(room.state.storage.sql, tabScope, ids);

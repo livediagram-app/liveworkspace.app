@@ -161,7 +161,7 @@ Pick failure copy (`pickFailureMessage`):
 | Failure                       | Copy                                                          |
 | ----------------------------- | ------------------------------------------------------------- |
 | `gallery-full`                | Your image gallery is full. Delete some images and try again. |
-| `images-unavailable`          | Image uploads are not available on this server.               |
+| `images-unavailable`          | Images aren't available right now. Try again later.           |
 | `too-large`, `offline-budget` | That image is too large to add.                               |
 | everything else               | Couldn't download that image. Try another one.                |
 

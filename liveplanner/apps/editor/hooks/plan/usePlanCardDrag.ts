@@ -237,7 +237,7 @@ export function usePlanCardDrag(opts: {
   // A card let go over the Trash.
   onTrash?: (itemId: string) => void;
   // A group let go in one of this board's cells, or over the Trash.
-  onDropGroup?: (itemIds: readonly string[], slot: PlanDropSlot) => void;
+  onDropGroup?: (itemIds: readonly string[], slot: PlanDropSlot, fromLane?: string) => void;
   onTrashGroup?: (itemIds: readonly string[]) => void;
 }) {
   const { boardRef, enabled } = opts;
@@ -393,7 +393,7 @@ export function usePlanCardDrag(opts: {
         // "Working on a board"): stop it.
         if (e.pointerType === 'touch') swallowNextClick();
         optsRef.current.onClick(p.itemId);
-      } else if (d.group) dropGroup(d, d.group);
+      } else if (d.group) dropGroup(d, d.group, p.fromLane);
       else if (d.overTrash && optsRef.current.onTrash) optsRef.current.onTrash(d.itemId);
       else if (d.refused) optsRef.current.onRefused(d.refused);
       else if (d.target && target) {
@@ -405,7 +405,7 @@ export function usePlanCardDrag(opts: {
     };
     // A group let go: over the Trash, on another board, off every board (nothing moves), or in one of this board's
     // cells.
-    const dropGroup = (d: PlanDragState, group: readonly string[]) => {
+    const dropGroup = (d: PlanDragState, group: readonly string[], fromLane?: string) => {
       const o = optsRef.current;
       const target = d.target ? planBoardTarget(d.target.boardId) : undefined;
       if (d.overTrash) o.onTrashGroup?.(group);
@@ -413,7 +413,7 @@ export function usePlanCardDrag(opts: {
         if (!d.target.accepts) o.onRefused(target.refusal());
         else if (d.slot) target.dropMany?.(group, d.slot);
       } else if (d.outside) o.onRefused('Drop the cards on a board');
-      else if (d.slot) o.onDropGroup?.(group, d.slot);
+      else if (d.slot) o.onDropGroup?.(group, d.slot, fromLane);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && pressedRef.current) {

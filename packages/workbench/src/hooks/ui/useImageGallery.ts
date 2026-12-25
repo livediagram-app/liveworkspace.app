@@ -71,7 +71,7 @@ export function createImageGallery({
         .then((list) => {
           if (!live) return;
           if (list === null) {
-            setError('Image uploads are not enabled on this deployment.');
+            setError("Images aren't available right now. Try again later.");
             setGallery([]);
             return;
           }

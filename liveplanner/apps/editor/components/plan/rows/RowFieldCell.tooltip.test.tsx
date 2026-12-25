@@ -25,7 +25,6 @@ const ctx: RowFieldContext = {
   palette: planPalette('light'),
   refOf: (c) => `#${c.key}`,
   statusName: (s) => (s === 'todo' ? 'Waiting On Someone Else' : s),
-  items: new Map(),
 };
 
 // jsdom lays nothing out: a cut value is one whose box is narrower than its text.

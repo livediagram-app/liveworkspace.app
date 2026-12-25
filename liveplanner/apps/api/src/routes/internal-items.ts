@@ -13,6 +13,7 @@
 // export door alone with DATA_EXPORT_KEY, in every format, and reads a plan's boards and Sheets as CSV and its
 // comment threads through the `csv` and `comments` formats. A notice is worked out off the index's path: a share link made (the first-share milestone),
 // or someone's first time in through a link (the owner's "someone joined" email, and Project·Joined).
+import { mediaReadError } from '@liveworkspace/media/unavailable';
 import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   askIndexCommunityStates,
@@ -134,8 +135,7 @@ export function handleInternalItems(
             await mediaOwner(guestId),
             await mediaOwner(userId),
           );
-          if (!merged.ok)
-            throw new Error(`media: merging the guest's images answered ${merged.status}`);
+          if (!merged.ok) throw mediaReadError("merging the guest's images", merged.status);
         }
         await communityService.mergeCopier(env, guestId, userId);
       },

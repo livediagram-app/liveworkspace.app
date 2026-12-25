@@ -14,6 +14,8 @@ import type { useBoardSelection } from '@/hooks/plan/useBoardSelection';
 import { focusPlanCard } from '@/hooks/plan/useCardRunReveal';
 import { planBoardKey } from './plan-board-keys';
 import { groupColumnMoves } from './board-selection';
+import { cardHeld, cardHeldText, freeCards, heldStayed } from './card-held';
+import { withDoneFrom } from './plan-board-moves';
 import type { PlanContextValue } from './PlanContext';
 import type { EntryCell } from './plan-board-view-values';
 
@@ -33,6 +35,10 @@ interface BoardCardKeyContext {
   boardRef: RefObject<HTMLDivElement | null>;
   setAdding: Dispatch<SetStateAction<EntryCell | null>>;
 }
+
+// The row (or Rows section) an element on the board sits in, as its cell names it (`data-plan-lane`).
+export const laneKeyOf = (el: Element): string | undefined =>
+  el.closest<HTMLElement>('[data-plan-lane]')?.dataset.planLane;
 
 export function boardCardKey(
   ctx: BoardCardKeyContext,
@@ -70,6 +76,8 @@ export function boardCardKey(
           ),
         }
       : projection;
+  // The row it is focused in: a card holding several values is drawn in several.
+  const laneKey = laneKeyOf(e.currentTarget);
   const action = planBoardKey(
     drawn,
     item.id,
@@ -83,6 +91,7 @@ export function boardCardKey(
       canRetire: canEdit,
     },
     plan.types,
+    laneKey,
   );
   if (!action) return;
   e.preventDefault();
@@ -90,25 +99,33 @@ export function boardCardKey(
   if (action.kind === 'select') selection.toggle(item.id);
   else if (action.kind === 'moveGroup') {
     // Each selected card one column on from its own, as one write; a card whose type leaves that column out stays.
-    const moves = groupColumnMoves(projection, selection.ordered, action.step).filter((m) => {
-      const it = items.get(m.id);
-      return !!it && !moveStatusRefusal(plan.types, it, m.move, columnName);
-    });
+    const free = freeCards(plan, selection.ordered);
+    const moves = groupColumnMoves(projection, free, action.step, (id, move) => {
+      const it = items.get(id);
+      return !it || !!moveStatusRefusal(plan.types, it, move, columnName);
+    }).map((m) => ({ ...m, move: withDoneFrom(setup, items.get(m.id), m.move) }));
     if (moves.length === 0) plan.announce('The selected cards can’t move that way');
     else {
       focusNextRef.current = item.id;
       plan.moveItems?.(moves);
       track('Plan', 'Moved', 'Cards');
-      plan.announce(`${moves.length === 1 ? '1 card' : `${moves.length} cards`} moved`);
+      plan.announce(
+        `${moves.length === 1 ? '1 card' : `${moves.length} cards`} moved${heldStayed(selection.ordered.length - free.length)}`,
+      );
     }
   } else if (action.kind === 'trashGroup') {
-    const went = plan.trashItems(selection.ordered);
-    if (went) plan.announce(`${went === 1 ? '1 card' : `${went} cards`} moved to the Trash`);
+    const free = freeCards(plan, selection.ordered);
+    const held = heldStayed(selection.ordered.length - free.length);
+    const went = plan.trashItems(free);
+    if (went || held)
+      plan.announce(`${went === 1 ? '1 card' : `${went} cards`} moved to the Trash${held}`);
     selection.clear();
   } else if (action.kind === 'focus') {
-    focusPlanCard(boardRef.current, action.itemId);
+    focusPlanCard(boardRef.current, action.itemId, undefined, laneKey);
   } else if (action.kind === 'open') plan.openItem(item.id);
-  else if (action.kind === 'trash') {
+  else if ((action.kind === 'trash' || action.kind === 'move') && cardHeld(plan, item.id)) {
+    plan.announce(`${cardRefIn(plan.types)(item)} stays: ${cardHeldText(plan, item.id)}`);
+  } else if (action.kind === 'trash') {
     // Focus goes on to a neighbour rather than falling to the page with the card.
     focusNextRef.current = action.focusAfter;
     plan.trashItem(item.id);
@@ -123,7 +140,7 @@ export function boardCardKey(
       return;
     }
     focusNextRef.current = item.id;
-    plan.moveItem(item.id, action.move);
+    plan.moveItem(item.id, withDoneFrom(setup, item, action.move));
     plan.announce(action.announce);
   }
 }

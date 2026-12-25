@@ -37,6 +37,8 @@ describe('an answer cut at a quotation mark', () => {
     expect(cutAtQuote(F4_CUT)).toBe(true);
     expect(cutAtQuote('Thanks, the toggle is labelled\n')).toBe(true);
     expect(cutAtQuote("Turn on 'Drop as Shape' in the Icons panel.")).toBe(false);
+    expect(cutAtQuote('Turn it on in the Icons panel.\n')).toBe(false);
+    expect(cutAtQuote("Turn on 'Drop as Shape' ")).toBe(false);
     expect(cutAtQuote('   ')).toBe(false);
     expect(cutAtQuote('')).toBe(false);
     expect(AI_CUT_AT_QUOTE).toBe("The AI's answer stopped short where a quotation mark opened");
@@ -99,6 +101,32 @@ describe('quotation marks', () => {
   });
 });
 
+describe('scripts written without spaces', () => {
+  it.each([
+    ["现在请点击'导出图形'按钮。", '请点击导出图形按钮保存。', "现在请点击'输出图形'按钮。"],
+    [
+      '‘書き出し’をオンにしてください。',
+      '設定で書き出しをオンにする',
+      '‘書出し’をオンにしてください。',
+    ],
+    ["'내보내기'를 켜 주세요.", '설정에서 내보내기를 켭니다', "'보내내기'를 켜 주세요."],
+    ["กดปุ่ม'ส่งออก'ได้เลย", 'กดปุ่มส่งออกในเมนู', "กดปุ่ม'นำออก'ได้เลย"],
+  ])('reads %s', (right, card, wrong) => {
+    expect(quotedPhrases(right)).toHaveLength(1);
+    expect(quoteMiss(right, card)).toBeNull();
+    expect(quoteMiss(wrong, card)).toBe(quotedPhrases(wrong)[0]);
+  });
+
+  it('keeps two quotes in one sentence apart', () => {
+    expect(quotedPhrases("打开'设置'，选择'导出'按钮")).toEqual(['设置', '导出']);
+  });
+});
+
+it('takes a word cut at its start for no quote', () => {
+  expect(quotedPhrases("Kies 's avonds 'Opslaan' in het menu.")).toEqual(['Opslaan']);
+  expect(quotedPhrases("The '90s theme is under 'Themes' now.")).toEqual(['Themes']);
+});
+
 describe('word for word', () => {
   const card = 'Thanks! Open Settings, then turn on Drop as Shape in the Icons panel.';
 
@@ -107,6 +135,10 @@ describe('word for word', () => {
     expect(quoteMiss('Turn on "Drop   as Shape."', card)).toBeNull();
     expect(quoteMiss('Open "Settings," then', card)).toBeNull();
     expect(quoteMiss("Turn on 'Drop-as-Shape'", card)).toBeNull();
+  });
+
+  it('reads an accent typed apart from its letter as the same letter', () => {
+    expect(quoteMiss("Cliquez sur 'Créer'", 'Le bouton Cre\u0301er est en haut')).toBeNull();
   });
 
   it('starts and ends on a word’s edge', () => {

@@ -13,6 +13,9 @@ vi.mock('@/app/project/[id]/EditorContext', async (orig) => ({
   ...(await orig<typeof import('@/app/project/[id]/EditorContext')>()),
   useOptionalEditorContext: () => ({ accountUserId: 'u', activeTab: { kind: 'board' } }),
 }));
+// The composer's Ask AI half loads when it is asked for and needs the whole editor: left real, it failed whichever
+// test was running when a slow run finished loading it.
+vi.mock('./card-layouts/CardAskAi', () => ({ default: () => <p>Plan AI is here</p> }));
 
 // docs/specs/026-plan/plan-board.md "Header" and "status pill", close-button.md "The ⋯ menu, inside the pill"
 // (Work Tracker 2012): the ⋯ sits inside the Help and close pill on a desktop and a phone; a phone's Ask AI is the
@@ -98,6 +101,7 @@ describe('the card panel header', () => {
     expect(rows[0]!.textContent).toBe('Ask AI about T-4');
     fireEvent.click(rows[0]!);
     expect(screen.queryByRole('menuitem')).toBeNull();
+    expect(await screen.findByText('Plan AI is here')).toBeTruthy();
   });
 
   it('has no Ask AI row on a phone with AI off', () => {

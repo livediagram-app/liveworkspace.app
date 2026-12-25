@@ -4,6 +4,7 @@
 // its set-up projected over the project's items into columns, rows and cards. In Plan mode cards
 // take the pointer and the keyboard; in the other modes the board is an element like any other and a
 // double-click opens a card. Everything the board changes goes through PlanContext.
+import { cardHeld, freeCards } from './card-held';
 import { usePlanTextScale } from './PlanTextScaleContext';
 import { useSlotSettings } from '@/components/plan/dashboard/slot-menu';
 import { useInDashboard } from '@/components/plan/dashboard/dashboard-context';
@@ -31,7 +32,7 @@ import {
 import { useCanvasBranchColours, useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { usePlanBoardDrop } from '@/hooks/plan/usePlanBoardDrop';
 import { useBoardCsv } from '@/hooks/plan/useBoardCsv';
-import { KEEP_STATUS, laneMove, newCardStatus } from './plan-board-moves';
+import { laneMove, newCardStatus } from './plan-board-moves';
 import { boardColumnTemplate } from './plan-board-columns';
 import { useBoardCollapsed } from '@/hooks/plan/useBoardCollapsed';
 import { centreCardColumn, shownQuick } from './phone-board';
@@ -56,6 +57,7 @@ import {
   boardSurface,
   stop,
 } from './plan-board-view-consts';
+import { ROWS_FOLD_PREFIX, columnSectionKey, laneSectionKey } from './rows/rows-sections';
 import { boardCardKey } from './plan-board-card-key';
 import { PlanBoardFrame } from './PlanBoardFrame';
 import type { PlanBoardViewValues } from './plan-board-view-values';
@@ -66,7 +68,7 @@ import { useBoardFilter } from './useBoardFilter';
 import { useToday } from '@/hooks/ui/useToday';
 import { DUE_SOON_DAYS } from '@liveplanner/plan-art';
 import { usePlanCellBase } from './usePlanCellBase';
-import { entryDefaultType } from './card-entry';
+import { entryCellType } from './card-entry';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
@@ -287,12 +289,14 @@ export function PlanBoardView({
         return;
       }
     }
-    const group = selection.ids.has(id) && selection.ids.size > 1 ? selection.ordered : undefined;
+    const group =
+      selection.ids.has(id) && selection.ids.size > 1
+        ? freeCards(plan, selection.ordered)
+        : undefined;
     if (!group && selection.ids.size) selection.clear();
     // A card somebody else is editing or dragging stays where they have it (the card lock): a press opens it to read.
     // Only a primary press: a right-click is the card's menu (an Editor's Release), never a read.
-    if (canEditCards && !plan?.cardLocks?.has(id))
-      drag.onCardPointerDown(id, e, look.holdToDrag, group);
+    if (canEditCards && !cardHeld(plan, id)) drag.onCardPointerDown(id, e, look.holdToDrag, group);
     else if (e.button === 0) {
       stop(e);
       openTapped(id);
@@ -422,6 +426,7 @@ export function PlanBoardView({
   // A collapsed column names itself once, in the first open swimlane's part of its strip.
   const firstOpenLane = lanes.findIndex((l) => !collapsed.has(l.key));
   const withLanes = projection.swimlanes;
+  const drawsRows = setup.layout === 'rows';
   const self = plan?.self ?? null;
   const loading = plan?.status === 'loading';
   const empty = !loading && projection.total === 0;
@@ -456,7 +461,7 @@ export function PlanBoardView({
       });
       const label = types.find((t) => t.id === type)?.label ?? 'Card';
       // A Rows field section is named by its value (board-layouts.md "Sections").
-      const where = status === KEEP_STATUS ? (lane?.label ?? '') : columnName(status);
+      const where = drawsRows && withLanes && lane ? lane.label : columnName(status);
       plan?.announce(`${label} added to ${where}`);
       if (open) plan?.openItem(id);
       return id;
@@ -475,7 +480,7 @@ export function PlanBoardView({
     cell: readonly Item[],
     photo?: { file: File; more: boolean },
   ) => {
-    const first = entryDefaultType(addTypes, status);
+    const first = entryCellType(addTypes, status, lane);
     if (!first || photoBlocked) return;
     setPhotoAt({
       status,
@@ -505,12 +510,12 @@ export function PlanBoardView({
     const was = adding;
     setAdding(null);
     if (how !== 'cancel' || !was) return;
+    const lane = `[data-plan-lane="${CSS.escape(was.laneKey)}"]`;
+    // A Rows field section is one cell for every column, so its lane alone names it.
+    const cell =
+      drawsRows && withLanes ? lane : `[data-plan-status="${CSS.escape(was.status)}"]${lane}`;
     requestAnimationFrame(() =>
-      boardRef.current
-        ?.querySelector<HTMLElement>(
-          `[data-plan-status="${CSS.escape(was.status)}"][data-plan-lane="${CSS.escape(was.laneKey)}"] [data-add-card-trigger]`,
-        )
-        ?.focus(),
+      boardRef.current?.querySelector<HTMLElement>(`${cell} [data-add-card-trigger]`)?.focus(),
     );
   };
 
@@ -520,10 +525,15 @@ export function PlanBoardView({
     focusToggleRef.current = columnId;
     collapse.toggleColumn(columnId, new Set(setup.columns.map((c) => c.id)));
   };
-  // Opens a cell's title box (Add Card, the N key, a chip): a collapsed column opens first, so the box can show.
+  // Opens a cell's title box (Add Card, the N key, a chip): a collapsed column (in Rows, a folded section) opens first,
+  // so the box can show.
   const startAdding = (cell: EntryCell) => {
     const column = setup.columns.find((c) => c.status === cell.status);
     if (column && shutColumns.has(column.id)) toggleColumn(column.id);
+    if (drawsRows) {
+      const fold = `${ROWS_FOLD_PREFIX}${withLanes ? laneSectionKey(cell.laneKey) : columnSectionKey(column?.id ?? '')}`;
+      if (collapsed.has(fold)) collapse.toggleLane(fold);
+    }
     setAdding(cell);
   };
   // The gap a card would land in: one dragged on this board, or one held over it from another board.
@@ -540,7 +550,7 @@ export function PlanBoardView({
   // What the board's parts draw with (plan-board-view-values.ts): this render's values.
   const v: PlanBoardViewValues = {
     element,
-    rows: setup.layout === 'rows',
+    rows: drawsRows,
     plan,
     setup,
     projection,

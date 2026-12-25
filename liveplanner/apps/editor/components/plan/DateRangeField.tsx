@@ -11,7 +11,7 @@ import {
   type CustomFieldDef,
   type ItemFieldValue,
 } from '@liveplanner/items';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { DateTimeInput } from './DateTimeInput';
 
 export function DateRangeField({
@@ -33,9 +33,28 @@ export function DateRangeField({
   const r = range && range.timed === timed ? range : undefined;
   // Bumped by the range's Clear, for both boxes (DateInput `clears`).
   const [clears, setClears] = useState(0);
+  // The range as it was when an end began to be typed. Typing 15 passes through the 1st, a whole day that saves, and
+  // may pass the other end: each save while the box has focus is worked out from here, so the other end comes back.
+  const typing = useRef<{
+    role: 'start' | 'due';
+    from: readonly string[] | undefined;
+    saved: string;
+  } | null>(null);
   const set = (role: 'start' | 'due', end: string | undefined) => {
-    if (end === undefined) onSave(undefined);
-    else onSave(rangeWithEnd(r ? [r.start, r.end] : undefined, role, end));
+    const now = r ? [r.start, r.end] : undefined;
+    const held = typing.current;
+    // Still this typing's own range, not one changed from elsewhere meanwhile.
+    const ours =
+      held?.role === role && (String(now) === held.saved || String(now) === String(held.from));
+    const from = ours ? held.from : now;
+    if (end === undefined) {
+      typing.current = null;
+      onSave(undefined);
+      return;
+    }
+    const next = rangeWithEnd(from ? [...from] : undefined, role, end);
+    typing.current = { role, from, saved: String(next) };
+    onSave(next);
   };
   const box = (role: 'start' | 'due', word: string) => {
     const end = role === 'start' ? r?.start : r?.end;
@@ -80,6 +99,9 @@ export function DateRangeField({
     <div
       role="group"
       aria-label={field.label}
+      onBlur={() => {
+        typing.current = null;
+      }}
       className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 [&_input]:min-w-0 [&>label>*]:col-start-1"
     >
       {box('start', 'From')}

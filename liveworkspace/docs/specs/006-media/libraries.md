@@ -200,7 +200,8 @@ rename, `PUT /folders` rename a folder, `DELETE /:id`; `PUT` rather than `PATCH`
 read-only token gate apply as to every other write) through `@liveworkspace/media`'s `handleLibraryDoor`, binding
 only what is its own: its kinds, its element check and migration, its server-side SVG renderer for the preview, its
 media owner rule and its teams claim. A guest has a Personal library and no teams. An app without a media key answers
-`503 { error: 'library_unavailable' }`, and its palette shows no Library.
+`503 { error: 'library_unavailable' }`, and its palette shows no Library. So does one whose service fails (a 5xx, out
+of reach) or refuses the app's own key (`401`, which would read as the caller signed out).
 
 The editor asks for the list the first time something needs it: the palette's Library opening, or Save to Library. An
 editor session that never opens either makes no request. The list is asked again after each save, rename or delete.

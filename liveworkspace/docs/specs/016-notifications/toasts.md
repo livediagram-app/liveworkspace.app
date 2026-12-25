@@ -168,7 +168,9 @@ on saves nothing.
   in or zen mode starts. Each product's `docs/specs/014-identity/sign-in-encouragement.md` has the rest.
 - **Hovering or focusing a toast pauses its timer**, and leaving it resumes with the time it had left, never a fresh
   start. A hidden page (another browser tab) pauses it too.
-- The same message in the same tone, while one is still up, is not shown twice.
+- The same message in the same tone, while one is still up, is not shown twice. An `info` or `success` toast with an
+  action is the exception: each has its own (two Inbox rows marked done one after the other, each with its Undo), so the
+  second is shown beside the first. A standing one, a warning and an error still show once.
 - **At most three toasts** are up at once, so a burst never covers the screen. A fourth retires the oldest one without
   buttons, then the oldest that is not standing, then the oldest of all.
 

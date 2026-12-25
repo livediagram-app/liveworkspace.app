@@ -111,7 +111,7 @@ differ, and the second copy is stored once more.
 | `unsupported`        | The browser cannot decode the bytes, or the gallery refuses the type (`unsupported_type`, `malformed_jpeg`). |
 | `too-large`          | The source is over 50 MB, or the encoded image is over the 10 MB per-file cap (`file_too_large`).            |
 | `gallery-full`       | The owner's gallery is at its byte cap (`gallery_full`, 1 GB hosted).                                        |
-| `images-unavailable` | The deployment stores no images (`images_unavailable`: a deployment without the media service).              |
+| `images-unavailable` | `images_unavailable`: the media service is failing, or the deployment has none.                              |
 | `offline-budget`     | An Offline Mode import has already embedded 8 MB of images.                                                  |
 | `upload-failed`      | Anything else: the network dropped, the server erred.                                                        |
 
@@ -164,7 +164,7 @@ without images closes the dialog as before. Copy per failure:
 | `unsupported`        | The image format couldn't be read.                                         |
 | `too-large`          | The image was too large to import.                                         |
 | `gallery-full`       | Your image gallery is full. Free up space in the Explorer's Image Gallery. |
-| `images-unavailable` | This server doesn't store images.                                          |
+| `images-unavailable` | Images can't be stored right now.                                          |
 | `offline-budget`     | This offline canvas reached its image limit for one import.                |
 | `upload-failed`      | The upload didn't go through. Check your connection and try again.         |
 

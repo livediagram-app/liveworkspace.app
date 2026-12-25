@@ -280,7 +280,9 @@ async function decideRoute(ctx: RouteContext, id: string, person: Person): Promi
       ),
     ),
   ];
-  if (complete) {
+  // Checked in the statement, never on `complete` alone: two last approvers at the same moment each read the other as
+  // pending, and the request would stay open for good.
+  if (decision === 'approved') {
     statements.push(
       db
         .prepare(

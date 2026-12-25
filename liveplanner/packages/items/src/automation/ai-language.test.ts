@@ -62,6 +62,19 @@ describe('textLanguage', () => {
     ['numbers and marks', '42 · 17% → 3.5'],
     ['code', 'const x = fetch(url).then(r => r.json())'],
     ['a mix of two languages', 'Le bouton ne marche pas on the mobile app and it is broken'],
+    // Languages with no list of their own: their few words shared with another's never make them that one.
+    [
+      'Swedish',
+      'Exporten misslyckas när det finns många kort på tavlan. För att spara den måste man trycka på knappen, och det är inte lätt att hitta den. Vi behöver att den fungerar för alla i en grupp.',
+    ],
+    [
+      'Hungarian',
+      'Az exportálás nem sikerül, ha sok kártya van a táblán. Van itt egy hiba, van egy javítás is, de nem van kész.',
+    ],
+    [
+      'Chinese quoting an English error',
+      '导出功能在卡片很多时失败，页面显示：The request was refused by the server, and it can not be retried. 请修复导出按钮。',
+    ],
     ['a list of names', 'Ana Costa, Ben Okafor, Chen Wei'],
   ])('is unsure of %s', (_, text) => {
     expect(textLanguage(text)).toBeNull();
@@ -75,6 +88,12 @@ describe('textLanguage', () => {
 
   it('splits words at apostrophes and reads accents', () => {
     expect(textLanguage("l'export d'un fichier est très lent et ça bloque")).toBe('fr');
+  });
+
+  it('reads an accent typed apart from its letter', () => {
+    const text = 'Ça a été très lent, déjà cassé où on était';
+    expect(textLanguage(text.normalize('NFD'))).toBe(textLanguage(text));
+    expect(textLanguage(text)).toBe('fr');
   });
 
   it('reads only the start of a very long text', () => {
@@ -127,6 +146,13 @@ describe('the real model’s answers', () => {
 });
 
 describe('languageMiss', () => {
+  it('passes a Danish answer to a Danish card, a language with no list', () => {
+    const card =
+      'Eksporten fejler når der er mange kort på tavlen. For at gemme den skal man trykke på knappen, og det er ikke nemt at finde.';
+    const answer = 'Den er rettet nu, og den der fejl kommer ikke igen i den nye udgave.';
+    expect(languageMiss(answer, card)).toBeNull();
+  });
+
   const english = [F6_TITLE, F6_DESCRIPTION, F6_RESPOND].join('\n');
 
   it('catches card F-6 summarised in French', () => {
