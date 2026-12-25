@@ -3451,6 +3451,9 @@ separate pages. It is explicit: never run on opening a tab.
   its tab and page (`pageSlideIdFor`), so two editors adding it at once write the same slide.
   - The order is Contents': dragging a row there (or the cog panel's Move Left and Move Right) moves the page,
     and its slide follows. There is no other order to keep in step.
+  - **A copy keeps its slide's notes.** Duplicate on a slide page, and Duplicate on a tab, give each copied page's
+    slide its source's speaker note cards and its Hide in Slides (`deckWithCopiedPageSlides`), as a copy of the
+    whole document does. A copied tab's Add to Slides pages are in the copy's deck too.
   - A slide page's slide is never deleted by hand (it would come straight back); **Hide in Slides**
     leaves it out of the show.
   - **A deleted page leaves the deck with it.** The follow pass removes every slide of a page its

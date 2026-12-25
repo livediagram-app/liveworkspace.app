@@ -7,7 +7,7 @@ import { useTabActions } from './useTabActions';
 // Duplicate copies a tab, named as a copy, its elements alongside.
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
-function duplicate(src: Tab): Tab {
+function duplicate(src: Tab, onPagesCopied = vi.fn()): Tab {
   const commitTabs = vi.fn();
   const deps = new Proxy<Record<string, unknown>>(
     {
@@ -15,6 +15,7 @@ function duplicate(src: Tab): Tab {
       activeId: src.id,
       commitTabs,
       isTabLoaded: () => true,
+      onPagesCopied,
     },
     { get: (target, key: string) => (key in target ? target[key] : vi.fn()) },
   );
@@ -53,6 +54,24 @@ describe('duplicating a tab', () => {
     const [host, chip] = copy.elements as { id: string; attachedTo?: string }[];
     expect(host!.id).not.toBe('s1');
     expect(chip!.attachedTo).toBe(host!.id);
+  });
+
+  // docs/specs/007-editor/pages-mode.md "A copy keeps its slide's notes".
+  it("hands the deck each page and its copy, so the copy's slides keep their notes", () => {
+    const copied = vi.fn();
+    const copy = duplicate(
+      {
+        id: 't1',
+        name: 'Talk',
+        elements: [],
+        pages: [{ id: 'p1', orientation: 'landscape', kind: 'slide' }],
+      } as never,
+      copied,
+    );
+    expect(copied).toHaveBeenCalledWith([
+      { from: { tabId: 't1', pageId: 'p1' }, to: { tabId: copy.id, pageId: 'p1' } },
+    ]);
+    expect(copy.pages).toMatchObject([{ id: 'p1' }]);
   });
 
   // docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action": carried, the copy held a second

@@ -205,6 +205,8 @@ export function usePagesMode(deps: {
   viewport?: { get: () => View; subscribe: (listener: () => void) => () => void };
   // A new document by its flow id, so its writing can take the caret.
   onArticleCreated?: (flow: string) => void;
+  // A slide page duplicated, by its id and the copy's, so the deck carries its notes across.
+  onSlideDuplicated?: (pageId: string, copyId: string) => void;
   // The view is not this person's to snap onto a page: following someone, or presenting.
   snapSuspended?: () => boolean;
 }): PagesModeView {
@@ -281,6 +283,7 @@ export function usePagesMode(deps: {
       commitTabs,
       onGoTo: core.goToPage,
       onArticleCreated: deps.onArticleCreated,
+      onSlideDuplicated: deps.onSlideDuplicated,
       onLayoutPlaced: deps.clearSelection,
       mayEdit: core.mayEdit,
       toastInfo: deps.toastInfo,

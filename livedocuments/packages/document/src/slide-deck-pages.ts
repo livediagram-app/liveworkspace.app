@@ -146,6 +146,28 @@ export function deckFollowingPages(deck: Deck, tabs: readonly Tab[], gone?: Gone
   return slides === deck.slides ? deck : { slides };
 }
 
+// The deck with a copied page's slide carrying what its source's holds (docs/specs/007-editor/pages-mode.md "Slides"):
+// speaker notes, hidden, a stored name and minutes. Each copy names its page by `pageSlideIdFor`, the slide the follow
+// pass would add, so that pass finds it there and only runs it into page order. A page copied within its tab has another
+// page id; a copied tab's pages keep theirs under the new tab id. A source page with no slide adds nothing: the same deck
+// when there is nothing to carry.
+export function deckWithCopiedPageSlides(
+  deck: Deck,
+  copies: readonly {
+    from: { tabId: string; pageId: string };
+    to: { tabId: string; pageId: string };
+  }[],
+): Deck {
+  const added: Slide[] = [];
+  for (const { from, to } of copies) {
+    const source = deck.slides.find((s) => s.tabId === from.tabId && s.pageId === from.pageId);
+    const id = pageSlideIdFor(to.tabId, to.pageId);
+    if (!source || deck.slides.some((s) => s.id === id)) continue;
+    added.push({ ...source, id, tabId: to.tabId, pageId: to.pageId });
+  }
+  return added.length > 0 ? { ...deck, slides: [...deck.slides, ...added] } : deck;
+}
+
 /** Notes and a hidden flag for a slide page's own slide, as an import brings them. */
 export type PageSlideDetail = { pageId: string; notes?: string; hidden?: true };
 

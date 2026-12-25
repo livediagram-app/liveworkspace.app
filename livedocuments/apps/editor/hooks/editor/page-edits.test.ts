@@ -13,6 +13,7 @@ function harness(tab: Tab, currentPage: () => string | null = () => null) {
   const onGoTo = vi.fn();
   const onLayoutPlaced = vi.fn();
   const toastInfo = vi.fn();
+  const onSlideDuplicated = vi.fn();
   const commitTabs = vi.fn((map: (ts: Tab[]) => Tab[]) => {
     tabs = map(tabs);
   });
@@ -25,10 +26,12 @@ function harness(tab: Tab, currentPage: () => string | null = () => null) {
       commitTabs,
       onGoTo,
       onLayoutPlaced,
+      onSlideDuplicated,
       toastInfo,
       currentPage,
     });
-  return { edits, tab: () => tabs[0]!, commitTabs, onGoTo, onLayoutPlaced, toastInfo };
+  const tabNow = () => tabs[0]!;
+  return { edits, tab: tabNow, commitTabs, onGoTo, onLayoutPlaced, onSlideDuplicated, toastInfo };
 }
 
 const twoPages = (): Tab =>
@@ -335,6 +338,16 @@ describe('slide page edits', () => {
       size: 'slide-classic',
       kind: 'slide',
     });
+  });
+
+  // pages-mode.md "A copy keeps its slide's notes": the deck hears of a slide's copy, never of another kind's.
+  it('tells the deck of a duplicated slide, so the copy keeps its notes', () => {
+    const h = harness(slideTab());
+    h.edits().duplicatePage!('page-1');
+    expect(h.onSlideDuplicated).not.toHaveBeenCalled();
+    h.edits().duplicatePage!('s1');
+    const ids = pagesOf(h.tab()).map((p) => p.id);
+    expect(h.onSlideDuplicated).toHaveBeenCalledExactlyOnceWith('s1', ids.at(-1));
   });
 
   // pages-mode.md "Adding a page": right after the page someone is on, or after the page whose + was pressed.
