@@ -125,6 +125,28 @@ describe('PhotoChecklist', () => {
     expect(reviewFields(seen.review)['f-tag']).toBe('LW-1');
   });
 
+  // docs/specs/004-interface-design/date-fields.md "Typing and saving": leaving a part-typed date emptied it.
+  it('keeps a date through a part-typed one, takes a whole one and clears it with Clear', () => {
+    render(<Harness onEnter={() => {}} />);
+    const seenOn = () => reviewFields(seen.review)['f-seen'];
+    fireEvent.click(valueOf('Seen On'));
+    const box = () => screen.getByLabelText<HTMLInputElement>('Seen On');
+    fireEvent.change(box(), { target: { value: '0002-12-14' } });
+    expect(seenOn()).toBeUndefined();
+    fireEvent.change(box(), { target: { value: '2026-12-14' } });
+    expect(seenOn()).toBe('2026-12-14');
+    Object.defineProperty(box(), 'validity', { value: { badInput: true } });
+    fireEvent.change(box(), { target: { value: '' } });
+    fireEvent.blur(box());
+    expect(seenOn()).toBe('2026-12-14');
+    fireEvent.click(valueOf('Seen On'));
+    const clear = screen.getByRole('button', { name: 'Clear Seen On' });
+    // The press doesn't take focus from the box, so the box is still there for the click.
+    expect(fireEvent.mouseDown(clear)).toBe(false);
+    fireEvent.click(clear);
+    expect(seenOn()).toBeUndefined();
+  });
+
   it('adds on Enter in the title, and adds and opens on Shift+Enter', () => {
     const onEnter = vi.fn();
     render(<Harness onEnter={onEnter} />);

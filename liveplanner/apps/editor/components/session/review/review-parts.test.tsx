@@ -426,7 +426,7 @@ describe('DoneRangePart and PresenterPart', () => {
   // date-fields.md "Typing and saving": 0002 read as the year 1902, put back over the typing.
   it('waits for a whole year, and clears with a Clear on each date', () => {
     const m = mount(base, null);
-    const from = screen.getByLabelText('From') as HTMLInputElement;
+    const from = screen.getByLabelText<HTMLInputElement>('From');
     fireEvent.change(from, { target: { value: '2026-11-01' } });
     fireEvent.change(from, { target: { value: '0002-11-01' } });
     expect(m.get().since).toBe(new Date(2026, 10, 1).getTime());

@@ -44,7 +44,7 @@ in a segment at a time never loses what is already there.
   it never looks like a typed value; it takes the full ink again while the field has focus.
 
 The Plan card panel's Start, Due and custom Date fields, the decision record's Date, a form's Date and Date Range
-answers, a dashboard's Key Date, a Sprint Review's From and To and a Show When or Entry Rule's day all use it.
+answers, a dashboard's Key Date, a Sprint Review's From and To, a date in Add from Photo's checklist and a Show When or Entry Rule's day all use it.
 
 ## Clearing a date
 

@@ -57,7 +57,7 @@ describe('a Key Date’s date', () => {
     fireEvent.change(field, { target: { value: '' } });
     fireEvent.blur(field);
     expect(setSlotContent).not.toHaveBeenCalled();
-    expect((screen.getByLabelText('Date') as HTMLInputElement).value).toBe('2026-10-01');
+    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe('2026-10-01');
   });
 
   it('never saves a year still being typed', () => {
