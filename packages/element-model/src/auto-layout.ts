@@ -32,6 +32,7 @@ import {
   type PlacedComponent,
   type Pt,
   type Size,
+  keepingFieldEnds,
 } from './auto-layout-shared';
 import { positionTreeComponent } from './auto-layout-tree';
 import { LABEL_PAD as LABEL_GAP_PAD, labelRoom } from './auto-layout-tidy-flow';
@@ -378,7 +379,7 @@ export function autoLayoutElements<E extends Element>(
   opts: AutoLayoutOptions = {},
 ): E[] {
   // Each element comes back as it was or moved (and an arrow re-routed): still an E.
-  return autoLayoutOf(elements, opts) as E[];
+  return keepingFieldEnds(elements, autoLayoutOf(elements, opts)) as E[];
 }
 
 function autoLayoutOf(elements: Element[], opts: AutoLayoutOptions): Element[] {

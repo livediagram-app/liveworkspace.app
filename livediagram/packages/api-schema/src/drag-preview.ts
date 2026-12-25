@@ -45,6 +45,10 @@ function endpoint(v: unknown): Endpoint | null {
       kind: 'pinned',
       elementId: v.elementId,
       anchor: v.anchor as Extract<Endpoint, { kind: 'pinned' }>['anchor'],
+      // The entity field the end joins (docs/specs/009-elements/entity.md "Field to field").
+      ...(Number.isInteger(v.field) && (v.field as number) >= 0
+        ? { field: v.field as number }
+        : {}),
     };
   if (v.kind === 'on-arrow' && typeof v.arrowId === 'string' && num(v.t))
     return { kind: 'on-arrow', arrowId: v.arrowId, t: v.t };

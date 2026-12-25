@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Element } from '@livediagram/document';
+import type { ArrowElement, Element } from '@livediagram/document';
 import { applied, lines, refused } from '../fixtures/outcomes';
 import { elementOf, flowWith, lockedFlow, run } from '../fixtures/run';
 
@@ -161,6 +161,22 @@ describe('rewire', () => {
       from: { kind: 'pinned', elementId: 'gone', anchor: 'e' },
       to: { kind: 'pinned', elementId: 'n3' },
     });
+  });
+
+  it('keeps the field an end that stays put joins, and lets go of the one it leaves', () => {
+    const joined = flowWith((el) =>
+      el.id === 'a1' && el.type === 'arrow'
+        ? {
+            ...el,
+            from: { kind: 'pinned', elementId: 'n1', anchor: 'e', field: 2 },
+            to: { kind: 'pinned', elementId: 'n2', anchor: 'w', field: 1 },
+          }
+        : el,
+    );
+    const a1 = elementOf(applied(run('rewire a1 to=n3', joined)).tab, 'a1') as ArrowElement;
+    expect(a1.from).toMatchObject({ elementId: 'n1', field: 2 });
+    expect(a1.to).toMatchObject({ elementId: 'n3' });
+    expect(a1.to).not.toHaveProperty('field');
   });
 
   it('rewires only an arrow, onto a box, unlocked', () => {

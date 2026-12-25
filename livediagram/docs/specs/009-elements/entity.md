@@ -124,6 +124,10 @@ pins to the entity as a whole, as on any shape. When the entity moves past the o
 and stays on its field. An end on an anchor at the top or bottom, a field index past the last field, or a field
 scrolled out of the box falls back to the plain anchor.
 
+A copy of two joined entities is joined field to field as they were, and Tidy Up and an agent's layout or rewire keep
+each end on its field: where the layout runs the line top to bottom the end sits on the plain anchor, and meets its row
+again once the line leaves by a side.
+
 Removing a field from the Fields dialog or in place lets go of any end pinned to it (the end stays on the entity)
 and moves ends on the fields after it up by one, so every end keeps its field.
 
