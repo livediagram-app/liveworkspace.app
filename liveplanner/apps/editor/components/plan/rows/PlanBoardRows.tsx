@@ -142,11 +142,11 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
           e.currentTarget.closest<HTMLElement>('[data-plan-section]')?.dataset.planSection;
         const action = rowsKey(secs, c.lanes, item.id, e.key, e.shiftKey, here);
         if (action.kind === 'pass') {
-          const next = latest.current.focusNextRef;
+          const { focusNextRef } = latest.current;
           base.onKey(item, e);
           // Trashed: focus goes to the row beside it here, never to a card in a folded section, which is not drawn.
-          if ((e.key === 'Delete' || e.key === 'Backspace') && next.current)
-            next.current = rowAfterTrash(secs, c.lanes, item.id, here);
+          if ((e.key === 'Delete' || e.key === 'Backspace') && focusNextRef.current)
+            focusNextRef.current = rowAfterTrash(secs, c.lanes, item.id, here);
           return;
         }
         e.preventDefault();

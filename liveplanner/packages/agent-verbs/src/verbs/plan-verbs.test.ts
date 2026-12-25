@@ -154,7 +154,7 @@ describe('board layout', () => {
   // board-layouts.md "The set-up": a field the board's own card types offer, as Configure lists them.
   it('refuses sections by a field only another board’s card type has', async () => {
     const deal = {
-      ...ITEM_TYPES[0]!,
+      ...ITEM_TYPES[0],
       id: 'deal',
       label: 'Deal',
       fields: ['title', 'f-stage'],

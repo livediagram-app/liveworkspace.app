@@ -198,7 +198,7 @@ describe('BoardSelectionBar', () => {
     expect(screen.getByRole('toolbar').textContent).toContain('2 cards selected');
     pick('Move To');
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Done' }));
-    expect(plan.moveItems.mock.calls[0]![0].map((m: { id: string }) => m.id)).toEqual(['b']);
+    expect(plan.moveItems.mock.calls[0]![0]).toMatchObject([{ id: 'b', move: { status: 'done' } }]);
     expect(plan.announce).toHaveBeenCalledWith(
       '1 card moved to Done; 1 card someone is editing stayed',
     );
