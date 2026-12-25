@@ -90,7 +90,10 @@ describe('pasting with a cell selected', () => {
   it('fills the cell with words', () => {
     const h = setup();
     expect(paste('Ready').defaultPrevented).toBe(true);
-    expect(h.onCommitTable.mock.calls[0]![1]).toMatchObject({ cells: [['Ready', '', ''], [], []] });
+    const blank = ['', '', ''];
+    expect(h.onCommitTable.mock.calls[0]![1]).toMatchObject({
+      cells: [['Ready', '', ''], blank, blank],
+    });
   });
 
   it('takes nothing from a middle-click, which pans', () => {
