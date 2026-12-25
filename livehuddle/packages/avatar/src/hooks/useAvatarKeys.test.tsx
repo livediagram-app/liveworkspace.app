@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { NO_KEYS_HELD, useAvatarKeys, type AvatarHeldKeys } from './useAvatarKeys';
+import { NO_KEYS_HELD, useAvatarKeys } from './useAvatarKeys';
 
 // docs/specs/008-canvas/avatar-mode.md "Walking": the arrows steer while held.
 function keys() {
-  const heldRef = { current: { ...NO_KEYS_HELD } as AvatarHeldKeys };
+  const heldRef = { current: { ...NO_KEYS_HELD } };
   const onSteer = vi.fn();
   renderHook(() => useAvatarKeys({ active: true, heldRef, onSteer, onJump: vi.fn() }));
   const press = (type: 'keydown' | 'keyup', key: string, init: KeyboardEventInit = {}) => {
