@@ -174,6 +174,15 @@ describe('Confluence', () => {
     );
   });
 
+  it('fences code with one more backtick than its own longest run, so no line of it closes the fence', async () => {
+    const code = '````\n```js\nlet a;\n```\n````\n# still code';
+    const plan = await planImport(
+      'confluence',
+      archiveOf({ 'Fences_9.html': page(`<pre>${code}</pre><p>After</p>`) }),
+    );
+    expect(plan.pages[0]!.markdown).toBe(`\`\`\`\`\`\n${code}\n\`\`\`\`\`\n\nAfter`);
+  });
+
   it('escapes a table cell’s bars, not its backslashes: text and code each read back as one cell, unchanged', async () => {
     const plan = await planImport(
       'confluence',
