@@ -8,6 +8,9 @@ import type { ShareSignInRule } from '@liveworkspace/index-client';
 import { LinkIcon, LockIcon, TeamIcon } from '../../ui/icons';
 import { GlobeGlyph } from './glyphs';
 
+/** What is not known yet of an item's passes: nothing is said of who can open it until they are read. */
+export type ShareRead = 'loading' | 'failed' | undefined;
+
 // Who a pass admits under the sign-in rule: anyone, anyone signed in, or accounts at the domains.
 function holdersOf(signIn: ShareSignInRule | undefined): string {
   if (!signIn?.requireAccount) return 'anyone';
@@ -23,6 +26,7 @@ export function shareStatusText({
   word,
   publicNote = null,
   signIn,
+  read,
 }: {
   passes: number;
   password: boolean;
@@ -34,8 +38,12 @@ export function shareStatusText({
   // Where the item is public, in the host's words ("in the Community, where anyone can find it, ..."); null when
   // it is not.
   publicNote?: string | null;
+  // Whether the passes are known: still being read, or a read that failed. Known when absent.
+  read?: ShareRead;
 }): string {
   if (publicNote) return `Public: ${publicNote}`;
+  if (read === 'loading') return `Checking who can open this ${word}…`;
+  if (read === 'failed') return `Couldn’t check who can open this ${word}.`;
   const holders = passes === 1 ? 'the pass' : `one of the ${passes} passes`;
   const withPassword = password ? ', with the password' : '';
   if (team) {
@@ -58,14 +66,18 @@ export function shareStatusShort({
   team,
   publicNote = null,
   signIn,
+  read,
 }: {
   passes: number;
   password: boolean;
   team: boolean;
   publicNote?: string | null;
   signIn?: ShareSignInRule;
+  read?: ShareRead;
 }): string {
   if (publicNote) return `Public: ${publicNote}`;
+  if (read === 'loading') return 'Checking who can open it…';
+  if (read === 'failed') return 'Couldn’t check who can open it';
   const count = `${passes} ${passes === 1 ? 'pass' : 'passes'}`;
   const rule = !signIn?.requireAccount
     ? ''
@@ -85,6 +97,7 @@ export function ShareStatus(props: {
   word: string;
   publicNote?: string | null;
   signIn?: ShareSignInRule;
+  read?: ShareRead;
 }) {
   const isPublic = Boolean(props.publicNote);
   const full = shareStatusText(props);
@@ -95,7 +108,7 @@ export function ShareStatus(props: {
     <TeamIcon size={12} />
   ) : props.passes > 0 ? (
     <LinkIcon size={12} />
-  ) : (
+  ) : props.read ? null : (
     <LockIcon size={12} />
   );
   const tone = isPublic

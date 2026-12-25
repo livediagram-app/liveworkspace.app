@@ -821,6 +821,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   outlook.com, icloud.com and the like), where it is null; the dialog starts its domain box with it. A team item's
   answer also carries `teamName`, the team's name as the asker's own token names it (its `teams` claim), or null when
   the token names none (a delegated caller); the Team tab says it.
+- **The Share dialog before its passes are read** says "Checking who can open this <kind>…", and when they can't be
+  read "Couldn't check who can open this <kind>.", in its status line: never "Private" on a guess. The access card
+  takes no press until the read is in, and is left out when the read failed, since it would show every rule as off.
 - **The Share dialog's access card**: Password Protection, Require Sign In and Anybody With Email Address Domain are
   three rows of one settings card, a hairline between them and no section rule, each with an icon tile (a lock, a
   person, an at sign), its words and its switch. Password Protection and Require Sign In carry a help icon beside
