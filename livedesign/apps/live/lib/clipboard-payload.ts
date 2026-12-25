@@ -213,3 +213,11 @@ export function parseComponentsPayload(text: string | null | undefined): DesignC
     return [];
   }
 }
+
+/** A table cell being typed in, which keeps its own editing state (TableCellEditor.tsx). */
+export const TABLE_CELL_EDITOR_SELECTOR = '[data-table-cell-editor]';
+
+/** True when clipboard text is a copy of elements: theirs to land on the canvas, never words to type somewhere. */
+export function holdsCopiedElements(text: string | null | undefined): boolean {
+  return parseElementsPayload(text) !== null || inAppCopyIdOf(text) !== null;
+}
