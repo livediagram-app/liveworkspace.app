@@ -252,7 +252,12 @@ Library chart.
 - **An account is deleted**: `DELETE /owners/<owner>` deletes its Personal items with its pictures. Items it saved to a
   team stay the team's.
 - **A team is deleted** (by an admin, by its last member leaving, or with the account that ran it alone): its Library
-  items and its gallery (`team:<teamId>`) go, rows, references and bytes. The media Worker's daily run finds them: it
+  items go with their references, and then every picture of its gallery (`team:<teamId>`) that nothing places, rows and
+  bytes. A picture an item places stays, under the same owner, since the team's items went to their makers and still
+  show it ([media.md](media.md#team-galleries) "Leaving a team"); the first daily run after its last placement goes
+  takes it. An unplaced picture whose placement might not be recorded stays too: one less than a day old waits for a
+  later run, and one from before team galleries began is left to the unused-image sweep, which waits for every app's
+  report ([media.md](media.md#references)). The media Worker's daily run finds them: it
   lists the teams it holds items or pictures for and asks accounts which of them are deleted (`POST
 /api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`). Only a
   team accounts answers as deleted is touched: a live team, a team accounts doesn't know, or no answer at all leaves

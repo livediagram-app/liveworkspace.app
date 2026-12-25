@@ -685,8 +685,9 @@ whoever deleted the team** (owner, 2026-12-25).
   at the top of My Work, `updatedAt` as it was, with a `moved` event in its History that names nobody. An item in the
   team's Trash goes to that person's Trash, with the purge date it had. Its share links, comments and connected tabs
   go with it. No item is refused or deleted because My Work is then over a limit; from then on each follows its new
-  owner's tier, its version history included, as anything in their My Work does. A picture in the team's gallery goes
-  with the gallery ([../006-media/libraries.md](../006-media/libraries.md#account-and-guest-lifecycle)).
+  owner's tier, its version history included, as anything in their My Work does. It keeps
+  showing the pictures it places from the team's gallery, for as long as it places them
+  ([../006-media/media.md](../006-media/media.md#team-galleries) "Leaving a team"); the team's Library goes.
 - **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
   person's My Work takes it; an item leaving a team lands in no folder for the same reason.
 - **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
