@@ -55,6 +55,25 @@ export function pageApprovalStatement(
     );
 }
 
+/** Every row made again from the pages' own fields, for a write that brings whole pages with theirs: a copy, a
+ *  knowledgebase file, a revert to a snapshot. As `parseApproval` reads the field: one with no state, asker or time
+ *  is none. */
+export function pageApprovalsAgain(db: D1Database): D1PreparedStatement[] {
+  const field = (name: string) => `json_extract(data, '$.knowledge.approval.${name}')`;
+  return [
+    db.prepare('DELETE FROM page_approvals'),
+    db.prepare(
+      `INSERT INTO page_approvals (tab, state, requested_by, requested_at, requested_agent, decided_by, decided_at)
+         SELECT id, ${field('state')}, ${field('requestedBy')}, ${field('requestedAt')},
+                ${field('requestedByAgent')}, ${field('decidedBy')}, ${field('decidedAt')}
+           FROM (SELECT id, data FROM tabs WHERE json_valid(data))
+          WHERE ${field('state')} IN ('pending', 'approved', 'rejected')
+            AND typeof(${field('requestedBy')}) = 'text' AND ${field('requestedBy')} <> ''
+            AND typeof(${field('requestedAt')}) IN ('integer', 'real')`,
+    ),
+  ];
+}
+
 /** At most this many pages a knowledgebase in Waiting for Your Approval. */
 const AWAITING_APPROVAL_MAX = 10;
 

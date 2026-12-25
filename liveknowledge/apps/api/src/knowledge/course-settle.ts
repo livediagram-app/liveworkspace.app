@@ -5,6 +5,7 @@ import { knowledgeDb } from './knowledge-db';
 import type { DocumentEnv } from '../types';
 import { scoreOf } from './course-marking';
 import {
+  allCourses,
   answersOf,
   courseOf,
   learnersOf,
@@ -121,4 +122,12 @@ export async function settleCoursesOnPage(
     .all<{ course: string }>();
   for (const { course } of results ?? []) await settleCourse(env, course, now);
   return (results ?? []).length > 0;
+}
+
+/** The whole knowledgebase was rewritten (a revert to a snapshot): every open course is settled on the pages it now
+ *  holds. Answers whether there were any. */
+export async function settleOpenCourses(env: DocumentEnv, now: number): Promise<boolean> {
+  const open = (await allCourses(env)).filter((c) => c.state === 'open');
+  for (const course of open) await settleCourse(env, course.id, now);
+  return open.length > 0;
 }
