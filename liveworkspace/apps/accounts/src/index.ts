@@ -50,6 +50,7 @@ import { indexPurgeConfig, retryPendingPurges } from './index-purge.ts';
 import { withSessionColour } from './profiles.ts';
 import { networkOf, overCodeLimit } from './rate-limit.ts';
 import { sweepCodeDays, withCodeDay } from './code-day.ts';
+import { withinBodyCap } from './body-cap.ts';
 import { withOwnCookies } from './own-cookies.ts';
 import { LINK_GOOGLE_PATH, linkGoogleHop } from './link-google.ts';
 
@@ -161,7 +162,13 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   // A cookie of ours that comes twice (production's on the domain beside staging's own, or a bare host-only copy
   // from before the move to www.) is narrowed to the copy signed here, before anything reads it (own-cookies.ts).
   // Outside production, every production cookie it can tell apart goes too, doubled or not.
-  const request = await withOwnCookies(incoming, env.BETTER_AUTH_SECRET, env.ENVIRONMENT);
+  const own = await withOwnCookies(incoming, env.BETTER_AUTH_SECRET, env.ENVIRONMENT);
+  // Held to the body cap once, before any route or Better Auth reads it (body-cap.ts).
+  const request = await withinBodyCap(own);
+  if (!request) {
+    console.warn('[accounts] body refused', { route: routeLabel(own.method, own.url) });
+    return failureJson({ error: 'payload_too_large' }, { status: 413 });
+  }
 
   if (request.method === 'GET') {
     // Better Auth's own error page, where its OAuth callbacks send a failure: ours instead (auth-error-page.ts).
