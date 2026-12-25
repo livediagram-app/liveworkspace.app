@@ -4,6 +4,7 @@
 // 1758). The same limits, the same email and the same steps after the close, whichever door it was.
 
 import { getAuth, type Auth } from './auth.ts';
+import { pokeBilling } from './billing-poke.ts';
 import { removePersonalExport } from './data-export/routes.ts';
 import type { DeleteAccountConfig } from './delete-account.ts';
 import type { DeletionCodeConfig } from './deletion-code.ts';
@@ -39,6 +40,8 @@ export function deleteAccountConfig(
     closeWorkbench: (userId) => closeAccountWorkbench(env, userId, waitUntil),
     // After the answer: Google's revoke never holds the close up.
     disconnectDrive: (userId) => waitUntil(disconnectDrive(driveDisconnectConfig(env), userId)),
+    // What they and the teams that closed with them paid for ends, after the answer (billing-poke.ts).
+    endBilling: (userId, teams) => pokeBilling(env, waitUntil, { person: userId, teams }),
     // Their Download Your Data zip goes too (data-export/routes.ts), after the answer.
     removeExport: (userId) => waitUntil(removePersonalExport(env, userId)),
   };

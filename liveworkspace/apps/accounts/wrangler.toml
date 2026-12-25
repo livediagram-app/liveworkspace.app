@@ -108,6 +108,13 @@ service = "liveworkspace-drive"
 binding = "EXPORT"
 service = "liveworkspace-export"
 
+# The subscription service, nudged when an account, a team or an organisation goes so what it paid for is cancelled at
+# once (src/billing-poke.ts). It carries no key: the service asks this Worker before it cancels. Without it the
+# service's hourly sweep does the same.
+[[services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription"
+
 [[d1_databases]]
 binding = "AUTH_DB"
 database_name = "liveworkspace-accounts"
@@ -231,6 +238,10 @@ service = "liveworkspace-drive-staging"
 [[env.staging.services]]
 binding = "EXPORT"
 service = "liveworkspace-export-staging"
+
+[[env.staging.services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription-staging"
 
 [[env.staging.d1_databases]]
 binding = "AUTH_DB"

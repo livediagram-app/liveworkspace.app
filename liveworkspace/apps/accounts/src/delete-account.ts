@@ -37,6 +37,9 @@ export interface CloseAccountConfig {
   closeWorkbench?: (userId: string) => Promise<void>;
   // The account's Google Drive mirror: disconnected by the Drive service (drive-disconnect.ts). Never fails the close.
   disconnectDrive?: (userId: string) => void;
+  // The account's subscription, and those of the teams that closed with it: cancelled by the subscription service
+  // (billing-poke.ts). Never fails the close.
+  endBilling?: (userId: string, closedTeams: string[]) => void;
   // The account's Download Your Data zip, deleted by the export service (data-export/routes.ts). Never fails the close.
   removeExport?: (userId: string) => void;
   // Tries at the code, per account (deletion-code.ts).
@@ -76,7 +79,7 @@ export async function closeAccount(
   // recorded in the same batch, naming the teams that closed: should a later step fail, the retry finds them gone and
   // the request still names them (the cron sends it only once the user is deleted). The old livediagram guests it
   // claimed lose its id in the same batch (legacy_guest has no foreign key to the user).
-  await leaveAllTeams(db, userId, Date.now(), (closed) => [
+  const closedTeams = await leaveAllTeams(db, userId, Date.now(), (closed) => [
     pendingPurgeStatement(db, userId, closed),
     ...legacyGuestCloseStatements(db, userId),
   ]);
@@ -88,6 +91,8 @@ export async function closeAccount(
   await deleteAccountAiKey(db, userId);
   const ctx = await config.auth.$context;
   await ctx.internalAdapter.deleteUser(userId);
+  // Once the user is deleted, and not before: the service asks whether they are gone before it cancels.
+  config.endBilling?.(userId, closedTeams);
   // A failure is logged and left for the cron; it never keeps the account open.
   await purgeFromIndex(db, config.index ?? {}, userId, Date.now(), names);
   await config.closeWorkbench?.(userId);

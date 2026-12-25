@@ -520,6 +520,40 @@ export async function readOrganisationBilling(
   return (await response.json()) as OrganisationBillingRead;
 }
 
+// The most owners one standing read names (the accounts Worker's MAX_OWNER_STANDINGS).
+export const MAX_OWNER_STANDINGS = 100;
+
+/** What accounts knows of a payer: it stands, it was deleted, or accounts can't tell. */
+export type OwnerStanding = 'here' | 'gone' | 'unknown';
+
+const STANDINGS: readonly unknown[] = ['here', 'gone', 'unknown'] satisfies OwnerStanding[];
+
+// Whether each payer (`p:<account>`, `t:<team>`, `o:<organisation>`; at most MAX_OWNER_STANDINGS) still stands. One
+// the answer leaves out, or says anything else of, is absent. Throws on any answer but a well-formed one.
+export async function readOwnerStandings(
+  credentials: ClientCredentials,
+  owners: readonly string[],
+  fetcher: typeof fetch = fetch,
+): Promise<Map<string, OwnerStanding>> {
+  const response = await call(
+    credentials,
+    '/owners/gone',
+    { method: 'POST', body: { owners: [...owners] } },
+    fetcher,
+  );
+  if (!response.ok) throw new Error(`owner standings failed: ${response.status}`);
+  const answer = ((await response.json()) as { owners?: unknown } | null)?.owners;
+  if (typeof answer !== 'object' || answer === null || Array.isArray(answer))
+    throw new Error('owner standings failed: malformed answer');
+  const known = new Map(Object.entries(answer));
+  const standings = new Map<string, OwnerStanding>();
+  for (const owner of owners) {
+    const standing: unknown = known.get(owner);
+    if (STANDINGS.includes(standing)) standings.set(owner, standing as OwnerStanding);
+  }
+  return standings;
+}
+
 // A billing change for the organisation's audit log (`organisation_changed`, `billing_changed`). Throws when accounts
 // can't take it.
 export async function tellOrganisationBilling(

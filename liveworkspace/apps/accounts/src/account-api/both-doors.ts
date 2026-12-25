@@ -23,6 +23,7 @@ import {
   listMembers,
   currentInviteLink,
 } from '../teams.ts';
+import { pokeBilling } from '../billing-poke.ts';
 import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
 import { listApiTokens, mintApiToken, cleanTokenName, revokeApiToken } from '../tokens.ts';
 import { parseTimeZone } from '../send-window.ts';
@@ -120,6 +121,7 @@ export async function teamRoutes(
   env: Env,
   actor: Actor & { name: string },
   parts: string[],
+  waitUntil: WaitUntil,
 ): Promise<Response | null> {
   const { method } = request;
   const db = env.AUTH_DB;
@@ -157,19 +159,29 @@ export async function teamRoutes(
       }
       if (method === 'DELETE') {
         const result = await deleteTeam(db, actor, id);
-        if (result.ok) reportServerEvent(env, 'Team', 'Deleted', null, home);
+        if (result.ok) {
+          reportServerEvent(env, 'Team', 'Deleted', null, home);
+          pokeBilling(env, waitUntil, { teams: [id] });
+        }
         return answer(result);
       }
     } else if (sub === 'organisation' && !subId && method === 'DELETE') {
       // Remove From Organisation: the team stands on its own; an organisation left with no team closes.
-      return answer(await removeTeamFromOrganisation(db, actor, id));
+      const result = await removeTeamFromOrganisation(db, actor, id);
+      if (result.ok && result.value.deleted) pokeBilling(env, waitUntil);
+      return answer(result);
     } else if (sub === 'organisation' && !subId && method === 'POST') {
       // Change Organisation (organisations.md "Changing a team's organisation"): a new one by name, or a request to one.
       const body = await readBody(request);
       if (body.organisationId !== undefined && body.organisationId !== null) {
-        return answer(await askToAddTeam(db, actor, body.organisationId, id));
+        const asked = await askToAddTeam(db, actor, body.organisationId, id);
+        // The organisation it left closes if it was its last team.
+        if (asked.ok && asked.value.moved) pokeBilling(env, waitUntil);
+        return answer(asked);
       }
-      return answer(await moveTeamToNewOrganisation(db, actor, id, body.name), 201);
+      const moved = await moveTeamToNewOrganisation(db, actor, id, body.name);
+      if (moved.ok) pokeBilling(env, waitUntil);
+      return answer(moved, 201);
     } else if (sub === 'logo' && !subId && (method === 'PUT' || method === 'DELETE')) {
       // The team's square logo, its admins (and its organisation's) only (accounts.md "The team's logo").
       const logo = method === 'DELETE' ? null : ((await readLogoBody(request)) ?? undefined);
@@ -228,6 +240,7 @@ export async function teamRoutes(
           const result = await removeMember(db, actor, id, subId);
           if (result.ok) {
             reportServerEvent(env, 'Team', 'Removed', REMOVED_TYPES[result.value.removed], home);
+            if (result.value.teamDeleted) pokeBilling(env, waitUntil, { teams: [id] });
           }
           return answer(result);
         }
@@ -236,7 +249,12 @@ export async function teamRoutes(
   }
 
   // Organisations (organisations.md "The API").
-  if (section === 'organisations') return organisationRoutes(request, env, actor, parts);
+  if (section === 'organisations') {
+    const answered = await organisationRoutes(request, env, actor, parts);
+    // Deleting one, or moving its last team into another, closes it.
+    if (answered?.ok && method !== 'GET') pokeBilling(env, waitUntil);
+    return answered;
+  }
 
   if (
     section === 'invitations' &&

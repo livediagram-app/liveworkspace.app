@@ -136,7 +136,8 @@ removed, or deleted, by its admins, by its last member leaving, or by an account
 the same write, checked inside it so a team moving in at that moment keeps it: it leaves its admins' sidebars, its open
 requests close and its name is free again. A sweep on the accounts Worker's frequent cron closes any organisation left
 with no team for more than 10 minutes (one emptied before this rule, or by a path that missed it), so none is left
-orphaned.
+orphaned. A paid plan of its own ends straight away with it, however it closed, and never stands in the way of deleting
+it ([subscription.md](../019-subscription/subscription.md#when-the-owner-is-deleted)).
 
 ## Telling people
 
