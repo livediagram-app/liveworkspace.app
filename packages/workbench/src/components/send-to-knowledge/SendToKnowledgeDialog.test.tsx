@@ -155,6 +155,25 @@ describe('SendToKnowledgeDialog', () => {
     expect(localStorage.getItem(KNOWLEDGE_MEMORY_KEY)).toContain('"kbId":"K"');
   });
 
+  it('holds where it goes while the AI writes', async () => {
+    const c = client({
+      listItems: vi.fn().mockResolvedValue({ items: [kb('K', 'Team Wiki'), kb('L', 'Sales')] }),
+    });
+    let answer!: (a: KnowledgeSummaryAnswer) => void;
+    open(c, () => new Promise((r) => (answer = r)));
+    await pickKbAndPage();
+    const write = await screen.findByRole('button', { name: /Write With AI/ });
+    await waitFor(() => expect(write.matches(':disabled')).toBe(false));
+    const other = screen.getByRole('button', { name: /Sales/ });
+    expect(other.matches(':disabled')).toBe(false);
+    fireEvent.click(write);
+    await screen.findByText('Writing…');
+    expect(other.matches(':disabled')).toBe(true);
+    await act(async () => answer({ ok: true, markdown: 'The cart pays.' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: /Sales/ }).matches(':disabled')).toBe(false);
+  });
+
   it('makes a new page under a parent, without a summary', async () => {
     const c = client();
     const summarise = vi.fn();
