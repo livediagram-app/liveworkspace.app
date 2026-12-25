@@ -1,0 +1,26 @@
+// The pictures a tab-scoped grant's changeset or revert may place (docs/specs/009-elements/images.md "A tab-scoped
+// writer places only its own pictures"): those its tab already shows and the writer's own uploads, as a scoped save.
+import type { Tab } from '@livediagram/document';
+import { foreignImageIds, foreignImageRefusal } from '@liveworkspace/api-kit/image-refs';
+import { imageOwners } from '../db/image-grants';
+import { mediaOwner } from '../media';
+import type { DocumentEnv } from '../types';
+import { changesetLog } from './log';
+
+/** The refusal of a write leaving `next` where `stored` was, or null. A write naming no new picture asks nothing. */
+export async function scopedPictureRefusal(
+  env: DocumentEnv,
+  writer: string,
+  stored: Tab,
+  next: Tab,
+): Promise<ReturnType<typeof foreignImageRefusal> | null> {
+  const foreign = await foreignImageIds({
+    body: next,
+    stored,
+    ownersOf: (ids) => imageOwners(env, ids),
+    writer: () => mediaOwner(writer),
+  });
+  if (foreign.size === 0) return null;
+  changesetLog('info', '[changeset] foreign-picture', { tabId: stored.id, pictures: foreign.size });
+  return foreignImageRefusal();
+}

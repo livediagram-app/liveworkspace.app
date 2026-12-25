@@ -8,7 +8,7 @@
 //   - signed in, in person or through their API token (a guest is not);
 //   - a token, and whether it only reads: a read-only token reads the rules and changes none (the engine's
 //     `read_only_token`); an Editor's full token holds `write` (knowledge/agent-access.ts), nothing granted;
-//   - a reader: anyone holding a grant on the knowledgebase, for a rule's summary.
+//   - a reader: anyone holding a grant on the whole knowledgebase, for a rule's summary.
 //
 // Anyone but a signed-in Editor of the whole knowledgebase is answered 403 `automations_need_editor` by the engine.
 // Runs inside the knowledgebase's Durable Object, where the rules are.
@@ -54,7 +54,9 @@ export async function handleAutomationRoutes(ctx: DocumentRouteContext): Promise
         callerId: owner,
         // Only someone the gate lets through is named: their rules and runs carry their name.
         person: () => authorOf(ctx, owner!),
-        reader: grantOn(ctx, id) !== null,
+        // A link to one page reads no rule: a summary names the knowledgebase's pages, the ones it may not see
+        // included (docs/specs/013-workspace/automations.md "Share roles").
+        reader: access?.tabScope === null,
         // Describe a Rule on the knowledgebase's own key, its team's or the caller's (search-and-ask.md "Which key
         // answers"); never for a caller with No AI on, whichever key would answer.
         aiKey: async () => keyAnswerOf(await personAi(env, ctx, id, existing.teamId, false)),

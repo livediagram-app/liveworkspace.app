@@ -114,6 +114,21 @@ export async function foreignImageIds(args: {
   return new Set(fresh.filter((id) => (owners.get(id) ?? '') !== writer || writer === ''));
 }
 
+/** The answer to a tab-scoped changeset or revert naming a picture beyond its tab: it lands whole or not at all. */
+export function foreignImageRefusal(): {
+  status: 403;
+  body: { error: 'foreign_image'; message: string };
+} {
+  return {
+    status: 403,
+    body: {
+      error: 'foreign_image',
+      message:
+        'a link to one tab can place only a picture its tab already shows or one you uploaded, not another tab’s',
+    },
+  };
+}
+
 /**
  * A body without the images in `drop`: an image element naming one goes; a shape's photo, a cut-out's original, a
  * page's picture fill and the cover lose the field. Anything else is kept as it is.

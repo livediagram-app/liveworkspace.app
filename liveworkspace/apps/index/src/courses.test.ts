@@ -117,6 +117,41 @@ describe('the courses push', () => {
     expect((await inbox(both.auth)).courses).toHaveLength(1);
   });
 
+  it('stops asking the organisation once the item is archived, or moved to its owner’s own space', async () => {
+    const { ada, bob, item } = await teamItem();
+    organisation(['team1', 'team2']);
+    const askedAt = Date.now();
+    await push(item.id, [
+      course({
+        audience: 'organisation',
+        learners: [{ personId: 'user_b', done: 1, total: 5, startedAt: askedAt }],
+        signOffs: [
+          {
+            questionId: 'q1',
+            stepId: 's1',
+            learnerId: 'user_b',
+            learnerName: 'Bob',
+            signerId: 'user_c',
+            what: 'The laptop is set up',
+            askedAt,
+          },
+        ],
+      }),
+    ]);
+    const carl = await person('user_c', { teams: [{ id: 'team2' }] });
+    const asked = async (auth: string) => {
+      const got = await inbox(auth);
+      return [got.courses?.length ?? 0, got.signOffs?.length ?? 0];
+    };
+    expect(await asked(carl.auth)).toEqual([1, 1]);
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: null } });
+    expect(await asked(carl.auth)).toEqual([0, 0]);
+    await call(`/items/${item.id}`, { method: 'PATCH', auth: ada.auth, body: { teamId: 'team1' } });
+    expect(await asked(carl.auth)).toEqual([1, 1]);
+    await call(`/items/${item.id}/archive`, { method: 'POST', auth: ada.auth });
+    for (const auth of [ada.auth, bob.auth, carl.auth]) expect(await asked(auth)).toEqual([0, 0]);
+  });
+
   it('keeps the organisation it knew while accounts cannot say', async () => {
     const { item } = await teamItem();
     organisation(['team1', 'team2']);
