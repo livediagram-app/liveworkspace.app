@@ -26,6 +26,19 @@ describe('settleTabFields', () => {
     expect('patternColor' in out).toBe(false);
   });
 
+  it.each([['2"/><script>1</script>'], [Number.NaN], [null], [{}]])(
+    'drops a pattern scale that is not a number (%j)',
+    (backgroundPatternScale) => {
+      const out = settleTabFields({ ...base, backgroundPatternScale });
+      expect('backgroundPatternScale' in out).toBe(false);
+    },
+  );
+
+  it('keeps a pattern scale that is a number', () => {
+    const tab = { ...base, backgroundPatternScale: 1.5 };
+    expect(settleTabFields(tab)).toBe(tab);
+  });
+
   it.each([['x'], [0.5], [{}], [null], [[]], [[null, 1, 'a']]])(
     'drops a layers value that keeps no layer (%j)',
     (layers) => {

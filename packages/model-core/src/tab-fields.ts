@@ -13,6 +13,7 @@ type SettledFields = {
   layers?: unknown;
   backgroundColor?: unknown;
   patternColor?: unknown;
+  backgroundPatternScale?: unknown;
 };
 
 // A layer as the renderers read it: a non-empty string id, seen once; a string name; the optional
@@ -41,7 +42,7 @@ function layerIsSettled(v: unknown, settled: Layer): boolean {
 }
 
 /** The tab with its raw-read fields settled: `layers` an array of readable layers (absent when
- *  none is), the background and pattern colours strings or absent. The same object when nothing
+ *  none is), the background and pattern colours strings or absent, the pattern's scale a number or absent. The same object when nothing
  *  needed doing, so the common read allocates nothing. */
 export function settleTabFields<T extends object>(tab: T): T {
   const t = tab as T & SettledFields;
@@ -50,6 +51,9 @@ export function settleTabFields<T extends object>(tab: T): T {
   if (t.backgroundColor !== undefined && typeof t.backgroundColor !== 'string')
     drop.push('backgroundColor');
   if (t.patternColor !== undefined && typeof t.patternColor !== 'string') drop.push('patternColor');
+  // The pattern's scale is written into the drawn pattern as a number, so text in it would be markup in an exported SVG.
+  if (t.backgroundPatternScale !== undefined && !Number.isFinite(t.backgroundPatternScale))
+    drop.push('backgroundPatternScale');
   if (t.layers !== undefined) {
     if (!Array.isArray(t.layers)) drop.push('layers');
     else {
