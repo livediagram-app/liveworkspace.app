@@ -5,7 +5,7 @@
 // not re-exported from the package index.
 
 import { clamp } from '@liveworkspace/model-core/geometry-primitives';
-import type { Anchor, ArrowElement, BoxedElement, ElementId } from './element';
+import type { Anchor, ArrowElement, BoxedElement, Element, ElementId } from './element';
 
 export const LAYER_GAP = 90; // gap between consecutive ranks (main axis)
 export const SIBLING_GAP = 56; // gap between peers within a rank (cross axis)
@@ -183,4 +183,28 @@ export function reanchorArrow<A extends ArrowElement>(
     to: { kind: 'pinned', elementId: a.to.elementId, anchor: toA },
     arrowStyle: 'straight',
   };
+}
+
+const fieldOf = (end: ArrowElement['from']): number | undefined =>
+  end.kind === 'pinned' ? end.field : undefined;
+
+// A layout picks each end's side afresh; an end joined to an entity's field stays joined to it
+// (docs/specs/009-elements/entity.md "Field to field"). Nothing to do, and nothing built, when no end has one.
+export function keepingFieldEnds(before: readonly Element[], after: Element[]): Element[] {
+  const fields = new Map<ElementId, { from?: number; to?: number }>();
+  for (const el of before) {
+    if (el.type !== 'arrow') continue;
+    const [from, to] = [fieldOf(el.from), fieldOf(el.to)];
+    if (from !== undefined || to !== undefined) fields.set(el.id, { from, to });
+  }
+  if (fields.size === 0) return after;
+  const joined = (end: ArrowElement['from'], field: number | undefined) =>
+    end.kind === 'pinned' && field !== undefined && end.field === undefined
+      ? { ...end, field }
+      : end;
+  return after.map((el) => {
+    const had = el.type === 'arrow' ? fields.get(el.id) : undefined;
+    if (!had || el.type !== 'arrow') return el;
+    return { ...el, from: joined(el.from, had.from), to: joined(el.to, had.to) };
+  });
 }
