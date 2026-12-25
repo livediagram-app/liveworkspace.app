@@ -89,6 +89,10 @@ function noteShared(all: SettingsBlob): void {
 export function createSettingsStore(request: SettingsRequest): SettingsStore {
   const scopes = new Map<SettingsAppId, AppScopes>();
   const reads = new Map<SettingsAppId, Promise<SettingsApiResult<AppScopes>>>();
+  // The `all` scope as it last changed here, and how many times it has: a read asked before a change never brings the
+  // old values back.
+  let shared: SettingsBlob = {};
+  let changes = 0;
   return {
     request,
     loadApp(app) {
@@ -96,8 +100,13 @@ export function createSettingsStore(request: SettingsRequest): SettingsStore {
       if (known) return Promise.resolve({ ok: true, data: known });
       let read = reads.get(app);
       if (!read) {
-        read = request<AppScopes>(`/settings/${app}`).then((result) => {
+        const asked = changes;
+        read = request<AppScopes>(`/settings/${app}`).then((answer) => {
           reads.delete(app);
+          const result =
+            answer.ok && changes !== asked
+              ? { ...answer, data: { ...answer.data, all: shared } }
+              : answer;
           if (result.ok) {
             scopes.set(app, { all: result.data.all, app: result.data.app });
             noteShared(result.data.all);
@@ -113,6 +122,8 @@ export function createSettingsStore(request: SettingsRequest): SettingsStore {
       noteShared(value.all);
     },
     rememberShared(all) {
+      shared = all;
+      changes += 1;
       for (const [app, value] of scopes) scopes.set(app, { ...value, all });
       noteShared(all);
     },
