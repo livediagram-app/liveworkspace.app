@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Element, ShapeElement } from '@liveplanner/project';
+import { createSticky, type Element, type ShapeElement } from '@liveplanner/project';
 import { remintElements, remintTabElements } from './useTabImport';
 
 const remintElementIds = (elements: Element[]) => remintElements(elements).elements;
@@ -108,4 +108,12 @@ describe('remintTabElements on a Dashboard', () => {
     expect(out.dashboard.rows[0]!.slots.map((s) => s.id)).not.toContain('a');
     expect(out.dashboard.rows[0]!.slots.map((s) => s.id)).not.toContain('b');
   });
+});
+
+// docs/specs/013-workspace/share-roles.md: a copy is nobody's addition.
+it("leaves the adder with the original, so a duplicated tab's notes are not a Participant's to delete", () => {
+  const note = { ...createSticky(0, 0), addedBy: 'participant-key' } as Element;
+  const [copy] = remintElements([note]).elements;
+  expect(copy).not.toMatchObject({ addedBy: 'participant-key' });
+  expect(JSON.stringify(copy)).not.toContain('addedBy');
 });

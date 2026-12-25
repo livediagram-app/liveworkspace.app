@@ -1808,8 +1808,9 @@ the place that already holds it:
   item](#opening-from-an-open-item)). No hop through liveworkspace.app.
 - **Every other door** (the account menu's Explorer, the panel's Home and Explorer links, the Inbox links, any link
   to `/explorer…` but Offline's) carries the list in the address's fragment, `#lw-offline=<payload>`, added as the
-  link is followed (a click or a middle click, so a new tab carries it too) and as an editor leaves for the Explorer
-  by itself. A fragment never leaves the browser: no server, the app's router and liveworkspace.app's included, sees
+  link is followed (a click or a middle click, so a new tab carries it too; the link is then put back as it was drawn)
+  and as an editor leaves for the Explorer by itself (a "not found" or archived card's Explorer button, the open item
+  deleted or archived, a revoked link, a folder or team picked in Search, New Connected Tab's). A fragment never leaves the browser: no server, the app's router and liveworkspace.app's included, sees
   it, so Offline stays what it says, nothing uploaded. The payload is base64url JSON
   `{ v: 1, app, at, n, items: [[id, title, createdAt, updatedAt, lastOpenedAt, folderId]] }`: the live items only
   (out of the Trash and Archived), newest change first, at most 100 (`n` is how many there are), titles cut to 200

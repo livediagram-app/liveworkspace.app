@@ -196,11 +196,12 @@ export const MAP_LAND_GROUND_MIX = 0.16;
  *  fill of its own (`ground`, as for mapPaperColour), a soft tint of that paper toward its contrast side, so a dark or
  *  coloured page's map reads as a shade of the page; else the surface's soft default. */
 export function mapLandColour(
-  fill: string | undefined,
+  fill: string | null | undefined,
   surface: 'light' | 'dark' = 'light',
   ground?: readonly string[],
 ): string {
-  if (fill !== undefined) return fill;
+  // An agent clears a fill with null, which is no fill too.
+  if (fill) return fill;
   const paper = ground && ground.length > 0 ? mapPaperColour(surface, ground) : null;
   if (paper && hexToRgb(paper))
     return isLightColor(paper)

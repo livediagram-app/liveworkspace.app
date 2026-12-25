@@ -127,6 +127,7 @@ describe('map validators', () => {
 describe('map colours and the provided geometry', () => {
   it('defaults the land and paper per surface', () => {
     expect(mapLandColour(undefined)).toBe('#dbe3ec');
+    expect(mapLandColour(null)).toBe('#dbe3ec');
     expect(mapLandColour(undefined, 'dark')).toBe('#334155');
     expect(mapLandColour('#abcdef', 'dark')).toBe('#abcdef');
     expect(mapPaperColour()).toBe('#ffffff');

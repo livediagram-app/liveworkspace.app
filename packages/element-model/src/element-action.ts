@@ -3,6 +3,8 @@
 // thread is. At most one action per element. One copy for every product; each product binds it at its own
 // element-action.ts, re-exported from its index.
 
+import { isRecord } from '@liveworkspace/model-core/is-record';
+
 // The assignee/assigner identity is denormalised for rendering only (who to
 // show), never for permissions: anyone with edit access can complete, edit,
 // or delete an action. No email address is ever stored here: the files
@@ -82,12 +84,17 @@ export const ACTION_CARD_MAX = 50;
 // Every action an element carries, as a list: an Action panel's `actions`,
 // or an ordinary element's single `action` as a one-item list. A card saved
 // before the list existed still holds a lone `action`, read the same way.
-// The ONE way anything reads actions, so nothing branches on the kind.
+// The ONE way anything reads actions, so nothing branches on the kind. One no reader could show (an API write
+// with no name or nobody on it) reads as not there: it threw in the canvas and every export.
 export function elementActions(el: object): ElementAction[] {
   const e = el as { action?: ElementAction; actions?: ElementAction[] };
-  if (Array.isArray(e.actions)) return e.actions;
-  return e.action ? [e.action] : [];
+  if (Array.isArray(e.actions))
+    return e.actions.every(isReadableAction) ? e.actions : e.actions.filter(isReadableAction);
+  return e.action && isReadableAction(e.action) ? [e.action] : [];
 }
+
+const isReadableAction = (a: unknown): boolean =>
+  isRecord(a) && typeof a.name === 'string' && isRecord(a.assignee);
 
 // Every Action panel list trimmed to ACTION_CARD_MAX. The editor never
 // exceeds it; the api applies this on every tab write so a hand-crafted

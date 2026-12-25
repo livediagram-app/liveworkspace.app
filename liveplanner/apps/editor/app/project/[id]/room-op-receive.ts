@@ -1,3 +1,4 @@
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import type { RoomHandlers } from '@/lib/api-client';
@@ -173,7 +174,7 @@ export function receiveRoomOp(
     if (effect === 'leave') {
       // The Explorer says why we arrived (lib/access-notice.ts), rather than landing without a word.
       // The note rides in the address: the Explorer is another site's page, served here.
-      window.location.assign(explorerHref('', '?ended=revoked'));
+      window.location.assign(carryToExplorer(explorerHref('', '?ended=revoked')));
     } else if (effect === 'reload') window.location.reload();
   } else if (op.kind === 'tab-saved') {
     // A peer's save landed (docs/specs/006-project/delta-saves.md "A peer's save moves the base copy"): its element

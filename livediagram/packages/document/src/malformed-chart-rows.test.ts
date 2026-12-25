@@ -60,6 +60,14 @@ describe('settleChartRows', () => {
     ]);
   });
 
+  it("reads a series' values as numbers, so its line draws", () => {
+    const values = ['12', 5, null, 'x', Number.NaN];
+    const [out] = settleChartRows([
+      chart('line-chart', { lineCategories: ['a'], lineSeries: [{ name: 'S', values }] }),
+    ]);
+    expect((out as ShapeElement).lineSeries).toEqual([{ name: 'S', values: [12, 5, 0, 0, 0] }]);
+  });
+
   it('leaves a field that is not a list for validation to refuse', () => {
     const el = chart('pie-chart', { pieSlices: 'x' });
     expect(settleChartRows([el])[0]).toBe(el);

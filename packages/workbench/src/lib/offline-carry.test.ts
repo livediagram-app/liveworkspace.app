@@ -69,6 +69,20 @@ describe('startOfflineCarry', () => {
     expect(home.getAttribute('href')).toMatch(/\/explorer#lw-offline=/);
   });
 
+  it('puts the link back once followed, so the next follow reads the list as it is then', async () => {
+    stop = startOfflineCarry('livediagram');
+    const door = link('/explorer?item=m1');
+    writeThisBrowser('livediagram', [MAP]);
+    follow(door, { type: 'auxclick', button: 1 });
+    expect(door.getAttribute('href')).toBe(`${window.location.origin}/explorer/offline?item=m1`);
+    await new Promise((done) => setTimeout(done, 0));
+    expect(door.getAttribute('href')).toBe('/explorer?item=m1');
+    // Synced since: no longer Offline.
+    writeThisBrowser('livediagram', []);
+    follow(door);
+    expect(door.getAttribute('href')).toMatch(/\/explorer\?item=m1#lw-offline=/);
+  });
+
   it('rewrites a middle click (a new tab) too, but not a right click, a download or another page', () => {
     writeThisBrowser('livediagram', [MAP]);
     stop = startOfflineCarry('livediagram');

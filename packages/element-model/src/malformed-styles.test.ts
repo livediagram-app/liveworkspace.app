@@ -49,6 +49,24 @@ describe('dropMalformedStyles', () => {
     expect(good!.fontWeight).toBe(700);
   });
 
+  // Read raw by the renderers too: a mistyped one drew at NaN, or threw and left the tab with no picture.
+  it.each([
+    ['alt', 5, 'A cat'],
+    ['pickerResult', { name: 'Ana' }, 'Ana'],
+    ['progress', '50%', 50],
+    ['headerSize', 'wide', 120],
+    ['colWidths', ['wide', 100], [null, 100]],
+    ['rowHeights', 40, [40, null]],
+    ['labelOffset', 0.5, { t: 0.5, offset: 12 }],
+  ])('drops a mistyped %s and keeps a good one', (field, bad, good) => {
+    const [out, kept] = dropMalformedStyles([
+      shape({ [field]: bad }),
+      shape({ [field]: good }),
+    ]) as unknown as Record<string, unknown>[];
+    expect(out).not.toHaveProperty(field);
+    expect(kept![field]).toEqual(good);
+  });
+
   it('drops a shadow missing a number', () => {
     const [out] = dropMalformedStyles([
       shape({ shadow: { offsetX: 1, offsetY: 2, blur: 'soft', opacity: 1 } }),

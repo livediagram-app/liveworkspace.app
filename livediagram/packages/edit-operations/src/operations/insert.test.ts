@@ -27,6 +27,21 @@ describe('insert', () => {
     expect(createdIds).toEqual(['verify', 'arrow']);
   });
 
+  it('keeps the fields the outer ends join', () => {
+    const joined = flowWith((el) =>
+      el.id === 'a3'
+        ? ({
+            ...el,
+            from: { kind: 'pinned', elementId: 'n3', anchor: 'e', field: 2 },
+            to: { kind: 'pinned', elementId: 'n4', anchor: 'w', field: 1 },
+          } as Element)
+        : el,
+    );
+    const { tab } = applied(run('insert square id=mid between n3 n4', joined));
+    expect(elementOf(tab, 'a3')).toMatchObject({ from: { elementId: 'n3', field: 2 } });
+    expect(elementOf(tab, 'arrow')).toMatchObject({ to: { elementId: 'n4', field: 1 } });
+  });
+
   it('copies the style of the arrow it splits, never its label or route', () => {
     const styled = flowWith((el) =>
       el.id === 'a6'

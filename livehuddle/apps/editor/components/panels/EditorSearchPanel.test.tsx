@@ -51,7 +51,7 @@ describe('EditorSearchPanel', () => {
     const onSelectFolder = panelProps.current?.onSelectFolder as ((id: string) => void) | undefined;
     expect(onSelectFolder).toBeTypeOf('function');
     onSelectFolder!('f 1');
-    expect(assign).toHaveBeenCalledWith('https://example.test/explorer/folder?id=f%201');
+    expect(assign).toHaveBeenCalledWith('/explorer/folder?id=f%201');
   });
 
   // Work Tracker #63: a result from every app opens in its own app; one of this app's opens here.
