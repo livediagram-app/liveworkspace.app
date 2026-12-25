@@ -239,7 +239,8 @@ Only while you sit at the table, and only for your own paddle:
   it never walks, selects or stands you up.
 - **Touch**: drag anywhere on the table; the paddle follows your finger's height. A press on the piece you sit on
   keeps you in it ([Chair](chair.md)), so playing never stands you up.
-- **Keyboard**: **W** and **S**, or **Arrow Up** and **Arrow Down**, move the paddle while a game runs at your table.
+- **Keyboard**: **W** and **S**, or **Arrow Up** and **Arrow Down**, move the paddle while a game runs at your table,
+  and it stops when the key is let go, whatever else is held; pressing Command lets go of it too.
   They are the paddle's then, an exception to the Chair rule that any arrow key stands you up and to `W` waving:
   **Arrow Left**, **Arrow Right**, a click elsewhere or any other walk still stands you up, ending your side.
 - **At a table turned onto its side** (facing left or right), whose ends are its top and bottom, the paddles move
