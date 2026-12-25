@@ -11,7 +11,7 @@ import {
 } from './ExplorerPanel';
 import { panelLayoutKey } from './usePanelLayout';
 import type { ThisBrowserHost } from '../explorer/ThisBrowser';
-import type { ThisBrowserItem } from '../this-browser';
+import { writeThisBrowser, type ThisBrowserItem } from '../this-browser';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
 
 const itemHref: ExplorerPanelProps['itemHref'] = (item) => `/project/${item.id}`;
@@ -289,6 +289,8 @@ describe("the panel's Offline", () => {
 
   it('hands the open one to the host once archived from its Current card, saying nothing here', async () => {
     const onArchivedCurrent = vi.fn();
+    // The host's list is this browser's own (useThisBrowserList), so what it lists is stored.
+    writeThisBrowser('liveplanner', host().items);
     renderPanel(createFakeIndex({ items: [] }), {
       thisBrowser: host(),
       current: null,
