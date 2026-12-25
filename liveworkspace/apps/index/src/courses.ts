@@ -322,8 +322,12 @@ export type CourseRow = {
   asked_at: number;
 };
 
+// A course asked of The Organisation reaches past the item's own team only while the item is in one: archived or moved
+// to someone's own space, it is asked of nobody who cannot open the item, though its rows wait for the next push.
+const ORGANISATION_ASKED = "(c.audience = 'organisation' AND i.team_id IS NOT NULL)";
+
 /** The reader's open courses, newest `askedAt` first: those whose audience holds their id or one of their teams,
- *  that they have not passed, on an item not in the Trash that they reach (`reachable`, the whole-item reach over
+ *  that they have not passed, on an item in neither the Trash nor Archived that they reach (`reachable`, the whole-item reach over
  *  `i`, and `reachArgs` its arguments), or for `organisation` on any item of their organisation (the course lets
  *  them read its pages). One walk of item_course_audience_asked. */
 export function coursesQuery(
@@ -345,8 +349,8 @@ export function coursesQuery(
       JOIN items i ON i.id = c.item_id
       LEFT JOIN item_course_learners l
         ON l.item_id = c.item_id AND l.course_id = c.course_id AND l.person_id = ?
-      WHERE i.trashed_at IS NULL AND l.passed_at IS NULL ${app ? 'AND c.app = ?' : ''}
-        AND (c.audience = 'organisation' OR ${reachable})
+      WHERE i.trashed_at IS NULL AND i.archived_at IS NULL AND l.passed_at IS NULL ${app ? 'AND c.app = ?' : ''}
+        AND (${ORGANISATION_ASKED} OR ${reachable})
       ORDER BY c.asked_at DESC, c.item_id, c.course_id LIMIT ?`,
     args: [
       JSON.stringify([personId, ...teams.map(teamScope)]),
@@ -403,7 +407,7 @@ export type SignOffRow = {
   asked_at: number;
 };
 
-/** The Sign-offs waiting on the reader as their signer, newest ask first: on an item not in the Trash that they reach
+/** The Sign-offs waiting on the reader as their signer, newest ask first: on an item in neither the Trash nor Archived that they reach
  *  (`reachable` over `i`, bound with `reachArgs`), or on any item for an `organisation` course (as `coursesQuery`).
  *  One walk of item_course_sign_offs_signer. */
 export function signOffsQuery(
@@ -419,8 +423,8 @@ export function signOffsQuery(
       FROM item_course_sign_offs s
       JOIN item_courses c ON c.item_id = s.item_id AND c.course_id = s.course_id
       JOIN items i ON i.id = s.item_id
-      WHERE s.signer_id = ? AND i.trashed_at IS NULL ${app ? 'AND c.app = ?' : ''}
-        AND (c.audience = 'organisation' OR ${reachable})
+      WHERE s.signer_id = ? AND i.trashed_at IS NULL AND i.archived_at IS NULL ${app ? 'AND c.app = ?' : ''}
+        AND (${ORGANISATION_ASKED} OR ${reachable})
       ORDER BY s.asked_at DESC, s.item_id, s.course_id, s.question_id, s.learner_id LIMIT ?`,
     args: [personId, ...(app ? [app] : []), ...reachArgs, limit],
   };

@@ -1586,7 +1586,7 @@ courseId, title, steps, done, dueAt?, askedBy?, askedAt}` (`done` my own pages d
   ([inbox-notices.md](inbox-notices.md)): **Bo asked you to complete a course**, its title.
 - **Sign-offs** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md), Work
   Tracker 1880): `signOffs` answers each Sign-off waiting on me (`signOffs` of the courses push, `signerId` mine), on
-  items I reach or, for an `organisation` course, on any item of my organisation, not in the Trash, newest `askedAt`
+  items I reach or, for an `organisation` course, on any item in a team of my organisation, in neither the Trash nor Archived, newest `askedAt`
   first, at most the read's limit, each `{id, app, itemId, itemTitle, itemTeamId, courseId, courseTitle, stepId,
 questionId, learnerId, learnerName, what, askedAt}`. One indexed query, from `item_course_sign_offs (signer_id,
 asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm) and the item; and **why** as a
