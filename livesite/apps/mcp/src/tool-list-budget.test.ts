@@ -10,7 +10,8 @@
 // site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_design and delete_design their tabId,
 // 90,468 after. Raised to 91,200 for change_site's item changes (add_item, duplicate_item, remove_item and move_item:
 // a section's plans, questions and the rest as lists; docs/specs/030-site/section-library.md "Items"), 91,119 after
-// saying their fields in one short clause.
+// saying their fields in one short clause. Raised to 91,400 when the shared folder fields (folder.create's --in,
+// move's folder) said a folder may be named by its path too (91,299).
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -21,7 +22,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 91_200;
+export const TOOL_LIST_BUDGET_BYTES = 91_400;
 const SCHEMA_RESOURCE = 'livesite://schema/elements';
 
 type Listed = {
