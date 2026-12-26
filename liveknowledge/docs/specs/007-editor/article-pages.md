@@ -173,7 +173,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   `-`, `*` or `+` bullet; `1.` or `1)` numbered; `[]`, `[ ]` or `[x]` to-do; `>` quote. Typed as
   a block's whole text: three backticks a code block; `---`, `***` or `___` a divider, as the third
   character lands. Inline: `**bold**`, `*italic*` or `_italic_`, `~~struck~~`, `` `code` `` as the
-  closing mark is typed. Backspace right after a conversion puts the characters back.
+  closing mark is typed, a word corrected in the same input kept as corrected; inside inline code a mark is a
+  character. Backspace right after a conversion puts the characters back.
 - **Keyboard**: ⌘B, ⌘I, ⌘U, ⌘⇧X (strikethrough), ⌘E (inline code), ⌘K (link), ⌘⌥0 (body),
   ⌘⌥1 to ⌘⌥3 (headings), ⌘⌥F (footnote), ⌘⇧7 (numbered), ⌘⇧8 (bullets), ⌘⇧9 (to-do), ⌘⇧L / E / R / J (align left,
   centre, right, justify), ⌘\ (clear formatting), ⌘Enter (tick or untick the to-do at the
