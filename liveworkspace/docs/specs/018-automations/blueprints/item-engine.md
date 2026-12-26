@@ -245,7 +245,8 @@ no address, connection name or AI ask.
 `collabEvents(before, after, { tab, at })` over two `CollabSummary`s (`threads`: `elementId`, `resolved`,
 `commentCount`, `latestText`, `latestAuthorId`, `latestAuthorName`, `latestAuthorColor?`; `actions`: `elementId`,
 `actionId`, `name`, `status`, `assigneeId`, `assigneeName?`): `comment_added` (the text's opening 500 characters and
-its author), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
+its author; its id holds the thread's count and a hash of both, so one written after another was deleted is heard and
+one an undo brings back is not heard twice), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
 event.
 
 ### AI (ai.ts)
