@@ -878,8 +878,9 @@ so none can hang a page the way the token answer did:
   requests do. Each gives up after
   10 s (`ACCOUNT_CALL_TIMEOUT_MS`), and the caller treats it as accounts being out of reach, as it already treats a
   network error. The two writes that would make something twice if repeated (minting an API token, making a team)
-  wait 20 s (`ACCOUNT_WRITE_TIMEOUT_MS`), and their timeout says the outcome is unknown rather than failed
-  (`AccountCallTimeout`, `unconfirmed`): New Team answers **504** `{ "error": "team_create_unconfirmed" }`, never
+  wait 20 s (`ACCOUNT_WRITE_TIMEOUT_MS`) and are sent once: a binding that throws is not followed by the public
+  route, since it may have done the write. Their timeout, or that throw, says the outcome is unknown rather
+  than failed (`AccountCallTimeout`, `unconfirmed`): New Team answers **504** `{ "error": "team_create_unconfirmed" }`, never
   the 503 that reads as safe to repeat.
   The Explorer's New Team (its dialog, and the Move dialog's tile) says so in words when that, or the router's own
   **504** for the same request, comes back: "The team may have been made. Refresh to check.", with **Refresh**,
