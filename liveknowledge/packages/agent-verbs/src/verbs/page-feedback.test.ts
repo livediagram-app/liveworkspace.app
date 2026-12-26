@@ -169,6 +169,20 @@ describe('discuss', () => {
     expect(reopened.applied).toEqual(['~ reopened thread th-12345']);
   });
 
+  it('refuses two changes in one call, or words a change would drop', async () => {
+    const { ctx, api } = setup({ [path]: { thread: THREAD } });
+    for (const asked of [
+      { resolve: 'th-1', text: ['Fixed,', 'thanks'] },
+      { thread: 'th-1', delete: 'c-1', text: ['New'] },
+      { resolve: 'th-1', reopen: 'th-2' },
+      { thread: 'th-1', edit: 'c-1', delete: 'c-2', text: ['New'] },
+    ])
+      await expect(
+        run(discuss, ctx, { doc: DOC_A, page: 'Deploys', ...asked }),
+      ).rejects.toMatchObject({ code: 'usage' });
+    expect(api.calls).toEqual([]);
+  });
+
   it('refuses nothing to say, and passes a refusal on', async () => {
     const { ctx, api } = setup({
       [path]: () => Response.json({ error: 'forbidden', message: 'No.' }, { status: 403 }),

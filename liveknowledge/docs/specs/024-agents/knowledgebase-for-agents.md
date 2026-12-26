@@ -86,7 +86,7 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
   connection that reads the knowledgebase may call it.
 - **`change_labels`** takes `changes`, in order, each `{ make: name, colour? }`, `{ rename: name, to }`,
   `{ recolour: name, colour }` or `{ delete: name }`, and answers the labels as they then are. A label is named by
-  its name, ignoring case. A person's rules hold: a name is 1 to 40 characters with no comma, unique ignoring case,
+  its name, ignoring case and how many spaces stand between its words. A person's rules hold: a name is 1 to 40 characters with no comma, unique ignoring case,
   and a knowledgebase holds at most 100 labels. A colour is a standard colour's name (blue, green, orange, violet,
   teal, pink, red, yellow, grey and the rest) or `#rrggbb`; a new label with none takes the next unused colour, as
   the editor's picker does. A change it cannot make is refused in words, naming the label, and stops the changes
@@ -112,7 +112,7 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
 - **In History**: a label change by an agent is an edit of the knowledgebase by the agent for its person ("Claude for
   Priya Shah"), as every token write is ([History](../013-workspace/history.md)).
 - **CLI**: `labels <knowledgebase>` lists them, with `--make`, `--rename --to`, `--recolour --colour` and `--delete`
-  for one change; `label <knowledgebase> <page> --add --remove`; `new --labels`.
+  for one change (a `--to` or `--colour` that goes with none is refused); `label <knowledgebase> <page> --add --remove`; `new --labels`.
 
 ## Removing a passage with suggest_edit
 
