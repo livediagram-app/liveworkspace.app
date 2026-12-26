@@ -301,6 +301,10 @@ with no rule on pays one probe of an empty table per tab write and nothing else.
 - any of the three stamps `automation_edits` and pushes back each matching `automation_quiet` rule's row in
   `automation_settles` (`due_at = now + quiet_ms`).
 
+Edits are stamped only while a rule that is on hears them, so a rule write that leaves none hearing empties
+`automation_edits`: Not Edited For then reads the outline's `editedAt` (the item's last save) until an edit is stamped
+again, never a stamp older than edits nobody heard. Archiving an item leaves the stamps as they are.
+
 `automation_writer` is how a write says who makes it. `markItemWriter(sql, { who?, own?, silent? })` opens a window
 (60 seconds at most, so a crash never leaves it open); the triggers merge `who` (`by`, `role`, `rule`, `chain`) into
 the events they queue, count nothing as an edit while `own` is set (a rule's own writes), and do nothing at all
