@@ -58,6 +58,9 @@ With the Path tool in hand:
   incoming one mirrors it.
 - **Alt (Option) while dragging** breaks the mirror: only the outgoing handle follows, the node
   becomes a corner with independent handles.
+- **A finger's press acts as it lifts, or once it has moved 8 px and is a drag**, from where it landed: a second finger
+  landing first makes the two a pinch, which places nothing, and one landing while a node is still being dragged out
+  takes that node back. A mouse or a pen acts at once.
 - **Shift** constrains the new segment's direction, and a dragged handle's angle, to 45° steps
   from the previous node.
 - **Space held while dragging** moves the node being placed instead of its handle; releasing
@@ -146,7 +149,8 @@ corner and handle can be adjusted, by mouse, pen, finger and keyboard.
   handle; a **pen with a plus** over a segment (a click adds a node there, a drag bends it). While
   drawing, the Path tool's pen cursor, with a **closing ring** over the first node and a **continue
   ring** over an open path's end.
-- **Touch:** drag a node or handle with a finger or pen as with a mouse; double-tap a node toggles
+- **Touch:** a second finger landing before the first has moved makes the two a pinch: no node is added or toggled and
+  edit mode stays. Drag a node or handle with a finger or pen as with a mouse; double-tap a node toggles
   corner and smooth; every hit target is at least 24 x 24 px on screen, and a finger's target is
   the nearest node or handle within 16 screen px.
 - **Snapping:** a node dragged within 8 screen px of another node of the same path, or of its own

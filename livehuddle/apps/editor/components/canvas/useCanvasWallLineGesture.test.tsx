@@ -153,3 +153,44 @@ describe('the Wall tool on a touch screen', () => {
     expect(result.current.wallLineVertices).toHaveLength(1);
   });
 });
+
+describe('a finger with the Wall tool', () => {
+  const touch = (result: ReturnType<typeof setup>['result'], type: string, id: number, y: number) =>
+    act(() => {
+      const init = {
+        pointerType: 'touch',
+        pointerId: id,
+        isPrimary: id === 1,
+        clientX: 200,
+        clientY: y,
+      };
+      window.dispatchEvent(new PointerEvent(type, init));
+      if (type === 'pointerdown') result.current.beginWallLinePoint(init as React.PointerEvent);
+    });
+
+  it('starts a wall as it lifts, and a pinch starts none, nor leaves one it began', () => {
+    const { result } = setup();
+    touch(result, 'pointerdown', 1, 295);
+    touch(result, 'pointerdown', 2, 100);
+    touch(result, 'pointerup', 2, 100);
+    touch(result, 'pointerup', 1, 295);
+    expect(result.current.wallLineVertices).toHaveLength(0);
+    touch(result, 'pointerdown', 1, 295);
+    touch(result, 'pointermove', 1, 280);
+    expect(result.current.wallLineVertices).toHaveLength(1);
+    touch(result, 'pointerdown', 2, 100);
+    expect(result.current.wallLineVertices).toHaveLength(0);
+    touch(result, 'pointerup', 1, 200);
+    touch(result, 'pointerdown', 1, 295);
+    touch(result, 'pointerup', 1, 295);
+    expect(result.current.wallLineVertices).toHaveLength(1);
+  });
+
+  it('draws a wall by a press, a drag and a release', () => {
+    const { result, onCommitWallLine } = setup();
+    touch(result, 'pointerdown', 1, 295);
+    touch(result, 'pointermove', 1, 250);
+    touch(result, 'pointerup', 1, 150);
+    expect(onCommitWallLine).toHaveBeenCalledTimes(1);
+  });
+});

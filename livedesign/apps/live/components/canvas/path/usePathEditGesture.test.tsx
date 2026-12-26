@@ -441,3 +441,32 @@ describe('usePathEditGesture', () => {
     expect(s.hook.result.current.selected.size).toBe(0);
   });
 });
+
+describe('a pinch that begins on a path in edit mode', () => {
+  it.each([
+    ['its line', 200, 100],
+    ['the empty canvas', 900, 900],
+    ['a node, held still', 300, 300],
+  ])('on %s adds no node, leaves no edit mode and opens no toolbar', (_where, x, y) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const s = setup(open());
+    const down = (isPrimary: boolean, at: number) =>
+      act(() => {
+        s.hook.result.current.beginEditPress({
+          button: 0,
+          pointerType: 'touch',
+          isPrimary,
+          clientX: at,
+          clientY: y,
+        } as ReactPointerEvent);
+      });
+    down(true, x);
+    down(false, x + 100);
+    act(() => void vi.advanceTimersByTime(600));
+    s.up(x, y);
+    expect(s.commits).toHaveLength(0);
+    expect(s.onLeave).not.toHaveBeenCalled();
+    expect(s.hook.result.current.toolbarAt).toBeNull();
+    vi.useRealTimers();
+  });
+});

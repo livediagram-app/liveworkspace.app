@@ -526,3 +526,56 @@ describe('the Path tool with a second finger down', () => {
     expect(JSON.stringify(h.hook.result.current)).toBe(held);
   });
 });
+
+describe('a finger with the Path tool', () => {
+  const setupTouch = () => {
+    const s = setup();
+    const touch = (type: string, id: number, x: number) =>
+      act(() => {
+        const init = {
+          button: 0,
+          pointerType: 'touch',
+          pointerId: id,
+          isPrimary: id === 1,
+          clientX: x,
+          clientY: 100,
+        };
+        window.dispatchEvent(new PointerEvent(type, init));
+        if (type === 'pointerdown') s.hook.result.current.beginPathPress(init as ReactPointerEvent);
+      });
+    const nodes = () => s.hook.result.current.draft?.anchors ?? [];
+    return { ...s, touch, nodes };
+  };
+
+  it('places a corner as it lifts, and a pinch places nothing', () => {
+    const { touch, nodes } = setupTouch();
+    touch('pointerdown', 1, 100);
+    expect(nodes()).toHaveLength(0);
+    touch('pointerup', 1, 100);
+    expect(nodes()).toHaveLength(1);
+    clock += 1_000;
+    // Lifted for good: a move after it shapes nothing.
+    const placed = JSON.stringify(nodes());
+    touch('pointermove', 1, 180);
+    expect(JSON.stringify(nodes())).toBe(placed);
+    touch('pointerdown', 1, 200);
+    touch('pointerdown', 2, 300);
+    touch('pointerup', 2, 320);
+    touch('pointerup', 1, 180);
+    expect(nodes()).toHaveLength(1);
+  });
+
+  it('drags out a smooth node, which a second finger landing takes back', () => {
+    const { touch, nodes } = setupTouch();
+    touch('pointerdown', 1, 100);
+    touch('pointermove', 1, 120);
+    touch('pointermove', 1, 160);
+    expect(nodes()).toHaveLength(1);
+    expect(nodes()[0]!.handleOut).toBeDefined();
+    touch('pointerdown', 2, 300);
+    expect(nodes()).toHaveLength(0);
+    touch('pointermove', 1, 200);
+    touch('pointerup', 1, 200);
+    expect(nodes()).toHaveLength(0);
+  });
+});

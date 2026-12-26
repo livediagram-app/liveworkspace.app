@@ -107,3 +107,53 @@ describe('layerListKey', () => {
     expect(layerListKey(keyFrom(container.querySelector('button')!, 'ArrowDown'))).toBe(false);
   });
 });
+
+// photo-tools.md "Shared gestures": a second finger leaves the photo as it was before the press.
+describe('a pinch over the photo with a tool in hand', () => {
+  function layerFor(tool: 'polygon-lasso' | 'rect-select') {
+    const { view, overlays } = photoView(photoOf(40, 30), {});
+    photoTools.take(tool);
+    const { container } = render(
+      <PhotoCanvasOverlays pages={[page]} photo={view} zoom={1} spaceHeld={false} />,
+    );
+    const layer = container.querySelector<HTMLElement>('[data-photo-overlay]')!;
+    layer.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300);
+    layer.setPointerCapture = () => {};
+    const touch = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', id: number, x: number) =>
+      fireEvent[type](layer, {
+        button: 0,
+        pointerType: 'touch',
+        pointerId: id,
+        isPrimary: id === 1,
+        clientX: x,
+        clientY: x,
+      });
+    return { touch, overlays };
+  }
+
+  it('lays no corner of a lasso, where a tap lays one', () => {
+    const { touch, overlays } = layerFor('polygon-lasso');
+    touch('pointerDown', 1, 50);
+    touch('pointerDown', 2, 200);
+    touch('pointerUp', 2, 200);
+    touch('pointerUp', 1, 50);
+    expect(overlays.filter((o) => o.kind === 'path')).toHaveLength(0);
+    touch('pointerDown', 1, 50);
+    touch('pointerUp', 1, 50);
+    expect(overlays.at(-1)).toMatchObject({ kind: 'path', points: [{ x: 5, y: 5 }] });
+  });
+
+  it('puts a drag begun before the second finger landed back', () => {
+    const { touch, overlays } = layerFor('rect-select');
+    touch('pointerDown', 1, 50);
+    touch('pointerMove', 1, 80);
+    touch('pointerMove', 1, 150);
+    expect(overlays.at(-1)!.kind).not.toBe('none');
+    touch('pointerDown', 2, 250);
+    expect(overlays.at(-1)!.kind).toBe('none');
+    const drawn = overlays.length;
+    touch('pointerMove', 1, 200);
+    touch('pointerUp', 1, 200);
+    expect(overlays).toHaveLength(drawn);
+  });
+});

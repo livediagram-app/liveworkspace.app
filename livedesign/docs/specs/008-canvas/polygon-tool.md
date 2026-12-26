@@ -22,6 +22,7 @@ Set by this tool at commit; absent on other freehand elements (an imported or ol
 - **Double-click / Enter** commits the open polyline (`closed: false`, stroke only) ending at the last placed vertex.
 - **The double-click is the tool's wherever it lands**, over an element as much as over the empty canvas: the canvas takes it in its capture phase, ahead of the element under the pointer, so a text element never enters editing, no element opens its picker, dialog or menu, and a finger's double-tap on a small element finishes rather than framing it. The path tool's double-click while a path is being drawn is taken the same way. With no polygon or path under way, a double-click on an element edits it as before.
 - **Escape** cancels the in-progress polygon if any vertices are placed; a second Escape (or Escape with none placed) disarms the tool, matching the draw-mode conventions.
+- **A finger places its vertex as it lifts, or once it has moved 8 px**, where it landed: a second finger landing first makes the two a pinch, which places nothing. A mouse or a pen places at once.
 - **Backspace** removes the last placed vertex (stays armed).
 - Banner copy: "Click to place points, click the start to close, double-click to finish". Mobile taps behave as clicks; the banner keeps the shorter mobile copy convention.
 - A minimum of 2 vertices is required to commit an open line, 3 to close; anything less on finish is a cancel, not a degenerate element.

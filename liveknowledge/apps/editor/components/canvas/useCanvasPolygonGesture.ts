@@ -3,6 +3,7 @@ import { snapToAlignment } from '@liveknowledge/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
@@ -63,8 +64,7 @@ export function useCanvasPolygonGesture({
   // vertex (or closes the loop on the start vertex). Returns true when
   // it claimed the press so callers stop there, mirroring
   // beginPendingDrawGesture's contract.
-  const beginPolygonPoint = (e: React.PointerEvent): boolean => {
-    if (!polygonArmed) return false;
+  const placePoint = (e: Pick<React.PointerEvent, 'clientX' | 'clientY'>): boolean => {
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return false;
     const raw = pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom);
@@ -95,6 +95,14 @@ export function useCanvasPolygonGesture({
     );
     setPolygonVertices([...vertices, { x: raw.x + snap.dx, y: raw.y + snap.dy }]);
     return true;
+  };
+
+  // A finger's press is held until it is known not to be a pinch's first (docs/specs/008-canvas/polygon-tool.md).
+  const placeRef = useLatest(placePoint);
+  const oneFinger = useSingleFingerPress(polygonArmed);
+  const beginPolygonPoint = (e: React.PointerEvent): boolean => {
+    if (!polygonArmed) return false;
+    return oneFinger(e, () => void placeRef.current(e)) || placePoint(e);
   };
 
   // Double-click finishes the open polyline (docs/specs/008-canvas/polygon-tool.md). Returns true
