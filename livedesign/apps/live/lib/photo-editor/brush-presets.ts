@@ -2,6 +2,7 @@
 // each a size, hardness, flow and spacing, taken by any tool with the brush options. Seven come built in;
 // Save Preset keeps the tip in hand as the person's own, in this browser, deletable. Pure but for the store.
 import { useSyncExternalStore } from 'react';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 export type BrushTip = { size: number; hardness: number; flow: number; spacing: number };
 export type BrushPreset = BrushTip & { id: string; name: string; own?: true };
@@ -68,7 +69,7 @@ export function savePreset(name: string, tip: BrushTip): BrushPreset {
   const trimmed = name.trim() || `Preset ${list.length + 1}`;
   const preset: BrushPreset = {
     id: `own-${Date.now().toString(36)}-${list.length}`,
-    name: trimmed.slice(0, 40),
+    name: cutText(trimmed, 40),
     size: tip.size,
     hardness: tip.hardness,
     flow: tip.flow,

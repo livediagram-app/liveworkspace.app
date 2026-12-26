@@ -3,6 +3,7 @@
 // pixel layer as it is, a fill or text layer as its pixels, and an adjustment layer as the picture it
 // makes of what it changes (the layers under it, past the edge of a group that passes through, or the
 // layer it is clipped to), so the file looks the same in another editor.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { compositePhoto, type PixelsLookup, type TextRasterizer } from '../composite/composite';
 import { hasEffects } from '../composite/effects';
 import { newLayerId } from '../model/ids';
@@ -58,7 +59,7 @@ export function photoFromPsd(doc: PsdDesign): { photo: Photo; pixels: PhotoPixel
       const lid = id();
       const common = {
         id: lid,
-        name: n.name.trim().slice(0, 60) || (n.kind === 'group' ? 'Group' : 'Layer'),
+        name: cutText(n.name.trim(), 60) || (n.kind === 'group' ? 'Group' : 'Layer'),
         ...(n.visible ? {} : { visible: false as const }),
         ...(n.opacity < 1 ? { opacity: Math.round(n.opacity * 100) / 100 } : {}),
         ...(parent ? { parent } : {}),

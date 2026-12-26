@@ -1,5 +1,6 @@
 // A new layer's name (docs/specs/031-photo/photo-layers.md "A layer"): by kind and number ("Layer 1",
 // "Levels 1", "Colour Fill 1", "Group 1"), a text layer by its first words.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { PHOTO_LAYER_NAME_MAX } from './limits';
 import type { AdjustmentId, PhotoLayer } from './types';
 
@@ -62,7 +63,7 @@ export function nextLayerName(stem: string, layers: readonly Pick<PhotoLayer, 'n
     const n = Number(l.name.slice(prefix.length));
     if (Number.isInteger(n) && n > highest) highest = n;
   }
-  return `${stem} ${highest + 1}`.slice(0, PHOTO_LAYER_NAME_MAX);
+  return cutText(`${stem} ${highest + 1}`, PHOTO_LAYER_NAME_MAX);
 }
 
 /** A text layer's name: its first words, up to 30 characters, else "Text". */
@@ -70,12 +71,12 @@ export function textLayerName(text: string): string {
   const words = text.replace(/\s+/g, ' ').trim();
   if (!words) return 'Text';
   if (words.length <= TEXT_NAME_MAX) return words;
-  const cut = words.slice(0, TEXT_NAME_MAX);
+  const cut = cutText(words, TEXT_NAME_MAX);
   const space = cut.lastIndexOf(' ');
   return (space > 10 ? cut.slice(0, space) : cut).trimEnd();
 }
 
 /** A duplicate's name. */
 export function copyName(name: string): string {
-  return `${name} Copy`.slice(0, PHOTO_LAYER_NAME_MAX);
+  return cutText(`${name} Copy`, PHOTO_LAYER_NAME_MAX);
 }
