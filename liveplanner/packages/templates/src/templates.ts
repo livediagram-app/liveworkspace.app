@@ -39,6 +39,9 @@ export type TemplateKind =
   | 'client-onboarding'
   | 'editorial-pipeline'
   | 'trip-planner'
+  | 'reminders'
+  | 'shopping-list'
+  | 'bucket-list'
   | FormTemplateKind;
 
 export type TemplateDescriptor = {
@@ -222,6 +225,28 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Trip Planner',
     description:
       'Four tabs: an Itinerary of ideas voted onto the days, Bookings with the date to book each by, who packs what, and an Overview dashboard.',
+    extra: true,
+  },
+  // Added with the board layouts (Work Tracker 2015; docs/specs/026-plan/plan-templates.md "Reminders"): lists in Rows.
+  {
+    kind: 'reminders',
+    title: 'Reminders',
+    description:
+      'Two tabs: Reminders in rows you tick off, To Do, Today and Done, what is due moving to Today each morning, and a Calendar of every date.',
+    extra: true,
+  },
+  {
+    kind: 'shopping-list',
+    title: 'Shopping List',
+    description:
+      'Two tabs: a shared List in rows by aisle, each item ticked into the basket as you shop, and an Overview dashboard.',
+    extra: true,
+  },
+  {
+    kind: 'bucket-list',
+    title: 'Bucket List',
+    description:
+      'Two tabs: a Bucket List of things to do one day, by group, from want to do through booked to been and done, and an Overview dashboard.',
     extra: true,
   },
   // Spreadsheet templates (docs/specs/026-plan/plan-templates.md "Spreadsheet templates").

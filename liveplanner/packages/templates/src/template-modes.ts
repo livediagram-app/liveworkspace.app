@@ -37,6 +37,9 @@ const PLAN_TEMPLATES: ReadonlySet<TemplateKind> = new Set<TemplateKind>([
   'client-onboarding',
   'editorial-pipeline',
   'trip-planner',
+  'reminders',
+  'shopping-list',
+  'bucket-list',
   // A form is started on a Plan tab (form-templates.ts).
   'blank-form',
   'bug-report-form',

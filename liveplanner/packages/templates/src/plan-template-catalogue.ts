@@ -5,6 +5,8 @@
 
 import {
   statusColumn,
+  type BoardRowsSetup,
+  type BoardSortLevel,
   type CardField,
   type MetricKind,
   type PlanBoardPresetId,
@@ -110,6 +112,15 @@ function datedBoard(
   };
 }
 
+// A board that opens in Rows (docs/specs/026-plan/board-layouts.md "Templates"): its sections (absent: by column), its
+// row fields and any sort. Its swimlanes stay set, for when it is switched to Columns.
+function inRows(rows: BoardRowsSetup, sortBy?: BoardSortLevel[]): Partial<PlanBoardSetup> {
+  return { layout: 'rows', rows, ...(sortBy ? { sortBy } : {}) };
+}
+const BY_DUE: BoardSortLevel[] = [{ field: 'due', dir: 'asc' }];
+// The action lists a retro and a meeting agree: ticked off, each row its assignee's disc, soonest due first.
+const ACTION_ROWS = inRows({ fields: ['key', 'assignee', 'due'] }, BY_DUE);
+
 const steps = (title: string, lines: readonly string[]) =>
   [title, ...lines.map((line, i) => `${i + 1}. ${line}`)].join('\n');
 
@@ -174,6 +185,12 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           columns: [col('backlog', 'Backlog'), col('ready', 'Ready'), SPRINT],
           swimlaneBy: 'field',
           swimlaneField: 'parent',
+          // A section per initiative, as its swimlanes are; the status on each row.
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'parent',
+            fields: ['priority', 'key', 'type', 'status', 'estimate', 'assignee'],
+          }),
           cardFields: ['key', 'type', 'assignee', 'priority', 'estimate', 'labels'],
           addTypes: ['pp-story', 'pp-task', 'pp-bug'],
           widgets: ['count', 'priorities', 'filter'],
@@ -411,6 +428,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           columns: [col('todo', 'To Do'), col('doing', 'Doing'), col('done', 'Done')],
           doneColumnId: 'done',
           swimlaneBy: 'assignee',
+          ...ACTION_ROWS,
           cardFields: ['key', 'assignee', 'due'],
           addTypes: ['rt-action'],
           widgets: ['progress', 'due'],
@@ -461,6 +479,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
             col('someday', 'Someday'),
           ],
           swimlaneBy: 'none',
+          ...inRows({ fields: ['type', 'assignee', 'due', 'labels'] }),
           cardFields: ['type', 'assignee', 'due', 'labels'],
           addTypes: ['wk-todo', 'wk-errand', 'wk-note'],
           widgets: ['count', 'due', 'filter'],
@@ -624,6 +643,14 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           // A row per new starter: each Onboarding Task names theirs.
           swimlaneBy: 'field',
           swimlaneField: 'f-new-starter',
+          ...inRows(
+            {
+              sectionBy: 'field',
+              sectionField: 'f-new-starter',
+              fields: ['key', 'status', 'assignee', 'due'],
+            },
+            BY_DUE,
+          ),
           cardFields: ['key', 'assignee', 'due', 'checklist'],
           addTypes: ['hp-onboarding'],
           widgets: ['progress', 'due', 'filter'],
@@ -668,6 +695,12 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           // A row per objective: each Key Result names its own.
           swimlaneBy: 'field',
           swimlaneField: 'f-objective',
+          // A section per objective; each row compares its Current with its Target.
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'f-objective',
+            fields: ['key', 'status', 'f-current', 'f-target', 'f-confidence', 'assignee', 'due'],
+          }),
           cardFields: ['key', 'type', 'assignee', 'due', 'checklist'],
           addTypes: ['okr-key-result'],
           widgets: ['progress', 'due', 'stale'],
@@ -721,6 +754,11 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           doneColumnId: 'done',
           swimlaneBy: 'field',
           swimlaneField: 'parent',
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'parent',
+            fields: ['priority', 'key', 'status', 'assignee', 'due'],
+          }),
           cardFields: [...WORK, 'due'],
           // Tasks, each under its workstream (Parent), a row each.
           addTypes: ['pl-task'],
@@ -736,15 +774,19 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
         width: W3,
         height: 600,
         setup: {
+          // Go is the done column, last, so a tick calls a check Go and a No-Go never counts as done
+          // (docs/specs/026-plan/board-layouts.md "Templates").
           columns: [
             col('check-pending', 'Not Checked'),
-            col('check-go', 'Go', { color: GREEN }),
             col('check-no-go', 'No-Go', { color: RED }),
+            col('check-go', 'Go', { color: GREEN }),
           ],
+          doneColumnId: 'check-go',
           swimlaneBy: 'assignee',
+          ...inRows({ fields: ['priority', 'key', 'assignee'] }),
           cardFields: ['key', 'priority'],
           addTypes: ['pl-check'],
-          widgets: ['count', 'unassigned'],
+          widgets: ['progress', 'count', 'unassigned'],
         },
       },
       rail: [
@@ -861,6 +903,11 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           // Tasks, each under its workstream (Parent), a row each.
           swimlaneBy: 'field',
           swimlaneField: 'parent',
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'parent',
+            fields: ['priority', 'status', 'assignee', 'due', 'labels'],
+          }),
           cardFields: ['assignee', 'priority', 'labels', 'checklist', 'due'],
           addTypes: ['ev-task'],
           widgets: ['progress', 'due', 'unassigned'],
@@ -1003,6 +1050,8 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           ],
           doneColumnId: 'kb-published',
           swimlaneBy: 'none',
+          // A library people scan for what is written and when it was last reviewed.
+          ...inRows({ fields: ['assignee', 'f-reviewed', 'labels'] }),
           cardFields: ['assignee', 'labels'],
           addTypes: ['hd-article'],
           widgets: ['progress', 'filter'],
@@ -1059,6 +1108,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           columns: [col('todo', 'To Do'), col('doing', 'Doing'), col('done', 'Done')],
           doneColumnId: 'done',
           swimlaneBy: 'assignee',
+          ...ACTION_ROWS,
           cardFields: ['key', 'assignee', 'due'],
           addTypes: ['ma-action'],
           widgets: ['progress', 'due'],
@@ -1105,6 +1155,10 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           // A row per goal: each Milestone names its own.
           swimlaneBy: 'field',
           swimlaneField: 'f-goal',
+          ...inRows(
+            { sectionBy: 'field', sectionField: 'f-goal', fields: ['status', 'due'] },
+            BY_DUE,
+          ),
           cardFields: ['due', 'checklist'],
           addTypes: ['pg-milestone'],
           widgets: ['progress', 'due'],
@@ -1166,6 +1220,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           ],
           doneColumnId: 'rv-confident',
           swimlaneBy: 'none',
+          ...inRows({ fields: ['f-course', 'due', 'labels'] }),
           cardFields: ['labels', 'due', 'checklist'],
           addTypes: ['sp-topic'],
           widgets: ['progress', 'filter'],
@@ -1228,6 +1283,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
             col('sb-todo', 'To Do'),
           ],
           swimlaneBy: 'none',
+          ...inRows({ fields: ['priority', 'key', 'type', 'estimate', 'assignee', 'labels'] }),
           cardFields: ['key', 'type', 'assignee', 'priority', 'estimate', 'labels'],
           addTypes: ['sb-story', 'sb-task', 'sb-bug'],
           widgets: ['count', 'priorities', 'filter'],
@@ -1290,6 +1346,11 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           // Tasks, each under its client (Parent), a row each.
           swimlaneBy: 'field',
           swimlaneField: 'parent',
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'parent',
+            fields: ['priority', 'status', 'f-owner-side', 'assignee', 'due'],
+          }),
           cardFields: ['assignee', 'priority', 'labels', 'checklist', 'due'],
           addTypes: ['co-task'],
           widgets: ['progress', 'due', 'unassigned'],
@@ -1417,6 +1478,7 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           ],
           doneColumnId: 'tr-paid',
           swimlaneBy: 'none',
+          ...inRows({ fields: ['f-kind', 'f-cost', 'assignee', 'due'] }, BY_DUE),
           cardFields: ['assignee', 'labels', 'checklist', 'due'],
           addTypes: ['tr-booking'],
           widgets: ['progress', 'due', 'filter'],
@@ -1449,11 +1511,140 @@ export const PLAN_TEMPLATE_TABS: Readonly<Record<PlanTemplateKind, readonly Plan
           columns: [col('tr-to-pack', 'To Pack'), col('tr-packed', 'Packed')],
           doneColumnId: 'tr-packed',
           swimlaneBy: 'assignee',
+          // A section per person: who packs what.
+          ...inRows({ sectionBy: 'assignee', fields: ['f-bag', 'status'] }),
           cardFields: ['assignee', 'checklist'],
           addTypes: ['tr-item'],
           widgets: ['progress'],
         },
       },
+    },
+  ],
+
+  // Added with the board layouts (Work Tracker 2015; plan-templates.md "Reminders", "Shopping List", "Bucket List"):
+  // the lists people tick off, each opening in Rows (board-layouts.md "Templates").
+  reminders: [
+    {
+      name: 'Reminders',
+      board: {
+        preset: 'blank',
+        title: 'Reminders',
+        width: W3,
+        height: 640,
+        setup: {
+          columns: [
+            col('rm-todo', 'To Do'),
+            col('rm-today', 'Today', { color: AMBER }),
+            col('rm-done', 'Done'),
+          ],
+          doneColumnId: 'rm-done',
+          swimlaneBy: 'none',
+          ...inRows({ fields: ['priority', 'f-list', 'repeat', 'due'] }, BY_DUE),
+          cardFields: ['priority', 'labels', 'due', 'checklist'],
+          addTypes: ['rm-reminder'],
+          widgets: ['due', 'progress', 'filter'],
+        },
+      },
+      rail: [
+        {
+          kind: 'sticky',
+          text: steps('How this works', [
+            'Add a reminder to To Do, with its list and when it is due',
+            'Each morning, what is due moves to Today by itself',
+            'Tick it off when it is done',
+            'Repeat one from its menu: each time it comes round, it lands back in To Do',
+            CALENDAR_FEED,
+          ]),
+        },
+      ],
+    },
+    { name: 'Calendar', metrics: ['due', 'progress', 'count'], charts: ['calendar'] },
+  ],
+
+  'shopping-list': [
+    {
+      name: 'List',
+      board: {
+        preset: 'blank',
+        title: 'Shopping List',
+        width: W3,
+        height: 720,
+        setup: {
+          // In the Basket and Done are both done: a tick puts an item in the basket, and Done keeps what was bought
+          // before, a tick away from the list again.
+          columns: [
+            col('sh-to-buy', 'To Buy'),
+            col('sh-basket', 'In the Basket', { color: GREEN }),
+            col('sh-done', 'Done'),
+          ],
+          doneColumnId: 'sh-basket',
+          swimlaneBy: 'field',
+          swimlaneField: 'f-aisle',
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'f-aisle',
+            fields: ['f-quantity', 'f-shop', 'status', 'assignee'],
+          }),
+          cardFields: ['assignee', 'labels', 'checklist'],
+          addTypes: ['sh-item'],
+          widgets: ['count', 'progress', 'filter'],
+        },
+      },
+      metrics: ['count', 'progress'],
+      rail: [
+        {
+          kind: 'sticky',
+          text: steps('How this works', [
+            'Add what you need, with its aisle and how many',
+            'Give items to whoever is going, to split the list',
+            'Tick each into the basket as you shop',
+            'Move it to Done once it is home',
+            'Untick something you bought before to put it back on To Buy',
+          ]),
+        },
+      ],
+    },
+  ],
+
+  'bucket-list': [
+    {
+      name: 'Bucket List',
+      board: {
+        preset: 'blank',
+        title: 'Bucket List',
+        width: W3,
+        height: 720,
+        setup: {
+          columns: [
+            col('bk-want', 'Want to Do'),
+            col('bk-booked', 'Booked', { color: TEAL }),
+            col('bk-done', 'Been and Done', { color: GREEN }),
+          ],
+          doneColumnId: 'bk-done',
+          swimlaneBy: 'field',
+          swimlaneField: 'f-group',
+          ...inRows({
+            sectionBy: 'field',
+            sectionField: 'f-group',
+            fields: ['status', 'f-date', 'assignee'],
+          }),
+          cardFields: ['assignee', 'labels', 'checklist'],
+          addTypes: ['bk-idea'],
+          widgets: ['count', 'progress', 'filter'],
+        },
+      },
+      metrics: ['count', 'progress'],
+      rail: [
+        {
+          kind: 'sticky',
+          text: steps('How this works', [
+            'Add each thing you want to do one day, in its group',
+            'Give it a date once you plan it, and move it to Booked once it is',
+            'Tick it off once you have done it: Done On keeps the day',
+            'Break a big one into steps on its checklist',
+          ]),
+        },
+      ],
     },
   ],
 
