@@ -5,7 +5,7 @@ import { useImperativeHandle, useRef, type Ref } from 'react';
 // The six boxes an emailed code is typed into: the sign-in page's (liveworkspace/apps/site SignInFlow) and the
 // Delete Account dialog's (packages/workbench DeleteAccountDialog), drawn once. Typing a digit moves on to the next box,
 // Backspace in an empty box goes back, and a paste (or the phone's one-time-code suggestion, which lands in the first
-// box) fills from the first. `onComplete` hears the code once every box holds a digit.
+// box) fills from the first. Typing in a box that holds a digit replaces it, wherever the caret stands. `onComplete` hears the code once every box holds a digit.
 
 export const CODE_DIGITS = 6;
 export const EMPTY_CODE: readonly string[] = Object.freeze(Array<string>(CODE_DIGITS).fill(''));
@@ -56,6 +56,14 @@ export function CodeDigits({
     if (code.length === CODE_DIGITS) onComplete?.(code);
   }
 
+  // What a box's change typed. A box that held a digit reads as that digit with the new one before or after it, by
+  // where the caret stood: the new one alone replaces it. Anything longer (a filled-in code) is taken whole.
+  function typedIn(value: string, held: string): string {
+    const typed = value.replace(/\D/g, '');
+    if (!held || typed.length !== 2) return typed;
+    return typed[0] === held ? typed[1]! : typed[0]!;
+  }
+
   return (
     <div role="group" aria-label={label} className="flex justify-center gap-2">
       {digits.map((digit, i) => (
@@ -66,14 +74,15 @@ export function CodeDigits({
           }}
           value={digit}
           inputMode="numeric"
-          maxLength={1}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           aria-label={`Digit ${i + 1}`}
           aria-invalid={invalid || undefined}
           disabled={disabled}
           onChange={(event) => {
-            const typed = event.target.value.replace(/\D/g, '');
-            if (typed) return fill(typed, i);
+            const typed = typedIn(event.target.value, digit);
+            if (typed) return fill(typed, typed.length === CODE_DIGITS ? 0 : i);
+            // Something else typed beside the digit leaves it; the box emptied empties it.
+            if (event.target.value) return;
             const next = [...digits];
             next[i] = '';
             onDigits(next);
