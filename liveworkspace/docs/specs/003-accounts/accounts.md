@@ -1004,7 +1004,7 @@ taking effect within seconds) is not built: it would add a lookup to every reque
 **What 15 minutes costs.** An open, signed-in tab refreshes about every 14 minutes rather than every 59, so about four
 times as often, and only while it makes requests (a refresh is lazy: the next request after the margin asks for it).
 Each refresh is one `POST /api/auth/token` to the app's api and one token request over its `ACCOUNTS` binding: the
-provider's refresh grant, rotating the refresh token, and the teams and profile reads for the claims, 12 D1
+provider's refresh grant, rotating the refresh token, and the teams and profile reads for the claims, 13 D1
 statements in all (measured in `end-session.test.ts`). Nothing changes for API tokens, AI tools or the CLI, which
 hold `lwt_` API tokens of six months rather than access tokens.
 

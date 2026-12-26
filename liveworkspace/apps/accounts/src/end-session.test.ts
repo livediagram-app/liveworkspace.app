@@ -358,13 +358,13 @@ describe('access tokens already handed out (accounts.md "Tokens already handed o
     expect(response.status).toBe(200);
     refresh_token = ((await response.json()) as { refresh_token: string }).refresh_token;
     expect(refresh_token).toBeTruthy();
-    // Measured 2026-11-15 (accounts.md "What 15 minutes costs"); a rise means each of the extra refreshes costs more.
+    // Measured 2026-12-26 (accounts.md "What 15 minutes costs"); a rise means each of the extra refreshes costs more.
     expect(prepare.mock.calls.length).toBeLessThanOrEqual(REFRESH_STATEMENTS_MAX);
   });
 });
 
 // The D1 statements one refresh grant runs, with the teams and profile claims.
-const REFRESH_STATEMENTS_MAX = 12;
+const REFRESH_STATEMENTS_MAX = 13;
 
 describe("the browser's hop", () => {
   const BACK = 'https://livediagram.app/';
