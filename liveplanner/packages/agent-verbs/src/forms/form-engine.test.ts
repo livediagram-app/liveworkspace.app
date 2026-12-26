@@ -123,6 +123,25 @@ describe('addForm', () => {
     });
   });
 
+  it('answers the form it made when its responses tab could not be', async () => {
+    const { client, writes } = api();
+    const real = client.json.bind(client);
+    let changesets = 0;
+    client.json = (async (path: string, init?: RequestInit) => {
+      if (path.endsWith('/changesets') && (changesets += 1) === 2) throw new Error('down');
+      return real(path, init);
+    }) as typeof client.json;
+    const r = await addForm(
+      client,
+      { projectId: 'doc', name: 'Lunch Order', questions: [{ type: 'short', prompt: 'Main' }] },
+      'mcp',
+    );
+    if (!r.ok) throw new Error(r.message);
+    expect(writes.filter((w) => w.path.endsWith('/changesets'))).toHaveLength(1);
+    expect(r.made[0]).toMatch(/^Form tab "Lunch Order"/);
+    expect(r.made[1]).toMatch(/could not be made: the api failed\./);
+  });
+
   it('makes a project of its own in one request when none is named', async () => {
     const { client, writes } = api();
     const r = await addForm(client, { starter: 'rsvp', name: 'Summer Party' }, 'cli');

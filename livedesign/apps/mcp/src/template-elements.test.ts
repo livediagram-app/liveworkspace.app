@@ -25,7 +25,8 @@ const scaffold = {
 };
 const pin = (elementId: string) => ({ kind: 'pinned', elementId });
 
-function harness(refuseAt = 0, status = 409) {
+// `readDown`: a tab reads until something is written to it, then the api answers 503.
+function harness(refuseAt = 0, status = 409, readDown = false) {
   const changesets: { path: string; body: Record<string, unknown> }[] = [];
   const handlers: Record<string, (args: unknown, extra: unknown) => Promise<unknown>> = {};
   const server = {
@@ -49,6 +50,7 @@ function harness(refuseAt = 0, status = 409) {
         }
         if (/\/designs\/[^/]+$/.test(path))
           return Response.json({ design: { id: 'd', tabs: [{ id: 't', name: 'T' }] } });
+        if (readDown && changesets.length > 0) return new Response('down', { status: 503 });
         if (/\/tabs\/[^/]+$/.test(path))
           return Response.json({ tab: { id: 't', name: 'T', elements: [scaffold], rev: 3 } });
         return new Response('nope', { status: 503 });
@@ -187,5 +189,19 @@ describe('add_tab with a template and elements', () => {
     });
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('The tab was made, but its elements');
+  });
+});
+
+describe('update_design whose read after the write fails', () => {
+  it('says the change was made, so it is never sent twice', async () => {
+    const { call, changesets } = harness(0, 409, true);
+    const result = await call('update_design', {
+      designId: 'd',
+      mode: 'ops',
+      ops: [{ op: 'add', element: box }],
+    });
+    expect(changesets).toHaveLength(1);
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The change was made, but the api failed/);
   });
 });

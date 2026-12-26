@@ -16,7 +16,9 @@ import type {
   PagesAnswer,
   SuggestEditResponse,
 } from '@liveknowledge/api-schema';
+import { onceMade } from '@liveworkspace/agent-verbs/part-way';
 import { resolveDocument } from '../addressing';
+import { apiRefusalOf } from '../api-refusal';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import {
   aiEditingFieldsOf,
@@ -409,7 +411,17 @@ export const newPage = defineVerb({
       .split(',')
       .map((n) => n.trim())
       .filter(Boolean);
-    const labelled = names.length ? await labelPage(ctx.api, id, page.tab, { add: names }) : null;
+    const labelled = names.length
+      ? await onceMade(
+          {
+            made: `page "${page.title}" (${page.tab})`,
+            left: 'its labels were not put on it',
+            hint: `liveknowledge label ${id} ${page.tab} --add ${JSON.stringify(names.join(','))}`,
+          },
+          apiRefusalOf,
+          () => labelPage(ctx.api, id, page.tab, { add: names }),
+        )
+      : null;
     return {
       page: page.tab,
       title: page.title,

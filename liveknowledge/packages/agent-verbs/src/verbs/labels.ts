@@ -3,6 +3,8 @@
 // after; `label` puts labels on a page and takes them off by name. The CLI's form of list_labels, change_labels and
 // label_page, through the same shared calls (knowledge/labels.ts).
 import { z } from 'zod';
+import { onceMade } from '@liveworkspace/agent-verbs/part-way';
+import { apiRefusalOf } from '../api-refusal';
 import { defineVerb, VerbRefusal, type Verb } from '../define';
 import { LabelChangeStopped, changeLabels, labelPage, labelRowsOf, listLabels } from '../knowledge';
 import type { LabelChangeInput } from '../mcp/label-schema';
@@ -94,7 +96,19 @@ export const labels = defineVerb({
         });
       }
     }
-    return { done, labels: labelRowsOf(await listLabels(ctx.api, id)) };
+    const read = () => listLabels(ctx.api, id);
+    const labels = done.length
+      ? await onceMade(
+          {
+            made: 'the change',
+            left: 'the labels could not be read back',
+            hint: `list the labels with: liveknowledge labels ${JSON.stringify(input.doc)}`,
+          },
+          apiRefusalOf,
+          read,
+        )
+      : await read();
+    return { done, labels: labelRowsOf(labels) };
   },
   text: ({ done, labels: rows }) => [
     ...done.map((line) => `+ ${line}`),

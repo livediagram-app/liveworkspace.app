@@ -754,6 +754,21 @@ describe('what an answer costs', () => {
 });
 
 describe('labels (page-surface.md "Page labels")', () => {
+  it('answers a page made whose labels could not be put on, so it is never made twice', async () => {
+    const { call, sent } = await connect({
+      'PUT /pages/new/labels': () => new Response('down', { status: 503 }),
+      'PUT /pages/deploys/labels': () => new Response('down', { status: 503 }),
+      'GET /labels': () => new Response('down', { status: 503 }),
+    });
+    const made = await call('create_page', { title: 'Hotfixes', markdown: 'x', labels: ['Ops'] });
+    expect(made).toMatchObject({ isError: false });
+    expect(made.out.next).toMatch(/^The page is saved, but its labels were not put on it/);
+    const written = await call('write_page', { page: 'deploys', markdown: 'x', labels: ['Ops'] });
+    expect(written.isError).toBe(false);
+    expect(written.out.next).toMatch(/^The page is saved, but its labels were not put on it/);
+    expect(sent.filter((s) => s.path === '/pages')).toHaveLength(1);
+  });
+
   it('scopes search_pages and list_pages to labels by name, in one request each', async () => {
     const { call, sent } = await connect({
       'GET /pages': () =>

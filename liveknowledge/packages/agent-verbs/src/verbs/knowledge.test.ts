@@ -504,6 +504,16 @@ describe('new', () => {
     expect(newPage.text!(out)).toEqual(['+ page "Soup" (n) · never verified · Dinner, Vegan']);
   });
 
+  it('says the page was made when its labels could not be put on', async () => {
+    const { ctx } = setup({
+      [`${base}/pages`]: { page: { tab: 'n', title: 'Soup', rev: 1 } },
+      [`${base}/pages/n/labels`]: () => new Response('down', { status: 503 }),
+    });
+    await expect(
+      run(newPage, ctx, { doc: DOC_A, title: 'Soup', labels: 'Dinner' }),
+    ).rejects.toThrow('page "Soup" (n) was made, but its labels were not put on it');
+  });
+
   it('links back to the item it came from', async () => {
     const { ctx, sent } = setup({
       [`${base}/pages`]: { page: { tab: 'n', title: 'Later', rev: 1 }, sentFrom: 'recorded' },

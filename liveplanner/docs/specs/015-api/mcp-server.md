@@ -207,7 +207,10 @@ An optional `folder` puts the new tab in a [tab folder](../006-project/tab-folde
 that folder's last tab, a new name starts one. The answer's `folder` names it.
 
 Once the tab is made, a failure of any later step (its elements beside a template, reading it back, the folder) says the
-tab was made, so the agent does not add it a second time.
+tab was made, so the agent does not add it a second time. A change to a tab that landed but could not be read back says the change
+was made, so it is never sent twice.
+`add_form` answers a responses tab that could not be made as a line of its result, and `add_board` says the board is there
+when its card types could not be saved.
 
 ### 4.4 `update_project`
 

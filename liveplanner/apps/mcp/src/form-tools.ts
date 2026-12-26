@@ -20,6 +20,7 @@ import {
 } from '@liveplanner/agent-verbs/mcp';
 import { apiJson, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterChanged } from '@liveworkspace/mcp-kit/tool-result';
 import { imageResult } from './image-result';
 import { registerTool } from './tool-annotations';
 import { appBase, deepLink, errorResult, requireToken, textResult } from './tool-helpers';
@@ -28,7 +29,14 @@ import { appBase, deepLink, errorResult, requireToken, textResult } from './tool
 const formLinkUrl = (env: Pick<Env, 'CONSENT_BASE_URL'>, code: string) =>
   `${appBase(env)}/form/${code}`;
 
-async function answer(env: Env, token: string, result: FormCallResult, image: boolean) {
+// `wrote`: the call changed the form, so a failed read of its picture says the change stands.
+async function answer(
+  env: Env,
+  token: string,
+  result: FormCallResult,
+  image: boolean,
+  wrote: boolean,
+) {
   if (!result.ok) return errorResult(result.message);
   const { reading, projectId, lines, made } = result;
   const { code, ...rest } = reading;
@@ -45,7 +53,10 @@ async function answer(env: Env, token: string, result: FormCallResult, image: bo
     env,
     token,
     `/projects/${encodeURIComponent(projectId)}/tabs/${encodeURIComponent(reading.tabId)}`,
-  );
+  ).catch((err: unknown) => {
+    if (wrote) return afterChanged(err);
+    throw err;
+  });
   return imageResult(value, tab);
 }
 
@@ -53,13 +64,13 @@ export function registerFormTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpReadForm, async (args, extra) => {
     const token = requireToken(extra);
     const result = await readForm(clientFor(env, token), args.projectId, args.tab);
-    return answer(env, token, result, !!args.image);
+    return answer(env, token, result, !!args.image, false);
   });
 
   registerTool(server, env, mcpAddForm, async (args, extra) => {
     const token = requireToken(extra);
     const result = await addForm(clientFor(env, token), args, 'mcp');
-    return answer(env, token, result, true);
+    return answer(env, token, result, true, true);
   });
 
   registerTool(server, env, mcpChangeForm, async (args, extra) => {
@@ -71,13 +82,13 @@ export function registerFormTools(server: McpServer, env: Env): void {
       args.changes,
       'mcp',
     );
-    return answer(env, token, result, true);
+    return answer(env, token, result, true, args.changes.length > 0);
   });
 
   registerTool(server, env, mcpShareForm, async (args, extra) => {
     const token = requireToken(extra);
     const result = await shareForm(clientFor(env, token), args.projectId, args.tab, args.action);
-    return answer(env, token, result, false);
+    return answer(env, token, result, false, true);
   });
 
   registerTool(server, env, mcpTryForm, async (args, extra) => {

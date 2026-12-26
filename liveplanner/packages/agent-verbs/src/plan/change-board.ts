@@ -272,13 +272,21 @@ export async function changeBoard(
       body: JSON.stringify(body),
     });
     // A column it gained, or a type it now takes, joins those types' statuses (and no others').
-    await joinBoardStatuses(
-      api,
-      projectId,
-      setup,
-      reshaped.setup,
-      state.plan.statuses.map((s) => s.status),
-    );
+    try {
+      await joinBoardStatuses(
+        api,
+        projectId,
+        setup,
+        reshaped.setup,
+        state.plan.statuses.map((s) => s.status),
+      );
+    } catch (err) {
+      return {
+        ok: false,
+        code: 'board_types_failed',
+        message: `The board changed, but its card types did not take its columns: ${apiRefusalOf(err)?.message ?? 'the api failed.'} Read the plan before going on.`,
+      };
+    }
     const label = (id: string) => state.plan.types.find((t) => t.id === id)?.label ?? id;
     return {
       ok: true,
