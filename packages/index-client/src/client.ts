@@ -110,7 +110,7 @@ import type { AccessGrantInput, AccessRequestInput } from './access-requests';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { enc, queryString, refusal, type Query } from './index-error';
 
-export { IndexError, queryString, retryAfterMsOf } from './index-error';
+export { IndexError, isIndexRefusal, queryString, retryAfterMsOf } from './index-error';
 export {
   createIndexAppClient,
   type EmbedScope,
