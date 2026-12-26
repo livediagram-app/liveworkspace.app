@@ -148,6 +148,10 @@ design open on.
   rescales other instances.
 - Deleting every member ends the session and deletes the instance at once, in the same edit (the session bar goes
   with it, no Done needed); the main keeps its last state.
+- Deleting the instance another way (its page deleted with it) ends the session too and takes every member with it,
+  wherever it was drawn. An agent may change the members, but not the instance while its component is being edited: an
+  edit that would move, change, detach or remove it is refused, naming why
+  ([Edit operations](../024-agents/edit-operations.md) "Locks").
 - Undo through a session moves the members back, and the main follows them. Undo past its start removes the members
   and shows the instance again.
 - A session is data on the tab, so it survives a reload and reaches peers. Exports during a session draw the members
@@ -172,7 +176,8 @@ Detaching never changes the main.
   Editor) and is hidden for anyone else. In the category bar's flyout it is the first group, headed like the others;
   in the palette's Components tab it is a band above the blocks.
 - **Rename Component** (an instance's Component section): a name of up to 60 characters, collapsed whitespace, like a
-  tab name.
+  tab name. What is typed there (and in an override's text) is kept when a press outside closes the menu; Escape drops
+  it.
 - **Remove from Library** (same section) takes the main out of the band (`archived: true`). Instances already placed
   keep drawing it and can still be detached; it cannot be placed again. It is not deleted, since an instance on a tab
   not loaded may still use it.
@@ -203,6 +208,9 @@ Detaching never changes the main.
   attached to an element it removes has that end freed where it was drawn, as a canvas delete frees a kept arrow's
   end ([Canvas](../008-canvas/canvas-and-palette.md) "Delete / Backspace"), so a main never holds an arrow naming an
   element that is gone (and a peer's patch removing a box another person's arrow still pins cannot leave one).
+  A write that does not go through (no connection, or the worker failing) is kept by the editor, said once in a
+  toast, and tried again every 10 seconds, and with the next change to that main, until it lands; one the worker
+  refuses is said and not tried again.
 - **Realtime**: the worker, not the writer, announces each stored change as a `component` system op carrying the
   whole main and the tabs that use it; a tab-scoped session receives it only for mains its tab uses. Every editor
   applies it to its library, and every instance redraws. Instance elements merge per element, like any element.

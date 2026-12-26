@@ -171,6 +171,8 @@ would otherwise wait for an edit that may never come. The retry waits 5 seconds,
 20, 40) up to a minute between attempts, and resets after a save succeeds. Each attempt re-sends
 whatever still differs from the last saved state, so nothing is sent twice
 (`apps/live/app/design/[id]/useAutosave.ts`, `saveRetryDelayMs`).
+A new tab whose first save failed is owed a delete the same way: undone or deleted before the retry (or as the page
+closes), it is deleted on the server too, so the item never keeps a tab its maker took back.
 
 The debounce, the retry, the write-again over a peer's change and the baseline are one copy every editor shares
 (`@liveworkspace/workbench/hooks/persistence/useAutosaveCore`); `app/design/[id]/useAutosave.ts` binds it with
@@ -197,8 +199,10 @@ So it gets its own `unauthenticated` save status (`saveFailureStatus` in
 
 - The toast reads "Your sign-in has lapsed, so changes aren't saving. Sign in
   again."
-- The autosave keeps retrying on the next edit, unlike `forbidden`: the
-  session can come back, and when it does the next save lands.
+- The autosave retries it as it does a failed save, unlike `forbidden`: the session can come back. It goes at once
+  when the session is back (signed in again from another tab), with no edit and no reload needed.
+- The top of the canvas says so until a save lands ([Load recovery](../007-editor/load-recovery.md) "Signed out under
+  an open page"), so the passing toast is never the only sign.
 - Leaving the page while it holds unsent changes asks first, as while saves fail
   ([Load recovery](../007-editor/load-recovery.md) "Leaving with unsaved changes asks first"): signing in again
   leaves the page, and the last-chance flush has no session to send with (it keeps its

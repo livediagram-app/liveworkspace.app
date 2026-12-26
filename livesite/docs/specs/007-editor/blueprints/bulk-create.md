@@ -65,7 +65,7 @@ Derived from [bulk-create.md](../bulk-create.md). Paths are relative to `livesit
   `bulkPageElements(plan, made, values, fit)`): copies of the source with fresh ids moved onto the made page
   (`pageCopiesMapped`, Duplicate's own copying); each field whose column is in `columns` takes the row's value
   (`withBulkValue`): a text target `label` = value, `richText` dropped; a picture target the stored picture
-  `{ imageId, naturalWidth, naturalHeight }`, `crop`, `originalImageId` and `credit` dropped; a picture miss unchanged.
+  `{ imageId, naturalWidth, naturalHeight }`, `crop`, `originalImageId`, `credit` and `alt` dropped; a picture miss unchanged.
   `fit` adjusts each text field and says whether it overflows; answers `{ elements, overflowed }`.
 - **Fit** (`bulk-fit.ts`, the app's: it measures with the DOM, `measureDrawnText(tab.font, tab.finish)`):
   `fitBulkText(el, template, page, measure)`: a hugging text (`hugsText`) is `hugBulkText`, `hugTextSize` keeping its
