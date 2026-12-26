@@ -31,7 +31,7 @@ export function useTakeOfflineInPlace(deps: {
     }
     latest.current.setProjectServerStored(false);
     try {
-      await takeCloudOffline(projectId, ownerId, null);
+      await takeCloudOffline(projectId, ownerId, null, () => latest.current.hasUnsavedChanges());
     } catch (e) {
       latest.current.setProjectServerStored(true);
       throw e;

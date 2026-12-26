@@ -30,7 +30,7 @@ export function useTakeOfflineInPlace(deps: {
     }
     latest.current.setDesignServerStored(false);
     try {
-      await takeCloudOffline(designId, ownerId, null);
+      await takeCloudOffline(designId, ownerId, null, () => latest.current.hasUnsavedChanges());
     } catch (e) {
       latest.current.setDesignServerStored(true);
       throw e;
