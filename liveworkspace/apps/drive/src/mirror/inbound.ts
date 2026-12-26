@@ -96,14 +96,21 @@ async function applyEffect(
       // A copy: trashing an item changes the map underneath.
       for (const item of Array.from(snap.items.values())) {
         if (item.folderId === null || !subtree.has(item.folderId)) continue;
-        await applyEffect(state, { kind: 'trash-item', id: item.id }, change, queue);
+        // One gone meanwhile is skipped, never the rest of the folder with it.
+        if (!(await applyGuarded(state, { kind: 'trash-item', id: item.id }, change, queue)))
+          continue;
         // Drive binned the file with its folder: the row says so, so outbound leaves it binned and restoring the
         // folder restores it.
         const row = snap.rows.get(rowKey('item', item.id));
         if (row) state.record({ ...row, trashed: true });
       }
       for (const folderId of [...subtree].reverse()) {
-        await index.deleteFolder(folderId);
+        try {
+          await index.deleteFolder(folderId);
+        } catch (err) {
+          if (!(err instanceof IndexError && err.status === 404)) throw err;
+          driveWarn('inbound-missing', { effect: 'bin-folder', id: folderId });
+        }
         snap.folders.delete(folderId);
         state.drop('folder', folderId);
       }

@@ -274,6 +274,18 @@ describe('inbound', () => {
     expect(h.index.items.get(inside.id)!.trashedAt).not.toBeNull();
   });
 
+  it('bins the rest of a folder binned in Drive when one of its items is already gone', async () => {
+    const gone = h.index.addItem({ name: 'A gone', folderId: folder.id });
+    const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
+    await h.pass();
+    // Deleted for good, with the pass still holding it: the index answers 404 for it.
+    h.index.items.delete(gone.id);
+    h.google.userTrash(h.folderFileOf(folder.id)!.id);
+    await h.pass();
+    expect(h.index.folders.has(folder.id)).toBe(false);
+    expect(h.index.items.get(inside.id)!.trashedAt).not.toBeNull();
+  });
+
   it('makes the root folder again when it is binned in Drive, and sends nothing to the Trash', async () => {
     const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
     await h.pass();
