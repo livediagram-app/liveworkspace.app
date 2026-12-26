@@ -19,6 +19,7 @@ Scope, by file (under `apps/editor/lib/office-import/` unless marked; the `../pa
 | `docx.ts`                                       | `readDocx`: the body walked into `DocxBlock`s and the pictures they name                   |
 | `docx-parts.ts`                                 | The walker's pure parts: a to-do's box, alignment, field links, table parts, a VML size    |
 | `docx-footnotes.ts`                             | `readFootnotes`: each footnote's plain text by id                                          |
+| `picture-crop.ts`                               | `pictureCropOf`: the crop a picture's `a:srcRect` leaves                                   |
 | `store-images.ts`                               | `storePictures`: each picture once, three at a time, through an `ImportImageSession`       |
 | `build-article.ts`                              | `buildArticleTab`: blocks + stored images into an article tab (zones parked off the page)  |
 | `report.ts`                                     | `officeImportReport`: the tally and image outcomes as the dialog's report lines            |
@@ -41,7 +42,7 @@ Node under Vitest (`DecompressionStream`, `Blob` and `TextDecoder` are Node glob
 | Package       | `OfficePackage`       | An opened file: `format`, `mainPath`, `readXml(path)`, `readBytes(path, max)`, `rels(path)`                         |
 | Part          | (a zip entry path)    | One file inside the package, named by its normalised path (`word/document.xml`)                                     |
 | Relationship  | `OfficeRel`           | `{ id, type, target, external }`, `target` resolved against the part's folder                                       |
-| Picture       | `OfficePicture`       | `{ path, widthPx, heightPx, alt?, cropped? }`: a picture part an item shows                                         |
+| Picture       | `OfficePicture`       | `{ path, widthPx, heightPx, alt?, cropped?, crop? }`: a picture part an item shows                                  |
 | Docx block    | `DocxBlock`           | An `ArticleBlock` without its zone, or `{ type: 'picture', picture }`                                               |
 | Skip tally    | `SkipTally`           | `Partial<Record<SkipKind, number>>`                                                                                 |
 | Stage         | `OfficeImportStage`   | `{ stage: 'reading' } \| { stage: 'images', done, total }`                                                          |
