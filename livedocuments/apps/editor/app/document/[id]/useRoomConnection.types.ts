@@ -1,7 +1,7 @@
 import type { RoomOutgoing } from '@livedocuments/api-schema';
 import type { PreRoomOutbox } from '@liveworkspace/workbench/lib/pre-room-outbox';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { Tab } from '@livedocuments/document';
+import type { PageCopy, Tab } from '@livedocuments/document';
 import type { AgentPresence, ChangesetRoomOp } from '@livedocuments/api-schema';
 import type { Participant } from '@/lib/identity';
 import type { connectRoom } from '@/lib/api-client';
@@ -101,6 +101,9 @@ export type RoomConnectionOptions = {
   // A person's edit, before it is applied, for its reveal where it lands
   // (liveworkspace/docs/specs/011-workbench/peer-activity.md "A peer's edit shows where it lands").
   receivePeerEdit?: (from: string, op: unknown) => void;
+  // Slide pages the api copied (an agent's duplicate, a version's Make a Copy): the deck's slides for the copies
+  // (docs/specs/007-editor/pages-mode.md "Slides"), called before the pages land.
+  receiveCopiedPages?: (copies: readonly PageCopy[]) => void;
   // Every roster, for the reveal's name and colour; our own row is left out by `selfId`.
   receivePeers?: (
     participants: readonly { id: string; name: string; color: string }[],

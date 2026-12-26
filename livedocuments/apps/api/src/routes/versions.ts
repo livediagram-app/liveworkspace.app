@@ -143,6 +143,7 @@ export async function handleVersionRoutes(ctx: DocumentRouteContext): Promise<Re
   const result = await copyVersion({
     env: ctx.env,
     document,
+    tabId,
     version,
     name,
     author,

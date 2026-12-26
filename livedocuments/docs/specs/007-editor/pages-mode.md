@@ -3455,7 +3455,9 @@ separate pages. It is explicit: never run on opening a tab.
   - **A copy keeps its slide's notes.** Duplicate on a slide page, and Duplicate on a tab, give each copied page's
     slide its source's speaker note cards and its Hide in Slides (`deckWithCopiedPageSlides`), as a copy of the
     whole document does. A copied tab's Add to Slides pages are in the copy's deck too. An agent's `duplicate`
-    does the same, in the write that makes the page ([Pages for agents](../024-agents/pages-for-agents.md)).
+    does the same, in the write that makes the page ([Pages for agents](../024-agents/pages-for-agents.md)), and so
+    does a version's Make a Copy ([Version history](../006-document/version-history.md)). An editor already open is
+    told which pages were copied, so its own deck shows the copy hidden, with its notes, without a reload.
   - A slide page's slide is never deleted by hand (it would come straight back); **Hide in Slides**
     leaves it out of the show.
   - **A deleted page leaves the deck with it.** The follow pass removes every slide of a page its

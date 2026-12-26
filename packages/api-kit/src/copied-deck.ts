@@ -20,6 +20,27 @@ function readDeck(text: string): StoredDeck | null {
   return raw as StoredDeck;
 }
 
+/**
+ * A deleted tab's slides taken out of the item's stored deck (presentation-mode.md "A deleted tab's slides"), with
+ * their speaker notes: null when no slide is left, the text as it was when none was the tab's or it does not read as
+ * a deck.
+ */
+export function deckWithoutTab(presentation: string | null, tabId: string): string | null {
+  const stored = presentation ? readDeck(presentation) : null;
+  if (!stored) return presentation;
+  let taken = 0;
+  let left = 0;
+  const decks = stored.decks.map((deck) => {
+    if (!Array.isArray(deck?.slides)) return deck;
+    const slides = deck.slides.filter((s) => s?.tabId !== tabId);
+    taken += deck.slides.length - slides.length;
+    left += slides.length;
+    return { ...deck, slides };
+  });
+  if (taken === 0) return presentation;
+  return left > 0 ? JSON.stringify({ ...stored, decks }) : null;
+}
+
 export function copiedDeck(
   presentation: string | null | undefined,
   tabIdMap: ReadonlyMap<string, string>,

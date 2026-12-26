@@ -275,6 +275,7 @@ export function useEditorCollaboration({
     resyncFromServer,
     receiveChangeset: changesetFeed.receiveChangeset,
     receivePeerEdit: peerEdits.receivePeerEdit,
+    receiveCopiedPages: (copies) => realtime.copiedPagesRef.current?.(copies),
     receivePeers: peerEdits.setPeers,
     // A peer's landed save moves this Editor's delta base copy, when its baseline proves to hold what was stored
     // (docs/specs/006-document/delta-saves.md "A peer's save moves the base copy"). Nobody else saves deltas.

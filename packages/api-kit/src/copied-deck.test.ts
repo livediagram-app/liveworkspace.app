@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copiedDeck } from './copied-deck';
+import { copiedDeck, deckWithoutTab } from './copied-deck';
 
 const map = new Map([
   ['a', 'a2'],
@@ -57,5 +57,31 @@ describe('copiedDeck', () => {
     expect(copiedDeck('{"nope":1}', map)).toBeNull();
     expect(copiedDeck('{"decks":[{"slides":[{"id":"s","tabId":"gone"}]}]}', map)).toBeNull();
     expect(copiedDeck('{"decks":[{"slides":[null, 3]}, null]}', map)).toBeNull();
+  });
+});
+
+describe('deckWithoutTab', () => {
+  const deck = JSON.stringify({
+    decks: [
+      {
+        slides: [
+          { id: 's1', tabId: 'a', notes: 'Mine' },
+          { id: 's2', tabId: 'b' },
+        ],
+      },
+    ],
+  });
+
+  it("takes the tab's slides out with their notes, and is none when no slide is left", () => {
+    const left = deckWithoutTab(deck, 'a')!;
+    expect((JSON.parse(left) as Deck).decks[0].slides).toEqual([{ id: 's2', tabId: 'b' }]);
+    expect(deckWithoutTab(left, 'b')).toBeNull();
+  });
+
+  it('leaves a deck with no slide of the tab, and one it cannot read, as they are', () => {
+    expect(deckWithoutTab(deck, 'c')).toBe(deck);
+    expect(deckWithoutTab('not json', 'a')).toBe('not json');
+    expect(deckWithoutTab('{"decks":[null]}', 'a')).toBe('{"decks":[null]}');
+    expect(deckWithoutTab(null, 'a')).toBeNull();
   });
 });

@@ -178,9 +178,16 @@ export function useSlideDeck({
   // Built on the deck as it stands when the update runs, so a stored deck hydrated in the same pass is the base.
   // A deleted page takes its slides out of the deck; the session remembers them, so an undo of the delete (or a
   // peer's) brings them back as they were.
+  // A deleted tab takes its slides the same way (presentation-mode.md "A deleted tab's slides"): one this session saw
+  // in the list and no longer does, never one it has not seen.
   const [goneSlides] = useState(() => new GoneSlides());
+  const seenTabsRef = useRef<ReadonlySet<string>>(new Set());
   const followPages = useCallback(() => {
-    const follow = (prev: Deck) => deckFollowingPages(prev, tabsRef.current, goneSlides);
+    const now = new Set(tabsRef.current.map((t) => t.id));
+    const seen = new Set([...seenTabsRef.current, ...now]);
+    seenTabsRef.current = seen;
+    const left = new Set([...seen].filter((id) => !now.has(id)));
+    const follow = (prev: Deck) => deckFollowingPages(prev, tabsRef.current, goneSlides, left);
     if (isReadOnly) setDeck(follow);
     else commitDeck(follow);
   }, [commitDeck, goneSlides, isReadOnly, tabsRef]);
@@ -238,11 +245,13 @@ export function useSlideDeck({
   );
 
   // A duplicated page's slide, and a duplicated tab's, carry their source's notes and hidden flag (docs/specs/
-  // 007-editor/pages-mode.md "Slides"), in the same update as the copy.
+  // 007-editor/pages-mode.md "Slides"), in the same update as the copy. An agent's duplicate comes here too, relayed.
   const copyPageSlides = useCallback(
     (copies: Parameters<typeof deckWithCopiedPageSlides>[1]) => {
-      if (isReadOnly) return;
-      commitDeck((prev) => deckWithCopiedPageSlides(prev, copies));
+      const copy = (prev: Deck) => deckWithCopiedPageSlides(prev, copies);
+      // A viewer only sees it, as with the follow pass: an agent's copy, relayed to every screen.
+      if (isReadOnly) setDeck(copy);
+      else commitDeck(copy);
     },
     [commitDeck, isReadOnly],
   );
