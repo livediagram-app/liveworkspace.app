@@ -27,7 +27,7 @@ import { indexAppClient } from '../index-service';
 import type { DocumentEnv } from '../types';
 import { marksOf, putMarks, reserveEmails } from './email-marks';
 import { knowledgeDb } from './knowledge-db';
-import { ownersWhoReach } from './knowledge-emails';
+import { whoReaches } from './knowledge-emails';
 import type { Work } from './knowledge-work';
 import { allWatches, coveringWatchers, dropWatchers, type WatchRow } from './page-watch';
 import { WATCH_PUSH_DELAY_MS } from './watch-notes';
@@ -82,14 +82,14 @@ const updateOf = (row: UpdateRow): WatchUpdate => {
   };
 };
 
-/** The updates of the last INBOX_UPDATES_MS, newest first, at most UPDATES_PUSH_MAX. */
-async function recentUpdates(env: DocumentEnv, now: number): Promise<WatchUpdate[]> {
+/** The updates of the last INBOX_UPDATES_MS, newest first, at most `limit`. */
+async function recentUpdates(env: DocumentEnv, now: number, limit: number): Promise<WatchUpdate[]> {
   const { results } = await knowledgeDb(env)
     .prepare(
       `SELECT id, tab, tab_name, kinds, actors, actor_ids, count, first_at, latest_at FROM watch_updates
         WHERE latest_at > ? ORDER BY latest_at DESC, id LIMIT ?`,
     )
-    .bind(now - INBOX_UPDATES_MS, UPDATES_PUSH_MAX)
+    .bind(now - INBOX_UPDATES_MS, limit)
     .all<UpdateRow>();
   return (results ?? []).map(updateOf);
 }
@@ -113,14 +113,18 @@ async function treeOf(env: DocumentEnv, documentId: string) {
 
 /**
  * Whom an update is for: the watchers covering its page whose watch began by its latest change, less anyone whose
- * own changes are all it holds, accounts only, at most UPDATE_PEOPLE_MAX by the earliest watch. Pure.
+ * own changes are all it holds (a review that came due is nobody's change), accounts only, at most UPDATE_PEOPLE_MAX
+ * by the earliest watch. Pure.
  */
 export function peopleOf(
-  update: Pick<WatchUpdate, 'tabId' | 'latestAt' | 'actorIds'>,
+  update: Pick<WatchUpdate, 'tabId' | 'latestAt' | 'actorIds' | 'kinds'>,
   watches: readonly WatchRow[],
   parents: ReadonlyMap<string, string | undefined>,
 ): string[] {
-  const own = update.actorIds.length === 1 ? update.actorIds[0] : undefined;
+  const own =
+    update.actorIds.length === 1 && !update.kinds.includes('review_due')
+      ? update.actorIds[0]
+      : undefined;
   return [...coveringWatchers(watches, parents, update.tabId)]
     .filter(([person, at]) => at <= update.latestAt && person !== own && isAccountId(person))
     .sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))
@@ -149,7 +153,7 @@ export async function pushWatchUpdates(
   const client = indexAppClient(env);
   if (!client) return null;
   const [updates, watches, parents] = await Promise.all([
-    recentUpdates(env, now),
+    recentUpdates(env, now, UPDATES_PUSH_MAX),
     allWatches(env),
     treeOf(env, documentId),
   ]);
@@ -181,8 +185,11 @@ export async function runWatchDaily(
   const people = [...new Set(watches.map((w) => w.person))]
     .sort((a, b) => (asked.get(a) ?? 0) - (asked.get(b) ?? 0))
     .slice(0, WATCH_REACH_CHECKS_PER_DAY);
-  const reach = new Set(await ownersWhoReach(env, document, people));
-  const lost = people.filter((p) => !reach.has(p));
+  const { readers, unsure } = await whoReaches(env, document, people);
+  const reach = new Set(readers);
+  // Nobody loses a watch on no answer (accounts or the index away): they are asked again first the next day.
+  const kept = new Set([...readers, ...unsure]);
+  const lost = people.filter((p) => !kept.has(p));
   if (lost.length > 0) {
     await dropWatchers(env, lost);
     watches = watches.filter((w) => !lost.includes(w.person));
@@ -196,7 +203,8 @@ export async function runWatchDaily(
   );
   // (2) Digests: each reaching watcher's updates since their last one (the last day, for a first).
   const [updates, parents, lastSent] = await Promise.all([
-    recentUpdates(env, now),
+    // Every update kept, not the push's newest few: a digest lists or counts each page that changed.
+    recentUpdates(env, now, WATCH_UPDATES_KEPT),
     treeOf(env, documentId),
     marksOf(env, 'watch-digest'),
   ]);

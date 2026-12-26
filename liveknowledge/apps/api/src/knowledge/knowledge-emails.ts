@@ -37,6 +37,9 @@ import { noteReviewsLapsed } from './watch-review';
 
 const DAY_MS = 86_400_000;
 
+/** How long the review check waits to ask again about an owner accounts or the index gave no answer for. */
+export const REVIEW_ASK_AGAIN_MS = 60 * 60 * 1000;
+
 /** What an email route answers: what was sent, or why nothing was. */
 type KnowledgeEmailOutcome = KnowledgeEmailResult;
 
@@ -65,34 +68,47 @@ const byOwner = (pages: readonly OwnedPage[]): Map<string, OwnedPage[]> => {
  * Who of these owners can still open the knowledgebase: an email names its pages, so someone who has left is told
  * nothing. The shared check (@liveworkspace/index-app item-readers.ts): a personal knowledgebase's owner; a team's
  * joined members (its maker only while they are one, one read of the team); anyone else is asked of the index, as when
- * they were made a page's owner. A check that fails counts as no.
+ * they were made a page's owner. A check that fails counts as no; `whoReaches` tells those people apart, for a caller
+ * that would settle or remove something for good.
  */
 export async function ownersWhoReach(
   env: DocumentEnv,
   document: Pick<DocumentDTO, 'id' | 'ownerId' | 'teamId'>,
   owners: readonly string[],
 ): Promise<string[]> {
-  const accounts = owners.filter(isAccountId);
-  if (accounts.length === 0) return [];
-  return itemReaders.readers(env, document, accounts);
+  return (await whoReaches(env, document, owners)).readers;
 }
 
-// Send each of these owners their email, within what is left of the day. Answers who was emailed, and who was
-// left for another day by the ceiling.
+/** `ownersWhoReach`, with the people accounts or the index gave no answer for (`unsure`). */
+export async function whoReaches(
+  env: DocumentEnv,
+  document: Pick<DocumentDTO, 'id' | 'ownerId' | 'teamId'>,
+  owners: readonly string[],
+): Promise<{ readers: string[]; unsure: string[] }> {
+  const accounts = owners.filter(isAccountId);
+  if (accounts.length === 0) return { readers: [], unsure: [] };
+  return itemReaders.check(env, document, accounts);
+}
+
+// Send each of these owners their email, within what is left of the day. Answers who was emailed, who was left for
+// another day by the ceiling, and who could not be asked about (accounts or the index away).
 async function sendTo(
   env: DocumentEnv,
   document: DocumentDTO,
   emails: ReadonlyMap<string, RenderedEmail>,
   now: number,
-): Promise<{ sent: string[]; tried: string[]; held: string[] }> {
-  const reach = await ownersWhoReach(env, document, [...emails.keys()]);
+): Promise<{ sent: string[]; tried: string[]; held: string[]; unsure: string[] }> {
+  const { readers: reach, unsure } = await whoReaches(env, document, [...emails.keys()]);
   const allowed = await reserveEmails(env, reach.length, now);
   const tried = reach.slice(0, allowed);
   const sent = await notifyKnowledgeReviews(
     env,
     new Map(tried.map((owner) => [owner, emails.get(owner)!])),
   );
-  return { sent, tried, held: reach.slice(allowed) };
+  const held = reach.slice(allowed);
+  return sent
+    ? { sent, tried, held, unsure }
+    : { sent: [], tried, held, unsure: [...unsure, ...tried] };
 }
 
 /**
@@ -142,11 +158,13 @@ export async function runReviewEmails(
     emails.set(owner, reviewDueEmail(env, document, own));
   }
   if (emails.size === 0) return next;
-  const { sent, tried, held } = await sendTo(env, document, emails, now);
+  const { sent, tried, held, unsure } = await sendTo(env, document, emails, now);
   if (held.length > 0) sooner((Math.floor(now / DAY_MS) + 1) * DAY_MS);
+  if (unsure.length > 0) sooner(now + REVIEW_ASK_AGAIN_MS);
   // Told, or not to be told (the switch is off, or the knowledgebase is no longer theirs to open): either way these
-  // pages are settled until they are verified and come due again. An owner the ceiling held back keeps theirs.
-  const waiting = new Set(held);
+  // pages are settled until they are verified and come due again. An owner the ceiling held back keeps theirs, and so
+  // does one nobody could answer for.
+  const waiting = new Set([...held, ...unsure]);
   const settled = [...owed].flatMap(([owner, own]) => (waiting.has(owner) ? [] : own));
   await putMarks(
     env,
@@ -164,6 +182,7 @@ export async function runReviewEmails(
     tried: tried.length,
     sent: sent.length,
     held: held.length,
+    unsure: unsure.length,
     pages: settled.length,
   });
   return next;

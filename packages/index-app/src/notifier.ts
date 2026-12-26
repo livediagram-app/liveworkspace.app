@@ -173,6 +173,9 @@ export type AccountsNoticeInput<M extends NotifierEmail = NotifierEmail> = {
   setting: string;
   /** Each recipient's email, by account id. */
   emails: ReadonlyMap<string, M>;
+  /** The recipients' addresses when the caller read them itself (to know a failed read from a switch that is off);
+   *  left out, the notifier reads them. */
+  addresses?: ReadonlyMap<string, string>;
 };
 
 export type Notifier<E, M extends NotifierEmail = NotifierEmail> = {
@@ -501,7 +504,7 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
       if (!deps.enabled(env)) return [];
       const ids = [...input.emails.keys()].filter((id) => deps.isAccount(id));
       if (ids.length === 0) return [];
-      const addresses = await deps.recipients(env, ids, input.setting);
+      const addresses = input.addresses ?? (await deps.recipients(env, ids, input.setting));
       const sent = ids.filter((id) => addresses.has(id));
       await Promise.all(
         sent.map((id) => deps.send(env, { ...input.emails.get(id)!, to: addresses.get(id)! })),

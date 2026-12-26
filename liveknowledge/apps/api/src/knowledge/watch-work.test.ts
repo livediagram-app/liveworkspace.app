@@ -30,11 +30,13 @@ vi.mock('../index-service', async (original) => {
     indexAppClient: () => (client.on ? { pushUpdates: pushed.fn } : null),
   };
 });
-const reach = vi.hoisted(() => ({ left: new Set<string>() }));
+const reach = vi.hoisted(() => ({ left: new Set<string>(), unsure: new Set<string>() }));
 vi.mock('./knowledge-emails', async (original) => ({
   ...(await original<typeof import('./knowledge-emails')>()),
-  ownersWhoReach: async (_env: unknown, _doc: unknown, people: readonly string[]) =>
-    people.filter((p) => !reach.left.has(p)),
+  whoReaches: async (_env: unknown, _doc: unknown, people: readonly string[]) => ({
+    readers: people.filter((p) => !reach.left.has(p) && !reach.unsure.has(p)),
+    unsure: people.filter((p) => reach.unsure.has(p)),
+  }),
 }));
 const digests = vi.hoisted(() => ({
   fn: vi.fn(async (_env: unknown, emails: ReadonlyMap<string, unknown>) => [...emails.keys()]),
@@ -54,6 +56,7 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
   client.on = true;
   reach.left = new Set();
+  reach.unsure = new Set();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -107,6 +110,10 @@ describe('peopleOf', () => {
     ]);
     // A review nobody did is for everyone.
     expect(peopleOf(update({ actorIds: [] }), watches, PARENTS)).toContain('user_o');
+    // Their own save and a review that came due in one hour: the review is news to them.
+    expect(peopleOf(update({ kinds: ['saved', 'review_due'] }), watches, PARENTS)).toContain(
+      'user_o',
+    );
   });
 
   it('caps an update at the people who watched first, and leaves out an update for nobody', () => {
@@ -248,6 +255,48 @@ describe('the daily check', () => {
         NOW,
       ),
     ).toBeNull();
+  });
+
+  it('keeps the watch of someone it got no answer for, and asks again the next day', async () => {
+    const { kit, owed } = await watchedKit();
+    const held = () =>
+      kit.db.sql.prepare('SELECT person FROM page_watchers ORDER BY person, tab').all();
+    const before = held();
+    await noteWatched(env(kit), {
+      tabs: ['rollbacks'],
+      kind: 'saved',
+      actor: () => ({ id: 'user_o', name: 'Olu' }),
+    });
+    reach.unsure = new Set(['user_v', 'user_p']);
+    expect(await runWatchDaily(env(kit, owed), 'kb', NOW)).toBe(NOW + DAY_MS);
+    expect(held()).toEqual(before);
+    for (const call of digests.fn.mock.calls) {
+      const told = [...(call[1] as ReadonlyMap<string, unknown>).keys()];
+      expect(told).not.toContain('user_v');
+      expect(told).not.toContain('user_p');
+    }
+  });
+
+  it('counts every page that changed, past the newest the Inbox push takes', async () => {
+    const { kit, owed } = await watchedKit();
+    for (let i = 0; i < 120; i++) {
+      kit.db.sql
+        .prepare(
+          "INSERT INTO page_watchers (tab, person, scope, at) VALUES (?, 'user_v', 'page', 0)",
+        )
+        .run(`page-${i}`);
+      kit.db.sql
+        .prepare(
+          `INSERT INTO watch_updates
+             (id, tab, tab_name, kinds, actors, actor_ids, count, first_at, latest_at)
+           VALUES (?, ?, ?, '["saved"]', '[{"id":"user_o","name":"Olu"}]', '["user_o"]', 1, ?, ?)`,
+        )
+        .run(`page-${i}:1`, `page-${i}`, `Page ${i}`, NOW - i - 1, NOW - i - 1);
+    }
+    await runWatchDaily(env(kit, owed), 'kb', NOW);
+    const emails = digests.fn.mock.calls[0]![1] as ReadonlyMap<string, { html: string }>;
+    expect(emails.get('user_v')!.html).toContain('120 pages you watch');
+    expect(emails.get('user_v')!.html).toContain('And 20 more.');
   });
 
   it('stops for a knowledgebase that is gone', async () => {

@@ -1687,7 +1687,8 @@ the devices, the `push…` switches and the VAPID key, and sends what an app han
   each a `notify…` key), which answers just those keys for each owner, in the `all` scope and the
   calling app's (`{ settings: { [owner]: { all, app } } }`, an owner with nothing stored left out). One
   query over the settings' primary key and their JSON, so a mention of twenty people costs what one
-  does. A switch read that fails counts as on; an address read that fails reaches nobody. Guests are
+  does. A switch read that fails counts as on; an address read that fails reaches nobody, and a caller that
+  marks people as told can ask to hear of it (`throwUnread`). Guests are
   dropped first: they have no address.
 - **A team's people.** `POST /api/account/internal/teams/members` `{ teamId }` (`readTeamPeople`)
   answers the team's name and its joined and invited people (`{ id, userId, email, name, role, status, color }`,

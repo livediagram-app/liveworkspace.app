@@ -25,7 +25,7 @@ export async function sendPageRejected(
     const who = (await getParticipant(env, rejectedBy))?.name ?? '';
     const email = pageRejectedEmail(env, document, page, who, note);
     const sent = await notifyKnowledgeReviews(env, new Map([[reach, email]]));
-    return sent.includes(reach);
+    return sent?.includes(reach) ?? false;
   } catch (err) {
     console.warn('[knowledge] page rejected email not sent', {
       documentId: document.id,
