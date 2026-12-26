@@ -557,6 +557,19 @@ describe('readDocx, footnotes', () => {
     const runs = (blocks[0] as Extract<ArticleBlock, { type: 'paragraph' }>).runs;
     expect(runs[1]).toEqual({ text: '*', fn: 'Q3 figures-only moved here.' });
   });
+
+  // ECMA-376 17.18.33: a note may name its type `normal`, as one without a type is; only the separators are skipped.
+  it('reads a footnote whose type is named normal', async () => {
+    const { blocks, tally } = await read({
+      body: p(`${r('Body')}<w:r><w:footnoteReference w:id="4"/></w:r>`),
+      footnotes:
+        '<w:footnote w:type="continuationNotice" w:id="0"><w:p><w:r><w:t>(continued)</w:t></w:r></w:p></w:footnote>' +
+        '<w:footnote w:type="normal" w:id="4"><w:p><w:r><w:t>Source: survey.</w:t></w:r></w:p></w:footnote>',
+    });
+    const runs = (blocks[0] as Extract<ArticleBlock, { type: 'paragraph' }>).runs;
+    expect(runs[1]).toEqual({ text: '*', fn: 'Source: survey.' });
+    expect(tally).toEqual({});
+  });
 });
 
 describe('readDocx, moved text, VML sizes and cell content controls', () => {
