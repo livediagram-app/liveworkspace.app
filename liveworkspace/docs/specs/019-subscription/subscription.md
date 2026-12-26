@@ -331,7 +331,9 @@ its own copy of who is subscribed.
   Settings) that app's, addressed to that app's API. So the Worker takes a token addressed to **every registered
   app's API**, the same list the index, Drive and the Community keep, in each environment. An app missing from it
   reads as signed out there: no Pro badge, plan or meter shows on that app's address while every other shows them. A
-  guard test reads the deployed lists.
+  guard test reads the deployed lists. What a page holds is one person's: when someone else signs in under a page that
+  is still open (from another tab, or without a reload), their first answer drops the teams, plans and entered teams
+  read for the last person, and what the page still shows is asked again.
 - **An app's Worker** asks for an owner's entitlement, spends from a meter and reports gauges, with that app's own
   key, over a service binding. A browser can never call these routes.
 - With `PRO_ENABLED` off every route answers 404.
