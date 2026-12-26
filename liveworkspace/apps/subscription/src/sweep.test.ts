@@ -267,8 +267,11 @@ describe("a subscribed team's seats", () => {
     ACCOUNTS_CLIENT_ID: 'client-1',
     ACCOUNTS_CLIENT_SECRET: 'secret-1',
     ACCOUNTS: {
-      fetch: async (_input: string | Request, init?: RequestInit) =>
-        answer((JSON.parse(String(init?.body)) as { teamId: string }).teamId),
+      fetch: async (input: string | Request, init?: RequestInit) =>
+        // Whether an owner is gone is gone-owners.test.ts's.
+        String(input).endsWith('/owners/gone')
+          ? new Response(null, { status: 404 })
+          : answer((JSON.parse(String(init?.body)) as { teamId: string }).teamId),
     },
   });
   const seats = () =>

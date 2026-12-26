@@ -53,6 +53,36 @@ describe('markdownHeadings', () => {
   });
 });
 
+describe('a code fence holding fences of its own', () => {
+  const HOWTO = [
+    '# How to write',
+    '',
+    '````',
+    '```sh',
+    '# not a heading',
+    '```',
+    '# nor this',
+    '',
+    '| a | b |',
+    '| - | - |',
+    '````',
+    '',
+    '## After',
+    '',
+    'The end.',
+  ].join('\n');
+
+  it('reads no heading in it, so a section is never cut inside the code', () => {
+    expect(markdownHeadings(HOWTO).map((h) => h.text)).toEqual(['How to write', 'After']);
+    expect(markdownSection(HOWTO, 'How to write')).toBe(HOWTO);
+    expect(markdownSection(HOWTO, 'not a heading')).toBeUndefined();
+  });
+
+  it('adds no table row to it', () => {
+    expect(appendTableRows(HOWTO, '| 1 | 2 |')).toBeNull();
+  });
+});
+
 describe('markdownSection', () => {
   it('answers a heading’s section through to the next heading of its level or above', () => {
     const section = markdownSection(PAGE, 'when we deploy')!;

@@ -376,6 +376,23 @@ describe('laying out, moving, duplicating, deleting', () => {
     expect(Object.keys(articlesOf(out.tab))).toHaveLength(2);
   });
 
+  it('names each duplicated slide page by its first source, never one deleted again', () => {
+    const tab = tabOf({
+      pages: [page('s', { kind: 'slide', size: 'slide', orientation: 'landscape' })],
+    });
+    const { tab: next, copied } = run(tab, [
+      { op: 'duplicate', page: 's' },
+      { op: 'duplicate', page: 2 },
+      { op: 'duplicate', page: 's' },
+      { op: 'delete', page: 2 },
+    ]);
+    const made = pagesOf(next).map((p) => p.id);
+    expect(made).toHaveLength(3);
+    expect(copied).toEqual(new Map(made.filter((id) => id !== 's').map((id) => [id, 's'])));
+    // An infographic has no slide of its own.
+    expect(run(tabOf({ pages: [page('p1')] }), [{ op: 'duplicate', page: 1 }]).copied.size).toBe(0);
+  });
+
   it('deletes a page with what is on it, and a whole article', () => {
     const pages = [page('p1'), page('p2'), page('a1', { kind: 'article', flow: 'f' })];
     const tab = tabOf({

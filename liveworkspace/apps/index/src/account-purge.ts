@@ -5,8 +5,9 @@
 // - Their own items, in every app and the Trash included, are purged as a permanent delete is: the rows go
 //   with a tombstone each (their opens, use days, links, passwords, Shared with me and Inbox rows
 //   cascade), and the apps are asked to drop the content.
-// - Items and folders in a team stay with the team, their owner anonymised; those in a team that closed
-//   with the account (one they ran alone, named in `teamIds`) are theirs alone and go too.
+// - Items and folders in a team stay with the team, their owner anonymised; their own in a team that closed
+//   with the account (one they ran alone, named in `teamIds`) go too, and anyone else's there go to whoever made them
+//   (deleted-teams.ts).
 // - Their folders, opens (Recent), use days (Most Used), Shared with me rows, placement
 //   defaults, Home's pins and layout, Notify notices and their own `favourited` events go.
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to

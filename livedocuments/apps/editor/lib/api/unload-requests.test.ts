@@ -122,7 +122,12 @@ describe('saveDocumentMetaOnUnload', () => {
       expect(JSON.parse(calls[0]!.init.body as string)).toEqual({
         presentationPatch: {
           slides: [
-            { slide: typed, baseCards: [{ id: 's7-c', text: 'n'.repeat(1000) }], after: 's6' },
+            {
+              slide: typed,
+              baseCards: [{ id: 's7-c', text: 'n'.repeat(1000) }],
+              baseHidden: false,
+              after: 's6',
+            },
           ],
         },
       });

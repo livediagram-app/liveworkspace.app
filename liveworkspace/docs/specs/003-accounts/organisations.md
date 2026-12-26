@@ -136,7 +136,8 @@ removed, or deleted, by its admins, by its last member leaving, or by an account
 the same write, checked inside it so a team moving in at that moment keeps it: it leaves its admins' sidebars, its open
 requests close and its name is free again. A sweep on the accounts Worker's frequent cron closes any organisation left
 with no team for more than 10 minutes (one emptied before this rule, or by a path that missed it), so none is left
-orphaned.
+orphaned. A paid plan of its own ends straight away with it, however it closed, and never stands in the way of deleting
+it ([subscription.md](../019-subscription/subscription.md#when-the-owner-is-deleted)).
 
 ## Telling people
 
@@ -334,8 +335,9 @@ rows show the names alone.
 ## Deleting a team from the organisation
 
 Delete on a team's row (an organisation admin, or the team's admin) is the team's own Delete Team: the same
-confirmation and the same deletion ([accounts.md](accounts.md#teams)): its documents go where a deleted team's
-always go, and a team's Trash empties on its own schedule.
+confirmation and the same deletion ([accounts.md](accounts.md#teams)): each of its documents goes to whoever made it, or
+to the admin who deleted the team where their account is closed, one in the team's Trash to that person's Trash
+([../004-index/one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-deleted-team)).
 
 ## The audit log
 

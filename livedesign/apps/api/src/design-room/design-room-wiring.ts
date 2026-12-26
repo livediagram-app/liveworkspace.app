@@ -6,6 +6,7 @@ import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DesignRoom } from './design-room';
+import { keepLeftTeamPictures } from './design-outbox';
 import { ensureSchema, noteWrite } from './design-room-content';
 import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import {
@@ -31,6 +32,7 @@ export function roomHead(room: DesignRoom): ItemHeadSync {
     table: 'design',
     itemId: () => room.designId,
     ensureSchema: () => ensureSchema(room),
+    leaving: (left, next) => keepLeftTeamPictures(room.requireEnv(), room.designId!, left, next),
     taken: () => {
       noteWrite(room);
       if (room.communityAt !== null) room.communityAt = Date.now();

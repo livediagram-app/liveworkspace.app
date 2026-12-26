@@ -45,6 +45,14 @@ describe('drag-preview on the wire', () => {
     ]);
   });
 
+  it('keeps the entity field an arrow end joins', () => {
+    const from = { kind: 'pinned', elementId: 'a', anchor: 'e', field: 2 };
+    expect(parseDragPreviewPatches([{ id: 'ab', from }])).toEqual([{ id: 'ab', from }]);
+    expect(parseDragPreviewPatches([{ id: 'ab', from: { ...from, field: 'x' } }])).toEqual([
+      { id: 'ab', from: { kind: 'pinned', elementId: 'a', anchor: 'e' } },
+    ]);
+  });
+
   it('refuses what is not a list of patches, or too many of them', () => {
     expect(parseDragPreviewPatches('nope')).toBeNull();
     expect(parseDragPreviewPatches([{ x: 1 }])).toBeNull();

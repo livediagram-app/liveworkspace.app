@@ -1,5 +1,6 @@
 'use client';
 
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { LiveEmbedTabProvider } from '@liveworkspace/workbench/components/live-embed/live-embed-tab-context';
 import { EditorLibraryProvider } from '@/components/primitives/EditorLibraryProvider';
 import dynamic from 'next/dynamic';
@@ -151,7 +152,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
         onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
         onOpenExplorer={
           appChrome
-            ? () => window.location.assign(`${window.location.origin}/explorer`)
+            ? () => window.location.assign(carryToExplorer('/explorer'))
             : workspaceFrame?.back
         }
       />
@@ -237,7 +238,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           // (liveworkspace/docs/specs/004-index/request-access.md "On screen").
           requestAccess={state.accountUserId && archivedId ? { itemId: archivedId } : null}
           onCreateNew={() => window.location.assign(`${window.location.origin}/new`)}
-          onOpenExplorer={() => window.location.assign(`${window.location.origin}/explorer`)}
+          onOpenExplorer={() => window.location.assign(carryToExplorer('/explorer'))}
         />
       </StatusShell>
     );

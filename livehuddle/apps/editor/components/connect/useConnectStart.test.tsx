@@ -70,7 +70,7 @@ describe('Connect File on the start screen', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { origin: 'https://example.test', assign });
     dialog.props.onOpenExplorer!();
-    expect(assign).toHaveBeenCalledWith('https://example.test/explorer');
+    expect(assign).toHaveBeenCalledWith('/explorer');
     vi.unstubAllGlobals();
     void dialog.props.addTab({ name: 'x' } as never, 'n');
     expect(connectedTabs.addConnectedTab).toHaveBeenCalledWith({ name: 'x' }, 'n', 't2');

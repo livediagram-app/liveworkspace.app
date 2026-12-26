@@ -174,6 +174,20 @@ describe('duplicateElements', () => {
     expect(dupB.portalTarget).toBe(idMap.get('a'));
   });
 
+  it('keeps the entity field a copied arrow end joins', () => {
+    const rel: ArrowElement = {
+      id: 'rel',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'a', anchor: 'e', field: 1 },
+      to: { kind: 'pinned', elementId: 'b', anchor: 'w', field: 0 },
+    };
+    const els = [shape('a'), shape('b'), rel];
+    const { newElements, idMap } = duplicateElements(els, new Set(['a', 'b']), 0, 0);
+    const copy = newElements.find((el) => el.id === idMap.get('rel')) as ArrowElement;
+    expect(copy.from).toEqual({ ...rel.from, elementId: idMap.get('a') });
+    expect(copy.to).toEqual({ ...rel.to, elementId: idMap.get('b') });
+  });
+
   it('points an element link at the copy when its target was copied', () => {
     const target = shape('t');
     const linker = shape('l', {

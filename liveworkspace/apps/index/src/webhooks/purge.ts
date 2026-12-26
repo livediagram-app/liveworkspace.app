@@ -1,5 +1,5 @@
 // A closed account's webhooks (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Closing an account",
-// webhooks.md "Security"): those on its own documents, and on a team's that closed with it, are deleted (their
+// webhooks.md "Security"): those on its own documents, those in a team that closed with it among them, are deleted (their
 // deliveries with them); those it added to a document that outlives it are paused, their creator `deleted`, for
 // another of the document's editors to resume. One batch: a person has at most a few dozen. The deliveries of what
 // they did lose their name in the purge's chunked steps (webhookDeliveryPurgeStatement).
@@ -15,8 +15,8 @@ export function webhookPurgeStatements(
     db
       .prepare(
         `DELETE FROM webhooks WHERE item_id IN (
-           SELECT id FROM items WHERE (owner_id = ?1 AND team_id IS NULL)
-             OR team_id IN (SELECT value FROM json_each(?2)))`,
+           SELECT id FROM items WHERE owner_id = ?1
+             AND (team_id IS NULL OR team_id IN (SELECT value FROM json_each(?2))))`,
       )
       .bind(person, teams),
     db

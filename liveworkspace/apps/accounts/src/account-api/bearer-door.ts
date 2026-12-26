@@ -98,6 +98,7 @@ export async function handleBearer(
       env,
       { ...actor, name: await accountName(db, actor.id) },
       parts,
+      waitUntil,
     );
     if (teams) return teams;
   }

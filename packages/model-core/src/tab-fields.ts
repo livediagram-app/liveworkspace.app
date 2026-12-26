@@ -2,8 +2,9 @@
 // "Data model"): the stored-tab migration runs this, so a tab that arrives with a malformed
 // field (an api write, a peer's patch, a file) is repaired on the way in, and one already stored
 // is repaired as it is read. Most tab fields already have a defensive reader (`pagesOf`,
-// `tagColoursOf`, `readDashboard`, ...); these are the ones read raw. livedesign, livedocuments and livehuddle share
-// it (livehuddle has no layers: a tab it reads has them dropped first, so it only settles a peer's tab patch).
+// `tagColoursOf`, `readDashboard`, ...); these are the ones read raw. Every editor reads
+// through it: livediagram and liveplanner add the fields only they have (a dot vote, retired ones), and livehuddle has
+// no layers (a tab it reads has them dropped first, so it only settles a peer's tab patch).
 import { isRecord } from './is-record';
 
 // A layer as every product with layers stores it.
@@ -14,7 +15,12 @@ type SettledFields = {
   backgroundColor?: unknown;
   patternColor?: unknown;
   backgroundPatternScale?: unknown;
+  backgroundOpacity?: unknown;
 };
+
+// The numbers a tab's backdrop is drawn with. Each is written into the drawn pattern as it stands, so text in one
+// would be markup in an exported SVG.
+const BACKDROP_NUMBERS = ['backgroundPatternScale', 'backgroundOpacity'] as const;
 
 // A layer as the renderers read it: a non-empty string id, seen once; a string name; the optional
 // flags and opacity only when they have their types. Null when nothing of it is readable.
@@ -42,8 +48,9 @@ function layerIsSettled(v: unknown, settled: Layer): boolean {
 }
 
 /** The tab with its raw-read fields settled: `layers` an array of readable layers (absent when
- *  none is), the background and pattern colours strings or absent, the pattern's scale a number or absent. The same object when nothing
- *  needed doing, so the common read allocates nothing. */
+ *  none is), the background and pattern colours strings or absent, the pattern's scale and the
+ *  backdrop's opacity numbers or absent. The same object when nothing needed doing, so the common read allocates
+ *  nothing. */
 export function settleTabFields<T extends object>(tab: T): T {
   const t = tab as T & SettledFields;
   const drop: (keyof SettledFields)[] = [];
@@ -51,9 +58,7 @@ export function settleTabFields<T extends object>(tab: T): T {
   if (t.backgroundColor !== undefined && typeof t.backgroundColor !== 'string')
     drop.push('backgroundColor');
   if (t.patternColor !== undefined && typeof t.patternColor !== 'string') drop.push('patternColor');
-  // The pattern's scale is written into the drawn pattern as a number, so text in it would be markup in an exported SVG.
-  if (t.backgroundPatternScale !== undefined && !Number.isFinite(t.backgroundPatternScale))
-    drop.push('backgroundPatternScale');
+  for (const k of BACKDROP_NUMBERS) if (t[k] !== undefined && !Number.isFinite(t[k])) drop.push(k);
   if (t.layers !== undefined) {
     if (!Array.isArray(t.layers)) drop.push('layers');
     else {

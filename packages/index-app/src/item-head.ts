@@ -25,8 +25,8 @@ export const sameItemHead = (a: ItemHead, b: ItemHead): boolean =>
 export type ItemHeadStore = {
   // The stored copy, or null for an item not started (nothing to correct).
   read: () => Promise<ItemHead | null>;
-  // Store the fresh copy.
-  write: (head: ItemHead) => Promise<unknown>;
+  // Store the fresh copy, over the stored one it replaces.
+  write: (head: ItemHead, stored: ItemHead) => Promise<unknown>;
 };
 
 export type ItemHeadSync = {
@@ -50,7 +50,7 @@ export function createItemHeadSync(store: ItemHeadStore): ItemHeadSync {
       known = stored;
       return null;
     }
-    await store.write(fresh);
+    await store.write(fresh, stored);
     known = fresh;
     return fresh;
   };

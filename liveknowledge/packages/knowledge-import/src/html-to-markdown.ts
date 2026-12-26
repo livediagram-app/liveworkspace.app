@@ -117,7 +117,10 @@ function fence(pre: Element): string {
     )?.[1] ??
     '';
   const code = pre.textContent.replace(/\n+$/, '');
-  const ticks = code.includes('```') ? '````' : '```';
+  // One more than the longest run of backticks in it, so no line of the code closes the fence.
+  const ticks = '`'.repeat(
+    1 + (code.match(/`+/g) ?? []).reduce((most, run) => Math.max(most, run.length), 2),
+  );
   return `${ticks}${language}\n${code}\n${ticks}`;
 }
 

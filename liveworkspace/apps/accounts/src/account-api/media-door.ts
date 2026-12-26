@@ -4,11 +4,10 @@
 // galleries (liveworkspace/docs/specs/006-media/media.md "Team galleries").
 
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
+import { deletedTeams, MAX_DELETED_TEAM_IDS } from '../deleted-team-work.ts';
 import type { Env } from '../env.ts';
 import { error, json, readBody } from './http.ts';
 
-// The most ids one call may ask about.
-export const MAX_DELETED_TEAM_IDS = 100;
 // The most (team, person) pairs one call may ask about.
 export const MAX_TEAM_MEMBER_PAIRS = 100;
 
@@ -30,13 +29,7 @@ export async function handleMediaTeamsDeleted(request: Request, env: Env): Promi
   if (!Array.isArray(ids) || ids.length > MAX_DELETED_TEAM_IDS) return error(400, 'too_many_ids');
   const asked = ids.filter((v): v is string => typeof v === 'string' && v.length > 0);
   if (asked.length === 0) return json({ deleted: [] });
-  const { results } = await env.AUTH_DB.prepare(
-    `SELECT id FROM team
-      WHERE deletedAt IS NOT NULL AND id IN (SELECT value FROM json_each(?))`,
-  )
-    .bind(JSON.stringify(asked))
-    .all<{ id: string }>();
-  return json({ deleted: results.map((r) => r.id) });
+  return json({ deleted: await deletedTeams(env.AUTH_DB, asked) });
 }
 
 type Pair = { team: string; person: string };

@@ -73,6 +73,7 @@ export function useEditorPages({
     stackedRef,
     collabDeepLink,
     frameFirstPageRef,
+    slideDeck,
   } = viewportSlice;
   const { openActionPopover } = commentsSlice;
   // --- Element-scoped history helpers (active-tab aware) -------------------
@@ -96,6 +97,10 @@ export function useEditorPages({
     },
     toastInfo: toast.info,
     onArticleCreated: (flow) => articleFocusRef.current?.(flow),
+    onSlideDuplicated: (pageId, copyId) =>
+      slideDeck.copyPageSlides([
+        { from: { tabId: activeId, pageId }, to: { tabId: activeId, pageId: copyId } },
+      ]),
     frameFirstPageRef,
     documentId: documentId ?? undefined,
     viewport,

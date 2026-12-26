@@ -314,7 +314,13 @@ export function useTabActions(deps: TabActionsDeps) {
     // What belongs to the original stays with it (ORIGINAL_ONLY_FIELDS, as a paste strips it): a comment thread, poll
     // responses, an assigned action. Carried, the copy held a second action under the same id, which the Inbox
     // listed twice under one key (docs/specs/012-collaboration/assigned-actions.md "A copy doesn't carry the action").
-    const reminted = remintTabElements({ ...src, elements: src.elements.map(stripIdentity) });
+    // Nor what was said of the original page (its owner, verification, approval): nobody has vouched for the copy. A
+    // server drops them from a new page itself; an Offline knowledgebase has only this.
+    const { knowledge: _vouched, ...content } = src;
+    const reminted = remintTabElements({
+      ...content,
+      elements: src.elements.map(stripIdentity),
+    });
     // Capped like every name the editor makes (docs/specs/006-document/name-length.md): a full-length name's copy ran
     // past it. The copy's Title says its name, as every page's does.
     const name = copyName(src.name, ' copy');

@@ -50,6 +50,16 @@ export const SEATS_CHECK_EVERY_MS = DAY_MS;
 /** The sweep checks no more teams' seats than this in one run. */
 export const SEATS_CHECKS_PER_SWEEP = 20;
 
+/** How often the sweep asks accounts which owners are gone (its own cron's hour): what turns its pages. */
+export const GONE_CHECK_EVERY_MS = 60 * MINUTE_MS;
+/** The sweep asks about no more owners than this in one run; past it, the next run takes the next page. */
+export const GONE_CHECKS_PER_SWEEP = 500;
+/** One run cancels no more gone owners' subscriptions than this: the rest are the next run's. */
+export const GONE_CANCELS_PER_RUN = 20;
+/** Up to this many closed accounts at once are taken at accounts' word; past it, not when they are half or more of the
+ *  accounts asked about (src/gone-owners.ts). */
+export const GONE_ACCOUNTS_TRUSTED = 5;
+
 /** How long a browser may keep the prices it was shown. Never a shared cache: the answer follows the visitor's country. */
 export const PRICES_MAX_AGE_SECONDS = 300;
 

@@ -1,6 +1,6 @@
 // The `subscriptions` table: one row per owner that has ever subscribed. Every read here is by the primary key.
 
-import type { PayerScope } from '@liveworkspace/subscription';
+import type { OrganisationScope, PayerScope } from '@liveworkspace/subscription';
 import { changed, isLive, type SubscriptionChange, type SubscriptionRow } from './state';
 
 const COLUMNS =
@@ -92,6 +92,25 @@ export function writeSubscriptionStatement(
       row.updated_at,
       ...guard.args,
     );
+}
+
+/** The provider of a covered team's row, which mirrors its organisation's (src/organisations.ts). */
+export const ORGANISATION_PROVIDER = 'organisation';
+
+/** The statement that ends at once every row an organisation keeps for a team not in `keep`. */
+export function endMirrorsStatement(
+  db: D1Database,
+  owner: OrganisationScope,
+  keep: readonly PayerScope[],
+  now: number,
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `UPDATE subscriptions SET state = 'ended', ended_at = ?1, updated_at = ?1
+       WHERE provider = 'organisation' AND provider_ref = ?2 AND state != 'ended'
+         AND owner NOT IN (SELECT value FROM json_each(?3))`,
+    )
+    .bind(now, owner, JSON.stringify(keep));
 }
 
 /** Why a change was not made: the owner has no subscription, or its state does not allow the change. */

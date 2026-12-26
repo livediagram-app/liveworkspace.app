@@ -97,6 +97,9 @@ A refusal logs `[images] not servable by document` with the document and image i
   last push (`editorKeys`, the outbox's edit keys). No row for an empty id list.
 - **Copy writer** `grantImages`, in `importCopy` (the index's copy door): the target gets a grant for each id the
   source could serve, carried in the copy.
+- **Leaving writer** `grantLeavingImages(env, left, next, ids, now)`, run by the room before its row takes a new team
+  (`document-room/document-outbox.ts` `keepLeftTeamPictures`): one row per image the document holds from team `left`'s
+  gallery.
 - **Removal**: the document's purge deletes its whole storage, grants and owners with it.
 - I5: a document serves an image only if the rule holds; a grant is written only by the writers above.
 

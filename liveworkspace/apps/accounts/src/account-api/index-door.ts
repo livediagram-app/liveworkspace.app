@@ -1,6 +1,7 @@
 // The account API's door for the index (account-api.ts).
 
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
+import { deletedTeams, MAX_DELETED_TEAM_IDS, whoDeleted } from '../deleted-team-work.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
@@ -59,6 +60,19 @@ export async function handleIndexOrganisationTeams(request: Request, env: Env): 
     .bind(teamId)
     .all<{ id: string }>();
   return json({ teams: results.map((r) => r.id) });
+}
+
+// POST /api/account/index/teams-deleted {ids}: those of `ids` whose team is deleted, each with what is known of who
+// deleted it (deleted-team-work.ts), so the index hands their work back (liveworkspace/docs/specs/004-index/
+// one-explorer-contracts.md "A deleted team"). A live team, and an id that is no team, are left out.
+export async function handleIndexTeamsDeleted(request: Request, env: Env): Promise<Response> {
+  const refused = await refuseIndexCall(request, env);
+  if (refused) return refused;
+  const { ids } = await readBody(request);
+  if (!Array.isArray(ids) || ids.length > MAX_DELETED_TEAM_IDS) return error(400, 'too_many_ids');
+  const asked = ids.filter((v): v is string => typeof v === 'string' && v.length > 0);
+  const deleted = await deletedTeams(env.AUTH_DB, asked);
+  return json({ deleted: await whoDeleted(env.AUTH_DB, deleted) });
 }
 
 // The most members a space's read names per team: a course's progress counts at most this many there.

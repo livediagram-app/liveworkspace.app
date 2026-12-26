@@ -249,9 +249,6 @@ function OrganisationView({
   const fail = (error: string) => toast.error(`${organisation.name}: ${teamErrorMessage(error)}`);
   const deleteOrganisation = async () => {
     setAsking(null);
-    // A paying organisation stops paying first, in the billing portal: deleting it never leaves a subscription behind.
-    if (org.billing?.tier === 'team')
-      return toast.error(`Cancel ${organisation.name}'s subscription on Billing first.`);
     const result = await teams.host?.deleteOrganisation?.(organisation.id);
     if (!result) return;
     if (!result.ok) return fail(result.error);
@@ -647,7 +644,7 @@ function OrganisationView({
         <ConfirmDialog
           open
           title="Delete Organisation?"
-          message={`${organisation.name} has no teams left. Deleting it takes it out of everyone's sidebar, and closes its requests. This can't be undone.`}
+          message={`${organisation.name} has no teams left. Deleting it takes it out of everyone's sidebar, and closes its requests. Any paid plan it has ends straight away. This can't be undone.`}
           confirmLabel="Delete Organisation"
           onCancel={() => setAsking(null)}
           onConfirm={() => void deleteOrganisation()}

@@ -65,6 +65,8 @@ export function TableCellEditor({
       // Right-to-left text reads right to left (label-bidi.css).
       dir="auto"
       role="textbox"
+      // Copied elements pasted here land on the canvas (TABLE_CELL_EDITOR_SELECTOR, lib/clipboard-payload.ts).
+      data-table-cell-editor=""
       tabIndex={0}
       onPointerDown={(e) => e.stopPropagation()}
       onPaste={(e) => {

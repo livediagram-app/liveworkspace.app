@@ -1,3 +1,4 @@
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -227,7 +228,7 @@ export function receiveRoomOp(
       // The Explorer says why we arrived, rather than landing without a word. The note rides in the address: the
       // Explorer is liveworkspace's page (liveworkspace/docs/specs/010-site/site.md "Addresses handed over"), which never
       // read a note left in this app's storage.
-      window.location.assign(explorerHref('', '?ended=revoked'));
+      window.location.assign(carryToExplorer(explorerHref('', '?ended=revoked')));
     } else if (effect === 'reload') window.location.reload();
   } else if (op.kind === 'changeset') {
     // An agent's changeset, applied, outlined and toasted by useChangesetFeed. System-only, like

@@ -7,6 +7,8 @@ import {
   setTableCell,
   type TableElement,
 } from '@livedocuments/document';
+import { holdsCopiedElements } from '@/lib/clipboard-payload';
+import { watchPrimarySelectionPaste } from '@liveworkspace/workbench/lib/primary-selection-paste';
 import { composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
 
 // The selected-cell INPUT layer for TableView (docs/specs/008-canvas/canvas-and-palette.md Table): the
@@ -141,7 +143,10 @@ export function useTableCellInput({
   useEffect(() => {
     if (!selectedCell || editing || readOnly || element.locked) return;
     const { r, c } = selectedCell;
+    // A middle-click pan's paste is the Linux primary selection, never meant for the cell.
+    const primary = watchPrimarySelectionPaste(window);
     const onPaste = (e: ClipboardEvent) => {
+      if (primary.isPrimarySelectionPaste()) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -150,6 +155,8 @@ export function useTableCellInput({
         return;
       const text = e.clipboardData?.getData('text/plain');
       if (!text) return;
+      // Copied elements are the canvas's, as when nothing in the table is selected: never their JSON in a cell.
+      if (holdsCopiedElements(text)) return;
       e.preventDefault();
       e.stopPropagation();
       const grid = parseClipboardTableText(text);
@@ -162,6 +169,9 @@ export function useTableCellInput({
       }
     };
     document.addEventListener('paste', onPaste, true);
-    return () => document.removeEventListener('paste', onPaste, true);
+    return () => {
+      primary.dispose();
+      document.removeEventListener('paste', onPaste, true);
+    };
   }, [selectedCell, editing, readOnly, element, onCommitTable]);
 }

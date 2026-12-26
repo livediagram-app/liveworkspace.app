@@ -14,8 +14,8 @@ import {
 } from '@liveworkspace/subscription';
 import { isMock } from './billing/provider';
 import { MOCK } from './billing/mock';
-import { stripeApi, type StripeCall } from './billing/stripe/api';
-import { STRIPE, stripeConfig, type StripeConfig } from './billing/stripe/config';
+import { STRIPE } from './billing/stripe/config';
+import { stripeOf, type Stripe } from './billing/stripe/connect';
 import { setStripeSeats } from './billing/stripe/provider';
 import { syncSubscription } from './billing/stripe/sync';
 import {
@@ -27,6 +27,7 @@ import {
   STRIPE_SYNCS_PER_SWEEP,
 } from './config';
 import type { Env } from './env';
+import { sweepGoneOwners } from './gone-owners';
 import { canCountMembers, teamMembers } from './seats';
 import { syncOrganisations } from './organisations';
 import { renewedTo, type SubscriptionRow } from './subscriptions/state';
@@ -49,9 +50,9 @@ type SweepResult = {
   synced: number;
   /** Organisations whose teams and seats were kept in step. */
   organisations: number;
+  /** Subscriptions ended because their owner is gone. */
+  gone: number;
 };
-
-type Stripe = { config: StripeConfig; call: StripeCall } | null;
 
 /** A Stripe team's new seats, set at Stripe (which writes the row): false when Stripe could not take them. */
 async function stripeSeats(
@@ -205,8 +206,9 @@ export async function sweepSubscriptions(
   fetcher: typeof fetch = fetch,
 ): Promise<SweepResult> {
   const db = env.SUBSCRIPTION_DB;
-  const config = env.BILLING_PROVIDER?.trim().toLowerCase() === STRIPE ? stripeConfig(env) : null;
-  const stripe: Stripe = config ? { config, call: stripeApi(config.secretKey, fetcher) } : null;
+  const stripe = stripeOf(env, fetcher);
+  // First of all, so nothing below spends its run on an owner that is gone.
+  const gone = await sweepGoneOwners(env, now, fetcher);
   // Before the endings below, so a renewal Stripe took but whose webhook never came is not ended.
   const synced = await syncStripe(env, stripe, now);
   // First, so a mock subscription due a renewal is never ended by the statements below.
@@ -234,5 +236,6 @@ export async function sweepSubscriptions(
     seats: await checkSeats(env, stripe, now),
     synced,
     organisations,
+    gone,
   };
 }

@@ -6,6 +6,7 @@
 import type { App } from '@liveworkspace/index-client';
 import { isThisBrowserArchived } from '@liveworkspace/explorer/this-browser';
 import { explorerHref } from './explorer-href';
+import { carryToExplorer } from './offline-carry';
 
 /** The index's refusal for an archived item, as the held grants remember it. */
 export const ARCHIVED_REFUSAL = 'archived';
@@ -55,7 +56,7 @@ type Handoff = { id: string; name?: string; at: number };
 export function leaveArchivedItem(
   app: App,
   item: ArchivedItem,
-  leave: (href: string) => void = (href) => window.location.assign(href),
+  leave: (href: string) => void = (href) => window.location.assign(carryToExplorer(href)),
   now = Date.now(),
 ): void {
   const name = item.title || null;
@@ -115,7 +116,7 @@ export function leaveArchivedElsewhere(
   app: App,
   item: ArchivedItem,
   isOwner: boolean,
-  leave: (href: string) => void = (href) => window.location.assign(href),
+  leave: (href: string) => void = (href) => window.location.assign(carryToExplorer(href)),
   now = Date.now(),
 ): void {
   if (isOwner) {

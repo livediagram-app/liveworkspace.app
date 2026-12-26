@@ -71,6 +71,7 @@ app addresses (`getGoogleAuthFor`, at most a dozen).
 | `POST /api/account/index/teams`              | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
 | `POST /api/account/index/people`             | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
 | `POST /api/account/index/organisation-teams` | `Bearer INDEX_MERGE_KEY`: a team's organisation's live teams, for a course asked of The Organisation   | [004-index one-explorer-contracts.md](../../004-index/one-explorer-contracts.md) |
+| `POST /api/account/index/teams-deleted`      | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
 | `POST /api/account/media/teams-deleted`      | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md)                   |
 | `POST /api/account/media/team-members`       | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)                           |
 | anything with `Authorization: Bearer`        | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)                                 |
@@ -129,6 +130,9 @@ still holds what this check wrote, else `invalid_code` (two closes can't share o
 4. `recordPendingPurge(userId, closedTeams)`, before the user goes.
 5. Better Auth deletes the user: sessions, linked accounts, OAuth tokens, consents, API tokens, `account_app`,
    `email_lifecycle` cascade.
+   Then `pokeBilling(env, waitUntil, { person, teams })` (`billing-poke.ts`): `POST /api/subscription/owners-gone`
+   `{ owners }` over `SUBSCRIPTION`, no key, 5 s, nothing retried, at most 80 owners, with the organisations whose
+   `deletedAt` is in the last minute.
 6. `purgeFromIndex`: `POST ${INDEX_URL}/internal/purge-person { personId, teamIds, names? }` with `INDEX_MERGE_KEY`, 15 s
    (`names`: `"user".name` and the profile's, read by `closingNames` before step 3; the cron's resends carry none);
    taken clears the row, else `attempts + 1` and the cron retries (logged as an error from the third try).
@@ -223,6 +227,8 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `error` | `[accounts] cron step failed: …`                    | `index.ts`                        |
 | `warn`  | `[accounts] drive disconnect failed`                | `drive-disconnect.ts`             |
 | `warn`  | `[accounts] drive disconnect not taken`             | `drive-disconnect.ts`             |
+| `warn`  | `[accounts] billing poke failed`                    | `billing-poke.ts`                 |
+| `warn`  | `[accounts] billing poke not taken`                 | `billing-poke.ts`                 |
 | `log`   | `[accounts] index purges`                           | `index.ts`                        |
 | `log`   | `[accounts] legacy guest claimed`                   | `legacy-guests.ts`                |
 | `log`   | `[accounts] team events`                            | `index.ts`                        |
@@ -272,8 +278,9 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/account-api.ts`              | The account API under /api/account (liveworkspace/docs/specs/003-accounts/accounts.md "Teams" and "API tokens"): - for the signed-in person on liveworkspace.app, by their session cookie: th…                     |
 | `liveworkspace/apps/accounts/src/account-api/http.ts`         | The account API's answers and request bodies                                                                                                                                                                       |
 | `liveworkspace/apps/accounts/src/account-api/shared.ts`       | What the doors share: the team helpers (`tellAdmins`, `peopleNames`, `overLinkLimit`), the shared settings patch, an account's name                                                                                |
-| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`, `/index/organisation-teams`                                                                                                                                     |
+| `liveworkspace/apps/accounts/src/account-api/index-door.ts`   | The index's door: `/index/teams`, `/index/people`, `/index/organisation-teams`, `/index/space-members`, `/index/teams-deleted`                                                                                     |
 | `liveworkspace/apps/accounts/src/account-api/media-door.ts`   | The media service's door: `/media/teams-deleted`, `/media/team-members`                                                                                                                                            |
+| `liveworkspace/apps/accounts/src/account-api/owners-gone.ts`  | `ownerStandings` for `POST /api/account/internal/owners/gone`: whether each payer is here, gone or unknown                                                                                                         |
 | `liveworkspace/apps/accounts/src/account-api/signed-in.ts`    | The signed-in person's door on liveworkspace.app: `sessionActor`, `handleOpen`, `handleSignedIn`                                                                                                                   |
 | `liveworkspace/apps/accounts/src/account-api/both-doors.ts`   | The routes both doors answer: API tokens, the profile, running teams, the reads                                                                                                                                    |
 | `liveworkspace/apps/accounts/src/account-api/bearer-door.ts`  | An app's bearer's door: `handleBearer`                                                                                                                                                                             |
@@ -293,6 +300,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/delete-account.ts`           | Closing a liveworkspace account, asked for by an app's own server with the code emailed to the person                                                                                                              |
 | `liveworkspace/apps/accounts/src/deletion-code.ts`            | The code that confirms closing an account: made, stored hashed in `verification`, emailed, checked and spent                                                                                                       |
 | `liveworkspace/apps/accounts/src/drive-disconnect.ts`         | Closing an account disconnects its Google Drive mirror too (liveworkspace/docs/specs/005-drive/drive.md "Disconnecting and account deletion"): the Drive service revokes the grant and for…                        |
+| `liveworkspace/apps/accounts/src/billing-poke.ts`             | `pokeBilling`: tells the subscription service who was deleted, so what they paid for is cancelled at once                                                                                                          |
 | `liveworkspace/apps/accounts/src/email-layout.ts`             | The frame every accounts email is drawn in (liveworkspace/docs/specs/003-accounts/accounts.md "Emails"), the same as the apps' own (each product's docs/specs/014-identity/transactional-emai…                     |
 | `liveworkspace/apps/accounts/src/email.ts`                    |                                                                                                                                                                                                                    |
 | `liveworkspace/apps/accounts/src/end-session.ts`              | Signing out everywhere (liveworkspace/docs/specs/003-accounts/accounts.md "Signing out"): an app's Worker ends the session its refresh token came from, and the browser's hop ends its own                         |
@@ -302,6 +310,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | `liveworkspace/apps/accounts/src/guests.ts`                   | Guests: one identity across every app (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Guests").                                                                                                     |
 | `liveworkspace/apps/accounts/src/handoff.ts`                  | Signing in on the app's own address (liveworkspace/docs/specs/003-accounts/accounts.md "Signing in on the app's own address").                                                                                     |
 | `liveworkspace/apps/accounts/src/ids.ts`                      | Account ids keep Clerk's `user_` prefix                                                                                                                                                                            |
+| `liveworkspace/apps/accounts/src/deleted-team-work.ts`        | `returnTeamsWork` tells the index a team was deleted; `deletedTeams` and `whoDeleted` answer its door and the media service's                                                                                      |
 | `liveworkspace/apps/accounts/src/index-purge.ts`              | Closing an account empties the index too (liveworkspace/docs/specs/003-accounts/accounts.md "Closing an account")                                                                                                  |
 | `liveworkspace/apps/accounts/src/index-events.ts`             | Teams' events for the team audit log (liveworkspace/docs/specs/003-accounts/accounts.md "Team events for the audit log")                                                                                           |
 | `liveworkspace/apps/accounts/src/index.ts`                    |                                                                                                                                                                                                                    |
@@ -395,6 +404,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Service `INDEX`                   | `liveworkspace-index`                                                                                                        |
 | Service `TELEMETRY`               | `liveworkspace-telemetry`                                                                                                    |
 | Service `DRIVE`                   | `liveworkspace-drive`                                                                                                        |
+| Service `SUBSCRIPTION`            | `liveworkspace-subscription`                                                                                                 |
 | Durable Object `WORKBENCH`        | class `WorkbenchStore`                                                                                                       |
 | Rate limit `CODE_IP_LIMITER`      | 10 per 60 s                                                                                                                  |
 | Rate limit `CODE_EMAIL_LIMITER`   | 3 per 60 s                                                                                                                   |
@@ -426,6 +436,7 @@ Every log line the service writes, by its fingerprint (the first literal of the 
 | Service `INDEX`                   | `liveworkspace-index-staging`                                       |
 | Service `TELEMETRY`               | `liveworkspace-telemetry-staging`                                   |
 | Service `DRIVE`                   | `liveworkspace-drive-staging`                                       |
+| Service `SUBSCRIPTION`            | `liveworkspace-subscription-staging`                                |
 | Durable Object `WORKBENCH`        | class `WorkbenchStore`                                              |
 | Rate limit `CODE_IP_LIMITER`      | 10 per 60 s                                                         |
 | Rate limit `CODE_EMAIL_LIMITER`   | 3 per 60 s                                                          |
@@ -703,6 +714,7 @@ pin it; these pin the Worker as a whole:
 | `liveworkspace/apps/accounts/src/index-purge.test.ts` (8)             | `purgeFromIndex`, `retryPendingPurges`, `deleteAccount`                                                                                                                      |
 | `liveworkspace/apps/accounts/src/deletion-code.test.ts`               | the deletion code: sent, checked, spent, expired, three tries, concurrent guesses, and closing refused without it                                                            |
 | `liveworkspace/apps/accounts/src/drive-disconnect.test.ts` (4)        | `disconnectDrive`: done, skipped, failed, a `404`                                                                                                                            |
+| `liveworkspace/apps/accounts/src/billing-poke.test.ts`                | The poke at each deletion point, and nowhere else; failed, refused, slow and unbound; `owners/gone`                                                                          |
 | `liveworkspace/apps/accounts/src/telemetry.test.ts` (7)               | server events: held, bounded, one batch per app, keys                                                                                                                        |
 | `liveworkspace/apps/accounts/src/index-events.test.ts`                | team events (and no token events); sending to the index; the outbox's bound                                                                                                  |
 | `liveworkspace/apps/accounts/src/body-cap.test.ts`                    | the body cap: declared, streamed, signed out, and a body under it reaching its route                                                                                         |

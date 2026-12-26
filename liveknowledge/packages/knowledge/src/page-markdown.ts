@@ -2,10 +2,11 @@
 // heading's section or a first part of the page instead of the whole of it, and one passage replaced by another.
 // Pure text work: the Markdown itself is `articleToMarkdown`'s (@liveknowledge/document).
 
+import { closesFence, fenceOpening } from '@liveknowledge/document';
+
 /** A heading line of the Markdown, outside any code fence. */
 export type MarkdownHeading = { level: number; text: string; line: number };
 
-const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^(#{1,6})\s(.*)$/;
 
 // The heading's text: its line after the hashes, less the spaces around it and any closing hashes ("## Title ##").
@@ -18,12 +19,25 @@ const headingText = (rest: string): string => {
   return text.trim();
 };
 
+/** Told each line in turn, whether it is a code fence's or in one. A fence closes on a line of its own marks alone, at
+ *  least as many, as the page's reader closes it: code that shows Markdown keeps its own ``` lines inside. */
+function codeLines(): (line: string) => boolean {
+  let fence = 0;
+  return (line) => {
+    if (fence === 0) {
+      fence = fenceOpening(line);
+      return fence !== 0;
+    }
+    if (closesFence(line, fence)) fence = 0;
+    return true;
+  };
+}
+
 export function markdownHeadings(markdown: string): MarkdownHeading[] {
   const out: MarkdownHeading[] = [];
-  let fenced = false;
+  const inCode = codeLines();
   markdown.split('\n').forEach((text, line) => {
-    if (FENCE.test(text)) fenced = !fenced;
-    else if (!fenced) {
+    if (!inCode(text)) {
       const found = HEADING.exec(text);
       if (found) out.push({ level: found[1]!.length, text: headingText(found[2]!), line });
     }
@@ -132,11 +146,10 @@ export function isBareTableRows(text: string): boolean {
 export function appendTableRows(markdown: string, rows: string): string | null {
   if (!isBareTableRows(rows)) return null;
   const lines = markdown.split('\n');
-  let fenced = false;
+  const inCode = codeLines();
   let lastRow = -1;
   lines.forEach((line, at) => {
-    if (FENCE.test(line)) fenced = !fenced;
-    else if (!fenced && isTableRule(line) && at > 0 && isTableLine(lines[at - 1]!)) {
+    if (!inCode(line) && isTableRule(line) && at > 0 && isTableLine(lines[at - 1]!)) {
       let end = at;
       while (end + 1 < lines.length && isTableLine(lines[end + 1]!)) end++;
       lastRow = end;

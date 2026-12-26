@@ -29,6 +29,8 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     // Space Settings (docs/specs/011-theme/space-settings.md): weather and time of day travel as the floor does.
     weather: imported.weather ?? receiving.weather,
     timeOfDay: imported.timeOfDay ?? receiving.timeOfDay,
+    // Its Opens As too (docs/specs/012-collaboration/meetings.md): a Meeting comes back as one.
+    opensAs: imported.opensAs ?? receiving.opensAs,
     // Tab-level typography rides the export too (docs/specs/006-document/per-tab-storage.md): without these an
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,

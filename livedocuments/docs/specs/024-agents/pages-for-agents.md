@@ -140,6 +140,11 @@ deleted.`). An agent replacing a starter page writes `[add, delete 1]`, and with
   (`attributesOf`). A frame holding a picture, by `imageId` or `src`, is not marked.
 - **Locks**: a locked page refuses every change but `set { locked: false }`, `move` and `duplicate` (`page_locked`), as the page panel lets a locked page move and be copied ([Pages](../007-editor/pages-mode.md)); on an article any
   locked page refuses the changes that reach all its pages, as in the editor.
+- **A duplicated slide's notes**: `duplicate` on a slide page gives the copy its source's speaker note cards and its
+  Hide in Slides, in the same write as the page ([Pages](../007-editor/pages-mode.md) "Slides"). The deck has no room
+  op, so an open editor shows them on its next load, and its saves until then keep them
+  ([Speaker note cards](../012-collaboration/speaker-note-cards.md) "Two people writing at once"). Where they would take
+  the deck past its cap (256 KB) the page is still copied, without them, and the answer says so.
 - **Limit**: a tab holds at most 100 pages (`MAX_PAGES`); an `add` or `duplicate` past it is refused
   (`page_limit`).
 - **Text slots** ([Layout text slots](layout-slots.md) lists every layout's): an `add` with a `layout`, and a

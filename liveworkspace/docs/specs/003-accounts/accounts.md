@@ -50,6 +50,22 @@ team takes effect when the person's token is next minted.
 back `{ deleted }`: those of the ids, up to 100 a call, whose team is deleted (`deletedAt` set). A live team and an
 id that is no team are left out, so the service never deletes for a team that still stands.
 
+**How the index learns a team is gone.** A deleted team's work goes to whoever made it, or to whoever deleted the team
+where their account is closed; the index holds the work and moves it
+([../004-index/one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-deleted-team) "A deleted team").
+Right after any of the ways a team ends (Delete Team, the last member leaving, the account that ran it alone closing),
+and after the answer, accounts names the team to it (`POST /internal/teams-deleted {teamIds}`, `INDEX_MERGE_KEY`). For a
+closed account that is after the index has purged the account's own things. A call that fails is logged and never fails or
+delays what the person did: the index asks for itself every 15 minutes. Either way it asks
+`POST /api/account/index/teams-deleted {ids}` (the same key, up to 100 a call) and gets back `{ deleted }`: those of the
+ids whose team is deleted, each with what is known of who deleted it:
+
+- `deletedBy`: the actor of the organisation's `team_deleted` event, while it still waits here to be sent;
+- `organisations`: whose audit log at the index may hold that event since: the team's, and any merged into it;
+- `admin`: the one admin whose membership ended with the team. A deletion leaves the role `admin` on the row of whoever
+  deleted the team and on no other, so the rows go on saying who it was. In a team deleted before they did, it is the
+  only admin the team had, and null where it had several or one of its admins' accounts has closed since.
+
 **Who is a team's member, for the media service.** Its one-off move of pictures from before team galleries
 ([../006-media/media.md](../006-media/media.md) "Team galleries") asks `POST /api/account/media/team-members {pairs}`
 (the same key) with up to 100 `{ team, person }` pairs, and gets back `{ members }`: the pairs whose person is a
@@ -1877,6 +1893,22 @@ Then:
 7. After the answer too, the export service deletes the person's latest export and its file
    (`DELETE /internal/exports/personal:<id>` on the `EXPORT` binding, `Bearer ${EXPORT_KEY_ACCOUNTS}`;
    [data-export.md](data-export.md#the-service)), best effort as Drive's is.
+8. After the answer too, the subscription service is told, so what the person and the teams deleted in step 1 paid for
+   is cancelled at once ("Telling billing", below).
+
+### Telling billing
+
+An account closing, a team deleted (by its admins or by its last member leaving) and an organisation closing each end
+what was paid for ([subscription.md](../019-subscription/subscription.md#when-the-owner-is-deleted)). After the answer,
+accounts names who went to the subscription service (`POST /api/subscription/owners-gone` `{ owners }` on the
+`SUBSCRIPTION` binding, `src/billing-poke.ts`), with any organisation closed in the last minute, since one closes in the
+same write as its last team's leaving. It carries no key: the service asks accounts back before it cancels anything.
+Best effort: a failure is logged and never fails or slows the deletion, and the service's hourly sweep finds the owner.
+
+`POST /api/account/internal/owners/gone` is what it asks (`src/account-api/owners-gone.ts`). A team or an organisation
+is `gone` when its row has a `deletedAt` (one merged into another included), `here` when it has none, and `unknown`
+with no row. An account's row goes with it, so an account is `gone` when its id has an account id's shape and no row has
+it; any other shape is `unknown`, and so is every account when the database has none at all.
 
 After step 4 no accounts row holds the account's id but three that are there to finish the close or are about to
 go: its `pending_purges` row (cleared once the index takes it, step 5), team events in `index_events_outbox`
@@ -1990,32 +2022,33 @@ sessions and connects Google, a trade-off accepted on purpose
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):
 
-| Route                                            | Does                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/account/internal/tokens/verify`       | `{ token }` → the account and its teams, or 404                                                                                  |
-| `POST /api/account/internal/tokens`              | `{ accessToken, name, readOnly }` → a token, shown once                                                                          |
-| `POST /api/account/internal/teams`               | `{ accessToken, name, organisation? }` → 201 the team made, the person its admin                                                 |
-| `POST /api/account/internal/invitations`         | `{ userId }` → `{ invitations }`: those waiting for the account's verified address                                               |
-| `POST /api/account/internal/teams/of`            | `{ userId }` → `{ teams }`: the claim a token minted now would carry                                                             |
-| `GET /api/account/internal/teams/changes`        | `?cursor=` → the next page of the change feed (no app reads it now)                                                              |
-| `POST /api/account/internal/tokens/revoke`       | `{ token }` → revokes it (a CLI signing out), or 404                                                                             |
-| `POST /api/account/internal/tokens/live`         | `{ ids }` (up to 100) → which still work, so an app can end what hangs off a revoked one                                         |
-| `POST /api/account/internal/settings/read`       | `{ owner, app }` → `{ all, app, updatedAt }`                                                                                     |
-| `POST /api/account/internal/settings/write`      | `{ owner, app, patch: { all?, app? } }` → `{ all, app, updatedAt }`                                                              |
-| `POST /api/account/internal/settings/notify`     | `{ owners, app, keys }` (up to 100 accounts, 8 `notify…` keys) → `{ settings }`                                                  |
-| `POST /api/account/internal/teams/members`       | `{ teamId }` → `{ team, members }`, joined and invited, or 404                                                                   |
-| `POST /api/account/internal/teams/member-counts` | `{ teamIds }` (up to 50) → `{ counts }`, joined people a team, deleted or unknown teams left out                                 |
-| `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                 |
-| `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                  |
-| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                             |
-| `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                |
-| `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                           |
-| `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                               |
-| `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                  |
-| `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                  |
-| `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                              |
-| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                   |
-| `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only |
+| Route                                            | Does                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/account/internal/tokens/verify`       | `{ token }` → the account and its teams, or 404                                                                                                                    |
+| `POST /api/account/internal/tokens`              | `{ accessToken, name, readOnly }` → a token, shown once                                                                                                            |
+| `POST /api/account/internal/teams`               | `{ accessToken, name, organisation? }` → 201 the team made, the person its admin                                                                                   |
+| `POST /api/account/internal/invitations`         | `{ userId }` → `{ invitations }`: those waiting for the account's verified address                                                                                 |
+| `POST /api/account/internal/teams/of`            | `{ userId }` → `{ teams }`: the claim a token minted now would carry                                                                                               |
+| `GET /api/account/internal/teams/changes`        | `?cursor=` → the next page of the change feed (no app reads it now)                                                                                                |
+| `POST /api/account/internal/tokens/revoke`       | `{ token }` → revokes it (a CLI signing out), or 404                                                                                                               |
+| `POST /api/account/internal/tokens/live`         | `{ ids }` (up to 100) → which still work, so an app can end what hangs off a revoked one                                                                           |
+| `POST /api/account/internal/settings/read`       | `{ owner, app }` → `{ all, app, updatedAt }`                                                                                                                       |
+| `POST /api/account/internal/settings/write`      | `{ owner, app, patch: { all?, app? } }` → `{ all, app, updatedAt }`                                                                                                |
+| `POST /api/account/internal/settings/notify`     | `{ owners, app, keys }` (up to 100 accounts, 8 `notify…` keys) → `{ settings }`                                                                                    |
+| `POST /api/account/internal/teams/members`       | `{ teamId }` → `{ team, members }`, joined and invited, or 404                                                                                                     |
+| `POST /api/account/internal/teams/member-counts` | `{ teamIds }` (up to 50) → `{ counts }`, joined people a team, deleted or unknown teams left out                                                                   |
+| `POST /api/account/internal/owners/gone`         | `{ owners }` (up to 100 of `p:<account>`, `t:<team>`, `o:<organisation>`) → `{ owners: { [owner]: 'here' \| 'gone' \| 'unknown' } }`, for the subscription service |
+| `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                                                   |
+| `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                                                    |
+| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                                                               |
+| `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                                                  |
+| `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                                                             |
+| `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                                                                 |
+| `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                                                    |
+| `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                                                    |
+| `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                                                                |
+| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                                                     |
+| `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only                                   |
 
 An app's server reads the AI key that applies to the person it serves through `POST /internal/ai-key`, over its
 `ACCOUNTS` service binding only, with the person's own access token ([ai-keys.md](ai-keys.md#how-an-apps-server-gets-the-key)).

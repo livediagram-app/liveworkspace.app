@@ -1,5 +1,6 @@
 'use client';
 
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import dynamic from 'next/dynamic';
 import { searchPanelSources } from '@/components/panels/search-panel-sources';
 
@@ -84,15 +85,13 @@ export function EditorSearchPanel() {
       }}
       onSelectFolder={(id) => {
         // A personal folder opens on the Explorer page, as picking it there does.
-        assignAppLocation(`${window.location.origin}${explorerPath({ kind: 'folder', id })}`);
+        assignAppLocation(carryToExplorer(explorerPath({ kind: 'folder', id })));
       }}
       onSelectTeam={(id) => {
-        assignAppLocation(`${window.location.origin}${explorerPath(teamFilesView(id))}`);
+        assignAppLocation(carryToExplorer(explorerPath(teamFilesView(id))));
       }}
       onSelectTeamFolder={(teamId, folderId) => {
-        assignAppLocation(
-          `${window.location.origin}${explorerPath({ kind: 'team', id: teamId, folderId })}`,
-        );
+        assignAppLocation(carryToExplorer(explorerPath({ kind: 'team', id: teamId, folderId })));
       }}
       onSelectTab={(tabId) => {
         setActiveId(tabId);

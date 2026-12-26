@@ -31,6 +31,7 @@ import {
   type Course,
   type Question,
 } from '../knowledge/courses-store';
+import { settleCourse } from '../knowledge/course-settle';
 import { audienceChoices } from '../knowledge/course-audiences';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
@@ -129,6 +130,7 @@ export async function changeCourse(route: KnowledgeRoute, course: Course): Promi
     if (
       !Array.isArray(body.steps) ||
       body.steps.length !== ids.size ||
+      new Set(body.steps).size !== ids.size ||
       !body.steps.every((s) => ids.has(s))
     )
       return refused('invalid_change', {
@@ -138,6 +140,8 @@ export async function changeCourse(route: KnowledgeRoute, course: Course): Promi
   }
   const now = Date.now();
   await updateCourse(ctx.env, course.id, patch, now);
+  if (patch.passMark !== undefined && patch.passMark < course.passMark)
+    await settleCourse(ctx.env, course.id, now);
   console.info('[courses] changed', {
     documentId: route.document.id,
     course: course.id,

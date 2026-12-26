@@ -647,8 +647,9 @@ This is the one list of columns that hold an owner id (a guest id or an account 
 closed account (and each guest merged into it) off every one, in one batch with the rest: their page comments,
 reactions, watches, I've Read This marks and place on chosen lists (as their specs say); the creator and last
 editor of each page (`page_authors`) and its writers (`page_editors`, an agent they ran keeping its own row); a page's
-approval request and decision (`page_approvals`); who put a page in the page Trash, id and name (`page_trash`); who
-made a page Required Reading (`page_required_reading.set_by`); who published the site (`published_site.published_by`);
+approval request and decision (`page_approvals`); who put a page in the page Trash, id and name (`page_trash`), and
+what the pages in it say of them; who made a course, last asked its audience, wrote a question or signs one off
+(`courses`, `course_questions`); who made a page Required Reading (`page_required_reading.set_by`); who published the site (`published_site.published_by`);
 and the emails' marks kept by person (`knowledge_email_marks`: Review Due, watch digest and reach, Required Reading
 reminders). Each names `deleted` (the name "Deleted account") in their place. A published page that listed them as a
 writer is marked to be drawn again, so the public site drops their name at its next read.

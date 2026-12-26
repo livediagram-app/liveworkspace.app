@@ -157,7 +157,7 @@ export async function handleSignedIn(
   const brand = await brandKitRoutes(request, db, actor.id, parts);
   if (brand) return brand;
 
-  const teams = await teamRoutes(request, env, actor, parts);
+  const teams = await teamRoutes(request, env, actor, parts, waitUntil);
   if (teams) return teams;
 
   // Joining through a team's join link. Its preview (GET) is open: handleOpen.

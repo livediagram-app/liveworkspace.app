@@ -11,6 +11,7 @@
 import { NOT_IN_TRASH, TRASH_IS_A_PERSONS } from '@liveknowledge/api-schema';
 import { getDocument } from '../db';
 import { deleteForever, emptyTrash, listTrash, restorePages } from '../document-room/page-trash';
+import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { conflict, forbidden, json, methodNotAllowed, noContent } from '../responses';
 import { relayDocumentTree } from '../room-tree';
 import { gateGrant, missingDocument, writesPages, type DocumentRouteContext } from './context';
@@ -62,6 +63,8 @@ export async function handlePageTrashRoutes(ctx: DocumentRouteContext): Promise<
       pages: outcome.restored.length,
       topLevel: outcome.topLevel,
     });
+    // Their courses count them again, and the index hears of it (courses.md "When a page changes").
+    await settleCoursesOnPages(env, outcome.restored, Date.now());
     // Every open editor gets the pages back as placeholders its lazy load fills, the one that asked included.
     await relayDocumentTree(env, id, '[trash]');
     return json(outcome);

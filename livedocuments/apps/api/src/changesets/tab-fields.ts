@@ -4,7 +4,7 @@
 // exists.
 import { tabArticleOps, type RoomOp } from '@livedocuments/api-schema';
 import { pageStepsOf, type Tab } from '@livedocuments/document';
-import { agentVersionStatement, isTabRevStale, upsertTabAtRev } from '../db';
+import { agentVersionStatement, isTabRevStale, revFromBatch, tabWriteStatements } from '../db';
 import { TabTooLargeError } from '../limits';
 import type { DocumentEnv } from '../types';
 import { queueAgentChanged } from '../document-room/automations/version-events';
@@ -76,6 +76,8 @@ export async function writeTabAtRev(
     author: Author;
     tokenId: string | null;
     tokenName: string | null;
+    // Runs in the tab's own batch, so it lands with the write or not at all.
+    withTab?: D1PreparedStatement[];
   },
 ): Promise<TabWrite> {
   try {
@@ -89,7 +91,14 @@ export async function writeTabAtRev(
         now: Date.now(),
       }).run();
     }
-    const rev = await upsertTabAtRev(env, w.documentId, w.next, w.stored.orderIndex, w.stored.rev);
+    const rev = revFromBatch(
+      await env.DOCUMENT_DB.batch([
+        ...tabWriteStatements(env, w.documentId, w.next, w.stored.orderIndex, {
+          expected: w.stored.rev,
+        }),
+        ...(w.withTab ?? []),
+      ]),
+    );
     // Agent Made Changes for a write no changeset records (writeChangeset queues its own).
     if (w.tokenId)
       queueAgentChanged(env, {

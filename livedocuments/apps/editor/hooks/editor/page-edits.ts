@@ -144,6 +144,7 @@ export function pageEdits({
   commitTabs,
   onGoTo,
   onArticleCreated,
+  onSlideDuplicated,
   onLayoutPlaced,
   mayEdit = () => true,
   toastInfo = () => {},
@@ -171,6 +172,8 @@ export function pageEdits({
   onGoTo: (pageId: string) => void;
   // A new document by its flow id, so its writing can take the caret.
   onArticleCreated?: (flow: string) => void;
+  // A slide page duplicated, by its id and the copy's: the copy's slide takes its notes and hidden flag.
+  onSlideDuplicated?: ((pageId: string, copyId: string) => void) | undefined;
   // What a page action says it did (Split Into Pages).
   toastInfo?: (message: string) => void;
   // The tab's theme: a new infographic page starts on its Dusk gradient, a new slide document's
@@ -331,6 +334,7 @@ export function pageEdits({
         : id
       : undefined;
     if (out) commitTab((t) => (t === tab ? out : edited(t, pageDuplicated(t, pageId, id, flow))));
+    if (created && target.kind === 'slide') onSlideDuplicated?.(pageId, created);
     if (created) onGoTo(created);
     if (target.flow) {
       debugLog('[page] article duplicated', { tabId, flow: target.flow });
