@@ -18,6 +18,8 @@ import { isConnectedRow, pageParents, pageTreeRows, type TreePage } from './page
 export const ARTICLE_PAGE_LINK_KEY = 'page';
 /** What a link to a page that no longer exists reads as. */
 export const DELETED_PAGE_LABEL = 'Deleted Page';
+/** What a link to a page in the Trash reads as, for a session that may see the Trash. */
+export const TRASHED_PAGE_LABEL = 'In the Trash';
 /** A title between `[[` and `]]` is read up to here: as long as a tab's name may be. */
 export const MAX_PAGE_LINK_TITLE = 200;
 

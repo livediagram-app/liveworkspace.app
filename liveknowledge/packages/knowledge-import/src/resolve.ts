@@ -175,6 +175,7 @@ export function resolvePage(page: KeyedDraft, context: ResolveContext): PlannedP
   };
 
   planned.markdown = rewriteMarkdown(draft.markdown, visit);
+  if (draft.subtitle) planned.subtitle = draft.subtitle;
   if (draft.cover !== undefined) {
     // The cover: a picture of the page that its writing need not show.
     const cover = storedPicture('', draft.cover);

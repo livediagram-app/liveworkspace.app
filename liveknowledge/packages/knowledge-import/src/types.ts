@@ -68,6 +68,8 @@ export type PlannedPage = {
   cover?: string;
   /** The cover picture's index in `pictures` (a liveknowledge export's front matter `cover`). */
   coverPicture?: number;
+  /** The page's subtitle (its front matter's `subtitle`), written under its title. */
+  subtitle?: string;
 };
 
 export type SkipReason = 'outside-archive' | 'page-failed' | 'page-too-large' | 'picture-too-large';

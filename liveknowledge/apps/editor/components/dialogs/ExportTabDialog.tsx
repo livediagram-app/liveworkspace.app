@@ -14,6 +14,7 @@ import {
   type LaidOutPage,
   type Tab,
   tabWindowNames,
+  TRASHED_PAGE_LABEL,
   withTabPageLinkTitles,
 } from '@liveknowledge/document';
 import {
@@ -23,6 +24,7 @@ import {
   loadTabImages,
   renderTabToSvg,
 } from '@/lib/export-tab';
+import { trashedIds, usePageTrashState } from '@/lib/knowledge/page-trash-store';
 import { exportTabAsPdf } from '@/lib/export-tab-pdf';
 import {
   DEFAULT_PAGE_SCOPE,
@@ -149,12 +151,17 @@ export function ExportTabDialog({
 }: ExportTabDialogProps) {
   // A page link is exported reading its page's title now, never the words stored with it
   // (docs/specs/030-knowledgebase/links-and-embeds.md "Page links"). JSON is the tab as stored.
+  // One in the Trash reads as the screen says it, for a person who may see the Trash.
+  const trashed = usePageTrashState().pages;
   const { tab, documentTabs } = useMemo(() => {
     if (!storedTabs) return { tab: storedTab, documentTabs: storedTabs };
-    const titleOf = pageTitleIn(storedTabs);
+    const current = pageTitleIn(storedTabs);
+    const inTrash = new Set(trashedIds(trashed));
+    const titleOf = (id: string) =>
+      current(id) ?? (inTrash.has(id) ? TRASHED_PAGE_LABEL : undefined);
     const titled = (t: Tab) => withTabPageLinkTitles(t, titleOf);
     return { tab: titled(storedTab), documentTabs: storedTabs.map(titled) };
-  }, [storedTab, storedTabs]);
+  }, [storedTab, storedTabs, trashed]);
   const titleId = useId();
   // null = the format grid; otherwise the picked format's sub-panel.
   const [active, setActive] = useState<Format | null>(null);
