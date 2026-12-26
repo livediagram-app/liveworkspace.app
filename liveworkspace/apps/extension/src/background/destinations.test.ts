@@ -3,7 +3,15 @@ import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
 import type { Place, SendPayload } from '../shared/places';
 import { RpcError } from '../shared/rpc';
 import type { Api } from './api';
-import { bytesOf, contentBox, createDestinations, markdownOf, plainOf } from './destinations';
+import {
+  bytesOf,
+  contentBox,
+  createDestinations,
+  DESCRIPTION_MAX,
+  descriptionOf,
+  markdownOf,
+  plainOf,
+} from './destinations';
 
 type Call = {
   app: AppName;
@@ -257,6 +265,19 @@ describe('send and undo', () => {
     expect(result.link).toMatch(/p1#t=t1&item=c1$/);
     await d.undoSend({ place: card, undo: result.undo });
     expect(calls[2]).toMatchObject({ path: '/projects/p1/items/c1', init: { method: 'DELETE' } });
+  });
+
+  it('cuts a long selection to what a card’s description holds, keeping the note and the link', async () => {
+    const { d, calls } = setup({ 'POST /projects/p1/items': { item: { id: 'c1' } } });
+    const long = payload({ quote: 'word '.repeat(4000), note: 'Read this' });
+    await d.send({ place: card, payload: long });
+    const { description } = (calls[0]!.init.body as { fields: { description: string } }).fields;
+    expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    expect(description.length).toBeGreaterThan(DESCRIPTION_MAX - 10);
+    expect(description).toMatch(
+      /…”\n\nRead this\n\nCheckout · Acme\nhttps:\/\/acme\.example\/checkout$/,
+    );
+    expect(descriptionOf(payload())).toBe(plainOf(payload()));
   });
 
   it('refuses a card with no column', async () => {

@@ -37,6 +37,8 @@ export const CANVAS_IMAGE_WIDTH = 480;
 /** The gap between a tab's content and what lands beside it. */
 export const CANVAS_GAP = 80;
 const TITLE_MAX = 200;
+/** The most a card's description holds (liveplanner's ITEM_DESCRIPTION_MAX): past it the card is refused. */
+export const DESCRIPTION_MAX = 10_000;
 const SUMMARY_TAG = 'From the browser';
 
 /** What Undo takes back, by kind: everything the call needs, so it never reads the place again. */
@@ -124,6 +126,18 @@ export function plainOf(payload: SendPayload): string {
   if (payload.summary?.trim()) parts.push(payload.summary.trim());
   parts.push(`${payload.title.trim() || 'Source'}\n${payload.url}`);
   return parts.join('\n\n');
+}
+
+/** A card's description: the page's words with the quote cut to fit, so a long selection still saves with its link. */
+export function descriptionOf(payload: SendPayload): string {
+  const whole = plainOf(payload);
+  const over = whole.length - DESCRIPTION_MAX;
+  if (over <= 0) return whole;
+  const quote = payload.quote?.trim() ?? '';
+  // One for the ellipsis the cut quote ends with.
+  const kept = Math.max(0, quote.length - over - 1);
+  const cut = plainOf({ ...payload, quote: kept ? `${cutText(quote, kept)}…` : null });
+  return cutText(cut, DESCRIPTION_MAX);
 }
 
 const label = (place: Place) =>
@@ -216,7 +230,7 @@ async function sendCard(api: Api, place: Place, payload: SendPayload): Promise<S
   if (!tabId || !status || !type) throw new RpcError('failed', 'Pick a column for the card');
   const fields: Record<string, unknown> = {
     title: cutText(payload.title.trim() || payload.url, TITLE_MAX),
-    description: plainOf({ ...payload, title: payload.title }),
+    description: descriptionOf(payload),
   };
   if (payload.image) {
     const image = await upload(
