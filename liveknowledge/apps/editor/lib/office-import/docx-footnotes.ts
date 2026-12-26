@@ -2,8 +2,8 @@
 // article-pages.md "Footnotes"). Split out of docx.ts, which re-exports readFootnotes.
 
 import { cleanFootnoteText } from '@liveknowledge/document';
-import { readStyles, runHidden, type DocxStyles } from './docx-styles';
-import { symbolText } from '@liveworkspace/office-files/symbol-fonts';
+import { fontOf, readStyles, runHidden, type DocxStyles } from './docx-styles';
+import { symbolRunText, symbolText } from '@liveworkspace/office-files/symbol-fonts';
 import { child, findAll, kids, textOf, type XmlElement } from '@liveworkspace/office-files/xml';
 
 /** A document's footnotes by id, each its paragraphs' text as one plain line (the separators Word keeps there are
@@ -33,7 +33,7 @@ function footnoteText(el: XmlElement, styles: DocxStyles): string {
     if (c.name === 'w:r') {
       if (runHidden(child(c, 'w:rPr'), styles)) continue;
       for (const t of kids(c)) {
-        if (t.name === 'w:t') text += textOf(t);
+        if (t.name === 'w:t') text += symbolRunText(textOf(t), fontOf(child(c, 'w:rPr'))).text;
         else if (FOOTNOTE_SPACES.has(t.name)) text += ' ';
         else if (t.name === 'w:noBreakHyphen') text += '-';
         else if (t.name === 'w:sym') text += symbolText(t) ?? '';

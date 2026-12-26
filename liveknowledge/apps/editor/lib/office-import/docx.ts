@@ -23,6 +23,7 @@ import {
 } from '@liveknowledge/document';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
+  fontOf,
   on,
   readNumbering,
   readStyles,
@@ -31,7 +32,7 @@ import {
   type DocxNumbering,
   type DocxStyles,
 } from './docx-styles';
-import { symbolText } from '@liveworkspace/office-files/symbol-fonts';
+import { symbolRunText, symbolText } from '@liveworkspace/office-files/symbol-fonts';
 import { EMU_PER_PX } from '@liveworkspace/office-files/limits';
 import type { OfficePackage, OfficeRel } from '@liveworkspace/office-files/package';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
@@ -368,9 +369,14 @@ class DocxWalker {
     for (const c of kids(r)) {
       if (this.inToc() && c.name !== 'w:fldChar' && c.name !== 'w:instrText') continue;
       switch (c.name) {
-        case 'w:t':
-          this.text(textOf(c), rPr, href);
+        case 'w:t': {
+          // Text set in a symbol font reads as the characters it shows, as an inserted symbol does.
+          const read = symbolRunText(textOf(c), fontOf(rPr));
+          this.text(read.text, rPr, href);
+          if (read.left > 0 && !runHidden(rPr, this.styles))
+            addSkip(this.tally, 'symbols', read.left);
           break;
+        }
         case 'w:instrText': {
           const field = this.fields[this.fields.length - 1];
           if (field && !field.result) field.instr += textOf(c);

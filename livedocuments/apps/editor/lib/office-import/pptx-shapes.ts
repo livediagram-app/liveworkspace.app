@@ -13,6 +13,7 @@ import {
   textOf,
   type XmlElement,
 } from '@liveworkspace/office-files/xml';
+import { symbolRunText } from '@liveworkspace/office-files/symbol-fonts';
 
 /** A box in EMU; `rot` its clockwise turn about its centre in degrees (0..360), absent when unturned. */
 export type EmuBox = { x: number; y: number; cx: number; cy: number; rot?: number };
@@ -219,10 +220,24 @@ export function autoNumberMarker(autoNum: XmlElement, n: number): string {
   return `${wrapped} `;
 }
 
+/** A run's text as PowerPoint shows it, its symbol fonts read through (an arrow AutoCorrect made is `à` in
+ *  Wingdings); `onLeft` hears of the drawings no character stands for. */
+export function runTextOf(r: XmlElement, onLeft?: (count: number) => void): string {
+  const rPr = child(r, 'a:rPr');
+  const read = symbolRunText(
+    textOf(child(r, 'a:t')),
+    child(rPr, 'a:latin')?.attrs.typeface,
+    child(rPr, 'a:sym')?.attrs.typeface,
+  );
+  if (read.left > 0) onLeft?.(read.left);
+  return read.text;
+}
+
 /** A text body as one label: a line a paragraph, bullets and numbers written in, two spaces of indent a level. */
 export function readTextBody(
   txBody: XmlElement | undefined,
   bulletedByDefault: (level: number) => BulletSpec,
+  onSymbolsLeft?: (count: number) => void,
 ): TextBody | undefined {
   if (!txBody) return undefined;
   const lines: string[] = [];
@@ -245,7 +260,7 @@ export function readTextBody(
         continue;
       }
       if (r.name !== 'a:r' && r.name !== 'a:fld') continue;
-      const t = textOf(child(r, 'a:t'));
+      const t = runTextOf(r, onSymbolsLeft);
       if (!t) continue;
       text += t;
       const rPr = child(r, 'a:rPr');
