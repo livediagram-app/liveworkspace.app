@@ -259,8 +259,9 @@ who can build a course will mostly take them. The Courses view therefore has two
   with their answers, and counted nowhere. The Organisation asks every member of every team in it, so each learner
   counts there as they start.
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
-- **Export**: Results' CSV, one row a learner (name, email for Editors who know it, started, finished, score, passed,
-  per-step marks).
+- **Export**: Results' CSV, one row a learner (name, email, started, finished, score, passed,
+  per-step marks). The email is filled for members of the knowledgebase's team, and only when the Editor exporting is in
+  that team themselves (its member list shows them already); it is empty otherwise, and always for an API token.
 
 ## Where it shows
 
