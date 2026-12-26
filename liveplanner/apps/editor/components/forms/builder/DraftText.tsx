@@ -58,12 +58,21 @@ export const DraftText = forwardRef<
   const saved = useRef(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const kept = useLatest(value);
   useEffect(() => {
     if (timer.current === null && value !== saved.current) {
       saved.current = value;
       setDraft(value);
     }
   }, [value]);
+  // Bumped as the field is left: once what it saved has come back in `value`, text the caller did not take (a repeated
+  // option, an emptied one) gives way to what is kept, so the field never shows a value nothing holds.
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (!left || timer.current !== null || document.activeElement === input.current) return;
+    saved.current = kept.current;
+    setDraft(kept.current);
+  }, [left, kept]);
   const flush = (text = draft) => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -100,7 +109,10 @@ export const DraftText = forwardRef<
       const text = e.target.value;
       timer.current = setTimeout(() => flushRef.current(text), DRAFT_SAVE_MS);
     },
-    onBlur: () => flush(),
+    onBlur: () => {
+      flush();
+      setLeft((n) => n + 1);
+    },
     onFocus: selectOnFocus
       ? (e: { target: { select: () => void } }) => e.target.select()
       : undefined,
