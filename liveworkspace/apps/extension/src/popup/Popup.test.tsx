@@ -156,6 +156,9 @@ describe('Popup', () => {
     fireEvent.change(box, { target: { value: 'flow' } });
     expect(await screen.findByText('Flow two')).toBeTruthy();
     expect(rpc.search).toHaveBeenCalledWith({ q: 'flow', team: null });
+    // Enter that finishes an input method's word opens nothing.
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(rpc.open).not.toHaveBeenCalled();
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.livediagram.app/d/y' });
