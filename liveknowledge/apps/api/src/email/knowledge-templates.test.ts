@@ -86,6 +86,16 @@ function renders(): Record<string, string> {
   return out;
 }
 
+describe('a very long name', () => {
+  it('never pushes what happened out of the subject', () => {
+    const env = ENVS[0]!;
+    const page = { tab: 't1', title: 'How we ship '.repeat(20) };
+    expect(pageRejectedEmail(env, KB, page, 'Sam', undefined).subject).toContain(
+      ' Was Rejected in Hand<book>',
+    );
+  });
+});
+
 describe('the Knowledgebase Reviews emails stay byte-identical', () => {
   it('matches every pinned hash', () => {
     if (recording()) console.log(`HASHES liveknowledge reviews ${JSON.stringify(renders())}`);
