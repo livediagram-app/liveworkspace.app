@@ -12,11 +12,13 @@ type Room = ReturnType<typeof connectRoom>;
 // count of ops a render includes is state (react-state-and-effects.md), never a ref read during render.
 const apiSaveTab = vi.fn((): Promise<number | null> => Promise.resolve(null));
 const apiSaveDocumentMeta = vi.fn((): Promise<void> => Promise.resolve());
+const apiDeleteTab = vi.fn((): Promise<void> => Promise.resolve());
+const flushBeacon = vi.fn();
 vi.mock('@/lib/api-client', () => ({
   apiSaveTab: (...a: unknown[]) => apiSaveTab(...(a as [])),
-  apiDeleteTab: vi.fn(() => Promise.resolve()),
+  apiDeleteTab: (...a: unknown[]) => apiDeleteTab(...(a as [])),
   apiSaveDocumentMeta: (...a: unknown[]) => apiSaveDocumentMeta(...(a as [])),
-  flushDocumentSavesBeacon: vi.fn(),
+  flushDocumentSavesBeacon: (...a: unknown[]) => flushBeacon(...(a as [])),
   reportSaveFailure: vi.fn(),
   connectRoom: vi.fn(),
   ApiError: class ApiError extends Error {
@@ -51,6 +53,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   apiSaveTab.mockClear();
   apiSaveDocumentMeta.mockClear();
+  apiDeleteTab.mockClear();
+  flushBeacon.mockClear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -181,6 +185,50 @@ describe('useAutosave and the Trash', () => {
     });
     expect(apiSaveTab).toHaveBeenCalledTimes(1);
     apiSaveTab.mockImplementation(() => Promise.resolve(null));
+  });
+});
+
+// docs/specs/006-document/per-tab-storage.md "Retrying a failed save": the failed save may have made the tab.
+describe('useAutosave and a new tab whose first save looked failed', () => {
+  const second = { ...tab('new'), id: 't2' } as Tab;
+  const failFirstSave = async () => {
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
+    const { refs, useSubject } = setup();
+    refs.loadedTabIdsRef.current.add('t2');
+    const saved = refs.lastSavedTabsRef.current;
+    const hook = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [...saved, second] },
+    });
+    await act(async () => vi.advanceTimersByTime(600));
+    return { ...hook, saved };
+  };
+
+  it('deletes it on the server when it is undone before the retry, once', async () => {
+    const { rerender, result, saved } = await failFirstSave();
+    rerender({ tabs: saved });
+    expect(result.current.hasUnsavedChanges()).toBe(true);
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(apiDeleteTab.mock.calls.map((c) => (c as unknown[])[2])).toEqual(['t2']);
+    expect(result.current.hasUnsavedChanges()).toBe(false);
+    rerender({ tabs: [...saved] });
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(apiDeleteTab).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes it as the page closes, when that comes first', async () => {
+    const { rerender, saved } = await failFirstSave();
+    rerender({ tabs: saved });
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(flushBeacon).toHaveBeenCalledWith(expect.objectContaining({ deletedIds: ['t2'] }));
+  });
+
+  it('saves it again and deletes nothing when it is still there', async () => {
+    const { saved } = await failFirstSave();
+    await act(async () => vi.advanceTimersByTime(5_000));
+    await act(async () => vi.advanceTimersByTime(600));
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+    expect(apiDeleteTab).not.toHaveBeenCalled();
+    expect(saved).toHaveLength(1);
   });
 });
 
