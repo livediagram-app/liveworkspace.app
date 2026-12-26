@@ -54,7 +54,7 @@ async function uploaded(owner: string, n = 0): Promise<string> {
   const ctx = makeTestRouteContext('POST', '/api/images', {
     owner,
     accountUserId: owner,
-    env: db.env as Env,
+    env: db.env,
   });
   const res = await handleImages({
     ...ctx,

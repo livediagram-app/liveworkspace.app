@@ -43,6 +43,7 @@
     "@liveworkspace/automations-ui": "workspace:^",
     "@liveworkspace/capture": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
+    "@liveworkspace/element-model": "workspace:^",
     "@liveworkspace/explorer": "workspace:*",
     "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
@@ -88,7 +89,7 @@
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

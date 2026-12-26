@@ -34,6 +34,9 @@ export function urlCarriesToken(url: string): boolean {
   return false;
 }
 
+/** The Worker app createMcpApp builds. Named here so an app's MCP can annotate its export without depending on hono. */
+export type McpApp<E extends OauthEnv> = Hono<{ Bindings: E }>;
+
 export function createMcpApp<E extends OauthEnv>(options: {
   // A fresh server per request: the caller's token arrives through the transport's authInfo and is read inside
   // each tool, so nothing carries over between requests.
@@ -43,7 +46,7 @@ export function createMcpApp<E extends OauthEnv>(options: {
   oauth?: OauthServer<E>;
   // How the server is listed: its serverInfo, server.json and server card (mcp-server.md §4.16).
   listing: McpListing;
-}): Hono<{ Bindings: E }> {
+}): McpApp<E> {
   const app = new Hono<{ Bindings: E }>();
   // The server card per origin (production, staging, local): what it lists only changes with a deploy, which
   // starts new isolates, so one build per isolate and origin serves every later request.

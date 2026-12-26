@@ -44,6 +44,10 @@ function setup(
   wrapper.getBoundingClientRect = () => ({ left: 0, top: 0 }) as DOMRect;
   const commits: PathCommit[] = [];
   const onStartPath = vi.fn();
+  const initialProps: { pendingDraw: PendingDraw | null; tab: string } = {
+    pendingDraw: PATH,
+    tab: 't',
+  };
   const hook = renderHook(
     (p: { pendingDraw: PendingDraw | null; tab: string }) =>
       usePathDrawGesture({
@@ -56,7 +60,7 @@ function setup(
         onStartPath,
         snapPoint,
       }),
-    { initialProps: { pendingDraw: PATH as PendingDraw | null, tab: 't' } },
+    { initialProps },
   );
   const press = (
     x: number,

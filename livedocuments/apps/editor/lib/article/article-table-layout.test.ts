@@ -222,10 +222,12 @@ function fakeView(
     { tag: 'P'; rects: { bottom: number }[] } | { tag: 'TABLE'; rows: number[]; firstTop: number }
   )[],
 ) {
+  // Typed wide so the loop below can link each block to the one before it.
+  const noSibling: unknown = null;
   const els = blocks.map((b, i) => {
     if (b.tag === 'P')
       return {
-        previousElementSibling: null as unknown,
+        previousElementSibling: noSibling,
         getClientRects: () => b.rects,
       };
     const rows = b.rows.map((h, r) => ({
@@ -234,7 +236,7 @@ function fakeView(
       getBoundingClientRect: () => ({ top: b.firstTop, left: 0 }),
     }));
     return {
-      previousElementSibling: null as unknown,
+      previousElementSibling: noSibling,
       dataset: { blockId: 't' },
       querySelectorAll: () => rows,
       style: { marginTop: '4px' },

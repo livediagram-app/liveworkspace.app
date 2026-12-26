@@ -11,6 +11,7 @@ import {
   recolourElementForTheme,
   endpointPosition,
   orthogonalBends,
+  type Anchor,
   type ArrowElement,
   type BoxedElement,
   type Element,
@@ -37,7 +38,7 @@ import { layerFor } from './add-kind';
 const centreOf = (el: BoxedElement) => ({ x: el.x + el.width / 2, y: el.y + el.height / 2 });
 
 // The anchors two boxes face each other with.
-export function facing(a: BoxedElement, b: BoxedElement) {
+export function facing(a: BoxedElement, b: BoxedElement): { from: Anchor; to: Anchor } {
   return { from: bestAnchorTowards(a, centreOf(b)), to: bestAnchorTowards(b, centreOf(a)) };
 }
 
