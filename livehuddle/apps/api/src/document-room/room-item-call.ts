@@ -61,10 +61,22 @@ function setDue(room: DocumentRoom, state: CallState, due: number | null): void 
 /** When the room's alarm is due for the count, or null. */
 export const itemCallDue = (room: DocumentRoom): number | null => states.get(room)?.due ?? null;
 
-/** After a wake: when the count is due, read before the room arms its alarm. */
+/**
+ * After a wake, before the room arms its alarm: the call's id, and when the count is due. A call with nothing due was
+ * last told nobody is here, or was left by a room that kept no due time: it is told once more, so a count left wrong
+ * comes right at the room's next wake (its daily upkeep, at the latest).
+ */
 export async function restoreItemCall(room: DocumentRoom): Promise<void> {
+  const callId = (await room.state.storage.get<string>(KEY)) ?? null;
+  const state = stateOf(room);
+  // A mark that came while this read was out stands.
+  if (!state.read) {
+    state.callId = callId;
+    state.read = true;
+  }
+  if (!state.callId || state.due !== null) return;
   const due = await room.state.storage.get<number>(DUE_KEY);
-  if (typeof due === 'number') stateOf(room).due = due;
+  if (state.due === null) state.due = due ?? Date.now() + ITEM_CALL_SETTLE_MS;
 }
 
 /** The room's alarm: tell the index who is here when that is due. Safe to call early. */
