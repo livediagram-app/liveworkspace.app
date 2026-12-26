@@ -28,6 +28,7 @@ import {
   type ToolCtx,
 } from './tool-context';
 import { NOTHING_TO_FILL_FROM } from '../edit-ops';
+import { shakeLock } from '../lock-shake';
 import { mixPixels, selectedShare } from '../layer-pixels';
 import type { ToolHandler } from './tool-handler';
 
@@ -77,6 +78,8 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
   let smoother: Smoother | null = null;
   let target: { layerId: string; target: 'layer' | 'mask' } | null = null;
   let last: { x: number; y: number } | null = null;
+  // The target's pixels as the stroke began, for a cancel.
+  let before: TiledRaster | null = null;
   let healBefore: TiledRaster | null = null;
   // What Heal copies from and by how much, for the blend: the source patch's own texture, edge included.
   let healCopy: { source: TiledRaster; offset: { x: number; y: number } } | null = null;
@@ -104,6 +107,11 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       if (!t) return false;
       target = { layerId: t.layer.id, target: t.target };
       const raster = s.raster(t.layer.id, t.target);
+      if (tool === 'background-eraser' && t.target === 'layer' && alphaLocked(t.layer)) {
+        shakeLock(t.layer.id);
+        ctx.toast(`${t.layer.name} is locked.`);
+        return false;
+      }
       const offset = targetOffset(t.layer, t.target);
       const selection = s.selection;
       const fg = rgbOf(st.foreground);
@@ -219,11 +227,16 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
             : tool === 'dodge' || tool === 'burn' || tool === 'sponge'
               ? tn
               : f;
-        engine = new DabToolEngine({ raster, offset, selection }, brushOf(o), dab);
+        engine = new DabToolEngine(
+          { raster, offset, selection, lockAlpha: alphaLocked(t.layer), photo: s.photo },
+          brushOf(o),
+          dab,
+        );
         smoother = new Smoother(o.smoothing, 40 / Math.max(0.05, p.scale));
       };
       make();
       if (!engine) return false;
+      before = raster.clone();
       smoother?.push(from);
       engine.begin(from);
       if (from !== point) engine.to(point);
@@ -292,11 +305,20 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       s.commitPixels(TOOL_LABEL[tool] ?? 'Paint', [target]);
       engine = null;
       stroke = null;
+      before = null;
       healBefore = null;
       healCopy = null;
     },
     cancel() {
+      // A stroke cut short (a second finger, the tool put away) leaves the pixels as they were: kept, they would
+      // show here alone until the next edit happened to send them.
+      if (engine && before && target)
+        ctx.session.restorePixels(target.layerId, target.target, before);
       engine = null;
+      stroke = null;
+      before = null;
+      healBefore = null;
+      healCopy = null;
     },
   };
 }
@@ -380,6 +402,10 @@ export function spotHealTool(ctx: ToolCtx): ToolHandler {
           if (res.kind !== 'fill' || !mixPixels(s, layer.id, rect, res.raster, share)) return;
           s.commitPixels('Spot Heal', [{ layerId: layer.id, target: 'layer' }]);
         });
+    },
+    cancel() {
+      if (painted.length) ctx.setOverlay({ kind: 'none' });
+      painted = [];
     },
   };
 }

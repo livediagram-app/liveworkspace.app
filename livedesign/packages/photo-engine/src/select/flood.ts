@@ -15,6 +15,13 @@ function like(d: Uint8ClampedArray, i: number, c: readonly number[], tolerance: 
   );
 }
 
+/** The same between two pixels (byte offsets). */
+const alike = (d: Uint8ClampedArray, i: number, j: number, tolerance: number): boolean =>
+  Math.abs(d[i]! - d[j]!) <= tolerance &&
+  Math.abs(d[i + 1]! - d[j + 1]!) <= tolerance &&
+  Math.abs(d[i + 2]! - d[j + 2]!) <= tolerance &&
+  Math.abs(d[i + 3]! - d[j + 3]!) <= tolerance;
+
 /** The pixels like the one at (x, y): touching it (`contiguous`) or anywhere. The mask covers the
  *  whole raster (its origin the raster's, at `at`). */
 export function floodSelect(
@@ -64,6 +71,42 @@ export function floodSelect(
     }
   }
   return m;
+}
+
+/** Grow: `m` (in `r`'s px) with the pixels joined to it that are like the selected ones they join, within
+ *  `tolerance`. Each piece of the selection spreads from its whole edge, every new pixel held to the colour of the
+ *  selected pixel it was reached from. */
+export function growSelection(r: Raster, m: Mask8, tolerance: number): Mask8 {
+  const out = createMask({ x: 0, y: 0, width: r.width, height: r.height });
+  const d = r.data;
+  const w = r.width;
+  const n = w * r.height;
+  // The selected pixel each grown one was reached from, plus one (0: not reached).
+  const from = new Int32Array(n);
+  const x1 = Math.min(w, m.x + m.width);
+  const y1 = Math.min(r.height, m.y + m.height);
+  for (let y = Math.max(0, m.y); y < y1; y++)
+    for (let x = Math.max(0, m.x); x < x1; x++) {
+      const p = y * w + x;
+      if (m.data[(y - m.y) * m.width + x - m.x]! >= 128) from[p] = p + 1;
+    }
+  const queue = new Int32Array(n);
+  let tail = 0;
+  for (let p = 0; p < n; p++) if (from[p]) queue[tail++] = p;
+  for (let at = 0; at < tail; at++) {
+    const p = queue[at]!;
+    const o = (from[p]! - 1) * 4;
+    const x = p % w;
+    for (let side = 0; side < 4; side++) {
+      if (side === 0 ? x === 0 : side === 1 && x === w - 1) continue;
+      const q = side === 0 ? p - 1 : side === 1 ? p + 1 : side === 2 ? p - w : p + w;
+      if (q < 0 || q >= n || from[q] || !alike(d, q * 4, o, tolerance)) continue;
+      from[q] = from[p]!;
+      queue[tail++] = q;
+    }
+  }
+  for (let p = 0; p < n; p++) if (from[p]) out.data[p] = 255;
+  return out;
 }
 
 /** A hard mask's edge softened over one pixel (the Anti-alias option): each edge pixel the mean of

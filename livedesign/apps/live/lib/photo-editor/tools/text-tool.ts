@@ -198,6 +198,16 @@ export function textTool(ctx: ToolCtx): ToolHandler {
       return true;
     },
     cancel() {
+      // A drag cut short puts the words back where they were, and drops the step it began.
+      const s = ctx.session;
+      const layer = onText && moved ? s.layer(onText.id) : undefined;
+      if (onText && layer?.layerKind === 'text') {
+        const back = { text: { ...layer.text, at: onText.at } };
+        s.commitStack(setLayer(s.photo, layer.id, back), 'Move', { undoable: false });
+      }
+      if (moved) s.cancelCheckpoint();
+      onText = null;
+      moved = false;
       start = null;
       ctx.setOverlay({ kind: 'none' });
     },
