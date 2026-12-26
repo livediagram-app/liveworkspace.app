@@ -77,6 +77,8 @@ export function AskBox({ team }: { team: string | null }) {
   const open = choices.length > 0;
 
   const onKey = (e: React.KeyboardEvent) => {
+    // Keys that finish an input method's word (Japanese, Chinese, Korean) are the word's, not ours.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'Tab' && !e.shiftKey) {
       // Tab always switches, typed or not, as the chip says; Shift+Tab still leaves the box.
       e.preventDefault();

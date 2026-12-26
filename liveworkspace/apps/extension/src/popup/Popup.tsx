@@ -164,6 +164,8 @@ function Body({
 
   const onKey = (e: React.KeyboardEvent) => {
     if (!searching) return;
+    // Keys that finish an input method's word (Japanese, Chinese, Korean) are the word's, not ours.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelected((s) => Math.min(s + 1, found.length - 1));

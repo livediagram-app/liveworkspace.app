@@ -83,6 +83,8 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
   const undo = () => setShapes((s) => s.slice(0, -1));
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // Escape that drops an input method's word in the note or a label is the word's, not the capture's.
+    if (e.nativeEvent.isComposing) return;
     if (
       trapTab(
         e,
@@ -297,6 +299,8 @@ function TextField({ at, onDone }: { at: Point; onDone: (text: string) => void }
       onChange={(e) => setText(e.target.value)}
       onBlur={() => finish(text)}
       onKeyDown={(e) => {
+        // Keys that finish an input method's word (Japanese, Chinese, Korean) are the word's, not the label's.
+        if (e.nativeEvent.isComposing) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           finish(text);

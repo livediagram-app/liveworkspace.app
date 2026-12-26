@@ -135,6 +135,8 @@ export function SaveSheet({
   }, [layout]);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // Escape that drops an input method's word in the note is the word's, not the sheet's.
+    if (e.nativeEvent.isComposing) return;
     if (layout === 'modal') {
       if (
         trapTab(

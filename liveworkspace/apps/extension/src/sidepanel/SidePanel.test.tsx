@@ -391,6 +391,9 @@ describe('SidePanel', () => {
     expect((await screen.findAllByText('Checkout · Acme')).length).toBeGreaterThan(0);
     const box = screen.getByRole('textbox', { name: 'Ask AI' });
     fireEvent.change(box, { target: { value: 'Is this a known bug?' } });
+    // Enter that finishes an input method's word sends nothing.
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(port.postMessage).not.toHaveBeenCalled();
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(chromeStub.runtime.connect).toHaveBeenCalledWith({ name: 'ask' });
     expect(port.postMessage).toHaveBeenCalledWith({
@@ -456,7 +459,13 @@ describe('SidePanel', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Pin an item' }), {
       target: { value: 'launch' },
     });
-    fireEvent.click(await screen.findByText('Launch Notes'));
+    const found = await screen.findByText('Launch Notes');
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Pin an item' }), {
+      key: 'Enter',
+      isComposing: true,
+    });
+    expect(rpc.pin).not.toHaveBeenCalled();
+    fireEvent.click(found);
     expect(rpc.pin).toHaveBeenCalledWith({ id: 'n1', on: true });
     expect(await screen.findByRole('heading', { name: 'Launch Notes' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Unpin' }));

@@ -29,6 +29,8 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
   useEffect(() => input.current?.focus(), []);
 
   const onKey = (e: React.KeyboardEvent) => {
+    // Keys that finish an input method's word (Japanese, Chinese, Korean) are the word's, not ours.
+    if (e.nativeEvent.isComposing) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setAt((i) => Math.min(i + 1, list.length - 1));

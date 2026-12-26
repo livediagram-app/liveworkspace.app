@@ -181,7 +181,9 @@ export function InboxRow({
             autoFocus
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), onReply())}
+            onKeyDown={(e) =>
+              e.key === 'Escape' && !e.nativeEvent.isComposing && (e.stopPropagation(), onReply())
+            }
             aria-label={`Reply to ${row.who}`}
             placeholder={`Reply to ${row.who.split(' ')[0]}`}
             className="h-8 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:focus:border-slate-200"

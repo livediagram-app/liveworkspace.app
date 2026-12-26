@@ -213,6 +213,13 @@ describe('SaveSheet', () => {
     await screen.findByText('Q1 Launch Plan › To do');
   });
 
+  it('stays open for an Escape that drops an input method’s word', () => {
+    const { onClose } = setup();
+    const note = screen.getByRole('textbox', { name: 'Note' });
+    fireEvent.keyDown(note, { key: 'Escape', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('asks the person to sign in when signed out', async () => {
     rpc.places.mockRejectedValue(new RpcError('signed_out', 'Sign in'));
     setup();
