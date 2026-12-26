@@ -257,6 +257,23 @@ describe('readDocx, the edges', () => {
     });
   });
 
+  it('keeps the crop of a cropped picture', async () => {
+    const cropped = drawing('img', 96, 48).replace(
+      /(<a:blip[^>]*\/>)/,
+      '$1<a:srcRect l="10000" t="20000" r="30000"/>',
+    );
+    expect(cropped).toContain('a:srcRect');
+    const { blocks } = await read({
+      rels: [{ id: 'img', type: 'image', target: 'media/a.png' }],
+      body: p(cropped),
+    });
+    const crop = (blocks[0] as Extract<DocxBlock, { type: 'picture' }>).picture.crop!;
+    expect(crop.x).toBeCloseTo(0.1);
+    expect(crop.y).toBeCloseTo(0.2);
+    expect(crop.width).toBeCloseTo(0.6);
+    expect(crop.height).toBeCloseTo(0.8);
+  });
+
   it('merges two page breaks into one and never starts with one', async () => {
     const brk = '<w:r><w:br w:type="page"/></w:r>';
     const { blocks } = await read({
