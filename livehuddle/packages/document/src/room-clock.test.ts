@@ -134,7 +134,7 @@ describe('a replay counts each act once', () => {
         elementId: 'e',
         delta: { kind: 'piece-play', act },
       };
-      entry = recordInLedger(entry, op as never, i + 1)!;
+      entry = recordInLedger(entry, op, i + 1)!;
     });
     return { elements: { e: entry! } };
   };

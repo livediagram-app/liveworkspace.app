@@ -29,7 +29,7 @@ function start(kind: MomentKind) {
     fx.update(t * MOMENT_MS[kind]);
     scene.updateMatrixWorld();
   };
-  return { el, bits, at, f: pieceFrame(el as Parameters<typeof pieceFrame>[0]) };
+  return { el, bits, at, f: pieceFrame(el) };
 }
 
 function modelOf(el: Element): THREE.Mesh {
@@ -105,7 +105,7 @@ describe("a moment's bits show", () => {
 
   it("the Fireplace's fire shows in its firebox", () => {
     const el = createShape('fireplace', 100, 100);
-    const f = pieceFrame(el as Parameters<typeof pieceFrame>[0]);
+    const f = pieceFrame(el);
     const mouth = new THREE.Vector3(f.cx, f.cy + f.foot.y1 + 50, 12 * RISE);
     const mesh = piecesMesh([el]);
     const hit = new THREE.Raycaster(mouth, new THREE.Vector3(0, -1, 0)).intersectObject(
