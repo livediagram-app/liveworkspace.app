@@ -1,6 +1,8 @@
 // Pictures as PDF image objects (liveworkspace/docs/specs/013-export/vector-pdf.md "Pictures and the fallback"): a JPEG keeps its own bytes
 // (DCTDecode, no re-encoding), anything else goes in as FlateDecode RGB with its transparency as a soft mask, and a
 // whole page drawn by the old raster path is composited onto white as that path always was.
+import { jpegOrientation } from '@liveworkspace/media/orientation';
+import type { Matrix } from './matrix';
 import type { PdfFile } from './pdf-file';
 
 export type Pixels = { width: number; height: number; data: Uint8ClampedArray };
@@ -74,11 +76,35 @@ export function jpegInfo(
   return null;
 }
 
-/** A JPEG as an image object, its own bytes; null when it can't go in as it is. */
+/** The matrix laying an image object (a unit square, its foot at 0) into a `w` x `h` box whose y runs down, turned as a
+ *  JPEG's Exif Orientation says: a PDF shows a JPEG's pixels as they are stored and never reads the tag. */
+export function orientedMatrix(orientation: number, w: number, h: number): Matrix {
+  switch (orientation) {
+    case 2:
+      return [-w, 0, 0, -h, w, h];
+    case 3:
+      return [-w, 0, 0, h, w, 0];
+    case 4:
+      return [w, 0, 0, h, 0, 0];
+    case 5:
+      return [0, h, -w, 0, w, 0];
+    case 6:
+      return [0, h, w, 0, 0, 0];
+    case 7:
+      return [0, -h, w, 0, 0, h];
+    case 8:
+      return [0, -h, -w, 0, w, h];
+    default:
+      return [w, 0, 0, -h, 0, h];
+  }
+}
+
+/** A JPEG as an image object, its own bytes, with the size it shows at and its orientation; null when it can't go in
+ *  as it is. */
 export function putJpeg(
   file: PdfFile,
   bytes: Uint8Array,
-): { obj: number; width: number; height: number } | null {
+): { obj: number; width: number; height: number; orientation: number } | null {
   const info = jpegInfo(bytes);
   if (!info) return null;
   const cs = info.components === 1 ? '/DeviceGray' : '/DeviceRGB';
@@ -88,7 +114,10 @@ export function putJpeg(
     bytes,
     'DCTDecode',
   );
-  return { obj, width: info.width, height: info.height };
+  const orientation = jpegOrientation(bytes);
+  // A quarter turn (5 to 8) shows its height across.
+  const [width, height] = orientation > 4 ? [info.height, info.width] : [info.width, info.height];
+  return { obj, width, height, orientation };
 }
 
 /** A canvas's pixels. */

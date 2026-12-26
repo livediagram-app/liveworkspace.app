@@ -25,6 +25,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@liveworkspace/media": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:*",
     "fontkit": "3.1.1"
   },

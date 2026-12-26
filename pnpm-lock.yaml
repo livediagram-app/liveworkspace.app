@@ -10654,6 +10654,9 @@ importers:
 
   packages/vector-export:
     dependencies:
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../media
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../trusted-types
