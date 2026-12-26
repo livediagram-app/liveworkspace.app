@@ -69,6 +69,7 @@ export function PlanStepPreview({
   body,
   outline,
   now,
+  timeZone,
   branch,
   via,
 }: {
@@ -76,6 +77,7 @@ export function PlanStepPreview({
   body: AutomationRuleBody;
   outline: AutomationOutline;
   now: number;
+  timeZone: string;
   branch: boolean;
   via?: string | undefined;
 }) {
@@ -88,6 +90,7 @@ export function PlanStepPreview({
       rule={body.name}
       person={person}
       now={now}
+      timeZone={timeZone}
       branch={branch}
       via={via}
     />
