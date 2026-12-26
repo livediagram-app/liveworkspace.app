@@ -65,18 +65,36 @@ export function copiedRuleStatements(
 // A rule as a plan's file carries it: who made and last changed it by name and colour, without their account ids (the
 // file travels, as its threads do without author ids).
 export function ruleForFile(rule: AutomationRule): AutomationRule {
-  const unnamed = (stamp: AutomationStamp): AutomationStamp => ({
+  const unnamed = ({ account: _account, ...stamp }: AutomationStamp): AutomationStamp => ({
     ...stamp,
     by: { ...stamp.by, id: '' },
   });
   return { ...rule, made: unnamed(rule.made), edited: unnamed(rule.edited) };
 }
 
-const isStamp = (v: unknown): v is AutomationStamp =>
-  !!v &&
-  typeof v === 'object' &&
-  typeof (v as AutomationStamp).at === 'number' &&
-  !!(v as AutomationStamp).by;
+// The author of a rule nobody here has saved: a step in another app acts as no one, and pauses it for Take Over Rule
+// (spec "Steps in other apps"). Empty rather than absent, which reads the account from the stamp's person.
+const NO_ACCOUNT = '';
+
+// A rule as `copier`'s copy of the plan takes it: a step in another app acts as its author, who never saved this one
+// unless they made the copy themselves.
+export const ruleForCopier = (rule: AutomationRule, copier: string | null): AutomationRule =>
+  copier !== null && rule.edited.account === copier
+    ? rule
+    : { ...rule, edited: { ...rule.edited, account: NO_ACCOUNT } };
+
+// A file's stamp: a name, a colour and a time to show, never whom the rule acts as.
+function stampOfFile(v: unknown, now: number): AutomationStamp {
+  const held = (v ?? {}) as Partial<AutomationStamp>;
+  const by = (held.by ?? {}) as Partial<AutomationStamp['by']>;
+  const text = (value: unknown, or: string) => (typeof value === 'string' && value ? value : or);
+  return {
+    by: { id: '', name: text(by.name, 'Someone'), color: text(by.color, '#94a3b8') },
+    at: typeof held.at === 'number' ? held.at : now,
+    ...(held.ai === true ? { ai: true as const } : {}),
+    account: NO_ACCOUNT,
+  };
+}
 
 // A file's rules as a new plan takes them: each checked, under a fresh id, off, the tabs it names at the new plan's
 // ids (`tabIds`, the file's tab ids to the plan's). Checked as a rule write is, against the file's own card types
@@ -98,13 +116,12 @@ export function rulesFromFile(
     if (trigger.kind === 'field_changed' && unheardFields(types, trigger.fields).length) continue;
     if (setFieldRefusal(read.body, types)) continue;
     const held = r as Partial<AutomationRule>;
-    const stamp = { by: { id: '', name: 'Someone', color: '#94a3b8' }, at: now };
     out.push({
       ...ruleWithTabIds(read.body, tabIds),
       id: crypto.randomUUID(),
       enabled: false,
-      made: isStamp(held.made) ? held.made : stamp,
-      edited: isStamp(held.edited) ? held.edited : stamp,
+      made: stampOfFile(held.made, now),
+      edited: stampOfFile(held.edited, now),
     });
   }
   return out;

@@ -6,8 +6,9 @@ import type {
   AutomationStepPush,
 } from '@liveworkspace/index-client';
 import { endRepeatWorld } from '../test-repeat-world';
-import { automationWorld, USER, type AutomationWorld } from './test-automation-world';
+import { automationWorld, ruleBody, USER, type AutomationWorld } from './test-automation-world';
 import { cardDescription, openLinkingCard } from './cross-app-door';
+import { rulesFromFile } from './automation-copy';
 import { withAccounts } from './automation-cross';
 import { archiveTab } from '../test-board-tabs';
 
@@ -92,6 +93,40 @@ describe('a plan rule’s step in another app', () => {
       await w.call('GET', '')
     ).json<{ rules: { id: string; enabled: boolean }[] }>();
     expect(listed.rules.find((r) => r.id === rule.id)).toMatchObject({ enabled: false });
+  });
+
+  // Spec "Copies, exports and deletes": in a copy it acts for whoever saved it there, never for a name in a file.
+  it('acts as the copier in their own copy, and as nobody in another’s copy or a file', async () => {
+    await w.rule({ steps: [kb as never] });
+    const authorIn = async (copier: string) =>
+      (await room().exportCopy('A', null, { by: copier, code: null, ip: null }))!.copy
+        .automations![0]!.edited.account;
+    expect(await authorIn(USER)).toBe(USER);
+    expect(await authorIn('user_other')).toBe('');
+    const [read] = rulesFromFile(
+      [
+        {
+          ...ruleBody({ steps: [kb as never] }),
+          edited: { by: { id: 'p1' }, at: 5, account: USER },
+        },
+      ],
+      9,
+    );
+    expect(read!.edited).toEqual({
+      by: { id: '', name: 'Someone', color: '#94a3b8' },
+      at: 5,
+      account: '',
+    });
+    // Such a rule pauses for Take Over Rule, and sends nothing.
+    w.plans
+      .get('A')!
+      .db.prepare("UPDATE automation_rules SET body = json_set(body, '$.edited.account', '')")
+      .run();
+    const card = await w.make('A', { title: 'Search' });
+    await move(card.id, 'done');
+    await room().alarm();
+    expect((await runs())[0]).toMatchObject({ result: 'failed' });
+    expect(pushed).toHaveLength(0);
   });
 
   it('skips a step that would loop and ends the run Skipped, and fails on any other refusal', async () => {
