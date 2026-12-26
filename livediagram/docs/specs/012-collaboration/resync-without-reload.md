@@ -78,6 +78,11 @@ Three details it has to get right:
   `@liveworkspace/workbench`): its comments, answers, ideas, ticks and assigned actions. An element changed here holds that content as it was before the gap, so each
   such field is settled on its own against the save baseline: unchanged here, the fetched value; changed on both sides, both
   sides' additions and removals. Moving a box offline loses no comment a peer left on it meanwhile. Answers and ideas of two rounds are never mixed: a round started on either side brings its own.
+- **A vote changed on both sides is merged by voter** (`mergeVote`, the same module). In one round, each person's
+  dots on each element come from the side that changed them since the save baseline (both: the larger change, so a
+  dot both sides have seen counts once), and End, Show results and the walkthrough from the side that pressed them. A
+  round that ended while this editor was away takes none of its late dots; a round started on either side stands, and
+  one cleared by a peer stays cleared.
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.

@@ -4,6 +4,7 @@ import {
   mergeThread,
   mergeThreads,
   mergeTicks,
+  mergeVote,
   rebaseSharedFields,
   takeMine,
   takeTheirs,
@@ -133,5 +134,72 @@ describe('mergeTicks', () => {
     ]);
     expect(mergeTicks(theirs, undefined, base)).toBeUndefined();
     expect(mergeTicks(undefined, mine, base)).toEqual(mine);
+  });
+});
+
+describe('mergeVote', () => {
+  type V = Parameters<typeof mergeVote>[0] & { revealed?: boolean; reviewIndex?: number };
+  const vote = (votes: Record<string, string[]>, extra: Partial<V> = {}): V => ({
+    round: 'r1',
+    active: true,
+    votes,
+    ...extra,
+  });
+
+  it('keeps the dots both sides cast, and those both took back', () => {
+    const base = vote({ a: ['me', 'pat'], b: ['pat'] });
+    const theirs = vote({ a: ['me', 'pat', 'sam'], b: [] });
+    const mine = vote({ a: ['pat'], b: ['pat', 'me', 'me'], c: ['me'] });
+    expect(mergeVote(theirs, mine, base)?.votes).toEqual({
+      a: ['pat', 'sam'],
+      b: ['me', 'me'],
+      c: ['me'],
+    });
+  });
+
+  it('counts a dot both sides have seen since the save once', () => {
+    const base = vote({});
+    const theirs = vote({ a: ['pat', 'me'] });
+    const mine = vote({ a: ['pat', 'me', 'me'] });
+    expect(mergeVote(theirs, mine, base)?.votes).toEqual({ a: ['pat', 'me', 'me'] });
+    // Nothing saved yet: the peer's Start and this screen's copy are one round.
+    expect(mergeVote(theirs, mine, undefined)?.votes).toEqual({ a: ['pat', 'me', 'me'] });
+  });
+
+  it('takes each other field from the side that changed it', () => {
+    const base = vote({ a: ['pat'] }, { reviewIndex: 1 });
+    const mine = vote({ a: ['pat'] }, { active: false, revealed: true });
+    const theirs = vote({ a: ['pat', 'sam'] }, { reviewIndex: 1 });
+    expect(mergeVote(theirs, mine, base)).toEqual(
+      vote({ a: ['pat', 'sam'] }, { active: false, revealed: true }),
+    );
+  });
+
+  it('adds no late dot to a round that ended there', () => {
+    const base = vote({ a: ['pat'] });
+    const ended = vote({ a: ['pat'] }, { active: false });
+    expect(mergeVote(ended, vote({ a: ['pat', 'me'] }), base)).toEqual(ended);
+  });
+
+  it('never mixes two rounds, nor brings back one cleared there', () => {
+    const base = vote({ a: ['pat'] });
+    const mine = vote({ a: ['pat', 'me'] });
+    const next = vote({}, { round: 'r2' });
+    expect(mergeVote(next, mine, base)).toBe(next);
+    expect(mergeVote(undefined, mine, base)).toBeUndefined();
+    const started = vote({}, { round: 'r3' });
+    expect(mergeVote(mine, started, base)).toBe(started);
+    expect(mergeVote(next, started, base)).toBe(started);
+    expect(mergeVote(undefined, started, undefined)).toBe(started);
+    // Cleared here: the round goes, a new one there stays.
+    expect(mergeVote(mine, undefined, base)).toBeUndefined();
+    expect(mergeVote(next, undefined, base)).toBe(next);
+    expect(mergeVote(mine, base, base)).toBe(mine);
+  });
+
+  it('reads an element named like a built-in as its own key', () => {
+    const base = vote({});
+    const out = mergeVote(vote({ a: ['pat'] }), vote({ constructor: ['me'] } as never), base);
+    expect(out?.votes).toEqual({ a: ['pat'], constructor: ['me'] });
   });
 });

@@ -145,3 +145,23 @@ describe('rebaseLocalEdits', () => {
     );
   });
 });
+
+describe("the tab's vote", () => {
+  const vote = (votes: Record<string, string[]>): Tab['vote'] => ({
+    active: true,
+    revealed: false,
+    votesPerPerson: 3,
+    round: 'r1',
+    votes,
+  });
+
+  it('keeps the dots cast on both sides, and stays cleared once a peer cleared it', () => {
+    const baseline = tab([el('a')], { vote: vote({ a: ['pat'] }) });
+    const screen = tab([el('a')], { vote: vote({ a: ['pat', 'me'] }) });
+    const fetched = tab([el('a')], { vote: vote({ a: ['pat', 'sam'] }) });
+    expect(rebaseLocalEdits(fetched, screen, baseline).vote?.votes).toEqual({
+      a: ['pat', 'sam', 'me'],
+    });
+    expect(rebaseLocalEdits(tab([el('a')]), screen, baseline).vote).toBeUndefined();
+  });
+});

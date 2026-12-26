@@ -17,6 +17,7 @@ import {
 import {
   mergeById,
   mergeThread,
+  mergeVote,
   mergeTicks,
   rebaseSharedFields,
   takeMine,
@@ -91,6 +92,13 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
   for (const key of keys) {
     if (key === 'elements') continue;
     if (same(screen[key], baseline[key])) continue;
+    // Everyone casts on the tab's vote, so it is merged by voter, not taken whole from one side.
+    if (key === 'vote') {
+      const vote = mergeVote(fetched.vote, screen.vote, baseline.vote);
+      if (vote) fields.vote = vote;
+      else cleared.push(key);
+      continue;
+    }
     if (key in screen) Object.assign(fields, { [key]: screen[key] });
     else cleared.push(key);
   }
