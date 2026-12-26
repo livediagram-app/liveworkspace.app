@@ -82,6 +82,14 @@ describe('a page snapshot', () => {
     expect(svg).not.toContain('lock-badge');
   });
 
+  it('drops a character XML forbids, so a label with one still draws', async () => {
+    canvas();
+    document.querySelector('[data-element-id="near"]')!.append('pasted\u000bline \ud83d');
+    const svg = svgOf((await snapshotPage('p1', options)).urlAt(0));
+    expect(svg).toContain('pastedline ');
+    expect(svg).not.toContain('\u000b');
+  });
+
   it('pins each animation, a pseudo-element’s too, at the frame’s moment', async () => {
     canvas();
     const snap = await snapshotPage('p1', options);
