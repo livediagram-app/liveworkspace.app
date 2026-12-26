@@ -54,6 +54,26 @@ describe('the page threads store', () => {
     expect(store.entryOf('kb', 'p1')).toMatchObject({ status: 'ready', threads: [{ id: 't1' }] });
   });
 
+  it('never lets a comment posted after a failed read stand for all there is', async () => {
+    const list = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce([thread('t1', 10), thread('mine', 20)]);
+    const store = createPageThreadsStore({
+      list,
+      change: vi.fn(async () => ({ thread: thread('mine', 20) })),
+    });
+    await store.load(WHO, 'kb', 'p1');
+    await store.change(WHO, 'kb', 'p1', { op: 'start', text: 'words' }, AUTHOR, 20);
+    expect(store.entryOf('kb', 'p1')).toMatchObject({
+      status: 'failed',
+      threads: [{ id: 'mine' }],
+    });
+    // Opened again, the page reads the rest.
+    await store.load(WHO, 'kb', 'p1');
+    expect(store.entryOf('kb', 'p1').threads.map((t) => t.id)).toEqual(['t1', 'mine']);
+  });
+
   it('takes the room’s thread and its removal, only for a page it has read', async () => {
     const store = createPageThreadsStore({ list: async () => [thread('t1', 10)], change: vi.fn() });
     store.receive('kb', { kind: 'page-thread', tabId: 'p2', thread: thread('x', 1) });
