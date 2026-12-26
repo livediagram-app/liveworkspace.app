@@ -25,6 +25,7 @@ import {
   NEW_PAGE_NAME,
   pageAddRefusal,
   pageMoveRefusal,
+  pageParents,
   pageSubtreeIds,
   subpageCount,
   copyName,
@@ -294,7 +295,7 @@ export function useTabActions(deps: TabActionsDeps) {
     // opens only in its own tab.
     if (!src || connectionOf(src)) return;
     // The copy is one more page under the same parent: no deeper, so only the page limit can refuse it.
-    const refused = pageAddRefusal(tabs, src.parent, openPagesMax());
+    const refused = pageAddRefusal(tabs, pageParents(tabs).get(id), openPagesMax());
     if (refused) {
       toast.error(pageTreeRefusalText(refused));
       return;
