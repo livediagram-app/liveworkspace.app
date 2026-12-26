@@ -528,11 +528,17 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
     });
     renderDash({ kind: 'dashboard' }, index, { onHome });
     const card = await region('Trash');
-    fireEvent.click(await within(card).findByRole('button', { name: 'Restore Old Brief' }));
+    const restore = await within(card).findByRole('button', { name: 'Restore Old Brief' });
+    restore.focus();
+    fireEvent.click(restore);
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
     expect(index.calls.find((c) => c.method === 'restoreItem')?.args).toEqual(['item-1']);
     expect(await screen.findByText('“⁨Old Brief⁩” restored.')).toBeTruthy();
     await waitFor(() => expect(within(card).queryByText('Old Brief')).toBeNull());
+    // The keyboard goes to the next row's Restore, not the page's body.
+    expect(document.activeElement).toBe(
+      within(card).getByRole('button', { name: 'Restore Old Map' }),
+    );
     expect(await screen.findByRole('link', { name: /^Trash: 1,/ })).toBeTruthy();
     fireEvent.click(within(card).getByRole('link', { name: /^Old Map/ }));
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Trash');

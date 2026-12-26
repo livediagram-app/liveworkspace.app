@@ -1448,7 +1448,8 @@ the tab that holds its detail (`explorer/space-dash/`, from its own chunk, `lazy
     **Participant** sky, **Viewer** slate, **Public**, a Community post's link, the brand's 700, deeper than
     Participant's sky, of a piece with its pill's ink), with a legend counting each
     as Image Storage's names its formats; then up to five of those items, the ones to look at first (an Editor or
-    Public link, or a link expiring within the week, "Expires in 3 days" in amber), then the last changed: the app's
+    Public link, or a link expiring within the week, "Expires in 3 days" in amber, today and tomorrow by the
+    reader's calendar), then the last changed: the app's
     mark, the name and its level as a small pill (a globe for Public, a link glyph otherwise). A row opens the item,
     as any card does, where its Share holds the links. "+4 more" unfolds the rest the read holds in place (up to
     twenty); past them, "and 12 more" says how many. Empty: "No share links", "Only people in this space can open
@@ -2514,7 +2515,8 @@ focusing or hiding the page pauses them as every toast; a plain confirmation ("â
 tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-notifications/toasts.md) "Timing").
 
 **Focus when a row leaves.** When the row keyboard focus was on leaves the list (deleted, moved to another folder or
-team, restored or deleted for good from the Trash, dismissed from Shared With Me), focus goes to the same control on
+team, restored or deleted for good from the Trash, dismissed from Shared With Me; Offline's rows and a Dashboard's Trash card
+the same), focus goes to the same control on
 the row that took its place, or on the row before when it was the last, never to the page's body. A row the list
 only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere. A rename in place
 ended with Enter or Escape leaves focus on the row it renamed.
