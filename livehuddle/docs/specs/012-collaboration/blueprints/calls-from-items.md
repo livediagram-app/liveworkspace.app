@@ -20,7 +20,8 @@ Derived from [calls-from-items.md](../calls-from-items.md) and the platform's
     sockets with a presence, their names (`verifiedName`, else the presence's name) in join order, and arms one
     `setTimeout(ITEM_CALL_SETTLE_MS)` when none is armed. When it fires: the same reading again; pushed through
     `indexAppClient(env).callPeople(documentId, {people, names})` only when it differs from the last pushed. A failed
-    push is logged (`[item-call] push failed`) and forgotten.
+    push is logged and told again by itself, up to `ITEM_CALL_RETRIES` times, each wait twice the last (the last
+    person's leaving has no next change to carry the count); a join or a leave meanwhile goes after its own settle.
   - Called from `room-message.ts` after `noteAttendance` (a hello, a tab-focus) and from the close handler.
 
 ## The editor (apps/editor)

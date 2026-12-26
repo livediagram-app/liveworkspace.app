@@ -252,7 +252,7 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
 - The room (`document-room/room-item-call.ts`): after `noteAttendance` on a hello, a tab-focus and a close, when the
   room holds a call id, counts the distinct presence keys of its sockets and their names, and arms one
   `setTimeout(ITEM_CALL_SETTLE_MS)`; when it fires, pushes `{people, names}` if it differs from the last pushed. A
-  push that fails is dropped (the next change carries the count again).
+  push that fails is told again a few times, and by the next change (an empty Space has no next change).
 - The editor: [Calls from other apps](../../../../livehuddle/docs/specs/012-collaboration/blueprints/calls-from-items.md).
 
 ## Every editor
