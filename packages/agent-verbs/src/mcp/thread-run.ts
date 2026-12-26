@@ -119,8 +119,14 @@ export function createThreadRun(product: AgentProduct) {
       return first;
     }
     const want = ref.trim().toLowerCase();
-    const found =
-      tabs.find((t) => t.id === ref.trim()) ?? tabs.find((t) => t.name.toLowerCase() === want);
+    const byId = tabs.find((t) => t.id === ref.trim());
+    const named = tabs.filter((t) => t.name.trim().toLowerCase() === want);
+    const found = byId ?? named[0];
+    if (!byId && named.length > 1)
+      throw new ThreadStop(
+        'tab_ambiguous',
+        `"${ref}" names ${named.length} tabs: ${named.map((t) => t.id).join('; ')}. Give its id.`,
+      );
     if (!found)
       throw new ThreadStop(
         'tab_unknown',

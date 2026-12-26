@@ -276,6 +276,22 @@ describe('namedRuleBody, people', () => {
     expect(namedRuleBody(body('p-sam2'), twins)).toEqual(named('p-sam2'));
   });
 
+  it('never guesses between two tabs of one name', () => {
+    const twins = {
+      ...NAMES,
+      tabs: [
+        { id: 'tab-a', name: 'Launch' },
+        { id: 'tab-b', name: 'launch' },
+      ],
+    };
+    const on = (tab: string) => ({ conditions: [{ kind: 'saved_filter', tab, filter: 'f1' }] });
+    expect(namedRuleBody(on('Launch'), twins)).toEqual(on('Launch'));
+    expect(namedRuleBody(on('tab-b'), twins)).toEqual(on('tab-b'));
+    expect(namedRuleBody(on('launch'), { ...twins, tabs: twins.tabs.slice(0, 1) })).toEqual(
+      on('tab-a'),
+    );
+  });
+
   it('leaves a Set Field’s value filled in, and a field that holds no person', () => {
     const steps = [
       { kind: 'set_field', field: 'assignee', value: { text: '{{person}}' } },
