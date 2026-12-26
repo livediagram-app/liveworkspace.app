@@ -257,23 +257,29 @@ describe('what nobody will read again', () => {
 });
 
 describe("a subscribed team's seats", () => {
-  const joined = (n: number) => ({
-    team: { id: 't', name: 'T' },
-    members: Array.from({ length: n }, (_, i) => ({ id: `m${i}`, status: 'joined' })),
-  });
-  const withAccounts = (answer: (teamId: string) => Response) => ({
-    ...db.env,
-    ACCOUNTS_URL: 'https://accounts.test',
-    ACCOUNTS_CLIENT_ID: 'client-1',
-    ACCOUNTS_CLIENT_SECRET: 'secret-1',
-    ACCOUNTS: {
-      fetch: async (input: string | Request, init?: RequestInit) =>
-        // Whether an owner is gone is gone-owners.test.ts's.
-        String(input).endsWith('/owners/gone')
-          ? new Response(null, { status: 404 })
-          : answer((JSON.parse(String(init?.body)) as { teamId: string }).teamId),
-    },
-  });
+  // `answer` gives each team's joined count, or null for one accounts has no team for.
+  const withAccounts = (answer: (teamId: string) => number | null, calls: string[][] = []) => {
+    const counted = (teamIds: string[]) => {
+      calls.push(teamIds);
+      const counts = teamIds.map((id) => [id, answer(id)] as const);
+      return Response.json({
+        counts: Object.fromEntries(counts.filter(([, count]) => count !== null)),
+      });
+    };
+    return {
+      ...db.env,
+      ACCOUNTS_URL: 'https://accounts.test',
+      ACCOUNTS_CLIENT_ID: 'client-1',
+      ACCOUNTS_CLIENT_SECRET: 'secret-1',
+      ACCOUNTS: {
+        fetch: async (input: string | Request, init?: RequestInit) =>
+          // Whether an owner is gone is gone-owners.test.ts's.
+          String(input).endsWith('/owners/gone')
+            ? new Response(null, { status: 404 })
+            : counted((JSON.parse(String(init?.body)) as { teamIds: string[] }).teamIds),
+      },
+    };
+  };
   const seats = () =>
     Object.fromEntries(
       (
@@ -287,7 +293,7 @@ describe("a subscribed team's seats", () => {
       ).map((row) => [row.owner, [row.seats, row.seats_checked_at]]),
     );
 
-  it('follow its joined members once a day, never below three', async () => {
+  it('follow its joined members at each hourly run, never below three', async () => {
     await subscribe(db.env, 't:grew', NOW - 2 * DAY, { seats: 3 });
     await subscribe(db.env, 't:shrank', NOW - 2 * DAY, { seats: 9 });
     await subscribe(db.env, 't:same', NOW - 2 * DAY, { seats: 4 });
@@ -296,9 +302,7 @@ describe("a subscribed team's seats", () => {
     await subscribe(db.env, 'p:person', NOW - 2 * DAY);
     const sizes: Record<string, number> = { grew: 8, shrank: 1, same: 4 };
     const asked: string[] = [];
-    const env = withAccounts(
-      (teamId) => (asked.push(teamId), Response.json(joined(sizes[teamId] ?? 50))),
-    );
+    const env = withAccounts((teamId) => (asked.push(teamId), sizes[teamId] ?? 50));
     expect((await sweepSubscriptions(env, NOW)).seats).toBe(2);
     expect(asked.sort()).toEqual(['grew', 'same', 'shrank']);
     expect(seats()).toEqual({
@@ -311,33 +315,42 @@ describe("a subscribed team's seats", () => {
     // Checked a moment ago: the next run asks nobody.
     expect((await sweepSubscriptions(env, NOW + 1)).seats).toBe(0);
     expect(asked).toHaveLength(3);
+    // The next hour's run, though it starts a few seconds early: every team is counted again.
+    sizes.grew = 5;
+    expect((await sweepSubscriptions(env, NOW + 60 * 60 * 1000 - 5000)).seats).toBe(2);
+    expect(seats()['t:grew']![0]).toBe(5);
+    expect(seats()['t:fresh']![0]).toBe(50);
   });
 
   it('are kept when accounts cannot answer, and asked again after the others', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     await subscribe(db.env, 't:down', NOW - 2 * DAY, { seats: 6 });
     await subscribe(db.env, 't:deleted', NOW - 2 * DAY, { seats: 5 });
-    const env = withAccounts((teamId) =>
-      teamId === 'deleted'
-        ? new Response(null, { status: 404 })
-        : new Response(null, { status: 500 }),
-    );
-    expect((await sweepSubscriptions(env, NOW)).seats).toBe(0);
+    const gone = withAccounts((teamId) => (teamId === 'deleted' ? null : 6));
+    expect((await sweepSubscriptions(gone, NOW)).seats).toBe(0);
     expect(seats()).toEqual({ 't:down': [6, NOW], 't:deleted': [5, NOW] });
+    const down = withAccounts(() => {
+      throw new Error('out of reach');
+    });
+    const later = NOW + 60 * 60 * 1000;
+    expect((await sweepSubscriptions(down, later)).seats).toBe(0);
+    expect(seats()).toEqual({ 't:down': [6, later], 't:deleted': [5, later] });
   });
 
-  it('are checked a few teams a run, the ones checked longest ago first', async () => {
-    for (let i = 0; i < 25; i++) {
-      await subscribe(db.env, `t:team_${i}`, NOW - (30 - i) * DAY, {
+  it('are checked so many teams a run, fifty a call, the ones checked longest ago first', async () => {
+    for (let i = 0; i < 205; i++) {
+      await subscribe(db.env, `t:team_${i}`, NOW - (300 - i) * DAY, {
         seats: 3,
         period_end: NOW + DAY,
       });
     }
     const asked: string[] = [];
-    const env = withAccounts((teamId) => (asked.push(teamId), Response.json(joined(4))));
-    expect((await sweepSubscriptions(env, NOW)).seats).toBe(20);
-    expect(asked).toHaveLength(20);
-    expect(asked).not.toContain('team_24');
+    const calls: string[][] = [];
+    const env = withAccounts((teamId) => (asked.push(teamId), 4), calls);
+    expect((await sweepSubscriptions(env, NOW)).seats).toBe(200);
+    expect(asked).toHaveLength(200);
+    expect(calls.map((ids) => ids.length)).toEqual([50, 50, 50, 50]);
+    expect(asked).not.toContain('team_204');
     expect(asked).toContain('team_0');
     expect((await sweepSubscriptions(env, NOW)).seats).toBe(5);
   });

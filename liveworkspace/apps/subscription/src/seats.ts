@@ -64,8 +64,8 @@ export async function teamMembers(
 }
 
 /**
- * Several teams' joined members, for `/me`: what is remembered, and ONE call to accounts for all the rest however
- * many they are (`teams/member-counts`), each answer remembered briefly. A team accounts did not answer for (no
+ * Several teams' joined members, for `/me` and the sweep: what is remembered, and one call to accounts for every 50 of
+ * the rest (`teams/member-counts`; `/me` never has more), each answer remembered briefly. A team accounts did not answer for (no
  * credentials, out of reach, deleted) is absent, for the caller to fall back. Never throws.
  */
 export async function teamsMembers(
@@ -81,19 +81,21 @@ export async function teamsMembers(
     if (known !== undefined) members.set(id, known);
     else unknown.push(id);
   }
-  const asked = unknown.slice(0, MAX_MEMBER_COUNT_TEAMS);
   const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
-  if (asked.length === 0 || !credentials) return members;
-  try {
-    const counts = await readTeamMemberCounts(credentials, asked, withTimeout(fetcher));
-    for (const id of asked) {
-      const count = counts[id];
-      if (count === undefined) continue;
-      remember(`${accountsUrl(env)} ${id}`, count, now);
-      members.set(id, count);
+  if (!credentials) return members;
+  for (let at = 0; at < unknown.length; at += MAX_MEMBER_COUNT_TEAMS) {
+    const asked = unknown.slice(at, at + MAX_MEMBER_COUNT_TEAMS);
+    try {
+      const counts = await readTeamMemberCounts(credentials, asked, withTimeout(fetcher));
+      for (const id of asked) {
+        const count = counts[id];
+        if (count === undefined) continue;
+        remember(`${accountsUrl(env)} ${id}`, count, now);
+        members.set(id, count);
+      }
+    } catch (error) {
+      console.warn('[subscription] team member counts failed', { error: String(error) });
     }
-  } catch (error) {
-    console.warn('[subscription] team member counts failed', { error: String(error) });
   }
   return members;
 }
@@ -133,6 +135,25 @@ export async function teamMemberNow(
   }
 }
 
+/** The team as accounts names it among `userId`'s own NOW (`teams/of`), with their role in it as accounts' checks have
+ *  it: null when it isn't among them, `unknown` when accounts can't say. Never throws. */
+async function teamNow(
+  env: Env,
+  teamId: string,
+  userId: string,
+  fetcher: typeof fetch,
+): Promise<TeamClaim | null | 'unknown'> {
+  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
+  if (!credentials) return 'unknown';
+  try {
+    const teams = await readAccountTeams(credentials, userId, withTimeout(fetcher));
+    return teams.find((team) => team.id === teamId) ?? null;
+  } catch (error) {
+    console.warn('[subscription] team standing check failed', { error: String(error) });
+    return 'unknown';
+  }
+}
+
 /**
  * The team as `userId` reaches it NOW by running its organisation (accounts' `teams/of`, `via: 'organisation'`), null
  * when they don't, `unknown` when accounts can't say. A team they are in is not "entered". Never throws.
@@ -143,21 +164,16 @@ export async function enteredTeamNow(
   userId: string,
   fetcher: typeof fetch = fetch,
 ): Promise<TeamClaim | null | 'unknown'> {
-  const credentials = accountCredentials({ ...env, ACCOUNTS_URL: accountsUrl(env) });
-  if (!credentials) return 'unknown';
-  try {
-    const teams = await readAccountTeams(credentials, userId, withTimeout(fetcher));
-    return teams.find((team) => team.id === teamId && team.via === 'organisation') ?? null;
-  } catch (error) {
-    console.warn('[subscription] entered team check failed', { error: String(error) });
-    return 'unknown';
-  }
+  const team = await teamNow(env, teamId, userId, fetcher);
+  return team === 'unknown' || team?.via === 'organisation' ? team : null;
 }
 
 /** Whether an account runs a team's billing at this moment, as accounts has it, or that accounts could not say. */
 type AdminNow = 'admin' | 'not_admin' | 'unknown';
 
-/** Whether `userId` is a joined admin of the team NOW (`teamMemberNow`): what spends a team's money asks each time. */
+/** Whether `userId` runs the team's billing NOW: what spends a team's money asks each time. Its joined admin, or its
+ *  organisation's admin, in the team as a member or not in it at all (organisations.md "Entering a team you are not
+ *  in"): the members' list has only the team's own role, so a member is asked about once more. */
 export async function teamAdminNow(
   env: Env,
   teamId: string,
@@ -167,7 +183,11 @@ export async function teamAdminNow(
 ): Promise<AdminNow> {
   const standing = await teamMemberNow(env, teamId, userId, now, fetcher);
   if (standing === 'unknown') return 'unknown';
-  return standing !== 'not_member' && standing.role === 'admin' ? 'admin' : 'not_admin';
+  if (standing === 'not_member') return 'not_admin';
+  if (standing.role === 'admin') return 'admin';
+  const team = await teamNow(env, teamId, userId, fetcher);
+  if (team === 'unknown') return 'unknown';
+  return team?.role === 'admin' ? 'admin' : 'not_admin';
 }
 
 /**

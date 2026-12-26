@@ -75,13 +75,13 @@ describe('Pro for Teams seats, from 3 to 6 and back', () => {
     stripe.put(stripeSub('t:team_1', START, { quantity: 3 }));
     expect(await seats()).toBe(3);
 
-    // A 4th joins an hour later. The team's seats are checked once a day, so nothing is billed until then.
+    // A 4th joins. A run minutes after the last check asks nothing: a wrong invite can still be undone.
     join('user_dee');
-    expect(await sweepAt(START + HOUR)).toEqual([]);
+    expect(await sweepAt(START + HOUR / 6)).toEqual([]);
     expect(await seats()).toBe(3);
 
-    // A day after the last check: Stripe is asked for 4, prorated; the row follows Stripe.
-    expect(await sweepAt(START + DAY + HOUR)).toEqual(['4']);
+    // Within the hour, at the next hourly run: Stripe is asked for 4, prorated; the row follows Stripe.
+    expect(await sweepAt(START + HOUR)).toEqual(['4']);
     expect(await seats()).toBe(4);
     // The pooled limits follow the seats: 4 x the per-member figure.
     expect(limitsFor('team', 4).aiCreditsPerMonth).toBe(4 * 500);
@@ -100,7 +100,7 @@ describe('Pro for Teams seats, from 3 to 6 and back', () => {
     expect(await sweepAt(START + 3 * DAY + 3 * HOUR)).toEqual(['6']);
     expect(await seats()).toBe(6);
 
-    // No change in a day: Stripe is not asked anything.
+    // No change since: Stripe is not asked anything.
     expect(await sweepAt(START + 4 * DAY + 4 * HOUR)).toEqual([]);
 
     // Four leave, leaving 2: seats go down to the minimum of 3, never 2, prorated as a credit.
