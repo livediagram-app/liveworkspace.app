@@ -35,10 +35,14 @@ function openSocket(url: string): RoomSocket {
   };
 }
 
+// A byte order mark a Windows editor or shell puts first (Notepad, PowerShell's `Out-File`) is no part of the text:
+// kept, a JSON file read as edit operations and a Mermaid one lost its header.
+const withoutMark = (text: string) => (text.startsWith('\uFEFF') ? text.slice(1) : text);
+
 async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  return Buffer.concat(chunks).toString('utf8');
+  return withoutMark(Buffer.concat(chunks).toString('utf8'));
 }
 
 // One line interface for the process, made on the first prompt: stdin read a line at a time, the prompt on stderr.
@@ -114,7 +118,7 @@ export function nodeIo(): CliIo {
       return release;
     },
     files: {
-      read: (path) => readFile(path, 'utf8').catch(() => null),
+      read: (path) => readFile(path, 'utf8').then(withoutMark, () => null),
       readBytes: async (path) => {
         try {
           return new Uint8Array(await readFile(path));
