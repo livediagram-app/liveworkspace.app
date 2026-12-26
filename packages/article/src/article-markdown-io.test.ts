@@ -132,6 +132,12 @@ describe('a line break in a paragraph', () => {
     expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
   });
 
+  it('keeps a line of equals signs as words, never the line above it as a heading', () => {
+    const block: ArticleBlock = { id: 'p', type: 'paragraph', runs: [{ text: 'Totals\n=====' }] };
+    expect(articleToMarkdown({ blocks: [block] })).toBe('Totals\\\n\\=====\n');
+    expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
+  });
+
   // A break at the edge of a bold run was written inside its marks (`**Note:\\` then `**more`): the marks read back
   // as literal asterisks, and one opening a line after the break (`*  x`) read back as a list item.
   it('keeps a break at the edge of a marked run outside its marks', () => {

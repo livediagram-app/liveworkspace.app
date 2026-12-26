@@ -406,6 +406,13 @@ function opensBlock(line: string, next: string): boolean {
   );
 }
 
+/** `line` less its leading white space, at most `most` characters of it (CommonMark's reading of a stepped-in fence). */
+function withoutIndent(line: string, most: number): string {
+  let at = 0;
+  while (at < most && (line[at] === ' ' || line[at] === '\t')) at++;
+  return line.slice(at);
+}
+
 /** A fence's lines as the code blocks that hold them: one, or for code longer than a block holds, several, each cut at
  *  a line end (a line longer than a block alone is cut within it), so every line is kept and none is cut when the
  *  article is stored. */
@@ -457,7 +464,10 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (fence) {
       flush();
       const body: string[] = [];
-      for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++) body.push(lines[i]!);
+      // A fence stepped in (under a list's item) steps its code in with it: that much is no part of the code.
+      const indent = /^\s*/.exec(line)![0].length;
+      for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++)
+        body.push(withoutIndent(lines[i]!, indent));
       const lang = fenceLanguage(line);
       for (const text of codeChunks(body))
         blocks.push({ id: id(), type: 'code', text, ...(lang ? { lang } : {}) });

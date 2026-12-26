@@ -470,7 +470,13 @@ function brokenMarkdown(runs: readonly ArticleRun[], notes: NoteList, lead = '')
   const lines = held.split(LINE_BREAK);
   // A break at the block's end has no line after it to break to (it would read back as a literal backslash).
   while (lines.length > 1 && !lines[lines.length - 1]!.trim()) lines.pop();
-  return lines.map((line) => escapeLineStart(keepEdgeSpaces(line))).join(`\\\n${lead}`);
+  return lines
+    .map((line, i) => {
+      const written = escapeLineStart(keepEdgeSpaces(line));
+      // A line of `=` under another would read back as a heading's underline, its words and the line's lost into it.
+      return i > 0 && /^=+$/.test(written) ? `\\${written}` : written;
+    })
+    .join(`\\\n${lead}`);
 }
 
 // A line's leading and trailing spaces written `&#32;`: reading a line trims its edges (and two trailing spaces are a
