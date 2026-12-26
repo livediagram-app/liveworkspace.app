@@ -3,6 +3,7 @@
 // captures, the model's material made from it and the list written without a summary, the ask the index takes, the
 // door's call and answer, and the reads for both sides' chips. Shapes and their readers only: pure and linear.
 
+import { PLAN_SENDS_PER_SOURCE_MAX } from './plan-sends';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isApp, type App } from './constants';
 
@@ -112,6 +113,9 @@ export type KnowledgeSendDoorCall =
       markdown: string;
       picture?: KnowledgeSendPicture;
       sentFrom: KnowledgeSentFrom;
+      /** The page of each send of this place the index has on record in the knowledgebase, one entry a send: the same
+       *  section standing on a page more often is one whose answer it never got, given back rather than written twice. */
+      known?: string[];
     };
 
 export type KnowledgeSendDoorAnswer =
@@ -332,6 +336,13 @@ export function readKnowledgeSendAsk(v: unknown): KnowledgeSendAsk | null {
 }
 
 /** The door's call as liveknowledge takes it, or null. */
+// The page ids on record, or undefined for anything that is not a list of them.
+function readKnown(v: unknown): string[] | undefined {
+  if (!Array.isArray(v) || v.length > PLAN_SENDS_PER_SOURCE_MAX) return undefined;
+  const ids = v.map(idOf);
+  return ids.every((x): x is string => x !== null) ? ids : undefined;
+}
+
 export function readKnowledgeSendDoorCall(v: unknown): KnowledgeSendDoorCall | null {
   if (!isRecord(v)) return null;
   const person = idOf(v.person);
@@ -356,6 +367,8 @@ export function readKnowledgeSendDoorCall(v: unknown): KnowledgeSendDoorCall | n
       : null;
   if (!place || !markdown || picture === null || !from || !isApp(from.app) || !title || !link)
     return null;
+  const known = v.known === undefined ? null : readKnown(v.known);
+  if (known === undefined) return null;
   return {
     op: 'write',
     person,
@@ -364,6 +377,7 @@ export function readKnowledgeSendDoorCall(v: unknown): KnowledgeSendDoorCall | n
     markdown,
     ...(picture ? { picture } : {}),
     sentFrom: { app: from.app, title, link },
+    ...(known ? { known } : {}),
   };
 }
 

@@ -165,6 +165,13 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
     title: cutText(source.row.title || 'Untitled', TITLE_MAX),
     link: place,
   };
+  // The sends of this place on record here, so the door knows one whose answer never came back (a timeout after the
+  // page was written) from one the person has been shown.
+  const { results: onRecord } = await env.INDEX_DB.prepare(
+    'SELECT page_id FROM knowledge_sends WHERE source_id = ? AND kb_id = ? AND place_link = ?',
+  )
+    .bind(source.row.id, kb.row.id, place)
+    .all<{ page_id: string }>();
   const res = await callDoor(
     env,
     kb,
@@ -176,6 +183,7 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
       markdown: ask.markdown,
       ...(ask.picture ? { picture: ask.picture } : {}),
       sentFrom,
+      known: onRecord.map((r) => r.page_id),
     },
     KIT_CREATE_TIMEOUT_MS,
   );

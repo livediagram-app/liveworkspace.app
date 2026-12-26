@@ -88,6 +88,7 @@ describe('a send to a knowledgebase', () => {
         title: 'Payments',
         link: `${appSiteOrigin(h.db.env, 'livediagram')}/document/${diagram.id}#t=t1&el=e1`,
       },
+      known: [],
     });
   });
 
@@ -138,6 +139,21 @@ describe('a send to a knowledgebase', () => {
     expect(doorCalls()[0]!.body).toMatchObject({
       place: { newPage: { title: 'Payments', parent: null } },
     });
+  });
+
+  it('names the sends on record to the door, so one whose answer was lost is not written twice', async () => {
+    const { ada, diagram, kb } = await world();
+    const known = () => (doorCalls().at(-1)!.body as { known?: string[] }).known;
+    const answer = h.appAnswer;
+    h.appAnswer = () => new Response(null, { status: 504 });
+    expect((await send(ada.auth, ask(kb.id, diagram.id))).status).toBe(503);
+    expect(known()).toEqual([]);
+    h.appAnswer = answer;
+    const made = await send(ada.auth, ask(kb.id, diagram.id));
+    expect(made.status).toBe(201);
+    const page = (await body<{ send: KnowledgeSend }>(made)).send.page.id;
+    expect((await send(ada.auth, ask(kb.id, diagram.id))).status).toBe(201);
+    expect(known()).toEqual([page]);
   });
 
   it("passes on the door's refusal and its failure", async () => {

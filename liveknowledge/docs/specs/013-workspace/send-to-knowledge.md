@@ -20,6 +20,8 @@ picker, the summary and the limits are the platform's.
   - `newPage`: a page made first (as `create_page` makes one, under `parent` or at the top level), its Owner the person.
   - `picture`: `{png (base64), width, height}`, stored in the person's Library through the media service and placed
     as an object zone, aligned left, after the summary.
+  - `known`: the page of each send of this place the index has on record. The same section standing more often than
+    that is one whose answer was lost: it is answered, not written again.
 
 ## The section on the page
 

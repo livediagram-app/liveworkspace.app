@@ -23,6 +23,7 @@ import { documentTabUrl } from './automations/kit-outline';
 import type { DocumentRoom } from './document-room';
 import { route } from './document-room-doors';
 import type { RouteIdentity } from './document-route';
+import { standingSection } from './section-standing';
 
 // The room's door's shapes, so its method stays a line or two (document-room.ts stays under 800 lines).
 export type SendCall = KnowledgeSendDoorCall;
@@ -146,6 +147,12 @@ async function write(
 ): Promise<KnowledgeSendDoorAnswer> {
   const env = room.requireEnv();
   const base = `${ROOM_ORIGIN}/api/documents/${encodeURIComponent(documentId)}/pages`;
+  // One whose answer the index never got is answered, not written twice.
+  const standing = await standingSection(env, documentId, call, sectionMarkdown(call, false));
+  if (standing) {
+    console.info('[knowledge-send] already written', { documentId, tabId: standing.id });
+    return { ok: true, page: standing, link: documentTabUrl(env, documentId, standing.id) };
+  }
   const imageId = call.picture
     ? await storePicture(env, documentId, call.person, call.picture)
     : null;
