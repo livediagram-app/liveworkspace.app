@@ -134,6 +134,23 @@ describe('createInboxActions', () => {
     expect(await actions.loadThread!(target({ kind: 'CardThread' }), SIGNAL)).toBeNull();
   });
 
+  it('resolves while the pane still reads the thread, though the pane moves on', async () => {
+    const { api, calls } = fakeApi();
+    // As fetch does: a call whose signal aborts is refused.
+    const aborting: InboxApi = (path, init) =>
+      new Promise((resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        setTimeout(() => void api(path, init).then(resolve, reject), 5);
+      });
+    const actions = createInboxActions({ api: () => aborting });
+    const pane = new AbortController();
+    void actions.loadThread!(target(), pane.signal).catch(() => {});
+    const resolving = actions.resolve!(target());
+    pane.abort();
+    await resolving;
+    expect(calls.map((c) => c.method)).toEqual(['GET', 'POST']);
+  });
+
   // inbox-reading.md: a card's thread reads with its card's threads alone, and an agent's comment keeps its marks.
   it('reads a card’s thread with its card alone, marking an agent’s comment and its ask', async () => {
     const calls: string[] = [];
