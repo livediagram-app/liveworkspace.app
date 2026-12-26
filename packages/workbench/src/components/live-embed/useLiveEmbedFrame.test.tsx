@@ -231,6 +231,20 @@ describe('a live embed frame', () => {
     expect(request).toHaveBeenCalledTimes(2);
   });
 
+  it('leaves a failed answer alone as the page is hidden, and asks again as it is shown', async () => {
+    const request = vi.fn(async (): Promise<LiveEmbedTicket> => ({ ok: false, reason: 'failed' }));
+    const { result } = setup({}, request);
+    await waitFor(() => expect(result.current.state).toBe('failed'));
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(result.current.state).toBe('failed');
+    expect(request).toHaveBeenCalledTimes(1);
+    visibility.mockReturnValue('visible');
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    visibility.mockRestore();
+  });
+
   it('hears only the frame, at the item app’s origin, and only its own messages', async () => {
     const { result } = setup({}, async () => OK);
     await waitFor(() => expect(result.current.state).toBe('live'));
