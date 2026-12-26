@@ -49,6 +49,24 @@ const key = (k: string) =>
   });
 
 describe('useCanvasPolygonGesture', () => {
+  it('leaves the keys of a field opened mid-shape to the field', () => {
+    const commit = vi.fn();
+    const { result } = setup(commit);
+    press(result, 0, 0);
+    press(result, 100, 0);
+    press(result, 100, 100);
+    const field = document.createElement('input');
+    document.body.append(field);
+    for (const k of ['Backspace', 'Enter', 'Escape']) {
+      const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+      act(() => void field.dispatchEvent(e));
+      expect(e.defaultPrevented).toBe(false);
+    }
+    field.remove();
+    expect(commit).not.toHaveBeenCalled();
+    expect(result.current.polygonVertices).toHaveLength(3);
+  });
+
   it('closes the room on Enter, through the newest commit handler', () => {
     const first = vi.fn();
     const second = vi.fn();

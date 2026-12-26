@@ -3,6 +3,8 @@ import { snap45 } from '@livehuddle/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 
 // Screen-space distance (px) within which a click on the FIRST corner
 // closes the loop: corners are placed deliberately, so it is tight.
@@ -173,6 +175,8 @@ export function useCanvasPolygonGesture({
   // The handler is an effect event, so it reads the newest vertices and
   // commit handler while the listener stays attached for the whole gesture.
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // A field or a dialog opened mid-shape keeps its keys: Backspace there takes a character, never a corner.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     const vertices = verticesRef.current;
     if (e.key === 'Enter' && vertices.length >= 3) {
       e.preventDefault();

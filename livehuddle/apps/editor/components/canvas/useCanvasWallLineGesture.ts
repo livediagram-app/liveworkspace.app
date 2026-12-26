@@ -3,6 +3,8 @@ import { wallLineEnd, type Element, type WallStart } from '@livehuddle/document'
 import { pointerToCanvas } from '@/lib/canvas';
 import { wallLineStartAt, wallReachAt } from '@/lib/wall-line-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 /** How far (screen px) a press must travel before its release ends the wall: a drag, not a click. */
@@ -130,6 +132,8 @@ export function useCanvasWallLineGesture({
   // Escape with a start placed clears it, staying armed (capture-phase, so it wins over the editor's own Escape).
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !startRef.current) return;
+    // A field's or a dialog's Escape is its own.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     reset();
