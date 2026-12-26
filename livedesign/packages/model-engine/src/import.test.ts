@@ -137,6 +137,17 @@ beforeAll(async () => {
 });
 
 describe('reading mesh files', () => {
+  it('reads a binary STL with bytes after its last triangle, and refuses one cut short', () => {
+    const file = binaryStl(BOX);
+    const longer = new Uint8Array(file.length + 7);
+    longer.set(file);
+    expect(readStl(longer)).toEqual(readStl(file));
+    // A header that starts as a text one does.
+    longer.set(new TextEncoder().encode('solid box'));
+    expect(readStl(longer)).toEqual(readStl(file));
+    expect(() => readStl(file.slice(0, -1))).toThrow('could not be read');
+  });
+
   it('knows the formats by name', () => {
     expect(meshFormatOf('Benchy.STL')).toBe('stl');
     expect(meshFormatOf('a.obj')).toBe('obj');

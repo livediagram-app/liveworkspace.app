@@ -297,7 +297,7 @@ view, a model or a drawing, imports where it lands on the plate. A picture is ad
 Images band): the image picker every app has (Gallery, Upload, Search), the picture chosen traced as a drawing is,
 below. Each file:
 
-- **A model** (STL, binary or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
+- **A model** (STL, binary, with or without bytes after its triangles, or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
   where they meet, and checked to close round a solid (a model that does not is refused: "… is not a closed solid, so
   it cannot be printed or cut. Repair it in your slicer (Bambu Studio and PrusaSlicer both offer Fix Model), then import
   it again."). It comes in at its own size in millimetres (a 3MF's stated unit honoured; a model under 2 mm across read

@@ -43,10 +43,11 @@ export async function readMeshFile(bytes: Uint8Array, format: MeshFormat): Promi
 
 export function readStl(bytes: Uint8Array): RawMesh {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  // Binary: an 80-byte header, a count, then 50 bytes a triangle. A text STL starts "solid" and never fits that.
+  // Binary: an 80-byte header, a count, then 50 bytes a triangle, and whatever some apps write after them. A
+  // text STL never fits that: read as a count, any four of its characters are more triangles than it could hold.
   if (bytes.length >= 84) {
     const n = view.getUint32(80, true);
-    if (84 + n * 50 === bytes.length) {
+    if (84 + n * 50 <= bytes.length) {
       if (n > MESH_MAX_TRIANGLES) throw tooMany();
       const positions = new Float32Array(n * 9);
       for (let t = 0; t < n; t++) {
