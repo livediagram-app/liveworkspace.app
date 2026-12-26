@@ -271,6 +271,31 @@ describe('dab tools', () => {
     });
     expect(finger.sample(10, 10, 0)).toBe(255);
   });
+  it('smudges into see-through without its black, and keeps the photo’s edge solid', () => {
+    const cut = createRaster(60, 20);
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 30; x++) setPixel(cut, x, y, [255, 0, 0, 255]);
+    const layer = TiledRaster.fromRaster(cut);
+    const e = new DabToolEngine({ raster: layer, offset: { x: 0, y: 0 } }, brush({ size: 8 }), {
+      kind: 'smudge',
+      strength: 0.8,
+    });
+    e.begin({ x: 25, y: 10 });
+    e.to({ x: 36, y: 10 });
+    expect(layer.sample(33, 10, 3)).toBeGreaterThan(20);
+    expect(layer.sample(33, 10, 0)).toBeGreaterThan(245);
+    for (const kind of ['blur', 'smudge'] as const) {
+      const solid = TiledRaster.fromRaster(solidRaster(40, 40, [90, 90, 90, 255]));
+      const edge = new DabToolEngine(
+        { raster: solid, offset: { x: 0, y: 0 }, photo: { width: 40, height: 40 } },
+        brush({ size: 10 }),
+        { kind, strength: 1 },
+      );
+      edge.begin({ x: 0, y: 10 });
+      edge.to({ x: 0, y: 30 });
+      edge.to({ x: 12, y: 30 });
+      expect([solid.sample(0, 20, 3), solid.sample(5, 30, 3)]).toEqual([255, 255]);
+    }
+  });
   it('dodges, burns and sponges', () => {
     const mk = () => TiledRaster.fromRaster(solidRaster(20, 20, [128, 100, 100, 255]));
     const d = mk();

@@ -10,7 +10,7 @@ import {
   createMask,
   expandMask,
   featherMask,
-  floodSelect,
+  growSelection,
   invertMask,
   maskBounds,
   compositePhoto,
@@ -71,27 +71,9 @@ export function modifySelection(s: PhotoSession, how: ModifyHow, px: number): st
 /** Grow: the like-coloured neighbours of the selection joined to it, by the wand's tolerance. */
 export function grow(s: PhotoSession, tolerance: number): string | null {
   const m = s.selection;
-  const b = m ? maskBounds(m) : null;
-  if (!m || !b) return 'Make a selection first.';
+  if (!m || !maskBounds(m)) return 'Make a selection first.';
   const pic = compositeAll(s.photo, s.lookup(), { text: rasterizeText });
-  let next: Mask8 | null = m;
-  // Seeded from a few points inside the selection: its centre and its bounds' middles.
-  const seeds = [
-    { x: b.x + b.width / 2, y: b.y + b.height / 2 },
-    { x: b.x + 1, y: b.y + b.height / 2 },
-    { x: b.x + b.width - 2, y: b.y + b.height / 2 },
-    { x: b.x + b.width / 2, y: b.y + 1 },
-    { x: b.x + b.width / 2, y: b.y + b.height - 2 },
-  ];
-  for (const p of seeds) {
-    const x = Math.floor(p.x);
-    const y = Math.floor(p.y);
-    const mx = x - m.x;
-    const my = y - m.y;
-    if (mx < 0 || my < 0 || mx >= m.width || my >= m.height || m.data[my * m.width + mx]! < 128)
-      continue;
-    next = combineMasks(next, floodSelect(pic, x, y, { tolerance, contiguous: true }), 'add');
-  }
+  const next = combineMasks(m, growSelection(pic, m, tolerance), 'add');
   setSelection(s, next);
   return null;
 }

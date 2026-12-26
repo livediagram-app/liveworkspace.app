@@ -125,6 +125,28 @@ export function plainKeepSettings(l: PhotoLayer): Omit<PhotoLayer, 'layerKind'> 
   return rest;
 }
 
+/** `next` mixed into `now` by `share` (0 to 255 a pixel), by alpha, so a see-through pixel brings no colour into a soft
+ *  edge; `keepAlpha` (locked transparency) changes colour alone. */
+export function mixByAlpha(
+  now: Raster,
+  next: Raster,
+  share: Uint8Array | null,
+  keepAlpha: boolean,
+): void {
+  const d = now.data;
+  const e = next.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const k = share ? share[i / 4]! / 255 : 1;
+    if (k <= 0) continue;
+    const was = d[i + 3]! * (1 - k);
+    const add = e[i + 3]! * k;
+    const alpha = was + add;
+    if (alpha > 0)
+      for (let c = 0; c < 3; c++) d[i + c] = (d[i + c]! * was + e[i + c]! * add) / alpha;
+    if (!keepAlpha) d[i + 3] = alpha;
+  }
+}
+
 /** Mixes `next` into a pixel layer by `share` (0 to 255 a pixel), where `at` says it lies (layer px). It mixes into
  *  the pixels the layer has now, so a slow result never puts back what changed beside it while it ran. False when
  *  the layer has gone. */
@@ -139,14 +161,7 @@ export function mixPixels(
   if (layer?.layerKind !== 'pixel') return false;
   const raster = s.raster(layerId);
   const now = raster.read({ x: at.x, y: at.y, width: next.width, height: next.height });
-  for (let i = 0; i < share.length; i++) {
-    const k = share[i]! / 255;
-    if (k <= 0) continue;
-    for (let c = 0; c < 4; c++) {
-      const v = now.data[i * 4 + c]!;
-      now.data[i * 4 + c] = v + (next.data[i * 4 + c]! - v) * k;
-    }
-  }
+  mixByAlpha(now, next, share, !!layer.locks?.transparency);
   raster.write(now, at.x, at.y);
   s.changed();
   return true;

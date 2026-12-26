@@ -153,6 +153,15 @@ function marquee(ellipse: boolean, ctx: ToolCtx): ToolHandler {
         mode,
       );
     },
+    cancel() {
+      if (moving) {
+        ctx.session.selection = moving.sel;
+        ctx.session.changed();
+        moving = null;
+      }
+      if (start) ctx.setOverlay({ kind: 'none' });
+      start = null;
+    },
     key(key, e) {
       const s = ctx.session;
       if (!s.selection || !key.startsWith('Arrow')) return false;

@@ -39,6 +39,11 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   selection the whole layer is open.
 - **Locked layers**: a tool that would change a layer locked against it does nothing and shakes the lock icon,
   with a toast: "<name> is locked."
+- **Locked transparency**: a tool, a fill, a shape drawn into the layer, a filter or an adjustment changes colour alone
+  and keeps each pixel's alpha. The Eraser paints the background colour; the Background Eraser, which can only erase, is
+  refused as on a locked layer.
+- **A stroke or drag cut short** (a second finger, the browser taking the pointer, the tool put away) leaves the photo as
+  it was before the press.
 - **Hidden layers**: painting on a hidden layer is refused with a toast: "<name> is hidden. Show it to paint on it."
 - **A photo still loading**: until its pixels have arrived, a tool (all but the Eyedropper) or a command that would
   change or read them is refused with a toast: "The photo is still loading: try again in a moment." Views, selecting
@@ -62,8 +67,8 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   **Auto-Enhance** (smooth the edge once the stroke's last change lands; on).
 - **The Select menu** ([Photo pages](photo-pages.md) "The title bar"): All, Deselect, Reselect (the last
   selection back), Inverse, **Colour Range…** (a dialog: pick colours with the eyedropper, **Fuzziness** 0 to 200,
-  a live preview of the selection as greys), **Modify** (Grow: the like-coloured neighbours of the selection, by the
-  wand's Tolerance; Expand and Contract by px; Border: a band of width px; Smooth: radius px; Feather: radius px).
+  a live preview of the selection as greys), **Modify** (Grow: the like-coloured neighbours of the selection, from the edge
+  of every piece of it, by the wand's Tolerance; Expand and Contract by px; Border: a band of width px; Smooth: radius px; Feather: radius px).
 - **Moving a selection**: a selection tool dragged inside the selection moves the selection itself (not pixels);
   the arrow keys nudge it 1 px (Shift: 10 px).
 
@@ -159,7 +164,7 @@ words stay editable), and the Adjust tab its adjustment layers.
   showing it; a press opens the gradient editor: stops of colour and of opacity, each draggable along the strip,
   added by a press under it and removed by dragging off; **Presets**: Foreground to Background, Foreground to
   Transparent, Black to White, and six colour ones), **Reverse**, **Dither** (on), Mode and Opacity. Shift keeps the
-  line to 45° steps.
+  line to 45° steps. On a mask it paints its grey, and a see-through part leaves the mask as it was.
 
 ## Focus and tone
 

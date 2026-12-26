@@ -11,6 +11,7 @@ import {
   type Mask8,
 } from '@livedesign/photo-engine';
 import {
+  alphaLocked,
   newPixelLayer,
   pixelsRefused,
   rgbOf,
@@ -144,7 +145,10 @@ export function shapeTool(kind: ShapeKind, ctx: ToolCtx): ToolHandler {
           height: rect.height,
         };
         const dst = raster.read(local);
+        const before = alphaLocked(into) ? dst.data.slice() : null;
         blendOnto(dst, rect, colourRaster(rect, rgbOf(hex)), rect, 'normal', 1, m);
+        // Locked transparency keeps each pixel's alpha.
+        if (before) for (let i = 3; i < dst.data.length; i += 4) dst.data[i] = before[i]!;
         raster.write(dst, local.x, local.y);
       };
       paint(fill, st.foreground);
