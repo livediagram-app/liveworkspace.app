@@ -353,4 +353,33 @@ describe('newResponsesBoard', () => {
     expect(form().destination).toMatchObject({ typeId: 'work', status: 'review' });
     expect(form().destination).not.toHaveProperty('fixed');
   });
+
+  it('keeps the card type rules, less one making the type that is now the default', () => {
+    const q = { id: 'q-1', type: 'single' as const, prompt: 'Kind', options: ['Work', 'Other'] };
+    const rule = { id: 'r-1', questionId: 'q-1', anyOf: ['Work'], typeId: 'work', status: 'ready' };
+    const start = () =>
+      actionsOn([
+        formTab({
+          sections: [{ id: 's-1', title: '', questions: [q] }],
+          destination: { tabId: 'gone', typeId: 'bug', status: 'x', typeRules: [rule] },
+        }),
+        board,
+      ]);
+    const same = start();
+    same.actions.newResponsesBoard();
+    expect(same.form().destination!.typeRules).toEqual([rule]);
+    const asked = start();
+    asked.actions.newResponsesBoard('work');
+    expect(asked.form().destination).not.toHaveProperty('typeRules');
+  });
+});
+
+describe('syncFieldOptions', () => {
+  it('adds the options a field lacks and never respells one its cards hold', () => {
+    const { actions, saveType } = actionsOn([formTab({}), board]);
+    actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high', 'Urgent']);
+    expect(saveType.mock.calls[0]![0].custom[0].options).toEqual(['Low', 'High', 'Urgent']);
+    actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high']);
+    expect(saveType).toHaveBeenCalledTimes(1);
+  });
 });

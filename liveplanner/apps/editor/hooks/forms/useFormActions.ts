@@ -6,7 +6,9 @@
 // every edit there is.
 import { useCallback, useMemo } from 'react';
 import {
+  asOption,
   fieldLabelsOf,
+  fixedKeptFor,
   formStarter,
   starterBaseType,
   newFieldFor,
@@ -439,7 +441,9 @@ export function useFormActions({
       const keep = (field.options ?? []).filter(
         (o) => !options.some((x) => x.toLowerCase() === o.toLowerCase()),
       );
-      const next = [...options, ...keep].slice(0, 20);
+      // One the field already spells its own way ("Yes" for the question's "yes") keeps that spelling: its cards hold it.
+      const spelled = options.map((o) => asOption(o, field));
+      const next = [...spelled, ...keep].slice(0, 20);
       if (next.join('\n') === (field.options ?? []).join('\n')) return;
       slice.saveType({
         ...current,
@@ -474,6 +478,8 @@ export function useFormActions({
       const setup = boardsOf(tab)[0]!.setup;
       // Set values name the type's fields, so they stay only while the type does.
       const fixed = form.destination?.typeId === typeId ? form.destination.fixed : undefined;
+      // Card type rules stay, less one making the type that is now the default (as setDestinationType keeps them).
+      const typeRules = (form.destination?.typeRules ?? []).filter((r) => r.typeId !== typeId);
       commitTabs((ts) => {
         const next = ts.map((t) =>
           t.id === activeId
@@ -486,6 +492,7 @@ export function useFormActions({
                     typeId,
                     status: setup.columns[0]!.status,
                     ...(fixed ? { fixed } : {}),
+                    ...(typeRules.length ? { typeRules } : {}),
                   },
                 },
               }
@@ -522,6 +529,9 @@ export function useFormActions({
     const home = dest
       ? (boardsShowingOf(dest, planBoardsOf(now), slice.types)[0]?.tab.id ?? dest.tabId)
       : undefined;
+    // Set values stay while the new type has their fields, as when another type is chosen.
+    const { fixed: was, ...rest } = dest ?? {};
+    const fixed = fixedKeptFor(was, type);
     commitTabs((ts) =>
       ts.map((t) => {
         if (t.id === activeId)
@@ -530,7 +540,13 @@ export function useFormActions({
                 ...t,
                 form: {
                   ...mapped,
-                  destination: { ...dest, ...(home ? { tabId: home } : {}), typeId: type.id },
+                  destination: {
+                    ...rest,
+                    ...(home ? { tabId: home } : {}),
+                    typeId: type.id,
+                    status: dest.status,
+                    ...(fixed ? { fixed } : {}),
+                  },
                 },
               }
             : t;
