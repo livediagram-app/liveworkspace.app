@@ -238,6 +238,34 @@ describe('a post through its document’s lifecycle', () => {
     }
   });
 
+  it('its account closed while a team keeps the document: its link goes before its row', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = roomDb();
+    await published(db);
+    const meta: CommunityDocumentMeta = { ownerId: 'deleted', teamId: 't' };
+    const idx = fakeIndex({ trashedAt: null, ownerId: 'deleted', teamId: 't' });
+    const { service } = fakeService();
+    idx.failRevoke(503);
+    expect(await check(db, idx.index, service, meta)).toMatchObject({ sentState: 'withdrawn' });
+    expect(openCommunityCode({}, await readCommunityPost(db), meta)).toBeNull();
+    idx.failRevoke(null);
+    expect(await check(db, idx.index, service, meta, 20_000)).toBeNull();
+    expect(idx.revoked).toEqual(['CODE2345']);
+  });
+
+  it('closed while its links ask people to sign in', async () => {
+    const db = roomDb();
+    await published(db);
+    const { index } = fakeIndex({ trashedAt: null, ownerId: 'user_a', teamId: null });
+    const shared = await index.listShareLinks('d1');
+    index.listShareLinks = async () => ({ ...shared, signIn: { requireAccount: true } });
+    const { service } = fakeService();
+    expect(await check(db, index, service)).toMatchObject({ sentState: 'closed' });
+    index.listShareLinks = async () => ({ ...shared, signIn: { requireAccount: false } });
+    expect(await check(db, index, service, META, 20_000)).toMatchObject({ sentState: 'public' });
+  });
+
   it('closed (a team or a share password): kept, and listed again once it opens', async () => {
     const db = roomDb();
     await published(db);

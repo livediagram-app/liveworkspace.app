@@ -64,7 +64,11 @@ export type CommunityIndex = {
   getItem(
     id: string,
   ): Promise<{ item: { trashedAt: number | null; ownerId: string; teamId: string | null } }>;
-  listShareLinks(id: string): Promise<{ links: { code: string }[]; passwordSet: boolean }>;
+  listShareLinks(id: string): Promise<{
+    links: { code: string }[];
+    passwordSet: boolean;
+    signIn?: { requireAccount: boolean };
+  }>;
   createShareLink(
     id: string,
     input: { level: 'view'; expiry: 'never'; public: true },
@@ -203,8 +207,8 @@ function isGone(err: unknown): boolean {
 
 // Where the post's document stands, as the listing knows it ("document_state"): 'gone' once the document or its link
 // is gone, or its owner's account closed (the index's ANONYMISED_PERSON: a team keeps the document, and the post, which
-// no one could list again, goes with the author's id on it); 'away' in the Trash or no longer the author's; 'closed' in a team or behind a share password (a public post
-// cannot ask for one); else 'public'. `index` is the index as the post's author, null when there is none.
+// no one could list again, goes with the author's id on it); 'away' in the Trash or no longer the author's; 'closed' in
+// a team, or behind a share password or the links' sign-in rule (a public post asks for neither); else 'public'. `index` is the index as the post's author, null when there is none.
 export async function communityStateOf(
   index: CommunityIndex | null,
   documentId: string,
@@ -222,7 +226,7 @@ export async function communityStateOf(
     if (!share.links.some((l) => l.code === post.shareCode)) return 'gone';
     if (item.ownerId === ANONYMISED_PERSON) return 'gone';
     if (item.trashedAt !== null || item.ownerId !== post.authorId) return 'away';
-    if (item.teamId !== null || share.passwordSet) return 'closed';
+    if (item.teamId !== null || share.passwordSet || share.signIn?.requireAccount) return 'closed';
     return 'public';
   } catch (err) {
     if (isGone(err)) return 'gone';
@@ -267,6 +271,9 @@ export async function checkCommunityPost(check: CommunityCheck): Promise<Communi
     console.info('[community] state sent', { state });
   }
   if (state === 'gone') {
+    // A document that is still here (its account closed and a team keeps it, say) may still have the link: it is
+    // withdrawn, so the row goes only once the link has.
+    if (meta) return withdrawCommunityPost(db, owner(), post, now);
     await deleteCommunityPost(db);
     return null;
   }
