@@ -323,6 +323,15 @@ describe('POST knowledge/remind-owners', () => {
     expect(await remind()).toEqual({ outcome: 'sent', sent: 1, owners: 1 });
   });
 
+  it('fails while accounts can’t be asked, never saying the owners turned emails off, and keeps the week', async () => {
+    setFields('holidays', { owner: OWNER });
+    fake.failWith = 503;
+    expect((await post('editor', 'knowledge/remind-owners')).status).toBe(503);
+    expect(marks('remind')).toEqual([]);
+    fake.failWith = null;
+    expect(await remind()).toEqual({ outcome: 'sent', sent: 1, owners: 1 });
+  });
+
   it('answers unavailable where the deployment sends no email', async () => {
     await start({ ...ACCOUNTS_ON });
     setFields('holidays', { owner: OWNER });

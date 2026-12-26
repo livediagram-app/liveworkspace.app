@@ -807,7 +807,8 @@ sent from a deployed Worker.
 - **Remind the Owners** (`remindOwners`): `unavailable` with email off; `nothing_due`; `no_owners`; else
   `claimMark('remind', 'owners', now, now - REMIND_OWNERS_GAP_MS)` (one statement: two presses send once), or
   `already_sent` with `sentAt` and `nextAt`. Each owner gets `remindOwnersEmail` of their Review Due and Never
-  Verified pages. Nothing sent gives the mark back (`dropMark`) and answers `daily_limit` or `no_recipients`.
+  Verified pages. Nothing sent gives the mark back (`dropMark`) and answers `daily_limit` or `no_recipients`, or
+  `503 accounts_unavailable` when accounts or the index could not say who may be emailed (Ask Both Owners too).
 - **Ask Both Owners** (`askConflictOwners`): the conflict is read open, with both passages (`openConflicts`), else
   `404 conflict_unknown`; the owners are the two pages' (one email for one person); `claimMark('ask', id, now,
 null)` takes the mark only when there is none, else `already_sent`. `GET knowledge` answers `askedAt` on the
