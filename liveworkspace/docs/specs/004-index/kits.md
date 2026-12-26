@@ -77,7 +77,8 @@ The page then shows what was made and what was not, with two ways on:
 
 - **Retry**: runs the kit again into the same folder, at the same role, making only what is missing: the parts not
   made and the connections not made. What was made is named in the request, and the index checks each is the
-  person's own, in that folder, of the part's app, and live; anything that does not check is made again.
+  person's own, in that folder, of the part's app, and live; anything that does not check is made again. A part not
+  named, but there in the folder under its own name (its app answered too late), is kept as that part.
 - **Remove Files**: deletes every item the run made for good (not to the Trash: they are empty starters, made a
   moment ago), with their connections and passes, and the folder when nothing else is in it.
 

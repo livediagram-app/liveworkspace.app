@@ -87,6 +87,7 @@ async function madeParts(
   person: Person,
   kit: Kit,
   folderId: string,
+  project: string,
   made: Record<string, string>,
 ): Promise<Map<string, ItemRow>> {
   const out = new Map<string, ItemRow>();
@@ -98,7 +99,41 @@ async function madeParts(
       if (isOwnPart(row, person, folderId, part)) out.set(part.slot, row);
     }),
   );
+  await partsUnheard(env, person, kit, folderId, project, out);
   return out;
+}
+
+// The parts an earlier run made whose app answered too late, so the person's page never had their ids: a live item of
+// theirs in the run's own folder, of the part's app, under the part's own name. Each is that part, not one to make
+// again beside it.
+async function partsUnheard(
+  env: Env,
+  person: Person,
+  kit: Kit,
+  folderId: string,
+  project: string,
+  out: Map<string, ItemRow>,
+): Promise<void> {
+  const missing = kit.parts.filter((part) => !out.has(part.slot));
+  if (missing.length === 0) return;
+  const { results } = await env.INDEX_DB.prepare(
+    `SELECT id, app, title FROM items WHERE folder_id = ? AND title IN (SELECT value FROM json_each(?))
+     ORDER BY created_at LIMIT 50`,
+  )
+    .bind(folderId, JSON.stringify(missing.map((part) => kitPartTitle(project, part))))
+    .all<{ id: string; app: string; title: string }>();
+  const taken = new Set([...out.values()].map((row) => row.id));
+  for (const part of missing) {
+    for (const found of results) {
+      if (taken.has(found.id) || found.app !== part.app) continue;
+      if (found.title !== kitPartTitle(project, part)) continue;
+      const row = await getItemRow(env, found.id);
+      if (!isOwnPart(row, person, folderId, part)) continue;
+      taken.add(row.id);
+      out.set(part.slot, row);
+      break;
+    }
+  }
 }
 
 // One part, through its app's template door: the item the app made, as the index now holds it, or null.
@@ -151,7 +186,9 @@ async function startKit(ctx: PersonContext): Promise<Response> {
   if (!folder) return notFound('folder_not_found');
   touchItem(ctx.drive, folder);
 
-  const made = await madeParts(env, person, kit, folder.id, input.made ?? {});
+  const made = input.folderId
+    ? await madeParts(env, person, kit, folder.id, input.name, input.made ?? {})
+    : new Map<string, ItemRow>();
   const missing = kit.parts.filter((part) => !made.has(part.slot));
   await eachLimited(missing, APP_CALL_CONCURRENCY, async (part) => {
     const row = await makePart(env, person, folder.id, input.name, part);

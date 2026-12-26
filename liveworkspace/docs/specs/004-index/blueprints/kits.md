@@ -62,7 +62,8 @@ KIT_RUN_RETRY_AFTER_S` (60), before the body is read. Absent (tests, local), not
 3. The folder: a retry's `folderId` must be a folder in the person's personal scope (`404 folder_not_found` else);
    otherwise a new one is inserted at the top of their personal tree, as `POST /folders` makes one.
 4. A retry's `made`: each id kept only when its row is live (not trashed, not archived), owned by the person, in the
-   folder and of the slot's app. Anything else is made again.
+   folder and of the slot's app. A slot left empty takes such an item in the folder under the part's own name
+   (`partsUnheard`: made, but its app answered too late). Anything else is made again.
 5. The missing parts, all at once (`eachLimited`, `APP_CALL_CONCURRENCY`): `POST <app>/api/internal/items/from-template`
    with the app's `INDEX_KEY` (`callAppForJson`), `{ owner, folderId, name: "<project> <part>", template }`, waiting
    at most `KIT_CREATE_TIMEOUT_MS` (20 s). A `201 { id }` whose row the index now holds, owned by the person in the

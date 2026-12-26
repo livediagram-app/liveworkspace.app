@@ -194,6 +194,28 @@ describe('a partial failure', () => {
     expect(rows('SELECT * FROM folders')).toHaveLength(1);
   });
 
+  it('Retry keeps a part that was made though its app answered too late, never making a second', async () => {
+    const ada = await person('user_ada');
+    answerDoors(ada.auth);
+    const answer = h.appAnswer;
+    let late = true;
+    h.appAnswer = async (c) => {
+      const res = await answer(c);
+      return late && c.url.endsWith('/items/from-template') && appOf(c) === 'livehuddle'
+        ? new Response(null, { status: 504 })
+        : res;
+    };
+    const first = await body<KitRun>(await start(ada.auth, SOFTWARE));
+    expect(first.complete).toBe(false);
+    late = false;
+    const retry = await body<KitRun>(
+      await start(ada.auth, { ...SOFTWARE, folderId: first.folderId, made: madeOf(first) }),
+    );
+    expect(retry.complete).toBe(true);
+    const held = rows<{ id: string }>('SELECT id FROM items WHERE folder_id = ?', first.folderId);
+    expect(held.map((r) => r.id).sort()).toEqual(retry.parts.map((p) => p.itemId).sort());
+  });
+
   it('takes back a connection whose tab could not be written, and Retry makes it', async () => {
     const ada = await person('user_a');
     answerDoors(ada.auth, { failTab: new Set(['livedocuments']) });
