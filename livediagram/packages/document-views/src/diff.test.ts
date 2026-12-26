@@ -44,6 +44,20 @@ describe('diffView (R17, VW36)', () => {
     );
   });
 
+  it('counts no other field for the ones a summary or an attribute already speaks for', () => {
+    const cycle = (label: string) =>
+      shapeAt('cycle', 'c', 0, 0, 200, 200, { conceptRows: [{ label }] });
+    expect(changeLines([cycle('Plan')], [cycle('Build')])).toEqual([
+      '~ cycle c rows=Plan → rows=Build',
+    ]);
+    const [button, armed] = [5, 10].map((minutes) =>
+      shapeAt('session-button', 'b', 0, 300, 100, 50, { session: { tool: 'timer', minutes } }),
+    ) as [Element, Element];
+    expect(changeLines([button], [armed])).toEqual([
+      '~ session-button b session timer:5m → timer:10m',
+    ]);
+  });
+
   it('names kind, label, note, container, summary and attribute changes', () => {
     const frame = shapeAt('frame', 'f', 0, 0, 500, 500, { label: undefined });
     const a = shapeAt('square', 'a', 10, 10, 100, 50, { label: 'A', note: 'n' });

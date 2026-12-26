@@ -50,6 +50,9 @@ const SUMMARY_SOURCES = [
   'lineCategories',
   'checklistItems',
   'sankeyFlows',
+  'conceptRows',
+  'pyramidVariant',
+  'stackDirection',
 ];
 const ATTRIBUTE_SOURCES = [
   'iconId',
@@ -67,6 +70,8 @@ const ATTRIBUTE_SOURCES = [
   'progress',
   'railCount',
   'pageTitle',
+  'container',
+  'attachedTo',
 ];
 const STYLE_FIELDS = STYLE_KEYS.map((k) => k.field);
 const ALWAYS_COVERED = ['id', 'packedPoints'];
