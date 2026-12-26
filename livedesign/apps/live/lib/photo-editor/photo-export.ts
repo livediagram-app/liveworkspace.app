@@ -278,7 +278,7 @@ export function layerAlone(photo: Photo, layer: PhotoLayer): Photo {
   });
   const { clip: _clip, ...own } = layer;
   void _clip;
-  return { ...photo, layers: [own as PhotoLayer, ...groups] };
+  return { ...photo, layers: [own, ...groups] };
 }
 
 /** The photo as a file, by its format. */

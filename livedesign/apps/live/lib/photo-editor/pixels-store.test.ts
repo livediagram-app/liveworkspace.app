@@ -60,7 +60,7 @@ describe('PixelsStore', () => {
     };
     const store = new PixelsStore(fetcher, TILE_BYTES, noWait);
     const missing = vi.fn();
-    store.onMissing = missing;
+    store.onMissing(missing);
     await store.tile('t', 'a');
     expect(missing).not.toHaveBeenCalled();
     fail = false;

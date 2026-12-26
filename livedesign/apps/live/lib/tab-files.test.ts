@@ -13,7 +13,8 @@ const store = vi.hoisted(() => ({
 }));
 vi.mock('./photo-editor/blob-client', async (orig) => {
   const real = await orig<typeof import('./photo-editor/blob-client')>();
-  const of = (tabId: string) => store.held.get(tabId) ?? new Map();
+  const of = (tabId: string) =>
+    store.held.get(tabId) ?? new Map<string, { type: string; bytes: Uint8Array }>();
   const check = () => {
     if (store.refuse) throw new real.PhotoBlobError(store.refuse.status, store.refuse.code);
   };
@@ -21,7 +22,7 @@ vi.mock('./photo-editor/blob-client', async (orig) => {
     ...real,
     fetchBlob: async (_s: unknown, tabId: string, id: string) => {
       const got = of(tabId).get(id);
-      return got ? new Blob([got.bytes], { type: got.type }) : null;
+      return got ? new Blob([got.bytes as Uint8Array<ArrayBuffer>], { type: got.type }) : null;
     },
     blobsHeld: async (_s: unknown, tabId: string, ids: string[]) =>
       new Set(ids.filter((id) => of(tabId).has(id))),
@@ -35,7 +36,7 @@ vi.mock('./photo-editor/blob-client', async (orig) => {
       if (!store.held.has(from.tabId)) throw new real.PhotoBlobError(403, 'forbidden');
       const map = of(tabId);
       const got = ids.filter((id) => of(from.tabId).has(id));
-      for (const id of got) map.set(id, of(from.tabId).get(id));
+      for (const id of got) map.set(id, of(from.tabId).get(id)!);
       store.held.set(tabId, map);
       return new Set(got);
     },
