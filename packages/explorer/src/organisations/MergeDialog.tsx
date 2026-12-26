@@ -308,6 +308,15 @@ function MergePicker({
   );
 }
 
+// Accounts' refusals of a merge that say it changed nothing.
+const NOT_MERGED: ReadonlySet<string> = new Set([
+  'organisation_team_limit',
+  'not_found',
+  'admin_only',
+  'merge_invalid',
+  'rate_limited',
+]);
+
 /** Another organisation you run is absorbed into this one: its teams, admins, requests and billing move. Refused
  *  while both pay, so nobody pays twice. */
 export function MergeDialog({
@@ -342,16 +351,22 @@ export function MergeDialog({
     setError(null);
     // Billing first, where Pro is on: checked, then moved, so the teams never move without what pays for them.
     const pays = proOn() ? billing?.organisations : undefined;
+    let moved = false;
     if (pays) {
       try {
         await pays.organisationMerge(fromId, organisation.id, true);
-        await pays.organisationMerge(fromId, organisation.id);
+        moved = (await pays.organisationMerge(fromId, organisation.id)).moves;
       } catch (failure) {
         setBusy(false);
         return setError(billingErrorMessage(failure));
       }
     }
     const result = await host.mergeOrganisations(organisation.id, fromId);
+    // Refused outright, the teams stayed: what pays for them goes back to them. With no answer the merge may have
+    // happened, and pressing Merge again finishes it, so the billing stays where it is.
+    if (!result.ok && moved && NOT_MERGED.has(result.error)) {
+      await pays?.organisationMerge(organisation.id, fromId).catch(() => undefined);
+    }
     setBusy(false);
     if (!result.ok) return setError(teamErrorMessage(result.error));
     toast.show(`${picked.name} is part of ${organisation.name} now.`, { tone: 'success' });
