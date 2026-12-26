@@ -217,6 +217,18 @@ describe('the row and the pane', () => {
     expect(live()).toBe('Shared Launch Plan with Ana as Editor');
   });
 
+  it('leaves the row alone when a letter is pressed in the open level menu', async () => {
+    const index = createFakeIndex();
+    index.inbox.accessRequests!.push(request());
+    renderInbox(index);
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose the level to share at' }));
+    const [first] = within(screen.getByRole('menu', { name: 'Share at' })).getAllByRole('menuitem');
+    for (const key of ['e', 'h']) fireEvent.keyDown(first!, { key });
+    await act(async () => undefined);
+    expect(screen.getByRole('option', { name: /Asked for access/ })).toBeTruthy();
+    expect(screen.getByRole('menu', { name: 'Share at' })).toBeTruthy();
+  });
+
   it('offers a space’s levels, Participant first by default', async () => {
     const index = createFakeIndex();
     index.inbox.accessRequests!.push(request({ app: 'livehuddle', itemTitle: '' }));
