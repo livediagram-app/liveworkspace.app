@@ -146,6 +146,27 @@ describe('a call to a rule’s address', () => {
     });
   });
 
+  it('refuses a call the queue filled under while its tab was looked up, and takes it again after', async () => {
+    const w = world();
+    w.addTab('t1', 'Roadmap');
+    const { rule, secret, call } = await hooked(w);
+    const outline = w.kit.outline;
+    const calls = [call({ tab: 't1' }), await signedCall(secret, '{"tab":"t1"}')];
+    for (const sent of calls) {
+      vi.spyOn(w.kit, 'outline').mockImplementationOnce(() => {
+        w.sql.exec(
+          `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${AUTOMATION_QUEUE_MAX})
+           INSERT INTO automation_queue (event, at) SELECT '{}', 0 FROM n`,
+        );
+        return outline();
+      });
+      expect((await answerItemHook(w.engine, rule.id, sent, NOW)).status).toBe(429);
+      w.sql.exec('DELETE FROM automation_queue');
+      expect((await answerItemHook(w.engine, rule.id, sent, NOW)).body).toEqual({ queued: 1 });
+      w.sql.exec('DELETE FROM automation_queue');
+    }
+  });
+
   it('answers the same 401 for a wrong secret, a rule off, another trigger, an unknown rule and no item', async () => {
     const w = world();
     const { rule, call } = await hooked(w);

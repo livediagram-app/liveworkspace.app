@@ -222,6 +222,19 @@ describe('a changed tab', () => {
     expect(new Set(events.map((e) => e.id)).size).toBe(2);
   });
 
+  it('falls back to the latest comment when the body lacks the thread, and takes a comment with no name', async () => {
+    const w = world();
+    const { watch } = watched(w);
+    w.rule({ trigger: { kind: 'comment_added' } });
+    await watch.note('t1', rows([thread('e1')]), 1, nobody);
+    const other = JSON.stringify({ elements: [] });
+    expect(await watch.note('t1', rows([thread('e1', 3)]), 2, nobody, other)).toBe(1);
+    const { authorName: _name, ...nameless } = said('anyone', 3);
+    const data = body(nameless, said('someone', 4));
+    expect(await watch.note('t1', rows([thread('e1', 5)]), 3, nobody, data)).toBe(2);
+    expect(queued(w.sql).at(-2)).toMatchObject({ by: { id: 'ben', name: '' } });
+  });
+
   it('bounds a thread to its newest comments, and one pasted in whole to its latest and what was written lately', async () => {
     const w = world();
     const { watch } = watched(w);

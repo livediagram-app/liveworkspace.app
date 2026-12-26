@@ -36,6 +36,20 @@ const sent = (fetch: ReturnType<typeof setup>['fetch'], n = 0) => {
 };
 
 describe('the Automations client', () => {
+  it('says which version a save was changed from', async () => {
+    const { client, fetch } = setup();
+    const rule = {
+      name: 'R',
+      trigger: { kind: 't' },
+      conditions: [],
+      steps: [],
+      chain: false,
+      timeZone: 'UTC',
+    };
+    await client.update(SCOPE, 'r1', rule, 42);
+    expect(sent(fetch, 0).url).toBe('/api/items/i%201/automations/r1?base=42');
+  });
+
   it('calls each route with its method, address and body', async () => {
     const { client, fetch } = setup();
     const rule = {
