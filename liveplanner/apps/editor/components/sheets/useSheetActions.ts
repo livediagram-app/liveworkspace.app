@@ -314,7 +314,8 @@ export function useSheetActions() {
             const v = c.workbook.value(c.sheet.id, r, col);
             if (v === null) continue;
             const px = fontPx(f);
-            const text = typeof v === 'object' ? '#VALUE!' : String(v);
+            // As the grid shows it: a date, a currency or a grouped number is wider than its bare number.
+            const { text } = displayValue(v, f, c.locale);
             best = Math.max(
               best,
               axis === 'c' ? roughWidth(text, px) + 14 : Math.round(px * 1.3) + 8,
