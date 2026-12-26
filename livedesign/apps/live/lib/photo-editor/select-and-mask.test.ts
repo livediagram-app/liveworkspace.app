@@ -8,6 +8,7 @@ import {
   SHIFT_EDGE_MAX_PX,
   withinZone,
 } from './select-and-mask';
+import { addMask } from './mask-ops';
 import { applySelectAndMask } from './selection-ops';
 
 // docs/specs/031-photo/photo-tools.md "Smart selections" Refining: Select and Mask.
@@ -90,5 +91,18 @@ describe('Select and Mask’s OK', () => {
     await h.s.settled();
     expect((h.s.layer('a') as PixelLayer).mask).toBeDefined();
     expect(h.s.selection).toBeNull();
+  });
+
+  // Refused only after the selection was replaced, the dialog left open refined it again on the next press.
+  it('refuses a layer that has a mask with the selection as it was', async () => {
+    const h = twoTone();
+    h.s.choose('a', 'layer');
+    addMask(h.s, 'a', 'reveal');
+    await h.s.settled();
+    const was = createMask({ x: 5, y: 5, width: 22, height: 30 }, 255);
+    h.s.selection = was;
+    const settings = { ...MASK_REFINE_DEFAULTS, shiftEdge: 0.5 };
+    expect(await applySelectAndMask(h.s, settings, null, 'mask')).toMatch(/already has a mask/);
+    expect(h.s.selection).toBe(was);
   });
 });

@@ -435,7 +435,8 @@ a Participant or a Viewer.
   names, opacity, blend modes, visibility and masks; adjustment, fill and text layers as pixel layers named after
   them, an adjustment's blend mode and any layer's effects drawn into its pixels, so the file looks the same in
   another editor). **Layers as Files** downloads a .zip of each visible layer as a
-  PNG the photo's size.
+  PNG the photo's size: the layer alone as it draws, with its opacity, mask and effects and those masks and opacities
+  of the groups it is in; a clipped layer is whole.
 - **All Sizes** (the Photo card's format, while the tab has two photo pages or more): one .zip of every photo page
   in the tab, each a file at its pixel size named by its page's name (a made size is named for its format) and
   its size, `Instagram Post 1080x1350.png` (a page without a name takes "Page <n>"; a name already taken gains
