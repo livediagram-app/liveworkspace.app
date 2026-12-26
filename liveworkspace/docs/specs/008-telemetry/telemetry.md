@@ -473,7 +473,7 @@ public page: each product's marketing pages, help centre and dashboard (the shar
 2026-12-18: "tiny and at the bottom of the site"): it moves nothing on the page, has no overlay, timer or nag, and
 never blocks the scroll or a click outside it. On a desktop it is about 340px wide and 74px tall, 16px in from the
 corner: one short sentence ("May a cookie note which link brought you here?") on one line, then the privacy policy's
-cookie section (**Privacy**) and **Accept** and **Decline**, the same size and the same style, side by side. On a
+cookie section (**Privacy**, staging's own policy on a staging address) and **Accept** and **Decline**, the same size and the same style, side by side. On a
 phone or a window under 640px it is inset 12px from the sides and bottom (above the home indicator, `safe-area-inset-bottom`),
 one row about 54px tall: the sentence and Privacy on two lines beside the two buttons. It sits clear of the share rail
 (middle of the right edge) and the toasts (bottom centre, above it), and below every menu, popover and dialog

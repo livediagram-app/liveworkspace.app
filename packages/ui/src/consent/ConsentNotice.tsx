@@ -1,7 +1,6 @@
 'use client';
 
 import { useSyncExternalStore, type KeyboardEvent } from 'react';
-import { PLATFORM_SITE } from '@liveworkspace/sites';
 import {
   chooseConsent,
   closeConsent,
@@ -12,6 +11,7 @@ import {
   readConsent,
   type ConsentState,
 } from '@liveworkspace/attribution/consent';
+import { usePlatformOrigin } from '../PlatformLink';
 import { consentCoveredNow, subscribeConsentCover } from './covered';
 import { returnFocusFromConsent } from './focus';
 
@@ -30,7 +30,8 @@ import { returnFocusFromConsent } from './focus';
 // `data-lw-consent-open` from Cookie settings), in CSS, so the server's markup is everyone's. A page whose boot script
 // didn't run (the help centre) shows it only when Cookie settings opens it.
 
-const PRIVACY_HREF = `${PLATFORM_SITE.url}/privacy#cookies-and-local-storage`;
+// This environment's Privacy Policy: a staging page's is staging's.
+const PRIVACY_PATH = '/privacy#cookies-and-local-storage';
 
 // Accept and Decline: the same quiet button, so neither is the easy one. The one in force is pressed (Cookie settings,
 // Settings › Privacy); on a touch screen each reaches 44px tall (touch-target-y).
@@ -86,6 +87,7 @@ const unwatched = () => () => {};
 export function ConsentNotice({ placement = 'site' }: { placement?: keyof typeof PLACEMENT }) {
   const state = useSyncExternalStore(subscribeConsent, readConsentState, serverConsentState);
   const reopened = useSyncExternalStore(subscribeConsent, reopenedNow, never);
+  const origin = usePlatformOrigin();
   // Steps aside while a modal or an editor's sheet is up (covered.ts), watched only while it would show.
   const watching = reopened || (state === 'ask' && !quietNow());
   const covered = useSyncExternalStore(
@@ -123,7 +125,7 @@ export function ConsentNotice({ placement = 'site' }: { placement?: keyof typeof
       <p className="min-w-0 flex-1 text-[13px] leading-[18px]">
         {sentence(state)}{' '}
         <a
-          href={PRIVACY_HREF}
+          href={`${origin}${PRIVACY_PATH}`}
           className="font-medium text-slate-900 underline decoration-slate-400 underline-offset-2 hover:decoration-current dark:text-slate-100 dark:decoration-slate-500"
         >
           Privacy

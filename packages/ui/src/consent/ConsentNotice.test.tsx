@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { createSiteHeader } from '../site-header/SiteHeader';
 import { SiteFooter } from '../SiteFooter';
 import { ConsentNotice } from './ConsentNotice';
@@ -47,6 +48,21 @@ describe('ConsentNotice', () => {
     expect(screen.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toMatch(
       /\/privacy#cookies-and-local-storage$/,
     );
+  });
+
+  it('links the Privacy Policy of its own environment: staging’s from a staging app', () => {
+    const href = () => screen.getByRole('link', { name: 'Privacy' }).getAttribute('href');
+    root.setAttribute('data-lw-consent', 'ask');
+    const { unmount } = render(<ConsentNotice />);
+    expect(href()).toBe(`${PLATFORM_SITE.url}/privacy#cookies-and-local-storage`);
+    unmount();
+    const real = window.location;
+    const at = vi
+      .spyOn(window, 'location', 'get')
+      .mockReturnValue({ ...real, host: 'staging.livediagram.app' } as Location);
+    render(<ConsentNotice />);
+    expect(href()).toBe('https://staging.liveworkspace.app/privacy#cookies-and-local-storage');
+    at.mockRestore();
   });
 
   it('Accept keeps the choice and writes the first touch the boot script holds', async () => {

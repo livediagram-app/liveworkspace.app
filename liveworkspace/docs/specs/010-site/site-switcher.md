@@ -68,7 +68,9 @@ step for the Explorer or a landing page, one click away through the logo (Novemb
 - On staging (a page on `staging.<site>`), every link goes to that site's
   staging origin instead (`https://staging.liveplanner.app`), so staging
   never sends you to production. `siteHrefFrom(site, href, host)` in `@liveworkspace/sites` does it, after the page
-  has loaded (the pages are static, built once for both).
+  has loaded (the pages are static, built once for both). A public footer's liveworkspace links (Status, Terms of Use,
+  Privacy Policy, "Part of liveworkspace") and the cookie notice's Privacy do the same (`PlatformLink` in
+  `@liveworkspace/ui`).
 
 ## On an Explorer page
 
