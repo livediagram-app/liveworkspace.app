@@ -12,6 +12,7 @@ import {
   isCollabPanelShape,
   ownColours,
   type CanvasSurface,
+  timerMinutesOf,
 } from '@livediagram/document';
 import { CollabSettingsSlot } from '@/components/canvas/collab/collab-chrome';
 import { CommentPanelFace } from '@/components/canvas/CommentPanelFace';
@@ -113,7 +114,7 @@ export function behaviourFace({
            no timer controls (the read-only embed, the export renderer). */
       <SessionTimerFace
         timer={tabTimer ?? null}
-        durationMs={(element.session.minutes ?? 5) * 60_000}
+        durationMs={timerMinutesOf(element.session) * 60_000}
         readOnly={!timerControls.pause}
         runBy={sessionRunBy ?? null}
         borderPx={BORDER_STROKE_PX[element.strokeWidth ?? DEFAULT_BORDER_STROKE]}
@@ -126,7 +127,7 @@ export function behaviourFace({
         onResume={timerControls.resume}
         onReset={timerControls.reset}
         onClear={timerControls.clear}
-        minutes={element.session.minutes ?? 5}
+        minutes={timerMinutesOf(element.session)}
         onSetMinutes={
           onSetSessionConfig
             ? (m) => {

@@ -8,6 +8,7 @@ import {
   isPickerSource,
   isSessionTool,
   sessionButtonPlan,
+  timerMinutesOf,
   TIMER_MINUTES_RANGE,
   VOTE_DOTS_RANGE,
   isFixedSizeShape,
@@ -179,5 +180,17 @@ describe('defaultSessionConfig', () => {
     expect(config.style).toBe('choice');
     expect(config.options).toHaveLength(2);
     expect(sessionButtonPlan(config)).toMatchObject({ style: 'choice', options: config.options });
+  });
+});
+
+describe('timerMinutesOf', () => {
+  it('shows the length a press starts, whatever is stored', () => {
+    const shown = (minutes: unknown) =>
+      timerMinutesOf({ tool: 'timer', minutes: minutes as number });
+    expect(shown(12)).toBe(12);
+    for (const bad of ['ten', Number.NaN, null, undefined, {}])
+      expect(shown(bad)).toBe(DEFAULT_TIMER_MINUTES);
+    expect(shown(-4)).toBe(TIMER_MINUTES_RANGE.min);
+    expect(shown(10_000)).toBe(TIMER_MINUTES_RANGE.max);
   });
 });

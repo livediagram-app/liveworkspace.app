@@ -3,7 +3,7 @@
 // Pure and linear: one pass over the lines, each matched by anchored, non-backtracking patterns, since the text is
 // untrusted (any API token's changeset reaches it).
 
-import { accessibilityLine, decodeEntities } from './mermaid-shared';
+import { accessibilityLine, decodeEntities, withoutSeparators } from './mermaid-shared';
 
 export type SequenceParticipant = { id: string; label: string; actor?: boolean; icon?: string };
 export type SequenceMessageKind = 'call' | 'async' | 'reply';
@@ -137,7 +137,7 @@ export function parseSequenceDiagram(
   // The blocks open, innermost last: a fragment, whose `end` closes it, or a `rect` / `box` grouping the drawing skips,
   // whose `end` must not close the fragment round it.
   const blocks: ('fragment' | 'skipped')[] = [];
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of withoutSeparators(text).split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('%%')) continue;
     if (line === '---') {

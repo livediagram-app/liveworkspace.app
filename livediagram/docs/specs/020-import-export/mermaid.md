@@ -90,7 +90,9 @@ only the sweep direction differs).
   as a comment), a `#` that would read as an entity code (numeric or named) is written
   `#35;`, a backtick `#96;` (a label wrapped in backticks would read back as a
   markdown string, its marks stripped) and the `<` of a `<br>` typed as text
-  `#60;` (it would read back as a line break), so every label round-trips losslessly.
+  `#60;` (it would read back as a line break), so every label round-trips losslessly. A Unicode line separator (U+2028,
+  U+2029, as pasted text may hold) ends no statement: it reads as a space in every dialect, sequence diagrams too, and
+  exports as `<br/>`.
 - **Subgraphs → frames**: a top-level `subgraph id[Title] … end` block imports
   as a **frame** shape ([Canvas and palette](../008-canvas/canvas-and-palette.md)) drawn around its member nodes, laid out as a
   cluster: members are laid out among themselves, the cluster participates in

@@ -14,7 +14,7 @@ import type { ResolveEmojiArt } from './svg-render-describe';
 import { REACTION_EMOJI, REACTION_HUES, reactionOf } from './data-shapes';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { formatTimerClock } from './session';
-import { sessionButtonPlan, type SessionButtonConfig } from './selection-mode';
+import { sessionButtonPlan, timerMinutesOf, type SessionButtonConfig } from './selection-mode';
 import { sessionButtonText } from './session-button-text';
 import { borderOf } from '@liveworkspace/element-model/svg-render-border';
 import { svgPicker } from '@liveworkspace/element-model/svg-render-picker';
@@ -32,7 +32,7 @@ export function timerFace(el: Face, cx: number, cy: number, color: string): stri
     const x = el.x + 0.5 + (i / (DIAL_TICKS - 1)) * (el.width - 1);
     return `<rect x="${r2(x - 0.5)}" y="${r2(el.y)}" width="1" height="${quarter ? 7 : 4}" fill="${xmlEscape(color)}" fill-opacity="${quarter ? 0.3 : 0.16}"/>`;
   }).join('');
-  const clock = formatTimerClock((el.session?.minutes ?? 5) * 60_000);
+  const clock = formatTimerClock(timerMinutesOf(el.session) * 60_000);
   // Kicker ~33px wide, 8px gap, clock at ~8px a digit: the pair centred.
   const kickerW = 33;
   const clockW = clock.length * 8;

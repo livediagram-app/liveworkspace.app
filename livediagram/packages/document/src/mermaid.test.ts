@@ -1286,3 +1286,40 @@ describe('startsWithMermaidHeader', () => {
     expect(startsWithMermaidHeader('\n  \n')).toBe(false);
   });
 });
+
+// docs/specs/020-import-export/mermaid.md "Labels": U+2028 and U+2029 are never lost lines.
+describe('Unicode line separators', () => {
+  it.each(['\u2028', '\u2029'])(
+    'keep a frame title, a transition and an ER diagram (%j)',
+    (sep) => {
+      const flow = parseMermaid(`flowchart TD\n  subgraph s1["Our${sep}team"]\n    n1["a"]\n  end`);
+      expect(flow).toMatchObject({ ok: true, graph: { clusters: [{ label: 'Our team' }] } });
+      const state = parseMermaid(`stateDiagram-v2\n a --> b : go${sep}now`);
+      expect(state).toMatchObject({ ok: true, graph: { edges: [{ label: 'go now' }] } });
+      const er = parseMermaid(`erDiagram\n A ||--o{ B : "has${sep}many"`);
+      expect(er).toMatchObject({ ok: true, graph: { edges: [{ label: 'has many' }] } });
+    },
+  );
+
+  it('export as a line break, which reads back', () => {
+    const text = mermaidFromTab({
+      elements: [
+        {
+          id: 'a',
+          type: 'shape',
+          shape: 'square',
+          x: 0,
+          y: 0,
+          width: 90,
+          height: 40,
+          label: 'One\u2028two',
+        },
+      ],
+    });
+    expect(text).toContain('["One<br/>two"]');
+    expect(parseMermaid(text)).toMatchObject({
+      ok: true,
+      graph: { nodes: [{ label: 'One\ntwo' }] },
+    });
+  });
+});

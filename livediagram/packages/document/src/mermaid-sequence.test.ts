@@ -455,3 +455,15 @@ describe('blank note names', () => {
     },
   );
 });
+
+describe('Unicode line separators', () => {
+  it('never lose a title, a name or a message', () => {
+    const read = parseSequenceDiagram(
+      'sequenceDiagram\ntitle: Sign\u2028in\nparticipant A as The\u2029app\nA->>B: say\u2028hi',
+    );
+    if (!read.ok) throw new Error(read.error);
+    expect(read.diagram.title).toBe('Sign in');
+    expect(read.diagram.participants[0]!.label).toBe('The app');
+    expect(read.diagram.items[0]).toMatchObject({ label: 'say hi' });
+  });
+});
