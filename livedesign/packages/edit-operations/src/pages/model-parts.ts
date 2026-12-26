@@ -1,9 +1,11 @@
 // An agent's model parts read strictly (docs/specs/032-model/model-pages.md "Agents"): a misspelt field is refused by
 // name, as every Pages field is; what is read is then settled as the editor reads a part (ranges clamped). A drawing
 // takes SVG path data (`path`), turned into its outline here; a text part's outline is drawn by the editor the first
-// time it opens.
+// time it opens. A part kept by its id keeps what the agent is not shown (keepUnshown): its drawing, textures, lock.
 import {
   MODEL_MAX_PARTS,
+  keepLocked,
+  keepUnshown,
   PART_SHAPES,
   PLATES,
   SURFACES,
@@ -28,6 +30,7 @@ const PART_KEYS = [
   'at',
   'turn',
   'hole',
+  'locked',
   'colour',
   'group',
   'name',
@@ -44,6 +47,8 @@ const PART_KEYS = [
 
 // The longest path data a drawing part takes.
 const PATH_MAX = 50_000;
+// What a drawing kept by its id with no path is read with; its own outline takes this one's place (applyModelChange).
+const STAND_IN = outlineFromPaths([{ d: 'M0 0H1V1H0Z' }])!.outline;
 
 type Bad = (message: string) => never;
 
@@ -75,13 +80,19 @@ export function readModelParts(v: unknown, bad: Bad): Part[] {
     const at = raw.at === undefined ? [0, 0, 0] : vec(raw.at, 'at', no);
     const turn = raw.turn === undefined ? undefined : vec(raw.turn, 'turn', no);
     if (raw.hole !== undefined && typeof raw.hole !== 'boolean') no('"hole" is true or false.');
+    if (raw.locked !== undefined && typeof raw.locked !== 'boolean')
+      no('"locked" is true or false.');
     if (
       raw.colour !== undefined &&
       (typeof raw.colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(raw.colour))
     )
       no('"colour" is a hex colour such as #3b82f6.');
     let outline: Part['outline'];
-    if (raw.shape === 'outline') {
+    // Sent back by its id with no path: it keeps the drawing the page holds.
+    const keepsDrawing =
+      raw.shape === 'outline' && raw.path === undefined && typeof raw.id === 'string';
+    if (keepsDrawing) outline = STAND_IN;
+    else if (raw.shape === 'outline') {
       if (typeof raw.path !== 'string' || raw.path.length > PATH_MAX)
         return no(`a drawing takes "path": SVG path data, up to ${PATH_MAX} characters.`);
       const read = outlineFromPaths([{ d: raw.path }]);
@@ -109,7 +120,11 @@ export function readModelParts(v: unknown, bad: Bad): Part[] {
       colour: typeof raw.colour === 'string' ? raw.colour.toLowerCase() : '#9ca3af',
       ...(outline ? { outline } : {}),
     });
-    return part ?? no('it could not be read.');
+    if (!part) return no('it could not be read.');
+    if (!keepsDrawing) return part;
+    const { outline: _standIn, ...kept } = part;
+    void _standIn;
+    return kept;
   });
 }
 
@@ -152,7 +167,19 @@ export function applyModelChange(
       return {
         refused: `Part "${stray.id}" names a model this page does not hold: keep an imported part's "mesh" as you read it. Imports come from the editor.`,
       };
-    next = { ...next, parts: change.parts };
+    const was = new Map(model.parts.map((p) => [p.id, p]));
+    const bare = change.parts.find(
+      (p) => p.shape === 'outline' && !p.outline && was.get(p.id)?.shape !== 'outline',
+    );
+    if (bare)
+      return {
+        refused: `Part "${bare.id}" is a drawing this page does not hold: a drawing takes "path", its SVG path data.`,
+      };
+    // A part kept by its id keeps what the writer was not shown, and a locked one stays as it is.
+    next = keepLocked(model, {
+      ...next,
+      parts: change.parts.map((p) => keepUnshown(was.get(p.id), p)),
+    });
   }
   if (change.plate) next = setPlate(next, change.plate);
   if (change.surface) {
