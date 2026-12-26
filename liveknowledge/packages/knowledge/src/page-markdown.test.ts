@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { articleToMarkdown } from '@liveknowledge/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   appendTableRows,
@@ -46,7 +47,7 @@ describe('markdownHeadings', () => {
   it('lists headings with their level, leaving out lines inside a code fence', () => {
     expect(markdownHeadings(PAGE).map((h) => `${h.level} ${h.text}`)).toEqual([
       '1 Deploys',
-      '2 When **we** deploy',
+      '2 When we deploy',
       '3 Fridays',
       '2 Rollbacks',
     ]);
@@ -94,6 +95,21 @@ describe('markdownSection', () => {
   it('takes the heading with its marks, and runs to the end for the last one', () => {
     expect(markdownSection(PAGE, '## Rollbacks')).toBe('## Rollbacks ##\n\nOne command.');
   });
+
+  it.each(['1. Set Up', 'Using C#', 'The snake_case rule', 'Plan [draft]', '2 * 3', 'A\\B'])(
+    'finds a heading by its words, however its Markdown escapes them: %s',
+    (text) => {
+      const markdown = articleToMarkdown({
+        blocks: [
+          { id: 'a', type: 'paragraph', style: 'h1', runs: [{ text }] },
+          { id: 'b', type: 'paragraph', runs: [{ text: 'Body.' }] },
+        ],
+      }).trim();
+      expect(markdownHeadings(markdown).map((h) => h.text)).toEqual([text]);
+      expect(markdownSection(markdown, text)).toBe(markdown);
+      expect(markdownSection(markdown, markdown.split('\n')[0]!)).toBe(markdown);
+    },
+  );
 
   it('answers undefined for a heading the page lacks, or an empty one', () => {
     expect(markdownSection(PAGE, 'Hotfixes')).toBeUndefined();

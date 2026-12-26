@@ -2,22 +2,24 @@
 // heading's section or a first part of the page instead of the whole of it, and one passage replaced by another.
 // Pure text work: the Markdown itself is `articleToMarkdown`'s (@liveknowledge/document).
 
-import { closesFence, fenceOpening } from '@liveknowledge/document';
+import {
+  articleRunsText,
+  closesFence,
+  fenceOpening,
+  parseInline,
+  withoutClosingHashes,
+} from '@liveknowledge/document';
 
 /** A heading line of the Markdown, outside any code fence. */
 export type MarkdownHeading = { level: number; text: string; line: number };
 
 const HEADING = /^(#{1,6})\s(.*)$/;
 
-// The heading's text: its line after the hashes, less the spaces around it and any closing hashes ("## Title ##").
-// Trimmed by hand, not by a regex, so a long line of spaces or hashes costs one pass.
-const headingText = (rest: string): string => {
-  let text = rest.trimEnd();
-  let end = text.length;
-  while (end > 0 && text[end - 1] === '#') end--;
-  text = text.slice(0, end);
-  return text.trim();
-};
+// The heading's words as the page shows them: its marks and escapes read, its closing hashes dropped ("## Title ##").
+// The Markdown escapes some of a heading's own characters (`1\. Set Up`, `snake\_case`), and an agent asks for one by
+// its words, as a search answer names it.
+const headingText = (rest: string): string =>
+  articleRunsText(parseInline(withoutClosingHashes(rest))).trim();
 
 /** Told each line in turn, whether it is a code fence's or in one. A fence closes on a line of its own marks alone, at
  *  least as many, as the page's reader closes it: code that shows Markdown keeps its own ``` lines inside. */
@@ -46,13 +48,17 @@ export function markdownHeadings(markdown: string): MarkdownHeading[] {
 }
 
 const headingKey = (text: string) =>
-  text.replace(/[*_`]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  text
+    .replace(/[*_`\\]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** One heading's section: its line through to the next heading of its level or above. Undefined when no heading
- *  reads as `heading` (case, spacing and emphasis marks aside). */
+ *  reads as `heading` (case, spacing, emphasis marks and escapes aside). */
 export function markdownSection(markdown: string, heading: string): string | undefined {
   const headings = markdownHeadings(markdown);
-  const key = headingKey(heading.replace(/^#+\s*/, ''));
+  const key = headingKey(heading.replace(/^#{1,6}(?:\s+|$)/, ''));
   const at = headings.findIndex((h) => headingKey(h.text) === key);
   if (at < 0 || !key) return undefined;
   const from = headings[at]!;
