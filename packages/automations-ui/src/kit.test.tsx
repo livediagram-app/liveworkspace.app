@@ -172,10 +172,10 @@ describe('the screen over an app’s kit', () => {
     render(<Screen client={client} initial={{ view: 'rule', ruleId: 'r1' }} />);
     const name = await screen.findByRole('textbox', { name: 'Rule name' });
     client.update.mockImplementationOnce(async (_s: unknown, id: string, next: object) => {
-      const { rules } = await client.list();
+      const { rules } = (await client.list()) as { rules: { id: string }[] };
       return {
         rule: {
-          ...rules.find((r: { id: string }) => r.id === id),
+          ...rules.find((r) => r.id === id),
           ...next,
           edited: { by: { name: 'Bo Lund' }, at: 9 },
           replaced: { by: { name: 'Ana Costa' }, at: 5 },

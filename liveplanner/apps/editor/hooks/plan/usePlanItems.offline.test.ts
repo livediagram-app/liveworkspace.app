@@ -115,10 +115,13 @@ describe('a write on its way as the page goes', () => {
       expect(localStorage.getItem(key)).toBeNull();
       const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
       act(() => void (event === 'pagehide' ? window : document).dispatchEvent(new Event(event)));
-      const [kept] = JSON.parse(localStorage.getItem(key)!).changes;
+      const [kept] = (
+        JSON.parse(localStorage.getItem(key)!) as { changes: { write: unknown; sendId?: string }[] }
+      ).changes;
+      const sent = api.writeItem.mock.calls[0]![3] as { sendId?: string };
       // Kept under the name it was sent with, so the next open's send counts it once.
-      expect(kept.write).toEqual(retitle('Last words'));
-      expect(kept.sendId).toBe(api.writeItem.mock.calls[0]![3].sendId);
+      expect(kept!.write).toEqual(retitle('Last words'));
+      expect(kept!.sendId).toBe(sent.sendId);
       // One made with the page hidden is kept as it is made.
       act(() => void result.current.write(retitle('And more')));
       await waitFor(() => expect(localStorage.getItem(key)).toContain('And more'));
