@@ -3,7 +3,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TITLE_MAX } from '@liveworkspace/index-client';
 import { isComposingKey } from '@liveworkspace/ui';
+import { FOCUSABLE, focusLost } from './useFocusAfterRemoval';
 import { useLatest } from './useLatest';
+
+// Where the keyboard goes when the field it ended leaves: the nearest thing still there that takes focus (its row's
+// link, a sidebar row), never the page's body. Only when nothing else has taken it.
+function focusNearby(field: HTMLElement): void {
+  const around: HTMLElement[] = [];
+  for (let el = field.parentElement; el && el !== document.body; el = el.parentElement)
+    around.push(el);
+  requestAnimationFrame(() => {
+    if (!focusLost()) return;
+    for (const el of around) {
+      if (!el.isConnected) continue;
+      const to = el.hasAttribute('tabindex') ? el : el.querySelector<HTMLElement>(FOCUSABLE);
+      if (to) return to.focus();
+    }
+  });
+}
 
 // liveplanner's InlineRenameInput: type a new name, Enter or a press outside commits, Escape cancels. It
 // ends on a mousedown outside rather than on blur, because the rename usually starts from a menu that is
@@ -56,9 +73,11 @@ export function InlineRenameInput({
         if (isComposingKey(e)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
+          focusNearby(e.currentTarget);
           onCommit(draft);
         } else if (e.key === 'Escape') {
           e.preventDefault();
+          focusNearby(e.currentTarget);
           onCancel();
         }
       }}

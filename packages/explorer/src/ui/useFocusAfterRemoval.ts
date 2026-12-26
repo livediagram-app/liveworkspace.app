@@ -15,7 +15,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 const ITEM_ATTRS = ['data-item-row', 'data-item-card', 'data-trash-row'] as const;
 const FOLDER_ATTRS = ['data-folder-row', 'data-folder-card'] as const;
 const ROW = [...ITEM_ATTRS, ...FOLDER_ATTRS].map((a) => `[${a}]`).join(',');
-const FOCUSABLE =
+export const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /** A row's key in a list's `keys`: `i:<id>` for an item, `f:<id>` for a folder. */
@@ -48,7 +48,7 @@ function rowFor(list: HTMLElement, key: string): Element | null {
   return list.querySelector(attrs.map((a) => `[${a}="${id}"]`).join(','));
 }
 
-const focusLost = () => {
+export const focusLost = () => {
   const active = document.activeElement;
   return !active || active === document.body || !active.isConnected;
 };

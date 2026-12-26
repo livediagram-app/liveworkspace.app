@@ -1,6 +1,7 @@
 // Rename from every place an item's menu offers it: Details rows, Home's cards, and the panel's current card
 // (whose new title the host's editor follows).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
@@ -59,6 +60,37 @@ describe('rename', () => {
     await renameThrough('Menu for Item 1', 'Roadmap');
     await waitFor(() => expect(renamedTo(index)).toEqual(['item-1', { title: 'Roadmap' }]));
     expect(await screen.findByText('Roadmap')).toBeTruthy();
+  });
+
+  it('names a copy of a long title within the name cap, its (copy) kept', async () => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
+    const index = createFakeIndex({
+      items: [
+        makeItem(1, { title: 'Quarterly planning for the whole product group in 2027 and 2028' }),
+      ],
+    });
+    page(index, { kind: 'all' });
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: /^Menu for Quarterly/ }, SLOW))[0]!,
+    );
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Duplicate' }, SLOW));
+    await waitFor(() => expect(index.count('copyItem')).toBe(1));
+    const sent = index.calls.find((c) => c.method === 'copyItem')!.args[1] as { title: string };
+    expect(sent.title).toMatch(/ \(copy\)$/);
+    // Cut here so the index has nothing to cut: it would drop the end, "(copy)".
+    expect([...sent.title].length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
+  });
+
+  it.each(['Enter', 'Escape'])('leaves the keyboard on the row after %s', async (key) => {
+    localStorage.setItem('liveworkspace:explorer-view-mode', 'details');
+    const index = createFakeIndex({ items: [makeItem(1), makeItem(2)] });
+    page(index, { kind: 'all' });
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 2' }, SLOW))[0]!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }, SLOW));
+    const input = await screen.findByRole('textbox', { name: /^Rename / }, SLOW);
+    const row = input.closest('[data-item-row]')!;
+    fireEvent.keyDown(input, { key });
+    await waitFor(() => expect(row.contains(document.activeElement)).toBe(true));
   });
 
   it("works on Home's cards", async () => {
