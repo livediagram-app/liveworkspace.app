@@ -56,7 +56,7 @@ Node under Vitest (`DecompressionStream`, `Blob` and `TextDecoder` are Node glob
 | Failure       | `OfficeImportFailure` | `too-large`, `legacy`, `not-a-package`, `wrong-format`, `unpacks-too-large`, `too-many-slides`, `too-many-blocks`, `too-large-for-tab` |
 
 `SkipKind`, in report order: `tables`, `footnotes`, `comments`, `headersFooters`, `textBoxes`, `charts`,
-`diagrams`, `equations`, `media`, `embedded`, `linkedImages`, `shapes`, `crowded`, `longText`.
+`diagrams`, `equations`, `symbols`, `media`, `embedded`, `linkedImages`, `shapes`, `crowded`, `longText`.
 
 ## Constants and configuration
 
@@ -162,8 +162,11 @@ Follows the spec's table. Precisely:
   `TOC Heading` style (by name, else id) holding no field character is left out: the block draws its own
   "Contents".
 - Breaks: `w:br` `type="page"` ends the paragraph and adds a page break (the rest continues as a new paragraph of
-  the same style); `w:pageBreakBefore` adds one before the paragraph; other `w:br` and `w:cr` are `\n`; `w:tab`
-  and `w:ptab` a space; `w:noBreakHyphen` `-`.
+  the same style); `w:pageBreakBefore` (the paragraph's, else its style's) adds one before the paragraph; other `w:br` and `w:cr` are `\n`; `w:tab`
+  and `w:ptab` a space; `w:noBreakHyphen` `-`; `w:sym` its character (`symbolText`, office-files `symbol-fonts.ts`), else
+  `symbols`.
+- A style's `w:jc` and `w:pageBreakBefore` (`paragraphProp`): along its `basedOn` chain (the default paragraph style's
+  when none is named), else `w:docDefaults`'.
 - Pictures: `w:drawing` → `wp:inline` or `wp:anchor`, `wp:extent` (EMU) is its size, `wp:docPr` `descr` (else
   `title`) its alt text; `pic:pic` with `a:blip r:embed` is a picture (the paragraph splits round it), `r:link`
   is `linkedImages`; a chart `charts`, a diagram `diagrams`, a `wps`/`wpg` shape `textBoxes`. `w:pict`'s

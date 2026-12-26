@@ -60,6 +60,11 @@ function skipLine(kind: SkipKind, count: number, format: FileImportFormat): Repo
         title: 'Equations',
         message: `${plural(count, 'equation', 'equations')} ${was(count)} left out.`,
       };
+    case 'symbols':
+      return {
+        title: 'Symbols',
+        message: `${plural(count, 'symbol', 'symbols')} ${was(count)} left out: only their own font can draw them.`,
+      };
     case 'media':
       return {
         title: 'Video and audio',

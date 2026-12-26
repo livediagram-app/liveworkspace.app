@@ -3,6 +3,7 @@
 
 import { cleanFootnoteText } from '@liveknowledge/document';
 import { readStyles, runHidden, type DocxStyles } from './docx-styles';
+import { symbolText } from '@liveworkspace/office-files/symbol-fonts';
 import { child, findAll, kids, textOf, type XmlElement } from '@liveworkspace/office-files/xml';
 
 /** A document's footnotes by id, each its paragraphs' text as one plain line (the separators Word keeps there are
@@ -35,6 +36,7 @@ function footnoteText(el: XmlElement, styles: DocxStyles): string {
         if (t.name === 'w:t') text += textOf(t);
         else if (FOOTNOTE_SPACES.has(t.name)) text += ' ';
         else if (t.name === 'w:noBreakHyphen') text += '-';
+        else if (t.name === 'w:sym') text += symbolText(t) ?? '';
       }
     } else if (!FOOTNOTE_SKIPPED.has(c.name)) text += footnoteText(c, styles);
   }

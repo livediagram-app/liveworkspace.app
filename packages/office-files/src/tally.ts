@@ -10,6 +10,7 @@ export const SKIP_KINDS = [
   'charts',
   'diagrams',
   'equations',
+  'symbols',
   'media',
   'embedded',
   'linkedImages',
