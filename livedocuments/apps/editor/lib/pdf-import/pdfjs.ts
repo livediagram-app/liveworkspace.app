@@ -92,7 +92,7 @@ function joinedText(items: readonly TextItem[]): string {
   let before: number | null = null;
   for (const item of items) {
     if (!('str' in item)) continue;
-    const x: number = item.dir === 'ltr' ? item.transform[4] : NaN;
+    const x: number = item.dir === 'ltr' ? Number(item.transform[4]) : NaN;
     if (before !== null && x < before) text += ' ';
     text += item.hasEOL ? `${item.str}\n` : item.str;
     before = item.hasEOL || Number.isNaN(x) ? null : x;
