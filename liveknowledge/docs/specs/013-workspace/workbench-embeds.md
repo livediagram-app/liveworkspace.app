@@ -160,8 +160,8 @@ frame returns to the Explorer with the toast "That document is in the Trash." Tw
 
 - **`liveknowledge:place`** is sent on every move: `{ view, folderId, folderName, documentCount, documentId,
 documentName, tabId, tabName, role }`. `view` is the Explorer view's kind (`home`, `folder`, `recent`, ...) or
-  `document`. The Explorer's lists are the index's, read inside the Explorer, so an Explorer view names its folder
-  by id only: `folderName` and `documentCount` are null. A document's fields are null outside `document`.
+  `document`; `documentCount` is the documents directly in the folder shown (null on other views), so a workbench can
+  offer something of its own beside an empty folder. A document's fields are null outside `document`.
 - **`liveknowledge:open`** moves the frame: `to` is `{ view: 'home' }`, `{ folderId }` or `{ documentId, tabId? }`.
   A place the person cannot reach shows the Explorer's or the editor's own not-found, as a link would.
 

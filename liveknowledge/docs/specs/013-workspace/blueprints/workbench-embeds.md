@@ -292,8 +292,8 @@ Trash." and Back; the page never ends.
 - `ready` (workspace) once, above.
 - `place` (`useWorkspacePlaceMessages`) after every move and whenever a field changes, never twice with the same
   fields (WB63): an Explorer view from `ExplorerPlaceReporter` (`view` the view's kind, `folderId` a folder's or a
-  team page's folder, `folderName` and `documentCount` null, since the lists are the index's inside the Explorer); a
-  document from the editor (`view: 'document'`, its id, name, tab and role, the folder fields null). Logged
+  team page's folder and, for a folder, what the shared Explorer tells once its list is in (`onFolderShown`:
+  `folderName`, and `documentCount` = the documents directly in it), the three null on every other view); a document from the editor (`view: 'document'`, its id, name, tab and role, the folder fields null). Logged
   `[workbench] place { view }`.
 - `tab`, `selection` and `reveal` as in the document scope while a document is open; nothing on an Explorer view.
 - `open`: `{ view: 'home' }`, `{ folderId }` or `{ documentId, tabId? }`.
