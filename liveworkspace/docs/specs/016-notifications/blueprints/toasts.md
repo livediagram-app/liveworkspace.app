@@ -20,7 +20,7 @@ Derived from [Toasts](../toasts.md). Implementation detail only; the spec decide
 | `packages/ui/src/toast/toast-floor.ts`                                  | Pure `toastFloor()`, `TOAST_FLOOR_SELECTOR`, `BOTTOM_CHROME_SELECTOR`, `announceToastFloorChange()`     |
 | `packages/ui/src/toast/useToastFloor.ts`                                | Measures the floor while the stack is up; `useChromeFloor` for other bottom notices                     |
 | `packages/workbench/src/hooks/ui/useToast.tsx`                          | The editors' `ToastProvider`: the shared one with `quiet` bound to `readPreferences()`                  |
-| `packages/explorer/src/ui/Toasts.tsx`                                   | The Explorer's `useToast` (`show`, `error`) over the shared one; `historyScope` `explorer`              |
+| `packages/explorer/src/ui/Toasts.tsx`                                   | The Explorer's `useToast` (`show`, `error`) over the shared one; `historyScope` `explorer:<person>`     |
 | `packages/workbench/src/components/chrome/NewVersionPrompt.tsx`         | The new-version standing toast (`new-version` key)                                                      |
 | `packages/workbench/src/components/chrome/AccountUnreachableNotice.tsx` | The account-unreachable standing warning (`account-unreachable` key)                                    |
 | `packages/workbench/src/hooks/ui/useSignInToast.ts`                     | The guest sign-in standing toast (`sign-in` key, `highlight`), raised when `useSignInNudge` says so     |
@@ -94,6 +94,8 @@ bell reads it with `useSyncExternalStore` wherever it is drawn, inside the provi
 ## Data and persistence
 
 - `localStorage['liveworkspace:toasts:<scope>']`: the scope's records as JSON, at most 50 (a few KB).
+- A `storage` event for a list in memory takes in what another tab wrote, this tab's own live records kept as they are
+  and another tab's live ones read as `seen` (no dot).
 - `localStorage['liveworkspace:toasts:index']`: the scopes, most recently written first. Each write moves its scope to
   the front; past `TOAST_HISTORY_SCOPES` the oldest scopes' keys are removed.
 - Storage refused or full: every write is wrapped; the list holds in memory for the page.

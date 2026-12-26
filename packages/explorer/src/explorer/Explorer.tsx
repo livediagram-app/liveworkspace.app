@@ -98,7 +98,7 @@ export function Explorer({
   ...props
 }: ExplorerProps) {
   return (
-    <ToastProvider>
+    <ToastProvider viewerId={props.viewerId}>
       <LibraryHostProvider
         gallery={gallery}
         shapeLibraries={shapeLibraries}
