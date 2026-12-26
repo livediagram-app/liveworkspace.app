@@ -115,6 +115,9 @@ export function useEditorTabs({
     setImportError,
     requestFit,
     noteImport: historySlice.importUndoView.noteImport,
+    blobScope: designId
+      ? { ownerId: selfParticipant.id, designId, shareCode: sessionShareCode ?? null }
+      : null,
     refreshDesignList: () => refreshDesignList(),
     toast,
   });

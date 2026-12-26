@@ -51,6 +51,24 @@ describe('PixelsStore', () => {
     expect(store.ownBlob('own')).toBeUndefined();
   });
 
+  it('says once a tab that a file is missing, and nothing for a fetch that failed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let fail = true;
+    const fetcher = async () => {
+      if (fail) throw new Error('offline');
+      return null;
+    };
+    const store = new PixelsStore(fetcher, TILE_BYTES, noWait);
+    const missing = vi.fn();
+    store.onMissing = missing;
+    await store.tile('t', 'a');
+    expect(missing).not.toHaveBeenCalled();
+    fail = false;
+    await store.tile('t', 'a');
+    await store.tile('t', 'b');
+    expect(missing.mock.calls).toEqual([['t']]);
+  });
+
   it('keeps only the most recent source pictures decoded', async () => {
     const store = new PixelsStore(async () => null, TILE_BYTES, noWait);
     const pic = { width: 1, height: 1, data: new Uint8ClampedArray(4) };

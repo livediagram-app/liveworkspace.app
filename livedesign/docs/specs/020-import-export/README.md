@@ -20,3 +20,23 @@ in over its edge; an arrow into a tray is its mark. Both arts are shared
 
 An import's refusal names what it read: a picked file is "This file isn't valid JSON.", pasted text "This pasted text
 isn't valid JSON." (a JSON tab); never "File" for text that was pasted (Work Tracker 1060).
+
+## Photo and model files
+
+A JSON tab export is the tab whole, its photo and 3D model pages included:
+
+- **Download .json carries their files**: every blob the tab's photos and models name (tiles, sources, masks, previews
+  and imported meshes, [Photo store](../031-photo/photo-store.md)), as `files: [{ id, type, data }]` at the end of the
+  `livedesign.tab` envelope, `data` in base64. The envelope's `schemaVersion` stays 2: `files` is optional, and a file
+  without it imports as before. At most 200 MB of files. Each is read through the tab, so the export holds only what
+  the person exporting can see.
+- **The box and Copy leave the files out**, and a note under the box says so.
+- **An import stores the files for the tab it lands on first**, then replaces the tab: the store's own checks apply
+  (an edit link, each blob 10 MB, the tab's cap), and a file that is not what its id says is left out. If the store
+  refuses or cannot be reached, nothing is imported and the dialog says why. The pages' photos and models replace the
+  tab's own with the pages.
+- **Text without files** (copied, or an older export) takes them from the tab it came from while that is a tab of the
+  same design; one the receiving tab already holds is not sent again.
+- **Never silently**: a file that could not be read, did not fit or was found nowhere is counted, under the box after a
+  download and in the import report after an import. The rest of the tab still travels.
+- A JSON file past 300 MB is refused before it is read.

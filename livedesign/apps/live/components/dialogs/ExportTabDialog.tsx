@@ -8,7 +8,13 @@ import { FormatIcon } from './export-format-icons';
 import { TextExportPanel } from '@liveworkspace/workbench/components/dialogs/TextExportPanel';
 import { ImageExportPanel } from './ImageExportPanel';
 import { LogoKitPanel } from './LogoKitPanel';
-import { type LaidOutPage, type Tab, tabToJsonText, tabWindowNames } from '@livedesign/design';
+import {
+  type LaidOutPage,
+  type Tab,
+  tabTextWithFiles,
+  tabToJsonText,
+  tabWindowNames,
+} from '@livedesign/design';
 import {
   downloadBlob,
   exportTabAsPng,
@@ -26,6 +32,7 @@ import {
 } from '@/lib/export-pages';
 import { ExportPagePicker } from './ExportPagePicker';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
+import { missingFilesLine, readTabFiles, tabFileCount } from '@/lib/tab-files';
 import { track } from '@/lib/telemetry';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { modelUi } from '@/lib/model-editor/model-ui';
@@ -200,6 +207,8 @@ export function ExportTabDialog({
   const [active, setActive] = useState<Format | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // What the .json just saved could not hold (tab-files.ts).
+  const [fileWarning, setFileWarning] = useState<string | null>(null);
   // The page One page exports (and every preview shows), by its place in the row.
   // It starts on the page in view (docs/specs/007-editor/pages-mode.md "Export"), the first when none is.
   const [pageIndex, setPageIndex] = useState(() =>
@@ -227,6 +236,9 @@ export function ExportTabDialog({
       })
     : // A selection has no pages, so no logo or photo page: never the Logo Kit nor the Photo card.
       CARDS.filter((c) => c.kind !== 'logo-kit' && c.kind !== 'photo' && c.kind !== 'model');
+
+  // The files the tab's photo and 3D model pages name, which its .json carries.
+  const fileCount = useMemo(() => tabFileCount(tab), [tab]);
 
   const isSelection = scope === 'selection';
   const baseName = tabExportBaseName(designName, tab.name, isSelection);
@@ -325,6 +337,27 @@ export function ExportTabDialog({
     }
   };
 
+  // A text format's file: the text as it stands in the box, with the files its photo and model pages name
+  // (docs/specs/020-import-export/README.md "Photo and model files").
+  const downloadText = async (format: TextFormat, text: string) => {
+    if (busy) return;
+    const cfg = TEXT_PANELS[format];
+    setBusy(true);
+    setFileWarning(null);
+    try {
+      const { files, missing } =
+        fileCount > 0 ? await readTabFiles(tab, imageContext ?? null) : { files: [], missing: 0 };
+      downloadBlob(
+        new Blob(tabTextWithFiles(text, files), { type: cfg.mime }),
+        `${baseName}.${cfg.ext}`,
+      );
+      if (missing > 0) setFileWarning(missingFilesLine(missing, 'export'));
+      trackTextExport(format);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const activeCard = active ? CARDS.find((c) => c.kind === active) : null;
   const subtitle = activeCard
     ? active === 'logo-kit'
@@ -351,13 +384,19 @@ export function ExportTabDialog({
           initialText={activeText}
           blurb={TEXT_PANELS[active].blurb}
           downloadLabel={TEXT_PANELS[active].downloadLabel}
-          onDownload={(text) => {
-            const cfg = TEXT_PANELS[active];
-            downloadBlob(new Blob([text], { type: cfg.mime }), `${baseName}.${cfg.ext}`);
-            trackTextExport(active);
-          }}
+          note={
+            fileCount > 0
+              ? 'Download .json holds the photo and 3D model files of these pages too. Copied text leaves them out.'
+              : undefined
+          }
+          downloading={busy}
+          warning={fileWarning ?? undefined}
+          onDownload={(text) => void downloadText(active, text)}
           onCopied={() => trackTextExport(active)}
-          onBack={() => setActive(null)}
+          onBack={() => {
+            setFileWarning(null);
+            setActive(null);
+          }}
         />
       ) : active === 'logo-kit' && pages ? (
         <LogoKitPanel

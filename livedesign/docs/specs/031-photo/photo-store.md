@@ -115,6 +115,14 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 - **A tab shared with another design** ([Tab ↔ design many-to-many](../006-design/tab-design-many-to-many.md)) is a copy
   in each: a body sent to the other designs carries the blobs it names that the sender's tab holds, and each design
   taking it in records refs to them (its marker first), so the bytes stay while any design's tab names them.
+- **A tab exported as JSON** carries its blobs in the file, and an import stores them for the tab it lands on
+  ([Import and export](../020-import-export/README.md#photo-and-model-files)).
+- **A design imported from its file** (a `.livedesign` file, whose text names blobs and holds none) takes the blobs its
+  tabs name from the design it came from: those its own tab there still holds, while the new design's owner may read
+  that tab now. The rest are missing.
+- **Missing files are said.** Where the store answers that a tab holds no such blob, after every retry, the editor
+  shows "Some of these pages’ files are missing, so parts of them are blank", once a tab; a fetch that only failed
+  says nothing.
 - **Layers pasted** from one tab's photo into another's adopt their blobs into the target tab first.
 
 ## Offline Mode designs

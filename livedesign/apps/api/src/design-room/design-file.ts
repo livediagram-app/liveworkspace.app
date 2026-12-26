@@ -20,6 +20,8 @@ import {
   type Tab,
   withoutSheetSources,
 } from '@livedesign/design';
+import { modelBlobIdsOf } from '@livedesign/model-engine';
+import { photoBlobIdsOf } from '@livedesign/photo-engine';
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
 import type { ExportResult } from '@liveworkspace/index-app';
 import { capStoredName } from '../names';
@@ -83,8 +85,28 @@ export function exportDesignFile(
 // ---------- Import ------------------------------------------------------------------------------------------------
 
 // What a new design is made of: its tabs as a copy carries them (fresh ids, links re-pointed). No placement
-// grants, image owners or photo blobs travel: the file names images, it holds no right to serve them.
-export type DesignFileContent = { copy: DesignCopy };
+// grants or image owners travel: the file names images, it holds no right to serve them. `photoFiles` is what its
+// photo and model pages name, for the import to take from the design it came from while its owner may still read it
+// (routes/internal-file.ts); a revert's stay with the design.
+export type DesignFileContent = { copy: DesignCopy; photoFiles?: FilePhotoSource };
+
+/** The design a file came from, and the blobs each of its tabs names: `from` its id there, `to` its id in the copy. */
+export type FilePhotoSource = {
+  designId: string;
+  tabs: { from: string; to: string; ids: string[] }[];
+};
+
+function photoSourceOf(
+  designId: string,
+  tabs: readonly { id: string; photos?: unknown; models?: unknown }[],
+  tabIds: ReadonlyMap<string, string>,
+): FilePhotoSource | null {
+  const named = tabs.flatMap((tab) => {
+    const ids = [...new Set([...photoBlobIdsOf(tab), ...modelBlobIdsOf(tab)])];
+    return ids.length > 0 ? [{ from: tab.id, to: tabIds.get(tab.id)!, ids }] : [];
+  });
+  return named.length > 0 ? { designId, tabs: named } : null;
+}
 
 type DesignFileRead =
   { ok: true; content: DesignFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
@@ -115,6 +137,8 @@ export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): 
   });
   if (!read.ok) return read;
   const copied: DesignCopy['tabs'] = read.tabs;
+  const source = parsed.envelope.design;
+  const photoFiles = tabIds ? photoSourceOf(source.id, source.tabs, tabIds) : null;
   return {
     ok: true,
     content: {
@@ -128,6 +152,7 @@ export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): 
         ...(components.length > 0 ? { components } : {}),
         ...(automations ? { automations } : {}),
       },
+      ...(photoFiles ? { photoFiles } : {}),
     },
   };
 }

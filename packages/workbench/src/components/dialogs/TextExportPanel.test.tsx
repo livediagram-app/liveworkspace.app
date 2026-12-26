@@ -42,4 +42,21 @@ describe('TextExportPanel', () => {
     rerender(<TextExportPanel {...props} note="2 pictures are left out." />);
     expect(screen.getByRole('note').textContent).toBe('2 pictures are left out.');
   });
+
+  it('holds Download while the file is put together, and announces what it left out', () => {
+    const props = {
+      formatTitle: 'JSON',
+      initialText: '{}',
+      blurb: 'b',
+      downloadLabel: 'Download .json',
+      onDownload: vi.fn(),
+      onCopied: vi.fn(),
+      onBack: vi.fn(),
+    };
+    const { rerender } = render(<TextExportPanel {...props} downloading />);
+    fireEvent.click(screen.getByRole('button', { name: /Download/ }));
+    expect(props.onDownload).not.toHaveBeenCalled();
+    rerender(<TextExportPanel {...props} warning="1 file is missing." />);
+    expect(screen.getByRole('alert').textContent).toBe('1 file is missing.');
+  });
 });

@@ -1,4 +1,6 @@
 import { migrateStoredTab, type Tab } from '@livedesign/design';
+import { modelsOf } from '@livedesign/model-engine';
+import { photosOf } from '@livedesign/photo-engine';
 
 // How an imported tab lands on top of the tab receiving it (docs/specs/020-import-export/README.md).
 //
@@ -25,6 +27,9 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     layers: imported.layers ?? receiving.layers,
     // A Pages tab's pages: without them an imported tab's elements would sit on the receiving tab's pages.
     pages: imported.pages ?? receiving.pages,
+    // The photos and 3D models of those pages, read as defensively as a stored tab's: they belong to the pages, so
+    // they come with them, and stay when the file has no pages of its own.
+    ...(imported.pages ? pageContents(imported) : {}),
     // A tab from before multiple pages keeps its one page's orientation, and the background a new page takes rides
     // too: without it the next page added to an imported tab took the receiving tab's.
     pageOrientation: imported.pageOrientation ?? receiving.pageOrientation,
@@ -50,5 +55,15 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     font: imported.font ?? receiving.font,
     defaultTextSize: imported.defaultTextSize ?? receiving.defaultTextSize,
     templateChosen: true,
+  };
+}
+
+// The imported pages' photos and models, by page id; undefined clears the receiving tab's, whose pages are gone.
+function pageContents(imported: Tab): Pick<Tab, 'photos' | 'models'> {
+  const photos = photosOf(imported);
+  const models = modelsOf(imported);
+  return {
+    photos: Object.keys(photos).length > 0 ? photos : undefined,
+    models: Object.keys(models).length > 0 ? models : undefined,
   };
 }
