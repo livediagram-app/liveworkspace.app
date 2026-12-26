@@ -3,6 +3,7 @@
 // (live-data.ts) and sheet sources (sheet-sources.ts). The shapes every side shares: the index's route, the plan app's
 // door and the reader.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isSheetId } from './sheet-sources';
 
 // `scope` (rows): the one tab a tab-scoped reader is confined to, as SheetRangeAsk's, the index's to set.
@@ -101,5 +102,4 @@ export function isPlanRecordsDoorRead(v: unknown): v is PlanRecordsDoorRead {
 }
 
 // A value cut to the bound, as the door answers it.
-export const recordText = (text: string): string =>
-  text.length > PLAN_RECORD_VALUE_MAX ? text.slice(0, PLAN_RECORD_VALUE_MAX) : text;
+export const recordText = (text: string): string => cutText(text, PLAN_RECORD_VALUE_MAX);

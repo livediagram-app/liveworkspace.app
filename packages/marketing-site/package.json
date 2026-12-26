@@ -21,6 +21,7 @@
     "@liveworkspace/help-registry": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/licences": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription": "workspace:*",

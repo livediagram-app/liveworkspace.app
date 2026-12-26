@@ -7,6 +7,7 @@
 // layout is what lets the two draw the same chart rather than two charts that
 // happen to agree.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { chartCategorical } from './chart-categorical';
 import { chartMarkInk } from './chart-mark-ink';
 import { canvasSurface } from './colour-math';
@@ -92,5 +93,5 @@ export function chartAxisLabel(label: string, plotW: number, count: number, font
   const slot = count <= 1 ? plotW : plotW / (count - 1);
   const glyph = (CHART_AXIS_GLYPH_PX * fontPx) / 9;
   const max = Math.max(CHART_AXIS_LABEL_MIN_CHARS, Math.floor(slot / glyph));
-  return label.length > max ? `${label.slice(0, max - 1)}…` : label;
+  return label.length > max ? `${cutText(label, max - 1)}…` : label;
 }

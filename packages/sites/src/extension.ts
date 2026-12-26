@@ -2,6 +2,8 @@
 // sites"): its one Chrome Web Store listing, and the messages a liveworkspace page may send it. One place, so Settings ›
 // Browser Extension, the site's Web Extension page, the help article and the extension itself never drift.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** The extension's Chrome Web Store item, as `extension-release.yml` publishes it (CHROME_WEB_STORE_ITEM_ID). */
 export const EXTENSION_ID = 'jhnhcjjhkmbhmhohchecjanabjnkaagm';
 
@@ -98,7 +100,7 @@ function readSetting(raw: unknown): ExtensionSettingSchema | null {
     typeof raw.description !== 'string'
   )
     return null;
-  const base = { key: raw.key, label: raw.label, description: raw.description.slice(0, MAX_TEXT) };
+  const base = { key: raw.key, label: raw.label, description: cutText(raw.description, MAX_TEXT) };
   if (raw.kind === 'toggle') return { ...base, kind: 'toggle' };
   if (raw.kind !== 'choice' || !Array.isArray(raw.options) || raw.options.length === 0) return null;
   const options = raw.options.filter(

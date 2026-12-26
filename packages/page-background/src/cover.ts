@@ -2,6 +2,7 @@
 // liveknowledge page (liveknowledge docs/specs/030-knowledgebase/page-surface.md "The cover"). A colour background
 // (a fill and/or a pattern), a picture, or a pattern over a picture. One shape and one reader for both, so a cover
 // means the same everywhere it is stored. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { parseColourBackground, type ColourBackground } from './index';
 
 /** `imageId` a picture of the item's, `focus` where it sits vertically (0 top to 100 bottom, 50 when absent),
@@ -34,7 +35,7 @@ export function parsePageCover(
     cover.imageId = raw.imageId;
     if (isFocus(raw.focus) && raw.focus !== COVER_FOCUS_CENTRE) cover.focus = raw.focus;
     const credit =
-      typeof raw.credit === 'string' ? raw.credit.trim().slice(0, COVER_CREDIT_MAX) : '';
+      typeof raw.credit === 'string' ? cutText(raw.credit.trim(), COVER_CREDIT_MAX) : '';
     if (credit) cover.credit = credit;
   }
   return cover.fill || cover.pattern || cover.imageId ? cover : undefined;

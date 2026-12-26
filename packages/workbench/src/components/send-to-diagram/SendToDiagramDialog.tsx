@@ -17,6 +17,7 @@ import { Button, DialogFooter, TextInput } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
 import { sendToDiagramHeroArt } from '@liveworkspace/ui/dialog-hero-art/send-to-diagram';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { workbench } from '../../bindings';
 import { useToast } from '../../hooks/ui/useToast';
 import { indexClient } from '../../lib/index-client';
@@ -37,7 +38,7 @@ const LABEL = 'text-xs font-semibold tracking-wide text-slate-500 uppercase dark
 
 /** The diagram's name by default: the place's, as a diagram. */
 export const diagramName = (label: string, sourceTitle: string): string =>
-  `${(label || sourceTitle || 'Untitled').trim()} diagram`.slice(0, 120);
+  cutText(`${(label || sourceTitle || 'Untitled').trim()} diagram`, 120);
 
 function refusal(err: unknown): string {
   if (err instanceof IndexError) {

@@ -9,6 +9,7 @@ import {
   type CommunityOwnPost,
 } from '@liveworkspace/community';
 import { prefersReducedMotion } from '@liveworkspace/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { CommunityWords } from './host';
 import {
   publishFieldErrors,
@@ -26,7 +27,7 @@ export function usePublishForm(
   words: CommunityWords,
 ) {
   const [title, setTitle] = useState(() =>
-    (post?.title ?? documentName).slice(0, COMMUNITY_TITLE_MAX),
+    cutText(post?.title ?? documentName, COMMUNITY_TITLE_MAX),
   );
   const [description, setDescription] = useState(post?.description ?? '');
   const [category, setCategory] = useState<CommunityCategory | null>(post?.category ?? null);

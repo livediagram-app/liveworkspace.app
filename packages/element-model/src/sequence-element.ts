@@ -3,6 +3,7 @@
 // agents' layout), so inserting a message is typing one row.
 
 import { DEFAULT_ANIMATION_SPEED, type AnimationSpeed } from '@liveworkspace/model-core/animation';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Element, ShapeElement } from './element';
 
 export type SequenceElementParticipant = { id: string; label: string; actor?: boolean };
@@ -40,7 +41,7 @@ export function isSequenceElement(el: Element): boolean {
   return el.type === 'shape' && el.shape === 'sequence';
 }
 
-const clip = (s: string, max: number) => s.replace(/\s+/g, ' ').trim().slice(0, max);
+const clip = (s: string, max: number) => cutText(s.replace(/\s+/g, ' ').trim(), max);
 const isKind = (v: unknown): v is SequenceMessageKindName =>
   v === 'call' || v === 'async' || v === 'reply';
 

@@ -5,6 +5,7 @@
 // out, never guessed) and each a link to the tab that holds it (the Trash's only while it holds something). Numbers are tabular, so a row of them reads level.
 
 import type { ReactNode } from 'react';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import type { ExplorerView } from '../../views';
 import { DashLink } from './DashLink';
 import { DASH_CARD, STAT_CELL, statsGrid } from './DashCard';
@@ -165,7 +166,7 @@ function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return (
     (
-      (parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')
+      firstCharacter(parts[0] ?? '') + (parts.length > 1 ? firstCharacter(parts.at(-1)!) : '')
     ).toUpperCase() || '?'
   );
 }

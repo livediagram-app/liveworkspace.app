@@ -12,6 +12,7 @@ import {
 import { useEffect } from 'react';
 import { Button, CompactEmptyState } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ActionPanelProps } from '../../kit';
 import { useAutomationsKit } from '../../kit-context';
 import { PanelField, PanelNote, PanelSelect } from '../../step-panels/panel-parts';
@@ -99,7 +100,7 @@ export function RevertSnapshotPanel({
                 onChange({
                   kind: 'revert_snapshot',
                   snapshot: picked.id,
-                  name: snapshotLabel(picked).slice(0, STEP_NAME_MAX),
+                  name: cutText(snapshotLabel(picked), STEP_NAME_MAX),
                 });
             }}
           >

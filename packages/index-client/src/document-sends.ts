@@ -1,3 +1,5 @@
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 // Send to Slide Deck and Send to Infographic (liveworkspace/docs/specs/004-index/send-to.md): a canvas selection
 // drafted by AI as a new livedocuments document of the person's own. The index makes the empty document through
 // livedocuments' template door (`POST /document-sends/documents`); the selection's outline travels to the new tab in
@@ -29,10 +31,7 @@ export const DOCUMENT_SEND_NOUNS: Readonly<Record<DocumentSendKind, string>> = {
 /** The new document's name by default: "<source title> Deck", the title cut so the whole fits. */
 export function documentSendName(sourceTitle: string, kind: DocumentSendKind): string {
   const tail = ` ${DOCUMENT_SEND_NOUNS[kind]}`;
-  const head = sourceTitle
-    .trim()
-    .slice(0, DOCUMENT_SEND_NAME_MAX - tail.length)
-    .trimEnd();
+  const head = cutText(sourceTitle.trim(), DOCUMENT_SEND_NAME_MAX - tail.length).trimEnd();
   return head ? `${head}${tail}` : DOCUMENT_SEND_NOUNS[kind];
 }
 
@@ -80,7 +79,7 @@ export function documentSendFragment(send: DocumentSendFragment): string {
   const json = JSON.stringify({
     v: FRAGMENT_VERSION,
     kind: send.kind,
-    prompt: send.prompt.slice(0, DOCUMENT_SEND_WORDS_MAX),
+    prompt: cutText(send.prompt, DOCUMENT_SEND_WORDS_MAX),
   });
   return `${DOCUMENT_SEND_FRAGMENT}=${toBase64Url(new TextEncoder().encode(json))}`;
 }

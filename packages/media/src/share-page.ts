@@ -7,6 +7,7 @@
 // When the service is slow, unreachable or says no, the shell goes out as built, with the brand card the app's
 // layout declares. Each app only says what is its own: which path is its share page, and its words.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { oembedDiscoveryTag } from './oembed';
 import { previewSharePath } from './previews';
 import { fetchShareCard, type ShareCardOptions } from './share-card';
@@ -65,7 +66,7 @@ export type SharePage = {
 
 export function createSharePage(config: SharePageConfig): SharePage {
   const shareHead = (name: string, code: string, origin: string, pathname: string): ShareHead => {
-    const title = name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) || config.untitled;
+    const title = cutText(name.replace(/\s+/g, ' ').trim(), NAME_MAX) || config.untitled;
     return {
       title,
       description: config.pitch,

@@ -9,6 +9,7 @@
 import { capBandBaselineY } from '@liveworkspace/icons';
 import { BORDER_RADIUS_PX, cornerRadiusPx } from '@liveworkspace/model-core/border-style';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
+import { cutText, firstCharacter } from '@liveworkspace/model-core/text-cut';
 import type { BoxedElement, ImageElement } from './element';
 import { svgWrappedLabel } from './svg-render-labels';
 import { svgCard } from './svg-render-card';
@@ -61,7 +62,7 @@ export function line(
   const align = o.align ?? 'middle';
   const x = el.x + (align === 'start' ? r.x : align === 'end' ? r.x + r.width : r.x + r.width / 2);
   const maxChars = lineChars(r.width, px);
-  const shown = text.length > maxChars ? `${text.slice(0, Math.max(1, maxChars - 1))}…` : text;
+  const shown = text.length > maxChars ? `${cutText(text, Math.max(1, maxChars - 1))}…` : text;
   return (
     (o.onCapBand
       ? `<text x="${r2(x)}" y="${r2(capBandBaselineY(el.y + r.y + r.height / 2, px))}" text-anchor="${align}"`
@@ -235,7 +236,7 @@ export function svgWebComponent(el: Shape, o: WebFaceOptions): string {
       const bar = el.fillColor ?? stroke;
       const white = el.textColor ?? ACCENT_BAR_TEXT;
       const l = headerLayout(el.width, el.height, el.navLinks ?? []);
-      const monogram = (text.trim()[0] ?? '').toUpperCase();
+      const monogram = firstCharacter(text).toUpperCase();
       return (
         rect(el, whole, radiusOf(el, BORDER_RADIUS_PX.md, whole), `fill="${xmlEscape(bar)}"`) +
         `<circle cx="${r2(el.x + l.logo.cx)}" cy="${r2(el.y + l.logo.cy)}" r="${r2(l.logo.r)}" fill="${xmlEscape(white)}" opacity="0.9"/>` +
@@ -274,7 +275,7 @@ function statChangePill(
 ): string {
   const maxChars = lineChars(r.width, px);
   const shown =
-    change.length > maxChars ? `${change.slice(0, Math.max(1, maxChars - 1))}…` : change;
+    change.length > maxChars ? `${cutText(change, Math.max(1, maxChars - 1))}…` : change;
   const w = Math.min(r.width, shown.length * px * 0.56 + px * 1.4);
   const pill = { x: r.x + (r.width - w) / 2, y: r.y, width: w, height: r.height };
   return (

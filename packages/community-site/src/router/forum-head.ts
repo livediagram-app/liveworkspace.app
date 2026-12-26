@@ -17,6 +17,7 @@ import {
 } from '@liveworkspace/community';
 import { COMMUNITY_HOME_PATH } from '@liveworkspace/community/paths';
 import { breadcrumbJsonLd } from '@liveworkspace/ui/breadcrumb-json-ld';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { META_DESCRIPTION_MAX, type CommunityRouteSite } from './post-head';
 
 export type ForumTopicHead = {
@@ -40,7 +41,7 @@ export function forumTopicHead(
   const excerpt = forumExcerpt(topic.body);
   const description =
     excerpt.length > META_DESCRIPTION_MAX
-      ? `${excerpt.slice(0, META_DESCRIPTION_MAX - 1)}…`
+      ? `${cutText(excerpt, META_DESCRIPTION_MAX - 1)}…`
       : excerpt;
   const answer = topic.answerId
     ? replies.find((r) => r.id === topic.answerId && r.state === 'listed')

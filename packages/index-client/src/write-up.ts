@@ -2,6 +2,8 @@
 // in a knowledgebase, as the person, through the knowledgebase's own door. The shapes the index's route and the
 // editors' suggestions share (liveworkspace/docs/specs/016-notifications/suggestions.md).
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** A write-up's longest body (CROSS_APP_BODY_MAX's bound) and title, as a call's summary. */
 export const WRITE_UP_BODY_MAX = 20_000;
 export const WRITE_UP_TITLE_MAX = 200;
@@ -34,7 +36,7 @@ export function readWriteUpAsk(raw: unknown): WriteUpAsk | null {
 /** Cuts text to a write-up's body, at a line where it can, so a long article still goes. */
 export function writeUpBody(text: string): string {
   if (text.length <= WRITE_UP_BODY_MAX) return text;
-  const cut = text.slice(0, WRITE_UP_BODY_MAX);
+  const cut = cutText(text, WRITE_UP_BODY_MAX);
   const line = cut.lastIndexOf('\n');
   return line > WRITE_UP_BODY_MAX / 2 ? cut.slice(0, line) : cut;
 }

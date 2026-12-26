@@ -89,6 +89,7 @@
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings-ui": "workspace:^",
     "@liveworkspace/sites": "workspace:^",
     "@liveworkspace/subscription-ui": "workspace:^",

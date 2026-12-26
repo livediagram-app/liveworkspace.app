@@ -2,6 +2,8 @@
 // (liveworkspace/docs/specs/022-interface-design/voice-input.md "What hears it"): the slice of the API it calls, where to
 // find the constructor (Chrome, Edge and Safari still prefix it), and the short line each failure says under the field.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** One alternative of one result: the words heard. */
 type SpeechAlternativeLike = { readonly transcript: string };
 /** One stretch of speech; `isFinal` once the browser stops revising it. */
@@ -73,7 +75,7 @@ export function heardText(event: SpeechResultEventLike): string {
 /** The field's words with the speech after them: a space between, held to the field's limit. */
 export function withSpeech(base: string, heard: string, max: number | undefined): string {
   const next = base + heard;
-  return max === undefined ? next : next.slice(0, max);
+  return max === undefined ? next : cutText(next, max);
 }
 
 /** Where speech starts: after what is already written, a space apart. */

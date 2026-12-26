@@ -2,6 +2,7 @@
 // Each shared kind's panel on its own (blueprint item-ui.md "Panels"): its fields, what it hands back, and how it
 // shows a thing the rule names that the item no longer has, or an item with nothing to pick.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { STEP_NAME_MAX } from '@liveworkspace/automations/item';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setFallbackAutomationsKit } from '../kit-context';
@@ -418,6 +419,25 @@ describe('the steps’ panels', () => {
     expect(warning.textContent).toMatch(/safety snapshot is taken first/);
     expect(warning.textContent).toMatch(/kept, beside the latest five, while a rule names it/);
     expect(screen.getByText('Nothing follows this step: it ends the rule.')).toBeTruthy();
+  });
+
+  it('Revert to Snapshot: a long name is cut to the step’s cap, never inside an emoji', () => {
+    const onChange = vi.fn();
+    const long = { ...SNAPSHOTS[0]!, name: `${'a'.repeat(STEP_NAME_MAX - 1)}😀 more` };
+    render(
+      <RevertSnapshotPanel
+        action={{ kind: 'revert_snapshot', snapshot: '' }}
+        onChange={onChange}
+        outline={outlineOf({ snapshots: { list: [long] } })}
+        {...base}
+      />,
+    );
+    fireEvent.change(select('Snapshot'), { target: { value: 's1' } });
+    expect(onChange).toHaveBeenLastCalledWith({
+      kind: 'revert_snapshot',
+      snapshot: 's1',
+      name: 'a'.repeat(STEP_NAME_MAX - 1),
+    });
   });
 
   it('Revert to Snapshot: a snapshot that went, the wait, a failed read and an item with none', () => {

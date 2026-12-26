@@ -2,6 +2,7 @@
 // another item (the target), in any app. The host app keeps only `TabConnection` on the tab; the pass's share code
 // lives on the index and is handed out one open at a time. Both sides read these shapes, so an app's storage, its
 // internal door and the index can never disagree on what a connection is.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   APP_DEFAULT_LINK_LEVEL,
   APP_LINK_LEVELS,
@@ -141,7 +142,7 @@ export function readConnectedTabWrite(value: unknown): ConnectedTabWrite | null 
   const v = value as Record<string, unknown>;
   const connection = readTabConnection(v.connection);
   if (!connection || typeof v.name !== 'string') return null;
-  const name = v.name.trim().slice(0, TITLE_MAX);
+  const name = cutText(v.name.trim(), TITLE_MAX);
   return name ? { name, connection } : null;
 }
 

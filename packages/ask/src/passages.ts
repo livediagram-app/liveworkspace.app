@@ -2,6 +2,7 @@
 // own text, a passage per element, card or block that holds words. The editor makes them from the tabs it already
 // holds (the ones Search reads), chooses the ones the question is about, and sends those; the server reads what it is
 // sent within the same bounds. Pure, and linear in the item's text.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   ASK_MAX_ID_CHARS,
   ASK_MAX_LABEL_CHARS,
@@ -105,7 +106,7 @@ export function choosePassages(
 }
 
 const text = (value: unknown, max: number): string =>
-  typeof value === 'string' ? value.slice(0, max) : '';
+  typeof value === 'string' ? cutText(value, max) : '';
 const idOf = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' && value.length <= ASK_MAX_ID_CHARS ? value : null;
 

@@ -6,6 +6,7 @@
 
 import { clamp } from '@liveworkspace/model-core/geometry-primitives';
 import type { AnimationSpeed } from '@liveworkspace/model-core/animation';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Element, ShapeElement } from './element';
 import type { LayoutRect } from './web-components';
 
@@ -84,7 +85,7 @@ export function hubDrawsSpokes(el: ShapeElement): boolean {
 
 /** Trim + bound a row's text the way every write path should. */
 function clampConceptText(s: string, max: number): string {
-  return s.replace(/\s+/g, ' ').trim().slice(0, max);
+  return cutText(s.replace(/\s+/g, ' ').trim(), max);
 }
 
 /** Rows bounded for a kind: each string clamped, a blank note dropped, the list cut to the kind's max. Null when the
