@@ -17,6 +17,8 @@ export const MAX_BODY_BYTES = 8 * 1024 * 1024; // 8 MB
 // service's own cap (docs/specs/026-plan/item-types.md "Image fields"), and a whole plan's file
 // (`POST /api/projects/:id/file`) the plan file's (PROJECT_FILE_MAX_BYTES, 20 MB; Work Tracker 1019), so a full
 // plan's export imports back. Each route checks its own cap again.
+// A form's response carries answers alone, from anyone with its link, so its own small cap stands here too
+// (docs/specs/030-forms/forms.md "Abuse and limits").
 // `count` is how many path segments the request has, `area` the second (`images`, `projects`) and `sub` the fourth.
 // `imageBytes` is the image routes' outer bound: the 10 MB cap, or with Pro on the most any tier takes
 // (imageGateBytes in @liveworkspace/api-kit/image-upload; the upload's route then holds it to the caller's own limit).
@@ -28,6 +30,7 @@ export function writeBodyCap(
   imageBytes: number = MAX_IMAGE_BYTES,
 ): number {
   if (area === 'images') return imageBytes;
+  if (area === 'forms' && sub === 'responses') return RESPONSE_BODY_BYTES;
   if (method === 'POST' && count === 4 && area === 'projects' && sub === 'file')
     return PROJECT_FILE_MAX_BYTES;
   return MAX_BODY_BYTES;
@@ -38,6 +41,7 @@ export function writeBodyCap(
 // the same number before it sends. The body cap above bounds one request; this bounds one tab.
 export { MAX_TAB_BYTES, tabDataBytes } from '@liveplanner/api-schema';
 import { MAX_TAB_BYTES as MAX_TAB_BYTES_CAP } from '@liveplanner/api-schema';
+import { RESPONSE_BODY_BYTES } from '@liveplanner/forms';
 import { MAX_IMAGE_BYTES } from '@liveworkspace/media';
 import { PROJECT_FILE_MAX_BYTES } from '@liveplanner/project';
 

@@ -38,8 +38,10 @@ export const FIXED_DAYS_MAX = 365;
 // A sheet form's remembered columns: # and Submitted, one a question, and one each extra column.
 export const SHEET_COLUMNS_MAX = QUESTIONS_MAX + 2 + SHEET_FIXED_MAX;
 export const FORM_RESPONSE_LIMIT_MAX = ITEMS_MAX;
-// A response body, as the api reads it.
+// A response body, as the api reads it: its characters, and the most bytes those can be (3 a UTF-16 unit), past which
+// no more of it is read.
 export const RESPONSE_BODY_MAX = 65_536;
+export const RESPONSE_BODY_BYTES = RESPONSE_BODY_MAX * 3;
 // A link's code: ~131 bits over base 62, and at least 16 characters so page-view telemetry treats it as an id.
 export const FORM_CODE_LENGTH = 22;
 export const FORM_CODE_PATTERN = /^[A-Za-z0-9]{22}$/;
