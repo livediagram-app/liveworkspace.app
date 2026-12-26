@@ -19,7 +19,8 @@ export type RemovedImage = {
   id: string;
   // deleted: gone from the gallery. in_use: kept, because items place it (usedIn). not_found: not in the caller's
   // gallery (another person's, already gone, or never an id).
-  outcome: 'deleted' | 'in_use' | 'not_found';
+  // failed: the delete got no answer, or was refused, though others of the call went: the picture may still be there.
+  outcome: 'deleted' | 'in_use' | 'not_found' | 'failed';
   name?: string;
   usedIn?: ImageUse[];
   // Why a picture no item is named for was kept (usedIn empty): a Library item holds it, or its uses could not be
@@ -66,6 +67,7 @@ export async function removeFromGallery(
   const unchecked = new Set(used.unchecked ?? []);
   const keptFor = (id: string): KeptReason | null =>
     library.has(id) ? 'library' : used.unknown === true || unchecked.has(id) ? 'unchecked' : null;
+  let failure: unknown;
   const results = await Promise.all(
     wanted.map(async (id): Promise<RemovedImage> => {
       const image = own.get(id);
@@ -81,12 +83,15 @@ export async function removeFromGallery(
       } catch (err) {
         // Gone between the listing and the delete: what the caller asked for is true.
         if (err instanceof ApiError && err.status === 404) return { id, outcome: 'not_found' };
-        throw err;
+        failure ??= err;
+        return { id, outcome: 'failed', name };
       }
       return { id, outcome: 'deleted', name, ...(usedIn.length > 0 ? { usedIn } : {}) };
     }),
   );
   const deleted = results.filter((r) => r.outcome === 'deleted').length;
+  // Nothing went: the failure itself says more than a list of it. Once one is gone for good, the answer names it.
+  if (failure !== undefined && deleted === 0) throw failure;
   return { results, deleted, kept: results.length - deleted };
 }
 

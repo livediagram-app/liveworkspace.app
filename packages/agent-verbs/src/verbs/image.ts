@@ -140,7 +140,7 @@ export function createImageVerbs({ cli }: Pick<AgentProduct, 'cli'>) {
       results: z.array(
         z.object({
           id: z.string(),
-          outcome: z.enum(['deleted', 'in_use', 'not_found']),
+          outcome: z.enum(['deleted', 'in_use', 'not_found', 'failed']),
           name: z.string().optional(),
           usedIn: z
             .array(z.object({ id: z.string(), name: z.string(), app: z.string() }))
@@ -159,14 +159,16 @@ export function createImageVerbs({ cli }: Pick<AgentProduct, 'cli'>) {
           ? `deleted ${r.id}${r.usedIn ? ` (it was used in ${usedInText(r.usedIn)})` : ''}`
           : r.outcome === 'in_use'
             ? `kept ${r.id}: ${keptText(r)}; --force removes it`
-            : `not found ${r.id}: not in your gallery`,
+            : r.outcome === 'failed'
+              ? `failed ${r.id}: it could not be deleted; run it again`
+              : `not found ${r.id}: not in your gallery`,
       ),
     quiet: ({ results }) => results.filter((r) => r.outcome === 'deleted').map((r) => r.id),
     exitCode: ({ kept }) => (kept > 0 ? 1 : 0),
     cli: {
       positionals: ['...ids'],
       examples: [`${cli} image rm 3f9c2a1e`, `${cli} image rm 3f9c2a1e 77ab01de --force`],
-      prints: 'one line per id: deleted, kept (in use) or not found',
+      prints: 'one line per id: deleted, kept (in use), not found or failed',
     },
   });
 
