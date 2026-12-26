@@ -2,6 +2,7 @@
 // each file detected, parsed and drawn, the parts merged by node id, then grouped and capped so a large system still
 // reads. The graph goes to the graph builder (layoutGraph, or the api's `replace.graph`) like any other.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { GraphEdge } from '../graph-authoring';
 import type { GraphInput, GraphInputNode } from '../graph-input';
 import { GRAPH_LAYOUT_MAX_EDGES } from '../graph-limits';
@@ -22,7 +23,7 @@ function titleOf(parts: readonly InfraPart[]): string {
     titles.length <= 3
       ? titles.join(', ')
       : `${titles.slice(0, 2).join(', ')} and ${titles.length - 2} more`;
-  return text.slice(0, TITLE_MAX);
+  return cutText(text, TITLE_MAX);
 }
 
 // Groups whose id a node has renamed `<id>-group` (then `-group-2`, ...): one Compose file frames a network another
@@ -124,7 +125,7 @@ export function infraGraph(
   const capped = capNodes(all, [...edges.values()], framed, INFRA_MAX_NODES);
   // The graph builder's line cap; past it a system this tangled no longer reads anyway.
   const lines = capped.edges.slice(0, GRAPH_LAYOUT_MAX_EDGES);
-  const subtitle = `From ${read.map((r) => r.name).join(', ')}`.slice(0, TITLE_MAX);
+  const subtitle = cutText(`From ${read.map((r) => r.name).join(', ')}`, TITLE_MAX);
   const graph: GraphInput = {
     title: titleOf(parts),
     subtitle,

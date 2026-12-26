@@ -3,6 +3,7 @@
 // Pure and linear: one pass over the lines, each matched by anchored, non-backtracking patterns, since the text is
 // untrusted (any API token's changeset reaches it).
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { accessibilityLine, decodeEntities, withoutSeparators } from './mermaid-shared';
 
 export type SequenceParticipant = { id: string; label: string; actor?: boolean; icon?: string };
@@ -52,7 +53,7 @@ const ARROWS: readonly [string, SequenceMessageKind][] = [
 ];
 
 // Text as written, Mermaid's entity codes decoded (`I #9829; you`, as its docs write a heart), cut to the cap.
-const clip = (t: string) => decodeEntities(t.trim()).slice(0, TEXT_MAX);
+const clip = (t: string) => cutText(decodeEntities(t.trim()), TEXT_MAX);
 
 // Each line is read by prefixes and indexOf, never a backtracking pattern, so a long run of spaces in an agent's text
 // costs a line's length (CodeQL "polynomial regular expression").
@@ -222,7 +223,7 @@ export function parseSequenceDiagram(
     }
     return {
       ok: false,
-      error: `line "${line.slice(0, 60)}" is not sequence diagram syntax this reads`,
+      error: `line "${cutText(line, 60)}" is not sequence diagram syntax this reads`,
     };
   }
   if (!started) return { ok: false, error: 'expected a sequenceDiagram header' };

@@ -17,6 +17,7 @@ import {
   type ShapeElement,
   type Tab,
 } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { participantKey, type Participant } from '@/lib/identity';
 import { track } from '@/lib/telemetry';
 import type { ApplyElementDelta } from '@/hooks/collab/useElementDeltas';
@@ -104,7 +105,7 @@ export function useQuizElements({
   const saveQuiz = (element: ShapeElement, draft: QuizDraft) => {
     if (editsBlocked || sessionToolsBlocked) return;
     const options = draft.options
-      .map((o) => o.trim().slice(0, QUIZ_OPTION_MAX_TEXT))
+      .map((o) => cutText(o.trim(), QUIZ_OPTION_MAX_TEXT))
       .slice(0, QUIZ_MAX_OPTIONS);
     const patch: Partial<ShapeElement> = {
       label: draft.question.trim(),

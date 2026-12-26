@@ -46,6 +46,14 @@ describe('entities', () => {
     expect(notes).toEqual([{ kind: 'text-truncated', count: 3 }]);
   });
 
+  it('never cuts a row’s name inside an emoji', () => {
+    const { elements } = convert(
+      vertex('c', 'swimlane;childLayout=stackLayout;', 'width="160" height="60"', 'parent="1"') +
+        row('r0', 'c', `${'n'.repeat(79)}😀 more: T`, 26),
+    );
+    expect(elements[0]).toMatchObject({ entityFields: [{ name: 'n'.repeat(79) }] });
+  });
+
   it('keeps a row with no colon as a name', () => {
     const { elements } = convert(
       vertex(

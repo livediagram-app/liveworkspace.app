@@ -36,6 +36,7 @@ import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { LinkTabsOption } from '@liveworkspace/workbench/components/link-tabs/LinkTabsOption';
 import { useLinkTabs } from '@liveworkspace/workbench/components/link-tabs/useLinkTabs';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 import {
   checklistAsk,
@@ -405,7 +406,7 @@ export function MakePlanCardsDialog({
               pickedId={plan?.id ?? null}
               picked={plan}
               onPick={(p) => setPlan({ id: p.id, title: p.title })}
-              newName={`Plan from ${sourceTitle || 'Untitled'}`.slice(0, 120)}
+              newName={cutText(`Plan from ${sourceTitle || 'Untitled'}`, 120)}
               onCreate={(name) => void makePlan(name)}
               creating={creating}
             />

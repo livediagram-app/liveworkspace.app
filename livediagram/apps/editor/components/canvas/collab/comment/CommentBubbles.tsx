@@ -8,6 +8,7 @@ import { Glyph, GlyphDisc, IDENTITY_FILL, identityVars } from '@livediagram/ui';
 import { relativeSince } from '@/lib/relative-time';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
 import { reactionDef, reactionGroups } from '@liveworkspace/model-core/comment-reactions';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { tint } from '../collab-chrome';
 import { QA_ACCENT, stopPointer } from '../qa/qa-parts';
 
@@ -70,7 +71,7 @@ export function CommentBubbles({
                 className={`font-bold text-white ${IDENTITY_FILL}`}
                 style={{ ...identityVars(first.authorColor), fontSize: 10 }}
               >
-                {first.authorName.trim().charAt(0).toUpperCase() || '?'}
+                {firstCharacter(first.authorName).toUpperCase() || '?'}
               </GlyphDisc>
             </span>
             <div className={`flex min-w-0 flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>

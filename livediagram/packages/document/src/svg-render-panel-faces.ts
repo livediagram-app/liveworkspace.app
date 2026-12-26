@@ -11,6 +11,7 @@ import type { Comment } from './comments';
 import { elementActions, isClosedAction } from '@liveworkspace/element-model/element-action';
 import { initialsOf } from '@liveworkspace/model-core/names';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import {
   checkMark,
   collabCard,
@@ -144,7 +145,7 @@ export function svgCommentPanel(el: Face, title: string, color: string, a: Colla
         let gy = y + 16;
         const part =
           personDisc(PAD_X + 10, y + 12, 10, color, {
-            initials: first.authorName.trim().charAt(0).toUpperCase() || '?',
+            initials: firstCharacter(first.authorName).toUpperCase() || '?',
             fill: first.authorColor,
           }) +
           text(PAD_X + 30, y + 10, first.authorName, { size: 10, weight: 600, color }) +

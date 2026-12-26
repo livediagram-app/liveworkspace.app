@@ -6,6 +6,7 @@
 
 import { ownNames } from './own-names';
 import {
+  cutText,
   ENTITY_MAX_FIELDS,
   ENTITY_MAX_TEXT,
   type EntityField,
@@ -62,7 +63,7 @@ export function buildLane(
 const cut = (text: string, ctx: PageContext) => {
   if (text.length <= ENTITY_MAX_TEXT) return text;
   ctx.tally.add('text-truncated');
-  return text.slice(0, ENTITY_MAX_TEXT);
+  return cutText(text, ENTITY_MAX_TEXT);
 };
 
 function fieldOf(row: DrawioCell, ctx: PageContext): EntityField {

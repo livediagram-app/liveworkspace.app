@@ -29,6 +29,7 @@ import {
   type ProgressAnim,
   type ShapeElement,
 } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 import { useChartSetters } from '@/hooks/canvas/useChartSetters';
 import { useMindMapSetters } from '@/hooks/canvas/useMindMapSetters';
@@ -125,7 +126,7 @@ export function useDataShapeSetters({
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'code-block'
-          ? { ...el, code: code.slice(0, CODE_MAX_LENGTH), codeLanguage: language }
+          ? { ...el, code: cutText(code, CODE_MAX_LENGTH), codeLanguage: language }
           : el,
       ),
     );
@@ -142,7 +143,7 @@ export function useDataShapeSetters({
     if (ids.size === 0) return;
     const clean = items
       .slice(0, LEGEND_MAX_ITEMS)
-      .map((item) => ({ ...item, label: item.label.slice(0, LEGEND_MAX_TEXT) }));
+      .map((item) => ({ ...item, label: cutText(item.label, LEGEND_MAX_TEXT) }));
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'legend'
@@ -236,7 +237,7 @@ export function useDataShapeSetters({
     const ids = currentSelectionIds();
     if (ids.size === 0) return;
     const agendaItems = items.slice(0, AGENDA_MAX_ITEMS).map((item) => ({
-      label: item.label.slice(0, AGENDA_MAX_TEXT),
+      label: cutText(item.label, AGENDA_MAX_TEXT),
       minutes: item.minutes,
     }));
     commit((els) =>
@@ -270,7 +271,7 @@ export function useDataShapeSetters({
       {
         decisionDrivers: drivers
           .slice(0, DECISION_MAX_DRIVERS)
-          .map((d) => d.slice(0, DECISION_MAX_TEXT)),
+          .map((d) => cutText(d, DECISION_MAX_TEXT)),
       },
       'Decision',
     );
@@ -280,7 +281,7 @@ export function useDataShapeSetters({
     if (ids.size === 0) return;
     const bounded = items
       .slice(0, CHECKLIST_MAX_ITEMS)
-      .map((i) => ({ text: i.text.slice(0, CHECKLIST_MAX_TEXT), done: i.done }));
+      .map((i) => ({ text: cutText(i.text, CHECKLIST_MAX_TEXT), done: i.done }));
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'checklist'

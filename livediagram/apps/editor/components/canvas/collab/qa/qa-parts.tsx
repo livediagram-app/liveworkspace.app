@@ -8,6 +8,7 @@ import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressW
 import { tint } from '../collab-chrome';
 import { HoverCard, Glyph, GlyphDisc, IDENTITY_FILL, identityVars } from '@livediagram/ui';
 import { useFaceShadow } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 
 // The board's accent marks what is YOURS and what is LIVE. It is the tab
 // theme's colour, not the board's own: QaBoardFace sets `--qa-accent` from the
@@ -120,7 +121,7 @@ export function AuthorChip({
       </span>
     );
   }
-  const initial = author.name.trim().charAt(0).toUpperCase() || '?';
+  const initial = firstCharacter(author.name).toUpperCase() || '?';
   return (
     <span className="inline-flex min-w-0 items-center gap-1" style={{ color: textColor }}>
       <GlyphDisc

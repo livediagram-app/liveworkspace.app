@@ -23,6 +23,7 @@ import {
   type PollStyle,
 } from '@livediagram/api-schema';
 import { POLL_STYLE_LABEL, pollStyleUsesRoster } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { pollCollaboratorOptions } from '@/lib/poll-collaborators';
 import { PollStyleTiles } from './PollStyleTiles';
 import type { SessionToolsProps } from '@/components/chrome/session-tools-props';
@@ -107,7 +108,7 @@ export function PollComposerBody({
   const trimmed = options.map((o) => o.trim()).filter((o) => o.length > 0);
   // An answer IS its token, so the poll keeps one of each (sanitisePoll): "Same" twice is one answer, and a poll
   // asked with it fell under the two-answer floor and silently never started.
-  const distinct = [...new Set(trimmed.map((o) => o.slice(0, POLL_OPTION_MAX)))];
+  const distinct = [...new Set(trimmed.map((o) => cutText(o, POLL_OPTION_MAX)))];
   // What a roster poll WOULD freeze if it started now. Shown rather than
   // described, because the ballot is about to be fixed for everyone and a
   // facilitator should see the names — and the truncation, if the room is
@@ -166,7 +167,7 @@ export function PollComposerBody({
           rows={2}
           autoFocus
           onChange={(e) =>
-            setQuestion(e.target.value.slice(0, POLL_QUESTION_MAX).replace(/\n/g, ' '))
+            setQuestion(cutText(e.target.value, POLL_QUESTION_MAX).replace(/\n/g, ' '))
           }
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -201,7 +202,7 @@ export function PollComposerBody({
                 }}
                 value={opt}
                 onChange={(e) => {
-                  const value = e.target.value.slice(0, POLL_OPTION_MAX);
+                  const value = cutText(e.target.value, POLL_OPTION_MAX);
                   setOptions(options.map((o, j) => (j === i ? value : o)));
                 }}
                 onKeyDown={(e) => {
