@@ -20,6 +20,7 @@ export function describeOAuth<Io extends FakeIo>(
   const NEW = `lwt_${'b'.repeat(43)}`;
 
   type Script = {
+    // `{ drop: true }` answers nothing (the connection fails), `{ status: 502 }` that status with an empty body.
     tokenAnswers?: Record<string, unknown>[];
     meta?: Record<string, unknown>;
     noIssuer?: boolean;
@@ -59,6 +60,8 @@ export function describeOAuth<Io extends FakeIo>(
             ...script.device,
           });
         const next = answers.shift() ?? { access_token: NEW, token_type: 'Bearer' };
+        if (next.drop) throw new TypeError('fetch failed');
+        if (typeof next.status === 'number') return new Response(null, { status: next.status });
         return Response.json(next, { status: 'access_token' in next ? 200 : 400 });
       }
       if (url.pathname === '/api/tokens/current') {
@@ -208,6 +211,21 @@ export function describeOAuth<Io extends FakeIo>(
       }
     });
 
+    it('polls again after an answer that never came, and gives up at the third in a row', async () => {
+      const blip = await start(['auth', 'login', '--device'], {
+        tokenAnswers: [{ drop: true }, { status: 502 }, { error: 'authorization_pending' }],
+      });
+      expect(await blip.exit).toBe(0);
+      expect(blip.io.slept).toHaveLength(4);
+      for (const answer of [{ drop: true }, { status: 502 }]) {
+        const down = await start(['auth', 'login', '--device'], {
+          tokenAnswers: [answer, answer, answer],
+        });
+        expect(await down.exit).not.toBe(0);
+        expect(down.io.slept).toHaveLength(3);
+      }
+    });
+
     it('stops polling once the code has expired, however long the server says pending', async () => {
       const { io, exit } = await start(['auth', 'login', '--device'], {
         tokenAnswers: Array.from({ length: 500 }, () => ({ error: 'authorization_pending' })),
@@ -317,7 +335,8 @@ export function describeOAuth<Io extends FakeIo>(
       };
       const device = fakeIo({ routes: [odd] });
       expect(await run(['auth', 'login', '--device'], device)).toBe(4);
-      expect(device.slept).toEqual([5000]);
+      // The 500 is polled past; an answer that reads as nothing ends the wait.
+      expect(device.slept).toEqual([5000, 5000]);
       expect(device.err()).toContain('device sign-in failed (unknown)');
       const nullBody = fakeIo({ routes: [odd] });
       expect(await run(['auth', 'login', '--device'], nullBody)).toBe(4);

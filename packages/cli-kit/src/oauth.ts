@@ -25,6 +25,9 @@ export const LOGIN_TIMEOUT_MS = 600_000;
 // The device poll's bounds, in seconds: never faster than once a second, never slower than once a minute.
 export const DEVICE_POLL_MIN_S = 1;
 export const DEVICE_POLL_MAX_S = 60;
+// A poll that gets no answer (a dropped connection, a 5xx) is tried again at the next interval, as RFC 8628 §3.5 asks:
+// the person may be approving that moment. This many in a row end the wait. Safe range: 2 to 10.
+const DEVICE_POLL_FAILURES_MAX = 3;
 
 /** The poll interval a server asked for, as seconds: the default when it is not a number, clamped to the bounds. */
 export function devicePollInterval(raw: unknown): number {
@@ -59,7 +62,7 @@ async function postForm(io: CliIo, url: string, fields: Record<string, string>) 
     const value = field(key);
     return typeof value === 'string' ? value : undefined;
   };
-  return { ok: res.ok, field, text };
+  return { ok: res.ok, status: res.status, field, text };
 }
 
 // The host's authorization server, from its metadata; every endpoint must be on the issuer's own origin.
@@ -198,6 +201,7 @@ export async function loginWithDevice(
   const expiresIn = Number(started.field('expires_in') ?? DEVICE_CODE_TTL_S);
   const expiresAt =
     io.now() + (Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn : DEVICE_CODE_TTL_S) * 1000;
+  let failures = 0;
   for (;;) {
     if (io.now() + interval * 1000 > expiresAt) {
       log('oauth device expired');
@@ -211,7 +215,16 @@ export async function loginWithDevice(
       grant_type: DEVICE_CODE_GRANT,
       device_code: deviceCode,
       client_id: product.clientId,
+    }).catch((err: unknown) => {
+      if (failures + 1 >= DEVICE_POLL_FAILURES_MAX) throw err;
+      return null;
     });
+    if (!poll || (poll.status >= 500 && failures + 1 < DEVICE_POLL_FAILURES_MAX)) {
+      failures += 1;
+      log(`oauth device retry ${failures}`);
+      continue;
+    }
+    failures = 0;
     const token = poll.field('access_token');
     if (poll.ok && typeof token === 'string') return token;
     const error = poll.text('error') ?? 'unknown';
