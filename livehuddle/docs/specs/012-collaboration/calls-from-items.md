@@ -123,7 +123,9 @@ to load is left out rather than holding the dialog back:
    Boards in full (each note's title and words, a passage per board, where the draft holds first lines only), asks for
    a summary of them, "What was decided, the actions with who owns them, and the questions still open", and puts its
    answer in the text area under the facts (the draft's opening line, kept as it was), its citation markers taken out. While it writes, the button reads **Writing…** and the text area is
-   read-only; a failure shows its words under the text area and leaves the text as it was. The text stays editable.
+   read-only; a failure shows its words under the text area and leaves the text as it was. The text stays editable. A page takes up to
+   20,000 characters: past that **Send Summary** is off and a line under the text area says how many characters too
+   long the summary is.
 2. **Send To**: a knowledgebase, picked from a list of the knowledgebases the host can edit (most recent first), starting on
    the default the index offers (the one connected to the item, else the newest of the item's team). **Send Summary**
    writes the page, "<item title> Call, <date>", and shows **Open Page** in its place once it is written.
