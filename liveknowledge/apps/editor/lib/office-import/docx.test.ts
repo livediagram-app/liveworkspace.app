@@ -475,6 +475,77 @@ describe('readDocx, the edges', () => {
     }
   });
 
+  const stylesPart = (inner: string) =>
+    `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${inner}</w:styles>`;
+
+  it('reads an inserted symbol as its character, and counts one only its font can draw', async () => {
+    const sym = (font: string, char: string, rPr = '') =>
+      `<w:r>${rPr}<w:sym w:font="${font}" w:char="${char}"/></w:r>`;
+    const { blocks, tally } = await read({
+      body: [
+        p(r('5 ') + sym('Symbol', 'F0B1') + r(' 1 ') + sym('Wingdings', 'F0FC')),
+        p(sym('Wingdings', 'F0FE') + r(' Paid')),
+        p(
+          r('Odd') +
+            sym('Wingdings 3', 'F050') +
+            sym('Wingdings 3', 'F050', '<w:rPr><w:vanish/></w:rPr>'),
+        ),
+      ].join(''),
+    });
+    expect(blocks.map((b) => [kindOf(b), textOf(b)])).toEqual([
+      ['body', '5 ± 1 ✓'],
+      ['todo0', 'Paid'],
+      ['body', 'Odd'],
+    ]);
+    expect(tally).toEqual({ symbols: 1 });
+  });
+
+  it('takes alignment and page breaks from the paragraph’s style, its own winning', async () => {
+    const style = (id: string, pPr: string, more = '') =>
+      `<w:style w:type="paragraph" w:styleId="${id}"${more}><w:name w:val="${id}"/>${pPr}</w:style>`;
+    const { blocks } = await read({
+      styles: stylesPart(
+        style('Normal', '<w:pPr><w:jc w:val="both"/></w:pPr>', ' w:default="1"') +
+          style('Base', '<w:pPr><w:pageBreakBefore/><w:jc w:val="center"/></w:pPr>') +
+          style('Chapter', '<w:basedOn w:val="Base"/>'),
+      ),
+      body: [
+        p(r('Opening')),
+        p(r('One'), styled('Chapter')),
+        p(r('Two'), `${styled('Chapter')}<w:pageBreakBefore w:val="0"/><w:jc w:val="left"/>`),
+      ].join(''),
+    });
+    expect(blocks.map((b) => [textOf(b), (b as { align?: string }).align])).toEqual([
+      ['Opening', 'justify'],
+      ['[pageBreak]', undefined],
+      ['One', 'center'],
+      ['Two', undefined],
+    ]);
+  });
+
+  it('keeps each item of a list that skips a level where Word shows it', async () => {
+    const { blocks } = await read({
+      body: [
+        p(r('a'), numbered(7)),
+        p(r('b'), numbered(7, 2)),
+        p(r('c'), numbered(7, 2)),
+        p(r('d'), numbered(7, 1)),
+        p(r('e'), numbered(7)),
+        p(r('Between')),
+        p(r('f'), numbered(7, 1)),
+      ].join(''),
+    });
+    expect(blocks.map((b) => (b.type === 'list' ? (b.level ?? 0) : null))).toEqual([
+      0,
+      2,
+      2,
+      1,
+      0,
+      null,
+      1,
+    ]);
+  });
+
   it('keeps the blank lines inside a code listing, never one at its end', async () => {
     const styles = `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="Src"><w:name w:val="Source Code"/></w:style></w:styles>`;
     const code = (text: string) => p(text ? r(text) : '', styled('Src'));
