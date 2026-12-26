@@ -1,6 +1,7 @@
 // Find an item to show in the panel, or to pin (extension.md "Side panel": "the plus pins another through search"): the
 // Explorer's search as the person types; arrow keys move, Enter picks, Escape closes.
 import { useEffect, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { ItemView } from '../shared/types';
 import { HELP } from '../shared/help';
 import { HelpClose } from '../ui/HelpClose';
@@ -29,6 +30,7 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
   useEffect(() => input.current?.focus(), []);
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setAt((i) => Math.min(i + 1, list.length - 1));

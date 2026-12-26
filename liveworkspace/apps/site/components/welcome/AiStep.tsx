@@ -6,6 +6,7 @@
 // the key: not the page, the onboarding state, telemetry nor an address.
 import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
 import { useEffect, useId, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AiKeysAnswer } from '@liveworkspace/settings-ui/ai-source';
 import {
   announceAiKeyChanged,
@@ -477,7 +478,7 @@ export function AiStep({ request }: { request: SettingsRequest }) {
                       aria-describedby={`${keyId}-hint`}
                       onChange={(e) => setKey(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) void send();
+                        if (e.key === 'Enter' && !isComposingKey(e)) void send();
                       }}
                       className={`h-12 w-full min-w-0 scroll-mb-40 rounded-[14px] bg-white px-3.5 font-mono text-base ring-1 ring-slate-300 [-webkit-text-security:disc] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-600 sm:text-sm dark:bg-white/[0.06] dark:ring-white/15 dark:placeholder:text-slate-400 dark:focus:ring-sky-300 ${INK} ${error ? 'ring-2 ring-red-600 dark:ring-red-300' : ''}`}
                     />

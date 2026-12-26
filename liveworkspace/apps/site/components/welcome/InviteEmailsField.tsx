@@ -5,6 +5,7 @@
 // behind a button at the field's right end, its badge the count, and opens below the field as a panel (inline, so it
 // is never clipped and reads the same on a phone), each address with its own remove.
 import { useId, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { looksLikeEmail, splitEmails } from './flow-model';
 import { MailIcon, PlusIcon, UsersIcon, XIcon } from './icons';
 import { FAINT, FIELD_BOX, FieldLabel, INK, MUTED } from './ui';
@@ -140,6 +141,8 @@ export function InviteEmailsField({
             else onDraft(value);
           }}
           onKeyDown={(e) => {
+            // An input method's Enter picks a word; it adds no address.
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault();
               take(draft);

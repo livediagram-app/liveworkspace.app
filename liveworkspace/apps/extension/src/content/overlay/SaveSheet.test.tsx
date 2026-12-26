@@ -199,6 +199,12 @@ describe('SaveSheet', () => {
   it('opens with the note focused, and Escape closes the modal', async () => {
     const { onClose } = setup();
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Note' }));
+    // An input method's Escape drops a word, never the sheet and the note.
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), {
+      key: 'Escape',
+      isComposing: true,
+    });
+    expect(onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Note' }), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
     await screen.findByText('Q1 Launch Plan › To do');

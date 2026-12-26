@@ -1,6 +1,7 @@
 // The new tab's one box (extension.md "New tab"): typing searches the workspace, with rows to search the web or go to
 // a typed address; Tab turns it into a question for AI, which opens in the side panel.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { ASK_PENDING_KEY, type PendingAsk } from '../background/ask';
 import type { ItemView } from '../shared/types';
 import { WorkspaceIcon } from '../ui/AppIcon';
@@ -77,6 +78,7 @@ export function AskBox({ team }: { team: string | null }) {
   const open = choices.length > 0;
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Tab' && !e.shiftKey) {
       // Tab always switches, typed or not, as the chip says; Shift+Tab still leaves the box.
       e.preventDefault();
