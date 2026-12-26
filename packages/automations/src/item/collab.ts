@@ -3,6 +3,7 @@
 // diff"). The apps already build this summary of a tab for the index; the shapes here are the fields of it the diff
 // reads, so each app passes its own. A rule's own comment starts no rule. Pure.
 
+import { fnv1aString } from '@liveworkspace/model-core/string-hash';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { AUTOMATION_PERSON_ID, type AutomationPerson } from '../types';
 import { ITEM_COMMENT_MAX, type ItemEvent, type ItemRole } from './types';
@@ -40,6 +41,11 @@ export type CollabAbout = {
   role?: ItemRole;
 };
 
+// Whose comment it is and what it says: one written after another was deleted (the thread's count back where it was)
+// is a trigger of its own, while a deleted one an undo brings back is the one already heard.
+const commentKey = (t: CollabThread) =>
+  fnv1aString(`${t.latestAuthorId ?? ''}\u0000${t.latestText}`).toString(36);
+
 const actionKey = (a: CollabAction) => `${a.elementId}\u0000${a.actionId}`;
 
 /** The events between two summaries of one tab. `before` null (the first summary ever seen): none, so a tab's
@@ -65,7 +71,7 @@ export function collabEvents(
       thread.latestAuthorId !== AUTOMATION_PERSON_ID
     )
       out.push({
-        id: `c:${tab}:${thread.elementId}:${thread.commentCount}`,
+        id: `c:${tab}:${thread.elementId}:${thread.commentCount}:${commentKey(thread)}`,
         kind: 'comment_added',
         at,
         tab,

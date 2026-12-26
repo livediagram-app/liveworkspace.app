@@ -575,7 +575,7 @@ describe('the collab diff', () => {
     );
     expect(started).toEqual([
       {
-        id: 'c:t1:el1:1',
+        id: expect.stringMatching(/^c:t1:el1:1:/),
         kind: 'comment_added',
         at: 100,
         tab: 't1',
@@ -593,12 +593,19 @@ describe('the collab diff', () => {
       about,
     );
     expect(replied).toMatchObject([
-      { id: 'c:t1:el1:2', by: { id: '', name: 'A Guest', color: '' } },
+      { id: expect.stringMatching(/^c:t1:el1:2:/), by: { id: '', name: 'A Guest', color: '' } },
     ]);
     expect(replied[0]).not.toHaveProperty('role');
     expect(
       kinds({ threads: [thread()], actions: [] }, { threads: [thread()], actions: [] }),
     ).toEqual([]);
+  });
+
+  it('hears a comment written after another was deleted, but not one an undo brought back', () => {
+    const added = (latestText: string) =>
+      collabEvents(none, { threads: [thread({ latestText })], actions: [] }, about)[0]!.id;
+    expect(added('A new comment')).not.toBe(added('The deleted one'));
+    expect(added('The deleted one')).toBe(added('The deleted one'));
   });
 
   it('never hears Automation’s own comment', () => {
