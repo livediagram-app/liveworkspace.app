@@ -7,6 +7,8 @@ import {
   SNAPSHOT_REVERTED_CLOSE,
 } from '@liveplanner/api-schema';
 import type { ServerMessage } from '../types';
+import { levelAtLeast } from '@liveplanner/api-schema';
+import { holdsMentions, jsonWithMentionsByName } from '@liveplanner/project';
 import { opForScope } from '../room-scope';
 import {
   accessCloseCode,
@@ -45,9 +47,18 @@ export function broadcast(
   except?: WebSocket,
   serialized: string = JSON.stringify(payload),
 ): void {
+  // Made at most once a frame, and only when a session that cannot edit is sent it.
+  const held = holdsMentions(serialized);
+  let byName: string | null = null;
   for (const ws of room.state.getWebSockets()) {
     if (ws === except) continue;
-    const out = frameFor(room, ws, payload, serialized);
+    const whole = frameFor(room, ws, payload, serialized);
+    const out =
+      !held || whole === null || mayEdit(room, ws)
+        ? whole
+        : whole === serialized
+          ? (byName ??= jsonWithMentionsByName(serialized))
+          : jsonWithMentionsByName(whole);
     if (out === null) continue;
     try {
       ws.send(out);
@@ -72,6 +83,18 @@ function frameFor(
   const op = opForScope(payload.op, scope);
   if (op === null) return null;
   return op === payload.op ? serialized : JSON.stringify({ ...payload, op });
+}
+
+// Whether a session may edit, by the role the api verified for it. One with none may not.
+function mayEdit(room: PlanRoom, ws: WebSocket): boolean {
+  const role = room.readSession(ws)?.verifiedRole;
+  return role !== undefined && levelAtLeast(role, 'edit');
+}
+
+/** A frame as one session may read it: for anyone who cannot edit, its comments' mentions by name, without the
+ *  mentioned people's ids (docs/specs/012-collaboration/comment-mentions.md "Reading a mention"). */
+export function frameForReader(room: PlanRoom, ws: WebSocket, frame: string): string {
+  return !holdsMentions(frame) || mayEdit(room, ws) ? frame : jsonWithMentionsByName(frame);
 }
 
 export function scopeOf(room: PlanRoom, ws: WebSocket): string | null {

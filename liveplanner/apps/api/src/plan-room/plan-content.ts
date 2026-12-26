@@ -125,6 +125,18 @@ export async function readPlanMeta(env: PlanEnv, planId: string): Promise<PlanMe
   return metaOf(head ?? null);
 }
 
+// Whose copy a copy's comments are cut to (exportPlanCopy `redactAuthorsFor`): null for the plan's owner, who takes
+// them whole. Anyone else, someone with no identity included, takes only their own author ids, and mentions by name.
+export async function copyAuthorsFor(
+  env: PlanEnv,
+  planId: string,
+  copier: { by: string | null } | null,
+): Promise<string | null> {
+  if (copier === null) return null;
+  const owner = (await readPlanMeta(env, planId))?.ownerId;
+  return copier.by && copier.by === owner ? null : (copier.by ?? '');
+}
+
 // What the plan knows of itself, its last save and its type catalogue, in one read: the Drive file's head
 // (project-file.ts), without the tab outline.
 export async function readPlanHead(

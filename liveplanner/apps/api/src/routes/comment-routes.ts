@@ -19,6 +19,7 @@ import {
   sanitizeMentions,
   takesCellThreads,
   threadAt,
+  withMentionsByName,
   type Comment,
   type Element,
   type ElementDelta,
@@ -49,6 +50,7 @@ import {
   gateRead,
   missingProject,
   readBody,
+  readsAsEditor,
   requireOwner,
   type PlanRouteContext,
 } from './context';
@@ -238,6 +240,12 @@ function pushPosted(
   );
 }
 
+// The comment as its author reads it back: an Editor's whole, anyone else's with its mentions by name.
+function posted(ctx: PlanRouteContext, id: string, comment: Comment): Response {
+  const seen = readsAsEditor(ctx, id) ? comment : withMentionsByName(comment);
+  return json({ comment: seen }, { status: 201 });
+}
+
 async function addComment(ctx: PlanRouteContext, id: string, tabId: string): Promise<Response> {
   const caller = await participant(ctx, id, tabId);
   if (caller instanceof Response) return caller;
@@ -261,7 +269,7 @@ async function addComment(ctx: PlanRouteContext, id: string, tabId: string): Pro
     agent: ctx.token !== null,
     cell: cell !== undefined,
   });
-  return json({ comment }, { status: 201 });
+  return posted(ctx, id, comment);
 }
 
 // Delete-own only: removing someone else's comment goes through the edit-gated tab save.
@@ -323,7 +331,7 @@ async function threadVerb(
     afterCommentPosted(ctx, caller, comment);
     pushPosted(ctx, caller, comment, tabId, written);
     console.info('[comments] replied', { projectId: id, tabId, agent: ctx.token !== null });
-    return json({ comment }, { status: 201 });
+    return posted(ctx, id, comment);
   }
   const resolved = verb === 'resolve';
   const written = await writeTab(ctx, id, tabId, (tab) => {
@@ -365,6 +373,7 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
   if (!doc) return missingProject(ctx, id);
   const whole = await gateRead(ctx, id, doc.ownerId, doc.teamId);
   const viewer = ctx.resolveOwner();
+  const editor = readsAsEditor(ctx, id);
   const threads: ProjectCommentThread[] = [];
   let readable = whole;
   let tabsRead = 0;
@@ -381,7 +390,7 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
           const sheetId = el.type === 'shape' ? el.planSheet?.sheetId : undefined;
           return (sheetId ? names.cellRef(sheetId, cell) : undefined) ?? null;
         };
-        threads.push(...threadsOfTab(tab, status, viewer, refOf));
+        threads.push(...threadsOfTab(tab, status, viewer, editor, refOf));
       }
       tabsRead++;
     } catch (err) {

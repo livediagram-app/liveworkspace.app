@@ -538,7 +538,7 @@ Comment[], createdAt, createdBy: ThreadPerson, updatedAt, home, cards: CardRef[]
   `THREAD_OPENING_MAX` with `…`, the whole cut to `THREAD_TITLE_MAX`); `threadTitle(thread)` (the stored title, or
   the automatic one from `createdBy.name` and the first comment when it is `''`, as a migrated thread is).
 - **Ids**: `newThreadId(random)`; `isThreadId(s)` (`^th-[a-z0-9]{16}$`, or a migrated `c-<item id>`).
-- **Writes**: `ThreadChange = add { comment } | edit { commentId, text, mentions, now } | remove { commentId } |
+- **Writes**: `ThreadChange = add { comment } | edit { commentId, text, mentions, keepHandles?, now } | remove { commentId } |
 resolve { resolved, by } | rename { title } | react { commentId, emoji, by, name, on } | addCard { card } |
 removeCard { projectId, itemId }`;
   `applyThreadChange(thread, change, now)` answers `{ ok, thread }` (rev + 1, `updatedAt` now except for card

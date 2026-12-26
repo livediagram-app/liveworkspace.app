@@ -858,7 +858,8 @@ Every write is applied by the home plan to the thread as stored, so concurrent w
   reaction's name is the server's too; its `by` is the caller's collab key, as on the canvas.
 - A thread write is not a change to its cards: no card's `rev`, **Last Edited By** or **Last Edited At** moves.
 - **Author ids** never leave the api except to their author: every read and answer leaves them out of other people's
-  comments (and the thread's starter), and the room hears none.
+  comments (and the thread's starter), and the room hears none. A mentioned person's ids reach Editors alone
+  ([Comment mentions](../012-collaboration/comment-mentions.md) "Reading a mention").
 - **Live**: every write reaches everyone with any of the thread's cards open, in every plan it is on, at once.
 - **Not undoable**: thread writes are outside Undo, as comments always were.
 - **Mentions** reach people as a canvas mention does ([Comment mentions](../012-collaboration/comment-mentions.md)):

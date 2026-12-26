@@ -190,7 +190,8 @@ and the next save from anybody repairs it.
   choke points: the editor's socket `send` (room.ts) and the room's relay of
   every mutation, so neither a new send path nor an old client can leak one.
   The author's own local copy keeps it, which is what drives their delete
-  button.
+  button. A session that cannot edit is also sent each mention by name, without the mentioned person's ids
+  ([Comment mentions](comment-mentions.md) "Reading a mention"), live and in a catch-up.
 - **Comments are in the ledger, credited as posted.** The room stamps each
   comment an editor posts with the sending session's presence name and colour
   (the identity already on that person's cursor) (`stampCommentAuthor`). The ledger records adds, removes and the latest
