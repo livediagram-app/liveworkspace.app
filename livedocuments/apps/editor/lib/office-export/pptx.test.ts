@@ -153,6 +153,16 @@ describe('PowerPoint export', () => {
   });
 
   // docs/specs/008-canvas/text-effects.md "Rendering" and element-shadows.md: effects stay native text.
+  it('writes a line that starts right to left as a right-to-left paragraph', async () => {
+    const { tab, pages } = slideTab(({ x, y }) => [
+      { ...createText(x + 10, y + 10), label: 'שלום!\nHello', textAlignX: 'right' },
+    ]);
+    const built = await buildDeck({ tab, pages, title: 'T' }, fakeDrawer(), {});
+    const xml = (await everyPart(writePptx(built, new Date()))).get('ppt/slides/slide1.xml')!;
+    expect(xml).toContain('<a:pPr algn="r" rtl="1">');
+    expect(xml).toContain('<a:pPr algn="r"><');
+  });
+
   it('writes a highlight, a gradient and a text shadow on native runs, in the schema’s order', async () => {
     const { tab, pages } = slideTab((r) => [
       {

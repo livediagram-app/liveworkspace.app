@@ -5,6 +5,7 @@
 import { xmlText, XML_DECL } from '@liveworkspace/office-files/ooxml';
 import { solidFillXml, type OoxmlColour } from '@liveworkspace/office-files/ooxml-colour';
 import { pitchFamilyOf } from '@liveworkspace/office-files/ooxml-fonts';
+import { readsRightToLeft } from '@liveworkspace/office-files/text-direction';
 import type {
   EmuRect,
   PptxBackground,
@@ -85,7 +86,9 @@ function paragraphXml(p: PptxParagraph): string {
   const end = p.runs[0]
     ? `<a:endParaRPr lang="en-US" sz="${int(p.runs[0].sizePt * 100)}" dirty="0"/>`
     : '';
-  return `<a:p><a:pPr algn="${p.align}">${spacing}</a:pPr>${runs.map(runXml).join('')}${end}</a:p>`;
+  // Its direction from its own first letter, as the page draws it; the alignment is the side either way.
+  const rtl = readsRightToLeft(runs.map((r) => r.text).join('')) ? ' rtl="1"' : '';
+  return `<a:p><a:pPr algn="${p.align}"${rtl}>${spacing}</a:pPr>${runs.map(runXml).join('')}${end}</a:p>`;
 }
 
 /** A text body: its insets and anchor, never autofitted (the box is the element's), then its paragraphs. */
