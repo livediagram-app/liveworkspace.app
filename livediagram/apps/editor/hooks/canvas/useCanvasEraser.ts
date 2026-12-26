@@ -50,6 +50,7 @@ import {
   shapesTouched,
   strokesTouched,
 } from '@/lib/whiteboard-erase';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type EraserDeps = {
   editsBlocked: boolean;
@@ -216,11 +217,16 @@ export function useCanvasEraser(deps: EraserDeps) {
     const onMove = (ev: PointerEvent) => {
       if (!tapOnly) eraseAtPoint(ev.clientX, ev.clientY);
     };
+    // A second finger turns the sweep into a pinch: it ends there, so zooming never erases.
+    const onSecondFinger = (ev: PointerEvent) => {
+      if (isSecondFinger(ev)) onUp();
+    };
     const endGesture = beginCanvasGesture('erase');
     const detach = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointerdown', onSecondFinger, true);
       endGesture();
       stopSweepRef.current = null;
     };
@@ -237,6 +243,7 @@ export function useCanvasEraser(deps: EraserDeps) {
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointerdown', onSecondFinger, true);
   };
   // Unmounting mid-sweep detaches its listeners and closes the gesture.
   useEffect(() => () => stopSweepRef.current?.(), []);

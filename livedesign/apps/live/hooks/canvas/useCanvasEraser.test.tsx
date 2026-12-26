@@ -112,3 +112,27 @@ describe('useCanvasEraser and locks', () => {
     expect(erase(box, { tabLocked: true })).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "Eraser": two fingers zoom, and never erase.
+describe('useCanvasEraser with a second finger down', () => {
+  const finger = (type: string, primary: boolean, at: number) =>
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent(type, {
+          pointerType: 'touch',
+          isPrimary: primary,
+          clientX: at,
+          clientY: at,
+        }),
+      );
+    });
+
+  it('ends the sweep, so the pinch that follows erases nothing', () => {
+    const { result } = setup();
+    act(() => result.current.beginErase(10, 10));
+    finger('pointermove', true, 20);
+    expect(canvasGestureNow()).toBe('erase');
+    finger('pointerdown', false, 200);
+    expect(canvasGestureNow()).toBe('idle');
+  });
+});

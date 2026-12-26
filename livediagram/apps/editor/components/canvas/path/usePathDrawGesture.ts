@@ -29,6 +29,7 @@ import {
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type Point = { x: number; y: number };
 
@@ -142,6 +143,7 @@ export function usePathDrawGesture({
   };
 
   const onDragMove = (e: PointerEvent) => {
+    if (isSecondFinger(e)) return;
     const drag = dragRef.current;
     const d = draftRef.current;
     const q = toCanvas(e.clientX, e.clientY);
@@ -190,8 +192,12 @@ export function usePathDrawGesture({
     endDrag();
     dragRef.current = drag;
     setDragIndex(drag.index);
-    const up = () => onDragUp();
-    const cancel = () => endDrag();
+    const up = (e: PointerEvent) => {
+      if (!isSecondFinger(e)) onDragUp();
+    };
+    const cancel = (e: PointerEvent) => {
+      if (!isSecondFinger(e)) endDrag();
+    };
     window.addEventListener('pointermove', onDragMove);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);

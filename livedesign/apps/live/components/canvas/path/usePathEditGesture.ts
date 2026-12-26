@@ -41,6 +41,7 @@ import type { PathEditKind } from '@/hooks/canvas/usePathCommits';
 import { pathEditKey } from '@/lib/path-edit-keys';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type Point = { x: number; y: number };
 
@@ -186,6 +187,7 @@ export function usePathEditGesture({
   };
 
   const onMove = (ev: PointerEvent) => {
+    if (isSecondFinger(ev)) return;
     const g = gestureRef.current;
     const world = toCanvas(ev.clientX, ev.clientY);
     if (!g || !world) return;
@@ -281,8 +283,12 @@ export function usePathEditGesture({
   const startGesture = (g: Gesture) => {
     clearGesture();
     gestureRef.current = g;
-    const up = (ev: PointerEvent) => onUp(ev);
-    const cancel = () => clearGesture();
+    const up = (ev: PointerEvent) => {
+      if (!isSecondFinger(ev)) onUp(ev);
+    };
+    const cancel = (ev: PointerEvent) => {
+      if (!isSecondFinger(ev)) clearGesture();
+    };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
@@ -304,6 +310,8 @@ export function usePathEditGesture({
   const beginEditPress = (e: React.PointerEvent): boolean => {
     const el = element;
     if (!el || e.button !== 0) return false;
+    // A second finger is a pinch: it takes no node and leaves the drag in hand as it is.
+    if (isSecondFinger(e)) return true;
     const world = toCanvas(e.clientX, e.clientY);
     if (!world) return false;
     const p = toLocal(el, world);

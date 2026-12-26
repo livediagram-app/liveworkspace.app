@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { snapResizeBounds, snapToAlignment, snapToArrowPoint } from '@livediagram/document';
 import { ARROW_SNAP_THRESHOLD_PX, pointerToCanvas, snapLeadingAxis } from '@/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
@@ -72,6 +72,12 @@ export function useCanvasDrawGesture({
   // reconciliation). Null when no pen drag is active.
   const [penPoints, setPenPoints] = useState<{ x: number; y: number }[] | null>(null);
 
+  // The pointer drawing it: a second finger's moves and lift are not the draw's.
+  const pressRef = useRef<number | null>(null);
+  // The tool was put down mid-draw (Escape): what was drawn goes with it, so arming a tool again starts afresh.
+  if (!pendingDraw && drawDrag) setDrawDrag(null);
+  if (!pendingDraw && penPoints) setPenPoints(null);
+
   // Drawing is a stroke gesture (docs/specs/008-canvas/canvas-performance.md), press to release.
   const drawing = drawDrag !== null || penPoints !== null;
   useEffect(() => (drawing ? beginCanvasGesture('stroke') : undefined), [drawing]);
@@ -112,6 +118,9 @@ export function useCanvasDrawGesture({
   // the box / line drag.
   const beginPendingDrawGesture = (e: React.PointerEvent): boolean => {
     if (!pendingDraw) return false;
+    // A second finger down mid-draw starts nothing.
+    if (drawDrag || penPoints) return true;
+    pressRef.current = e.pointerId;
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return false;
     const { x: sx, y: sy } = pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom);
@@ -183,8 +192,9 @@ export function useCanvasDrawGesture({
   // alignment to existing elements via snapResizeBounds for box
   // intents), and stores the snapped point so the preview tracks it.
   // pointerup hands raw start + end to onCommitDraw and lets the
-  // editor decide how to interpret them (box vs line). Pointercancel
-  // + Escape go through the keyboard hook's onCancelDraw path.
+  // editor decide how to interpret them (box vs line). A cancelled
+  // pointer and a pinch discard it, the tool still in hand; Escape goes
+  // through the keyboard hook's onCancelDraw path.
   //
   // The listeners attach once per drag; what they do is an effect event,
   // so every move reads the zoom, elements, stamp and commit handler as
@@ -195,10 +205,6 @@ export function useCanvasDrawGesture({
     if (!pendingDraw) return null;
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return null;
-    // A 2-finger pinch took over: freeze the draw at its last good
-    // position so finger-1's moves don't size the element to the
-    // pinch-warped pointer (pan + editor-drag bail the same way).
-    if (isPinchingRef?.current) return null;
     const isBoxIntent = pendingDraw.type !== 'arrow';
     // Snap threshold scales inversely with zoom so the "feel" is
     // consistent: a 6-screen-pixel halo at any zoom level, big enough
@@ -290,6 +296,7 @@ export function useCanvasDrawGesture({
     }
     return { ...latest, currentX: endX, currentY: endY };
   });
+  const pinchingNow = useEffectEvent(() => isPinchingRef?.current === true);
   const commitDrawDrag = useEffectEvent((snapshot: DrawDrag) => {
     if (!pendingDraw) return;
     onCommitDraw(
@@ -314,24 +321,37 @@ export function useCanvasDrawGesture({
     // onUp call onCommitDraw cleanly OUTSIDE any setState updater.
     // setDrawDrag is now only used to trigger preview re-renders.
     let latest: DrawDrag | null = drawDragAtPress();
+    // A pinch took over at some point: the release draws nothing.
+    let pinched = false;
     const onMove = (e: PointerEvent) => {
+      if (pinchingNow()) pinched = true;
+      if (pinched || e.pointerId !== pressRef.current) return;
       if (!latest) return;
       const next = nextDrawDrag(e, latest);
       if (!next) return;
       latest = next;
       setDrawDrag(next);
     };
-    const onUp = () => {
-      const snapshot = latest;
+    const onUp = (e: PointerEvent) => {
+      if (pinchingNow()) pinched = true;
+      if (e.pointerId !== pressRef.current) return;
+      const snapshot = pinched ? null : latest;
       latest = null;
       setDrawDrag(null);
       if (snapshot) commitDrawDrag(snapshot);
     };
+    const onCancel = (e: PointerEvent) => {
+      if (e.pointerId !== pressRef.current) return;
+      latest = null;
+      setDrawDrag(null);
+    };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
     };
   }, [dragging, pendingDraw]);
 
@@ -347,9 +367,6 @@ export function useCanvasDrawGesture({
   const penSample = useEffectEvent((e: PointerEvent): { x: number; y: number } | null => {
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return null;
-    // Stop sampling once a 2-finger pinch takes over, so the committed
-    // polyline doesn't pick up the pinch-warped finger-1 path.
-    if (isPinchingRef?.current) return null;
     return pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom);
   });
   const commitPenStroke = useEffectEvent((stroke: { x: number; y: number }[]) => {
@@ -365,7 +382,12 @@ export function useCanvasDrawGesture({
     if (!penning) return;
     let buffer = penAtPress();
     let rafId: number | null = null;
+    // Sampling stops once a pinch takes over: the ink drawn before it is kept, the pinch-warped path is not.
+    // A cancelled pointer discards the stroke.
+    let pinched = false;
     const onMove = (e: PointerEvent) => {
+      if (pinchingNow()) pinched = true;
+      if (pinched || e.pointerId !== pressRef.current) return;
       const point = penSample(e);
       if (!point) return;
       buffer = [...buffer, point];
@@ -375,20 +397,26 @@ export function useCanvasDrawGesture({
         setPenPoints(buffer);
       });
     };
-    const onUp = () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      const snapshot = buffer;
+    const finish = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = null;
       setPenPoints(null);
-      commitPenStroke(snapshot);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== pressRef.current) return;
+      finish();
+      commitPenStroke(buffer);
+    };
+    const onCancel = (e: PointerEvent) => {
+      if (e.pointerId === pressRef.current) finish();
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [penning, pendingDraw]);

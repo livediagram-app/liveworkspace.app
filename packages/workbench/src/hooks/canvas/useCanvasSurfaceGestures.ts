@@ -10,6 +10,7 @@ import { useLongPress } from '../ui/useLongPress';
 import { useRightClickRelease } from './useRightClickRelease';
 import { debugLog } from '../../lib/debug-log';
 import { isPanThrough, panThroughTap } from './pan-through';
+import { isSecondFinger } from '../../lib/second-finger';
 
 // The pan a press starts, as the editor's pan / marquee hook keeps it.
 export type SurfacePanStart = {
@@ -208,6 +209,11 @@ export function useCanvasSurfaceGestures(
       e.preventDefault();
       e.stopPropagation();
       if (e.button === 0) spotlight?.grow();
+      return;
+    }
+    // A second finger is a pinch, never a press of the tool in hand (an erase, a node, a new draw).
+    if (isSecondFinger(e) && (pendingDraw || canvasTool === 'eraser')) {
+      e.stopPropagation();
       return;
     }
     // Eraser tool (docs/specs/008-canvas/canvas-and-palette.md): a primary-button press deletes whatever

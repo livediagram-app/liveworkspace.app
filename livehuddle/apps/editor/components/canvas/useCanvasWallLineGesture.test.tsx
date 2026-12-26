@@ -135,3 +135,21 @@ describe('useCanvasWallLineGesture', () => {
     expect(result.current.wallLineVertices[0]?.x).toBeCloseTo(120, 1);
   });
 });
+
+describe('the Wall tool on a touch screen', () => {
+  it('ends no wall on a second finger or a touch taken back', () => {
+    const { result, onCommitWallLine } = setup();
+    press(result, 200, 295);
+    const touch = (type: string, isPrimary: boolean) =>
+      act(() => {
+        window.dispatchEvent(
+          new PointerEvent(type, { pointerType: 'touch', isPrimary, clientX: 200, clientY: 120 }),
+        );
+      });
+    touch('pointerup', false);
+    touch('pointercancel', true);
+    touch('pointerup', true);
+    expect(onCommitWallLine).not.toHaveBeenCalled();
+    expect(result.current.wallLineVertices).toHaveLength(1);
+  });
+});

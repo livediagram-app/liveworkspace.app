@@ -863,6 +863,7 @@
     "./hooks/editor/useTabRevisions": "./src/hooks/editor/useTabRevisions.ts",
     "./hooks/editor/useTabScope": "./src/hooks/editor/useTabScope.ts",
     "./lib/canvas-gesture": "./src/lib/canvas-gesture.ts",
+    "./lib/second-finger": "./src/lib/second-finger.ts",
     "./lib/tour-active": "./src/lib/tour-active.ts",
     "./lib/tour-tracks": "./src/lib/tour-tracks.ts",
     "./lib/api/preferences": "./src/lib/api/preferences.ts",

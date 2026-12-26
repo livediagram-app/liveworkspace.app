@@ -15,6 +15,7 @@ import {
 } from '@/lib/whiteboard-shape-slots';
 import type { WhiteboardShapeKey } from '@/lib/whiteboard-shape-catalogue';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 // Screen px of travel before a press becomes a drag (the spec's 6 px; wider than the chrome's
 // PRESS_DRAG_SLOP_PX so a press on a small dock button never turns into a drag by accident).
@@ -73,6 +74,7 @@ export function useShapeSlotDrag({
       setDrag(null);
     };
     const move = (ev: PointerEvent) => {
+      if (isSecondFinger(ev)) return;
       if (!layout) {
         if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < SHAPE_SLOT_DRAG_PX) return;
         layout = measureBar();
@@ -90,6 +92,7 @@ export function useShapeSlotDrag({
       setDrag({ source, x: ev.clientX, y: ev.clientY, target, layout });
     };
     const up = (ev: PointerEvent) => {
+      if (isSecondFinger(ev)) return;
       const measured = layout;
       cleanup();
       if (!measured) return;
@@ -102,7 +105,9 @@ export function useShapeSlotDrag({
       debugLog('[whiteboard-dock] shape dropped', source, target);
       onDrop(source, target);
     };
-    const cancel = () => cleanup();
+    const cancel = (ev: PointerEvent) => {
+      if (!isSecondFinger(ev)) cleanup();
+    };
     const escape = (ev: KeyboardEvent) => {
       if (ev.key !== 'Escape' || !dragging.current) return;
       ev.stopPropagation();
