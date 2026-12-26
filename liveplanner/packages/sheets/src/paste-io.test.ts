@@ -213,6 +213,13 @@ describe('copy and paste', () => {
     expect(b.v('B6')).toBe(10);
     expect(pasteCut(b.wb, 'nope', { r: 0, c: 0 }, clip2)).toBeNull();
   });
+  it('puts a cut cell over a formula that read it, which goes as any cell pasted over does', () => {
+    const b = book({ A1: '5', B1: '=A1*2', C1: '=A1' });
+    const id = b.sheets[0]!.id;
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 0, r2: 0, c2: 0 }, true)!;
+    for (const e of pasteCut(b.wb, id, { r: 0, c: 1 }, clip)!.edits) apply(b, id, e.write);
+    expect([b.v('A1'), b.v('B1'), b.v('C1')]).toEqual([null, 5, 5]);
+  });
   it('pastes overlapping cut moves without losing cells', () => {
     const b = book({ A1: '1', A2: '2' });
     const id = b.sheets[0]!.id;

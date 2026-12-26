@@ -5,6 +5,7 @@ import { clipFromRange } from './clipboard';
 import { pasteCut, type PasteResult } from './commands-paste';
 import type { Rand } from './ids';
 import type { GridRange } from './address';
+import { cellKey } from './sheet';
 import type { CellChange } from './store';
 import type { Workbook } from './engine/workbook';
 
@@ -53,7 +54,8 @@ export function shiftCells(
     : down
       ? { r: range.r1 + size, c: range.c1 }
       : { r: range.r1, c: range.c1 + size };
-  const moved = pasteCut(wb, sheetId, to, clip, rand);
+  const gone = new Set(cleared.map((x) => cellKey(x.r, x.c)));
+  const moved = pasteCut(wb, sheetId, to, clip, rand, gone);
   if (!moved) return null;
   // The clearing goes first in this sheet's write, so a moved cell landing in the range wins. (Closing a gap never
   // grows the grid, so that write is always a plain cells write.)
