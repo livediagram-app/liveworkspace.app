@@ -208,6 +208,17 @@ describe('FootnoteNotes', () => {
     expect(on.resize).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves a word being composed whole past the limit, and cuts it as it ends', () => {
+    const { notes } = notesOf();
+    notes.render([page(0, [{ n: 1, text: 'One' }])]);
+    const text = textOf(notes, 1);
+    text.textContent = 'x'.repeat(MAX_ARTICLE_FOOTNOTE_TEXT + 5);
+    text.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+    expect(text.textContent).toHaveLength(MAX_ARTICLE_FOOTNOTE_TEXT + 5);
+    text.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    expect(text.textContent).toHaveLength(MAX_ARTICLE_FOOTNOTE_TEXT);
+  });
+
   it('keeps a press on the notes from the canvas', () => {
     const { notes, on, parent } = notesOf();
     notes.render([page(0, [{ n: 1, text: 'One' }])]);
