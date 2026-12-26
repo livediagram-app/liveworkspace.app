@@ -7,7 +7,7 @@
 // Requests and Audit Log are its admins' (Join Requests also for a team's admins, with the requests for their teams).
 // It loads in a chunk of its own, the first time an organisation is opened.
 
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { coursesTabShown, coursesToDo, useSpaceCourses } from '../explorer/courses/useSpaceCourses';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import {
@@ -131,11 +131,18 @@ function useOrganisationBilling(organisationId: string, admin: boolean) {
     null,
   );
   const [epoch, setEpoch] = useState(0);
+  // How many changes to its teams have answered: a read asked before one may not hold it, so it is asked again.
+  const changes = useRef(0);
   useEffect(() => {
     if (!reader) return;
     let live = true;
+    const before = changes.current;
     reader.organisation(organisationId).then(
-      (read) => live && setAnswer({ id: organisationId, billing: read }),
+      (read) => {
+        if (!live) return;
+        if (changes.current !== before) setEpoch((n) => n + 1);
+        else setAnswer({ id: organisationId, billing: read });
+      },
       // Billing already up stays when reading it again fails, as the page does.
       () =>
         live &&
@@ -152,12 +159,29 @@ function useOrganisationBilling(organisationId: string, admin: boolean) {
     setAnswer(null);
     reload();
   }, [reload]);
+  // One change at a time, in the order pressed: each answer is the whole of its billing, so the last to come holds
+  // them all, however long each took.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const cover = (change: Parameters<NonNullable<typeof reader>['organisationCoverage']>[1]) => {
+    if (!reader) return Promise.resolve();
+    const run = async () => {
+      const next = await reader.organisationCoverage(organisationId, change);
+      changes.current += 1;
+      // Another organisation's page may be up by now.
+      setAnswer((was) =>
+        was && was.id !== organisationId ? was : { id: organisationId, billing: next },
+      );
+    };
+    const turn = queue.current.then(run, run);
+    queue.current = turn.catch(() => {});
+    return turn;
+  };
   const current = answer?.id === organisationId ? answer : null;
   return {
     billing: current?.billing ?? null,
     failed: current !== null && current.billing === null,
     retry,
-    setBilling: (b: OrganisationBilling) => setAnswer({ id: organisationId, billing: b }),
+    cover,
     reload,
     reader,
   };
@@ -524,7 +548,7 @@ function OrganisationView({
             onCoverage={async (change) => {
               if (!org.reader) return;
               try {
-                org.setBilling(await org.reader.organisationCoverage(organisation.id, change));
+                await org.cover(change);
                 // Every Free and Pro mark on the page reads the person's subscription: read it again, so a team just
                 // moved shows its new tier without a reload (owner, 2026-12-12).
                 void refreshSubscription();
