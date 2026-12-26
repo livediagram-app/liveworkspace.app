@@ -24,6 +24,7 @@ import { useSheetPan } from './useSheetPan';
 import { openHyperlink } from '@/lib/open-hyperlink';
 import { useSheetTouch } from './useSheetTouch';
 import { sheetPointerHits } from './sheet-pointer-hits';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 const DRAG_START_PX = 4;
 const AUTOSCROLL_EDGE_PX = 24;
@@ -197,6 +198,8 @@ export function useSheetPointer(
 
   // A drag's end: what it made, applied once.
   const finish = (e: PointerEvent) => {
+    // A second finger's lift does not end the first one's drag.
+    if (isSecondFinger(e)) return;
     const d = drag.current;
     drag.current = null;
     if (timer.current) clearInterval(timer.current);
@@ -265,6 +268,7 @@ export function useSheetPointer(
     cc.focusGrid();
   };
   const follow = (e: PointerEvent) => {
+    if (isSecondFinger(e)) return;
     pointer.current = local(e.clientX, e.clientY);
     step();
   };

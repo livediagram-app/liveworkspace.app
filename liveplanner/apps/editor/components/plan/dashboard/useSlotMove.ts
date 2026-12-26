@@ -46,14 +46,17 @@ export function useSlotMove({
   onMove: (slotId: string, zone: DashboardZone) => void;
 }): {
   moving: SlotMoving | null;
-  beginMove: (slotId: string, start: { clientX: number; clientY: number }) => void;
+  beginMove: (
+    slotId: string,
+    start: { clientX: number; clientY: number; pointerId: number },
+  ) => void;
 } {
   const [moving, setMoving] = useState<SlotMoving | null>(null);
   // The move in hand's way out (its listeners removed), for a new move, or the page unmounting mid-move.
   const stopRef = useRef<(() => void) | null>(null);
   useEffect(() => () => stopRef.current?.(), []);
   const beginMove = useCallback(
-    (slotId: string, start: { clientX: number; clientY: number }) => {
+    (slotId: string, start: { clientX: number; clientY: number; pointerId: number }) => {
       const root = pageRef.current;
       if (!root) return;
       stopRef.current?.();
@@ -67,7 +70,10 @@ export function useSlotMove({
       };
       setMoving(at(start.clientX, start.clientY));
       let last = { x: start.clientX, y: start.clientY };
+      // Only the pointer that began it: a second finger's moves and lift are not the move's.
+      const mine = (e: PointerEvent) => e.pointerId === start.pointerId;
       const onPointerMove = (e: PointerEvent) => {
+        if (!mine(e)) return;
         last = { x: e.clientX, y: e.clientY };
         setMoving(at(e.clientX, e.clientY));
       };
@@ -86,7 +92,7 @@ export function useSlotMove({
         cancelAnimationFrame(frame);
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', cancel);
+        window.removeEventListener('pointercancel', onCancel);
         window.removeEventListener('keydown', onKey, true);
         if (stopRef.current === stop) stopRef.current = null;
       };
@@ -94,7 +100,11 @@ export function useSlotMove({
         stop();
         setMoving(null);
       };
+      const onCancel = (e: PointerEvent) => {
+        if (mine(e)) cancel();
+      };
       const onUp = (e: PointerEvent) => {
+        if (!mine(e)) return;
         cancel();
         const { zone } = at(e.clientX, e.clientY);
         if (zone) onMove(slotId, zone);
@@ -107,7 +117,7 @@ export function useSlotMove({
       };
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('pointercancel', onCancel);
       window.addEventListener('keydown', onKey, true);
       stopRef.current = stop;
     },

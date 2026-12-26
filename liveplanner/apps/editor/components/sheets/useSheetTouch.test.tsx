@@ -64,6 +64,22 @@ describe('a held finger', () => {
     expect(sel(h).ranges).toEqual([{ r1: 1, c1: 1, r2: 3, c2: 2 }]);
   });
 
+  it('selects by itself: a second finger neither moves nor ends the selection', async () => {
+    const h = await mountGrid();
+    vi.useFakeTimers();
+    finger(h, cellPoint(1, 1));
+    hold();
+    move(cellPoint(3, 2));
+    move(cellPoint(3, 2));
+    const second = { pointerId: 2, pointerType: 'touch', isPrimary: false };
+    fireEvent.pointerMove(window, { ...second, ...cellPoint(4, 4) });
+    fireEvent.pointerUp(window, { ...second, ...cellPoint(4, 4) });
+    expect(sel(h).ranges).toEqual([{ r1: 1, c1: 1, r2: 3, c2: 2 }]);
+    move(cellPoint(2, 2));
+    lift(cellPoint(2, 2));
+    expect(sel(h).ranges).toEqual([{ r1: 1, c1: 1, r2: 2, c2: 2 }]);
+  });
+
   it('let go unmoved opens the menu, keeping a selection it is inside', async () => {
     const h = await mountGrid();
     act(() =>

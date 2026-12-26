@@ -67,7 +67,8 @@ export function GanttDrawRow({
       b = day;
       setDraw({ a, b });
     };
-    stop.current = followWindowDrag(onMove, (commit) => {
+    stop.current?.();
+    stop.current = followWindowDrag(e, onMove, (commit) => {
       stop.current = null;
       setDraw(null);
       // The draw's click must never open a card: a drag across days can be let go over another row, and a tap's

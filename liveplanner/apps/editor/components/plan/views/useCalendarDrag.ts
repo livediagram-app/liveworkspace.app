@@ -128,7 +128,7 @@ export function useCalendarDrag({
         last = { itemId, fromDay, overDay, width: entry.offsetWidth };
         setDrag(last);
       };
-      stop.current = followWindowDrag(onPointerMove, (commit) => {
+      stop.current = followWindowDrag(e, onPointerMove, (commit) => {
         stop.current = null;
         setDrag(null);
         if (!moved) return;
