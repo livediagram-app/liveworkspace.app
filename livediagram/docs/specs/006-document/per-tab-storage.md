@@ -204,7 +204,8 @@ above sends the newest content on a fresh connection.
 
 ### An unauthenticated save names the sign-in
 
-A **401**, or a signed-in client with no session token to send
+A **401**, a `400 auth_required` to a signed-in client's token,
+or a signed-in client with no session token to send
 (`SessionTokenUnavailableError`, see [Auth + guest access](../014-identity/auth-and-guest-access.md)), is neither a
 connection problem nor a refusal: the server couldn't tie the save to the
 signed-in account. Production showed it as `Http401.SaveTab` bursts, each

@@ -12,7 +12,7 @@ import {
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
-import { onSessionMayBeBack } from '../../lib/api/token-answer-note';
+import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
 import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
@@ -634,9 +634,11 @@ export function useAutosaveCore<
           if (status === 'forbidden') writesForbiddenRef.current = true;
           setSaveStatus(status);
           // A failure the retry may fix keeps the banner up and the leave prompt armed (lib/save-health.ts).
-          noteSaveFailing(status === 'error');
+          // A guest has no sign-in to go back to: their refused save is a failing one like any other.
+          const signedIn = lastTokenAnswer() !== null;
+          noteSaveFailing(status === 'error' || (status === 'unauthenticated' && !signedIn));
           noteTabTooLarge(status === 'tooLarge');
-          noteSignInLapsed(status === 'unauthenticated');
+          noteSignInLapsed(status === 'unauthenticated' && signedIn);
           // A lapsed sign-in too: the session can come back with nothing edited since.
           if (
             (status === 'error' || status === 'unauthenticated') &&
