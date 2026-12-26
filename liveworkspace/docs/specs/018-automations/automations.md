@@ -487,7 +487,8 @@ livedocuments and livedesign share one set, built once over the item engine's ro
   the ones before it: `add {rule}`, `set {rule, name?, trigger?, conditions?, steps?, chain?, timeZone?}` (each
   part given replaces the saved one), `on`, `off`, `duplicate` and `delete {rule}`, `test {rule, tab?}` (Test Rule:
   a saved rule or a whole body, nothing changed or logged) and `run {rule, tab?}` (Run Rule). A rule is named by
-  its id or exact name; a tab and a person in a body, and `tab`, by id or name. An added rule names no time zone:
+  its id or exact name; a tab and a person in a body, and `tab`, by id or name (a name two share is
+  taken for neither). An added rule names no time zone:
   UTC. A body read back from `list_rules` writes back (its id, on and stamps are ignored). Every rule a token saves
   is stamped as an agent's.
 - **`rule`** in the CLI: `ls`, `get`, `add` and `set` (a JSON file, or stdin), `on`, `off`, `rm`, `duplicate`,

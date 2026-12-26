@@ -129,6 +129,15 @@ describe('listThreads', () => {
     expect((await listThreads(a, ID, 'all', 't1')).map((t) => t.tabId)).toEqual(['t1']);
   });
 
+  it('refuses a name two tabs share, and takes either by id', async () => {
+    const twins = [...TABS, { id: 't3', name: 'Detail ' }];
+    const a = () => api({ [BASE]: { sketch: { tabs: twins } } });
+    await expect(listThreads(a(), ID, 'all', 'detail')).rejects.toThrow(
+      '"detail" names 2 tabs: t2; t3. Give its id.',
+    );
+    expect((await listThreads(a(), ID, 'all', 't2')).map((t) => t.tabId)).toEqual(['t2']);
+  });
+
   it('refuses a tab the file lacks, naming its tabs, and reads an empty answer as no threads', async () => {
     await expect(listThreads(api(), ID, 'all', 'Nope')).rejects.toThrow(
       'No tab "Nope". The tabs: t1 "Main"; t2 "Detail".',
