@@ -12,6 +12,7 @@ import {
   settleStoredArticlesData,
   type DeckSlidePatch,
   type Element,
+  type StoredPresentation,
 } from '@livedocuments/document';
 import { MAX_DECK_LEN } from '../limits';
 import { redactTabDataForCommunity } from '@liveworkspace/community/app';
@@ -289,15 +290,17 @@ async function readStoredPresentation(env: DocumentEnv, documentId: string) {
 async function writeMergedPresentation(
   env: DocumentEnv,
   documentId: string,
-  merged: string,
+  merged: string | null,
 ): Promise<DeckWrite> {
-  if (merged.length > MAX_DECK_LEN) {
+  if (merged !== null && merged.length > MAX_DECK_LEN) {
     console.warn('[deck] merged deck refused past the cap', { length: merged.length });
     return 'too_large';
   }
   await setDocumentPresentation(env, documentId, merged);
   return 'written';
 }
+
+const NO_SLIDES: StoredPresentation = { decks: [{ slides: [] }] };
 
 // A deck save that says what it was built on (docs/specs/012-collaboration/speaker-note-cards.md "Two people writing at
 // once"): each slide's note cards merged by card id with the stored deck, then written. The read and the write are
@@ -306,17 +309,18 @@ async function writeMergedPresentation(
 export async function mergeDocumentPresentation(
   env: DocumentEnv,
   documentId: string,
-  presentation: string,
+  presentation: string | null,
   base: string | null,
 ): Promise<DeckWrite> {
   const theirs = await readStoredPresentation(env, documentId);
-  const mine = parseStoredPresentation(presentation);
+  // No deck: the editor's last slide went. Merged as an empty one, so slides someone else added since stay.
+  const mine = presentation === null ? NO_SLIDES : parseStoredPresentation(presentation);
   const before = base === null ? null : parseStoredPresentation(base);
-  const merged =
-    mine && theirs && (base === null || before)
-      ? JSON.stringify(mergePresentationNoteCards(mine, before, theirs))
-      : presentation;
-  return writeMergedPresentation(env, documentId, merged);
+  if (!mine || !theirs || (base !== null && !before))
+    return writeMergedPresentation(env, documentId, presentation);
+  const merged = mergePresentationNoteCards(mine, before, theirs);
+  const empty = presentation === null && merged.decks.every((deck) => deck.slides.length === 0);
+  return writeMergedPresentation(env, documentId, empty ? null : JSON.stringify(merged));
 }
 
 // The unload save of a large deck (speaker-note-cards.md "Saving"): only the slides the editor changed, each merged

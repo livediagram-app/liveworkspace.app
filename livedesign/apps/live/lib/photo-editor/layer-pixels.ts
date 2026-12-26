@@ -4,6 +4,8 @@
 import {
   addLayer,
   descendantIds,
+  maskOver,
+  PHOTO_MAX_LAYERS,
   siblingsOf,
   TiledRaster,
   type Photo,
@@ -13,7 +15,22 @@ import {
   type Rect,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from './session';
+import { shakeLock } from './lock-shake';
 import { textBox } from './text-raster';
+
+/** Why a photo takes no `more` layers, if it does not (photo-pages.md "Limits"): past the cap a stored photo
+ *  is read without its bottom ones. */
+export const layersFull = (photo: Photo, more = 1): string | null =>
+  photo.layers.length + more > PHOTO_MAX_LAYERS
+    ? `A photo holds up to ${PHOTO_MAX_LAYERS} layers.`
+    : null;
+
+/** Why an operation may not change a layer's pixels, if it may not: they are locked. */
+export function pixelsLocked(layer: PhotoLayer): string | null {
+  if (!layer.locks?.pixels && !layer.locks?.all) return null;
+  shakeLock(layer.id);
+  return `${layer.name} is locked.`;
+}
 
 export const idsOf = (p: Photo) => p.layers.map((l) => l.id);
 export const offsetOf = (l: PhotoLayer) =>
@@ -106,4 +123,38 @@ export function plainKeepSettings(l: PhotoLayer): Omit<PhotoLayer, 'layerKind'> 
   const { text: _t, fill: _f, ...rest } = l as PhotoLayer & { text?: unknown; fill?: unknown };
   void [_t, _f];
   return rest;
+}
+
+/** Mixes `next` into a pixel layer by `share` (0 to 255 a pixel), where `at` says it lies (layer px). It mixes into
+ *  the pixels the layer has now, so a slow result never puts back what changed beside it while it ran. False when
+ *  the layer has gone. */
+export function mixPixels(
+  s: PhotoSession,
+  layerId: string,
+  at: { x: number; y: number },
+  next: Raster,
+  share: Uint8Array,
+): boolean {
+  const layer = s.layer(layerId);
+  if (layer?.layerKind !== 'pixel') return false;
+  const raster = s.raster(layerId);
+  const now = raster.read({ x: at.x, y: at.y, width: next.width, height: next.height });
+  for (let i = 0; i < share.length; i++) {
+    const k = share[i]! / 255;
+    if (k <= 0) continue;
+    for (let c = 0; c < 4; c++) {
+      const v = now.data[i * 4 + c]!;
+      now.data[i * 4 + c] = v + (next.data[i * 4 + c]! - v) * k;
+    }
+  }
+  raster.write(now, at.x, at.y);
+  s.changed();
+  return true;
+}
+
+/** How much of each pixel of `rect` (photo px) is selected, 0 to 255: all of it with no selection. */
+export function selectedShare(s: PhotoSession, rect: Rect): Uint8Array {
+  return s.selection
+    ? maskOver(s.selection, rect).data
+    : new Uint8Array(rect.width * rect.height).fill(255);
 }

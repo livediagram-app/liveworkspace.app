@@ -5,7 +5,7 @@ Derived from [Office files](../office-files.md). The spec decides; this file onl
 ## Domain and naming
 
 `@liveworkspace/office-files` (`packages/office-files`), `exports` `./*` to `./src/*.ts`, no barrel, `sideEffects:
-false`. Dependencies: `@liveworkspace/model-core` (`basics`, `css-colour`; `fonts` in a test) and
+false`. Dependencies: `@liveworkspace/model-core` (`basics`, `css-colour`, `svg-bidi`; `fonts` in a test) and
 `@liveworkspace/workbench` (`lib/zip-writer`). Used by `@livedocuments/editor` and `@liveknowledge/editor`, under
 their `lib/office-import/`, `lib/office-export/` and, in liveknowledge, `lib/knowledge-import/`.
 
@@ -20,6 +20,7 @@ their `lib/office-import/`, `lib/office-export/` and, in liveknowledge, `lib/kno
 | `ooxml.ts`                          | `writeOoxmlPackage`, `relsXml`, `corePropsXml(title, when, app)`, `appPropsXml(app)` |
 | `ooxml-colour.ts`                   | `ooxmlColour`, `NO_PAINT`, `fontFaceName`                                            |
 | `ooxml-fonts.ts`                    | `officeFace`, `fontTableXml`, `pitchFamilyOf`                                        |
+| `text-direction.ts`                 | `readsRightToLeft` (a paragraph), `runReadsRightToLeft`                              |
 | `progress.ts`                       | `ExportProgress`, `ExportCancelled`, `throwIfCancelled`, `yieldToBrowser`            |
 | `test-fixtures.ts`                  | `makeZip`, `makeDocx`, `makePptx` and the sample packages, for tests only            |
 

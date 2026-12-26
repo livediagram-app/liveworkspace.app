@@ -46,6 +46,8 @@ export function modelPartLine(p: ModelPartSummary): string {
     p.shape,
     ...(p.name ? [jsonString(p.name)] : []),
     ...(p.text ? [`text ${jsonString(p.text)}`] : []),
+    ...(p.font ? [`font ${p.font}`] : []),
+    ...(p.mesh ? [`mesh ${p.mesh}`] : []),
     `${p.size.map(mm).join('x')} mm`,
     `at ${triple(p.at)}`,
     ...(p.turn && p.turn.some((t) => t) ? [`turn ${triple(p.turn)}`] : []),

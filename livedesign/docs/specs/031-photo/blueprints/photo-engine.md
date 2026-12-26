@@ -343,21 +343,21 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
 
 ## Errors and edge cases
 
-| Case                                             | Handling                                                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| A tile blob 404s (not uploaded yet)              | Retried after 1, 2, 4, 8 s; meanwhile the tile draws transparent with no error shown         |
-| A tile blob fails for good                       | The tile draws the checkerboard; `[photo] tile-missing` logged once per blob                 |
-| WebGL context lost                               | CPU view until `webglcontextrestored`; textures re-uploaded                                  |
-| Photo larger than the pixel cap (opened, PSD)    | Scaled down to fit (pictures) or refused (PSD) with the spec's toasts                        |
-| Painting on a hidden or locked layer             | Refused with the spec's toasts                                                               |
-| A remote change to the layer being painted       | Queued, applied after the commit                                                             |
-| The photo's page deleted while a session is open | The session ends, its pending commit dropped                                                 |
-| Upload fails four times                          | Save indicator "Couldn't save the photo" with Retry; other edits wait                        |
-| Tab cap reached                                  | Toast "This photo has reached its storage limit." The commit stays local until removed       |
-| Memory budget exceeded by pins                   | Oldest history steps beyond 50 fall off first; a toast if the photo alone exceeds the budget |
-| A filter on an empty selection                   | No edit, toast "Nothing is selected."                                                        |
-| Undo during `stroking` / `transforming`          | Ignored until the state ends (the stroke commits first)                                      |
-| Text layer with a font not loaded                | Drawn when the font loads; until then in the app's sans                                      |
+| Case                                                   | Handling                                                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| A tile blob 404s (not uploaded yet) or its fetch fails | Retried after 1, 2, 4, 8 s; meanwhile the tile draws transparent with no error shown         |
+| A tile blob fails for good                             | The tile draws the checkerboard; `[photo] tile-missing` logged once per blob                 |
+| WebGL context lost                                     | CPU view until `webglcontextrestored`; textures re-uploaded                                  |
+| Photo larger than the pixel cap (opened, PSD)          | Scaled down to fit (pictures) or refused (PSD) with the spec's toasts                        |
+| Painting on a hidden or locked layer                   | Refused with the spec's toasts                                                               |
+| A remote change to the layer being painted             | Queued, applied after the commit                                                             |
+| The photo's page deleted while a session is open       | The session ends, its pending commit dropped                                                 |
+| Upload fails four times                                | Save indicator "Couldn't save the photo" with Retry; other edits wait                        |
+| Tab cap reached                                        | Toast "This photo has reached its storage limit." The commit stays local until removed       |
+| Memory budget exceeded by pins                         | Oldest history steps beyond 50 fall off first; a toast if the photo alone exceeds the budget |
+| A filter on an empty selection                         | No edit, toast "Nothing is selected."                                                        |
+| Undo during `stroking` / `transforming`                | Ignored until the state ends (the stroke commits first)                                      |
+| Text layer with a font not loaded                      | Drawn when the font loads; until then in the app's sans                                      |
 
 ## Security and trust
 

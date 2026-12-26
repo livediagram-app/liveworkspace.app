@@ -173,7 +173,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   `-`, `*` or `+` bullet; `1.` or `1)` numbered; `[]`, `[ ]` or `[x]` to-do; `>` quote. Typed as
   a block's whole text: three backticks a code block; `---`, `***` or `___` a divider, as the third
   character lands. Inline: `**bold**`, `*italic*` or `_italic_`, `~~struck~~`, `` `code` `` as the
-  closing mark is typed. Backspace right after a conversion puts the characters back.
+  closing mark is typed, a word corrected in the same input kept as corrected; inside inline code a mark is a
+  character. Backspace right after a conversion puts the characters back.
 - **Keyboard**: ⌘B, ⌘I, ⌘U, ⌘⇧X (strikethrough), ⌘E (inline code), ⌘K (link), ⌘⌥0 (body),
   ⌘⌥1 to ⌘⌥3 (headings), ⌘⌥F (footnote), ⌘⇧7 (numbered), ⌘⇧8 (bullets), ⌘⇧9 (to-do), ⌘⇧L / E / R / J (align left,
   centre, right, justify), ⌘\ (clear formatting), ⌘Enter (tick or untick the to-do at the
@@ -697,7 +698,8 @@ ink").
   searches and reads aloud in reading order, its headings, paragraphs, quotes, lists and tables tagged,
   [Vector PDF](../../../../liveworkspace/docs/specs/013-export/vector-pdf.md)), with its zones'
   elements, its tables (split across pages, header rows repeated), its contents with their page
-  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome.
+  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome. A word in a
+  right-to-left paragraph stands where it does on screen, its full stop or bracket on the same side.
   A PDF's pages carry link areas over the writing: each contents entry links to its heading's page,
   each link in the text to its address. **Word** writes the article as an editable `.docx`, its
   headings as Word styles, its tables as Word tables, its contents as a Word table of contents,

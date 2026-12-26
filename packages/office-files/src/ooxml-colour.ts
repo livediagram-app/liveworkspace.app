@@ -41,12 +41,17 @@ export function ooxmlColour(css: string | undefined): OoxmlColour | typeof NO_PA
   return { hex: hex2(c.r) + hex2(c.g) + hex2(c.b), alpha: c.a / 255 };
 }
 
-/** A DrawingML `<a:solidFill>` of the colour, its alpha folded with `opacity`. */
-export function solidFillXml(colour: OoxmlColour, opacity = 1): string {
-  const alpha = Math.round(colour.alpha * opacity * 100_000);
-  const inner = alpha < 100_000 ? `<a:alpha val="${Math.max(0, alpha)}"/>` : '';
-  return `<a:solidFill><a:srgbClr val="${colour.hex}">${inner}</a:srgbClr></a:solidFill>`;
+/** A DrawingML `<a:srgbClr>` of the colour, its alpha said when it is not opaque. */
+export function colourXml(colour: OoxmlColour): string {
+  const alpha = Math.round(colour.alpha * 100_000);
+  return alpha < 100_000
+    ? `<a:srgbClr val="${colour.hex}"><a:alpha val="${Math.max(0, alpha)}"/></a:srgbClr>`
+    : `<a:srgbClr val="${colour.hex}"/>`;
 }
+
+/** A DrawingML `<a:solidFill>` of the colour. */
+export const solidFillXml = (colour: OoxmlColour): string =>
+  `<a:solidFill>${colourXml(colour)}</a:solidFill>`;
 
 /** The face a CSS font stack starts with, unquoted: what an app looks the font up by. */
 export function fontFaceName(stack: string | undefined): string | undefined {

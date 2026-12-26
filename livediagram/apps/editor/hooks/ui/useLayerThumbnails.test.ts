@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type Layer } from '@livediagram/document';
+import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { useLayerThumbnails } from './useLayerThumbnails';
 
 vi.mock('@liveworkspace/workbench/hooks/ui/useIconCatalogs', () => ({
@@ -40,5 +42,17 @@ describe('useLayerThumbnails', () => {
     expect(result.current.thumbMarkup.size).toBe(1);
     rerender({ elements: [] });
     expect(result.current.thumbMarkup.size).toBe(0);
+  });
+
+  it('draws a tagged card in its colour', () => {
+    const card = { ...createShape('card', 0, 0), id: 'k', tags: ['Urgent'] } as Element;
+    const { result } = renderHook(() => useLayerThumbnails([card], layers), {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(TagColoursProvider, {
+          tab: { tagColours: [{ tag: 'urgent', color: '#e11d48' }] },
+          children,
+        }),
+    });
+    expect(result.current.thumbMarkup.get('layer:default')).toContain('#e11d48');
   });
 });

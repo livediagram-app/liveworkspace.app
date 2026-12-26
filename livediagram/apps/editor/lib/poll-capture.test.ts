@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LivePoll } from '@livediagram/api-schema';
+import { elementValidationIssue } from '@livediagram/document';
 import { pollResultElement } from './poll-capture';
 
 const poll = (over: Partial<LivePoll> = {}): LivePoll => ({
@@ -64,6 +65,15 @@ describe('pollResultElement', () => {
     // Already open: the room has just read these out loud.
     expect(el.ideasRevealed).toBe(true);
     expect(el.ideaCards).toEqual(['tense', 'relieved']);
+  });
+
+  // The room takes up to 1,000 answers and a box 300 cards: past the cap the tab's save was refused whole.
+  it('keeps what a box holds of a bigger free-text poll, and says so', () => {
+    const many = answers(Array.from({ length: 301 }, (_, i) => `answer ${i}`));
+    const el = pollResultElement(poll({ style: 'text', question: 'Ideas?' }), many, 0, 0);
+    expect(elementValidationIssue(el)).toBeNull();
+    expect(el.ideaCards).toHaveLength(300);
+    expect(el.label).toBe('Ideas? (first 300 of 301 answers)');
   });
 
   it('lands where it was placed', () => {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { exportScale, MAX_EXPORT_CANVAS_AREA, MAX_EXPORT_CANVAS_SIDE } from './export-canvas';
+import {
+  exportRasterArea,
+  exportScale,
+  MAX_EXPORT_CANVAS_AREA,
+  MAX_EXPORT_CANVAS_SIDE,
+} from './export-canvas';
 
 describe('exportScale', () => {
   it('keeps the wanted scale for a drawing that fits', () => {
@@ -38,5 +43,27 @@ describe('exportScale', () => {
   it('answers the side cap alone for an empty drawing', () => {
     expect(exportScale(2, 0, 0)).toBe(2);
     expect(exportScale(2, 0, 40000)).toBe(MAX_EXPORT_CANVAS_SIDE / 40000);
+  });
+});
+
+describe('exportRasterArea', () => {
+  const box = { x: 10, y: 20, width: 100, height: 50 };
+
+  it('is the box and its pad when nothing is drawn past it', () => {
+    expect(exportRasterArea(box, { x: 10, y: 20, w: 100, h: 50 }, 8)).toEqual({
+      x: 2,
+      y: 12,
+      w: 116,
+      h: 66,
+    });
+  });
+
+  it('grows only on the sides something is drawn past', () => {
+    expect(exportRasterArea(box, { x: -30, y: 20, w: 140, h: 90 }, 8)).toEqual({
+      x: -38,
+      y: 12,
+      w: 156,
+      h: 106,
+    });
   });
 });

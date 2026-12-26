@@ -404,7 +404,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         presentationBase: {
           type: ['string', 'null'],
           description:
-            'The deck `presentation` was built on: sent with it, note cards are merged by card id with the stored deck.',
+            'The deck `presentation` was built on: sent with it, note cards are merged by card id with the stored deck, and slides added since stay (with null too).',
         },
       },
     },

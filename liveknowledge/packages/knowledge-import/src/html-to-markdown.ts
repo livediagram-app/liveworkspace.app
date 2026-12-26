@@ -67,6 +67,9 @@ const encodeTarget = (address: string): string =>
       (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`,
     );
 
+// A picture as `inline` writes one: no bracket in its alt, no parenthesis or space in its address.
+const PICTURE = /!\[[^[\]]*\]\([^()\s]+\)/g;
+
 const isElement = (node: Node): node is Element => node.nodeType === 1;
 
 function inline(node: Node): string {
@@ -83,12 +86,19 @@ function inline(node: Node): string {
     return `![${alt.replace(/[[\]]/g, '')}](${encodeTarget(address)})`;
   }
   if (tag === 'A') {
-    // The words' own brackets are escaped (escapeText) and stay, as the scan reads them; only markup's (a picture
-    // inside the link) would end the words early.
-    const text = squash(inner()).replace(/(?<!\\)[[\]]/g, '');
+    // The words' own brackets are escaped (escapeText) and stay, as the scan reads them; only markup's would end the
+    // words early. Pictures inside the link stand beside its words, or are its words when it has no others.
+    const markup = squash(inner());
+    const pictures = markup.match(PICTURE) ?? [];
+    const text = squash(markup.replace(PICTURE, ' ')).replace(/(?<!\\)[[\]]/g, '');
     const address = node.getAttribute('href');
     const mention =
       node.classList.contains('user-mention') || node.classList.contains('confluence-userlink');
+    if (pictures.length > 0 && !mention) {
+      const words = text === '' ? pictures.pop()! : text;
+      const link = address ? `[${words}](${encodeTarget(address)})` : words;
+      return [...pictures, link].join(' ');
+    }
     if (!address || mention || text === '') return text;
     return `[${text}](${encodeTarget(address)})`;
   }

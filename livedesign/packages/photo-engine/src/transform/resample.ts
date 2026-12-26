@@ -13,14 +13,18 @@ function cubic(t: number): number {
   return 0;
 }
 
+const clamp = (v: number, size: number) => (v < 0 ? 0 : v >= size ? size - 1 : v);
+
 /** The colour at (x, y) in pixel-centre coordinates (the centre of pixel i is i + 0.5), into
- *  `out` as straight RGBA bytes; outside the raster is transparent. */
+ *  `out` as straight RGBA bytes. Outside the raster is transparent, or with `repeatEdge` its nearest
+ *  edge pixel (a resize: its border would else mix with nothing and come out see-through). */
 export function sampleInto(
   src: Raster,
   x: number,
   y: number,
   how: Interpolation,
   out: Float64Array,
+  repeatEdge = false,
 ): void {
   const w = src.width;
   const h = src.height;
@@ -52,12 +56,12 @@ export function sampleInto(
   const reach = how === 'bicubic' ? 2 : 1;
   const start = how === 'bicubic' ? -1 : 0;
   for (let j = start; j <= reach; j++) {
-    const yy = y0 + j;
+    const yy = repeatEdge ? clamp(y0 + j, h) : y0 + j;
     if (yy < 0 || yy >= h) continue;
     const wy = how === 'bicubic' ? cubic(j - ty) : j === 0 ? 1 - ty : ty;
     if (wy === 0) continue;
     for (let i = start; i <= reach; i++) {
-      const xx = x0 + i;
+      const xx = repeatEdge ? clamp(x0 + i, w) : x0 + i;
       if (xx < 0 || xx >= w) continue;
       const wx = how === 'bicubic' ? cubic(i - tx) : i === 0 ? 1 - tx : tx;
       const k = wx * wy;
@@ -196,6 +200,7 @@ export function resizeRegion(region: Raster, plan: ResizePlan, out: Rect): Raste
         (out.y + y + 0.5) * plan.sy - oy,
         plan.how,
         px,
+        true,
       );
       tile.data.set(px, (y * out.width + x) * 4);
     }
@@ -222,7 +227,7 @@ export function resizeRaster(
   const px = new Float64Array(4);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      sampleInto(from, (x + 0.5) * sx, (y + 0.5) * sy, how, px);
+      sampleInto(from, (x + 0.5) * sx, (y + 0.5) * sy, how, px, true);
       out.data.set(px, (y * w + x) * 4);
     }
   return out;

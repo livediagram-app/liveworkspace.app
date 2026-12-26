@@ -22,6 +22,7 @@ import {
 } from '@liveknowledge/document';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
+  on,
   readNumbering,
   readStyles,
   runHidden,
@@ -41,6 +42,7 @@ import {
   type XmlElement,
 } from '@liveworkspace/office-files/xml';
 import { readFootnotes } from './docx-footnotes';
+import { pictureCropOf } from './picture-crop';
 import {
   ALIGN,
   fieldHref,
@@ -61,7 +63,7 @@ export type OfficePicture = {
   heightPx: number;
   alt?: string;
   cropped?: true;
-  /** The part of the picture shown, from a PowerPoint `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
+  /** The part of the picture shown, from its `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
   crop?: ImageCrop;
 };
 
@@ -190,7 +192,7 @@ class DocxWalker {
     // A table of contents' own title: the contents block draws its own.
     if (this.styles.isTocHeading(child(pPr, 'w:pStyle')?.attrs['w:val']) && !find(p, 'w:fldChar'))
       return;
-    if (pPr && child(pPr, 'w:pageBreakBefore') && this.inTable === 0) this.pageBreak();
+    if (on(child(pPr, 'w:pageBreakBefore')) && this.inTable === 0) this.pageBreak();
     const sectPr = child(pPr, 'w:sectPr');
     if (sectPr) this.section(sectPr);
     this.para = this.paragraphKind(p);
@@ -453,6 +455,7 @@ class DocxWalker {
     widthPx: number,
     heightPx: number,
     alt?: string,
+    crop: Pick<OfficePicture, 'crop' | 'cropped'> = {},
   ): void {
     if (link || !rid) {
       addSkip(this.tally, 'linkedImages');
@@ -464,7 +467,13 @@ class DocxWalker {
       return;
     }
     if (this.inTable > 0) return;
-    const picture: OfficePicture = { path: rel.target, widthPx, heightPx, ...(alt ? { alt } : {}) };
+    const picture: OfficePicture = {
+      path: rel.target,
+      widthPx,
+      heightPx,
+      ...(alt ? { alt } : {}),
+      ...crop,
+    };
     this.flush();
     this.pictures.push(picture);
     this.push({ id: nextArticleBlockId(), type: 'picture', picture });
@@ -481,9 +490,10 @@ class DocxWalker {
     const data = find(frame, 'a:graphicData');
     const uri = data?.attrs.uri ?? '';
     if (uri.endsWith('/picture')) {
+      const blipFill = find(data, 'pic:blipFill');
       const blip = find(data, 'a:blip');
       const embed = blip?.attrs['r:embed'];
-      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt);
+      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt, pictureCropOf(blipFill));
     } else if (uri.endsWith('/chart')) addSkip(this.tally, 'charts');
     else if (uri.endsWith('/diagram')) addSkip(this.tally, 'diagrams');
     else addSkip(this.tally, 'textBoxes');
@@ -512,8 +522,7 @@ class DocxWalker {
     for (const tr of tableParts(tbl, 'w:tr')) {
       const trPr = child(tr, 'w:trPr');
       if (grid.length === 0) {
-        const flag = child(trPr, 'w:tblHeader')?.attrs['w:val'];
-        header = !!child(trPr, 'w:tblHeader') && flag !== 'false' && flag !== '0';
+        header = on(child(trPr, 'w:tblHeader'));
       }
       // Grid columns the row skips at its start, and those a merged cell covers past its first, are empty cells,
       // so every cell stays in its own column (bounded: past the table's cap they are cut anyway).

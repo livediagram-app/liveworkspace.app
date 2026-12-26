@@ -153,6 +153,16 @@ describe('PowerPoint export', () => {
   });
 
   // docs/specs/008-canvas/text-effects.md "Rendering" and element-shadows.md: effects stay native text.
+  it('writes a line that starts right to left as a right-to-left paragraph', async () => {
+    const { tab, pages } = slideTab(({ x, y }) => [
+      { ...createText(x + 10, y + 10), label: 'שלום!\nHello', textAlignX: 'right' },
+    ]);
+    const built = await buildDeck({ tab, pages, title: 'T' }, fakeDrawer(), {});
+    const xml = (await everyPart(writePptx(built, new Date()))).get('ppt/slides/slide1.xml')!;
+    expect(xml).toContain('<a:pPr algn="r" rtl="1">');
+    expect(xml).toContain('<a:pPr algn="r"><');
+  });
+
   it('writes a highlight, a gradient and a text shadow on native runs, in the schema’s order', async () => {
     const { tab, pages } = slideTab((r) => [
       {
@@ -187,6 +197,27 @@ describe('PowerPoint export', () => {
     );
     expect(slide).toContain('<a:gsLst><a:gs pos="0"><a:srgbClr val="F97316"/></a:gs>');
     for (const xml of parts.values()) parseXml(xml);
+  });
+
+  it('writes a see-through text box’s highlight, gradient and shadow see-through too', async () => {
+    const { tab, pages } = slideTab((r) => [
+      {
+        ...createText(r.x + 10, r.y + 10),
+        opacity: 0.5,
+        label: 'Grow faster',
+        richText: [
+          { text: 'Grow ', highlight: '#fde68a' },
+          { text: 'faster', gradient: 'sunset' },
+        ],
+        shadow: { offsetX: 0, offsetY: 4, blur: 12, opacity: 0.4 },
+      },
+    ]);
+    const built = await buildDeck({ tab, pages, title: 'T' }, fakeDrawer(), {});
+    const slide = (await everyPart(writePptx(built))).get('ppt/slides/slide1.xml')!;
+    const half = '<a:alpha val="50000"/></a:srgbClr>';
+    expect(slide).toContain(`<a:highlight><a:srgbClr val="FDE68A">${half}`);
+    expect(slide).toContain(`<a:gs pos="0"><a:srgbClr val="F97316">${half}`);
+    expect(slide).toContain('<a:srgbClr val="0F172A"><a:alpha val="20000"/>');
   });
 
   it('draws a shape natively with its fill, border and corner, or as a picture when it cannot', async () => {
@@ -299,7 +330,7 @@ describe('PowerPoint export', () => {
     expect(drawer.backgrounds).toEqual(['grad', 'dots']);
     const parts = await everyPart(writePptx(built));
     expect(parts.get('ppt/slides/slide2.xml')).toContain(
-      '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="0F172A">',
+      '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="0F172A"/>',
     );
     expect(parts.get('ppt/slides/_rels/slide3.xml.rels')).toContain('../media/image1.png');
   });

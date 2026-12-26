@@ -35,7 +35,7 @@ source sees the line's words alone. The chip is never written into the text, typ
 
 ## Agents
 
-- `write_page` takes `after` (a heading of the page, by its words; the first match) with `mode: 'append'`, to write
+- `write_page` takes `after` (a heading of the page, by its words or as the line `read_page` shows; the first match) with `mode: 'append'`, to write
   under it, and `create_page` and `write_page` take `sentFrom` (`{app, itemId, tabId?, elementIds?}`): the write ends
   with the Sent From line, and liveknowledge asks the index to record the send for the token's person
   (`POST /app/items/<id>/knowledge-sends`), recorded only when that person can read the source. A source the index

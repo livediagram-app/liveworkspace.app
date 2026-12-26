@@ -197,7 +197,9 @@ export function curvesLut(p: CurvesParams): ChannelLut {
   return composeLuts(own, channelTable([master, master, master]));
 }
 
-const isIdentityCurve = (pts: CurvePoint[]) => pts.every(([x, y]) => x === y);
+// A curve is flat past its first and last points, so on the diagonal it still clips unless it spans it whole.
+const isIdentityCurve = (pts: CurvePoint[]) =>
+  pts.every(([x, y]) => x === y) && pts[0]?.[0] === 0 && pts.at(-1)?.[0] === 255;
 
 export function isCurvesIdentity(p: CurvesParams): boolean {
   return CHANNELS.every((c) => isIdentityCurve(p[c]));

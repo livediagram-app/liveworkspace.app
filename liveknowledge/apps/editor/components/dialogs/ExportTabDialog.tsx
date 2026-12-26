@@ -10,9 +10,11 @@ import { ImageExportPanel } from './ImageExportPanel';
 import {
   articleLeftOutNote,
   articleTabMarkdown,
+  pageTitleIn,
   type LaidOutPage,
   type Tab,
   tabWindowNames,
+  withTabPageLinkTitles,
 } from '@liveknowledge/document';
 import {
   downloadBlob,
@@ -35,6 +37,7 @@ import { MarkdownFolderPanel } from './markdown-folder/MarkdownFolderPanel';
 import type { MarkdownFolderRun } from './markdown-folder/useMarkdownFolderExport';
 import { printDocumentHtml, printSheets, printTabCount, type PrintScope } from '@/lib/print-pages';
 import { printInFrame } from '@/lib/print-frame';
+import { tabAsSeen } from '@/lib/export-as-seen';
 import { currentPageIdNow } from '@/lib/current-page-kind';
 import { OFFICE_CARDS, OFFICE_SUBTITLE, officeFormatFor } from '@/lib/office-export/summary';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
@@ -135,15 +138,23 @@ const NO_DOCUMENT_TABS: readonly Tab[] = [];
 // background-pattern toggle. The main grid stays clean — no format-specific
 // options bleed onto it.
 export function ExportTabDialog({
-  tab,
+  tab: storedTab,
   documentName,
   onClose,
   scope = 'tab',
   imageContext,
   pages,
-  documentTabs,
+  documentTabs: storedTabs,
   markdownFolder,
 }: ExportTabDialogProps) {
+  // A page link is exported reading its page's title now, never the words stored with it
+  // (docs/specs/030-knowledgebase/links-and-embeds.md "Page links"). JSON is the tab as stored.
+  const { tab, documentTabs } = useMemo(() => {
+    if (!storedTabs) return { tab: storedTab, documentTabs: storedTabs };
+    const titleOf = pageTitleIn(storedTabs);
+    const titled = (t: Tab) => withTabPageLinkTitles(t, titleOf);
+    return { tab: titled(storedTab), documentTabs: storedTabs.map(titled) };
+  }, [storedTab, storedTabs]);
   const titleId = useId();
   // null = the format grid; otherwise the picked format's sub-panel.
   const [active, setActive] = useState<Format | null>(null);
@@ -207,9 +218,9 @@ export function ExportTabDialog({
       articleMarkdown
         ? articleMarkdown.markdown
         : active && isTextFormat(active)
-          ? TEXT_PANELS[active].getText(tab)
+          ? TEXT_PANELS[active].getText(storedTab)
           : '',
-    [active, tab, articleMarkdown],
+    [active, storedTab, articleMarkdown],
   );
 
   // Build the preview SVG for the current options — the same SVG the .svg
@@ -335,8 +346,15 @@ export function ExportTabDialog({
               : undefined,
         );
       }
+      // This tab came in as seen; another, stored, is seen here, on a page's white paper, as its own export would be.
+      const seen = new Map<string, Tab>([[tab.id, tab]]);
+      for (const { tab: t } of sheets) {
+        if (seen.has(t.id)) continue;
+        await ensureMapGeometryFor(t.elements);
+        seen.set(t.id, tabAsSeen(t, undefined, { plainPaper: '#ffffff' }));
+      }
       const html = printDocumentHtml(sheets, (sheet) =>
-        renderTabToSvg(sheet.tab, {
+        renderTabToSvg(seen.get(sheet.tab.id) ?? sheet.tab, {
           images: imagesByTab.get(sheet.tab.id),
           page: sheet.page,
           resolveTabWindow,

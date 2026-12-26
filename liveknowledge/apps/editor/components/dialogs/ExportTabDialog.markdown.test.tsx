@@ -90,6 +90,34 @@ describe('ExportTabDialog, article Markdown', () => {
     expect(track).toHaveBeenCalledWith('Document', 'Exported', 'Markdown');
   });
 
+  it("writes a page link as its page's title now, and JSON as stored", () => {
+    const tab = articleTab([]);
+    const linked = {
+      ...tab,
+      articles: {
+        f: {
+          blocks: [
+            { id: 'b1', type: 'paragraph', runs: [{ text: 'Old Name', page: 'p2' }] },
+            { id: 'b2', type: 'paragraph', runs: [{ text: 'Was Here', page: 'gone' }] },
+          ],
+        },
+      },
+    } as unknown as Tab;
+    render(
+      <ExportTabDialog
+        tab={linked}
+        documentName="Q4"
+        onClose={vi.fn()}
+        pages={layOutPages(pagesOf(linked))}
+        documentTabs={[linked, { id: 'p2', name: 'Handbook', elements: [] }]}
+      />,
+    );
+    fireEvent.click(card()!);
+    expect(box().value).toContain('Handbook');
+    expect(box().value).toContain('Deleted Page');
+    expect(box().value).not.toMatch(/Old Name|Was Here/);
+  });
+
   it('shows no note when nothing is left out', () => {
     open(articleTab([]));
     fireEvent.click(card()!);

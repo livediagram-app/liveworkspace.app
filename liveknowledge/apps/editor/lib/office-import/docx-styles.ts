@@ -211,8 +211,9 @@ export function readNumbering(
   };
 }
 
-// A toggle property is on unless its value says off.
-function on(el: XmlElement | undefined): boolean {
+/** Whether a toggle property is there and on: it is unless its value says off (Google Docs writes every one it knows,
+ *  most of them off). */
+export function on(el: XmlElement | undefined): boolean {
   if (!el) return false;
   const v = el.attrs['w:val'];
   return v === undefined || !['0', 'false', 'off', 'none'].includes(v.toLowerCase());

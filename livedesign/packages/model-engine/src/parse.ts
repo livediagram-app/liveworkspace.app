@@ -149,7 +149,10 @@ export function parsePart(v: unknown): Part | undefined {
     if (v.flip === true) part.flip = true;
   }
   if (outline) part.outline = outline;
-  if (shape === 'mesh') part.mesh = v.mesh as string;
+  if (shape === 'mesh') {
+    part.mesh = v.mesh as string;
+    if (v.flip === true) part.flip = true;
+  }
   if (Array.isArray(v.finishes)) {
     const finishes = v.finishes.flatMap((f) => finishOf(part, f)).slice(0, FINISHES_MAX);
     if (finishes.length) part.finishes = finishes;

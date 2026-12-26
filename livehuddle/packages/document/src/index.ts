@@ -443,7 +443,12 @@ export {
   inlineIconGap,
   inlineIconMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
-export { SKETCH_ART_FILTER_ID, SKETCH_FACE_FILTER, svgSketchArtFilter } from './svg-render-sketch';
+export {
+  SKETCH_ART_FILTER_ID,
+  SKETCH_FACE_FILTER,
+  svgSketchArtDefs,
+  svgSketchArtFilter,
+} from './svg-render-sketch';
 // The SVG face kit's marks (text, line fitting, colour mixing), for drawings made outside this package.
 export {
   fitLine as svgFitLine,

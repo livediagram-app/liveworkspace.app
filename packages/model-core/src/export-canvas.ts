@@ -21,3 +21,26 @@ export function exportScale(wanted: number, w: number, h: number): number {
   const byArea = (-b + Math.sqrt(b * b + 4 * wh * (MAX_EXPORT_CANVAS_AREA - 1))) / (2 * wh);
   return Math.min(bySide, byArea);
 }
+
+/** Room left round an element an export draws on its own picture, for ink past its box: a border's outer edge, and the
+ *  corners Sketch and Marker overshoot. */
+export const EXPORT_RASTER_PAD_PX = 8;
+
+export type ExportArea = { x: number; y: number; w: number; h: number };
+
+/** The area an element's own picture covers: its box and whatever of it is drawn past the box (`drawn`: a pointer
+ *  note's tip, a quiz's open answers), `pad` round both. Without `drawn` in it the PNG cut those off at the box. */
+export function exportRasterArea(
+  box: { x: number; y: number; width: number; height: number },
+  drawn: ExportArea,
+  pad: number,
+): ExportArea {
+  const x = Math.min(box.x, drawn.x) - pad;
+  const y = Math.min(box.y, drawn.y) - pad;
+  return {
+    x,
+    y,
+    w: Math.max(box.x + box.width, drawn.x + drawn.w) + pad - x,
+    h: Math.max(box.y + box.height, drawn.y + drawn.h) + pad - y,
+  };
+}

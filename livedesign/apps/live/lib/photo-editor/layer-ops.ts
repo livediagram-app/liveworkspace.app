@@ -26,7 +26,6 @@ import {
   type PixelLayer,
   type Raster,
 } from '@livedesign/photo-engine';
-import { shakeLock } from './lock-shake';
 import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
 import { selectionMaskRaster } from './selection-mask';
@@ -39,6 +38,8 @@ import {
   pixelLayerOf,
   once,
   commitNewLayer,
+  layersFull,
+  pixelsLocked,
   plainKeepSettings,
 } from './layer-pixels';
 export {
@@ -49,9 +50,11 @@ export {
   flattenDiscards,
   flatten,
 } from './layer-merges';
-export { extentOf } from './layer-pixels';
+export { extentOf, layersFull } from './layer-pixels';
 
-export function newLayer(s: PhotoSession): void {
+export function newLayer(s: PhotoSession): string | null {
+  const full = layersFull(s.photo);
+  if (full) return full;
   const layer: PixelLayer = {
     id: newLayerId(idsOf(s.photo)),
     name: nextLayerName('Layer', s.photo.layers),
@@ -60,9 +63,12 @@ export function newLayer(s: PhotoSession): void {
   };
   s.commitStack(addLayer(s.photo, layer, s.active ?? undefined), 'New Layer');
   s.active = layer.id;
+  return null;
 }
 
-export function newGroup(s: PhotoSession, ids: readonly string[]): void {
+export function newGroup(s: PhotoSession, ids: readonly string[]): string | null {
+  const full = layersFull(s.photo);
+  if (full) return full;
   const chosen = ids.length ? ids : s.active ? [s.active] : [];
   const made = chosen.length
     ? groupLayers(s.photo, chosen, nextLayerName('Group', s.photo.layers))
@@ -70,7 +76,7 @@ export function newGroup(s: PhotoSession, ids: readonly string[]): void {
   if (made) {
     s.commitStack(made.photo, 'Group');
     s.active = made.group;
-    return;
+    return null;
   }
   const group: PhotoLayer = {
     id: newLayerId(idsOf(s.photo)),
@@ -79,6 +85,7 @@ export function newGroup(s: PhotoSession, ids: readonly string[]): void {
   };
   s.commitStack(addLayer(s.photo, group, s.active ?? undefined), 'New Group');
   s.active = group.id;
+  return null;
 }
 
 export function ungroupLayer(s: PhotoSession, id: string): void {
@@ -86,11 +93,14 @@ export function ungroupLayer(s: PhotoSession, id: string): void {
   s.commitStack(ungroup(s.photo, id), 'Ungroup');
 }
 
-export function duplicate(s: PhotoSession, ids: readonly string[]): void {
-  if (!ids.length) return;
+export function duplicate(s: PhotoSession, ids: readonly string[]): string | null {
+  if (!ids.length) return null;
   const { photo, copies } = duplicateLayers(s.photo, ids);
+  const full = layersFull(s.photo, photo.layers.length - s.photo.layers.length);
+  if (full) return full;
   s.commitStack(photo, 'Duplicate Layer');
   s.active = copies.at(-1) ?? s.active;
+  return null;
 }
 
 export function deleteLayers(s: PhotoSession, ids: readonly string[]): void {
@@ -140,6 +150,8 @@ export function rasterize(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer || (layer.layerKind !== 'text' && layer.layerKind !== 'fill'))
     return 'Only a text or fill layer can be rasterized.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const rect = extentOf(s, layer)!;
   const { effects: _e, ...bare } = plain(layer) as PhotoLayer & { effects?: unknown };
   void _e;
@@ -163,6 +175,8 @@ export function rasterizeEffects(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer || layer.layerKind !== 'pixel' || !hasEffects(layer.effects))
     return 'This layer has no effects to rasterize.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const b = extentOf(s, layer);
   if (!b) return 'This layer has no pixels for its effects.';
   const m = effectsMargin(layer.effects);
@@ -187,11 +201,11 @@ export function layerVia(s: PhotoSession, cut: boolean): string | null {
     // Cut changes the layer's pixels (whatever the target): refused on a locked or hidden layer, as
     // Delete is.
     if (layer.visible === false) return `${layer.name} is hidden. Show it to change it.`;
-    if (layer.locks?.pixels || layer.locks?.all) {
-      shakeLock(layer.id);
-      return `${layer.name} is locked.`;
-    }
+    const locked = pixelsLocked(layer);
+    if (locked) return locked;
   }
+  const full = layersFull(s.photo);
+  if (full) return full;
   const rect = s.selection
     ? { x: s.selection.x, y: s.selection.y, width: s.selection.width, height: s.selection.height }
     : extentOf(s, layer);

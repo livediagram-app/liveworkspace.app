@@ -64,6 +64,24 @@ describe('PixelsStore', () => {
     expect(store.bytesUsed).toBe(0);
   });
 
+  it('asks again for a tile whose fetch failed', async () => {
+    let asked = 0;
+    const store = new PixelsStore(
+      async () => {
+        asked++;
+        if (asked < 3) throw new Error('Failed to fetch');
+        return null;
+      },
+      TILE_BYTES,
+      noWait,
+    );
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await store.tile('t', 'late');
+    // Once, then after 1, 2, 4 and 8 seconds.
+    expect(asked).toBe(5);
+    warn.mockRestore();
+  });
+
   it('answers null for a source whose fetch throws, and a session over it stops loading', async () => {
     const store = new PixelsStore(
       async () => {

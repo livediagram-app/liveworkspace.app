@@ -403,12 +403,15 @@ export function applyPageChanges(
               `Page ${placeOf(page.id)} is a ${kindWord(pageKindOf(page))} page: "model" sets a model page's parts. Add one with {"op": "add", "kind": "model"} in a tab of its own.`,
             );
           if (page.locked) stop('page_locked', messageFor('locked', current, page));
-          const made = applyModelChange(modelOfPage(current, page.id), change);
+          const before = modelOfPage(current, page.id);
+          const locked = change.parts ? before.parts.filter((p) => p.locked).length : 0;
+          const made = applyModelChange(before, change);
           if ('refused' in made) stop('invalid_value', made.refused);
           const model = (made as { model: Model }).model;
           current = withModel(current, page.id, model);
           const said = [
             ...(change.parts ? [plural(change.parts.length, 'part')] : []),
+            ...(locked ? [`${plural(locked, 'locked part')} kept`] : []),
             ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
             ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
           ];

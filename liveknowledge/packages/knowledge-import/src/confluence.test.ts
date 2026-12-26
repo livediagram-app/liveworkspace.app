@@ -108,6 +108,21 @@ describe('Confluence', () => {
     ]);
   });
 
+  it('keeps a picture inside a link, and the link', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'A_1.html': page(
+          '<p><a href="https://example.com"><img src="p.png" alt="Shot"></a></p><p><a href="https://example.com">see <img src="p.png" alt="Shot"></a></p><p><a name="top"><img src="p.png" alt="Shot"></a></p>',
+        ),
+        'p.png': 4,
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toBe(
+      '[![Shot](knowledgebase-picture:0)](https://example.com)\n\n![Shot](knowledgebase-picture:0) [see](https://example.com)\n\n![Shot](knowledgebase-picture:0)',
+    );
+  });
+
   it('converts the writing: headings, marks, lists, tables, code, macros, mentions and pictures', async () => {
     const plan = await planImport('confluence', exported());
     expect(plan.pages[0]!.markdown).toBe(

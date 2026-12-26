@@ -144,14 +144,14 @@ function runEffectsOf(
 }
 
 /** A text shadow as DrawingML measures it: its offset as a distance and a direction clockwise from east. */
-function textShadowOf(s: ElementShadow, emuPerPx: number): PptxTextShadow {
+function textShadowOf(s: ElementShadow, emuPerPx: number, opacity: number): PptxTextShadow {
   const c = clampShadow(s);
   const dir = ((Math.atan2(c.offsetY, c.offsetX) * 180) / Math.PI + 360) % 360;
   return {
     blurEmu: c.blur * emuPerPx,
     distEmu: Math.hypot(c.offsetX, c.offsetY) * emuPerPx,
     dir,
-    alpha: c.opacity,
+    alpha: c.opacity * opacity,
   };
 }
 
@@ -173,7 +173,9 @@ function textBodyOf(el: BoxedElement, label: Label, opacity: number, ctx: Native
   let current: PptxRun[] = [];
   const align = alignOf(label.anchor);
   const shadow =
-    el.type === 'text' && el.shadow ? textShadowOf(el.shadow, ctx.place.emuPerPx) : undefined;
+    el.type === 'text' && el.shadow
+      ? textShadowOf(el.shadow, ctx.place.emuPerPx, opacity)
+      : undefined;
   let tallest = 0;
   const close = () => {
     paragraphs.push({ align, runs: current, lineHeightPt: 0 });

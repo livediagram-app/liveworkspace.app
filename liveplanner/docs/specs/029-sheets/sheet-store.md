@@ -182,8 +182,9 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
 - Agents read and write sheets through the api, the CLI and MCP ([Agents](../024-agents/README.md)), by sheet
   title (or id) and A1 references, never ids of rows and columns:
   - MCP **`list_sheets`** (a project's sheets: title, tab, size, filled range, the Sheet element framing it),
-    **`read_sheet`** (a range's non-empty cells by A1: input, value and what it shows; plus freeze, merges and
-    filter, validation rules and format rules), **`change_sheet`** (changes in order: set cells by A1 from rows of
+    **`read_sheet`** (a range's non-empty cells by A1: input, value and what it shows, text that would read as
+    something else led by its `'` in the input, so writing it back keeps it text; plus freeze, merges and filter,
+    validation rules and format rules), **`change_sheet`** (changes in order: set cells by A1 from rows of
     inputs; clear or format a range; insert or delete rows and columns; sort; freeze; rename; set or clear validation
     rules and format rules) and **`add_sheet`** (place a Sheet element on a tab, optionally filled from rows or CSV
     text: the tab named, else the first tab holding a sheet, else the first tab;

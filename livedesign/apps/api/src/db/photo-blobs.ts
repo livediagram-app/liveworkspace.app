@@ -155,8 +155,19 @@ export async function blobRefsOfTabs(
 
 // ---------- Letting go --------------------------------------------------------------------------------------
 
+// The most keys one R2 delete takes, and the blobs looked at together: few enough that a blob found unheld is deleted
+// at once, before another design could take it up.
+const R2_DELETE_MAX = 1000;
+const RELEASE_CHUNK = 50;
+
+const chunksOf = <T>(list: readonly T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+    list.slice(i * size, (i + 1) * size),
+  );
+
 // Blobs a design no longer holds: its markers go, then each blob no design marks any more is deleted. A failure
-// is logged and leaves bytes behind, never a ref without bytes.
+// is logged and leaves bytes behind, never a ref without bytes. In batches: a photo worked on for a while holds
+// thousands of tiles, and R2 refuses a delete of more than 1000 keys whole.
 export async function releaseBlobs(
   env: Env,
   designId: string,
@@ -166,17 +177,22 @@ export async function releaseBlobs(
   if (!bucket || ids.length === 0) return 0;
   let deleted = 0;
   try {
-    await bucket.delete(ids.map((id) => photoBlobMarkerKey(id, designId)));
-    for (const id of ids) {
-      const others = await bucket.list({ prefix: `photo-refs/${id}/`, limit: 1 });
-      if (others.objects.length > 0) continue;
-      await bucket.delete(photoBlobKey(id));
-      deleted++;
+    for (const batch of chunksOf(ids, R2_DELETE_MAX))
+      await bucket.delete(batch.map((id) => photoBlobMarkerKey(id, designId)));
+    for (const batch of chunksOf(ids, RELEASE_CHUNK)) {
+      const held = await Promise.all(
+        batch.map((id) => bucket.list({ prefix: `photo-refs/${id}/`, limit: 1 })),
+      );
+      const free = batch.filter((_, i) => held[i]!.objects.length === 0);
+      if (free.length === 0) continue;
+      await bucket.delete(free.map(photoBlobKey));
+      deleted += free.length;
     }
   } catch (err) {
     console.error('[photo-blobs] release failed', {
       designId,
       count: ids.length,
+      deleted,
       err: String(err),
     });
   }

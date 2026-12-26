@@ -4,7 +4,7 @@ import { formatRange, parseRangeText, type GridRange } from './address';
 import { appendAxis } from './commands-axis';
 import { displayValue } from './number-format';
 import { cellKey } from './sheet';
-import { inputAsText, readTypedInput } from './typed-input';
+import { inputToEdit, readTypedInput } from './typed-input';
 import { isError, numberText, type Scalar } from './formula/values';
 import { PARSE_FAILURE_COPY } from './formula/parse';
 import { makeAxisIds, type Rand } from './ids';
@@ -56,7 +56,8 @@ export function readRange(wb: Workbook, sheetId: string, rangeText?: string): Ra
       const cell = sheet.cells.get(cellKey(sheet.layout.rows[r]!, sheet.layout.cols[c]!));
       const value = wb.value(sheetId, r, c);
       row.push({
-        input: inputAsText(cell?.input, ctx),
+        // As an edit starts from: text that reads as something else keeps its ', so writing it back keeps it text.
+        input: inputToEdit(cell?.input, ctx, AGENT_LOCALE, cell?.format?.nf === 'text'),
         value: plainValue(value as Scalar),
         display: displayValue(value, cell?.format, wb.locale).text,
       });

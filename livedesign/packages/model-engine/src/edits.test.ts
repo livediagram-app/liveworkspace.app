@@ -261,6 +261,24 @@ describe('edits', () => {
     expect(mirrorParts(three, [], 0)).toBe(three);
   });
 
+  it('mirrors what looks different mirrored: an open box, a textured top, an imported model', () => {
+    const over = (p: Partial<Part>, axis: 0 | 1 | 2) =>
+      mirrorParts({ parts: [box(p)] }, ['a'], axis).parts[0]!;
+    // Upside down, its open side faces the plate.
+    const open = over({ wall: 2 }, 2);
+    expect(Math.abs(turnMatrix(open.turn)[8])).toBeCloseTo(1);
+    expect(turnMatrix(open.turn)[8]).toBeLessThan(0);
+    expect(over({ wall: 2 }, 0).turn).toBeUndefined();
+    const top = over({ shape: 'cylinder', finishes: [{ kind: 'ribbed', on: 'top' }] }, 2);
+    expect(turnMatrix(top.turn)[8]).toBeCloseTo(-1);
+    // Not its own mirror on any axis: built mirrored, then turned; mirrored twice, itself again.
+    const mesh = over({ shape: 'mesh', mesh: 'A'.repeat(22) }, 0);
+    expect(mesh.flip).toBe(true);
+    const back = mirrorParts({ parts: [mesh] }, ['a'], 0).parts[0]!;
+    expect(back.flip).toBeUndefined();
+    expect(back.turn).toBeUndefined();
+  });
+
   it('scales and turns about a pivot', () => {
     const s = scaleParts({ parts: [box({ shape: 'tube', wall: 2 })] }, ['a'], [2, 2, 1], [0, 0, 0]);
     expect(s.parts[0]!.size).toEqual([40, 40, 20]);

@@ -27,12 +27,16 @@ describe('rewriteMarkdown', () => {
     ]);
   });
 
-  it('finds pictures, and the picture inside a link', () => {
+  it('finds pictures, and the picture that is a link’s words as one', () => {
     const { out, tokens } = scan('![Alt](p.png) [![Badge](b.svg)](page.md)');
-    expect(out).toBe('<1> [<2>](page.md)');
+    expect(out).toBe('<1> <2>');
     expect(tokens).toEqual([
       { kind: 'picture', alt: 'Alt', target: 'p.png' },
-      { kind: 'picture', alt: 'Badge', target: 'b.svg' },
+      { kind: 'picture', alt: 'Badge', target: 'b.svg', link: 'page.md' },
+    ]);
+    expect(scan('[![a](b.svg) words](page.md) [![a](b.svg)](half').tokens).toEqual([
+      { kind: 'picture', alt: 'a', target: 'b.svg' },
+      { kind: 'picture', alt: 'a', target: 'b.svg' },
     ]);
   });
 
@@ -107,9 +111,20 @@ describe('rewriteMarkdown', () => {
     const source = `${'[['.repeat(20000)}${'[a]('.repeat(20000)}${'`'.repeat(3)}x${'`'.repeat(2)}`;
     expect(scan(source).out).toBe(source);
   });
+
+  it('reads a line of half-open picture links once', () => {
+    const line = '[![a](b)]('.repeat(20_000);
+    const spent = cpuMsOf(() => scan(line));
+    expect(spent).toBeLessThan(cpuBudgetMs(100));
+  });
 });
 
 describe('proseLines', () => {
+  it('takes a fence stepped in under a list item, however far', () => {
+    const steps = ['1. Install', '', '    ```bash', '    # not a title', '    ```', 'end'];
+    expect([...proseLines(steps)].map(([, line]) => line)).toEqual(['1. Install', '', 'end']);
+  });
+
   it('yields the lines outside fenced code', () => {
     expect([...proseLines(['a', '```', 'b', '```', 'c'])]).toEqual([
       [0, 'a'],

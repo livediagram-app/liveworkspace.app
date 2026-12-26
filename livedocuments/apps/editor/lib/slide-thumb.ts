@@ -30,6 +30,7 @@ import { articleOpsToSvg } from '@/lib/article/article-draw';
 import { CANVAS_PAPER } from '@/lib/page-paint';
 import { pageExportFrame } from '@/lib/export-page';
 import { exportChartInk } from '@/lib/export-chart-ink';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import { thumbImageIds } from '@/lib/thumb-images';
 import {
   resolveIconArtLoaded,
@@ -112,7 +113,9 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
   // Charts in the tab theme's colours and, on a filled page, adapted to what they sit on, as on the
   // canvas and in the exports (without the palette every chart fell back to the built-in ramp).
   const { chartPalette, chartGrounds } = exportChartInk(tab, page);
-  const shared = `${opts.iconsLoaded}|${tab.font}|${tab.finish}|${surface}|${chartPalette.join(',')}`;
+  // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+  const tagColours = tagColoursOf(tab);
+  const shared = `${opts.iconsLoaded}|${tab.font}|${tab.finish}|${surface}|${chartPalette.join(',')}|${JSON.stringify(tagColours)}`;
   // Labels are laid out against the whole tab, as the canvas lays them out.
   const labels = elements.some((e) => e.type === 'arrow')
     ? (opts.labels ?? tabArrowLabels(tab))
@@ -140,6 +143,7 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
           sketchBackdrop: backdrops.has(el.id),
           surface,
           chartPalette,
+          tagColours,
           chartGrounds,
         }),
       };

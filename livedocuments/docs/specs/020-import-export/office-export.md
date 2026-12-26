@@ -51,7 +51,8 @@ What is on a page, in its paint order (the canvas's back to front, so what overl
 
 - **A text element** becomes a **text box** in its box: its text, with its font (the face's name, so an app with the
   face installed shows it and any other substitutes), size, colour, bold, italic, underline, strikethrough, its
-  horizontal alignment and its vertical anchor (top, middle, bottom), and a line break as a new paragraph. Rich text
+  horizontal alignment and its vertical anchor (top, middle, bottom), and a line break as a new paragraph, each
+  reading right to left when it starts with Arabic or Hebrew, as on the page. Rich text
   keeps each run's colour, size, bold and italic. A turned element keeps its turn.
 - **A basic shape** becomes a **native shape** of the same kind, with its fill, border colour, border width and dash,
   corner radius, and its label as the shape's text, formatted as a text box's: rectangle (rounded or square),
@@ -98,6 +99,9 @@ article's margins.
 | A line break inside a block                                    | A line break                                                                                                                                                                              |
 | An object or drawing zone                                      | An image of the zone as the page shows it, its size, inline or wrapped                                                                                                                    |
 
+- **Direction**: a paragraph or list item that starts with Arabic or Hebrew is a right-to-left paragraph in the file, on
+  the right as the article shows it, a quote's bar with it ([Article pages](../007-editor/article-pages.md)
+  "Direction").
 - **Fonts are named, never embedded, and carry a safe fallback.** Every face the file names is one of the editor's
   curated Google fonts, which most machines lack. So each is written with what an app needs to pick a close
   stand-in: Word gets a `word/fontTable.xml` entry per face with its family (swiss, roman, modern, script), pitch

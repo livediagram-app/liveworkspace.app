@@ -986,7 +986,7 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
 ## CSV
 
 - **Import CSV…** (Sheet Settings; on a Sheet tab, the [Import dialog](../026-plan/plan-tabs.md#the-import-dialog)'s **CSV** row, or a CSV dropped on that dialog) opens a file picker for a `.csv` or `.tsv`, read as tab-separated when its first
-  line holds a tab outside quotes (a quote opens a quoted field only at a field's start, so the inch mark in `5" pipe` is text and the tab after it still separates), semicolon-separated when its first lines (up to 20) read with semicolons split into the same
+  line holds a tab outside quotes (a quote opens a quoted field only at a field's start, so the inch mark in `5" pipe` is text and the tab after it still separates), semicolon-separated when its first rows (up to 20, each whole, however many lines a quoted field runs over) read with semicolons split into the same
   number of fields on every line, more than one, and read with commas do not, or into no more (Excel's CSV where
   the decimal mark is a comma, so `Tea;3,50` and a header like `Amount, EUR` stay semicolon lines; a quoted comma,
   semicolon or tab is the field's, never a separator, and a reading that leaves a quote outside RFC 4180's quoting
@@ -1003,7 +1003,7 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
   as a comma file), UTF-8.
 - **Safe to open**: every CSV the app downloads (a Sheet's, a board's) makes a field a spreadsheet would run as a
   formula inert, prefixing it with `'`: one starting with `=`, `+`, `-`, `@`, a tab or a carriage return, unless it
-  is a number as shown (`-5`, `-£1,200.50`, `+3%`) or a phone number as typed (`+44 20 7946 0958`, `+1 (555)
+  is a number as shown, in any locale or number format (`-5`, `-£1,200.50`, `+3%`, `-1 234,50`, `-kr45`, `-1.20E+03`) or a phone number as typed (`+44 20 7946 0958`, `+1 (555)
 010-0199`: a `+` then only digits, spaces, brackets and dashes, at least 3 digits), which holds no function, cell
   reference or command and so is written as text, quoted, keeping its `+` with no apostrophe. Read back into a
   Sheet, `'=1+1` is the text `=1+1` again. Only

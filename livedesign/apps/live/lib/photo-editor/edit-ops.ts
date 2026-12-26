@@ -15,6 +15,7 @@ import {
 import { photoWorkers } from './photo-worker-client';
 import type { PhotoSession } from './session';
 import { shakeLock } from './lock-shake';
+import { mixPixels } from './layer-pixels';
 
 export type FillContents =
   'foreground' | 'background' | 'colour' | 'black' | 'grey' | 'white' | 'content-aware';
@@ -199,9 +200,8 @@ export async function contentAwareFill(s: PhotoSession): Promise<string | null> 
   rect.width = Math.min(s.photo.width, b.x + b.width + reach) - rect.x;
   rect.height = Math.min(s.photo.height, b.y + b.height + reach) - rect.y;
   const o = offsetOf(t.layer, 'layer');
-  const raster = s.raster(t.layer.id);
   const local = { x: rect.x - o.x, y: rect.y - o.y, width: rect.width, height: rect.height };
-  const pic = raster.read(local);
+  const pic = s.raster(t.layer.id).read(local);
   const hole = new Uint8Array(rect.width * rect.height);
   for (let y = 0; y < rect.height; y++)
     for (let x = 0; x < rect.width; x++) {
@@ -218,8 +218,8 @@ export async function contentAwareFill(s: PhotoSession): Promise<string | null> 
     }
   const res = await photoWorkers().run({ kind: 'fill', raster: pic, hole, seed: 11 }).result;
   if (res.kind !== 'fill') return 'Content-Aware Fill failed.';
-  raster.write(res.raster, local.x, local.y);
-  s.changed();
+  const share = hole.map((v) => (v ? 255 : 0));
+  if (!mixPixels(s, t.layer.id, local, res.raster, share)) return 'Content-Aware Fill failed.';
   s.commitPixels('Content-Aware Fill', [{ layerId: t.layer.id, target: 'layer' }]);
   return null;
 }

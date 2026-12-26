@@ -14,7 +14,13 @@ import {
   type Element,
   type Tab,
 } from '@liveknowledge/document';
-import { exportScale, MAX_EXPORT_CANVAS_SIDE } from '@liveworkspace/model-core/export-canvas';
+import {
+  EXPORT_RASTER_PAD_PX,
+  exportRasterArea,
+  exportScale,
+  MAX_EXPORT_CANVAS_SIDE,
+  type ExportArea,
+} from '@liveworkspace/model-core/export-canvas';
 import {
   canvasSurface,
   boxedNeedsSvgRaster,
@@ -28,6 +34,8 @@ import {
   svgBoxed,
   svgShadowDefs,
 } from '@liveknowledge/document';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -100,6 +108,7 @@ export async function renderTabToCanvas(
   const writing = opts.page && !only ? pageWriting(tab, opts.page) : null;
   const clips = exportZoneClips(tab, opts.page);
   const chartInk = exportChartInk(tab, opts.page);
+  const tagColours = tagColoursOf(tab);
   const reaches = (el: Element) =>
     !isArticleNoteMarker(el) &&
     (!only || only.has(el.id)) &&
@@ -227,7 +236,7 @@ export async function renderTabToCanvas(
   // to settle: rasterising mid-swap bakes the fallback face into the PNG.
   await document.fonts?.ready;
   const fontDefs = fontCss ? `<defs><style type="text/css">${fontCss}</style></defs>` : '';
-  const rasterImages = new Map<string, { image: HTMLImageElement; pad: number }>();
+  const rasterImages = new Map<string, { image: HTMLImageElement; area: ExportArea }>();
   for (const el of els) {
     if (el.type === 'arrow' || !isBoxed(el)) continue;
     if (!boxedNeedsSvgRaster(el, resolveIconArtLoaded, resolveStickerArtLoaded, tab.finish))
@@ -240,13 +249,15 @@ export async function renderTabToCanvas(
     const shadowPad = shadow
       ? Math.max(Math.abs(shadow.offsetX), Math.abs(shadow.offsetY)) + shadow.blur
       : 0;
-    const pad = (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 + 2 : 2) + shadowPad;
-    const w = el.width + pad * 2;
-    const h = el.height + pad * 2;
+    const pad =
+      (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 : 0) +
+      EXPORT_RASTER_PAD_PX +
+      shadowPad;
+    const area = exportRasterArea(el, contentBounds([el]), pad);
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
-      ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(area.w * scale)}" height="${r2(area.h * scale)}"` +
+      ` viewBox="${r2(area.x)} ${r2(area.y)} ${r2(area.w)} ${r2(area.h)}">` +
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
         // An image drawn this way (a shadow, a turn, an accent edge, a finish) embeds its bytes
@@ -257,10 +268,12 @@ export async function renderTabToCanvas(
         sketchBackdrop: backdrops.has(el.id),
         surface,
         ...chartInk,
+        // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+        tagColours,
         resolveTabWindow: opts.resolveTabWindow,
       })}</svg>`;
     try {
-      rasterImages.set(el.id, { image: await svgToImage(svg), pad });
+      rasterImages.set(el.id, { image: await svgToImage(svg), area });
     } catch {
       // Fall through to drawBoxed's plain box below.
     }
@@ -320,13 +333,7 @@ export async function renderTabToCanvas(
       // The raster bakes the ELEMENT's opacity into its markup; the
       // band's factor applies here.
       c.globalAlpha = alpha;
-      c.drawImage(
-        raster.image,
-        el.x - raster.pad,
-        el.y - raster.pad,
-        el.width + raster.pad * 2,
-        el.height + raster.pad * 2,
-      );
+      c.drawImage(raster.image, raster.area.x, raster.area.y, raster.area.w, raster.area.h);
       c.globalAlpha = 1;
       return;
     }

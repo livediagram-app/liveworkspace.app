@@ -41,6 +41,7 @@ import {
   useCanvasSurface,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { selectionBoxColors } from '@/lib/selection-box';
 import { useSettledElements } from '@liveworkspace/workbench/hooks/canvas/useSettledElements';
 
@@ -132,6 +133,7 @@ export function minimapBuild(
     iconsLoaded,
     surface,
     chartPalette,
+    tagColours,
   }: {
     pages: readonly LaidOutPage[] | undefined;
     writing: unknown;
@@ -140,6 +142,7 @@ export function minimapBuild(
     iconsLoaded: boolean;
     surface: Surface;
     chartPalette: BoxedOptions['chartPalette'];
+    tagColours?: BoxedOptions['tagColours'];
   },
 ) {
   const drawn = elements.map((el) => {
@@ -148,7 +151,7 @@ export function minimapBuild(
     return plain;
   });
   // What every part reads beyond its element: a part drawn under another is drawn again.
-  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify(chartPalette ?? null)}`;
+  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify([chartPalette, tagColours])}`;
   const corners: Point[] = [];
   const markup: string[] = [];
   // The pages first, under everything: each sheet in its own paint with a crisp outline, so
@@ -207,6 +210,7 @@ export function minimapBuild(
           sketchBackdrop: backdrops.has(el.id),
           surface: boxSurface,
           chartPalette,
+          tagColours,
           chartGrounds,
         }),
       };
@@ -293,6 +297,8 @@ export function Minimap({
   const surface = useCanvasSurface();
   const tabFinish = useTabFinish();
   const chartPalette = useCanvasChartPalette();
+  // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+  const tagColours = useTagColours();
   const viewColors = selectionBoxColors(accentColor, surface);
   // Re-render once the async icon catalogues land so Technology marks pop in.
   const iconsLoaded = useIconCatalogs();
@@ -318,6 +324,7 @@ export function Minimap({
         iconsLoaded,
         surface,
         chartPalette,
+        tagColours,
       }),
     // oxlint-disable-next-line react/exhaustive-deps -- `writing` changes with the documents' text, which the bars read off the editors; `laidOut` marks an article laid out for the first time
     [
@@ -328,6 +335,7 @@ export function Minimap({
       iconsLoaded,
       surface,
       chartPalette,
+      tagColours,
       writing,
       laidOut,
       parts,

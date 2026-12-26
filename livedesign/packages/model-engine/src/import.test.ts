@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadKernel, meshIsSolid, ModelBuilder, type Kernel } from './build/index';
+import { loadKernel, meshIsSolid, meshManifold, ModelBuilder, type Kernel } from './build/index';
 import {
   decodeMesh,
   encodeMesh,
@@ -172,6 +172,19 @@ describe('reading mesh files', () => {
       '3mf',
     );
     expect(span(cm[0]!).hi).toEqual([100, 200, 300]);
+  });
+
+  it('reads a part a slicer mirrored the right way out', async () => {
+    const mirrored = '<item objectid="1" transform="-1 0 0 0 1 0 0 0 1 0 0 0"/>';
+    for (const build of ['<item objectid="1"/>', mirrored]) {
+      const [m] = await readMeshFile(
+        zip({ '3D/3dmodel.model': boxModelXml('millimeter', build) }),
+        '3mf',
+      );
+      const solid = meshManifold(k, fitMesh(weld(m!)).data);
+      expect(solid.volume()).toBeCloseTo(1);
+      solid.delete();
+    }
   });
 
   it('follows a 3MF object made of components in another of its files', async () => {

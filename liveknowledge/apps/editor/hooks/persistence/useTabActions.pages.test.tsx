@@ -274,6 +274,14 @@ describe('duplicating a page', () => {
     // Its Title says its name, as every page's does.
     expect(pageTitleOf(copy)).toBe('Release Process copy');
   });
+
+  it('copies a page whose parent is gone, at the top level where the tree shows it', () => {
+    const s = setup({ tabs: [{ ...page('a', 'Handbook'), parent: 'gone' }] });
+    s.actions().duplicateTab('a');
+    expect(s.deps.toast.error).not.toHaveBeenCalled();
+    const copy = s.tabs().find((t) => t.name === 'Handbook copy')!;
+    expect(copy.parent).toBeUndefined();
+  });
 });
 
 // Every page starts closed in the tree (Work Tracker 1486): what a person makes as a subpage, or moves under another

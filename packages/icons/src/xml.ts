@@ -24,9 +24,11 @@
 // oxlint-disable-next-line no-control-regex -- matching control characters is the point.
 const NOT_XML_CHAR = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDFFF]/gu;
 
+/** `s` without the characters XML forbids: for markup already escaped (an XMLSerializer writes them as they are). */
+export const withoutInvalidXmlChars = (s: string): string => s.replace(NOT_XML_CHAR, '');
+
 export function xmlEscape(s: string): string {
-  return s
-    .replace(NOT_XML_CHAR, '')
+  return withoutInvalidXmlChars(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

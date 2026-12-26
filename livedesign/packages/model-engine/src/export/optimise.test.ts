@@ -47,6 +47,26 @@ describe('Optimise Model', () => {
     expect(by.base!.at).toEqual([0, 0, 0]);
   });
 
+  it('lays nothing onto its neighbours or off the plate', () => {
+    const at = (x: number, y: number) => [x, y, 0] as [number, number, number];
+    const m: Model = {
+      parts: [
+        box({ id: 'a', at: at(0, 0) }),
+        box({ id: 'b', at: at(20, 0) }),
+        box({ id: 'c', at: at(0, 20) }),
+        box({ id: 'd', at: at(20, 20) }),
+        box({ id: 'corner', at: at(120, 120) }),
+      ],
+    };
+    const out = optimiseModel(builder.build(m), m);
+    const boxes = Object.values(builder.build(out?.model ?? m).bounds);
+    boxes.forEach((p, i) => {
+      expect(Math.max(p.max[0], p.max[1])).toBeLessThanOrEqual(128.01);
+      for (const q of boxes.slice(i + 1))
+        expect([0, 1, 2].every((k) => p.min[k]! < q.max[k]! && q.min[k]! < p.max[k]!)).toBe(false);
+    });
+  });
+
   it('leaves text floating over a plaque where it is: it is part of the design, not a part to drop', () => {
     const m: Model = {
       parts: [

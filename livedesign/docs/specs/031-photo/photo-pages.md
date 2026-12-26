@@ -465,7 +465,8 @@ a Participant or a Viewer.
 
 - **Pixel cap**: 8192 px a side on a desktop, 4096 on a phone or tablet, and at most 40 million pixels in all. A
   picture opened past it is scaled down to fit, with a toast saying so.
-- **Layers**: at most 100 a photo; **Photo pages**: at most 10 a tab (photos are heavy).
+- **Layers**: at most 100 a photo (a group is one); an operation that would make more is refused with a toast: "A
+  photo holds up to 100 layers."; **Photo pages**: at most 10 a tab (photos are heavy).
 - **Memory**: only the photo page in focus holds its layers' pixels; every other photo page shows its preview. A
   phone holds at most one photo's pixels at a time.
 - **Undo** covers the last 50 photo edits of this session ([Photo store](photo-store.md) "Undo").

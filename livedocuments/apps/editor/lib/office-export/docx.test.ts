@@ -50,6 +50,48 @@ async function everyBlockFile(pageNumbers = true) {
 }
 
 describe('Word export', () => {
+  it('floats a picture before the table it comes before', () => {
+    const png = Uint8Array.from([1]);
+    const { xml } = docxBody(
+      [
+        { type: 'image', png, widthPx: 40, heightPx: 40, wrap: 'left', align: 'left' },
+        {
+          id: 't',
+          type: 'table',
+          cols: [{ id: 'c', w: 1 }],
+          rows: [{ id: 'r', cells: [[{ text: 'Cell' }]] }],
+        },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    expect(xml.indexOf('<wp:anchor')).toBeGreaterThan(-1);
+    expect(xml.indexOf('<wp:anchor')).toBeLessThan(xml.indexOf('<w:tbl>'));
+  });
+
+  it('writes a paragraph that starts right to left as one, its alignment the side the page shows', () => {
+    const { xml } = docxBody(
+      [
+        { id: 'a', type: 'paragraph', runs: [{ text: 'שלום ' }, { text: 'Word', b: true }] },
+        { id: 'b', type: 'paragraph', align: 'right', runs: [{ text: 'مرحبا' }] },
+        { id: 'c', type: 'list', list: 'bullet', align: 'center', runs: [{ text: 'שלום' }] },
+        { id: 'd', type: 'paragraph', align: 'right', runs: [{ text: 'Hello שלום' }] },
+        { id: 'e', type: 'paragraph', style: 'quote', runs: [{ text: 'שלום' }] },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    const [a, b, c, d, e] = xml.split('</w:p>');
+    expect(a).toContain('<w:pPr><w:bidi/></w:pPr><w:r><w:rPr><w:rtl/></w:rPr>');
+    expect(a).toContain('<w:rPr><w:b/><w:bCs/></w:rPr>');
+    // Word reads "right" in a right-to-left paragraph as its end, the left side.
+    expect(b).toContain('<w:pPr><w:bidi/></w:pPr>');
+    expect(c).toMatch(/<\/w:numPr><w:bidi\/>.*<w:jc w:val="center"\/><\/w:pPr>/);
+    expect(d).toContain('<w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t');
+    // A quote's bar moves to the side its text starts from.
+    expect(e).toMatch(/<w:left w:val="nil"\/><w:right w:val="single"[^>]*\/><\/w:pBdr><w:bidi\/>/);
+  });
+
   it('writes every block kind as a document the import reads back, with Word’s own styles', async () => {
     const { bytes, drawer, progress } = await everyBlockFile();
     const parts = await partsOf(bytes);

@@ -21,7 +21,7 @@ import {
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { ADJUST_SECTIONS } from '@/lib/photo-editor/adjust-showcase';
-import { newAdjustmentLayer, newFillLayer } from '@/lib/photo-editor/layer-ops';
+import { layersFull, newAdjustmentLayer, newFillLayer } from '@/lib/photo-editor/layer-ops';
 import { photoTools } from '@/lib/photo-editor/tool-state';
 import { track } from '@/lib/telemetry';
 import { AdjustGlyph } from './photo-menu-icons';
@@ -61,6 +61,12 @@ export function PhotoLayerAddMenus({
   const s = photo.session!;
   const active = s.layer(s.active);
   const commit = (next: typeof s.photo, label: string) => s.commitStack(next, label);
+  // Whether the photo takes one more layer, said when it does not.
+  const room = () => {
+    const full = layersFull(s.photo);
+    if (full) photo.toast(full);
+    return !full;
+  };
   // Beside the Photo panel, as the layer row's menu opens.
   const panel =
     (fillAnchor ?? fxAnchor)?.closest<HTMLElement>('[data-tour-id="photo-panel"]') ?? null;
@@ -75,6 +81,7 @@ export function PhotoLayerAddMenus({
             label="Solid Colour"
             onClick={() => {
               onClose();
+              if (!room()) return;
               newFillLayer(s, { kind: 'solid', colour: photoTools.get().foreground });
               track('Element', 'Changed', 'PhotoLayerNewFill');
             }}
@@ -85,6 +92,7 @@ export function PhotoLayerAddMenus({
             label="Gradient"
             onClick={() => {
               onClose();
+              if (!room()) return;
               const { foreground, background } = photoTools.get();
               newFillLayer(s, {
                 kind: 'gradient',
@@ -118,6 +126,7 @@ export function PhotoLayerAddMenus({
                     label={adjustmentName(id)}
                     onClick={(e) => {
                       onClose();
+                      if (!room()) return;
                       newAdjustmentLayer(s, id, e.altKey);
                       track(
                         'Element',

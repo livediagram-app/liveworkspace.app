@@ -40,6 +40,8 @@ import {
   xmlEscape,
   type ExportShape,
 } from '@livediagram/document';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -144,6 +146,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Same hidden-layer + band-order + band-opacity rules as the canvas
   // renderer above; each band wraps in a <g opacity> when dimmed.
   const chartInk = exportChartInk(tab);
+  const tagColours = tagColoursOf(tab);
   const els = opts.hiddenLayers ? tab.elements : visibleLayerElements(tab.elements, tab.layers);
   const bands = layerBands(tab.elements, tab.layers, { includeHidden: opts.hiddenLayers });
   // Shapes something sits on keep a solid fill under Sketch, as on the canvas (sketch-backdrop.ts).
@@ -189,6 +192,9 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
+  // The wobbles Sketch draws icons and faces through (docs/specs/008-canvas/finish.md); empty when nothing does.
+  const sketchDefs = svgSketchArtDefs(els, tab.finish);
+  if (sketchDefs) parts.push(sketchDefs);
   // Backdrop pattern (docs/specs/010-palette/style-presets.md) over the colour, flat (never tilted — the
   // editor's backdrop doesn't tilt in isometric either).
   const bg = backgroundPatternDefs(tab, opts);
@@ -231,6 +237,8 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
             // A Page's turned corner shows the paper under it, as on the canvas.
             paper,
             ...chartInk,
+            // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+            tagColours,
           }),
     );
     parts.push(wrapBand(layerOpacityOf(band.layer), inner));

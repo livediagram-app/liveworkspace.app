@@ -416,7 +416,9 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
   refuses one that is not there, naming the element and `list_images` (`imageId "…" on element "hero" is not in
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement
   grant](#placement-grants) rule honest: an id read from someone else's document would only draw a placeholder for
-  everyone, so it is refused where it was typed rather than discovered later as a dashed box.
+  everyone, so it is refused where it was typed rather than discovered later as a dashed box. `update_document` also
+  takes back any picture the tab it changes already holds, whoever uploaded it (a teammate's, or the team's gallery):
+  a rebuild sends the tab's own elements again, and the document serves those pictures.
 - **In an article's Markdown.** `write_article` and `article set` place a picture as `![alt](src)`, `src` a gallery
   id or a public `https` URL the tool fetches into the caller's gallery first; an id the caller's gallery does not hold
   is refused (`picture_not_in_gallery`) by the same rule, except one the tab already shows ([Pictures in an article's

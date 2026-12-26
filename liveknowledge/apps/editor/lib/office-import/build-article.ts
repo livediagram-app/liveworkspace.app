@@ -84,7 +84,7 @@ export function pictureElement(
     ...box,
     imageId: stored?.imageId ?? null,
     ...(stored ? { naturalWidth: stored.width, naturalHeight: stored.height } : {}),
-    // A PowerPoint crop is kept as it was cut; any other crop covers its box about the centre.
+    // A crop is kept as it was cut; any other crop covers its box about the centre.
     ...(picture.crop
       ? { crop: picture.crop }
       : picture.cropped

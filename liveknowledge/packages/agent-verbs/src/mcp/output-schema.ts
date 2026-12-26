@@ -12,7 +12,12 @@ const documentId = z.string().describe('The knowledgebase id.');
 const pageId = z.string().describe('The page id.');
 
 export const findDocumentsOutput = {
-  count: z.number().int().describe('How many knowledgebases matched.'),
+  count: z
+    .number()
+    .int()
+    .describe(
+      'How many knowledgebases are listed: at most the limit, so a full page may mean more match; narrow the query to see them.',
+    ),
   documents: z
     .array(
       z.object({

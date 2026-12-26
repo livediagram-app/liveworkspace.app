@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
+import { createRaster, cropRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
 import { canvasShift, flipRaster, rotatePoint, rotateQuarter } from './geometry';
 import {
   apply,
@@ -78,6 +78,26 @@ describe('resampling', () => {
       const p = pixelAt(up, x, 0);
       if (p[3] > 0) expect(p[0]).toBe(255);
     }
+  });
+  // Image Size, a large picture scaled to fit and Make Sizes: a solid photo stays solid to its last pixel.
+  it('keeps an opaque picture opaque to its edges at any size', () => {
+    const src = solidRaster(10, 10, [1, 2, 3, 255]);
+    for (const how of ['bicubic', 'bilinear', 'nearest'] as const)
+      for (const to of [7, 13, 40]) {
+        const out = resizeRaster(src, to, to, how);
+        const plan = resizePlan(10, 10, to, to, how);
+        const rect = { x: 0, y: 0, width: 3, height: to };
+        const from = resizeSourceRect(plan, rect);
+        const region = resizeRegion(cropRaster(src, from), plan, rect);
+        for (const [x, y] of [
+          [0, 0],
+          [2, to - 1],
+        ] as const) {
+          expect(pixelAt(out, x, y)).toEqual([1, 2, 3, 255]);
+          expect(pixelAt(region, x, y)).toEqual([1, 2, 3, 255]);
+        }
+        expect(pixelAt(out, to - 1, to - 1)).toEqual([1, 2, 3, 255]);
+      }
   });
   it('nearest keeps hard edges, and samples outside are transparent', () => {
     const r = createRaster(2, 1);

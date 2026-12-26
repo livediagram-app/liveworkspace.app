@@ -53,8 +53,9 @@ const TAB_DRAFT_DOORS: TabDraftDoors<Tab> = {
 const NO_ELEMENTS: Element[] = [];
 
 // Said when a main could not be stored (docs/specs/009-elements/components.md "Sharing, collaboration and storage").
-const COMPONENT_SAVE_FAILED =
-  'Your component change could not be saved. Check your connection and try again.';
+const COMPONENT_SAVE_WAITING =
+  'Your component change is not saved yet. Check your connection: it is tried again every few seconds.';
+const COMPONENT_SAVE_REFUSED = 'Your component change could not be saved.';
 
 // The room: in-place resync, the agent changeset feed, the selection-lock release, photo presence and the component
 // library, the WebSocket room and presence broadcast, the lazy per-tab load, teams and comment mentions, the active
@@ -236,7 +237,8 @@ export function useEditorCollaboration({
     ownerId: selfParticipant.id,
     shareCode: sessionShareCode,
     elements: (tabs.find((t) => t.id === activeId) ?? tabs[0])?.elements ?? NO_ELEMENTS,
-    onSaveError: () => toast.error(COMPONENT_SAVE_FAILED),
+    onSaveError: (willRetry) =>
+      toast.error(willRetry ? COMPONENT_SAVE_WAITING : COMPONENT_SAVE_REFUSED),
   });
 
   // A person's edit, revealed where it lands (liveworkspace/docs/specs/011-workbench/peer-activity.md), in the store

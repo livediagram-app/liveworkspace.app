@@ -94,7 +94,7 @@ an identifier of this feature.
   its saved writing, deletes the rows of pages no longer in scope, rewrites every row's place, then clears the marks,
   in one batch. A Publish marks every page dirty first. A refresh waits on the network (embeds' pictures, writers'
   names), so before it writes it checks that nothing it drew from moved: a page saved, moved or trashed meanwhile
-  leaves every mark in place for the next read, and a site unpublished or published anew meanwhile drops the draw.
+  leaves every mark in place, and marks each page it drew, for the next read, and a site unpublished or published anew meanwhile drops the draw.
 - **P11 Rendering a page** (`publishedWriting`): the saved writing only (`savedArticlesOf`, `pageFlowOf`); the first
   Title block is the page's title and not repeated; a Subtitle is the lead paragraph. Each run's text is escaped;
   bold, italic, underline, strike, code, superscript and subscript are their elements; a colour and a highlight are

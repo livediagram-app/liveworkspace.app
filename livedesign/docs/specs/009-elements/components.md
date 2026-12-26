@@ -203,6 +203,9 @@ Detaching never changes the main.
   attached to an element it removes has that end freed where it was drawn, as a canvas delete frees a kept arrow's
   end ([Canvas](../008-canvas/canvas-and-palette.md) "Delete / Backspace"), so a main never holds an arrow naming an
   element that is gone (and a peer's patch removing a box another person's arrow still pins cannot leave one).
+  A write that does not go through (no connection, or the worker failing) is kept by the editor, said once in a
+  toast, and tried again every 10 seconds, and with the next change to that main, until it lands; one the worker
+  refuses is said and not tried again.
 - **Realtime**: the worker, not the writer, announces each stored change as a `component` system op carrying the
   whole main and the tabs that use it; a tab-scoped session receives it only for mains its tab uses. Every editor
   applies it to its library, and every instance redraws. Instance elements merge per element, like any element.

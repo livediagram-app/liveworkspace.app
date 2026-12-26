@@ -35,6 +35,37 @@ describe('minimapBuild', () => {
       // clock, and with every core busy that second took 7.8 s to come by (2026-11-23), past Vitest's 5.
     }, 60_000);
 
+  it('draws a tagged card in its colour, and again when the colour changes', () => {
+    const parts = minimapParts();
+    const els = [
+      {
+        id: 'k',
+        type: 'shape',
+        shape: 'card',
+        x: 40,
+        y: 40,
+        width: 200,
+        height: 120,
+        label: 'Pay',
+        tags: ['Urgent'],
+      },
+    ] as unknown as Element[];
+    const at = (color: string) =>
+      decodeURIComponent(
+        minimapBuild(parts, els, {
+          pages: undefined,
+          tabFont: undefined,
+          tabFinish: 'flexible',
+          iconsLoaded: false,
+          surface: 'light',
+          chartPalette: undefined,
+          tagColours: [{ tag: 'urgent', color }],
+        }).picture!.href,
+      );
+    expect(at('#e11d48')).toContain('#e11d48');
+    expect(at('#0ea5e9')).toContain('#0ea5e9');
+  });
+
   it('draws every part again under another surface', () => {
     const parts = minimapParts();
     const els = editBoard(2, 80);

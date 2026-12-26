@@ -65,8 +65,10 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
   const tabs = useEditorChrome((s) => s.tabs);
   const [state, setState] = useState<PublishingState | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [busy, setBusy] = useState<PublishAction | null>('read');
-  const [failure, setFailure] = useState<{ action: PublishAction; text: string } | null>(null);
+  const [doing, setBusy] = useState<PublishAction | null>(null);
+  // The section the last read ended for, answered or failed; null before one has.
+  const [settled, setSettled] = useState<{ root: string | null | undefined } | null>(null);
+  const [failed, setFailure] = useState<{ action: PublishAction; text: string } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const { copied, flash } = useCopiedFlash(2000);
   const [touched, setTouched] = useState(false);
@@ -85,17 +87,14 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
       }));
   }, [tabs]);
 
-  // The section the state last previewed: a section chosen again reads nothing.
-  const previewed = useRef<string | null | undefined>(undefined);
   const load = useCallback(
     (root?: string | null) => {
       const controller = new AbortController();
-      setBusy('read');
       apiPublishingState(who, documentId, root, controller.signal)
         .then((next) => {
-          previewed.current = next.preview.root;
           setState(next);
           setFailure(null);
+          setSettled({ root });
           setSettings(
             (was) =>
               was ?? {
@@ -107,25 +106,35 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
           );
         })
         .catch((err) => {
-          if (!controller.signal.aborted)
-            setFailure({ action: 'read', text: publishFailureText(err, 'read') });
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setBusy(null);
+          if (controller.signal.aborted) return;
+          setSettled({ root });
+          setFailure({ action: 'read', text: publishFailureText(err, 'read') });
         });
       return controller;
     },
     [who, documentId],
   );
 
-  // The state when opened, and the preview again whenever the section changes.
+  // The state when opened, and the preview again whenever the section chosen is not the one it shows: a section picked,
+  // or an Unpublish, which answers with the whole knowledgebase's.
   const root = settings?.root;
+  const previewedRoot = state?.preview.root;
+  const asked = root === undefined ? undefined : root || null;
+  const isPreviewed = asked !== undefined && previewedRoot === asked;
   useEffect(() => {
-    const asked = root === undefined ? undefined : root || null;
-    if (asked !== undefined && previewed.current === asked) return;
+    if (isPreviewed) return;
     const controller = load(asked);
     return () => controller.abort();
-  }, [load, root]);
+  }, [load, asked, isPreviewed]);
+  // Reading until the chosen section's preview is here or its read failed. Worked out, never kept: a read let go by a
+  // choice of the section already shown leaves neither a wait nor a failure behind.
+  const isReading = !isPreviewed && (settled === null || settled.root !== asked);
+  const busy = doing ?? (isReading ? 'read' : null);
+  const failure = failed?.action === 'read' && (isReading || isPreviewed) ? null : failed;
+  const tryAgain = () => {
+    setSettled(null);
+    load(asked);
+  };
 
   const site = state?.site ?? null;
   const published = state?.published === true;
@@ -143,6 +152,8 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
     settings !== null &&
     problem === null &&
     busy === null &&
+    // Only what What Goes Public shows: a section whose preview could not be read is not published unseen.
+    previewedRoot === (settings.root || null) &&
     (preview?.pages.length ?? 0) > 0;
 
   // At the owner's tier's limit (Pro on): the state's count, or a refused publish's own numbers. Publish stays on, so
@@ -186,6 +197,7 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
       const next = await apiUnpublish(who, documentId);
       track('UI', 'Removed', 'PublishSite');
       setState(next);
+      setSettled(null);
     } catch (err) {
       setFailure({ action: 'unpublish', text: publishFailureText(err, 'unpublish') });
     } finally {
@@ -223,12 +235,12 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
           className="min-h-[min(30rem,60dvh)] flex-1 space-y-5 overflow-y-auto px-6 py-5"
           data-publish-dialog=""
         >
-          {failure?.action === 'read' && !state ? (
+          {failure?.action === 'read' ? (
             <Callout
               tone="error"
               size="md"
               role="alert"
-              action={{ label: 'Try Again', onSelect: () => void load(root || null) }}
+              action={{ label: 'Try Again', onSelect: tryAgain }}
             >
               {failure.text}
             </Callout>

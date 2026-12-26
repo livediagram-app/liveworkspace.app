@@ -27,8 +27,8 @@ The card opens a panel behind the dialog's `BackBar` ("All Formats", the chip **
 - **Current Page**: the chosen page of this tab.
 - **Whole Document**: every tab's pages in tab order, each tab's in its row order (a stack's in its stack order). A
   tab still on the Start screen (its only page still offering the choice of kind) has nothing to print and is
-  skipped. This tab's pages are drawn as they stand in the editor; another tab's as its stored pages, its
-  article writing set as a closed article's is.
+  skipped. This tab's pages are drawn as they stand in the editor; another tab's as its stored pages, in
+  the colours its own export takes, its article writing set as a closed article's is.
 - Each page is **its own sheet, exactly its size**: an A4 page prints A4 portrait, a 16:9 slide landscape at its
   size, a card at the card size, each through its own named `@page` rule (`size` in CSS px, `margin: 0`), so a
   document mixing kinds prints each at its own size. The browser fits a sheet the printer cannot hold, as it fits

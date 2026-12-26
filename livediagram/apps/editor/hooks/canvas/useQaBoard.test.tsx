@@ -54,6 +54,14 @@ describe('useQaBoard addQaNote', () => {
     expect(onError).toHaveBeenCalledWith(QA_BOARD_FULL_MESSAGE);
   });
 
+  it('answers false when the request fails, so the composer keeps the words', async () => {
+    vi.mocked(apiQaAction).mockRejectedValueOnce(new Error('offline'));
+    const onError = vi.fn();
+    const { result } = hook('d1', onError);
+    expect(await result.current.addQaNote(board(0), 'Why?', false)).toBe(false);
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
   it('confirms a post the server took', async () => {
     vi.mocked(apiQaAction).mockImplementationOnce(async (_o, _d, _t, _e, action) => ({
       notes: [{ id: (action as { id: string }).id, text: 'Why?', at: 1, voters: [] }],

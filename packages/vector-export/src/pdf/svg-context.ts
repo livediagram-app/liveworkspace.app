@@ -29,7 +29,10 @@ export type SvgContext = {
   // The faces text is outlined in, or null when none are embedded (every text then falls back to a picture).
   outliner: Outliner | null;
   // Pictures already in the file, by their address and the size they were drawn at.
-  images: Map<string, { obj: number; width: number; height: number; name: string }>;
+  images: Map<
+    string,
+    { obj: number; width: number; height: number; orientation?: number; name: string }
+  >;
   // Glyph forms already in the file (glyph-forms.ts), by face and glyph: their XObject names.
   glyphs: Map<string, string>;
   // Device pixels per CSS pixel for a fallback picture.

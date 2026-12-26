@@ -54,7 +54,8 @@ select / laser (it is open to a Participant, never a Viewer); `poll-start` / `po
 edit-role mutations. What a joiner needs comes from the room's replay on
 hello, not from the op log. Two polls started in the same moment converge on
 the newer (`pollSupersedes`): the room and every client apply the same rule,
-since a starter never receives its own poll-start back.
+since a starter never receives its own poll-start back. A poll started over a running one is always dated after it, so
+it takes over even when its starter's clock is behind the first starter's.
 
 ## Roles
 

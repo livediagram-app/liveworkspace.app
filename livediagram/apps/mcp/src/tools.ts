@@ -581,12 +581,12 @@ export function registerTools(server: McpServer, env: Env): void {
     mcpUpdateDocument,
     async (args, extra) => {
       const token = requireToken(extra);
-      // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
-      const imageIssue = await imageIdIssue(env, token, args);
-      if (imageIssue) return errorResult(imageIssue);
       const loaded = await loadTab(env, token, args.documentId, args.tabId);
       if (!loaded) return errorResult('That document has no tabs.');
       const { tab } = loaded;
+      // An imageId names a picture in the caller's gallery, or one the tab holds (docs/specs/009-elements/images.md "Agents").
+      const imageIssue = await imageIdIssue(env, token, args, tab.elements);
+      if (imageIssue) return errorResult(imageIssue);
       const tabId = tab.id;
       // Both modes are one changeset (docs/specs/015-api/mcp-server.md §4.4): applied, laid out and
       // relayed by the api, kept through anyone's next save. ops mode is based on what the model
