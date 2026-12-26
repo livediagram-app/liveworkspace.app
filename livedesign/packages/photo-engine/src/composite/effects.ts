@@ -25,14 +25,17 @@ export function hasEffects(fx: LayerEffects | undefined): boolean {
   return !!fx && (on(fx.shadow) || on(fx.glow) || on(fx.stroke) || on(fx.overlay));
 }
 
-/** The alpha with its edge pushed out by `spread` (0..1 of the blur), then blurred by `size`. */
+/** The alpha with its edge pushed out by `spread` (0..1) of `size`, then blurred by what is left of it: at 0 all
+ *  blur, at 1 the shape grown by `size` with a hard edge. */
 function softened(alpha: Plane, spread: number, size: number): Plane {
-  const choked: Plane = { ...alpha, data: new Float32Array(alpha.data) };
-  if (spread > 0 && spread < 1) {
-    const k = 1 / (1 - spread);
-    for (let i = 0; i < choked.data.length; i++) choked.data[i] = Math.min(1, choked.data[i]! * k);
-  }
-  return gaussianBlurPlane(choked, size / 2);
+  const push = Math.min(1, spread) * size;
+  if (push <= 0) return gaussianBlurPlane(alpha, size / 2);
+  const { width, height, data } = alpha;
+  const grown = new Float32Array(data);
+  const dist = distanceTransform(width, height, (i) => data[i]! >= 0.5);
+  for (let i = 0; i < grown.length; i++)
+    grown[i] = Math.max(grown[i]!, Math.min(1, Math.max(0, push + 1 - dist[i]!)));
+  return gaussianBlurPlane({ ...alpha, data: grown }, (size - push) / 2);
 }
 
 /** A flat colour raster whose alpha is `plane` times `opacity`, shifted by (dx, dy). */
