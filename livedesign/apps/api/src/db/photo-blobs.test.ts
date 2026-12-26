@@ -72,6 +72,23 @@ describe('photo blob refs and markers', () => {
     expect(markers(b)).toEqual([]);
   });
 
+  it('lets go of thousands of blobs, in deletes of at most the 1000 keys R2 takes', async () => {
+    const b = bucket();
+    const remove = b.delete.getMockImplementation()!;
+    b.delete.mockImplementation(async (keys) => {
+      if (Array.isArray(keys) && keys.length > 1000) throw new Error('too many keys');
+      await remove(keys);
+    });
+    const ids = Array.from({ length: 1200 }, (_, i) => `b${i}`);
+    for (const id of ids) {
+      b.store.set(photoBlobKey(id), new Uint8Array([1]));
+      b.store.set(`photo-refs/${id}/A`, new Uint8Array());
+    }
+    const a = design('A', b);
+    expect(await releaseBlobs(a.env, 'A', ids)).toBe(1200);
+    expect(b.store.size).toBe(0);
+  });
+
   it('logs a failed release and keeps the bytes', async () => {
     const b = bucket();
     b.store.set(photoBlobKey('x'), new Uint8Array([1]));
