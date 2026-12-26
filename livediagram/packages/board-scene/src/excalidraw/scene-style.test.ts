@@ -216,6 +216,10 @@ describe('sceneTextOf', () => {
 });
 
 describe('headOf', () => {
+  it('reads a name every object inherits as an unknown head', () => {
+    expect(headOf('constructor', new SceneNotes())).toBe('arrow');
+  });
+
   it.each([
     ['arrow', 'arrow'],
     ['bar', 'bar'],
