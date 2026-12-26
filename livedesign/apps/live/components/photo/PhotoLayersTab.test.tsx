@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PhotoLayersTab } from './PhotoLayersTab';
+import { PhotoLayersTab, useRestingCommit } from './PhotoLayersTab';
 import { photoView } from './photo-view-test-utils';
 
 // docs/specs/031-photo/photo-layers.md "The Layers tab": "Reordering ... works by touch too".
@@ -27,6 +27,16 @@ describe('the Layers tab on a touch screen', () => {
     const { view } = photoView(undefined, undefined, { canEdit: false });
     render(<PhotoLayersTab photo={view} onOpenAdjust={() => {}} others={() => []} />);
     expect(grips()).toHaveLength(0);
+  });
+});
+
+describe('a setting still resting as the panel closes', () => {
+  it('is committed, never left shown but unsaved', () => {
+    const { view, commits } = photoView();
+    const { unmount } = renderHook(() => useRestingCommit(view)((p) => p, 'Opacity'));
+    expect(commits).toHaveLength(0);
+    unmount();
+    expect(commits.map((c) => c.label)).toEqual(['Opacity']);
   });
 });
 
