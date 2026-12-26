@@ -19,6 +19,7 @@ import {
   type DashboardLayout,
 } from '@liveplanner/project';
 import { statusKey, type PlanAiChange } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { PlanAiLine } from './plan-ai-lines';
 
 type IdMaker = () => string;
@@ -29,7 +30,7 @@ class Stop extends Error {}
 const num = (v: unknown): number | null =>
   typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : null;
 const text = (v: unknown, max: number): string =>
-  typeof v === 'string' ? v.trim().slice(0, max) : '';
+  typeof v === 'string' ? cutText(v.trim(), max) : '';
 
 // A slot and a width as people say them: "the first slot in row 1", "two thirds of the row" (never twelfths, which
 // only the layout counts in). A row holds at most four slots.

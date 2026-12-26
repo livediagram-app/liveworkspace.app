@@ -3,6 +3,7 @@
 // one time write made to the card as stored (start, stop, add, remove, put), never a whole value written over another,
 // so two people's timers and entries never overwrite each other. The api, an offline plan and the editor's optimistic
 // copy all apply the same pure step here. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item, ItemFieldValue, ItemPerson } from './item';
 import { publicPersonId } from './person';
 import { isObj } from './validate';
@@ -63,7 +64,7 @@ function readPeople(raw: unknown): TimePeople {
   if (!isObj(raw)) return out;
   for (const [id, p] of Object.entries(raw)) {
     if (!isPersonId(id) || !isObj(p)) continue;
-    const name = typeof p.name === 'string' ? p.name.slice(0, NAME_MAX) : 'Someone';
+    const name = typeof p.name === 'string' ? cutText(p.name, NAME_MAX) : 'Someone';
     const color = typeof p.color === 'string' && COLOUR.test(p.color) ? p.color : '#94a3b8';
     out[publicPersonId(id)] = { name, color };
   }

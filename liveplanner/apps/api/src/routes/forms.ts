@@ -20,6 +20,7 @@ import {
 import { mediaClient } from '../media';
 import { typesOf } from '@liveplanner/items';
 import { clientIp, clientNetwork } from '@liveworkspace/api-kit/client-ip';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { addFormReport, countSuspendedFormLinks, formMonthFull, suspendFormLink } from '../db';
 import { formPlaceOf, pushFormInbox } from '../forms/form-inbox';
 import { planRoom } from '../plan-client';
@@ -117,7 +118,7 @@ async function fileReport(ctx: PlanRouteContext, code: string): Promise<Response
     return json({ error: 'invalid_report' }, { status: 400 });
   const note =
     typeof body['note'] === 'string' && body['note'].trim()
-      ? body['note'].trim().slice(0, FORM_REPORT_NOTE_MAX)
+      ? cutText(body['note'].trim(), FORM_REPORT_NOTE_MAX)
       : null;
   const now = Date.now();
   const { added, distinct } = await addFormReport(

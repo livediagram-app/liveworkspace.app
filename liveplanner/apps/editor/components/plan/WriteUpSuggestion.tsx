@@ -13,6 +13,7 @@ import {
   writeUpTarget,
   writeUpToKnowledgebase,
 } from '@liveworkspace/workbench/components/suggest/write-up';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useToast } from '@/hooks/ui/useToast';
 import { cardLink } from '@/lib/card-address';
 import { doneWriteUpCard, onStatusWrite, writeUpCardBody } from '@/lib/write-up-trigger';
@@ -20,7 +21,7 @@ import { doneWriteUpCard, onStatusWrite, writeUpCardBody } from '@/lib/write-up-
 const TITLE_SHOWN_MAX = 60;
 
 const shown = (title: string) =>
-  title.length > TITLE_SHOWN_MAX ? `${title.slice(0, TITLE_SHOWN_MAX - 1)}…` : title;
+  title.length > TITLE_SHOWN_MAX ? `${cutText(title, TITLE_SHOWN_MAX - 1)}…` : title;
 
 export function WriteUpSuggestion({
   itemId,

@@ -41,6 +41,7 @@ import {
   responsesSheetTab,
   uniqueTypeLabel,
 } from '@liveplanner/templates';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { refuse, resolveBoard, resolveColumn, resolveSheet, type FormRefusal } from './form-names';
 import type { BoardRef, FormWorld, SheetRef } from './form-world';
 
@@ -125,7 +126,7 @@ function typeNamed(d: FormDraft, name: string): ItemTypeDef {
     d.lines.push(`brought in the ready-made card type "${ready.type.label}"`);
     return ready.type;
   }
-  return newFormType(d, name.trim().slice(0, 28));
+  return newFormType(d, cutText(name.trim(), 28));
 }
 
 const takes = (b: BoardRef, types: readonly ItemTypeDef[], id: string) =>

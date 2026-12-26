@@ -29,6 +29,7 @@ import {
   type PlanBoardSetup,
   cardRef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // A label as a chip: a short string.
@@ -49,7 +50,7 @@ export function onRoadmap(
 }
 
 const textOf = (v: unknown): string | undefined =>
-  typeof v === 'string' && v.trim() ? v.trim().slice(0, ROADMAP_DESCRIPTION_MAX) : undefined;
+  typeof v === 'string' && v.trim() ? cutText(v.trim(), ROADMAP_DESCRIPTION_MAX) : undefined;
 
 // A summary cut before this many characters looks for a space to end on past this point, so it stops on a word.
 const SUMMARY_WORD_FROM = ROADMAP_SUMMARY_MAX - 60;
@@ -58,7 +59,7 @@ const SUMMARY_WORD_FROM = ROADMAP_SUMMARY_MAX - 60;
  *  and whether there is more. */
 export function summaryOf(text: string): { summary: string; more: boolean } {
   if (text.length <= ROADMAP_SUMMARY_MAX) return { summary: text, more: false };
-  const cut = text.slice(0, ROADMAP_SUMMARY_MAX);
+  const cut = cutText(text, ROADMAP_SUMMARY_MAX);
   const space = cut.search(/\s\S*$/);
   const summary = (space >= SUMMARY_WORD_FROM ? cut.slice(0, space) : cut).trimEnd();
   return { summary, more: true };
@@ -71,7 +72,7 @@ function labelsOf(v: unknown): string[] | undefined {
   if (!Array.isArray(v)) return undefined;
   const out = v
     .filter((l): l is string => typeof l === 'string' && l.trim() !== '')
-    .map((l) => l.slice(0, LABEL_MAX));
+    .map((l) => cutText(l, LABEL_MAX));
   return out.length ? out : undefined;
 }
 

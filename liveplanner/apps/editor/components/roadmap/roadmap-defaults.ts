@@ -6,6 +6,7 @@ import {
   type RoadmapForm,
   type RoadmapSettings,
 } from '@liveplanner/api-schema';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Column names that read like triage: unticked to begin with, so a suggestion stays hidden until the team moves it.
 const TRIAGE_NAMES = new Set([
@@ -38,7 +39,7 @@ export function defaultRoadmapSettings(board: RoadmapBoard): RoadmapSettings {
   const columns = visible.length > 0 ? visible : board.columns.map((c) => c.status);
   const ideas = defaultIdeasStatus(board, columns);
   return {
-    title: (board.title.trim() || board.tabName.trim() || 'Roadmap').slice(0, ROADMAP_TITLE_MAX),
+    title: cutText(board.title.trim() || board.tabName.trim() || 'Roadmap', ROADMAP_TITLE_MAX),
     columns,
     types: board.types.map((t) => t.id),
     fields: [...ROADMAP_DEFAULT_FIELDS],

@@ -436,6 +436,17 @@ describe('changing a sheet', () => {
     expect(long.refusal?.message).toMatch(
       /^The formula in A1 \(=SUM\((1\+){37}1…\) cannot be read/,
     );
+    // And never ends the quote in half an emoji.
+    const emoji = await changeSheet(
+      api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [{ op: 'set', at: 'A1', rows: [[`=SUM("${'a'.repeat(73)}😀 more"`]] }],
+      },
+      'mcp',
+    );
+    expect(emoji.refusal?.message).toContain(`${'a'.repeat(73)}…)`);
     expect(server.writes).toEqual([]);
   });
 

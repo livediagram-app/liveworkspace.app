@@ -1,6 +1,7 @@
 // A custom field's type changed in place (docs/specs/026-plan/item-types.md "Edit Field"): which changes are refused
 // and why, each card's value as the new type holds it (kept, rewritten, cut down to what fits, or cleared), and one
 // pass over a plan's cards counting them and making the patches that write them. The field keeps its id. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { customValueOfText } from './board-csv';
 import { customFieldText } from './card-text';
 import { instantOnDay, readInstant } from './date-time-fields';
@@ -114,7 +115,7 @@ const LIST_KINDS: ReadonlySet<CustomFieldKind> = new Set(['multichoice', 'labels
 function listLabels(parts: readonly string[]): string[] | undefined {
   const out: string[] = [];
   for (const part of parts) {
-    const l = part.trim().slice(0, ITEM_LABEL_MAX).trim();
+    const l = cutText(part.trim(), ITEM_LABEL_MAX).trim();
     if (l && !out.includes(l) && out.length < ITEM_LABELS_MAX) out.push(l);
   }
   return out.length ? out : undefined;
@@ -228,7 +229,7 @@ export function changedValue(
       const text = textOf(from, value, ctx) ?? '';
       // One line on a Text field: a Long Text's lines run together.
       const line = to.kind === 'text' ? oneLine(text) : text;
-      return rewritten(line.slice(0, textMaxOfKind(to.kind)) || undefined);
+      return rewritten(cutText(line, textMaxOfKind(to.kind)) || undefined);
     }
     case 'choice': {
       // The first part that is one of its options; anything else it held is lost.
@@ -291,7 +292,7 @@ export function optionsFromValues(
   const out: string[] = [];
   const seen = new Set<string>();
   const add = (o: string) => {
-    const t = o.trim().slice(0, CUSTOM_CHOICE_OPTION_MAX).trim();
+    const t = cutText(o.trim(), CUSTOM_CHOICE_OPTION_MAX).trim();
     if (!t || seen.has(lower(t)) || out.length >= CUSTOM_CHOICE_OPTIONS_MAX) return;
     seen.add(lower(t));
     out.push(t);

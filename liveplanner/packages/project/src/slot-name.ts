@@ -2,6 +2,8 @@
 // for it (a plan view element, a figure from a Sheet, a Form figure), in place of that generated heading. Stored on
 // the slot's content, so it travels with what the slot shows and goes when the slot is cleared or refilled.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 export const DASHBOARD_SLOT_NAME_MAX = 80;
 
 // The content kinds that may carry a name. An element slot's is offered only for a plan view (slotNameable, in the
@@ -13,7 +15,7 @@ export const isNamedSlotType = (type: string): boolean => NAMED_TYPES.includes(t
 // A name as stored or typed: trimmed, capped, nothing when empty or not a string.
 export function readSlotName(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined;
-  const name = v.trim().slice(0, DASHBOARD_SLOT_NAME_MAX).trim();
+  const name = cutText(v.trim(), DASHBOARD_SLOT_NAME_MAX).trim();
   return name || undefined;
 }
 

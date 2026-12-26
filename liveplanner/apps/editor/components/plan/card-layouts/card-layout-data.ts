@@ -13,6 +13,7 @@ import {
   itemStatus,
 } from '@liveplanner/items';
 import type { CardThread } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { StatusOption } from '../status-options';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -319,7 +320,7 @@ const isEmpty = (v: unknown) =>
 
 function firstLine(text: string): string {
   const line = text.split('\n').find((l) => l.trim()) ?? '';
-  return line.length > 120 ? `${line.slice(0, 119)}…` : line;
+  return line.length > 120 ? `${cutText(line, 119)}…` : line;
 }
 
 // The shades a status with no column colour takes, by its place among its stage's uncoloured statuses: its stage's

@@ -1,4 +1,5 @@
 // Values and errors (docs/specs/029-sheets/formulas.md "Values", "Errors"; blueprint "Values and coercion").
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { parsePlainNumber } from '../input';
 
 export type ErrorCode =
@@ -94,7 +95,7 @@ export function toNumber(v: Value): number | SheetError {
       const p = parsePlainNumber(pct[1]!);
       if (p !== null) return p / 100;
     }
-    return err('#VALUE!', `"${s.length > 20 ? `${s.slice(0, 20)}…` : s}" is not a number`);
+    return err('#VALUE!', `"${s.length > 20 ? `${cutText(s, 20)}…` : s}" is not a number`);
   }
   return s;
 }

@@ -51,6 +51,7 @@ import {
   type ItemFields,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { apiRefusalOf, fieldNamer } from './api-refusal';
 import { withChecklistRows } from './checklist-rows';
 import {
@@ -219,7 +220,7 @@ function startValues(
 }
 
 const cut = (text: string) =>
-  text.length > SET_VALUE_MAX ? `${text.slice(0, SET_VALUE_MAX - 1)}…` : text;
+  text.length > SET_VALUE_MAX ? `${cutText(text, SET_VALUE_MAX - 1)}…` : text;
 
 function setNote(
   written: Readonly<Record<string, unknown>>,

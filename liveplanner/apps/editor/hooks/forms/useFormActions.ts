@@ -45,6 +45,7 @@ import {
   withAutoBoardName,
   withBoardTaking,
 } from '@liveplanner/templates';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Publish Roadmap's suggestion form: an Idea (the card's title) and its Details, as a Blank form takes its board's
 // type (so planFormStart writes no type and makes no board).
@@ -235,7 +236,7 @@ export function useFormActions({
         newSheetId: make
           ? newPlanSheetId
           : () =>
-              placeNewSheet({ title: `${heading} Responses`.slice(0, 80), blank: true }).sheetId,
+              placeNewSheet({ title: cutText(`${heading} Responses`, 80), blank: true }).sheetId,
         ...(own ? { heading: own } : {}),
       });
       const form = plan.form;
@@ -273,7 +274,7 @@ export function useFormActions({
       const boardTab = now.find((t) => boardsOf(t).some((b) => b.element.id === boardElementId));
       const board = boardTab && boardsOf(boardTab).find((b) => b.element.id === boardElementId);
       if (!boardTab || !board || boardTab.locked) return;
-      const name = `${board.setup.title || boardTab.name} Form`.slice(0, 80);
+      const name = cutText(`${board.setup.title || boardTab.name} Form`, 80);
       const formTab: Tab = {
         id: crypto.randomUUID(),
         name,
@@ -586,7 +587,7 @@ export function useFormActions({
     const formTab = now.find((t) => t.id === activeId);
     if (!formTab || formTab.locked) return;
     const form = readForm(formTab.form) ?? blankForm(formTab.name);
-    const title = `${form.heading} Responses`.slice(0, 80);
+    const title = cutText(`${form.heading} Responses`, 80);
     const make = live.current.makeSheet;
     // Made at once through the sheet store, so the form stays open; without it, placed, to be made on opening.
     const { sheetId } = make

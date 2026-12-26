@@ -2,6 +2,7 @@
 // rename or a duplicate's name is the form's heading too.
 import { readForm, FORM_HEADING_MAX, type FormDefinition } from '@liveplanner/forms';
 import type { Tab } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // The tab's form, read safely; null on any other tab.
 function formOfTab(tab: Pick<Tab, 'kind' | 'form'> | undefined): FormDefinition | null {
@@ -12,7 +13,7 @@ function formOfTab(tab: Pick<Tab, 'kind' | 'form'> | undefined): FormDefinition 
 // `tab` with its form's heading set to `name` (unchanged for any other tab, or when already so).
 export function withFormHeading<T extends Pick<Tab, 'kind' | 'form'>>(tab: T, name: string): T {
   const form = formOfTab(tab);
-  const heading = name.trim().slice(0, FORM_HEADING_MAX);
+  const heading = cutText(name.trim(), FORM_HEADING_MAX);
   if (!form || !heading || form.heading === heading) return tab;
   return { ...tab, form: { ...form, heading } };
 }

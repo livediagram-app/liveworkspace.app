@@ -29,6 +29,7 @@ import {
   type SheetWrite,
   type Workbook,
 } from '@liveplanner/sheets';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { SheetRefusal } from './sheet-state';
 
 export type AgentValidation =
@@ -265,7 +266,7 @@ export function buildRuleChange(
       if (!g) return badRange(change.range);
       const made = validationSettings(layout, change.rule, {
         ...(change.reject === false ? { warn: true as const } : {}),
-        ...(change.help?.trim() ? { help: change.help.trim().slice(0, 255) } : {}),
+        ...(change.help?.trim() ? { help: cutText(change.help.trim(), 255) } : {}),
       });
       if (!made.ok) return made;
       // The range is on the sheet (rangeOn), so the rule can be made.

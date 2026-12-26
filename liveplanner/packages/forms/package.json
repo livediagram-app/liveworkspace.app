@@ -20,6 +20,7 @@
   "dependencies": {
     "@liveplanner/items": "workspace:*",
     "@liveplanner/sheets": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/page-background": "workspace:*"
   },
   "devDependencies": {

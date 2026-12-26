@@ -26,6 +26,7 @@ import { Chip, PlusIcon, lucideGlyph } from '@liveplanner/ui';
 import { lucideHeading1, lucideTextQuote } from '@liveworkspace/icons/lucide';
 import { useFormBuilder } from './form-builder-context';
 import { Callout } from '@liveworkspace/ui/callout';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 const TitleIcon = lucideGlyph(lucideHeading1, 16);
 const DescriptionIcon = lucideGlyph(lucideTextQuote, 16);
@@ -222,7 +223,7 @@ function NewField({
 }) {
   const b = useFormBuilder();
   const id = useId();
-  const [name, setName] = useState(() => promptOf(q).slice(0, NEW_FIELD_LABEL_MAX));
+  const [name, setName] = useState(() => cutText(promptOf(q), NEW_FIELD_LABEL_MAX));
   const kind = useMemo(() => newFieldFor(q, 'f', 'f').kind, [q]);
   const trimmed = name.trim();
   // Any field of the type, a built-in's name included: a New Field "Priority" beside the card's own Priority was a

@@ -11,6 +11,7 @@ import {
   type PlanColumn,
   type StatusPick,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { COLUMN_NAME_MAX } from './board-setup-edits';
 
 // A name as the picker compares it (case, spacing and punctuation aside): shared with board placement and renames.
@@ -46,7 +47,7 @@ export function addStatusColumn(
   const ids = new Set(setup.columns.map((c) => c.id));
   let id = pick.status;
   for (let n = 2; ids.has(id); n++) id = `${pick.status}-${n}`;
-  const column: PlanColumn = { id, status: pick.status, name: pick.name.slice(0, COLUMN_NAME_MAX) };
+  const column: PlanColumn = { id, status: pick.status, name: cutText(pick.name, COLUMN_NAME_MAX) };
   const at = afterId ? setup.columns.findIndex((c) => c.id === afterId) + 1 : setup.columns.length;
   const columns = [...setup.columns];
   columns.splice(at <= 0 ? columns.length : at, 0, column);

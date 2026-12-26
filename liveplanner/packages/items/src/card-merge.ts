@@ -2,6 +2,7 @@
 // cards"): the properties the merge view offers, side by side, what each pick writes, and the links that move from
 // the merged-away card to the kept one. No AI and no guessing: the kept card ends with values a person saw and left
 // picked. Pure, shared by the editor (which sends the write) and the api (which moves any link the editor missed).
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item, ItemFieldValue, ItemFields } from './item';
 import { DONE_FROM_FIELD, itemTitle } from './item';
 import { TRASHED_FROM_FIELD, TRASH_STATUS, isTrashed } from './board-model';
@@ -476,7 +477,7 @@ export function mergePatches(
 export type MergeCardName = { ref: string; title: string };
 export const mergeCardName = (ref: string, item: Pick<Item, 'fields'>): MergeCardName => ({
   ref,
-  title: itemTitle(item).slice(0, 80),
+  title: cutText(itemTitle(item), 80),
 });
 
 // The merge a many-card write carries (`POST /items/patches` `merge`): which card stays and which goes.
