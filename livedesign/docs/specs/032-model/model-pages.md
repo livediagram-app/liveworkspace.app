@@ -534,7 +534,7 @@ the real 3D chrome while a person watches.
 - **The sketch**: where there is no still (a page not yet rendered, and every view made without a browser: the
   Explorer thumbnail, a share link's preview, Community cards, an agent's preview) the sheet draws an isometric sketch
   of the model from the Home side: the plate, then its solids back to front (blocks for boxes and wedges, upright
-  cylinders for round shapes, a ball for a sphere, an outline lifted to its height for text, icons and drawings),
+  cylinders for round shapes, a ball for a sphere, an outline lifted to its height, turned as its part is, for text, icons and drawings),
   framed to the parts with the plate clipped to the page; holes are left out. A model page with parts counts as
   something to show for a Community card.
 
