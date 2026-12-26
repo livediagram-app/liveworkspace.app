@@ -161,7 +161,10 @@ export function createArchiveVerbs({
     behaviour: 'write',
     input: z.object({
       [arg]: z.string().describe(`A name or id prefix of a ${word} in Archived`),
-      folder: z.string().optional().describe('A folder to move it into: its id, id prefix or name'),
+      folder: z
+        .string()
+        .optional()
+        .describe('A folder to move it into: its id, id prefix, name or path'),
       team: z.string().optional().describe('A team to move it into: its id or name'),
     }),
     output: lineOutput,

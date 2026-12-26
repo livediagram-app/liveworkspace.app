@@ -53,11 +53,11 @@ export function createFolderVerbs({ product, readLibraries }: FolderVerbsBinding
     id: 'folder.create',
     summary: 'A new folder',
     description:
-      'Makes a folder named <name> at the top of My Work, or inside the folder --in names (its id, id prefix or name); inside a team’s folder it is the team’s. Prints its id and path.',
+      'Makes a folder named <name> at the top of My Work, or inside the folder --in names (its id, id prefix, name or path); inside a team’s folder it is the team’s. Prints its id and path.',
     behaviour: 'write',
     input: z.object({
       name: z.string().trim().min(1).max(FOLDER_NAME_MAX_LENGTH).describe('The new folder’s name'),
-      in: z.string().optional().describe('A folder to make it in: its id, id prefix or name'),
+      in: z.string().optional().describe('A folder to make it in: its id, id prefix, name or path'),
     }),
     output: z.object({ id: z.string(), path: z.string() }),
     run: async (ctx, input) => {

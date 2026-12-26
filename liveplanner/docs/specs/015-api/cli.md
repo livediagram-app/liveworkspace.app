@@ -99,7 +99,8 @@ closed card is left out unless `--include-closed` is, or `--status` names its co
 
 **Addressing.** `<project>` is a project name, an id prefix, or a pasted liveplanner URL; an ambiguous one is refused
 with the candidates. A share-link URL acts through that link: each request of the command carries its code. A
-pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab.
+pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab. A folder
+(`--folder`, `--in`) is its id, an id prefix, its name or its path as `folder ls` prints it.
 Elements are [refs and selectors](../024-agents/edit-operations.md#selectors); the comment verbs take the ref of the
 element whose thread they act on, and `--cell <A1>` on a Sheet for a cell's thread
 ([Cell comments](../029-sheets/sheet.md#cell-comments)).
