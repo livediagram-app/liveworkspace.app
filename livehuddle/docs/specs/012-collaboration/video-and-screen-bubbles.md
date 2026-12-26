@@ -158,7 +158,8 @@ One bubble for both kinds, drawn in the canvas layer so it zooms and slides with
   starting takes the bubble with its spinner, a camera starting shows a spinner in the corner circle.
 - **It never spins forever.** A feed that fails to start (the browser refused, the picker cancelled, the publish
   failed) takes its bubble away at once, as does the sharer stopping or leaving, walking out of earshot or off screen.
-  One that has still shown nothing after **45 seconds** stops waiting: the starting bubble goes, and a picture that
+  A camera or screen still on whose sending failed is tried again a few times over the next half minute, and shows
+  once it gets through. One that has still shown nothing after **45 seconds** stops waiting: the starting bubble goes, and a picture that
   arrives later shows as usual. A received feed whose first frame never comes stops its spinner after the same 45
   seconds and keeps the tinted tile. A video that stalls later keeps its last frame.
 - Under reduced motion the spinner holds still; **Starting…** still says it is on its way.
