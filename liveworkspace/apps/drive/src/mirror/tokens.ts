@@ -11,7 +11,7 @@ import {
   revokeToken,
 } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn } from '../log';
-import type { MirrorDeps } from './context';
+import { PassAborted, type MirrorDeps } from './context';
 
 /** The connection needs a new consent. */
 export class NeedsReconnect extends Error {
@@ -68,15 +68,22 @@ export class TokenSource {
       driveWarn('token unreadable', { person: connection.personId });
       this.needsReconnect();
     }
+    // A new consent, a switch or a disconnect can land while Google answers: what it says of the grant this began with
+    // is then nothing to the connection there now.
+    const replaced = () => store.connection()?.sealedRefresh !== connection.sealedRefresh;
+    let minted: { accessToken: string; expiresAt: number };
     try {
-      return await refreshAccessToken(this.deps.google, refresh!, this.deps.now());
+      minted = await refreshAccessToken(this.deps.google, refresh!, this.deps.now());
     } catch (err) {
+      if (replaced()) throw new PassAborted();
       if (err instanceof GoogleOAuthError && err.kind === 'invalid_grant') {
         driveWarn('token invalid_grant', { person: connection.personId });
         this.needsReconnect();
       }
       throw err;
     }
+    if (replaced()) throw new PassAborted();
+    return minted;
   }
 
   private needsReconnect(): never {
