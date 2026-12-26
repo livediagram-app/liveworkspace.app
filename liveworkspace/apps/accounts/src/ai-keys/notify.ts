@@ -4,7 +4,7 @@
 // only the provider, what changed, who and when.
 import { MODEL_PROVIDERS, type KeyProviderId } from '@liveworkspace/ai';
 import { escapeHtml, frame, paragraph, button, workspaceBrand } from '../email-layout.ts';
-import { sendEmail } from '../email.ts';
+import { sendEmail, sendToEach } from '../email.ts';
 import type { Env } from '../env.ts';
 import { teamEvent } from '../teams/shared.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
@@ -108,7 +108,7 @@ export async function sendAiKeyChanged(
   try {
     const to = await aiKeyRecipients(env.AUTH_DB, owner);
     const email = aiKeyChangedEmail(env.BASE_URL, change);
-    await Promise.all(to.map((address) => sendEmail(env, { to: address, ...email })));
+    await sendToEach(to, (address) => sendEmail(env, { to: address, ...email }));
   } catch {
     console.error('[ai-keys] change email failed', { kind: owner.kind });
   }
