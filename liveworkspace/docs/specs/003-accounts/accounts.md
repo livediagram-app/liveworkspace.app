@@ -1214,7 +1214,9 @@ until 2026-11, 45 days since); access tokens, an hour then and 15 minutes now, h
 Every check of a liveworkspace token (`@liveworkspace/auth-client` `createVerifier` and `createPersonVerifier`, in
 each app's API, the index, Drive and this Worker's own bearer check) accepts the issuer it is configured with and its
 twin on the other host, and the same for each audience. The twins are one named constant,
-`BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. The key
+`BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. It lists
+liveworkspace.app and the four apps that were live before the move: livehuddle and liveknowledge opened on `www.`, so
+no token, file or origin of theirs from before it exists to keep working. The key
 set is the same on both hosts, so a check fetches it from wherever its `ACCOUNTS_URL` points. Two places check tokens
 inside Better Auth, which only knows its own issuer: the account API's `vouchedPerson` and closing an account both
 introspect an app's access token. Only an access token can reach them, and those last an hour, so for the hour after
@@ -1225,8 +1227,9 @@ named a host; CLI logins and MCP connectors, which hold those, keep working unto
 **Audiences stay as registered.** An audience is a name, not an address: each app's client is bound to its resource
 (`https://liveplanner.app/api`, `https://livediagram.app/api`), and every refresh token to the resources it was
 granted for. Asking for a `www.` resource with one of those refresh tokens is refused, which would sign everyone
-out, so `RESOURCES` and each app's `API_RESOURCE` stay as they are. Verification already accepts the `www.` twin, so
-a later move needs only the clients' resources re-bound.
+out, so `RESOURCES` and each app's `API_RESOURCE` stay as they are. Verification already accepts the `www.` twin of
+the apps in the transition, so a later move needs only their clients' resources re-bound (livehuddle and
+liveknowledge would join the list first).
 
 **Every client holds its app's resource.** Each client is bound to its app's API as `RESOURCES` names it for that
 environment; a host move re-binds its resources with its redirect URIs, never one without the other. A client whose
