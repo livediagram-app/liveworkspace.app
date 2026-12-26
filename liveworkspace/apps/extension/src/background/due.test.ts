@@ -64,7 +64,13 @@ describe('dueToday', () => {
       ['plan1:a', false],
     ]);
     expect(cards[0]).toMatchObject({ ref: 'WI-1', column: { name: 'Doing', color: '#7c3aed' } });
-    expect(cards[0]?.url).toMatch(/\/project\/plan1#t=board$/);
+    expect(cards[0]?.url).toMatch(/\/project\/plan1#t=board&item=c1$/);
+  });
+
+  it('opens a card no board shows on its own', () => {
+    const a = action({ due: '2026-12-06' });
+    const cards = dueToday([{ ...a, card: { ...a.card!, board: null } }], 'me', NOW);
+    expect(cards[0]?.url).toMatch(/\/project\/plan1#item=c1$/);
   });
 
   it('shows at most DUE_MAX', () => {

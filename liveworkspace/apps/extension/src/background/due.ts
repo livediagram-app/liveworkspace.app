@@ -21,6 +21,15 @@ export type DueCard = {
   url: string;
 };
 
+/** The card's own place in its plan, as the Explorer's My Cards opens it: over the board that shows it, or alone when
+ *  no board does. */
+function cardHash(card: NonNullable<InboxAction['card']>, elementId: string): string {
+  const hash = new URLSearchParams();
+  if (card.board) hash.set('t', card.board.tabId);
+  hash.set('item', card.id ?? elementId);
+  return `#${hash}`;
+}
+
 /** The viewer's open cards due on or before `now`'s day, oldest due first. Linear in the Inbox's actions. */
 export function dueToday(
   actions: readonly InboxAction[],
@@ -54,7 +63,7 @@ export function dueToday(
         ref: card.ref ?? null,
         column: card.column ? { name: card.column.name, color: card.column.color ?? null } : null,
         overdue: day < today,
-        url: `${itemUrl(a.app, a.itemId)}#t=${encodeURIComponent(card.board?.tabId ?? a.tabId)}`,
+        url: `${itemUrl(a.app, a.itemId)}${cardHash(card, a.elementId)}`,
       },
     });
   }
