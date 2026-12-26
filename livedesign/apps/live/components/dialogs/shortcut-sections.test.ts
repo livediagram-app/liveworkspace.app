@@ -95,3 +95,13 @@ describe('In Every App', () => {
     expect(again).toEqual([]);
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "`⇧A` is the Arrow's" (Work Tracker 1993): the chord a selected label never
+// takes has its own row, beside plain A.
+describe('the Shift+A row', () => {
+  it('sits right after the Arrow key', () => {
+    const rows = EDITOR_SECTIONS.flatMap((section) => section.rows);
+    const arrow = rows.findIndex((row) => row.keys.length === 1 && row.keys[0] === 'A');
+    expect(rows[arrow + 1]).toEqual({ keys: ['⇧', 'A'], label: 'Arrow From the Selected Shape' });
+  });
+});
