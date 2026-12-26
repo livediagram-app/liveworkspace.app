@@ -166,7 +166,7 @@ describe('the Clone Stamp and Heal', () => {
     expect(pixel(h, 19, 6)).toEqual([0, 200, 0, 255]);
     expect(h.commits.at(-1)?.label).toBe('Clone Stamp');
     // Aligned: the source follows on from where the last stroke left it.
-    toolHandler('clone', h.ctx).move!(at(21, 9));
+    toolHandler('clone', h.ctx).hover!(at(21, 9));
     expect(h.overlays.at(-1)).toMatchObject({ kind: 'source' });
   });
 
