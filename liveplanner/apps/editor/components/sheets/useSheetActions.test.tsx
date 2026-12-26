@@ -494,6 +494,16 @@ describe('rows and columns', () => {
     expect(h.view.result.current.actions.sizeOf('c', 3)).toBe(24);
   });
 
+  it('fits a column to its values as they are shown, not as bare numbers', async () => {
+    const h = await rich();
+    h.typeAt(0, 3, '46054');
+    h.run((a) => a.autofit('c', [3]));
+    const bare = h.view.result.current.actions.sizeOf('c', 3);
+    h.run((a) => a.numberFormat('datetime'));
+    h.run((a) => a.autofit('c', [3]));
+    expect(h.view.result.current.actions.sizeOf('c', 3)).toBeGreaterThan(bare + 20);
+  });
+
   it('moves dragged lines', async () => {
     const h = await rich();
     const first = h.sheet().layout.cols[0];
