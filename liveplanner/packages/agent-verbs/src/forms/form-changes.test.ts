@@ -160,6 +160,15 @@ describe('sections and their rules', () => {
     });
   });
 
+  it('keeps a rule on a choice an agent renames', () => {
+    const { d, refused } = run([
+      { op: 'add_section', title: 'More', showIf: { question: 'Severity', anyOf: ['High'] } },
+      { op: 'set_question', question: 'Severity', set: { options: ['Low', 'Urgent'] } },
+    ]);
+    expect(refused).toBeNull();
+    expect(d.form.sections[1]!.showIf?.anyOf).toEqual(['Urgent']);
+  });
+
   it('refuses a rule on the first section, on a question that cannot decide it, or an answer it lacks', () => {
     expect(
       run([{ op: 'set_section', section: 1, showIf: { question: 'Severity', anyOf: ['Low'] } }])
