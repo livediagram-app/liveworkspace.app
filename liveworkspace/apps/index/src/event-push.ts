@@ -15,6 +15,7 @@ import {
   type AppEvent,
   type ItemAgent,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isMergeCaller } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
@@ -50,7 +51,7 @@ function parseAppEvent(value: unknown, now: number): AppEvent | null {
   return {
     type: e.type as AppEvent['type'],
     actorId: e.actorId,
-    actorName: name ? name.slice(0, ACTOR_NAME_MAX) : null,
+    actorName: name ? cutText(name, ACTOR_NAME_MAX) : null,
     ...(agent ? { agent } : {}),
     ...(setting ? { key: e.key as string, setting } : {}),
     at: Math.min(Math.floor(e.at), now + FUTURE_SLACK_MS),
@@ -142,7 +143,7 @@ function parseDetailInput(value: unknown): Record<string, string | null> | null 
   const out: Record<string, string | null> = {};
   for (const [key, v] of entries) {
     if (v !== null && typeof v !== 'string') return undefined;
-    out[key] = v === null ? null : v.slice(0, DETAIL_VALUE_MAX);
+    out[key] = v === null ? null : cutText(v, DETAIL_VALUE_MAX);
   }
   return out;
 }
@@ -176,8 +177,8 @@ function parseAccountEvent(value: unknown, now: number): AccountEvent | 'dropped
     id: e.id,
     type: e.type as AccountEvent['type'],
     actorId: (e.actorId as string | null | undefined) ?? null,
-    actorName: name ? name.slice(0, ACTOR_NAME_MAX) : null,
-    title: e.title.slice(0, TITLE_MAX),
+    actorName: name ? cutText(name, ACTOR_NAME_MAX) : null,
+    title: cutText(e.title, TITLE_MAX),
     detail,
     at: Math.min(Math.floor(e.at), now + FUTURE_SLACK_MS),
   };

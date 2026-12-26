@@ -38,6 +38,7 @@ import {
   type SourceChange,
 } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callApp, callAppForJson, eachLimited } from './app-calls';
 import type { Caller, Person } from './auth';
@@ -73,7 +74,6 @@ type SendRow = {
 };
 
 const enc = encodeURIComponent;
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 export const newSendId = () => `ps_${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`;
 
 /** The card's own address in liveplanner. */
@@ -228,13 +228,13 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
       const sentFrom: SentFrom = {
         app: first.app,
         itemId: sourceId,
-        title: cut(source.row.title, PLAN_SEND_TITLE_MAX),
+        title: cutText(source.row.title, PLAN_SEND_TITLE_MAX),
         kind: first.kind,
         label: first.label,
         text: first.text,
         link,
       };
-      const description = cut(
+      const description = cutText(
         [
           planSendDescription(card.places, {
             title: source.row.title,
@@ -271,7 +271,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
   }
   const answer = res.body;
   if (answer.ok !== true || !Array.isArray(answer.cards)) {
-    const reason = typeof answer.reason === 'string' ? answer.reason.slice(0, 200) : '';
+    const reason = typeof answer.reason === 'string' ? cutText(answer.reason, 200) : '';
     const code = typeof answer.code === 'string' ? answer.code : 'failed';
     return json({ error: 'plan_refused', code, reason }, { status: 422 });
   }
@@ -289,8 +289,11 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
         kind: place.kind,
         plan_id: planId,
         card_id: c.id,
-        card_title: cut(typeof c.title === 'string' ? c.title : card.title, PLAN_SEND_TITLE_MAX),
-        column_name: cut(typeof c.column === 'string' ? c.column : ask.column, COLUMN_MAX),
+        card_title: cutText(
+          typeof c.title === 'string' ? c.title : card.title,
+          PLAN_SEND_TITLE_MAX,
+        ),
+        column_name: cutText(typeof c.column === 'string' ? c.column : ask.column, COLUMN_MAX),
         at: now,
       });
   });
@@ -413,8 +416,8 @@ export async function handlePlanCards(
            AND (card_title IS NOT ?1 OR column_name IS NOT ?2 OR done IS NOT ?3 OR gone IS NOT ?4)
          RETURNING source_id`,
       ).bind(
-        cut(c.title, PLAN_SEND_TITLE_MAX),
-        cut(c.column, COLUMN_MAX),
+        cutText(c.title, PLAN_SEND_TITLE_MAX),
+        cutText(c.column, COLUMN_MAX),
         c.done ? 1 : 0,
         c.gone ? 1 : 0,
         now,
@@ -479,8 +482,8 @@ function readAgentCards(
     if (typeof c.done !== 'boolean') return null;
     out.push({
       id: c.id,
-      title: cut(c.title, PLAN_SEND_TITLE_MAX),
-      column: cut(c.column, COLUMN_MAX),
+      title: cutText(c.title, PLAN_SEND_TITLE_MAX),
+      column: cutText(c.column, COLUMN_MAX),
       done: c.done,
       sentFrom,
     });
@@ -537,7 +540,7 @@ export async function handleAgentPlanSends(
     return {
       app: row.app,
       itemId: row.id,
-      title: cut(row.title, PLAN_SEND_TITLE_MAX),
+      title: cutText(row.title, PLAN_SEND_TITLE_MAX),
       kind,
       label: '',
       text: c.sentFrom.text,

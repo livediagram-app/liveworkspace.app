@@ -15,6 +15,7 @@ import {
   type ExportView,
   type StartExportCall,
 } from '@liveworkspace/data-export';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { objectKey } from './job/store';
 
 /** The object's RPC, as the routes call it. */
@@ -70,7 +71,7 @@ export function parseStart(body: Record<string, unknown> | null): StartExportCal
     scope.teamId === parsed.teamId &&
     typeof scope.teamName === 'string'
   ) {
-    checked = { kind: 'team', teamId: parsed.teamId, teamName: scope.teamName.slice(0, 200) };
+    checked = { kind: 'team', teamId: parsed.teamId, teamName: cutText(scope.teamName, 200) };
   } else return null;
   const profile = body.profile;
   return {

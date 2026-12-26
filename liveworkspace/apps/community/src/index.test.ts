@@ -110,6 +110,13 @@ describe('the app routes', () => {
     expect(((await read.json()) as { post: CommunityAppPost }).post.id).toBe(post!.id);
   });
 
+  it('cut a long author name to its cap, never inside an emoji', async () => {
+    const { post } = await publish('d1', {
+      author: { ...publishing().author, name: `${'a'.repeat(79)}😀 more` },
+    });
+    expect(post!.author.name).toBe('a'.repeat(79));
+  });
+
   it('answer a second first publish as already published, not as an edit', async () => {
     await publish();
     const again = await publish('d1', { create: true, shareCode: 'OTHER' });

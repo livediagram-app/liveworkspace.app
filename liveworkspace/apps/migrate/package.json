@@ -22,6 +22,7 @@
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/migration": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/render-png": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@resvg/resvg-wasm": "^2.6.2"

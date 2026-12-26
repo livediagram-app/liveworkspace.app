@@ -814,6 +814,12 @@ describe('Ask an Admin', () => {
     expect((await ask('t:team_2')).body).toEqual({ sent: true, askedAt: NOW + DAY });
   });
 
+  it('keeps a long name cut to its cap, never inside an emoji', async () => {
+    accounts.state.teams.team_2![1]!.name = `${'a'.repeat(119)}😀 more`;
+    await ask('t:team_2');
+    expect(rows()).toMatchObject([{ name: 'a'.repeat(119) }]);
+  });
+
   it("shows the team's admins who asked, and the member only that they did today", async () => {
     await ask('t:team_2');
     const dee = await keys.token('user_dee', {

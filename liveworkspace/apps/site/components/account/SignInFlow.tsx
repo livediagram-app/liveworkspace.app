@@ -48,6 +48,7 @@ import { forgetInvitedAddress, invitedAddress } from '@/lib/invited-address';
 import { onboardingDetour, WELCOME_PATH } from '@/lib/onboarding';
 import { sameOriginPath } from '@liveworkspace/auth-client/return-path';
 import { GOOGLE_SAME_EMAIL, googleRefusal } from '@liveworkspace/sites/google-refusals';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 export { codeDayMessage } from './sign-in-flow-model';
 
 // Signing in and registering (liveworkspace/docs/specs/010-site/site.md "Accounts"): an email code, or Google, and
@@ -132,7 +133,7 @@ export function SignInFlow({ flow }: { flow: Flow }) {
   const nameMax = options?.nameMaxLength ?? 80;
 
   function namesFrom(form: HTMLFormElement): Names | null {
-    const read = (name: string) => field(form, name).slice(0, nameMax);
+    const read = (name: string) => cutText(field(form, name), nameMax);
     const givenName = read('givenName');
     const familyName = read('familyName');
     if (!givenName) return (setError('Please enter your first name.'), null);

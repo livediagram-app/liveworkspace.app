@@ -1,3 +1,5 @@
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
+
 // A person as a round of colour and initials: their own colour when the app gave one, else one from their name.
 const PALETTE = [
   '#4f46e5',
@@ -13,9 +15,9 @@ const PALETTE = [
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (!words.length) return '?';
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words.at(-1)?.[0] ?? '') : (words[0]?.[1] ?? '');
-  return (first + last).toUpperCase();
+  const letters = Array.from(words[0]!);
+  const last = words.length > 1 ? firstCharacter(words.at(-1)!) : (letters[1] ?? '');
+  return `${letters[0]}${last}`.toUpperCase();
 }
 
 export function colourOf(name: string): string {

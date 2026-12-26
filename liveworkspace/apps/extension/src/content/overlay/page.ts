@@ -1,5 +1,6 @@
 // What the overlay tells liveworkspace about the page, only when the person asks (extension.md "What it may
 // reach"): its title and link, and the text they selected or else the page's own text, trimmed.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { AskContext } from '../../background/ask';
 
 /** The most page text Ask AI or a summary is sent. */
@@ -12,7 +13,7 @@ export function trimText(text: string, limit = PAGE_TEXT_LIMIT): string {
     .replace(/ *\n[\s]*\n */g, '\n\n')
     .replace(/ *\n */g, '\n')
     .trim();
-  return tidy.length > limit ? `${tidy.slice(0, limit - 1).trimEnd()}…` : tidy;
+  return tidy.length > limit ? `${cutText(tidy, limit - 1).trimEnd()}…` : tidy;
 }
 
 export function selectedText(win: Window = globalThis.window): string {
