@@ -115,6 +115,9 @@ missing.
   one of them back. Matches are found again from the tab as it is at that moment, so nothing typed
   since the last search is lost or swapped blind. A toast says what happened: "Replaced 12 matches in “Onboarding”.",
   and with held ones, "Replaced 8 matches in “Onboarding”. 4 matches in text you can't edit were left as they are."
+- **Nothing is cut**: a paragraph, code block, table cell or table the new words would take past the most it holds
+  ([How much an article holds](article-pages.md#blocks)) keeps its text, and the toast says so: "Replaced 8 matches.
+  1 match in text as long as it can be was left as it is."
 - **Formatting is kept**: the new words take the formatting of the first character they replace
   (bold stays bold, a link stays a link, a comment's tint stays on its text).
 - An empty Replace With deletes the matches. A text box that sizes to its words fits its new words.

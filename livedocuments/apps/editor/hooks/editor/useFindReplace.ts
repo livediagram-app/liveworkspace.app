@@ -370,6 +370,8 @@ export function useFindReplace(deps: FindDeps): FindView {
     const fit = refit();
     const seen = activeTab;
     const out = replaceOneIn(seen, target.key, match, fit);
+    if (out?.full)
+      deps.notify('This text is as long as it can be, so the match was left as it is.');
     if (!out || out.count === 0) return;
     deps.commitActiveTab((t) =>
       t === seen ? out.tab : (replaceOneIn(t, target.key, match, fit)?.tab ?? t),
@@ -391,14 +393,16 @@ export function useFindReplace(deps: FindDeps): FindView {
     const fit = refit();
     const seen = activeTab;
     const out = replaceAllIn(seen, fit);
-    deps.commitActiveTab((t) => (t === seen ? out.tab : replaceAllIn(t, fit).tab));
+    if (out.count > 0)
+      deps.commitActiveTab((t) => (t === seen ? out.tab : replaceAllIn(t, fit).tab));
     debugLog('[find] replaced', { count: out.count, held: out.held });
     if (out.count > 0) track('UI', 'Used', 'FindReplaceAll');
-    const done = `Replaced ${plural(out.count, 'match', 'matches')}`;
+    const left = (n: number, where: string) =>
+      n > 0
+        ? ` ${plural(n, 'match', 'matches')} in text ${where} ${n === 1 ? 'was left as it is' : 'were left as they are'}.`
+        : '';
     deps.notify(
-      out.held > 0
-        ? `${done}. ${plural(out.held, 'match', 'matches')} in text you can't edit ${out.held === 1 ? 'was' : 'were'} left as ${out.held === 1 ? 'it is' : 'they are'}.`
-        : `${done}.`,
+      `Replaced ${plural(out.count, 'match', 'matches')}.${left(out.held, "you can't edit")}${left(out.full, 'as long as it can be')}`,
     );
   };
 

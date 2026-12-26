@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { runsPlainText, type Element, type TextRun } from '@liveknowledge/document';
+import {
+  MAX_ARTICLE_BLOCK_TEXT,
+  MAX_ARTICLE_CELL_TEXT,
+  runsPlainText,
+  type ArticleBlock,
+  type Element,
+  type Tab,
+  type TextRun,
+} from '@liveknowledge/document';
 import { replaceInRuns, replaceInString, replaceInTab } from './find-replace';
 import { findMatches } from './find-matches';
 import { findTargets } from './find-targets';
@@ -238,6 +246,39 @@ describe('Find and Replace in an article table', () => {
   it('passes over the cells a Viewer finds', () => {
     const t = findTargets(tab, rowsOf(tab), { scope: false });
     const out = replaceInTab(tab, t, findMatches(t, 'apples', DEFAULT_FIND_OPTIONS).matches, 'x');
-    expect(out).toEqual({ tab, count: 0, held: 5 });
+    expect(out).toEqual({ tab, count: 0, held: 5, full: 0 });
+  });
+});
+
+describe('text the new words would take past the most it holds', () => {
+  const long = (n: number) => `plan ${'x'.repeat(n - 5)}`;
+  it('keeps its words whole, and says how many matches it left', () => {
+    const base = fixtureTab();
+    const flow = Object.keys(base.articles!)[0]!;
+    const blocks: ArticleBlock[] = [
+      { id: 'full', type: 'paragraph', runs: [{ text: long(MAX_ARTICLE_BLOCK_TEXT) }] },
+      { id: 'code', type: 'code', text: long(MAX_ARTICLE_BLOCK_TEXT) },
+      {
+        id: 't',
+        type: 'table',
+        cols: [{ id: 'c', w: 1 }],
+        rows: [{ id: 'r', cells: [[{ text: long(MAX_ARTICLE_CELL_TEXT) }]] }],
+      },
+      { id: 'short', type: 'paragraph', runs: [{ text: 'A plan' }] },
+    ];
+    const tab: Tab = {
+      ...base,
+      elements: [],
+      articles: { [flow]: { ...base.articles![flow]!, blocks } },
+    };
+    const targets = findTargets(tab, rowsOf(tab), { scope: 'any' });
+    const { matches } = findMatches(targets, 'plan', DEFAULT_FIND_OPTIONS);
+    const out = replaceInTab(tab, targets, matches, 'scheme');
+    expect(out).toMatchObject({ count: 1, held: 0, full: 3 });
+    const after = out.tab.articles![flow]!.blocks;
+    expect(after.slice(0, 3)).toEqual(blocks.slice(0, 3));
+    expect(after[3]).toMatchObject({ runs: [{ text: 'A scheme' }] });
+    // Shorter words still go in.
+    expect(replaceInTab(tab, targets, matches, 'map')).toMatchObject({ count: 4, full: 0 });
   });
 });
