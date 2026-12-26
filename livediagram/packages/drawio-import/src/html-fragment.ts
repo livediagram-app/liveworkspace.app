@@ -5,6 +5,8 @@
 // corpus. Nothing here is ever rendered: it only yields text and a closed set of formats. Linear time: one
 // left-to-right pass with indexOf, and the open-element stack is bounded by HTML_MAX_DEPTH.
 
+import { ownNames } from './own-names';
+
 /** Elements a label may nest before deeper ones are flattened into their parent (the text is kept). */
 export const HTML_MAX_DEPTH = 128;
 
@@ -154,7 +156,7 @@ const LATIN1_NAMES =
   'times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil ' +
   'egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ' +
   'ugrave uacute ucirc uuml yacute thorn yuml';
-const LEGACY_NAMED: Readonly<Record<string, string>> = {
+const LEGACY_NAMED: Readonly<Record<string, string>> = ownNames({
   ...Object.fromEntries(
     LATIN1_NAMES.split(' ').map((name, i) => [name, String.fromCharCode(160 + i)]),
   ),
@@ -168,10 +170,10 @@ const LEGACY_NAMED: Readonly<Record<string, string>> = {
   QUOT: '"',
   COPY: '\u00a9',
   REG: '\u00ae',
-};
+});
 const LEGACY = new Set(Object.keys(LEGACY_NAMED));
 // Every name read with its `;`: the legacy ones, and the others labels use.
-const NAMED: Readonly<Record<string, string>> = {
+const NAMED: Readonly<Record<string, string>> = ownNames({
   ...LEGACY_NAMED,
   apos: "'",
   trade: '\u2122',
@@ -224,7 +226,7 @@ const NAMED: Readonly<Record<string, string>> = {
   permil: '\u2030',
   prime: '\u2032',
   Prime: '\u2033',
-};
+});
 const LEGACY_MAX = Math.max(...[...LEGACY].map((name) => name.length));
 // Windows-1252's 0x80 to 0x9F, which HTML maps a numeric reference in that range to.
 const C1 =

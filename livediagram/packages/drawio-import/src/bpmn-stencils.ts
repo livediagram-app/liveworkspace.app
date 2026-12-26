@@ -2,13 +2,14 @@
 // stencils"): an event, task, gateway or data shape lands as its kind wearing the BPMN mark its style keys name,
 // rather than a labelled box. A marker livediagram does not draw lands as its family's plain symbol, approximated.
 
+import { ownNames } from './own-names';
 import { bpmnKindOf, isBpmnSymbol, type BpmnSymbol, type ShapeKind } from '@livediagram/document';
 import type { DrawioStyle } from './style';
 
 type BpmnStencil = { shape: ShapeKind; bpmn: BpmnSymbol; approximated: boolean };
 
 // An event's `outline`: where in the process it sits.
-const OUTLINE_BASE: Readonly<Record<string, 'start' | 'intermediate' | 'end'>> = {
+const OUTLINE_BASE: Readonly<Record<string, 'start' | 'intermediate' | 'end'>> = ownNames({
   standard: 'start',
   eventNonint: 'start',
   eventInt: 'start',
@@ -17,9 +18,9 @@ const OUTLINE_BASE: Readonly<Record<string, 'start' | 'intermediate' | 'end'>> =
   boundInt: 'intermediate',
   boundNonint: 'intermediate',
   end: 'end',
-};
+});
 
-const TASK_MARKERS: Readonly<Record<string, BpmnSymbol>> = {
+const TASK_MARKERS: Readonly<Record<string, BpmnSymbol>> = ownNames({
   abstract: 'task',
   user: 'task-user',
   service: 'task-service',
@@ -28,10 +29,10 @@ const TASK_MARKERS: Readonly<Record<string, BpmnSymbol>> = {
   send: 'task-send',
   receive: 'task-receive',
   businessRule: 'task-business-rule',
-};
+});
 
 // A gateway's `gwType` (gateway2), or the old `mxgraph.bpmn.shape` rhombus's `symbol`.
-const GATEWAY_TYPES: Readonly<Record<string, BpmnSymbol>> = {
+const GATEWAY_TYPES: Readonly<Record<string, BpmnSymbol>> = ownNames({
   exclusive: 'gateway-exclusive',
   exclusiveGw: 'gateway-exclusive',
   parallel: 'gateway-parallel',
@@ -42,7 +43,7 @@ const GATEWAY_TYPES: Readonly<Record<string, BpmnSymbol>> = {
   complexGw: 'gateway-complex',
   eventBased: 'gateway-event',
   eventGw: 'gateway-event',
-};
+});
 
 const stencil = (bpmn: BpmnSymbol, approximated = false): BpmnStencil => ({
   shape: bpmnKindOf(bpmn),

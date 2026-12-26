@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readGraph } from './cells';
 import { classifyVertex, shapeTurn } from './shapes';
+import { stencilIcon } from './stencils';
 import { model, vertex } from './test-support';
 
 const classify = (style: string, value = '', children = '') => {
@@ -143,6 +144,16 @@ describe('classifyVertex', () => {
       { kind: 'lane' },
     );
     expect(classify('shape=table;')).toEqual({ kind: 'table' });
+  });
+});
+
+// Names every JavaScript object answers to are unknown names here, like any other.
+describe('a name every object inherits', () => {
+  it.each(['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__'])('%s', (name) => {
+    expect(classify(`shape=${name};`)).toMatchObject({ kind: 'unmatched' });
+    for (const prefix of ['mxgraph.aws4.', 'mxgraph.networks.', '']) {
+      expect(stencilIcon(prefix + name, {})).toBeNull();
+    }
   });
 });
 

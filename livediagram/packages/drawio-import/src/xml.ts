@@ -5,6 +5,8 @@
 // declared entity: a DOCTYPE with an internal subset is refused, which is what makes an entity-expansion bomb
 // impossible. Linear time: one left-to-right pass with indexOf, no regular expression over the content.
 
+import { ownNames } from './own-names';
+
 /** How deep elements may nest; draw.io's deepest is a handful (mxfile, diagram, model, root, cell, geometry, points). */
 export const XML_MAX_DEPTH = 256;
 /** Elements one parse may hold: a 100 000-cell page with its geometry fits, a flood of empty tags does not. */
@@ -61,13 +63,13 @@ export class XmlElement {
   }
 }
 
-const PREDEFINED: Readonly<Record<string, string>> = {
+const PREDEFINED: Readonly<Record<string, string>> = ownNames({
   lt: '<',
   gt: '>',
   amp: '&',
   quot: '"',
   apos: "'",
-};
+});
 
 const isSpace = (c: number) => c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d;
 // A name character, loosely: anything that ends a name in a tag is excluded, the rest is accepted, as names are not

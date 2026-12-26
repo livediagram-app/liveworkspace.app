@@ -11,7 +11,7 @@ import {
   type GalleryImage,
 } from '@liveknowledge/agent-verbs';
 import { mcpDeleteImage, mcpListImages, mcpUploadImage } from '@liveknowledge/agent-verbs/mcp';
-import type { Element, Tab } from '@liveknowledge/document';
+import { cutText, type Element, type Tab } from '@liveknowledge/document';
 import { ApiError, apiJson, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { imageResult } from './image-result';
@@ -46,7 +46,7 @@ async function readGallery(env: Env, token: string): Promise<ImageSummary[] | nu
 
 const caption = (n: number, name: string, drawn: boolean) => {
   const text = `${n}. ${name}`;
-  const cut = text.length > CAPTION_MAX ? `${text.slice(0, CAPTION_MAX - 1)}…` : text;
+  const cut = text.length > CAPTION_MAX ? `${cutText(text, CAPTION_MAX - 1)}…` : text;
   return drawn ? cut : `${cut}\n(too large to draw here)`;
 };
 

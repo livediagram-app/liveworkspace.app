@@ -16,6 +16,7 @@ export {
   isImageCredit,
   type ImageCredit,
 } from '@liveworkspace/model-core/image-credit';
+export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from '@liveworkspace/element-model/image-frame';
 export * from './logo-strip';
 export {
