@@ -448,9 +448,16 @@ describe('Shape Libraries', () => {
     fireEvent.change(input, { target: { value: 'Infra' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByText('You already have a library called that.')).toBeTruthy();
+    // The field was never disabled while it saved, so the keyboard is still in it.
+    expect(host.rename).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: 'Infra 2' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByRole('heading', { name: 'Infra 2' })).toBeTruthy();
+    // Done, it goes to the library's own buttons, not the page's body.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename Infra 2' })),
+    );
   });
 
   it('deletes a library after asking, and shows plain tiles without a drawing', async () => {

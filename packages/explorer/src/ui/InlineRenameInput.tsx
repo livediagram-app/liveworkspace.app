@@ -8,7 +8,7 @@ import { useLatest } from './useLatest';
 
 // Where the keyboard goes when the field it ended leaves: the nearest thing still there that takes focus (its row's
 // link, a sidebar row), never the page's body. Only when nothing else has taken it.
-function focusNearby(field: HTMLElement): void {
+export function focusNearby(field: HTMLElement): void {
   const around: HTMLElement[] = [];
   for (let el = field.parentElement; el && el !== document.body; el = el.parentElement)
     around.push(el);

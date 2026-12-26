@@ -5,10 +5,11 @@
 // `renderShape` (drawing one takes the app's editor); without it each shows a plain tile of its proportions. Placed
 // shapes are ordinary elements, so nothing here touches an item.
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ConfirmDialog, EmptyState, isComposingKey } from '@liveworkspace/ui';
 import { ShapesIcon } from '../ui/library-icons';
 import { TILE_GRID } from '../ui/classes';
+import { focusNearby } from '../ui/InlineRenameInput';
 import { isAbort } from '../data/errors';
 import { PlainShapeTile } from './ShapePreview';
 import type { LibraryShape, ShapeLibrariesHost, ShapeLibrary } from './types';
@@ -317,26 +318,35 @@ export function RenameInput({
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  // Ended from the keyboard: it goes to what stands beside the field, not the page's body (InlineRenameInput).
+  const end = () => {
+    if (field.current) focusNearby(field.current);
+    onDone();
+  };
   const save = async () => {
+    if (saving) return;
     const next = name.trim();
-    if (!next || next === initial) return onDone();
+    if (!next || next === initial) return end();
     setSaving(true);
     const done = await onRename(next).catch(() => ({
       ok: false as const,
       error: 'That name didn’t save. Try again.',
     }));
     setSaving(false);
-    if (done.ok) onDone();
+    if (done.ok) end();
     else setError(done.error);
   };
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <input
+        ref={field}
         aria-label={label}
         autoFocus
         value={name}
         maxLength={max}
-        disabled={saving}
+        // Read only, never disabled, while it saves: a refused name keeps the keyboard in the field.
+        readOnly={saving}
         onChange={(e) => {
           setName(e.target.value);
           setError(null);
@@ -345,7 +355,7 @@ export function RenameInput({
           // Enter and Escape confirm or drop an input method's word first (design-principles.md).
           if (isComposingKey(e)) return;
           if (e.key === 'Enter') void save();
-          if (e.key === 'Escape') onDone();
+          if (e.key === 'Escape') end();
         }}
         onBlur={() => {
           if (!saving && !error) onDone();
