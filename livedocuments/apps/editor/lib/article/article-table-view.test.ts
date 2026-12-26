@@ -454,7 +454,7 @@ describe('the header row repeated', () => {
     // A copy follows the header row's formatting as well as its words.
     const at = cellPos(view, 0, 0);
     const bold = S.marks.bold;
-    view.dispatch(view.state.tr.addMark(at, at + 2, bold!.create()));
+    view.dispatch(view.state.tr.addMark(at, at + 2, bold.create()));
     const copied = view.dom.querySelector('tr.article-table-repeat')!.firstElementChild!;
     expect(copied.innerHTML).toBe(view.dom.querySelector('tr')!.firstElementChild!.innerHTML);
     // A one-row table, and one without a header row, never repeat.
