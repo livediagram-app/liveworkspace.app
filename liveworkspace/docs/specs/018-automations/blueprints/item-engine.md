@@ -414,7 +414,7 @@ changes nothing and says "Would …".
 | ------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `GET /`                   | rules with stats, needs, hook info; `runsToday`, `runsPerDay` (the fixed 1,000) |                                                                                   |
 | `POST /`                  | a new rule, on once it has a step                                               | 409 `automation_rules_full`, `automation_name_taken`                              |
-| `PUT /:ruleId`            | the rule as written now                                                         | 409 `automation_name_taken`                                                       |
+| `PUT /:ruleId?base=`      | the rule as written now; `replaced`, the stamp of a version newer than `base`   | 409 `automation_name_taken`                                                       |
 | `DELETE /:ruleId`         | 204                                                                             |                                                                                   |
 | `POST /:ruleId/toggle`    | on or off; Resume clears a pause                                                | 400 a rule with no step, or something left to pick                                |
 |                           |                                                                                 | 409 `automation_rules_full`: Off to On while the owner holds more than their tier |

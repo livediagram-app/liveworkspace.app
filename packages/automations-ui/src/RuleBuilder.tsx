@@ -37,6 +37,7 @@ import {
   samePart,
   type RulePart,
 } from './rule-draft';
+import { ReplacedNote } from './ReplacedNote';
 import { RuleDetails } from './RuleDetails';
 import { CrossAppRuleCard } from './cross-app/CrossAppRuleCard';
 import { RuleSteps, type StepsActions } from './RuleSteps';
@@ -108,6 +109,8 @@ export function RuleBuilder({
   });
   const [saved, setSaved] = useState(() => bodyOf(initial));
   const [body, setBody] = useState(() => bodyOf(resume?.body ?? initial));
+  // When the version this one is changed from was saved: a newer one it is saved over is told of.
+  const [base, setBase] = useState(resume ? resume.base : rule?.edited.at);
   // The rule as it stands when a save is answered.
   const held = useRef(body);
   useEffect(() => {
@@ -135,9 +138,9 @@ export function RuleBuilder({
   const ruleId = rule?.id ?? null;
   useEffect(() => {
     if (!keepDraft) return;
-    keepDraft({ ruleId, body: { ...body, timeZone }, picks, part: selected });
+    keepDraft({ ruleId, body: { ...body, timeZone }, picks, part: selected, base });
     return () => keepDraft(null);
-  }, [keepDraft, ruleId, body, timeZone, picks, selected]);
+  }, [keepDraft, ruleId, body, timeZone, picks, selected, base]);
   const pickMarks = useMemo(
     () =>
       new Map(kit.sentence.picksLeft(body, picks).map((p) => [p.path, kit.sentence.pick(p.pick)])),
@@ -177,12 +180,17 @@ export function RuleBuilder({
     // What went to the api: an edit made while it saves is kept, not replaced by the saved rule.
     const sent = body;
     try {
-      const next = await api.save(rule?.id ?? null, { ...sent, timeZone });
+      const next = await api.save(rule?.id ?? null, { ...sent, timeZone }, base);
       if (!rule) track('rule_created', body.trigger.kind);
       setSaved(bodyOf(next));
+      setBase(next.edited.at);
       setBody((now) => (now === sent ? bodyOf(next) : now));
       setFault(null);
-      toast.success(`Saved the rule “${next.name}”`);
+      toast.success(
+        next.replaced
+          ? `Saved the rule “${next.name}” over ${next.replaced.by.name}’s newer version`
+          : `Saved the rule “${next.name}”`,
+      );
       onSaved(next, held.current !== sent);
     } catch (error) {
       debugLog('[automations] save.failed', { error: String(error) });
@@ -355,9 +363,12 @@ export function RuleBuilder({
       onRuns={rule && screen?.openRuns ? () => screen.openRuns?.(rule.id) : undefined}
     />
   );
+  // Said until the next save, for whoever's version went (spec "Two Editors saving one rule").
+  const over = rule?.replaced ? <ReplacedNote replaced={rule.replaced} now={now} /> : null;
   const steps = (
     <div className="flex flex-col gap-5">
       {notice}
+      {over}
       {ruleSteps}
       {crossCard}
       <RuleDetails chain={body.chain} onChain={(chain) => change({ ...body, chain })} />
@@ -427,6 +438,7 @@ export function RuleBuilder({
           />
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain bg-slate-50/60 px-4 py-4 dark:bg-slate-950/40">
             {notice}
+            {over}
             {ruleSteps}
             {crossCard}
           </div>

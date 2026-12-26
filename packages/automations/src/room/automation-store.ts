@@ -320,3 +320,14 @@ export class AutomationStore<Rule extends StoredRule, EventKind extends string =
     return true;
   }
 }
+
+/** The stamp of the version a save writes over without its builder having seen it (liveworkspace 018 "Two Editors
+ *  saving one rule"): `?base=` says when the version the builder opened was saved. Empty when it is the one held, or
+ *  none is said (an agent's write, which reads the rule as it goes). */
+export function replacedVersion<Stamp extends { at: number }>(
+  held: { edited: Stamp },
+  url: URL,
+): { replaced?: Stamp } {
+  const base = url.searchParams.get('base');
+  return base === null || base === String(held.edited.at) ? {} : { replaced: held.edited };
+}

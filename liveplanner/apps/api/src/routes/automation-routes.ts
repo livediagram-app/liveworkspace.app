@@ -43,6 +43,7 @@ import type {
   AutomationsListResponse,
 } from '@liveplanner/api-schema';
 import { ruleSnapshotIds, snapshotsFull } from '@liveworkspace/automations/item';
+import { replacedVersion } from '@liveworkspace/automations/room';
 import { listSnapshots } from '@liveworkspace/snapshots/server';
 import { getProject } from '../db';
 import { readItem } from '../db/items';
@@ -364,11 +365,13 @@ async function save(ctx: PlanRouteContext, g: Gated, read: AutomationRule): Prom
     g.hook.store.list().filter((r) => r.id !== held.id),
   );
   if (snapped) return snapped;
+  const { replaced: _replaced, ...rest } = held;
   const rule: AutomationRule = {
-    ...held,
+    ...rest,
     ...body,
     enabled: held.enabled && ruleHasAction(body),
     edited: stampOf(g),
+    ...replacedVersion(held, ctx.url),
   };
   g.hook.store.update(rule);
   return answerRule(ctx, g, rule);
@@ -410,7 +413,7 @@ async function duplicate(ctx: PlanRouteContext, g: Gated, held: AutomationRule):
   // A copy names the same snapshots, so it keeps no more; a token still may not make a rule that reverts.
   const snapped = snapshotRefusal(g, held, rules);
   if (snapped) return snapped;
-  const { paused: _paused, ...rest } = held;
+  const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
   const rule: AutomationRule = {
     ...rest,

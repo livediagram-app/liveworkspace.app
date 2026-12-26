@@ -53,7 +53,11 @@ describe('the rule builder', () => {
     render(<Builder />);
     fireEvent.change(nameBox(), { target: { value: 'Wrapped' } });
     fireEvent.click(saveButton());
-    expect(api.save).toHaveBeenCalledWith('r1', expect.objectContaining({ name: 'Wrapped' }));
+    expect(api.save).toHaveBeenCalledWith(
+      'r1',
+      expect.objectContaining({ name: 'Wrapped' }),
+      expect.any(Number),
+    );
     // Typed on while it saves.
     fireEvent.change(nameBox(), { target: { value: 'Wrapped Up Twice' } });
     await act(async () => answer.resolve(rule({ name: 'Wrapped' })));

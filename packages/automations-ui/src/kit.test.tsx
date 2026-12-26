@@ -167,6 +167,37 @@ describe('the screen over an app’s kit', () => {
     void track;
   });
 
+  it('saves with the version it opened, and says whose newer one it was saved over', async () => {
+    const client = fakeClient();
+    render(<Screen client={client} initial={{ view: 'rule', ruleId: 'r1' }} />);
+    const name = await screen.findByRole('textbox', { name: 'Rule name' });
+    client.update.mockImplementationOnce(async (_s: unknown, id: string, next: object) => {
+      const { rules } = await client.list();
+      return {
+        rule: {
+          ...rules.find((r: { id: string }) => r.id === id),
+          ...next,
+          edited: { by: { name: 'Bo Lund' }, at: 9 },
+          replaced: { by: { name: 'Ana Costa' }, at: 5 },
+        },
+      };
+    });
+    fireEvent.change(name, { target: { value: 'Mine' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save Rule' }));
+    });
+    expect(client.update.mock.calls[0]![3]).toBe(0);
+    const note = document.querySelector('[data-rule-replaced]')!;
+    expect(note.textContent).toMatch(
+      /^Saved over Ana Costa’s version from .+ago, which it does not/,
+    );
+    fireEvent.change(name, { target: { value: 'Mine again' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save Rule' }));
+    });
+    expect(client.update.mock.calls[1]![3]).toBe(9);
+  });
+
   it('tests the rule as it stands, with nothing to pick, and shows what it would do', async () => {
     const client = fakeClient();
     render(<Screen client={client} initial={{ view: 'rule', ruleId: 'r1' }} />);
@@ -361,6 +392,7 @@ describe('Connections', () => {
       expect.anything(),
       'r1',
       expect.objectContaining({ name: 'Nightly Snapshot' }),
+      0,
     );
   });
 });

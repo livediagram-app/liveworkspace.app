@@ -166,7 +166,11 @@ describe('RuleBuilder', () => {
       screen.getByRole('switch', { name: /Let this rule’s changes trigger other rules/ }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save Rule' }));
-    expect(api.save).toHaveBeenCalledWith('r1', expect.objectContaining({ chain: true }));
+    expect(api.save).toHaveBeenCalledWith(
+      'r1',
+      expect.objectContaining({ chain: true }),
+      expect.any(Number),
+    );
   });
 
   it('rings the card in focus in Test on a Card, not just a faint wash', async () => {

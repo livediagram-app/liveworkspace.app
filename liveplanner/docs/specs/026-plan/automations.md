@@ -1532,7 +1532,9 @@ place and the focus with it).
   must be text of 1 to 2000 characters"), and the builder, which marks that part, says the rest as a sentence ("Must
   be text of 1 to 2000 characters."). A rule another Editor deleted since the builder opened is never saved back:
   the save is refused ("This rule was deleted elsewhere."), and a save never turns on a rule another Editor turned
-  off meanwhile (its On / Off stays as last set). Two Editors saving one rule: the later save stands whole. A
+  off meanwhile (its On / Off stays as last set). Two Editors saving one rule: the later save stands whole, and the
+  rule says whose version it was saved over
+  ([Two Editors saving one rule](../../../../liveworkspace/docs/specs/018-automations/automations.md#two-editors-saving-one-rule)). A
   change made while a save is on its way (a new rule's first save too) stays in the builder, unsaved. Text a
   step must hold is refused as "1 to N characters", text that may be
   empty as "up to N characters". A pick left empty says what to pick, by the part's name ("Pick a field.", "Pick a

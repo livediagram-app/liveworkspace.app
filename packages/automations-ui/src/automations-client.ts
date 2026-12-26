@@ -77,7 +77,13 @@ export interface AutomationsClient<
 > {
   list: (scope: AutomationsScope) => Promise<ListResponse<Rule>>;
   create: (scope: AutomationsScope, rule: Body) => Promise<{ rule: Rule }>;
-  update: (scope: AutomationsScope, id: string, rule: Body) => Promise<{ rule: Rule }>;
+  /** `base`: when the version it was changed from was saved, so a newer one it writes over is told of. */
+  update: (
+    scope: AutomationsScope,
+    id: string,
+    rule: Body,
+    base?: number,
+  ) => Promise<{ rule: Rule }>;
   toggle: (scope: AutomationsScope, id: string, enabled: boolean) => Promise<{ rule: Rule }>;
   duplicate: (scope: AutomationsScope, id: string) => Promise<{ rule: Rule }>;
   remove: (scope: AutomationsScope, id: string) => Promise<void>;
@@ -156,8 +162,12 @@ export function createAutomationsClient<
   return {
     list: (scope) => call(scope, '', 'automations'),
     create: (scope, rule) => call(scope, '', 'automation create', { method: 'POST', body: rule }),
-    update: (scope, id, rule) =>
-      call(scope, `/${enc(id)}`, 'automation save', { method: 'PUT', body: rule }),
+    update: (scope, id, rule, base) =>
+      call(scope, `/${enc(id)}`, 'automation save', {
+        method: 'PUT',
+        body: rule,
+        ...(base === undefined ? {} : { query: `?base=${base}` }),
+      }),
     toggle: (scope, id, enabled) =>
       call(scope, `/${enc(id)}/toggle`, 'automation toggle', {
         method: 'POST',

@@ -18,6 +18,7 @@ import { tierRefusal } from '@liveworkspace/subscription';
 import { listTier, recountRules, rulesAtLimit, rulesOverLimit, type RulesFull } from '../tier';
 import { freeRuleName, ruleNameTaken } from '../../validate';
 import { runsToday } from '../automation-log';
+import { replacedVersion } from '../automation-store';
 import {
   answerRule,
   json,
@@ -136,11 +137,13 @@ export async function saveRule(g: Gated, read: ItemRule): Promise<Response> {
     return refuse(409, 'automation_name_taken', { path: 'name' });
   if (snapshotsFull(rules.map((r) => (r.id === held.id ? body : r))))
     return refuse(409, 'automation_snapshots_full');
+  const { replaced: _replaced, ...rest } = held;
   const rule: ItemRule = {
-    ...held,
+    ...rest,
     ...body,
     enabled: held.enabled && ruleHasStep(body),
     edited: stampOf(g),
+    ...replacedVersion(held, g.url),
   };
   store.update(rule);
   return answerRule(g, rule);
@@ -195,7 +198,7 @@ export async function duplicateRule(g: Gated, held: ItemRule): Promise<Response>
   const rules = store.list();
   const full = await rulesAtLimit(store, g.deps.tier ?? null, rules.length, g.deps.kit.itemId);
   if (full) return rulesFull(g, full);
-  const { paused: _paused, ...rest } = held;
+  const { paused: _paused, replaced: _replaced, ...rest } = held;
   const stamp = stampOf(g);
   const rule: ItemRule = {
     ...rest,

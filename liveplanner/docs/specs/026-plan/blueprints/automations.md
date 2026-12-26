@@ -229,7 +229,7 @@ error logged.
 |                                         | and an action; else on)                                        | `automation_value_unknown`,         |
 |                                         |                                                                | 409 `automation_name_taken`,        |
 |                                         |                                                                | 409 `automation_rules_full`         |
-| `PUT    /automations/:ruleId`           | `AutomationRuleBody` → `{ rule }` (the rule read again after   | as POST, 404 `automation_not_found` |
+| `PUT    /automations/:ruleId?base=`     | `AutomationRuleBody` → `{ rule }` (the rule read again after   | as POST, 404 `automation_not_found` |
 |                                         | the body's reads: deleted meanwhile → 404, its on / off kept)  |                                     |
 | `POST   /automations/:ruleId/toggle`    | `{ enabled }` → `{ rule }` (on clears `paused`, `failures`)    | 404                                 |
 | `POST   /automations/:ruleId/duplicate` | → `{ rule }` ("<name> copy", off)                              | 404, 409 full                       |

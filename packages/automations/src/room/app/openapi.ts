@@ -70,7 +70,7 @@ export function itemAutomationOperations(input: ItemOperationsInput): ItemOperat
       method: 'PUT',
       path: `${base}/{ruleId}`,
       summary:
-        "Save a rule's trigger, conditions, steps and details. A sixth snapshot kept for rules is refused (409 automation_snapshots_full); a token keeps the connections a rule names and picks none (403 automation_connection_needs_a_person).",
+        "Save a rule's trigger, conditions, steps and details. ?base= is the edited.at of the version it was changed from: a newer one it is saved over stays named on the rule as replaced. A sixth snapshot kept for rules is refused (409 automation_snapshots_full); a token keeps the connections a rule names and picks none (403 automation_connection_needs_a_person).",
       requestSchema: 'AutomationRuleBody',
       responseSchema: 'AutomationRuleResponse',
       statuses: [200, 400, 401, 403, 404, 405, 409, 410],

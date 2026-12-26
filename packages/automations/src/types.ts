@@ -110,6 +110,9 @@ export interface AutomationRule<
   paused?: { reason: string; at: number; webhook?: string; gone?: Gone };
   made: Stamp;
   edited: Stamp;
+  // The version this one was saved over, by a builder opened before it: who saved it and when (automations.md "Two
+  // Editors saving one rule"). Gone with the next save.
+  replaced?: Stamp;
 }
 
 export type AutomationPaused<Gone = AutomationGone> = NonNullable<

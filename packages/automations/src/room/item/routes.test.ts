@@ -181,6 +181,31 @@ describe('rules', () => {
     ]);
   });
 
+  // Spec "Two Editors saving one rule": the later save stands, and the rule says whose version it was saved over.
+  it('names the version a save was made over unseen, until the next save', async () => {
+    const w = world();
+    vi.useFakeTimers({ toFake: ['Date'], now: 1000 });
+    try {
+      const rule = ruleOf(await call(w, 'POST', '', body()));
+      vi.setSystemTime(2000);
+      const first = await call(w, 'PUT', `/${rule.id}?base=1000`, body({ name: 'First' }));
+      expect(ruleOf(first).replaced).toBeUndefined();
+      vi.setSystemTime(3000);
+      const second = ruleOf(
+        await call(w, 'PUT', `/${rule.id}?base=1000`, body({ name: 'Second' })),
+      );
+      expect(second).toMatchObject({ name: 'Second', edited: { at: 3000 } });
+      expect(second.replaced).toEqual(ruleOf(first).edited);
+      const copy = ruleOf(await call(w, 'POST', `/${rule.id}/duplicate`));
+      expect(copy.replaced).toBeUndefined();
+      vi.setSystemTime(4000);
+      const next = await call(w, 'PUT', `/${rule.id}?base=3000`, body({ name: 'Third' }));
+      expect(ruleOf(next).replaced).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('saves a rule as written now, keeping it off when it was, and stops what waited on the old one', async () => {
     const w = world();
     const rule = ruleOf(await call(w, 'POST', '', body()));

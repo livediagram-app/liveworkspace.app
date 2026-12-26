@@ -43,7 +43,7 @@ export function copiedRuleStatements(
   max = AUTOMATION_RULES_MAX,
 ): D1PreparedStatement[] {
   return rules.slice(0, max).flatMap((rule, position) => {
-    const { paused: _paused, ...kept } = rule;
+    const { paused: _paused, replaced: _replaced, ...kept } = rule;
     const row = env.PLAN_DB.prepare(
       'INSERT INTO automation_rules (id, body, enabled, position, failures) VALUES (?, ?, ?, ?, 0)',
     ).bind(rule.id, JSON.stringify(kept), kept.enabled ? 1 : 0, position);
@@ -69,7 +69,8 @@ export function ruleForFile(rule: AutomationRule): AutomationRule {
     ...stamp,
     by: { ...stamp.by, id: '' },
   });
-  return { ...rule, made: unnamed(rule.made), edited: unnamed(rule.edited) };
+  const { replaced: _replaced, ...rest } = rule;
+  return { ...rest, made: unnamed(rule.made), edited: unnamed(rule.edited) };
 }
 
 // The author of a rule nobody here has saved: a step in another app acts as no one, and pauses it for Take Over Rule
