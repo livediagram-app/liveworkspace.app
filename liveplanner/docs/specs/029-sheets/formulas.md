@@ -71,6 +71,8 @@ as what it means, never as the text typed, so everyone reads it the same whateve
   comma (`08/10/2026, 14:30`, as a Date Time cell shows it). So whatever a cell shows reads back as its value.
 - The formula bar shows a stored number unformatted (`0.12`, or the date in the locale's short form), with the
   locale's decimal mark (`0,12` in de), so an edit saved unchanged keeps the number; Replace reads a number so too.
+  Text that would read as something else (`00123`, `=1+1` or `TRUE` kept as text) shows its leading `'` there and in
+  the cell's editor, so an edit saved unchanged keeps it text; the cell itself never shows it.
 
 ## References
 

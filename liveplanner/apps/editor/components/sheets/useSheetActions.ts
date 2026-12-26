@@ -24,7 +24,7 @@ import {
   freeze,
   hideAxis,
   displayValue,
-  inputAsText,
+  inputToEdit,
   readTypedInput,
   insertAxis,
   mergeRange,
@@ -85,7 +85,7 @@ function activeFormat(c: SheetController): CellFormat | undefined {
 // The text an edit of the active cell starts from (Enter, F2, a double-click), and what the formula bar shows: the
 // input as typed. A number in a Date format reads as that date, in the locale's short form (formulas.md "What a
 // typed input becomes"), never as its serial number, when the date reads back as the same number; else plainly, with
-// the locale's decimal mark, so saving it unchanged keeps the number.
+// the locale's decimal mark, so saving it unchanged keeps the number; text that reads as something else is led by a '.
 export function inputTextAt(c: SheetController, r: number, col: number): string {
   const rowId = c.sheet.layout.rows[r];
   const colId = c.sheet.layout.cols[col];
@@ -97,7 +97,7 @@ export function inputTextAt(c: SheetController, r: number, col: number): string 
     const back = readTypedInput(date, c.locale, ctx);
     if (back.kind === 'value' && 'n' in back.input && back.input.n === input.n) return date;
   }
-  return inputAsText(input, ctx, c.locale);
+  return inputToEdit(input, ctx, c.locale, cell?.format?.nf === 'text');
 }
 
 // What the first value a Reject rule refuses in a typed write says (the rule's Help Text, else its line), or null.
