@@ -650,7 +650,11 @@ async function addJoinedMember(
     throw err;
   }
   if (!written[1]?.meta.changes) {
-    if (await getMembership(db, team.id, person.id)) return DONE;
+    // They accepted their own invitation meanwhile: in all the same, so what goes with it is written.
+    if (await getMembership(db, team.id, person.id)) {
+      if (alongside.length) await db.batch(alongside);
+      return DONE;
+    }
     if ((await joinedTeamCount(db, person.id)) >= MAX_TEAMS_PER_ACCOUNT)
       return fail(409, 'team_limit_reached');
     return fail(409, 'member_limit_reached');

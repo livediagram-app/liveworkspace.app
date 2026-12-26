@@ -1,9 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
-import { INVITATION_TTL_MS, leaveAllTeams, listMyTeams, teamsClaim } from '../teams.ts';
+import {
+  answerInvitation,
+  INVITATION_TTL_MS,
+  leaveAllTeams,
+  listMyTeams,
+  teamsClaim,
+} from '../teams.ts';
 import { organisationBilling } from './reads.ts';
 import { mergeOrganisations } from './writes.ts';
 
@@ -330,6 +336,28 @@ describe('asking to join a team', () => {
     expect((await listMyTeams(db, PEOPLE.dee.id)).find((t) => t.id === engineering)?.role).toBe(
       'member',
     );
+  });
+
+  it('is answered when they accept an invitation of their own as it is accepted', async () => {
+    const asked = await as('dee', `/organisations/${org}/requests`, 'POST', {
+      kind: 'join_team',
+      teamId: engineering,
+    });
+    const invited = await as('bea', `/teams/${engineering}/members`, 'POST', {
+      email: PEOPLE.dee.email,
+      role: 'member',
+    });
+    const batch = db.batch.bind(db);
+    const racing = vi.spyOn(db, 'batch').mockImplementationOnce(async (statements) => {
+      const { id, email, name } = PEOPLE.dee;
+      await answerInvitation(db, { id, email, name }, invited.body.id, true);
+      return batch(statements) as never;
+    });
+    expect(
+      (await as('bea', `/organisations/${org}/requests/${asked.body.id}/accept`, 'POST')).status,
+    ).toBe(200);
+    racing.mockRestore();
+    expect((await as('bea', `/organisations/${org}`)).body.requests).toEqual([]);
   });
 
   it("is refused by the organisation's admin, and joins nobody", async () => {
