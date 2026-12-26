@@ -120,6 +120,11 @@ describe('rewriteMarkdown', () => {
 });
 
 describe('proseLines', () => {
+  it('takes a fence stepped in under a list item, however far', () => {
+    const steps = ['1. Install', '', '    ```bash', '    # not a title', '    ```', 'end'];
+    expect([...proseLines(steps)].map(([, line]) => line)).toEqual(['1. Install', '', 'end']);
+  });
+
   it('yields the lines outside fenced code', () => {
     expect([...proseLines(['a', '```', 'b', '```', 'c'])]).toEqual([
       [0, 'a'],

@@ -138,7 +138,7 @@ after the database page's own writing, or makes a page for a database with none;
 ## The Markdown scan
 
 `rewriteMarkdown(source, visit)` reads the Markdown a line at a time and skips fenced code (a fence closes on its
-own character, at least as long as it opened) and code spans (a run of backticks to the next run of the same
+own character, at least as long as it opened, and may be stepped in under a list item) and code spans (a run of backticks to the next run of the same
 length on the line). An escaped character (`\x`) is copied. It recognises:
 
 - `[text](address)` and `![alt](address)`: the text may not hold `[` unless escaped (`\[`, as an export writes a
