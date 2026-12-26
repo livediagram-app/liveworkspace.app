@@ -402,8 +402,8 @@ A post is listed only while its document is public in its app. The app tells the
 document stands, one of three states:
 
 - **public**: it passes the app's public rule (not trashed, not in a team library, still the author's,
-  no share password). Listed, unless hidden after reports.
-- **closed**: in a team library or behind a share password. Not listed, but still the author's, so
+  no share password, no Require Sign In on its links). Listed, unless hidden after reports.
+- **closed**: in a team library, or behind a share password or Require Sign In. Not listed, but still the author's, so
   still in their My Shares.
 - **away**: in the Trash, or now someone else's. The post is **removed**, with its likes, copies and reports, the
   moment the service hears it (owner, 2026-11-10: the Community never shows what its author put away). A post hidden
@@ -539,7 +539,11 @@ When the read back finds the service no longer holds the post (the document went
 it), the room **withdraws** it: its row's `sent_state` becomes `withdrawn`, which opens nothing (the link's doors
 answer 404, and the document's summary no longer counts it listed), and it removes the community link at the index.
 Once the index has let the link go (or says it is already gone) the row goes too; until then each check tries again.
-So a document restored from the Trash never reopens through its old community link.
+So a document restored from the Trash never reopens through its old community link. Every way a post leaves a document
+that is still there ends the same way: Remove From Community, a new post in a previous one's place (which waits for the
+old link to go, and answers `503 index_unavailable` when it won't), and a document a team keeps after its author's
+account closed. And when an item moves out of a team into someone else's work, the index drops its public link with the
+move, since the post was its author's.
 
 A post whose document is purged takes it with it (the room sends `gone` before its storage is dropped). That send
 does not hold the purge up: a failed one is caught by the sweep.
