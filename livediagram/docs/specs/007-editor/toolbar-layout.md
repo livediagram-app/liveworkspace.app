@@ -117,7 +117,8 @@ category, in Diagram and Workshop (the modes with a bar), never on an event-stor
   Search, Quick Pick itself or its key) or dragged onto the canvas from the strip or a flyout. It then goes first;
   when all five are recent, the one used longest ago drops off; one already there just moves to the front, and
   nothing else drops. A press put down again (Escape, the tile pressed twice) or a drag let go off the canvas counts
-  for nothing. Only the mode's palette tiles count (its categories' tiles, the Library's and the Icons catalogues'
+  for nothing, and so does an element that arrives another way while a tile is in hand (a collaborator's, one an
+  undo brings back, another tab's). Only the mode's palette tiles count (its categories' tiles, the Library's and the Icons catalogues'
   marks aside): Quick Pick holds what this mode's palette offers.
 - **Per mode and per person, in this browser** (`palette:quick-pick:diagram`, `palette:quick-pick:workshop`, read and
   written inside try/catch: a refused or cleared storage only means it shows the starters), so it survives a reload

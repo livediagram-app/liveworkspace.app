@@ -84,6 +84,8 @@ import { useQuickPick, useQuickPickHand } from './useQuickPick';
 // The tiles, handlers and category bodies come from
 // usePaletteCatalogue, so this file is only layout.
 
+const NO_ELEMENTS: readonly Element[] = [];
+
 type Props = Pick<
   PaletteProps,
   | 'canvasTool'
@@ -107,6 +109,8 @@ type Props = Pick<
     leading?: ReactNode;
     // The active tab's elements: Search lists their element types before anything is typed.
     tabElements?: readonly Element[];
+    // Which tab that is: Quick Pick counts what lands on it.
+    tabId?: string;
     // A Participant (docs/specs/013-workspace/share-roles.md): the Participate category alone, its selection
     // modes, and no Search (it would offer every element type).
     participant?: boolean;
@@ -232,7 +236,8 @@ export function ToolbarPalette(props: Props) {
     mode: quickMode,
     tiles: quickTiles,
     pendingDraw,
-    elementCount: props.tabElements?.length ?? 0,
+    elements: props.tabElements ?? NO_ELEMENTS,
+    tabId: props.tabId,
   });
   // A category this mode does not offer (one picked in another mode) shows the mode's landing.
   const category =
