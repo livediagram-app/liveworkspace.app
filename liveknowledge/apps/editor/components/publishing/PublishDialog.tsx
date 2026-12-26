@@ -65,8 +65,10 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
   const tabs = useEditorChrome((s) => s.tabs);
   const [state, setState] = useState<PublishingState | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [busy, setBusy] = useState<PublishAction | null>('read');
-  const [failure, setFailure] = useState<{ action: PublishAction; text: string } | null>(null);
+  const [doing, setBusy] = useState<PublishAction | null>(null);
+  // The section the last read ended for, answered or failed; null before one has.
+  const [settled, setSettled] = useState<{ root: string | null | undefined } | null>(null);
+  const [failed, setFailure] = useState<{ action: PublishAction; text: string } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const { copied, flash } = useCopiedFlash(2000);
   const [touched, setTouched] = useState(false);
@@ -88,11 +90,11 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
   const load = useCallback(
     (root?: string | null) => {
       const controller = new AbortController();
-      setBusy('read');
       apiPublishingState(who, documentId, root, controller.signal)
         .then((next) => {
           setState(next);
           setFailure(null);
+          setSettled({ root });
           setSettings(
             (was) =>
               was ?? {
@@ -104,11 +106,9 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
           );
         })
         .catch((err) => {
-          if (!controller.signal.aborted)
-            setFailure({ action: 'read', text: publishFailureText(err, 'read') });
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setBusy(null);
+          if (controller.signal.aborted) return;
+          setSettled({ root });
+          setFailure({ action: 'read', text: publishFailureText(err, 'read') });
         });
       return controller;
     },
@@ -119,17 +119,22 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
   // or an Unpublish, which answers with the whole knowledgebase's.
   const root = settings?.root;
   const previewedRoot = state?.preview.root;
+  const asked = root === undefined ? undefined : root || null;
+  const isPreviewed = asked !== undefined && previewedRoot === asked;
   useEffect(() => {
-    const asked = root === undefined ? undefined : root || null;
-    if (asked !== undefined && previewedRoot === asked) {
-      // Back at the section shown before another's preview came: that read was let go, and so is its wait.
-      setBusy((was) => (was === 'read' ? null : was));
-      setFailure((was) => (was?.action === 'read' ? null : was));
-      return;
-    }
+    if (isPreviewed) return;
     const controller = load(asked);
     return () => controller.abort();
-  }, [load, root, previewedRoot]);
+  }, [load, asked, isPreviewed]);
+  // Reading until the chosen section's preview is here or its read failed. Worked out, never kept: a read let go by a
+  // choice of the section already shown leaves neither a wait nor a failure behind.
+  const isReading = !isPreviewed && (settled === null || settled.root !== asked);
+  const busy = doing ?? (isReading ? 'read' : null);
+  const failure = failed?.action === 'read' && (isReading || isPreviewed) ? null : failed;
+  const tryAgain = () => {
+    setSettled(null);
+    load(asked);
+  };
 
   const site = state?.site ?? null;
   const published = state?.published === true;
@@ -192,6 +197,7 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
       const next = await apiUnpublish(who, documentId);
       track('UI', 'Removed', 'PublishSite');
       setState(next);
+      setSettled(null);
     } catch (err) {
       setFailure({ action: 'unpublish', text: publishFailureText(err, 'unpublish') });
     } finally {
@@ -234,7 +240,7 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
               tone="error"
               size="md"
               role="alert"
-              action={{ label: 'Try Again', onSelect: () => void load(root || null) }}
+              action={{ label: 'Try Again', onSelect: tryAgain }}
             >
               {failure.text}
             </Callout>
