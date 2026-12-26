@@ -4,6 +4,7 @@ import {
   DESCRIPTION_RICH_FIELD,
   ITEM_CHECKLIST_TEXT_MAX,
   ITEM_DESCRIPTION_MAX,
+  ITEM_LABELS_MAX,
   ITEM_LABEL_MAX,
   ITEM_TITLE_MAX,
   durationText,
@@ -80,6 +81,15 @@ export function asOption(pick: string, field: Pick<CustomFieldDef, 'options'>): 
   return (field.options ?? []).find((o) => o.toLowerCase() === lower) ?? pick;
 }
 
+// Picks as labels, each cut to a label's length and named once.
+const labelsOf = (value: AnswerValue): string[] => [
+  ...new Set(
+    (Array.isArray(value) ? value : [String(value)]).map((l) =>
+      l.trim().slice(0, ITEM_LABEL_MAX).trim(),
+    ),
+  ),
+];
+
 // `value` as `field` keeps it.
 function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef): ItemFieldValue {
   switch (field.kind) {
@@ -107,11 +117,8 @@ function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef):
       return q.type === 'rating'
         ? Math.round(((value as number) / (q.scale ?? RATING_SCALE_DEFAULT)) * 100)
         : Math.max(0, Math.min(100, Math.round(value as number)));
-    // Picks as labels (each cut to a label's length).
     case 'labels':
-      return (Array.isArray(value) ? value : [String(value)]).map((l) =>
-        l.trim().slice(0, ITEM_LABEL_MAX),
-      );
+      return labelsOf(value).slice(0, ITEM_LABELS_MAX);
     // Every option a row, the picked ones ticked (only a Multiple Choice maps here).
     case 'checklist': {
       const picks = new Set(value as string[]);
@@ -167,7 +174,13 @@ export function responseCard(
       title = answerText(q, value);
     } else if (target.to === 'field' && target.field) {
       fields[target.field.id] = fieldValue(q, value, target.field);
-    } else {
+    }
+    // More picks than a card holds labels: every pick is written in Description too, so none is lost.
+    const over =
+      target.to === 'field' &&
+      target.field?.kind === 'labels' &&
+      labelsOf(value).length > ITEM_LABELS_MAX;
+    if (over || target.to === 'description') {
       described.push({
         prompt: promptOf(q),
         text: answerText(q, value),

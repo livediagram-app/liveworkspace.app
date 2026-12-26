@@ -760,6 +760,8 @@ and **Calculated** (worked out from other fields, never typed), with **Time Spen
   filter. Mapped, it keeps the field's
   options in step: an option added or renamed on the question is added to the field. The field never loses an
   option this way (a card may hold it): one removed or renamed on the question stays on the field.
+- A card holds 12 labels: a response with more picks for Labels keeps its first 12 as labels and is written whole in
+  Description under its prompt too, so it is taken and no pick is lost.
 - A mapping whose field is later deleted, hidden from the type, or no longer fits (its kind or options changed)
   falls back to Description: the question's chip turns amber reading "Description (its field was removed)", an
   unselected question says "Goes to Description", and Answer Goes To explains, until changed.
