@@ -218,6 +218,8 @@ describe('labels across pages', () => {
       ids: ['lbl_eng', 'lbl_onb'],
     });
     expect(resolveLabels([eng], ['Sales'])).toEqual({ unknown: 'Sales' });
+    const team = { id: 'lbl_team', name: 'Product Team', colour: 'red' };
+    expect(resolveLabels([team], ['product   team'])).toEqual({ ids: ['lbl_team'] });
   });
 
   it('finds the pages carrying any of the labels', () => {
@@ -239,6 +241,17 @@ describe('labels across pages', () => {
 describe('a page’s labels edited by name', () => {
   let n = 0;
   const ids = () => `lbl_new${n++}`;
+
+  it('finds a label however many spaces were typed between its words', () => {
+    const team = { id: 'lbl_team', name: 'Product Team', colour: 'red' };
+    const on = applyPageLabelEdit([team], [], { add: ['Product  Team'] }, ids);
+    expect(on).toEqual({ labels: [team], made: [], ids: ['lbl_team'] });
+    expect(applyPageLabelEdit([team], ['lbl_team'], { remove: ['product  team'] }, ids)).toEqual({
+      labels: [team],
+      made: [],
+      ids: [],
+    });
+  });
 
   it('puts labels on by name or id, ignoring case, and makes those the knowledgebase lacks', () => {
     n = 0;

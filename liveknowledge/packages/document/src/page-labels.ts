@@ -60,8 +60,10 @@ export function labelName(raw: unknown): string | undefined {
   return name.length > 0 && name.length <= LABEL_NAME_MAX ? name : undefined;
 }
 
-/** What two names are compared by: the same label whatever their case. */
-export const labelKey = (name: string): string => name.normalize('NFKC').toLowerCase();
+/** What two names are compared by: the same label whatever their case, and however many spaces were typed between
+ *  its words (`labelName` keeps one). */
+export const labelKey = (name: string): string =>
+  name.normalize('NFKC').replace(SPACES, ' ').trim().toLowerCase();
 
 /** A new label's id: `lbl_` and ten random base-36 characters. */
 export function newLabelId(random: () => number = Math.random): string {
