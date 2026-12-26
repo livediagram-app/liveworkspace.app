@@ -342,6 +342,29 @@ describe('the rule builder', () => {
     expect(track).toHaveBeenCalledWith('Plan', 'Created', 'AutomationRule');
   });
 
+  it('keeps a change made while a new rule’s first save was on its way, still unsaved', async () => {
+    list([]);
+    let answer!: (value: unknown) => void;
+    client.createRule.mockReturnValue(new Promise((r) => (answer = r)));
+    wrap(<Harness initial={{ view: 'rule', ruleId: null }} />);
+    const name = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Rule name' });
+    await screen.findByRole('textbox', { name: 'Rule name' });
+    fireEvent.change(name(), { target: { value: 'Tidy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rule' }));
+    await waitFor(() => expect(client.createRule).toHaveBeenCalled());
+    fireEvent.change(name(), { target: { value: 'Tidy Up' } });
+    const body = client.createRule.mock.calls[0]![1] as AutomationRuleBody;
+    await act(async () => answer({ rule: rule({ ...body, id: 'r5' }) }));
+    expect(name().value).toBe('Tidy Up');
+    const save = screen.getByRole('button', { name: 'Save Rule' });
+    expect(save.getAttribute('aria-disabled')).toBeNull();
+    // Saved again under the rule's own id, never as a second rule.
+    client.updateRule.mockResolvedValue({ rule: rule({ ...body, name: 'Tidy Up', id: 'r5' }) });
+    fireEvent.click(save);
+    await waitFor(() => expect(client.updateRule).toHaveBeenCalled());
+    expect(client.updateRule.mock.calls[0]!.slice(1)).toMatchObject(['r5', { name: 'Tidy Up' }]);
+  });
+
   it('marks the step a refusal names and selects it', async () => {
     list([rule({ steps: [{ kind: 'comment', text: '{{nope}}' }] })]);
     client.updateRule.mockRejectedValue(

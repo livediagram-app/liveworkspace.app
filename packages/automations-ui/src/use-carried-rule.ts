@@ -8,7 +8,7 @@ import { useState, type RefObject } from 'react';
 import type { AutomationsTarget } from './AutomationsContext';
 import type { KeptRule } from './kit-context';
 
-/** The rule the builder should open as it was left: one kept for Back to Rule, else one carried across a switch. */
+/** The rule the builder should open as it was left: one carried across a switch, else one kept for Back to Rule. */
 export function useCarriedRule(
   phone: boolean,
   target: AutomationsTarget,
@@ -28,5 +28,6 @@ export function useCarriedRule(
     );
   }
   if (!editing) return undefined;
-  return editing.kept ?? (carried?.for === target ? carried.kept : undefined);
+  // Carried last: it holds what was changed since the kept rule was opened.
+  return carried?.for === target ? carried.kept : editing.kept;
 }
