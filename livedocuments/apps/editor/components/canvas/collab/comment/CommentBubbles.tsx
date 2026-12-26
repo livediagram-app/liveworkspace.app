@@ -9,6 +9,7 @@ import { useOwnPicture } from '@liveworkspace/workbench/lib/own-picture';
 import { reactionDef, reactionGroups } from '@liveworkspace/model-core/comment-reactions';
 import { relativeSince } from '@/lib/relative-time';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { tint } from '@/lib/element-tint';
 
 // Your own bubbles in the accent, read from `--collab-accent` where a scope sets it.
@@ -77,7 +78,7 @@ export function CommentBubbles({
                 className={`font-bold text-white ${IDENTITY_FILL}`}
                 style={{ ...identityVars(first.authorColor), fontSize: 10 }}
               >
-                {first.authorName.trim().charAt(0).toUpperCase() || '?'}
+                {firstCharacter(first.authorName).toUpperCase() || '?'}
               </PictureDisc>
             </span>
             <div className={`flex min-w-0 flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>

@@ -13,6 +13,7 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedocuments/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { articleHandleOf } from './article-editor-store';
 import { estimatedBars, estimatedPageOps } from './article-estimate-cache';
 import { bandDocumentName, pageBandLayout, type PageBandLayout } from './article-band-layout';
@@ -57,7 +58,7 @@ export function bandOps(layout: PageBandLayout | null, r: LaidOutPage['rect']): 
   // About 6.2 px a character in 12 px type: a part longer than its share is cut short.
   const fit = (text: string, room: number) => {
     const max = Math.max(1, Math.floor(room / 6.2));
-    return text.length > max ? `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…` : text;
+    return text.length > max ? `${cutText(text, Math.max(0, max - 1)).trimEnd()}…` : text;
   };
   for (const line of [layout.header, layout.footer]) {
     if (!line) continue;
