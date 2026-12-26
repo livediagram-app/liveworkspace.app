@@ -25,7 +25,8 @@ board of the template shows some, and every plan view on its Dashboard has somet
   of its board), and where the board shows them an assignee, priority, labels, estimate, checklist, dates, the type's
   own fields (a Request's Requested By, a Key Result's Baseline, Target and Current) and votes. A card a template links
   to another (a Story's Project, a Candidate's Role, a Key Result's Objective, an Onboarding Task's New Starter, a Launch
-  Check's Workstream) names the card made with it.
+  Check's Workstream) names the card made with it. A custom date field (a Bucket List Idea's Date and Done On) counts
+  from today too (`dates` on the seed).
 - **In the plan's own states.** A template added beside boards the plan already has shares their states of the same
   name (a Team Retro's Actions board added to a Kanban takes its To Do and Done). Its example cards are written just
   after its tabs land, so each arrives in a state already merged away and is moved to the kept one as it lands: the
@@ -39,7 +40,9 @@ board of the template shows some, and every plan view on its Dashboard has somet
 - **Archived examples.** Team Retro's **Past Retros** board shows two archived notes from the sprint before, and
   Meeting Agenda's **Past Meetings** two topics from the meeting before.
 - **Repeating examples.** A card whose work comes round on a rule carries a [repeat](items.md#repeating-cards) of its
-  own: Weekly Planner's **Weekly review** repeats every week on Friday, landing in Friday. Its `from` is the day the
+  own: Weekly Planner's **Weekly review** repeats every week on Friday, landing in Friday; Reminders' **Water the
+  plants** (Monday and Thursday) and **Take the bins out** (Wednesday) repeat into To Do, where the starter rule Move
+  to Today When Due brings each back to Today on its day. Its `from` is the day the
   project is made and its `timeZone` the maker's (the browser's; the API's seeded create uses UTC), so its first copy
   is the next Friday after today. It is an example card like the rest (Clear trashes it, which stops it
   while it is in the Trash); its copies are ordinary cards, as every repeat's are. A plan kept Offline holds the
@@ -167,7 +170,8 @@ The catalogue below still lists, per tab, the metrics, charts and rail it brings
 - **Parents and links stay in the template**: a Parent or Card field links to a type of the same template (a User
   Story's Parent is an Initiative, a Launch Check's Workstream a Workstream).
 - **Completed On** (a Date) is on every type whose finish a rule stamps: the delivery templates' work, a Key Result,
-  a Milestone and a To-Do (named Done On there), so [Stamp the Finish Date](#starter-rules) has a field to set.
+  a Milestone, a To-Do and a Bucket List Idea (each named Done On there), so [Stamp the Finish Date](#starter-rules)
+  has a field to set.
 - **Loaded only to make a template.** `TEMPLATE_CARD_TYPES` is a subpath of its own
   (`@liveplanner/items/template-card-types`), out of the items barrel, so opening a plan never loads it: a plan reads
   its types from its own catalogue, and only a board being made looks a type up by id. Each path that imports it hands the
@@ -186,55 +190,58 @@ Glyphs and colours from the Plan palette. A Parent field makes the card a child 
 offers the built-in fields its work uses (Description, Status, Assignee and so on) and Comments, last; the fields
 below are its own.
 
-| Template           | Type            | Id               | Glyph     | Colour    | Its own fields                                                                                                                                                                  | Card templates                                       |
-| ------------------ | --------------- | ---------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Project Planner    | Initiative      | `pp-initiative`  | epic      | `#4f46e5` | **Outcome** (Long Text), **Team** (Choice: Web, Mobile, Platform, Design)                                                                                                       | New Feature, Tech Investment                         |
-|                    | User Story      | `pp-story`       | story     | `#7c3aed` | **Parent** (Card: Initiative), **Acceptance Criteria** (Long Text), **Completed On** (Date)                                                                                     | User Story, Spike                                    |
-|                    | Task            | `pp-task`        | task      | `#0891b2` | **Parent** (Card: Initiative), **Completed On** (Date)                                                                                                                          | Release                                              |
-|                    | Bug             | `pp-bug`         | bug       | `#dc2626` | **Parent** (Card: Initiative), **Steps to Reproduce** (Long Text), **Environment** (Text), **Completed On** (Date)                                                              | Regression                                           |
-| Kanban Board       | Work Item       | `kb-work-item`   | kanban    | `#2563eb` | **Parent** (Card: Work Item), **Class of Service** (Choice: Standard, Expedite, Fixed Date, Intangible)                                                                         | Expedite, Fixed Date, Improvement                    |
-|                    | Request         | `kb-request`     | inbox     | `#ea580c` | **Requested By** (Text), **Email** (Email)                                                                                                                                      | Access Request, Question                             |
-| Bug Tracker        | Bug             | `bt-bug`         | bug       | `#dc2626` | **Severity** (Choice: Low, Medium, High, Critical), **Steps to Reproduce** (Long Text), **Environment** (Text), **Found In** (Text), **Email** (Email), **Completed On** (Date) | Crash, Visual Glitch, Slow Screen                    |
-| Sprint Board       | Story           | `sb-story`       | story     | `#7c3aed` | **Parent** (Card: Story), **Acceptance Criteria** (Long Text), **Completed On** (Date)                                                                                          | User Story                                           |
-|                    | Task            | `sb-task`        | task      | `#0891b2` | **Parent** (Card: Story), **Completed On** (Date)                                                                                                                               | Tech Task                                            |
-|                    | Bug             | `sb-bug`         | bug       | `#dc2626` | **Parent** (Card: Story), **Steps to Reproduce** (Long Text), **Environment** (Text), **Completed On** (Date)                                                                   | Found in Sprint                                      |
-| Team Retro         | Retro Note      | `rt-note`        | note      | `#2563eb` | **Theme** (Choice: Process, Tools, People, Delivery, Quality)                                                                                                                   | Shout-Out, Pain Point                                |
-|                    | Idea to Try     | `rt-idea`        | lightbulb | `#eab308` | **Theme** (Choice: Process, Tools, People, Delivery, Quality)                                                                                                                   | Experiment                                           |
-|                    | Action Item     | `rt-action`      | action    | `#dc2626` | **From Retro** (Text)                                                                                                                                                           | Process Change                                       |
-| Meeting Agenda     | Agenda Topic    | `ma-topic`       | chat      | `#7c3aed` | **Kind** (Choice: Decision, Discussion, Update), **Minutes Needed** (Number), **Outcome** (Long Text)                                                                           | Decision Needed, Status Update                       |
-|                    | Action Item     | `ma-action`      | action    | `#dc2626` | **From Meeting** (Text)                                                                                                                                                         | Follow-Up                                            |
-| Weekly Planner     | To-Do           | `wk-todo`        | checklist | `#0891b2` | **Time of Day** (Choice: Morning, Afternoon, Evening), **Done On** (Date)                                                                                                       | Deep Work Block                                      |
-|                    | Errand          | `wk-errand`      | pin       | `#ea580c` | **Where** (Text)                                                                                                                                                                | Appointment                                          |
-|                    | Note            | `wk-note`        | note      | `#2563eb` | none                                                                                                                                                                            | Weekly Review                                        |
-| OKRs               | Objective       | `okr-objective`  | target    | `#d97706` | **Why It Matters** (Long Text)                                                                                                                                                  | Quarterly Objective                                  |
-|                    | Key Result      | `okr-key-result` | trend     | `#0d9488` | **Objective** (Card: Objective), **Baseline** (Number), **Target** (Number), **Current** (Number), **Confidence** (Choice: Low, Medium, High), **Completed On** (Date)          | Move a Metric, Ship It                               |
-| Personal Goals     | Goal            | `pg-goal`        | trophy    | `#d97706` | **Area** (Choice: Health, Career, Money, Learning, Home, Relationships), **Why It Matters** (Long Text)                                                                         | Health Goal, Learning Goal                           |
-|                    | Milestone       | `pg-milestone`   | milestone | `#0d9488` | **Goal** (Card: Goal), **Completed On** (Date)                                                                                                                                  | 30-Day Streak                                        |
-| Study Planner      | Assignment      | `sp-assignment`  | pencil    | `#7c3aed` | **Course** (Text), **Weight %** (Number), **Grade** (Text)                                                                                                                      | Essay, Problem Set                                   |
-|                    | Revision Topic  | `sp-topic`       | book      | `#2563eb` | **Course** (Text)                                                                                                                                                               | Past Paper                                           |
-| Trip Planner       | Thing to Do     | `tr-idea`        | star      | `#eab308` | **Where** (Text), **Cost** (Currency), **Link** (Link)                                                                                                                          | Restaurant, Day Trip                                 |
-|                    | Travel Note     | `tr-note`        | note      | `#2563eb` | none                                                                                                                                                                            | Local Tips                                           |
-|                    | Booking         | `tr-booking`     | calendar  | `#0891b2` | **Kind** (Choice: Flight, Stay, Train, Car, Tour), **Reference** (Text), **Cost** (Currency), **Link** (Link)                                                                   | Flight, Stay                                         |
-|                    | Packing Item    | `tr-item`        | gift      | `#16a34a` | **Bag** (Choice: Carry-On, Checked, Day Bag)                                                                                                                                    | Travel Papers                                        |
-| Content Calendar   | Post            | `cc-post`        | megaphone | `#db2777` | **Channel** (Choice: Blog, Newsletter, Social, Video, Podcast), **Audience** (Text), **Link** (Link)                                                                            | Blog Post, Newsletter, Social Post                   |
-|                    | Production Task | `cc-task`        | wrench    | `#64748b` | **Parent** (Card: Post)                                                                                                                                                         | Design Assets                                        |
-| Editorial Pipeline | Article         | `ed-article`     | page      | `#be185d` | **Channel** (Choice: Blog, Newsletter, Social, Video, Podcast), **Writer** (Text), **Word Count** (Number), **Fee** (Currency), **Link** (Link)                                 | Pitch, Long Read                                     |
-|                    | Production Task | `ed-task`        | wrench    | `#64748b` | **Parent** (Card: Article)                                                                                                                                                      | Photo Commission                                     |
-| Hiring Pipeline    | Role            | `hp-role`        | briefcase | `#0891b2` | **Team** (Text), **Location** (Text), **Employment** (Choice: Full-time, Part-time, Contract, Internship), **Salary Range** (Text)                                              | Engineering Role                                     |
-|                    | Candidate       | `hp-candidate`   | user-plus | `#db2777` | **Role** (Card: Role), **Source** (Choice: Referral, Job Board, Inbound, Agency, Sourced), **Profile** (Link), **Email** (Email), **Years of Experience** (Number)              | Interview Loop, Referral                             |
-|                    | Onboarding Step | `hp-onboarding`  | checklist | `#16a34a` | **New Starter** (Card: Candidate)                                                                                                                                               | Laptop and Accounts, First Week Plan                 |
-| Product Launch     | Workstream      | `pl-workstream`  | release   | `#4f46e5` | **Team** (Choice: Product, Engineering, Marketing, Sales, Support)                                                                                                              | Go to Market                                         |
-|                    | Launch Task     | `pl-task`        | task      | `#0891b2` | **Parent** (Card: Workstream)                                                                                                                                                   | Announcement                                         |
-|                    | Launch Check    | `pl-check`       | flag      | `#16a34a` | **Workstream** (Card: Workstream)                                                                                                                                               | Readiness Check                                      |
-| Feedback Board     | Feedback        | `fb-feedback`    | chat      | `#ea580c` | **Requested By** (Text), **Email** (Email), **Area** (Choice: Onboarding, Editor, Sharing, Billing, Mobile)                                                                     | Feature Request, Annoyance                           |
-|                    | Delivery Task   | `fb-task`        | task      | `#0891b2` | **Parent** (Card: Feedback)                                                                                                                                                     | Tell Requesters                                      |
-| Event Planner      | Workstream      | `ev-workstream`  | calendar  | `#7c3aed` | **Budget** (Currency)                                                                                                                                                           | Venue, Catering                                      |
-|                    | Event Task      | `ev-task`        | task      | `#0891b2` | **Parent** (Card: Workstream), **Supplier** (Text), **Cost** (Currency)                                                                                                         | Book a Supplier                                      |
-| Sales CRM          | Deal            | `crm-deal`       | coin      | `#16a34a` | **Company** (Text), **Value** (Currency), **Contact** (Text), **Phone** (Phone), **Source** (Choice: Inbound, Referral, Outbound, Event, Partner), **Next Step** (Text)         | Inbound Lead, Renewal                                |
-| Help Desk          | Ticket          | `hd-ticket`      | ticket    | `#2563eb` | **Customer** (Text), **Email** (Email), **Channel** (Choice: Email, Chat, Phone, Form)                                                                                          | Something’s Broken, Billing Question, Refund Request |
-|                    | Help Article    | `hd-article`     | book      | `#0d9488` | **Published At** (Link), **Last Reviewed** (Date)                                                                                                                               | How-To                                               |
-| Client Onboarding  | Client          | `co-client`      | building  | `#4f46e5` | **Main Contact** (Text), **Email** (Email), **Plan** (Choice: Starter, Growth, Enterprise), **Contract Value** (Currency)                                                       | Enterprise Client                                    |
-|                    | Onboarding Task | `co-task`        | checklist | `#16a34a` | **Parent** (Card: Client), **Whose Move** (Choice: Ours, Client’s)                                                                                                              | Kickoff Call, Data Import                            |
+| Template           | Type            | Id               | Glyph     | Colour    | Its own fields                                                                                                                                                                               | Card templates                                       |
+| ------------------ | --------------- | ---------------- | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Project Planner    | Initiative      | `pp-initiative`  | epic      | `#4f46e5` | **Outcome** (Long Text), **Team** (Choice: Web, Mobile, Platform, Design)                                                                                                                    | New Feature, Tech Investment                         |
+|                    | User Story      | `pp-story`       | story     | `#7c3aed` | **Parent** (Card: Initiative), **Acceptance Criteria** (Long Text), **Completed On** (Date)                                                                                                  | User Story, Spike                                    |
+|                    | Task            | `pp-task`        | task      | `#0891b2` | **Parent** (Card: Initiative), **Completed On** (Date)                                                                                                                                       | Release                                              |
+|                    | Bug             | `pp-bug`         | bug       | `#dc2626` | **Parent** (Card: Initiative), **Steps to Reproduce** (Long Text), **Environment** (Text), **Completed On** (Date)                                                                           | Regression                                           |
+| Kanban Board       | Work Item       | `kb-work-item`   | kanban    | `#2563eb` | **Parent** (Card: Work Item), **Class of Service** (Choice: Standard, Expedite, Fixed Date, Intangible)                                                                                      | Expedite, Fixed Date, Improvement                    |
+|                    | Request         | `kb-request`     | inbox     | `#ea580c` | **Requested By** (Text), **Email** (Email)                                                                                                                                                   | Access Request, Question                             |
+| Bug Tracker        | Bug             | `bt-bug`         | bug       | `#dc2626` | **Severity** (Choice: Low, Medium, High, Critical), **Steps to Reproduce** (Long Text), **Environment** (Text), **Found In** (Text), **Email** (Email), **Completed On** (Date)              | Crash, Visual Glitch, Slow Screen                    |
+| Sprint Board       | Story           | `sb-story`       | story     | `#7c3aed` | **Parent** (Card: Story), **Acceptance Criteria** (Long Text), **Completed On** (Date)                                                                                                       | User Story                                           |
+|                    | Task            | `sb-task`        | task      | `#0891b2` | **Parent** (Card: Story), **Completed On** (Date)                                                                                                                                            | Tech Task                                            |
+|                    | Bug             | `sb-bug`         | bug       | `#dc2626` | **Parent** (Card: Story), **Steps to Reproduce** (Long Text), **Environment** (Text), **Completed On** (Date)                                                                                | Found in Sprint                                      |
+| Team Retro         | Retro Note      | `rt-note`        | note      | `#2563eb` | **Theme** (Choice: Process, Tools, People, Delivery, Quality)                                                                                                                                | Shout-Out, Pain Point                                |
+|                    | Idea to Try     | `rt-idea`        | lightbulb | `#eab308` | **Theme** (Choice: Process, Tools, People, Delivery, Quality)                                                                                                                                | Experiment                                           |
+|                    | Action Item     | `rt-action`      | action    | `#dc2626` | **From Retro** (Text)                                                                                                                                                                        | Process Change                                       |
+| Meeting Agenda     | Agenda Topic    | `ma-topic`       | chat      | `#7c3aed` | **Kind** (Choice: Decision, Discussion, Update), **Minutes Needed** (Number), **Outcome** (Long Text)                                                                                        | Decision Needed, Status Update                       |
+|                    | Action Item     | `ma-action`      | action    | `#dc2626` | **From Meeting** (Text)                                                                                                                                                                      | Follow-Up                                            |
+| Weekly Planner     | To-Do           | `wk-todo`        | checklist | `#0891b2` | **Time of Day** (Choice: Morning, Afternoon, Evening), **Done On** (Date)                                                                                                                    | Deep Work Block                                      |
+|                    | Errand          | `wk-errand`      | pin       | `#ea580c` | **Where** (Text)                                                                                                                                                                             | Appointment                                          |
+|                    | Note            | `wk-note`        | note      | `#2563eb` | none                                                                                                                                                                                         | Weekly Review                                        |
+| OKRs               | Objective       | `okr-objective`  | target    | `#d97706` | **Why It Matters** (Long Text)                                                                                                                                                               | Quarterly Objective                                  |
+|                    | Key Result      | `okr-key-result` | trend     | `#0d9488` | **Objective** (Card: Objective), **Baseline** (Number), **Target** (Number), **Current** (Number), **Confidence** (Choice: Low, Medium, High), **Completed On** (Date)                       | Move a Metric, Ship It                               |
+| Personal Goals     | Goal            | `pg-goal`        | trophy    | `#d97706` | **Area** (Choice: Health, Career, Money, Learning, Home, Relationships), **Why It Matters** (Long Text)                                                                                      | Health Goal, Learning Goal                           |
+|                    | Milestone       | `pg-milestone`   | milestone | `#0d9488` | **Goal** (Card: Goal), **Completed On** (Date)                                                                                                                                               | 30-Day Streak                                        |
+| Study Planner      | Assignment      | `sp-assignment`  | pencil    | `#7c3aed` | **Course** (Text), **Weight %** (Number), **Grade** (Text)                                                                                                                                   | Essay, Problem Set                                   |
+|                    | Revision Topic  | `sp-topic`       | book      | `#2563eb` | **Course** (Text)                                                                                                                                                                            | Past Paper                                           |
+| Trip Planner       | Thing to Do     | `tr-idea`        | star      | `#eab308` | **Where** (Text), **Cost** (Currency), **Link** (Link)                                                                                                                                       | Restaurant, Day Trip                                 |
+|                    | Travel Note     | `tr-note`        | note      | `#2563eb` | none                                                                                                                                                                                         | Local Tips                                           |
+|                    | Booking         | `tr-booking`     | calendar  | `#0891b2` | **Kind** (Choice: Flight, Stay, Train, Car, Tour), **Reference** (Text), **Cost** (Currency), **Link** (Link)                                                                                | Flight, Stay                                         |
+|                    | Packing Item    | `tr-item`        | gift      | `#16a34a` | **Bag** (Choice: Carry-On, Checked, Day Bag)                                                                                                                                                 | Travel Papers                                        |
+| Content Calendar   | Post            | `cc-post`        | megaphone | `#db2777` | **Channel** (Choice: Blog, Newsletter, Social, Video, Podcast), **Audience** (Text), **Link** (Link)                                                                                         | Blog Post, Newsletter, Social Post                   |
+|                    | Production Task | `cc-task`        | wrench    | `#64748b` | **Parent** (Card: Post)                                                                                                                                                                      | Design Assets                                        |
+| Editorial Pipeline | Article         | `ed-article`     | page      | `#be185d` | **Channel** (Choice: Blog, Newsletter, Social, Video, Podcast), **Writer** (Text), **Word Count** (Number), **Fee** (Currency), **Link** (Link)                                              | Pitch, Long Read                                     |
+|                    | Production Task | `ed-task`        | wrench    | `#64748b` | **Parent** (Card: Article)                                                                                                                                                                   | Photo Commission                                     |
+| Hiring Pipeline    | Role            | `hp-role`        | briefcase | `#0891b2` | **Team** (Text), **Location** (Text), **Employment** (Choice: Full-time, Part-time, Contract, Internship), **Salary Range** (Text)                                                           | Engineering Role                                     |
+|                    | Candidate       | `hp-candidate`   | user-plus | `#db2777` | **Role** (Card: Role), **Source** (Choice: Referral, Job Board, Inbound, Agency, Sourced), **Profile** (Link), **Email** (Email), **Years of Experience** (Number)                           | Interview Loop, Referral                             |
+|                    | Onboarding Step | `hp-onboarding`  | checklist | `#16a34a` | **New Starter** (Card: Candidate)                                                                                                                                                            | Laptop and Accounts, First Week Plan                 |
+| Product Launch     | Workstream      | `pl-workstream`  | release   | `#4f46e5` | **Team** (Choice: Product, Engineering, Marketing, Sales, Support)                                                                                                                           | Go to Market                                         |
+|                    | Launch Task     | `pl-task`        | task      | `#0891b2` | **Parent** (Card: Workstream)                                                                                                                                                                | Announcement                                         |
+|                    | Launch Check    | `pl-check`       | flag      | `#16a34a` | **Workstream** (Card: Workstream)                                                                                                                                                            | Readiness Check                                      |
+| Feedback Board     | Feedback        | `fb-feedback`    | chat      | `#ea580c` | **Requested By** (Text), **Email** (Email), **Area** (Choice: Onboarding, Editor, Sharing, Billing, Mobile)                                                                                  | Feature Request, Annoyance                           |
+|                    | Delivery Task   | `fb-task`        | task      | `#0891b2` | **Parent** (Card: Feedback)                                                                                                                                                                  | Tell Requesters                                      |
+| Event Planner      | Workstream      | `ev-workstream`  | calendar  | `#7c3aed` | **Budget** (Currency)                                                                                                                                                                        | Venue, Catering                                      |
+|                    | Event Task      | `ev-task`        | task      | `#0891b2` | **Parent** (Card: Workstream), **Supplier** (Text), **Cost** (Currency)                                                                                                                      | Book a Supplier                                      |
+| Sales CRM          | Deal            | `crm-deal`       | coin      | `#16a34a` | **Company** (Text), **Value** (Currency), **Contact** (Text), **Phone** (Phone), **Source** (Choice: Inbound, Referral, Outbound, Event, Partner), **Next Step** (Text)                      | Inbound Lead, Renewal                                |
+| Help Desk          | Ticket          | `hd-ticket`      | ticket    | `#2563eb` | **Customer** (Text), **Email** (Email), **Channel** (Choice: Email, Chat, Phone, Form)                                                                                                       | Something’s Broken, Billing Question, Refund Request |
+|                    | Help Article    | `hd-article`     | book      | `#0d9488` | **Published At** (Link), **Last Reviewed** (Date)                                                                                                                                            | How-To                                               |
+| Reminders          | Reminder        | `rm-reminder`    | bell      | `#ea580c` | **List** (Choice: Home, Work, Errands, Family, Health)                                                                                                                                       | Appointment, Bill to Pay                             |
+| Shopping List      | Item            | `sh-item`        | cart      | `#16a34a` | **Aisle** (Choice: Fruit and Veg, Bakery, Dairy and Eggs, Meat and Fish, Cupboard, Frozen, Drinks, Household), **Quantity** (Text), **Shop** (Choice: Supermarket, Market, Pharmacy, Online) | Recipe                                               |
+| Bucket List        | Idea            | `bk-idea`        | sparkle   | `#db2777` | **Group** (Choice: Travel, Adventure, Food, Learning, Culture, Giving Back), **Date** (Date), **Done On** (Date)                                                                             | Big Trip, New Skill                                  |
+| Client Onboarding  | Client          | `co-client`      | building  | `#4f46e5` | **Main Contact** (Text), **Email** (Email), **Plan** (Choice: Starter, Growth, Enterprise), **Contract Value** (Currency)                                                                    | Enterprise Client                                    |
+|                    | Onboarding Task | `co-task`        | checklist | `#16a34a` | **Parent** (Card: Client), **Whose Move** (Choice: Ours, Client’s)                                                                                                                           | Kickoff Call, Data Import                            |
 
 ### Ready-made card types
 
@@ -302,9 +309,13 @@ working, not described:
   Bug Tracker, Feedback Board, Help Desk, Sprint Board and Editorial Pipeline carry them.
 - **The calendar feed** on every date-heavy template: its How this works note ends "Subscribe to Calendar from the
   tab menu to see these dates in your own calendar" ([Calendar feed](calendar-feed.md)). Project Planner, Weekly
-  Planner, Content Calendar, Event Planner, Study Planner, Client Onboarding, Editorial Pipeline and Trip Planner say
-  so.
+  Planner, Content Calendar, Event Planner, Study Planner, Client Onboarding, Editorial Pipeline, Trip Planner and
+  Reminders say so.
 - **WIP limits, votes, hand-offs, rows by a field** and the rest, each where the work needs it (the tables below).
+- **The layout that fits each board** ([Board layouts](board-layouts.md#templates)): Rows where people scan, tick off
+  or compare cards (Reminders, a backlog, a checklist per workstream, the key results by objective), Columns where
+  cards flow through stages or where WIP limits, voting or a row per person carry the meaning. A board below marked
+  **in Rows** opens so, its sections and fields as Board layouts lists them; every other board opens in Columns.
 - **Starter rules** on every template with a board, made in the plan's Automations (below).
 
 ### Starter rules
@@ -345,6 +356,11 @@ template and a blank plan have no cards for a rule to act on, and start with non
   column belongs to another board. Trip Planner's **Done When the Checklist Is Complete** acts only on a card in To
   Pack and moves it to Packed (a booking's checklist leaves it alone); **Flag Cards Due Soon** flags a booking three
   days before it is due, unless it is Paid, and asks in a comment if it is sorted. Both are safe steps only.
+- **Move to Today When Due** (Reminders): each morning at 6:00, a card due today or earlier that is not in Today or
+  a done column moves to Today. With the Reminder's own Repeat (its copies land in To Do with their dates moved on),
+  this is how a repeating reminder comes back: the repeat makes it, the rule brings it to Today on its day. A rule
+  makes no card (a starter never does), so the repeat stays the one thing that recurs
+  ([Repeating cards](items.md#repeating-cards)).
 
 | Template           | On                                                                           | Off                                                      |
 | ------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -368,6 +384,9 @@ template and a blank plan have no cards for a rule to act on, and start with non
 | Client Onboarding  | Assign on Start, Flag Blocked Cards, Close the Parent                        |                                                          |
 | Editorial Pipeline | Assign on Start, Give It a Due Date, Flag Blocked Cards                      |                                                          |
 | Trip Planner       | Flag Cards Due Soon, Done When the Checklist Is Complete                     |                                                          |
+| Reminders          | Move to Today When Due, Done When the Checklist Is Complete                  |                                                          |
+| Shopping List      | Done When the Checklist Is Complete                                          |                                                          |
+| Bucket List        | Stamp the Finish Date, Done When the Checklist Is Complete                   |                                                          |
 
 The rules are built from the template's own boards (a few milliseconds), in the server's create or, for Start
 Planning, in a chunk the editor loads only then; each Start Planning rule is one Automations request.
@@ -407,7 +426,7 @@ Projects on a roadmap and a timeline, broken into tasks, run in sprints and walk
 | Tab           | Holds                                                                                                                                                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Roadmap       | Board **Roadmap**: Now, Next, Later, Shipped (done); Initiatives; start and due dates. Gantt Chart under it. How this works                                                                                                                   |
-| Backlog       | Board **Backlog**: Backlog, Ready, This Sprint ⇄; a row per initiative; User Stories, Tasks and Bugs; estimates and priority                                                                                                                  |
+| Backlog       | Board **Backlog**, in Rows: Backlog, Ready, This Sprint ⇄; a section per initiative; User Stories, Tasks and Bugs; estimates and priority                                                                                                     |
 | Sprint        | Board **Sprint**: This Sprint ⇄, In Progress (WIP 3) ⇄, Blocked (red) ⇄, In Review ⇄, Done ⇄; a row per person; User Stories, Tasks and Bugs; points. Cards by Field, Priority by Status, Cumulative Flow, Cycle Time and Throughput under it |
 | Daily Standup | Board **Daily Standup**: In Progress ⇄, Blocked ⇄, In Review ⇄, Done ⇄; a row per person; User Stories, Tasks and Bugs; Detailed cards. How we run it, a 15 minute timer and a picker for who goes first                                      |
 
@@ -455,8 +474,8 @@ archived. It is the Retrospectives family's one template.
 | Tab     | Holds                                                                                                                                                                                                            |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Retro   | Board **Retro**: Went Well (green), To Improve (red), Ideas (teal); Retro Notes and Ideas to Try only; hide writing on. How we run it, a 5 minute timer, a **Vote** button (5 dots each) and a temperature check |
-| Actions | Board **Actions**: To Do, Doing, Done (done); Action Items only; a row per person; due dates                                                                                                                     |
-| Archive | An Archive board, **Past Retros**                                                                                                                                                                                |
+| Actions | Board **Actions**, in Rows: To Do, Doing, Done (done); Action Items only; each row its assignee's disc; due dates, sorted by them                                                                                |
+| Archive | An Archive board, **Past Retros**, in Rows                                                                                                                                                                       |
 
 - How we run it: check in on the temperature; review last retro's actions; write notes (they stay hidden) while
   the timer runs; reveal together; press Vote (5 dots each, on the cards); turn the top votes into Action Items on the Actions tab; archive the
@@ -469,7 +488,7 @@ A person's (or a small team's) week, fed from an inbox, with what is due on a ca
 | Tab       | Holds                                                                                    |
 | --------- | ---------------------------------------------------------------------------------------- |
 | This Week | Board **This Week**: Monday to Friday, Done (done); To-Dos, Errands and Notes; due dates |
-| Inbox     | Board **Inbox**: Inbox, Next Up, Waiting On (amber), Someday. How this works             |
+| Inbox     | Board **Inbox**, in Rows: Inbox, Next Up, Waiting On (amber), Someday. How this works    |
 | Calendar  | Dashboard: Due Soon, Completion, Item Count; Due Calendar across the full width          |
 
 - How this works: capture everything in Inbox; each Monday, give the week's cards a day on This Week (the
@@ -501,7 +520,7 @@ Open roles, the candidates for each, and the new starter's first month.
 | Roles       | Board **Roles**: Opening Soon, Open, Offer Out, Filled (done); Roles; start and due dates. Gantt Chart of the Roles under it                                                                       |
 | Pipeline    | Board **Pipeline**: Applied, Screen, Interview, Offer, Hired (done), Not Progressing; a row per role (Role); Candidates; stale cards. Item Count, Stale Cards, Unassigned; Cycle Time. How it fits |
 | Application | Form **Application**: the Job Application starter without Years of Experience, each application a Candidate in Pipeline's Applied; unpublished                                                     |
-| Onboarding  | Board **Onboarding**: Before Day One, First Week, First Month, Done (done); a row per new starter (New Starter); Onboarding Steps; due dates                                                       |
+| Onboarding  | Board **Onboarding**, in Rows: Before Day One, First Week, First Month, Done (done); a section per new starter (New Starter); Onboarding Steps; due dates                                          |
 | Overview    | Dashboard: the views and note above, and Application's Responses figure, beside each tab                                                                                                           |
 
 - How it fits: each Role is a card on Roles; publish Application and share its link, so applicants land in Applied;
@@ -513,11 +532,11 @@ Open roles, the candidates for each, and the new starter's first month.
 
 Objectives for the period and the key results that measure them, checked in on each week.
 
-| Tab         | Holds                                                                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Objectives  | Board **Objectives**: Draft, Committed, Achieved (done), Missed; Objectives; start and due dates. Gantt Chart of the Objectives under it                                                                                      |
-| Key Results | Board **Key Results**: Not Started, On Track (green), At Risk (amber), Off Track (red), Done (done); a row per objective (Objective); Key Results; due dates and checklist progress. Cards by Field under it. How we check in |
-| Overview    | Dashboard: the views and note above, beside each tab                                                                                                                                                                          |
+| Tab         | Holds                                                                                                                                                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Objectives  | Board **Objectives**: Draft, Committed, Achieved (done), Missed; Objectives; start and due dates. Gantt Chart of the Objectives under it                                                                                                                              |
+| Key Results | Board **Key Results**, in Rows: Not Started, On Track (green), At Risk (amber), Off Track (red), Done (done); a section per objective (Objective); Key Results, each row with its Current, Target and Confidence; due dates. Cards by Field under it. How we check in |
+| Overview    | Dashboard: the views and note above, beside each tab                                                                                                                                                                                                                  |
 
 - How we check in: each week, update every key result's Current, move it to the column it is in and say why in a comment; anything
   At Risk or Off Track gets its next steps on its checklist.
@@ -526,14 +545,14 @@ Objectives for the period and the key results that measure them, checked in on e
 
 Workstreams on a timeline, a checklist per workstream, and the go/no-go on launch day.
 
-| Tab        | Holds                                                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline   | Board **Workstreams**: Planned, In Progress, Ready, Launched (done); Workstreams. Gantt Chart under it                            |
-| Checklist  | Board **Checklist**: To Do, Doing, Blocked (red), Done (done); a row per workstream (Parent); Launch Tasks; due dates             |
-| Launch Day | Board **Go / No-Go**: Not Checked, Go (green), No-Go (red); Launch Checks; a row per person. How we call it and a 30 minute timer |
+| Tab        | Holds                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Timeline   | Board **Workstreams**: Planned, In Progress, Ready, Launched (done); Workstreams. Gantt Chart under it                                                  |
+| Checklist  | Board **Checklist**, in Rows: To Do, Doing, Blocked (red), Done (done); a section per workstream (Parent); Launch Tasks; due dates                      |
+| Launch Day | Board **Go / No-Go**, in Rows: Not Checked, No-Go (red), Go (green, done); Launch Checks; a tick calls a check Go. How we call it and a 30 minute timer |
 
-- How we call it: each owner checks their item and moves it to Go or No-Go; any No-Go is talked through; launch
-  when every card is Go.
+- How we call it: each owner checks their item and ticks it Go, or moves it to No-Go; any No-Go is talked through;
+  launch when every card is Go.
 
 ### Feedback Board
 
@@ -555,14 +574,14 @@ Requests from users, voted on and reviewed, and the ones planned followed to shi
 An event's workstreams on a timeline, the tasks under each, the guest list, and an RSVP form whose replies land as rows,
 with what is due on a calendar.
 
-| Tab            | Holds                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline       | Board **Workstreams**: Planned, In Progress, At Risk (red), Confirmed (green, done); Workstreams (Venue, Catering...); start and due dates. Gantt Chart under it                      |
-| Tasks          | Board **Tasks**: To Do, Doing, Waiting On (amber), Done (done); a row per workstream (Parent); Event Tasks; due dates. Due Soon, Completion, Unassigned; Due Calendar. How this works |
-| Guest List     | Sheet **Guest List**, filling the tab: the Guest List sheet template (invitations, RSVPs, plus-ones and dietary needs, the headcount and a pie chart)                                 |
-| RSVP           | Form **RSVP**: the Event RSVP starter (Name, Email, Attending?, Dietary needs), each reply a row on RSVP Responses; unpublished                                                       |
-| RSVP Responses | Sheet **RSVP Responses**, filling the tab: a blank sheet, its headers written by the form                                                                                             |
-| Overview       | Dashboard: the views and note above, and RSVP's Responses figure, beside each tab                                                                                                     |
+| Tab            | Holds                                                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Timeline       | Board **Workstreams**: Planned, In Progress, At Risk (red), Confirmed (green, done); Workstreams (Venue, Catering...); start and due dates. Gantt Chart under it                                   |
+| Tasks          | Board **Tasks**, in Rows: To Do, Doing, Waiting On (amber), Done (done); a section per workstream (Parent); Event Tasks; due dates. Due Soon, Completion, Unassigned; Due Calendar. How this works |
+| Guest List     | Sheet **Guest List**, filling the tab: the Guest List sheet template (invitations, RSVPs, plus-ones and dietary needs, the headcount and a pie chart)                                              |
+| RSVP           | Form **RSVP**: the Event RSVP starter (Name, Email, Attending?, Dietary needs), each reply a row on RSVP Responses; unpublished                                                                    |
+| RSVP Responses | Sheet **RSVP Responses**, filling the tab: a blank sheet, its headers written by the form                                                                                                          |
+| Overview       | Dashboard: the views and note above, and RSVP's Responses figure, beside each tab                                                                                                                  |
 
 - How this works: add a Workstream for each part of the event (venue, catering, speakers), with its dates; break each
   into Event Tasks on Tasks, under its workstream; publish RSVP and share its link, each reply landing on RSVP Responses;
@@ -592,7 +611,7 @@ articles they lead to.
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tickets        | Board **Tickets**: New, Open, Waiting on Customer (amber), Resolved (green, done), Closed; a row per priority; Tickets; due dates. How we work the queue             |
 | Contact Form   | Form **Contact Form**: the Contact starter (Name to Customer, Email, Subject to Title, Message to Description), each message a Ticket in Tickets' New; unpublished   |
-| Knowledge Base | Board **Knowledge Base**: To Write, Drafting, In Review, Published (done); Help Articles; labels                                                                     |
+| Knowledge Base | Board **Knowledge Base**, in Rows: To Write, Drafting, In Review, Published (done); Help Articles, each row with its Last Reviewed; labels                           |
 | Overview       | Dashboard: Item Count, Priorities, Stale Cards, Unassigned, Contact Form's Responses; Priority by Status, Cards by Field, Cycle Time and Throughput, beside each tab |
 
 - How we work the queue: publish the Contact Form and share its link, so messages arrive as tickets in New; every new
@@ -609,8 +628,8 @@ meetings archived.
 | Tab      | Holds                                                                                                                                                          |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agenda   | Board **Agenda**: To Discuss, Discussing (WIP 1), Discussed (done); Agenda Topics; votes. How we run it, a 10 minute timer and a **Vote** button (3 dots each) |
-| Actions  | Board **Actions**: To Do, Doing, Done (done); Action Items only; a row per person; due dates                                                                   |
-| Archive  | An Archive board, **Past Meetings**                                                                                                                            |
+| Actions  | Board **Actions**, in Rows: To Do, Doing, Done (done); Action Items only; each row its assignee's disc; due dates, sorted by them                              |
+| Archive  | An Archive board, **Past Meetings**, in Rows                                                                                                                   |
 | Overview | Dashboard: the note above, beside each tab                                                                                                                     |
 
 - How we run it: add topics to To Discuss before the meeting; press Vote (3 dots each) to put them in order; take one
@@ -622,12 +641,12 @@ meetings archived.
 A person's goals for the year, the milestones on the way to each, and the daily habits behind them. It speaks
 plainly, not in OKR terms: its steps are Milestones, never Key Results.
 
-| Tab         | Holds                                                                                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Goals       | Board **Goals**: Someday, This Year, Working On (teal), Achieved (green, done); Goals; start and due dates. Gantt Chart of the Goals under it                  |
-| Key Results | Board **Key Results**: Not Started, On Track (green), Behind (amber), Done (done); a row per goal (Objective); Key Results; checklist progress. How this works |
-| Habits      | Sheet **Habit Tracker**, filling the tab: the Habit Tracker sheet template (a week of ticks against each habit's goal and a bar chart)                         |
-| Overview    | Dashboard: the chart and note above, beside each tab                                                                                                           |
+| Tab        | Holds                                                                                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Goals      | Board **Goals**: Someday, This Year, Working On (teal), Achieved (green, done); Goals; start and due dates. Gantt Chart of the Goals under it                        |
+| Milestones | Board **Milestones**, in Rows: Not Started, In Progress (teal), Done (green, done); a section per goal (Goal); Milestones; due dates, sorted by them. How this works |
+| Habits     | Sheet **Habit Tracker**, filling the tab: the Habit Tracker sheet template (a week of ticks against each habit's goal and a bar chart)                               |
+| Overview   | Dashboard: the chart and note above, beside each tab                                                                                                                 |
 
 - How this works: write each goal on Goals, with when you want it by; break it into two or three Milestones, each
   with a date; each Sunday, move your milestones along; tick your habits on Habits each day.
@@ -639,7 +658,7 @@ A student's coursework and revision, by subject, with every deadline on a calend
 | Tab         | Holds                                                                                                                                          |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Assignments | Board **Assignments**: To Do, In Progress, Submitted (teal, done), Graded (green); Assignments, each with its Course; due dates and checklists |
-| Revision    | Board **Revision**: Not Started, Revising (amber), Confident (green, done); Revision Topics, each with its Course. How this works              |
+| Revision    | Board **Revision**, in Rows: Not Started, Revising (amber), Confident (green, done); Revision Topics, each row with its Course. How this works |
 | Calendar    | Dashboard: Due Soon, Completion, Item Count; Due Calendar across the full width                                                                |
 
 - How this works: add each assignment with its subject as a label and its due date; break big ones into steps on its
@@ -654,7 +673,7 @@ retro. Lighter than Project Planner (no roadmap, no standup board); in the Kanba
 | Tab     | Holds                                                                                                                                                            |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sprint  | Board **Sprint**: To Do ⇄, In Progress (WIP 3), In Review (WIP 2), Blocked (red), Done (done); a row per person; Stories, Tasks and Bugs; estimates and priority |
-| Backlog | Board **Backlog**: Backlog, Ready (green), To Do ⇄; Stories, Tasks and Bugs; estimates and priority. How this works                                              |
+| Backlog | Board **Backlog**, in Rows: Backlog, Ready (green), To Do ⇄; Stories, Tasks and Bugs; estimates and priority. How this works                                     |
 | Flow    | Dashboard: Item Count, Completion, Stale Cards, Unassigned; Cumulative Flow, Cycle Time, Throughput and Cards by Field                                           |
 
 - How this works: write each piece of work as a Story, Task or Bug (a User Story, Tech Task or Found in Sprint from its card templates);
@@ -666,11 +685,11 @@ retro. Lighter than Project Planner (no roadmap, no standup board); in the Kanba
 
 Each new client from signed to live: their stages on a timeline, the tasks for each, and what is due on a calendar.
 
-| Tab      | Holds                                                                                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Clients  | Board **Clients**: Signed, Kickoff, Setup, Training, Live (green, done); Clients; start and due dates (the go-live). Gantt Chart under it                                                                    |
-| Tasks    | Board **Tasks**: To Do, Doing, Waiting on Client (amber), Done (done); a row per client (Parent); Onboarding Tasks; checklists and due dates. Due Soon, Completion, Unassigned; Due Calendar. How this works |
-| Overview | Dashboard: the views and note above, beside each tab                                                                                                                                                         |
+| Tab      | Holds                                                                                                                                                                                                                                               |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clients  | Board **Clients**: Signed, Kickoff, Setup, Training, Live (green, done); Clients; start and due dates (the go-live). Gantt Chart under it                                                                                                           |
+| Tasks    | Board **Tasks**, in Rows: To Do, Doing, Waiting on Client (amber), Done (done); a section per client (Parent); Onboarding Tasks, each row with Whose Move; checklists and due dates. Due Soon, Completion, Unassigned; Due Calendar. How this works |
+| Overview | Dashboard: the views and note above, beside each tab                                                                                                                                                                                                |
 
 - How this works: add a Client card for each new customer, with their start and go-live dates; break the onboarding
   into Onboarding Tasks under each client (from Kickoff Call or Data Import); Waiting on Client while they owe you
@@ -697,16 +716,59 @@ flow of finished pieces on a dashboard. Content Calendar plans a marketing team'
 
 A group trip: ideas voted onto the days, every booking with its date to book by, and who packs what.
 
-| Tab       | Holds                                                                                                                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Itinerary | Board **Itinerary**: Ideas, Day 1, Day 2, Day 3, Day 4 (no done column); Things to Do and Travel Notes; votes; a **Vote** button (3 dots each)                                                     |
-| Bookings  | Board **Bookings**: To Book, Booked (teal), Paid (green, done); Bookings, each of a Kind (Flight, Stay, Train, Car, Tour); due dates (book by). Due Soon, Completion; Due Calendar. How this works |
-| Packing   | Board **Packing**: To Pack, Packed (done); a row per person; Packing Items, each in a Bag; checklists                                                                                              |
-| Overview  | Dashboard: the views and note above, beside each tab                                                                                                                                               |
+| Tab       | Holds                                                                                                                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Itinerary | Board **Itinerary**: Ideas, Day 1, Day 2, Day 3, Day 4 (no done column); Things to Do and Travel Notes; votes; a **Vote** button (3 dots each)                                                                                               |
+| Bookings  | Board **Bookings**, in Rows: To Book, Booked (teal), Paid (green, done); Bookings, each row with its Kind (Flight, Stay, Train, Car, Tour) and Cost; due dates (book by), sorted by them. Due Soon, Completion; Due Calendar. How this works |
+| Packing   | Board **Packing**, in Rows: To Pack, Packed (done); a section per person; Packing Items, each row with its Bag; checklists                                                                                                                   |
+| Overview  | Dashboard: the views and note above, beside each tab                                                                                                                                                                                         |
 
 - How this works: add each idea to Itinerary's Ideas and vote on the ones you want; move the winners onto a day; add
   every flight, stay and ticket to Bookings with the date to book it by; Booked once confirmed, Paid once settled;
   share out the packing on Packing; subscribe to Calendar from the tab menu to see these dates in your own calendar.
+
+### Reminders
+
+A person's (or a household's) reminders, in rows to tick off: what is due comes to Today by itself each morning, and a
+repeating one comes back on its day. Added with the board layouts (Work Tracker 2015), as the list people meet Rows on.
+
+| Tab       | Holds                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reminders | Board **Reminders**, in Rows: To Do, Today (amber), Done (done); Reminders, each row with its Priority, List, Repeats and Due Date, sorted by due date; sections by column. How this works |
+| Calendar  | Dashboard: Due Soon, Completion, Item Count; Due Calendar across the full width                                                                                                            |
+
+- How this works: add a reminder to To Do, with its list and when it is due; each morning, what is due moves to Today
+  by itself; tick it off when it is done; repeat one from its menu, and each time it comes round it lands back in To
+  Do; subscribe to Calendar from the tab menu to see these dates in your own calendar.
+
+### Shopping List
+
+One shared shopping list, by aisle, ticked into the basket on the way round the shop.
+
+| Tab      | Holds                                                                                                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List     | Board **Shopping List**, in Rows: To Buy, In the Basket (green, done), Done (done); Items, each row with its Quantity, Shop, Status and who is getting it; a section per Aisle. Item Count, Completion. How this works |
+| Overview | Dashboard: the views and note above, beside the List                                                                                                                                                                   |
+
+- How this works: add what you need, with its aisle and how many; give items to whoever is going, to split the list;
+  tick each into the basket as you shop; move it to Done once it is home; untick something you bought before to put
+  it back on To Buy.
+- In the Basket and Done are both done columns: a tick puts an item In the Basket (the first of them), and Done keeps
+  what was bought before, a tick away from the list again.
+
+### Bucket List
+
+The things to do one day, by group, from an idea through booked to been and done, each stamped with the day it was
+done.
+
+| Tab         | Holds                                                                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bucket List | Board **Bucket List**, in Rows: Want to Do, Booked (teal), Been and Done (green, done); Ideas, each row with its Status, Date and who is going; a section per Group. Item Count, Completion. How this works |
+| Overview    | Dashboard: the views and note above, beside the Bucket List                                                                                                                                                 |
+
+- How this works: add each thing you want to do one day, in its group; give it a date once you plan it, and move it to
+  Booked once it is; tick it off once you have done it, and Done On keeps the day; break a big one into steps on its
+  checklist.
 
 ## Spreadsheet templates
 
