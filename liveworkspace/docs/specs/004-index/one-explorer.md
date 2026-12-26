@@ -2514,7 +2514,8 @@ tone, 4 seconds. A missed Undo is still a Restore in the Trash ([Toasts](../016-
 **Focus when a row leaves.** When the row keyboard focus was on leaves the list (deleted, moved to another folder or
 team, restored or deleted for good from the Trash, dismissed from Shared With Me), focus goes to the same control on
 the row that took its place, or on the row before when it was the last, never to the page's body. A row the list
-only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere.
+only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere. A rename in place
+ended with Enter or Escape leaves focus on the row it renamed.
 
 **A folder or team that is gone.** A folder link the index answers 404 for (deleted, out of reach, a stale
 bookmark) shows a "Folder not found" card, an h2 under the pane's h1, with a button back to the person's own
