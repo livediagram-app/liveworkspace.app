@@ -23,11 +23,11 @@ export function readLocaleNumber(text: string, locale: string): string {
   const spaced = text.trim().replace(/[\s\u00a0\u202f]+/g, group);
   const [whole = '', fraction, extra] = spaced.split(decimal);
   if (extra !== undefined) return text;
-  // A group mark only between thousands (`1,234`), so an en-US `3,5` is not read as 35.
+  // A group mark only between thousands (`1,234`), so an en-US `3,5` is not read as 35, nor `0,125` as 125.
   if (whole.includes(group)) {
     const sign = whole.startsWith('-') ? '-' : '';
     const groups = whole.slice(sign.length).split(group);
-    if (!/^\d{1,3}$/.test(groups[0]!) || groups.slice(1).some((g) => !/^\d{3}$/.test(g)))
+    if (!/^[1-9]\d{0,2}$/.test(groups[0]!) || groups.slice(1).some((g) => !/^\d{3}$/.test(g)))
       return text;
   }
   const plain = whole.split(group).join('') + (fraction === undefined ? '' : `.${fraction}`);
