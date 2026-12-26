@@ -269,6 +269,10 @@ describe('the Reception Desk', () => {
     expect(track).toHaveBeenCalledWith('Canvas', 'Used', 'ReceptionBell');
     expect(screen.getByRole('button', { name: 'Bell rung' })).toHaveProperty('disabled', true);
     expect(container.querySelector('[data-bell-ringing]')).not.toBeNull();
+    // A desk drawn afresh (another tab and back) never plays an old ring again.
+    cleanup();
+    const again = render(<AtDesk feet={{ x: 200, y: 230 }} />);
+    expect(again.container.querySelector('[data-bell-ringing]')).toBeNull();
   });
 
   // Work Tracker 1256: the Receptionist's bubble, open at the desk after a ring, sat over the Ring Bell and swallowed
