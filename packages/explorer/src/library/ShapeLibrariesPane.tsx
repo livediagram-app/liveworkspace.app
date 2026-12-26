@@ -47,8 +47,12 @@ export function ShapeLibrariesPane({
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // How many times the libraries were read: a change that settles after a read it began before asks again, since that
+  // answer may be from before it.
+  const reads = useRef(0);
   useEffect(() => {
     const controller = new AbortController();
+    reads.current += 1;
     host.list(controller.signal).then(
       (libraries) => !controller.signal.aborted && setLoaded({ status: 'ready', libraries }),
       (e: unknown) => {
@@ -62,25 +66,33 @@ export function ShapeLibrariesPane({
   useEffect(() => {
     if (count !== null) onCount?.(count);
   }, [count, onCount]);
-  const replace = (id: string, next: ShapeLibrary | null) =>
+  // `next` is made from the library as it stands then, not as the card that asked drew it: a rename that answers after
+  // a shape was deleted keeps the shape gone. Null: the library goes.
+  const replace = (id: string, next: ((library: ShapeLibrary) => ShapeLibrary) | null) =>
     setLoaded((l) =>
       l.status === 'ready'
         ? {
             ...l,
             libraries: next
-              ? l.libraries.map((x) => (x.id === id ? next : x))
+              ? l.libraries.map((x) => (x.id === id ? next(x) : x))
               : l.libraries.filter((x) => x.id !== id),
           }
         : l,
     );
   // Optimistic: the card changes at once, and a refusal re-reads the list and says so.
-  const change = (id: string, next: ShapeLibrary | null, run: () => Promise<void>) => {
+  const change = (id: string, next: Parameters<typeof replace>[1], run: () => Promise<void>) => {
+    const before = reads.current;
     setError(null);
     replace(id, next);
-    run().catch(() => {
-      setError('That change didn’t save. Your libraries are as they were.');
-      reload();
-    });
+    run().then(
+      () => {
+        if (reads.current !== before) reload();
+      },
+      () => {
+        setError('That change didn’t save. Your libraries are as they were.');
+        reload();
+      },
+    );
   };
 
   if (loaded.status === 'loading') {
@@ -131,12 +143,20 @@ export function ShapeLibrariesPane({
           library={library}
           host={host}
           compact={compact}
-          onRenamed={(name) => replace(library.id, { ...library, name })}
+          onRename={async (name) => {
+            const before = reads.current;
+            const done = await host.rename(library, name);
+            if (done.ok) {
+              replace(library.id, (l) => ({ ...l, name }));
+              if (reads.current !== before) reload();
+            }
+            return done;
+          }}
           onDelete={() => change(library.id, null, () => host.remove(library))}
           onDeleteShape={(shape) =>
             change(
               library.id,
-              { ...library, items: library.items.filter((s) => s.id !== shape.id) },
+              (l) => ({ ...l, items: l.items.filter((s) => s.id !== shape.id) }),
               () => host.removeShape(library, shape),
             )
           }
@@ -150,14 +170,14 @@ function LibraryCard({
   library,
   host,
   compact,
-  onRenamed,
+  onRename,
   onDelete,
   onDeleteShape,
 }: {
   library: ShapeLibrary;
   host: ShapeLibrariesHost;
   compact: boolean;
-  onRenamed: (name: string) => void;
+  onRename: (name: string) => ReturnType<ShapeLibrariesHost['rename']>;
   onDelete: () => void;
   onDeleteShape: (shape: LibraryShape) => void;
 }) {
@@ -177,11 +197,7 @@ function LibraryCard({
             initial={library.name}
             label="Library name"
             max={host.nameMax ?? NAME_MAX}
-            onRename={async (name) => {
-              const done = await host.rename(library, name);
-              if (done.ok) onRenamed(name);
-              return done;
-            }}
+            onRename={onRename}
             onDone={() => setRenaming(false)}
           />
         ) : null}
