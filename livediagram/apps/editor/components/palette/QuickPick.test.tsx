@@ -34,8 +34,9 @@ afterEach(() => {
   resetQuickPicks();
 });
 
-// A tab with `n` elements: Quick Pick reads only how many there are.
-const elements = (n: number) => Array.from({ length: n }, () => ({}) as Element);
+// A tab with `n` elements: Quick Pick reads only their ids.
+const elements = (n: number, tabId = 't') =>
+  Array.from({ length: n }, (_, i) => ({ id: `${tabId}-${i}` }) as Element);
 
 function show({
   mode = 'diagram',
@@ -51,21 +52,25 @@ function show({
   const h = Object.fromEntries(
     PALETTE_ADD_HANDLER_KEYS.map((k) => [k, vi.fn()]),
   ) as unknown as PaletteAddHandlers;
-  const ui = (p: { pendingDraw: PendingDraw | null; count: number }) => (
+  const ui = (p: { pendingDraw: PendingDraw | null; count: number; tabId?: string }) => (
     <EditorModeProvider value={{ mode, setMode: vi.fn(), canSwitch: true, canEdit: true }}>
       <ToolbarPalette
         canvasTool="select"
         onSetCanvasTool={vi.fn()}
         canvasEmpty={false}
         pendingDraw={p.pendingDraw}
-        tabElements={elements(p.count)}
+        tabElements={elements(p.count, p.tabId)}
+        tabId={p.tabId ?? 't'}
         esBoard={esBoard}
         {...h}
       />
     </EditorModeProvider>
   );
   const view = render(ui({ pendingDraw, count }));
-  let state = { pendingDraw, count };
+  let state: { pendingDraw: PendingDraw | null; count: number; tabId?: string } = {
+    pendingDraw,
+    count,
+  };
   // The editor re-rendering the palette: something armed, an element landed.
   const update = (next: Partial<typeof state>) => {
     state = { ...state, ...next };
@@ -249,6 +254,7 @@ describe('Quick Pick', () => {
     };
     const root = document.querySelector('[data-toolbar-palette]')!;
     fireEvent.dragStart(root, { dataTransfer });
+    fireEvent.drop(document.body, { dataTransfer });
     update({ count: 1 });
     fireEvent.dragEnd(root);
     settle();
@@ -260,6 +266,40 @@ describe('Quick Pick', () => {
     settle();
     update({ count: 2 });
     expect(picks()[0]).toBe('shapes:star');
+  });
+
+  it('counts nothing for an element that arrives another way while a tile is in hand', () => {
+    const { update } = show({ count: 1 });
+    const stored = () => localStorage.getItem(quickPickKey('diagram'));
+    // Armed, and a collaborator's element comes in.
+    update({ pendingDraw: { type: 'text' } });
+    update({ count: 2 });
+    expect(stored()).toBeNull();
+    // An undo takes one away and brings it back as the tool is put down.
+    update({ count: 1 });
+    update({ pendingDraw: null, count: 2 });
+    expect(stored()).toBeNull();
+    // Another tab, with more on it, opened as the tool is put down.
+    update({ pendingDraw: { type: 'text' } });
+    update({ pendingDraw: null, count: 5, tabId: 'other' });
+    expect(stored()).toBeNull();
+    // Mid-drag, before the drop.
+    const root = document.querySelector('[data-toolbar-palette]')!;
+    fireEvent.dragStart(root, {
+      dataTransfer: { getData: (t: string) => (t === PALETTE_DND_MIME ? 'star' : '') },
+    });
+    update({ count: 6 });
+    fireEvent.dragEnd(root);
+    settle();
+    expect(stored()).toBeNull();
+  });
+
+  it('counts a pen’s stroke as the pointer is let go, the pen still in hand', () => {
+    const { update } = show();
+    update({ pendingDraw: { type: 'freehand', variant: 'highlighter' } });
+    fireEvent.pointerUp(document.body);
+    update({ count: 1 });
+    expect(picks()[0]).toBe('tools:highlighter');
   });
 
   it('keeps each mode’s own picks, and only what that mode offers', () => {

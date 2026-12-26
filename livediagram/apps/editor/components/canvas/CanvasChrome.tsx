@@ -367,6 +367,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
           themeTint={paletteTint}
           leading={menuInStrip ? explorerMenuButton : undefined}
           tabElements={elements}
+          tabId={props.activeTabId}
         />
       ) : null}
 
