@@ -9,5 +9,7 @@ export const fixes = {
   // A page's text: grown to hold its lines; two texts over each other moved apart.
   textOverflow: (a: string, height: number) => `set ${a} height=${height}`,
   textOverflowWidth: (a: string, width: number) => `set ${a} width=${width}`,
-  textOverlap: (a: string, b: string) => `move ${b} below:${a}`,
+  // `gap` when a's lines run so far past its box that the usual gap under the box would not clear them.
+  textOverlap: (a: string, b: string, gap?: number) =>
+    `move ${b} below:${a}${gap === undefined ? '' : ` gap:${gap}`}`,
 };

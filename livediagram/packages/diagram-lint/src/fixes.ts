@@ -86,7 +86,9 @@ export const fixes = {
   cardBodyCut: (s: LintSource, a: string, height: number) =>
     pick(s, `set ${a} height=${height}`, 'shorten the description, or lay the graph out again'),
   // Two texts over each other moved apart.
-  textOverlap: (a: string, b: string) => `move ${b} below:${a}`,
+  // `gap` when a's lines run so far past its box that the usual gap under the box would not clear them.
+  textOverlap: (a: string, b: string, gap?: number) =>
+    `move ${b} below:${a}${gap === undefined ? '' : ` gap:${gap}`}`,
   nodeIsolated: (s: LintSource, a: string) =>
     pick(s, `connect <ref> -> ${a}`, `add an edge to ${a}, or drop it`),
   groupEscape: (s: LintSource, a: string, frame: string) =>
