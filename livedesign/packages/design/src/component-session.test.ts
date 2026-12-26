@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeComponentSessions,
   deriveComponentFromSession,
-  endEmptiedSessions,
+  endBrokenSessions,
   finishComponentEdit,
   isEditedInstance,
   sessionMembers,
@@ -174,14 +174,17 @@ describe('the edit session', () => {
     // One member deleted of several: the session stays.
     const members = sessionMembers(started, 'inst');
     const fewer = started.filter((e) => e.id !== members[0]!.id);
-    expect(endEmptiedSessions(started, fewer)).toBe(fewer);
+    expect(endBrokenSessions(started, fewer)).toBe(fewer);
     // The last one deleted: the instance goes too, nothing else changes.
     const emptied = started.filter((e) => !e.componentMember);
-    expect(endEmptiedSessions(fewer, emptied).map((e) => e.id)).toEqual(['keep']);
+    expect(endBrokenSessions(fewer, emptied).map((e) => e.id)).toEqual(['keep']);
+    // Its instance deleted, some members left where its page did not reach: they go too, nothing else changes.
+    const orphaned = started.filter((e) => e.id !== 'inst');
+    expect(endBrokenSessions(started, orphaned).map((e) => e.id)).toEqual(['keep']);
     // No session, or a session that never had members in the previous state (just started): left alone.
     const plain = [instanceOf(main), box('keep', 0, 0)];
-    expect(endEmptiedSessions(plain, plain)).toBe(plain);
-    expect(endEmptiedSessions(emptied, emptied)).toBe(emptied);
+    expect(endBrokenSessions(plain, plain)).toBe(plain);
+    expect(endBrokenSessions(emptied, emptied)).toBe(emptied);
   });
 
   // Opening a session on a resized instance and closing it with no edit leaves the main as it was: the settle after

@@ -141,11 +141,13 @@ never reads past the main's elements.
   (the main at first), so a peer's or an agent's change to an element the session never touched is kept.
 - `finishComponentEdit(elements, instanceId)`: removes members, clears `componentEditBy`. With no members left it
   removes the instance too.
-- `endEmptiedSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its
+- `endBrokenSessions(prev, next)`: a session whose members were in `prev` and are all gone from `next` loses its
   instance in the same commit (the main keeps its last derived state). Runs at the commit choke point after
   `stampSessionMembers`, so deleting the last member ends the session at once and the session bar (shown only for
   `useComponentSession`'s `sessionInstanceId`) goes with it. A session just started (no members in `prev`) is left
-  alone.
+  alone. A session of `prev` whose instance is gone from `next` loses the members left. The agents' page changes run
+  it too (`applyPageChanges`), and `rm` of the last member removes the instance; `lockedIds` locks an edited instance
+  against every edit operation (scope `session`).
 - `isEditedInstance(el)`: an instance with `componentEditBy`. `CanvasElementsLayer` drops it from the paint order
   (no DOM, no hit-testing), so only its members are drawn; arrows pinned to it still resolve through the element index.
 
@@ -281,7 +283,8 @@ CREATE INDEX IF NOT EXISTS component_refs_component ON component_refs (component
   open on the tab (D196). One person never holds two: `startEdit` first finishes this person's open session on the tab (its main
   derived, its members folded away) in the same commit as the new start, and a new session of the same main starts
   from that derived main.
-- Deleting a session's instance (it is hidden, but an undo can do it): its members stay as plain elements.
+- Deleting a session's instance with its page: its members go too (`endBrokenSessions`). Undone away (another person's
+  undo of its adding): its members stay as plain elements.
 - A patch to a main that is gone: 404; the editor drops its pending patch and refetches.
 - Paste of an instance with no main in the payload or library: kept; draws missing until the library has it.
 

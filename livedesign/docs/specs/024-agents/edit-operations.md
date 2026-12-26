@@ -67,7 +67,8 @@ componentOverrides={"<main element id>":{"label":"Home","fillColor":"#0ea5e9"}}`
   Making a component and changing a main are not edit operations: they write the library
   ([CLI](../015-api/cli.md) `component make` / `component set`, the MCP's `change_components`).
 - **Locks.** A changeset on a locked tab is refused, and so is an operation that changes a locked element or an
-  element on a locked layer (`element_locked`).
+  element on a locked layer (`element_locked`). A component instance is locked the same way while a person edits its
+  main through it ([Components](../009-elements/components.md) "Editing the main"); its members are not.
 
 ## Two forms, one model
 

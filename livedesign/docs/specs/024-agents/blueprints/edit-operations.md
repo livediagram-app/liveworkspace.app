@@ -31,7 +31,7 @@ Scope, by file:
 | `packages/edit-operations/src/placement.ts`                                       | `resolvePlacement`, `defaultSpot`, `nudgeUntilFree`, `firstOverlapIn`, `boxOf`, `shifted`                                                                                                                                                               |
 | `packages/edit-operations/src/make-room.ts`                                       | `makeRoom`: the insert shift, its scope, container growth outward                                                                                                                                                                                       |
 | `packages/edit-operations/src/state.ts`                                           | `EditState` and its writers (`putElement`, `moveElement`, `insertElement`, `removeElement`, `reorder`), memoised refs, holders and element list                                                                                                         |
-| `packages/edit-operations/src/locks.ts`                                           | `lockedIds(tab)`, `layerLockOf`: locked elements and elements on locked layers                                                                                                                                                                          |
+| `packages/edit-operations/src/locks.ts`                                           | `lockedIds(tab)`, `layerLockOf`: locked elements, elements on locked layers and instances being edited                                                                                                                                                  |
 | `packages/edit-operations/src/ids.ts`                                             | `newElementId` (`id=` checks), `mintId` (`slugIdFor` over `state.taken`)                                                                                                                                                                                |
 | `packages/edit-operations/src/operations/*.ts`                                    | One file per operation: `add` (an element), `add-kind`, `set`, `rm`, `move`, `connect` (and `rewire`), `insert`, `wrap`, `unwrap`, `order`, `layout`, `test-fields`                                                                                     |
 | `packages/edit-operations/src/finalise.ts`                                        | Normalise touched, landing, arrow rebind, `containersBehindMembers`, validation with reasons                                                                                                                                                            |
@@ -144,7 +144,8 @@ Invariants:
   ids not derived from text come from `options.makeId` (EO8).
 - **I6 Containers behind members.** After finalising, every
   container precedes each of its members in the element order.
-- **I7 Locks hold.** No element in `locked` differs between `tab` and `next`.
+- **I7 Locks hold.** No element in `locked` differs between `tab` and `next` (but an instance being edited goes with
+  its session's last member, as the editor's Delete takes it).
 
 ### Selectors
 
@@ -674,22 +675,22 @@ Rejections, in the spec's table; the engine raises all but `changeset_conflict` 
 changeset pipeline raises with the same shape and formatter. `too_large` is raised here for the operation count
 and by the api for the tab byte cap.
 
-| Code                | Detail lines                                                                                                | Hint                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `parse_error`       | `line <n>, column <c>: expected <what>`, the line with a caret under the column                             | `quote values with spaces: label="Sign in"`, or the expected word      |
-| `unknown_operation` | `"<word>" is not an operation`; `operations: add set rm move …`                                             | `did you mean <nearest>?` when one is within distance 2                |
-| `target_not_found`  | `"<selector>" matches nothing`; up to 5 nearest as `ref  kind "label" in f2`                                | `use a ref from the outline, or label~<word> for part of a label`      |
-| `target_ambiguous`  | `"<selector>" matches <n> elements:` and each as `ref  kind "label" in f2`                                  | `use a ref, narrow with type:<kind of the first>, or add all`          |
-| `unknown_field`     | `<kind> has no field "<key>"`; `fields: <aliases>, then <stored names>`                                     | `did you mean <nearest>?`                                              |
-| `invalid_value`     | `<key>=<value>: <rule>`; `allowed: <values>` or the range                                                   | The nearest allowed value                                              |
-| `id_taken`          | `id "<id>" is taken by <kind> "<label>"`                                                                    | `use id=<free>`                                                        |
-| `arrow_exists`      | `<a>→<b> already has an arrow:` and it as `ref  from→to "label"`                                            | `add again for a second arrow, or set the existing one`                |
-| `element_locked`    | `the tab is locked`, or `locked:` and each element as `ref  kind "label"` and why (element, layer "<name>") | `unlock it in the editor, or leave it out of the changeset`            |
-| `not_connected`     | `no arrow <a>→<b>`; the arrows touching a and b as `ref  from→to "label"`                                   | `connect <a> -> <b> first, or insert between the ends of one of these` |
-| `frame_captures`    | `the <frame> @x,y w×h would hold non-members:` and each bystander                                           | `add them to the members, or add absorb or make-room`                  |
-| `test_failed`       | `<ref> <key>: expected <value>, actual <value>`                                                             | `re-read <ref>: it changed since you read it`                          |
-| `invalid_result`    | `<ref> <field>: <rule>` from `elementValidationIssue`                                                       | `see the format: livedesign schema <kind>`                             |
-| `too_large`         | `<n> operations; the cap is <CHANGESET_MAX_OPERATIONS>`                                                     | `split it into several changesets, or send a replace`                  |
+| Code                | Detail lines                                                                                                                               | Hint                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `parse_error`       | `line <n>, column <c>: expected <what>`, the line with a caret under the column                                                            | `quote values with spaces: label="Sign in"`, or the expected word      |
+| `unknown_operation` | `"<word>" is not an operation`; `operations: add set rm move …`                                                                            | `did you mean <nearest>?` when one is within distance 2                |
+| `target_not_found`  | `"<selector>" matches nothing`; up to 5 nearest as `ref  kind "label" in f2`                                                               | `use a ref from the outline, or label~<word> for part of a label`      |
+| `target_ambiguous`  | `"<selector>" matches <n> elements:` and each as `ref  kind "label" in f2`                                                                 | `use a ref, narrow with type:<kind of the first>, or add all`          |
+| `unknown_field`     | `<kind> has no field "<key>"`; `fields: <aliases>, then <stored names>`                                                                    | `did you mean <nearest>?`                                              |
+| `invalid_value`     | `<key>=<value>: <rule>`; `allowed: <values>` or the range                                                                                  | The nearest allowed value                                              |
+| `id_taken`          | `id "<id>" is taken by <kind> "<label>"`                                                                                                   | `use id=<free>`                                                        |
+| `arrow_exists`      | `<a>→<b> already has an arrow:` and it as `ref  from→to "label"`                                                                           | `add again for a second arrow, or set the existing one`                |
+| `element_locked`    | `the tab is locked`, or `locked:` and each element as `ref  kind "label"` and why (element, layer "<name>", its component is being edited) | `unlock it in the editor, or leave it out of the changeset`            |
+| `not_connected`     | `no arrow <a>→<b>`; the arrows touching a and b as `ref  from→to "label"`                                                                  | `connect <a> -> <b> first, or insert between the ends of one of these` |
+| `frame_captures`    | `the <frame> @x,y w×h would hold non-members:` and each bystander                                                                          | `add them to the members, or add absorb or make-room`                  |
+| `test_failed`       | `<ref> <key>: expected <value>, actual <value>`                                                                                            | `re-read <ref>: it changed since you read it`                          |
+| `invalid_result`    | `<ref> <field>: <rule>` from `elementValidationIssue`                                                                                      | `see the format: livedesign schema <kind>`                             |
+| `too_large`         | `<n> operations; the cap is <CHANGESET_MAX_OPERATIONS>`                                                                                    | `split it into several changesets, or send a replace`                  |
 
 Every rejection prints `error <code> · op <n> · <formatOperation(op)>` (parse errors: `· line <n>`), its detail
 and hint lines indented, and the block ends with `nothing was applied`. Parsing reports up to `EDIT_MAX_ERRORS`
