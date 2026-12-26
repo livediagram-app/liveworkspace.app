@@ -58,7 +58,14 @@ describe('document create', () => {
         name: 'Shop',
         source: 'cli',
         intent,
-        tabs: [{ id: 'new-2', name: 'Shop', elements: [{ id: 'a', type: 'text' }] }],
+        // Built as create_document and tab add build it (create-look.test.ts compares the two).
+        tabs: [
+          expect.objectContaining({
+            id: 'new-2',
+            name: 'Shop',
+            elements: [expect.objectContaining({ id: 'a', type: 'text' })],
+          }),
+        ],
       },
       {
         id: 'new-3',

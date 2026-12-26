@@ -19,7 +19,13 @@ import {
   TRASH_DAYS_PHRASE,
   trashDaysWords,
 } from '@livedocuments/api-schema';
-import { buildTab, FONTS, STYLE_RECIPES, type Element } from '@livedocuments/document';
+import {
+  buildTab,
+  FONTS,
+  normaliseElements,
+  STYLE_RECIPES,
+  type Element,
+} from '@livedocuments/document';
 import { resolveTemplate, templateTabName } from '@livedocuments/templates';
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
@@ -189,7 +195,8 @@ function lookIssue(look: { style?: string; font?: string }): string | null {
 }
 
 // A new tab as POST /documents seeds it: a template compiled by the api in its theme, or elements built as
-// create_document builds them (laid out, in the theme) when a layout or theme is asked, else as given.
+// create_document and `tab add` build them (near misses put right, laid out, in the theme), so one file makes the same
+// tab whichever makes it. The api stores a seeded tab's elements as they come.
 function seedOf(
   id: string,
   index: number,
@@ -204,9 +211,9 @@ function seedOf(
   }
   const name = t.name ?? `Tab ${index + 1}`;
   const elements = t.elements ?? [];
-  const layout = t.layout ?? doc.layout;
-  if (layout || theme) return buildTab(id, name, elements as unknown as Element[], layout, theme);
-  return { id, name, elements };
+  if (!elements.length && !theme) return { id, name, elements };
+  const finished = normaliseElements(elements) as unknown as Element[];
+  return buildTab(id, name, finished, t.layout ?? doc.layout, theme);
 }
 
 export const documentCreate = defineVerb({
