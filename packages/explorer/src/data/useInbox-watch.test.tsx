@@ -3,7 +3,7 @@
 // app differ reads the list again, and one that differs only in another app's rows reads nothing.
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { InboxThread } from '@liveworkspace/index-client';
+import type { InboxCardNotice, InboxThread } from '@liveworkspace/index-client';
 import { createFakeIndex } from '../test/fakeClient';
 import { inboxWatchFor } from '../inbox-notices/watch';
 import { useInbox } from './useInbox';
@@ -68,6 +68,29 @@ describe('useInbox and the watch', () => {
     const stop = inboxWatchFor(index.client).subscribe(() => {}, { readNow: true });
     await waitFor(() => expect(reads(index)).toBe(before + 1));
     expect(result.current.data).toBe(was);
+    stop();
+  });
+
+  it('takes an answer whose rows were read on another device', async () => {
+    const index = createFakeIndex();
+    index.inbox.threads.push(thread('a'));
+    index.inbox.read = { before: 0, at: {} };
+    const { result } = renderHook(() => useInbox(index.client));
+    await waitFor(() => expect(result.current.data?.threads).toHaveLength(1));
+    index.inbox.read = { before: 5, at: {} };
+    const stop = inboxWatchFor(index.client).subscribe(() => {}, { readNow: true });
+    await waitFor(() => expect(result.current.data?.read?.before).toBe(5));
+    stop();
+  });
+
+  it('takes an answer that brings only a card’s status move', async () => {
+    const index = createFakeIndex();
+    index.inbox.threads.push(thread('a'));
+    const { result } = renderHook(() => useInbox(index.client));
+    await waitFor(() => expect(result.current.data?.threads).toHaveLength(1));
+    index.inbox.cardNotices = [{ id: 'm1', app: 'liveplanner', at: 9 } as InboxCardNotice];
+    const stop = inboxWatchFor(index.client).subscribe(() => {}, { readNow: true });
+    await waitFor(() => expect(result.current.data?.cardNotices).toHaveLength(1));
     stop();
   });
 
