@@ -16,6 +16,7 @@ import {
   type RankedItem,
 } from '@liveplanner/items';
 import type { PlanEnv } from '../types';
+import { clearTakenStatements, takeStatement } from '../plan-room/taken-writes';
 
 type ItemRow = {
   id: string;
@@ -323,12 +324,13 @@ export async function insertItems(
 }
 
 // Writes `next` over the row stored at `expectedRev`. Returns the store's new rev, or null when
-// the row moved on (or went) since it was read.
+// the row moved on (or went) since it was read. `sendId`: the write's name, noted as taken with it (taken-writes.ts).
 export async function updateItemAtRev(
   env: PlanEnv,
   projectId: string,
   next: Item,
   expectedRev: number,
+  sendId?: string,
 ): Promise<number | null> {
   const results = await env.PLAN_DB.batch([
     updateAtRevStatement(env, projectId, next, expectedRev),
@@ -337,6 +339,13 @@ export async function updateItemAtRev(
       `UPDATE plan SET items_rev = items_rev + 1, ${SAVED}
         WHERE id = ? AND changes() > 0 RETURNING items_rev`,
     ).bind(Date.now(), projectId),
+    // The raise above changed the plan only when the update landed, so its own change says the same here.
+    ...(sendId
+      ? [
+          takeStatement(env, projectId, [{ sendId, part: next.id }]),
+          ...clearTakenStatements(env, projectId),
+        ]
+      : []),
   ]);
   if ((results[0]?.meta?.changes ?? 0) === 0) return null;
   return revOf(results[1]);
@@ -344,20 +353,37 @@ export async function updateItemAtRev(
 
 // Writes each `next` over its row stored at `expectedRev`, in one batch with one rev raise. Returns the store's
 // new rev and the ids that landed; an id missing from `landed` moved on (or went) since it was read. The rev is
-// raised even when none landed: the caller then retries, and a collaborator who saw the gap refetches.
+// raised even when none landed: the caller then retries, and a collaborator who saw the gap refetches. `sendIds`: the
+// names of the writes that made `next`, noted as taken with it (taken-writes.ts).
 export async function updateItemsAtRev(
   env: PlanEnv,
   projectId: string,
-  writes: { next: Item; expectedRev: number }[],
+  writes: { next: Item; expectedRev: number; sendIds?: readonly string[] }[],
 ): Promise<{ rev: number; landed: Set<string> }> {
-  const results = await env.PLAN_DB.batch([
-    ...writes.map((w) => updateAtRevStatement(env, projectId, w.next, w.expectedRev)),
-    bumpRev(env, projectId),
-  ]);
+  const statements: D1PreparedStatement[] = [];
+  // Where each write's update sits in the batch: its note, when it has one, runs straight after it.
+  const at = writes.map((w) => {
+    statements.push(updateAtRevStatement(env, projectId, w.next, w.expectedRev));
+    const index = statements.length - 1;
+    if (w.sendIds?.length)
+      statements.push(
+        takeStatement(
+          env,
+          projectId,
+          w.sendIds.map((sendId) => ({ sendId, part: w.next.id })),
+        ),
+      );
+    return index;
+  });
+  statements.push(bumpRev(env, projectId));
+  const raised = statements.length - 1;
+  if (writes.some((w) => w.sendIds?.length))
+    statements.push(...clearTakenStatements(env, projectId));
+  const results = await env.PLAN_DB.batch(statements);
   const landed = new Set(
-    writes.filter((_, i) => (results[i]?.meta?.changes ?? 0) > 0).map((w) => w.next.id),
+    writes.filter((_, i) => (results[at[i]!]?.meta?.changes ?? 0) > 0).map((w) => w.next.id),
   );
-  return { rev: revOf(results[writes.length]), landed };
+  return { rev: revOf(results[raised]), landed };
 }
 
 function updateAtRevStatement(

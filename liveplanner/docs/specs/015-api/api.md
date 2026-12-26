@@ -352,6 +352,15 @@ binding more, as production does, so a query that passes its tests cannot fail t
 - `tab_shares` and `share_outbox`: the other projects each shared tab is in, and what they are still to hear
   ([Tab ↔ project many-to-many](../006-project/tab-project-many-to-many.md)).
 - `outbox`: what the index still has to hear (below).
+- `taken_writes` (`plan-room/taken-writes.ts`): the writes already taken, by the name they were sent under. **A write
+  sent twice counts once:** a card change, move, time entry or tally, and a sheet write, may carry a `sendId` (up to 64
+  characters, a UUID from the editor; each entry of a many-card write has its own), noted per card or sheet in the
+  same transaction that changed it. The same `sendId` again (its answer was lost, or the page closed before it came)
+  changes nothing and answers the card as it is now with `rev` -1, or the sheet write's `again: true`; the entries of a
+  many-card write that had not landed still do. So a tally is never added twice, and an old value is never put back
+  over what someone wrote since. A form's response to a Sheet is noted the same way under the hash its card would
+  have had ([Forms](../030-forms/forms.md)). Notes are kept 30 days. A new card or sheet needs none:
+  its own id refuses a second one.
 - `media_refs`: the set of pictures the plan last reported to liveworkspace's media service as in use (one row, its ids
   as a JSON list), so the outbox's `images` key sends only a changed set ([Images in use](../026-plan/items.md#images-in-use)).
 - `card_image_grants`: the pictures uploaded for the plan's [Image fields](../026-plan/item-types.md#image-fields) and

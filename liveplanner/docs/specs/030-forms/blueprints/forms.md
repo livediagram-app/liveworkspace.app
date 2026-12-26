@@ -600,8 +600,8 @@ with `open: true` and the publish `POST` share `notReadyToOpen` (`form-link-rout
 1. Body ≤ RESPONSE_BODY_MAX (413), JSON with `answers` (400).
 2. `openFormLink`: link live, project live, tab a Form tab (404 otherwise).
 3. Hidden field set → 201 `{ number: 0 }`, `Form·Sent·Dropped`.
-4. A `sendId` whose card (`sentCardId`: a hash of the code, the id and the answers) is there already → 201
-   `{ number: 0 }`, nothing made. `closedReason` → 409 `form_closed`. `checkResponse` → 400 with errors.
+4. A `sendId` whose card (`sentCardId`: a hash of the code, the id and the answers) is there already, or whose Sheet
+   row is noted as taken (`sentResponse`, `plan-room/taken-writes.ts`) → 201 `{ number: 0 }`, nothing made. `closedReason` → 409 `form_closed`. `checkResponse` → 400 with errors.
 5. `destinationProblem` over the destination tab's boards and the catalogue → 409 `form_closed`.
 6. The card for number 1 checked by `readItemCreate` (400 if refused: never expected).
 7. `claimResponseNumber` with the form's Response Limit (none for a preview) → 409 `form_closed` when another

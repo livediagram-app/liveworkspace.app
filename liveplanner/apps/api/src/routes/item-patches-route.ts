@@ -17,6 +17,7 @@ import {
   type ItemWriteBounds,
 } from '@liveplanner/items';
 import { badRequest, forbidden, json } from '../responses';
+import { sendIdOf } from '../plan-room/taken-writes';
 import { readBody, type PlanRouteContext } from './context';
 import {
   calculatedSet,
@@ -58,7 +59,8 @@ function readPatches(raw: unknown, bounds?: ItemWriteBounds): ItemPatchOf[] | Re
     const { id, ...body } = entry as Record<string, unknown> & { id: string };
     const patch = readItemPatch(body, bounds);
     if (typeof patch === 'string') return rejectedRead(patch, body.set, 'patch', id, bounds);
-    out.push({ id, patch });
+    const sendId = sendIdOf(body.sendId);
+    out.push({ id, patch, ...(sendId ? { sendId } : {}) });
   }
   return out;
 }
@@ -76,6 +78,11 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
   if (merge === 'invalid') return badRequest('merge must name two different cards');
   const merging = merge ? await prepareMerge(ctx, caller, projectId, wanted, merge) : null;
   if (merging instanceof Response) return merging;
+  // A patch the merge adds goes under the write's own name, so a merge sent again adds nothing either.
+  const named = wanted.find((w) => w.sendId)?.sendId;
+  const all = (merging?.patches ?? wanted).map((p) =>
+    p.sendId || !named ? p : { ...p, sendId: named },
+  );
   const undo = body.undo === true;
   const by = await writer(ctx, caller.owner);
   const now = Date.now();
@@ -83,7 +90,7 @@ export async function patches(ctx: PlanRouteContext, projectId: string): Promise
     ctx,
     caller,
     projectId,
-    merging?.patches ?? wanted,
+    all,
     async (pending, stored, read) => {
       // On the first read, a missing item refuses the request; a retried one deleted meanwhile is left out.
       if (read.attempt === 1 && read.missing > 0) return itemNotFound();

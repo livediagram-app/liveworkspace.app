@@ -702,7 +702,7 @@ no copy of the plan. A board's card is made in the editor there, as for a form w
   is `type="tel"` with `autocomplete="tel"`, so a phone shows its number pad and can fill the respondent's own
   number. Its placeholder is "+44 20 7946 0958" until one is typed.
 
-- A response **sent again** after its answer was lost on the way back (a dropped connection) makes one card: the page
+- A response **sent again** after its answer was lost on the way back (a dropped connection) makes one card, or one Sheet row: the page
   sends its own id with each try of the same response, and the server thanks a try it has already taken, counting it
   once, even when that first try closed the form. Answers changed between tries are another response.
 

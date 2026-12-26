@@ -83,11 +83,18 @@ type ItemUndoFlag = {
   undo?: true;
 };
 
+// What a card write may add to name itself: sent again under the same name (its answer was lost), it changes nothing
+// and is answered with the card as it is now, `rev` -1 (docs/specs/015-api/api.md "Storage").
+type ItemSendId = {
+  /** Names this write (a UUID), so one sent again counts once. Kept 30 days. */
+  sendId?: string;
+};
+
 // POST /api/projects/:id/items/:itemId: the change, optionally marked as an undo or redo.
-export type ItemPatchRequest = ItemPatch & ItemUndoFlag;
+export type ItemPatchRequest = ItemPatch & ItemUndoFlag & ItemSendId;
 
 // POST /api/projects/:id/items/:itemId/move: the move, optionally marked as an undo or redo.
-export type ItemMoveRequest = ItemMove & ItemUndoFlag;
+export type ItemMoveRequest = ItemMove & ItemUndoFlag & ItemSendId;
 
 // POST /api/projects/:id/items/bulk: template seeds and an offline project's items.
 export type ItemsBulkRequest = { items: ItemCreate[] };
@@ -126,20 +133,22 @@ export type ItemsImportPeople = { people: (ItemPerson | null)[] };
 // alone; the api moves any link to `from` the write left out, records the merge on both cards and adds `from`'s
 // comment threads to `keep`.
 export type ItemsPatchRequest = {
-  items: (ItemPatch & { id: string })[];
+  items: (ItemPatch & { id: string } & ItemSendId)[];
   merge?: { keep: string; from: string };
 } & ItemUndoFlag;
 
 // POST /api/projects/:id/items/moves: up to 200 items moved in one write, in order (a group dragged on a board, a
 // selection's Move To; docs/specs/026-plan/items.md "Move many"), optionally marked as an undo or redo. A move may name
 // an item moved earlier in the list as its neighbour, so the group lands together.
-export type ItemsMoveRequest = { items: (ItemMove & { id: string })[] } & ItemUndoFlag;
+export type ItemsMoveRequest = {
+  items: (ItemMove & { id: string } & ItemSendId)[];
+} & ItemUndoFlag;
 
 // POST /api/projects/:id/items/tally: a session vote's tally, up to 200 cards, added when its host ends it. `field` is
 // the Votes field it counts in (the built-in `votes` when absent, or a custom Votes field's id); a card whose type
 // does not offer it takes its dots in the built-in.
 export type ItemsTallyRequest = {
-  items: { id: string; votes: Record<string, number> }[];
+  items: ({ id: string; votes: Record<string, number> } & ItemSendId)[];
   field?: string;
 };
 
@@ -174,17 +183,18 @@ export type ItemTimeRequest = {
   field: string;
   /** How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment. */
   ago?: number;
-} & (
-  | { op: 'start'; timer: string }
-  | { op: 'stop'; timer: string; entry: string }
-  | { op: 'add'; entry: string; minutes: number }
-  | { op: 'remove'; entry: string }
-  | {
-      op: 'put';
-      entry: { id: string; by: string; minutes: number; at: number };
-      person: { id: string; name: string; color: string };
-    }
-);
+} & ItemSendId &
+  (
+    | { op: 'start'; timer: string }
+    | { op: 'stop'; timer: string; entry: string }
+    | { op: 'add'; entry: string; minutes: number }
+    | { op: 'remove'; entry: string }
+    | {
+        op: 'put';
+        entry: { id: string; by: string; minutes: number; at: number };
+        person: { id: string; name: string; color: string };
+      }
+  );
 
 // The room op every item write sends (system kind). `upserts` and `removed` are empty for a
 // session scoped to one tab: it refetches the items its tab shows.

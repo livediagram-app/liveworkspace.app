@@ -74,6 +74,7 @@ import { patches } from './item-patches-route';
 import { moves } from './item-moves-route';
 import { historyTagOf, itemHistory } from './item-history-route';
 import { appendItemHistory } from '../db/item-history';
+import { isTaken, sendIdOf } from '../plan-room/taken-writes';
 import { withAgentSentFrom } from './item-sent-from';
 import { planTabs } from './plan-route';
 import { tally } from './item-tally-route';
@@ -255,14 +256,21 @@ async function writeItem(
   caller: ItemCaller,
   itemId: string,
   change: (item: Item, by: ItemPerson) => Item | Response | Promise<Item | Response>,
-  // An undo or redo (the body's `undo: true`): a card type's left-out statuses do not refuse it.
-  opts: { undo?: boolean } = {},
+  // An undo or redo (the body's `undo: true`): a card type's left-out statuses do not refuse it. `sendId`: the write's
+  // name; one taken before is answered with the card as it is now, nothing written (plan-room/taken-writes.ts).
+  opts: { undo?: boolean; sendId?: string | undefined } = {},
 ): Promise<Response> {
   if (caller.scope && !caller.scope.has(itemId)) return itemNotFound();
   const by = await writer(ctx, caller.owner);
   for (let attempt = 1; attempt <= ITEM_WRITE_RETRIES; attempt += 1) {
     const item = await readItem(ctx.env, caller.projectId, itemId);
     if (!item) return itemNotFound();
+    const { sendId } = opts;
+    if (sendId && (await isTaken(ctx.env, caller.projectId, { sendId, part: itemId }))) {
+      console.info('[items] items.write.again', { projectId: caller.projectId, count: 1 });
+      const answer: ItemResponse = { item: forCaller(caller, [item])[0]!, rev: -1 };
+      return json(answer);
+    }
     const next = await change(item, by);
     if (next instanceof Response) return next;
     if (excludedStatus(caller, next, item, opts.undo === true))
@@ -287,7 +295,7 @@ async function writeItem(
     // A move into the Trash is a removal the room's guard judges (item-removal-gate.ts).
     const ticket = await admitRemovals(ctx, caller, trashedBy([{ before: item, next }]));
     if (ticket instanceof Response) return ticket;
-    const rev = await updateItemAtRev(ctx.env, caller.projectId, next, item.rev);
+    const rev = await updateItemAtRev(ctx.env, caller.projectId, next, item.rev, opts.sendId);
     if (rev === null) ticket.release([itemId]);
     else {
       relay(ctx, caller.projectId, [next], [], rev, caller.owner);
@@ -324,7 +332,7 @@ async function patch(ctx: PlanRouteContext, projectId: string, itemId: string): 
         now: Date.now(),
         by,
       }),
-    { undo: body.undo === true },
+    { undo: body.undo === true, sendId: sendIdOf(body.sendId) },
   );
 }
 
@@ -348,7 +356,7 @@ async function move(ctx: PlanRouteContext, projectId: string, itemId: string): P
         await listItemPlaces(ctx.env, projectId),
         { now: Date.now(), by },
       ),
-    { undo: body.undo === true },
+    { undo: body.undo === true, sendId: sendIdOf(body.sendId) },
   );
 }
 
