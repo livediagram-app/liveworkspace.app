@@ -6,7 +6,13 @@
 // peer's ink into its own layer at most once a frame, so a pointer move never re-renders the marks.
 
 import { isComposingKey } from '@liveworkspace/ui';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+} from 'react';
 import {
   BOARD_H,
   BOARD_W,
@@ -63,6 +69,7 @@ export function WhiteboardBoard({
   const svgRef = useRef<SVGSVGElement>(null);
   const liveRef = useRef<SVGPathElement>(null);
   const stroke = useRef<{ id: number; points: Point[] } | null>(null);
+  const labelRef = useRef<HTMLInputElement>(null);
   const [label, setLabel] = useState<Point | null>(null);
 
   const boardPoint = (e: { clientX: number; clientY: number }): Point => {
@@ -73,10 +80,13 @@ export function WhiteboardBoard({
   };
 
   const down = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (!drawing || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // One finger draws: a second one down mid-stroke is left alone, never cutting the first one's stroke short.
+    if (!drawing || stroke.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     const at = boardPoint(e);
     if (tool === 'text') {
+      // A label still being typed lands where it was started, before the field opens here.
+      labelRef.current?.blur();
       setLabel(at);
       return;
     }
@@ -167,6 +177,8 @@ export function WhiteboardBoard({
       </svg>
       {label ? (
         <LabelField
+          key={`${label.x} ${label.y}`}
+          inputRef={labelRef}
           at={label}
           ink={ink}
           onDone={(text) => {
@@ -218,10 +230,12 @@ function PeerLayer({ peers }: { peers: readonly PeerInk[] }) {
 }
 
 function LabelField({
+  inputRef,
   at,
   ink,
   onDone,
 }: {
+  inputRef: Ref<HTMLInputElement>;
   at: Point;
   ink: WhiteboardInk;
   onDone: (text: string) => void;
@@ -230,6 +244,7 @@ function LabelField({
   const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   return (
     <input
+      ref={inputRef}
       autoFocus
       value={text}
       maxLength={LABEL_TEXT_MAX}

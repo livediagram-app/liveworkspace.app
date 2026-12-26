@@ -140,6 +140,56 @@ describe('WhiteboardDialog', () => {
     expect(label).toMatchObject({ tool: 'text', ink: 'red', text: 'Plan', x: 300, y: 200 });
   });
 
+  it('leaves a label being typed where it was started when you press the board elsewhere', () => {
+    render(<WhiteboardDialog element={board()} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }));
+    const svg = document.querySelector('[data-whiteboard-board]')!;
+    fireEvent.pointerDown(svg, { clientX: 100, clientY: 80, pointerId: 1, button: 0 });
+    fireEvent.change(screen.getByLabelText('Label'), { target: { value: 'Plan' } });
+    fireEvent.pointerDown(svg, { clientX: 400, clientY: 300, pointerId: 2, button: 0 });
+    expect(deltas()).toHaveLength(1);
+    expect((deltas()[0] as { mark: WhiteboardMark }).mark).toMatchObject({
+      text: 'Plan',
+      x: 100,
+      y: 80,
+    });
+    expect(screen.getByLabelText<HTMLInputElement>('Label').value).toBe('');
+  });
+
+  it("keeps the first finger's stroke when a second one touches the board", () => {
+    render(<WhiteboardDialog element={board()} onClose={() => {}} />);
+    const svg = document.querySelector('[data-whiteboard-board]')!;
+    const at = (pointerId: number, x: number) => ({
+      clientX: x,
+      clientY: 50,
+      pointerId,
+      button: 0,
+    });
+    fireEvent.pointerDown(svg, at(1, 10));
+    fireEvent.pointerMove(svg, at(1, 60));
+    fireEvent.pointerDown(svg, at(2, 500));
+    fireEvent.pointerUp(svg, at(2, 500));
+    fireEvent.pointerMove(svg, at(1, 100));
+    fireEvent.pointerUp(svg, at(1, 100));
+    expect(deltas().map((d) => (d as { mark: { p: number[] } }).mark.p)).toEqual([[10, 50, 90, 0]]);
+  });
+
+  it('says so when a stroke does not fit on a nearly full board', () => {
+    // 7,999 of the 8,000 points: room for a dot, not for a line.
+    const long = (id: string, points: number): WhiteboardMark => ({
+      ...pen(id, OTHER),
+      p: [100, 100, ...Array.from({ length: points - 1 }, (_, i) => [i % 2 ? 1 : -1, 0]).flat()],
+    });
+    const marks = [...Array.from({ length: 39 }, (_, i) => long(`m${i}`, 200)), long('last', 199)];
+    const { rerender } = render(<WhiteboardDialog element={board(marks)} onClose={() => {}} />);
+    expect(screen.queryByText(FULL_LINE)).toBeNull();
+    drawStroke();
+    expect(deltas()).toEqual([]);
+    expect(screen.getByText(FULL_LINE)).toBeTruthy();
+    rerender(<WhiteboardDialog element={board(marks.slice(1))} onClose={() => {}} />);
+    expect(screen.queryByText(FULL_LINE)).toBeNull();
+  });
+
   it('undoes only your own last mark, as a board-erase of it', () => {
     const { rerender } = render(<WhiteboardDialog element={board()} onClose={() => {}} />);
     drawStroke();
