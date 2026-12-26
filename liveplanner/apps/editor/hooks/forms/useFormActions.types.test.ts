@@ -394,4 +394,14 @@ describe('syncFieldOptions', () => {
     actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high']);
     expect(saveType).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps every option of a full field, leaving out the new one instead', () => {
+    const options = Array.from({ length: 20 }, (_, i) => `Held ${i + 1}`);
+    const full = type('full', {
+      custom: [{ id: 'f-sev', label: 'Severity', kind: 'choice', options }],
+    });
+    const { actions, saveType } = actionsOn([formTab({}), board]);
+    actions.syncFieldOptions(full, 'f-sev', ['Held 1', 'Held 2', 'Urgent']);
+    expect(saveType).not.toHaveBeenCalled();
+  });
 });
