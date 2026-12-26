@@ -122,6 +122,7 @@ describe('readDesign', () => {
       ...LIVE_DOC,
       tabs: [
         { id: 't0', name: '', outOfScope: true },
+        { id: 'tc', name: 'Roadmap', connection: { id: 'c1' } },
         { id: 't1', name: 'Plan' },
       ],
     };

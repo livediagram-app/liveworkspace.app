@@ -403,7 +403,8 @@ inspect it." With one, under the element's name (its kind, and its words when it
   sits in no box, so it has no **Border** or **Radius**; a chart, a Sankey, an icon and a tab window draw
   nothing in a fill either, so their **Fill** reads **None** too.
 - **Border**: its **Width**, **Style** and **Radius** (the corners as drawn, a pill's half its height).
-- **Text**, when it carries words: **Font**, **Size**, **Weight**, **Line Height**, **Colour** and
+- **Text**, when it carries words: **Font**, **Size**, **Weight** (as the words are drawn: 500 for a plain label),
+  **Line Height**, **Colour** and
   **Align**.
 - Every value copies on a press ("Copied" flashes on it). **Copy CSS** copies the element as CSS
   (`width`, `height`, `left`, `top`, `transform`, `opacity`, `background`, `border`,

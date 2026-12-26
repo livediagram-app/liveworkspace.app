@@ -41,6 +41,17 @@ describe('WordmarkSection', () => {
   it('shows the weight the text paints in, bold as Bold', () => {
     renderSection(text({ textBold: true }));
     expect(screen.getByRole('button', { name: /Bold/ }).getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+    // With no weight set: the canvas's medium flat, regular along an arc.
+    renderSection(text());
+    expect(screen.getByRole('button', { name: /Medium/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    cleanup();
+    renderSection(text({ textArc: 90 }));
+    expect(screen.getByRole('button', { name: /Regular/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('commits a weight and a case on a press', () => {

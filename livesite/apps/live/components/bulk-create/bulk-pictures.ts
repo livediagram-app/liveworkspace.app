@@ -9,6 +9,7 @@ import type {
   ImportImageOutcome,
 } from '@liveworkspace/workbench/lib/import-images/types';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The longest address read. */
 export const BULK_URL_MAX = 2048;
@@ -68,7 +69,7 @@ export async function loadBulkPictures(
         failed.add(url);
         return;
       }
-      const name = url.split('/').pop()?.split('?')[0]?.slice(0, 80) || 'picture';
+      const name = cutText(url.split('/').pop()?.split('?')[0] ?? '', 80) || 'picture';
       const stored = await store({ kind: 'blob', blob, name });
       if (stored.ok)
         pictures.set(url, {

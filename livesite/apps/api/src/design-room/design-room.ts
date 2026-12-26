@@ -582,6 +582,8 @@ export class DesignRoom extends DurableObject<Env> {
     // The API token whose ticket opened it (X-Verified-Api-Token, public-api-and-tokens.md "Revoking a token"):
     // revoking the token closes it.
     apiToken: string | null = null,
+    // A signed-in account's session (room-session.ts `account`).
+    account = false,
   ): void {
     acceptSession(
       this,
@@ -597,6 +599,7 @@ export class DesignRoom extends DurableObject<Env> {
       collabKey,
       reactionPerson,
       apiToken,
+      account,
     );
   }
 

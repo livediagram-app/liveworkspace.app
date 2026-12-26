@@ -39,23 +39,12 @@ vi.mock('@/lib/api/components', () => ({
   }),
 }));
 
-vi.mock('@/lib/api/core', () => ({
+vi.mock('@/lib/api/core', async () => ({
   API_BASE: '/api',
-  // Mirrors the real signature (action, status, code) so the type the tests
-  // see and the value they construct agree.
-  ApiError: class ApiError extends Error {
-    action: string;
-    status: number;
-    code: string | null;
-    constructor(action: string, status: number, code: string | null) {
-      super(`${action} failed: ${status}`);
-      this.name = 'ApiError';
-      this.action = action;
-      this.status = status;
-      this.code = code;
-    }
-  },
-  SessionTokenUnavailableError: class SessionTokenUnavailableError extends Error {},
+  // The real errors: what tells a lapsed sign-in from a refusal reads their class.
+  ApiError: (await import('@liveworkspace/workbench/lib/api/api-error')).ApiError,
+  SessionTokenUnavailableError: (await import('@liveworkspace/workbench/lib/api/core'))
+    .SessionTokenUnavailableError,
   apiDelete: vi.fn(async () => {
     calls.push('apiDelete');
   }),

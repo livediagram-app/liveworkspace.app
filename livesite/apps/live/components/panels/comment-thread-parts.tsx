@@ -4,6 +4,7 @@
 // "Comments", "On Plan cards"): the list of comments, the composer with @-mentions, and the Resolve / Reopen
 // control. The canvas's comment popover and a Plan card's item panel both compose them; the panel draws them
 // `comfortable` (a feed: larger text, the composer beside your own avatar), the popover `compact`.
+import { useRefusedComment, withRefusedWords } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
@@ -150,6 +151,7 @@ export function CommentThreadList({
 export function CommentComposer({
   onAddComment,
   fieldRef,
+  fieldKey,
   density = 'compact',
   self,
   className,
@@ -157,6 +159,8 @@ export function CommentComposer({
   onAddComment: (text: string, mentions: CommentMention[]) => void;
   // Lets the host focus the field (the popover does, once placed, on desktop).
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
+  // The thread this writes on (commentFieldKey): a comment the server refused comes back here.
+  fieldKey?: string;
   density?: CommentDensity;
   self?: { name: string; color: string } | null;
   className?: string;
@@ -172,6 +176,10 @@ export function CommentComposer({
     setValue: setDraft,
     scope: mentionScope,
     fieldRef: ref,
+  });
+  useRefusedComment<CommentMention>(fieldKey, (refused) => {
+    setDraft((now) => withRefusedWords(refused.text, now));
+    mention.restore(refused.mentions);
   });
   const comfortable = density === 'comfortable';
   // Grows with its text up to COMPOSER_MAX_PX, then scrolls (useAutoHeight).

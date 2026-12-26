@@ -7,13 +7,13 @@ import type { ReactNode } from 'react';
 import {
   LETTER_SPACING_MAX,
   LETTER_SPACING_MIN,
-  resolvedFontWeight,
   TEXT_ARC_MAX,
   type FontWeight,
   type TextCase,
   type TextElement,
 } from '@livesite/design';
 import { Glyph } from '@livesite/ui';
+import { textPaintWeight } from '@liveworkspace/element-model/label-weight';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import {
   PreviewSliderRow,
@@ -55,7 +55,7 @@ export function WordmarkSection({
     onPointerEnter: onMouseHover(() => onPreview(patch)),
     onPointerLeave: onMouseHover(onPreviewEnd),
   });
-  const weight = resolvedFontWeight(element);
+  const weight = textPaintWeight(element);
   return (
     <MenuAccordionSection title="Wordmark" icon={<WordmarkGlyph />} {...section}>
       <PreviewSliderRow

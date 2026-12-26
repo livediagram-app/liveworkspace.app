@@ -7,6 +7,7 @@ import {
   type HeroCaption,
   type WebRows,
 } from '@livesite/design';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 import { elementTelemetryType } from '@/lib/element-telemetry';
 
@@ -78,7 +79,7 @@ export function useWebComponentSetters({
               ...el,
               heroCaption: {
                 ...el.heroCaption,
-                [field]: value.replace(/\s+/g, ' ').trim().slice(0, PAGE_HEADING_MAX),
+                [field]: cutText(value.replace(/\s+/g, ' ').trim(), PAGE_HEADING_MAX),
               },
             }
           : el,

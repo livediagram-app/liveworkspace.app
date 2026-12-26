@@ -5,7 +5,7 @@
 // result lives in image-result.ts and the pure tab builders in @livesite/design
 // and @livesite/templates. tools.ts keeps the registrations.
 
-import { tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
+import { defaultTabOf, tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
 import type { LiveDoc, DesignResponse, TabRecord, TabResponse } from '@livesite/api-schema';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
@@ -52,10 +52,10 @@ export async function loadTab(
     `/designs/${encodeURIComponent(designId)}`,
   );
   // A tab by its id, or by its name when one tab alone has it (@liveworkspace/mcp-kit/tab-named).
-  // With none named, the first tab the caller may reach: a tab-scoped grant's other tabs are listed, out of scope.
+  // With none named, the first of the file's own the caller reaches (defaultTabOf).
   const id =
     tabId === undefined
-      ? liveDoc.tabs.find((t) => !t.outOfScope)?.id
+      ? defaultTabOf(liveDoc.tabs)?.id
       : (tabIdNamed(liveDoc.tabs, tabId) ?? tabId);
   if (!id) return null;
   if (!liveDoc.tabs.some((t) => t.id === id))

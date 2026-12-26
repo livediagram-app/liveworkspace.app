@@ -20,6 +20,7 @@ import {
 import { elementAnchorPoint, elementIdsOnPage, withContentFittedToPage } from './page-content';
 import { clampPageSide, FIT_PAGE_MAX_SIDE } from '@liveworkspace/model-core/page-fit';
 import { isBoxed, type Element, type Tab } from './index';
+import { cutText } from './text-cut';
 
 // Two things this close (canvas px, edge to edge) belong together.
 const PAGINATE_CLUSTER_GAP = 120;
@@ -231,7 +232,7 @@ export function withPageSplit<T extends Pick<Tab, 'elements'>>(
     const name = target.name
       ? i === 0
         ? target.name
-        : `${target.name.slice(0, PAGE_NAME_MAX - 4)} ${i + 1}`
+        : `${cutText(target.name, PAGE_NAME_MAX - 4)} ${i + 1}`
       : undefined;
     added.push({
       ...pageAround(box, nextPageId([...pages, ...added])),

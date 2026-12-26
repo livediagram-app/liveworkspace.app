@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { commentFieldKey, keepRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
 import {
   COMMENT_POPOVER_WIDTH,
   CommentThreadPopover,
@@ -41,6 +42,19 @@ afterEach(() => {
 });
 
 describe('CommentThreadPopover', () => {
+  // A refused comment's words exist nowhere else: back in their own thread's field, ahead of anything typed since.
+  it('takes a refused comment back into its field, open or opened later', () => {
+    addAnchor('a');
+    keepRefusedComment(commentFieldKey('other'), { text: 'not here', mentions: [] });
+    keepRefusedComment(commentFieldKey('a'), { text: 'my words', mentions: [] });
+    renderPopover('a');
+    const field = screen.getByPlaceholderText<HTMLTextAreaElement>('Add a comment…');
+    expect(field.value).toBe('my words');
+    fireEvent.change(field, { target: { value: 'typed since' } });
+    act(() => keepRefusedComment(commentFieldKey('a'), { text: 'again', mentions: [] }));
+    expect(field.value).toBe('again\ntyped since');
+  });
+
   it('focuses the composer when it opens on an anchor already there', () => {
     addAnchor('a');
     renderPopover('a');

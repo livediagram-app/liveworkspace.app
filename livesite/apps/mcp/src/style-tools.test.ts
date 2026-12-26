@@ -13,6 +13,7 @@ const DESIGN = {
     { id: 't2', name: 'Icons', orderIndex: 1 },
     { id: 't1', name: 'Logos', orderIndex: 0 },
     { id: 'tx', name: 'Hidden', orderIndex: 2, outOfScope: true },
+    { id: 'tc', name: 'Roadmap', orderIndex: 3, connection: { id: 'c1' } },
   ],
 };
 
@@ -107,7 +108,9 @@ describe('style_design', () => {
     const { handler } = api();
     const out = await call(handler, { tabId: 'nope', theme: 'forest' });
     expect(out.isError).toBe(true);
-    expect(out.content[0]!.text).toBe('No tab "nope" in this site. Tabs: Logos (t1), Icons (t2).');
+    expect(out.content[0]!.text).toBe(
+      'No tab "nope" in this site. Tabs: Logos (t1), Icons (t2), Roadmap (tc).',
+    );
   });
 
   it('stops at a refused tab, naming it and the tabs restyled before it', async () => {
@@ -124,5 +127,20 @@ describe('style_design', () => {
     expect(out.content[0]!.text).toBe(
       'Tab "Icons": That tab is locked: unlock it in the editor first. Restyled before it: "Logos".',
     );
+  });
+
+  it('names the tabs restyled when the api fails part way, and fails as ever before any was', async () => {
+    const failing = (at: string) =>
+      api((tabId) =>
+        tabId === at ? Response.json({ error: 'internal' }, { status: 500 }) : done(tabId),
+      ).handler;
+    const out = await call(failing('t2'), { theme: 'forest' });
+    expect(out.isError).toBe(true);
+    expect(out.content[0]!.text).toBe(
+      'Tab "Icons": The api failed part way: the next change may or may not have been made, and none after it was. Read what is there before going on. Restyled before it: "Logos".',
+    );
+    const none = await call(failing('t1'), { theme: 'forest' });
+    expect(none.isError).toBe(true);
+    expect(none.content[0]!.text).not.toContain('part way');
   });
 });

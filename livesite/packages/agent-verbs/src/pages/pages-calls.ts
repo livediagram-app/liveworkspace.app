@@ -3,7 +3,7 @@
 // tab ("Which tab"), sends one request to the pages route, and answers what it did or why not,
 // in the same words on both doors.
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
-import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
+import { defaultTabOf, tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
   CLIENT_HEADER,
   type DesignResponse,
@@ -93,10 +93,8 @@ async function missingTab(
 
 async function firstTabId(api: ApiClient, designId: string): Promise<string | null> {
   const { design } = await api.json<DesignResponse>(designPath(designId));
-  const [first] = design.tabs
-    .filter((t) => !t.outOfScope)
-    .sort((a, b) => a.orderIndex - b.orderIndex);
-  return first?.id ?? null;
+  const tabs = [...design.tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+  return defaultTabOf(tabs)?.id ?? null;
 }
 
 /** One request to the pages route for a tab already known (style_design restyles each tab it read from the design),

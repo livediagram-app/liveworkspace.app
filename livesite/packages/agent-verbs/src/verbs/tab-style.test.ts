@@ -75,6 +75,21 @@ describe('tab style', () => {
     ).rejects.toMatchObject({
       message: 'Tab "Details": The tab is locked. Restyled before it: "Overview".',
     });
+    // The api failing part way names them too; failing at the first is the failure itself.
+    const down = (id: string) =>
+      fakeApi({
+        ...library,
+        ...tabsOfA,
+        [tabPages('tab-one-0000')]: () => Response.json({ tab: { rev: 4 }, lines: [], pages: [] }),
+        [tabPages(id)]: () => new Response('down', { status: 500 }),
+      });
+    const look = tabStyle.input.parse({ site: 'Auth flow', theme: 'ocean' });
+    await expect(tabStyle.run!(contextOf(down('tab-two-0000')), look)).rejects.toMatchObject({
+      message: expect.stringContaining('Restyled before it: "Overview".'),
+    });
+    await expect(tabStyle.run!(contextOf(down('tab-one-0000')), look)).rejects.toMatchObject({
+      status: 500,
+    });
     const first = styled('tab-one-0000');
     await expect(
       tabStyle.run!(

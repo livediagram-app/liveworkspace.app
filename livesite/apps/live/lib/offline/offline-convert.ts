@@ -9,7 +9,8 @@
 import { apiLoadDesign, apiLoadTab } from '@/lib/api-client';
 import { apiLoadComponents } from '@/lib/api/components';
 import { DESIGN_CONVERSION_HEADER } from '@livesite/api-schema';
-import { API_BASE, ApiError, SessionTokenUnavailableError, apiDelete } from '@/lib/api/core';
+import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
@@ -170,7 +171,7 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
       : 'Too large to sync, usually a big image on a tab. Shrink it and try again.';
   // The network is fine: the server couldn't tie the sync to anyone (a lapsed sign-in, or a guest token gone), as
   // the autosave's 'unauthenticated' status (@liveworkspace/workbench/lib/api/save-failure).
-  if ((e instanceof ApiError && e.status === 401) || e instanceof SessionTokenUnavailableError)
+  if (isSignInLapsedError(e))
     return `Your sign-in has lapsed, so ${named ?? 'this site'} can’t sync. Sign in and try again.`;
   return `Could not sync ${named ?? 'this site'}. Check your connection and try again.`;
 }
