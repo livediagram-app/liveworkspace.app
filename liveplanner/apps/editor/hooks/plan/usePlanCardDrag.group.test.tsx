@@ -162,3 +162,20 @@ describe('a group carried', () => {
     unregister();
   });
 });
+
+it('a second finger on another card leaves the first one’s card in hand', () => {
+  const { opts, hook, press, carry } = drag();
+  press();
+  act(() =>
+    hook.result.current.onCardPointerDown('b', {
+      pointerId: 2,
+      button: 0,
+      pointerType: 'touch',
+      isPrimary: false,
+      stopPropagation: () => {},
+      currentTarget: cell.lastElementChild,
+    } as unknown as React.PointerEvent<HTMLElement>),
+  );
+  carry(100, 100);
+  expect(opts.onDrop).toHaveBeenCalledWith('a', expect.anything(), '');
+});

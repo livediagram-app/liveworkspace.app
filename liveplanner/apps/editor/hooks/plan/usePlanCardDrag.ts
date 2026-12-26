@@ -13,6 +13,7 @@ import type { Item } from '@liveplanner/items';
 import { otherPlanBoardAt, planBoardTarget } from './plan-board-targets';
 import { CARD_HOLD_TO_DRAG_MS, holdPhase } from '@/components/plan/phone-board';
 import { swallowNextClick } from '@/components/plan/views/gantt-drag';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 export type PlanDropSlot = {
@@ -452,6 +453,8 @@ export function usePlanCardDrag(opts: {
     ) => {
       if (!enabled || e.button !== 0) return;
       e.stopPropagation();
+      // A second finger takes nothing: the card the first one holds or carries stays its own.
+      if (isSecondFinger(e)) return;
       pressedRef.current = {
         itemId,
         pointerId: e.pointerId,

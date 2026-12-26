@@ -60,7 +60,7 @@ const advance = (ms: number) =>
     vi.advanceTimersByTime(ms);
   });
 const mouse = { pointerType: 'mouse' };
-const touch = { pointerType: 'touch' };
+const touch = { pointerType: 'touch', isPrimary: true, pointerId: 1 };
 
 // jsdom has no keyboard-modality heuristic; say which focus is visible.
 function focusVisible(visible: boolean) {
@@ -541,6 +541,14 @@ describe('useHint, touch long press', () => {
     fireEvent.pointerUp(button(), touch);
     fireEvent.click(button());
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('is cancelled by a second finger landing anywhere: a pinch', () => {
+    render(<Harness kind="hover-card" />);
+    fireEvent.pointerDown(button(), { ...touch, clientX: 10, clientY: 10 });
+    fireEvent.pointerDown(document.body, { ...touch, isPrimary: false, pointerId: 2 });
+    advance(HINT_LONG_PRESS_MS);
+    expect(tip()).toBeNull();
   });
 
   it('is cancelled by a finger that moves past the slop', () => {
