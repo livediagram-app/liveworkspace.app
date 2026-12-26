@@ -28,7 +28,7 @@ import {
 } from './config';
 import type { Env } from './env';
 import { sweepGoneOwners } from './gone-owners';
-import { canCountMembers, teamMembers } from './seats';
+import { canCountMembers, teamsMembers } from './seats';
 import { syncOrganisations } from './organisations';
 import { renewedTo, type SubscriptionRow } from './subscriptions/state';
 
@@ -95,9 +95,8 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
     .bind(now - SEATS_CHECK_EVERY_MS, SEATS_CHECKS_PER_SWEEP)
     .all<{ owner: OwnerScope; seats: number; provider: string; provider_ref: string | null }>();
   if (due.results.length === 0) return 0;
-  const counts = await Promise.all(
-    due.results.map((row) => teamMembers(env, parseOwnerScope(row.owner)?.id ?? '', now)),
-  );
+  const teamOf = (row: { owner: string }) => parseOwnerScope(row.owner)?.id ?? '';
+  const counts = await teamsMembers(env, due.results.map(teamOf), now);
   // A team accounts could not answer for keeps its seats, and is asked again after the others.
   const update = db.prepare(
     `UPDATE subscriptions SET updated_at = CASE WHEN seats = ?1 THEN updated_at ELSE ?2 END, seats = ?1,
@@ -106,9 +105,9 @@ async function checkSeats(env: Env, stripe: Stripe, now: number): Promise<number
   );
   let changed = 0;
   const writes = await Promise.all(
-    due.results.map(async (row, at) => {
-      const count = counts[at];
-      let seats = typeof count === 'number' ? seatsFor(count) : row.seats;
+    due.results.map(async (row) => {
+      const count = counts.get(teamOf(row));
+      let seats = count === undefined ? row.seats : seatsFor(count);
       if (seats !== row.seats && row.provider === STRIPE) {
         if (!(await stripeSeats(env, stripe, row, seats, now))) seats = row.seats;
       }

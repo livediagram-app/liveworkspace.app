@@ -189,7 +189,12 @@ export async function organisationMerge(
   ]);
   const fromLive = fromRow !== null && isLive(fromRow, now);
   const intoLive = intoRow !== null && isLive(intoRow, now);
-  if (fromLive && intoLive) return refusal('both_subscribed');
+  // One subscription named on both is a move Stripe heard of that did not finish here, not two: it is finished.
+  const moved =
+    fromRow !== null && fromRow.provider === STRIPE && intoRow?.provider === STRIPE
+      ? fromRow.provider_ref !== null && fromRow.provider_ref === intoRow.provider_ref
+      : false;
+  if (fromLive && intoLive && !moved) return refusal('both_subscribed');
   if (body?.check === true) return json({ ok: true, moves: fromLive }, NO_STORE);
   if (fromLive && fromRow) {
     // At Stripe first, so its next word on the subscription names the organisation it is now.
