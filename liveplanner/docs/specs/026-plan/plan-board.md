@@ -367,6 +367,9 @@ Where each is set, so a setting lives with what it changes, never in one central
      chosen few are) and the layout (grouping and card size) as
      one change, one undo step, and closes the dialog, focus going to the board. Telemetry: `Plan` · `Changed` ·
      `BoardSetUp`.
+     A board in [Rows](board-layouts.md) draws neither swimlanes nor a card size, so its setup has **no Layout step**:
+     two steps, the head's line "Pick its cards and columns. Change them any time.", and **Create Board** on Columns.
+     The swimlanes and card size it holds for Columns stay as they are.
 
 - **No Setup Board again**: once a board is set up, its columns change in Columns and its card types in Supported
   Cards; the cog has no Setup Board to run the dialog again.

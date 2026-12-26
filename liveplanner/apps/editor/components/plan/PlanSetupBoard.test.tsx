@@ -216,6 +216,31 @@ describe('Setup Board', () => {
     expect(onSetUp).toHaveBeenCalledWith(expect.any(Array), expect.any(Array), LAYOUT);
   });
 
+  // docs/specs/026-plan/board-layouts.md: Rows draws neither swimlanes nor a card size.
+  it('has no Layout step on a board in Rows, and keeps the layout it holds', () => {
+    const onSetUp = vi.fn();
+    const props = {
+      boardId: 'b',
+      onClose: vi.fn(),
+      types: ITEM_TYPES,
+      statusNames: NAMES,
+      onSetUp,
+      layout: LAYOUT,
+    };
+    // A draft left at Layout while the board still showed Columns opens at the last step it has now.
+    render(<PlanSetupBoard {...props} />);
+    toColumns();
+    fireEvent.click(screen.getByRole('button', { name: 'Add To Do' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Layout' }));
+    cleanup();
+    render(<PlanSetupBoard {...props} rows />);
+    expect(screen.getByText('Step 2 of 2')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Swimlanes' })).toBeNull();
+    expect(screen.queryByText('Layout')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Board' }));
+    expect(onSetUp).toHaveBeenCalledWith(expect.any(Array), expect.any(Array), LAYOUT);
+  });
+
   it('shows the steps as a stepper: the current one marked, a done one a way back', () => {
     draw();
     const steps = screen.getByRole('list', { name: 'Steps' });
