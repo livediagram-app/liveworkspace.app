@@ -41,13 +41,18 @@ describe('article writing: reading it', () => {
     expect(runs[0]!.text).toHaveLength(MAX_ARTICLE_BLOCK_TEXT);
   });
 
-  it('caps the runs at the count asked for, as a table cell does', () => {
-    const runs = normaliseRuns(
-      [{ text: 'a', b: true }, { text: 'b' }, { text: 'c', i: true }],
-      100,
-      2,
-    );
-    expect(runs.map((r) => r.text)).toEqual(['a', 'b']);
+  it('caps the runs at the count asked for, as a table cell does, the words past them kept plain', () => {
+    const over = [
+      { text: 'a', b: true },
+      { text: 'b', i: true },
+      { text: 'c', b: true },
+      { text: '*', fn: 'note' },
+      { text: 'd', i: true },
+    ];
+    const runs = normaliseRuns(over, 100, 2);
+    expect(runs).toEqual([{ text: 'a', b: true }, { text: 'b', i: true }, { text: 'cd' }]);
+    // Read again (every commit and load does), they stay as they are.
+    expect(normaliseRuns(runs, 100, 2)).toEqual(runs);
   });
 
   it('caps the text of a block without cutting an emoji in half', () => {
