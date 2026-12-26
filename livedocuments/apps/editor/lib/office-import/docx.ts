@@ -42,6 +42,7 @@ import {
   type XmlElement,
 } from '@liveworkspace/office-files/xml';
 import { readFootnotes } from './docx-footnotes';
+import { pictureCropOf } from './picture-crop';
 import {
   ALIGN,
   fieldHref,
@@ -62,7 +63,7 @@ export type OfficePicture = {
   heightPx: number;
   alt?: string;
   cropped?: true;
-  /** The part of the picture shown, from a PowerPoint `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
+  /** The part of the picture shown, from its `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
   crop?: ImageCrop;
 };
 
@@ -454,6 +455,7 @@ class DocxWalker {
     widthPx: number,
     heightPx: number,
     alt?: string,
+    crop: Pick<OfficePicture, 'crop' | 'cropped'> = {},
   ): void {
     if (link || !rid) {
       addSkip(this.tally, 'linkedImages');
@@ -465,7 +467,13 @@ class DocxWalker {
       return;
     }
     if (this.inTable > 0) return;
-    const picture: OfficePicture = { path: rel.target, widthPx, heightPx, ...(alt ? { alt } : {}) };
+    const picture: OfficePicture = {
+      path: rel.target,
+      widthPx,
+      heightPx,
+      ...(alt ? { alt } : {}),
+      ...crop,
+    };
     this.flush();
     this.pictures.push(picture);
     this.push({ id: nextArticleBlockId(), type: 'picture', picture });
@@ -482,9 +490,10 @@ class DocxWalker {
     const data = find(frame, 'a:graphicData');
     const uri = data?.attrs.uri ?? '';
     if (uri.endsWith('/picture')) {
+      const blipFill = find(data, 'pic:blipFill');
       const blip = find(data, 'a:blip');
       const embed = blip?.attrs['r:embed'];
-      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt);
+      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt, pictureCropOf(blipFill));
     } else if (uri.endsWith('/chart')) addSkip(this.tally, 'charts');
     else if (uri.endsWith('/diagram')) addSkip(this.tally, 'diagrams');
     else addSkip(this.tally, 'textBoxes');

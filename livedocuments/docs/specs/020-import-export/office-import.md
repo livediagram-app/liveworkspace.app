@@ -53,7 +53,7 @@ document's body, in the order it is written. The article flows onto as many page
 | A page break (a break run, or "page break before" on a paragraph)                                         | A page break                                                                                                                        |
 | A line break                                                                                              | A line break in the block; a tab is a space                                                                                         |
 | A footnote                                                                                                | A footnote at its reference, its text plain (paragraphs joined by a space, tracked changes and hidden text as in the body)          |
-| A picture, inline or floating                                                                             | An in-line object zone holding an image, its shape kept, at most the text's width and the page's text height                        |
+| A picture, inline or floating                                                                             | An in-line object zone holding an image, its shape and its crop kept, at most the text's width and the page's text height           |
 | Paragraph alignment (centre, right, justify)                                                              | The same alignment                                                                                                                  |
 | A table                                                                                                   | A table block: its rows and cells, a repeated header row as the header row, merged cells read as one; a table inside a cell as text |
 | Empty paragraphs (spacing)                                                                                | Left out                                                                                                                            |
@@ -91,7 +91,7 @@ sits on the slide, scaled from the deck's size to the page's.
   imported word is cut off below the box. The import has no screen to measure with, so the width and height are
   estimated from the text size, on the generous side; a box never shrinks.
 - **Pictures** become **image** elements in the picture's box (a picture put into a placeholder, with no place of
-  its own, in its layout's, then its master's); a cropped picture fills its box (cover).
+  its own, in its layout's, then its master's), cropped as it was (one whose crop cannot be kept fills its box).
 - **Groups** are opened: their members are placed through the group's own scaling.
 - **Rotation** comes across: a rotated text box or picture (its own turn, else its placeholder's) is an element
   turned as far about its centre, and a rotated group turns its members about the group's centre with it, so a
