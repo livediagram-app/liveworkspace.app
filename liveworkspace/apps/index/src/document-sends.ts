@@ -3,11 +3,12 @@
 // document of the person's own through livedocuments' template door, as New Plan makes a plan, for Describe a
 // Document to draft in once it opens. Only the person's read of the source is needed; nothing of it is written.
 //
-//   POST /document-sends/documents   {kind, name, sourceId}   → 201 {item, link}
+//   POST /document-sends/documents   {kind, name, sourceId, attempt?}   → 201 {item, link}
 
 import { DOCUMENT_SEND_TEMPLATES, readDocumentSendAsk } from '@liveworkspace/index-client';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
+import { makeOnce } from './attempts';
 import { isId } from './codec';
 import { KIT_CREATE_TIMEOUT_MS } from './config';
 import { appSiteOrigin } from './connection-rows';
@@ -40,12 +41,21 @@ export async function handleDocumentSends(ctx: PersonContext): Promise<Response>
   // Beside the source in the person's own My Work; at its top when the source is someone else's or a team's.
   const folderId =
     source.row.owner_id === person.id && source.row.team_id === null ? source.row.folder_id : null;
-  const res = await callAppForJson(
+  const template = DOCUMENT_SEND_TEMPLATES[ask.kind];
+  const { answer: res } = await makeOnce(
     env,
+    person,
     DOCUMENT_APP,
-    '/items/from-template',
-    { owner: person.id, folderId, name: ask.name, template: DOCUMENT_SEND_TEMPLATES[ask.kind] },
-    KIT_CREATE_TIMEOUT_MS,
+    ['document-send', source.row.id, ask.kind, ask.name],
+    ask.attempt,
+    (named) =>
+      callAppForJson(
+        env,
+        DOCUMENT_APP,
+        '/items/from-template',
+        { owner: person.id, folderId, name: ask.name, template, ...named },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   const id = res.ok ? res.body.id : undefined;
   const row = isId(id) ? await getItemRow(env, id) : null;

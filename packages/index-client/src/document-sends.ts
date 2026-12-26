@@ -1,4 +1,5 @@
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { readAttempt } from './attempt';
 
 // Send to Slide Deck and Send to Infographic (liveworkspace/docs/specs/004-index/send-to.md): a canvas selection
 // drafted by AI as a new livedocuments document of the person's own. The index makes the empty document through
@@ -36,7 +37,13 @@ export function documentSendName(sourceTitle: string, kind: DocumentSendKind): s
 }
 
 // `POST /document-sends/documents`, with the person's own token.
-export type DocumentSendAsk = { kind: DocumentSendKind; name: string; sourceId: string };
+export type DocumentSendAsk = {
+  kind: DocumentSendKind;
+  name: string;
+  sourceId: string;
+  // This attempt's id (attempt.ts).
+  attempt?: string;
+};
 
 // An item id as the index takes them.
 const ITEM_ID_MAX = 200;
@@ -49,7 +56,9 @@ export function readDocumentSendAsk(value: unknown): DocumentSendAsk | null {
   const name = typeof v.name === 'string' ? v.name.trim() : '';
   if (!isDocumentSendKind(v.kind) || !isItemId(v.sourceId)) return null;
   if (!name || name.length > DOCUMENT_SEND_NAME_MAX) return null;
-  return { kind: v.kind, name, sourceId: v.sourceId };
+  const attempt = readAttempt(v.attempt);
+  if (attempt === null) return null;
+  return { kind: v.kind, name, sourceId: v.sourceId, ...(attempt ? { attempt } : {}) };
 }
 
 // The fragment's key, and the version of what it holds.

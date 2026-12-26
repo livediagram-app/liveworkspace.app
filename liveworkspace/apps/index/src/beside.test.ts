@@ -104,7 +104,13 @@ describe('making a plan beside an item', () => {
     expect(doorCalls().map((c) => [appOf(c), c.body])).toEqual([
       [
         'liveplanner',
-        { owner: 'user_a', folderId, name: 'Offline Sync Plan', template: 'project-planner' },
+        {
+          owner: 'user_a',
+          folderId,
+          name: 'Offline Sync Plan',
+          template: 'project-planner',
+          newId: expect.any(String),
+        },
       ],
     ]);
     expect(made).toMatchObject({
@@ -173,7 +179,13 @@ describe("making one of the wizard's kinds (Work Tracker 1814)", () => {
     expect(doorCalls().map((c) => [appOf(c), c.body])).toEqual([
       [
         'livedocuments',
-        { owner: 'user_a', folderId, name: 'Sync Keynote', template: 'launch-keynote' },
+        {
+          owner: 'user_a',
+          folderId,
+          name: 'Sync Keynote',
+          template: 'launch-keynote',
+          newId: expect.any(String),
+        },
       ],
     ]);
     expect(made).toMatchObject({ connection: { app: 'livedocuments' }, name: 'Sync Keynote' });

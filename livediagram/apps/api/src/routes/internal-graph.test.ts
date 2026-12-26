@@ -119,7 +119,7 @@ describe('documentFromGraph', () => {
 
   it("answers a new canvas's tab, read back after the import, so sending again can update it", async () => {
     const outline = vi.fn(async () => ({ tabs: [{ id: 'fresh-tab' }] }) as never);
-    const room = vi.fn(() => ({ drawGraphTab: vi.fn(), outline }));
+    const room = vi.fn(() => ({ drawGraphTab: vi.fn(), hasTab: vi.fn(), outline }));
     const importFile = vi.fn(async () => ({ status: 'ok', id: 'doc-new' }) as const);
     await expect(documentFromGraph({} as never, input, room, importFile)).resolves.toEqual({
       status: 'ok',
@@ -133,6 +133,7 @@ describe('documentFromGraph', () => {
     });
     const empty = vi.fn(() => ({
       drawGraphTab: vi.fn(),
+      hasTab: vi.fn(),
       outline: vi.fn(async () => ({ tabs: [] }) as never),
     }));
     await expect(documentFromGraph({} as never, input, empty, importFile)).resolves.toEqual({
@@ -146,7 +147,7 @@ describe('documentFromGraph into an existing canvas', () => {
   const drawing = (status: 'ok' | 'not_found' = 'ok') => {
     const drawGraphTab = vi.fn(async () => ({ status }) as const);
     const outline = vi.fn();
-    return { drawGraphTab, room: vi.fn(() => ({ drawGraphTab, outline })) };
+    return { drawGraphTab, room: vi.fn(() => ({ drawGraphTab, outline, hasTab: vi.fn() })) };
   };
 
   it('draws a new tab with a fresh id, its caption linked, as the owner', async () => {

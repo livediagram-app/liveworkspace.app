@@ -15,6 +15,8 @@ import {
   documentSendFragment,
   documentSendName,
   IndexError,
+  maybeMade,
+  newAttempt,
   type DocumentSendKind,
 } from '@liveworkspace/index-client';
 import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
@@ -107,6 +109,8 @@ export function SendToDocumentStep({
   const [error, setError] = useState<string | null>(null);
   // The make under way: a Cancel marks it, and its answer then goes to the Trash rather than opening.
   const making = useRef<{ cancelled: boolean; tab: Window | null } | null>(null);
+  // One document however often making it is tried again (attempt.ts); a cancelled one is never picked up again.
+  const [attempt] = useState(newAttempt);
   const live = useRef(true);
   // The new document is the person's own; whether the source may take its tab is read from the index.
   const connect = useLinkTabs({ sourceId: source.itemId, targetId: null, client, remember: kind });
@@ -129,12 +133,10 @@ export function SendToDocumentStep({
     setPhase({ at: 'making' });
     const run = { cancelled: false, tab: openPendingTab() };
     making.current = run;
+    const ask = { kind, name: named, sourceId: source.itemId, attempt: attempt.id() };
     try {
-      const { item, link } = await client.newDocumentForSend({
-        kind,
-        name: named,
-        sourceId: source.itemId,
-      });
+      const { item, link } = await client.newDocumentForSend(ask);
+      if (!run.cancelled) attempt.done();
       const trash = () => void client.deleteItem(item.id).catch(() => undefined);
       // Cancelled while the index made it: nothing is left behind.
       if (run.cancelled) return trash();
@@ -157,7 +159,15 @@ export function SendToDocumentStep({
       setPhase({ at: 'made', link: open, name: madeName });
     } catch (err) {
       run.tab?.close();
-      if (run.cancelled) return;
+      if (run.cancelled) {
+        // Its answer never came, so a document may be there: asked for once more by the same attempt, then binned.
+        if (maybeMade(err))
+          void client
+            .newDocumentForSend(ask)
+            .then(({ item }) => client.deleteItem(item.id))
+            .catch(() => undefined);
+        return;
+      }
       workbench.track('UI', 'Refused', 'SendToDocument');
       if (!live.current) return;
       setPhase({ at: 'idle' });
@@ -173,6 +183,7 @@ export function SendToDocumentStep({
       run.cancelled = true;
       run.tab?.close();
       making.current = null;
+      attempt.done();
       setPhase({ at: 'idle' });
       return;
     }

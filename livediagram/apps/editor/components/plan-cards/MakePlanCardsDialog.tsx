@@ -7,6 +7,7 @@
 import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   IndexError,
+  newAttempt,
   type AutomationTargetDescription,
   type Item,
   type PlanSend,
@@ -245,10 +246,13 @@ export function MakePlanCardsDialog({
     : preview.rows;
   const allTicked = preview.rows.every((r) => r.ticked);
 
+  // One plan however often New Plan is tried again (attempt.ts).
+  const [attempt] = useState(newAttempt);
   const makePlan = async (name: string) => {
     setCreating(true);
     try {
-      const { item } = await client.newPlanForSend(name);
+      const { item } = await client.newPlanForSend(name, attempt.id());
+      attempt.done();
       setExtraPlans((was) => [item, ...was]);
       setPlan({ id: item.id, title: item.title });
       setQuery('');

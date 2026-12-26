@@ -6,12 +6,13 @@
 // tab add; the editor then moves to the new tab. Times read "Opened 2 minutes ago" against one minute's clock, cleared
 // when the list goes.
 import { useEffect, useState } from 'react';
-import type {
-  App,
-  BesideOffer,
-  ConnectionMade,
-  IndexClient,
-  Item,
+import {
+  newAttempt,
+  type App,
+  type BesideOffer,
+  type ConnectionMade,
+  type IndexClient,
+  type Item,
 } from '@liveworkspace/index-client';
 import { indexClient } from '../../lib/index-client';
 import { workbench } from '../../bindings';
@@ -93,11 +94,14 @@ export function ConnectFilePanel({
     if (!held) throw new Error('no grant');
     return held;
   };
+  // The new tab's id names the attempt: tried again, the index finds the file an unheard try made (attempt.ts).
+  const [attempt] = useState(() => newAttempt(newTabId));
   // Make a plan beside it: the index makes the plan and its connection, then the tab goes in as for any connect. It
   // counts as the connection it is.
   const makeOffer = async (offer: BesideOffer, choice: ConnectChoice) => {
     const held = await heldGrant();
-    const tabId = newTabId();
+    const again = attempt.begun();
+    const tabId = attempt.id();
     const made = await makeBeside({
       client,
       hostId,
@@ -106,7 +110,11 @@ export function ConnectFilePanel({
       ask: { offer: offer.id },
       level: choice.level,
       both: choice.both,
-      addTab: (answer) => addTab(answer, tabId),
+      again,
+      addTab: (answer) => {
+        attempt.done();
+        return addTab(answer, tabId);
+      },
     });
     workbench.track('Tab', 'Added', choice.both ? 'ConnectedBoth' : 'Connected');
     onConnected(tabId, made);

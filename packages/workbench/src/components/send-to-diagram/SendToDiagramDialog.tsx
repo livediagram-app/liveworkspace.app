@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   IndexError,
+  newAttempt,
   type DiagramSend,
   type DiagramSendGraph,
   type DiagramSendKind,
@@ -158,6 +159,8 @@ export function SendToDiagramDialog({
     }
   };
 
+  // One new diagram, or tab, however often making it is tried again (attempt.ts).
+  const [attempt] = useState(newAttempt);
   const make = async (graph: DiagramSendGraph) => {
     if (!ready) return;
     setError(null);
@@ -188,7 +191,9 @@ export function SendToDiagramDialog({
           label: request.label,
         },
         ...(target ? { target } : {}),
+        attempt: attempt.id(),
       });
+      attempt.done();
       workbench.track('UI', 'Created', 'SendToDiagram');
       if (send) addDiagramSend(send);
       void link.finish(send?.diagram.id ?? item.id, {

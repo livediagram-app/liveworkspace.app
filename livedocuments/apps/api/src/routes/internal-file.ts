@@ -21,7 +21,8 @@ export function importDocumentFileFor(
     INDEX_APP,
     input,
     {
-      read: readDocumentFile,
+      read: (file, newTabId) => readDocumentFile(file, { newTabId }),
+      tabIds: async (id) => (await documentRoom(env, id).outline()).tabs.map((t) => t.id),
       title: (name) => capStoredName(name, null, 'document') || 'Untitled',
       write: (id, content, name) =>
         documentRoom(env, id).importFile({ ...content, name, ownerId: input.owner }),

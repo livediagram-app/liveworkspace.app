@@ -188,7 +188,9 @@ Tracker 1281). An offer is only ever a choice: nothing is made in another app un
   now. Try again." When the connection is refused (the host's or the plan's limits), the plan just made is deleted
   for good (an empty starter, made a moment ago) and the row says why, as a file's row does. When the host's tab add
   fails afterwards, the connection is taken back as for any connect, and the plan is deleted for good, as the
-  wizard's files are.
+  wizard's files are. Tried again after an answer that never came, it is the same file, under the same new tab
+  ([Trying again](send-to.md#trying-again)); a file such a try found is never deleted for good, only left in place or
+  put in the Trash, since the person may have opened it.
 - **Limits.** Each press makes an item, so it counts against the same per-person limit as starting a kit
   (`KIT_RUN_LIMITER`, 10 a minute, kits.md "Limits").
 - **The catalogue.** The offers are data in `packages/index-client` (`BESIDE_OFFERS`), read by the editors (to show

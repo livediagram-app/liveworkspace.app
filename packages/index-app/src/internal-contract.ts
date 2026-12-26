@@ -211,10 +211,22 @@ export type InternalItemHandlers = {
 
 // The import door's body (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps"): whose item it is (an account id,
 // never a guest), the folder of theirs it goes in (null: the top), its name, and the file's text.
-export type ImportInput = { owner: string; folderId: string | null; name: string; file: string };
+export type ImportInput = {
+  owner: string;
+  folderId: string | null;
+  name: string;
+  file: string;
+  // The new item's id, minted by the index for one attempt of a send (import-item.ts): a repeat finds the same item.
+  newId?: string;
+};
 
 export type ImportResult =
-  { status: 'ok'; id: string } | { status: 'invalid_file' } | { status: 'too_large' };
+  // `resumed`: an earlier try of the attempt had already filled it, and it is as the person has it now.
+  | { status: 'ok'; id: string; resumed?: true }
+  | { status: 'invalid_file' }
+  | { status: 'too_large' }
+  // The attempt's id holds something else the person made: the index asks again under another.
+  | { status: 'moved_on' };
 
 // The template door's body: whose item it is (an account id), the folder of theirs it goes in (null: the top), its
 // name, and the template's kind, as the app's `/new?template=` takes it.
@@ -231,12 +243,15 @@ export type TemplateInput = {
   // Every tab of the new Space opens as a Meeting (kits.md "The apps' door", Work Tracker 1937): a new-Meeting call.
   // livehuddle's alone; other apps ignore it.
   opensAs?: 'meeting';
+  // As ImportInput's.
+  newId?: string;
 };
 
 /** The file a template door puts on every Screen: its app (one a live embed shows), its index id and its name. */
 export type TemplateScreen = { app: string; itemId: string; name: string };
 
 export type GraphItemResult =
+  | { status: 'moved_on' }
   // `tabId`: the tab drawn (absent for a new item's first tab, which the app names itself).
   | { status: 'ok'; id: string; tabId?: string }
   // An existing item (`itemId`) the app holds nothing for.
@@ -245,7 +260,8 @@ export type GraphItemResult =
   | { status: 'invalid_file' }
   | { status: 'too_large' };
 
-export type TemplateResult = { status: 'ok'; id: string } | { status: 'unknown_template' };
+export type TemplateResult =
+  { status: 'ok'; id: string } | { status: 'unknown_template' } | { status: 'moved_on' };
 
 // The largest import body the door reads: a Durable Object RPC message's cap, which an item's content crosses whole.
 // A bigger body is refused by its Content-Length before it is read.

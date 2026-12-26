@@ -6,7 +6,7 @@
 import { documentToEnvelopeText, type Element, type GraphInput } from '@livediagram/document';
 import { applyReplace } from '@livediagram/edit-operations';
 import type { DiagramFromGraphInput } from '@liveworkspace/index-client';
-import type { ImportResult } from '@liveworkspace/index-app';
+import { attemptFirstTabId, type ImportResult } from '@liveworkspace/index-app';
 import { engineLog } from '../changesets/log';
 import { importDocumentFileFor } from './internal-file';
 import { documentRoom, type DocumentRoomClient } from '../document-client';
@@ -93,12 +93,15 @@ type GraphDoorResult =
 export async function documentFromGraph(
   env: Env,
   input: DiagramFromGraphInput,
-  room: (id: string) => Pick<DocumentRoomClient, 'drawGraphTab' | 'outline'> = (id) =>
+  room: (id: string) => Pick<DocumentRoomClient, 'drawGraphTab' | 'outline' | 'hasTab'> = (id) =>
     documentRoom(env, id),
   importFile: typeof importDocumentFileFor = importDocumentFileFor,
 ): Promise<GraphDoorResult> {
   if (input.itemId) {
-    const tabId = input.tabId ?? crypto.randomUUID();
+    const tabId = input.tabId ?? input.newTabId ?? crypto.randomUUID();
+    // An earlier try of the attempt drew it: left as the person has it.
+    if (input.newTabId && (await room(input.itemId).hasTab(tabId)))
+      return { status: 'ok', id: input.itemId, tabId };
     const tab = graphTab(input, input.itemId, tabId);
     if (!tab) return { status: 'invalid_graph' };
     const outcome = await room(input.itemId).drawGraphTab({
@@ -116,8 +119,11 @@ export async function documentFromGraph(
     folderId: null,
     name: input.name,
     file,
+    ...(input.newId ? { newId: input.newId } : {}),
   });
   if (made.status !== 'ok') return made;
+  // An attempt's tab is known by its id: found by place, a repeat could name a tab the person has added since.
+  if (input.newId) return { ...made, tabId: attemptFirstTabId(input.newId) };
   // The import gives the tab a fresh id: read it back, so sending again can update this tab.
   const tabId = (await room(made.id).outline()).tabs[0]?.id;
   return tabId ? { ...made, tabId } : made;

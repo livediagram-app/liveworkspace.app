@@ -220,6 +220,7 @@ export async function importItem(
     console.warn('[internal] import refused', { reason: 'too_large' });
     return json({ error: 'too_large' }, 413);
   }
+  if (result.status === 'moved_on') return json({ error: 'moved_on' }, 409);
   console.info('[internal] imported', { id: result.id });
   return json({ id: result.id }, 201);
 }

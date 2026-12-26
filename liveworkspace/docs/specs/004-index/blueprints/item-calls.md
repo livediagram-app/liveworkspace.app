@@ -123,7 +123,9 @@ existing row (no backfill: a Space made before it is left alone); the partial in
   Space is made through `callAppForJson(livehuddle, '/items/from-template', …, KIT_CREATE_TIMEOUT_MS)`, checked to be
   the person's and livehuddle's (`getItemRow`), linked (`share_links`, level `participate`, never expiring), marked
   (`callApp(livehuddle, POST, /items/:space/call, {callId})`, a failure logged: the call works, its count never moves),
-  and inserted with `made = 1`. A failure to make the Space is 503 `call_unavailable`.
+  and inserted with `made = 1`. A failure to make the Space is 503 `call_unavailable`. `attempt?` in the body
+  ([send-to.md](send-to.md) "One item an attempt") names the Space, so a start pressed again finds it; two tries at once
+  share it, and the one that comes second takes back only its own link.
   With `space` in the body (`readItemCallAsk`, malformed 400), and no live call: the Space is `loadItem(edit,
 {manage: true})` as the person with no share code, livehuddle's, not trashed or archived; anything else answers the
   default path with `fallback: 'unavailable'`. Its newest row live → the default path with `fallback: 'busy'`. Else

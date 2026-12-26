@@ -115,7 +115,10 @@ type DesignFileRead =
 // `invalid_file`; a tab past the tab cap `too_large` (docs/specs/015-api/api.md "Tab size").
 // `keepIds` reads it back into the design it came from, as a snapshot's revert does (design-snapshots.ts): its tabs
 // keep their ids, so links, comments and history still point at them.
-export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): DesignFileRead {
+export function readDesignFile(
+  text: string,
+  opts: { keepIds?: boolean; newTabId?: () => string } = {},
+): DesignFileRead {
   const parsed = parseDesignEnvelope(text);
   if (!parsed.ok) return { ok: false, failure: 'invalid_file' };
   // A revert (`keepIds`) puts back content only: the design's rules stay as they are, so the file's are not read.
@@ -125,7 +128,7 @@ export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): 
         components: parsed.envelope.design.components ?? [],
         tabIds: null,
       }
-    : copyDesignEnvelope(parsed.envelope);
+    : copyDesignEnvelope(parsed.envelope, opts.newTabId);
   const automations: CopiedRules | null = copiedRulesOf(tabIds, parsed.envelope.design.automations);
   const read = readFileTabs(tabs, {
     migrate: migrateIncomingTab,

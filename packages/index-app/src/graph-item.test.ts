@@ -80,3 +80,26 @@ describe('the graph door', () => {
     expect((await send(request(BODY), { fromGraph: broken })).status).toBe(503);
   });
 });
+
+describe('an attempt’s ids at the graph door', () => {
+  const id = '0d5f1f0e-7c1b-8a55-9b1e-1a2b3c4d5e6f';
+
+  it('takes a new diagram’s id, or a new tab’s in an existing one, and no other pairing', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const run = making();
+    const post = (over: object, fromGraph = run) =>
+      send(request({ ...BODY, ...over }), { fromGraph });
+    expect((await post({ newId: id })).status).toBe(201);
+    expect(run).toHaveBeenLastCalledWith({ ...BODY, newId: id });
+    expect((await post({ itemId: 'D1', newTabId: id })).status).toBe(201);
+    expect(run).toHaveBeenLastCalledWith({ ...BODY, itemId: 'D1', newTabId: id });
+    for (const bad of [
+      { newId: 'nope' },
+      { newId: id, itemId: 'D1' },
+      { newTabId: id },
+      { itemId: 'D1', tabId: 't1', newTabId: id },
+    ])
+      expect((await post(bad)).status).toBe(400);
+    expect((await post({ newId: id }, making({ status: 'moved_on' }))).status).toBe(409);
+  });
+});

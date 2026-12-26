@@ -85,7 +85,10 @@ type DocumentFileRead =
 // `invalid_file`; a tab past the tab cap, or a deck past its cap, `too_large` (docs/specs/015-api/api.md "Tab size").
 // `keepIds` reads it back into the Space it came from, as a snapshot's revert does (document-snapshots.ts): its tabs
 // keep their ids, so links, comments and history still point at them.
-export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {}): DocumentFileRead {
+export function readDocumentFile(
+  text: string,
+  opts: { keepIds?: boolean; newTabId?: () => string } = {},
+): DocumentFileRead {
   const parsed = parseDocumentEnvelope(text);
   if (!parsed.ok) return { ok: false, failure: 'invalid_file' };
   // A revert (`keepIds`) puts back content only: the Space's rules stay as they are, so the file's are not read.
@@ -95,7 +98,7 @@ export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {})
         presentation: parsed.envelope.document.presentation ?? null,
         tabIds: null,
       }
-    : copyDocumentEnvelope(parsed.envelope);
+    : copyDocumentEnvelope(parsed.envelope, opts.newTabId);
   const automations: CopiedRules | null = copiedRulesOf(
     tabIds,
     parsed.envelope.document.automations,
@@ -131,7 +134,13 @@ export async function importDocumentFile(
   file: DocumentFileImport,
   now = Date.now(),
 ): Promise<void> {
-  await importDocumentCopy(env, documentId, file.copy, now);
+  // Its name and deck land with its tabs, so a document that holds its tabs holds everything the file gave it.
+  await importDocumentCopy(
+    env,
+    documentId,
+    { ...file.copy, name: file.name, presentation: file.presentation },
+    now,
+  );
   await initDocument(env, documentId, {
     name: file.name,
     ownerId: file.ownerId,

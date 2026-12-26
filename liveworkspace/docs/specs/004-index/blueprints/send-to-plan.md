@@ -92,7 +92,7 @@ APP_CALL_TIMEOUT_MS, {X-Index-Grant})`. A 403 or 404 is `no_access`; a refusal a
   `SOURCE_SIGNAL_CONCURRENCY` at a time, at most `PLAN_SEND_SOURCES_SIGNAL_MAX`.
 - **The agents' record**: `POST /app/items/:id/plan-sends`, liveplanner's key, `{person, cards: [{id, title, column,
 done, sentFrom}]}`: each source checked as the person (`view`); recorded only where they can read it.
-- **New Plan**: `POST /plan-sends/plans {name}`: an account in person, the limiter, then liveplanner's template door
+- **New Plan**: `POST /plan-sends/plans {name, attempt?}` (one plan an attempt, [send-to.md](send-to.md)): an account in person, the limiter, then liveplanner's template door
   (`kanban`, `folderId` null) as a kit part is made; answers `{item}`.
 
 ## The door (`@liveworkspace/index-app`, src/plan-send-door.ts)

@@ -7,7 +7,7 @@
 // import door's path; with one, that tab redrawn in the canvas's room as `owner`'s changeset.
 import { documentToEnvelopeText, type Element, type GraphInput } from '@livediagram/document';
 import { applyReplace } from '@livediagram/edit-operations';
-import type { PlanDiagramDrawResult } from '@liveworkspace/index-app';
+import { attemptFirstTabId, type PlanDiagramDrawResult } from '@liveworkspace/index-app';
 import {
   planCardElementId,
   planDepElementId,
@@ -94,6 +94,16 @@ export function planDiagramTab(draw: PlanDiagramDraw, documentId = 'plan', tabId
 
 type Room = Pick<DocumentRoomClient, 'drawPlanTab' | 'outline'>;
 
+// A drawing an earlier try made, brought up to the board as it is now, as the plan takes it to be from here on. One the
+// person has changed since is left alone: the board's next change redraws it, as any live diagram's does.
+async function freshen(room: Room, draw: PlanDiagramDraw, tabId: string): Promise<void> {
+  const { tabs, meta } = await room.outline();
+  const drawn = tabs.find((t) => t.id === tabId);
+  if (!drawn || !meta || drawn.updatedAt !== meta.createdAt) return;
+  const tab = planDiagramTab(draw, draw.newId, tabId);
+  if (tab) await room.drawPlanTab({ tabId, elements: tab.elements, owner: draw.owner });
+}
+
 export async function documentFromPlan(
   env: Env,
   draw: PlanDiagramDraw,
@@ -117,9 +127,20 @@ export async function documentFromPlan(
     [tab],
     Date.now(),
   );
-  const made = await importFile(env, { owner: draw.owner, folderId: null, name: draw.name, file });
-  if (made.status === 'too_large') return { status: 'too_large' };
+  const made = await importFile(env, {
+    owner: draw.owner,
+    folderId: null,
+    name: draw.name,
+    file,
+    ...(draw.newId ? { newId: draw.newId } : {}),
+  });
+  if (made.status === 'too_large' || made.status === 'moved_on') return { status: made.status };
   if (made.status !== 'ok') return { status: 'invalid_graph' };
+  if (draw.newId) {
+    const drawnTab = attemptFirstTabId(draw.newId);
+    if (made.resumed) await freshen(room(made.id), draw, drawnTab);
+    return { status: 'ok', id: made.id, tabId: drawnTab };
+  }
   // The import gives the tab a fresh id: read it back, so the plan can redraw this tab.
   const tabId = (await room(made.id).outline()).tabs[0]?.id;
   return tabId ? { status: 'ok', id: made.id, tabId } : { status: 'not_found' };

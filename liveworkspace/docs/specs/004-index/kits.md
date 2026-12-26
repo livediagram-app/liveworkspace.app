@@ -117,6 +117,9 @@ sample people), and none of its other tabs, forms or dashboards: Send to Plan's 
 ([send-to-plan.md](send-to-plan.md) "The picker") asks for `kanban` that way, an empty Kanban board. An app whose
 templates have no example content may ignore it.
 
+An optional `newId` is the new item's id, minted by the index for one attempt of a send: a repeat answers the item the
+first try made ([Trying again](send-to.md#trying-again)).
+
 An optional `screen: {app, itemId, name}` (livehuddle's alone, Work Tracker 1427) names a file for the new Space's
 Screens: every Screen in it keeps that file as its source (`liveItem`, `liveName`), so a call's Document Room opens
 with the call's item on the wall ([item-calls.md](item-calls.md) "Starting"). `app` is one of `LIVE_EMBED_APPS`,

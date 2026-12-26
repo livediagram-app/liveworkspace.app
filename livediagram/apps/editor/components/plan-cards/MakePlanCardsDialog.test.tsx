@@ -236,7 +236,9 @@ describe('MakePlanCardsDialog', () => {
     open(c);
     fireEvent.click(await screen.findByRole('button', { name: 'New Plan' }));
     fireEvent.keyDown(screen.getByLabelText("New plan's name"), { key: 'Enter' });
-    await waitFor(() => expect(c.newPlanForSend).toHaveBeenCalledWith('Plan from Roadmap'));
+    await waitFor(() =>
+      expect(c.newPlanForSend).toHaveBeenCalledWith('Plan from Roadmap', expect.any(String)),
+    );
     await waitFor(() => expect(c.automationTarget).toHaveBeenCalledWith('N', expect.anything()));
     cleanup();
     const failing = client({ newPlanForSend: vi.fn().mockRejectedValue(new Error('down')) });
@@ -244,6 +246,12 @@ describe('MakePlanCardsDialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'New Plan' }));
     fireEvent.keyDown(screen.getByLabelText("New plan's name"), { key: 'Enter' });
     expect(await screen.findByText("Couldn't make the plan. Try again in a moment.")).toBeTruthy();
+    // Tried again, it is the same attempt, so a plan made unheard is found rather than made twice.
+    fireEvent.click(await screen.findByRole('button', { name: 'New Plan' }));
+    fireEvent.keyDown(screen.getByLabelText("New plan's name"), { key: 'Enter' });
+    await waitFor(() => expect(failing.newPlanForSend).toHaveBeenCalledTimes(2));
+    const [first, again] = failing.newPlanForSend.mock.calls as unknown as [string, string][];
+    expect(again![1]).toBe(first![1]);
   });
 
   it.each([

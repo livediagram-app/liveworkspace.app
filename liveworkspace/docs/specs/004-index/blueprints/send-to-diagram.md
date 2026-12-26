@@ -11,11 +11,11 @@ own. The index gains one D1 migration (`0032_diagram_sends.sql`).
 source app's editor ── POST <app api>/…/describe-diagram {words, kind} ─▶ {graph, provider}   (the app's own AI)
          │ the picker shows the sketch (graph-sketch.ts); Make / Add Tab / Update Tab
          ▼
-POST /api/index/diagram-sends/diagrams {name, graph, source, target?} ─▶ index (person)
+POST /api/index/diagram-sends/diagrams {name, graph, source, target?, attempt?} ─▶ index (person)
          │ account in person? limiter `diagram-send:<person>`; source: loadItem(view)
          │ target: loadItem(edit, whole item, livediagram, not trashed or archived)
          ▼
-livediagram ◀── POST /api/internal/items/from-graph {owner, name, graph, caption, link, itemId?, tabId?} (index key)
+livediagram ◀── POST /api/internal/items/from-graph {owner, name, graph, caption, link, itemId?, tabId?, newId?, newTabId?} (index key)
          compile: applyReplace(null, {graph}) → caption linked → elements
          no itemId: a .livediagram file through the import door's path (a new document)
          itemId:    submitChangeset(replace {elements}) as owner on tabId (or a fresh one)
@@ -70,9 +70,10 @@ CASCADE, `diagram_tab_id`, `at`. Indexes `(source_id, at DESC)` and `(diagram_id
 
 `routes/internal-graph.ts`: `graphElements(input)` compiles and links the caption; `documentFromGraph` writes a new
 document as before; `graphIntoDocument(env, input)` reads the document (`getDocument`), the author (`getParticipant`
-of the owner) and submits `{kind: 'replace', replace: {elements}, name}` on `tabId ?? crypto.randomUUID()` with
+of the owner) and submits `{kind: 'replace', replace: {elements}, name}` on `tabId ?? newTabId ?? crypto.randomUUID()` with
 `frontDoor` `Api` and no token, answering `{status: 'ok', id, tabId}`, `not_found`, or `invalid_graph` for an engine
-refusal. `@liveworkspace/index-app`'s `graphDoor` answers `{id, tabId}` and 404 for `not_found`.
+refusal. `newId` and `newTabId` are one attempt's ([send-to.md](send-to.md) "One item an attempt"): a new document's
+id, or a new tab's, which is left as it is when the document already holds it. `@liveworkspace/index-app`'s `graphDoor` answers `{id, tabId}` and 404 for `not_found`.
 
 ## The editors (packages/workbench src/components/send-to-diagram)
 

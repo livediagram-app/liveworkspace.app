@@ -128,6 +128,7 @@ describe('SendToDiagramDialog', () => {
         elementId: 'b1',
         label: 'Onboarding',
       },
+      attempt: expect.any(String),
     });
     expect(drafter).toHaveBeenCalledTimes(1);
     expect(tab.location.href).toBe('https://ld/document/D');
@@ -281,6 +282,20 @@ describe('SendToDiagramDialog', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(open).toHaveBeenLastCalledWith('https://ld/document/D', '_blank', 'noopener');
     expect(sendToDiagram).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the same drawing and attempt when tried again after an answer that never came', async () => {
+    const { onClose, sendToDiagram, drafter } = setup();
+    sendToDiagram.mockRejectedValueOnce(new IndexError(503, 'diagram_unavailable'));
+    fireEvent.click(button('Preview'));
+    await screen.findByRole('img', { name: /sketch/ });
+    fireEvent.click(button('Make Diagram'));
+    await screen.findByRole('alert');
+    fireEvent.click(button('Make Diagram'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    const [first, again] = sendToDiagram.mock.calls;
+    expect(again).toEqual(first);
+    expect(drafter).toHaveBeenCalledTimes(1);
   });
 
   it('ignores Escape while busy, and an answer after it closed', async () => {

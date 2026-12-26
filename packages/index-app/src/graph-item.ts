@@ -4,6 +4,7 @@
 
 import { readDiagramFromGraphInput } from '@liveworkspace/index-client';
 import type { InternalItemHandlers } from './internal-contract';
+import { isAttemptId } from './import-item';
 import { USER_ID, badRequest, bodyOf, json } from './internal-doors';
 
 export async function graphDoor(
@@ -15,6 +16,8 @@ export async function graphDoor(
   const input = readDiagramFromGraphInput(body);
   if (!input) return badRequest('body must be {owner, name, graph, caption, link}');
   if (!USER_ID.test(input.owner)) return badRequest('owner must be an account id');
+  for (const id of [input.newId, input.newTabId])
+    if (id !== undefined && !isAttemptId(id)) return badRequest('a new id must be a UUID');
   let result;
   try {
     result = await run(input);
@@ -22,6 +25,7 @@ export async function graphDoor(
     console.error('[internal] graph item failed', { error: String(err) });
     return json({ error: 'unavailable' }, 503);
   }
+  if (result.status === 'moved_on') return json({ error: 'moved_on' }, 409);
   if (result.status !== 'ok') {
     console.warn('[internal] graph item refused', { status: result.status });
     const status = result.status === 'too_large' ? 413 : result.status === 'not_found' ? 404 : 422;

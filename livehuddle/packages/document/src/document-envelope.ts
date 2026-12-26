@@ -124,12 +124,16 @@ export function parseDocumentEnvelope(
 // links and the deck's slides following them, so the copy navigates and presents like the original. An unreadable
 // deck is dropped rather than carried broken. `tabIds` is each tab's id in the file to its id in the copy, for
 // whatever else names a tab (the file's Automations rules).
-export function copyDocumentEnvelope(envelope: DocumentEnvelope): {
+export function copyDocumentEnvelope(
+  envelope: DocumentEnvelope,
+  // Each tab's new id, in order: random, unless the import must find its own tabs again (index-app import-item.ts).
+  newTabId: () => string = () => crypto.randomUUID(),
+): {
   tabs: EnvelopeTab[];
   presentation: string | null;
   tabIds: Map<string, string>;
 } {
-  const idMap = new Map(envelope.document.tabs.map((t) => [t.id, crypto.randomUUID()] as const));
+  const idMap = new Map(envelope.document.tabs.map((t) => [t.id, newTabId()] as const));
   const tabs = envelope.document.tabs.map((t) => ({
     ...t,
     id: idMap.get(t.id)!,

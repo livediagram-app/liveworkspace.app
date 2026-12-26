@@ -15,6 +15,7 @@ import type {
 } from './internal-contract';
 import { IMPORT_NAME_MAX } from './internal-contract';
 import { USER_ID, badRequest, bodyOf, json, validId } from './internal-doors';
+import { isAttemptId } from './import-item';
 
 // The template's file, named `name`, or null for a kind the app has no template of.
 export type TemplateFile = (
@@ -41,8 +42,9 @@ export async function itemFromTemplate(
       ? fileOf(input.template, input.name, options)
       : fileOf(input.template, input.name);
   if (file === null) return { status: 'unknown_template' };
-  const { owner, folderId, name } = input;
-  const result = await runImport({ owner, folderId, name, file });
+  const { owner, folderId, name, newId } = input;
+  const result = await runImport({ owner, folderId, name, file, ...(newId ? { newId } : {}) });
+  if (result.status === 'moved_on') return result;
   // A template the app's own reader refuses is the app's bug, never the caller's: a 503, logged.
   if (result.status !== 'ok') throw new Error(`template_${result.status}`);
   return result;
@@ -80,7 +82,7 @@ export async function templateDoor(
 ): Promise<Response> {
   const body = await bodyOf(request);
   if (!body) return badRequest('body must be a JSON object');
-  const { owner, folderId, name, template, bare, screen, opensAs } = body;
+  const { owner, folderId, name, template, bare, screen, opensAs, newId } = body;
   if (typeof owner !== 'string' || !USER_ID.test(owner))
     return badRequest('owner must be an account id');
   if (folderId !== null && !validId(folderId))
@@ -94,6 +96,7 @@ export async function templateDoor(
     return badRequest('screen must be { app, itemId, name } naming a file');
   if (opensAs !== undefined && opensAs !== 'meeting')
     return badRequest("opensAs must be 'meeting'");
+  if (newId !== undefined && !isAttemptId(newId)) return badRequest('newId must be a UUID');
   let result: TemplateResult;
   try {
     result = await run({
@@ -104,6 +107,7 @@ export async function templateDoor(
       ...(bare ? { bare } : {}),
       ...(screen ? { screen } : {}),
       ...(opensAs ? { opensAs } : {}),
+      ...(newId ? { newId } : {}),
     });
   } catch (err) {
     console.error('[internal] template item failed', { template, error: String(err) });
@@ -113,6 +117,7 @@ export async function templateDoor(
     console.warn('[internal] template item refused', { template });
     return json({ error: 'unknown_template' }, 404);
   }
+  if (result.status === 'moved_on') return json({ error: 'moved_on' }, 409);
   console.info('[internal] template item made', { id: result.id, template });
   return json({ id: result.id }, 201);
 }

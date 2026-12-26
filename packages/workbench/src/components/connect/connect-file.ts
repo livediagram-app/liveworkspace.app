@@ -62,7 +62,8 @@ export type BesideAsk =
   { offer: BesideOfferId } | Pick<BesideKindInput, 'kind' | 'template' | 'name'>;
 
 /** Make a file beside it: the index makes the offer's (or the kind's) file and connects it in `tabId`, then the tab goes
- *  in. When the tab never goes in, its connection is taken back and the file it made is deleted for good. */
+ *  in. When the tab never goes in, its connection is taken back and the file it made is deleted for good; one an earlier
+ *  try may have made (`again`) goes to the Trash instead, since the person may have opened it since. */
 export async function makeBeside({
   client,
   hostId,
@@ -71,6 +72,7 @@ export async function makeBeside({
   ask,
   level,
   both,
+  again = false,
   addTab,
 }: Common & {
   client: Pick<IndexClient, 'makeBeside' | 'takeBackConnection' | 'deleteItem'>;
@@ -79,13 +81,15 @@ export async function makeBeside({
   ask: BesideAsk;
   level: Level;
   both: boolean;
+  // Another try with the same `tabId`, after one whose answer never came.
+  again?: boolean;
 }): Promise<ConnectionMade> {
   const made = await client.makeBeside(hostId, { ...ask, tabId, level, both }, grant);
   try {
     return await addOrTakeBack(made, { client, grant, addTab });
   } catch (error) {
     // The add's own failure is what the person hears; a file that could not be deleted is theirs to remove.
-    await client.deleteItem(made.connection.itemId, { permanent: true }).catch(() => {});
+    await client.deleteItem(made.connection.itemId, { permanent: !again }).catch(() => {});
     throw error;
   }
 }

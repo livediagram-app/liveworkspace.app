@@ -217,3 +217,25 @@ describe('itemFromTemplate', () => {
     ).rejects.toThrow('template_invalid_file');
   });
 });
+
+describe('an attempt’s id at the template door', () => {
+  const newId = '0d5f1f0e-7c1b-8a55-9b1e-1a2b3c4d5e6f';
+
+  it('passes it on to the import, refuses one that is not a UUID, and says a taken one moved on', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const run = making();
+    const post = (over: object, fromTemplate = run) =>
+      send(request('POST', 'index-key', { ...BODY, ...over }), { fromTemplate });
+    expect((await post({ newId })).status).toBe(201);
+    expect(run).toHaveBeenCalledWith({ ...BODY, newId });
+    expect((await post({ newId: 'nope' })).status).toBe(400);
+    expect((await post({ newId }, making({ status: 'moved_on' }))).status).toBe(409);
+    const runImport = vi.fn(async (_input: ImportInput): Promise<ImportResult> => ({
+      status: 'moved_on',
+    }));
+    expect(await itemFromTemplate({ ...BODY, newId }, () => '{}', runImport)).toEqual({
+      status: 'moved_on',
+    });
+    expect(runImport).toHaveBeenCalledWith(expect.objectContaining({ newId }));
+  });
+});

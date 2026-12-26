@@ -285,14 +285,16 @@ export function readProjectFile(
   text: string,
   now = Date.now(),
   // `rulesMax`: the most rules it keeps (tier/room-tier.ts rulesCopyMax); absent, the legacy cap.
-  opts: { keepIds?: boolean; rulesMax?: number } = {},
+  opts: { keepIds?: boolean; rulesMax?: number; newTabId?: () => string } = {},
 ): ProjectFileRead {
   const parsed = parseProjectEnvelope(text);
   if (!parsed.ok) return fail('invalid_file');
   const { project } = parsed.envelope;
   // Every fresh tab id minted up front, so a link on one tab can be re-pointed at its sibling's copy.
   const tabIdMap = new Map(
-    project.tabs.map((t) => [t.id, opts.keepIds ? t.id : crypto.randomUUID()] as const),
+    project.tabs.map(
+      (t) => [t.id, opts.keepIds ? t.id : (opts.newTabId?.() ?? crypto.randomUUID())] as const,
+    ),
   );
   if (tabIdMap.size !== project.tabs.length) return fail('invalid_file');
   const tabs = tabsOf(project.tabs, tabIdMap);

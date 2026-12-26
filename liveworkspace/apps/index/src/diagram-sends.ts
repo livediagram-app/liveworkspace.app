@@ -1,7 +1,7 @@
 // Send to Diagram on the index (liveworkspace/docs/specs/004-index/send-to-diagram.md): words in any app drawn as a new
 // livediagram diagram of the person's own.
 //
-//   POST /diagram-sends/diagrams   {name, graph, source, target?}   a diagram drawn, as the person → 201 {item, link, send}
+//   POST /diagram-sends/diagrams   {name, graph, source, target?, attempt?}   a diagram drawn, as the person → 201 {item, link, send}
 //   GET  /items/:id/diagram-sends  the source's sends whose diagram the reader can open          → 200 {sends}
 //
 // The person needs only read on the source. Without a target the diagram is theirs alone, made by livediagram's own
@@ -21,6 +21,7 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
+import { attemptId, makeOnce } from './attempts';
 import { isId } from './codec';
 import { KIT_CREATE_TIMEOUT_MS } from './config';
 import { appSiteOrigin } from './connection-rows';
@@ -102,11 +103,12 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
     targetAccess = diagram;
   }
 
+  const label = ask.source.label;
   const input: DiagramFromGraphInput = {
     owner: person.id,
     name: ask.name,
     graph: ask.graph,
-    caption: diagramCaption(source.row.title || 'Untitled', ask.source.label),
+    caption: diagramCaption(source.row.title || 'Untitled', label),
     link: placeLink(env, {
       app: ask.source.app,
       itemId: ask.source.itemId,
@@ -117,13 +119,32 @@ export async function handleDiagramSends(ctx: PersonContext): Promise<Response> 
     ...(target ? { itemId: target.itemId } : {}),
     ...(target?.tabId ? { tabId: target.tabId } : {}),
   };
-  const res = await callAppForJson(
+  const { tabId: fromTab, elementId, itemId: sourceId } = ask.source;
+  const asked = ['diagram-send', sourceId, fromTab, elementId, label, ask.name, ask.graph];
+  // A new tab in a diagram there already is made once an attempt too.
+  if (target && !target.tabId && ask.attempt)
+    input.newTabId = await attemptId([
+      DIAGRAM_APP,
+      person.id,
+      ask.attempt,
+      target.itemId,
+      ...asked,
+    ]);
+  const { answer: res } = await makeOnce(
     env,
+    person,
     DIAGRAM_APP,
-    // callApp adds the /api/internal prefix the shared path carries.
-    DIAGRAM_FROM_GRAPH_PATH.slice('/api/internal'.length),
-    input,
-    KIT_CREATE_TIMEOUT_MS,
+    asked,
+    target ? undefined : ask.attempt,
+    (named) =>
+      callAppForJson(
+        env,
+        DIAGRAM_APP,
+        // callApp adds the /api/internal prefix the shared path carries.
+        DIAGRAM_FROM_GRAPH_PATH.slice('/api/internal'.length),
+        { ...input, ...named },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   if (!res.ok) {
     console.warn('[index] diagram not made', { error: res.error });

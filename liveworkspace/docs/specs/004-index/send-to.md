@@ -152,7 +152,8 @@ Pressing Make Deck makes a new livedocuments document of the person's own throug
 ### Progress, cancel and the link
 
 1. **Making the document**: the step says "Making the deck…" with a bar; **Cancel** stops the request. A document the
-   index made before the Cancel landed is put in the Trash, so a Cancel leaves nothing behind.
+   index made before the Cancel landed is put in the Trash, so a Cancel leaves nothing behind. When no answer comes
+   to a cancelled ask, it is asked once more under the same attempt and what comes back goes to the Trash.
 2. **Drafting**: the new document opens in livedocuments in a new browser tab, where Describe a Document opens on its
    blank tab with the outline as its words and runs at once: Make Outline, then Build, with no press in between. Its
    Build step is the progress (each page waiting, making, made, a bar, "Making slide 3 of 10") and its **Cancel**
@@ -163,6 +164,26 @@ Pressing Make Deck makes a new livedocuments document of the person's own throug
 
 The words travel in the new tab's address fragment (`#send=`), which never reaches a server and is taken out of the
 address as the page reads it, so a refresh does not draft again and the history keeps no words.
+
+### Trying again
+
+An app can finish making a file after the person has been told it couldn't: the answer was lost, or came too late.
+Trying again finds that file rather than making a second. It holds for every press that makes a file through an app's
+door: Send to Slide Deck and Infographic, Send to Plan's **New Plan**, Send to Diagram, View As Diagram, a file made
+beside another (Connect File) and the Space a call starts in.
+
+- **One attempt, one file.** The browser mints an id for the attempt and sends the same one each time the person tries
+  again, until the file is made or the attempt is given up (Cancel). The new file's id follows from the attempt, the
+  person, the app and what was asked for, so it can only ever be found by the same person asking for the same thing. A
+  changed name, or anything else changed, is a new file.
+- **Never half a file.** A file's contents land whole or not at all. One whose contents never landed is filled when the
+  person tries again; one nobody tries again is an empty item, which the clean-up of empty items puts in the Trash.
+- **Never over the person's work.** A file that holds its contents is answered as it is now, whatever the person has
+  changed in it. One they have put in the Trash or archived, or begun something else in, is left alone, and the ask
+  makes a new file.
+- **A new tab in a diagram there already is** follows the same rule: the tab's id follows from the attempt, and one
+  already there is left as it is.
+- An editor from before attempts sends none, and each of its asks makes a new file.
 
 ### Credits
 

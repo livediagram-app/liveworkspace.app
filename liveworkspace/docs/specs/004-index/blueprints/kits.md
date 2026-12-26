@@ -96,6 +96,8 @@ then the folder is deleted when it holds no item and no folder.
 - body `{ owner, folderId, name, template }`: `owner` an account id, `folderId` an id or null, `name` 1 to
   `IMPORT_NAME_MAX`, `template` 1 to 100 characters; else `400`.
 - `{ status: 'ok', id }` is `201 { id }`; `unknown_template` is `404 { error: 'unknown_template' }`; a throw is `503`.
+- `newId` (optional, a UUID, else `400`): the new item's id; an item of it that holds something else is
+  `409 { error: 'moved_on' }` ([send-to.md](send-to.md) "One item an attempt").
 
 `itemFromTemplate` (`template-item.ts`) is the whole handler bar the app's two parts: the file of a template
 (`fileOf(template, name)`, the app's envelope text, null for an unknown kind) and the app's import
