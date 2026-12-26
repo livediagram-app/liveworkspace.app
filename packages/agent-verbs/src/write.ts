@@ -210,8 +210,17 @@ export function createWrite<Tab>({
         ? { ...response, warnings: response.warnings.filter((w) => w !== 'no_base') }
         : response;
     for (const line of warningLines(cli, warned)) ctx.notice(line);
-    if (response.changeset && response.changeset.rebasedOver === 0)
-      await recordCopy(ctx, target.fileId, target.tabId);
+    if (response.changeset && response.changeset.rebasedOver === 0) {
+      // The change is made: a read that fails after it never reads as a failed write, which would be sent again.
+      try {
+        await recordCopy(ctx, target.fileId, target.tabId);
+      } catch (err) {
+        ctx.log(`copy not recorded ${err instanceof Error ? err.message : String(err)}`);
+        ctx.notice(
+          `warning: the change was made, but the tab could not be read again after it; read it (${cli} tab view) before the next write`,
+        );
+      }
+    }
     return response;
   }
 
