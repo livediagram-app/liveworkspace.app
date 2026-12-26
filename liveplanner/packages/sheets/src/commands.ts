@@ -359,11 +359,22 @@ export function fillFromEdge(
   return range.c2 > range.c1 ? fillRange(wb, sheetId, source, range, false, true) : null;
 }
 
+// The cells a split write empties before those it fills, so on a nearly full sheet they make room before the api counts
+// the rest: a large cut's undo filled its old place first, and that part was refused. Order means nothing between
+// different cells; a write naming one twice keeps its own.
+function emptiedFirst(cells: readonly CellChange[]): readonly CellChange[] {
+  const empties = (ch: CellChange) => ch.i === null && ch.f === null;
+  const first = cells.findIndex((ch) => !empties(ch));
+  if (first < 0 || !cells.some((ch, i) => i > first && empties(ch))) return cells;
+  if (new Set(cells.map((ch) => cellKey(ch.r, ch.c))).size < cells.length) return cells;
+  return [...cells.filter(empties), ...cells.filter((ch) => !empties(ch))];
+}
+
 // One write split into parts the api takes (SHEET_WRITE_CELLS_MAX cells, SHEET_WRITE_BYTES_MAX bytes each); the
 // layout changes ride the first, so later parts land on the rows it made.
 export function splitWrite(write: SheetWrite): SheetWrite[] {
   if (write.kind === 'title') return [write];
-  const cells = write.cells ?? [];
+  const cells = emptiedFirst(write.cells ?? []);
   const parts: CellChange[][] = [];
   let cur: CellChange[] = [];
   let bytes = 0;
@@ -381,9 +392,8 @@ export function splitWrite(write: SheetWrite): SheetWrite[] {
     bytes += size;
   }
   if (cur.length) parts.push(cur);
-  if (write.kind === 'cells')
-    return parts.length ? parts.map((p) => ({ kind: 'cells', cells: p })) : [write];
   if (parts.length <= 1) return [write];
+  if (write.kind === 'cells') return parts.map((p) => ({ kind: 'cells', cells: p }));
   return [
     { kind: 'layout', changes: write.changes, cells: parts[0]! },
     ...parts.slice(1).map((p): SheetWrite => ({ kind: 'cells', cells: p })),

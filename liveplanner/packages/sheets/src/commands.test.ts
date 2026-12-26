@@ -227,6 +227,28 @@ describe('fill', () => {
 });
 
 describe('splitWrite', () => {
+  it('empties cells before it fills others, so an undone cut fits a nearly full sheet', () => {
+    const fill = Array.from({ length: 6000 }, (_, i) => ({
+      r: `a${i}`,
+      c: 'c0',
+      i: { n: i },
+      f: null,
+    }));
+    const empty = fill.map((ch) => ({ ...ch, c: 'c1', i: null }));
+    const cells = [...fill, ...empty];
+    const sent = splitWrite({ kind: 'cells', cells }).flatMap((w) =>
+      w.kind === 'cells' ? w.cells : [],
+    );
+    expect(sent).toHaveLength(cells.length);
+    expect(sent.slice(0, 6000).every((ch) => ch.i === null)).toBe(true);
+    // A cell named twice keeps its order, the last word on it.
+    const twice = [...fill, { ...fill[0]!, i: null }];
+    expect(
+      splitWrite({ kind: 'cells', cells: twice }).flatMap((w) =>
+        w.kind === 'cells' ? w.cells : [],
+      ),
+    ).toEqual(twice);
+  });
   it('splits by cells and bytes, layout first', () => {
     const cells = Array.from({ length: 12_000 }, (_, i) => ({ r: `r${i}`, c: 'c', i: { n: i } }));
     expect(
