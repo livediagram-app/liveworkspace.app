@@ -52,7 +52,7 @@ describe.skipIf(!ENABLED)('email preview (manual harness)', () => {
     'account-deleted': accountDeletedEmail(env),
     // Opt-out notifications
     'comment-notification': commentNotificationEmail(env, 'Q3 Roadmap', 'diagram-id-123', 'Anna'),
-    'document-joined': documentJoinedEmail(env, 'Q3 Roadmap', 'Anna'),
+    'document-joined': documentJoinedEmail(env, { id: 'a b', name: 'Q3 Roadmap' }, 'Anna'),
   };
   for (const [name, msg] of Object.entries(cases)) {
     it(`renders ${name}`, async () => {

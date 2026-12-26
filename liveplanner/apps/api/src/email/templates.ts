@@ -279,12 +279,12 @@ export function formSuspendedEmail(
 // presence / the Shared list); null falls back to "Someone".
 export function projectJoinedEmail(
   env: Env,
-  projectName: string,
+  project: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named = projectName && projectName.trim() ? escapeHtml(projectName.trim()) : 'your plan';
+  const named = project.name.trim() ? escapeHtml(project.name.trim()) : 'your plan';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'ProjectJoined',
@@ -295,7 +295,7 @@ export function projectJoinedEmail(
       outro:
         'Join notifications are on by default for plans you share. You can turn them off any time in your notification settings.',
       ctaText: 'Open the plan',
-      ctaHref: `${base}/explorer`,
+      ctaHref: `${base}/project/${encodeURIComponent(project.id)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because someone opened a plan you shared.',

@@ -187,7 +187,7 @@ one would be another first visit), and neither is the owner. `notifyProjectJoin`
 - no-ops unless it wins the per-plan throttle: at most one join email per
   plan per 15 minutes (a `join` claim in the plan's own `notify_claims`, the new-comment email's rule);
 - otherwise sends the **project-joined** email: "{joiner} opened one of your plans", naming the plan, with a
-  CTA to the Explorer.
+  button that opens the plan.
 
 The project **name** is the recipient owner's _own_ content going back to
 them, so including it does not widen the [Transactional email](transactional-email.md) §5 content rule (which is

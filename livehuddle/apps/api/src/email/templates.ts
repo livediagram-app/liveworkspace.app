@@ -49,7 +49,7 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
     html: shell(env, {
       heading: 'Your account has been deleted',
       intro:
-        'This confirms that your livehuddle documents and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
+        'This confirms that your livehuddle spaces and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
       outro:
         'If this wasn’t you, or you change your mind, you’re always welcome back. livehuddle is free and needs no account to start.',
       ctaText: 'Start a New Space',
@@ -67,27 +67,26 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
 // presence / the Shared list); null falls back to "Someone".
 export function documentJoinedEmail(
   env: Env,
-  documentName: string,
+  document: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'your document';
+  const named = document.name.trim() ? escapeHtml(document.name.trim()) : 'your space';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'DocumentJoined',
-    subject: `${whoText} opened one of your documents`,
+    subject: `${whoText} opened one of your spaces`,
     html: shell(env, {
-      heading: 'Someone joined your document',
-      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a document you shared. They can collaborate on it with the access you granted.`,
+      heading: 'Someone joined your space',
+      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a space you shared. They can collaborate on it with the access you granted.`,
       outro:
-        'Join notifications are on by default for documents you share. You can turn them off any time in your notification settings.',
-      ctaText: 'Open the document',
-      ctaHref: `${base}/explorer`,
+        'Join notifications are on by default for spaces you share. You can turn them off any time in your notification settings.',
+      ctaText: 'Open the space',
+      ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
       footer: manageNotificationsFooter(
         env,
-        'You’re receiving this because someone opened a document you shared.',
+        'You’re receiving this because someone opened a space you shared.',
       ),
     }),
     unsubscribeUrl: profilePath(env),
@@ -118,7 +117,7 @@ export function actionAssignedEmail(
   const whoText =
     assignerName && assignerName.trim() ? escapeText(assignerName.trim()) : 'A teammate';
   const liveDoc =
-    document && document.name.trim() ? escapeHtml(document.name.trim()) : 'a shared document';
+    document && document.name.trim() ? escapeHtml(document.name.trim()) : 'a shared space';
   const action = escapeHtml(actionName.trim());
   const detail = description?.trim()
     ? escapeHtml(
@@ -131,7 +130,7 @@ export function actionAssignedEmail(
   const dueText = dueDay ? `, due <strong>${dueDay}</strong>` : '';
   const intro = document
     ? `<strong>${who}</strong> assigned you an action on <strong>${liveDoc}</strong>: <strong>${action}</strong>${dueText}.`
-    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its document yet, so ask them to share it with you.`;
+    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its space yet, so ask them to share it with you.`;
   return {
     kind: 'ActionAssigned',
     subject: `${whoText} assigned you an action`,
@@ -141,7 +140,7 @@ export function actionAssignedEmail(
       ...(detail ? { outro: detail } : {}),
       ...(document
         ? {
-            ctaText: 'Open the document',
+            ctaText: 'Open the space',
             ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
           }
         : { ctaText: 'Open livehuddle', ctaHref: `${base}/explorer` }),
@@ -169,9 +168,9 @@ export function mentionedEmail(
   const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
   const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
   const liveDoc =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'a shared document';
+    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'a shared space';
   const documentText =
-    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'a document';
+    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'a space';
   return {
     kind: 'Mentioned',
     subject: `${whoText} mentioned you in ${documentText}`,
@@ -179,7 +178,7 @@ export function mentionedEmail(
       heading: 'You were mentioned',
       intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
       outro: `“${escapeHtml(mentionQuote(commentText))}”`,
-      ctaText: 'Open the document',
+      ctaText: 'Open the space',
       ctaHref: docHref,
       footer: manageNotificationsFooter(
         env,
@@ -203,10 +202,10 @@ export function milestoneEmail(env: Env, count: number): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'Milestone',
-    subject: `You’ve made ${count} documents on livehuddle`,
+    subject: `You’ve made ${count} spaces on livehuddle`,
     html: shell(env, {
-      heading: `That’s ${count} documents`,
-      intro: `Nice work, you’ve created <strong>${count}</strong> documents on livehuddle. Thanks for building with us.`,
+      heading: `That’s ${count} spaces`,
+      intro: `Nice work, you’ve created <strong>${count}</strong> spaces on livehuddle. Thanks for building with us.`,
       outro: 'Here’s to the next one.',
       ctaText: 'Open your Explorer',
       ctaHref: `${base}/explorer`,
@@ -225,12 +224,12 @@ export function firstShareEmail(env: Env): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'FirstShare',
-    subject: 'You shared your first document',
+    subject: 'You shared your first space',
     html: shell(env, {
-      heading: 'Your first shared document',
+      heading: 'Your first shared space',
       preheader: 'Anyone with the link can open it now, and you stay in control.',
       intro:
-        'Nice work, you just shared a document for the first time. Anyone with the link can open it, and you stay in control:',
+        'Nice work, you just shared a space for the first time. Anyone with the link can open it, and you stay in control:',
       points: [
         'Hand out a <strong>view-only</strong> or an <strong>editor</strong> link, whichever fits.',
         'Set a link to <strong>expire</strong> after a week, a month, or six months.',

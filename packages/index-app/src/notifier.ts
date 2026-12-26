@@ -77,7 +77,7 @@ export type NotifierDeps<E, M extends NotifierEmail = NotifierEmail> = {
   emails: {
     milestone(env: E, count: number): M;
     firstShare(env: E): M;
-    joined(env: E, itemName: string, joinerName: string | null): M;
+    joined(env: E, item: NotifierItem, joinerName: string | null): M;
     actionAssigned(
       env: E,
       assignerName: string | null,
@@ -305,7 +305,7 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
       });
       if (!claimed) return;
       const joinerName = await deps.nameOf(env, joinerId);
-      await deps.send(env, { ...deps.emails.joined(env, item.name, joinerName), to });
+      await deps.send(env, { ...deps.emails.joined(env, item, joinerName), to });
     },
 
     // A teammate assigned the recipient an action on an item (after the app checked both people and the item).
