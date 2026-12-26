@@ -28,6 +28,7 @@ import {
   takeUploadTicketHere,
   type UploadTicket,
 } from './image-upload-tickets';
+import { ruleForCopier } from './automations/automation-copy';
 import { copyAuthorsFor, exportPlanCopy, readPlanMeta, readPlanOutline } from './plan-content';
 import { copiedPlacedImages, noteCopyClaim } from './copy-image-claims';
 import {
@@ -410,6 +411,8 @@ export async function exportCopy(
   const authorsFor = await copyAuthorsFor(env, planId, copier);
   const copy = await exportPlanCopy(env, planId, onlyTabId, authorsFor, community, withRules);
   if (!copy) return null;
+  if (copy.automations)
+    copy.automations = copy.automations.map((r) => ruleForCopier(r, copier?.by ?? null));
   if (copyId !== null) {
     // A tab copy's cards are the ones it carries.
     const itemIds = onlyTabId === null ? null : copy.items.map((row) => String(row.id));

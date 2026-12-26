@@ -1716,6 +1716,9 @@ part at fault, the words, and the command to run next).
 - A copy made through a share link, of one tab, or of a Community post takes no rules: the rules are an Editor's of the
   whole plan to see.
 - A rule naming a card type, column, field or person the copy lacks needs attention there (above).
+- A **step in another app** acts only for someone who saved the rule in that plan. A copy's rule last saved by the
+  person who made the copy keeps them as its author; any other, and every rule from a file, has none, so its first
+  such step pauses it with **Take Over Rule**. Who made and last changed it still reads as it did.
 - **Deleting** a plan deletes its rules, queue and Audit Trail with it.
 - A **closed account** leaves the plan's rules as it leaves its cards: a rule it made or last edited reads **Made by**
   or **Edited by** Deleted account, an Audit Trail run its change started names Deleted account where it named them,
