@@ -50,8 +50,9 @@ export type ItemWrite =
   // built-in when absent; the editor sends only cards whose type offers it, and the api checks again).
   | { kind: 'tally'; tallies: ItemTally[]; field?: string }
   // One time write to a card's Time Spent field `field` (docs/specs/026-plan/item-types.md "Time Spent"): applied to the
-  // card as stored, so two people's timers and entries never overwrite each other.
-  | { kind: 'time'; id: string; field: string; op: TimeOp }
+  // card as stored, so two people's timers and entries never overwrite each other. `at`: when it was made (ms), so a
+  // write that waited to be sent still starts, stops and records at that moment.
+  | { kind: 'time'; id: string; field: string; op: TimeOp; at?: number }
   | { kind: 'delete'; id: string };
 
 export type ItemPatchOf = { id: string; patch: ItemPatch };
@@ -164,7 +165,8 @@ export function applyItemWrite(
     };
   }
   if (write.kind === 'time') {
-    const timed = applyTimeOp(item, write.field, write.op, base);
+    const now = Math.min(write.at ?? base.now, base.now);
+    const timed = applyTimeOp(item, write.field, write.op, { ...base, now });
     if (!timed.ok) return { ok: false, error: timed.error };
     return {
       ok: true,

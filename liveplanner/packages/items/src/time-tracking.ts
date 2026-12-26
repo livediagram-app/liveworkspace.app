@@ -157,6 +157,13 @@ export function readTimeOp(raw: unknown): TimeOp | 'time_invalid' {
   }
 }
 
+// How long ago (ms) a time write was made, as sent: 0 when it says nothing. A write that waited (an offline stop) is
+// recorded at the moment it was made, worked out on the server's clock, so a sender's wrong clock moves nothing.
+export function readTimeAgo(raw: unknown, now: number): number | 'time_invalid' {
+  if (raw === undefined) return 0;
+  return isWhen(raw) && raw <= now ? raw : 'time_invalid';
+}
+
 // Whose timer or entry a write touches, for the share roles (docs/specs/026-plan/item-types.md "Time Spent"): the
 // caller for a start or an add, the timer's or entry's person for a stop, a remove or a put; null when the target is
 // not there (the write then changes nothing).

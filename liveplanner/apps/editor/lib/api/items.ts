@@ -23,6 +23,10 @@ import { offlineFetchItems, offlineWriteItem } from '../offline/offline-items';
 import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk, saveTimeoutSignal } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
+// A time write sent this long after it was made says so (`ago`); sooner, the moment it lands is the moment it was made.
+// Safe range 1..30 seconds: entries and timers count whole minutes.
+const TIME_WAITED_MS = 5000;
+
 export type ItemsScope = {
   ownerId: string;
   projectId: string;
@@ -322,8 +326,19 @@ export async function writeItem(
         confirm,
       );
     // A time write to a Time Spent field (docs/specs/026-plan/item-types.md "Time Spent"); a no-op answers rev -1.
-    case 'time':
-      return one(await post(scope, `${id}/time`, { field: write.field, ...write.op }, 'item time'));
+    // One that waited to be sent (offline) says how long ago it was made, so a timer stopped offline stops then.
+    case 'time': {
+      const ago = Math.round(Date.now() - (write.at ?? Date.now()));
+      const waited = ago >= TIME_WAITED_MS ? { ago } : {};
+      return one(
+        await post(
+          scope,
+          `${id}/time`,
+          { field: write.field, ...write.op, ...waited },
+          'item time',
+        ),
+      );
+    }
     case 'delete': {
       await apiDelete(itemsUrl(scope, id, confirm), scope.ownerId, {
         action: 'item delete',
