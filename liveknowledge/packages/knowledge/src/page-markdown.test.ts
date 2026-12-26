@@ -9,6 +9,7 @@ import {
   markdownSection,
   replacePassage,
 } from './page-markdown';
+import { pagePassages } from './passages';
 
 const PAGE = [
   '# Deploys',
@@ -110,6 +111,25 @@ describe('markdownSection', () => {
       expect(markdownSection(markdown, markdown.split('\n')[0]!)).toBe(markdown);
     },
   );
+
+  it('finds the headings a search answer names, outermost first, and the right one of two alike', () => {
+    const twice = '# Deploys\n\n### Steps\n\nPush.\n\n# Hiring\n\n### Steps\n\nMeet.';
+    expect(markdownSection(twice, 'Hiring > Steps')).toBe('### Steps\n\nMeet.');
+    expect(markdownSection(twice, 'Deploys > Steps')).toBe('### Steps\n\nPush.');
+    expect(markdownSection(twice, 'Deploys > Hiring')).toBeUndefined();
+    expect(markdownSection('# A > B\n\nx', 'A > B')).toBe('# A > B\n\nx');
+    const long = 'word '.repeat(40).trim();
+    const [passage] = pagePassages('t', {
+      blocks: [
+        { id: 'a', type: 'paragraph', style: 'h1', runs: [{ text: 'Top' }] },
+        { id: 'b', type: 'paragraph', style: 'h2', runs: [{ text: long }] },
+        { id: 'c', type: 'paragraph', runs: [{ text: 'Body.' }] },
+      ],
+    }).slice(-1);
+    expect(markdownSection(`# Top\n\n## ${long}\n\nBody.`, passage!.headings.join(' > '))).toBe(
+      `## ${long}\n\nBody.`,
+    );
+  });
 
   it('answers undefined for a heading the page lacks, or an empty one', () => {
     expect(markdownSection(PAGE, 'Hotfixes')).toBeUndefined();

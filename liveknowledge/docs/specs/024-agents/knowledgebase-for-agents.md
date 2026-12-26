@@ -251,7 +251,7 @@ the [blueprint](blueprints/knowledgebase-for-agents.md).
 - **A page is named by its id or its title** (where one page alone has that title), in every tool and command, and
   the api resolves it: no tool looks a page up first. `suggest_edit` names the passage as `old_text` and what
   replaces it as `new_text`; `read_page` takes `heading` (its words as the page shows them, `1. Set Up`, or as its Markdown
-  writes them) or `max_chars` and sends the first 6,000 characters unless asked.
+  writes them, or the headings `search_pages` names a passage under, `Runbook > 1. Set Up`) or `max_chars` and sends the first 6,000 characters unless asked.
 - **Every page and passage answer carries the trust fields**: `verified` (`verified`, `review-due`,
   `never-verified`, or `off` under a Review Period of Never, when there is no `verified_at`, `verified_by` or
   `review_due` and `stale` is false: [Verification](../030-knowledgebase/verification.md#under-a-review-period-of-never)), `verified_at`, `verified_by` (the verifier's name, on `read_page`, where the accounts service

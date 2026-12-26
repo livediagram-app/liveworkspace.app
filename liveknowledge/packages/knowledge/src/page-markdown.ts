@@ -9,6 +9,7 @@ import {
   parseInline,
   withoutClosingHashes,
 } from '@liveknowledge/document';
+import { MAX_HEADING_PATH_CHARS } from './passages';
 
 /** A heading line of the Markdown, outside any code fence. */
 export type MarkdownHeading = { level: number; text: string; line: number };
@@ -54,13 +55,35 @@ const headingKey = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** The heading `heading` names: by its words, the first that reads so, or as a search answer names the headings a
+ *  passage sits under, outermost first ("Runbook > Deploys"), each cut as a passage's path cuts it. -1 for none. */
+function headingAt(headings: readonly MarkdownHeading[], heading: string): number {
+  const key = headingKey(heading.replace(/^#{1,6}(?:\s+|$)/, ''));
+  if (!key) return -1;
+  const at = headings.findIndex((h) => headingKey(h.text) === key);
+  if (at >= 0) return at;
+  const wanted = heading.split(' > ').map(headingKey);
+  if (wanted.length < 2) return -1;
+  // The headings the one being read sits under, itself last.
+  const path: { level: number; key: string }[] = [];
+  return headings.findIndex(({ level, text }) => {
+    while (path.length && path[path.length - 1]!.level >= level) path.pop();
+    path.push({ level, key: headingKey(text.slice(0, MAX_HEADING_PATH_CHARS)) });
+    const under = path.filter((p) => p.key);
+    return (
+      path[path.length - 1]!.key !== '' &&
+      under.length >= wanted.length &&
+      wanted.every((w, i) => under[under.length - wanted.length + i]!.key === w)
+    );
+  });
+}
+
 /** One heading's section: its line through to the next heading of its level or above. Undefined when no heading
- *  reads as `heading` (case, spacing, emphasis marks and escapes aside). */
+ *  reads as `heading` (case, spacing, emphasis marks and escapes aside; `headingAt`). */
 export function markdownSection(markdown: string, heading: string): string | undefined {
   const headings = markdownHeadings(markdown);
-  const key = headingKey(heading.replace(/^#{1,6}(?:\s+|$)/, ''));
-  const at = headings.findIndex((h) => headingKey(h.text) === key);
-  if (at < 0 || !key) return undefined;
+  const at = headingAt(headings, heading);
+  if (at < 0) return undefined;
   const from = headings[at]!;
   const next = headings.slice(at + 1).find((h) => h.level <= from.level);
   const lines = markdown.split('\n');
