@@ -73,7 +73,8 @@ and right-click opens the ordinary element menu.
   (`commentPersisters` in `apps/editor/lib/comment-persistence.ts`, shared by both surfaces); an Editor's ride the room
   and the tab save. Before the two shared it, a Participant's panel comment stayed on its own screen, unsaved.
   A change the server refuses goes back on screen (`useEditorComments`): a refused resolve or reopen puts the
-  thread back, a refused comment is taken off again with `[comments] comment not saved`, and a refused delete puts
+  thread back, a refused comment is taken off again with `[comments] comment not saved`, its words
+  back in the thread's field to send again ("Couldn’t post your comment. It’s back in the box to send again."), and a refused delete puts
   the comment back in its place (ahead of the one that followed it, the thread as resolved as it was) with
   `[comments] comment delete not saved`, so nothing reads as posted, or as gone, that nobody else sees that way.
   Every delete surface passes the thread as it stood, so the hook has the comment to put back. Each change names

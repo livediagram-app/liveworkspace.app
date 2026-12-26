@@ -803,6 +803,7 @@
     "./lib/sankey-flows-dialog-handle": "./src/lib/sankey-flows-dialog-handle.ts",
     "./lib/sankey-tour-focus": "./src/lib/sankey-tour-focus.ts",
     "./lib/deck-save-queue": "./src/lib/deck-save-queue.ts",
+    "./lib/refused-comments": "./src/lib/refused-comments.ts",
     "./lib/save-health": "./src/lib/save-health.ts",
     "./lib/seasonal-looks": "./src/lib/seasonal-looks.ts",
     "./lib/selection-click": "./src/lib/selection-click.ts",

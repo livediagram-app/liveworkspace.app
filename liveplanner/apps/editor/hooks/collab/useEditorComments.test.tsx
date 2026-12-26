@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import {
+  commentFieldKey,
+  resetRefusedCommentsForTests,
+  useRefusedComment,
+} from '@liveworkspace/workbench/lib/refused-comments';
 
 const trackMock = vi.fn<typeof import('@/lib/telemetry').track>();
 vi.mock('@/lib/telemetry', () => ({
@@ -31,6 +36,7 @@ const CELL = 'r1:c1';
 
 describe('useEditorComments telemetry', () => {
   beforeEach(() => {
+    resetRefusedCommentsForTests();
     trackMock.mockReset();
     applyElementDelta.mockReset();
   });
@@ -121,6 +127,10 @@ describe('useEditorComments telemetry', () => {
       ['el', { kind: 'comment-remove', commentId: id }, 't1'],
     ]);
     expect(warn).toHaveBeenCalledWith('[comments] comment not saved', { error: 'Error: 403' });
+    // Its words go back to the thread's field.
+    const back = vi.fn();
+    renderHook(() => useRefusedComment(commentFieldKey('el', 'r1:c1'), back));
+    expect(back).toHaveBeenCalledWith({ text: 'hi', mentions: [] });
     warn.mockRestore();
   });
 

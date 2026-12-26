@@ -1,4 +1,5 @@
 'use client';
+import { commentFieldKey } from '@liveworkspace/workbench/lib/refused-comments';
 import { ThreadSendToPlan } from '@liveworkspace/workbench/components/send-to-plan/ThreadSendToPlan';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useCallback } from 'react';
@@ -15,6 +16,8 @@ type CommentThreadPopoverProps = {
   // Element this thread belongs to. The popover anchors itself by querying
   // the DOM for the matching `[data-element-id]` wrapper.
   elementId: string;
+  // The Sheet cell the thread is on, its key.
+  cell?: string;
   // A selector for another anchor than the element (a Sheet cell's thread anchors to its cell,
   // docs/specs/029-sheets/sheet.md "Cell comments").
   anchorSelector?: string;
@@ -77,6 +80,7 @@ export function commentPopoverBox(
 // click and on Escape.
 export function CommentThreadPopover({
   elementId,
+  cell,
   anchorSelector,
   title = 'Comments',
   thread,
@@ -199,7 +203,11 @@ export function CommentThreadPopover({
           thread and that's a deliberate intent best surfaced as the
           reopen button up top, not a sneaky side effect of typing. */}
         {!resolved && canComment ? (
-          <CommentComposer onAddComment={onAddComment} fieldRef={composerRef} />
+          <CommentComposer
+            onAddComment={onAddComment}
+            fieldRef={composerRef}
+            fieldKey={commentFieldKey(elementId, cell)}
+          />
         ) : null}
       </div>
     </Portal>

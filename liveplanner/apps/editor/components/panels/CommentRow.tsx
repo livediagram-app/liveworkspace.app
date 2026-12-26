@@ -142,7 +142,9 @@ export function CommentRow({
               setEditing(false);
               setRefused(null);
               if (text === comment.text) return;
-              void onEdit(text, mentions)?.then((ok) => {
+              const sent = onEdit(text, mentions);
+              if (!(sent instanceof Promise)) return;
+              void sent.then((ok) => {
                 if (ok !== false) return;
                 setRefused({ text, mentions });
                 setEditing(true);

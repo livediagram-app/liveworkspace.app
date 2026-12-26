@@ -820,7 +820,8 @@ Comment mutations bypass the [undo/redo history](#undo--redo) (so typing a comme
 
 A session that may comment but not edit (a Participant) has no autosave, so its comment changes go through the comment
 endpoints. A change the server refuses goes back on screen (`useEditorComments`): a refused resolve or reopen puts the
-thread back, a refused comment is taken off again with `[comments] comment not saved`, and a refused delete puts the
+thread back, a refused comment is taken off again with `[comments] comment not saved`, its words
+back in the thread's field to send again ("Couldn’t post your comment. It’s back in the box to send again."), and a refused delete puts the
 comment back in its place (ahead of the one that followed it, the thread as resolved as it was) with
 `[comments] comment delete not saved`, so nothing reads as posted, or as gone, that nobody else sees that way. Each
 change names the tab active when it was made, so an answer that lands after a tab switch reaches the comment's own

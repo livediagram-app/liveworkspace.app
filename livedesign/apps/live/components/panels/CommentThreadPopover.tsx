@@ -1,4 +1,5 @@
 'use client';
+import { commentFieldKey } from '@liveworkspace/workbench/lib/refused-comments';
 import { ThreadSendToPlan } from '@liveworkspace/workbench/components/send-to-plan/ThreadSendToPlan';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useCallback } from 'react';
@@ -196,7 +197,11 @@ export function CommentThreadPopover({
           thread and that's a deliberate intent best surfaced as the
           reopen button up top, not a sneaky side effect of typing. */}
         {!resolved && canComment ? (
-          <CommentComposer onAddComment={onAddComment} fieldRef={composerRef} />
+          <CommentComposer
+            onAddComment={onAddComment}
+            fieldRef={composerRef}
+            fieldKey={commentFieldKey(elementId)}
+          />
         ) : null}
       </div>
     </Portal>
