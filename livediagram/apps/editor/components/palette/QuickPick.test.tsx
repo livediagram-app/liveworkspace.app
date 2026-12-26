@@ -392,6 +392,7 @@ describe('Remove From Quick Pick', () => {
   it('opens the same menu on a long press, whose lift presses nothing', () => {
     const { h } = show();
     fireEvent.pointerDown(slot('shapes:circle'), {
+      isPrimary: true,
       pointerType: 'touch',
       clientX: 60,
       clientY: 20,
@@ -436,13 +437,18 @@ describe('Remove From Quick Pick', () => {
 
   it('never shows the hover card from a touch long press, which opens the menu instead', () => {
     show();
-    fireEvent.pointerDown(pick('Add Square'), { pointerType: 'touch', clientX: 40, clientY: 20 });
+    fireEvent.pointerDown(pick('Add Square'), {
+      isPrimary: true,
+      pointerType: 'touch',
+      clientX: 40,
+      clientY: 20,
+    });
     act(() => {
       vi.advanceTimersByTime(600);
     });
     expect(menu()).not.toBeNull();
     expect(card()).toBeUndefined();
-    fireEvent.pointerUp(pick('Add Square'), { pointerType: 'touch' });
+    fireEvent.pointerUp(pick('Add Square'), { isPrimary: true, pointerType: 'touch' });
     // The menu closes, and the card the hold armed does not come back over the pick.
     fireEvent.keyDown(menu()!, { key: 'Escape' });
     expect(menu()).toBeNull();

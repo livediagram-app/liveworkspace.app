@@ -320,7 +320,12 @@ describe('the pinned bar', () => {
       stored = { pinnedTools: { all: { on: ['search'], off: [] } } };
       mount({ items: [search] });
       const button = screen.getByRole('button', { name: 'Open Search' });
-      fireEvent.pointerDown(button, { pointerType: 'touch', clientX: 10, clientY: 10 });
+      fireEvent.pointerDown(button, {
+        pointerType: 'touch',
+        isPrimary: true,
+        clientX: 10,
+        clientY: 10,
+      });
       act(() => {
         vi.advanceTimersByTime(600);
       });

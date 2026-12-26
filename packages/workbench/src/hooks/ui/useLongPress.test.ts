@@ -71,6 +71,27 @@ describe('useLongPress', () => {
     expect(fired).toHaveBeenCalledTimes(1);
   });
 
+  it('lets go when a second finger lands, however still the first one stays', () => {
+    const { fired, hook } = setup();
+    act(() => hook.result.current.onPointerDown(press(30, 40)));
+    act(() => {
+      window.dispatchEvent(
+        Object.assign(new Event('pointerdown'), { pointerType: 'touch', isPrimary: false }),
+      );
+    });
+    // The second finger's own press on something that holds arms nothing either.
+    act(() =>
+      hook.result.current.onPointerDown({
+        ...press(90, 40),
+        isPrimary: false,
+      } as ReactPointerEvent),
+    );
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS * 2);
+    });
+    expect(fired).not.toHaveBeenCalled();
+  });
+
   it('lets the innermost hold claim a press: an outer one it bubbles to stands aside', () => {
     vi.useFakeTimers();
     const inner = vi.fn();
@@ -107,6 +128,7 @@ describe('useLongPress', () => {
     hook.unmount();
     expect(off.mock.calls.map(([type]) => type).sort()).toEqual([
       'pointercancel',
+      'pointerdown',
       'pointermove',
       'pointerup',
     ]);

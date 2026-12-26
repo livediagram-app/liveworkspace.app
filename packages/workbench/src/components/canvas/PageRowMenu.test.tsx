@@ -192,7 +192,7 @@ describe('PageRowMenu', () => {
       const go = vi.fn();
       render(<List models={{ a: model().model }} go={go} />);
       const row = screen.getByTestId('row-a');
-      fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 5, clientY: 5 });
+      fireEvent.pointerDown(row, { pointerType: 'touch', isPrimary: true, clientX: 5, clientY: 5 });
       act(() => {
         vi.advanceTimersByTime(LONG_PRESS_MS);
       });
@@ -214,7 +214,7 @@ describe('PageRowMenu', () => {
       const go = vi.fn();
       render(<List models={{ a: model().model }} go={go} />);
       const row = screen.getByTestId('row-a');
-      fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 5, clientY: 5 });
+      fireEvent.pointerDown(row, { pointerType: 'touch', isPrimary: true, clientX: 5, clientY: 5 });
       act(() => {
         vi.advanceTimersByTime(LONG_PRESS_MS);
       });
@@ -235,6 +235,7 @@ describe('PageRowMenu', () => {
       render(<List models={{ a: model().model }} />);
       fireEvent.pointerDown(screen.getByTestId('grip-a'), {
         pointerType: 'touch',
+        isPrimary: true,
         clientX: 5,
         clientY: 5,
       });
@@ -273,7 +274,7 @@ describe('PageRowMenu', () => {
     try {
       render(<List models={{ a: model().model }} />);
       const row = screen.getByTestId('row-a');
-      fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 5, clientY: 5 });
+      fireEvent.pointerDown(row, { pointerType: 'touch', isPrimary: true, clientX: 5, clientY: 5 });
       fireEvent.pointerUp(window);
       act(() => {
         vi.advanceTimersByTime(LONG_PRESS_MS);
