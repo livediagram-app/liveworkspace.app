@@ -20,7 +20,7 @@ import { START_KINDS } from './art';
 import { WELCOME_APPS } from './stage-parts';
 import { INK, MUTED, FAINT } from './ui';
 import { useEffect, useId, useState } from 'react';
-import { Spinner } from '@liveworkspace/ui';
+import { Spinner, usePageRestore } from '@liveworkspace/ui';
 import type { WelcomeStart } from '@liveworkspace/explorer';
 import { loadWelcome } from '@/lib/explorer/welcome';
 import { ONBOARDING_TELEMETRY } from '@/lib/explorer/telemetry';
@@ -154,6 +154,8 @@ export function StartStep({
   const starts = useAppStarts(filter);
   // All Templates leaves for another page: its arrow turns to a spinner until it does (owner, 2026-12-12).
   const [leavingFor, setLeavingFor] = useState(false);
+  // Back from it brings the page as it was left: the tile is let go (busy-buttons.md).
+  usePageRestore(() => setLeavingFor(false));
   const everyApp = useAllStarts(filter === null);
   const label = template?.name ?? START_KINDS[app].label;
   useEffect(() => {

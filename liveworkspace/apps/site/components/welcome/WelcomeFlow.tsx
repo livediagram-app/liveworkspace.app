@@ -15,6 +15,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
+import { usePageRestore } from '@liveworkspace/ui';
 import type { BrandApp } from '@liveworkspace/brand';
 import { AnimatedHeightBox } from '@liveworkspace/workbench/components/primitives/AnimatedHeightBox';
 import { APP_ITEMS } from '@liveworkspace/sites';
@@ -248,6 +249,8 @@ export function Flow({
   const [resumed, setResumed] = useState(boot.resumed);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // Back from where it left for brings the page as it was: its buttons are let go (busy-buttons.md).
+  usePageRestore(() => setLeaving(false));
   const [toolsLive, setToolsLive] = useState(false);
   // Pro: whether it is on offer (the person on Free), so Continue says Not Now.
   const [proOffered, setProOffered] = useState(true);
