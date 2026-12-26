@@ -464,7 +464,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - **Paste** of the sheet's own cells puts the inputs and formats at the active cell, and formulas' relative
   references shift with them (`=A1` copied one row down becomes `=A2`). A paste of a cut moves the cells: their
   old place is cleared and every formula pointing at them follows them. A cut moves once: pasted again, it lands as
-  a copy of what was cut (moved again, its emptied old place erased the cells it landed on).
+  a copy of what was cut (moved again, its emptied old place erased the cells it landed on). A paste refused (a full
+  sheet, a cell's rule) moves nothing, and the cut still stands to paste elsewhere.
 - **Paste** of cells copied on another tab, or in another project, reads their formulas as typed, so they shift as
   they would on their own sheet (`=A1*2` in B1, pasted into B4, becomes `=A4*2`, never `=#REF!*2`), and a
   reference to another sheet reads the sheet of that title here. A cut pasted there lands as a copy: only its own tab
