@@ -9,11 +9,13 @@ const telemetry = vi.hoisted(() => ({
 vi.mock('@/lib/telemetry', () => telemetry);
 
 import { goToSpace, leftMeeting, startMeeting, switchToMeeting } from './meeting-actions';
+import { pendingInvites, receiveMeetingOp, resetMeetingInvites } from './meeting-invites';
 import { meetingState, resetMeeting } from './meeting-store';
 import { useMeetingOpensAs } from './useMeetingOpensAs';
 import { useOpenTabMeeting } from './useOpenTabMeeting';
 
 afterEach(() => {
+  resetMeetingInvites();
   resetMeeting();
   sessionStorage.clear();
   vi.clearAllMocks();
@@ -115,8 +117,16 @@ describe('useMeetingOpensAs', () => {
     expect(meetingState()).toBeNull();
     startMeeting('t1');
     rerender({ inMode: true, tabId: 't1' });
+    receiveMeetingOp('sam', {
+      kind: 'meeting-invite',
+      tabId: 't1',
+      targetId: 'me',
+      meetingId: 'side-a',
+    });
     rerender({ inMode: true, tabId: 't3' });
     expect(meetingState()).toBeNull();
+    // An invite is to a Meeting on the tab it came on.
+    expect(pendingInvites().size).toBe(0);
   });
 
   // QA 2026-12-15: /new?as=meeting started the Meeting before the canvas mounted, and Strict Mode's remount left it.

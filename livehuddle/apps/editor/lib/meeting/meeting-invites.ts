@@ -29,6 +29,7 @@ let awaiting: ReadonlySet<string> = new Set();
 const awaitingListeners = createListeners();
 const answerListeners = new Set<(event: MeetingAnswerEvent) => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const awaitTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const now = () => Date.now();
 
@@ -39,6 +40,11 @@ function setPending(next: ReadonlyMap<string, MeetingInvite>): void {
 
 function setAwaiting(next: ReadonlySet<string>): void {
   awaiting = next;
+  for (const [id, timer] of awaitTimers) {
+    if (next.has(id)) continue;
+    clearTimeout(timer);
+    awaitTimers.delete(id);
+  }
   awaitingListeners.notify();
 }
 
@@ -63,6 +69,14 @@ export function sendInvites(targets: readonly string[], send: Send): string | nu
   if (!current) enterMeeting(meetingId, 'side');
   for (const targetId of targets) send({ kind: 'meeting-invite', targetId, meetingId });
   setAwaiting(new Set([...awaiting, ...targets]));
+  // An invite lapses for its sender too, said to nobody: nothing is waited on past it.
+  for (const id of targets) {
+    clearTimeout(awaitTimers.get(id));
+    awaitTimers.set(
+      id,
+      setTimeout(() => stopAwaiting([id]), MEETING_INVITE_TTL_MS),
+    );
+  }
   track('Canvas', 'Used', 'MeetingInvite');
   debugLog('[meeting] invited', targets.length);
   return meetingId;
@@ -133,6 +147,11 @@ export function answerInvite(invite: MeetingInvite, answer: MeetingInviteAnswer,
   debugLog('[meeting] answered', answer);
 }
 
+/** Changing tab: an invite is to a Meeting on the tab it reached you on, so none follows you to another. */
+export function dropInvites(): void {
+  for (const from of [...pending.keys()]) dropInvite(from);
+}
+
 /** Forget whom you wait on (leaving the Meeting), and someone who left the Space. */
 export function stopAwaiting(ids?: Iterable<string>): void {
   if (!ids) {
@@ -166,6 +185,8 @@ export function resetMeetingInvites(): void {
   senderListeners.clear();
   for (const t of timers.values()) clearTimeout(t);
   timers.clear();
+  for (const t of awaitTimers.values()) clearTimeout(t);
+  awaitTimers.clear();
   pending = new Map();
   awaiting = new Set();
   answerListeners.clear();
