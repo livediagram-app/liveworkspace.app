@@ -15,6 +15,7 @@ import {
   type SheetWrite,
 } from '@liveplanner/sheets';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { isPageLeaving, onLeaveKeep } from '@liveworkspace/workbench/lib/page-leave';
 import type { SheetsBridge } from '@/hooks/sheets/useSheetsBridge';
 import { ApiError } from '@/lib/api/core';
 import { errorStatus, isTransientWriteError } from './sheet-write-retry';
@@ -24,7 +25,7 @@ import {
   planQueue,
   type SheetWriteFlags,
 } from '@/lib/offline-queue/plan-queue';
-import { type SheetChange } from './sheet-store-queue';
+import { waitingWrite, type SheetChange } from './sheet-store-queue';
 import { SheetStoreBase } from './sheet-store-base';
 import { keysOf, plannedWrites, undoWrites, withReaders } from './sheet-store-writes';
 import type { Inverse, Pending, SheetStoreDeps, WriteOpts } from './sheet-store-types';
@@ -53,6 +54,8 @@ export class SheetStore extends SheetStoreBase {
     // Back online: every loaded tab is read again, as a rejoin does, so a room connection that outlived the outage
     // cannot leave a sheet behind (offline-changes.md "Then a refresh"). Waiting sends are cut short on their own.
     if (typeof window !== 'undefined') window.addEventListener('online', () => this.resync());
+    // The page going or being hidden, for as long as the store lives too.
+    onLeaveKeep(() => this.parkSending());
     this.restore();
   }
 
@@ -89,7 +92,9 @@ export class SheetStore extends SheetStoreBase {
       create,
     };
     // Past the queue's bound the new sheet still goes from this tab's memory: its element is already placed.
+    this.waiting.sending(change);
     if (this.waiting.waitsNow()) this.waiting.keep(change);
+    else if (isPageLeaving()) this.parkSending();
     this.enqueue(create.id, () => this.createTask(create, opts, 0, change, 0));
   }
 
@@ -212,9 +217,10 @@ export class SheetStore extends SheetStoreBase {
         ...(undoReadsNow(result.applied) ? { before: before.layout, applied: result.applied } : {}),
       });
       parts.forEach((part, i) => {
-        const { wid, seq } = ids[i]!;
-        entry.pending.push({ wid, write: part, seq, flags });
-        this.enqueue(sheetId, () => this.send(sheetId, wid, part, flags, seq));
+        const pending: Pending = { ...ids[i]!, write: part, flags };
+        entry.pending.push(pending);
+        this.waiting.sent(pending.wid);
+        this.enqueue(sheetId, () => this.send(sheetId, pending));
       });
       earlier = this.queues.get(sheetId) ?? null;
       entry.view = { ...result.sheet, rev: entry.confirmed.rev };
@@ -242,6 +248,7 @@ export class SheetStore extends SheetStoreBase {
       });
     }
     this.notify();
+    if (isPageLeaving()) this.parkSending();
     return null;
   }
 
@@ -261,7 +268,9 @@ export class SheetStore extends SheetStoreBase {
         op: 'delete',
         sheetId: id,
       };
+      this.waiting.sending(change);
       if (this.waiting.waitsNow()) this.waiting.keep(change);
+      else if (isPageLeaving()) this.parkSending();
       this.enqueue(id, () => this.deleteTask(change, 0));
     }
     this.notify();
@@ -290,9 +299,18 @@ export class SheetStore extends SheetStoreBase {
   // A write got no answer: every write still pending joins the queue, those behind it on its sheet too. They are not
   // sent until it lands, so a reload meanwhile would lose them (offline-changes.md "What waits").
   private keepPending(): void {
-    for (const [sheetId, entry] of this.entries)
-      for (const { wid, seq, write, flags } of entry.pending)
-        this.waiting.keep({ id: wid, seq, store: 'sheets', op: 'write', sheetId, write, flags });
+    for (const change of this.pendingWrites()) this.waiting.keep(change);
+  }
+
+  private pendingWrites(): SheetChange[] {
+    return [...this.entries].flatMap(([sheetId, { pending }]) =>
+      pending.map((p) => waitingWrite(sheetId, p)),
+    );
+  }
+
+  // The page goes, or is hidden, with changes on their way (offline-changes.md "As the page goes").
+  private parkSending(): void {
+    this.waiting.park(this.pendingWrites());
   }
 
   // The changes a reload kept, sent again in their order (offline-changes.md "Kept across a reload"): a new sheet is
@@ -316,11 +334,17 @@ export class SheetStore extends SheetStoreBase {
         });
         this.enqueue(create.id, () => this.createTask(create, {}, 0, c, 1));
       } else if (c.op === 'write') {
-        const pending: Pending = { wid: c.id, write: c.write, seq: c.seq, flags: c.flags };
+        const pending: Pending = {
+          wid: c.id,
+          write: c.write,
+          seq: c.seq,
+          flags: c.flags,
+          ...(c.sendId ? { sendId: c.sendId } : {}),
+        };
         const entry = this.entries.get(c.sheetId);
         if (entry) entry.pending.push(pending);
         else this.restored.set(c.sheetId, [...(this.restored.get(c.sheetId) ?? []), pending]);
-        this.enqueue(c.sheetId, () => this.send(c.sheetId, c.id, c.write, c.flags, c.seq));
+        this.enqueue(c.sheetId, () => this.send(c.sheetId, pending));
       } else {
         this.enqueue(c.sheetId, () => this.deleteTask(c, 0));
       }
@@ -360,20 +384,14 @@ export class SheetStore extends SheetStoreBase {
     await Promise.all([...this.queues.values()]);
   }
 
-  private async send(
-    sheetId: string,
-    wid: string,
-    write: SheetWrite,
-    flags: SheetWriteFlags,
-    seq: number,
-    attempt = 0,
-  ): Promise<void> {
+  private async send(sheetId: string, pending: Pending, attempt = 0): Promise<void> {
+    const { wid, write, flags, sendId } = pending;
     let answer: SheetWriteResponse;
     try {
       answer = await this.api.writeSheet(
         this.deps.scope,
         sheetId,
-        { write, wid, ...flags },
+        { write, wid, ...flags, ...(sendId ? { sendId } : {}) },
         this.by(),
       );
     } catch (e) {
@@ -383,14 +401,14 @@ export class SheetStore extends SheetStoreBase {
       // meanwhile, so a reload keeps it (offline-changes.md).
       if (isTransientWriteError(e)) {
         debugLog('[sheets] sheets.write.retrying', { attempt, status: errorStatus(e) });
-        this.waiting.keep({ id: wid, seq, store: 'sheets', op: 'write', sheetId, write, flags });
+        this.waiting.keep(waitingWrite(sheetId, pending));
         this.keepPending();
         await this.waiting.pause(attempt);
         if (!this.isPending(sheetId, wid)) {
           this.waiting.forget(wid);
           return;
         }
-        return this.send(sheetId, wid, write, flags, seq, attempt + 1);
+        return this.send(sheetId, pending, attempt + 1);
       }
       this.waiting.forget(wid);
       this.refused(e, sheetId);
@@ -399,6 +417,12 @@ export class SheetStore extends SheetStoreBase {
       return;
     }
     this.waiting.forget(wid);
+    // Taken already, by a send whose answer never came: the sheet is read with it in.
+    if (answer.again) {
+      this.dropPending(sheetId, wid);
+      await this.refetchSheet(sheetId);
+      return;
+    }
     this.landed(sheetId, wid, answer.rev, answer.applied);
   }
 }

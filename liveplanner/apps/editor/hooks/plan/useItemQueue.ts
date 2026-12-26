@@ -15,7 +15,7 @@ import {
 import { getOnline } from '@liveworkspace/workbench/lib/online-status';
 import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
-import type { ItemWriteAnswer } from '@/lib/api/items';
+import type { ItemSendOptions, ItemWriteAnswer } from '@/lib/api/items';
 import { replayItemQueue } from '@/lib/offline-queue/item-replay';
 import {
   subscribeHeldReview,
@@ -82,7 +82,7 @@ export function withWritesLaid(
 
 export function useItemQueue(opts: {
   queueOf: () => PlanQueue | null;
-  send: (write: ItemWrite, opts?: { confirmRemoval?: boolean }) => Promise<ItemWriteAnswer>;
+  send: (write: ItemWrite, opts?: ItemSendOptions) => Promise<ItemWriteAnswer>;
   landed: (answer: ItemWriteAnswer) => void;
   refused: (write: ItemWrite, e: unknown) => void;
   load: () => Promise<void>;

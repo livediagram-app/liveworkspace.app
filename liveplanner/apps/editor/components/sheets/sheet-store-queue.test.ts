@@ -19,6 +19,12 @@ import { signalReconnect } from '@/lib/offline-queue/reconnect';
 import type { SheetQueueRights } from '@/lib/offline-queue/queue-roles';
 import { SheetStore, forgetSheetStores, sheetStoreFor, sheetStoreOf } from './sheet-store-client';
 
+// What the stores keep as the page goes, called here as page-leave would.
+const leave = vi.hoisted(() => ({ keeps: [] as (() => void)[] }));
+vi.mock('@liveworkspace/workbench/lib/page-leave', () => ({
+  isPageLeaving: () => false,
+  onLeaveKeep: (keep: () => void) => leave.keeps.push(keep),
+}));
 const offlineProject = vi.hoisted(() => ({ is: false }));
 vi.mock('@/lib/offline/offline-store', async (original) => ({
   ...(await original<typeof import('@/lib/offline/offline-store')>()),
@@ -128,6 +134,54 @@ afterEach(async () => {
   signalReconnect();
   await tick();
   forgetSheetStores();
+});
+
+describe('changes on their way as the page goes', () => {
+  // docs/specs/007-editor/offline-changes.md "As the page goes".
+  it('are kept until answered, and one the api took already is read, not added again', async () => {
+    const store0 = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store0.get(k) ?? null,
+      setItem: (k: string, v: string) => void store0.set(k, v),
+      removeItem: (k: string) => void store0.delete(k),
+    } as unknown as Storage;
+    leave.keeps.length = 0;
+    const store = make(srv, new PlanQueue('k', storage));
+    await store.loadTab('t1');
+    // The api stores it, but the page goes before the answer comes.
+    let answer = () => {};
+    const stored = srv.api.writeSheet.getMockImplementation()!;
+    srv.api.writeSheet.mockImplementationOnce(async (...args) => {
+      const res = await stored(...args);
+      await new Promise<void>((resolve) => (answer = resolve));
+      return res;
+    });
+    store.write('sheet0001', set(0, 0, 5));
+    await tick();
+    expect(store0.size).toBe(0);
+    leave.keeps.forEach((keep) => keep());
+    const [kept] = JSON.parse(store0.get('k')!).changes;
+    const sent = srv.api.writeSheet.mock.calls[0]![2] as { sendId?: string };
+    expect(kept.sendId).toBe(sent.sendId);
+
+    // Opened again: sent under the same name, answered as taken.
+    srv.api.writeSheet.mockImplementationOnce(async () => ({
+      applied: { kind: 'cells', cells: [] } as SheetWrite,
+      rev: srv.sheet.rev,
+      cells: [],
+      again: true,
+    }));
+    const next = make(srv, new PlanQueue('k', storage));
+    await next.loadTab('t1');
+    await next.settle();
+    expect((srv.api.writeSheet.mock.calls[1]![2] as { sendId?: string }).sendId).toBe(sent.sendId);
+    expect(next.sheet('sheet0001')!.cells.size).toBe(1);
+    expect(store0.size).toBe(0);
+    // And in the first page, the answer lets it go too.
+    answer();
+    await store.settle();
+    expect(store0.size).toBe(0);
+  });
 });
 
 describe('the sheet store, offline', () => {

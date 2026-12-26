@@ -39,7 +39,7 @@ type PlannedWrite = {
   sheetId: string;
   write: SheetWrite;
   parts: SheetWrite[];
-  ids: { wid: string; seq: number }[];
+  ids: { wid: string; seq: number; sendId: string }[];
 };
 
 // Whether a change sent as several writes would fill the sheet past its cells or bytes. The api checks each write on
@@ -99,7 +99,7 @@ export function plannedWrites(
       sheetId,
       write,
       parts,
-      ids: parts.map(() => ({ wid: newWid(), seq: nextSeq() })),
+      ids: parts.map(() => ({ wid: newWid(), seq: nextSeq(), sendId: crypto.randomUUID() })),
     });
   }
   return plan;

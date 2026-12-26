@@ -27,6 +27,9 @@ export type QueuedChange =
       seq: number;
       store: 'items';
       write: ItemWrite;
+      // The write's name to the api, so one sent before and sent again counts once (docs/specs/015-api/api.md
+      // "Storage"). Absent on a change kept before writes had one.
+      sendId?: string;
       // Held by the server as a mass removal (offline-changes.md "Held for review"): kept, skipped by the replay.
       held?: true;
       // Why it was held (the server's reason and board, the cards' titles), for the Needs Review banner.
@@ -42,6 +45,8 @@ export type QueuedChange =
       sheetId: string;
       write: SheetWrite;
       flags: SheetWriteFlags;
+      // As a card change's.
+      sendId?: string;
     }
   | {
       id: string;
@@ -119,6 +124,12 @@ export class PlanQueue {
   // never writes back a change it sent while keeping the ones the other tab still waits to send.
   private written: string | null = null;
   private readonly dropped = new Set<string>();
+  // Changes on their way as the page went or was hidden (offline-changes.md "As the page goes"): stored beside what
+  // waits, so the next open sends what never landed, and neither counted nor sent from here.
+  private readonly parked = new Map<string, QueuedChange>();
+  // Every change sent and not yet answered, by its id: in neither the list nor storage, but still this browser's
+  // alone (offline-mode.md "Take offline").
+  private readonly unanswered = new Set<string>();
 
   constructor(key: string, storage: Storage | null, onChange: () => void = () => {}) {
     this.key = key;
@@ -243,6 +254,8 @@ export class PlanQueue {
     while (at > 0 && this.list[at - 1]!.seq > change.seq) at--;
     this.list.splice(at, 0, change);
     this.account(change, 1, size);
+    // On its way as the page was hidden, and now waiting: held once.
+    this.parked.delete(change.id);
     if (!this.persist()) {
       this.list.splice(at, 1);
       this.account(change, -1);
@@ -253,8 +266,40 @@ export class PlanQueue {
     return 'ok';
   }
 
+  /** Stores changes on their way to the server as the page goes, until they are answered (`answered`), join the queue
+   *  (`add`) or are sent by the next open. False when the browser cannot store them. */
+  park(changes: readonly QueuedChange[]): boolean {
+    const fresh = changes.filter((c) => !this.sizes.has(c.id) && !this.parked.has(c.id));
+    if (fresh.length === 0) return true;
+    for (const c of fresh) this.parked.set(c.id, c);
+    debugLog('[offline-queue] queue.parked', { count: fresh.length });
+    if (this.persist()) return true;
+    console.warn('[offline-queue] queue.storage-full', { parked: fresh.length });
+    for (const c of fresh) this.parked.delete(c.id);
+    return false;
+  }
+
+  /** A change goes to the server now; `answered` or `add` ends it. */
+  sent(id: string): void {
+    this.unanswered.add(id);
+  }
+
+  /** Whether any change sent from here has no answer yet. */
+  sending(): boolean {
+    return this.unanswered.size > 0;
+  }
+
+  /** A change was answered: it is on its way no more, nor stored for it. O(1) for one never parked. */
+  answered(id: string): void {
+    this.unanswered.delete(id);
+    if (!this.parked.delete(id)) return;
+    this.dropped.add(id);
+    this.persist();
+  }
+
   /** Drops the changes with these ids (sent, or refused); ids not held are ignored. */
   remove(ids: readonly string[]): void {
+    for (const id of ids) this.answered(id);
     const gone = new Set(ids.filter((id) => this.sizes.has(id)));
     if (gone.size === 0) return;
     this.list = this.list.filter((c) => {
@@ -272,7 +317,7 @@ export class PlanQueue {
   private persist(): boolean {
     if (!this.storage) return true;
     try {
-      const all = this.list.concat(this.othersStored());
+      const all = this.list.concat([...this.parked.values()], this.othersStored());
       if (all.length === 0) {
         this.storage.removeItem(this.key);
         this.written = null;
@@ -301,7 +346,9 @@ export class PlanQueue {
     const storedIds = new Set(stored.map((c) => c.id));
     // An id dropped here that the key no longer holds needs no remembering.
     for (const id of this.dropped) if (!storedIds.has(id)) this.dropped.delete(id);
-    return stored.filter((c) => !mine.has(c.id) && !this.dropped.has(c.id));
+    return stored.filter(
+      (c) => !mine.has(c.id) && !this.parked.has(c.id) && !this.dropped.has(c.id),
+    );
   }
 }
 
@@ -337,10 +384,16 @@ export function planQueue(projectId: string, ownerId: string): PlanQueue {
   return q;
 }
 
-/** Whether changes to a plan by this person still wait in this browser, in this tab's queue or another's. */
+/** Whether changes to a plan by this person still wait in this browser, in this tab's queue or another's, or are on
+ *  their way from this tab. */
 export function planChangesWait(projectId: string, ownerId: string): boolean {
   const key = planQueueKey(projectId, ownerId);
-  return (queues.get(key)?.count() ?? 0) > 0 || readStoredChanges(storageOrNull(), key).length > 0;
+  const queue = queues.get(key);
+  return (
+    !!queue?.sending() ||
+    (queue?.count() ?? 0) > 0 ||
+    readStoredChanges(storageOrNull(), key).length > 0
+  );
 }
 
 /** How many cards the changes held for review in this page's queues would remove (the Needs Review banner's count). */

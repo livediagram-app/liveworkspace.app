@@ -3,6 +3,7 @@
 // engine) and a cloud project to the api. A session on a tab-scoped link names its tab on every call. Types only
 // from the engine, so this module costs the main bundle nothing.
 
+import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 import type {
   SheetCreateRequest,
   SheetResponse,
@@ -100,6 +101,7 @@ export async function createSheet(
     headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
     body,
     signal: saveTimeoutSignal(body),
+    ...outliving(body),
   });
   return (
     await expectOk<SheetResponse>(
@@ -126,6 +128,7 @@ export async function writeSheet(
     // Left hanging on a stalled connection it would hold every later write of its sheet, with nothing said: given
     // up, it waits in the queue and the banner counts it (offline-changes.md "What waits").
     signal: saveTimeoutSignal(body),
+    ...outliving(body),
   });
   return expectOk<SheetWriteResponse>(res, 'sheet write');
 }

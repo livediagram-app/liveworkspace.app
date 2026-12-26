@@ -22,6 +22,7 @@ import { heldWhyOf, type HeldWhy } from '../offline-queue/removal-held';
 import { offlineFetchItems, offlineWriteItem } from '../offline/offline-items';
 import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk, saveTimeoutSignal } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 
 // A time write sent this long after it was made says so (`ago`); sooner, the moment it lands is the moment it was made.
 // Safe range 1..30 seconds: entries and timers count whole minutes.
@@ -39,6 +40,11 @@ export type ItemsScope = {
 // answer does not say; the room's op carries it).
 export type ItemWriteAnswer = { upserts: Item[]; removed: string[]; rev: number };
 
+// `confirmRemoval`: a held removal the person confirmed. `sendId`: the write's name, the same each time it is sent, so
+// the api takes it once (docs/specs/015-api/api.md "Storage"); a write without one is never sent again where that
+// would count twice (a tally).
+export type ItemSendOptions = { confirmRemoval?: boolean; sendId?: string };
+
 // A write that failed after part of it landed (a many-item change, docs/specs/026-plan/blueprints/item-store.md
 // "Interfaces and contracts: REST"): what landed, so the editor keeps it and can undo it. `code` is the refusal's.
 export class ItemWritePartlyLanded extends Error {
@@ -47,7 +53,8 @@ export class ItemWritePartlyLanded extends Error {
   readonly field?: string;
   readonly limit?: FieldLimit;
   // Why the rest did not land, where all of it may be sent again (a later part that got no answer waits for the
-  // connection, docs/specs/007-editor/offline-changes.md "What waits"); absent for a tally, which would count twice.
+  // connection, docs/specs/007-editor/offline-changes.md "What waits"); absent for a tally with no name (`sendId`),
+  // which would count twice.
   readonly resendable?: unknown;
   constructor(landed: ItemWriteAnswer, failure: unknown, resendable = false) {
     super(failure instanceof Error ? failure.message : String(failure));
@@ -148,6 +155,7 @@ async function post<T>(
       // A write left hanging on a stalled connection says nothing and holds its card's later writes: given up, it
       // waits in the queue as any other with no answer does (offline-changes.md "What waits").
       ...(bounded ? { signal: saveTimeoutSignal(text) } : {}),
+      ...outliving(text),
     });
     if (
       res.status === 409 &&
@@ -188,10 +196,14 @@ async function postInChunks(
   confirm = false,
   // What only the first request carries (a merge, which names the cards its first part holds).
   firstExtra: Record<string, unknown> = {},
+  sendId?: string,
 ): Promise<ItemWriteAnswer> {
   const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
+  // A tally adds what it is sent, so one with no name is never sent again.
+  const resendable = path !== '/tally' || sendId !== undefined;
+  const named = sendId ? entries.map((e) => ({ sendId, ...e })) : entries;
   let first = true;
-  for (const items of createBatches(entries)) {
+  for (const items of createBatches(named)) {
     const own = first ? firstExtra : {};
     first = false;
     const text = JSON.stringify(undoBody({ items, ...extra, ...own }, undo));
@@ -201,7 +213,8 @@ async function postInChunks(
         method: 'POST',
         headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
         body: text,
-        ...(path === '/tally' ? {} : { signal: saveTimeoutSignal(text) }),
+        ...(resendable ? { signal: saveTimeoutSignal(text) } : {}),
+        ...outliving(text),
       });
       partial = res.ok ? null : await landedOf(res);
       const r = await expectItemsOk<ItemsResponse>(res, action);
@@ -213,7 +226,7 @@ async function postInChunks(
         answer.rev = partial.rev;
       }
       if (answer.upserts.length === 0) throw err;
-      throw new ItemWritePartlyLanded(answer, err, path !== '/tally');
+      throw new ItemWritePartlyLanded(answer, err, resendable);
     }
   }
   return answer;
@@ -257,11 +270,13 @@ export async function writeItem(
   scope: ItemsScope,
   write: ItemWrite,
   by: ItemPerson,
-  opts: { confirmRemoval?: boolean } = {},
+  opts: ItemSendOptions = {},
 ): Promise<ItemWriteAnswer> {
   if (await isOfflineId(scope.projectId)) return offlineWriteItem(scope.projectId, write, by);
   const id = 'id' in write ? `/${encodeURIComponent(write.id)}` : '';
   const confirm = opts.confirmRemoval === true;
+  const { sendId } = opts;
+  const name = sendId ? { sendId } : {};
   switch (write.kind) {
     case 'create': {
       if (write.whole) return importWhole(scope, write.creates);
@@ -285,7 +300,15 @@ export async function writeItem(
       return answer;
     }
     case 'patch':
-      return one(await post(scope, id, undoBody(write.patch, write.undo), 'item change', confirm));
+      return one(
+        await post(
+          scope,
+          id,
+          { ...undoBody(write.patch, write.undo), ...name },
+          'item change',
+          confirm,
+        ),
+      );
     case 'tally':
       // A session vote's tally, as its host ends it, in the Votes field it counts in (session-tools.md "Count In").
       return postInChunks(
@@ -295,23 +318,37 @@ export async function writeItem(
         'items tally',
         undefined,
         write.field ? { field: write.field } : {},
+        false,
+        {},
+        sendId,
       );
     case 'patches':
       // A type's or a removed column's cards to the Trash.
       return postInChunks(
         scope,
         '/patches',
-        write.patches.map(({ id: itemId, patch }) => ({ id: itemId, ...patch })),
+        write.patches.map(({ id: itemId, patch, sendId: own }) => ({
+          id: itemId,
+          ...patch,
+          ...(own ? { sendId: own } : {}),
+        })),
         'items change',
         write.undo,
         {},
         confirm,
         // A merge (docs/specs/026-plan/items.md "Merging cards"): the api moves the threads and records it.
         write.merge ? { merge: write.merge } : {},
+        sendId,
       );
     case 'move':
       return one(
-        await post(scope, `${id}/move`, undoBody(write.move, write.undo), 'item move', confirm),
+        await post(
+          scope,
+          `${id}/move`,
+          { ...undoBody(write.move, write.undo), ...name },
+          'item move',
+          confirm,
+        ),
       );
     case 'moves':
       // A group of cards moved together, in order (docs/specs/026-plan/items.md "Move many"): a chunk's first move names
@@ -324,6 +361,8 @@ export async function writeItem(
         write.undo,
         {},
         confirm,
+        {},
+        sendId,
       );
     // A time write to a Time Spent field (docs/specs/026-plan/item-types.md "Time Spent"); a no-op answers rev -1.
     // One that waited to be sent (offline) says how long ago it was made, so a timer stopped offline stops then.
@@ -334,7 +373,7 @@ export async function writeItem(
         await post(
           scope,
           `${id}/time`,
-          { field: write.field, ...write.op, ...waited },
+          { field: write.field, ...write.op, ...waited, ...name },
           'item time',
         ),
       );
