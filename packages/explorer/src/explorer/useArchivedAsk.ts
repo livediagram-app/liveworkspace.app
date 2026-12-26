@@ -2,7 +2,8 @@
 
 // What the Archived view's address asks of one archived document (one-explorer.md "Archived"): `?move=<id>`, from an
 // editor's archived card, opens Change Folder on it; `?open=<id>`, from a Search panel's result, opens its archived
-// dialog. Once, after the list is in, and taken out of the address so a reload or Back never asks again. An id that
+// dialog. An item archived in this browser alone is asked of the app's own Offline view instead (`/explorer/offline`,
+// ThisBrowserPane), since Archived is on liveworkspace.app, which can't read it. Once, after the list is in, and taken out of the address so a reload or Back never asks again. An id that
 // is no archived document of the person's (moved out since, another person's) asks nothing.
 
 import { useEffect, useRef } from 'react';
@@ -40,6 +41,8 @@ export function useArchivedAsk(
   items: readonly Item[],
   local: readonly ThisBrowserItem[],
   loading: boolean,
+  // False on Offline's view, which knows only what this browser holds: an id not there is left asked.
+  indexed = true,
 ): void {
   const { client, openDialog } = useExplorer();
   const asked = useRef(false);
@@ -47,9 +50,10 @@ export function useArchivedAsk(
     if (!active || loading || asked.current) return;
     const ask = readAsk();
     if (!ask) return;
+    const kept = local.find((i) => i.id === ask.id);
+    if (!kept && !indexed) return;
     asked.current = true;
     dropAsk();
-    const kept = local.find((i) => i.id === ask.id);
     if (kept) {
       openDialog(
         ask.what === 'move'
@@ -69,5 +73,5 @@ export function useArchivedAsk(
       },
       () => {},
     );
-  }, [active, loading, items, local, client, openDialog]);
+  }, [active, loading, items, local, indexed, client, openDialog]);
 }

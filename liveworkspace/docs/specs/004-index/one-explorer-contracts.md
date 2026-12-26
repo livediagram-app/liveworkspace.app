@@ -1006,7 +1006,8 @@ An archived item is never granted: `POST /items/:id/grant` answers its owner `40
 as for any item they don't reach), and the held grants remember it as the refusal (`refusal(id) === 'archived'`).
 Every editor reads that refusal where it would show its not-found card and shows the archived card instead: the
 item is archived and can't be opened or edited, with **Change Folder** (to
-`/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it) and **Open Explorer**. An app's
+`/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it; `/explorer/offline?move=<id>` on the app's own address for one archived in
+this browser alone) and **Open Explorer**. An app's
 API, MCP and CLI that ask a grant for a person or token (`requestGrant`) answer `409 archived` with a sentence
 saying it is archived and how to move it out.
 

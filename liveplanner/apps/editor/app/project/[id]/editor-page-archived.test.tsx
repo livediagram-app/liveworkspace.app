@@ -89,7 +89,7 @@ describe('the editor at an archived plan', () => {
     expect(document.title).toContain('Plan Archived');
     expect(screen.queryByText('the editor')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Change Folder' }));
-    expect(assign).toHaveBeenCalledWith('https://liveplanner.app/explorer/archived?move=p1');
+    expect(assign).toHaveBeenCalledWith('https://liveplanner.app/explorer/offline?move=p1');
   });
 
   it('shows it for one the index refused as archived', () => {

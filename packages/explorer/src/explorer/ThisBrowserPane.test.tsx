@@ -66,6 +66,14 @@ describe('Offline’s view', () => {
     expect(screen.queryByRole('group', { name: 'Filters' })).toBeNull();
   });
 
+  it('opens Change Folder on the archived item its address names, once, and drops the ask', async () => {
+    writeThisBrowserStore(APP, { items: [local(1, { archivedAt: 5_000 })], folders: [] });
+    window.history.replaceState(null, '', '/explorer/offline?move=item-1');
+    page({ kind: 'offline' });
+    expect(await screen.findByRole('dialog', { name: 'Move to folder' })).toBeTruthy();
+    expect(window.location.search).toBe('');
+  });
+
   it('goes back to its root from the back bar’s first step', async () => {
     writeThisBrowserStore(APP, {
       items: [local(1, { folderId: 'a' })],
