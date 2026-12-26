@@ -89,7 +89,7 @@ describe('classifyRoomOp', () => {
     expect(watchLines(event!, names)).toEqual(['comment on card thread th-1 by someone: ""']);
     expect(sent(thread)).toEqual([]);
     expect(sent({ comments: [{ id: 'c3' }] }, { id: 'th-2' }, 'nope')).toEqual([]);
-    expect(sent({ id: 'th-3', comments: [{ id: 'c4' }, {}] })).toEqual([]);
+    expect(sent({ id: 'th-3', comments: ['nope', { id: 'c4' }, {}] })).toEqual([]);
     expect(newCardComments({ kind: 'items' }, seen)).toEqual([]);
     expect(newCardComments('nope', seen)).toEqual([]);
     expect(newCardComments({ kind: 'threads' }, seen)).toEqual([]);
