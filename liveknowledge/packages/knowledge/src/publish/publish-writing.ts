@@ -4,6 +4,7 @@
 // site, and what never goes public is dropped here: a margin note's mark, its id, any block id. A zone is the figure
 // the caller draws for it (the api, which holds the renderer and decides which pictures may be fetched).
 import {
+  cutText,
   articleRunsText,
   isArticleHex,
   isSafeArticleHref,
@@ -268,5 +269,5 @@ export function describe(text: string): string {
   }
   if (flat.length <= PUBLISHED_DESCRIPTION_MAX) return flat;
   const cut = flat.lastIndexOf(' ', PUBLISHED_DESCRIPTION_MAX - 1);
-  return `${flat.slice(0, cut > 0 ? cut : PUBLISHED_DESCRIPTION_MAX - 1)}…`;
+  return `${cutText(flat, cut > 0 ? cut : PUBLISHED_DESCRIPTION_MAX - 1)}…`;
 }

@@ -9,6 +9,7 @@ import { lucideCircleCheck, lucideMessageSquare } from '@liveworkspace/icons/luc
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 import { ACTION_STATUS_LABELS } from '@liveknowledge/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { initialsOf } from '@/lib/identity';
 import { relativeSince } from '@/lib/relative-time';
 import type { PageNote } from '@/lib/page-notes/page-notes';
@@ -33,7 +34,7 @@ export function PageNoteCard({
   const due = action ? actionDueWords(action.due, now) : null;
   const kindWord = note.kind === 'action' ? 'Action' : 'Comment';
   const name = note.quote
-    ? `${kindWord} on “${note.quote.length > 80 ? `${note.quote.slice(0, 80)}…` : note.quote}”`
+    ? `${kindWord} on “${note.quote.length > 80 ? `${cutText(note.quote, 80)}…` : note.quote}”`
     : `${kindWord}, its words were deleted`;
   return (
     <button

@@ -14,6 +14,7 @@ import {
   type QuestionStyle,
 } from '@liveknowledge/api-schema';
 import { Button, Switch } from '@liveknowledge/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { AddIcon, CloseIcon, RemoveIcon, STYLE_ICONS, TickIcon } from './course-icons';
 
 export type QuestionDraft = {
@@ -168,7 +169,7 @@ export function QuestionEditor({
   const [quoted, setQuoted] = useState(quote?.at);
   if (quote && quote.at !== quoted) {
     setQuoted(quote.at);
-    setD((x) => ({ ...x, passage: quote.text.slice(0, 500) }));
+    setD((x) => ({ ...x, passage: cutText(quote.text, 500) }));
   }
   const promptId = useId();
   const body = d.body;

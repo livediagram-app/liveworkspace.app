@@ -8,6 +8,7 @@ import {
   isHexColour,
   type StandardColourName,
 } from '@liveworkspace/element-model/standard-colours';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** A label's colour: a standard colour's name (`StandardColourName`, drawn in its version for the appearance) or a
  *  custom `#rrggbb`; `isLabelColour` says which strings are either. */
@@ -310,7 +311,7 @@ export function applyPageLabelEdit(
     if (!label) {
       const name = labelName(raw);
       if (!name)
-        return { refusal: 'invalid_label_name', name: raw.trim().slice(0, LABEL_NAME_MAX) };
+        return { refusal: 'invalid_label_name', name: cutText(raw.trim(), LABEL_NAME_MAX) };
       const result = applyLabelChange(list, {
         kind: 'add',
         id: newId(),
