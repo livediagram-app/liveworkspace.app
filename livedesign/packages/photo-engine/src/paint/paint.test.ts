@@ -12,7 +12,7 @@ import {
   renderGradient,
   sampleGradient,
 } from './gradient';
-import { contentAwareFill } from './patchmatch';
+import { contentAwareFill, hasFillSource } from './patchmatch';
 import { poissonBlend } from './poisson';
 import { removeRedEye } from './red-eye';
 import { ellipseMasks, lineMask, rectangleMasks } from './shapes';
@@ -578,5 +578,52 @@ describe('retouching', () => {
     expect(pixelAt(out, 0, 0)).toEqual(pixelAt(r, 0, 0));
     const tiny = contentAwareFill(solidRaster(4, 4, [1, 2, 3, 255]), new Uint8Array(16).fill(1));
     expect(tiny.width).toBe(4);
+  });
+
+  // docs/specs/031-photo/photo-tools.md "Retouching": see-through pixels are stored black, and lend no colour.
+  it('fills and heals beside see-through without its black', () => {
+    // A pale picture on the right half, the left see-through; the area to fix sits against the edge between them.
+    const halved = (size: number, px: [number, number, number, number]) => {
+      const r = createRaster(size, size);
+      for (let y = 0; y < size; y++) for (let x = size / 2; x < size; x++) setPixel(r, x, y, px);
+      return r;
+    };
+    for (const size of [40, 120]) {
+      const pale = halved(size, [200, 180, 160, 255]);
+      const area = new Uint8Array(size * size);
+      const mid = size / 2;
+      for (let y = mid - 5; y < mid + 5; y++)
+        for (let x = mid; x < mid + 8; x++) area[y * size + x] = 1;
+      const filled = contentAwareFill(pale, area, { seed: 3 });
+      const healed = poissonBlend(
+        pale,
+        solidRaster(size, size, [100, 100, 100, 255]),
+        area.map((v) => v * 255),
+      );
+      for (let y = mid - 5; y < mid + 5; y++)
+        for (let x = mid; x < mid + 8; x++) {
+          expect(Math.abs(pixelAt(filled, x, y)[0] - 200)).toBeLessThan(3);
+          expect(Math.abs(pixelAt(healed, x, y)[0] - 200)).toBeLessThan(6);
+        }
+      // Texture copied from beside a see-through part of its own source: its black is no difference to make up.
+      const flat = solidRaster(size, size, [200, 180, 160, 255]);
+      const from = poissonBlend(
+        flat,
+        halved(size, [100, 100, 100, 255]),
+        area.map((v) => v * 255),
+      );
+      expect(Math.abs(pixelAt(from, mid, mid)[0] - 200)).toBeLessThan(6);
+    }
+  });
+
+  it('fills nothing when all around the hole is see-through, and from a strip too thin for a patch', () => {
+    const r = createRaster(40, 40);
+    const hole = new Uint8Array(1600);
+    for (let y = 15; y < 25; y++) for (let x = 15; x < 25; x++) hole[y * 40 + x] = 1;
+    expect(hasFillSource(r, hole)).toBe(false);
+    expect([...contentAwareFill(r, hole).data].every((v) => v === 0)).toBe(true);
+    for (let y = 15; y < 25; y++) setPixel(r, 14, y, [90, 120, 150, 255]);
+    expect(hasFillSource(r, hole)).toBe(true);
+    expect(pixelAt(contentAwareFill(r, hole), 20, 20)).toEqual([90, 120, 150, 255]);
   });
 });

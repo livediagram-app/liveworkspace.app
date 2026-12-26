@@ -3,11 +3,20 @@
 // 2009) and patch voting (Wexler et al., "Space-Time Completion of Video", 2007), coarse to fine, so
 // the fill continues the texture and structure around it.
 import { createRaster, type Raster } from '../raster/raster';
+import { SEE_THROUGH } from './see-through';
 
 // The patch's half-width (a 7 x 7 patch).
 const R = 3;
 
-type Level = { w: number; h: number; img: Float32Array; hole: Uint8Array };
+// `clear` marks the see-through pixels outside the hole, which hold no colour: nothing is copied from them, and they
+// count in no comparison. Null when there are none.
+type Level = {
+  w: number;
+  h: number;
+  img: Float32Array;
+  hole: Uint8Array;
+  clear: Uint8Array | null;
+};
 
 function seeded(seed: number): () => number {
   let s = seed >>> 0 || 1;
@@ -21,12 +30,16 @@ function seeded(seed: number): () => number {
 
 function toLevel(r: Raster, hole: Uint8Array): Level {
   const img = new Float32Array(r.width * r.height * 3);
+  let clear: Uint8Array | null = null;
   for (let i = 0; i < r.width * r.height; i++) {
+    if (!hole[i] && r.data[i * 4 + 3]! < SEE_THROUGH)
+      (clear ??= new Uint8Array(r.width * r.height))[i] = 1;
     img[i * 3] = r.data[i * 4]!;
     img[i * 3 + 1] = r.data[i * 4 + 1]!;
     img[i * 3 + 2] = r.data[i * 4 + 2]!;
   }
-  return { w: r.width, h: r.height, img, hole: Uint8Array.from(hole, (v) => (v > 0 ? 1 : 0)) };
+  const holed = Uint8Array.from(hole, (v) => (v > 0 ? 1 : 0));
+  return { w: r.width, h: r.height, img, hole: holed, clear };
 }
 
 function shrink(l: Level): Level {
@@ -34,6 +47,7 @@ function shrink(l: Level): Level {
   const h = Math.max(1, Math.ceil(l.h / 2));
   const img = new Float32Array(w * h * 3);
   const hole = new Uint8Array(w * h);
+  const clear = l.clear && new Uint8Array(w * h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       let n = 0;
@@ -46,7 +60,7 @@ function shrink(l: Level): Level {
           if (xx >= l.w || yy >= l.h) continue;
           const k = yy * l.w + xx;
           if (l.hole[k]) anyHole = 1;
-          else {
+          else if (!l.clear?.[k]) {
             acc[0]! += l.img[k * 3]!;
             acc[1]! += l.img[k * 3 + 1]!;
             acc[2]! += l.img[k * 3 + 2]!;
@@ -59,23 +73,23 @@ function shrink(l: Level): Level {
         img[o * 3] = acc[0]! / n;
         img[o * 3 + 1] = acc[1]! / n;
         img[o * 3 + 2] = acc[2]! / n;
-      }
+      } else if (clear && !anyHole) clear[o] = 1;
     }
-  return { w, h, img, hole };
+  return { w, h, img, hole, clear };
 }
 
-/** Whether a patch centred at (x, y) lies wholly in the picture and wholly outside the hole: a
- *  valid source. */
-function validSource(l: Level, x: number, y: number, holeNear: Uint8Array): boolean {
-  return x >= R && y >= R && x < l.w - R && y < l.h - R && !holeNear[y * l.w + x];
+/** Whether a patch centred at (x, y) lies wholly in the picture and wholly outside the hole and what is see-through
+ *  (`barred`): a valid source. */
+function validSource(l: Level, x: number, y: number, barred: Uint8Array): boolean {
+  return x >= R && y >= R && x < l.w - R && y < l.h - R && !barred[y * l.w + x];
 }
 
-/** Marks every pixel within R of the hole (patches centred there touch it). */
-function dilateHole(l: Level): Uint8Array {
+/** Marks every pixel within R of a marked one (patches centred there touch it). */
+function dilate(l: Level, marked: Uint8Array): Uint8Array {
   const out = new Uint8Array(l.w * l.h);
   for (let y = 0; y < l.h; y++)
     for (let x = 0; x < l.w; x++) {
-      if (!l.hole[y * l.w + x]) continue;
+      if (!marked[y * l.w + x]) continue;
       for (let j = -R; j <= R; j++)
         for (let i = -R; i <= R; i++) {
           const xx = x + i;
@@ -104,6 +118,7 @@ function patchDistance(
     for (let i = -R; i <= R; i++) {
       const xa = ax + i;
       if (xa < 0 || xa >= l.w) continue;
+      if (l.clear?.[ya * l.w + xa]) continue;
       const ka = (ya * l.w + xa) * 3;
       const kb = (yb * l.w + bx + i) * 3;
       const d0 = l.img[ka]! - l.img[kb]!;
@@ -123,14 +138,14 @@ function patchMatch(
   l: Level,
   nnf: Nnf,
   targets: number[],
-  holeNear: Uint8Array,
+  barred: Uint8Array,
   rand: () => number,
   iterations: number,
 ): void {
   const improve = (t: number, cx: number, cy: number) => {
     const tx = t % l.w;
     const ty = (t - tx) / l.w;
-    if (!validSource(l, cx, cy, holeNear)) return;
+    if (!validSource(l, cx, cy, barred)) return;
     const d = patchDistance(l, tx, ty, cx, cy, nnf.d[t]!);
     if (d < nnf.d[t]!) {
       nnf.x[t] = cx;
@@ -202,7 +217,7 @@ function vote(l: Level, nnf: Nnf, holeNear: Uint8Array): void {
 /** A first guess at the coarsest level: each hole pixel the mean of the known pixels around it,
  *  growing inward ring by ring. */
 function diffuseFill(l: Level): void {
-  const known = Uint8Array.from(l.hole, (v) => (v ? 0 : 1));
+  const known = Uint8Array.from(l.hole, (v, i) => (v || l.clear?.[i] ? 0 : 1));
   let left = l.hole.reduce((a, b) => a + b, 0);
   let guard = l.w + l.h;
   while (left > 0 && guard-- > 0) {
@@ -210,7 +225,7 @@ function diffuseFill(l: Level): void {
     for (let y = 0; y < l.h; y++)
       for (let x = 0; x < l.w; x++) {
         const p = y * l.w + x;
-        if (known[p]) continue;
+        if (known[p] || !l.hole[p]) continue;
         const acc = [0, 0, 0];
         let n = 0;
         for (const [i, j] of [
@@ -240,8 +255,16 @@ function diffuseFill(l: Level): void {
   }
 }
 
+/** Whether anything outside the hole has a colour to fill it from. */
+export function hasFillSource(r: Raster, hole: Uint8Array): boolean {
+  for (let i = 0; i < r.width * r.height; i++)
+    if (!hole[i] && r.data[i * 4 + 3]! >= SEE_THROUGH) return true;
+  return false;
+}
+
 /** `r` with the pixels where `hole` is set filled from the rest of it. Alpha is kept as it was
- *  outside the hole and made opaque in it. `seed` makes it repeatable. */
+ *  outside the hole and made opaque in it. See-through pixels lend nothing; `r` as it was when all outside the hole
+ *  is (hasFillSource). `seed` makes it repeatable. */
 export function contentAwareFill(
   r: Raster,
   hole: Uint8Array,
@@ -250,11 +273,14 @@ export function contentAwareFill(
   const levels: Level[] = [toLevel(r, hole)];
   while (levels[levels.length - 1]!.w > 48 && levels[levels.length - 1]!.h > 48)
     levels.push(shrink(levels[levels.length - 1]!));
+  if (!hasFillSource(r, hole)) return { ...r, data: new Uint8ClampedArray(r.data) };
   const rand = seeded(seed);
   let prev: { nnf: Nnf; level: Level } | null = null;
   for (let li = levels.length - 1; li >= 0; li--) {
     const l = levels[li]!;
-    const holeNear = dilateHole(l);
+    const holeNear = dilate(l, l.hole);
+    const barred = l.clear ? dilate(l, l.clear) : holeNear;
+    if (l.clear) for (let p = 0; p < barred.length; p++) if (holeNear[p]) barred[p] = 1;
     const n = l.w * l.h;
     const nnf: Nnf = {
       x: new Int32Array(n).fill(-1),
@@ -266,8 +292,7 @@ export function contentAwareFill(
     // Valid sources to start from.
     const sources: number[] = [];
     for (let y = R; y < l.h - R; y++)
-      for (let x = R; x < l.w - R; x++) if (!holeNear[y * l.w + x]) sources.push(y * l.w + x);
-    if (sources.length === 0) continue;
+      for (let x = R; x < l.w - R; x++) if (!barred[y * l.w + x]) sources.push(y * l.w + x);
     if (!prev) diffuseFill(l);
     else {
       // Upsample the coarser match and the coarser fill as the start.
@@ -288,8 +313,15 @@ export function contentAwareFill(
           }
         }
     }
+    if (sources.length === 0) {
+      // No whole patch to copy (a hole in a thin strip of picture): the colours as they stand, spread or from the
+      // coarser fill.
+      nnf.x.fill(-1);
+      prev = { nnf, level: l };
+      continue;
+    }
     for (const t of targets) {
-      if (nnf.x[t]! < 0 || !validSource(l, nnf.x[t]!, nnf.y[t]!, holeNear)) {
+      if (nnf.x[t]! < 0 || !validSource(l, nnf.x[t]!, nnf.y[t]!, barred)) {
         const s = sources[Math.floor(rand() * sources.length)]!;
         nnf.x[t] = s % l.w;
         nnf.y[t] = Math.floor(s / l.w);
@@ -299,7 +331,7 @@ export function contentAwareFill(
     }
     const rounds = li === 0 ? Math.max(2, iterations - 2) : iterations;
     for (let em = 0; em < rounds; em++) {
-      patchMatch(l, nnf, targets, holeNear, rand, 2);
+      patchMatch(l, nnf, targets, barred, rand, 2);
       vote(l, nnf, holeNear);
       for (const t of targets) {
         const tx = t % l.w;
