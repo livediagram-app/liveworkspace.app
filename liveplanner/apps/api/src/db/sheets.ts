@@ -283,23 +283,6 @@ export async function usedSheetRows(
   return new Set((found.results ?? []).map((r) => r.row_id));
 }
 
-// How many of `keys` exist, and their stored bytes, for an exact cap check near the limit.
-export async function existingCells(
-  env: PlanEnv,
-  projectId: string,
-  sheetId: string,
-  keys: readonly string[],
-): Promise<{ count: number; bytes: number }> {
-  const row = await env.PLAN_DB.prepare(
-    `SELECT COUNT(*) AS n, COALESCE(SUM(COALESCE(length(input), 0) + COALESCE(length(format), 0)), 0) AS b
-       FROM sheet_cells
-      WHERE plan_id = ? AND sheet_id = ? AND ${cellsNamedBy('?')}`,
-  )
-    .bind(projectId, sheetId, JSON.stringify(keys))
-    .first<{ n: number; b: number }>();
-  return { count: row?.n ?? 0, bytes: row?.b ?? 0 };
-}
-
 export async function projectSheetTotals(
   env: PlanEnv,
   projectId: string,

@@ -2,12 +2,15 @@
 // against the sheet as the parts before it leave it, the readers a deletion or sort rewrites on the tab's other sheets,
 // and an undo as it lands on the sheets now.
 import {
+  SHEET_BYTES_MAX,
+  SHEET_CELLS_MAX,
   Workbook,
   applyLayoutChange,
   applySheetWrite,
   cellKey,
   inverseLayoutChanges,
   rangeOptions,
+  sheetBytes,
   shrinkReadersOf,
   splitWrite,
   validateWrite,
@@ -20,7 +23,7 @@ import {
   type WriteCheck,
 } from '@liveplanner/sheets';
 import { nextSeq } from '@/lib/offline-queue/plan-queue';
-import { writeRefusalMessage } from './sheet-store-messages';
+import { sheetRefusalMessage, writeRefusalMessage } from './sheet-store-messages';
 import type { Entry, Inverse, SheetStoreDeps } from './sheet-store-types';
 
 let widCounter = 0;
@@ -38,6 +41,16 @@ type PlannedWrite = {
   parts: SheetWrite[];
   ids: { wid: string; seq: number }[];
 };
+
+// Whether a change sent as several writes would fill the sheet past its cells or bytes. The api checks each write on
+// its own, so a cut into another, full sheet had its cells taken from the one and refused by the other. One write is
+// left to the api, which stores it whole or not at all; one that adds nothing always fits.
+function sheetFull(before: Sheet, after: Sheet): SheetRejection | null {
+  const over =
+    (after.cells.size > SHEET_CELLS_MAX && after.cells.size > before.cells.size) ||
+    (sheetBytes(after) > SHEET_BYTES_MAX && sheetBytes(after) > sheetBytes(before));
+  return over ? 'sheet_full' : null;
+}
 
 // What a change's writes are once checked (writeAll), or the first refusal, already said in a toast.
 export function plannedWrites(
@@ -77,6 +90,11 @@ export function plannedWrites(
         state = applySheetWrite(state, part, { now, by: by() }).sheet;
     }
     states.set(sheetId, state);
+    const full = parts.length > 1 || edits.length > 1 ? sheetFull(entry.view, state) : null;
+    if (full) {
+      deps.toast(sheetRefusalMessage(full));
+      return full;
+    }
     plan.push({
       sheetId,
       write,
