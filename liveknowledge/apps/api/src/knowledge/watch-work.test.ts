@@ -271,7 +271,7 @@ describe('the daily check', () => {
     expect(await runWatchDaily(env(kit, owed), 'kb', NOW)).toBe(NOW + DAY_MS);
     expect(held()).toEqual(before);
     for (const call of digests.fn.mock.calls) {
-      const told = [...(call[1] as ReadonlyMap<string, unknown>).keys()];
+      const told = [...call[1].keys()];
       expect(told).not.toContain('user_v');
       expect(told).not.toContain('user_p');
     }
