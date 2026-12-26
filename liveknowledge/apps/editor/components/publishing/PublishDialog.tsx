@@ -85,15 +85,12 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
       }));
   }, [tabs]);
 
-  // The section the state last previewed: a section chosen again reads nothing.
-  const previewed = useRef<string | null | undefined>(undefined);
   const load = useCallback(
     (root?: string | null) => {
       const controller = new AbortController();
       setBusy('read');
       apiPublishingState(who, documentId, root, controller.signal)
         .then((next) => {
-          previewed.current = next.preview.root;
           setState(next);
           setFailure(null);
           setSettings(
@@ -118,14 +115,21 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
     [who, documentId],
   );
 
-  // The state when opened, and the preview again whenever the section changes.
+  // The state when opened, and the preview again whenever the section chosen is not the one it shows: a section picked,
+  // or an Unpublish, which answers with the whole knowledgebase's.
   const root = settings?.root;
+  const previewedRoot = state?.preview.root;
   useEffect(() => {
     const asked = root === undefined ? undefined : root || null;
-    if (asked !== undefined && previewed.current === asked) return;
+    if (asked !== undefined && previewedRoot === asked) {
+      // Back at the section shown before another's preview came: that read was let go, and so is its wait.
+      setBusy((was) => (was === 'read' ? null : was));
+      setFailure((was) => (was?.action === 'read' ? null : was));
+      return;
+    }
     const controller = load(asked);
     return () => controller.abort();
-  }, [load, root]);
+  }, [load, root, previewedRoot]);
 
   const site = state?.site ?? null;
   const published = state?.published === true;
@@ -143,6 +147,8 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
     settings !== null &&
     problem === null &&
     busy === null &&
+    // Only what What Goes Public shows: a section whose preview could not be read is not published unseen.
+    previewedRoot === (settings.root || null) &&
     (preview?.pages.length ?? 0) > 0;
 
   // At the owner's tier's limit (Pro on): the state's count, or a refused publish's own numbers. Publish stays on, so
@@ -223,7 +229,7 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
           className="min-h-[min(30rem,60dvh)] flex-1 space-y-5 overflow-y-auto px-6 py-5"
           data-publish-dialog=""
         >
-          {failure?.action === 'read' && !state ? (
+          {failure?.action === 'read' ? (
             <Callout
               tone="error"
               size="md"
