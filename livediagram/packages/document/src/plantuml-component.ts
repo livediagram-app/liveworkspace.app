@@ -341,7 +341,7 @@ function readElement(line: string, word: string): Element | null {
     description,
     ...(text ? { text } : {}),
   };
-  if (word === 'state' && stereo && STATE_STEREOTYPES[stereo])
+  if (word === 'state' && stereo && Object.hasOwn(STATE_STEREOTYPES, stereo))
     element.stereotype = STATE_STEREOTYPES[stereo];
   return element;
 }
