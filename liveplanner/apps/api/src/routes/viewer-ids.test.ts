@@ -94,7 +94,7 @@ async function call(method: string, path: string, code: string, as: string | nul
       ...(body === undefined ? {} : { body }),
     }),
   );
-  const answer = (await res.json()) as Record<string, unknown>;
+  const answer = await res.json<Record<string, unknown>>();
   expect([res.status, answer]).toEqual([200, expect.anything()]);
   return answer;
 }

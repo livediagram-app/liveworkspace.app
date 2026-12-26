@@ -30,14 +30,14 @@ export function publicPersonId(id: string): string {
 function publicValue(value: ItemFieldValue): ItemFieldValue {
   if (Array.isArray(value)) {
     if (!value.some(isItemPerson)) return value;
-    return value.map((v) => publicValue(v as ItemFieldValue)) as ItemFieldValue;
+    return value.map((v) => publicValue(v)) as ItemFieldValue;
   }
   if (isItemPerson(value)) {
     const id = publicPersonId(value.id);
     return id === value.id ? value : { ...value, id };
   }
   return typeof value === 'object' && value !== null
-    ? (publicKeys(value as Record<string, unknown>) as ItemFieldValue)
+    ? (publicKeys(value) as ItemFieldValue)
     : value;
 }
 
