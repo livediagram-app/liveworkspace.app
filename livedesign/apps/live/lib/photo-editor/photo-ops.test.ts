@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createMask,
+  createRaster,
   PHOTO_MAX_LAYERS,
   setLayer,
   TiledRaster,
@@ -194,6 +195,57 @@ describe('changing the size', () => {
     expect([h.s.photo.width, h.s.photo.height]).toEqual([8, 4]);
     expect(pixel(h, 3, 3)).toEqual([255, 0, 0, 255]);
     expect(pixel(h, 4, 0)).toEqual([0, 255, 0, 255]);
+  });
+
+  it("scales a layer's shadow, glow and stroke with its picture", async () => {
+    const effects = {
+      shadow: { colour: '#000000', opacity: 1, angle: 90, distance: 10, size: 200, spread: 0.5 },
+      glow: { colour: '#000000', opacity: 1, size: 4, spread: 0 },
+      stroke: { colour: '#000000', size: 1, position: 'inside' as const },
+    };
+    const of = (h: ReturnType<typeof harness>) => (h.s.photo.layers[0] as PixelLayer).effects;
+    const pic = { a: solid(4, 2, [255, 0, 0, 255]) };
+    const h = harness(photoOf(4, 2, [pixelLayer('a', { effects })]), pic);
+    expect(imageSize(h.s, 8, 4, 'nearest')).toBeNull();
+    await h.s.settled();
+    // Within what a layer may hold (250 px), and an angle is no length.
+    expect(of(h)).toEqual({
+      shadow: { ...effects.shadow, distance: 20, size: 250 },
+      glow: { ...effects.glow, size: 8 },
+      stroke: { ...effects.stroke, size: 2 },
+    });
+    const m = harness(photoOf(4, 2, [pixelLayer('a', { effects })]), pic);
+    expect(
+      await coverSize(m.s, 1, 1, async (_r, _p, out) => createRaster(out.width, out.height)),
+    ).toBeNull();
+    await m.s.settled();
+    expect(of(m)).toMatchObject({ shadow: { distance: 5, size: 100 }, stroke: { size: 1 } });
+  });
+
+  it('turns and flips a gradient fill layer with the photo', async () => {
+    const fill = {
+      kind: 'gradient' as const,
+      gradient: { colours: [{ at: 0, colour: '#000000' }], opacities: [{ at: 0, opacity: 1 }] },
+      style: 'linear' as const,
+      angle: 90,
+      scale: 1,
+    };
+    const h = harness(
+      photoOf(4, 2, [pixelLayer('a'), { id: 'g', name: 'G', layerKind: 'fill', fill }]),
+      { a: solid(4, 2, [255, 0, 0, 255]) },
+    );
+    const angle = () => {
+      const l = h.s.photo.layers.find((x) => x.id === 'g');
+      return l?.layerKind === 'fill' && l.fill.kind === 'gradient' ? l.fill.angle : null;
+    };
+    rotateQuarterTurn(h.s, 90);
+    expect(angle()).toBe(0);
+    flipImage(h.s, true);
+    expect(angle()).toBe(180);
+    rotateAny(h.s, 45);
+    expect(angle()).toBe(135);
+    await h.s.settled();
+    expect(angle()).toBe(135);
   });
 
   it('grows the canvas about its anchor, filling the bottom layer’s new area', async () => {

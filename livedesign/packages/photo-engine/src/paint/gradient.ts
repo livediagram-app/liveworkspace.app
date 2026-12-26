@@ -2,7 +2,7 @@
 // colour and opacity stops, its 256-step table, and rendering one across a rect in one of the five
 // styles. Shared by the Gradient tool, fill layers and the Gradient Map adjustment.
 import { hexToBytes } from '../colour/colour';
-import type { Gradient, GradientStyle } from '../model/types';
+import type { Gradient, GradientFill, GradientStyle } from '../model/types';
 import { createRaster, type Raster, type Rect } from '../raster/raster';
 
 function between<T extends { at: number }>(stops: readonly T[], t: number): [T, T, number] {
@@ -149,4 +149,45 @@ export function fillGradientLine(
       to: { x: cx + ux * reach, y: cy + uy * reach },
     };
   return { from: { x: cx, y: cy }, to: { x: cx + ux * reach, y: cy + uy * reach } };
+}
+
+// Half the photo's extent along a gradient's direction: the line's reach at scale 1.
+const halfAlong = (size: { width: number; height: number }, angle: number) => {
+  const rad = (angle * Math.PI) / 180;
+  return (Math.abs(size.width * Math.cos(rad)) + Math.abs(size.height * Math.sin(rad))) / 2;
+};
+
+// An angle within -180 to 180, to a tenth of a degree.
+const levelled = (degrees: number) => {
+  const a = Math.round((((degrees % 360) + 540) % 360) * 10) / 10 - 180;
+  return a === -180 ? 180 : Math.round(a * 10) / 10;
+};
+
+/** A gradient fill on a photo turned `degrees` clockwise (photo-pages.md "Changing the size"). `grown`, the photo's
+ *  size before and after, keeps the same stops over the same parts of the picture however the canvas grew; without
+ *  it the fill spans the photo it is on, as a crop's does. */
+export function turnGradientFill(
+  fill: GradientFill,
+  degrees: number,
+  grown?: { from: { width: number; height: number }; to: { width: number; height: number } },
+): GradientFill {
+  // A fill's angle runs anticlockwise (90 is up).
+  const angle = levelled(fill.angle - degrees);
+  if (!grown) return { ...fill, angle };
+  const { from, to } = grown;
+  const now = halfAlong(to, angle);
+  const scale = now > 0 ? (fill.scale * halfAlong(from, fill.angle)) / now : fill.scale;
+  return { ...fill, angle, scale: Math.min(10, Math.max(0.1, scale)) };
+}
+
+/** A gradient fill on a photo flipped across (`horizontal`) or top to bottom. A sweep (the angle style) also runs
+ *  the other way round, which is its stops reversed. */
+export function flipGradientFill(fill: GradientFill, horizontal: boolean): GradientFill {
+  const { reverse, ...rest } = fill;
+  const swept = fill.style === 'angle' ? !reverse : !!reverse;
+  return {
+    ...rest,
+    angle: levelled(horizontal ? 180 - fill.angle : -fill.angle),
+    ...(swept ? { reverse: true as const } : {}),
+  };
 }
