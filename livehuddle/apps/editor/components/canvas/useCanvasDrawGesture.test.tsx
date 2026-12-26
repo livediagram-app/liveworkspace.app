@@ -22,6 +22,8 @@ type Props = {
   onCommitDraw: CanvasProps['onCommitDraw'];
 };
 
+const pinching = { current: false };
+
 function setup(initial: Partial<Props> = {}, elements: Element[] = []) {
   const wrapper = document.createElement('div');
   wrapper.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 1000 }) as DOMRect;
@@ -32,7 +34,7 @@ function setup(initial: Partial<Props> = {}, elements: Element[] = []) {
         elements,
         wrapperRef: { current: wrapper },
         viewportZoom: p.viewportZoom,
-        isPinchingRef: { current: false },
+        isPinchingRef: pinching,
         onCommitDraw: p.onCommitDraw,
       }),
     {
@@ -195,5 +197,77 @@ describe('useCanvasDrawGesture gesture', () => {
     pointer('pointermove', 300, 250);
     pointer('pointerup');
     expect(canvasGestureNow()).toBe('idle');
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md, on a touch screen: only the finger that began a draw sizes it, and a
+// pinch or a touch the system takes back draws nothing.
+describe('useCanvasDrawGesture with a second finger, a pinch or a cancelled touch', () => {
+  const start = (pointerId = 1) => {
+    const onCommitDraw = vi.fn();
+    const { result, rerender } = setup({ onCommitDraw });
+    const down = (id: number, at: number) =>
+      act(() => {
+        result.current.beginPendingDrawGesture({
+          clientX: at,
+          clientY: at,
+          pointerId: id,
+        } as React.PointerEvent);
+      });
+    down(pointerId, 100);
+    return { result, rerender, onCommitDraw, down };
+  };
+  const finger = (type: string, pointerId: number, at: number) =>
+    act(() => {
+      window.dispatchEvent(new PointerEvent(type, { pointerId, clientX: at, clientY: at }));
+    });
+  afterEach(() => {
+    pinching.current = false;
+  });
+
+  it('follows the finger that began it, and only its lift draws', () => {
+    const { result, onCommitDraw, down } = start();
+    finger('pointermove', 1, 300);
+    down(2, 700);
+    finger('pointermove', 2, 800);
+    finger('pointerup', 2, 800);
+    expect(onCommitDraw).not.toHaveBeenCalled();
+    expect(result.current.drawDrag).toMatchObject({ startX: 100, currentX: 300 });
+    finger('pointerup', 1, 300);
+    expect(onCommitDraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws nothing once a pinch took over', () => {
+    const { result, onCommitDraw } = start();
+    finger('pointermove', 1, 300);
+    pinching.current = true;
+    finger('pointermove', 2, 500);
+    pinching.current = false;
+    finger('pointerup', 1, 300);
+    expect(onCommitDraw).not.toHaveBeenCalled();
+    expect(result.current.drawDrag).toBeNull();
+  });
+
+  it('draws nothing when the touch is taken back, and stops following', () => {
+    const { result, onCommitDraw } = start();
+    finger('pointermove', 1, 300);
+    finger('pointercancel', 1, 300);
+    expect(result.current.drawDrag).toBeNull();
+    finger('pointermove', 1, 500);
+    finger('pointerup', 1, 500);
+    expect(onCommitDraw).not.toHaveBeenCalled();
+  });
+
+  it('starts afresh when the tool is armed again after Escape mid-draw', () => {
+    const { result, rerender, onCommitDraw } = start();
+    finger('pointermove', 1, 300);
+    const rest = { viewportZoom: 1, onCommitDraw };
+    rerender({ ...rest, pendingDraw: null });
+    finger('pointerup', 1, 300);
+    rerender({ ...rest, pendingDraw: BOX });
+    expect(result.current.drawDrag).toBeNull();
+    finger('pointermove', 1, 600);
+    finger('pointerup', 1, 600);
+    expect(onCommitDraw).not.toHaveBeenCalled();
   });
 });

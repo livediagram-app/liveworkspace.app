@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ArticleZoneBlock, LaidOutPage, PageRect } from '@livedocuments/document';
 import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 export type DropCaret = { x: number; y: number; width: number };
 
@@ -84,6 +85,7 @@ export function useZoneDrag({
         });
       };
       const move = (ev: PointerEvent) => {
+        if (isSecondFinger(ev)) return;
         const p = screenToCanvasBySheet(page, latest.current.zoom, ev.clientX, ev.clientY);
         if (!p) return;
         point = p;
@@ -101,8 +103,12 @@ export function useZoneDrag({
         if (drop && caret) latest.current.onMove(flow, zone.id, point);
         debugLog('[article] zone drag ended', { flow, zoneId: zone.id, dropped: drop && !!caret });
       };
-      const up = () => end(true);
-      const cancel = () => end(false);
+      const up = (ev: PointerEvent) => {
+        if (!isSecondFinger(ev)) end(true);
+      };
+      const cancel = (ev: PointerEvent) => {
+        if (!isSecondFinger(ev)) end(false);
+      };
       const key = (ev: KeyboardEvent) => {
         if (ev.key !== 'Escape') return;
         ev.preventDefault();

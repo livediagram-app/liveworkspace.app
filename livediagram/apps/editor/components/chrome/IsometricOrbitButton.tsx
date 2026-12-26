@@ -2,6 +2,7 @@
 
 import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import { HoverCard, Glyph } from '@livediagram/ui';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 // Orbit control for the isometric view (docs/specs/008-canvas/isometric-view.md). Drag it to orbit the
 // camera the same way Shift-drag does on the canvas — horizontal motion
@@ -57,13 +58,16 @@ export function IsometricOrbitButton({
             // axis separately, which let a diagonal slip past.
             if (isDragTravel(ev.clientX - startX, ev.clientY - startY)) moved = true;
           };
-          const onUp = () => {
+          const onUp = (ev: PointerEvent) => {
+            if (isSecondFinger(ev)) return;
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
-            if (!moved) onReset();
+            window.removeEventListener('pointercancel', onUp);
+            if (!moved && ev.type !== 'pointercancel') onReset();
           };
           window.addEventListener('pointermove', onMove);
           window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
           onOrbit(startX, startY);
         }}
         aria-label="Orbit isometric view"

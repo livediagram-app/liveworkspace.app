@@ -403,3 +403,20 @@ describe('useFocusCanvasOnMount', () => {
     expect(() => renderHook(() => useFocusCanvasOnMount(null))).not.toThrow();
   });
 });
+
+describe('a second finger with a tool in hand', () => {
+  const second = () => press({ pointerType: 'touch', isPrimary: false });
+
+  it('starts no draw and no erase: it is a pinch', () => {
+    const onEraseStart = vi.fn();
+    const eraser = setup({ canvasTool: 'eraser', onEraseStart });
+    const draw = setup({ pendingDraw: {} as CanvasSurfaceGestureArgs['pendingDraw'] });
+    for (const h of [eraser, draw]) act(() => h.result.current.onPointerDownCapture(second()));
+    expect(onEraseStart).not.toHaveBeenCalled();
+    expect(draw.args.beginPendingDrawGesture).not.toHaveBeenCalled();
+    act(() =>
+      eraser.result.current.onPointerDownCapture(press({ pointerType: 'touch', isPrimary: true })),
+    );
+    expect(onEraseStart).toHaveBeenCalledTimes(1);
+  });
+});

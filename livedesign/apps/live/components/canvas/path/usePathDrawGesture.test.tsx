@@ -502,3 +502,27 @@ describe('usePathDrawGesture', () => {
     expect(s.press(0, 0)).toBe(false);
   });
 });
+
+describe('the Path tool with a second finger down', () => {
+  const finger = (type: string, primary: boolean, at: number) =>
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent(type, {
+          pointerType: 'touch',
+          isPrimary: primary,
+          clientX: at,
+          clientY: at,
+        }),
+      );
+    });
+
+  it('shapes the node only by the finger that placed it', () => {
+    const h = setup();
+    h.press(100, 100);
+    finger('pointermove', true, 160);
+    const held = JSON.stringify(h.hook.result.current);
+    finger('pointermove', false, 400);
+    finger('pointerup', false, 400);
+    expect(JSON.stringify(h.hook.result.current)).toBe(held);
+  });
+});

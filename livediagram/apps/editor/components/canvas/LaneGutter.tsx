@@ -13,6 +13,7 @@ import {
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import { LaneGutterStrip } from '@liveworkspace/workbench/components/canvas/LaneGutterStrip';
 import { laneSeamTravel } from '@/lib/lane-seam-travel';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 // A lane's title gutter (docs/specs/009-elements/lane.md): the tinted strip behind its title, with a
 // divider where it meets the body.
@@ -130,6 +131,7 @@ export function LaneGutter({
   useEffect(() => {
     if (dragSize === null) return;
     const onMove = (e: PointerEvent) => {
+      if (isSecondFinger(e)) return;
       const d = dragRef.current;
       if (!d) return;
       const travel = laneSeamTravel(e.clientX - d.startX, e.clientY - d.startY, rotation, band);
@@ -158,7 +160,8 @@ export function LaneGutter({
       const back = far ? origin + span - snapped : snapped - origin;
       setLiveSize(Math.min(maxSize, Math.max(MIN_GUTTER_PX, back)));
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (isSecondFinger(e)) return;
       const current = liveSizeRef.current;
       setLiveSize(null);
       dragRef.current = null;

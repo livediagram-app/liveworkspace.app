@@ -3,6 +3,7 @@ import { wallLineEnd, type Element, type WallStart } from '@livehuddle/document'
 import { pointerToCanvas } from '@/lib/canvas';
 import { wallLineStartAt, wallReachAt } from '@/lib/wall-line-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 /** How far (screen px) a press must travel before its release ends the wall: a drag, not a click. */
 const WALL_DRAG_PX = 6;
@@ -78,13 +79,18 @@ export function useCanvasWallLineGesture({
     setStart(s);
     // A drag from the start ends the wall where it is released.
     const onUp = (up: PointerEvent) => {
+      if (isSecondFinger(up)) return;
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onUp, true);
+      // A touch taken back ends no wall; its start stays for the next press.
+      if (up.type === 'pointercancel') return;
       if (startRef.current !== s) return;
       if (Math.hypot(up.clientX - client.x, up.clientY - client.y) < WALL_DRAG_PX) return;
       const end = endAt({ x: up.clientX, y: up.clientY }, up.metaKey || up.ctrlKey);
       if (end) finish(end);
     };
     window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onUp, true);
     return true;
   };
 
