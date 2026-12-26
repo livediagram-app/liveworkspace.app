@@ -178,7 +178,6 @@ livedesign/packages/design/src/component-links.ts	livesite/packages/design/src/c
 livedesign/packages/design/src/component-make.ts	livesite/packages/design/src/component-make.ts
 livedesign/packages/design/src/component-patch.ts	livesite/packages/design/src/component-patch.ts
 livedesign/packages/design/src/component-resolve.ts	livesite/packages/design/src/component-resolve.ts
-livedesign/packages/design/src/component-session.ts	livesite/packages/design/src/component-session.ts
 livedesign/packages/design/src/component-validate.ts	livesite/packages/design/src/component-validate.ts
 livedesign/packages/design/src/components.test.fixtures.ts	livesite/packages/design/src/components.test.fixtures.ts
 livedesign/packages/design/src/components.ts	livesite/packages/design/src/components.ts
@@ -194,7 +193,6 @@ livedesign/packages/design/src/label-box.ts	livesite/packages/design/src/label-b
 livedesign/packages/design/src/label-text-scale.ts	livesite/packages/design/src/label-text-scale.ts
 livedesign/packages/design/src/legacy-links.ts	livesite/packages/design/src/legacy-links.ts
 livedesign/packages/design/src/legacy-stroke-points.ts	livesite/packages/design/src/legacy-stroke-points.ts
-livedesign/packages/design/src/page-content.ts	livesite/packages/design/src/page-content.ts
 livedesign/packages/design/src/page-default-background.ts	livesite/packages/design/src/page-default-background.ts
 livedesign/packages/design/src/page-image.ts	livesite/packages/design/src/page-image.ts
 livedesign/packages/design/src/page-ink.ts	livesite/packages/design/src/page-ink.ts
@@ -215,7 +213,6 @@ livedesign/packages/design/src/svg-render-boxed.ts	livesite/packages/design/src/
 livedesign/packages/design/src/svg-render-shapes.ts	livesite/packages/design/src/svg-render-shapes.ts
 livedesign/packages/design/src/svg-render-wordmark.ts	livesite/packages/design/src/svg-render-wordmark.ts
 livedesign/packages/design/src/tab-theme-apply.ts	livesite/packages/design/src/tab-theme-apply.ts
-livedesign/packages/design/src/text-cut.ts	livesite/packages/design/src/text-cut.ts
 livedesign/packages/design/src/text-presets.ts	livesite/packages/design/src/text-presets.ts
 livedesign/packages/design/src/validate-shape.ts	livesite/packages/design/src/validate-shape.ts
 livedesign/packages/design/src/whiteboard.ts	livesite/packages/design/src/whiteboard.ts
@@ -232,7 +229,6 @@ livedesign/packages/licences/src/embedded-works.ts	livesite/packages/licences/sr
 livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts	livesite/packages/licences/src/product.ts
 livedesign/packages/page-lint/src/checks/index.ts	livesite/packages/page-lint/src/checks/index.ts
 livedesign/packages/page-lint/src/constants.ts	livesite/packages/page-lint/src/constants.ts
-livedesign/packages/page-lint/src/fixes.ts	livesite/packages/page-lint/src/fixes.ts
 livedesign/packages/page-lint/src/log.ts	livesite/packages/page-lint/src/log.ts
 livedesign/packages/page-lint/src/quote.ts	livesite/packages/page-lint/src/quote.ts
 livedesign/packages/template-previews/src/index.ts	livedocuments/packages/template-previews/src/index.ts	liveknowledge/packages/template-previews/src/index.ts	livesite/packages/template-previews/src/index.ts
