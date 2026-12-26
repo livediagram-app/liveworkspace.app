@@ -4,6 +4,9 @@ import type { DesignGrant as ItemGrant } from '../index-service';
 import * as db from '../db';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDesigns } from './designs';
+import type { DesignComponent } from '@livesite/design';
+import { putComponent } from '../db/components';
+import { exportDesignCopy } from '../design-room/design-content';
 
 // The ids a Viewer sees (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees", Work Tracker 1451): a Viewer
 // reads names, never other people's account or guest ids, on the tab read and the comment list; Participants, Editors
@@ -211,5 +214,24 @@ describe('a component edit session', () => {
     const res = await call('PUT', '/tabs/t1', 'edit', 'user_carol', copy);
     expect(res.status).toBe(200);
     expect((await stored())[0]!.componentEditBy).toBe(BOB);
+  });
+});
+
+describe("a copy's component mains", () => {
+  it("clears other people's ids and stores no placeholder", async () => {
+    await putComponent(sql.env, {
+      id: 'c9',
+      name: 'Card',
+      elements: people(),
+      width: 100,
+      height: 60,
+      updatedAt: 1,
+    } as unknown as DesignComponent);
+    const copy = await exportDesignCopy(sql.env, 'd1', null, ALICE);
+    const mine = copy!.components![0]!.elements as unknown as El[];
+    expect(JSON.stringify(mine)).not.toMatch(/hidden|guest_/);
+    expect(actionOf(mine, 'a').assignee.userId).toBe(ALICE);
+    expect(actionOf(mine, 'b').assignee).toEqual({ userId: null, name: 'Alice' });
+    expect(actionOf(mine, 'a').assignerId).toBe('');
   });
 });

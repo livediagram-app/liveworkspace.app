@@ -104,6 +104,17 @@ describe("a design's references", () => {
     expect(serviceRefs()).toEqual([]);
   });
 
+  it('holds every picture of a design past one list’s cap', async () => {
+    start('D', 'user_ada');
+    await pushDesignMediaRefs(
+      db.env,
+      'D',
+      Array.from({ length: 1001 }, (_, i) => `img-${i}`),
+    );
+    expect(serviceRefs()).toHaveLength(1001);
+    expect(completed()).toHaveLength(0);
+  });
+
   it('keeps the key when the service refuses, for the next drain', async () => {
     start('D', 'user_ada');
     await upsertTab(db.env, 'D', tabWith('t1', 'img-1'), 0);

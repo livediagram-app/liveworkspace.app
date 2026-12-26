@@ -4,7 +4,7 @@
 // threads and adders), but a main written through the api may, and resolve never draws them, so nothing is lost.
 
 import { redactTabForCommunity } from '@liveworkspace/community/app';
-import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
+import { copyWithoutPeople, ownIdIs, peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import type { DesignComponent } from '@livesite/design';
 import { redactCommentAuthorIds } from './comments';
 
@@ -18,6 +18,9 @@ type MainReader = {
   redactFor: string | null;
   anonymous?: boolean;
   role?: string;
+  // The mains go into a copy of the design, which keeps nothing to restore a hidden id from: ids are cleared, and no
+  // placeholder is stored (share-roles.md "Ids a Viewer sees", "A copy").
+  copy?: boolean;
 };
 
 export function mainsForReader(
@@ -27,11 +30,10 @@ export function mainsForReader(
   if (reader.community) return mains.map((main) => redactTabForCommunity(main));
   const viewer = reader.redactFor;
   if (viewer === null && !reader.anonymous) return [...mains];
-  return mains.map((main) =>
-    peopleForReader(
-      { ...main, elements: redactCommentAuthorIds(main.elements, viewer) },
-      reader.role,
-      viewer,
-    ),
-  );
+  return mains.map((main) => {
+    const seen = { ...main, elements: redactCommentAuthorIds(main.elements, viewer) };
+    return reader.copy
+      ? copyWithoutPeople(seen, ownIdIs(viewer))
+      : peopleForReader(seen, reader.role, viewer);
+  });
 }

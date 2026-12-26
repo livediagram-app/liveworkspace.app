@@ -13,8 +13,10 @@ import {
   VALUE_CUT_CHARS,
 } from './vocabulary';
 
-// Why an element may not change: its own lock, or the lock of the layer it sits on.
-export type LockReason = { scope: 'element' } | { scope: 'layer'; layer: string };
+// Why an element may not change: its own lock, the lock of the layer it sits on, or (a component instance) a person
+// editing its main through it.
+export type LockReason =
+  { scope: 'element' } | { scope: 'layer'; layer: string } | { scope: 'session' };
 
 const didYouMean = (word: string, names: readonly string[]) => {
   const near = nearestName(word, names, DID_YOU_MEAN_MAX_DISTANCE);
@@ -129,6 +131,8 @@ export function idTaken(
   };
 }
 
+const SESSION_HINT =
+  'press Done on the component in the editor, or leave its instance out of the changeset';
 const UNLOCK_HINT = 'unlock it in the editor, or leave it out of the changeset';
 
 export function tabLocked(): EditRejection {
@@ -136,12 +140,17 @@ export function tabLocked(): EditRejection {
 }
 
 export function elementLocked(operation: number, el: Element, lock: LockReason): EditRejection {
-  const why = lock.scope === 'element' ? '(element)' : `(layer ${JSON.stringify(lock.layer)})`;
+  const why =
+    lock.scope === 'layer'
+      ? `(layer ${JSON.stringify(lock.layer)})`
+      : lock.scope === 'session'
+        ? '(its component is being edited)'
+        : '(element)';
   return {
     code: 'element_locked',
     operation,
     details: ['locked:', `  ${describeElement(el)} ${why}`],
-    hint: UNLOCK_HINT,
+    hint: lock.scope === 'session' ? SESSION_HINT : UNLOCK_HINT,
   };
 }
 

@@ -283,6 +283,13 @@ describe('withBulkValue', () => {
     const t = text('t', 0, 0, 'x');
     expect(withBulkValue(t, { picture: { imageId: 'i' } })).toBe(t);
   });
+
+  it('drops the words that described the picture it replaces', () => {
+    const el = { ...pic('photo', 0, 0), alt: 'Jane at her desk' } as Element;
+    const out = withBulkValue(el, { picture: { imageId: 'new' } });
+    expect(out).toMatchObject({ id: 'photo', imageId: 'new' });
+    expect('alt' in out).toBe(false);
+  });
 });
 
 const nextPageIdOf = (taken: ReadonlySet<string>) => nextPageId([...taken].map((id) => a4(id)));

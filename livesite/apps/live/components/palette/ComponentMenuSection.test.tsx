@@ -282,4 +282,30 @@ describe('ComponentMenuSection and an input method', () => {
     expect(a.setOverride).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue('あくめ')).toBeTruthy();
   });
+
+  it('keeps what is typed when the menu closes round it, and drops it on Escape', () => {
+    const open = () => {
+      const a = withEditor(true);
+      const view = render(
+        <ComponentMenuSection
+          target={instance({ componentOverrides: { title: { label: 'Globex' } } })}
+          sectionProps={sectionProps}
+          onClose={() => {}}
+        />,
+      );
+      return { a, close: view.unmount };
+    };
+    const typed = open();
+    fireEvent.change(screen.getByDisplayValue('Globex'), { target: { value: 'Initech' } });
+    fireEvent.change(screen.getByDisplayValue('Header'), { target: { value: 'Nav' } });
+    typed.close();
+    expect(typed.a.rename.mock.calls).toEqual([['m', 'Nav']]);
+    expect(typed.a.setOverride.mock.calls).toEqual([['i', 'title', 'label', 'Initech']]);
+    const dropped = open();
+    const name = screen.getByDisplayValue('Header');
+    fireEvent.change(name, { target: { value: 'Nav' } });
+    fireEvent.keyDown(name, { key: 'Escape' });
+    dropped.close();
+    expect(dropped.a.rename).not.toHaveBeenCalled();
+  });
 });

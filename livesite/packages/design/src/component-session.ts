@@ -90,18 +90,28 @@ export function stampSessionMembers(
   return out ?? next;
 }
 
-/** Ends every session a change emptied: a session whose members were on the tab in `prev` and are all gone from
- *  `next` (the person deleted the last one) loses its instance at once, as Done would with no members left. The
- *  main keeps its last derived state. Returns `next` when no session emptied. */
-export function endEmptiedSessions(prev: readonly Element[], next: Element[]): Element[] {
-  const sessions = activeComponentSessions(next);
+/** Ends every session a change broke. One whose members were on the tab in `prev` and are all gone from `next`
+ *  (the person deleted the last one) loses its instance at once, as Done would with no members left; one whose
+ *  instance is gone (its page deleted, say) loses the members left, which would stay as loose parts nothing folds
+ *  away. The main keeps its last derived state. Returns `next` when no session ended. */
+export function endBrokenSessions(prev: readonly Element[], next: Element[]): Element[] {
+  const sessions = activeComponentSessions(prev);
   if (sessions.length === 0) return next;
-  const emptied = new Set<string>();
+  const there = new Set(next.map((e) => e.id));
+  const ended = new Set<string>();
   for (const s of sessions) {
-    const had = prev.some((e) => e.componentMember?.instanceId === s.id);
-    if (had && !next.some((e) => e.componentMember?.instanceId === s.id)) emptied.add(s.id);
+    if (!there.has(s.id)) {
+      ended.add(s.id);
+      continue;
+    }
+    const had = sessionMembers(prev, s.id).length > 0;
+    if (had && sessionMembers(next, s.id).length === 0) ended.add(s.id);
   }
-  return emptied.size === 0 ? next : next.filter((e) => !emptied.has(e.id));
+  if (ended.size === 0) return next;
+  const kept = next.filter(
+    (e) => !ended.has(e.id) && !(e.componentMember && ended.has(e.componentMember.instanceId)),
+  );
+  return kept.length === next.length ? next : kept;
 }
 
 /** The main as the session's members now stand: each member back in the frame's space (at the instance's scale),

@@ -5,7 +5,7 @@
 // row per element of the main that takes one (text, colours, icon). On anything else: Make Component, greyed with
 // its reason when the selection cannot be made into one. Read from the editor itself.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   componentOverrideTargets,
   isInstance,
@@ -33,6 +33,7 @@ import { MAKE_COMPONENT_REFUSAL } from '@/app/design/[id]/useComponentActions';
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { CatalogIconThumb } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
+import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 
 const ComponentIcon = lucideGlyph(lucidePackage, 16);
@@ -166,6 +167,29 @@ export function ComponentMenuSection({
   );
 }
 
+/** What is typed in one of the section's fields, null when nothing is, and its commit: on blur, and as the menu closes
+ *  or the page goes with the field still focused, when no blur comes. The draft is also in a ref, so an Escape that
+ *  closes the menu in the same moment drops it. */
+function useTypedDraft(
+  onCommit: (typed: string) => void,
+): [string | null, (typed: string | null) => void, () => void] {
+  const [draft, setShown] = useState<string | null>(null);
+  const typed = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    typed.current = next;
+    setShown(next);
+  };
+  const commit = () => {
+    const last = typed.current;
+    setDraft(null);
+    if (last !== null) onCommit(last);
+  };
+  const onClose = useEffectEvent(commit);
+  useEffect(() => () => onClose(), []);
+  useCommitOnLeave(draft !== null, commit);
+  return [draft, setDraft, commit];
+}
+
 function ComponentNameRow({
   main,
   onRename,
@@ -173,11 +197,7 @@ function ComponentNameRow({
   main: DesignComponent;
   onRename: (id: string, name: string) => void;
 }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft !== null) onRename(main.id, draft);
-    setDraft(null);
-  };
+  const [draft, setDraft, commit] = useTypedDraft((name) => onRename(main.id, name));
   return (
     <div className="px-2 py-1.5">
       <label className="block">
@@ -322,11 +342,9 @@ function OverrideText({
   value: string;
   onCommit: (v: string) => void;
 }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft !== null && draft !== value) onCommit(draft);
-    setDraft(null);
-  };
+  const [draft, setDraft, commit] = useTypedDraft((typed) => {
+    if (typed !== value) onCommit(typed);
+  });
   return (
     <input
       aria-label={label}

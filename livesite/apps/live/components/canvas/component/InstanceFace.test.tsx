@@ -5,7 +5,7 @@
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  endEmptiedSessions,
+  endBrokenSessions,
   libraryLookup,
   type DesignComponent,
   type Element,
@@ -154,8 +154,8 @@ describe('useComponentSession', () => {
 
   it('ends the session as the last member is deleted: no bar, no instance, the main as it last stood', () => {
     const before = [open, member('Edited')];
-    // The trash on the last member, through the editor's commit (useEditorDesign runs endEmptiedSessions).
-    const after = endEmptiedSessions(before, [open]);
+    // The trash on the last member, through the editor's commit (useEditorDesign runs endBrokenSessions).
+    const after = endBrokenSessions(before, [open]);
     expect(after.some((e) => e.id === 'i')).toBe(false);
     const s = session(after);
     expect(s.result.current.sessionInstanceId).toBeNull();

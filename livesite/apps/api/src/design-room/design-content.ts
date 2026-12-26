@@ -375,7 +375,7 @@ export async function exportDesignCopy(
     .all<{ id: string; owner_id: string }>();
   // Mains keep their ids (the copied instances name them), redacted for the copier as the tabs are.
   const mains = await readComponents(env, onlyTabId === null ? {} : { tabIds: [onlyTabId] });
-  const components = mainsForReader(mains, { community, redactFor: redactAuthorsFor });
+  const components = mainsForReader(mains, { community, redactFor: redactAuthorsFor, copy: true });
   const rules = withRules && !community ? copiedRulesOf(env, tabIdMap) : null;
   return {
     opensIn: design?.opens_in ?? null,

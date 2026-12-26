@@ -6,6 +6,7 @@ import type { EditRejection } from '@livesite/api-schema';
 import {
   endpointPosition,
   isContainer,
+  sessionMembers,
   withHeldContents,
   type ArrowElement,
   type Element,
@@ -14,6 +15,7 @@ import {
 } from '@livesite/design';
 import { resolveSome } from '../selectors';
 import {
+  currentElements,
   type EditState,
   type Removal,
   refsOf,
@@ -120,6 +122,20 @@ export function applyRm(
       const removed = removeOne(state, member, keep === true, operation, { heldBy: el.id });
       if (removed) return removed;
     }
+  }
+  return endEmptied(state, operation);
+}
+
+// A component's edit session whose last member went ends, its instance (hidden while it is edited) with it, as the
+// editor's Delete ends it (docs/specs/009-elements/components.md "Editing the main").
+function endEmptied(state: EditState, operation: number): EditRejection | null {
+  for (const [id, lock] of state.locked) {
+    const el = lock.scope === 'session' && state.byId.get(id);
+    if (!el || !sessionMembers([...state.before.values()], id).length) continue;
+    if (sessionMembers(currentElements(state), id).length) continue;
+    removeElement(state, id, operation, {});
+    for (const [arrow, by] of cascadeOf(id, arrowsByAttachment(state)))
+      removeElement(state, arrow, operation, { pinnedTo: by });
   }
   return null;
 }
