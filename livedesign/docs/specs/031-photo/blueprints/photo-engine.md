@@ -323,7 +323,9 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
 - R2 (`PHOTO_BLOBS`): the bytes at `photo/<blob id>`, metadata `{ contentType }`, shared between designs by content;
   and an empty marker `photo-refs/<blob id>/<design id>` for each design that holds a ref to it. A design writes its
   marker before its first ref (`markBlobsHeld`, `recordBlobs`), and removes it once its last ref goes;
-  `releaseBlobs` deletes the bytes when no marker is left.
+  `releaseBlobs` deletes the bytes when no marker is left. Whoever writes refs does it inside `whileTaking` (uploads
+  through `storeBlobs`), which a release in the same design and this keep apart; `heldBlobs`, `blobRefsOfTabs` and
+  `tabKeepsBlobs` (the `photo-blobs-held` route) renew the refs they answer once half their grace is gone.
 - **Retention.** The design's daily upkeep (`design-room.ts`) runs `sweepDesignPhotoBlobs`: for up to
   `PHOTO_SWEEP_TABS` tabs with refs older than `PHOTO_SWEEP_GRACE_MS`, the refs neither its saved body nor a kept
   snapshot names go (a tab no longer linked keeps only what a snapshot names); a body that will not parse keeps every

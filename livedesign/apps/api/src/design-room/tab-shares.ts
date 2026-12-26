@@ -13,7 +13,7 @@ import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { imageRefReplaceStatements } from '../db/image-refs';
 import { componentRefReplaceFromData } from '../db/components';
 import { servableImageIds } from '../db/image-grants';
-import { heldBlobs, markBlobsHeld, type PhotoBlobMeta } from '../db/photo-blobs';
+import { heldBlobs, recordBlobs, whileTaking, type PhotoBlobMeta } from '../db/photo-blobs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { tabWriteStatements } from '../db/tabs';
 import type { DesignEnv } from '../types';
@@ -120,18 +120,11 @@ export const designShares = createTabShares<DesignEnv>({
         (b): b is PhotoBlobMeta => isBlobMeta(b) && named.has(b.id),
       );
       if (blobs.length > 0) {
-        // A blob with a ref always has this design's marker: written before the ref, as recordBlobs does.
-        await markBlobsHeld(
-          env,
+        // Ahead of the tab, apart from this design's own sweep: were the write to fail, a ref with no tab goes in a day.
+        await whileTaking(
           designId,
           blobs.map((b) => b.id),
-        );
-        statements.push(
-          env.DESIGN_DB.prepare(
-            `INSERT INTO photo_blob_refs (tab_id, blob_id, created_at, content_type, byte_size)
-             SELECT ?1, value ->> '$.id', ?2, value ->> '$.type', value ->> '$.size' FROM json_each(?3) WHERE true
-             ON CONFLICT (tab_id, blob_id) DO UPDATE SET created_at = excluded.created_at`,
-          ).bind(tab.id, now, JSON.stringify(blobs)),
+          () => recordBlobs(env, designId, tab.id, blobs, now),
         );
       }
       return statements;
