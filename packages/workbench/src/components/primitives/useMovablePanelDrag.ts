@@ -85,10 +85,12 @@ export function useMovablePanelDrag({
     startClientY: number;
     startX: number;
     startY: number;
+    pointerId: number;
   } | null>(null);
   useEffect(() => {
     if (!drag) return;
     const onMove = (e: PointerEvent) => {
+      if (e.pointerId !== drag.pointerId) return;
       const dx = e.clientX - drag.startClientX;
       const dy = e.clientY - drag.startClientY;
       if (docking) {
@@ -111,7 +113,9 @@ export function useMovablePanelDrag({
         onMoveTo(drag.startX + dx, drag.startY + dy);
       }
     };
-    const onUp = () => {
+    // A cancelled pointer ends the drag where it last was, as a release does: the panel must not stay lifted.
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== drag.pointerId) return;
       if (docking) {
         if (dockLiftedRef.current && dragGeomRef.current) onDockDragEnd?.(dragGeomRef.current);
         dockLiftedRef.current = false;
@@ -123,9 +127,11 @@ export function useMovablePanelDrag({
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
   }, [drag, onMoveTo, docking, computeDragGeom, onDockDrag, onDockDragEnd, onDockDragStart]);
 
@@ -171,6 +177,7 @@ export function useMovablePanelDrag({
         startClientY: e.clientY,
         startX: rect.left,
         startY: rect.top,
+        pointerId: e.pointerId,
       });
       return;
     }
@@ -181,7 +188,13 @@ export function useMovablePanelDrag({
     // If the panel hasn't been positioned yet, freeze the current corner
     // position so subsequent deltas don't snap it to (0,0).
     if (position === null) onMoveTo(startX, startY);
-    setDrag({ startClientX: e.clientX, startClientY: e.clientY, startX, startY });
+    setDrag({
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startX,
+      startY,
+      pointerId: e.pointerId,
+    });
   };
   return { docking, drag, dockDragPos, dockLifted, beginDrag };
 }
