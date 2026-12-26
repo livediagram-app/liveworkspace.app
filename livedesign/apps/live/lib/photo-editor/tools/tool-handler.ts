@@ -11,6 +11,8 @@ export type ToolHandler = {
   down: (p: PhotoPoint) => boolean;
   move?: (p: PhotoPoint) => void;
   up?: (p: PhotoPoint) => void;
+  // The pointer moving with nothing dragged: a lasso laid press by press follows it.
+  hover?: (p: PhotoPoint) => void;
   // A double press (closing a polygon lasso).
   double?: (p: PhotoPoint) => void;
   // Enter, Escape, Backspace, arrows while the tool is in hand. Answers whether it took the key.

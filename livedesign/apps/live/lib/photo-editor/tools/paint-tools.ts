@@ -228,15 +228,14 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       touched();
       return true;
     },
+    hover(p: PhotoPoint) {
+      if (tool !== 'clone' && tool !== 'heal') return;
+      const src = sources.get(ctx.session.pageId);
+      if (src?.offset)
+        ctx.setOverlay({ kind: 'source', x: p.x + src.offset.x, y: p.y + src.offset.y });
+    },
     move(p: PhotoPoint) {
-      if (!engine) {
-        if (tool === 'clone' || tool === 'heal') {
-          const src = sources.get(ctx.session.pageId);
-          if (src?.offset)
-            ctx.setOverlay({ kind: 'source', x: p.x + src.offset.x, y: p.y + src.offset.y });
-        }
-        return;
-      }
+      if (!engine) return;
       const next = smoother?.push({ x: p.x, y: p.y, pressure: p.pressure }) ?? {
         x: p.x,
         y: p.y,

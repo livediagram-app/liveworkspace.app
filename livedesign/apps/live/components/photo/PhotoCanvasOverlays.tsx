@@ -261,7 +261,11 @@ export function PhotoCanvasOverlays({
     showRing(e);
     const at = point(e);
     photoPointer.set({ x: at.x, y: at.y });
-    if (!dragging.current || !handler?.move) return;
+    if (!dragging.current) {
+      handler?.hover?.(at);
+      return;
+    }
+    if (!handler?.move) return;
     // Every point the pointer passed, for a smooth stroke.
     const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
     if (all.length) for (const c of all) handler.move(point(c));

@@ -105,6 +105,9 @@ export function toolHandler(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       current.up?.(p);
       current = base;
     },
+    hover(p) {
+      if (!ctx.session.arriving && !freeTransform.get()) base.hover?.(p);
+    },
     double(p) {
       if (loading()) return;
       current.double?.(p);
