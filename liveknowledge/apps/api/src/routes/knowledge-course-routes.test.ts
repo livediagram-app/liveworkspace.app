@@ -309,9 +309,22 @@ describe('learning', () => {
     });
     const csv = await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).text();
     expect(csv.split('\n')[0]).toBe(
-      'Name,Assigned,Started,Passed,Score,Pages done,Deploys,Holidays',
+      'Name,Email,Assigned,Started,Passed,Score,Pages done,Deploys,Holidays',
     );
-    expect(csv).toContain('Olu,yes,2026-12-15,,100,1 of 2,done,');
+    expect(csv).toContain(`Olu,${OWNER}@x.test,yes,2026-12-15,,100,1 of 2,done,`);
+  });
+
+  it('exports emails only to someone the team’s member list already shows them to', async () => {
+    const { id } = await course();
+    const csvOf = async (who: Who) =>
+      (await kit.call(who, 'GET', `${base}/${id}/results?format=csv`)).text();
+    expect(await csvOf('editor')).toContain('Priya,user_p@x.test,');
+    // An Editor by share who is not in the team sees names alone.
+    fake.teams.set(TEAM, [member('user_q', 'Quinn'), member('user_p', 'Priya')]);
+    __forgetReadingTeams();
+    const outside = await csvOf('editor');
+    expect(outside).toContain('Priya,,');
+    expect(outside).not.toContain('@x.test');
   });
 
   it('counts for every reader, and keeps names out of the list', async () => {
