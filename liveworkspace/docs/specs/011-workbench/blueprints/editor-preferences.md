@@ -81,7 +81,7 @@ the entry. `load`:
 - `save`: skip an owner kept locally; set the mark to the owner; `waiting` = the job; pause 0 sends now, else (re)start
   the timer. `flush` sends now when a timer runs. With a pause, `pagehide` and `visibilitychange` to hidden flush.
 - `drain`: one at a time (`inFlight`), guarded by `generation` (bumped by `reset`). Each job: skip an owner kept
-  locally; patch against the in-memory base for that owner (none: the whole job, no nulls); an empty patch counts as
+  locally; patch against the in-memory base for that owner (none: the copy at `serverKey` when it is theirs; else the whole job, no nulls); an empty patch counts as
   saved. `'local'`: `keepLocally`. `'failed'`: warn `[preferences] save-not-confirmed, device copy kept`, the mark
   stays. `'saved'`: the in-memory base and `serverKey` become the job's copy (upgraded); with nothing waiting, the mark
   is cleared.
