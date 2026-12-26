@@ -119,7 +119,7 @@ export function usePaneWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
   const watched = useRef<{ el: T | null; stop: () => void }>({ el: null, stop: () => {} });
-  // Every commit, as nothing else says the element changed; the same one costs a comparison.
+  // oxlint-disable-next-line react/exhaustive-deps -- every commit, as nothing else says the element changed; the same one costs a comparison and sets nothing
   useLayoutEffect(() => {
     const el = ref.current;
     if (el === watched.current.el) return;
