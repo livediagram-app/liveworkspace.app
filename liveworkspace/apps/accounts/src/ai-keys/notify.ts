@@ -6,6 +6,7 @@ import { MODEL_PROVIDERS, type KeyProviderId } from '@liveworkspace/ai';
 import { escapeHtml, frame, paragraph, button, workspaceBrand } from '../email-layout.ts';
 import { sendEmail, sendToEach } from '../email.ts';
 import type { Env } from '../env.ts';
+import { DEFAULT_TIME_ZONE } from '../send-window.ts';
 import { teamEvent } from '../teams/shared.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
@@ -50,6 +51,19 @@ const WHAT: Record<Exclude<AiKeyChange, 'model'>, string> = {
   removed: 'removed',
 };
 
+// When a key changed, as its reader's own clock said it, naming the zone: the time is how they know whether it was them.
+const whenIn = (at: number, timeZone: string): string =>
+  new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  }).format(at);
+
 /** "Your AI Key Was Changed": what changed, the provider, who, when. No key, no hint. */
 export function aiKeyChangedEmail(
   baseUrl: string,
@@ -60,11 +74,12 @@ export function aiKeyChangedEmail(
     at: number;
     teamName?: string;
   },
+  timeZone: string = DEFAULT_TIME_ZONE,
 ) {
   const link = `${withoutTrailingSlashes(baseUrl)}/explorer?settings=ai`;
   const whose = change.teamName ? `The AI key of your team ${change.teamName}` : 'Your AI key';
   const who = change.actorName.trim() || 'Someone signed in to your account';
-  const when = new Date(change.at).toUTCString();
+  const when = whenIn(change.at, timeZone);
   const lead = `${whose} for ${providerName(change.provider)} was ${WHAT[change.change]} by ${who} on ${when}.`;
   const advice =
     "If this wasn't you, remove the key in Settings, under AI, and revoke it with the provider.";
@@ -84,18 +99,22 @@ export function aiKeyChangedEmail(
   return { subject, text, html };
 }
 
-/** The addresses a change is emailed to: the account's own verified address, or every joined admin's of the team. */
+/** Who a change is emailed to, each with their time zone: the account's own verified address, or every joined admin's
+ *  of the team. */
 async function aiKeyRecipients(
   db: D1Database,
   owner: { kind: 'account' | 'team'; id: string },
-): Promise<string[]> {
+): Promise<{ email: string; timeZone: string | null }[]> {
   const sql =
     owner.kind === 'account'
-      ? `SELECT email FROM "user" WHERE id = ? AND emailVerified = 1`
-      : `SELECT u.email AS email FROM team_member m JOIN "user" u ON u.id = m.userId
+      ? `SELECT email, timeZone FROM "user" WHERE id = ? AND emailVerified = 1`
+      : `SELECT u.email AS email, u.timeZone AS timeZone FROM team_member m JOIN "user" u ON u.id = m.userId
          WHERE m.teamId = ? AND m.status = 'joined' AND m.role = 'admin' AND u.emailVerified = 1 LIMIT 50`;
-  const { results } = await db.prepare(sql).bind(owner.id).all<{ email: string }>();
-  return (results ?? []).map((r) => r.email);
+  const { results } = await db
+    .prepare(sql)
+    .bind(owner.id)
+    .all<{ email: string; timeZone: string | null }>();
+  return results ?? [];
 }
 
 /** Emails a change to everyone it concerns. A failed send is logged with no address and no key, and never fails
@@ -107,8 +126,12 @@ export async function sendAiKeyChanged(
 ): Promise<void> {
   try {
     const to = await aiKeyRecipients(env.AUTH_DB, owner);
-    const email = aiKeyChangedEmail(env.BASE_URL, change);
-    await sendToEach(to, (address) => sendEmail(env, { to: address, ...email }));
+    await sendToEach(to, async (person) =>
+      sendEmail(env, {
+        to: person.email,
+        ...aiKeyChangedEmail(env.BASE_URL, change, person.timeZone ?? DEFAULT_TIME_ZONE),
+      }),
+    );
   } catch {
     console.error('[ai-keys] change email failed', { kind: owner.kind });
   }

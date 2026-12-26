@@ -203,6 +203,7 @@ describe('a person’s own key', () => {
   });
 
   it('uses the provider’s default model when none is named, changes model, and is removed at once', async () => {
+    sql.prepare(`UPDATE "user" SET timeZone = 'Asia/Tokyo' WHERE id = 'user_ada'`).run();
     await putKey('/ai-key', { provider: 'openai', key: TEAM_KEY });
     expect((await readAiKey(env.AUTH_DB, 'account', 'user_ada'))!.model).toBe('gpt-6.2-astra');
     const patched = await call('/ai-key', { method: 'PATCH', body: { model: 'gpt-6-luna' } });
@@ -224,6 +225,8 @@ describe('a person’s own key', () => {
     await settled();
     // Set and removed are emailed; a model change is not.
     expect(sent.map((m) => m.text!.match(/was (\w+)/)![1])).toEqual(['added', 'removed']);
+    // When, on the reader's own clock.
+    expect(sent[0]!.text).toMatch(/ on \w+, \w+ \d+, \d{4} at \d+:\d\d [AP]M GMT\+9\./);
   });
 
   it('is not kept when the account closed while the provider was asked', async () => {

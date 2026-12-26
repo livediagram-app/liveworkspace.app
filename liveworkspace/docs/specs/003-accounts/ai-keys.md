@@ -120,7 +120,8 @@ cannot be pointed at an internal service.
 provider }`, in the same batch as the change.
 - Each change of a key (set, replaced, removed; not a model change) is emailed, after the answer: a personal key to
   the account's own verified address, a team key to each of the team's joined admins with a verified address. **Your
-  AI Key Was Changed**: what changed, the provider, who did it and when, and "If this wasn't you, remove the key in
+  AI Key Was Changed**: what changed, the provider, who did it and when (in the
+  reader's own time zone, named), and "If this wasn't you, remove the key in
   Settings and revoke it with the provider". No email holds any part of a key, its hint included. These are account
   messages: they cannot be turned off.
 - Writes are limited to 10 a minute per account and 10 a minute per network range across accounts
