@@ -9,6 +9,7 @@ import {
 import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { settleRuleCount } from '@liveworkspace/automations/room';
 import { CHANGESET_RETENTION_MS } from '@livediagram/api-schema';
+import { dropGoneTabSlides } from '@liveworkspace/api-kit/copied-deck';
 import { deleteOldChangesets } from '../db/changesets';
 import { documentRoom } from '../document-client';
 import { COMMUNITY_CHECK_MS as COMMUNITY_CHECK_EVERY_MS } from './community-post';
@@ -178,6 +179,13 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { documentId, deleted: gone });
+    // A tab deleted before its slides left with it, or whose slides an open editor saved back since: they go while
+    // nobody has the document open (docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides").
+    if (
+      room.state.getWebSockets().length === 0 &&
+      (await dropGoneTabSlides(env.DOCUMENT_DB, documentId))
+    )
+      console.info('[deck] slides of deleted tabs dropped', { documentId });
     // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
     await settleRuleCount(room.tier, documentId, room.automations.store);
   } catch (error) {

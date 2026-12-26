@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copiedDeck, deckWithoutTab } from './copied-deck';
+import { copiedDeck, deckWithoutTab, dropGoneTabSlides } from './copied-deck';
 
 const map = new Map([
   ['a', 'a2'],
@@ -83,5 +83,40 @@ describe('deckWithoutTab', () => {
     expect(deckWithoutTab('not json', 'a')).toBe('not json');
     expect(deckWithoutTab('{"decks":[null]}', 'a')).toBe('{"decks":[null]}');
     expect(deckWithoutTab(null, 'a')).toBeNull();
+  });
+});
+
+describe('dropGoneTabSlides', () => {
+  const run = async (presentation: string | null, tabs: string[]) => {
+    const writes: unknown[][] = [];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (...args: unknown[]) => ({
+          first: async () => (presentation === null ? null : { presentation }),
+          all: async () => ({ results: tabs.map((tab_id) => ({ tab_id })) }),
+          run: async () => void writes.push([sql.split(' ')[0], ...args]),
+        }),
+      }),
+    } as unknown as D1Database;
+    return { dropped: await dropGoneTabSlides(db, 'D'), writes };
+  };
+  const deck = (...tabs: string[]) =>
+    JSON.stringify({ decks: [{ slides: tabs.map((tabId) => ({ id: tabId, tabId })) }] });
+
+  it('takes out the slides of tabs the document no longer has', async () => {
+    expect(await run(deck('a', 'gone'), ['a'])).toEqual({
+      dropped: true,
+      writes: [['UPDATE', deck('a'), 'D']],
+    });
+    expect((await run(deck('gone'), ['a'])).writes).toEqual([['UPDATE', null, 'D']]);
+  });
+
+  it('writes nothing when every slide has its tab, there is no deck, or no tab is stored', async () => {
+    for (const [stored, tabs] of [
+      [deck('a'), ['a']],
+      [null, ['a']],
+      [deck('a'), []],
+    ] as [string | null, string[]][])
+      expect(await run(stored, tabs)).toEqual({ dropped: false, writes: [] });
   });
 });
