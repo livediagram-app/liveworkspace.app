@@ -139,11 +139,11 @@ meetings, and the tab's own.
   header with the meeting art, as Invite to the Call does. From a person's row in the
   Collaborators modal, **Invite to a Meeting** sends one invite at once.
 - Sending starts the side meeting (`side-<random>`): the inviter is in it at once, in the Meeting view, its grid reading
-  **Waiting for Sam and Alex** under their own tile until someone accepts.
+  **Waiting for Sam and Alex** under their own tile until each answers or their invite lapses.
 - **Each invitee** sees an action toast, "<Name> invites you to a meeting", with **Join** and **Decline**. It stays up
   for 60 seconds, then lapses (as a decline, said to nobody). A second invite from the same person replaces the first.
-  Someone on Do Not Disturb is not shown invites. With In-Editor Notifications off it still shows: it is a person
-  asking.
+  Changing tab takes it down: its Meeting is on the tab it came on. Someone on Do Not Disturb is not shown invites. With
+  In-Editor Notifications off it still shows: it is a person asking.
 - **Join** puts the invitee in that meeting group; the inviter sees "Sam joined the meeting". **Decline** tells the
   inviter "Sam can't join right now". Each acceptance adds to the same Meeting, so two, three or more people can be in
   it. Joining the tab's Meeting or a Room's by an invite is being in that Meeting (its title, its Go to Space, the

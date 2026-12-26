@@ -3,7 +3,7 @@
 // Side meetings' toasts (docs/specs/012-collaboration/meetings.md "Side meetings"): each invite to you as an action
 // toast, "Sam invites you to a meeting" with Join and Decline, gone when it lapses (a minute) or is answered; an answer
 // to yours as a toast ("Sam joined the meeting", "Sam can't join right now"). Someone on Do Not Disturb is shown no
-// invite. Leaving the Meeting stops waiting on anyone. Mounted once by the canvas while walking.
+// invite. Leaving the Meeting, or joining another, stops waiting on anyone. Mounted once by the canvas while walking.
 import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/ui/useToast';
 import type { CallSignal } from '@/lib/calls/call-config';
@@ -14,7 +14,7 @@ import {
   stopAwaiting,
   usePendingInvites,
 } from '@/lib/meeting/meeting-invites';
-import { meetingState, onMeeting } from '@/lib/meeting/meeting-store';
+import { onMeeting } from '@/lib/meeting/meeting-store';
 import { meetingRoster } from '@/lib/meeting/meeting-roster';
 import { declinedText, inviteText, joinedText } from '@/lib/meeting/meeting-words';
 
@@ -79,13 +79,8 @@ export function MeetingInvitesHost({
   // The Collaborators modal's row invites through this sender.
   useEffect(() => (send ? registerMeetingSender(send) : undefined), [send]);
 
-  // Leaving the Meeting: nobody is waited on any more.
-  useEffect(
-    () =>
-      onMeeting(() => {
-        if (!meetingState()) stopAwaiting();
-      }),
-    [],
-  );
+  // Leaving the Meeting, or joining another: nobody is waited on any more (an invite's own Meeting is entered before
+  // it is sent).
+  useEffect(() => onMeeting(() => stopAwaiting()), []);
   return null;
 }
