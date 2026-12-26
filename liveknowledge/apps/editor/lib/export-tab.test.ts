@@ -452,3 +452,22 @@ describe('renderTabToSvg arrows match the canvas', () => {
     expect(svg).toMatch(/<polygon points="[^"]*" fill="#fde68a" stroke=/);
   });
 });
+
+describe('renderTabToSvg paint order', () => {
+  it('keeps an arrow sent behind a box behind it, as the canvas and the PNG paint it', () => {
+    const svg = renderTabToSvg(
+      tab({
+        elements: [
+          shape('a'),
+          shape('c', { x: 300 }),
+          pinnedArrow('arr', 'a', 'c'),
+          shape('cover', { x: 150, fillColor: '#ff0000' }),
+        ],
+      }),
+    );
+    const arrowAt = svg.indexOf('<path');
+    const coverAt = svg.indexOf('#ff0000');
+    expect(arrowAt).toBeGreaterThan(-1);
+    expect(coverAt).toBeGreaterThan(arrowAt);
+  });
+});
