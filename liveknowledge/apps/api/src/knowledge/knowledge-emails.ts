@@ -213,12 +213,13 @@ export async function runKnowledgeEmail(
   return null;
 }
 
-/** Remind the Owners (Knowledge Health): each owner's due and never-verified pages in one email, once a week. */
+/** Remind the Owners (Knowledge Health): each owner's due and never-verified pages in one email, once a week. Null
+ *  when nothing went because accounts or the index could not be asked. */
 export async function remindOwners(
   env: DocumentEnv,
   document: DocumentDTO,
   now: number,
-): Promise<KnowledgeEmailOutcome> {
+): Promise<KnowledgeEmailOutcome | null> {
   if (!emailEnabled(env)) return { outcome: 'unavailable' };
   // Verification off (a Review Period of Never, verification.md): there is nothing to review.
   if (!verificationOn(document.knowledgeSettings.reviewEvery))
@@ -238,7 +239,7 @@ export async function remindOwners(
   const emails = new Map(
     [...byOwner(owned)].map(([owner, own]) => [owner, remindOwnersEmail(env, document, own)]),
   );
-  const { sent, tried, held } = await sendTo(env, document, emails, now);
+  const { sent, tried, held, unsure } = await sendTo(env, document, emails, now);
   console.info('[knowledge] owners reminded', {
     documentId: document.id,
     owners: emails.size,
@@ -248,17 +249,18 @@ export async function remindOwners(
   if (sent.length > 0) return { outcome: 'sent', sent: sent.length, owners: emails.size };
   // Nothing went: the week is not spent.
   await dropMark(env, 'remind', 'owners');
+  if (unsure.length > 0) return null;
   return { outcome: tried.length === 0 && held.length > 0 ? 'daily_limit' : 'no_recipients' };
 }
 
 /** Ask Both Owners (a conflict): each owner of the two pages gets one email naming both pages and passages, once
- *  a conflict. */
+ *  a conflict. Null as `remindOwners`' is. */
 export async function askConflictOwners(
   env: DocumentEnv,
   document: DocumentDTO,
   conflict: EmailConflict & { id: string },
   now: number,
-): Promise<KnowledgeEmailOutcome> {
+): Promise<KnowledgeEmailOutcome | null> {
   if (!emailEnabled(env)) return { outcome: 'unavailable' };
   const ownerOf = new Map(pagesOf(document, now).map((p) => [p.tab, p.owner]));
   const owners = [
@@ -274,7 +276,7 @@ export async function askConflictOwners(
     return { outcome: 'already_sent', sentAt: (await marksOf(env, 'ask')).get(conflict.id) ?? now };
   }
   const email = pagesDisagreeEmail(env, document, conflict);
-  const { sent, tried, held } = await sendTo(
+  const { sent, tried, held, unsure } = await sendTo(
     env,
     document,
     new Map(owners.map((owner) => [owner, email])),
@@ -289,5 +291,6 @@ export async function askConflictOwners(
   });
   if (sent.length > 0) return { outcome: 'sent', sent: sent.length, owners: owners.length };
   await dropMark(env, 'ask', conflict.id);
+  if (unsure.length > 0) return null;
   return { outcome: tried.length === 0 && held.length > 0 ? 'daily_limit' : 'no_recipients' };
 }

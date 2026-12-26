@@ -242,7 +242,8 @@ export async function handlePageReading(
     const pending = await pendingOf(ctx, document, tab, requirement);
     const title = document.tabs.find((t) => t.id === tab)?.name ?? '';
     const from = (await getParticipant(env, person))?.name ?? '';
-    return json(await remindReaders(env, document, { tab, title }, pending, from, now));
+    const reminded = await remindReaders(env, document, { tab, title }, pending, from, now);
+    return reminded ? json(reminded) : json({ error: 'accounts_unavailable' }, { status: 503 });
   }
   // Requiring, changing, stopping and asking again: an Editor's, in person.
   if (!managesReading(person, grant)) return refused('forbidden');

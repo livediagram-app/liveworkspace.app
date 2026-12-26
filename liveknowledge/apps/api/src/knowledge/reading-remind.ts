@@ -10,7 +10,7 @@ import { notifyKnowledgeReviews } from '../email/notifications';
 import { readingReminderEmail } from '../email/reading-reminder-email';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { putMarks, reserveEmails } from './email-marks';
-import { ownersWhoReach } from './knowledge-emails';
+import { whoReaches } from './knowledge-emails';
 import { knowledgeDb } from './knowledge-db';
 
 /** A person's mark key for a page: neither id holds a space. */
@@ -29,6 +29,7 @@ export async function remindedOf(env: DocumentEnv, tab: string): Promise<Map<str
   return new Map((results ?? []).map((r) => [r.key.slice(prefix.length), r.at]));
 }
 
+/** Null when nothing went because accounts or the index could not be asked, which is no answer about anyone. */
 export async function remindReaders(
   env: DocumentEnv,
   document: DocumentDTO,
@@ -36,7 +37,7 @@ export async function remindReaders(
   pending: readonly string[],
   from: string,
   now: number,
-): Promise<ReadingRemindResult> {
+): Promise<ReadingRemindResult | null> {
   if (!emailEnabled(env)) return { outcome: 'unavailable' };
   const accounts = pending.filter(isAccountId);
   if (accounts.length === 0) return { outcome: 'nobody_pending' };
@@ -47,7 +48,7 @@ export async function remindReaders(
     const soonest = Math.min(...accounts.map((p) => reminded.get(p) ?? now));
     return { outcome: 'already_sent', nextAt: soonest + READING_REMIND_GAP_MS };
   }
-  const reach = await ownersWhoReach(env, document, due);
+  const { readers: reach, unsure } = await whoReaches(env, document, due);
   const allowed = await reserveEmails(env, reach.length, now);
   const tried = reach.slice(0, allowed);
   const email = readingReminderEmail(env, document, page, from);
@@ -73,5 +74,6 @@ export async function remindReaders(
     held: reach.length - tried.length,
   });
   if (sent.length > 0) return { outcome: 'sent', sent: sent.length };
+  if (!answered || unsure.length > 0) return null;
   return { outcome: tried.length === 0 && reach.length > 0 ? 'daily_limit' : 'no_recipients' };
 }

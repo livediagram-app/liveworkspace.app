@@ -468,6 +468,28 @@ describe('pages/:tab/remind-readers', () => {
     expect((await read('editor')).email).toBe(false);
   });
 
+  it('reminds nobody while their addresses can’t be read, and everyone at the next press', async () => {
+    await require('editor', { audience: 'people', people: ['user_v', 'user_p'] });
+    // The team answers, so both are tried; only their addresses can't be read.
+    const answering = globalThis.fetch;
+    let down = true;
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return down && url.endsWith('/emails')
+        ? Promise.resolve(new Response('{}', { status: 503 }))
+        : answering(input, init);
+    });
+    const failed = await act('editor', 'remind');
+    expect(emailed()).toEqual([]);
+    expect((await read('editor')).people?.some((p) => p.remindedAt)).toBe(false);
+    expect([failed.status, await errorOf(failed)]).toEqual([503, 'accounts_unavailable']);
+    down = false;
+    expect(await (await act('editor', 'remind')).json<ReadingRemindResult>()).toEqual({
+      outcome: 'sent',
+      sent: 2,
+    });
+  });
+
   it('prunes a reminder’s mark a day past its week', async () => {
     await require('editor', { audience: 'people', people: ['user_p'] });
     await act('editor', 'remind');
