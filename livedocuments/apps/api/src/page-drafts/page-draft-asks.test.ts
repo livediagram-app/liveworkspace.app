@@ -12,6 +12,7 @@ import {
   readCategoryChoice,
   readLayoutChoice,
   readWriting,
+  slotText,
   withPlaceholderNote,
   writePageRequest,
   type CatalogueEntry,
@@ -23,6 +24,13 @@ const userText = (r: { messages: { content: unknown }[] }) => String(r.messages[
 const P = 'An offsite agenda';
 const entry = (kind: 'slide' | 'infographic', id: string): CatalogueEntry =>
   draftCatalogue(kind).find((l) => l.id === id)!;
+
+describe('a text cut at its cap', () => {
+  it('never keeps half an emoji', () => {
+    expect(slotText('abc😀def', '', 5)).toBe('abc…');
+    expect(slotText('abc😀def', '', 6)).toBe('abc😀…');
+  });
+});
 
 describe('the catalogue', () => {
   it('holds every layout of the kind, each with its slots and their samples, read once', () => {

@@ -3,6 +3,7 @@
 // selection changed (or the whole card), written only when the card still reads as it did.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NOTE_CARD_TEXT_MAX } from '@livedocuments/document';
 import { setAiOff } from '@liveworkspace/settings-ui/ai-enabled';
 import { AI_TEXT_WORDS } from '@/components/ai-text/ai-text-words';
 import {
@@ -66,6 +67,16 @@ describe('note card AI text', () => {
     expect(onText).toHaveBeenCalledWith('Start with a story. Then the numbers.');
     const whole = noteCardAiSurface(boxWith(text, 5, 5), text, onText).pick();
     expect('why' in whole ? null : whole.at).toEqual({ start: 0, end: text.length, text });
+  });
+
+  it('never cuts an emoji in half at the card’s cap', () => {
+    const onText = vi.fn();
+    const surface = noteCardAiSurface(boxWith('abc', 0, 3), 'abc', onText);
+    const pick = surface.pick();
+    if ('why' in pick) throw new Error(pick.why);
+    const words = 'x'.repeat(NOTE_CARD_TEXT_MAX - 1);
+    surface.accept(pick, [{ spans: [{ text: `${words}😀` }] }]);
+    expect(onText).toHaveBeenCalledWith(words);
   });
 
   it('refuses when the card changed meanwhile, and an empty card', () => {

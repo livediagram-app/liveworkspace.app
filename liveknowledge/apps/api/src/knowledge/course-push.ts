@@ -3,6 +3,7 @@
 // each course's audience, who asked it to be completed and when, and each learner's progress. The index resolves
 // Everyone and The Organisation to people and makes the Inbox rows. Owed a minute after any change a course takes
 // (COURSES_OWED), run off the request's path, retried after COURSES_RETRY_MS while the index is away.
+import { cutText } from '@liveknowledge/document';
 import { reportServerEvent } from '../server-telemetry';
 import { isAccountId } from '@liveworkspace/auth-client';
 import { pushFailureOf } from '@liveworkspace/index-app';
@@ -70,10 +71,10 @@ export function coursePushOf(
       : undefined;
   return {
     id: course.id,
-    title: course.title.slice(0, COURSE_TITLE_MAX),
+    title: cutText(course.title, COURSE_TITLE_MAX),
     // What it covers, for a team's and an organisation's Courses tab.
     ...(course.description?.trim()
-      ? { description: course.description.trim().slice(0, COURSE_DESCRIPTION_MAX) }
+      ? { description: cutText(course.description.trim(), COURSE_DESCRIPTION_MAX) }
       : {}),
     steps: live.size,
     ...(course.dueAt ? { dueAt: course.dueAt } : {}),

@@ -290,7 +290,7 @@ quotes the reason, shows the change, and offers **Accept** and **Dismiss** throu
 **Open in liveknowledge** at the page with the popover open. The knowledgebase's room pushes it with the page's comment
 threads and actions (its outbox's tab key, written by triggers on `suggestions` in the write's own transaction), so
 the row leaves the Inbox on the push after the suggestion is accepted or dismissed, or its page is deleted. Each
-suggestion's texts are cut to 2,000 characters for the Inbox; the whole suggestion stays here.
+suggestion's texts are cut to 2,000 characters for the Inbox (never through an emoji); the whole suggestion stays here.
 
 ## Always in Context
 

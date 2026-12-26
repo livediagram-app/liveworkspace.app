@@ -3,6 +3,7 @@
 // knowledgebase's room. A suggestion is a passage of the page's Markdown replaced by another, or Markdown appended.
 // It changes nothing until an Editor accepts it, so it is bookkeeping, written through the handle that notes no
 // edit (knowledge-db.ts).
+import { cutText } from '@liveknowledge/document';
 import type { SqlStatement } from '@liveknowledge/knowledge';
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 import type { DocumentEnv } from '../types';
@@ -137,5 +138,5 @@ export const pruneSuggestions = (now: number): SqlStatement[] => [
 export const suggestionOf = (s: StoredSuggestion, title: string): KnowledgeSuggestion => ({
   ...s,
   title,
-  summary: s.reason.split('\n')[0]!.slice(0, 120),
+  summary: cutText(s.reason.split('\n')[0]!, 120),
 });
