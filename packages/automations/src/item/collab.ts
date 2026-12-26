@@ -151,7 +151,12 @@ export function collabEvents(
         at,
         tab,
         ...who,
-        data: { action: action.name, assignee: action.assigneeName ?? '' },
+        // The id is for closing an account (room/app/anonymise.ts); a text fills in the name alone.
+        data: {
+          action: action.name,
+          assignee: action.assigneeName ?? '',
+          assigneeId: action.assigneeId,
+        },
       });
     if (action.status === 'done' && was?.status !== 'done')
       out.push({

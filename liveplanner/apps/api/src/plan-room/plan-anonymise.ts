@@ -16,8 +16,8 @@ import {
   closedPersonIds,
   isAnySql,
   mentionsAnySql,
-  type Anonymised,
 } from '@liveworkspace/index-app';
+import { anonymiseRun } from '@liveworkspace/automations/room';
 import { itemPersonId } from '@liveplanner/items';
 import { ANONYMISED_ITEM_PERSON } from '../db/items';
 import { FORGET_ASSISTANTS_SQL } from './known-assistants';
@@ -30,49 +30,6 @@ const ANONYMISED_AUTHOR = JSON.stringify(ANONYMISED_ITEM_PERSON);
 // The SQL that reads a JSON person column's hashed id, or nothing when the column is not JSON (a pre-person row
 // holds the raw id), so one odd row can't fail the whole batch.
 const personIdOf = (col: string) => `CASE WHEN json_valid(${col}) THEN ${col} ->> '$.id' END`;
-
-// The person's names as whole words, longest first (so a name holding a shorter one goes whole): never a run of
-// letters inside another word ("Al" in "Already") or a longer name ("Al" in "Alan").
-const regexEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function namePattern(names: ReadonlySet<string>): RegExp {
-  const alternatives = [...names].sort((a, b) => b.length - a.length).map(regexEscape);
-  return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${alternatives.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
-}
-
-// An Audit Trail run's body (docs/specs/026-plan/automations.md "Runs, limits and loops") with the person's lines,
-// the trigger they made, naming Deleted account: the line's person, and their name in its text and the run's other
-// lines (an Assign or a Send Email to whoever triggered it). Unchanged when no line is theirs.
-export function anonymiseRun(text: string, hashes: readonly string[]): Anonymised<string> {
-  if (!hashes.some((h) => text.includes(h))) return { value: text, changed: false };
-  const theirs = (id: unknown) => typeof id === 'string' && hashes.includes(id);
-  let run: { steps?: unknown };
-  try {
-    run = JSON.parse(text) as { steps?: unknown };
-  } catch {
-    return { value: text, changed: false };
-  }
-  if (!run || !Array.isArray(run.steps)) return { value: text, changed: false };
-  type Line = { by?: { id?: unknown; name?: unknown }; text?: unknown };
-  const lines = run.steps as Line[];
-  const names = new Set<string>();
-  for (const line of lines)
-    if (theirs(line?.by?.id) && typeof line.by!.name === 'string' && line.by!.name)
-      names.add(line.by!.name);
-  if (!lines.some((l) => theirs(l?.by?.id))) return { value: text, changed: false };
-  const pattern = names.size > 0 ? namePattern(names) : null;
-  const steps = lines.map((line) => {
-    if (!line || typeof line !== 'object') return line;
-    const said = line.text;
-    const renamed =
-      typeof said === 'string' && pattern ? said.replace(pattern, ANONYMISED_NAME) : null;
-    return {
-      ...line,
-      ...(renamed !== null ? { text: renamed } : {}),
-      ...(theirs(line.by?.id) ? { by: ANONYMISED_ITEM_PERSON } : {}),
-    };
-  });
-  return { value: JSON.stringify({ ...run, steps }), changed: true };
-}
 
 export async function anonymisePlan(
   env: PlanEnv,
@@ -171,7 +128,7 @@ export async function anonymisePlan(
     }
   }
   for (const run of (runs?.results ?? []) as { id: string; body: string }[]) {
-    const { value, changed } = anonymiseRun(run.body, hashes);
+    const { value, changed } = anonymiseRun(run.body, hashes, ANONYMISED_ITEM_PERSON);
     if (changed)
       writes.push(
         db.prepare('UPDATE automation_runs SET body = ? WHERE id = ?').bind(value, run.id),
@@ -214,11 +171,13 @@ export async function anonymisePlan(
       )
       .bind(ANONYMISED_AUTHOR, planId, hashList),
     // A rule's Made by, Edited by and the version it was saved over (docs/specs/026-plan/automations.md "A rule"), and the triggers of theirs still
-    // queued or held by a Wait, which a run's Who Did It and trigger line read.
+    // queued or held by a Wait, which a run's Who Did It and trigger line read. The account a stamp keeps goes with the
+    // name: a step in another app has nobody left to act as, and pauses its rule for Take Over Rule.
     ...(['made', 'edited', 'replaced'] as const).map((stamp) =>
       db
         .prepare(
-          `UPDATE automation_rules SET body = json_set(body, '$.${stamp}.by', json(?1))
+          `UPDATE automation_rules
+              SET body = json_remove(json_set(body, '$.${stamp}.by', json(?1)), '$.${stamp}.account')
             WHERE ${isAnySql(`body ->> '$.${stamp}.by.id'`, '?2')}`,
         )
         .bind(ANONYMISED_AUTHOR, hashList),

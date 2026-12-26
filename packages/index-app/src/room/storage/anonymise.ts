@@ -47,7 +47,8 @@ export type AnonymiseContext = {
 /** Runs over the room's storage (its tables named by `item`, `document` by default, roomTables); answers how many
  *  rows changed. `writes` adds the product's own statements to the one batch. A room with Version History
  *  (`tab_versions`) passes `versions`: the versions' authors join the batch, their bodies are rewritten after it, then
- *  `versions` runs for the rest it keeps of them (the named versions), answering the rows it changed. */
+ *  `versions` runs for the rest it keeps of them (the named versions), answering the rows it changed. `quietly` runs
+ *  the batch, so a room with rules can keep them from hearing it as an edit. */
 export async function anonymiseRoom(opts: {
   db: D1Database;
   clearSnapshotAuthors: ClearSnapshotAuthors;
@@ -57,6 +58,7 @@ export async function anonymiseRoom(opts: {
   guestIds?: readonly string[];
   writes?: (ctx: AnonymiseContext) => D1PreparedStatement[] | Promise<D1PreparedStatement[]>;
   versions?: (ctx: AnonymiseContext) => Promise<number>;
+  quietly?: <T>(write: () => Promise<T>) => Promise<T>;
 }): Promise<number> {
   const { db, itemId } = opts;
   const shape = roomTables(opts.item);
@@ -112,7 +114,8 @@ export async function anonymiseRoom(opts: {
     ...(opts.versions ? [tabVersionAuthorsWrite(db, ctx)] : []),
     ...((await opts.writes?.(ctx)) ?? []),
   );
-  const results = await db.batch(writes);
+  const batch = () => db.batch(writes);
+  const results = await (opts.quietly ? opts.quietly(batch) : batch());
   // The snapshots they took here (liveworkspace/docs/specs/014-snapshots "When an account closes"): the author only;
   // the snapshot is the item's and stays.
   const snapshots = await opts.clearSnapshotAuthors(db, ids, {

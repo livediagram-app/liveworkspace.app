@@ -1,6 +1,7 @@
 // The conditions every app has (liveworkspace/docs/specs/018-automations/automations.md "Conditions every app has";
 // blueprint item-engine.md "The shared kinds"): Tab, Who Did It, Day of Week and Text. Pure.
 
+import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
 import { inTabWords } from './tab-word';
 import { localDay, weekdayOf } from '../dates';
 import {
@@ -104,7 +105,10 @@ const who = defineCondition<ItemWhoCondition & ItemPart>({
   ],
   holds: (c, ctx) => {
     const { by, role } = ctx.event;
-    const among = c.who.some((w) => ('person' in w ? w.person === by?.id : w.role === role));
+    // Two closed accounts read alike (ANONYMISED_PERSON), so neither is ever taken for the other.
+    const among = c.who.some((w) =>
+      'person' in w ? w.person === by?.id && w.person !== ANONYMISED_PERSON : w.role === role,
+    );
     const named = whoWords(c.who, (p) => refName(ctx.names, 'person', p));
     return { ok: c.not ? !among : among, text: `Who Did It ${isOrNot(c.not)} ${named}` };
   },

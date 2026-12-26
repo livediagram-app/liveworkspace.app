@@ -1725,7 +1725,9 @@ part at fault, the words, and the command to run next).
 - **Deleting** a plan deletes its rules, queue and Audit Trail with it.
 - A **closed account** leaves the plan's rules as it leaves its cards: a rule it made or last edited reads **Made by**
   or **Edited by** Deleted account, an Audit Trail run its change started names Deleted account where it named them,
-  and its triggers still queued or held by a Wait run as Deleted account's.
+  and its triggers still queued or held by a Wait run as Deleted account's. A rule it last edited has no author left,
+  so its first step in another app pauses it with **Take Over Rule**
+  ([When an account closes](../../../../liveworkspace/docs/specs/018-automations/automations.md#when-an-account-closes)).
 
 ## Steps in other apps
 

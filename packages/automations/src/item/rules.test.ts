@@ -653,7 +653,7 @@ describe('the collab diff', () => {
         kind: 'action_assigned',
         at: 100,
         tab: 't1',
-        data: { action: 'Ship it', assignee: 'Ana Costa' },
+        data: { action: 'Ship it', assignee: 'Ana Costa', assigneeId: 'ana' },
       },
     ]);
     expect(kinds(before, { threads: [], actions: [action({ status: 'done' })] })).toEqual([
@@ -669,6 +669,7 @@ describe('the collab diff', () => {
     ).toEqual({
       action: 'Ship it',
       assignee: '',
+      assigneeId: 'ana',
     });
   });
 });

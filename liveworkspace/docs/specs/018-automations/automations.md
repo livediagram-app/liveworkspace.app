@@ -376,6 +376,25 @@ The later save stands whole: a rule is saved as one thing, never merged step by 
 - An agent's change is made to the rule as it reads it that moment, so it says nothing. A duplicate, a copy and an
   export carry none of this.
 
+## When an account closes
+
+An item outlives the people who left it, and its rules with it. When an account closes, in every app:
+
+- Each rule reads **Made by**, **Edited by** and the version it was saved over as **Deleted account**. The rule stays
+  as it is, on or off, and keeps running its steps on its own item.
+- **No step acts as a closed account.** A rule they last saved has no author, so its first [step in another
+  app](#steps-in-other-apps) pauses it with **Take Over Rule**; whoever takes it over is the author from then on.
+- Their triggers still queued, or held by a Wait, run as Deleted account's, and an action given to them reads as given
+  to Deleted account.
+- An Audit Trail run they started names Deleted account where it named them, in the trigger's line and the others.
+- A condition or an email that names them reads as naming someone who's gone, and never matches anyone else's closed
+  account.
+- Closing the account is nobody's change to the item: it starts no rule, not as an edit and not as an action given to
+  someone new.
+
+What the platform keeps of a person elsewhere is in
+[Closing an account](../004-index/one-explorer-contracts.md).
+
 ## Steps in other apps
 
 A rule's steps above act on its own item, yet the rules people want cross apps: a card Done writes the release note

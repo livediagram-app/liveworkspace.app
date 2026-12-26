@@ -11,6 +11,7 @@
 //
 // The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the design's tables.
 
+import { anonymiseRules } from '@liveworkspace/automations/room';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
 import type { DesignEnv } from '../types';
@@ -28,5 +29,6 @@ export function anonymiseDesign(
     itemId: designId,
     personId,
     guestIds,
+    ...anonymiseRules(env, env.DESIGN_DB),
   });
 }

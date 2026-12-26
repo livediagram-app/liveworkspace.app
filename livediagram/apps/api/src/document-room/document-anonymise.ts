@@ -11,6 +11,7 @@
 //
 // The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the canvas's tables.
 
+import { anonymiseRules } from '@liveworkspace/automations/room';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
 import type { DocumentEnv } from '../types';
@@ -27,5 +28,6 @@ export function anonymiseDocument(
     itemId: documentId,
     personId,
     guestIds,
+    ...anonymiseRules(env, env.DOCUMENT_DB),
   });
 }

@@ -20,6 +20,7 @@ import {
   isAnySql,
   mentionsAnySql,
 } from '@liveworkspace/index-app';
+import { anonymiseRules } from '@liveworkspace/automations/room';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import {
   anonymiseRoom,
@@ -242,12 +243,12 @@ export function anonymiseDocument(
     itemId: documentId,
     personId,
     guestIds,
-    writes: async (ctx) => [
+    ...anonymiseRules(env, db, async (ctx) => [
       ...(await trashedPageWrites(db, ctx)),
       ...(await pageThreadWrites(db, ctx)),
       ...(await courseQuestionWrites(db, ctx)),
       ...knowledgeWrites(db, ctx),
-    ],
+    ]),
     // The versions they wrote and hold (docs/specs/006-document/version-history.md), then the named versions' (VH24).
     // A document snapshot's body is the owner's file, and stays.
     versions: (ctx) =>
