@@ -2,6 +2,7 @@
 // SVG pages into a PDF (liveworkspace/docs/specs/013-export/vector-pdf.md): what each kind of SVG becomes, read back
 // from the file. jsdom lays nothing out, so the browser's layout, canvas, pictures and fonts are stood in for
 // (test-dom.ts); the real drawing is checked in a browser, rendered by pdf.js (the PR's screenshots).
+import { withJpegOrientation } from '@liveworkspace/media/orientation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACE_DATA, faceCss, fakeFontkit, installDom, type Dom } from '../test-dom';
 import { readPdf, structDump, type ReadPdf } from '../test-pdf';
@@ -334,6 +335,20 @@ describe('pictures', () => {
     const d = drawing(pdf);
     expect(d.match(/\/X0 Do/g)).toHaveLength(2);
     expect(d).toContain('re W n');
+  });
+
+  it('turns a JPEG as its Exif Orientation says, which a PDF reader does not read', async () => {
+    // Stored 4 x 2, shown a quarter turn clockwise: 2 x 4.
+    const bytes = new Uint8Array([
+      ...[0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 2, 0, 4, 3, 0, 0, 0],
+      ...[0xff, 0xda, 0, 2, 0, 0, 0, 0],
+    ]);
+    const turned = withJpegOrientation(bytes, 6)!;
+    const href = `data:image/jpeg;base64,${btoa(String.fromCharCode(...turned))}`;
+    const pdf = await write(svg(`<image href="${href}" x="0" y="0" width="20" height="40"/>`));
+    expect(images(pdf)[0]!.dict).toContain('/Width 4 /Height 2');
+    // The upright box it fills whole, then the image laid in it on its side.
+    expect(drawing(pdf)).toMatch(/10 0 0 10 0 0 cm\s+0 4 2 0 0 0 cm/);
   });
 });
 

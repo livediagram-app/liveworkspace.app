@@ -3,7 +3,7 @@
 // CSS pixel of the size it shows (so a huge photo shown small doesn't swell the file). One picture used on many
 // pages (a deck's repeated background) is stored once.
 import { lengthScale, matrixOps, multiply, num } from './matrix';
-import { dataUrlBytes, loadPixels, putJpeg, putPixels } from './pdf-image';
+import { dataUrlBytes, loadPixels, orientedMatrix, putJpeg, putPixels } from './pdf-image';
 import type { SvgContext } from './svg-context';
 import { viewBoxMatrix } from './svg-transform';
 
@@ -31,7 +31,8 @@ export async function drawImage(ctx: SvgContext, el: Element, alpha: number): Pr
     try {
       const data = dataUrlBytes(href);
       const jpeg = data && data.type === 'image/jpeg' ? putJpeg(ctx.file, data.bytes) : null;
-      let stored = jpeg;
+      let stored: { obj: number; width: number; height: number; orientation?: number } | null =
+        jpeg;
       if (!stored) {
         const px = await loadPixels(href, maxW, maxH);
         stored = { obj: putPixels(ctx.file, px), width: px.width, height: px.height };
@@ -55,7 +56,7 @@ export async function drawImage(ctx: SvgContext, el: Element, alpha: number): Pr
   out.push(`${num(port.x)} ${num(port.y)} ${num(port.w)} ${num(port.h)} re W n`);
   out.push(
     matrixOps(fit),
-    matrixOps([img.width, 0, 0, -img.height, 0, img.height]),
+    matrixOps(orientedMatrix(img.orientation ?? 1, img.width, img.height)),
     `/${img.name} Do`,
     'Q',
   );

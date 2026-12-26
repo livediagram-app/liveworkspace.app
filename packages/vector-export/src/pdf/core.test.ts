@@ -16,7 +16,7 @@ import {
   translate,
 } from './matrix';
 import { PdfFile, deflate, pdfTextString } from './pdf-file';
-import { dataUrlBytes, jpegInfo, putJpeg, putPixels } from './pdf-image';
+import { dataUrlBytes, jpegInfo, orientedMatrix, putJpeg, putPixels } from './pdf-image';
 import { linkAnnotation, pdfString } from './pdf-links';
 import { MAX_PDF_PAGE_PT, pageMedia, singlePageMedia } from './pdf-page-size';
 import { PdfResources } from './pdf-resources';
@@ -501,6 +501,26 @@ describe('glyph forms', () => {
     expect(forms).toHaveLength(3);
     expect(forms[0]!.dict).toContain('/BBox [0 0 1 1]');
     expect(forms[0]!.stream).toBe('0 0 m\n1 1 l\nf');
+  });
+});
+
+describe('a turned JPEG', () => {
+  it('puts the stored top-left corner where each Exif Orientation shows it, in a 20 x 40 box', () => {
+    // The stored top left is the image square's (0, 1): x = c + e, y = d + f. Its top right is (1, 1).
+    const corners = [1, 2, 3, 4, 5, 6, 7, 8].map((o) => {
+      const [a, b, c, d, e, f] = orientedMatrix(o, 20, 40);
+      return [c + e, d + f, a + c + e, b + d + f];
+    });
+    expect(corners).toEqual([
+      [0, 0, 20, 0],
+      [20, 0, 0, 0],
+      [20, 40, 0, 40],
+      [0, 40, 20, 40],
+      [0, 0, 0, 40],
+      [20, 0, 20, 40],
+      [20, 40, 20, 0],
+      [0, 40, 0, 0],
+    ]);
   });
 });
 
