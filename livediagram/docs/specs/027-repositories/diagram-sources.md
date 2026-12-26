@@ -79,6 +79,8 @@ no table of its own, no migration, and a tab without one (every tab before this)
 - It travels with the tab: a duplicated tab carries it, its element ids following the duplicate's; undo and redo
   bring it back with the tab. Another import onto the tab (one that replaces it with something no source drew)
   clears it. A record that does not read (a peer's malformed write) reads as none.
+- It never leaves through a Community post: neither the viewer nor a copy of the post carries it, since the text of
+  the files is not on the drawing its author shared.
 
 ## Re-reading a source
 

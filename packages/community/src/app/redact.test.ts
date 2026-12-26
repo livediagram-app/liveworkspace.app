@@ -383,3 +383,29 @@ describe("the people each app's own pieces carry", () => {
     }
   });
 });
+
+describe('a tab drawn from files', () => {
+  const tab = {
+    elements: [{ id: 'svc-web', type: 'shape' }],
+    sources: {
+      bridge: 'infra',
+      files: [{ name: 'compose.yml', format: 'compose', hash: 'ab12', text: 'services: {}' }],
+      readAt: 1,
+      nodes: { web: { el: 'svc-web' } },
+      edges: {},
+    },
+  };
+
+  it('keeps its drawing and loses the files it was drawn from, read or copied', () => {
+    expect(redactTabForCommunity(tab)).toEqual({ elements: tab.elements });
+    expect(JSON.parse(redactTabDataForCommunity(JSON.stringify(tab)).data)).toEqual({
+      elements: tab.elements,
+    });
+    expect(tab.sources.files).toHaveLength(1);
+  });
+
+  it('loses them from a copy of a tab with no elements too', () => {
+    const { data } = redactTabDataForCommunity(JSON.stringify({ sources: tab.sources }));
+    expect(JSON.parse(data)).toEqual({ elements: [] });
+  });
+});
