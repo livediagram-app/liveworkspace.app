@@ -40,7 +40,8 @@ source item's room ── POST /app/items/:source/automation-steps ──▶ ind
 - Constants: `CROSS_APP_HOPS_MAX` 3, `CROSS_APP_RULE_DAY_MAX` 100, `CROSS_APP_AUTHOR_DAY_MAX` 500,
   `CROSS_APP_STEPS_MAX` 5, `CROSS_APP_NOTICE_PEOPLE_MAX` 10; `CROSS_APP_KIND_APPS` (which apps each kind targets).
 - `IndexAppClient.pushAutomationStep(itemId, push)` and `IndexClient.automationTarget(itemId)` (a person's read,
-  `GET /items/:id/automation-target`, Editor).
+  `GET /items/:id/automation-target`, Editor). An item in the Trash answers `404` and an archived one `409 archived`,
+  with no grant signed: neither takes a step.
 
 ## Kinds (`@liveworkspace/automations`, src/cross-app/)
 
