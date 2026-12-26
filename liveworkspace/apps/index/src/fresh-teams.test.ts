@@ -113,3 +113,56 @@ describe("a team's folders, for a team the claim does not hold", () => {
     expect(((await previews.json()) as { previews: unknown[] }).previews).toEqual([]);
   });
 });
+
+// The three answers that read an item outside the item routes ask the same question.
+describe("a team's item, for a team the claim does not hold", () => {
+  const setup = async () => {
+    const bea = await person('user_b', { teams: [{ id: 'team2' }] });
+    const item = await makeItem(bea.auth, { teamId: 'team2', title: 'Shared' });
+    const ada = await person('user_a', { teams: [] });
+    return { bea, item, ada };
+  };
+
+  it('shows its History', async () => {
+    const { item, ada } = await setup();
+    accountsSays(['team2']);
+    const res = await call(`/items/${item.id}/history`, { auth: ada.auth });
+    expect(res.status).toBe(200);
+  });
+
+  it('opens from its own share link as a member, not as a visitor', async () => {
+    const { bea, item, ada } = await setup();
+    const made = await call(`/items/${item.id}/share`, {
+      method: 'POST',
+      auth: bea.auth,
+      body: { level: 'view' },
+    });
+    const { link } = (await made.json()) as { link: { code: string } };
+    accountsSays(['team2']);
+    const res = await call(`/share/${link.code}`, { auth: ada.auth });
+    expect(await body(res)).toMatchObject({ level: 'edit', tabId: null });
+    expect(h.db.sql.prepare('SELECT * FROM shared_with').all()).toEqual([]);
+  });
+
+  it('opens from a connection as itself, not through the pass', async () => {
+    const { bea, item, ada } = await setup();
+    const host = await makeItem(bea.auth, { app: 'livediagram' });
+    const granted = await call(`/items/${host.id}/grant`, {
+      method: 'POST',
+      auth: bea.auth,
+      body: {},
+    });
+    const headers = { 'X-Index-Grant': ((await granted.json()) as { grant: string }).grant };
+    const made = await call(`/items/${host.id}/connections`, {
+      method: 'POST',
+      auth: bea.auth,
+      headers,
+      body: { targetId: item.id, tabId: 'tab-9' },
+    });
+    expect(made.status).toBe(201);
+    const { connection } = (await made.json()) as { connection: { id: string } };
+    accountsSays(['team2']);
+    const res = await call(`/connections/${connection.id}`, { auth: ada.auth, headers });
+    expect(await body(res)).toMatchObject({ via: 'item' });
+  });
+});

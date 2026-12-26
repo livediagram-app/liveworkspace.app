@@ -907,7 +907,8 @@ own access stands, and an ordinary link of theirs opens as their own. A team
 item is the team's: the person who made it (its `ownerId`) reaches it as a member like anyone else, so when they leave
 or are removed from the team it stops answering to them as owner, in reads, grants, lists and the Inbox alike, and
 the team's remaining members (its admins among them) run it. Team membership comes from the `teams` claim of the
-person's access token, and from accounts for a team the claim does not hold yet, so the index keeps no copy of teams.
+person's access token, and from accounts for a team the claim does not hold yet, on every route
+(an item's History, its own share link and a connection to it included), so the index keeps no copy of teams.
 Accounts' answer also names, for an organisation's admin, every team of that organisation as `role: 'admin'`, `via:
 'organisation'`: they reach its items as a team admin does without being in it
 ([organisations.md](../003-accounts/organisations.md#entering-a-team-you-are-not-in)), and lose that reach the moment
