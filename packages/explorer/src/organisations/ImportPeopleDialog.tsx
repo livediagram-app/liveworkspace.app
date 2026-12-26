@@ -64,11 +64,15 @@ export function ImportPeopleDialog({
     const mine = ++turn.current;
     setBusy(null);
     setError(null);
-    setReport(null);
-    setAlsoCreate([]);
+    // Another file's report and teams go once that file is in.
+    const taken = (next: Chosen) => {
+      setReport(null);
+      setAlsoCreate([]);
+      setFile(next);
+    };
     const base = { name: picked.name, size: picked.size };
     if (picked.size > MAX_IMPORT_BYTES) {
-      return setFile({
+      return taken({
         ...base,
         rows: null,
         meta: fileSize(picked.size),
@@ -79,10 +83,15 @@ export function ImportPeopleDialog({
         ),
       });
     }
-    const text = await picked.text();
+    // One that can't be read (moved or deleted since it was picked, no permission) leaves the file there was.
+    const text = await picked.text().catch(() => null);
     if (mine !== turn.current) return;
+    if (text === null)
+      return setError(
+        `Couldn’t read ${picked.name}. Check it’s still there, then choose it again.`,
+      );
     if (text.includes('\u0000')) {
-      return setFile({
+      return taken({
         ...base,
         rows: null,
         meta: fileSize(picked.size),
@@ -96,7 +105,7 @@ export function ImportPeopleDialog({
     }
     const read = readPeopleFile(text);
     if (read.ok) {
-      return setFile({
+      return taken({
         ...base,
         rows: read.rows,
         problem: null,
@@ -104,7 +113,7 @@ export function ImportPeopleDialog({
       });
     }
     if (read.error === 'empty') {
-      return setFile({
+      return taken({
         ...base,
         rows: null,
         meta: `Headers only · ${fileSize(picked.size)}`,
@@ -117,7 +126,7 @@ export function ImportPeopleDialog({
       });
     }
     if (read.error === 'too_many') {
-      return setFile({
+      return taken({
         ...base,
         rows: null,
         meta: `${plural(read.count, 'row', 'rows')} · ${fileSize(picked.size)}`,
@@ -130,7 +139,7 @@ export function ImportPeopleDialog({
         ),
       });
     }
-    setFile({
+    taken({
       ...base,
       rows: null,
       meta: fileSize(picked.size),

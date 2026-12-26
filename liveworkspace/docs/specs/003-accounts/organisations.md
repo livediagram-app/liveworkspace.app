@@ -217,7 +217,8 @@ outside it).
 - **Refused files** (the first step says why, and nothing is checked): no header row it can read, or one without
   Email Address or Team ("The columns don't match", naming the missing ones); a header and no rows ("There's no one
   in this file"); more than **1,000** rows ("Too many rows", saying how many and asking to split it); a file over
-  1 MB, or one that isn't text. The API refuses more than 1,000 rows too (`413 too_many_rows`).
+  1 MB, or one that isn't text. A file that can't be read at all (moved or deleted since it was chosen) is said by name,
+  and the file chosen before it stays. The API refuses more than 1,000 rows too (`413 too_many_rows`).
 - **Options**, two switch cards, both **off by default**:
   - **Create Missing Teams:** a Team the organisation doesn't have yet is made in it, with that row's person in it.
     Off, such rows are skipped ("Partnerships isn't a team in Harbour Studio"), and each such row offers
