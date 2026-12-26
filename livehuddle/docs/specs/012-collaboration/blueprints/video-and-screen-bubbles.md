@@ -82,7 +82,9 @@ the Call dock and its Screen Share group a stream is a preview (the call's state
 videoStarting: true` (`trackSignalOf`, `lib/calls/call-beacon.ts`, from the slots `cameraStarting`, `camera` and
 their screen pair: `camera` is now "on and published", `cameraSent`, not merely on). When the publish settles, for
 the stream still on, publishing clears, `cameraSent` takes the result, and it announces again: the locator, or
-`video: null` with no flag after a failure. `republish()` sets `cameraSent` / `screenSent` on success; `stopCamera` /
+`video: null` with no flag after a failure. A failure is tried again while the stream is still on, on the same session,
+after `PUBLISH_RETRY_MS` doubling, at most `PUBLISH_RETRY_MAX` times, as the microphone's is; a publish that settles
+on a session since renewed changes nothing. `republish()` sets `cameraSent` / `screenSent` the same way; `stopCamera` /
 `stopScreen` clear both flags. Peers: `receiveCallOp` keeps `videoStarting` / `screenStarting` on the `CallPeer`;
 `chooseSubscriptions` counts a starting peer as a candidate to hear, `pickSeen` picks a starting peer as it would a
 locator (so a starting feed takes its place in the caps), and `chooseSubscriptions` answers `seen` beside `wants`

@@ -1977,6 +1977,51 @@ describe('ProximityCall renewing a session Realtime dropped', () => {
     next.call.stop();
   });
 
+  it('sends a camera again after a publish that failed, and leaves one turned off meanwhile', async () => {
+    const { call, sent } = makeCall();
+    await call.start();
+    const publish = sfu.instances[0]!.publish;
+    publish.mockRejectedValueOnce(new CallsApiError(502, 'calls_upstream'));
+    await call.toggleCamera();
+    expect(callSelf().camera).toBe('on');
+    expect(sent.at(-1)).toMatchObject({ kind: 'call-track', video: null });
+    await vi.advanceTimersByTimeAsync(PUBLISH_RETRY_MS);
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(sent.at(-1)).toMatchObject({ kind: 'call-track', video: { trackName: 'cam' } });
+
+    await call.toggleCamera();
+    publish.mockRejectedValueOnce(new CallsApiError(502, 'calls_upstream'));
+    await call.toggleCamera();
+    await call.toggleCamera();
+    const tries = publish.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(PUBLISH_RETRY_MS * 8);
+    expect(publish).toHaveBeenCalledTimes(tries);
+    call.stop();
+  });
+
+  it('keeps a camera the renewal sent when its publish on the old session fails late', async () => {
+    const { call, sent } = makeCall();
+    await call.start();
+    let fail: (e: Error) => void = () => {};
+    sfu.instances[0]!.publish.mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (fail = reject)),
+    );
+    const on = call.toggleCamera();
+    await settle();
+    api.apiCallSession.mockResolvedValueOnce(renewed);
+    sfu.instances[0]!.events.onSessionGone();
+    await settle();
+    await settle();
+    fail(new Error('closed'));
+    await on;
+    expect(sfu.instances[1]!.publish).toHaveBeenCalledTimes(1);
+    expect(sent.at(-1)).toMatchObject({
+      kind: 'call-track',
+      video: { trackName: 'cam' },
+    });
+    call.stop();
+  });
+
   it('stops renewing a call that ended meanwhile', async () => {
     const { call } = makeCall();
     await call.start();
