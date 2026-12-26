@@ -567,6 +567,7 @@ undoes and copies with the text it sits in.
   caret there; Enter or Escape, or a press elsewhere, leaves it (the change is one edit), Enter
   and Escape putting the caret back after its reference. An empty note says "Footnote" to someone writing.
   A press on a reference puts the caret in its note.
+  A note being typed in keeps its text and the caret when someone else puts in or removes a footnote above it.
 - **Removing one**: a footnote goes, reference and note together, in every way a person reaches for, by anyone who
   may write (a Participant included, as removing text is writing). Each is one edit, and Undo brings the footnote
   back whole, its note's text and its number in place.
