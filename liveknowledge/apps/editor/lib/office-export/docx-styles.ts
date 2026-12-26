@@ -88,6 +88,10 @@ const fonts = (face: string) =>
 export const ruleUnder = (hex: string, size = 6) =>
   `<w:pBdr><w:bottom w:val="single" w:sz="${size}" w:space="4" w:color="${hex}"/></w:pBdr>`;
 
+/** A quote's accent bar, at the side its text starts from (a border's side is the page's, whatever the direction). */
+export const quoteBar = (accent: string, side: 'left' | 'right') =>
+  `<w:pBdr>${side === 'right' ? '<w:left w:val="nil"/>' : ''}<w:${side} w:val="single" w:sz="24" w:space="12" w:color="${accent}"/></w:pBdr>`;
+
 function paragraphStyle(
   id: string,
   name: string,
@@ -160,7 +164,7 @@ export function stylesXml(look: DocxLook): string {
       italic: true,
       face: look.bodyFont,
       keepNext: false,
-      border: `<w:pBdr><w:left w:val="single" w:sz="24" w:space="12" w:color="${look.accent}"/></w:pBdr>`,
+      border: quoteBar(look.accent, 'left'),
       indent: `<w:ind w:left="${twips(16)}"/>`,
     }) +
     paragraphStyle(TOC_HEADING_STYLE_ID, 'TOC Heading', look, TYPE.h2, { colour: heading }) +

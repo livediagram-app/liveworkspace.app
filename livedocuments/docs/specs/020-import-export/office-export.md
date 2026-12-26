@@ -100,7 +100,8 @@ article's margins.
 | An object or drawing zone                                      | An image of the zone as the page shows it, its size, inline or wrapped                                                                                                                    |
 
 - **Direction**: a paragraph or list item that starts with Arabic or Hebrew is a right-to-left paragraph in the file, on
-  the right as the article shows it ([Article pages](../007-editor/article-pages.md) "Direction").
+  the right as the article shows it, a quote's bar with it ([Article pages](../007-editor/article-pages.md)
+  "Direction").
 - **Fonts are named, never embedded, and carry a safe fallback.** Every face the file names is one of the editor's
   curated Google fonts, which most machines lack. So each is written with what an app needs to pick a close
   stand-in: Word gets a `word/fontTable.xml` entry per face with its family (swiss, roman, modern, script), pitch
