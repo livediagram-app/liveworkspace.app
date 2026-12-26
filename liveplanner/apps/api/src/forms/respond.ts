@@ -5,6 +5,7 @@ import { pushFormInboxByCode } from './form-inbox';
 import type { FormResponseAccepted, FormResponseRefusal } from '@liveplanner/api-schema';
 import {
   answerValues,
+  RESPONSE_BODY_BYTES,
   RESPONSE_BODY_MAX,
   checkResponse,
   chooseCardType,
@@ -24,6 +25,7 @@ import {
   type FormLinkRow,
   type FormMonth,
 } from '../db';
+import { objectOrEmpty, readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { monthKey, refusedByService } from '@liveworkspace/subscription';
 import { tierOn } from '../plan-room/tier/plan-tier';
 import { notifyFormResponse } from '../email/notifications';
@@ -111,17 +113,23 @@ async function formMonthRechecked(
 // with no hidden field to check and no email (the Editor made it).
 type ResponseBodyRaw = { answers: object; other?: unknown; website?: unknown };
 
-// The request's body: within RESPONSE_BODY_MAX, JSON with `answers`.
+// The request's body: within RESPONSE_BODY_MAX, JSON with `answers`, an object by question id. No more of it is read
+// than the most bytes that many characters can take.
 async function readResponseBody(ctx: PlanRouteContext): Promise<ResponseBodyRaw | Response> {
-  const text = await ctx.request.text();
-  if (text.length > RESPONSE_BODY_MAX) return refuse({ error: 'form_busy' }, 413);
+  const { body: stream } = ctx.request;
+  const bytes = stream
+    ? await readCappedBody(stream as ReadableStream<Uint8Array>, RESPONSE_BODY_BYTES)
+    : new Uint8Array(0);
+  const text = bytes && new TextDecoder().decode(bytes);
+  if (text === null || text.length > RESPONSE_BODY_MAX) return refuse({ error: 'form_busy' }, 413);
   let body: { answers?: unknown; other?: unknown; website?: unknown };
   try {
     body = JSON.parse(text) as typeof body;
   } catch {
     return json({ error: 'invalid_json' }, { status: 400 });
   }
-  if (!body || typeof body !== 'object' || !body.answers || typeof body.answers !== 'object')
+  const { answers } = objectOrEmpty(body);
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers))
     return json({ error: 'invalid_answers', errors: {} }, { status: 400 });
   return body as ResponseBodyRaw;
 }
