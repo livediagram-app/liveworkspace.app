@@ -508,7 +508,8 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | **Move to Column**              | sets the card's status to a column its type uses (as the Status picker offers)                             |
 | **Set Field**                   | sets a field to a value: a literal, a value from the card, or a date (Today ± days); a field of            |
-|                                 | fixed values to one of them, picked: Priority and a Choice field to a value, the Assignee and a            |
+|                                 | fixed values to one of them, picked: Priority, a Choice and a Multiple Choice field to a value             |
+|                                 | (any case, kept as the field spells it; text that is none of them fails the step), the Assignee and a      |
 |                                 | Person field to one of the plan's people (kept by id, shown by name, as Assign's), a Checkbox to           |
 |                                 | Yes or No (a Checkbox given other text, a number, a day or a list is refused on save and by Test           |
 |                                 | on a Card); Flagged and the Checklist are set by Flag, Unflag and Add a Checklist instead                  |
@@ -543,7 +544,8 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 |                                 | name matching and overwriting the target's value                                                           |
 | **Set Colour**                  | sets the card's Colour to one of the standard colours, or none                                             |
 | **Restore From Archive**        | brings an archived card back                                                                               |
-| **Copy Card**                   | adds a copy of the card (its type, title and fields), in its column or a chosen one                        |
+| **Copy Card**                   | adds a copy of the card (its type, title and fields, less what a **Duplicate** leaves behind: its repeat   |
+|                                 | rule, votes, tracked time and link), in its column or a chosen one                                         |
 | **Add a Checklist**             | adds 1 to 20 unticked items (values allowed) to the card's checklist; an item already on it, by            |
 |                                 | its text, is not added twice; an item is cut to 200 characters once its values are filled in, as           |
 |                                 | a person's checklist item is                                                                               |

@@ -3,17 +3,14 @@
 import {
   ARCHIVED_FIELD,
   DONE_FROM_FIELD,
-  STATUS_SINCE_FIELD,
   type ItemFields,
   type ItemPerson,
   type Item,
 } from './item';
-import { EXAMPLE_FIELD, TRASHED_FROM_FIELD } from './board';
-import { unlinkedFields } from './linked-cards';
-import { isTimeSpent } from './duration-fields';
+import { copiedCardFields } from './card-copy';
 import { resolvedDefaultStatus } from './type-catalogue';
 import type { ItemTypeDef } from './item-types';
-import { REPEAT_FIELD, previousOccurrence, type RepeatRule } from './repeat';
+import { previousOccurrence, type RepeatRule } from './repeat';
 import { addDays, dayNo, isDay } from './repeat-dates';
 import { sha256Fallback } from '@liveworkspace/model-core/sha256';
 import { isObj } from './validate';
@@ -21,20 +18,8 @@ import { isObj } from './validate';
 // Who makes a copy: the rule, never the person who set it (they may have left the plan). Its history says so.
 export const REPEAT_PERSON: ItemPerson = { id: 'repeat', name: 'Repeat', color: '#64748b' };
 
-// What a copy never carries: the rule (only the source repeats), the source's place and state, its flags, and what
-// people gave the source (votes, the old single thread).
-const LEFT_BEHIND = [
-  REPEAT_FIELD,
-  'status',
-  STATUS_SINCE_FIELD,
-  TRASHED_FROM_FIELD,
-  DONE_FROM_FIELD,
-  ARCHIVED_FIELD,
-  'flagged',
-  EXAMPLE_FIELD,
-  'votes',
-  'comments',
-];
+// What a repeat's copy leaves behind besides what every copy does (card-copy.ts): the source's place and its flags.
+const LEFT_BEHIND = ['status', DONE_FROM_FIELD, ARCHIVED_FIELD, 'flagged'];
 
 // The dates a copy moves on.
 const MOVED_DATES = ['start', 'due'];
@@ -54,13 +39,11 @@ export function repeatCopyFields(
   day: string,
   type: Pick<ItemTypeDef, 'custom'> | undefined,
 ): ItemFields {
-  const fields: ItemFields = { ...unlinkedFields(source.fields) };
+  const fields = copiedCardFields(source.fields, type);
   for (const key of LEFT_BEHIND) delete fields[key];
-  for (const f of type?.custom ?? []) {
-    if (f.kind === 'votes' || isTimeSpent(f)) delete fields[f.id];
-    else if (f.kind === 'checklist' && fields[f.id] !== undefined)
+  for (const f of type?.custom ?? [])
+    if (f.kind === 'checklist' && fields[f.id] !== undefined)
       fields[f.id] = unticked(fields[f.id]!);
-  }
   if (fields['checklist'] !== undefined) fields['checklist'] = unticked(fields['checklist']);
   const own = previousOccurrence(rule, rule.from) ?? rule.from;
   const shift = dayNo(day) - dayNo(own);

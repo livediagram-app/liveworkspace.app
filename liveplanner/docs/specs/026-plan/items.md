@@ -542,7 +542,9 @@ recurrence, in `@liveplanner/items` (`repeat.ts`): no other product repeats anyt
   repeating card does no repeat work at all. A plan kept Offline makes no copies (it has no alarm), and its
   menu offers no Repeat; a rule it holds from before reads "Repeats only in plans saved to your account".
 - **Duplicate**: a card's Duplicate (its menu or the item panel's) is a plain card without the rule, so a Participant
-  may duplicate a repeating card and the copy never makes copies of its own beside the source's.
+  may duplicate a repeating card and the copy never makes copies of its own beside the source's. Every copy of a
+  card (Duplicate, a rule's Copy Card, a repeat's own) leaves the same things behind: the repeat rule, votes, tracked
+  time, a linked card's link, its Age, its example mark and the form response it came from (each response is one card).
 - **Copies of the plan**: a duplicated or imported plan holds its cards' rules, and its own copies start from the day
   it first sees them, never catching up on days before it existed.
 - **Agents**: list_items lists a card's rule (`repeat`: the rule in words, its next day and time zone);

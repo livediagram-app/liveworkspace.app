@@ -2,6 +2,7 @@
 // fields from a checked response. Pure, so the api makes it and the builder's Preview can show what would be made.
 import {
   DESCRIPTION_RICH_FIELD,
+  FROM_FORM_FIELD,
   ITEM_CHECKLIST_TEXT_MAX,
   ITEM_DESCRIPTION_MAX,
   ITEM_LABELS_MAX,
@@ -33,8 +34,9 @@ import { RATING_SCALE_DEFAULT } from './limits';
 import { fixedCardFields } from './fixed';
 
 // The field a response's card carries, naming its form: `<form tab id>:<response number>`. A plain string, so the
-// item store keeps it as any unknown field, and no card face draws it.
-export const FROM_FORM_FIELD = 'fromForm';
+// item store keeps it as any unknown field, and no card face draws it. Named in @liveplanner/items, where a copy of a
+// card leaves it behind.
+export { FROM_FORM_FIELD };
 
 export function fromFormValue(tabId: string, number: number): string {
   return `${tabId}:${number}`;
