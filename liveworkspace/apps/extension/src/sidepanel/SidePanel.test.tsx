@@ -70,6 +70,7 @@ type Stub = {
   runtime: { connect: ReturnType<typeof vi.fn> };
   tabs: { query: ReturnType<typeof vi.fn> };
 };
+type Events = { onActivated: ReturnType<typeof event> };
 let chromeStub: Stub;
 
 beforeEach(() => {
@@ -198,6 +199,35 @@ describe('SidePanel', () => {
     canReply: false,
     live: false,
     ...over,
+  });
+
+  it('never keeps the last tab’s item beside a tab whose item can’t be read', async () => {
+    const tabs = vi.fn(async () => [
+      { id: 7, title: 'Q1 Launch', url: 'https://www.liveplanner.app/project/plan1' },
+    ]);
+    chromeStub.tabs.query = tabs;
+    rpc.item.mockResolvedValueOnce(item('plan1', { title: 'Q1 Launch' }));
+    render(<SidePanel />);
+    expect(await screen.findByRole('heading', { name: 'Q1 Launch' })).toBeTruthy();
+    rpc.item.mockRejectedValueOnce(new Error('not found'));
+    tabs.mockResolvedValue([
+      { id: 8, title: 'Theirs', url: 'https://www.liveplanner.app/project/plan2' },
+    ]);
+    act(() => void (chromeStub.tabs as unknown as Events).onActivated.fire({}));
+    await waitFor(() => expect(rpc.item).toHaveBeenLastCalledWith({ id: 'plan2' }));
+    expect(await screen.findByRole('region', { name: 'This page' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Q1 Launch' })).toBeNull();
+  });
+
+  it('says an answer stopped when another question takes its place', async () => {
+    rpc.takeAsk.mockResolvedValueOnce({ question: 'First?', at: Date.now() });
+    render(<SidePanel />);
+    expect(await screen.findByText('First?')).toBeTruthy();
+    rpc.takeAsk.mockResolvedValueOnce({ question: 'Second?', at: Date.now() });
+    await act(() => chrome.storage.session.set({ pendingAsk: { question: 'Second?' } }));
+    expect(await screen.findByText('Second?')).toBeTruthy();
+    expect(screen.getByText('The answer stopped. Ask again.')).toBeTruthy();
+    expect(screen.getAllByText('Reading the page and your workspace…')).toHaveLength(1);
   });
 
   it('opens a For You row in a tab and stays open beside it (the panel is not the popup)', async () => {
