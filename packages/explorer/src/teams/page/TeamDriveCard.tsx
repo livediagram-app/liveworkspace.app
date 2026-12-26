@@ -241,13 +241,20 @@ export function TeamDriveCard({
     );
   };
 
+  // A change answered: a read asked before it is passed over, and the reads while a pass runs go on from here (the one
+  // passed over would have asked for the next).
+  const settled = () => {
+    turn.current += 1;
+    setReads((n) => n + 1);
+  };
+
   const disconnect = async () => {
     setConfirming(false);
     setBusy(true);
     setError(null);
     turn.current += 1;
     const result = await client.disconnectTeam(teamId);
-    turn.current += 1;
+    settled();
     setBusy(false);
     // Disconnected: a team without Pro for Teams is offered the upgrade, never Connect. The connection's own `included`
     // says so even when another pause won over the plan's (drive.md "Two reasons at once").
@@ -266,6 +273,7 @@ export function TeamDriveCard({
     setError(null);
     turn.current += 1;
     const result = await client.renameTeamFolder(teamId, name);
+    settled();
     setBusy(false);
     if (result.ok) {
       setRenaming(false);
