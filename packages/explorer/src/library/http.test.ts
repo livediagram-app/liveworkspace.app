@@ -228,7 +228,7 @@ describe("the Library's hosts over an app's API", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('renames and trims shape libraries through the app, sending the shapes back whole', async () => {
+  it('renames and trims shape libraries through the app, naming the shape to take off', async () => {
     const calls: [string, RequestInit][] = [];
     vi.stubGlobal(
       'fetch',
@@ -256,7 +256,7 @@ describe("the Library's hosts over an app's API", () => {
     const [url, init] = calls[1]!;
     expect(url).toMatch(/\/api\/shape-libraries\/L1$/);
     expect(JSON.parse(typeof init.body === 'string' ? init.body : '')).toEqual({
-      items: [{ id: 's2', title: 'B', elements: [2] }],
+      removeItems: ['s1'],
     });
   });
 

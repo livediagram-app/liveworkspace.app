@@ -135,7 +135,7 @@ event. Naming neither keeps `a:<owner>` whatever the title. A move out tells the
 - `IndexClient.archiveItem(id) → {item}`; `updateItem` is the move out, and `updateItem(id, to, {fromArchived: true})`
   the apps' unarchive door's (`INDEX_ERRORS` `not_archived`).
 - The editors: `grants.refusal(id) === 'archived'` turns the not-found card into the archived card
-  (`NotFound archived`), whose Change Folder goes to `/explorer/archived?move=<id>`.
+  (`NotFound archived`), whose Change Folder goes to `/explorer/archived?move=<id>` (`/explorer/offline?move=<id>` for one archived in this browser alone).
 - `@liveworkspace/index-app` `requestGrant`'s refusal `archived` reaches each app's API as `409 archived`, and its
   MCP and CLI say "This document is archived. Move it out of Archived with Change Folder to open it again."
 

@@ -191,7 +191,7 @@ const STYLE_FIELDS =
   'reads the plan on each person\u2019s own access, and keep an existing one as read); on text, wordmark type: "letterSpacing" (em between letters, -0.2 to 1), ' +
   '"fontWeight" (400, 500, 700), "textCase" (upper, lower), "textArc" (bends one line along a circle, -360 to ' +
   '360 degrees, positive bowing up: a badge\u2019s top line 180, its bottom -180); on an arrow "label", ' +
-  '"strokeStyle", "arrowEnds", "arrowheadShape" (an ER line\u2019s ends: one, zero-or-one, many, zero-or-many, ' +
+  '"strokeStyle", "strokeWidth" (a number of px), "arrowEnds", "arrowheadShape" (an ER line\u2019s ends: one, zero-or-one, many, zero-or-many, ' +
   'one-or-many), "arrowheadStartShape" (the start\u2019s, when it differs: a one at one table, a many at the ' +
   'other). A Mermaid erDiagram draws these ends itself. A field a type ' +
   'does not have, or a value off its list, is refused naming what it takes. ' +

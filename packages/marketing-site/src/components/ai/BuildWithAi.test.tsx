@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aiClients } from '../../lib/ai-clients';
 import { AiCapabilityGrid } from './AiCapabilityGrid';
-import { BuildWithAi, CROSS_APP_PROMPTS_HREF, type BuildWithAiProps } from './BuildWithAi';
+import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { BuildWithAi, CROSS_APP_PROMPTS_PATH, type BuildWithAiProps } from './BuildWithAi';
 
 // docs/specs/019-marketing/build-with-ai.md, in each product, and liveworkspace/docs/specs/010-site/site.md "Build with
 // AI": one page body for every product and for liveworkspace.app.
@@ -46,8 +47,8 @@ describe('BuildWithAi', () => {
       '/get-started',
     );
     const cross = screen.getByRole('link', { name: 'Prompts That Cross Apps' });
-    expect(cross.getAttribute('href')).toBe(CROSS_APP_PROMPTS_HREF);
-    expect(CROSS_APP_PROMPTS_HREF).toMatch(/\/ai#prompts$/);
+    expect(cross.getAttribute('href')).toBe(`${PLATFORM_SITE.url}${CROSS_APP_PROMPTS_PATH}`);
+    expect(CROSS_APP_PROMPTS_PATH).toMatch(/\/ai#prompts$/);
     expect(container.querySelector('ul.lg\\:grid-cols-3')).toBeTruthy();
   });
 

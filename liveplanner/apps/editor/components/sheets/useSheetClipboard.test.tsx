@@ -239,6 +239,24 @@ describe('paste', () => {
     expect(h.view.result.current.c.marquee).toBeNull();
   });
 
+  it('keeps a cut whose paste the sheet refused, to paste where it fits', async () => {
+    const h = await harness();
+    h.type(ID, 0, 0, '5');
+    h.select(range(0, 0));
+    const dt = transfer();
+    act(() => h.view.result.current.clip.onCut(event(dt)));
+    h.select(range(4, 2));
+    const refuse = vi.spyOn(h.store, 'writeAll').mockReturnValueOnce('sheet_full');
+    act(() => h.view.result.current.clip.onPaste(event(dt)));
+    expect(refuse).toHaveBeenCalledTimes(1);
+    expect(h.view.result.current.c.marquee?.cut).toBe(true);
+    expect(lastSheetClip()?.cut).toBe(true);
+    h.select(range(5, 2));
+    act(() => h.view.result.current.clip.onPaste(event(dt)));
+    h.view.rerender();
+    expect([h.value(0, 0), h.value(5, 2)]).toEqual([null, 5]);
+  });
+
   it('lands a cut from another tab or project as a copy, rather than doing nothing', async () => {
     const h = await harness();
     h.type(ID, 0, 0, '5');

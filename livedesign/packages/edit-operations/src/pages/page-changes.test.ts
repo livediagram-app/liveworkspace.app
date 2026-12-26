@@ -4,6 +4,7 @@ import {
   pagesOf,
   layOutPages,
   MAX_PAGES,
+  startComponentEdit,
   type Element,
   type Page,
   type Tab,
@@ -733,5 +734,27 @@ describe('restyling the tab', () => {
     expect(refusal(tabOf({ locked: true }), [{ op: 'tab_style', theme: 'forest' }]).code).toBe(
       'tab_locked',
     );
+  });
+});
+
+// docs/specs/009-elements/components.md "Editing the main": the page takes the session with it, parts drawn past the
+// page included.
+describe('deleting a page with a component being edited on it', () => {
+  it('leaves none of its parts behind', () => {
+    const pages = [mark('a'), mark('b')];
+    const at = onPage(pages, 1, 'top') as { x: number; y: number };
+    const instance = { ...box('top', at.x, at.y), shape: 'instance', componentId: 'c' } as Element;
+    const main = {
+      id: 'c',
+      name: 'C',
+      width: 40,
+      height: 40,
+      updatedAt: 1,
+      elements: [box('in', 0, 0), box('far', 9000, 9000)],
+    };
+    const elements = startComponentEdit([instance, onPage(pages, 0, 'keep')], 'top', main, 'me');
+    expect(elements).toHaveLength(4);
+    const out = run(tabOf({ pages, elements }), [{ op: 'delete', page: 'b' }]);
+    expect(out.tab.elements.map((e) => e.id)).toEqual(['keep']);
   });
 });

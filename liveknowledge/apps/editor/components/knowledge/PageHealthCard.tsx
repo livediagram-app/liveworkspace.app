@@ -32,6 +32,7 @@ import {
 import { RequestIcon } from './approval/feedback-icons';
 import type { PageStamp } from '@/lib/knowledge/page-makers';
 import { AiWriterMark } from '@liveworkspace/ui/ai-writer-mark';
+import { MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
 import { AN_AGENT, agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { ReadByAgentsButton } from './ReadByAgents';
 import { ownerOptionsOf } from './owner-options';
@@ -296,7 +297,7 @@ function StampRow({ what, stamp, now }: { what: string; stamp: PageStamp; now: n
         </span>
         <span className="block text-[11px] text-slate-500 dark:text-slate-400">
           {what}{' '}
-          <Tooltip label={new Date(stamp.at).toLocaleString('en-GB')}>
+          <Tooltip label={MEDIUM_DATE_TIME.format(stamp.at)}>
             <time dateTime={new Date(stamp.at).toISOString()} className="tabular-nums">
               {relativeSince(stamp.at, now)}
             </time>

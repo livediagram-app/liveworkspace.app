@@ -14,7 +14,8 @@ The import reads Markdown the way pasting it into an article page does, so a fil
 - **ATX headings** (`#`..`######`): `#` the largest heading, `##` the next, `###` and deeper the smallest; a
   **setext** heading (a paragraph underlined with `===` or `---`) the largest or the next.
 - **Lists** (`-`, `*`, `+` bulleted; `1.` numbered; `- [ ]` / `- [x]` a to-do, ticked or not), nested by indentation,
-  one level a step of the list's own indent (2 spaces, 3 under a number, or 4 as Notion and Confluence write). A line
+  one level a step of the list's own indent (2 spaces, 3 under a number, or 4 as Notion and Confluence write), an item
+  at most one level deeper than the item it sits under. A line
   indented under an item (a wrapped README line) carries the item on.
 - **Quotes** (`>`), **fenced code** (a ` ``` ` or a `~~~` fence, closed only by a run of its own character; kept exactly as written, with the language its opening fence names, so ` ```js ` exports as ` ```js ` again; code longer than a block holds, 20,000 characters, becomes several code blocks one after another, each cut at a line end, so no line is lost) and **dividers** (`---`, `***`, `___`).
 - **Inline marks**: bold, italic, strikethrough, inline code and links (a link's quoted title dropped); emphasis nests

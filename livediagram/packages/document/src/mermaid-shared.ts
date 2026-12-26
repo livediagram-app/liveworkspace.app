@@ -47,12 +47,17 @@ export function cleanLine(rawLine: string): string {
 
 const SEMICOLON = ';'.charCodeAt(0);
 
+/** A Mermaid text with each Unicode line or paragraph separator (U+2028, U+2029: pasted from a chat or a PDF) as a
+ *  space. Mermaid does not end a statement at one, and a pattern's `.` stops at one, so a title or a label holding it
+ *  lost its frame, its transition or its whole diagram. */
+export const withoutSeparators = (text: string): string => text.replace(/[\u2028\u2029]/g, ' ');
+
 // The statements of a Mermaid text, one a line. Mermaid ends a statement at a newline or a `;`, so
 // `graph TD; A-->B; B-->C;` (the form its own docs often use) is three lines here. A `;` inside a label (quoted, in a
 // node's brackets or an edge's `|…|`) is label text and never splits: our own export writes `#35;124;` there.
 export function mermaidStatements(text: string): string[] {
   const out: string[] = [];
-  for (const raw of text.split('\n')) {
+  for (const raw of withoutSeparators(text).split('\n')) {
     let start = 0;
     let quoted = false;
     let piped = false;

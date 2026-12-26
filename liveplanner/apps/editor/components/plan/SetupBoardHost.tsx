@@ -6,7 +6,11 @@
 import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import { RUN_IDS_ATTR, focusPlanCard } from '@/hooks/plan/useCardRunReveal';
-import { boardAddTypes, type PlanBoardSetup as BoardSetup } from '@liveplanner/items';
+import {
+  boardAddTypes,
+  boardLayoutOf,
+  type PlanBoardSetup as BoardSetup,
+} from '@liveplanner/items';
 import { mayCreateCardType } from './may-create-card-type';
 import { usePlan } from './PlanContext';
 import type { PlanPalette } from './plan-palette';
@@ -99,6 +103,7 @@ export function SetupBoardHost({
             : {})}
           {...(mayCreateCardType(plan) ? { onCreateType: () => plan.editType('new') } : {})}
           layout={setupLayoutOf(setup)}
+          rows={boardLayoutOf(setup) === 'rows'}
           onSetUp={(columns, typeIds, layout) => {
             const all = plan.types.map((t) => t.id);
             dialog.finish();

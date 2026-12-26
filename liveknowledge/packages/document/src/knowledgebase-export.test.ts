@@ -85,6 +85,13 @@ describe('a page as its file', () => {
     );
   });
 
+  it('escapes a number sign the title ends in, so no reader takes it for the heading’s closing', () => {
+    const page = { id: 'p', name: 'Using C #', elements: [] } as unknown as Tab;
+    const md = pageFileMarkdown(page, 'p.md', new Map(), () => null);
+    expect(md).toContain('title: "Using C #"');
+    expect(md).toContain('\n# Using C \\#\n');
+  });
+
   it('says the subtitle, the facts and the cover in the front matter, never in the writing', () => {
     const tab = page(
       'p',

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignComponent, Element, Tab } from '@livedesign/design';
+import {
+  startComponentEdit,
+  type DesignComponent,
+  type Element,
+  type Tab,
+} from '@livedesign/design';
 import { applied, lines, refused } from '../fixtures/outcomes';
 import { elementOf, run } from '../fixtures/run';
 import { formatOperation } from '../format-operation';
@@ -261,5 +266,43 @@ describe('placing an instance', () => {
       code: 'invalid_value',
       details: ['componentEditBy="me": an edit session is a person\'s'],
     });
+  });
+});
+
+// docs/specs/009-elements/components.md "Editing the main": the instance is locked while a person edits its main.
+describe('an instance whose component is being edited', () => {
+  const editing = () =>
+    tabOf(startComponentEdit([instance(), box('keep', 900)], 'top', nav, 'someone'));
+
+  it.each(['rm top', 'detach top', 'move top by=30,0', 'set top x=300'])('refuses %s', (text) => {
+    const out = refused(run(text, editing(), { components }));
+    expect(out).toMatchObject({
+      code: 'element_locked',
+      hint: 'press Done on the component in the editor, or leave its instance out of the changeset',
+    });
+    expect(out.details?.at(-1)).toContain('(its component is being edited)');
+  });
+
+  it('takes a change to a member, and ends with the last one removed', () => {
+    const one = applied(run('rm top-brand', editing(), { components }));
+    expect(one.tab.elements.map((e) => e.id)).toEqual(['top', 'top-bar', 'keep']);
+    const all = applied(run('rm top-brand\nrm top-bar', editing(), { components }));
+    expect(all.tab.elements.map((e) => e.id)).toEqual(['keep']);
+    // An arrow pinned to the hidden instance goes with it, as with any element removed.
+    const arrow: Element = {
+      id: 'link',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'top', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'keep', anchor: 'w' },
+    };
+    const tab = editing();
+    const linked = applied(
+      run(
+        'rm top-brand\nrm top-bar',
+        { ...tab, elements: [...tab.elements, arrow] },
+        { components },
+      ),
+    );
+    expect(linked.tab.elements.map((e) => e.id)).toEqual(['keep']);
   });
 });

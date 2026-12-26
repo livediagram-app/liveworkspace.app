@@ -22,6 +22,7 @@ import {
 } from '@liveplanner/items';
 import { tabKindOf, type Tab } from '@liveplanner/project';
 import { useAutomationsAccess } from '@liveworkspace/automations-ui/AutomationsContext';
+import { readerClock } from '@liveworkspace/automations-ui/run-words';
 import type { ItemSnapshot, ItemSnapshots } from '@liveworkspace/automations-ui/item';
 import {
   snapshotListStore,
@@ -194,6 +195,8 @@ export function useAutomationOutline(): AutomationOutline {
       items,
       // The editor never shows an id: a gone column, card type, field or Form tab reads in words.
       goneWords: true,
+      // A rule's times read in the viewer's own clock, as its next moment does.
+      clock: readerClock,
       snapshots,
     };
   }, [types, statusNames, phases, people, labels, fromTabs, items, snapshots]);

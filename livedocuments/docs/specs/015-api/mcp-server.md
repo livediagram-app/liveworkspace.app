@@ -275,8 +275,8 @@ is checked as an edit operation's `set` checks a field: a field its type does no
 like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number, which on a text or a non-chip shape is stored past 48 px as 48
 with the rest as `textScale` and held to 72, the document's Size slider, [Fonts](../004-interface-design/fonts.md) "In
-livedocuments"; the alignments, arrow styles, ends and heads, border styles
-and radii, and the content kinds' looks, media, attach points and pyramid variants: the
+livedocuments"; the alignments, arrow styles, ends and heads, border styles,
+weights and radii, padding, and the content kinds' looks, media, attach points and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
 and an `iconId` that names no icon is refused with the icons like it and a
 pointer to `search_icons`. Each of these was once stored and drawn wrong in silence. The check passes every element

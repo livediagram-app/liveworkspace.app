@@ -10,6 +10,7 @@ import {
   sanitizeMentions,
   textMentions,
   type CommentMention,
+  handlesWithoutIds,
 } from './comment-mentions';
 
 // docs/specs/012-collaboration/comment-mentions.md
@@ -182,5 +183,34 @@ describe('scrubMentions (Work Tracker 1947)', () => {
     const started = cpuNowMs();
     expect(scrubMentions(text, long)).toBe(text);
     expect(cpuNowMs() - started).toBeLessThan(cpuBudgetMs(500));
+  });
+});
+
+// @liveworkspace/api-kit/hidden-people: a Viewer's copy of a mention, its ids hidden.
+describe('a mention whose ids are hidden', () => {
+  const robin = { userId: 'u1', memberId: 'm1', name: 'Robin', handle: 'robin' };
+  const hidden = { ...robin, userId: 'hidden', memberId: 'hidden' };
+
+  it('is never cleaned into one that stores them, and keeps the id it has', () => {
+    expect(sanitizeMentions([hidden, { ...robin, memberId: 'hidden-2' }])).toEqual([
+      { userId: 'u1', name: 'Robin', handle: 'robin' },
+    ]);
+    expect(sanitizeMentions([{ ...robin, userId: 'hidden' }])).toEqual([
+      { ...robin, userId: null },
+    ]);
+  });
+
+  it('stays apart from another hidden one in the same comment', () => {
+    const sam = { ...hidden, name: 'Sam', handle: 'sam' };
+    expect(mentionsInText('@robin and @sam', [hidden, sam, sam])).toEqual([hidden, sam]);
+  });
+
+  it('is named by its handle, as one sent with no id is', () => {
+    const named = { userId: null, name: 'Sam', handle: 'sam' };
+    expect(handlesWithoutIds([robin, hidden, named, null, { name: 'x' }, 'y'])).toEqual([
+      'robin',
+      'sam',
+    ]);
+    expect(handlesWithoutIds('robin')).toEqual([]);
   });
 });

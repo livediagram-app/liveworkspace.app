@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
+import { useEffect, useMemo, useState, useEffectEvent } from 'react';
 import {
   addLayerAbove,
   clearLayerElements,
@@ -25,6 +25,7 @@ import {
   type Tab,
 } from '@liveplanner/project';
 import { track } from '@/lib/telemetry';
+import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 
 // Layers domain slice (docs/specs/006-project/layers.md): the per-tab ACTIVE layer (session-scoped
 // UI state — deliberately never persisted or synced) plus every layer
@@ -194,20 +195,12 @@ export function useLayersState(opts: {
   };
 
   // Whole-layer opacity, driven by the row menu's slider. Writes go
-  // through tick (no per-tick history snapshot); the FIRST tick of a
-  // gesture takes one checkpoint, and 600ms of idle ends the gesture.
-  const opacityGestureRef = useRef<number | null>(null);
+  // through tick (no per-tick history snapshot); the first tick of a
+  // burst takes the one checkpoint.
+  const openBurst = useBurstCheckpoint(markCheckpoint);
   const setLayerOpacityLive = (layerId: string, opacity: number) => {
     if (editsBlocked) return;
-    if (opacityGestureRef.current === null) {
-      markCheckpoint();
-      track('Layer', 'Changed', 'Opacity');
-    } else {
-      window.clearTimeout(opacityGestureRef.current);
-    }
-    opacityGestureRef.current = window.setTimeout(() => {
-      opacityGestureRef.current = null;
-    }, 600);
+    if (openBurst('layer-opacity')) track('Layer', 'Changed', 'Opacity');
     tickTabs((ts) => ts.map((t) => (t.id === activeId ? setLayerOpacity(t, layerId, opacity) : t)));
   };
 

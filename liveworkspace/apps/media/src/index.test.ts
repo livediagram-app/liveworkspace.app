@@ -630,6 +630,20 @@ describe('unused after a delete', () => {
     expect(await unused([elsewhere.image.id], 'p1', 'user_1', asDesign)).toEqual([]);
   });
 
+  it('holds every picture of a set past one list’s cap, and refuses a rest that is not one', async () => {
+    const last = await uploaded(png(1));
+    const many = Array.from({ length: 1000 }, (_, i) => `img-${i}`);
+    const entry = { document: 'd2', images: many, more: [last.image.id] };
+    expect((await sync({ documents: [entry] })).status).toBe(200);
+    expect(await unused([last.image.id])).toEqual([]);
+    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM refs').get()).toEqual({ n: 1001 });
+    // The next report replaces the whole of it.
+    await sync({ documents: [{ document: 'd2', images: ['img-0'] }] });
+    expect(await unused([last.image.id])).toEqual([last.image.id]);
+    for (const more of ['x', [1], Array.from({ length: 9001 }, (_, i) => `m-${i}`)])
+      expect((await sync({ documents: [{ document: 'd2', images: [], more }] })).status).toBe(400);
+  });
+
   it('keeps a picture a Library item holds, or an unconfirmed reference names, but the asker’s own', async () => {
     const held = await uploaded(png(1));
     const vouched = await uploaded(png(2));

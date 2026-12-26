@@ -14,8 +14,10 @@ export const ELEMENT_FIELD_VALUES: Readonly<Record<string, readonly string[]>> =
 
 // Why a field's value is off its list, as a sentence ending in the values it takes; null when it fits or the field
 // has no closed list. Every key but `font` is the shared check.
-export function fieldValueIssue(key: string, value: unknown): string | null {
-  if (key !== 'font') return sharedFieldValueIssue(key, value);
+export function fieldValueIssue(key: string, value: unknown, type?: string): string | null {
+  if (key !== 'font') return sharedFieldValueIssue(key, value, type);
   if (value === undefined || value === null || FONT_IDS.includes(value as string)) return null;
   return `font ${JSON.stringify(value)} is not one of ${FONT_IDS.join(', ')}`;
 }
+
+export { fieldTakes } from '@liveworkspace/element-model/element-field-values';

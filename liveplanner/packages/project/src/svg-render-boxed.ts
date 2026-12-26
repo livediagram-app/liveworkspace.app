@@ -156,7 +156,7 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
     // a plan view as its labelled box (plan-views.md).
     const body =
       el.shape === 'plan-board'
-        ? svgPlanBoard(el, opts.items, surface, opts.itemTypes, opts.itemsDone)
+        ? svgPlanBoard(el, opts.items, surface, opts.itemTypes, opts.itemsDone, opts.viewerId)
         : el.shape === 'plan-card'
           ? svgPlanCard(el, opts.items, surface, opts.itemTypes, opts.itemsDone)
           : (opts.resolvePlanArt?.(el) ?? svgPlanView(el, surface));

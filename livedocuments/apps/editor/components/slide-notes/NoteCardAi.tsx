@@ -6,7 +6,7 @@
 // selection is changed, or the whole card when nothing is selected; Accept writes the card's text as one edit, and
 // only when it still reads as it did.
 import { useMemo, type RefObject } from 'react';
-import { NOTE_CARD_TEXT_MAX } from '@livedocuments/document';
+import { cutText, NOTE_CARD_TEXT_MAX } from '@livedocuments/document';
 import { TEXT_ACTION_MAX_CHARS } from '@livedocuments/api-schema';
 import { track } from '@/lib/telemetry';
 import type { KeptBlock } from '@/lib/ai-text/ai-text-keep';
@@ -58,7 +58,7 @@ export function noteCardAiSurface(
     accept: ({ at }, blocks) => {
       if (text !== at.text) return { ok: false, why: AI_TEXT_WORDS.changed };
       const words = noteBlocksToText(blocks);
-      onText((text.slice(0, at.start) + words + text.slice(at.end)).slice(0, NOTE_CARD_TEXT_MAX));
+      onText(cutText(text.slice(0, at.start) + words + text.slice(at.end), NOTE_CARD_TEXT_MAX));
       const el = box.current;
       el?.focus({ preventScroll: true });
       el?.setSelectionRange(at.start, at.start + words.length);

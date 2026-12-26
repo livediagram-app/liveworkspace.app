@@ -27,7 +27,7 @@ import {
   type SqlStatement,
   type StructureRefusal,
 } from '@liveknowledge/knowledge';
-import { pageTreeRows } from '@liveknowledge/document';
+import { cutText, pageTreeRows } from '@liveknowledge/document';
 import type {
   KnowledgeAiCredits,
   KnowledgeSetupProvider,
@@ -142,9 +142,10 @@ export async function handleDescribeStructure(
   const purpose = typeof body?.purpose === 'string' ? body.purpose : '';
   // The draft's Title (a page just made is named only in its draft until Save), else the saved name.
   const saved = document.tabs.find((t) => t.id === tab)?.name ?? '';
-  const title = (typeof body?.title === 'string' ? body.title : saved)
-    .trim()
-    .slice(0, STRUCTURE_MAX_TITLE_CHARS);
+  const title = cutText(
+    (typeof body?.title === 'string' ? body.title : saved).trim(),
+    STRUCTURE_MAX_TITLE_CHARS,
+  );
   const now = Date.now();
   const counters = structureCounters(person, now);
   const refusal = structureRefusal(

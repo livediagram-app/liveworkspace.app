@@ -49,11 +49,11 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   [view](design-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
-  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `borderRadius`, `iconWeight`, `font` (the editor's
+  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces and the logo pages' display library: a family name such as "serif" drew in the tab's font in silence), and the card and block kinds'
   `accentEdge`, `cardMedia`, `chipLook`, `attachAt`, `pyramidVariant`;
   `ELEMENT_FIELD_VALUES` in `@livedesign/design`) refuses a value off it as `invalid_value`, naming the values it
-  takes (a `textSize` may also be a pixel number, as a Step number stores one), as the MCP's whole-element check does: `textSize=xl` used to be stored and drawn as tiny overlapping text.
+  takes (a `textSize` may also be a pixel number, as a Step number stores one; an arrow's `strokeWidth` is a number of px, and only an arrow's: a box's is `none` to `extra-thick`), as the MCP's whole-element check does: `textSize=xl` used to be stored and drawn as tiny overlapping text.
 - **Components** ([Components](../009-elements/components.md)). An instance is placed with an ordinary `add`:
   `add instance componentId=<id> [width= height=] [<placement>]`, the main's frame its box when no size is given
   (the [`components` view](design-views.md#the-views) lists the ids). A main the design does not hold is refused
@@ -67,7 +67,8 @@ componentOverrides={"<main element id>":{"label":"Home","fillColor":"#0ea5e9"}}`
   Making a component and changing a main are not edit operations: they write the library
   ([CLI](../015-api/cli.md) `component make` / `component set`, the MCP's `change_components`).
 - **Locks.** A changeset on a locked tab is refused, and so is an operation that changes a locked element or an
-  element on a locked layer (`element_locked`).
+  element on a locked layer (`element_locked`). A component instance is locked the same way while a person edits its
+  main through it ([Components](../009-elements/components.md) "Editing the main"); its members are not.
 
 ## Two forms, one model
 

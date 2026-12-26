@@ -63,6 +63,7 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
             itemTypes: plan.types,
             // The plan-wide done columns, for the blocked badge (docs/specs/026-plan/item-types.md "Blocked By").
             itemsDone: donePhase(plan.statusPhases),
+            viewerId: plan.self?.id,
           }
         : {}),
     });

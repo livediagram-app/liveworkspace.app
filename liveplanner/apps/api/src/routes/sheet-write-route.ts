@@ -5,12 +5,14 @@
 
 import type { SheetWriteRequest, SheetWriteResponse } from '@liveplanner/api-schema';
 import {
+  NOBODY,
   PROJECT_CELLS_MAX,
   SHEET_BYTES_MAX,
   SHEET_CELLS_MAX,
   applySheetWrite,
   cellKey,
   cellsFromJson,
+  sheetBytes,
   shrinkReadersOf,
   validateWrite,
   valuesOnly,
@@ -26,7 +28,6 @@ import {
   cellCountDeltaStatement,
   cellWriteStatements,
   projectSheetTotals,
-  existingCells,
   headWriteStatement,
   listSheetHeads,
   readCells,
@@ -105,25 +106,23 @@ function rewritesFormulas(write: SheetWrite): boolean {
 }
 
 // Upper bounds of what a write adds: cells it may create and the bytes it may store.
-function growth(cells: readonly CellChange[]): { count: number; bytes: number; keys: string[] } {
+function growth(cells: readonly CellChange[]): { count: number; bytes: number } {
   let count = 0;
   let bytes = 0;
-  const keys: string[] = [];
   for (const ch of cells) {
-    if ((ch.i !== undefined && ch.i !== null) || (ch.f !== undefined && ch.f !== null)) {
-      count++;
-      keys.push(cellKey(ch.r, ch.c));
-    }
+    if ((ch.i !== undefined && ch.i !== null) || (ch.f !== undefined && ch.f !== null)) count++;
     if (ch.i) bytes += JSON.stringify(ch.i).length;
     if (ch.f) bytes += JSON.stringify(ch.f).length;
   }
-  return { count, bytes, keys };
+  return { count, bytes };
 }
 
 async function capsProblem(
   ctx: PlanRouteContext,
   projectId: string,
   head: SheetHead,
+  // The layout the write leaves: a cell on a row it adds counts.
+  layout: Sheet['layout'],
   cells: readonly CellChange[],
 ): Promise<Response | null> {
   const g = growth(cells);
@@ -135,16 +134,29 @@ async function capsProblem(
   const totals = await projectSheetTotals(ctx.env, projectId);
   const docNear = totals.cells + g.count > PROJECT_CELLS_MAX;
   if (near || docNear) {
-    // Close to a cap: count exactly, as cells the write replaces add nothing new.
-    const existing = await existingCells(ctx.env, projectId, head.id, g.keys);
-    added -= existing.count;
-    addedBytes -= existing.bytes;
+    // Close to a cap: counted exactly, the write applied to the cells it touches as they are stored. One it replaces
+    // adds nothing new, and one it empties (a cut's old place) makes room for another.
+    const keys = cells.map((ch) => cellKey(ch.r, ch.c));
+    const stored = (await readCells(ctx.env, projectId, head.id, keys)).filter((c) => c.i || c.f);
+    const before: Sheet = { ...head, layout, cells: cellsFromJson(stored) };
+    const { sheet: after } = applySheetWrite(
+      before,
+      { kind: 'cells', cells: [...cells] },
+      { now: 0, by: NOBODY },
+    );
+    added = after.cells.size - before.cells.size;
+    addedBytes = sheetBytes(after) - sheetBytes(before);
   }
-  if (head.cellCount + added > SHEET_CELLS_MAX || head.cellBytes + addedBytes > SHEET_BYTES_MAX) {
+  // A write that adds nothing always lands, so a sheet already past a cap can still be cleared.
+  const full =
+    (added > 0 && head.cellCount + added > SHEET_CELLS_MAX) ||
+    (addedBytes > 0 && head.cellBytes + addedBytes > SHEET_BYTES_MAX);
+  if (full) {
     console.info('[sheets] sheets.full', { projectId });
     return sheetRejected('sheet_full', 413);
   }
-  if (totals.cells + added > PROJECT_CELLS_MAX) return sheetRejected('sheets_full', 413);
+  if (added > 0 && totals.cells + added > PROJECT_CELLS_MAX)
+    return sheetRejected('sheets_full', 413);
   return null;
 }
 
@@ -232,7 +244,7 @@ export async function storeSheetWrite(
     const cells = applied.kind === 'title' ? [] : (applied.cells ?? []);
     if (atRev !== undefined && write.kind !== 'title' && cells.length < (write.cells?.length ?? 0))
       return sheetRejected('write_invalid', 409);
-    const caps = await capsProblem(ctx, projectId, head, cells);
+    const caps = await capsProblem(ctx, projectId, head, landed.sheet.layout, cells);
     if (caps) return caps;
     const now = Date.now();
     const nextRev = head.rev + 1;

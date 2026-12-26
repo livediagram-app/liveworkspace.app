@@ -32,6 +32,7 @@ import {
   renamedConnectedTab,
 } from '@liveworkspace/workbench/components/connect/tab-connection';
 import { newTabSeed } from '@/lib/new-tab-seed';
+import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { photoUploads } from '@/lib/photo-editor/upload-queue';
 import { photoBlobIdsOf } from '@livedesign/photo-engine';
 import { modelBlobIdsOf } from '@livedesign/model-engine';
@@ -87,6 +88,8 @@ type TabActionsDeps = {
   // Notes an import's view and elements, so its undo can bring the view back
   // (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
   noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
+  // Where an imported tab's photo and model files are stored (useTabImport).
+  blobScope?: PhotoBlobScope | null;
   // Re-pulls the owner's design list after a cross-design tab link.
   refreshDesignList: (ownerId: string) => void;
   toast: ReturnType<typeof useToast>;
@@ -144,6 +147,7 @@ export function useTabActions(deps: TabActionsDeps) {
     setImportError,
     requestFit,
     noteImport,
+    blobScope: deps.blobScope ?? null,
   });
 
   const toggleActiveTabLock = () => {

@@ -10,6 +10,7 @@ import { drawnCount, type Tab } from '@livedocuments/document';
 import { rowToTab, type TabRow } from '../tab-row';
 import { MAX_TAB_BYTES, TabTooLargeError, byteLength, logTabRefused } from '../limits';
 import type { DocumentEnv, TabDTO } from '../types';
+import { deckWithoutTab } from '@liveworkspace/api-kit/copied-deck';
 import { imageRefIds } from '@liveworkspace/api-kit/image-refs';
 import { tabStatsOf, tabStatsStatement, type TabStats } from './tab-stats';
 import { imageRefAddStatements, imageRefReplaceStatements } from './image-refs';
@@ -73,7 +74,7 @@ export const {
   upsertTabAtRev,
   renameTab,
   seedTabs,
-  deleteTabRow,
+  deleteTabRow: deleteRow,
   replaceTabs,
   swapTabData,
 } = itemTabWrites<DocumentEnv, Tab, TabStats>({
@@ -93,6 +94,25 @@ export const {
       imageRefIds(body.elements, (body as { pages?: unknown }).pages),
     ),
 });
+
+// A tab's delete, its slides leaving the document's deck with it, speaker notes and all (docs/specs/
+// 012-collaboration/presentation-mode.md "A deleted tab's slides"). The deck's read and write are the document's own
+// storage with no other I/O between, so no deck save lands between. An undo brings the slides back: the editor's next
+// deck save carries them.
+export const deleteTabRow: typeof deleteRow = async (env, documentId, tabId, opts) => {
+  const removed = await deleteRow(env, documentId, tabId, opts);
+  if (removed === null || removed === 'last') return removed;
+  const row = await env.DOCUMENT_DB.prepare('SELECT presentation FROM document WHERE id = ?')
+    .bind(documentId)
+    .first<{ presentation: string | null }>();
+  const stored = row?.presentation ?? null;
+  const next = deckWithoutTab(stored, tabId);
+  if (next !== stored)
+    await env.DOCUMENT_DB.prepare('UPDATE document SET presentation = ? WHERE id = ?')
+      .bind(next, documentId)
+      .run();
+  return removed;
+};
 
 // Order and folder (docs/specs/006-document/tab-folders.md), cheap at the < 20-tab scale seen in practice
 // (docs/specs/006-document/per-tab-storage.md "Risk").

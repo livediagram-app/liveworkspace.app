@@ -135,6 +135,11 @@ export class PhotoUploadQueue {
     return !!q && (q.pending.size > 0 || q.adopting.size > 0);
   }
 
+  /** A blob of the tab still on its way to the store, for a reader that cannot wait for it (a tab export). */
+  pendingEntry(tabId: string, id: string): PhotoBlobEntry | undefined {
+    return this.tabs.get(tabId)?.pending.get(id);
+  }
+
   stateOf(tabId: string): UploadState {
     return this.tabs.get(tabId)?.state ?? 'idle';
   }

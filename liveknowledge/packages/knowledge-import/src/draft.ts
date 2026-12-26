@@ -20,6 +20,8 @@ export type DraftPage = {
   attached: string[];
   /** The address of the page's cover picture, relative to `path` (a liveknowledge export's front matter). */
   cover?: string;
+  /** The page's subtitle (a Markdown page's front matter), written under its title. */
+  subtitle?: string;
   warnings: PageWarning[];
 };
 

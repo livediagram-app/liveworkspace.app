@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@liveknowledge/document';
+import { applyEditOperations, parseEditOperations } from '@liveknowledge/edit-operations';
 import { lint, of, tabOf } from '../fixtures/build';
 
 // LN text-overflow: a page's text element's words fit its box, and no two texts print over each other.
@@ -38,6 +39,23 @@ describe('text-overflow', () => {
     expect(found).toHaveLength(1);
     expect(found[0]!.message).toMatch(/prints over/);
     expect(found[0]!.fix).toMatch(/^move \S+ below:\S+$/);
+  });
+
+  it('advises a move that clears lines running far past their box', () => {
+    const tall = text('a', 0, 0, 'one\ntwo\nthree\nfour\nfive\nsix', {
+      textSize: 'lg',
+      textAlignY: 'top',
+    });
+    const tab = { id: 't', name: 'T', elements: [tall, text('b', 0, 60, 'Two')] };
+    const over = (elements: Element[]) =>
+      of(lint(tabOf(...elements)), 'text-overflow').filter((f) => /prints over/.test(f.message));
+    const [found] = over(tab.elements);
+    expect(found!.fix).toMatch(/^move \S+ below:\S+ gap:\d+$/);
+    const parsed = parseEditOperations(found!.fix);
+    if ('errors' in parsed) throw new Error(found!.fix);
+    const moved = applyEditOperations(tab, parsed.operations);
+    if ('errors' in moved) throw new Error(found!.fix);
+    expect(over(moved.tab.elements)).toEqual([]);
   });
 
   it('judges where the lines are drawn: stacked lines that only touch pass, a wrapped line spilling onto the next does not', () => {

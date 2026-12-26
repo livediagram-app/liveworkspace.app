@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { layOutPages, newPhotoPage, type Tab } from '@livedesign/design';
+import { compositePhoto, TiledRaster, type Photo } from '@livedesign/photo-engine';
 import { PixelsStore } from './pixels-store';
-import { allSizesZip, elementsSvg, loadedSession, sizeFileNames } from './photo-export';
+import { allSizesZip, elementsSvg, layerAlone, loadedSession, sizeFileNames } from './photo-export';
 import { PhotoSession } from './session';
 
 // docs/specs/031-photo/photo-pages.md "Exports and other views" All Sizes.
@@ -149,5 +150,47 @@ describe('loadedSession', () => {
     expect(got.session).toBe(inFocus);
     expect(inFocus.loading).toBe(false);
     inFocus.dispose();
+  });
+});
+
+// docs/specs/031-photo/photo-pages.md "Photo export" Layers as Files.
+describe('layerAlone', () => {
+  it('draws a layer through its own mask and those of the groups it is in', () => {
+    const at = (id: string, more: object) => ({ id, name: id, pixels: { tiles: {} }, ...more });
+    const mask = { pixels: { tiles: {} } };
+    const photo = {
+      width: 4,
+      height: 1,
+      layers: [
+        at('under', { layerKind: 'pixel' }),
+        at('l', { layerKind: 'pixel', parent: 'inner', mask, clip: true, blend: 'multiply' }),
+        at('inner', { layerKind: 'group', parent: 'outer', opacity: 0.5 }),
+        at('outer', { layerKind: 'group', mask, blend: 'screen' }),
+      ],
+    } as unknown as Photo;
+    const alone = layerAlone(photo, photo.layers[1]!);
+    expect(alone.layers.map((l) => l.id)).toEqual(['l', 'inner', 'outer']);
+    const pixels = TiledRaster.fromRaster({
+      width: 4,
+      height: 1,
+      data: new Uint8ClampedArray([9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 255, 9, 9, 9, 255]),
+    });
+    const masks = new Map(
+      [
+        ['l', 0],
+        ['outer', 3],
+      ].map(([id, x]) => {
+        const m = new TiledRaster(1, 255);
+        m.writeChannel({ x: x as number, y: 0, width: 1, height: 1 }, new Uint8Array([0]));
+        return [id as string, m];
+      }),
+    );
+    const out = compositePhoto(
+      alone,
+      { layer: () => pixels, mask: (id) => masks.get(id) },
+      { x: 0, y: 0, width: 4, height: 1 },
+    );
+    // Hidden by its own mask, half by the inner group's opacity, hidden by the outer group's mask.
+    expect([3, 7, 11, 15].map((i) => out.data[i])).toEqual([0, 128, 128, 0]);
   });
 });

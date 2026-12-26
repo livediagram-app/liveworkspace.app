@@ -765,6 +765,30 @@ describe('writes', () => {
       }),
     ).toMatchObject({ status: 413, body: { error: 'sheets_full' } });
   });
+  it('counts a cut and paste within a full sheet as the move it is', async () => {
+    const s = await sheet();
+    const [r0, r1] = s.layout.rows;
+    const c0 = s.layout.cols[0]!;
+    const put = (r: string, more: object) => ({ r, c: c0, ...more });
+    const cells = (...list: object[]) => write('sheetA00', { kind: 'cells', cells: list as never });
+    expect((await cells(put(r0!, { i: { s: 'moved' }, f: { b: true } }))).status).toBe(200);
+    const bytes = JSON.stringify({ s: 'moved' }).length + JSON.stringify({ b: true }).length;
+    const fill = (n: number, b: number) =>
+      sql.sql
+        .prepare(`UPDATE sheets SET cell_count = ?, cell_bytes = ? WHERE id = 'sheetA00'`)
+        .run(n, b);
+    fill(50_000, 4 * 1024 * 1024);
+    const empty = put(r0!, { i: null, f: null });
+    const down = put(r1!, { i: { s: 'moved' }, f: { b: true } });
+    expect((await cells(empty, down)).status).toBe(200);
+    // One more cell than it empties, or one longer, is past the cap still.
+    expect((await cells(put(r0!, { i: { n: 1 } }))).status).toBe(413);
+    fill(1, 4 * 1024 * 1024);
+    expect((await cells(put(r1!, { i: { s: 'moved on' } }))).status).toBe(413);
+    // A sheet already past a cap can still be made smaller, its value replaced by a shorter one.
+    fill(50_001, 4 * 1024 * 1024 + bytes);
+    expect((await cells(put(r1!, { i: { s: 'm' } }))).status).toBe(200);
+  });
   it('retries a lost rev race, then gives up busy', async () => {
     const s = await sheet();
     const real = db.readSheetHead;

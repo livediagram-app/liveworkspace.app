@@ -3,6 +3,7 @@
 import type { FormMetricKind } from '@liveplanner/project';
 import { closedBySettings, type FormDefinition } from '@liveplanner/forms';
 import type { FormLinkResponse } from '@liveplanner/api-schema';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
 export type FormMetricTone = 'green' | 'amber' | 'red' | 'slate';
 
@@ -25,8 +26,8 @@ const localDay = (at: number) => {
   return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
 };
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const dayOf = (at: number) =>
-  new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const DAY = dateFormat({ weekday: 'long', day: 'numeric', month: 'long' });
+const dayOf = (at: number) => DAY.format(at);
 
 export function formMetricShown(
   metric: FormMetricKind,

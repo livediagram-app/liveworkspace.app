@@ -26,4 +26,9 @@ describe('plan dates in the US', () => {
     expect(catchUpStartWords(new Date(2026, 11, 3).getTime(), now)).toBe('Dec 3');
     expect(catchUpStartWords(new Date(2025, 11, 3).getTime(), now)).toBe('Dec 3, 2025');
   });
+
+  it('names Catch Up’s start time in the 12-hour clock', () => {
+    const now = new Date(2026, 11, 18, 18).getTime();
+    expect(catchUpStartWords(new Date(2026, 11, 18, 14, 5).getTime(), now)).toMatch(/^0?2:05\sPM$/);
+  });
 });

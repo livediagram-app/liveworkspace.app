@@ -33,3 +33,6 @@ export const PHOTO_DEFAULT_WIDTH = 1920;
 export const PHOTO_DEFAULT_HEIGHT = 1080;
 /** The most tiles a side may span: the cap over the tile, rounded up. */
 export const PHOTO_MAX_TILES_PER_SIDE = Math.ceil(PHOTO_PIXEL_CAP / PHOTO_TILE);
+/** The most pixels a shadow, a glow or a stroke may be across, and a shadow may fall. */
+export const EFFECT_SIZE_MAX = 250;
+export const EFFECT_DISTANCE_MAX = 1000;

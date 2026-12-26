@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { PLATFORM_SITE } from '@liveworkspace/sites';
+import { usePlatformOrigin } from '@liveworkspace/ui';
 import { useRowAppMarks, useRowMarksInset } from './app-marks';
 import { InfoGlyph } from './glyphs';
 import { useSettingsUiKit } from './kit';
@@ -65,6 +67,11 @@ export function SettingsRowShell({
   interactive?: boolean;
   dimmed?: boolean;
 }) {
+  // A catalogue names liveworkspace.app's pages by the live address; the link opens this environment's.
+  const platform = usePlatformOrigin();
+  const linkHref = row.link?.href.startsWith(`${PLATFORM_SITE.url}/`)
+    ? `${platform}${row.link.href.slice(PLATFORM_SITE.url.length)}`
+    : row.link?.href;
   const { HelpLink, Illustration } = useSettingsUiKit();
   const inGroup = useInSettingsGroup();
   // The apps the setting applies to, as their logos left of the name, where the panel lists more than one app. They
@@ -115,7 +122,7 @@ export function SettingsRowShell({
                   <span className="relative z-[1]">
                     {' '}
                     <a
-                      href={row.link.href}
+                      href={linkHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="relative touch-target inline-flex items-center gap-1 font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-400"

@@ -14,6 +14,7 @@ import {
   type ArticleRun,
   type ArticleZoneBlock,
 } from './article-flow';
+import { listNesting } from './article-list-nesting';
 import {
   closesFence,
   escapeClosingHashes,
@@ -557,12 +558,18 @@ export function articleMarkdownFrom(
   // and everything up to the next divider was taken for it and lost.
   let opening = !front.length;
   let numbers: number[] = [];
+  // A list starting deeper than one level in, or stepping in twice at once, is written as it nests: more spaces than
+  // that is the item before carried on, or code, to anything that reads Markdown.
+  const nesting = listNesting();
   let prevList = false;
   for (const b of blocks) {
     const isList = b.type === 'list';
     // A list's items sit together; anything else is a paragraph of its own.
     if (prevList && !isList) lines.push('');
-    if (!isList) numbers = [];
+    if (!isList) {
+      numbers = [];
+      nesting.reset();
+    }
     switch (b.type) {
       case 'paragraph': {
         // A heading is one line (CommonMark's are); a quote keeps its line breaks, each line its own `> `.
@@ -579,7 +586,7 @@ export function articleMarkdownFrom(
         break;
       }
       case 'list': {
-        const level = b.level ?? 0;
+        const level = nesting.level(b.level ?? 0, Math.min(1, b.level ?? 0));
         numbers = numbers.slice(0, level + 1);
         // A bullet or to-do at a level restarts that level's count, as the editor numbers them.
         numbers[level] = b.list === 'numbered' ? (numbers[level] ?? 0) + 1 : 0;

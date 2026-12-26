@@ -9,7 +9,7 @@
 export type ImportOutcome =
   | {
       status: 'done';
-      // What could not land (the rest did): a Markdown outline's nodes past the import cap.
+      // What could not land (the rest did): a photo's files the import did not carry.
       failures?: { title: string; message: string }[];
     }
   | { status: 'cancelled' }
@@ -30,7 +30,8 @@ import {
   type ExportedTabEnvelope,
 } from '@livedesign/design';
 
-type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
+// `files` is the envelope's own list, unread: storeTabFiles (tab-files.ts) checks each one.
+type ImportResult = { ok: true; tab: Tab; files?: unknown } | { ok: false; error: string };
 
 // Parse text from a chosen `.json` file. Returns a discriminated
 // union — callers branch on `.ok` and surface the error string to
@@ -79,7 +80,7 @@ export function parseImportedTab(text: string, from: 'file' | 'paste' = 'file'):
   // threw in the id re-mint (leaving the Import dialog stuck on busy), the
   // others landed on the canvas as junk.
   const elements = migrateIncomingElements(tab.elements).filter(isValidElement);
-  return { ok: true, tab: { ...tab, elements } };
+  return { ok: true, tab: { ...tab, elements }, ...(env.files ? { files: env.files } : {}) };
 }
 
 // Open the browser's file picker and resolve with the chosen file's name

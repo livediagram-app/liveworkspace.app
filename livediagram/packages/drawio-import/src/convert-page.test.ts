@@ -28,6 +28,23 @@ function convert(xml: string, attrs = '') {
 }
 
 describe('convertPage', () => {
+  it('reads names every object inherits, wherever a style gives one, as unknown names', () => {
+    const odd = 'constructor';
+    const box = `shape=${odd};direction=${odd};align=${odd};verticalAlign=${odd};perimeter=${odd};`;
+    const { page } = convert(
+      vertex('a', box, 'x="0" y="0" width="100" height="60"') +
+        vertex(
+          'b',
+          `${odd};shape=triangle;direction=${odd};`,
+          'x="300" y="0" width="100" height="60"',
+        ) +
+        `<mxCell id="e" edge="1" parent="1" source="a" target="b" style="edgeStyle=${odd};startArrow=${odd};endArrow=${odd};"><mxGeometry relative="1" as="geometry"/></mxCell>`,
+    );
+    expect(page.elements.length).toBeGreaterThanOrEqual(3);
+    expect(page.elements.filter((el) => !isValidElement(el))).toEqual([]);
+    expect(JSON.parse(JSON.stringify(page.elements))).toEqual(page.elements);
+  });
+
   it('keeps paint order: parents before children, edges where they were', () => {
     const { page } = convert(
       vertex('p', 'swimlane;', 'x="0" y="0" width="300" height="200"', 'parent="1" value="P"') +

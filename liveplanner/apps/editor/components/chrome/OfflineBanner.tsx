@@ -5,6 +5,10 @@ import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
 import { useSaveFailing } from '@liveworkspace/workbench/lib/save-health';
 import { subscribeWaitingChanges, waitingChangeCount } from '@/lib/offline-queue/plan-queue';
 import {
+  SessionBanner,
+  useSessionTrouble,
+} from '@liveworkspace/workbench/components/chrome/SessionBanner';
+import {
   TopCenterBanner,
   TopCenterRow,
 } from '@liveworkspace/workbench/components/chrome/TopCenter';
@@ -29,6 +33,9 @@ export function OfflineBanner({ readOnly }: { readOnly: boolean }) {
   const online = useOnline();
   const saveFailing = useSaveFailing();
   const waiting = useSyncExternalStore(subscribeWaitingChanges, waitingChangeCount, noneWaiting);
+  const trouble = useSessionTrouble(waiting);
+  if (online && trouble && (!readOnly || waiting > 0))
+    return <SessionBanner trouble={trouble} waiting={waiting} />;
   if (online && waiting === 0 && (readOnly || !saveFailing)) return null;
   const copy =
     online && saveFailing && !readOnly

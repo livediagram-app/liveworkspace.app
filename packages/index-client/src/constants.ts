@@ -481,6 +481,8 @@ export const INDEX_ERRORS = [
   // Request Access (request-access.md): a caller that is no account in person, no open request with that id.
   'access_requests_need_a_person',
   'access_request_not_found',
+  // Granting one to an account the item's email domains keep out: its pass would open nothing.
+  'requester_outside_domains',
   'invalid_password',
   // A share's sign-in rule (one-explorer-contracts.md "Sharing and access"): an account at another domain opening a
   // link; a malformed rule, a typed name that is no domain, more than SHARE_DOMAINS_MAX. A guest or nobody opening

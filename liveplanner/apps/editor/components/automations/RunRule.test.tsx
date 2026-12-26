@@ -97,7 +97,7 @@ describe('useRunRule', () => {
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
         expect.stringMatching(
-          /^Ran Escalate to Leads up to its Wait\. It goes on Tomorrow .*9.*00\.$/,
+          /^Ran Escalate to Leads up to its Wait\. It goes on Tomorrow 0?9:00(\sAM)?\.$/,
         ),
       ),
     );

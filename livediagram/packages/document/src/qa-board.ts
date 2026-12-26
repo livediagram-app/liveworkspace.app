@@ -148,6 +148,8 @@ export function applyQaAction(notes: QaNote[], action: QaAction, actor: QaActor)
         return { ...n, voters: n.voters.filter((v) => v !== actor.voterId) };
       });
     case 'discuss': {
+      // The note was removed meanwhile: whatever the room is discussing stays lit (null is what clears it).
+      if (action.noteId !== null && !notes.some((n) => n.id === action.noteId)) return notes;
       // One spotlight at a time: whatever was being discussed goes back to
       // the queue (not to done; closing it is its own decision).
       let changed = false;

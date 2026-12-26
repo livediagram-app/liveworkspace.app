@@ -10,6 +10,7 @@ import {
   MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_BLOCKS,
   MAX_ARTICLE_TABLE_COLS,
+  cutText,
   isSafeArticleHref,
   nextArticleBlockId,
   normaliseRuns,
@@ -30,6 +31,7 @@ import {
   type DocxNumbering,
   type DocxStyles,
 } from './docx-styles';
+import { symbolText } from '@liveworkspace/office-files/symbol-fonts';
 import { EMU_PER_PX } from '@liveworkspace/office-files/limits';
 import type { OfficePackage, OfficeRel } from '@liveworkspace/office-files/package';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
@@ -163,7 +165,9 @@ class DocxWalker {
     const pPr = child(p, 'w:pPr');
     const styleId = child(pPr, 'w:pStyle')?.attrs['w:val'];
     const role = this.styles.roleOf(styleId, intAttr(child(pPr, 'w:outlineLvl'), 'w:val'));
-    const align = ALIGN[child(pPr, 'w:jc')?.attrs['w:val'] ?? ''];
+    // The paragraph's own alignment, else its style's.
+    const jc = child(pPr, 'w:jc') ?? this.styles.paragraphProp(styleId, 'w:jc');
+    const align = ALIGN[jc?.attrs['w:val'] ?? ''];
     // The numbering and its level are each the paragraph's own, else its style's: a paragraph in a list style may
     // state only its level.
     const ownNumPr = child(pPr, 'w:numPr');
@@ -172,9 +176,10 @@ class DocxWalker {
     const numId = (child(ownNumPr, 'w:numId') ?? child(styleNumPr, 'w:numId'))?.attrs['w:val'];
     if (numId !== undefined && !role.style) {
       const ilvl = child(ownNumPr, 'w:ilvl') ?? child(styleNumPr, 'w:ilvl');
-      const level = Math.min(ARTICLE_LIST_MAX_LEVEL, Math.max(0, intAttr(ilvl, 'w:val') ?? 0));
+      const level = Math.max(0, intAttr(ilvl, 'w:val') ?? 0);
+      // Its kind is its own level's, however deep; the item then sits no deeper than an article's list goes.
       const kind = this.numbering.kindOf(numId, level);
-      if (kind) list = { kind, level };
+      if (kind) list = { kind, level: Math.min(ARTICLE_LIST_MAX_LEVEL, level) };
     }
     const ind = child(pPr, 'w:ind');
     const indent = intAttr(ind, 'w:left') ?? intAttr(ind, 'w:start');
@@ -189,10 +194,12 @@ class DocxWalker {
 
   private paragraph(p: XmlElement): void {
     const pPr = child(p, 'w:pPr');
+    const styleId = child(pPr, 'w:pStyle')?.attrs['w:val'];
+    const breaks =
+      child(pPr, 'w:pageBreakBefore') ?? this.styles.paragraphProp(styleId, 'w:pageBreakBefore');
+    if (on(breaks) && this.inTable === 0 && !this.inToc()) this.pageBreak();
     // A table of contents' own title: the contents block draws its own.
-    if (this.styles.isTocHeading(child(pPr, 'w:pStyle')?.attrs['w:val']) && !find(p, 'w:fldChar'))
-      return;
-    if (on(child(pPr, 'w:pageBreakBefore')) && this.inTable === 0) this.pageBreak();
+    if (this.styles.isTocHeading(styleId) && !find(p, 'w:fldChar')) return;
     const sectPr = child(pPr, 'w:sectPr');
     if (sectPr) this.section(sectPr);
     this.para = this.paragraphKind(p);
@@ -266,14 +273,14 @@ class DocxWalker {
       const joined = `${last.text}${'\n'.repeat(1 + this.codeBlanks)}${text}`;
       this.codeBlanks = 0;
       if (joined.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
-      last.text = joined.slice(0, MAX_ARTICLE_BLOCK_TEXT);
+      last.text = cutText(joined, MAX_ARTICLE_BLOCK_TEXT);
       return;
     }
     if (text.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
     this.push({
       id: nextArticleBlockId(),
       type: 'code',
-      text: text.slice(0, MAX_ARTICLE_BLOCK_TEXT),
+      text: cutText(text, MAX_ARTICLE_BLOCK_TEXT),
     });
   }
 
@@ -380,6 +387,12 @@ class DocxWalker {
         case 'w:noBreakHyphen':
           this.text('-', rPr, href);
           break;
+        case 'w:sym': {
+          const symbol = symbolText(c);
+          if (symbol !== null) this.text(symbol, rPr, href);
+          else if (!runHidden(rPr, this.styles)) addSkip(this.tally, 'symbols');
+          break;
+        }
         case 'w:br':
         case 'w:cr':
           if (c.attrs['w:type'] === 'page') {

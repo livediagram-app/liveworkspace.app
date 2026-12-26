@@ -20,6 +20,7 @@ import {
   ruleChoices,
   ruleQuestions,
   setQuestionType,
+  withOptionRenamed,
   updateSection,
   QUESTIONS_MAX,
   SECTIONS_MAX,
@@ -194,7 +195,12 @@ function setQuestion(d: FormDraft, ref: string, set: QuestionSet): FormRefusal |
   const { type: _type, goesTo, ...rest } = set;
   const applied = applyQuestionSet(questionById(d.form, id)!, rest);
   if (!applied.ok) return applied;
-  d.form = mapOne(d.form, id, () => applied.question);
+  // A choice renamed keeps the rules that name it (forms.md "Showing a section only sometimes").
+  d.form = withOptionRenamed(
+    mapOne(d.form, id, () => applied.question),
+    id,
+    questionById(d.form, id)!.options ?? [],
+  );
   d.lines.push(`changed "${promptOf(applied.question)}"`);
   if (goesTo !== undefined) return setGoesTo(d, applied.question, goesTo);
   return syncChoiceField(d, id);

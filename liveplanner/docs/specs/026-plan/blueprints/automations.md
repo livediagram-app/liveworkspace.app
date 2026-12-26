@@ -369,7 +369,8 @@ ALTER TABLE automation_rules ADD COLUMN turn INTEGER NOT NULL DEFAULT 0;        
 ### Editor
 
 - Trigger panel: Scheduled (Every: Day, Weekday, Week with day chips, Month with a day; At: a quarter-hour select),
-  Due In (days), Overdue; the time zone shown ("Times are Europe/London"). A time rule's row shows "Next: Mon 9:00".
+  Due In (days), Overdue; the time zone shown ("Times are Europe/London"). A time rule's row shows "Next: Mon 09:00", in the
+  reader's clock (`nextRunWords`; the picker and the sentence through `readerClock`, `outline.clock`).
 - **+ For Related Cards** adds a branch card with its inset steps and its own + Add Condition / + Add Action.
 - Notify panels list the plan's webhooks of their kind from `GET /api/index/items/:id/webhooks` (lazy, once per
   builder), with **Add a Webhook…** opening the existing Webhooks dialog and refreshing the list on close.
@@ -499,7 +500,7 @@ types, outline)` sets the types and drops each From or To pick that the plan sti
   browser's IANA zone (`timeZone`, the saver's), and the panel names it. The When card of a time rule with no
   conditions carries the one-line warning, the panel the full one. The first condition's label reads "For cards
   where". "Whoever triggered it" is left out of Assign and Send Email; an Assign added starts on the plan's first
-  person. The Rules row adds "Next: Mon 9:00" (Today, Tomorrow, a weekday within six days, else the date) from
+  person. The Rules row adds "Next: Mon 09:00" (Today, Tomorrow, a weekday within six days, else the date) from
   `stats.nextAt` while the rule is on.
 - **Webhooks.** The list is read once per builder, the first time an outgoing panel opens, and again when the
   Webhooks dialog it opened closes; Try Again after a failed read. A guest asks nothing (webhooks need an account).
@@ -1102,7 +1103,7 @@ Threads and Wait (spec "Actions", "Wait").
 - **Editor**: the picker's groups (`action-groups.ts`) are one thing each: Cards, New Cards, Archive, Labels, Flags, Checklists, Links, People, Comments, Timing, Other Tools and AI; each
   kind has a glyph, a default (`step-defaults.ts`), a scene (`ActionScene.tsx`) and a panel (`CardActionPanels.tsx`,
   `ChecklistActionPanel.tsx`, `LinkCardPanel.tsx`, `WaitPanel.tsx`, Mention in `TextActionPanel.tsx`). The Audit Trail
-  shows Waiting in sky blue with "Goes on Mon 9:00".
+  shows Waiting in sky blue with "Goes on Mon 09:00".
 - **Tests**: validate (each shape and refusal), plan-actions (each action, Already So, a Wait's `from`/`through`), the
   runner (a Wait held, resumed, rule changed, card gone, conditions no longer hold, the 500 cap), the writes (type
   patch, mention thread and email, resolve), and the editor's picker groups and panels.

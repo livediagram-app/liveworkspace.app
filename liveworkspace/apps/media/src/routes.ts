@@ -22,6 +22,7 @@ import {
   MEDIA_APP_HEADER,
   MEDIA_ID_MAX,
   MEDIA_OWNER_HEADER,
+  MEDIA_REFS_MORE_MAX,
   MEDIA_REFS_PER_DOCUMENT_MAX,
   MEDIA_REFS_SYNC_MAX,
   notPictureHeaders,
@@ -372,10 +373,17 @@ function parseRefsSync(value: unknown): MediaRefsSync | null {
 function refEntries(entries: readonly unknown[]): MediaRefsSync['documents'] | null {
   const out: MediaRefsSync['documents'] = [];
   for (const entry of entries) {
-    const { document, images } = (entry ?? {}) as { document?: unknown; images?: unknown };
+    const { document, images, more } = (entry ?? {}) as {
+      document?: unknown;
+      images?: unknown;
+      more?: unknown;
+    };
     if (!isId(document) || !Array.isArray(images)) return null;
     if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX || !images.every(isId)) return null;
-    out.push({ document, images });
+    // The rest of a set past one list's cap: one set from here (media.md "References").
+    const rest: unknown = more ?? [];
+    if (!Array.isArray(rest) || rest.length > MEDIA_REFS_MORE_MAX || !rest.every(isId)) return null;
+    out.push({ document, images: rest.length === 0 ? images : [...images, ...rest] });
   }
   return out;
 }

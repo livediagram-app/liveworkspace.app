@@ -10,13 +10,12 @@ import { opForTheWire, stampCommentAuthor } from '@liveplanner/project';
 import { selectionFromOp } from '../room-selections';
 import type { ClientMessage, ServerMessage } from '../types';
 import { MAX_TAB_ID_LEN, admitFrame, helloPresence, resolveCatchup } from '../project-room-rules';
-import { opForScope } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
 import { jsonBytes } from './items-op-split';
 import type { PlanRoom } from './plan-room';
-import { scopeOf, sequenceMutation, sendTo } from './plan-room-sockets';
+import { replayForSocket, sequenceMutation, sendTo } from './plan-room-sockets';
 import { noteMultiplayer } from './plan-room-presence';
 import { noteFollow } from './plan-room-follows';
 import { releaseCardHold } from './plan-room-card-locks';
@@ -183,15 +182,11 @@ function sendCatchup(room: PlanRoom, ws: WebSocket, epoch: string | null, lastSe
     { epoch, lastSeq },
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
   );
-  // A tab-scoped session replays its own tab only, like the live relay.
-  const scope = scopeOf(room, ws);
-  const visible =
-    scope === null
-      ? ops
-      : ops.flatMap((o) => {
-          const op = opForScope(o.op, scope);
-          return op === null ? [] : [{ ...o, op }];
-        });
+  // Each op as the live relay framed it: a tab-scoped session's own tab only, a Viewer's without other people's ids.
+  const visible = ops.flatMap((o) => {
+    const op = replayForSocket(room, ws, o.op);
+    return op === null ? [] : [op === o.op ? o : { ...o, op }];
+  });
   const payload: ServerMessage = {
     kind: 'catchup',
     epoch: room.epoch,

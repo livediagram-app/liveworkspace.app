@@ -3,6 +3,8 @@
 // editor (composing, rendering) and the api worker (sanitising, indexing)
 // share, so the two sides agree on what a mention is.
 
+import { isHiddenPerson } from './hidden-person';
+
 // One mentioned teammate. `userId` is their account id (null for an invited
 // member the lazy claim hasn't identified); `memberId` their team membership
 // row id. `handle` is what the text carries after the `@`.
@@ -75,7 +77,8 @@ export function mentionsInText(text: string, picked: readonly CommentMention[]):
   const seen = new Set<string>();
   const out: CommentMention[] = [];
   for (const m of picked) {
-    const key = m.memberId ?? m.userId ?? m.handle;
+    // Two people whose ids are hidden share the mark, so they are told apart by handle.
+    const key = [m.memberId, m.userId].find((v) => v && !isHiddenPerson(v)) ?? m.handle;
     if (seen.has(key) || !textMentions(text, m.handle)) continue;
     seen.add(key);
     out.push(m);
@@ -86,23 +89,37 @@ export function mentionsInText(text: string, picked: readonly CommentMention[]):
 
 // Server-side cleaning of a list that arrived from a client: shape, caps and
 // string fields only. Anything malformed is dropped, never repaired into
-// something else. Returns undefined when nothing survives.
+// something else. An id hidden from a Viewer (hidden-person.ts) is no id, so it is never stored. Returns undefined
+// when nothing survives.
 export function sanitizeMentions(value: unknown): CommentMention[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const out: CommentMention[] = [];
   const short = (v: unknown): v is string =>
     typeof v === 'string' && v.length > 0 && v.length <= MENTION_FIELD_MAX;
+  const id = (v: unknown): v is string => short(v) && !isHiddenPerson(v);
   for (const raw of value) {
     if (!raw || typeof raw !== 'object') continue;
     const m = raw as Record<string, unknown>;
-    const userId = m.userId === null ? null : short(m.userId) ? m.userId : undefined;
-    const memberId = short(m.memberId) ? m.memberId : undefined;
+    const userId =
+      m.userId === null || isHiddenPerson(m.userId) ? null : id(m.userId) ? m.userId : undefined;
+    const memberId = id(m.memberId) ? m.memberId : undefined;
     if (userId === undefined || (!userId && !memberId)) continue;
     if (!short(m.name) || !short(m.handle)) continue;
     out.push({ userId, ...(memberId ? { memberId } : {}), name: m.name, handle: m.handle });
     if (out.length === MENTIONS_MAX) break;
   }
   return out.length ? out : undefined;
+}
+
+/** The handles a sent list names without an id: a Viewer's copy of a comment's own mentions, its ids hidden
+ *  (@liveworkspace/api-kit/hidden-people), which the server matches to the ids it holds. */
+export function handlesWithoutIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MENTIONS_MAX).flatMap((raw: unknown) => {
+    const m = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const named = (v: unknown) => !!v && !isHiddenPerson(v);
+    return !named(m.userId) && !named(m.memberId) && typeof m.handle === 'string' ? [m.handle] : [];
+  });
 }
 
 // Split a comment's text into plain runs and the `@handle` runs that match

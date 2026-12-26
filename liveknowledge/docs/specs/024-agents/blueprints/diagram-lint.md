@@ -343,6 +343,9 @@ box), `{label}` a `quoteLabel`:
 | `flow-backwards`   | `{x→y} points {dir}, against the flow {flow}`                                                                 |
 | `text-overflow`    | `{a} needs {n} lines, holds {m}`, or `{a} prints over {b}`; fix `set {a} height={h}`, or `move {b} below:{a}` |
 
+The move for two texts over each other carries `gap:<px>` when the first one's lines run further past its box than the
+gap a placement leaves by itself would clear, so following it always parts the two.
+
 Fixes (LN29) are edit operations in line form: `; ` runs them in order, `, or ` separates alternatives, and `<ref>`
 and `<text>` are placeholders an agent fills in. `{arrow}` is `arrowSelector`: `x->y` when exactly one arrow joins them
 that way, else the arrow's ref (N18).

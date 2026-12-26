@@ -91,4 +91,62 @@ describe('the deck following the slide pages', () => {
     act(() => result.current.followPages());
     expect(result.current.runnable.map((r) => r.slide.pageId)).toEqual(['b', 'c', 'a']);
   });
+
+  // docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides go with it".
+  it('saves the deck without a deleted tab\u2019s slides, and with them again when an undo brings the tab back', () => {
+    const other = { id: 'u', name: 'U', elements: [] } as unknown as Tab;
+    const { result, rerender, saveDeck } = deckHook([deckTab(['a']), other]);
+    const noted: Deck = {
+      slides: [
+        { id: pageSlideIdFor('t', 'a'), tabId: 't', elementIds: [], pageId: 'a', notes: 'Hi' },
+        // A tab this session never saw: the list may not have arrived whole, so it stays.
+        { id: 'unseen', tabId: 'v', elementIds: ['x'] },
+      ],
+    };
+    act(() => result.current.hydrateDeck(JSON.stringify(storePresentation(noted))));
+    act(() => result.current.followPages());
+    rerender({ tabs: [other] });
+    act(() => result.current.followPages());
+    act(() => void vi.runAllTimers());
+    expect(JSON.parse(saveDeck.mock.lastCall![0]!)).toEqual({
+      decks: [{ slides: [noted.slides[1]] }],
+    });
+    rerender({ tabs: [other, deckTab(['a'])] });
+    act(() => result.current.followPages());
+    act(() => void vi.runAllTimers());
+    const saved = JSON.parse(saveDeck.mock.lastCall![0]!) as { decks: Deck[] };
+    expect(saved.decks[0]!.slides).toEqual([noted.slides[1], noted.slides[0]]);
+  });
+
+  it.each([false, true])(
+    'takes a copied page\u2019s hidden slide and notes (viewer: %s)',
+    (viewer) => {
+      const { result, rerender, saveDeck } = deckHook([deckTab(['a'])], viewer);
+      const source = {
+        id: pageSlideIdFor('t', 'a'),
+        tabId: 't',
+        elementIds: [],
+        pageId: 'a',
+        notes: 'Hi',
+        hidden: true,
+      };
+      act(() =>
+        result.current.hydrateDeck(JSON.stringify(storePresentation({ slides: [source] }))),
+      );
+      act(() =>
+        result.current.copyPageSlides([
+          { from: { tabId: 't', pageId: 'a' }, to: { tabId: 't', pageId: 'b' } },
+        ]),
+      );
+      rerender({ tabs: [deckTab(['a', 'b'])] });
+      act(() => result.current.followPages());
+      act(() => void vi.runAllTimers());
+      expect(result.current.deck.slides[1]).toMatchObject({
+        pageId: 'b',
+        hidden: true,
+        notes: 'Hi',
+      });
+      expect(saveDeck).toHaveBeenCalledTimes(viewer ? 0 : 1);
+    },
+  );
 });

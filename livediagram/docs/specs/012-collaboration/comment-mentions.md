@@ -73,6 +73,10 @@ is drawn as a **chip**: semibold, in the accent, on a soft accent tint. An
 `@word` that matches no mention is plain text. The export draws the text as
 written.
 
+A Viewer reads each mention by its name and handle: another person's `userId` and `memberId` read hidden, so the chip
+draws the same. Participants and Editors read the ids ([Share roles](../013-workspace/share-roles.md) "Ids a Viewer
+sees", which holds everywhere a comment is read, live frames and copies included).
+
 ## The Inbox
 
 The thread index (`collab_threads`) gains `mentioned_ids`: the distinct user

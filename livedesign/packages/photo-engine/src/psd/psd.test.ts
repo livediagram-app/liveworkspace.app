@@ -211,6 +211,54 @@ describe('PSD and photos', () => {
     expect(mask.sample(-2, 0)).toBe(0);
   });
 
+  // docs/specs/031-photo/photo-pages.md "Opening a PSD": hidden outside its rect means everywhere.
+  it('keeps what a mask hides past the edges of the photo hidden', () => {
+    const mask = {
+      data: new Uint8Array([255]),
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      outside: 0 as const,
+      enabled: true,
+    };
+    const wide = {
+      kind: 'layer' as const,
+      name: 'Wide',
+      raster: solidRaster(900, 4, [200, 0, 0, 255]),
+      x: -600,
+      y: 0,
+      opacity: 1,
+      blend: 'normal' as const,
+      visible: true,
+      clip: false,
+      lockAlpha: false,
+    };
+    const { photo, pixels } = photoFromPsd({
+      width: 8,
+      height: 6,
+      children: [
+        { ...wide, mask },
+        {
+          kind: 'group',
+          name: 'G',
+          opacity: 1,
+          blend: 'pass-through',
+          visible: true,
+          collapsed: false,
+          mask,
+          children: [wide],
+        },
+      ],
+    });
+    const [layer, , group] = photo.layers;
+    const own = pixels.masks.get(layer!.id)!;
+    // In the layer's coordinates: its far left and far right, both outside the photo.
+    expect([own.sample(0, 0), own.sample(899, 3), own.sample(600, 0)]).toEqual([0, 0, 255]);
+    const of = pixels.masks.get(group!.id)!;
+    expect([of.sample(-600, 0), of.sample(299, 3), of.sample(0, 0)]).toEqual([0, 0, 255]);
+  });
+
   it('saves a photo as a PSD that looks the same', () => {
     const base = TiledRaster.fromRaster(solidRaster(4, 4, [100, 100, 100, 255]));
     const store = new Map([['ly-00000001', base]]);

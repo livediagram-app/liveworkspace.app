@@ -74,6 +74,13 @@ is drawn as a **chip**: semibold, in the accent, on a soft accent tint. An
 `@word` that matches no mention is plain text. The export draws the text as
 written.
 
+**A Viewer reads no ids.** Someone who only views the plan (a link visitor, or an agent or a script acting for one,
+included) reads each mention by its `name` and `handle`, its `userId` and `memberId` reading `hidden` unless they are
+the Viewer's own, so the chip draws the same ([Share roles](../013-workspace/share-roles.md) "Ids a Viewer sees").
+Participants, Editors and the owner read them. The stored comment keeps the ids: an edit made from a Viewer's copy (a
+link raised while the plan was open) keeps the ids the comment already holds for each handle, and a mention the comment
+does not hold is dropped, as one sent with no id is.
+
 ## The Inbox
 
 The thread index (`collab_threads`) gains `mentioned_ids`: the distinct user

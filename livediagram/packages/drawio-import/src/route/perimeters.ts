@@ -5,6 +5,7 @@
 // function names its source. `next` is the point the edge comes from; `orthogonal` asks for the
 // projection that keeps the edge's end segment horizontal or vertical.
 
+import { ownNames } from '../own-names';
 import { debugLog } from '../trace';
 import {
   centreX,
@@ -395,7 +396,7 @@ const calloutPerimeter: Perimeter = (bounds, vertex, next, orthogonal) => {
 const centerPerimeter: Perimeter = (bounds) => ({ x: centreX(bounds), y: centreY(bounds) });
 
 /** The registered perimeters by style name (mxStyleRegistry and Shapes.js). */
-const PERIMETERS: Record<string, Perimeter> = {
+const PERIMETERS: Record<string, Perimeter> = ownNames({
   rectanglePerimeter,
   ellipsePerimeter,
   rhombusPerimeter,
@@ -406,7 +407,7 @@ const PERIMETERS: Record<string, Perimeter> = {
   hexagonPerimeter2,
   calloutPerimeter,
   centerPerimeter,
-};
+});
 
 /** mxGraphView.getPerimeterFunction: the state's perimeter, null when its style names none. A
  *  perimeter not ported here (`lifelinePerimeter`, the older `hexagonPerimeter`, ...) reads as a

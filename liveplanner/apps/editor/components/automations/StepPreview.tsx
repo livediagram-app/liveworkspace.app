@@ -5,44 +5,11 @@
 // Inside a branch the plan's first card stands in for the related card and its second for the one that started the
 // rule. Nothing to preview on a plan with no cards.
 
-import { itemStatus, itemTitle, type Item } from '@liveplanner/items';
+import { fillValues, itemTitle, typeIn } from '@liveplanner/items';
 import { usePlan } from '@/components/plan/PlanContext';
 import type { AutomationOutline } from './automation-outline';
 import { AutomationDisc } from './automation-glyphs';
-import { previewText, type PreviewContext } from './preview-values';
 import { cardRefIn } from '@/components/plan/card-ref';
-
-function contextFor(
-  card: Item,
-  outline: AutomationOutline,
-  rule: string,
-  person: string,
-  now: number,
-  link: string,
-  trigger?: PreviewContext['trigger'],
-): PreviewContext {
-  const status = itemStatus(card);
-  return {
-    ...(trigger ? { trigger } : {}),
-    card,
-    ref: cardRefIn(outline.types)(card),
-    column: (status && outline.statuses.get(status)) ?? '',
-    link,
-    people: outline.people,
-    person,
-    rule,
-    now,
-    fieldByName: (name) => {
-      for (const t of outline.types) {
-        const f = t.custom?.find((c) => c.label === name);
-        if (!f) continue;
-        const v = card.fields[f.id];
-        return typeof v === 'string' || typeof v === 'number' ? String(v) : '';
-      }
-      return '';
-    },
-  };
-}
 
 export function StepPreview({
   text,
@@ -50,6 +17,7 @@ export function StepPreview({
   rule,
   person,
   now,
+  timeZone,
   branch = false,
   via,
 }: {
@@ -59,6 +27,8 @@ export function StepPreview({
   // Whoever is building the rule stands in for the person who triggers it.
   person: string;
   now: number;
+  // The zone the rule is saved in, as a run reads its days and times.
+  timeZone: string;
   // Text in a For Related Cards branch: {{trigger.…}} reads too.
   branch?: boolean;
   // A message's preview names where it posts in place of the rule.
@@ -69,24 +39,24 @@ export function StepPreview({
   const card = cards.next().value;
   if (!card || !text.trim()) return null;
   const starter = branch ? (cards.next().value ?? card) : undefined;
-  const filled = previewText(
-    text,
-    contextFor(
-      card,
-      outline,
-      rule,
-      person,
-      now,
-      cardLink?.(card.id) ?? '',
-      starter
-        ? {
-            title: itemTitle(starter),
-            ref: cardRefIn(outline.types)(starter),
-            link: cardLink?.(starter.id) ?? '',
-          }
-        : undefined,
-    ),
-  );
+  // The run's own filling, so what it shows is what a run writes.
+  const filled = fillValues(text, {
+    card,
+    type: typeIn(outline.types, card.type),
+    outline: {
+      types: outline.types,
+      statuses: outline.columns,
+      people: outline.people,
+      savedFilters: [],
+      formTabs: [],
+    },
+    url: cardLink?.(card.id) ?? '',
+    person,
+    rule,
+    now,
+    timeZone,
+    ...(starter ? { trigger: { card: starter, url: cardLink?.(starter.id) ?? '' } } : {}),
+  });
   return (
     <div data-step-preview="" className="flex flex-col gap-2">
       <span className="text-[12px] font-semibold text-slate-700 dark:text-slate-200">

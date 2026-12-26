@@ -1,5 +1,6 @@
 // Small pieces the Courses view shares: a course's status pill, its progress bar and the words for a due date.
 import type { CourseSummary } from '@liveknowledge/api-schema';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 
 export type CourseStatus = 'passed' | 'overdue' | 'started' | 'not_started' | 'draft' | 'open';
 
@@ -75,10 +76,8 @@ export function ProgressBar({
   );
 }
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-
 export function dueText(dueAt: number, now = Date.now()): string {
-  return dueAt < now ? `Was due ${DAY.format(dueAt)}` : `Due ${DAY.format(dueAt)}`;
+  return dueAt < now ? `Was due ${DAY_MONTH.format(dueAt)}` : `Due ${DAY_MONTH.format(dueAt)}`;
 }
 
-export const dayText = (at: number) => DAY.format(at);
+export const dayText = (at: number) => DAY_MONTH.format(at);

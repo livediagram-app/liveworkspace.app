@@ -14,6 +14,7 @@ import {
   ELEMENT_FIELD_VALUES,
   LIVE_ELEMENT_FIELDS,
   coerceShapeKind,
+  fieldTakes,
   fieldValueIssue,
   isElementFieldName,
   isTextBackdrop,
@@ -176,13 +177,13 @@ export function writeFieldsOnto<T extends Element>(
     if (!isElementFieldName(el.type, key) && !(FORMER_FIELDS[el.type]?.includes(key) ?? false))
       return unknownField(operation, kindOf(el), key, stored, aliases);
     // A closed vocabulary's value off its list is refused with the list (element-field-values.ts).
-    if (fieldValueIssue(key, value))
+    if (fieldValueIssue(key, value, el.type))
       return invalidValue(
         operation,
         key,
         value,
         'is not a value it takes',
-        `${key} takes ${ELEMENT_FIELD_VALUES[key]!.join(', ')}.`,
+        fieldTakes(key, ELEMENT_FIELD_VALUES[key]!, el.type),
       );
     // A text's Backdrop (docs/specs/011-theme/page-designs.md "Backdrop per text box"): on or off; null is Auto.
     if (key === 'backdrop' && value !== null && !isTextBackdrop(value))

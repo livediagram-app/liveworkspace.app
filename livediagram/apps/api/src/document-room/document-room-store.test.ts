@@ -535,6 +535,29 @@ describe("a document's content lives in its own Durable Object", () => {
     await document.room.alarm();
     expect(count(document.db, 'agent_changesets')).toBe(0);
   });
+
+  // docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides".
+  it('drops the slides of tabs that are gone at its daily upkeep, never while someone has it open', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const w = world();
+    await createDocument(w, 'A');
+    const document = w.documents.get('A')!;
+    const slide = (id: string, tabId: string) => ({ id, tabId, elementIds: [], notes: id });
+    const stored = JSON.stringify({ decks: [{ slides: [slide('a', 't1'), slide('b', 'gone')] }] });
+    document.db.prepare('UPDATE document SET presentation = ?').run(stored);
+    const deck = () =>
+      (document.db.prepare('SELECT presentation FROM document').get() as { presentation: string })
+        .presentation;
+    const open = vi.spyOn(document.room.state, 'getWebSockets').mockReturnValue([{} as WebSocket]);
+    vi.setSystemTime(Date.now() + MAINTENANCE_EVERY_MS + 1);
+    await document.room.alarm();
+    expect(deck()).toBe(stored);
+    open.mockRestore();
+    vi.setSystemTime(Date.now() + MAINTENANCE_EVERY_MS + 1);
+    await document.room.alarm();
+    expect(JSON.parse(deck())).toEqual({ decks: [{ slides: [slide('a', 't1')] }] });
+  });
 });
 
 // A tab shared between documents (docs/specs/006-document/tab-document-many-to-many.md): each holder keeps a copy

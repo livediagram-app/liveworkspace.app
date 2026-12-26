@@ -119,7 +119,7 @@ never opens. The index refuses its grant as `archived` (to its owner; anyone els
 **Design Not Found**), or this browser holds it archived ([offline-mode.md "Archived Offline"](../006-design/offline-mode.md#archived-offline)).
 Either way the editor shows the same card in place of the design, titled **Design Archived** ("This design is archived, so it
 can't be opened or edited. Move it out of Archived with Change Folder to work on it again.") with a slate archive-box
-tile and no 404. **Change Folder** goes to `/explorer/archived?move=<id>`, where the Explorer opens Change Folder on
+tile and no 404. **Change Folder** goes to `/explorer/archived?move=<id>` (`/explorer/offline?move=<id>` for one archived in this browser alone), where the Explorer opens Change Folder on
 it; **Open Explorer** goes to `/explorer`. An embed or a workbench frame shows the card with Open Explorer only (a step
 back, in a workspace frame), since nothing inside a frame moves it out. The code is
 `@liveworkspace/workbench/lib/archived` and the card's `archived` variant.

@@ -178,9 +178,13 @@ describe('a run’s lines, in Phase 2', () => {
 describe('nextRunWords', () => {
   const now = new Date(2026, 10, 11, 8, 0).getTime();
   it('says today, tomorrow, a weekday within the week, else the date', () => {
-    expect(nextRunWords(new Date(2026, 10, 11, 9, 0).getTime(), now)).toBe('Today 9:00');
-    expect(nextRunWords(new Date(2026, 10, 12, 9, 15).getTime(), now)).toBe('Tomorrow 9:15');
-    expect(nextRunWords(new Date(2026, 10, 16, 9, 0).getTime(), now)).toBe('Mon 9:00');
-    expect(nextRunWords(new Date(2026, 11, 12, 17, 30).getTime(), now)).toBe('12 Dec 17:30');
+    expect(nextRunWords(new Date(2026, 10, 11, 9, 0).getTime(), now, 'en-GB')).toBe('Today 09:00');
+    expect(nextRunWords(new Date(2026, 10, 12, 9, 15).getTime(), now, 'en-GB')).toBe(
+      'Tomorrow 09:15',
+    );
+    expect(nextRunWords(new Date(2026, 10, 16, 9, 0).getTime(), now, 'en-GB')).toBe('Mon 09:00');
+    expect(nextRunWords(new Date(2026, 11, 12, 17, 30).getTime(), now, 'en-GB')).toBe(
+      '12 Dec 17:30',
+    );
   });
 });

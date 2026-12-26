@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { boardFiles } from '@/lib/ms-whiteboard/ms-whiteboard-fixtures';
@@ -8,6 +9,9 @@ import { MsWhiteboardImportPanel } from './MsWhiteboardImportPanel';
 // (docs/specs/003-system-architecture/testing.md "A test never pays a cold module load").
 import '@/lib/ms-whiteboard/import';
 import '@/lib/ms-whiteboard/file-sets';
+
+// The day as this machine's locale writes it.
+const EDITED = DAY_MONTH_YEAR.format(new Date(2026, 2, 12));
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -35,7 +39,7 @@ describe('MsWhiteboardImportPanel', () => {
     expect(group).toBeTruthy();
     expect(screen.getByText('Roadmap')).toBeTruthy();
     expect(screen.getByText('Whiteboard, 1 Jan 2026')).toBeTruthy();
-    expect(screen.getByText('Edited 12 Mar 2026 · 0 items')).toBeTruthy();
+    expect(screen.getByText(`Edited ${EDITED} · 0 items`)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /Whiteboard, 1 Jan 2026/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Import 1 board' }));
     // The panel shows its own report; Done hands back to the host.

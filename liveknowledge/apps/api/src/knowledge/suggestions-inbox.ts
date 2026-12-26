@@ -2,6 +2,7 @@
 // (docs/specs/030-knowledgebase/insights.md "In the owner's Inbox"; liveworkspace/docs/specs/004-index/
 // one-explorer-contracts.md "What an item pushes"). The whole suggestion stays here; the Inbox gets its texts cut,
 // enough to show the change and decide it.
+import { cutText } from '@liveknowledge/document';
 import type { CollabSuggestionInput } from '@liveworkspace/index-client';
 import type { DocumentEnv } from '../types';
 import { listPageSuggestions, type StoredSuggestion } from './suggestions';
@@ -23,11 +24,11 @@ export const suggestionPushOf = (
 ): InboxSuggestionPush => ({
   id: s.id,
   ownerId,
-  agent: s.agent.slice(0, INBOX_AGENT_MAX),
-  reason: s.reason.slice(0, INBOX_REASON_MAX),
+  agent: cutText(s.agent, INBOX_AGENT_MAX),
+  reason: cutText(s.reason, INBOX_REASON_MAX),
   kind: s.kind,
-  before: s.before.slice(0, INBOX_SUGGESTION_TEXT_MAX),
-  after: s.after.slice(0, INBOX_SUGGESTION_TEXT_MAX),
+  before: cutText(s.before, INBOX_SUGGESTION_TEXT_MAX),
+  after: cutText(s.after, INBOX_SUGGESTION_TEXT_MAX),
   createdAt: s.createdAt,
 });
 

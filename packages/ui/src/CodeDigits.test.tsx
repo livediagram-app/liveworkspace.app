@@ -45,6 +45,33 @@ describe('CodeDigits', () => {
     expect(values()[2]).toBe('');
   });
 
+  it('replaces the digit a box holds when another is typed, on either side of it, and moves on', () => {
+    const onComplete = vi.fn();
+    render(<Harness onComplete={onComplete} />);
+    fireEvent.paste(boxes()[0]!, { clipboardData: { getData: () => '123456' } });
+    // Nothing caps a box at one character, or the browser would drop the digit typed over another.
+    expect(boxes()[1]!.maxLength).toBe(-1);
+    fireEvent.change(boxes()[1]!, { target: { value: '29' } });
+    expect(values()).toEqual(['1', '9', '3', '4', '5', '6']);
+    expect(document.activeElement).toBe(boxes()[2]);
+    fireEvent.change(boxes()[2]!, { target: { value: '83' } });
+    expect(values()).toEqual(['1', '9', '8', '4', '5', '6']);
+    fireEvent.change(boxes()[3]!, { target: { value: '44' } });
+    expect(values()).toEqual(['1', '9', '8', '4', '5', '6']);
+    expect(document.activeElement).toBe(boxes()[4]);
+    fireEvent.change(boxes()[5]!, { target: { value: '60' } });
+    expect(onComplete).toHaveBeenLastCalledWith('198450');
+  });
+
+  it('keeps a digit when something else is typed beside it, and takes a whole code filled into any box', () => {
+    render(<Harness />);
+    fireEvent.change(boxes()[0]!, { target: { value: '7' } });
+    fireEvent.change(boxes()[0]!, { target: { value: '7x' } });
+    expect(values()[0]).toBe('7');
+    fireEvent.change(boxes()[1]!, { target: { value: '654321' } });
+    expect(values()).toEqual(['6', '5', '4', '3', '2', '1']);
+  });
+
   it('goes back a box on Backspace in an empty one', () => {
     render(<Harness />);
     fireEvent.change(boxes()[0]!, { target: { value: '1' } });

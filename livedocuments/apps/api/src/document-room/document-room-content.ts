@@ -10,6 +10,7 @@ import {
   outboxDueAt,
 } from '@liveworkspace/index-app';
 import { DOCUMENT_TRASHED_CLOSE } from '@livedocuments/api-schema';
+import { dropGoneTabSlides } from '@liveworkspace/api-kit/copied-deck';
 import { disarmRoomAlarm } from '@liveworkspace/api-kit/room-alarm';
 import { CHANGESET_RETENTION_MS } from '@livedocuments/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
@@ -153,6 +154,13 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { documentId, deleted: gone });
+    // A tab deleted before its slides left with it, or whose slides an open editor saved back since: they go while
+    // nobody has the document open (docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides").
+    if (
+      room.state.getWebSockets().length === 0 &&
+      (await dropGoneTabSlides(env.DOCUMENT_DB, documentId))
+    )
+      console.info('[deck] slides of deleted tabs dropped', { documentId });
     // Automatic versions past their age on tabs nobody has edited since (docs/specs/006-document/version-history.md).
     // By the document's retention row (VH25): the bounds it always had, or its owner's tier's with Pro on.
     await settleVersionRetention(env);

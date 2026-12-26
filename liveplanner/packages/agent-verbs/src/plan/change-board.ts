@@ -87,7 +87,7 @@ type ChangeBoardResult =
     }
   | { ok: false; code: string; message: string };
 
-// A board's swimlanes by name: a built-in grouping, else a field any card type has that rows can group by.
+// A board's swimlanes by name: a built-in grouping, else a field one of `types` has that rows can group by.
 export function swimlanesNamed(
   name: string,
   types: readonly ItemTypeDef[],
@@ -174,12 +174,6 @@ export async function changeBoard(
         types.push(t.type.id);
       }
     }
-    let swimlanes: BoardChange['swimlanes'];
-    if (input.swimlanes !== undefined) {
-      const lanes = swimlanesNamed(input.swimlanes, state.plan.types);
-      if (!lanes.ok) return lanes;
-      swimlanes = lanes.value;
-    }
     const { tab } = await api.json<TabResponse>(tabPath(projectId, tabId));
     const element = tab.elements.find((e) => e.id === elementId);
     const setup =
@@ -198,6 +192,13 @@ export async function changeBoard(
         types === undefined ? setup : { addTypes: types ?? undefined },
         state.plan.types,
       );
+    // Swimlanes group by a field of those types, as the board's menu lists them: by another it would show no rows.
+    let swimlanes: BoardChange['swimlanes'];
+    if (input.swimlanes !== undefined) {
+      const lanes = swimlanesNamed(input.swimlanes, offered());
+      if (!lanes.ok) return lanes;
+      swimlanes = lanes.value;
+    }
     // Sort Cards names the fields the board's own card types offer: those it takes after this change, so a call that
     // takes a type may sort by its field.
     let sortBy: BoardChange['sortBy'];

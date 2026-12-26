@@ -837,6 +837,7 @@ describe('PlanRoom op-role enforcement', () => {
     expect(opsReceived(viewer.ws)).toHaveLength(1);
   });
 
+  // docs/specs/012-collaboration/comment-mentions.md "Reading a mention".
   it('drops an op from a view-role session so it never reaches peers', () => {
     const { room } = newRoom();
     const editor = connect(room, 'editor', 'edit');

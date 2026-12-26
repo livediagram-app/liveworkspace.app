@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { deflateRawSync } from 'node:zlib';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ImportDrawioDocuments } from '@/hooks/persistence/useDrawioFileImport';
 import { DrawioImportPanel, filesOfPick } from './DrawioImportPanel';
+
+// The day as this machine's locale writes it.
+const EDITED = DAY_MONTH_YEAR.format(new Date(2026, 2, 12));
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -46,7 +50,7 @@ describe('DrawioImportPanel', () => {
       target: { files: [diagram('Roadmap'), diagram('Network.drawio'), new File(['x'], 'a.txt')] },
     });
     await screen.findByRole('group', { name: 'Files to import' });
-    expect(screen.getAllByText('Edited 12 Mar 2026 · 1 page')).toHaveLength(2);
+    expect(screen.getAllByText(`Edited ${EDITED} · 1 page`)).toHaveLength(2);
     expect(screen.getByRole('alert').textContent).toBe(
       '1 file will be left out; the report says why.',
     );

@@ -103,6 +103,11 @@ describe('extendTimer', () => {
     blocked.session().extendTimer(60_000);
     expect(blocked.tab().timer).toEqual(countdown);
 
+    // Whoever may add to the board but not run a session leaves the clock alone, as with Pause and Reset.
+    const adder = harness({ timer: countdown }, { runsBlocked: true });
+    adder.session().extendTimer(60_000);
+    expect(adder.tab().timer).toEqual(countdown);
+
     const zero = harness({ timer: countdown });
     zero.session().extendTimer(0);
     expect(zero.tab().timer).toEqual(countdown);

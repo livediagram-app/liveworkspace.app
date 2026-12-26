@@ -226,7 +226,10 @@ work. A rule does it every time, at once, and says that it did.
   and `{{person}}` reads "Automation". Its runs show "Automation · Every Weekday at 9:00" as their trigger line.
   The builder leaves those choices out on a time rule, and an Assign added to one starts on the plan's first person.
 - **Test on a Card** runs a time trigger's rule on the chosen card as if its moment had come.
-- A rule whose trigger is a time is listed with its next moment ("Next: Mon 9:00") under **Last Run**.
+- A rule whose trigger is a time is listed with its next moment ("Next: Mon 09:00") under **Last Run**, in the reader's
+  own clock ("Next: Mon 9:00 AM" in the US). The sentence and the time picker read their times in it too ("Every
+  Weekday at 9:00 AM"); Midnight and Noon stay words. What a run writes down (its trigger line, a value) and what the
+  api, the CLI and the MCP answer read the same for everyone, in the 24-hour clock.
 
 ### Incoming Webhook
 
@@ -1188,6 +1191,8 @@ hands focus back to the field, the caret after the value:
   with its name (`automation_value_unknown`).
 - Days and times are in the time zone of the person who last saved the rule (kept on the rule, as a Repeat keeps its
   setter's).
+- An action's **Preview** fills them as a run does (`fillValues`, the run's own code), in the zone the rule is saved in:
+  `{{now}}` reads "11 Nov 2026, 09:05" whoever builds the rule.
 - Values are text: what a card holds is never run, and a value is never read as a value again.
 - Text whose values fill it past its limit (a comment's or a message's 2,000 characters, an email subject's 200, a
   card title's 500, a checklist item's 200) is cut to that limit, never through an emoji: a cut that would split one

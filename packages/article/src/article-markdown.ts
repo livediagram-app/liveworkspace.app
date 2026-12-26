@@ -4,6 +4,7 @@
 // line. Pure: text in, blocks out (ids fresh).
 import { tableFromGrid } from './article-table';
 import { readInlineRuns, type InlineReading } from './article-inline-reader';
+import { listNesting } from './article-list-nesting';
 import { ARTICLE_FOOTNOTE_REF, cleanFootnoteText } from './article-footnotes';
 import {
   isArticleCodeLang,
@@ -455,8 +456,10 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     blocks.push({ id: id(), type: 'paragraph', ...(style ? { style } : {}), runs });
     para = [];
   };
-  // The current list's step a level (listStep), found at its first item; 0 outside a list.
+  // The current list's step a level (listStep), found at its first item; 0 outside a list. Past its first item each
+  // nests under the one it is written in from, two columns or more (as deep as `- ` puts an item's text).
   let step = 0;
+  const nesting = listNesting(2);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (line.trim() && listItemIndent(line) === null) step = 0;
@@ -535,8 +538,9 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (item) {
       flush();
       const list: ArticleListKind = todo ? 'todo' : bullet ? 'bullet' : 'numbered';
+      if (!step) nesting.reset();
       step ||= listStep(lines, i);
-      const level = levelOf(item[1]!, step);
+      const level = nesting.level(indentWidth(item[1]!), levelOf(item[1]!, step));
       // A hard break at the line's end carries the item on to the next line (indented under it, as the writer puts
       // it), unless that line opens a block of its own; so does a line indented past the item's marker without one
       // (a wrapped README item), joined by a space. Read as a paragraph of its own, it broke the list in two.

@@ -194,7 +194,7 @@ async function organisationScopes(
   teamId: string,
   organisationTeams: OrganisationTeams,
 ): Promise<string[]> {
-  const teams = await organisationTeams(teamId);
+  const teams = await organisationTeams({ teamId });
   if (teams) return [...new Set([teamId, ...teams])].map(teamScope);
   const { results } = await env.INDEX_DB.prepare(
     `SELECT DISTINCT member FROM item_course_audience WHERE item_id = ? AND member LIKE 't:%'`,
@@ -339,6 +339,18 @@ export const movedCourseStatements = (
   reask(db, itemId, teamId, [teamScope(teamId)]),
 ];
 
+/** The statement, in the batch that takes items (`ids`, a JSON list) out of a team into someone's own work, that asks
+ *  their courses of no team: a personal item's `everyone` and `organisation` courses reach nobody, as its push says,
+ *  though the item may still be shared with people of the team it left. */
+export const personalCourseStatement = (db: D1Database, ids: string): D1PreparedStatement =>
+  db
+    .prepare(
+      `DELETE FROM item_course_audience
+       WHERE item_id IN (SELECT id FROM items WHERE id IN (SELECT value FROM json_each(?1)) AND team_id IS NULL)
+         AND member LIKE 't:%'`,
+    )
+    .bind(ids);
+
 /** After that move, off its path: an `organisation` course is asked of every team of the new team's organisation.
  *  While accounts can't say which they are, only the new team is asked, until the item's next push. */
 export async function askNewOrganisation(
@@ -353,7 +365,7 @@ export async function askNewOrganisation(
     .bind(itemId)
     .first();
   if (!asked) return;
-  const teams = await organisationTeams(teamId);
+  const teams = await organisationTeams({ teamId });
   if (teams && teams.length > 0)
     await reask(env.INDEX_DB, itemId, teamId, teams.map(teamScope)).run();
 }
@@ -372,8 +384,8 @@ export type CourseRow = {
   asked_at: number;
 };
 
-// A course asked of The Organisation reaches past the item's own team only while the item is in one: archived or moved
-// to someone's own space, it is asked of nobody who cannot open the item, though its rows wait for the next push.
+// A course asked of The Organisation reaches past the item's own team only while the item is in one: archived,
+// it is asked of nobody who cannot open the item, though its rows wait until it is moved out.
 const ORGANISATION_ASKED = "(c.audience = 'organisation' AND i.team_id IS NOT NULL)";
 
 /** The reader's open courses, newest `askedAt` first: those whose audience holds their id or one of their teams,

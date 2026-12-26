@@ -78,7 +78,8 @@ type Deck = { slides: Slide[] };
 type StoredPresentation = { decks: Deck[] };
 ```
 
-- **Dangling ids resolve at read time.** An element deleted after being added to a slide is skipped, exactly as [Layers](../006-document/layers.md) resolves an unknown `layerId` rather than rewriting element data on delete. No cleanup pass, no delete-path coupling, and undo restores the element back onto its slides for free. A slide whose whole TAB is deleted is skipped the same way.
+- **Dangling ids resolve at read time.** An element deleted after being added to a slide is skipped, exactly as [Layers](../006-document/layers.md) resolves an unknown `layerId` rather than rewriting element data on delete. No cleanup pass, no delete-path coupling, and undo restores the element back onto its slides for free.
+- **A deleted tab's slides go with it**, speaker notes and all: left behind they would be shown nowhere, yet still travel with the document (its viewers' load, its file, the deck's size limit). The api takes them out of the stored deck as it deletes the tab, whoever deletes it (an editor, an agent, the CLI, a connected file's removal), and an open editor takes them out of its own deck when the tab leaves its list. The editor remembers them for the session, as it does a deleted page's, so an undo that brings the tab back brings its slides back as they were. A tab the editor has not seen leave its list loses nothing. The document's daily upkeep drops the slides of any tab it no longer has (one deleted before this rule, or saved back by an editor that was open), only while nobody has it open.
 - A slide whose ids all dangle renders empty rather than being auto-removed: silently deleting someone's slide because they deleted its contents is worse than an empty slide they can see and fix.
 - **Arrows come along.** An arrow whose endpoints are both on the slide is included automatically even when it was not added explicitly, so building a slide from a selection of boxes does not need the connectors hand-picked. An arrow added explicitly always shows.
 
@@ -420,7 +421,3 @@ The three questions this draft opened with are answered, and the answers are in 
 - **Interaction while presenting**: read anything, change nothing. Clicking an element opens a read-only popover of its note, comments and actions; no session verb and no edit is reachable. Live data still displays.
 - **Slide backdrop**: the slide's tab's, which is well-defined because a slide belongs to one tab.
 - **Presenter notes on screen**: behind a notes button in the HUD, opened in a popover on demand.
-
-## Open questions
-
-1. **A deleted tab's slides.** They are skipped at read time (above), so a deck can carry invisible slides that come back if the tab is restored by undo. With no deck list there is nowhere to show them; silent-skip stands.

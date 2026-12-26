@@ -370,6 +370,11 @@ to the images, so a reference to a deleted image is harmless.
 a key has said so, the sweep deletes nothing that app could be placing: an app that hasn't reported reads
 as placing nothing.
 
+**A document with more than 1000 images** sends the rest of its set in its entry's `more` (at most 9000), and the
+service takes the two as one set. Such a sync never says `complete`. Past 10,000 the app sends nothing for the document
+and logs an error: part of a set would drop the references of the rest, so the service keeps what it last had for it.
+(liveplanner's own reports send nothing past 500.)
+
 An app whose documents report one by one, as they wake, never says `complete` (liveplanner: a plan that has
 not woken since reporting began has sent nothing). It claims its pictures instead, at upload (above): a
 claimed picture keeps its reference until its own document reports a set without it, so a document that
@@ -496,6 +501,12 @@ document in any app**. It keeps bytes whenever in doubt:
   (uploaded for a document) waits until every keyed app other than the one it was uploaded in has: its
   own app vouches for it per document, since only its document's own report removed its last reference
   there. While two or more keyed apps have not reported complete, nothing is deleted.
+- **What that leaves in storage, on purpose.** Unclaimed images (older uploads, and any uploaded by an Offline
+  document) are never taken while liveplanner has a key, and nothing at all is while a second app has yet to report.
+  The service can't do better without risking a picture in use: an Offline document uploads into its owner's gallery
+  naming no document, and no record of it reaches any server, so its picture looks exactly like an abandoned one; and
+  an app that has not reported could be placing any picture its owner can pick. A person deletes such a picture
+  themselves from the Gallery.
 - **Tripwire.** When over half of the old images, and more than 20, look unplaced, the run deletes at
   most one page of 1000, oldest first, and logs `[media] sweep tripwire` as an error. A gap in the
   references looks exactly like that.

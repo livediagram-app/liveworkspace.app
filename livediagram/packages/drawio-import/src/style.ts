@@ -3,13 +3,15 @@
 // stylesheet; the few that matter carry defaults, merged UNDER the cell's own
 // pairs so an explicit value always wins.
 
+import { ownNames } from './own-names';
+
 type Pairs = Record<string, string>;
 
 // From draw.io's default stylesheet (styles/default.xml), only the keys the
 // importer reads.
 const TEXT: Pairs = { fillColor: 'none', strokeColor: 'none', align: 'left', verticalAlign: 'top' };
 const LABEL: Pairs = { fontStyle: '1', align: 'left', rounded: '1' };
-const NAMED_STYLES: Record<string, Pairs> = {
+const NAMED_STYLES: Record<string, Pairs> = ownNames<Pairs>({
   text: TEXT,
   edgeLabel: { ...TEXT, fontSize: '11' },
   label: LABEL,
@@ -28,7 +30,7 @@ const NAMED_STYLES: Record<string, Pairs> = {
   line: { shape: 'line', strokeWidth: '4' },
   image: { shape: 'image', verticalLabelPosition: 'bottom', verticalAlign: 'top' },
   arrow: { shape: 'arrow' },
-};
+});
 
 const VERTEX_DEFAULTS: Pairs = { fontSize: '12', perimeter: 'rectanglePerimeter' };
 const EDGE_DEFAULTS: Pairs = { endArrow: 'classic', fontSize: '11' };

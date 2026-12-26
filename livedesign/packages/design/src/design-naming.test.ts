@@ -37,7 +37,7 @@ const ALLOWED = new Set([
 const LOOKALIKE = /documentation|documented|livedocument|finding-community-documents/i;
 // The shared media contract (@liveworkspace/media) says documents for every app's own word.
 const CONTRACT: Record<string, ReadonlySet<string>> = {
-  'apps/api/src/media.ts': new Set(['documents', 'MEDIA_REFS_PER_DOCUMENT_MAX']),
+  'apps/api/src/media.ts': new Set(['documents', 'documentRefsSync']),
   // The shared Community contract (@liveworkspace/community, community-ui) says document for every app's item: a
   // post's documentId, the Share tab's documentName, and the refusal codes.
   'apps/api/src/openapi/schemas.generated.ts': new Set(['documentId']),

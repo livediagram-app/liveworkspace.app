@@ -1,9 +1,11 @@
 // Display helpers for dates and descriptions on the post page, and the app's nouns in a heading. Pure.
 
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
-export function formatDate(timestamp: number): string {
-  return DATE.format(new Date(timestamp));
+const DATE = dateFormat({ day: 'numeric', month: 'long', year: 'numeric' });
+
+export function formatDate(timestamp: number, locale?: string): string {
+  return DATE.format(timestamp, locale);
 }
 
 // The description's paragraphs: blank lines separate them (publish collapses longer runs to one).

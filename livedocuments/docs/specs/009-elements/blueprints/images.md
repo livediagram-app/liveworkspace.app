@@ -190,8 +190,8 @@ The media service sweeps its own images; this api reports what its documents pla
 1. **Push.** A change to a document's `image_refs` keys its outbox (`images`) in the same
    transaction. The object's alarm drains it on idle and at most once a minute: `pushImageRefs`
    (`document-room/document-outbox.ts`) grants what the set earns (`grantPlacedImages`), then sends
-   the service the document's whole set (at most `MEDIA_REFS_PER_DOCUMENT_MAX`, logging past it)
-   as `complete`. A failed send throws `media refs sync failed`, and the key stays for the next
+   the service the document's whole set (`documentRefsSync`:
+   past `MEDIA_REFS_PER_DOCUMENT_MAX` the rest go in `more`, and only a set without one says `complete`). A failed send throws `media refs sync failed`, and the key stays for the next
    drain.
 2. **Purge.** A purged document sends an empty set (`forgetImageRefs`, from the index's purge door).
 

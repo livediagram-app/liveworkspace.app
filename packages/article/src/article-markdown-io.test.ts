@@ -208,6 +208,26 @@ describe('a line break in a quote or a list item', () => {
     expect(roundTrip([quote])).toEqual([{ type: 'paragraph', style: 'quote', runs: quote.runs }]);
   });
 
+  it('writes a list that skips levels as it nests, and reads back what it wrote', () => {
+    const item = (id: string, level: number): ArticleBlock => ({
+      id,
+      type: 'list',
+      list: 'bullet',
+      ...(level ? { level } : {}),
+      runs: [{ text: id }],
+    });
+    const written = articleToMarkdown({
+      blocks: [item('a', 0), item('b', 3), item('c', 4), item('d', 1), item('e', 0)],
+    });
+    expect(written).toBe('- a\n  - b\n    - c\n  - d\n- e\n');
+    const levels = parseMarkdownBlocks(written).map((b) =>
+      b.type === 'list' ? (b.level ?? 0) : -1,
+    );
+    expect(levels).toEqual([0, 1, 2, 1, 0]);
+    // A first item deeper than one level in would be a code block.
+    expect(articleToMarkdown({ blocks: [item('a', 3), item('b', 4)] })).toBe('  - a\n    - b\n');
+  });
+
   it('writes a list item on lines indented under its text, at any level and marker', () => {
     const items: ArticleBlock[] = [
       { id: 'a', type: 'list', list: 'bullet', runs: [{ text: 'Harbour Coffee\n1 Quay St' }] },

@@ -1,3 +1,4 @@
+import { notesSlideXml } from './pptx-slide-xml';
 import { describe, expect, it } from 'vitest';
 import {
   createImage,
@@ -391,6 +392,12 @@ describe('PowerPoint export', () => {
     await expect(
       buildDeck({ tab, pages, title: 'T' }, fakeDrawer(), { signal: controller.signal }),
     ).rejects.toThrow('cancelled');
+  });
+
+  it('writes a right-to-left speaker note as one, an English one beside it as before', () => {
+    const xml = notesSlideXml(['שלום לכולם', 'Hello']);
+    expect(xml).toMatch(/<a:p><a:pPr algn="r" rtl="1"\/><a:r>.*שלום/);
+    expect(xml).toMatch(/<a:p><a:r>.*Hello/);
   });
 
   it('writes a slide’s note cards a paragraph each, in a notes slide that names its slide', async () => {

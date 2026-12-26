@@ -5,6 +5,7 @@
 // be on a card of it the caller reaches. The write itself is the home plan's (plan-room/card-thread-store.ts),
 // directly when that is this plan, else over its `threadWrite`.
 
+import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { queueComment, queueResolved } from './automation-source';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
 import {
@@ -14,6 +15,7 @@ import {
   isThreadId,
   newThreadId,
   readThreadTitle,
+  handlesWithoutIds,
   sanitizeMentions,
   startThread,
   threadForViewer,
@@ -58,7 +60,7 @@ import {
 import { badRequest, json, methodNotAllowed, noContent } from '../responses';
 import { pushCardComment, pushItemOf } from '../person/push';
 import { afterCommentPosted, newComment } from './comment-routes';
-import { gateEdit, readBody, type PlanRouteContext } from './context';
+import { gateEdit, grantOn, readBody, type PlanRouteContext } from './context';
 import { itemCaller, itemNotFound, type ItemCaller, type ItemReader } from './item-route-kit';
 
 const threadNotFound = () => json({ error: 'thread_not_found' }, { status: 404 });
@@ -94,10 +96,19 @@ const defer = (ctx: PlanRouteContext) => (p: Promise<unknown>) => {
 // The partId a mention email names (email/templates.ts mentionedEmail): the card, and the thread its button opens.
 const mentionPart = (itemId: string, threadId: string) => `${itemId}/${threadId}`;
 
-// The thread as this caller reads it: author ids on their own comments only, and (a link confined to one tab) only
+// The thread as this caller reads it: author ids on their own comments only, nobody else's ids for a Viewer
+// (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees"), and (a link confined to one tab) only
 // the cards of this plan that tab shows, so it names no card beyond the link's reach.
-function threadForCaller(thread: CardThread, caller: ItemReader): CardThread {
-  const seen = threadForViewer(thread, caller.owner);
+function threadForCaller(
+  ctx: PlanRouteContext,
+  thread: CardThread,
+  caller: ItemReader,
+): CardThread {
+  const seen = peopleForReader(
+    threadForViewer(thread, caller.owner),
+    grantOn(ctx, caller.projectId)?.role,
+    caller.owner,
+  );
   if (!caller.scope) return seen;
   const scope = caller.scope;
   return {
@@ -106,9 +117,14 @@ function threadForCaller(thread: CardThread, caller: ItemReader): CardThread {
   };
 }
 
-function answer(caller: ItemCaller, thread: CardThread | null, commentId?: string): Response {
+function answer(
+  ctx: PlanRouteContext,
+  caller: ItemCaller,
+  thread: CardThread | null,
+  commentId?: string,
+): Response {
   const body: CardThreadWriteResponse = {
-    thread: thread ? threadForCaller(thread, caller) : null,
+    thread: thread ? threadForCaller(ctx, thread, caller) : null,
     ...(commentId ? { commentId } : {}),
   };
   return json(body);
@@ -180,7 +196,9 @@ async function list(ctx: PlanRouteContext, projectId: string): Promise<Response>
   );
   const threads = await planThreads(ctx.env, projectId, links);
   console.info('[threads] listed', { count: threads.length, agent: ctx.token !== null });
-  const body: CardThreadsResponse = { threads: threads.map((t) => threadForCaller(t, caller)) };
+  const body: CardThreadsResponse = {
+    threads: threads.map((t) => threadForCaller(ctx, t, caller)),
+  };
   return json(body);
 }
 
@@ -259,7 +277,7 @@ export async function startOnCard(
       }),
     );
   console.info('[threads] started', { agent: ctx.token !== null });
-  const res = answer(caller, thread, comment.id);
+  const res = answer(ctx, caller, thread, comment.id);
   return new Response(res.body, { status: 201, headers: res.headers });
 }
 
@@ -310,7 +328,7 @@ async function reply(ctx: PlanRouteContext, r: Reached, threadId: string): Promi
       }),
     );
   console.info('[threads] replied', { agent: actor.agent });
-  return answer(r.caller, out.thread, comment.id);
+  return answer(ctx, r.caller, out.thread, comment.id);
 }
 
 async function edit(
@@ -324,17 +342,19 @@ async function edit(
   const read = readText(body);
   if (read instanceof Response) return read;
   const mentions = sanitizeMentions(body.mentions);
+  const keepHandles = handlesWithoutIds(body.mentions);
   const change: ThreadChange = {
     kind: 'edit',
     commentId,
     text: read.text,
     ...(mentions ? { mentions } : {}),
+    ...(keepHandles.length ? { keepHandles } : {}),
   };
   const actor = await actorOf(ctx, r.caller, false);
   const out = await throughHome(ctx, r, threadId, { kind: 'change', change, actor });
   if (!out.ok) return refusal(out.error);
   console.info('[threads] comment.edited', { agent: actor.agent });
-  return answer(r.caller, out.thread, commentId);
+  return answer(ctx, r.caller, out.thread, commentId);
 }
 
 async function removeComment(
@@ -351,7 +371,7 @@ async function removeComment(
   });
   if (!out.ok) return refusal(out.error);
   console.info('[threads] comment.deleted', { editor: actor.editor, agent: actor.agent });
-  return answer(r.caller, out.thread);
+  return answer(ctx, r.caller, out.thread);
 }
 
 // POST .../threads/:threadId/comments/:commentId/reactions { emoji, on }: the caller's own reaction on one
@@ -387,7 +407,7 @@ async function react(
   });
   if (!out.ok) return refusal(out.error);
   console.info('[threads] comment.reacted', { on, agent: actor.agent });
-  return answer(r.caller, out.thread, commentId);
+  return answer(ctx, r.caller, out.thread, commentId);
 }
 
 async function setResolved(
@@ -414,7 +434,7 @@ async function setResolved(
       out.thread.comments.length,
     );
   console.info(`[threads] ${resolved ? 'resolved' : 'reopened'}`, { agent: actor.agent });
-  return answer(r.caller, out.thread);
+  return answer(ctx, r.caller, out.thread);
 }
 
 async function rename(ctx: PlanRouteContext, r: Reached, threadId: string): Promise<Response> {
@@ -430,7 +450,7 @@ async function rename(ctx: PlanRouteContext, r: Reached, threadId: string): Prom
   });
   if (!out.ok) return refusal(out.error);
   console.info('[threads] renamed', { cleared: title === '' });
-  return answer(r.caller, out.thread);
+  return answer(ctx, r.caller, out.thread);
 }
 
 // The thread as the caller reaches it now, from its home.
@@ -484,7 +504,7 @@ async function addToCard(ctx: PlanRouteContext, r: Reached, threadId: string): P
     return refusal(out.error);
   }
   console.info('[threads] added to card');
-  return answer(r.caller, out.thread);
+  return answer(ctx, r.caller, out.thread);
 }
 
 async function deleteThread(

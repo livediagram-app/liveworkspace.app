@@ -208,6 +208,43 @@ chooses it.
   with the server's key, so peers see them as its person's; a reload, which the new-version prompt offers, brings it
   in line.
 
+### Ids a Viewer sees
+
+A Viewer reads names, never other people's account, guest or membership ids (owner, 2026-11-25, Work Tracker 1451).
+An id ties a person to every liveworkspace item they touch, and a guest's id is the one their api calls carry, so it is
+no more a reader's than the owner id is ([Auth + guest access](../014-identity/auth-and-guest-access.md)).
+Participants, Editors and the owner read every id.
+
+- **Hidden.** On a tab and in a comment, every person field reads `hidden` unless it is the Viewer's own id: an
+  assigned action's assignee (`assignee.userId`, `assignee.memberId`) and assigner (`assignerId`), and a comment
+  mention's person (`userId`, `memberId`), on a card's thread and a Sheet cell's too. Names, handles, colours and
+  pictures stay, so the screen reads as it did. A comment's author id was already left out for everyone but its author.
+- **Cards carry no such id.** A person on a card (its assignee, a person field, **Created By**, **Last Edited By**, a
+  voter, whose time an entry is) has a one-way id, the same for one person on every card and different for two
+  ([Items](../026-plan/items.md)). So a board, a view or a chart grouped, filtered or counted by person works the same
+  for a Viewer, and "assigned to me" still finds their cards: their browser makes the same id from their own. A card
+  written with an account's or a guest's own id (`user_…`, `guest_…`, an API client's) is stored under the one-way
+  one, and a card that already held one reads and copies as if it had been.
+- **Keys stay.** A collab key ([The collab key](#the-collab-key)) and an adder key are one-way too, so answers, dots,
+  reactions and added stickies count and show as before. Only an entry from before those keys that holds an account or
+  guest id reads `hidden-<n>`, numbered so a count stays right.
+- **For You still works.** The Viewer's own id is never hidden, so a signed-in Viewer's own actions still read as
+  theirs. The realtime room holds no id, only each session's collab key: an id is the session's own when it derives
+  that key.
+- **Where.** The tab read and everything built on it (views, the MCP's and the CLI's reads), the comment and thread
+  lists, and every op frame the realtime room sends a Viewer's socket, its catch-up included. A Viewer is a grant below
+  Participant, or a room session below Participant (one with no known level included), that is not the owner.
+- **Restore on save.** A whole-tab write (the tab save, its delta save, a changeset) and a Participant's element change
+  put every hidden value back from the stored tab before anything else reads the write: objects match by field, list
+  entries by `id`. An edited comment keeps the ids it holds for each handle still in it. So a save made from a Viewer's
+  copy (a link raised while the plan was open) never wipes an id. A hidden value with nothing stored behind it is
+  cleared (an assignee's id null, an assigner blank, a mention kept by name or dropped), so the placeholder is never
+  stored.
+- **A copy.** A copy made by anyone but the owner keeps no one's id but the copier's, as it already keeps no one's
+  comment author id: an assignee's id is cleared, an assigner blank, and an id-shaped key reads `someone-<n>`.
+- **One rule.** `@liveworkspace/api-kit/hidden-people` is every product's; this product's api calls it at each of the
+  doors above.
+
 ## Telemetry
 
 `Project·Joined` takes the type `Participate` beside `Edit` and `View`

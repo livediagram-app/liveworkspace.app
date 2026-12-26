@@ -2,6 +2,7 @@
 // (docs/specs/020-import-export/blueprints/drawio-import.md step 10): colours,
 // stroke, corners, opacity, rotation, shadow, lock, link, note, and the text.
 
+import { ownNames } from './own-names';
 import {
   arrowheadLengthPx,
   BORDER_RADIUS_PX,
@@ -202,8 +203,16 @@ export function boxedProps(cell: DrawioCell, ctx: ConvertContext) {
   };
 }
 
-const ALIGN_X: Record<string, TextAlignX> = { left: 'left', center: 'center', right: 'right' };
-const ALIGN_Y: Record<string, TextAlignY> = { top: 'top', middle: 'middle', bottom: 'bottom' };
+const ALIGN_X: Record<string, TextAlignX> = ownNames({
+  left: 'left',
+  center: 'center',
+  right: 'right',
+});
+const ALIGN_Y: Record<string, TextAlignY> = ownNames({
+  top: 'top',
+  middle: 'middle',
+  bottom: 'bottom',
+});
 
 // draw.io's default label ink is black on paper. On a fill of the element's own
 // the theme's text colour no longer belongs (it pairs with the theme's fill),

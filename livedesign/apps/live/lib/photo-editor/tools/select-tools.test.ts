@@ -238,6 +238,20 @@ describe('a lasso laid press by press', () => {
     expect(Math.min(...path.points.map((p) => p.y))).toBeLessThan(11);
   });
 
+  // docs/specs/031-photo/photo-tools.md "Magnetic Lasso": every 64 px at the default Frequency, however far one move went.
+  it('the Magnetic Lasso lays its own anchors 64 px apart, each stretch kept as it was traced', () => {
+    const h = harness(photoOf(300, 12), { a: solid(300, 12, [255, 255, 255, 255]) });
+    const t = toolHandler('magnetic-lasso', h.ctx);
+    t.down(at(2, 6));
+    // 288 px in one move: anchors at 64, 128 and 192, the rest still following the pointer.
+    t.hover!(at(290, 6));
+    t.hover!(at(100, 6));
+    const { points } = h.overlays.at(-1) as { points: { x: number; y: number }[] };
+    // Back at 100, what is laid stays laid: the last anchor is 192 px along.
+    const furthest = Math.max(...points.map((p) => p.x));
+    expect(Math.abs(furthest - 194)).toBeLessThan(4);
+  });
+
   it('put down half laid, nothing of it stays', () => {
     const h = harness(photoOf(24, 24), { a: solid(24, 24, [255, 255, 255, 255]) });
     for (const tool of ['lasso', 'polygon-lasso', 'magnetic-lasso'] as const) {

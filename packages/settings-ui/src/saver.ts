@@ -1,6 +1,7 @@
 // Saving what the Settings panel changes over the accounts API (liveworkspace/docs/specs/010-site/site.md "Settings"). Each change
 // shows at once and is written alone, as a patch of just the key it touches in its scope (an app's own, or `all`);
-// a write that fails puts that key back to what the server last took, unless a newer change to it has gone since. Kept outside React: the rows
+// a write that fails puts that key back to what the server last took, unless a newer change to it has been made since.
+// One key's writes go one at a time (write-line.ts), so the newest is the last to land. Kept outside React: the rows
 // carry `change`, and what the saves share (the scopes as last shown, each key's newest change, the writes on their
 // way) is never drawn.
 import { isAllSetting, joinSettings, type SettingsBlob } from '@liveworkspace/settings';
@@ -10,6 +11,7 @@ import {
   type StoredValue,
 } from '@liveworkspace/settings/catalogue';
 import type { SettingsAppId, SettingsStore } from './store';
+import { createWriteLine } from './write-line';
 
 // Everything the panel has read: the `all` scope, and each shown app's own.
 export interface PanelScopes {
@@ -52,10 +54,10 @@ export function createScopesSaver({
 }: ScopesSaverOptions): ScopesSaver {
   let current = initial;
   const latest: Record<string, number> = {};
-  // Per key: the writes on their way, and the value the server last took (from the newest write it answered OK),
+  const line = createWriteLine();
+  // Per key: the value the server last took (from the newest write it answered OK),
   // which is what a refused write puts back. The value shown before a change is not that once an earlier change
   // to the key is still on its way: two refused writes put back the first one's value, never stored.
-  const pending: Record<string, number> = {};
   const confirmed: Record<string, { turn: number; back: Back }> = {};
   let inFlight = 0;
   // Whether writes have crossed since the last time none was on its way: the answers then land in any order, and the last
@@ -84,24 +86,28 @@ export function createScopesSaver({
     sent: unknown,
     apply: (scopes: PanelScopes) => PanelScopes,
     revert: (scopes: PanelScopes, back: Back) => PanelScopes,
-    send: () => Promise<
+    send: (options?: {
+      keepalive: true;
+    }) => Promise<
       { ok: true; settle: (scopes: PanelScopes) => PanelScopes } | { ok: false; error: string }
     >,
   ) {
     const turn = (latest[turnKey] ?? 0) + 1;
     latest[turnKey] = turn;
     // With nothing on its way for this key, what is shown is what the server holds.
-    if (!pending[turnKey]) confirmed[turnKey] = { turn: turn - 1, back: before };
-    pending[turnKey] = (pending[turnKey] ?? 0) + 1;
+    if (!line.busy(turnKey)) confirmed[turnKey] = { turn: turn - 1, back: before };
     handlers.error(null);
     show(apply(current));
+    const wait = line.turn(turnKey);
+    const mine = typeof wait === 'string' ? wait : await wait;
+    if (mine === 'overtaken') return;
     crossed ||= inFlight > 0;
     inFlight += 1;
-    const result = await send();
+    const result = await send(mine === 'leaving' ? { keepalive: true } : undefined);
+    line.sent(turnKey);
     inFlight -= 1;
     const alone = !crossed;
     if (inFlight === 0) crossed = false;
-    pending[turnKey] -= 1;
     if (result.ok && turn > confirmed[turnKey]!.turn) {
       confirmed[turnKey] = { turn, back: { had: true, value: sent } };
     }
@@ -124,8 +130,8 @@ export function createScopesSaver({
       value,
       (scopes) => withShared(scopes, { ...scopes.all, [key]: value }),
       (scopes, back) => withShared(scopes, putBack(scopes.all, key, back)),
-      async () => {
-        const result = await store.patchShared({ [key]: value });
+      async (options) => {
+        const result = await store.patchShared({ [key]: value }, options);
         return result.ok
           ? { ok: true, settle: (scopes) => withShared(scopes, result.data.all) }
           : { ok: false, error: result.error };
@@ -156,8 +162,8 @@ export function createScopesSaver({
         patch[key],
         (scopes) => withApp(scopes, app, { ...scopes.apps[app], ...patch }),
         (scopes, back) => withApp(scopes, app, putBack(scopes.apps[app] ?? {}, key, back)),
-        async () => {
-          const result = await store.patchApp(app, patch);
+        async (options) => {
+          const result = await store.patchApp(app, patch, options);
           return result.ok
             ? {
                 ok: true,

@@ -195,7 +195,9 @@ Stored on the element, shared by everyone, undone like any element edit:
   An Editor or a Participant changes it; a Viewer sees it applied, read-only; a guest (opening someone else's plan without an account; never the plan's owner) narrows their own
   screen alone, kept on their browser, never the board's ([Board widgets](board-widgets.md#the-boards-filter)).
 - **Hide writing**: off, or on: each person's cards on this board are face-down to everyone else until the board
-  is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary.
+  is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary. Every picture of
+  the board (PNG, SVG, PDF, a thumbnail) is face-down the same way for the person making it, and an api or MCP image,
+  made for nobody in particular, shows every card face-down.
 
 ### Column names
 
@@ -367,6 +369,9 @@ Where each is set, so a setting lives with what it changes, never in one central
      chosen few are) and the layout (grouping and card size) as
      one change, one undo step, and closes the dialog, focus going to the board. Telemetry: `Plan` · `Changed` ·
      `BoardSetUp`.
+     A board in [Rows](board-layouts.md) draws neither swimlanes nor a card size, so its setup has **no Layout step**:
+     two steps, the head's line "Pick its cards and columns. Change them any time.", and **Create Board** on Columns.
+     The swimlanes and card size it holds for Columns stay as they are.
 
 - **No Setup Board again**: once a board is set up, its columns change in Columns and its card types in Supported
   Cards; the cog has no Setup Board to run the dialog again.

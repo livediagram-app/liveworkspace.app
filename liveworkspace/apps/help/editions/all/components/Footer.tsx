@@ -1,25 +1,26 @@
 import { BrandGlyph, WorkspaceWordmark } from '@liveworkspace/brand';
 import { APP_ORDER, helpUrl } from '@liveworkspace/help-registry';
-import { PLATFORM_SITE, TERMS_LABEL } from '@liveworkspace/sites';
-import { SITE_FOOTER_LINK, STATUS_PAGE_URL } from '@liveworkspace/ui';
+import { TERMS_LABEL } from '@liveworkspace/sites';
+import { PlatformLink, SITE_FOOTER_LINK, STATUS_PATH } from '@liveworkspace/ui';
 
 // The All Apps help's footer: liveworkspace's logo and line, every app's help, and the platform's own pages, as
-// liveworkspace.app's footer lists them (liveworkspace/apps/site components/Footer.tsx).
-const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
+// liveworkspace.app's footer lists them (liveworkspace/apps/site components/Footer.tsx). `platform`: a page of
+// liveworkspace.app, opened in this page's own environment.
+const COLUMNS: { title: string; links: { href: string; label: string; platform?: true }[] }[] = [
   {
     title: 'Platform',
     links: [
-      { href: `${PLATFORM_SITE.url}/compare`, label: 'Comparison' },
-      { href: `${PLATFORM_SITE.url}/community`, label: 'Community' },
-      { href: `${PLATFORM_SITE.url}/telemetry`, label: 'Telemetry' },
-      { href: STATUS_PAGE_URL, label: 'Status' },
+      { href: '/compare', label: 'Comparison', platform: true },
+      { href: '/community', label: 'Community', platform: true },
+      { href: '/telemetry', label: 'Telemetry', platform: true },
+      { href: STATUS_PATH, label: 'Status', platform: true },
     ],
   },
   {
     title: 'Legal',
     links: [
-      { href: `${PLATFORM_SITE.url}/privacy`, label: 'Privacy Policy' },
-      { href: `${PLATFORM_SITE.url}/terms`, label: TERMS_LABEL },
+      { href: '/privacy', label: 'Privacy Policy', platform: true },
+      { href: '/terms', label: TERMS_LABEL, platform: true },
       { href: '/help/policies/report-a-vulnerability/', label: 'Report a Vulnerability' },
       { href: '/help/contact/', label: 'Contact' },
     ],
@@ -62,9 +63,15 @@ export function Footer() {
             <ul className="mt-3 flex flex-col items-start gap-2 text-sm pointer-coarse:mt-0.5 pointer-coarse:gap-0">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className={SITE_FOOTER_LINK}>
-                    {l.label}
-                  </a>
+                  {l.platform ? (
+                    <PlatformLink path={l.href} className={SITE_FOOTER_LINK}>
+                      {l.label}
+                    </PlatformLink>
+                  ) : (
+                    <a href={l.href} className={SITE_FOOTER_LINK}>
+                      {l.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

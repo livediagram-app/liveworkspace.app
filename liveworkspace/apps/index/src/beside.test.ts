@@ -207,8 +207,22 @@ describe("making one of the wizard's kinds (Work Tracker 1814)", () => {
     await settle();
     h.appCalls = [];
     answerDoors(bob.auth);
+    // Its app says it holds a course for everyone while it is still Bob's own, so of no team yet.
+    const door = h.appAnswer!;
+    h.appAnswer = async (c) => {
+      const answer = await door(c);
+      if (c.url.endsWith('/items/from-template'))
+        h.db.sql
+          .prepare(
+            `INSERT INTO item_courses (item_id, course_id, app, title, steps, audience, asked_at)
+             SELECT id, 'c1', app, 'Onboarding', 5, 'everyone', 1 FROM items WHERE app = 'livedocuments'`,
+          )
+          .run();
+      return answer;
+    };
     const res = await beside(bob.auth, plan.id, { kind: 'slide-deck', tabId: 'tab-1' }, grant);
     expect(res.status).toBe(201);
+    expect(rows('SELECT member FROM item_course_audience')).toEqual([{ member: 't:team1' }]);
     const made = await body<ConnectionMade>(res);
     // Made in Bob's own space first (the door makes no team's file), then moved beside the plan.
     expect((doorCalls()[0]!.body as { folderId: unknown }).folderId).toBeNull();

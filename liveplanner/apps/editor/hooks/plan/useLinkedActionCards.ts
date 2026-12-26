@@ -24,6 +24,7 @@ import {
   type LinkedRecord,
 } from '@liveplanner/items';
 import { actionsBoardTab } from '@liveplanner/templates';
+import { isHiddenPerson } from '@liveworkspace/model-core/hidden-person';
 import { presenceColourOf } from '@liveworkspace/settings/presence';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { track } from '@/lib/telemetry';
@@ -167,6 +168,8 @@ export function useLinkedActionCards(deps: {
         const person = key ? people.get(key) : null;
         // Not hashed yet: heal once it is, rather than clear the card's assignee and set it again.
         if (person === undefined) return;
+        // Nor from a Viewer's copy, whose people are hidden (share-roles.md "Ids a Viewer sees").
+        if (isHiddenPerson(key)) return;
         records.push({
           id: p.action.id,
           tabId: p.tabId,

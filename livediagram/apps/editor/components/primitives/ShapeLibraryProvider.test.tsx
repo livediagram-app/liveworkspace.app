@@ -96,15 +96,17 @@ describe('ShapeLibraryProvider', () => {
     expect(made).toEqual({ ok: false, error: 'This library is too large to store.' });
   });
 
-  it('renames in place, and deletes one shape by sending the rest', async () => {
-    api.apiUpdateShapeLibrary.mockImplementation(async (_o, id, patch) => lib(id, patch));
+  it('renames in place, and deletes one shape by its id', async () => {
+    api.apiUpdateShapeLibrary.mockImplementation(async (_o, id, patch) =>
+      lib(id, patch.removeItems ? { items: [item('b')] } : patch),
+    );
     const view = libraries();
     await waitFor(() => expect(view.result.current.status).toBe('ready'));
     await act(() => view.result.current.renameLibrary('one', 'Renamed'));
     expect(view.result.current.libraries[0]!.name).toBe('Renamed');
     await act(() => view.result.current.deleteItem('one', 'a'));
     expect(api.apiUpdateShapeLibrary).toHaveBeenLastCalledWith('owner-1', 'one', {
-      items: [item('b')],
+      removeItems: ['a'],
     });
     expect(view.result.current.libraries[0]!.items.map((i) => i.id)).toEqual(['b']);
   });

@@ -483,7 +483,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       - **others' running timers**: each a row of their avatar disc, their name and their elapsed time ticking, "Stop"
         beside it for an Editor;
       - **Entries**, newest first: each the person's disc, name, its time ("1h 15m") and when ("Today, 14:02",
-        "Yesterday, 09:30", "3 Oct, 16:45"), with a remove cross ("Remove 1h 15m by Sam") on the viewer's own
+        "Yesterday, 09:30", "3 Oct, 16:45", in the reader's own clock and date style), with a remove cross ("Remove 1h 15m by Sam") on the viewer's own
         entries (an Editor's on every entry); past five, **Show All N Entries** opens the rest;
       - **Add Time**: a dashed row that opens, in place, a small box ("1h 15m") and **Add**: Enter adds, Escape or
         Cancel closes it, and text that is no duration says so under the box.
@@ -843,7 +843,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     - The plan holding the linking card tells the linked card's plan which of its cards link where, a moment after
       each write (the plan's room, not the browser), so a back-link appears for every way a link is set: the card
       panel, an agent, an import or a rule. A linking card deleted for good takes its back-links with it; a linked
-      card deleted for good keeps them, so undoing the delete brings them back.
+      card deleted for good keeps them, so undoing the delete brings them back; until then, as for any id that is no
+      card of the plan, asking for its back-links answers not found.
   - **Blocked By across plans**: a Blocked By field may link to another plan's cards. Such a blocker is **open**
     while its brief says its column is not done, and blocks the card as a same-plan one does: the blocked badge,
     its count and the agents' `blocked` count include it, and the field's own control shows each blocker's column

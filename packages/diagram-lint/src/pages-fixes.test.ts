@@ -12,6 +12,7 @@ describe('pages fixes', () => {
     expect(fixes.textOverflow('a', 80)).toBe('set a height=80');
     expect(fixes.textOverflowWidth('a', 300)).toBe('set a width=300');
     expect(fixes.textOverlap('a', 'b')).toBe('move b below:a');
+    expect(fixes.textOverlap('a', 'b', 48)).toBe('move b below:a gap:48');
     expect(fixes.nodeIsolated('a')).toBe('connect <ref> -> a');
     expect(fixes.duplicateLabel('b')).toBe('set b label="<text>"');
     expect(fixes.flowBackwards('x', 'a', 'b')).toBe('rewire x from=b to=a');

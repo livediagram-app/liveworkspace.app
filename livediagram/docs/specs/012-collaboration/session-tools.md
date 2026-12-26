@@ -95,7 +95,8 @@ started.
   once a countdown hits zero, which restarts it at its length), plus
   **+30s / +1 min / +5 min** on a countdown (`extendTimer`: the end instant
   and the length grow together, so the wedge stays a true fraction instead of
-  jumping back to full; telemetry `Changed TimerExtended`).
+  jumping back to full; telemetry `Changed TimerExtended`). Adding time is running the timer, so while somebody
+  facilitates it is theirs alone, as Pause and Reset are.
 - **One timer per tab**: `tab.timer` is a single value. While one exists the
   Timer pane shows it instead of the set-up, so there is no way to start a
   second one by accident; ending it returns to the set-up.

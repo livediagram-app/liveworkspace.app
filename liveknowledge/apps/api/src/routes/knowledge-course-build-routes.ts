@@ -1,4 +1,5 @@
 // Building a course (knowledge-course-routes.ts): its settings and state, questions, Draft for Me, Duplicate, Remind.
+import { cutText } from '@liveknowledge/document';
 import { isAccountId } from '@liveworkspace/auth-client';
 import {
   COURSE_DESCRIPTION_MAX,
@@ -166,7 +167,7 @@ function parseQuestionFields(body: Record<string, unknown>, partial: boolean) {
     body.passage === undefined
       ? undefined
       : typeof body.passage === 'string' && body.passage.trim()
-        ? body.passage.trim().slice(0, 500)
+        ? cutText(body.passage.trim(), 500)
         : null;
   let qbody: QuestionBody | undefined;
   if (body.body !== undefined || !partial) {
@@ -301,7 +302,7 @@ export async function duplicateRoute(route: KnowledgeRoute, course: Course): Pro
   const { ctx, document } = route;
   const id = newId();
   const now = Date.now();
-  const title = `Copy of ${course.title}`.slice(0, COURSE_TITLE_MAX);
+  const title = cutText(`Copy of ${course.title}`, COURSE_TITLE_MAX);
   const by = personOf(ctx) ?? 'agent';
   const audience = await allowedAudience(route, course.audience, course.people);
   if (

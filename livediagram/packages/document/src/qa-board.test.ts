@@ -75,6 +75,11 @@ describe('applyQaAction', () => {
     expect(cleared.every((n) => n.state === undefined)).toBe(true);
   });
 
+  it('keeps the spotlight when the note picked next was just removed', () => {
+    const notes = [note('n1', [], { state: 'discussing' }), note('n2')];
+    expect(applyQaAction(notes, { type: 'discuss', noteId: 'gone' }, actor())).toBe(notes);
+  });
+
   it('closes, reopens and removes', () => {
     const notes = [note('n1'), note('n2')];
     const done = applyQaAction(notes, { type: 'done', noteId: 'n1' }, actor('v', 42));

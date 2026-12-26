@@ -10,7 +10,7 @@ import {
   lucideUsers,
   lucideZap,
 } from '@liveworkspace/icons/lucide';
-import { CONTACT_FORM_URL, lucideGlyph, REPO_URL, STATUS_PAGE_URL } from '@livehuddle/ui';
+import { CONTACT_FORM_URL, lucideGlyph, REPO_URL, PlatformLink, STATUS_PATH } from '@livehuddle/ui';
 import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 
 // The /faq page's content (docs/specs/019-marketing/marketing-site.md "Content pages (FAQ)"): questions grouped
@@ -393,7 +393,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
             third-party analytics. We do record anonymous, first-party usage (which features get
             used, never your content or name) and show it openly on our{' '}
             <a href="/telemetry">telemetry page</a>. See the{' '}
-            <a href="https://www.liveworkspace.app/privacy">privacy policy</a> for the details.
+            <PlatformLink path="/privacy">privacy policy</PlatformLink> for the details.
           </>
         ),
         aText:
@@ -466,10 +466,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Is livehuddle up right now?',
         a: (
           <>
-            The <a href={STATUS_PAGE_URL}>liveworkspace status page</a> checks each of
-            livehuddle&rsquo;s services from your browser while you watch, and from Cloudflare every
-            hour, with 90 days of livehuddle&rsquo;s history and any recent incidents, beside the
-            services every app shares.
+            The <PlatformLink path={STATUS_PATH}>liveworkspace status page</PlatformLink> checks
+            each of livehuddle&rsquo;s services from your browser while you watch, and from
+            Cloudflare every hour, with 90 days of livehuddle&rsquo;s history and any recent
+            incidents, beside the services every app shares.
           </>
         ),
         aText:

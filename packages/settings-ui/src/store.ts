@@ -73,8 +73,16 @@ export interface SettingsStore {
   remember: (app: SettingsAppId, value: AppScopes) => void;
   /** The page's copy of the `all` scope after it changed, into every app's copy. */
   rememberShared: (all: SettingsBlob) => void;
-  patchApp: (app: SettingsAppId, patch: SettingsBlob) => Promise<SettingsApiResult<AppScopes>>;
-  patchShared: (patch: SettingsBlob) => Promise<SettingsApiResult<{ all: SettingsBlob }>>;
+  /** `keepalive`: sent as the page goes, so it outlives the page. */
+  patchApp: (
+    app: SettingsAppId,
+    patch: SettingsBlob,
+    options?: { keepalive?: boolean },
+  ) => Promise<SettingsApiResult<AppScopes>>;
+  patchShared: (
+    patch: SettingsBlob,
+    options?: { keepalive?: boolean },
+  ) => Promise<SettingsApiResult<{ all: SettingsBlob }>>;
   /** Test seam. */
   forget: () => void;
 }
@@ -127,8 +135,10 @@ export function createSettingsStore(request: SettingsRequest): SettingsStore {
       for (const [app, value] of scopes) scopes.set(app, { ...value, all });
       noteShared(all);
     },
-    patchApp: (app, patch) => request<AppScopes>(`/settings/${app}`, 'PATCH', { app: patch }),
-    patchShared: (patch) => request<{ all: SettingsBlob }>('/settings', 'PATCH', { all: patch }),
+    patchApp: (app, patch, options) =>
+      request<AppScopes>(`/settings/${app}`, 'PATCH', { app: patch }, options),
+    patchShared: (patch, options) =>
+      request<{ all: SettingsBlob }>('/settings', 'PATCH', { all: patch }, options),
     forget() {
       scopes.clear();
       reads.clear();

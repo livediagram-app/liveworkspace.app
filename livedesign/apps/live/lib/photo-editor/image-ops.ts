@@ -7,6 +7,7 @@ import {
   canvasShift,
   compositeAll,
   createRaster,
+  flipGradientFill,
   flipRaster,
   hexToBytes,
   PHOTO_MAX_AREA,
@@ -18,12 +19,15 @@ import {
   resizeSourceRect,
   rotate as rotateMatrix,
   rotateQuarter,
+  scaleEffects,
   chain,
   maskOffsetOf,
   translate,
   TiledRaster,
   transformRaster,
+  turnGradientFill,
   type Anchor,
+  type GradientFill,
   type Interpolation,
   type Photo,
   type PhotoLayer,
@@ -73,6 +77,18 @@ const offsetOf = (l: PhotoLayer) =>
   l.layerKind === 'pixel' ? (l.offset ?? { x: 0, y: 0 }) : { x: 0, y: 0 };
 
 type Point = { x: number; y: number };
+
+/** A pixel or text layer's shadow, glow and stroke, scaled with its picture. */
+const scaledEffects = (l: PhotoLayer, k: number): PhotoLayer =>
+  (l.layerKind === 'pixel' || l.layerKind === 'text') && l.effects
+    ? { ...l, effects: scaleEffects(l.effects, k) }
+    : l;
+
+/** A gradient fill layer's gradient turned or flipped with the photo; every other layer as `then` has it. */
+const fillFollows =
+  (turn: (fill: GradientFill) => GradientFill, then: (l: PhotoLayer) => PhotoLayer) =>
+  (l: PhotoLayer): PhotoLayer =>
+    l.layerKind === 'fill' && l.fill.kind === 'gradient' ? { ...l, fill: turn(l.fill) } : then(l);
 
 /** A text layer's place after a turn or a flip (photo-pages.md "Changing the size"): upright still, its box
  *  moved so its centre lands where `to` takes that part of the picture. */
@@ -196,18 +212,20 @@ export function imageSize(
         y: Math.round(p.y * sy),
       };
     },
-    (l) =>
-      l.layerKind === 'text'
-        ? {
-            ...l,
-            text: {
-              ...l.text,
-              size: Math.min(2000, Math.max(4, l.text.size * sy)),
-              at: { x: Math.round(l.text.at.x * sx), y: Math.round(l.text.at.y * sy) },
-              ...(l.text.boxWidth ? { boxWidth: l.text.boxWidth * sx } : {}),
-            },
-          }
-        : l,
+    (was) => {
+      // Stretched one way more than the other, an effect takes the scale between the two.
+      const l = scaledEffects(was, Math.sqrt(sx * sy));
+      if (l.layerKind !== 'text') return l;
+      return {
+        ...l,
+        text: {
+          ...l.text,
+          size: Math.min(2000, Math.max(4, l.text.size * sy)),
+          at: { x: Math.round(l.text.at.x * sx), y: Math.round(l.text.at.y * sy) },
+          ...(l.text.boxWidth ? { boxWidth: l.text.boxWidth * sx } : {}),
+        },
+      };
+    },
   );
   return null;
 }
@@ -358,18 +376,19 @@ export async function coverSize(
       x: Math.round(p.x * k) + dx,
       y: Math.round(p.y * k) + dy,
     }),
-    (l) =>
-      l.layerKind === 'text'
-        ? {
-            ...l,
-            text: {
-              ...l.text,
-              size: Math.min(2000, Math.max(4, l.text.size * k)),
-              at: { x: Math.round(l.text.at.x * k) + dx, y: Math.round(l.text.at.y * k) + dy },
-              ...(l.text.boxWidth ? { boxWidth: l.text.boxWidth * k } : {}),
-            },
-          }
-        : l,
+    (was) => {
+      const l = scaledEffects(was, k);
+      if (l.layerKind !== 'text') return l;
+      return {
+        ...l,
+        text: {
+          ...l.text,
+          size: Math.min(2000, Math.max(4, l.text.size * k)),
+          at: { x: Math.round(l.text.at.x * k) + dx, y: Math.round(l.text.at.y * k) + dy },
+          ...(l.text.boxWidth ? { boxWidth: l.text.boxWidth * k } : {}),
+        },
+      };
+    },
   );
   return null;
 }
@@ -397,8 +416,15 @@ export function rotateQuarterTurn(s: PhotoSession, turn: QuarterTurn): void {
       if (turn === 180) return { raster: r, x: W - x1, y: H - y1 };
       return { raster: r, x: y0, y: W - x1 };
     },
-    textFollows(({ x, y }) =>
-      turn === 90 ? { x: H - y, y: x } : turn === 180 ? { x: W - x, y: H - y } : { x: y, y: W - x },
+    fillFollows(
+      (fill) => turnGradientFill(fill, turn, { from: { width: W, height: H }, to: size }),
+      textFollows(({ x, y }) =>
+        turn === 90
+          ? { x: H - y, y: x }
+          : turn === 180
+            ? { x: W - x, y: H - y }
+            : { x: y, y: W - x },
+      ),
     ),
   );
 }
@@ -415,7 +441,10 @@ export function flipImage(s: PhotoSession, horizontal: boolean): void {
       x: horizontal ? W - (p.x + p.raster.width) : p.x,
       y: horizontal ? p.y : H - (p.y + p.raster.height),
     }),
-    textFollows(({ x, y }) => (horizontal ? { x: W - x, y } : { x, y: H - y })),
+    fillFollows(
+      (fill) => flipGradientFill(fill, horizontal),
+      textFollows(({ x, y }) => (horizontal ? { x: W - x, y } : { x, y: H - y })),
+    ),
   );
 }
 
@@ -439,7 +468,14 @@ export function rotateAny(s: PhotoSession, degrees: number): string | null {
       const out = transformRaster(p.raster, chain(translate(p.x, p.y), m), 'bicubic');
       return out ? { raster: out.raster, x: out.x, y: out.y } : null;
     },
-    textFollows((p) => apply(m, p)),
+    fillFollows(
+      (fill) =>
+        turnGradientFill(fill, degrees, {
+          from: { width: W, height: H },
+          to: { width: nw, height: nh },
+        }),
+      textFollows((p) => apply(m, p)),
+    ),
   );
   return null;
 }
@@ -485,7 +521,10 @@ export function cropTo(s: PhotoSession, rect: Rect, angle = 0, deletePixels = tr
       return { raster: out, x: x0, y: y0 };
     },
     angle
-      ? textFollows((p) => apply(m, p))
+      ? fillFollows(
+          (fill) => turnGradientFill(fill, -angle),
+          textFollows((p) => apply(m, p)),
+        )
       : (l) =>
           l.layerKind === 'text'
             ? {

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { timeOfDayReadout } from '@/lib/space-settings';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livehuddle/document';
@@ -137,7 +138,7 @@ describe('SpaceSettingsDialog', () => {
       'true',
     );
     const slider = screen.getByRole('slider', { name: 'Exact Time' });
-    expect(slider.getAttribute('aria-valuetext')).toBe('18:30, Golden Evening');
+    expect(slider.getAttribute('aria-valuetext')).toBe(timeOfDayReadout(18.5));
     fireEvent.change(slider, { target: { value: '22' } });
     expect(props.onSetTimeOfDay).toHaveBeenCalledWith(22);
     fireEvent.click(screen.getByRole('button', { name: /^Follow the Clock/ }));

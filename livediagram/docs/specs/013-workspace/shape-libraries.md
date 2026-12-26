@@ -140,8 +140,12 @@ the api's other routes):
 - `POST /api/shape-libraries` `{ id, name, source, items }` → `{ library }` (201); the api applies the
   name-clash suffix and returns the name it stored. 409 `shape_library_cap` past the cap; 413 over the
   size budget.
-- `PUT /api/shape-libraries/:id` `{ name?, items? }` → `{ library }`: renaming, and deleting items
-  (the client sends the remaining items). Someone else's library answers 404, as a missing one does.
+- `PUT /api/shape-libraries/:id` `{ name?, items?, removeItems?, expectedUpdatedAt? }` → `{ library }`: renaming, and
+  changing items. **Two saves at once never undo one another**: `removeItems` (item ids) takes those shapes off the
+  library as it is stored at that moment, which is how the app deletes one, so a shape another tab or a script saved
+  since stays. `items` replaces the whole list (never with `removeItems`: 400); a caller sends `expectedUpdatedAt`,
+  the `updatedAt` it read, to be refused with 409 `shape_library_changed` when the library has changed since. Every
+  save moves `updatedAt` on. Someone else's library answers 404, as a missing one does.
 - `DELETE /api/shape-libraries/:id` → 204; 404 for a missing library or someone else's.
 - `GET /api/shape-libraries/:id/previews` → `{ previews: Record<shapeId, svg> }`: every shape of one library drawn
   as an SVG, for the shared Explorer, which cannot draw them itself. One request a library, cached privately for

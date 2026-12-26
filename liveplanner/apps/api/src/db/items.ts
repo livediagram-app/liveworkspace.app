@@ -7,6 +7,9 @@ import { isSafeColourValue } from '@liveplanner/project';
 import {
   PLAN_FIELDS_BYTES,
   STATUS_SINCE_FIELD,
+  mayHoldOwnerIds,
+  publicPersonId,
+  withPublicPeople,
   type Item,
   type ItemFields,
   type ItemPerson,
@@ -49,7 +52,12 @@ function parsePerson(text: string): ItemPerson {
       typeof p.name === 'string' &&
       typeof p.color === 'string' &&
       isSafeColourValue(p.color)
-      ? { id: p.id, name: p.name, color: p.color, ...(p.via === 'github' ? { via: p.via } : {}) }
+      ? {
+          id: publicPersonId(p.id),
+          name: p.name,
+          color: p.color,
+          ...(p.via === 'github' ? { via: p.via } : {}),
+        }
       : UNKNOWN_PERSON;
   } catch {
     return UNKNOWN_PERSON;
@@ -59,10 +67,31 @@ function parsePerson(text: string): ItemPerson {
 function parseFields(text: string): Item['fields'] {
   try {
     const f: unknown = JSON.parse(text);
-    return f && typeof f === 'object' && !Array.isArray(f) ? (f as Item['fields']) : {};
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return {};
+    // A person stored before card writes were checked (@liveplanner/items publicPersonId) reads as every other is.
+    const fields = f as Item['fields'];
+    return mayHoldOwnerIds(text) ? withPublicPeople(fields) : fields;
   } catch {
     return {};
   }
+}
+
+// A stored row's person column with an owner id in it made public (a bare one, from before cards held a person, reads
+// as nobody, as parsePerson reads it).
+const publicPersonText = (text: string): string =>
+  mayHoldOwnerIds(text) || !text.startsWith('{') ? JSON.stringify(parsePerson(text)) : text;
+
+/** An item's row as a copy made by anyone but the plan's owner carries it: every person on it under a public id, as
+ *  every read answers it (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees"). Text naming no owner id is
+ *  passed as it is. */
+export function publicItemRow(row: Record<string, unknown>): Record<string, unknown> {
+  const fields = String(row.fields);
+  return {
+    ...row,
+    ...(mayHoldOwnerIds(fields) ? { fields: JSON.stringify(parseFields(fields)) } : {}),
+    created_by: publicPersonText(String(row.created_by)),
+    updated_by: publicPersonText(String(row.updated_by)),
+  };
 }
 
 function itemFromRow(row: ItemRow): Item {

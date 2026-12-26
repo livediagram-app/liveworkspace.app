@@ -35,7 +35,7 @@ fields people usually want, and any item may carry other fields. The store never
   prefix is never stored on the item, so a card keeps its number when its type or prefix changes.
 - **Who and when**: `createdBy` and `updatedBy` (the display identity of the person or agent), `createdAt` and
   `updatedAt`. A person's id on an item is a one-way hash of their identity, never the identity itself: a guest's
-  id is their credential, so items never carry it. They are stamped by the plan on each write, never sent by a
+  id is their credential, so items never carry it, and one a client sends is stored as that hash. They are stamped by the plan on each write, never sent by a
   client, and people see them as the card's [Created and Last Edited](#created-and-last-edited) fields.
 - **`rev`**: the item's revision, raised by one on every write.
 
@@ -858,7 +858,8 @@ Every write is applied by the home plan to the thread as stored, so concurrent w
   reaction's name is the server's too; its `by` is the caller's collab key, as on the canvas.
 - A thread write is not a change to its cards: no card's `rev`, **Last Edited By** or **Last Edited At** moves.
 - **Author ids** never leave the api except to their author: every read and answer leaves them out of other people's
-  comments (and the thread's starter), and the room hears none.
+  comments (and the thread's starter), and the room hears none. A Viewer reads who is mentioned by name,
+  not by id ([Share roles](../013-workspace/share-roles.md) "Ids a Viewer sees").
 - **Live**: every write reaches everyone with any of the thread's cards open, in every plan it is on, at once.
 - **Not undoable**: thread writes are outside Undo, as comments always were.
 - **Mentions** reach people as a canvas mention does ([Comment mentions](../012-collaboration/comment-mentions.md)):

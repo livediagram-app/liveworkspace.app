@@ -23,7 +23,7 @@ import {
   type ShareLink,
 } from '@liveworkspace/index-client';
 import { accessTo, loadItem } from './access';
-import { accountsPeopleNames, accountsPersonTeams } from './accounts-access';
+import { accountsAtDomain, accountsPeopleNames, accountsPersonTeams } from './accounts-access';
 import { archivedRefusal, isArchived } from './archive';
 import type { Person } from './auth';
 import { generateShareCode, isId } from './codec';
@@ -43,6 +43,7 @@ import {
 } from './http';
 import { tellApp } from './notices';
 import { getItemRow, type ItemRow } from './rows';
+import { readSignIn, ruleOf } from './share-sign-in';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -241,6 +242,16 @@ async function grantRoute(
     (linkLevelOffered(row.app, 'view') ? 'view' : APP_DEFAULT_LINK_LEVEL[row.app]);
   const request = await openRequest(env, id, requestId);
   if (!request) return notFound('access_request_not_found');
+  // A rule keeping links to some email domains holds for the link a grant makes too: for a requester at another it
+  // would open nothing while telling them they are in. Refused, the request left open, for the manager to add their
+  // domain. When accounts can't say, the grant goes on, the rule still guarding the item.
+  const { domains } = ruleOf(await readSignIn(env, id));
+  if (
+    domains.length > 0 &&
+    (await accountsAtDomain(env, request.requester_id, domains)) === false
+  ) {
+    return json({ error: 'requester_outside_domains', domains }, { status: 409 });
+  }
 
   // The granter's name, read before the grant is written so its `shared` event keeps it: the requester's Inbox read
   // says who shared the item from it (inbox-notices.md), and their email from it below.

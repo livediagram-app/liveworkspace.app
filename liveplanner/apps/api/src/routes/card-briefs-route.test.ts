@@ -228,6 +228,20 @@ describe('GET /items/:itemId/back-links', () => {
     ).toBe(403);
     expect((await call('PUT', `/items/${a.id}/back-links`)).status).toBe(405);
   });
+
+  it('answers an id that is no card of this plan as not found, links recorded for it or not', async () => {
+    const elsewhere = await call<ItemResponse>(
+      'POST',
+      '/items',
+      { type: 'task', fields: { title: 'In p2' } },
+      {},
+      'p2',
+    );
+    const id = elsewhere.body.item.id;
+    await recordBackLinks(sql.env, 'p9', [{ target: id, item: 'f4', field: 'f-fixes' }], []);
+    expect((await call('GET', `/items/${id}/back-links`)).status).toBe(404);
+    expect((await call('GET', '/items/nope/back-links')).status).toBe(404);
+  });
 });
 
 describe('writes linking to another plan', () => {

@@ -82,7 +82,8 @@ Granting (`POST /items/:id/access-requests/:requestId/grant`), a manager (`loadI
 whole item): refused archived (`409 archived`) or trashed (`404`); `level` checked as a new link's
 (`invalid_level`, `level_not_offered`), defaulting to `view` where `linkLevelOffered(app, 'view')`, else
 `APP_DEFAULT_LINK_LEVEL[app]`. The open request read by `(id, item_id, state = 'open')` (else `404
-access_request_not_found`). Then one batch, every statement guarded so a lost race changes nothing:
+access_request_not_found`). An item whose sign-in rule names domains (`readSignIn`): `accountsAtDomain` asks accounts about
+the requester, and a no is `409 requester_outside_domains` with `domains`; null goes on. Then one batch, every statement guarded so a lost race changes nothing:
 
 1. `INSERT INTO share_links … SELECT … WHERE (link count) < SHARE_LINKS_PER_ITEM AND EXISTS (the request open)`;
 2. `UPDATE access_requests SET state = 'granted', closed_at = now, share_code = ? WHERE id = ? AND state = 'open' AND
@@ -99,11 +100,11 @@ item_id = ? AND state = 'open'`; no change is `404 access_request_not_found`; el
 
 ## Interfaces and contracts
 
-| Route                                                | Need                                  | Body       | Answers                                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `POST /items/:id/access-requests`                    | an account in person                  | `{note?}`  | 202 `{requested: true}`; 400 `invalid_body`; 403 `access_requests_need_a_person`; 429 `rate_limited`                       |
-| `POST /items/:id/access-requests/:requestId/grant`   | a manager of the item (owner or team) | `{level?}` | 200 `{link}`; 400 `invalid_level`, `level_not_offered`; 404 `access_request_not_found`; 409 `archived`, `share_link_limit` |
-| `POST /items/:id/access-requests/:requestId/decline` | the same                              | none       | 204; 404 `access_request_not_found`; 409 `archived`                                                                        |
+| Route                                                | Need                                  | Body       | Answers                                                                                                                                                 |
+| ---------------------------------------------------- | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /items/:id/access-requests`                    | an account in person                  | `{note?}`  | 202 `{requested: true}`; 400 `invalid_body`; 403 `access_requests_need_a_person`; 429 `rate_limited`                                                    |
+| `POST /items/:id/access-requests/:requestId/grant`   | a manager of the item (owner or team) | `{level?}` | 200 `{link}`; 400 `invalid_level`, `level_not_offered`; 404 `access_request_not_found`; 409 `archived`, `share_link_limit`, `requester_outside_domains` |
+| `POST /items/:id/access-requests/:requestId/decline` | the same                              | none       | 204; 404 `access_request_not_found`; 409 `archived`                                                                                                     |
 
 Every route: 401 without a person; 403 `access_requests_need_a_person` for an app acting for a person, the Drive
 mirror or the export; any other method or path below `access-requests` 404.

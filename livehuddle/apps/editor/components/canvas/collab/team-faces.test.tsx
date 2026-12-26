@@ -35,6 +35,7 @@ import { notesByDay } from './calendar-notes';
 import { SuggestionBoxPanel } from './SuggestionBoxPopover';
 import { SignpostFace } from '../wayfinding/SignpostFace';
 import { PhotoWallFace } from '../wayfinding/PhotoWallFace';
+import { longDay, monthTitle, shortDay } from '@/lib/calendar-month';
 
 const ADDER = 'a'.repeat(32);
 
@@ -110,7 +111,7 @@ describe('the Calendar Wall face', () => {
         })}
       />,
     );
-    expect(container.textContent).toContain('November 2026');
+    expect(container.textContent).toContain(monthTitle({ year: 2026, month: 10 }));
     expect(container.querySelectorAll('[data-calendar-day]')).toHaveLength(42);
     expect(
       container
@@ -140,7 +141,9 @@ describe('the Calendar Wall face', () => {
     expect(isPieceControlPress(button)).toBe(true);
     fireEvent.click(button);
     // The month's code loads the first time it opens (web-performance.md "A piece's panel").
-    expect(await screen.findByRole('grid', { name: 'November 2026' })).toBeTruthy();
+    expect(
+      await screen.findByRole('grid', { name: monthTitle({ year: 2026, month: 10 }) }),
+    ).toBeTruthy();
   });
 
   it('opens in the reader while walking, from the button or the whole face', async () => {
@@ -172,13 +175,15 @@ describe('the Calendar Wall month', () => {
   it('opens on today, lists a picked day’s notes and pins to that day as one notice-pin delta', () => {
     open(piece('calendar-wall', { noticeNotes: [note('a', '2026-11-20')] }));
     expect(
-      screen.getByRole('button', { name: '7 November, today' })?.getAttribute('aria-pressed'),
+      screen
+        .getByRole('button', { name: `${longDay('2026-11-07')}, today` })
+        ?.getAttribute('aria-pressed'),
     ).toBe('true');
     expect(screen.getByText('No notes yet')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '20 November, 1 note' }));
+    fireEvent.click(screen.getByRole('button', { name: `${longDay('2026-11-20')}, 1 note` }));
     expect(screen.getByText('note a')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'Offsite' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Pin to 20 Nov' }));
+    fireEvent.click(screen.getByRole('button', { name: `Pin to ${shortDay('2026-11-20')}` }));
     const ctx = state.ctx!;
     const [id, delta] = (ctx.applyElementDelta as ReturnType<typeof vi.fn>).mock.calls[0]!;
     expect(id).toBe('calendar-wall');
@@ -189,10 +194,10 @@ describe('the Calendar Wall month', () => {
     expect(track).toHaveBeenCalledWith('Element', 'Changed', 'Calendar-wall');
   });
 
-  it('dates a note card day then month, as the calendar does', () => {
+  it('dates a note card as the calendar does', () => {
     open(piece('calendar-wall', { noticeNotes: [note('a', '2026-11-20', ADDER, NOW)] }));
-    fireEvent.click(screen.getByRole('button', { name: '20 November, 1 note' }));
-    expect(screen.getByText('Sam · 7 Nov')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `${longDay('2026-11-20')}, 1 note` }));
+    expect(screen.getByText(`Sam · ${shortDay('2026-11-07')}`)).toBeTruthy();
   });
 
   it('pins a titled, coloured note', () => {
@@ -200,7 +205,7 @@ describe('the Calendar Wall month', () => {
     fireEvent.change(screen.getByLabelText('Note title'), { target: { value: 'Offsite' } });
     fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'Bring a coat' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pin to 7 Nov' }));
+    fireEvent.click(screen.getByRole('button', { name: `Pin to ${shortDay('2026-11-07')}` }));
     const ctx = state.ctx!;
     const [, delta] = (ctx.applyElementDelta as ReturnType<typeof vi.fn>).mock.calls[0]!;
     expect(delta).toMatchObject({ note: { title: 'Offsite', color: 'blue', day: '2026-11-07' } });
@@ -209,16 +214,16 @@ describe('the Calendar Wall month', () => {
   it('steps months either way and comes back with Today', () => {
     open(piece('calendar-wall'));
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
-    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeTruthy();
+    expect(screen.getByRole('grid', { name: monthTitle({ year: 2026, month: 11 }) })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(screen.getByRole('grid', { name: 'October 2026' })).toBeTruthy();
     // A day spilling over from the next month turns to it.
-    fireEvent.click(screen.getByRole('button', { name: '1 November' }));
-    expect(screen.getByRole('grid', { name: 'November 2026' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: longDay('2026-11-01') }));
+    expect(screen.getByRole('grid', { name: monthTitle({ year: 2026, month: 10 }) })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
-    expect(screen.getByRole('grid', { name: 'November 2026' })).toBeTruthy();
+    expect(screen.getByRole('grid', { name: monthTitle({ year: 2026, month: 10 }) })).toBeTruthy();
   });
 
   // A note's day is 2000 to 2100 (isNoteDay): past either end, Pin sent a note every screen and the room dropped.
@@ -228,17 +233,17 @@ describe('the Calendar Wall month', () => {
     const next = screen.getByRole('button', { name: 'Next month' });
     expect(next.hasAttribute('disabled')).toBe(true);
     fireEvent.click(next);
-    expect(screen.getByRole('grid', { name: 'December 2100' })).toBeTruthy();
+    expect(screen.getByRole('grid', { name: monthTitle({ year: 2100, month: 11 }) })).toBeTruthy();
     // January 2101's spill-over days are empty cells, never buttons to pin to.
     expect(screen.queryByRole('button', { name: '1 January' })).toBeNull();
-    expect(screen.getByRole('button', { name: '31 December' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: longDay('2100-12-31') })).toBeTruthy();
     unmount();
     vi.setSystemTime(new Date(2000, 0, 15, 10, 0).getTime());
     open(piece('calendar-wall'));
     expect(screen.getByRole('button', { name: 'Previous month' }).hasAttribute('disabled')).toBe(
       true,
     );
-    expect(screen.queryByRole('button', { name: '31 December' })).toBeNull();
+    expect(screen.queryByRole('button', { name: longDay('2100-12-31') })).toBeNull();
     expect(screen.getByRole('button', { name: 'Next month' }).hasAttribute('disabled')).toBe(false);
   });
 
@@ -363,7 +368,7 @@ describe('the Suggestion Box', () => {
     render(<SuggestionBoxPanel element={box()} size="popover" />);
     const list = await screen.findByRole('region', { name: 'Notes in the box' });
     expect(within(list).getByText('Standing desks')).toBeTruthy();
-    expect(within(list).getByText('5 Nov')).toBeTruthy();
+    expect(within(list).getByText(shortDay('2026-11-05'))).toBeTruthy();
     expect(api.apiListSuggestions).toHaveBeenCalledWith(
       'owner',
       'doc-1',

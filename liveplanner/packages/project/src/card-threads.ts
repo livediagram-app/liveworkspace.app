@@ -5,7 +5,11 @@
 // do what is the caller's (the routes, the offline store); nothing here knows who is asking.
 
 import { type Item } from '@liveplanner/items';
-import { sanitizeMentions, type CommentMention } from '@liveworkspace/model-core/comment-mentions';
+import {
+  MENTIONS_MAX,
+  sanitizeMentions,
+  type CommentMention,
+} from '@liveworkspace/model-core/comment-mentions';
 import { withoutCommentAuthorId, type Comment, type CommentThread } from './comments';
 import {
   commentWithReactions,
@@ -31,7 +35,15 @@ export * from './card-thread-shape';
 
 export type ThreadChange =
   | { kind: 'add'; comment: Comment }
-  | { kind: 'edit'; commentId: string; text: string; mentions?: CommentMention[] }
+  // `keepHandles`: the comment's own mentions the edit keeps, named by handle alone (an author whose copy was a
+  // Viewer's holds them without ids, docs/specs/012-collaboration/comment-mentions.md "Reading a mention").
+  | {
+      kind: 'edit';
+      commentId: string;
+      text: string;
+      mentions?: CommentMention[];
+      keepHandles?: string[];
+    }
   | { kind: 'remove'; commentId: string }
   | { kind: 'resolve'; resolved: boolean; by: string; byId?: string }
   | { kind: 'rename'; title: string }
@@ -101,7 +113,7 @@ export function applyThreadChange(
       const at = thread.comments.findIndex((c) => c.id === change.commentId);
       if (at < 0) return { ok: false, reason: 'comment_not_found' };
       const before = thread.comments[at]!;
-      const mentions = change.mentions?.length ? change.mentions : undefined;
+      const mentions = editedMentions(before.mentions, change);
       if (before.text === change.text && sameMentions(before.mentions, mentions))
         return { ok: false, reason: 'unchanged' };
       const { mentions: _old, ...rest } = before;
@@ -176,6 +188,19 @@ export function applyThreadChange(
       return cards.length ? next({ cards }, false) : { ok: true, thread: null };
     }
   }
+}
+
+// An edited comment's mentions: the ones it sends, and the comment's own it keeps by handle, in the order they stood.
+function editedMentions(
+  before: readonly CommentMention[] | undefined,
+  change: Extract<ThreadChange, { kind: 'edit' }>,
+): CommentMention[] | undefined {
+  const sent = change.mentions ?? [];
+  const keep = new Set(change.keepHandles ?? []);
+  for (const m of sent) keep.delete(m.handle);
+  const kept = (before ?? []).filter((m) => keep.has(m.handle));
+  const all = [...kept, ...sent].slice(0, MENTIONS_MAX);
+  return all.length ? all : undefined;
 }
 
 function sameMentions(a: CommentMention[] | undefined, b: CommentMention[] | undefined): boolean {

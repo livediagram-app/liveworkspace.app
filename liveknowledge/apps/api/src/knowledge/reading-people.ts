@@ -31,6 +31,19 @@ async function teamOf(env: DocumentEnv, teamId: string, now: number) {
   return people;
 }
 
+/** The team's joined members' emails by id, for `viewer`, or none when they are not a joined member themselves: what
+ *  the team's own member list shows (routes/teams.ts), to nobody else. Read afresh, so someone who left sees none. */
+export async function teamEmailsFor(
+  env: DocumentEnv,
+  document: Pick<DocumentDTO, 'teamId'>,
+  viewer: string | null,
+): Promise<ReadonlyMap<string, string>> {
+  const team = document.teamId && viewer ? await teamPeople(env, document.teamId) : null;
+  const joined = (team ?? []).filter((p) => p.status === 'joined' && p.userId);
+  if (!joined.some((p) => p.userId === viewer)) return new Map();
+  return new Map(joined.flatMap((p) => (p.email ? [[p.userId!, p.email] as const] : [])));
+}
+
 type Audience = {
   /** Everyone counted, in a stable order: the chosen as chosen; for Everyone the team, the owner, then confirmers. */
   ids: string[];

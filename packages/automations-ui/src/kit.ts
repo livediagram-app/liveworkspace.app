@@ -426,6 +426,8 @@ export interface AutomationsKit<
     body: RuleBody<Trigger, Condition, Step>;
     outline: Outline;
     now: number;
+    /** The zone the rule is saved in, which its days and times are read in. */
+    timeZone: string;
     branch: boolean;
     /** A message step's "To Launch Channel". */
     via?: string | undefined;

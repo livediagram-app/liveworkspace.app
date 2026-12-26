@@ -55,11 +55,11 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
 - **A new text is a Paragraph**: `add text` makes the Write palette's Paragraph (24 px, left and top aligned, its box
   sized to its label and wrapping at 600 px), not the diagram's 14 px centred label; a `set` field overrides any of it.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
-  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `borderRadius`, `iconWeight`, `font` (the editor's
+  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and the diagram-building kinds'
   `accentEdge`, `cardMedia`, `chipLook`, `attachAt`, `pyramidVariant`;
   `ELEMENT_FIELD_VALUES` in `@livedocuments/document`) refuses a value off it as `invalid_value`, naming the values it
-  takes (a `textSize` may also be a pixel number, as a Step number stores one), as the MCP's whole-element check does, so `textSize=xl` is never stored and drawn as tiny overlapping text.
+  takes (a `textSize` may also be a pixel number, as a Step number stores one; an arrow's `strokeWidth` is a number of px, and only an arrow's: a box's is `none` to `extra-thick`), as the MCP's whole-element check does, so `textSize=xl` is never stored and drawn as tiny overlapping text.
 - **Locks.** A changeset on a locked tab is refused, and so is an operation that changes a locked element or an
   element on a locked layer (`element_locked`).
 - **Flashcards hold text only** ([Flashcards](../007-editor/flashcards.md) "Text only"). A changeset whose result

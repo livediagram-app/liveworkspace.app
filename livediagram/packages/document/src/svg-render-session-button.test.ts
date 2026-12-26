@@ -27,6 +27,11 @@ describe('a Session button in an export', () => {
     }
   });
 
+  it('draws a clock for a length that is not a number or is out of range', () => {
+    expect(svgBoxed(button({ tool: 'timer', minutes: 'ten' }))).toContain('5:00');
+    expect(svgBoxed(button({ tool: 'timer', minutes: -3 }))).not.toMatch(/NaN|-\d+:/);
+  });
+
   it('wraps a long poll question to two lines within the button', () => {
     const question = 'What should we prioritise for the next quarter given the budget we have?';
     const svg = svgBoxed(button({ tool: 'poll', style: 'yesNo', question }));

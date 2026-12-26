@@ -215,6 +215,7 @@ export function StepPanel<B extends RuleBody = RuleBody>({
             body={body}
             outline={outline}
             now={now}
+            timeZone={timeZone}
             branch={false}
             via={name ? `To ${name}` : undefined}
           />
@@ -271,7 +272,14 @@ export function StepPanel<B extends RuleBody = RuleBody>({
         ) : null}
       </div>
       {Preview && text !== null ? (
-        <Preview text={text} body={body} outline={outline} now={now} branch={inBranch} />
+        <Preview
+          text={text}
+          body={body}
+          outline={outline}
+          now={now}
+          timeZone={timeZone}
+          branch={inBranch}
+        />
       ) : null}
     </>,
     step,

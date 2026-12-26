@@ -14,6 +14,7 @@
 // - a Notice Board's or Calendar Wall's notes (`noticeNotes`, livehuddle) keep their words, read as pinned by
 //   "Someone" and lose their signer key; an Arcade Machine's High Scores (`arcadeScores`) keep their scores and
 //   read as "Player n", with no signer key;
+// - a Whiteboard's marks (`whiteboardMarks`, livehuddle) keep what is drawn and lose their signer keys;
 // - a gathering piece's play (`piecePlay`, livehuddle) keeps its state: a Chess Table's two players read as "Player 1"
 //   and "Player 2" and lose their signer keys, and a Karaoke Mic's song loses its singer's;
 // - a component instance with its edit session open (`componentEditBy`, livedesign) names nobody: it reads
@@ -63,6 +64,7 @@ type PeopleFields = {
   pickerDrawn?: unknown;
   noticeNotes?: { author?: unknown; by?: unknown }[];
   arcadeScores?: { name?: unknown; by?: unknown }[];
+  whiteboardMarks?: { by?: unknown }[];
   piecePlay?: unknown;
   componentEditBy?: unknown;
   chartSheetSource?: unknown;
@@ -101,6 +103,7 @@ function hasPeople(e: PeopleFields): boolean {
     Array.isArray(e.rollCall) ||
     Array.isArray(e.noticeNotes) ||
     Array.isArray(e.arcadeScores) ||
+    Array.isArray(e.whiteboardMarks) ||
     Boolean(e.piecePlay) ||
     e.addedBy !== undefined ||
     Boolean(e.componentEditBy) ||
@@ -165,6 +168,10 @@ export function redactElementsForCommunity<E extends object>(elements: E[]): E[]
         name: `Player ${i + 1}`,
         by: ids[i]!,
       }));
+    }
+    if (Array.isArray(e.whiteboardMarks)) {
+      const ids = neutralIds(e.whiteboardMarks, 'm');
+      out.whiteboardMarks = e.whiteboardMarks.map((mark, i) => ({ ...mark, by: ids[i]! }));
     }
     if (e.piecePlay) out.piecePlay = redactPlay(e.piecePlay);
     return out;

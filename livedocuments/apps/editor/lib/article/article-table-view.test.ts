@@ -290,6 +290,8 @@ describe('a contents block as drawn', () => {
       const entry = item.querySelector('.article-toc-entry')!;
       expect(entry.tagName).toBe('BUTTON');
       expect(entry.hasAttribute('role')).toBe(false);
+      // An Arabic or Hebrew heading's line runs from the right (article-pages.md "Direction").
+      expect(entry.getAttribute('dir')).toBe('auto');
     }
   });
 

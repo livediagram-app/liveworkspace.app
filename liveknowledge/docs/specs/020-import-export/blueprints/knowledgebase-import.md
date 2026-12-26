@@ -88,7 +88,7 @@ A blocked plan has `pages: []`, the skips found so far and `blocked` set.
 
 ## Titles
 
-- Markdown and Notion pages: `titleOfMarkdown`. YAML front matter is dropped. The title is the first line outside
+- Markdown and Notion pages: `titleOfMarkdown`. YAML front matter is dropped, but for `title`, `subtitle` and `cover`. The title is the first line outside
   fenced code matching `# Title` (closing `#`s dropped). When only blank lines come before it, the heading leaves
   the writing (it becomes the page's Title block); otherwise the writing keeps it.
 - No heading: the file's name without its extension; for `README.md` or `index.md`, its folder's name (the top one

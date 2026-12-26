@@ -398,7 +398,7 @@ export function ThreadTile({
                 })
               }
               onEditComment={(commentId, text, mentions) =>
-                void threads
+                threads
                   .act({
                     kind: 'edit',
                     threadId: thread.id,
@@ -408,6 +408,7 @@ export function ThreadTile({
                   })
                   .then((ok) => {
                     if (ok !== false) announce(ANNOUNCE.commentEdited);
+                    return ok;
                   })
               }
               className="max-h-96 overflow-y-auto"
@@ -437,7 +438,7 @@ export function ThreadTile({
                 />
               )}
               onAddComment={(text, mentions) =>
-                void threads
+                threads
                   .act({
                     kind: 'reply',
                     threadId: thread.id,
@@ -446,6 +447,7 @@ export function ThreadTile({
                   })
                   .then((ok) => {
                     if (ok !== false) announce(ANNOUNCE.replied);
+                    return ok;
                   })
               }
             />

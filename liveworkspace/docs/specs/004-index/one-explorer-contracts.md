@@ -1006,7 +1006,8 @@ An archived item is never granted: `POST /items/:id/grant` answers its owner `40
 as for any item they don't reach), and the held grants remember it as the refusal (`refusal(id) === 'archived'`).
 Every editor reads that refusal where it would show its not-found card and shows the archived card instead: the
 item is archived and can't be opened or edited, with **Change Folder** (to
-`/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it) and **Open Explorer**. An app's
+`/explorer/archived?move=<id>`, which opens the Explorer's Change Folder on it; `/explorer/offline?move=<id>` on the app's own address for one archived in
+this browser alone) and **Open Explorer**. An app's
 API, MCP and CLI that ask a grant for a person or token (`requestGrant`) answer `409 archived` with a sentence
 saying it is archived and how to move it out.
 
@@ -1219,7 +1220,10 @@ askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and neve
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
   batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Moved into another team, the item's `everyone` and `organisation`
   courses are asked of that team, and of its organisation's other teams, at once and no longer of the ones before
-  (while accounts can't name the organisation's teams, only of the new team, until the next push). Read by the Inbox (below) and a team's and an
+  (while accounts can't name the organisation's teams, only of the new team, until the next push). Moved out of a team to
+  My Work, or handed back from a [deleted team](#a-deleted-team), they are asked of no team. When a team itself is made in, joins or
+  leaves an organisation, or two organisations merge, accounts' event of it has every `organisation` course in them asked of the
+  teams each has now, within moments (while accounts can't name them, from the item's next push). Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
   log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
   every sign-off it asked or was asked.
@@ -1453,7 +1457,8 @@ copy for a year, so the sweep never cuts it short.
   `shared` (`level`) and `unshared` in the same batch as the change. An approval request, decision or
   cancel records `approval_requested`, `approval_approved`, `approval_changes_requested` or `approval_cancelled`
   ([approvals.md](approvals.md#history-and-the-team-audit-log)). An empty item its app tidies away
-  is not news. An item created with `synced: true` (kept offline in one browser, put back under its own id) records
+  is not news. Two people deleting (or restoring) one item at the same moment make one `trashed` (or `restored`), the
+  move that landed. An item created with `synced: true` (kept offline in one browser, put back under its own id) records
   `synced` instead of `created`. An item taken offline for good (`DELETE /items/:id?permanent=true&reason=offline`)
   leaves no event: it is gone, and so is its History. A joined teammate taking a team item offline sends the team's
   copy to the team Trash (`trashed`) instead, since from the team's side it is a deletion.

@@ -9,6 +9,7 @@ import {
   fontSizeFor,
   labelTextScale,
   LABEL_LINE_HEIGHT,
+  LAYER_GAP,
   labelRoom,
   PADDING_PX,
   wrapLabel,
@@ -139,6 +140,13 @@ function linesOver(ctx: LintContext, texts: readonly Text[], inks: Inks): RawFin
 
 // Texts printed over each other, where their lines are drawn: a sweep down the page (sorted by the top of their
 // ink), each against those starting above its ink's bottom, so the pairs tested are only those that share rows.
+// The gap a move below `a` needs for b's lines to start under a's, which may run past a's box (and b's above its own).
+// Undefined when the gap a placement leaves by itself (LAYER_GAP, edit-operations' PLACEMENT_GAP) is enough.
+function clearingGap(a: Text, inkA: Ink, b: Text, inkB: Ink): number | undefined {
+  const gap = Math.ceil(inkA.y + inkA.height - (a.y + a.height) + (b.y - inkB.y));
+  return gap > LAYER_GAP ? gap : undefined;
+}
+
 function overprints(ctx: LintContext, texts: readonly Text[], inks: Inks): RawFinding[] {
   const out: RawFinding[] = [];
   const byTop = [...texts].sort((a, b) => inks.get(a.id)!.ink.y - inks.get(b.id)!.ink.y);
@@ -147,13 +155,14 @@ function overprints(ctx: LintContext, texts: readonly Text[], inks: Inks): RawFi
     const ia = inks.get(a.id)!.ink;
     for (let k = i + 1; k < byTop.length && inks.get(byTop[k]!.id)!.ink.y < ia.y + ia.height; k++) {
       const b = byTop[k]!;
-      if (inkOverlap(ia, inks.get(b.id)!.ink) <= LINT_OVERLAP_TOLERANCE_PX) continue;
+      const ib = inks.get(b.id)!.ink;
+      if (inkOverlap(ia, ib) <= LINT_OVERLAP_TOLERANCE_PX) continue;
       const [ra, rb] = [refOf(ctx, a.id), refOf(ctx, b.id)];
       out.push({
         code: 'text-overflow',
         refs: [ra, rb],
         message: `${ra} prints over ${rb}`,
-        fix: fixes.textOverlap(ra, rb),
+        fix: fixes.textOverlap(ra, rb, clearingGap(a, ia, b, ib)),
         at: { x: a.x, y: a.y },
       });
     }

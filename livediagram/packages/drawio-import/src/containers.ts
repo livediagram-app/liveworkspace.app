@@ -4,6 +4,7 @@
 // become tables. Entity rows and table rows / cells are consumed: the caller
 // forwards their connections to the container.
 
+import { ownNames } from './own-names';
 import {
   ENTITY_MAX_FIELDS,
   ENTITY_MAX_TEXT,
@@ -96,7 +97,11 @@ export function buildEntity(
   };
 }
 
-const ALIGN_X: Record<string, TextAlignX> = { left: 'left', center: 'center', right: 'right' };
+const ALIGN_X: Record<string, TextAlignX> = ownNames({
+  left: 'left',
+  center: 'center',
+  right: 'right',
+});
 
 function cellStyleOf(c: DrawioCell): TableCellStyle | null {
   const s = c.style;

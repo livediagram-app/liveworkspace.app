@@ -363,8 +363,8 @@ in this call`); an arrow to nowhere is never stored.
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
 like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), or, for a graph node's own field
 (`tone`, `role`), where that word belongs and what an element uses instead, a value off a closed vocabulary
-(`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
-and radii, and the diagram-building kinds' looks, media, attach points, boundary styles and pyramid variants: the
+(`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles,
+weights and radii, padding, and the diagram-building kinds' looks, media, attach points, boundary styles and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
 and an `iconId` that names no icon is refused with the icons like it and a
 pointer to `search_icons`. Each of these was once stored and drawn wrong in silence. The check passes every element

@@ -23,7 +23,6 @@ import {
   BLEND_MODE_GROUPS,
   PHOTO_ADJUST_COMMIT_MS,
   listedLayers,
-  moveLayer,
   setLayer,
   type BlendMode,
   type LayerLocks,
@@ -31,7 +30,7 @@ import {
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { addMask } from '@/lib/photo-editor/mask-ops';
-import { stepActive } from '@/lib/photo-editor/layer-ops';
+import { dropLayer, stepActive } from '@/lib/photo-editor/layer-ops';
 import { runPhotoAction } from '@/lib/photo-editor/photo-actions';
 import { exportLayerPng } from '@/lib/photo-editor/photo-export';
 import { track } from '@/lib/telemetry';
@@ -110,19 +109,10 @@ export function PhotoLayersTab({
     listRef,
     renamingId: null,
     canHold: (id) => s.layer(id)?.layerKind === 'group',
-    onDrop: (id, targetId, at) =>
-      commit(
-        moveLayer(
-          s.photo,
-          id,
-          at === 'into'
-            ? { into: targetId }
-            : at === 'above'
-              ? { above: targetId }
-              : { below: targetId },
-        ),
-        'Move Layer',
-      ),
+    onDrop: (id, targetId, at) => {
+      const refused = dropLayer(s, id, targetId, at);
+      if (refused) photo.toast(refused);
+    },
   });
   const [menu, setMenu] = useState<'fill' | 'effects' | null>(null);
   const [effectsOpen, setEffectsOpen] = useState(false);

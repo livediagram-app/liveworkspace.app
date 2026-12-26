@@ -1,10 +1,11 @@
 import { Brand, WorkspaceWordmark, type BrandApp } from '@liveworkspace/brand';
-import { PLATFORM_SITE, TERMS_LABEL } from '@liveworkspace/sites';
+import { TERMS_LABEL } from '@liveworkspace/sites';
 import { explorerHomeHref } from '@liveworkspace/sites/workspace-proxy';
 import { Fragment, type ReactNode } from 'react';
 
 import { CookieSettingsButton } from './consent/CookieSettingsButton';
-import { STATUS_PAGE_URL } from './status-page';
+import { PlatformLink } from './PlatformLink';
+import { STATUS_PATH } from './status-page';
 
 // NEXT_PUBLIC_BUILD_YEAR (docs/specs/016-platform/nextjs.md "One configuration"); empty outside a Next build.
 const buildYear = () => process.env.NEXT_PUBLIC_BUILD_YEAR ?? '';
@@ -25,7 +26,8 @@ export const SITE_FOOTER_LINK =
 
 const LINK = SITE_FOOTER_LINK;
 
-type FooterLink = { href: string; label: string };
+// `platform`: a page of liveworkspace.app, in this page's own environment (PlatformLink).
+type FooterLink = { href: string; label: string; platform?: true };
 
 const COMMUNITY = 'community' as const;
 const GITHUB = 'github' as const;
@@ -71,15 +73,15 @@ const columns = ({
       { href: '/help/', label: 'Help Centre' },
       { href: `/help/about/what-is-${app}/`, label: 'About' },
       // liveworkspace's one status page, for every app (liveworkspace/docs/specs/010-site/site.md "Status").
-      { href: STATUS_PAGE_URL, label: 'Status' },
+      { href: STATUS_PATH, label: 'Status', platform: true },
       { href: '/telemetry', label: 'Telemetry' },
     ],
   },
   {
     title: 'Legal',
     links: [
-      { href: `${PLATFORM_SITE.url}/terms`, label: TERMS_LABEL },
-      { href: `${PLATFORM_SITE.url}/privacy`, label: 'Privacy Policy' },
+      { href: '/terms', label: TERMS_LABEL, platform: true },
+      { href: '/privacy', label: 'Privacy Policy', platform: true },
       // Vulnerability disclosure (docs/specs/002-project-scope/vulnerability-disclosure.md).
       { href: '/help/policies/report-a-vulnerability/', label: 'Report a Vulnerability' },
       // Third-party licences (docs/specs/002-project-scope/third-party-licences.md).
@@ -151,6 +153,12 @@ export function SiteFooter({
                         GitHub
                       </a>
                     );
+                  if (link.platform)
+                    return (
+                      <PlatformLink key={link.href} path={link.href} className={LINK}>
+                        {link.label}
+                      </PlatformLink>
+                    );
                   return (
                     <a key={link.href} href={link.href} className={LINK}>
                       {link.label}
@@ -170,13 +178,13 @@ export function SiteFooter({
           {/* The platform the app belongs to (each product's marketing-site.md "Footer"), on the right. */}
           <p className="inline-flex items-center gap-1.5">
             Part of
-            <a
-              href={PLATFORM_SITE.url}
-              aria-label="liveworkspace"
+            <PlatformLink
+              path=""
+              label="liveworkspace"
               className="relative touch-target-y inline-flex rounded-sm transition-opacity duration-micro hover:opacity-80"
             >
               <WorkspaceWordmark size="xs" />
-            </a>
+            </PlatformLink>
           </p>
         </div>
       </div>

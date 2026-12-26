@@ -81,8 +81,8 @@ VERSION_AUTO_MAX_DAYS`, and unnamed rows whose running byte total from the newes
   without `"imageId"` text (a CASE asks the scan row before `instr`); then batches of `VERSION_SCAN_BATCH` (8)
   bodies through `imageRefIdsFromData`; then named versions, eight at a time with all their chunks in one read
   (short chunks fall back to `imageRefIdsFromText`). Each scan row is written only while its version exists. The
-  set sent is the tabs' `documentImageIds` then `keptVersionImageIds`, deduplicated, capped at
-  `MEDIA_REFS_PER_DOCUMENT_MAX`; grants are written for the tabs' ids alone. `maintain` sets the drain due when it
+  set sent is the tabs' `documentImageIds` then `keptVersionImageIds`, deduplicated, sent
+  whole (`documentRefsSync`); grants are written for the tabs' ids alone. `maintain` sets the drain due when it
   pruned a version, so the push that frees its pictures does not wait for the next write.
 
 Schema step 11 (`document-schema.ts` `V11`, from `packages/snapshots/src/named-store-schema.ts`), additive and idempotent: the

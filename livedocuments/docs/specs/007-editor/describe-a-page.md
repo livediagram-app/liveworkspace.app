@@ -44,7 +44,8 @@ it everywhere the feature shows:
   role is told by its place, not its name: the page's heading and the line under it, a card's big text or its
   smaller line, a stat's figure or caption, a step, a text at a part of the page. The page's title goes in the
   heading whatever that slot is called (on a facts grid the largest words are a card's). It never invents a layout
-  and never writes outside a slot.
+  and never writes outside a slot. A text cut at a limit never ends in half an emoji, here, in an outline or on a
+  speaker note card.
 - **Cards written whole.** A number and the words that say what it is are one card, asked for and written as one
   (`{figure, caption}`; a KPI's `{label, value, delta}`), never as a list of every number then a list of every
   caption, so a caption always sits under its own number. A card is a figure with its lines in the plain box they

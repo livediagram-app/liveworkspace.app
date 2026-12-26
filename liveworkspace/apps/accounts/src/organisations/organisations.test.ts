@@ -5,6 +5,7 @@ import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
 import { INVITATION_TTL_MS, leaveAllTeams, listMyTeams, teamsClaim } from '../teams.ts';
 import { organisationBilling } from './reads.ts';
+import { mergeOrganisations } from './writes.ts';
 
 // Organisations (liveworkspace/docs/specs/003-accounts/organisations.md), over the session's door, by role: an
 // organisation's admin (Ada, in Leadership, not in Engineering), an organisation's member (Dee, in Support alone), a
@@ -430,6 +431,67 @@ describe('a team joining an organisation', () => {
     expect(
       (await listMyTeams(db, PEOPLE.ada.id)).find((t) => t.id === acme.id)?.organisationId,
     ).toBe(org);
+  });
+});
+
+describe('a merge another write lands beside', () => {
+  // The database with `other` landing just before the merge's batch: after every read, before the write.
+  const merging = (into: string, from: string, other: () => unknown) => {
+    let landed = false;
+    const racing = new Proxy(db, {
+      get(target, key) {
+        const value = Reflect.get(target, key) as unknown;
+        if (key !== 'batch') return value;
+        return async (statements: D1PreparedStatement[]) => {
+          if (!landed) {
+            landed = true;
+            await other();
+          }
+          return target.batch(statements);
+        };
+      },
+    });
+    return mergeOrganisations(racing, PEOPLE.ada, into, from);
+  };
+  const live = (id: string) =>
+    (
+      sql.prepare('SELECT deletedAt FROM organisation WHERE id = ?').get(id) as {
+        deletedAt: unknown;
+      }
+    ).deletedAt === null;
+
+  it('leaves one organisation standing when each is merged into the other at once', async () => {
+    const acme = (await as('ada', '/teams', 'POST', { name: 'Client Work', organisation: 'Acme' }))
+      .body;
+    const lost = await merging(org, acme.organisationId, () =>
+      mergeOrganisations(db, PEOPLE.ada, acme.organisationId, org),
+    );
+    expect(lost).toMatchObject({ ok: false, status: 404 });
+    expect(live(acme.organisationId)).toBe(true);
+    const teams = await listMyTeams(db, PEOPLE.ada.id);
+    expect(new Set(teams.map((t) => t.organisationId))).toEqual(new Set([acme.organisationId]));
+  });
+
+  it('changes nothing when teams made meanwhile take it past the cap, its requests kept', async () => {
+    const acme = (await as('ada', '/teams', 'POST', { name: 'Client Work', organisation: 'Acme' }))
+      .body;
+    sql
+      .prepare(
+        `INSERT INTO organisation_request (id, organisationId, kind, teamId, userId, status, createdAt)
+         VALUES ('r1', ?, 'add_team', ?, 'user_bea', 'open', 1)`,
+      )
+      .run(acme.organisationId, engineering);
+    const refused = await merging(org, acme.organisationId, () => {
+      const add = sql.prepare(
+        'INSERT INTO team (id, name, organisationId, rev, createdAt, updatedAt) VALUES (?, ?, ?, 1, 1, 1)',
+      );
+      for (let i = 0; i < 200; i++) add.run(`team_x${i}`, `X${i}`, org);
+    });
+    expect(refused).toMatchObject({ ok: false, status: 409, error: 'organisation_team_limit' });
+    expect(live(acme.organisationId)).toBe(true);
+    expect(
+      sql.prepare(`SELECT organisationId FROM organisation_request WHERE id = 'r1'`).get(),
+    ).toEqual({ organisationId: acme.organisationId });
   });
 });
 

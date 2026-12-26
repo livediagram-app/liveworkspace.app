@@ -7,7 +7,7 @@
 import { accountCredentials, type AccountsEnv } from '@liveworkspace/auth-client/api-tokens';
 import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
 import type { CollabPush, IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
-import { MEDIA_REFS_PER_DOCUMENT_MAX, type MediaClient } from '@liveworkspace/media';
+import { documentRefsSync, type MediaClient } from '@liveworkspace/media';
 import { reportOwnerActivity } from '../../activity';
 import { isEmptyCount, type ContentSummary } from '../../content-summary';
 import type { ItemHead } from '../../item-head';
@@ -294,24 +294,23 @@ export function roomItemSummary(
 
 type RefsClient = Pick<MediaClient, 'syncRefs'>;
 
-/** The images an item places, as the media service keeps them: the whole set, replacing what it held (`complete`).
- *  Past one sync's cap the rest stay unreported, with a log line. Throws when the service refuses. */
+/** The images an item places, as the media service keeps them: the whole set, replacing what it held. Past what one
+ *  sync can carry nothing is sent (documentRefsSync), with a log line: the service keeps what it last had for the
+ *  item. Throws when the service refuses. */
 export async function syncRoomImageRefs(
   media: RefsClient,
   itemId: string,
   images: readonly string[],
 ): Promise<void> {
-  if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
-    // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
-    console.error('[media] an item places more images than one sync carries', {
+  const sync = documentRefsSync(itemId, images);
+  if (!sync) {
+    console.error('[media] an item places more images than one sync carries; not reported', {
       document: itemId,
       images: images.length,
     });
+    return;
   }
-  const sent = await media.syncRefs({
-    documents: [{ document: itemId, images: images.slice(0, MEDIA_REFS_PER_DOCUMENT_MAX) }],
-    complete: true,
-  });
+  const sent = await media.syncRefs(sync);
   if (!sent.ok) throw new Error(`media refs sync failed: ${sent.status}`);
 }
 

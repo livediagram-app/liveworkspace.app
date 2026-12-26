@@ -13,8 +13,8 @@ import { sqliteD1 } from '../test-sqlite-d1';
 import { setPlanItemTypes } from './plan-content';
 import { boardCounts, metricTable, PLAN_DATA_CATEGORIES_MAX } from './plan-data-source';
 
-const ADA = { id: 'user_ada', name: 'Ada', color: '#123456' };
-const BO = { id: 'user_bo', name: 'Bo', color: '#654321' };
+const ADA = { id: 'p-ada', name: 'Ada', color: '#123456' };
+const BO = { id: 'p-bo', name: 'Bo', color: '#654321' };
 
 const board: Element = {
   id: 'b1',
@@ -97,8 +97,8 @@ describe('the plan-data door', () => {
     expect(listing.metrics.map((m) => m.id)).toContain('progress');
     expect(listing.filters.labels).toEqual(['bug', 'ui']);
     expect(listing.filters.people).toEqual([
-      { id: 'user_ada', name: 'Ada' },
-      { id: 'user_bo', name: 'Bo' },
+      { id: 'p-ada', name: 'Ada' },
+      { id: 'p-bo', name: 'Bo' },
     ]);
     expect(listing.filters.priorities).toHaveLength(4);
     expect(listing.filters.types.length).toBeGreaterThan(0);
@@ -128,7 +128,7 @@ describe('the plan-data door', () => {
       categories: ['To Do', 'Doing', 'Done'],
       series: [{ name: 'Cards', values: [1, 1, 0] }],
     });
-    expect(await read('column', { label: 'ui', person: 'user_bo' })).toEqual({
+    expect(await read('column', { label: 'ui', person: 'p-bo' })).toEqual({
       categories: ['To Do', 'Doing', 'Done'],
       series: [{ name: 'Cards', values: [0, 1, 0] }],
     });

@@ -97,7 +97,7 @@ export function CommentThreadList({
   onDeleteComment: (commentId: string) => void;
   // Edit on this person's own comments (a card's threads, docs/specs/026-plan/items.md "Where it shows"); absent, no
   // comment offers it.
-  onEditComment?: (commentId: string, text: string, mentions: CommentMention[]) => void;
+  onEditComment?: (commentId: string, text: string, mentions: CommentMention[]) => CommentSent;
   density?: CommentDensity;
   className?: string;
   // What an empty list says, when its host has its own words.
@@ -151,6 +151,9 @@ export interface ComposerDraft {
   clear: () => void;
 }
 
+/** What sending a comment answers: nothing where it can't be refused here, or a promise of `false` when it was. */
+export type CommentSent = void | Promise<unknown>;
+
 export function CommentComposer({
   onAddComment,
   fieldRef,
@@ -165,8 +168,11 @@ export function CommentComposer({
   below,
   secondary,
   rail = false,
+  initial = '',
 }: {
-  onAddComment: (text: string, mentions: CommentMention[]) => void;
+  // Answering a promise of `false` (refused, or no connection) puts the words back in the field: they exist nowhere
+  // else (docs/specs/026-plan/items.md "Where it shows").
+  onAddComment: (text: string, mentions: CommentMention[]) => CommentSent;
   // Lets the host focus the field (the popover does, once placed, on desktop).
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
   density?: CommentDensity;
@@ -188,8 +194,10 @@ export function CommentComposer({
   secondary?: React.ReactNode | ((draft: ComposerDraft) => React.ReactNode);
   // The end of a card thread's rail, running into your disc.
   rail?: boolean;
+  // Words to open with: a refused comment's, where the host closed the composer as it was sent.
+  initial?: string;
 }) {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initial);
   const [focused, setFocused] = useState(false);
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = fieldRef ?? ownRef;
@@ -208,9 +216,17 @@ export function CommentComposer({
   const submit = () => {
     const text = draft.trim();
     if (!text) return;
-    onAddComment(text, mention.take(text));
+    const sent = onAddComment(text, mention.peek(text));
     setDraft('');
     onDraft?.('');
+    if (!sent) {
+      mention.take(text);
+      return;
+    }
+    // Refused: the words come back, before anything typed since. Its picks were kept for this.
+    void sent.then((ok) => {
+      if (ok === false) setDraft((now) => (now ? `${text}\n${now}` : text));
+    });
   };
   return (
     <footer

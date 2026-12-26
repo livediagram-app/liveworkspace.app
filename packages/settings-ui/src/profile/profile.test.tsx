@@ -747,3 +747,28 @@ describe("the Profile banner's scene", () => {
     expect(drawn.size).toBe(7);
   });
 });
+
+describe('two saves of one field', () => {
+  it('go one at a time, the newest last, one overtaken while waiting never sent', async () => {
+    const answers: (() => void)[] = [];
+    const request = vi.fn(
+      (_path: string, _method: string, patch: Record<string, unknown>) =>
+        new Promise((resolve) => {
+          answers.push(() => resolve({ ok: true, data: { profile: { id: 'p', ...patch } } }));
+        }),
+    );
+    const host = requestProfileHost(request as never, { accountName: 'Ada' });
+    const saves = ['#111111', '#222222', '#333333'].map((color) => host.save({ color }));
+    void host.save({ showPicture: false });
+    expect(request.mock.calls.map((c) => c[2])).toEqual([
+      { color: '#111111' },
+      { showPicture: false },
+    ]);
+    answers[0]!();
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(request.mock.calls[2]![2]).toEqual({ color: '#333333' });
+    answers[2]!();
+    const results = await Promise.all(saves);
+    expect(results.map((r) => r.ok && r.data?.color)).toEqual(['#111111', '#333333', '#333333']);
+  });
+});

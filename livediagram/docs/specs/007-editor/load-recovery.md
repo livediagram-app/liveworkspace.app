@@ -253,6 +253,13 @@ the server, which the rest of this spec covers.
   the canvas stack shows "Couldn’t save your changes. Retrying, so keep this tab open." in the offline banner's
   place, so the gaps between the failure toasts are not silent. It goes as soon as a save lands. Offline, the
   offline banner says it instead. Viewers never see it (they save nothing).
+- **Signed out under an open page.** A signed-in page whose session has ended shows a red banner in the same place,
+  "You’re signed out, so nothing is saving. Sign in again and keep this tab open.", from the first request that had no
+  session to send with until the session is back. **Sign In Again** opens another tab, so this one keeps what it
+  holds; once signed in there, this tab saves on its own as it comes back into view. When the account can't be
+  reached (no answer about the session), it says "Can’t reach your account, so nothing is saving yet. Retrying, so
+  keep this tab open." and only while a save waits on it, so a moment's blip says nothing. Viewers see neither. A
+  different account signing in from another tab never saves this page's work: the page stays signed out.
 - **A document that did not load is never written.** The load-error and Not
   found paths still hand the editor the document id, and its empty default tab
   would look like an unsaved change, saved on reconnect into the real

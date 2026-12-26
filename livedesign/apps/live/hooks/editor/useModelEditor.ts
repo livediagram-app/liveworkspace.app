@@ -19,7 +19,7 @@ import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { ModelRuntime } from '@/lib/model-editor/runtime';
 import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
-import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
+import { fetchBlob, FILES_MISSING, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { modelReplay } from '@/lib/model-editor/model-replay';
 import { track } from '@/lib/telemetry';
@@ -248,6 +248,9 @@ export function useModelEditor<V extends PagesModeView>({
     setMeshes((n) => n + 1);
   }, []);
   const fetching = useRef(new Set<string>());
+  // The tab already told a mesh of it is missing: said once, not only drawn without its part.
+  const missingToldFor = useRef<string | null>(null);
+  const sayRef = useLatest(toast);
   const scopeRef = useLatest(scope);
   const hasScope = scope !== null;
   useEffect(() => {
@@ -262,6 +265,10 @@ export function useModelEditor<V extends PagesModeView>({
       due.map(async (id) => {
         try {
           const blob = await fetchBlob(s, tabId, id);
+          if (!blob && missingToldFor.current !== tabId) {
+            missingToldFor.current = tabId;
+            sayRef.current(FILES_MISSING);
+          }
           const data = blob ? decodeMesh(new Uint8Array(await blob.arrayBuffer())) : null;
           if (!data) return false;
           builder.setMesh(id, data);
@@ -275,7 +282,7 @@ export function useModelEditor<V extends PagesModeView>({
     ).then((got) => {
       if (got.some(Boolean)) meshLoaded();
     });
-  }, [builder, models, tabId, scopeRef, hasScope, meshLoaded]);
+  }, [builder, models, tabId, scopeRef, hasScope, meshLoaded, sayRef]);
 
   // A stable toast, however the editor hands it in.
   const toastRef = useLatest(toast);

@@ -3,6 +3,7 @@
 // endpoints, gated by participation; every write goes through the tab's revision (I8), retried once on a lost
 // race, and reaches the room as an `el-delta` without author or token ids.
 
+import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
 import { agentCommentMarksOf } from '@liveworkspace/index-app';
 import { AGENT_HEADERS } from '../changesets/front-door';
@@ -47,6 +48,7 @@ import {
   deniedParticipate,
   gateParticipate,
   gateRead,
+  grantOn,
   missingProject,
   readBody,
   requireOwner,
@@ -390,7 +392,10 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
   }
   if (!readable) return deniedOnTab(ctx, doc);
   console.info('[comments] listed', { projectId: id, status, tabsRead, threads: threads.length });
-  const body: ProjectCommentsResponse = { threads };
+  // A Viewer reads who was mentioned by name, not by id (share-roles.md "Ids a Viewer sees").
+  const body: ProjectCommentsResponse = {
+    threads: peopleForReader(threads, grantOn(ctx, id)?.role, viewer),
+  };
   return json(body);
 }
 

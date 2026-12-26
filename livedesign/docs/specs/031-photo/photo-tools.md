@@ -52,7 +52,7 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 - **Lasso** (L): draws the selection freehand, closing at release. **Polygon Lasso**: a press per corner; a
   double-press, Enter or a press on the first corner closes it, Backspace removes the last corner, Escape cancels.
   **Magnetic Lasso**: the edge snaps to the strongest nearby edge as the pointer moves (an edge-following path
-  between anchors laid every 64 px or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
+  between anchors laid every 64 px, more often with a higher Frequency, or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
   and **Frequency** (anchors, 57).
 - **Magic Wand** (W): a press selects the pixels of a like colour to the one pressed, within **Tolerance** (32),
   **Contiguous** (only touching pixels; on by default), **Sample All Layers** (the composite, not the active layer).
@@ -80,7 +80,8 @@ Classical, in the browser, with no model to download:
 - **Refining**: with a selection made by Subject or Quick Select, **Select and Mask…** (Select menu) opens a dialog
   showing the selection over black, white or the checkerboard, with **Smooth** (0 to 100), **Feather** (0 to 250
   px), **Contrast** (0 to 100%), **Shift Edge** (-100 to 100%) and a **Refine Edge** brush that re-decides pixels
-  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**.
+  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**
+  (a layer that already has a mask says to delete it first, and nothing changes: the selection and the settings stay).
 
 ## Moving and transforming
 
@@ -134,8 +135,11 @@ words stay editable), and the Adjust tab its adjustment layers.
   content-aware fill (a patch search across the layer that matches texture and colour, PatchMatch) and its edge
   blended so tones match. Option **Type**: **Content-Aware** (the default), **Proximity Match** (the nearest ring
   only).
+  See-through pixels lend it no colour: beside a cut-out's edge it fills from the picture alone, and with nothing but
+  see-through around it says so and changes nothing.
 - **Heal**: Alt+press sets the source point; painting copies texture from the source, offset as the stroke moves,
-  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area).
+  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area; a
+  see-through pixel, in either, has no colour to blend to).
   **Aligned** (on: the offset holds for every stroke; off: each stroke starts from the source again). **Sample**:
   **Current Layer**, **All Layers**.
 - **Red Eye**: a press on a red pupil darkens the red of the pupil around it (**Pupil Size** 50%, **Darken** 50%).

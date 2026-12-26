@@ -129,7 +129,7 @@ its three steps.
   lines (the page lint's rule, [page-lint.md](../024-agents/page-lint.md)); a hugging box that grows taller than the
   template's box, or past the page's edge. A box set to Scale never overflows.
 - **Picture field**: the stored picture, its box, crop shape and look kept (the template's crop is dropped, as it was
-  cut for the template's picture). A picture miss keeps the template's picture.
+  cut for the template's picture, and so is its alt text, which described it). A picture miss keeps the template's picture.
 
 ### After a run
 

@@ -25,6 +25,9 @@ function followedPages(tab: Tab): Page[] | null {
   return pages;
 }
 
+// What GoneSlides keeps the slides of a deleted tab under: no page's id is empty.
+const WHOLE_TAB = '';
+
 const isSlidePage = (p: Page) => p.kind === 'slide';
 
 // The slides that left the deck with their page, kept for the session (useSlideDeck holds one) so the page coming
@@ -34,9 +37,10 @@ export class GoneSlides {
   private readonly byPage = new Map<string, Slide[]>();
   private count = 0;
   private static key = (tabId: string, pageId: string) => `${tabId}\n${pageId}`;
-  // Idempotent, as a state updater may run twice: a slide already remembered is replaced by its latest self.
-  remember(slide: Slide): void {
-    const key = GoneSlides.key(slide.tabId, slide.pageId!);
+  // Idempotent, as a state updater may run twice: a slide already remembered is replaced by its latest self. `pageId`:
+  // the page it left with, or WHOLE_TAB for one that left with its tab.
+  remember(slide: Slide, pageId: string): void {
+    const key = GoneSlides.key(slide.tabId, pageId);
     const list = this.byPage.get(key) ?? [];
     const at = list.findIndex((s) => s.id === slide.id);
     if (at >= 0) list[at] = slide;
@@ -73,13 +77,17 @@ export class GoneSlides {
   }
 }
 
-// One line per followed tab, its pages in order with the slide pages marked: what the deck follows, so a caller can
-// re-run the deck only when it changes, not on every element edit.
+// One line per tab, a followed one's with its pages in order and the slide pages marked: what the deck follows, so a
+// caller can re-run the deck only when it changes, not on every element edit. A tab not loaded yet has its line too:
+// its deletion changes the deck.
 export function deckPagesKey(tabs: readonly Tab[]): string {
   let key = '';
   for (const tab of tabs) {
     const pages = followedPages(tab);
-    if (!pages) continue;
+    if (!pages) {
+      key += `${tab.id}\n`;
+      continue;
+    }
     key += `${tab.id}:${pages.map((p) => (isSlidePage(p) ? `${p.id}*` : p.id)).join(',')}\n`;
   }
   return key;
@@ -91,16 +99,30 @@ export function deckPagesKey(tabs: readonly Tab[]): string {
 // deck's end when the tab has none yet). A slide of a page that has gone leaves the deck with it: on a followed tab
 // (its pages loaded) a page id it no longer has was deleted, and a page's id is never reused. `gone`, the session's
 // memory of those slides, brings them back as they were (hidden, copies, a slide added for a non-slide page) when
-// the page returns, by an undo or a peer's. The same deck object when nothing changes.
-export function deckFollowingPages(deck: Deck, tabs: readonly Tab[], gone?: GoneSlides): Deck {
+// the page returns, by an undo or a peer's. `leftTabs`, the tabs this session saw deleted, take all their slides with
+// them the same way (docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides"); a tab merely not in
+// `tabs` takes nothing, since the list may not have arrived whole. The same deck object when nothing changes.
+export function deckFollowingPages(
+  deck: Deck,
+  tabs: readonly Tab[],
+  gone?: GoneSlides,
+  leftTabs?: ReadonlySet<string>,
+): Deck {
   let slides = deck.slides;
+  if (leftTabs && slides.some((s) => leftTabs.has(s.tabId))) {
+    for (const s of slides) if (leftTabs.has(s.tabId)) gone?.remember(s, WHOLE_TAB);
+    slides = slides.filter((s) => !leftTabs.has(s.tabId));
+  }
   for (const tab of tabs) {
+    // A tab back again (an undo, a peer's) takes back what left with it, before its pages are followed.
+    const returned = gone?.take(tab.id, WHOLE_TAB, slides, deck.slides) ?? [];
+    if (returned.length > 0) slides = [...slides, ...returned];
     const pages = followedPages(tab);
     if (!pages) continue;
     const order = new Map(pages.map((p, i) => [p.id, i] as const));
     const kept = slides.filter((s) => {
       if (s.tabId !== tab.id || !s.pageId || order.has(s.pageId)) return true;
-      gone?.remember(s);
+      gone?.remember(s, s.pageId);
       return false;
     });
     if (kept.length !== slides.length) slides = kept;
@@ -146,18 +168,18 @@ export function deckFollowingPages(deck: Deck, tabs: readonly Tab[], gone?: Gone
   return slides === deck.slides ? deck : { slides };
 }
 
+/** A copied page and the page it was copied from, each by its tab. */
+export type PageCopy = {
+  from: { tabId: string; pageId: string };
+  to: { tabId: string; pageId: string };
+};
+
 // The deck with a copied page's slide carrying what its source's holds (docs/specs/007-editor/pages-mode.md "Slides"):
 // speaker notes, hidden, a stored name and minutes. Each copy names its page by `pageSlideIdFor`, the slide the follow
 // pass would add, so that pass finds it there and only runs it into page order. A page copied within its tab has another
 // page id; a copied tab's pages keep theirs under the new tab id. A source page with no slide adds nothing: the same deck
 // when there is nothing to carry.
-export function deckWithCopiedPageSlides(
-  deck: Deck,
-  copies: readonly {
-    from: { tabId: string; pageId: string };
-    to: { tabId: string; pageId: string };
-  }[],
-): Deck {
+export function deckWithCopiedPageSlides(deck: Deck, copies: readonly PageCopy[]): Deck {
   const added: Slide[] = [];
   for (const { from, to } of copies) {
     const source = deck.slides.find((s) => s.tabId === from.tabId && s.pageId === from.pageId);

@@ -32,14 +32,16 @@ export function lastSheetClip(): SheetClip | null {
   return lastClip;
 }
 
-function apply(c: SheetController, result: PasteResult | null, cut = false): void {
-  if (!result) return;
+// Whether the paste landed: false for one with nothing to do, or one the sheet refused (a limit, a cell's rule).
+function apply(c: SheetController, result: PasteResult | null, cut = false): boolean {
+  if (!result) return false;
   // One change, one undo step, however many sheets it reaches (a cut whose cells other sheets' formulas read).
-  if (!c.writeAll(result.edits, 'Paste')) return;
+  if (!c.writeAll(result.edits, 'Paste')) return false;
   const r = result.range;
   c.setSelection({ ranges: [r], active: { r: r.r1, c: r.c1 }, anchor: { r: r.r1, c: r.c1 } });
   if (result.truncated || cut)
     c.toast('A sheet holds up to 10,000 rows and 200 columns: the paste was cut there');
+  return true;
 }
 
 export function useSheetClipboard() {
@@ -75,7 +77,8 @@ export function useSheetClipboard() {
       // A cut moves only within its tab: from another tab or project its cells cannot be cleared from here, so it
       // lands as a copy (pasteCut found no source and the paste did nothing).
       if (clip.cut && mode === 'all' && c.workbook.sheet(clip.from.sheetId)) {
-        apply(c, pasteCut(c.workbook, c.sheet.id, { r: at.r1, c: at.c1 }, clip));
+        // Refused, nothing moved: the cut still stands, to paste where it fits.
+        if (!apply(c, pasteCut(c.workbook, c.sheet.id, { r: at.r1, c: at.c1 }, clip))) return;
         spentCut = JSON.stringify(clip);
         lastClip = null;
         c.setMarquee(null);
@@ -108,7 +111,7 @@ export function useSheetClipboard() {
       if (clip && clip.v === 1) return pasteOwn(clip, mode);
       const fromHtml = html ? readPastedHtml(html) : null;
       if (fromHtml)
-        return apply(c, pasteExternal(c.workbook, c.sheet.id, primary(), fromHtml, mode));
+        return void apply(c, pasteExternal(c.workbook, c.sheet.id, primary(), fromHtml, mode));
       if (!text) return;
       const parsed = parsePastedText(text);
       apply(

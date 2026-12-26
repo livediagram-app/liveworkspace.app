@@ -23,7 +23,27 @@ export type ExportedTabEnvelope = {
   kind: 'livedesign.tab';
   exportedAt: number;
   tab: Tab;
+  // The files the tab's photo and 3D model pages name (docs/specs/020-import-export/README.md "Photo and model
+  // files"), in a downloaded file only. Absent from copied text, and from every file written before them.
+  files?: ExportedTabFile[];
 };
+
+/** One photo tile, source, mask, preview or model mesh: its blob id, type and bytes in base64. */
+export type ExportedTabFile = { id: string; type: string; data: string };
+
+/** The envelope's text with `files` added at its end, in pieces, so a tab's photos are never one string (a browser's
+ *  longest string is shorter than they can be). Text that is no JSON object is left as it is. */
+export function tabTextWithFiles(text: string, files: readonly ExportedTabFile[]): string[] {
+  const end = text.lastIndexOf('}');
+  if (files.length === 0 || end < 0) return [text];
+  const head = text.slice(0, end).trimEnd();
+  const parts = [`${head}${head.endsWith('{') ? '' : ','}\n  "files": [\n`];
+  files.forEach((f, i) =>
+    parts.push(`    ${JSON.stringify(f)}${i < files.length - 1 ? ',' : ''}\n`),
+  );
+  parts.push(`  ]\n${text.slice(end)}`);
+  return parts;
+}
 
 // The JSON envelope as a string — shared by the Blob download and the
 // export dialog's view/copy panel, which shows the same text

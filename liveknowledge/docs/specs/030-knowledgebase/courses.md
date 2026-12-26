@@ -188,7 +188,8 @@ who can build a course will mostly take them. The Courses view therefore has two
   explanation. Selecting words on the page while the panel is open sets its passage.
 - **Draft for Me** (in the gallery's rail and on each step) asks the knowledgebase's AI to draft questions on the
   page: the Editor picks how many (1 to 5) and which styles. Drafts are **suggestions**: shown in a lime dashed card with
-  **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them.
+  **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them. A draft's text over a limit is
+  cut there, never through an emoji.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
   suggest).
@@ -259,8 +260,9 @@ who can build a course will mostly take them. The Courses view therefore has two
   with their answers, and counted nowhere. The Organisation asks every member of every team in it, so each learner
   counts there as they start.
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
-- **Export**: Results' CSV, one row a learner (name, email for Editors who know it, started, finished, score, passed,
-  per-step marks).
+- **Export**: Results' CSV, one row a learner (name, email, started, finished, score, passed,
+  per-step marks). The email is filled for members of the knowledgebase's team, and only when the Editor exporting is in
+  that team themselves (its member list shows them already); it is empty otherwise, and always for an API token.
 
 ## Where it shows
 
