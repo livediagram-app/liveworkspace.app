@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Button, Tooltip } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { RunImportResult } from '@/lib/knowledge-import/run-import';
 
 /** Failed pages and pictures listed by name before the rest are counted. */
@@ -65,7 +66,7 @@ export function ImportDoneStep({
   const { first } = result;
   const short =
     first && first.title.length > OPEN_NAME_MAX
-      ? `${first.title.slice(0, OPEN_NAME_MAX - 1).trimEnd()}…`
+      ? `${cutText(first.title, OPEN_NAME_MAX - 1).trimEnd()}…`
       : first?.title;
 
   return (

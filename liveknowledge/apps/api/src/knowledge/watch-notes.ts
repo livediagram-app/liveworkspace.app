@@ -134,10 +134,7 @@ export async function noteWatched(env: DocumentEnv, note: WatchNote): Promise<bo
         db.prepare('SELECT name FROM tabs WHERE id = ?').bind(tab),
       ]);
       const row = open?.results?.[0] as OpenUpdate | undefined;
-      const name = ((named?.results?.[0] as { name?: string } | undefined)?.name ?? '').slice(
-        0,
-        200,
-      );
+      const name = cutText((named?.results?.[0] as { name?: string } | undefined)?.name ?? '', 200);
       const next = foldChange(
         row
           ? {

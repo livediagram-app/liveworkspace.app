@@ -119,8 +119,8 @@ export async function signOffPushesOf(
       questionId: q.id,
       stepId: q.step,
       learnerId: a.person,
-      learnerName: (people.get(a.person)?.name?.trim() || 'Someone').slice(
-        0,
+      learnerName: cutText(
+        people.get(a.person)?.name?.trim() || 'Someone',
         COURSE_LEARNER_NAME_MAX,
       ),
       signerId: body.signer,

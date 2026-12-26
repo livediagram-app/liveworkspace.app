@@ -38,6 +38,7 @@ import { ReadByAgentsButton } from './ReadByAgents';
 import { ownerOptionsOf } from './owner-options';
 import { Collapse } from './Collapse';
 import type { PageAgentReads } from '@liveknowledge/api-schema';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import type { KnowledgePerson } from './usePageKnowledge';
 
 const NO_OWNER = '';
@@ -231,7 +232,7 @@ export function HealthRow({
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return (
-    (parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')
+    firstCharacter(parts[0]!) + (parts.length > 1 ? firstCharacter(parts.at(-1)!) : '')
   ).toUpperCase();
 }
 
