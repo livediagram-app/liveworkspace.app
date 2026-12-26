@@ -98,6 +98,10 @@ describe('PhoneDrawer', () => {
     const later = vi.fn();
     document.addEventListener('keydown', later);
     const { onClose } = drawer();
+    // An input method's Escape drops its word, never the drawer.
+    fireEvent.keyDown(document.body, { key: 'Escape', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    later.mockClear();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(later).not.toHaveBeenCalled();

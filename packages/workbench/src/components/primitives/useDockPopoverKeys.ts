@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useLayoutEffect, type RefObject } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { focusablesOf, openedFromKeyboard } from '@liveworkspace/ui';
 
 // The button a shown dock popover hangs from: one popover is open at a time, and its button says so.
@@ -31,7 +32,7 @@ export function useDockPopoverKeys(
   useEffect(() => {
     if (!shown || !closes) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
       const focus = document.activeElement;
       if (!(focus instanceof Node)) return;
       const trigger = document.querySelector<HTMLElement>(OPEN_TRIGGER);
