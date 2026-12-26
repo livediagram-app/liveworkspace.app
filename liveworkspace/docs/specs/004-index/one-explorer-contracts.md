@@ -1015,7 +1015,9 @@ saying it is archived and how to move it out.
 
 It lasts 10 minutes. The editor fetches it while the item's code loads and asks for a fresh one a minute
 before it runs out; the item's Durable Object checks each against the cached keys and drops a socket
-whose grant has lapsed without a renewal. Changing a link, a password or a team takes effect within
+whose grant has lapsed without a renewal. A server error or a rate limit is no refusal: like a failed network it is
+not remembered, the grant held stays until it lapses, the renewal is tried again, and a share link opened meanwhile
+shows the editor's load error with **Try again**, never **Link Not Valid**. Changing a link, a password or a team takes effect within
 those 10 minutes; revoking a link also tells the item at once (`POST <app>/api/internal/items/:id/revoke`
 `{codes}`), and so does rescoping one to another level or tab (the same call with `reason: "rescoped"`, so the app
 reloads the link's visitors into what it now opens rather than send them away), and so does setting or changing the

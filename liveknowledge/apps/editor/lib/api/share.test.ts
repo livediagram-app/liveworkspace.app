@@ -102,4 +102,11 @@ describe('apiLoadShared on the bare code', () => {
     index.resolveShare.mockRejectedValue(new Error('down'));
     await expect(apiLoadShared('CODE8', 'u1')).rejects.toThrow('down');
   });
+
+  it('throws when the index gave no answer, so the editor shows its load error, not Link Not Valid', async () => {
+    grants.documentGrantRefusal.mockReturnValue(null);
+    await expect(apiLoadShared('CODE9', 'u1', 'D1')).rejects.toThrow('no answer');
+    index.resolveShare.mockRejectedValue(new IndexError(503, 'unknown'));
+    await expect(apiLoadShared('CODE10', 'u1')).rejects.toThrow('503');
+  });
 });
