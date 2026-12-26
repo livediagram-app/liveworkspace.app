@@ -49,7 +49,8 @@ export function usePlayer(host: WalkthroughHost, api: WalkthroughApi | null) {
         return;
       }
       const h = hostRef.current;
-      restoreRef.current = {
+      // Another played while one is open keeps where the viewer was before the first.
+      restoreRef.current ??= {
         tab: h.tab,
         view: h.viewport.get(),
         slide: h.slides?.current ?? null,

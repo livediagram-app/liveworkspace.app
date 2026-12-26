@@ -130,7 +130,11 @@ function fakeFetch(server: Server) {
         return Response.json({ walkthrough: saved });
       }
       if (url.includes('/media')) return new Response(new Uint8Array([1, 2, 3]));
-      if (url.includes('/w1?')) return Response.json({ walkthrough: W, events: EVENTS });
+      if (/\/w[12]\?/.test(url))
+        return Response.json({
+          walkthrough: server.list.find((w) => url.includes(`/${w.id}?`)) ?? W,
+          events: EVENTS,
+        });
       if (server.hold) await server.hold;
       return Response.json({ walkthroughs: server.list, canRecord: server.canRecord });
     },
@@ -466,6 +470,19 @@ describe('playing', () => {
     await waitFor(() =>
       expect(setView).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: 0, y: 0 } }),
     );
+  });
+
+  it('puts the viewer back where they were when another is played over the first', async () => {
+    const second = { ...W, id: 'w2', title: 'Second' };
+    render(<Harness server={{ list: [W, second], canRecord: false, requests: [] }} />);
+    await openWalkthroughs();
+    fireEvent.click(screen.getByText('Tour'));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t2'));
+    await openWalkthroughs();
+    fireEvent.click(screen.getByText('Second'));
+    await screen.findByRole('region', { name: 'Walkthrough: Second' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close walkthrough' }));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t1'));
   });
 
   it('pauses when the viewer looks around, and resumes', async () => {

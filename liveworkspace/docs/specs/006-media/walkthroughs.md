@@ -188,7 +188,8 @@ fingerprints: {}, events: [] }`: the length and nothing to replay. `screen` mark
 - **Playing.** Pressing one in the list opens the **video player**: a popover over the editor (a sheet on a phone)
   with the video, its title, who and when, **Share** (its owner or an Editor; it opens the Public Link popover, and
   reads **Shared** while the link is on), **Full Screen**, and the browser's own controls (play, seek, speed). Tools
-  closes first. The same `VideoDialog` plays one from the Explorer's library. A replay (no `screen`) plays as before.
+  closes first. The same `VideoDialog` plays one from the Explorer's library. A replay (no `screen`) plays as before. Closing it
+  puts the viewer back on the tab, view and slide they had before the first one they opened.
 
 ### Poster frames
 

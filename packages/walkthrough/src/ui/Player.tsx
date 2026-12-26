@@ -5,7 +5,7 @@
 // pan, zoom or press of the viewer's own pauses it and leaves the view with them until Resume.
 
 import { CloseIcon, HoverCard, Tooltip, useEscape } from '@liveworkspace/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { contentOf, elementBox, screenPoint, sizeOf } from '../bridge';
 import type { WalkthroughHost } from '../host';
 import { fitView, formatClock, type PlayState } from '../timeline';
@@ -161,8 +161,9 @@ export function Player({
     [apply, timeline.durationMs],
   );
 
-  // Starts playing as it opens.
-  useEffect(() => {
+  // Starts playing as it opens: before it paints, so a Close pressed at once is never followed by a move to the
+  // recording's tab.
+  useLayoutEffect(() => {
     apply(0);
     void media.current?.play().catch(() => undefined);
   }, [apply]);
