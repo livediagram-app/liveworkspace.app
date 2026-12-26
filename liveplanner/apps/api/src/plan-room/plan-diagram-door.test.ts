@@ -86,6 +86,20 @@ const run = async (call: PlanDiagramDoorCall): Promise<Record<string, unknown>> 
 const byTitle = (items: Item[], title: string) => items.find((i) => i.fields['title'] === title)!;
 
 describe('Make Plan Cards at the plan', () => {
+  it('updates the cards of a make whose answer was lost, and says they were made so the index records them', async () => {
+    const at = (el: string) => ({ ...FROM, link: `https://www.livediagram.app/d/D#t=t1&el=${el}` });
+    const cards = [shape('e1', { sentFrom: at('e1') }), shape('e2', { sentFrom: at('e2') })];
+    const first = (await run(make({ cards, known: [] }))) as MakeAnswer;
+    const retried = (await run(
+      make({ cards: [{ ...cards[0]!, title: 'Renamed' }, cards[1]!], known: [first.cards[1]!.id] }),
+    )) as MakeAnswer;
+    expect(retried.cards[0]).toMatchObject({ id: first.cards[0]!.id, made: true });
+    expect(retried.cards[1]!.id).not.toBe(first.cards[1]!.id);
+    const items = await w.items('A');
+    expect(items).toHaveLength(3);
+    expect(byTitle(items, 'Renamed').id).toBe(first.cards[0]!.id);
+  });
+
   it('makes each shape a card in its lane’s column, with its dates, Sent From and Blocked By', async () => {
     const answer = (await run(make())) as MakeAnswer;
     expect(answer.ok).toBe(true);

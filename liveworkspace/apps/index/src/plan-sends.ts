@@ -141,6 +141,7 @@ export type SendInsertRow = {
   at: number;
 };
 
+/** One row a card and place: the same card given back to a second send is on record already. */
 export async function insertSendRows(env: Env, rows: SendInsertRow[]): Promise<void> {
   if (rows.length === 0) return;
   await env.INDEX_DB.prepare(
@@ -149,7 +150,10 @@ export async function insertSendRows(env: Env, rows: SendInsertRow[]): Promise<v
             json_extract(value, '$.kind'), json_extract(value, '$.plan_id'), json_extract(value, '$.card_id'),
             json_extract(value, '$.card_title'), json_extract(value, '$.column_name'),
             0, 0, json_extract(value, '$.at'), json_extract(value, '$.at')
-     FROM json_each(?)`,
+     FROM json_each(?)
+     WHERE NOT EXISTS (SELECT 1 FROM plan_sends s WHERE s.plan_id = json_extract(value, '$.plan_id')
+       AND s.card_id = json_extract(value, '$.card_id') AND s.ref = json_extract(value, '$.ref')
+       AND s.source_id = json_extract(value, '$.source_id'))`,
   )
     .bind(JSON.stringify(rows))
     .run();
@@ -204,6 +208,20 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
       );
   }
 
+  // The cards on record from this source here, so the door knows one whose answer never came back (a timeout after it
+  // was written) from one the person has been shown: sending again then gives that card, not a second.
+  const known = ask.again
+    ? undefined
+    : (
+        (
+          await env.INDEX_DB.prepare(
+            'SELECT DISTINCT card_id FROM plan_sends WHERE source_id = ? AND plan_id = ?',
+          )
+            .bind(sourceId, planId)
+            .all<{ card_id: string }>()
+        ).results ?? []
+      ).map((r) => r.card_id);
+
   // A call's Space: each card also links back to the item the call was about (item-calls.md "After the call").
   const callLine = await callLineOf(env, source.row);
 
@@ -255,6 +273,7 @@ async function sendToPlan(ctx: RouteContext, planId: string): Promise<Response> 
         sentFrom,
       };
     }),
+    ...(known ? { known } : {}),
   };
   const res = await callAppForJson(
     env,
