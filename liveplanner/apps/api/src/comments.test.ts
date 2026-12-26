@@ -306,7 +306,7 @@ describe('a mention as someone who cannot edit reads it', () => {
 
   it("is by name in a copy of a stored tab, with or without anyone's author id beside it", () => {
     const { authorId: _none, ...anonymous } = comment;
-    const data = JSON.stringify({ elements: [mkShape('a', [anonymous as Comment])] });
+    const data = JSON.stringify({ elements: [mkShape('a', [anonymous])] });
     const out = JSON.parse(redactTabDataAuthors(data, 'v')) as { elements: unknown[] };
     expect(mentionsOf(out.elements[0])).toEqual(named);
   });
