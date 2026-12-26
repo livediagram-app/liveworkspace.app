@@ -52,6 +52,8 @@ export async function apiPutPreferences(
       method: 'PUT',
       headers,
       body: JSON.stringify({ prefs: patch }),
+      // A patch is a few KB at most, and the save the page sends as it closes must outlive the page.
+      keepalive: true,
     });
     if (res.status === 409) return PREFERENCES_LOCAL_ONLY;
     // No toast for a settings-sync failure (more annoying than useful): the toggle has already
