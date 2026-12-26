@@ -177,7 +177,11 @@ describe('WhiteboardDialog', () => {
   it('says so when a stroke does not fit on a nearly full board', () => {
     // 7,999 of the 8,000 points: room for a dot, not for a line.
     const long = (id: string, points: number): WhiteboardMark => ({
-      ...pen(id, OTHER),
+      id,
+      by: OTHER,
+      tool: 'pen',
+      ink: 'black',
+      size: 1,
       p: [100, 100, ...Array.from({ length: points - 1 }, (_, i) => [i % 2 ? 1 : -1, 0]).flat()],
     });
     const marks = [...Array.from({ length: 39 }, (_, i) => long(`m${i}`, 200)), long('last', 199)];

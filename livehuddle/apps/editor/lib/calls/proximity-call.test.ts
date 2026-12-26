@@ -2003,9 +2003,10 @@ describe('ProximityCall renewing a session Realtime dropped', () => {
     const { call, sent } = makeCall();
     await call.start();
     let fail: (e: Error) => void = () => {};
-    sfu.instances[0]!.publish.mockImplementationOnce(
-      () => new Promise<void>((_, reject) => (fail = reject)),
-    );
+    const promise = new Promise<void>((_, reject) => {
+      fail = reject;
+    });
+    sfu.instances[0]!.publish.mockReturnValueOnce(promise);
     const on = call.toggleCamera();
     await settle();
     api.apiCallSession.mockResolvedValueOnce(renewed);
