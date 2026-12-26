@@ -9,7 +9,7 @@
 // share its stack, its notification list and its In-Editor Notifications setting. On its own page
 // (liveworkspace.app/explorer) it is the page's, and every Explorer page shares one notification list.
 
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import {
   ToastProvider as SharedToastProvider,
   useToast as useSharedToast,
@@ -30,8 +30,9 @@ export type ToastApi = {
  *  never piles up over the list (Work Tracker 1628). Hovering, focusing or hiding the page still pauses it. */
 export const EXPLORER_UNDO_TOAST_MS = 5_000;
 
-/** The Explorer's notification list, one for all its pages. */
-const explorerScope = () => 'explorer';
+/** The Explorer's notification list, one for all its pages and each person's own: its toasts name their files, which
+ *  the next person to sign in on this browser is not shown. */
+const explorerScope = (viewerId: string | null) => (viewerId ? `explorer:${viewerId}` : 'explorer');
 
 export function useToast(): ToastApi {
   const toast = useSharedToast();
@@ -50,6 +51,14 @@ export function useToast(): ToastApi {
   );
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  return <SharedToastProvider historyScope={explorerScope}>{children}</SharedToastProvider>;
+export function ToastProvider({
+  viewerId = null,
+  children,
+}: {
+  // Who the lists are for; an Explorer inside an editor hands its toasts to the editor's, so it needs none.
+  viewerId?: string | null;
+  children: ReactNode;
+}) {
+  const scope = useCallback(() => explorerScope(viewerId), [viewerId]);
+  return <SharedToastProvider historyScope={scope}>{children}</SharedToastProvider>;
 }

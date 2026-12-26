@@ -15,6 +15,7 @@ import {
   setToastHistoryScope,
   settleToast,
   subscribeToastHistory,
+  toastRecordId,
   touchScopeIndex,
 } from './toast-history';
 
@@ -54,6 +55,33 @@ describe('the notification list', () => {
     setToastHistoryScope(() => 's');
     const [record] = readToastHistory();
     expect(record).toMatchObject({ id: '1', message: 'Toast 1', state: 'missed' });
+  });
+
+  it('takes in what another tab of the browser wrote, so neither drops the other’s toasts', () => {
+    setToastHistoryScope(() => 's');
+    recordToast({ ...toast('mine'), id: toastRecordId(1) }, 'live');
+    const mine = readToastHistory();
+    const elsewhere = [
+      { ...mine[0]!, state: 'seen' },
+      { id: 'other-1', tone: 'info', message: 'Left there', at: 1, state: 'missed' },
+      { id: 'other-2', tone: 'info', message: 'Up there', at: 2, state: 'live' },
+    ];
+    const stored = (newValue: string | null) =>
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'liveworkspace:toasts:s', newValue }),
+      );
+    stored(JSON.stringify(elsewhere));
+    recordToast({ ...toast('next'), id: toastRecordId(2) }, 'live');
+    expect(readToastHistory().map((r) => [r.message, r.state])).toEqual([
+      ['Toast mine', 'live'],
+      ['Left there', 'missed'],
+      ['Up there', 'seen'],
+      ['Toast next', 'live'],
+    ]);
+    // Cleared there: only what is up here stays.
+    settleToast(toastRecordId(1), 'missed');
+    stored(null);
+    expect(readToastHistory().map((r) => r.message)).toEqual(['Toast next']);
   });
 
   it('updates a toast upserted in place to its final words, once', () => {
