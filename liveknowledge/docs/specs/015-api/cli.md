@@ -174,7 +174,9 @@ In order of precedence:
   since is refused as a conflict, naming it; the person pulls again. Nothing is overwritten blindly. Only elements
   are pushed: a changed tab name, theme or background, and a tab gone from the file, are named as not pushed, and
   nothing on the server is deleted.
-- `export --all` writes every document, read-only, for backups and docs.
+- `export --all` writes every document, read-only, for backups and docs. A page's `md` is what the editor's Markdown
+  export writes ([Markdown import](../020-import-export/markdown-import.md) "Markdown export"): its writing, never an
+  outline of what is drawn on it.
 - A developer tool frames the editor through `workbench open`
   ([Workbench embeds](../013-workspace/workbench-embeds.md)).
 

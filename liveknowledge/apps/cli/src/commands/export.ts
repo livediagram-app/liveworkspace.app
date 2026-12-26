@@ -14,8 +14,13 @@ import {
 import { ApiError } from '@liveworkspace/api-client';
 import type { DocumentResponse } from '@liveknowledge/api-schema';
 import {
+  articlesOf,
+  articleTabMarkdown,
   documentToEnvelopeText,
+  pagesOf,
+  tabPageKind,
   tabToMarkdownText,
+  withPageLinkTitles,
   type EnvelopeTab,
   type Tab,
 } from '@liveknowledge/document';
@@ -107,6 +112,21 @@ const TAB_FILES: Record<Exclude<ExportFormat, 'json'>, string> = {
   md: 'md',
 };
 
+// A page's Markdown as the editor's Export writes it (docs/specs/020-import-export/markdown-import.md "Markdown
+// export"): its writing, each page link reading its page's title now; a tab of another kind is its outline. The outline
+// of a page holds none of its words.
+function tabMarkdown(tab: Tab, titles: ReadonlyMap<string, string>): string {
+  const pages = pagesOf(tab);
+  if (pages.length === 0 || tabPageKind(pages) !== 'article') return tabToMarkdownText(tab);
+  const articles = Object.fromEntries(
+    Object.entries(articlesOf(tab)).map(([flow, article]) => [
+      flow,
+      withPageLinkTitles(article, (page) => titles.get(page)),
+    ]),
+  );
+  return articleTabMarkdown({ ...tab, articles }).markdown;
+}
+
 async function exportDocument(
   io: CliIo,
   ctx: VerbContext,
@@ -140,6 +160,7 @@ async function exportDocument(
   const tabDir = joinPath(dir, slug);
   await io.files.mkdir(tabDir);
   const tabSlugs = uniqueSlugs(tabs);
+  const titles = new Map(tabs.map((t) => [t.id, t.name]));
   for (const tab of tabs) {
     const base = joinPath(tabDir, tabSlugs.get(tab.id)!);
     // One render a tab, however many formats are drawn from it: svg,png read it once, not once a format.
@@ -156,7 +177,7 @@ async function exportDocument(
           const { writePicture } = await import('../render/png');
           written.push((await writePicture(io, path, body, 'png')).path);
         }
-      } else await write(path, tabToMarkdownText(tab));
+      } else await write(path, tabMarkdown(tab, titles));
     }
   }
   return written;
