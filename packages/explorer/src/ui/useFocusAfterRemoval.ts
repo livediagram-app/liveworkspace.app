@@ -12,8 +12,13 @@
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
-const ITEM_ATTRS = ['data-item-row', 'data-item-card', 'data-trash-row'] as const;
-const FOLDER_ATTRS = ['data-folder-row', 'data-folder-card'] as const;
+const ITEM_ATTRS = [
+  'data-item-row',
+  'data-item-card',
+  'data-trash-row',
+  'data-this-browser-row',
+] as const;
+const FOLDER_ATTRS = ['data-folder-row', 'data-folder-card', 'data-local-folder-card'] as const;
 const ROW = [...ITEM_ATTRS, ...FOLDER_ATTRS].map((a) => `[${a}]`).join(',');
 export const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';

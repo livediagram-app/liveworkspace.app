@@ -4,7 +4,7 @@
 // folder cards are out of the Explorer's first load. What else shows Offline's items (Home, the Trash, the panel)
 // stays in ThisBrowser.tsx.
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import {
   readThisBrowserConversion,
@@ -13,6 +13,7 @@ import {
   localPath,
 } from '../this-browser';
 import { CARD_GRID, LIST_CARD, MUTED } from '../ui/classes';
+import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
 import { EMPTY_QUIET_LINK, EmptyPane } from './EmptyPane';
 import { useExplorer } from './context';
 import { PaneHeader, type Crumb } from './PaneHeader';
@@ -69,6 +70,12 @@ export function ThisBrowserPane({
   );
   const kids = useMemo(() => localChildren(folders, here), [folders, here]);
   const shownFolders = useMemo(() => narrowLocalFolders(kids, parsed.lens), [kids, parsed]);
+  // A row moved, archived, synced or deleted hands focus to the one that took its place, as My Work's do.
+  const root = useRef<HTMLDivElement>(null);
+  useFocusAfterRemoval(
+    root,
+    useMemo(() => rowKeys(shownFolders, items), [shownFolders, items]),
+  );
   // Each folder's live items (newest first), for its card: one pass over the list.
   const inside = useMemo(() => itemsByFolder(live), [live]);
   const holdsHere = atLevel.length > 0 || kids.length > 0;
@@ -94,7 +101,7 @@ export function ThisBrowserPane({
     })),
   ];
   return (
-    <div data-explorer-view="offline">
+    <div ref={root} data-explorer-view="offline">
       <PaneHeader
         // At its root the space's page names Offline over its tabs (one-explorer.md "A space's tabs").
         // A folder not there (deleted, another browser's link) shows the root under Offline's name.

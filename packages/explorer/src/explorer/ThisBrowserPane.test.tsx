@@ -1,6 +1,6 @@
 // Offline's own view (ThisBrowserPane.tsx, from its own chunk): what it draws without a host, its back bar's first
 // step, Clear Filters on a lens that leaves nothing, and an address that asks no hand-over.
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex } from '../test/fakeClient';
 import { writeThisBrowserStore, type ThisBrowserItem } from '../this-browser';
@@ -92,6 +92,18 @@ describe('Offline’s view', () => {
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, '/explorer/offline', {
       replace: true,
     });
+  });
+
+  it('keeps the keyboard in the list when a row leaves it', async () => {
+    writeThisBrowserStore(APP, { items: [local(2), local(1)], folders: [] });
+    page({ kind: 'offline' });
+    const archive = await screen.findByRole('button', { name: 'Move to Archived: Local 2' });
+    archive.focus();
+    fireEvent.click(archive);
+    await waitFor(() => expect(screen.queryByText('Local 2')).toBeNull());
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Move to Archived: Local 1' }),
+    );
   });
 
   it('hands nothing over when its address asks for nothing', async () => {
