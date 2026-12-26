@@ -109,7 +109,7 @@ describe('ExportTabDialog, article Markdown', () => {
         documentName="Q4"
         onClose={vi.fn()}
         pages={layOutPages(pagesOf(linked))}
-        documentTabs={[linked, { id: 'p2', name: 'Handbook', elements: [] } as unknown as Tab]}
+        documentTabs={[linked, { id: 'p2', name: 'Handbook', elements: [] }]}
       />,
     );
     fireEvent.click(card()!);
