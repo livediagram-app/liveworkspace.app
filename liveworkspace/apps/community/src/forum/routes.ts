@@ -207,8 +207,8 @@ async function createTopic(
     },
     now,
   );
-  console.info('[forum] posted', { kind: 'topic', state: row.state });
-  return json({ topic: forumTopic(row, account) }, { status: 201 });
+  console.info('[forum] posted', { kind: 'topic', state: row!.state });
+  return json({ topic: forumTopic(row!, account) }, { status: 201 });
 }
 
 async function createReply(
@@ -249,6 +249,8 @@ async function createReply(
     },
     now,
   );
+  // The topic went while the reply was checked: as one that was never there.
+  if (!row) return notFound();
   console.info('[forum] posted', { kind: 'reply', state: row.state });
   return json({ reply: forumReply(row, account) }, { status: 201 });
 }
@@ -291,7 +293,9 @@ async function edit(
     now,
   );
   // Hidden after reports while the check ran: final, as if it had been hidden first.
-  if (!after) return conflict('post_hidden');
+  if (after?.state === 'hidden') return conflict('post_hidden');
+  // Deleted meanwhile, in another tab or with its topic: there is nothing left to edit.
+  if (!after) return notFound();
   console.info('[forum] edited', { state: after.state });
   const reactions = (await reactionsFor(env, [after.id], account)).get(after.id);
   return json({
