@@ -37,12 +37,13 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
+import { archivedRefusal, isArchived } from './archive';
 import type { Caller } from './auth';
 import { isId } from './codec';
 import { APP_CALL_TIMEOUT_MS } from './config';
 import type { Env } from './env';
 import { mintGrant } from './grants';
-import { badRequest, json, readObject } from './http';
+import { badRequest, json, notFound, readObject } from './http';
 import { pushAutomationNotices } from './automation-step-notices';
 
 const DAY_MS = 86_400_000;
@@ -287,6 +288,9 @@ export async function readAutomationTarget(
   const person = caller.person;
   if (!person || person.kind !== 'account' || access.tabId !== null)
     return json({ error: 'forbidden' }, { status: 403 });
+  // Neither takes a step (`takeTargetedStep`), so neither is offered to one, and no grant is signed.
+  if (row.trashed_at !== null) return notFound();
+  if (isArchived(row)) return archivedRefusal();
   const grant = await mintGrant(env, {
     app: row.app,
     sub: person.id,
