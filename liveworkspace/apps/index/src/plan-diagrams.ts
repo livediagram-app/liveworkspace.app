@@ -133,7 +133,7 @@ function refused(res: { ok: false; error: string }): Response {
   return fail(503, 'plan_unavailable');
 }
 
-type LiveSend = { ref: string; card_id: string };
+type LiveSend = { ref: string; card_id: string; kind: string };
 
 /** POST /items/:id/plan-makes: Make Plan Cards into the plan `planId`. */
 async function makePlanCards(ctx: RouteContext, planId: string): Promise<Response> {
@@ -164,15 +164,16 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
     text: '',
   });
   // The diagram's live cards in this plan, by the shape's ref: a shape with one updates it.
-  const live =
+  const sent =
     (
       await env.INDEX_DB.prepare(
-        `SELECT ref, card_id FROM plan_sends
-         WHERE plan_id = ? AND source_id = ? AND gone = 0 AND kind = 'element' ORDER BY at DESC`,
+        `SELECT ref, card_id, kind FROM plan_sends
+         WHERE plan_id = ? AND source_id = ? AND gone = 0 ORDER BY at DESC`,
       )
         .bind(planId, source.row.id)
         .all<LiveSend>()
     ).results ?? [];
+  const live = sent.filter((r) => r.kind === 'element');
   const cardOfRef = new Map<string, string>();
   for (const r of live) if (!cardOfRef.has(r.ref)) cardOfRef.set(r.ref, r.card_id);
   // A card several shapes share (One Card with a Checklist) is no one shape's to overwrite: those make cards of their
@@ -205,6 +206,7 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
     board: ask.board,
     column: ask.column,
     trash: ask.trash ?? [],
+    known: [...new Set(sent.map((r) => r.card_id))],
     cards: ask.cards.map((card) => {
       const place = { ...placeOf(card.element), text: card.text };
       const link = placeLink(env, place);

@@ -32,7 +32,8 @@ chip, every Sent From row, the Trash rules and the purges hold as they do for a 
 - **Both ways**: the card's Sent From opens the diagram at the shape (`#t=<tab>&el=<element>`); the shape's chip
   opens the card.
 - **Making again** matches by the shape's ref: a shape that already has a live card (not in the Trash) in the chosen
-  plan updates that card, never makes a second.
+  plan updates that card, never makes a second. So does one whose card was made but whose answer never reached the
+  index ([Sending again](send-to-plan.md#sending-again)).
 - A diagram drawn by View As Diagram links the other way: each box is the card's own address
   (`<liveplanner>/project/<plan>#item=<card>`), so pressing a box's link opens the card.
 

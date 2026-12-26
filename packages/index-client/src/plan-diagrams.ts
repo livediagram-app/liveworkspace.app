@@ -3,7 +3,7 @@
 // changes a drawn diagram offers back, and the doors each app opens to the index for them. Shapes and their readers
 // only, every reader a capped walk; the routes are the index's, the doors liveplanner's and livediagram's.
 
-import { isPlanDay, type PlanSend, type SentFrom } from './plan-sends';
+import { isPlanDay, PLAN_SENDS_PER_SOURCE_MAX, type PlanSend, type SentFrom } from './plan-sends';
 
 // The spec's Limits.
 export const PLAN_MAKE_CARDS_MAX = 500;
@@ -118,6 +118,8 @@ export type PlanDiagramDoorCall =
         sentFrom: SentFrom;
       })[];
       trash: string[];
+      // This diagram's cards in the plan the index has on record (plan-sends.ts `known`).
+      known?: string[];
     }
   | { op: 'graph'; person: string; board: string; filtered: boolean }
   | {
@@ -422,5 +424,14 @@ export function readPlanDiagramDoorCall(
       sentFrom,
     });
   }
-  return { op: 'make', person, board: raw.board, column: raw.column, cards, trash: raw.trash };
+  if (raw.known !== undefined && !idList(raw.known, PLAN_SENDS_PER_SOURCE_MAX)) return null;
+  return {
+    op: 'make',
+    person,
+    board: raw.board,
+    column: raw.column,
+    cards,
+    trash: raw.trash,
+    ...(raw.known ? { known: raw.known } : {}),
+  };
 }

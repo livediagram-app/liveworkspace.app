@@ -98,6 +98,29 @@ describe('Send to Plan at the plan', () => {
     expect(second.key).not.toBe(card.key);
   });
 
+  it('gives back the cards of a send whose answer was lost, and makes others only when they are new or asked for', async () => {
+    const first = await room().planSend('A', call({ known: [] }));
+    const ids = first.ok ? first.cards.map((c) => c.id) : [];
+    await w.send('POST', `/api/projects/A/items/${ids[0]}/move`, { status: 'done' });
+    // The index never heard: it names none of them, and the same words come again.
+    const retried = await room().planSend('A', call({ known: [] }));
+    expect(retried.ok && retried.cards.map((c) => [c.id, c.column, c.done])).toEqual([
+      [ids[0], 'Done', true],
+      [ids[1], 'In Progress', false],
+    ]);
+    expect(await w.items('A')).toHaveLength(2);
+    // A card it does name is not a lost one; nor is one in the Trash; nor any when a second card is asked for.
+    const binned = await w.send('POST', `/api/projects/A/items/${ids[1]}`, {
+      set: { status: 'trash', trashedFrom: 'doing' },
+    });
+    expect(binned.status).toBe(200);
+    const named = await room().planSend('A', call({ known: [ids[0]!] }));
+    expect(named.ok && named.cards.some((c) => ids.includes(c.id))).toBe(false);
+    const again = await room().planSend('A', call());
+    expect(again.ok && again.cards.some((c) => ids.includes(c.id))).toBe(false);
+    expect(await w.items('A')).toHaveLength(6);
+  });
+
   it('refuses an Archive or All Cards board, where the card would land on no board', async () => {
     // The built-in types, so the board's card type is not what turns it away.
     await w.send('PUT', '/api/projects/A/item-types', { itemTypes: defaultCatalogue() });

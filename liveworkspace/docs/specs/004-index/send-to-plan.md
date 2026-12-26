@@ -107,6 +107,11 @@ A place already sent to a card that is not in the Trash offers the card instead:
 <plan>" with **Open Card** first and **Send Again** beside it (a second card, a second send). The index refuses a second
 send of the same place to the same plan unless it asks again (`again: true`), so two clicks never make two cards.
 
+A send that failed for the person though its card was written (the plan answered too late, or the connection went) is
+sent again as the same send: the index names the source's cards it has on record (`known`), and liveplanner's door gives
+back a live card with the same title from the same place that is not among them, rather than making a second. Make Plan
+Cards does the same for a shape's card.
+
 ## The chip
 
 Beside each sent place, in every app that shows it, a small chip: the plan's logo, the card's column and the plan's
