@@ -9772,10 +9772,6 @@ importers:
         version: 5.1.2(patch_hash=qv7l5sjtokgnzo5gyvjojbq52q)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/icons:
-    dependencies:
-      svg-path-bbox:
-        specifier: 2.1.0
-        version: 2.1.0
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -9798,6 +9794,9 @@ importers:
       simple-icons:
         specifier: 16.41.0
         version: 16.41.0
+      svg-path-bbox:
+        specifier: 2.1.0
+        version: 2.1.0
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

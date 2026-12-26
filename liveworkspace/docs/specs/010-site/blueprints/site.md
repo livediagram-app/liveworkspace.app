@@ -333,6 +333,16 @@ wide, so it arriving a moment after the page moves nothing. Send Feedback's wind
 Imported eagerly the smiley put the front door at 217.3 KiB; with the rail lazy it is 214,969 bytes (209.9 KiB, 13
 scripts), 7.1 KiB under, and `/explorer` 377.9 KiB.
 
+**The glyph maths and the settings store leave `/` (2026-12-26).** `/` had grown back to 221,670 bytes (216.5 KiB,
+14 scripts), 0.5 KiB under its budget. Two things in it were not needed for it. Every glyph's ink margin was measured
+through `svg-path-bbox` and the general path library under it (`svgpath`), about 13 KB raw on any page that draws one
+glyph in the browser; `packages/icons/src/path-bounds.ts` now reads a path's box itself, held to the library's answer
+over every vendored glyph and brand mark (`path-bounds.test.ts`, the library's one remaining use): 216.5 to 212.8 KiB,
+and `/explorer` 383.9 to 380.6 KiB. And the cookie choice (`components/SiteConsentNotice.tsx`) imported the settings
+store statically, with the account API and every error's words, for a read only someone signed in makes: it is fetched
+when that read is made. `/` is now 209.9 KiB in 13 scripts, 7.1 KiB under, and `/explorer` 380.9 KiB.
+`app/first-load-lazy.test.ts` keeps both out. The budgets stay at 217 and 390 KiB.
+
 **The Explorer's header menus raise `/explorer` to 390 KiB (2026-12-08, Work Tracker 1631).** In no app the
 Explorer's header carries the site header's Product and Support menus (`components/HeaderMenus.tsx`, the same
 component). Imported statically, the two buttons took `/explorer` from 396,914 bytes (387.6 KiB, 23 scripts) on main
