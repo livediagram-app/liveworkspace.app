@@ -189,6 +189,7 @@ theme's text colour where it doesn't (a pale yellow stroke on a cream card).
   lit card at the top: a pulsing "Now discussing" rail, the note large, the
   author, the vote count. The facilitator gets **Done** and **Done, next** on
   it, which closes this note and spotlights the current top note in one press.
+  Picking a note somebody just removed changes nothing: the lit one stays.
 - **The live list.** Each row is a vote pill and the note. The pill is the
   control: press to upvote, press again to withdraw. Your own votes are filled
   in the theme's accent; others' are outlined. A thin heat bar under each note
@@ -206,7 +207,8 @@ theme's text colour where it doesn't (a pale yellow stroke on a cream card).
   the toast says **The Q&A board filled up before your note landed.**, and the
   draft goes back in the field (unless something new was typed meanwhile),
   where the full board now holds it with the field off. A post that fails (no
-  connection) puts its draft back the same way. The toggle is a switch named
+  connection) puts its draft back the same way. A note posted on a board just added shows at once and is sent as soon
+  as the board itself has been saved, rather than being refused. The toggle is a switch named
   "Anonymous" in both states, its state in `aria-checked`; the visible text
   still says "As Sam" while off.
 - **Done notes** collapse into a folded "Discussed · N" drawer below the live

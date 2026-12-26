@@ -38,6 +38,16 @@ type Pending = { seq: number; action: QaAction; actor: QaActor };
 export const QA_BOARD_FULL_MESSAGE = 'The Q&A board filled up before your note landed.';
 type Base = { notes: QaNote[]; rev: number };
 
+// A board just added is on this screen before the autosave has stored it (docs/specs/012-collaboration/qa-board.md
+// "The face", Adding), so an action waits for the save's baseline to hold the board: this often, at most this long.
+const STORED_POLL_MS = 100;
+const STORED_WAIT_MS = 5000;
+// Somebody else's new board is in our baseline before their save lands: a 404 is asked again this many times.
+const MISSING_RETRIES = 2;
+const MISSING_RETRY_MS = 800;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const isMissing = (err: unknown) => (err as { status?: unknown } | null)?.status === 404;
+
 const keyOf = (tabId: string, elementId: string) => `${tabId}\u0000${elementId}`;
 
 export function useQaBoard({
@@ -129,6 +139,16 @@ export function useQaBoard({
     [rebuild],
   );
 
+  // Resolves once the autosave has stored the board, or after STORED_WAIT_MS (the request then says what is wrong).
+  const boardStored = async (tabId: string, elementId: string): Promise<void> => {
+    const stored = () =>
+      lastSavedTabsRef.current.some(
+        (tab) => tab.id === tabId && tab.elements.some((el) => el.id === elementId),
+      );
+    for (let waited = 0; !stored() && waited < STORED_WAIT_MS; waited += STORED_POLL_MS)
+      await wait(STORED_POLL_MS);
+  };
+
   // Resolves false when a note this browser just added did not land (docs/specs/012-collaboration/qa-board.md "The
   // face", Adding): the server's answer leaves it out (the board filled up between this viewer's last look and the
   // post), or the request failed.
@@ -170,22 +190,29 @@ export function useQaBoard({
       applyLocally();
       return true;
     }
+    const send = () =>
+      apiQaAction(self.id, documentId, tabId, element.id, action, sessionShareCode);
     try {
-      const state = await apiQaAction(
-        self.id,
-        documentId,
-        tabId,
-        element.id,
-        action,
-        sessionShareCode,
-      );
+      await boardStored(tabId, element.id);
+      let state: Awaited<ReturnType<typeof send>>;
+      for (let tries = 0; ; tries++) {
+        try {
+          state = await send();
+          break;
+        } catch (err) {
+          if (!isMissing(err) || tries >= MISSING_RETRIES) throw err;
+          await wait(MISSING_RETRY_MS);
+        }
+      }
       if (!state) {
         applyLocally();
         return true;
       }
       settle();
       const base = baseRef.current.get(key);
-      if (!base || state.rev > base.rev) baseRef.current.set(key, state);
+      // At the same rev too: a new board's first save can carry the note already, and the server then answers at the
+      // rev it had.
+      if (!base || state.rev >= base.rev) baseRef.current.set(key, state);
       rebuild(tabId, element.id);
       // The server answers a refused add with the board as it stands, its note missing. Only a full board
       // refuses a well-formed add, so that is what the person is told; the composer puts the draft back.
