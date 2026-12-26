@@ -1,4 +1,7 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { connect } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { backgroundArgs, nodeIo, openerFor } from './node-io';
 
@@ -86,6 +89,20 @@ describe('runTool and a git hook environment', () => {
       expect(run?.stdout.trim()).not.toBe('/hook/repo/.git');
     } finally {
       delete process.env.GIT_DIR;
+    }
+  });
+});
+
+describe('reading a file', () => {
+  it('leaves out the byte order mark a Windows editor put first', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'node-io-'));
+    try {
+      const path = join(dir, 'graph.json');
+      await writeFile(path, '\uFEFF{"nodes":[]}');
+      expect(await nodeIo().files.read(path)).toBe('{"nodes":[]}');
+      expect(await nodeIo().files.read(join(dir, 'none'))).toBeNull();
+    } finally {
+      await rm(dir, { recursive: true });
     }
   });
 });
