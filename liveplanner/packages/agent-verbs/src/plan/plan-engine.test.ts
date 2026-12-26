@@ -1122,6 +1122,16 @@ describe('change lines', () => {
 });
 
 describe('changeBoard', () => {
+  it('says the board changed when its card types could not take its columns', async () => {
+    const { api: a, seen } = api({
+      [`/projects/${D}/item-types`]: () => new Response('', { status: 502 }),
+    });
+    const r = await changeBoard(a, D, { board: 'Sprint', columns: ['To Do', 'Review'] }, 'mcp');
+    expect(seen.filter((s) => s.path.endsWith('/changesets'))).toHaveLength(1);
+    expect(r).toMatchObject({ ok: false, code: 'board_types_failed' });
+    expect(!r.ok && r.message).toMatch(/^The board changed, but/);
+  });
+
   it('reshapes the board as one changeset, by title', async () => {
     const { api: a, seen } = api();
     const r = await changeBoard(

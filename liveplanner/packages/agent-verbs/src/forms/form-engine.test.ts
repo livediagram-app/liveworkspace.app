@@ -123,7 +123,10 @@ describe('addForm', () => {
     });
   });
 
-  it('answers the form it made when its responses tab could not be', async () => {
+  it.each([
+    ['Board', {}],
+    ['Sheet', { respondsTo: { to: 'sheet' as const } }],
+  ])('answers the form it made when its responses %s could not be', async (kind, to) => {
     const { client, writes } = api();
     const real = client.json.bind(client);
     let changesets = 0;
@@ -133,13 +136,18 @@ describe('addForm', () => {
     };
     const r = await addForm(
       client,
-      { projectId: 'doc', name: 'Lunch Order', questions: [{ type: 'short', prompt: 'Main' }] },
+      {
+        projectId: 'doc',
+        name: 'Lunch Order',
+        questions: [{ type: 'short', prompt: 'Main' }],
+        ...to,
+      },
       'mcp',
     );
     if (!r.ok) throw new Error(r.message);
     expect(writes.filter((w) => w.path.endsWith('/changesets'))).toHaveLength(1);
     expect(r.made[0]).toMatch(/^Form tab "Lunch Order"/);
-    expect(r.made[1]).toMatch(/could not be made: the api failed\./);
+    expect(r.made[1]).toMatch(new RegExp(`^${kind} tab .* could not be made: the api failed\\.`));
   });
 
   it('makes a project of its own in one request when none is named', async () => {
@@ -617,6 +625,22 @@ describe('the calls’ every path', () => {
       'mcp',
     );
     expect(f.ok && f.made.at(-1)).toMatch(/could not take the form's card type/);
+    // The api failing there says so too: the form is made, and is never sent again.
+    const down = api(null, {
+      ...boardRoutes,
+      '/projects/doc/tabs/bugs/changesets': () => new Response('', { status: 502 }),
+    });
+    const d = await addForm(
+      down.client,
+      {
+        projectId: 'doc',
+        name: 'RSVP',
+        questions: [{ type: 'short', prompt: 'Name' }],
+        respondsTo: { to: 'board', board: 'Bugs', cardType: 'Task' },
+      },
+      'mcp',
+    );
+    expect(d.ok && d.made.at(-1)).toMatch(/could not take the form's card type: the api failed\./);
   });
 
   it('builds from sections: the first one’s words, later ones with rules, and settings', async () => {

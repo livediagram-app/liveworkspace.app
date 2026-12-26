@@ -215,7 +215,7 @@ export function createWrite<Tab>({
       try {
         await recordCopy(ctx, target.fileId, target.tabId);
       } catch (err) {
-        ctx.log(`copy not recorded ${err instanceof Error ? err.message : String(err)}`);
+        ctx.log(`copy not recorded ${String(err)}`);
         ctx.notice(
           `warning: the change was made, but the tab could not be read again after it; read it (${cli} tab view) before the next write`,
         );
