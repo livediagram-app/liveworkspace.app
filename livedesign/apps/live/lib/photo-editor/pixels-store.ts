@@ -36,9 +36,16 @@ export class PixelsStore {
   private readonly own = new Map<string, Blob>();
   // The tabs already told a file of theirs is missing.
   private readonly toldMissing = new Set<string>();
+  private missing: ((tabId: string) => void) | null = null;
   /** The store answered that it holds no such file for the tab, after every retry (photo-store.md "Missing files"):
-   *  called once a tab. A fetch that failed says nothing. */
-  onMissing: ((tabId: string) => void) | null = null;
+   *  `told` is called once a tab, until the function answered is
+   *  called. A fetch that failed says nothing. */
+  onMissing(told: (tabId: string) => void): () => void {
+    this.missing = told;
+    return () => {
+      if (this.missing === told) this.missing = null;
+    };
+  }
 
   constructor(
     fetcher: BlobFetcher,
@@ -105,7 +112,7 @@ export class PixelsStore {
         console.warn('[photo] tile-missing', { tabId, id });
         if (blob === null && !this.toldMissing.has(tabId)) {
           this.toldMissing.add(tabId);
-          this.onMissing?.(tabId);
+          this.missing?.(tabId);
         }
         return null;
       }

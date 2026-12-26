@@ -272,7 +272,7 @@ describe('placing an instance', () => {
 // docs/specs/009-elements/components.md "Editing the main": the instance is locked while a person edits its main.
 describe('an instance whose component is being edited', () => {
   const editing = () =>
-    tabOf([...startComponentEdit([instance(), box('keep', 900)], 'top', nav, 'someone')]);
+    tabOf(startComponentEdit([instance(), box('keep', 900)], 'top', nav, 'someone'));
 
   it.each(['rm top', 'detach top', 'move top by=30,0', 'set top x=300'])('refuses %s', (text) => {
     const out = refused(run(text, editing(), { components }));
@@ -280,7 +280,7 @@ describe('an instance whose component is being edited', () => {
       code: 'element_locked',
       hint: 'press Done on the component in the editor, or leave its instance out of the changeset',
     });
-    expect(out.details!.at(-1)).toContain('(its component is being edited)');
+    expect(out.details?.at(-1)).toContain('(its component is being edited)');
   });
 
   it('takes a change to a member, and ends with the last one removed', () => {

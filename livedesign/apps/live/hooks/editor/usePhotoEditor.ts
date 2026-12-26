@@ -152,10 +152,7 @@ export function usePhotoEditor<V extends PagesModeView>({
   // A file the store does not hold (an import whose source is gone) is said, not only drawn blank.
   useEffect(() => {
     if (!store) return;
-    store.onMissing = () => toastRef.current.error(FILES_MISSING);
-    return () => {
-      store.onMissing = null;
-    };
+    return store.onMissing(() => toastRef.current.error(FILES_MISSING));
   }, [store, toastRef]);
 
   const writeTab = useCallback(
