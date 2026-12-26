@@ -74,4 +74,20 @@ describe('image exports carry the tab look the canvas draws', () => {
     expect(drawn).toHaveLength(2);
     for (const svg of drawn) expect(svg).toContain('#12ab34');
   });
+
+  it("draws a pointer note's tip past its box, not cut off at it", async () => {
+    const note = { type: 'shape', shape: 'pointer-note', pointerTip: { x: -90, y: 300 } };
+    const [, png] = await pictures(tabOf(note, {}));
+    const [x, y, , h] = /viewBox="([^"]+)"/.exec(png!)![1]!.split(' ').map(Number);
+    expect(x).toBeLessThanOrEqual(-90);
+    expect(y! + h!).toBeGreaterThanOrEqual(300);
+  });
+
+  it("draws a live embed's snapshot, not an empty picture", async () => {
+    const poster = 'data:image/png;base64,iVBORw0KGgo=';
+    const embed = { type: 'video', embedProvider: 'live', livePoster: poster };
+    const drawn = await pictures(tabOf(embed, {}));
+    expect(drawn).toHaveLength(2);
+    for (const svg of drawn) expect(svg).toContain(poster);
+  });
 });

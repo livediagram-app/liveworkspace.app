@@ -220,6 +220,8 @@ export function boxedNeedsSvgRaster(
   // An accent edge (docs/specs/008-canvas/accent-edge.md) is a clipped bar only the SVG draws.
   if (resolvedAccentEdge(el)) return true;
   if (el.type === 'table' || el.type === 'freehand' || el.type === 'path') return true;
+  // A live embed's snapshot is a data URL of its own, never one of the tab's pictures the drawers are handed.
+  if (el.type === 'video' && el.livePoster) return true;
   // A picture's hero caption card (svgHeroCaption) is drawn by the SVG alone.
   if (el.type === 'image' && el.heroCaption) return true;
   // Wordmark type (tracking, weight, case, an arc) is drawn by the SVG alone.
