@@ -9,6 +9,7 @@ import {
   hexToBytes,
   histogramOf,
   maskBounds,
+  unionRects,
   type Mask8,
   type PhotoAdjustment,
   type PhotoLayer,
@@ -26,6 +27,8 @@ export type Applying = {
   target: 'layer' | 'mask';
   // Photo px of the area the change may reach, and where the target's px sit in the photo.
   area: Rect;
+  // Photo px a filter may read past the area: the photo and the layer, past which there is nothing but transparency.
+  whole: Rect;
   at: { x: number; y: number };
   selection: Mask8 | null;
   // The target's pixels before, for Cancel and for each preview to start from.
@@ -68,7 +71,7 @@ export function startApplying(s: PhotoSession): Applying | string {
   const photo = { x: 0, y: 0, width: s.photo.width, height: s.photo.height };
   const extent = target === 'layer' ? extentOf(s, layer) : null;
   // The photo, and whatever of the layer lies past its edges.
-  let area = extent
+  const whole = extent
     ? (() => {
         const x = Math.min(0, extent.x);
         const y = Math.min(0, extent.y);
@@ -80,6 +83,7 @@ export function startApplying(s: PhotoSession): Applying | string {
         };
       })()
     : photo;
+  let area = whole;
   const sel = s.selection;
   const sb = sel ? maskBounds(sel) : null;
   if (sel && !sb) return 'The selection is empty.';
@@ -88,6 +92,7 @@ export function startApplying(s: PhotoSession): Applying | string {
     layerId: layer.id,
     target,
     area,
+    whole: unionRects(whole, area)!,
     at: offsetOf(layer, target),
     selection: sel,
     before: s.raster(layer.id, target).clone(),
@@ -115,8 +120,14 @@ function writeBack(s: PhotoSession, a: Applying, rect: Rect, changed: Raster): v
       if (!m) continue;
       const i = (y * rect.width + x) * 4;
       const k = m / 255;
-      for (let c = 0; c < 4; c++)
-        out.data[i + c] = was.data[i + c]! + (changed.data[i + c]! - was.data[i + c]!) * k;
+      // Mixed by alpha, so a see-through pixel brings no colour into a soft selection's edge.
+      const aWas = was.data[i + 3]! * (1 - k);
+      const aNew = changed.data[i + 3]! * k;
+      const alpha = aWas + aNew;
+      if (alpha > 0)
+        for (let c = 0; c < 3; c++)
+          out.data[i + c] = (was.data[i + c]! * aWas + changed.data[i + c]! * aNew) / alpha;
+      out.data[i + 3] = alpha;
     }
   s.raster(a.layerId, a.target).write(out, local.x, local.y);
 }
@@ -130,6 +141,11 @@ function source(a: Applying, rect: Rect): Raster {
     height: rect.height,
   });
 }
+
+/** What a filter with this margin reads to work `rect`: never past the photo and the layer, where the filter
+ *  repeats the edge itself (transparency read there would fade a blur and edge a sharpen). */
+const readRect = (a: Applying, rect: Rect, margin: number): Rect =>
+  intersect(grow(rect, Math.ceil(margin)), unionRects(a.whole, rect)!)!;
 
 /** Cut a change worked over `read` back to `rect`. */
 function crop(r: Raster, read: Rect, rect: Rect): Raster {
@@ -169,7 +185,6 @@ export function adjustArea(
   s.changed();
 }
 
-/** A filter worked in the worker on the area (or its visible part, with the margin it reads). */
 /** The filter worked on `rect` alone (photo px) from the pixels before, for the dialog's square at 100%:
  *  its margin read around it, cut back to it. A filter that reads the whole layer is shown on the square's
  *  own pixels. */
@@ -183,7 +198,7 @@ export function filterSquare(
 ): PhotoTaskHandle & { done: Promise<Raster | null> } {
   const def = FILTERS[id]!;
   const margin = def.margin(params);
-  const read = Number.isFinite(margin) ? grow(rect, Math.ceil(margin)) : rect;
+  const read = Number.isFinite(margin) ? readRect(a, rect, margin) : rect;
   const handle = photoWorkers().run({
     kind: 'filter',
     id,
@@ -202,6 +217,7 @@ export function filterSquare(
   return { ...handle, done };
 }
 
+/** A filter worked in the worker on the area (or its visible part, with the margin it reads). */
 export function filterArea(
   s: PhotoSession,
   a: Applying,
@@ -214,7 +230,7 @@ export function filterArea(
   const def = FILTERS[id]!;
   const margin = def.margin(params);
   const rect = Number.isFinite(margin) && visible ? (intersect(a.area, visible) ?? a.area) : a.area;
-  const read = Number.isFinite(margin) ? grow(rect, Math.ceil(margin)) : a.area;
+  const read = Number.isFinite(margin) ? readRect(a, rect, margin) : a.area;
   const handle = photoWorkers().run(
     {
       kind: 'filter',

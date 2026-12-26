@@ -190,3 +190,23 @@ export function centreOf(
   if (!p) return { x: at.x * src.width, y: at.y * src.height };
   return { x: at.x * p.width - p.x, y: at.y * p.height - p.y };
 }
+
+/** Where a distortion with no centre of its own is placed, in this raster's pixels: the photo when the raster holds
+ *  all of it, else the raster itself (a selection distorts about its own middle, never a part of the photo's). */
+export function frameOf(
+  src: Raster,
+  ctx: FilterContext,
+): { x: number; y: number; width: number; height: number } {
+  const p = ctx.photo;
+  const whole =
+    p && p.x <= 0 && p.y <= 0 && p.x + src.width >= p.width && p.y + src.height >= p.height;
+  const f = whole
+    ? { left: -p.x, top: -p.y, width: p.width, height: p.height }
+    : { left: 0, top: 0, width: src.width, height: src.height };
+  return {
+    x: f.left + f.width / 2,
+    y: f.top + f.height / 2,
+    width: f.width,
+    height: f.height,
+  };
+}
