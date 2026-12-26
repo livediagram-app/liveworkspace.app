@@ -301,7 +301,15 @@ test.describe('importing draw.io files from the Explorer', () => {
     ]);
     const list = page.getByRole('group', { name: 'Files to import' });
     await expect(list).toContainText('Platform');
-    await expect(list).toContainText('Edited 12 Mar 2026 · 3 pages');
+    // Dates read in the browser's own locale.
+    const edited = await page.evaluate(() =>
+      new Intl.DateTimeFormat(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(2026, 2, 12)),
+    );
+    await expect(list).toContainText(`Edited ${edited} · 3 pages`);
     await expect(list).toContainText('Signup flow');
     await expect(list).toContainText('Shape library · 1 shape');
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
