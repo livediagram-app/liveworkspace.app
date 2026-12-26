@@ -13,7 +13,7 @@ const controller = (ranges: { r1: number; c1: number; r2: number; c2: number }[]
     selection: { ranges, active: { r: 0, c: 0 }, anchor: { r: 0, c: 0 } },
     sheet: { id: 's' },
     workbook: {
-      extent: () => ({ rows, cols: 2 }),
+      filled: () => ({ rows, cols: 2 }),
       value: (_s: string, r: number, c: number) => values[r % 4]![c]!,
     },
     geometry: { hiddenRow: (r: number) => r === 2 },
