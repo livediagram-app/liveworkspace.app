@@ -211,9 +211,10 @@ export function useComponentLibrary(opts: {
   // Anything still waiting saves when the editor goes.
   useEffect(() => {
     closed.current = false;
+    const waiting = pending.current;
     return () => {
       closed.current = true;
-      for (const [id, p] of pending.current) {
+      for (const [id, p] of waiting) {
         clearTimeout(p.timer);
         save(id);
       }
