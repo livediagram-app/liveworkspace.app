@@ -1,17 +1,12 @@
-// Arrow-key nudge for the current selection (docs/specs/008-canvas/canvas-and-palette.md Move). Lifted
-// out of editor-page.tsx so the burst-coalescing refs live next to
-// the handler that uses them (they were 300+ lines apart in the
-// page file), and so the burst timer cleans up on unmount instead
-// of leaking a setTimeout into a torn-down component.
-//
-// Behaviour-identical to the prior inline form:
+// Arrow-key nudge for the current selection (docs/specs/008-canvas/canvas-and-palette.md Move):
 //
 //   - Multi-selection wins; otherwise the single selectedId.
 //   - 1px move per call: the keyboard hook decides the magnitude
 //     (1px plain, 10px with Shift) by passing different (dx, dy).
 //   - A run of presses coalesces into one undo step: the first
 //     press takes a markCheckpoint, subsequent presses just `tick`
-//     the present, and the burst closes after 500ms idle.
+//     the present, and the burst closes after 500ms idle
+//     or an undo (useBurstCheckpoint).
 //   - Telemetry: one `Element / Changed / Nudge` per burst, never
 //     per press.
 //   - Boxed elements shift `x`/`y`; free arrow endpoints shift
@@ -23,7 +18,8 @@
 //     "is there a typing target focused" upstream.
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
-import { useEffect, useRef, type RefObject } from 'react';
+import type { RefObject } from 'react';
+import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import {
   containerContents,
   lockedLayerElementIds,
@@ -52,21 +48,7 @@ type NudgeDeps = {
 };
 
 export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => void {
-  const burstActiveRef = useRef(false);
-  const burstTimerRef = useRef<number | null>(null);
-
-  // Clear any in-flight burst timer when the host unmounts so the
-  // scheduled "close the burst" callback doesn't fire into a dead
-  // component (it would touch the refs above, harmless on its own,
-  // but a clean teardown is the contract).
-  useEffect(() => {
-    return () => {
-      if (burstTimerRef.current !== null) {
-        window.clearTimeout(burstTimerRef.current);
-        burstTimerRef.current = null;
-      }
-    };
-  }, []);
+  const openBurst = useBurstCheckpoint(deps.markCheckpoint);
 
   return (dx, dy) => {
     if (deps.isReadOnly) return;
@@ -91,20 +73,10 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
     const els = deps.activeTab.elements;
     const ids = unlocked(withAttached(els, containerContents(els, unlocked(picked))));
     if (ids.size === 0) return;
-    // Open a coalescing burst on the first press: checkpoint so undo
-    // returns to the pre-nudge state, then only tick until idle.
-    if (!burstActiveRef.current) {
-      burstActiveRef.current = true;
-      deps.markCheckpoint();
-      // Telemetry (docs/specs/017-telemetry/telemetry.md): one event per burst, not per press.
-      // `type` is a preset, never user content.
-      track('Element', 'Changed', 'Nudge');
-    }
-    if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
-    burstTimerRef.current = window.setTimeout(() => {
-      burstActiveRef.current = false;
-      burstTimerRef.current = null;
-    }, 500);
+    // The first press of a burst checkpoints, so undo returns to the pre-nudge state; the rest only tick.
+    // Telemetry (docs/specs/017-telemetry/telemetry.md): one event per burst, not per press.
+    // `type` is a preset, never user content.
+    if (openBurst('nudge')) track('Element', 'Changed', 'Nudge');
     const movedBoxedIds = new Set(
       deps.activeTab.elements.filter((el) => ids.has(el.id) && isBoxed(el)).map((el) => el.id),
     );

@@ -12,6 +12,7 @@ import {
   withRemoteOp,
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
+import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
 //
@@ -236,6 +237,7 @@ export function useDesignHistory(initialTabs: Tab[]): DesignHistory {
   };
 
   const undo = () => {
+    endUndoBursts();
     setHistory(historyUndo);
   };
 
@@ -245,6 +247,7 @@ export function useDesignHistory(initialTabs: Tab[]): DesignHistory {
   };
 
   const redo = () => {
+    endUndoBursts();
     setHistory(historyRedo);
   };
 
@@ -257,6 +260,7 @@ export function useDesignHistory(initialTabs: Tab[]): DesignHistory {
   // every render once made that effect refetch a failed tab on every
   // re-render (docs/specs/017-telemetry/telemetry.md).
   const reset = useCallback((tabs: Tab[] | ((prev: Tab[]) => Tab[])) => {
+    endUndoBursts();
     setHistory((h) => historyReset(h, tabs));
   }, []);
 

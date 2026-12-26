@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Element, Tab } from '@livedesign/design';
 import { useNudgeSelection } from './useNudgeSelection';
+import { useDesignHistory } from './useDesignHistory';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -93,5 +94,41 @@ describe('nudging a frame', () => {
     h.press(10, 0);
     expect(h.at('f').x).toBe(0);
     expect(h.at('in').x).toBe(50);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Undo / Redo": an undo closes the burst.
+describe('nudging right after an undo', () => {
+  it('is a step of its own, so the next undo takes back only it', () => {
+    const box = { id: 'u', type: 'shape', shape: 'square', x: 0, y: 0, width: 10, height: 10 };
+    const start = [{ id: 't', name: 'T', elements: [box] }] as unknown as Tab[];
+    const { result } = renderHook(() => {
+      const history = useDesignHistory(start);
+      const nudge = useNudgeSelection({
+        isReadOnly: false,
+        readSelection: () => ({ selectedId: 'u', multiSelectedIds: new Set<string>() }),
+        activeTab: history.tabs[0]!,
+        autoRebindArrowsRef: { current: false },
+        markCheckpoint: history.markCheckpoint,
+        tick: (map) =>
+          history.tick((tabs) => tabs.map((t) => ({ ...t, elements: map(t.elements) }))),
+      });
+      return { history, nudge };
+    });
+    const press = () => act(() => result.current.nudge(1, 0));
+    const x = () => (result.current.history.tabs[0]!.elements[0] as unknown as { x: number }).x;
+    const rename = () =>
+      act(() => result.current.history.commit((ts) => ts.map((t) => ({ ...t, name: 'Renamed' }))));
+    rename();
+    press();
+    press();
+    expect(x()).toBe(2);
+    act(() => result.current.history.undo());
+    expect(x()).toBe(0);
+    press();
+    expect(x()).toBe(1);
+    act(() => result.current.history.undo());
+    expect(x()).toBe(0);
+    expect(result.current.history.tabs[0]!.name).toBe('Renamed');
   });
 });
