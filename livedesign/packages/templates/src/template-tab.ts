@@ -69,7 +69,8 @@ export function buildTemplateTab(
 // A template on a tab that already exists (a changeset's `replace`, docs/specs/024-agents/edit-operations.md): the
 // tab keeps its id, name, theme and every field the template leaves alone, and takes the template's elements and the
 // fields it lands with (templateChosen and its canvas overrides: its pages and look), as the editor's start lands
-// it. A template's pages take the tab's old writing with them when it brings none of its own.
+// it. A template's pages take the old pages' pictures and models with them when it brings none of its own: they are kept
+// by page id, and a template's first page is `page-1` as the tab's was, so a new Photo page opened on the old photo.
 export function templateOntoTab(tab: Tab, kind: TemplateKind, themeId?: string): Tab {
   const made = buildTemplateTab(tab.id, tab.name, kind, themeId);
   const fields: Record<string, unknown> = { templateChosen: true };
@@ -77,8 +78,10 @@ export function templateOntoTab(tab: Tab, kind: TemplateKind, themeId?: string):
     fields[key] = made[key as keyof Tab];
   }
   const next: Tab = { ...tab, ...fields, elements: made.elements };
-  if ('pages' in fields && !('articles' in fields))
-    delete (next as { articles?: unknown }).articles;
+  if ('pages' in fields) {
+    if (!('photos' in fields)) delete next.photos;
+    if (!('models' in fields)) delete next.models;
+  }
   return next;
 }
 
