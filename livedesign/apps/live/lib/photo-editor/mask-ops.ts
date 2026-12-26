@@ -8,6 +8,7 @@ import {
   setLayer,
   TiledRaster,
   type Mask8,
+  type Photo,
   type PhotoLayer,
   type Rect,
 } from '@livedesign/photo-engine';
@@ -62,13 +63,15 @@ export function addMask(s: PhotoSession, id: string, how: AddMaskHow): string | 
       grey,
     );
   }
-  s.replacePixels(id, 'mask', mask);
-  s.target = 'mask';
-  s.commitPixels('Add Mask', [{ layerId: id, target: 'mask' }], (p) =>
+  const add = (p: Photo) =>
     p.layers.find((l) => l.id === id)?.mask
       ? p
-      : setLayer(p, id, { mask: { pixels: { tiles: {} } } }),
-  );
+      : setLayer(p, id, { mask: { pixels: { tiles: {} } } });
+  // On the layer at once: a stroke before the commit is made paints the mask, not the layer under it.
+  s.preview(add(s.photo));
+  s.replacePixels(id, 'mask', mask);
+  s.target = 'mask';
+  s.commitPixels('Add Mask', [{ layerId: id, target: 'mask' }], add);
   return null;
 }
 

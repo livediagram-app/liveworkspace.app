@@ -96,6 +96,21 @@ describe('locked transparency', () => {
   });
 });
 
+describe('a mask just added', () => {
+  it('takes the next stroke, before its commit is made', async () => {
+    const h = half();
+    const was = [...h.s.raster('a').read({ x: 0, y: 0, width: 24, height: 12 }).data];
+    h.state.foreground = '#000000';
+    expect(addMask(h.s, 'a', 'reveal')).toBeNull();
+    const { t } = draw(h, 'brush', [6, 6], [8, 6]);
+    t.up!(at(8, 6));
+    await h.s.settled();
+    expect([...h.s.raster('a').read({ x: 0, y: 0, width: 24, height: 12 }).data]).toEqual(was);
+    expect(h.s.raster('a', 'mask').sample(7, 6, 0)).toBeLessThan(50);
+    expect(h.commits.map((c) => c.label)).toEqual(['Add Mask', 'Brush']);
+  });
+});
+
 describe('locked pixels', () => {
   it('are not moved out from under a selection, by a drag or an arrow', () => {
     const h = half({ pixels: true });
