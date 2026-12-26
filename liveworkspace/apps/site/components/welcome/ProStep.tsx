@@ -14,7 +14,7 @@ import {
   usePrices,
   useSubscription,
 } from '@liveworkspace/subscription-ui';
-import { Spinner } from '@liveworkspace/ui';
+import { Spinner, usePageRestore } from '@liveworkspace/ui';
 import { TermsConsent } from '@liveworkspace/subscription-ui/terms-consent';
 import { SiteSubscription } from '@/components/subscription/SiteSubscription';
 import { ProIcon } from './art/pro';
@@ -50,6 +50,8 @@ function ProBody({ onOffered, beforeCheckout }: ProStepProps) {
   const billing = useBilling();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Back from the checkout brings the page as it was left: the button is let go (busy-buttons.md).
+  usePageRestore(() => setBusy(false));
   const me = load.status === 'ready' ? load.me : null;
   const onPro = me ? me.personal.tier !== 'free' : false;
   const owner: OwnerScope | null = me && !onPro ? me.personal.owner : null;

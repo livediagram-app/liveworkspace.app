@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // liveworkspace/docs/specs/019-subscription/subscription.md "A team's page in the Explorer": the team's plan on its
 // card, and the one action whoever is looking may take.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   GARDEN,
@@ -53,6 +53,13 @@ describe('TeamPlan', () => {
     expect(screen.queryByText('Pro for Teams raises the team’s limits.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/portal')).toBe(true));
+    const button = screen.getByRole('button', { name: /Manage Billing/ });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    // Back from the portal, out of the browser's cache: the button is let go.
+    const back = new Event('pageshow');
+    Object.defineProperty(back, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(back));
+    expect(button.getAttribute('aria-busy')).not.toBe('true');
   });
 
   it('says what the service refused when the portal will not open', async () => {

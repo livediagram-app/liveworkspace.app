@@ -1,6 +1,6 @@
 // An organisation's Billing tab says what Subscribe agrees to before the checkout, and nothing of it once subscribed
 // (subscription.md "The terms before payment", Work Tracker 1953).
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrganisationBilling } from '@liveworkspace/subscription';
 import { BillingTab } from './BillingTab';
@@ -54,6 +54,18 @@ describe('the Billing tab’s terms line', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
     expect(billing.checkout).toHaveBeenCalledWith('o:org_north');
+  });
+
+  it('lets the button go when Back brings the page out of the browser’s cache', async () => {
+    renderTab('team');
+    fireEvent.click(screen.getByRole('button', { name: 'Manage Billing' }));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Opening…' }).disabled).toBe(true);
+    const back = new Event('pageshow');
+    Object.defineProperty(back, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(back));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Manage Billing' }).disabled).toBe(
+      false,
+    );
   });
 
   it('is gone once subscribed: Manage Billing is no payment', () => {
