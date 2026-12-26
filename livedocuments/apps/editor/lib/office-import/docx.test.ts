@@ -265,6 +265,20 @@ describe('readDocx, the edges', () => {
     expect(blocks.map(kindOf)).toEqual(['body', 'pageBreak', 'body']);
   });
 
+  it('reads page break before and a repeated header row that are switched off as Google Docs writes them', async () => {
+    const off = '<w:pageBreakBefore w:val="0"/>';
+    const { blocks } = await read({
+      body: [
+        p(r('One'), off),
+        p(r('Two'), '<w:pageBreakBefore w:val="false"/>'),
+        `<w:tbl><w:tr><w:trPr><w:tblHeader w:val="off"/></w:trPr><w:tc>${p(r('A'), off)}</w:tc></w:tr></w:tbl>`,
+        p(r('Three'), '<w:pageBreakBefore w:val="1"/>'),
+      ].join(''),
+    });
+    expect(blocks.map(kindOf)).toEqual(['body', 'body', 'table', 'pageBreak', 'body']);
+    expect((blocks[2] as Extract<ArticleBlock, { type: 'table' }>).header).toBeUndefined();
+  });
+
   it('writes nested tables into their cell and drops pictures and breaks in tables', async () => {
     const cell = (inner: string) => `<w:tc>${inner}</w:tc>`;
     const { blocks } = await read({
