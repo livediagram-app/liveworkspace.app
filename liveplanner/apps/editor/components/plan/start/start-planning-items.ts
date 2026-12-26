@@ -107,7 +107,7 @@ export const START_CATEGORIES: readonly {
     name: 'Recommended',
     line: 'The quickest ways to start, picked for most teams.',
   },
-  { id: 'boards', name: 'Boards', line: 'Columns of cards for the work to move through.' },
+  { id: 'boards', name: 'Boards', line: 'Cards in columns or rows, to move along or tick off.' },
   { id: 'sheets', name: 'Spreadsheets', line: 'Cells, formulas and charts, beside your boards.' },
   {
     id: 'forms',
