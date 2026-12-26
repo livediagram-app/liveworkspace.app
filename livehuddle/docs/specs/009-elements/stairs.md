@@ -72,7 +72,8 @@ Choosing Up or Down travels like an Elevator ride ([Elevator](elevator.md) "Ridi
 1. **The walk up.** Walking, with your character on the Stairs or near their foot (within 160px of it), it climbs
    the flight first: it walks to the top step (about half a second at walking pace), and the floor changes when it
    gets there, or after 1.5 seconds whatever happens (a wall in the way, a key pressed). Farther away it does not
-   walk across the room first: the floor changes at once.
+   walk across the room first: the floor changes at once. Travelling another way during the walk up (another flight, a
+   ride, a tab picked) gives the climb up.
 2. **Switches tab as travel**: Avatar mode stays on ([Avatar mode](../008-canvas/avatar-mode.md) "Changing tab").
 3. **The walk off.** On the new floor your character stands on the top step of the Stairs it landed on, and walks
    down off them to just in front of their foot: below them facing down, above them facing up, beside them on the
