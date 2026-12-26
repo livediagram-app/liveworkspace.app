@@ -843,7 +843,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     - The plan holding the linking card tells the linked card's plan which of its cards link where, a moment after
       each write (the plan's room, not the browser), so a back-link appears for every way a link is set: the card
       panel, an agent, an import or a rule. A linking card deleted for good takes its back-links with it; a linked
-      card deleted for good keeps them, so undoing the delete brings them back.
+      card deleted for good keeps them, so undoing the delete brings them back; until then, as for any id that is no
+      card of the plan, asking for its back-links answers not found.
   - **Blocked By across plans**: a Blocked By field may link to another plan's cards. Such a blocker is **open**
     while its brief says its column is not done, and blocks the card as a same-plan one does: the blocked badge,
     its count and the agents' `blocked` count include it, and the field's own control shows each blocker's column
