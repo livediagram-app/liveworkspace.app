@@ -395,6 +395,8 @@ export function usePhotoEditor<V extends PagesModeView>({
       const page = on ? pages?.find((p) => p.id === on.pageId) : undefined;
       if (!on || !runtime || !el || !page) return;
       void (async () => {
+        const full = runtime.layersFull(on.photo);
+        if (full) return toast.warning(full);
         const px = await runtime.elementPixels(tab, el, page, on.photo).catch(() => null);
         if (!px) return toast.warning('That element lies off the photo.');
         // The new layer and the element gone: one step.

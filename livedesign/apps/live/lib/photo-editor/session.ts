@@ -85,6 +85,8 @@ export class PhotoSession {
   private readonly listeners = new Set<Listener>();
   private chain: Promise<unknown> = Promise.resolve();
   private loadingCount = 0;
+  // Of those, the loads that fill pixels this session has never held (a layer just opened, a new source).
+  private firstLoads = 0;
   private disposed = false;
   // By raster (a layer or its mask), its tiles whose own change is unfinished here (painted, or being
   // committed): a peer's tile for one of them is held, and this person's commit, the later, wins.
@@ -138,6 +140,12 @@ export class PhotoSession {
   /** Whether layers' tiles are still on their way. */
   get loading(): boolean {
     return this.loadingCount > 0;
+  }
+
+  /** Whether some pixels have never arrived yet: painting or reworking them now would save what is still
+   *  blank over them. A peer's change to a layer already held is not waited for (the later commit wins). */
+  get arriving(): boolean {
+    return this.firstLoads > 0;
   }
 
   dispose(): void {
@@ -234,7 +242,9 @@ export class PhotoSession {
       for (const k of raster.keys()) changedKeys.add(k);
       for (const k of raster.clearedKeys()) changedKeys.add(k);
     }
-    if (pixels.source && sourceChanged) void this.loadSource(layerId, target, pixels);
+    const first = !was || sourceChanged;
+    if (pixels.source && sourceChanged)
+      void this.loadSource(layerId, target, pixels, undefined, first);
     const busy = new Set([...raster.peekDirty(), ...(this.committing.get(key) ?? [])]);
     const peer = setIn(this.peerKeys, key);
     let held = 0;
@@ -245,7 +255,7 @@ export class PhotoSession {
         held++;
         continue;
       }
-      this.applyTile(layerId, target, pixels, k, sourceChanged);
+      this.applyTile(layerId, target, pixels, k, sourceChanged, first);
     }
     if (held) debugLog('[photo] remote-tiles-held', { layerId, target, tiles: held });
     if (changedKeys.size) this.changed([{ layerId, target, keys: [...changedKeys] }]);
@@ -258,6 +268,7 @@ export class PhotoSession {
     pixels: LayerPixels,
     k: string,
     sourceChanged: boolean,
+    first = false,
   ): void {
     const raster = this.raster(layerId, target);
     const id = pixels.tiles[k];
@@ -271,10 +282,16 @@ export class PhotoSession {
       if (pixels.source && !sourceChanged) void this.loadSource(layerId, target, pixels, k);
       return;
     }
-    this.loadTile(layerId, target, k, id);
+    this.loadTile(layerId, target, k, id, first);
   }
 
-  private loadTile(layerId: string, target: 'layer' | 'mask', key: string, id: string): void {
+  private loadTile(
+    layerId: string,
+    target: 'layer' | 'mask',
+    key: string,
+    id: string,
+    first: boolean,
+  ): void {
     const cached = this.deps.store.peek(id);
     const place = (data: Uint8ClampedArray) => {
       // A newer photo may have moved on since the load began.
@@ -287,8 +304,10 @@ export class PhotoSession {
       return;
     }
     this.loadingCount++;
+    if (first) this.firstLoads++;
     void this.deps.store.tile(this.tabId, id).then((data) => {
       this.loadingCount--;
+      if (first) this.firstLoads--;
       if (this.disposed) return;
       if (data) place(data);
       this.changed([{ layerId, target, keys: [key] }]);
@@ -300,9 +319,11 @@ export class PhotoSession {
     target: 'layer' | 'mask',
     pixels: LayerPixels,
     only?: string,
+    first = false,
   ): Promise<void> {
     const source = pixels.source!;
     this.loadingCount++;
+    if (first) this.firstLoads++;
     let pic: Awaited<ReturnType<SessionDeps['store']['source']>> = null;
     try {
       pic = await this.deps.store.source(this.tabId, source);
@@ -310,6 +331,7 @@ export class PhotoSession {
       // A store that throws reads as a missing source; the count below still comes down.
     } finally {
       this.loadingCount--;
+      if (first) this.firstLoads--;
     }
     if (!pic || this.disposed) {
       // Told even when it failed: whoever waits on the loading hears it end.

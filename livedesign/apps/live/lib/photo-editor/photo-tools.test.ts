@@ -46,6 +46,27 @@ const drag = (
 
 const blank = (w = 8, h = 8) => harness(photoOf(w, h), { a: solid(w, h, [255, 255, 255, 255]) });
 
+describe('a photo still loading', () => {
+  // A stroke on a tile not fetched yet painted a blank one, and its commit saved that over the stored pixels.
+  it('waits for the pixels before a tool changes them', async () => {
+    const h = blank();
+    let arrive = (_: Uint8ClampedArray | null) => {};
+    h.store.tile = () => new Promise((r) => (arrive = r));
+    const stored = { ...pixelLayer('n'), pixels: { tiles: { '0.0': 'stored' } } };
+    h.s.setPhoto({ ...h.s.photo, layers: [...h.s.photo.layers, stored] });
+    h.s.choose('n');
+    drag(h, 'brush', [2, 2], [6, 2]);
+    expect(h.toasts).toEqual(['The photo is still loading: try again in a moment.']);
+    arrive(new Uint8ClampedArray(512 * 512 * 4).fill(255));
+    await h.s.whenLoaded();
+    drag(h, 'brush', [2, 2], [6, 2]);
+    await h.s.settled();
+    expect(h.commits.map((c) => c.label)).toEqual(['Brush']);
+    // Far from the stroke, the stored pixels are still there.
+    expect(h.s.raster('n').sample(300, 300, 3)).toBe(255);
+  });
+});
+
 describe('painting', () => {
   it('brushes the foreground colour along a drag, one edit', async () => {
     const h = blank(20, 6);
@@ -313,6 +334,30 @@ describe('moving', () => {
     expect((next.layers[0] as PixelLayer).offset).toEqual({ x: 2, y: -1 });
     expect((next.layers[1] as TextLayer).text.at).toEqual({ x: 3, y: 0 });
     expect(movedLayers(p, new Set(['a']), 0, 0)).toBe(p);
+  });
+
+  // photo-layers.md "The Layers tab": with several chosen, the Move tool moves them together.
+  it('nudges every chosen layer, and none when one is locked in place', () => {
+    const h = harness(photoOf(8, 8, [pixelLayer('a'), pixelLayer('b')]), {
+      a: solid(2, 2, [255, 0, 0, 255]),
+      b: solid(2, 2, [0, 255, 0, 255]),
+    });
+    h.s.setChosen(new Set(['a', 'b']));
+    const t = toolHandler('move', h.ctx);
+    const offsets = () => h.s.photo.layers.map((l) => (l as PixelLayer).offset);
+    t.key!('ArrowRight', { shift: false, alt: false, mod: false });
+    expect(offsets()).toEqual([
+      { x: 1, y: 0 },
+      { x: 1, y: 0 },
+    ]);
+    h.s.commitStack(setLayer(h.s.photo, 'a', { locks: { position: true } }), 'Lock Position');
+    h.s.choose('b');
+    t.key!('ArrowRight', { shift: false, alt: false, mod: false });
+    expect(offsets()).toEqual([
+      { x: 1, y: 0 },
+      { x: 1, y: 0 },
+    ]);
+    expect(h.toasts).toEqual(['a is locked.']);
   });
 
   it('drags the layer, one edit, and nudges with the arrows', async () => {

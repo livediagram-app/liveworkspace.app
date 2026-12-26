@@ -22,6 +22,9 @@ type PhotoClip = { raster: Raster; x: number; y: number; pngBytes: number };
 // clipboard (a paste of that same PNG is this copy, so it keeps its place).
 let clip: PhotoClip | null = null;
 
+/** Whether this browser holds a photo copy to paste. */
+export const holdsCopy = (): boolean => clip !== null;
+
 const offsetOf = (l: PhotoLayer) =>
   l.layerKind === 'pixel' ? (l.offset ?? { x: 0, y: 0 }) : { x: 0, y: 0 };
 

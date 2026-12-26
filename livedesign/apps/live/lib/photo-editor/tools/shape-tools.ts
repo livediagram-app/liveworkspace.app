@@ -126,6 +126,7 @@ export function shapeTool(kind: ShapeKind, ctx: ToolCtx): ToolHandler {
         o.intoActive && active?.layerKind === 'pixel'
           ? active
           : newPixelLayer(ctx, SHAPE_NAMES[kind]);
+      if (!into) return;
       const refused = pixelsRefused(into, 'layer');
       if (refused) {
         ctx.toast(refused);

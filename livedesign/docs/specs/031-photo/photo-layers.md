@@ -158,7 +158,7 @@ Each is one edit (one undo step), named in History by its name:
 - **Duplicate**: a copy above, named "<name> Copy", its pixels shared until either changes.
 - **Delete**: the layer (a group with its layers). The last layer may be deleted.
 - **Merge Down**: the active layer drawn into the layer under it (which must be a visible pixel layer, or it is
-  rasterized first), by its blend mode, mask, opacity and effects, keeping the lower layer's name and settings.
+  rasterized first), by its blend mode, mask, opacity and effects, keeping the lower layer's name and settings. A hidden active layer is refused, as a hidden or locked lower one is.
 - **Merge Visible**: every visible layer into one pixel layer at the bottom-most visible one's place; hidden ones
   stay. **Flatten Image**: the composite as the one layer, **Background**, hidden layers discarded (a confirmation
   when any are hidden: "Flatten discards hidden layers.").

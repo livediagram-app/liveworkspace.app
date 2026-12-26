@@ -1,7 +1,7 @@
 // Pixels in memory (docs/specs/031-photo/blueprints/photo-engine.md "Pixels in memory"): decoded tiles
 // by blob id, within a budget (least recently used first out), pinned while a step of the undo history
 // names them; and decoded sources, sliced into tiles as they are asked for. Loads are deduped, and a
-// blob not uploaded yet is asked again after 1, 2, 4 and 8 seconds.
+// blob not uploaded yet (or whose fetch failed) is asked again after 1, 2, 4 and 8 seconds.
 import { PHOTO_TILE, type PixelSource, type Raster } from '@livedesign/photo-engine';
 import { fetchBlob, type PhotoBlobScope } from './blob-client';
 import { coarsePointer } from './coarse-pointer';
@@ -92,7 +92,8 @@ export class PixelsStore {
     const own = this.own.get(id);
     if (own) return own;
     for (let i = 0; ; i++) {
-      const blob = await this.fetcher(tabId, id);
+      // A fetch that fails (the connection, the server) is asked again too: its tile would else stay blank.
+      const blob = await this.fetcher(tabId, id).catch(() => null);
       if (blob) return blob;
       const delay = MISSING_RETRIES_MS[i];
       if (delay === undefined) {

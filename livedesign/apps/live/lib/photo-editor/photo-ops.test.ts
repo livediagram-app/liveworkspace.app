@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   createMask,
+  PHOTO_MAX_LAYERS,
   setLayer,
   TiledRaster,
+  type LayerLocks,
   type PixelLayer,
   type TextLayer,
 } from '@livedesign/photo-engine';
@@ -24,6 +26,7 @@ import {
   duplicate,
   flatten,
   flattenDiscards,
+  layersFull,
   layerVia,
   mergeDown,
   STILL_MERGING,
@@ -32,13 +35,14 @@ import {
   newGroup,
   newLayer,
   placePicture,
+  rasterizeEffects,
   rasterize,
   toggleClip,
 } from './layer-ops';
 import { addMask, applyMask, deleteMask, invertMask, selectPixels, toggleMask } from './mask-ops';
+import { textBox } from './text-raster';
 import { harness, lastCommit, photoOf, pixel, pixelLayer, solid } from './photo-test-utils';
 import { deselect, inverse, modifySelection, reselect, selectAll } from './selection-ops';
-import { textBox } from './text-raster';
 
 /** A 4 x 2 photo, its one layer red on the left half and green on the right. */
 function halves() {
@@ -264,6 +268,36 @@ describe('changing the size', () => {
     expect(pixel(h, 6, 2)[3]).toBe(0);
   });
 
+  it('turns a text layer’s place with the picture when cropping at an angle', async () => {
+    const text = {
+      id: 't',
+      name: 'Words',
+      layerKind: 'text' as const,
+      text: {
+        text: 'Hi',
+        font: 'inter' as const,
+        size: 10,
+        weight: 400 as const,
+        colour: '#000000',
+        align: 'left' as const,
+        at: { x: 70, y: 20 },
+      },
+    };
+    const h = harness(photoOf(100, 100, [pixelLayer('a'), text]), {
+      a: solid(100, 100, [9, 9, 9, 255]),
+    });
+    const centre = () => {
+      const b = textBox(h.s.layer('t') as typeof text);
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const was = centre();
+    expect(cropTo(h.s, { x: 0, y: 0, width: 100, height: 100 }, 90)).toBeNull();
+    await h.s.settled();
+    // The box turned a quarter clockwise, so the picture turns back: (x, y) lands at (y, 100 - x).
+    expect(Math.abs(centre().x - was.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(centre().y - (100 - was.x))).toBeLessThanOrEqual(1);
+  });
+
   it('crops to a rect and trims transparent edges', async () => {
     const h = halves();
     expect(cropTo(h.s, { x: 2, y: 0, width: 2, height: 2 })).toBeNull();
@@ -427,6 +461,57 @@ describe('layer operations', () => {
     await h.s.settled();
     expect(h.s.layer('f')?.layerKind).toBe('pixel');
     expect(pixel(h, 3, 1)).toEqual([0x33, 0x66, 0x99, 255]);
+  });
+});
+
+describe('what an operation may not change', () => {
+  const locked = (locks: LayerLocks) =>
+    harness(photoOf(2, 2, [pixelLayer('a', { locks }), pixelLayer('b')]), {
+      a: solid(2, 2, [255, 0, 0, 255]),
+      b: solid(2, 2, [0, 255, 0, 255]),
+    });
+
+  it('leaves the pixels of a locked layer alone', async () => {
+    for (const locks of [{ pixels: true }, { all: true }] as LayerLocks[]) {
+      const h = locked(locks);
+      h.s.choose('b');
+      expect(await mergeDown(h.s)).toBe('a is locked.');
+      h.s.commitStack(
+        setLayer(h.s.photo, 'a', {
+          mask: { pixels: { tiles: {} } },
+          effects: { stroke: { colour: '#000000', size: 1, position: 'inside' } },
+        }),
+        'Set',
+      );
+      expect(applyMask(h.s, 'a')).toBe('a is locked.');
+      expect(rasterizeEffects(h.s, 'a')).toBe('a is locked.');
+      expect(h.s.photo.layers).toHaveLength(2);
+    }
+  });
+
+  it('refuses to merge a hidden layer down, which would drop it', async () => {
+    const h = locked({});
+    h.s.commitStack(setLayer(h.s.photo, 'b', { visible: false }), 'Hide');
+    h.s.choose('b');
+    expect(await mergeDown(h.s)).toBe('b is hidden. Show it to merge it.');
+    expect(h.s.photo.layers.map((l) => l.id)).toEqual(['a', 'b']);
+  });
+
+  it('adds no layer past the cap: a stored photo is read without its bottom ones', () => {
+    const many = Array.from({ length: PHOTO_MAX_LAYERS }, (_, i) => pixelLayer(`l${i}`));
+    const h = harness(photoOf(2, 2, many), { l0: solid(2, 2, [255, 0, 0, 255]) });
+    const full = 'A photo holds up to 100 layers.';
+    expect(newLayer(h.s)).toBe(full);
+    expect(newGroup(h.s, ['l0'])).toBe(full);
+    expect(duplicate(h.s, ['l0'])).toBe(full);
+    h.s.choose('l0');
+    expect(layerVia(h.s, false)).toBe(full);
+    expect(layersFull(h.s.photo)).toBe(full);
+    expect(h.commits).toHaveLength(0);
+    // A group's copy counts what it holds.
+    deleteLayers(h.s, ['l5']);
+    expect(duplicate(h.s, ['l0'])).toBeNull();
+    expect(h.s.photo.layers).toHaveLength(100);
   });
 });
 

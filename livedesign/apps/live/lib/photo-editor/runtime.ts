@@ -6,7 +6,7 @@ export { PhotoSession } from './session';
 export { apiFetcher, PixelsStore } from './pixels-store';
 export { encodePreview, previewRaster } from './preview';
 export { readPicture, startFromPicture, startFromPsd } from './start-photo';
-export { placePicture } from './layer-ops';
+export { layersFull, placePicture } from './layer-ops';
 export { elementPixels } from './rasterize-element';
 export { photoCommandItems, runPhotoCommand } from './photo-commands';
 export { announceCommit, watchSelection } from './photo-announce';

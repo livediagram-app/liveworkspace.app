@@ -10,7 +10,7 @@ import {
   type Photo,
   type PhotoLayer,
 } from '@livedesign/photo-engine';
-import { extentOf } from '../layer-ops';
+import { extentOf, layersFull } from '../layer-ops';
 import type { PhotoSession } from '../session';
 import { textBox } from '../text-raster';
 import { lift, putDown, type Lifted } from './lift';
@@ -119,6 +119,28 @@ function layerAt(s: PhotoSession, p: { x: number; y: number }): PhotoLayer | nul
 
 const locked = (l: PhotoLayer) => !!(l.locks?.position || l.locks?.all);
 
+/** Whether a layer in hand is locked in place, said so. */
+function stuck(ctx: ToolCtx): boolean {
+  const s = ctx.session;
+  const l = s
+    .inHand()
+    .flatMap((id) => s.layer(id) ?? [])
+    .find(locked);
+  if (!l) return false;
+  shakeLock(l.id);
+  ctx.toast(`${l.name} is locked.`);
+  return true;
+}
+
+/** The layers in hand and everything their groups hold: what a drag or a nudge moves. */
+const handIds = (photo: Photo, hand: readonly string[]): Set<string> =>
+  new Set(
+    hand.flatMap((id) => {
+      const l = photo.layers.find((x) => x.id === id);
+      return l ? [...movingIds(photo, l)] : [];
+    }),
+  );
+
 export function moveTool(ctx: ToolCtx): ToolHandler {
   let start: { x: number; y: number } | null = null;
   let base: Photo | null = null;
@@ -160,15 +182,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       }
       let layer = s.layer(s.active);
       if (!layer) return false;
-      const stuck = s
-        .inHand()
-        .map((id) => s.layer(id))
-        .find((l) => l && locked(l));
-      if (stuck) {
-        shakeLock(stuck.id);
-        ctx.toast(`${stuck.name} is locked.`);
-        return false;
-      }
+      if (stuck(ctx)) return false;
       if (s.selection && layer.layerKind === 'pixel') {
         // Alt with a selection moves a copy of the pixels: the lift leaves them behind.
         floating = lift(s, layer, s.selection);
@@ -188,6 +202,11 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         return true;
       }
       if (p.alt) {
+        const full = layersFull(s.photo, movingIds(s.photo, layer).size);
+        if (full) {
+          ctx.toast(full);
+          return false;
+        }
         // A copy is moved; the copy and its move are one edit.
         s.checkpoint();
         const { photo, copies } = duplicateLayers(s.photo, [layer.id]);
@@ -199,13 +218,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       start = { x: p.x, y: p.y };
       base = s.photo;
       // The chosen layers move together (an Alt copy alone).
-      const hand = copied ? [layer.id] : s.inHand();
-      ids = new Set(
-        hand.flatMap((id) => {
-          const l = base!.layers.find((x) => x.id === id);
-          return l ? [...movingIds(base!, l)] : [];
-        }),
-      );
+      ids = handIds(base, copied ? [layer.id] : s.inHand());
       return true;
     },
     move(p) {
@@ -257,13 +270,13 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       if (!d) return false;
       const s = ctx.session;
       const layer = s.layer(s.active);
-      if (!layer || locked(layer)) return true;
+      if (!layer || stuck(ctx)) return true;
       if (s.selection && layer.layerKind === 'pixel') {
         const lifted = lift(s, layer, s.selection);
         if (lifted) putDown(s, lifted, translate(d.x, d.y), 'Nudge');
         return true;
       }
-      s.commitStack(movedLayers(s.photo, movingIds(s.photo, layer), d.x, d.y), 'Nudge');
+      s.commitStack(movedLayers(s.photo, handIds(s.photo, s.inHand()), d.x, d.y), 'Nudge');
       return true;
     },
     cancel() {

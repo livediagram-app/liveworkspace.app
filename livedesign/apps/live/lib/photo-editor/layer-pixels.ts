@@ -4,6 +4,7 @@
 import {
   addLayer,
   descendantIds,
+  PHOTO_MAX_LAYERS,
   siblingsOf,
   TiledRaster,
   type Photo,
@@ -13,7 +14,22 @@ import {
   type Rect,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from './session';
+import { shakeLock } from './lock-shake';
 import { textBox } from './text-raster';
+
+/** Why a photo takes no `more` layers, if it does not (photo-pages.md "Limits"): past the cap a stored photo
+ *  is read without its bottom ones. */
+export const layersFull = (photo: Photo, more = 1): string | null =>
+  photo.layers.length + more > PHOTO_MAX_LAYERS
+    ? `A photo holds up to ${PHOTO_MAX_LAYERS} layers.`
+    : null;
+
+/** Why an operation may not change a layer's pixels, if it may not: they are locked. */
+export function pixelsLocked(layer: PhotoLayer): string | null {
+  if (!layer.locks?.pixels && !layer.locks?.all) return null;
+  shakeLock(layer.id);
+  return `${layer.name} is locked.`;
+}
 
 export const idsOf = (p: Photo) => p.layers.map((l) => l.id);
 export const offsetOf = (l: PhotoLayer) =>
