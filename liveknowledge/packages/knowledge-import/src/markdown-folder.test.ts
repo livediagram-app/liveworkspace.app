@@ -219,6 +219,7 @@ describe('Markdown Folder', () => {
           '[![Shot](p.png)](b.md) [![](p.png)](https://example.com)',
           '[![Shot](p.png)](p.png) [![Gone](gone.png)](https://example.com)',
           '![](https://example.com/a.png)',
+          '[![](?v=1)](https://example.com)',
         ].join('\n'),
         'b.md': '# B',
         'p.png': 4,
@@ -230,6 +231,7 @@ describe('Markdown Folder', () => {
         '[![Shot](knowledgebase-picture:0)](knowledgebase-page:p2) [![p](knowledgebase-picture:0)](https://example.com)',
         '![Shot](knowledgebase-picture:0) [Gone](https://example.com)',
         '[https://example.com/a.png](https://example.com/a.png)',
+        '[?v=1](https://example.com)',
       ].join('\n'),
     );
   });
