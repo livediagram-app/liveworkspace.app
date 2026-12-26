@@ -16,6 +16,7 @@ import {
   LIST_LEVELS,
   LIST_STYLE_ID,
   PARAGRAPH_STYLE_ID,
+  quoteBar,
   ruleUnder,
   TOC_HEADING_STYLE_ID,
   tocStyleId,
@@ -327,6 +328,7 @@ class BodyWriter {
           const rtl = readsRightToLeft(textOf(b.runs));
           const pPr =
             (style !== 'body' ? `<w:pStyle w:val="${PARAGRAPH_STYLE_ID[style]}"/>` : '') +
+            (rtl && style === 'quote' ? quoteBar(this.look.accent, 'right') : '') +
             (rtl ? '<w:bidi/>' : '') +
             jcOf(b.align, rtl);
           // A heading carries a bookmark, so a contents entry in Word can link to it.

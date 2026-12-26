@@ -57,17 +57,20 @@ describe('Word export', () => {
         { id: 'b', type: 'paragraph', align: 'right', runs: [{ text: 'مرحبا' }] },
         { id: 'c', type: 'list', list: 'bullet', align: 'center', runs: [{ text: 'שלום' }] },
         { id: 'd', type: 'paragraph', align: 'right', runs: [{ text: 'Hello שלום' }] },
+        { id: 'e', type: 'paragraph', style: 'quote', runs: [{ text: 'שלום' }] },
       ],
       docxLook({}, '#d97706'),
       1,
     );
-    const [a, b, c, d] = xml.split('</w:p>');
+    const [a, b, c, d, e] = xml.split('</w:p>');
     expect(a).toContain('<w:pPr><w:bidi/></w:pPr><w:r><w:rPr><w:rtl/></w:rPr>');
     expect(a).toContain('<w:rPr><w:b/><w:bCs/></w:rPr>');
     // Word reads "right" in a right-to-left paragraph as its end, the left side.
     expect(b).toContain('<w:pPr><w:bidi/></w:pPr>');
     expect(c).toMatch(/<\/w:numPr><w:bidi\/>.*<w:jc w:val="center"\/><\/w:pPr>/);
     expect(d).toContain('<w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t');
+    // A quote's bar moves to the side its text starts from.
+    expect(e).toMatch(/<w:left w:val="nil"\/><w:right w:val="single"[^>]*\/><\/w:pBdr><w:bidi\/>/);
   });
 
   it('writes every block kind as a document the import reads back, with Word’s own styles', async () => {
