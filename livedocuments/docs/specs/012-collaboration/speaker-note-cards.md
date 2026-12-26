@@ -126,7 +126,8 @@ The deck is saved whole, so the server merges the slide's cards **card by card**
 - **A slide another person added** since that deck stays, with its cards: an editor holds no slides of a tab that
   arrived while it was open and that it has not opened, so written as it has them, its next save would take the other
   person's notes away. A slide the deck it was built on had, and this editor's no longer has, is one it took out, and
-  goes. A page this editor already has a slide of takes no second one.
+  goes. A page this editor already has a slide of takes no second one. An editor whose last slide went saves no deck
+  at all, and that save is merged the same way: only the slides it had go, and the deck is cleared when none is left.
 - **The same card** written by both at once is last-write-wins: the later save's text stands.
 - A slide still holds at most 20 cards after a merge: past that, the stored list's extras are read off by the usual
   parse.
