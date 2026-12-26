@@ -49,6 +49,17 @@ const GALLERY = {
   ],
 };
 
+// A picture someone else uploaded, already on the tab.
+const TEAMMATES = {
+  id: 'photo',
+  type: 'image',
+  x: 0,
+  y: 0,
+  width: 640,
+  height: 400,
+  imageId: 'teammates',
+};
+
 function harness(images: 'ok' | 'none' = 'ok') {
   const calls: string[] = [];
   const handlers = new Map<string, Handler>();
@@ -67,6 +78,13 @@ function harness(images: 'ok' | 'none' = 'ok') {
             : Response.json({ error: 'images_unavailable' }, { status: 503 });
         if (url.pathname.startsWith('/api/images/'))
           return new Response(PNG, { headers: { 'Content-Type': 'image/png' } });
+        // The item and its one tab, which holds a teammate's picture.
+        if (request.method === 'GET' && url.pathname === '/api/designs/d1')
+          return Response.json({
+            design: { id: 'd1', name: 'Doc', tabs: [{ id: 't1', name: 'Page' }] },
+          });
+        if (request.method === 'GET' && url.pathname === '/api/designs/d1/tabs/t1')
+          return Response.json({ tab: { id: 't1', name: 'Page', rev: 4, elements: [TEAMMATES] } });
         // Anything else stops the handler at its first write: the check under test has already run by then.
         return Response.json({ error: 'not in this test' }, { status: 500 });
       },
@@ -111,6 +129,24 @@ describe('list_images', () => {
     expect(svg.match(/data:image\/png;base64/g)).toHaveLength(2);
     expect(svg).toContain('1. Screenshot dashboard.png');
     expect(svg).toContain('2. Logo.png');
+  });
+
+  it('takes back a picture the tab already holds, whoever uploaded it', async () => {
+    const { calls, call } = harness();
+    // The write itself fails in this harness: what matters is that it was reached, with no gallery read for it.
+    await call('update_design', {
+      designId: 'd1',
+      mode: 'replace',
+      elements: [{ ...TEAMMATES, width: 320 }],
+    }).catch(() => undefined);
+    expect(calls.some((c) => c.startsWith('POST '))).toBe(true);
+    expect(calls).not.toContain('GET /api/images');
+    const other = await call('update_design', {
+      designId: 'd1',
+      mode: 'replace',
+      elements: [TEAMMATES, { ...TEAMMATES, id: 'hero', imageId: 'nope' }],
+    });
+    expect(other.content[0]!.text).toContain('imageId "nope" on element "hero"');
   });
 
   it('says so when the server keeps no images', async () => {
