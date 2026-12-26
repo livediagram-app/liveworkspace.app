@@ -41,6 +41,7 @@ export function roomFetch(
           v.collabKey ?? null,
           v.reactionPerson ?? null,
           v.apiToken ?? null,
+          v.account === true,
         ),
       join: async (v) => {
         if (!v.designId) return;
@@ -89,6 +90,8 @@ export function acceptSession(
   // The API token whose ticket opened it (X-Verified-Api-Token, public-api-and-tokens.md "Revoking a token"):
   // revoking the token closes it.
   apiToken: string | null = null,
+  // A signed-in account's session (room-session.ts `account`): it may show a Google picture and see others'.
+  account = false,
 ): void {
   // The room's size (docs/specs/015-api/api.md "Room size"): past ROOM_MAX_CONNECTIONS the socket is accepted
   // only to be closed with ROOM_FULL_CLOSE, which a browser can read where a refused upgrade says nothing. A
@@ -109,6 +112,7 @@ export function acceptSession(
         collabKey,
         reactionPerson,
         apiToken,
+        account,
         tabScope,
         shareCode,
         personTag,

@@ -52,6 +52,8 @@ export function acceptSession(
   viewOnly = false,
   // The API token whose ticket opened it (X-Verified-Api-Token), so revoking the token closes it.
   apiToken: string | null = null,
+  // A signed-in account's session (room-session.ts `account`): it may show a Google picture and see others'.
+  account = false,
 ): void {
   sockets.admitSocket(
     room,
@@ -72,6 +74,7 @@ export function acceptSession(
         grantExp,
         viewOnly,
         apiToken,
+        account,
       },
       crypto.randomUUID(),
     ),

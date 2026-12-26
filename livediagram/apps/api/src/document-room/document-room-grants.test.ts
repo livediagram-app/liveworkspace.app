@@ -142,3 +142,31 @@ describe('the room alarm', () => {
     expect(alarms.at(-1)).toBe(T0 + 600_000 + 2 * ROOM_ALARM_FLOOR_MS);
   });
 });
+
+// liveworkspace/docs/specs/003-accounts/accounts.md "Profile pictures": the api says who holds an account.
+describe('a session an account holds', () => {
+  it('is known as one from its upgrade, so its picture reaches the roster', async () => {
+    const { document } = room();
+    let attachment: unknown = null;
+    const server = { serializeAttachment: (value: unknown) => void (attachment = value) };
+    vi.stubGlobal(
+      'WebSocketPair',
+      class {
+        0 = {};
+        1 = server;
+      },
+    );
+    for (const [header, account] of [
+      ['1', true],
+      ['0', false],
+    ] as const) {
+      const request = new Request('https://room/ws', {
+        headers: { Upgrade: 'websocket', 'X-Verified-Role': 'edit', 'X-Verified-Account': header },
+      });
+      // Node has no 101 answer: the session is admitted before it is made.
+      await document.fetch(request).catch(() => null);
+      expect(attachment).toMatchObject({ verifiedRole: 'edit', account });
+    }
+    vi.unstubAllGlobals();
+  });
+});
