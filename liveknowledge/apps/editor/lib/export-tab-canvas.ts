@@ -28,6 +28,8 @@ import {
   svgBoxed,
   svgShadowDefs,
 } from '@liveknowledge/document';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -100,6 +102,7 @@ export async function renderTabToCanvas(
   const writing = opts.page && !only ? pageWriting(tab, opts.page) : null;
   const clips = exportZoneClips(tab, opts.page);
   const chartInk = exportChartInk(tab, opts.page);
+  const tagColours = tagColoursOf(tab);
   const reaches = (el: Element) =>
     !isArticleNoteMarker(el) &&
     (!only || only.has(el.id)) &&
@@ -246,7 +249,7 @@ export async function renderTabToCanvas(
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
       ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
         // An image drawn this way (a shadow, a turn, an accent edge, a finish) embeds its bytes
@@ -257,6 +260,8 @@ export async function renderTabToCanvas(
         sketchBackdrop: backdrops.has(el.id),
         surface,
         ...chartInk,
+        // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+        tagColours,
         resolveTabWindow: opts.resolveTabWindow,
       })}</svg>`;
     try {

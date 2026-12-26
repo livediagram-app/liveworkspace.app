@@ -37,6 +37,8 @@ import {
   svgShadowDefs,
   xmlEscape,
 } from '@liveknowledge/document';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -109,6 +111,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
     !writing && opts.page && opts.estimatedWriting ? opts.estimatedWriting(opts.page) : undefined;
   const clips = exportZoneClips(tab, opts.page);
   const chartInk = exportChartInk(tab, opts.page);
+  const tagColours = tagColoursOf(tab);
   const reaches = (el: Element) =>
     !isArticleNoteMarker(el) && (!frame || frame.reaches(el, tab.elements));
   const els = (
@@ -166,6 +169,9 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
+  // The wobbles Sketch draws icons and faces through (docs/specs/008-canvas/finish.md); empty when nothing does.
+  const sketchDefs = svgSketchArtDefs(els, tab.finish);
+  if (sketchDefs) parts.push(sketchDefs);
   // Backdrop pattern (docs/specs/010-palette/style-presets.md) over the colour.
   const bg = frame ? null : backgroundPatternDefs(tab, opts);
   if (bg) {
@@ -194,6 +200,8 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
               sketchBackdrop: backdrops.has(el.id),
               surface,
               ...chartInk,
+              // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+              tagColours,
               resolveTabWindow: opts.resolveTabWindow,
             }),
             clips,

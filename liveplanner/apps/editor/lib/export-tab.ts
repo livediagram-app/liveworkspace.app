@@ -43,6 +43,7 @@ import {
   xmlEscape,
 } from '@liveplanner/project';
 import { backgroundPatternTile } from './canvas-backgrounds';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -261,7 +262,7 @@ export async function renderTabToCanvas(
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
       ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveImageHref: inlineImageHref,
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
@@ -398,6 +399,9 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
+  // The wobbles Sketch draws icons and faces through (docs/specs/008-canvas/finish.md); empty when nothing does.
+  const sketchDefs = svgSketchArtDefs(els, tab.finish);
+  if (sketchDefs) parts.push(sketchDefs);
   // Backdrop pattern (docs/specs/010-palette/style-presets.md) over the colour.
   const bg = backgroundPatternDefs(tab, opts);
   if (bg) {

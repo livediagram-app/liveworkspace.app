@@ -26,6 +26,8 @@ import {
   svgBoxed,
   svgShadowDefs,
 } from '@livediagram/document';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -67,6 +69,7 @@ export async function renderTabToCanvas(
   opts: { scale?: number } & ImageExportOpts = {},
 ): Promise<HTMLCanvasElement> {
   const chartInk = exportChartInk(tab);
+  const tagColours = tagColoursOf(tab);
   // Hidden layers drop out of the export (bounds included) unless the
   // dialog's include-hidden option is on (docs/specs/006-document/layers.md). `ordered` is the
   // paint order (layer bands bottom -> top, frames first per band),
@@ -190,7 +193,7 @@ export async function renderTabToCanvas(
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
       ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
         // An image drawn this way (a shadow, a turn, an accent edge, a finish) embeds its bytes
@@ -203,6 +206,8 @@ export async function renderTabToCanvas(
         // A Page's turned corner shows the paper under it, as on the canvas.
         paper,
         ...chartInk,
+        // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+        tagColours,
       })}</svg>`;
     try {
       rasterImages.set(el.id, { image: await svgToImage(svg), pad });

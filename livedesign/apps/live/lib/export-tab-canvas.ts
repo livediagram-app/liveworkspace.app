@@ -29,6 +29,7 @@ import {
   svgBoxed,
   svgShadowDefs,
 } from '@livedesign/design';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -366,7 +367,7 @@ export async function renderTabToCanvas(
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * at)}" height="${r2(h * at)}"` +
       ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
         // An image drawn this way (a shadow, a turn, an accent edge, a finish) embeds its bytes
