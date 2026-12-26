@@ -223,6 +223,8 @@ export function withBulkValue(
     crop: _crop,
     originalImageId: _original,
     credit: _credit,
+    // The words described the template's picture, and a row says none of its own.
+    alt: _alt,
     naturalWidth: _w,
     naturalHeight: _h,
     ...rest
