@@ -17,6 +17,7 @@ import {
 } from '@livehuddle/document';
 import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { MOMENT_MS, playMoment } from '@/lib/piece-moments';
 import { sendPieceDelta } from '@/lib/timer-piece-controls';
 import { track } from '@/lib/telemetry';
@@ -191,7 +192,7 @@ export const GatheringLayer = memo(function GatheringLayer({
         if (seq === undefined) return null;
         const play = piecePlayOf(b, 'balloons');
         const message =
-          (play.piece === 'balloons' && play.message?.slice(0, BALLOON_MESSAGE_MAX)) ||
+          (play.piece === 'balloons' && cutText(play.message ?? '', BALLOON_MESSAGE_MAX)) ||
           'Celebrate!';
         return <BalloonBanner key={`${b.id}:${seq}`} box={b} message={message} />;
       })}

@@ -7,6 +7,7 @@ import {
   migrateIncomingElements,
   type Element,
 } from '@livehuddle/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** How many shape libraries one owner can create. */
 export const MAX_SHAPE_LIBRARIES_PER_OWNER = 100;
@@ -64,7 +65,7 @@ export function uniqueLibraryName(name: string, taken: Iterable<string>): string
   for (let n = 2; ; n++) {
     const suffix = ` (${n})`;
     const candidate =
-      base.slice(0, MAX_SHAPE_LIBRARY_NAME_CHARS - suffix.length).trimEnd() + suffix;
+      cutText(base, MAX_SHAPE_LIBRARY_NAME_CHARS - suffix.length).trimEnd() + suffix;
     if (!used.has(key(candidate))) return candidate;
   }
 }

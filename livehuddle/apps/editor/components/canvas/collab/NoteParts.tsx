@@ -12,6 +12,7 @@ import {
   type NoticeNote,
 } from '@livehuddle/document';
 import { Button } from '@livehuddle/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { shortDayAt } from '@/lib/calendar-month';
 
 // The parts every piece that holds notes shares (the Notice Board, docs/specs/009-elements/social-pieces.md; the
@@ -72,8 +73,8 @@ export function NoteAddForm({
     const body = text.trim();
     if (!body || full) return;
     onPin({
-      ...(title.trim() ? { title: title.trim().slice(0, NOTE_TITLE_MAX) } : {}),
-      text: body.slice(0, NOTE_TEXT_MAX),
+      ...(title.trim() ? { title: cutText(title.trim(), NOTE_TITLE_MAX) } : {}),
+      text: cutText(body, NOTE_TEXT_MAX),
       ...(color !== DEFAULT_NOTE_COLOR ? { color } : {}),
     });
     setTitle('');

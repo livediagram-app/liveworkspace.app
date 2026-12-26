@@ -15,6 +15,7 @@ import type { SeatFacing } from '@livehuddle/avatar/facing';
 import { Glyph } from '@livehuddle/ui';
 import { seatPillBottom } from '@livehuddle/avatar/chair-sitters';
 import { drawnRect, type SeatGrid } from '@livehuddle/avatar/seats';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { pieceControlProps } from '@/lib/piece-control';
 import { ringBell, useBellRings, useBellRung } from '@/lib/office/reception-bell';
 import { useAtReception, useReceptionBubbleSide } from '@/lib/office/useWorkdayPieces';
@@ -56,7 +57,7 @@ export function hasWorkdayFace(kind: string): boolean {
 // Up to `max` characters of a name, an ellipsis when cut.
 function clip(text: string, max: number): string {
   const one = text.replace(/\s+/g, ' ').trim();
-  return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one;
+  return one.length > max ? `${cutText(one, max - 1).trimEnd()}…` : one;
 }
 
 /** What a hot desk's card reads: the sitter's name while held, Hot Desk while free. */
