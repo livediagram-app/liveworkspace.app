@@ -47,6 +47,14 @@ describe('importedPageTab', () => {
     expect(plain).not.toHaveProperty('cover');
   });
 
+  it('writes a page’s subtitle under its title', () => {
+    const tab = make({ page: plannedPage('p1', { markdown: 'Hi.', subtitle: 'The basics' }) });
+    expect(blocksOf(tab).slice(1)).toMatchObject([
+      { type: 'paragraph', style: 'subtitle', runs: [{ text: 'The basics' }] },
+      { type: 'paragraph', runs: [{ text: 'Hi.' }] },
+    ]);
+  });
+
   it('takes an export’s cover picture once stored, never as a picture in the writing', () => {
     const covered = (outcome: ImportedPageInput['pictures'][number]) =>
       make({

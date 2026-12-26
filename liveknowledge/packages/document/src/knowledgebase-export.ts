@@ -5,6 +5,7 @@
 // the pictures' paths and the facts are handed in.
 import type { ArticleBlock, ArticleFlow } from '@liveworkspace/article/article-flow';
 import { articleRunsText } from '@liveworkspace/article/article-footnotes';
+import { escapeClosingHashes } from '@liveworkspace/article/article-markdown';
 import { articleToMarkdown } from '@liveworkspace/article/article-markdown-io';
 import {
   relativePagePath,
@@ -221,7 +222,12 @@ export function pageFileMarkdown(
     ...(subtitle ? { subtitle } : {}),
     ...(coverAt ? { cover: hrefOf(coverAt) } : {}),
   });
-  const body = [`# ${title}`, markdown.trim(), ...(loose.length ? [loose.join('\n\n')] : [])]
+  // An ending ` #` in the title is a word of it, not the heading's closing.
+  const body = [
+    `# ${escapeClosingHashes(title)}`,
+    markdown.trim(),
+    ...(loose.length ? [loose.join('\n\n')] : []),
+  ]
     .filter(Boolean)
     .join('\n\n');
   return `${head}\n\n${body}\n`;

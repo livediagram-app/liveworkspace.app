@@ -49,7 +49,8 @@ Export keeps the single-page Markdown card and shows no Markdown Folder. An embe
   A field with nothing to say is left out (an Offline knowledgebase has no owners' names and no saved times). Every
   value is a quoted string (a list of them for labels), so a title with a colon or a quote reads back whole. The
   heading is the title too, because most importers (Confluence's, Notion's, this one's) take a page's title from its
-  first `#` heading and drop front matter.
+  first `#` heading and drop front matter; a title ending in ` #` is written `\#` there, so it is not read as the
+  heading's closing mark. An import takes the `subtitle` back as the page's Subtitle.
 
 - **Links between pages** are relative links to the other page's file (`[Deploys](../runbooks/deploys.md)`), with
   the linked page's current title as their words. That covers a page link, a `[[Title]]` written as text that names a

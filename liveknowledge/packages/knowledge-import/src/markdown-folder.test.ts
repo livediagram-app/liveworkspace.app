@@ -82,6 +82,25 @@ describe('Markdown Folder', () => {
     expect(plan.summary).toMatchObject({ pictures: 2, ignoredFiles: 0 });
   });
 
+  it('keeps the front matter’s subtitle, and a title ending in a number sign', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '---\ntitle: "Using C #"\nsubtitle: "The basics"\n---\n\n# Using C \\#\n\nHi.',
+        // An export from before the heading's `#` was escaped.
+        'b.md': '---\ntitle: "Using F #"\n---\n\n# Using F #\n\nHi.',
+        'c.md': '# Using G \\#\n\nHi.',
+        'd.md': '# Closed #\n\nHi.',
+      }),
+    );
+    expect(plan.pages.map((page) => [page.title, page.subtitle, page.markdown])).toEqual([
+      ['Using C #', 'The basics', 'Hi.'],
+      ['Using F #', undefined, 'Hi.'],
+      ['Using G #', undefined, 'Hi.'],
+      ['Closed', undefined, 'Hi.'],
+    ]);
+  });
+
   it('reads a front matter title unquoted only when its quotes close', () => {
     expect(frontMatterTitle("title: 'open")).toBe("'open");
     expect(frontMatterTitle("title: '")).toBe("'");
