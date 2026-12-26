@@ -102,11 +102,13 @@ Every Project is a Plan project, so what Plan reads is read from the first load:
       Jira, Linear), "csv", "json", "migrate" and the like, as a card under its own **Import** heading ("Bring work in
       from Trello, Asana, Jira or Linear, or a file you exported."; a picture of the four tools' marks flowing into a
       board, no kind badge), which does what the rail entry does. It shows in no category.
-    - **Boards** ("Columns of cards for the work to move through."): every board type in `PLAN_BOARD_TILES`' order,
+    - **Boards** ("Cards in columns or rows, to move along or tick off."): every board type in `PLAN_BOARD_TILES`' order,
       Blank first, then the Archive board just before All Cards last (the Archive tile is how a plan gets the board
       its archived cards are restored from: [Items → Archive](items.md#archive)); a search for "archived" or "restore"
-      finds it. Its picture is its one Archived column of put-away cards, each with a teal restore arrow, beside an
-      amber box with its lid lifted.
+      finds it. Its picture is its Archived section of put-away rows, each with a teal restore arrow, beside an
+      amber box with its lid lifted. The To-Do List, All Cards and Archive open in Rows
+      ([Board layouts](board-layouts.md#the-set-up)), so their pictures draw rows under section heads: the To-Do
+      List's led by tick circles (its Done row ticked, struck through), All Cards' a section per status.
     - **Spreadsheets** ("Cells, formulas and charts, beside your boards."): **Empty Sheet** ("A blank grid, ready to
       type into.": a blank grid at once, with no Setup Sheet), **Card Table** ("Your cards of a type as rows, linked
       both ways. Pick which next.", only while the project has cards; Setup Sheet opens on its Cards step, Plan Cards

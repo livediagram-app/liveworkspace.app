@@ -1375,6 +1375,7 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
   | Done When Feedback Is Resolved      | When the last comment thread on a card in Review is resolved, move it to Done.              | Status         |
   | Flag Cards Due Soon                 | Three days before a card is due, flag it and ask in a comment if it is sorted.              | Due Dates      |
   | Done When the Checklist Is Complete | When the last item on a card's checklist is ticked, move it to Done.                        | Status         |
+  | Move to Today When Due              | Each morning at 6:00, move cards due today or before into Today.                            | Due Dates      |
   | Review When a Pull Request Opens    | When a linked pull request opens, move its card to Review.                                  | GitHub         |
   | Done When the Pull Request Merges   | When a linked pull request merges, move its card to Done and set Completed On to today.     | GitHub         |
   | Flag Failing Checks                 | When a linked pull request's checks fail, flag its card and say so in a comment.            | GitHub         |

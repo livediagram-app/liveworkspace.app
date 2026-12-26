@@ -37,6 +37,7 @@ import {
   passesSearchChords,
 } from '@liveworkspace/workbench/lib/typing-target';
 import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
+import { isConnectArrowKey } from '@liveworkspace/workbench/lib/connect-arrow-key';
 import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import { voteKeyDelta } from '@/lib/vote-by-key';
 
@@ -398,6 +399,13 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // still types into the label below.
       if (e.altKey && !composedWithAlt(e)) return;
 
+      // --- Shift+A: the Arrow, even over a selected label (canvas-and-palette.md "`⇧A` is the Arrow's") ---
+      // Work Tracker 1993: plain A types into a selected shape's label, Shift+A skips type-to-edit and reaches
+      // EDIT_KEYS' `a` below, whose addArrow arms click-to-connect from the selected shape (the Arrow tile's
+      // path). An Editor's only: a Participant has no Arrow key, so it still types a capital A. On a whiteboard the dock owns the keys, so there
+      // it types as before.
+      const connectArrowKey = !live.isReadOnly && live.whiteboard === null && isConnectArrowKey(e);
+
       // --- Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels) ---
       // A printable key on a single selected, label-bearing element
       // opens its label editor seeded with that character, INSTEAD of
@@ -407,6 +415,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // never types (so viewers keep V / H / K). A non-labelable selection
       // returns false and falls through to the shortcuts.
       if (
+        !connectArrowKey &&
         (!live.isReadOnly || live.participant) &&
         selectedId !== null &&
         multiSelectedIds.size === 0 &&

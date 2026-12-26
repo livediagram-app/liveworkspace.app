@@ -32,7 +32,7 @@ export const PLAN_BOARD_TILES: {
   {
     preset: 'todo',
     caption: 'To-Do List',
-    description: 'Actions to tick off, from To Do to Done.',
+    description: 'Actions to tick off in rows, from To Do to Done.',
   },
   {
     preset: 'sprint',
@@ -63,12 +63,14 @@ export const PLAN_BOARD_TILES: {
   {
     preset: 'archive',
     caption: 'Archive',
-    description: 'Every archived card, out of the way of the other boards, ready to restore.',
+    description:
+      'Every archived card in rows, out of the way of the other boards, ready to restore.',
   },
   {
     preset: 'all-cards',
     caption: 'All Cards',
-    description: 'Every card in the plan, a row per status: nothing lost between boards.',
+    description:
+      'Every card in the plan in rows, a section per status: nothing lost between boards.',
   },
 ];
 

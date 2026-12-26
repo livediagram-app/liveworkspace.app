@@ -60,6 +60,9 @@ describe('TEMPLATES catalogue', () => {
     'client-onboarding',
     'editorial-pipeline',
     'trip-planner',
+    'reminders',
+    'shopping-list',
+    'bucket-list',
     // Form templates (docs/specs/030-forms/forms.md "Starting a form").
     'blank-form',
     'bug-report-form',
@@ -75,7 +78,7 @@ describe('TEMPLATES catalogue', () => {
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
   it('lists exactly 42 templates', () => {
-    expect(listed).toHaveLength(42);
+    expect(listed).toHaveLength(45);
   });
 
   it('ships no hidden templates', () => {

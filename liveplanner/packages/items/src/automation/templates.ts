@@ -24,6 +24,7 @@ import {
   NINE,
   reviewStatus,
   rule,
+  todayStatus,
   todoStatuses,
   type AutomationPick,
   type AutomationTemplate,
@@ -661,6 +662,33 @@ export const AUTOMATION_TEMPLATES: readonly AutomationTemplate[] = [
           [{ kind: 'move', status: done ?? '' }],
         ),
         picks: done ? [] : [{ path: 'steps.0', pick: 'column' }],
+      };
+    },
+  },
+  {
+    id: 'move-to-today',
+    name: 'Move to Today When Due',
+    description: 'Each morning at 6:00, move cards due today or before into Today.',
+    category: 'due_dates',
+    build(plan) {
+      const today = todayStatus(plan);
+      // Not those already in Today, nor the done ones (a ticked reminder stays ticked).
+      const settled = [...(today ? [today] : []), ...doneStatuses(plan)];
+      const due: AutomationCondition = {
+        kind: 'field',
+        field: 'due',
+        op: 'on_or_before',
+        value: { today: 0 },
+      };
+      return {
+        body: rule(
+          plan,
+          this.name,
+          { kind: 'scheduled', every: 'day', at: '06:00' },
+          settled.length ? [{ kind: 'column', not: true, statuses: settled }, due] : [due],
+          [{ kind: 'move', status: today ?? '' }],
+        ),
+        picks: today ? [] : [{ path: 'steps.0', pick: 'column' }],
       };
     },
   },

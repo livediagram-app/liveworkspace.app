@@ -151,6 +151,9 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   'habit-tracker': 'personal',
   'personal-goals': 'personal',
   'trip-planner': 'personal',
+  reminders: 'personal',
+  'shopping-list': 'personal',
+  'bucket-list': 'personal',
   // Product.
   'project-planner': 'product',
   'sprint-board': 'product',
@@ -188,6 +191,8 @@ export const TEMPLATE_ALSO_IN: Readonly<
   'client-onboarding': ['sales'],
   // A trip is an occasion to plan, as an event is.
   'trip-planner': ['events'],
+  // A to-do list is any team's planning too.
+  reminders: ['planning'],
   'bug-report-form': ['support'],
   'feature-request-form': ['support'],
   // A forecast is money too.

@@ -57,6 +57,8 @@ function fieldsOf(
   if (card.parent) fields['parent'] = ids.get(card.parent)!;
   for (const [field, ref] of Object.entries(card.links ?? {})) fields[field] = ids.get(ref)!;
   for (const [field, value] of Object.entries(card.custom ?? {})) fields[field] = value;
+  for (const [field, days] of Object.entries(card.dates ?? {}))
+    fields[field] = seedDate(today, days);
   if (card.archived) fields['archived'] = true;
   // A repeating example (plan-templates.md "Example cards"): set today, in its maker's time zone.
   if (card.repeat) {

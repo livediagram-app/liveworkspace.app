@@ -110,6 +110,10 @@ export const TYPE_PURPOSES: Readonly<Record<string, Purpose>> = {
   'tr-note': { label: 'Travel Note', purpose: 'Something to remember for the trip' },
   'tr-booking': { label: 'Booking', purpose: 'A flight, stay or ticket, with its dates' },
   'tr-item': { label: 'Packing Item', purpose: 'Something to pack' },
+  // Reminders, Shopping List and Bucket List.
+  'rm-reminder': { label: 'Reminder', purpose: 'Something to remember, with when it is due' },
+  'sh-item': { label: 'Item', purpose: 'Something to buy, with its aisle and how many' },
+  'bk-idea': { label: 'Idea', purpose: 'Something to do one day' },
 };
 
 // The fields a made-up purpose names, in order, by the words it uses for each.

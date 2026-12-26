@@ -610,6 +610,7 @@
     "./lib/clip-exemptions": "./src/lib/clip-exemptions.ts",
     "./lib/clear-styles-store": "./src/lib/clear-styles-store.ts",
     "./lib/composed-key": "./src/lib/composed-key.ts",
+    "./lib/connect-arrow-key": "./src/lib/connect-arrow-key.ts",
     "./lib/concept-tour-preview": "./src/lib/concept-tour-preview.ts",
     "./lib/contents-sidebar": "./src/lib/contents-sidebar.ts",
     "./lib/keep-unchanged-elements": "./src/lib/keep-unchanged-elements.ts",
