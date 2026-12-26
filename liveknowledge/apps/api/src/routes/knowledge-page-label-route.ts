@@ -13,6 +13,7 @@ import {
   applyPageLabelEdit,
   pageLabelsOf,
   withTabLabels,
+  type KnowledgeLabel,
   type PageLabelEditRefusal,
 } from '@liveknowledge/document';
 import type { PageLabelsResponse } from '@liveknowledge/api-schema';
@@ -79,6 +80,8 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
   const remove = namesOf((body as { remove?: unknown }).remove);
   if (!add || !remove || add.length + remove.length === 0) return invalid(SEND);
   const now = Date.now();
+  // Over every attempt: a label one made is there already for the next, which would say it made none.
+  const made = new Map<string, KnowledgeLabel>();
   for (let attempt = 1; attempt <= SUBMIT_ATTEMPTS; attempt += 1) {
     const stored = await readStoredTab(ctx.env, document.id, tab);
     if (!stored) return notFound();
@@ -114,6 +117,7 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
       );
     }
     const edit = 'edit' in result ? result.edit : result;
+    for (const label of edit.made) made.set(label.id, label);
     if (settings) await relayKnowledgeSettings(ctx.env, document, settings);
     const next = withTabLabels(stored.tab, edit.ids);
     if (next !== stored.tab) {
@@ -147,13 +151,13 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
       tabId: tab,
       added: add.length,
       removed: remove.length,
-      made: edit.made.length,
+      made: made.size,
       labels: edit.ids.length,
     });
     return json({
       page: { id: tab, title: stored.tab.name },
       labels: pageLabelsOf(edit.ids, edit.labels).map((l) => l.name),
-      made: edit.made,
+      made: [...made.values()],
     } satisfies PageLabelsResponse);
   }
   return json(

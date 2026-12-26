@@ -429,6 +429,30 @@ describe('labels on a page by name', () => {
     expect(settings.knowledgeSettings.reviewEvery).toBe(90);
   });
 
+  it('says the label it made when the page changed meanwhile and the write goes again', async () => {
+    const sql: { exec: (text: string) => void }[] = [];
+    // The room hears of the new label before the page is written: a person's edit to the page lands just then.
+    const rooms = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: async (_url: string, init?: RequestInit) => {
+          if (typeof init?.body === 'string' && init.body.includes('"kind":"document-meta"'))
+            sql.pop()?.exec("UPDATE tabs SET rev = rev + 1 WHERE id = 'holidays'");
+          return new Response(null, { status: 204 });
+        },
+      }),
+    };
+    const kit = await knowledgeKit({ DOCUMENT_ROOM: rooms } as never);
+    sql.push(kit.db.sql);
+    const warned = vi.spyOn(console, 'warn');
+    const answer = await (
+      await labelPage(kit, 'agent', { add: ['Vegan'] })
+    ).json<PageLabelsResponse>();
+    expect(warned).toHaveBeenCalledWith('[knowledge] page labels stale-retry', expect.anything());
+    expect(answer.labels).toEqual(['Vegan']);
+    expect(answer.made.map((l) => l.name)).toEqual(['Vegan']);
+  });
+
   it('tells every open editor of the label made and of the page', async () => {
     const relayed: string[] = [];
     const rooms = {
