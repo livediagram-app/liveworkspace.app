@@ -13,6 +13,11 @@ describe('the slash menu on a card', () => {
     expect(filterSlashItems('', true).length).toBeLessThan(filterSlashItems('').length);
   });
 
+  it('finds the to-do list as it is usually typed', () => {
+    for (const q of ['todo', 'to-do', 'to do'])
+      expect(filterSlashItems(q).map((i) => i.id)).toContain('todo');
+  });
+
   it('matches a query among them alone', () => {
     expect(filterSlashItems('ima', true)).toEqual([]);
     expect(filterSlashItems('ima').map((i) => i.id)).toContain('image');
