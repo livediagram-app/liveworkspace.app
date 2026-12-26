@@ -144,6 +144,8 @@ export type ModelPartSummary = Pick<Part, 'id' | 'shape' | 'size' | 'at' | 'colo
       | 'top'
       | 'wall'
       | 'thickness'
+      | 'font'
+      | 'mesh'
     >
   >;
 

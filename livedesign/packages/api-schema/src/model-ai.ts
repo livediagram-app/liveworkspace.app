@@ -37,8 +37,8 @@ export const MODEL_AI_BUILT_IN_TIMEOUT_MS = 20_000;
 /** Who is asking, by the design's grant: an Editor's change is made, anyone else's is not. */
 export type ModelAiRole = 'edit' | 'participate' | 'view';
 
-/** A part as it is sent: what an agent reads, with a text part's face and an imported model's mesh. */
-export type ModelAiPart = ModelPartSummary & Partial<Pick<Part, 'font' | 'mesh'>>;
+/** A part as it is sent: what an agent reads. */
+export type ModelAiPart = ModelPartSummary;
 
 /** The model as it is sent: its plate, its surface when it names one, its parts. */
 export type ModelAiModel = { plate: PlateId; surface?: SurfaceId; parts: ModelAiPart[] };
@@ -108,14 +108,8 @@ export const MODEL_AI_WORDS = {
       : `${n} drawings couldn’t be kept, so they were left out.`,
 } as const;
 
-/** A stored part as it is sent: no drawing, no mirror (a part kept by its id keeps both). */
-export function modelAiPart(p: Part): ModelAiPart {
-  return {
-    ...partSummary(p),
-    ...(p.font ? { font: p.font } : {}),
-    ...(p.mesh ? { mesh: p.mesh } : {}),
-  };
-}
+/** A stored part as it is sent: no drawing, mirror, texture or lock (a part kept by its id keeps them all). */
+export const modelAiPart = (p: Part): ModelAiPart => partSummary(p);
 
 /** A model as it is sent. */
 export function modelAiModel(model: Model): ModelAiModel {

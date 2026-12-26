@@ -41,6 +41,8 @@ export function partSummary(p: Part): ModelPartSummary {
     ...(p.top ? { top: p.top } : {}),
     ...(p.wall ? { wall: p.wall } : {}),
     ...(p.thickness ? { thickness: p.thickness } : {}),
+    ...(p.font ? { font: p.font } : {}),
+    ...(p.mesh ? { mesh: p.mesh } : {}),
   };
 }
 

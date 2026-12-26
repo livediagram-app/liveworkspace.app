@@ -94,7 +94,7 @@ keeps it. Leaving the design forgets it.
 
 Each turn sends the model page's model as the editor holds it, and the instruction. The model is its plate, its
 surface, and its parts, each in the shape `change_pages`' `model` op takes ([Model pages](model-pages.md) "Agents"):
-`id`, `shape`, `size`, `at`, `turn`, `hole`, `locked`, `colour`, `group`, `name`, `text`, `font`, the shape's settings
+`id`, `shape`, `size`, `at`, `turn`, `hole`, `colour`, `group`, `name`, `text`, `font`, the shape's settings
 (`radius`, `sides`, `top`, `wall`, `thickness`), and an imported model's `mesh`. A drawing (an icon, a symbol, a pasted
 or imported drawing: shape `outline`) is sent without its drawing.
 
@@ -105,7 +105,7 @@ to 1000 mm, within ±2000 mm), at most **300** parts, ids kept where valid and n
 the model already holds it (an AI can never make a mesh, so a `mesh` the model does not hold is refused, and a part
 left out is removed); a surface the plate takes. A new drawing takes `path` (SVG path data) as an agent's does; a
 drawing kept by its id with no `path` keeps its own. A part kept by its id keeps what the AI was not shown: its
-drawing and its mirror. Text needs no letters: the editor draws them before it makes the change.
+drawing, its mirror and its textures. A locked part stays as it is. Text needs no letters: the editor draws them before it makes the change.
 
 The editor makes the change as the person's own edit: **one undo step** for the whole turn (the Undo under the turn
 and Cmd/Ctrl+Z both take it back), saved and sent to everyone on the design as every edit is, refused where the

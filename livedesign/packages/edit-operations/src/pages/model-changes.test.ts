@@ -129,6 +129,52 @@ describe('an agent’s model pages', () => {
     ).toBe(true);
   });
 
+  it('keeps what an agent is not shown of a part it sends back, and a locked part as it is', () => {
+    const page = newModelPage('m');
+    const square = {
+      contours: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+        ],
+      ],
+      fill: 'nonzero' as const,
+    };
+    const at: [number, number, number] = [0, 0, 0];
+    const size: [number, number, number] = [10, 10, 10];
+    const finishes = [{ kind: 'ribbed' as const, on: 'sides' as const }];
+    const tab = tabOf({
+      pages: [page],
+      models: {
+        m: {
+          parts: [
+            { id: 'cup', shape: 'cylinder', size, at, colour: '#3b82f6', finishes },
+            { id: 'star', shape: 'outline', size, at, colour: '#3b82f6', outline: square as never },
+            { id: 'base', shape: 'box', size, at, colour: '#3b82f6', locked: true },
+            { id: 'gone', shape: 'box', size, at, colour: '#3b82f6', locked: true },
+          ],
+        },
+      },
+    });
+    const send = (parts: unknown[]) =>
+      applyPageChanges(tab, changes([{ op: 'model', page: 'm', parts }]), counter());
+    const out = send([
+      { id: 'cup', shape: 'cylinder', size: [20, 20, 20] },
+      { id: 'star', shape: 'outline', size, colour: '#e5484d' },
+      { id: 'base', shape: 'box', size: [50, 50, 50] },
+    ]);
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    expect(out.lines.at(-1)).toBe("Set page 1's model: 3 parts, 2 locked parts left as they were.");
+    const by = Object.fromEntries(modelOfPage(out.tab, 'm').parts.map((p) => [p.id, p]));
+    expect(by.cup).toMatchObject({ size: [20, 20, 20], finishes });
+    expect(by.star).toMatchObject({ colour: '#e5484d', outline: square });
+    expect(by.base).toMatchObject({ size, locked: true });
+    expect(by.gone).toBeDefined();
+    const stray = send([{ id: 'nova', shape: 'outline', size }]);
+    expect('refusal' in stray && stray.refusal.message).toContain('a drawing takes "path"');
+  });
+
   it('refuses a model change on another kind of page, a locked page, or past the limit', () => {
     const logo = tabOf({
       pages: [{ id: 'l', orientation: 'portrait', size: 'logo', kind: 'logo' }],
