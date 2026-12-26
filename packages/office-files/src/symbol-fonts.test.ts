@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { symbolText } from './symbol-fonts';
-import type { XmlElement } from './xml';
 
 const sym = (font: string, char: string) =>
   symbolText({
     name: 'w:sym',
     attrs: { 'w:font': font, 'w:char': char },
     children: [],
-  } as XmlElement);
+  });
 
 // Each end of every stretch: one character too many or too few in a stretch shifts all after it.
 describe('symbolText', () => {
