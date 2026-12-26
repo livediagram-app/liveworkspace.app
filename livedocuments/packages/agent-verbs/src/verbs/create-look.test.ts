@@ -1,4 +1,6 @@
 import { ApiError } from '@liveworkspace/api-client';
+import { isValidTab } from '@livedocuments/document';
+import { applyReplace } from '@livedocuments/edit-operations';
 import { describe, expect, it } from 'vitest';
 import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api';
 import { documentCreate, documentRestore, documentShare, tabAdd } from './lifecycle';
@@ -120,6 +122,45 @@ describe('document create, as create_document makes one', () => {
         '~ Tab 3: Restyled the tab.',
       ].join('\n'),
     );
+  });
+
+  it('makes the tab `tab add` makes of the same file, its near misses put right', async () => {
+    const file = [
+      {
+        id: 'a',
+        type: 'shape',
+        shape: 'rectangle',
+        label: 'A',
+        x: 0,
+        y: 0,
+        width: 120,
+        height: 60,
+      },
+      {
+        id: 'b',
+        type: 'shape',
+        shape: 'code-block',
+        codeLanguage: 'klingon',
+        label: 'x',
+        x: 300,
+        y: 200,
+        width: 200,
+        height: 100,
+      },
+      {
+        id: 'c',
+        type: 'arrow',
+        from: { kind: 'pinned', elementId: 'a', anchor: 'e' },
+        to: { kind: 'pinned', elementId: 'b', anchor: 'w' },
+      },
+    ];
+    const { ctx, seen } = setUp({ 'a.json': JSON.stringify(file) });
+    await create(ctx, { name: 'A', file: 'a.json' });
+    const [tab] = (seen[0]!.body as { tabs: { id: string; elements: unknown[] }[] }).tabs;
+    const added = applyReplace(null, { elements: file }, { tabId: tab!.id, name: 'A' });
+    if ('errors' in added) throw new Error('tab add refused it');
+    expect(isValidTab(tab)).toBe(true);
+    expect(tab!.elements).toEqual(added.tab.elements);
   });
 
   it('honours a file’s layout, a template’s own tab name, and a design or font alone', async () => {
