@@ -14,13 +14,12 @@ import {
 import { ApiError } from '@liveworkspace/api-client';
 import type { DocumentResponse } from '@liveknowledge/api-schema';
 import {
-  articlesOf,
   articleTabMarkdown,
   documentToEnvelopeText,
   pagesOf,
   tabPageKind,
   tabToMarkdownText,
-  withPageLinkTitles,
+  withTabPageLinkTitles,
   type EnvelopeTab,
   type Tab,
 } from '@liveknowledge/document';
@@ -118,13 +117,7 @@ const TAB_FILES: Record<Exclude<ExportFormat, 'json'>, string> = {
 function tabMarkdown(tab: Tab, titles: ReadonlyMap<string, string>): string {
   const pages = pagesOf(tab);
   if (pages.length === 0 || tabPageKind(pages) !== 'article') return tabToMarkdownText(tab);
-  const articles = Object.fromEntries(
-    Object.entries(articlesOf(tab)).map(([flow, article]) => [
-      flow,
-      withPageLinkTitles(article, (page) => titles.get(page)),
-    ]),
-  );
-  return articleTabMarkdown({ ...tab, articles }).markdown;
+  return articleTabMarkdown(withTabPageLinkTitles(tab, (page) => titles.get(page))).markdown;
 }
 
 async function exportDocument(
