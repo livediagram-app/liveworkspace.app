@@ -687,7 +687,7 @@ no copy of the plan. A board's card is made in the editor there, as for a form w
 - A **Number** answer is read as the respondent's locale writes it: the box offers a decimal keypad, which has a comma
   on a German or French phone, so the browser reads `3,5` as 3.5 and `1.234,5` as 1234.5 before it checks the answer
   and sends it (`withLocaleNumbers`, `packages/forms/src/locale-number.ts`); the box keeps showing what was typed. A
-  group mark counts only between thousands, so an en-US `3,5` is not read as 35. The server checks plain decimal numbers only (`0x1A` or `0b11` is "Enter a
+  group mark counts only between thousands, so an en-US `3,5` is not read as 35, nor `0,125` as 125. The server checks plain decimal numbers only (`0x1A` or `0b11` is "Enter a
   number", never 26 or 3).
 - A **Date and Time** answer is read in the respondent's own time zone and sent as its UTC instant with that zone
   (`2026-10-31T17:00:00Z[Europe/London]`, as a [Date and Time field](../026-plan/item-types.md#date-and-time-fields)
@@ -701,6 +701,10 @@ no copy of the plan. A board's card is made in the editor there, as for a form w
   spaces, brackets, dashes and a leading `+`, at least 3 digits): "Enter a phone number like +44 20 7946 0958". Its box
   is `type="tel"` with `autocomplete="tel"`, so a phone shows its number pad and can fill the respondent's own
   number. Its placeholder is "+44 20 7946 0958" until one is typed.
+
+- A response **sent again** after its answer was lost on the way back (a dropped connection) makes one card: the page
+  sends its own id with each try of the same response, and the server thanks a try it has already taken, counting it
+  once, even when that first try closed the form. Answers changed between tries are another response.
 
 ### Mapping: where an answer goes
 

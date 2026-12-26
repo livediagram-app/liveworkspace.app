@@ -39,7 +39,12 @@ type SendResult =
 
 export async function sendFormResponse(
   code: string,
-  body: { answers: Record<string, unknown>; other: Record<string, unknown>; website: string },
+  body: {
+    answers: Record<string, unknown>;
+    other: Record<string, unknown>;
+    website: string;
+    sendId?: string;
+  },
   fetcher: typeof fetch = fetch,
 ): Promise<SendResult> {
   try {
