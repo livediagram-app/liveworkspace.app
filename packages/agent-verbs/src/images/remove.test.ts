@@ -71,6 +71,20 @@ describe('removeFromGallery', () => {
     ).rejects.toThrow('api 403');
   });
 
+  it('says which went when one delete fails and another does not', async () => {
+    const report = await removeFromGallery(gallery({ mine: 503 }).api, ['mine', 'placed'], {
+      force: true,
+    });
+    expect(report).toEqual({
+      results: [
+        { id: 'mine', outcome: 'failed', name: 'Logo.png' },
+        { id: 'placed', outcome: 'deleted', name: 'Hero.png', usedIn: [USE] },
+      ],
+      deleted: 1,
+      kept: 1,
+    });
+  });
+
   // The Gallery never calls a picture unused that a Library item holds or whose uses it could not check; an agent's
   // delete took both, leaving a Library item, or an item the usage could not name, with a broken picture.
   it('keeps a picture a Library item holds or whose uses could not be checked, unless forced', async () => {

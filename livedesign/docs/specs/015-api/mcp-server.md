@@ -514,6 +514,8 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
 - **The delete.** `DELETE /api/images/:id` as the caller, the route the Gallery's own delete uses; the service
   removes the row, then the bytes. A picture gone between the read and the delete answers `not_found`. There is no
   Trash for pictures.
+- **One failed delete never hides the others.** When some went and one did not, that one answers `failed` (call again
+  for it) and the rest say what happened to them; when none went, the call is an error.
 - Behaviour **destructive**, with `idempotentHint: true`: the same call again removes nothing more (each id answers
   `not_found`).
 
