@@ -122,10 +122,11 @@ function useOrganisation(organisationId: string) {
   return [current, reload, Boolean(host?.organisation)] as const;
 }
 
-/** The organisation's billing, for its admins with Pro on: null until read, or where it can't be. */
+/** The organisation's billing, for its admins with Pro on: null until read, or `failed` where it can't be. */
 function useOrganisationBilling(organisationId: string, admin: boolean) {
   const billing = useBilling();
   const reader = proOn() && admin ? billing?.organisations : undefined;
+  // The last answer for an organisation; null billing: the read failed.
   const [answer, setAnswer] = useState<{ id: string; billing: OrganisationBilling | null } | null>(
     null,
   );
@@ -135,16 +136,27 @@ function useOrganisationBilling(organisationId: string, admin: boolean) {
     let live = true;
     reader.organisation(organisationId).then(
       (read) => live && setAnswer({ id: organisationId, billing: read }),
-      () => live && setAnswer({ id: organisationId, billing: null }),
+      // Billing already up stays when reading it again fails, as the page does.
+      () =>
+        live &&
+        setAnswer((was) =>
+          was?.id === organisationId && was.billing ? was : { id: organisationId, billing: null },
+        ),
     );
     return () => {
       live = false;
     };
   }, [reader, organisationId, epoch]);
   const reload = useCallback(() => setEpoch((n) => n + 1), []);
-  const current = answer?.id === organisationId ? answer.billing : null;
+  const retry = useCallback(() => {
+    setAnswer(null);
+    reload();
+  }, [reload]);
+  const current = answer?.id === organisationId ? answer : null;
   return {
-    billing: current,
+    billing: current?.billing ?? null,
+    failed: current !== null && current.billing === null,
+    retry,
     setBilling: (b: OrganisationBilling) => setAnswer({ id: organisationId, billing: b }),
     reload,
     reader,
@@ -241,9 +253,11 @@ function OrganisationView({
         ? { kind: 'organisation', id: organisation.id }
         : { kind: 'organisation', id: organisation.id, tab: next },
     );
-  // After a change here: the page is read again, and so are the sidebar's teams and the token.
+  // After a change here: the page is read again, its billing too (its teams and seats), and so are the sidebar's teams
+  // and the token.
   const changed = () => {
     reload();
+    org.reload();
     teams.teamsChanged();
   };
   const fail = (error: string) => toast.error(`${organisation.name}: ${teamErrorMessage(error)}`);
@@ -505,6 +519,8 @@ function OrganisationView({
           <BillingTab
             organisationId={organisation.id}
             billing={org.billing}
+            failed={org.failed}
+            onRetry={org.retry}
             onCoverage={async (change) => {
               if (!org.reader) return;
               try {
@@ -611,20 +627,14 @@ function OrganisationView({
           organisation={organisation}
           page={page}
           onClose={() => setAsking(null)}
-          onDone={() => {
-            changed();
-            org.reload();
-          }}
+          onDone={changed}
         />
       ) : asking?.kind === 'merge' ? (
         <MergeDialog
           organisation={organisation}
           into={{ teams: page.teams.length, people: organisation.people }}
           onClose={() => setAsking(null)}
-          onDone={() => {
-            changed();
-            org.reload();
-          }}
+          onDone={changed}
         />
       ) : asking?.kind === 'rename-team' ? (
         <TeamFormDialog
