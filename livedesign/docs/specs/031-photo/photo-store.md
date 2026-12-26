@@ -151,7 +151,14 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
   and the blobs only it kept go on the next run past the grace. A run with no ref past the grace reads nothing.
 - **Deleting a tab leaves its refs** for the sweep: a blob is read only through a tab the design still has, so they
   serve nothing meanwhile, and the sweep releases the ones no kept snapshot names.
-- Bounded: at most 200 tabs a run, resuming the next day; logs `[photo-blobs] sweep` with the counts, and
+- **A ref always has its bytes**, whatever crosses the sweep. A blob the design answers it holds (before a save that
+  names it, or for an adoption, a copy or a shared tab) has its ref's day started over, so it is there once it is
+  named or marked elsewhere. An upload writes its marker, then the bytes, then the ref; inside a design it waits for a
+  release of the same blob, and a release passes by a blob being taken up. Between designs, a release leaves a notice
+  object `photo-release/<blob id>/<design id>` while it looks for markers and deletes, and an upload that has marked a
+  blob new to its design waits for any notice on it to go before it writes the bytes (a notice older than ten minutes
+  is one a stopped release left, and is passed by). An upload the tab's limit refuses keeps nothing.
+- Bounded: at most 200 tabs a run, in order, the next 200 each day and round again, so each tab has its turn; logs `[photo-blobs] sweep` with the counts, and
   `[photo-blobs] release failed` where R2 refuses (bytes kept, never a ref without bytes).
 - The day's grace keeps a blob a session's undo or a save in flight still needs. A session open for longer than a
   day re-sends, before its save, any blob of its history it undoes back to.

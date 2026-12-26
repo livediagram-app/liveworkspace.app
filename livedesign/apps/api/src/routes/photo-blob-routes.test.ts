@@ -231,8 +231,10 @@ describe('photo blob routes', () => {
     let puts = 0;
     const put = bucket.put.getMockImplementation()!;
     bucket.put.mockImplementation(async (...args) => {
-      if (args[0].startsWith('photo/') && ++puts === 2) release();
-      await stored;
+      if (args[0].startsWith('photo/')) {
+        if (++puts === 2) release();
+        await stored;
+      }
       return put(...args);
     });
     const [a, b] = await Promise.all([
