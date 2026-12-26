@@ -46,7 +46,9 @@ describe("an editor's first load and Ask AI", () => {
       'ui/tab-passages.ts',
       'ui/use-ask-tool.ts',
     ]);
+    // `text-cut` is a leaf of a few lines: the walk cuts a passage's title with it.
     expect(packages).toEqual([
+      '@liveworkspace/model-core/text-cut',
       '@liveworkspace/settings-ui/ai-enabled',
       '@liveworkspace/sites',
       '@liveworkspace/ui',
