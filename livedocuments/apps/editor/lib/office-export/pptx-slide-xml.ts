@@ -227,7 +227,9 @@ export function notesSlideXml(cards: readonly string[]): string {
             `${i > 0 ? '<a:br><a:rPr lang="en-US" dirty="0"/></a:br>' : ''}${line ? NOTES_RUN(line) : ''}`,
         )
         .join('');
-      return `<a:p>${runs}<a:endParaRPr lang="en-US" dirty="0"/></a:p>`;
+      // The notes master's text sits on the left: a right-to-left note says both its direction and its side.
+      const pPr = readsRightToLeft(card) ? '<a:pPr algn="r" rtl="1"/>' : '';
+      return `<a:p>${pPr}${runs}<a:endParaRPr lang="en-US" dirty="0"/></a:p>`;
     })
     .join('');
   return (

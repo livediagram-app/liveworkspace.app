@@ -89,6 +89,8 @@ function boxOf(): HTMLElement {
 function itemOf(): HTMLLIElement {
   const li = document.createElement('li');
   li.className = 'article-footnote';
+  // Its direction from the note's first strong letter, its number with it (article-pages.md "Direction").
+  li.dir = 'auto';
   const n = document.createElement('span');
   n.className = 'article-footnote-n';
   const text = document.createElement('span');

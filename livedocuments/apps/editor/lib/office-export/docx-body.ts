@@ -71,10 +71,14 @@ type DocxBodyOut = {
 export function docxFootnotesXml(notes: readonly string[]): string {
   const separator = (type: string, id: number, mark: string) =>
     `<w:footnote w:type="${type}" w:id="${id}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:${mark}/></w:r></w:p></w:footnote>`;
-  const note = (text: string, i: number) =>
-    `<w:footnote w:id="${i + 1}"><w:p><w:pPr><w:pStyle w:val="${FOOTNOTE_TEXT_STYLE_ID}"/></w:pPr>` +
-    `<w:r><w:rPr><w:rStyle w:val="${FOOTNOTE_REFERENCE_STYLE_ID}"/></w:rPr><w:footnoteRef/></w:r>` +
-    `<w:r><w:t xml:space="preserve"> ${xmlText(text)}</w:t></w:r></w:p></w:footnote>`;
+  const note = (text: string, i: number) => {
+    const rtl = readsRightToLeft(text);
+    return (
+      `<w:footnote w:id="${i + 1}"><w:p><w:pPr><w:pStyle w:val="${FOOTNOTE_TEXT_STYLE_ID}"/>${rtl ? '<w:bidi/>' : ''}</w:pPr>` +
+      `<w:r><w:rPr><w:rStyle w:val="${FOOTNOTE_REFERENCE_STYLE_ID}"/></w:rPr><w:footnoteRef/></w:r>` +
+      `<w:r>${rtl ? '<w:rPr><w:rtl/></w:rPr>' : ''}<w:t xml:space="preserve"> ${xmlText(text)}</w:t></w:r></w:p></w:footnote>`
+    );
+  };
   return (
     `${XML_DECL}<w:footnotes ${WML_NS}>` +
     separator('separator', -1, 'separator') +
@@ -154,8 +158,11 @@ class BodyWriter {
         const cells = row.cells
           .map((runs, c) => {
             const tcPr = `<w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/>${head ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}</w:tcPr>`;
-            const content = this.runs(head ? runs.map((x) => ({ ...x, b: true as const })) : runs);
-            return `<w:tc>${tcPr}<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${content}</w:p></w:tc>`;
+            const rtl = readsRightToLeft(textOf(runs));
+            const content = this.runs(head ? runs.map((x) => ({ ...x, b: true as const })) : runs, {
+              rtl,
+            });
+            return `<w:tc>${tcPr}<w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:after="0"/></w:pPr>${content}</w:p></w:tc>`;
           })
           .join('');
         return `<w:tr>${head ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${cells}</w:tr>`;
@@ -181,9 +188,10 @@ class BodyWriter {
     if (t.entries.length === 0) return out + this.paragraph('', begin + end);
     t.entries.forEach((e, i) => {
       const page = e.page === undefined ? '' : `<w:r><w:tab/></w:r><w:r><w:t>${e.page}</w:t></w:r>`;
-      const link = `<w:hyperlink w:anchor="${tocBookmark(e.id)}" w:history="1">${this.run({ text: e.text })}${page}</w:hyperlink>`;
+      const rtl = readsRightToLeft(e.text);
+      const link = `<w:hyperlink w:anchor="${tocBookmark(e.id)}" w:history="1">${this.run({ text: e.text }, { rtl })}${page}</w:hyperlink>`;
       out += this.paragraph(
-        `<w:pStyle w:val="${tocStyleId(e.level)}"/>${tab}`,
+        `<w:pStyle w:val="${tocStyleId(e.level)}"/>${tab}${rtl ? '<w:bidi/>' : ''}`,
         (i === 0 ? begin : '') + link + (i === t.entries.length - 1 ? end : ''),
       );
     });

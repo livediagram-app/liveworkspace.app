@@ -39,6 +39,12 @@ const textOf = (notes: FootnoteNotes, n: number) =>
   notes.host.querySelector<HTMLElement>(`li[data-n="${n}"] .article-footnote-text`)!;
 
 describe('FootnoteNotes', () => {
+  it('reads each note its own way, so an Arabic or Hebrew one starts at the right with its number', () => {
+    const { notes } = notesOf();
+    notes.render([page(0, [{ n: 1, text: 'הערה' }])]);
+    expect(notes.host.querySelector('li[data-n="1"]')!.getAttribute('dir')).toBe('auto');
+  });
+
   it("draws each page's notes at its foot, numbered, as a list called Footnotes", () => {
     const { notes } = notesOf();
     notes.render([
