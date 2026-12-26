@@ -4,7 +4,7 @@
 // may not change the model has its change dropped unread. A reply that does not read is refused with the reader's
 // words, for one more ask. Pure and linear in the reply.
 import { dropForeignLinks, readAiReply } from '@liveworkspace/automations';
-import { isRecord } from '@livedesign/design';
+import { cutText, isRecord } from '@livedesign/design';
 import type { Model } from '@livedesign/model-engine';
 import { MODEL_AI_REPLY_MAX, type ModelAiChange } from '@livedesign/api-schema';
 import { applyModelChange, readModelFields } from '../pages/model-parts';
@@ -28,7 +28,7 @@ const bad = (message: string): never => {
 function wordsOf(v: unknown, own: string): string | null {
   if (typeof v !== 'string') return null;
   const plain = v.replace(/[^\P{Cc}\n]/gu, ' ');
-  return dropForeignLinks(plain, own).trim().slice(0, MODEL_AI_REPLY_MAX);
+  return cutText(dropForeignLinks(plain, own).trim(), MODEL_AI_REPLY_MAX);
 }
 
 /** The reply's `model`, read as an agent's `model` change is, then made on the model as sent (for its refusals). */

@@ -11,6 +11,7 @@ import {
   tabLayers,
   type Tab,
 } from '@livedesign/design';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 
 // Layers domain slice (docs/specs/006-design/layers.md): the tab's ACTIVE layer (the topmost usable one; with the
@@ -110,7 +111,7 @@ export function useLayersState(opts: {
         resolveLayerId(other.layerId, layers) === layerId,
     );
     if (othersLabelled) return;
-    const name = label.split('\n')[0]!.slice(0, 40).trim();
+    const name = cutText(label.split('\n')[0]!, 40).trim();
     if (!name) return;
     tickTabs((ts) => ts.map((t) => (t.id === activeId ? renameLayer(t, layerId, name) : t)));
     // Smart naming is a distinct feature from a manual rename (docs/specs/006-design/layers.md) —

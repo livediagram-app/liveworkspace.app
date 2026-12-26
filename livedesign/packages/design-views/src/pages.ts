@@ -8,6 +8,7 @@ import {
   type ViewDoor,
 } from '@livedesign/api-schema';
 import {
+  cutText,
   elementIdsOnPage,
   pagesOf,
   layOutPages,
@@ -93,7 +94,7 @@ export function itemLines(el: Element): string[] {
     const items = value.map(itemText).filter(Boolean);
     if (items.length === 0) continue;
     const line = `    ${key}: ${items.join(' | ')}`;
-    out.push(line.length > ITEMS_LINE_MAX ? `${line.slice(0, ITEMS_LINE_MAX - 1)}…` : line);
+    out.push(line.length > ITEMS_LINE_MAX ? `${cutText(line, ITEMS_LINE_MAX - 1)}…` : line);
   }
   return out;
 }

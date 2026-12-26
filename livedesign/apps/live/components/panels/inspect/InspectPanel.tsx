@@ -21,6 +21,7 @@ import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelecti
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ModePanel, type ModePanelProps } from '@/components/panels/ModePanel';
 import { useInspectSession } from '@/components/canvas/inspect/InspectSessionContext';
 import { useToast } from '@/hooks/ui/useToast';
@@ -54,7 +55,7 @@ const sameSelection = (a: { id: string | null; count: number }, b: typeof a) =>
 export function inspectElementName(el: Element): string {
   const kind = kindLabel(el);
   const words = (el as { label?: string }).label?.trim().split('\n')[0];
-  return words ? `${kind} · ${words.length > 32 ? `${words.slice(0, 31)}…` : words}` : kind;
+  return words ? `${kind} · ${words.length > 32 ? `${cutText(words, 31)}…` : words}` : kind;
 }
 
 async function copyText(text: string): Promise<boolean> {
