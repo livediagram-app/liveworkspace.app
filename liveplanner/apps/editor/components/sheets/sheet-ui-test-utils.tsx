@@ -87,6 +87,7 @@ export async function makeSheet(
     sheetJson(SHEET_ID, 'Sheet 1', opts.rows ?? 8, opts.cols ?? 5),
     ...(opts.otherTitles ?? []).map((t, i) => sheetJson(`other000${i}`, t, 2, 2)),
   ];
+  const revs = new Map<string, number>();
   const store = new SheetStore({
     scope: { projectId: 'd1', ownerId: 'o', shareCode: null, tabId: null },
     self: () => by,
@@ -95,9 +96,11 @@ export async function makeSheet(
     toast,
     api: {
       fetchSheets: async () => sheets.map((s) => sheetToJson(sheetFromJson(s))),
-      writeSheet: async (_s: unknown, _id: string, req: { write: SheetWrite }) => {
+      writeSheet: async (_s: unknown, id: string, req: { write: SheetWrite }) => {
         writes.push(req.write);
-        return { rev: 0, applied: req.write };
+        const rev = (revs.get(id) ?? 0) + 1;
+        revs.set(id, rev);
+        return { rev, applied: req.write };
       },
     } as never,
   });
