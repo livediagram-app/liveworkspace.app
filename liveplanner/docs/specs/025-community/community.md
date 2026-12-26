@@ -143,7 +143,8 @@ In detail, a stranger's plan is redacted the same way at every door it reads (`a
 - **A form's response card** keeps its title and the column it sits in; every answer goes. A **response sheet** (the
   sheet a form sends its responses to) keeps its heading row alone.
 - **A tab** loses its comment threads, cell comments, actions, votes and any Participant's adder key, and a connected
-  tab its connection. A sheet names nobody as its last writer.
+  tab its connection. A Session tab keeps its set-up, place and outcomes and names nobody: not its facilitator, its
+  presenters, who is marked Done or who decided. A sheet names nobody as its last writer.
 - The doors the link opens: the plan, its tab list, each tab, the cards and their board outline, the sheets, card
   pictures, the card image and each tab's image, and the copy. Comment threads, card history, the form link, the
   timeline, the room and every write stay closed to it.

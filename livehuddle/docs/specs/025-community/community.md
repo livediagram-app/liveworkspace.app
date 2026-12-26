@@ -276,7 +276,7 @@ ordinary view link in exactly these ways:
 - What it shows is redacted for strangers: the document carries no owner name, colour, folder or origin, and every card
   image, thumbnail and per-tab image is drawn from the redacted document (no comment threads or their authors, no action
   assignees, no roll-call or Q&A names, no Participant's adder key; a Notice Board's or Calendar Wall's notes keep their words but read as pinned by **Someone**, and an Arcade
-  Machine's High Scores keep their scores but read as **Player 1**, **Player 2** and so on, a Chess Table's game keeps its moves and its players read as **Player 1** and **Player 2**, and a Karaoke Mic's song names no singer, with no signer keys),
+  Machine's High Scores keep their scores but read as **Player 1**, **Player 2** and so on, a Chess Table's game keeps its moves and its players read as **Player 1** and **Player 2**, and a Karaoke Mic's song names no singer, and a Whiteboard's marks keep what is drawn, with no signer keys),
   cached apart from the owner's own snapshot. The document overview counts no
   comment threads. The deck keeps its slides without their presenter notes, which are what the presenter means to
   say, not what the document shows.

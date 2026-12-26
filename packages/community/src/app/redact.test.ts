@@ -300,6 +300,29 @@ describe("the people each app's own pieces carry", () => {
     }
   });
 
+  it("keeps a Whiteboard's marks without who drew them", () => {
+    const stroke = {
+      id: 'm1',
+      by: 'user_jane',
+      tool: 'pen',
+      ink: 'black',
+      size: 1,
+      p: [1, 2, 3, 4],
+    };
+    const label = { id: 'm2', by: 'user_jane', tool: 'text', ink: 'red', x: 5, y: 6, text: 'Plan' };
+    const board = { id: 'w', type: 'shape', whiteboardMarks: [stroke, label] };
+    const [w] = redactElementsForCommunity<Record<string, unknown>>([board]);
+    // One id a mark: nothing says the two were drawn by one person.
+    expect(w!.whiteboardMarks).toEqual([
+      { ...stroke, by: 'm1' },
+      { ...label, by: 'm2' },
+    ]);
+    expect(redactTabDataForCommunity(JSON.stringify({ elements: [board] })).data).not.toContain(
+      'user_jane',
+    );
+    expect(board.whiteboardMarks[0]!.by).toBe('user_jane');
+  });
+
   it("keeps a Chess Table's game and a Karaoke Mic's song without who played or sang", () => {
     const chess = {
       id: 'c',
