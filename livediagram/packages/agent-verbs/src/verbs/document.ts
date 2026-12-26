@@ -5,7 +5,7 @@ import { defineVerb } from '../define';
 import { ARCHIVED_READ_MAX } from '@liveworkspace/agent-verbs/verbs/archive';
 import { listAllDocuments, searchDocuments, type FoundDocument } from '../find-documents';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { readTrash } from '@liveworkspace/agent-verbs/trash';
+import { readTrash, namesMatching } from '@liveworkspace/agent-verbs/trash';
 import { columns, day, documentOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
 export const listedDocument = z.object({
@@ -92,9 +92,9 @@ export const documentLs = defineVerb({
   run: async (ctx, { query, limit, archived, trash }) => {
     if (trash) {
       const trashed = await readTrash(ctx.api, ctx.now());
+      // Refs stay unique among everything in the Trash.
       const trashRefs = shortestUniquePrefixes(trashed.map((d) => d.id));
-      const q = query?.toLowerCase();
-      const kept = q ? trashed.filter((d) => d.name.toLowerCase().includes(q)) : trashed;
+      const kept = namesMatching(trashed, query);
       return {
         documents: kept.slice(0, limit).map((d) => ({
           ref: trashRefs.get(d.id)!,
