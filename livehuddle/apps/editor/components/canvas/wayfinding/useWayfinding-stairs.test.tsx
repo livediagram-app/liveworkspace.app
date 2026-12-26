@@ -98,6 +98,27 @@ describe('taking the Stairs', () => {
     expect(onTravelToTab).toHaveBeenCalledWith('l2');
   });
 
+  it('gives the climb up when another tab is picked first, and when it is taken again', () => {
+    const { hook, base, walkTo, onTravelToTab, climb } = setup();
+    climb();
+    hook.rerender({ ...base, activeTabId: 'other' });
+    act(() => {
+      (walkTo.mock.calls[0]![1] as () => void)();
+      vi.advanceTimersByTime(CLIMB_MAX_MS);
+    });
+    expect(onTravelToTab).not.toHaveBeenCalled();
+    hook.rerender(base);
+    climb();
+    act(() => {
+      vi.advanceTimersByTime(CLIMB_MAX_MS / 2);
+    });
+    climb();
+    act(() => {
+      vi.advanceTimersByTime(CLIMB_MAX_MS * 2);
+    });
+    expect(onTravelToTab).toHaveBeenCalledTimes(1);
+  });
+
   it('climbs from on the Stairs too, and travels at once from across the room', () => {
     const on = setup({
       avatar: {
