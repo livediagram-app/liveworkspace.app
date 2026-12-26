@@ -2,7 +2,7 @@ import { useWorkbenchDesignSession } from '@/components/providers/workbench-sess
 import { surfaceFlags, type EditorSurface } from '@liveworkspace/workbench/lib/editor-surface';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  endEmptiedSessions,
+  endBrokenSessions,
   stampSessionMembers,
   stampTabKind,
   stampNewElementLayers,
@@ -113,9 +113,10 @@ export function useEditorDesign(opts: { surface?: EditorSurface } = {}) {
         if (before.has(t)) return t;
         const prev = ts.find((p) => p.id === t.id);
         if (!prev) return t;
-        // Deleting a session's last member ends it at once, taking the instance with it ("Deleting every member").
+        // Deleting a session's last member ends it at once, taking the instance with it ("Deleting every member"), and
+        // deleting its instance (with its page, say) takes its members.
         const self = componentSelfIdRef.current;
-        const els = endEmptiedSessions(
+        const els = endBrokenSessions(
           prev.elements,
           self ? stampSessionMembers(prev.elements, t.elements, self) : t.elements,
         );

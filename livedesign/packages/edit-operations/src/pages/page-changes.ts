@@ -12,6 +12,7 @@ import type {
 } from '@livedesign/api-schema';
 import {
   elementIdsOnPage,
+  endBrokenSessions,
   pagesOf,
   layOutPages,
   nextPageId,
@@ -451,5 +452,8 @@ export function applyPageChanges(
   // A page laid out and then deleted in the same call lists no texts.
   const kept = new Set(pagesOf(current).map((p) => p.id));
   const laid = new Map([...laidOut].filter(([id]) => kept.has(id)));
+  // A page taken with a component being edited on it takes the session's parts, wherever they were drawn.
+  const elements = endBrokenSessions(tab.elements, current.elements);
+  if (elements !== current.elements) current = { ...current, elements };
   return { tab: current, lines, laid };
 }

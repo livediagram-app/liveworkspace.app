@@ -148,6 +148,10 @@ design open on.
   rescales other instances.
 - Deleting every member ends the session and deletes the instance at once, in the same edit (the session bar goes
   with it, no Done needed); the main keeps its last state.
+- Deleting the instance another way (its page deleted with it) ends the session too and takes every member with it,
+  wherever it was drawn. An agent may change the members, but not the instance while its component is being edited: an
+  edit that would move, change, detach or remove it is refused, naming why
+  ([Edit operations](../024-agents/edit-operations.md) "Locks").
 - Undo through a session moves the members back, and the main follows them. Undo past its start removes the members
   and shows the instance again.
 - A session is data on the tab, so it survives a reload and reaches peers. Exports during a session draw the members
