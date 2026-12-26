@@ -131,12 +131,12 @@ export function useEditorViewport({
       );
       deckSavesRef.current.save(
         serialised,
-        (presentationBase) =>
+        (presentationBase, unload) =>
           apiSaveDocumentMeta(
             selfParticipant.id,
             { id: documentId, presentation: serialised, presentationBase },
             sessionShareCode,
-            opts,
+            { unload },
           ),
         opts,
       );
