@@ -16,7 +16,7 @@ vi.mock('@/lib/api/components', () => ({
 
 import { ApiError } from '@/lib/api/core';
 import { componentRegistry } from '@/lib/component-registry';
-import { noteStored, useComponentLibrary } from './useComponentLibrary';
+import { COMPONENT_SAVE_RETRY_MS, noteStored, useComponentLibrary } from './useComponentLibrary';
 
 const box = (id: string, label = id): Element => ({
   id,
@@ -165,6 +165,93 @@ describe('useComponentLibrary', () => {
     vi.useRealTimers();
     await waitFor(() => expect(onSaveError).toHaveBeenCalled());
     warn.mockRestore();
+  });
+
+  it('keeps a change whose save failed, and sends it with what changed since', async () => {
+    const { result, onSaveError } = setup();
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.useFakeTimers();
+    const pause = async (ms: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    };
+    api.patch.mockRejectedValueOnce(new Error('down')).mockRejectedValueOnce(new Error('down'));
+    act(() => result.current.changeComponent(main({ elements: [box('a', 'A2'), box('b')] })));
+    await pause(COMPONENT_SAVE_DEBOUNCE_MS);
+    await pause(COMPONENT_SAVE_RETRY_MS);
+    expect(api.patch).toHaveBeenCalledTimes(2);
+    // Said once, not at every try.
+    expect(onSaveError).toHaveBeenCalledTimes(1);
+    expect(onSaveError).toHaveBeenCalledWith(true);
+    act(() => result.current.changeComponent(main({ elements: [box('a', 'A2'), box('b', 'B2')] })));
+    await pause(COMPONENT_SAVE_DEBOUNCE_MS);
+    expect(api.patch.mock.calls[2]![3]).toEqual({ upsert: [box('a', 'A2'), box('b', 'B2')] });
+    await pause(COMPONENT_SAVE_RETRY_MS * 2);
+    expect(api.patch).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+
+  it('makes a main again when the first try failed, but not one the worker refused', async () => {
+    const { result, onSaveError } = setup();
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.useFakeTimers();
+    api.put.mockRejectedValueOnce(new Error('down'));
+    await act(() => result.current.addComponent(main({ id: 'new' })));
+    // Changed before it is stored: the whole main goes up, as it now is.
+    act(() => result.current.changeComponent(main({ id: 'new', name: 'Renamed' })));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(COMPONENT_SAVE_DEBOUNCE_MS);
+    });
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(api.put).toHaveBeenCalledTimes(2);
+    expect(api.put.mock.calls[1]![2]).toMatchObject({ id: 'new', name: 'Renamed' });
+    api.put.mockRejectedValueOnce(new ApiError('save component', 403, 'forbidden'));
+    await act(() => result.current.addComponent(main({ id: 'no' })));
+    expect(onSaveError).toHaveBeenLastCalledWith(false);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(COMPONENT_SAVE_RETRY_MS * 2);
+    });
+    expect(api.put).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+
+  it('keeps a change on its way on top of a main that lands meanwhile', async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    vi.useFakeTimers();
+    let settle: (c: DesignComponent) => void = () => {};
+    api.patch.mockReturnValueOnce(new Promise((resolve) => (settle = resolve)));
+    act(() => result.current.changeComponent(main({ elements: [box('a', 'Mine'), box('b')] })));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(COMPONENT_SAVE_DEBOUNCE_MS);
+    });
+    act(() =>
+      result.current.receiveComponent({
+        kind: 'component',
+        component: main({ elements: [box('a'), box('b', 'Theirs')], updatedAt: 30 }),
+        tabIds: [],
+      }),
+    );
+    const labels = () =>
+      result.current.lookup('m')?.elements.map((e) => (e as { label?: string }).label);
+    expect(labels()).toEqual(['Mine', 'Theirs']);
+    // A change made while that save is on its way waits for it, then goes alone.
+    act(() =>
+      result.current.changeComponent({
+        ...result.current.lookup('m')!,
+        name: 'Later',
+      }),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(COMPONENT_SAVE_DEBOUNCE_MS);
+    });
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    await act(async () => settle(main({ updatedAt: 40 })));
+    expect(api.patch).toHaveBeenCalledTimes(2);
+    expect(api.patch.mock.calls[1]![3]).toEqual({ name: 'Later' });
   });
 
   it('takes a stored main from the room, keeping a change here not saved yet on top', async () => {
