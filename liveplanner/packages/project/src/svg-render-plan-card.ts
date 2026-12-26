@@ -21,7 +21,8 @@ import {
   openBlockersOf,
 } from '@liveplanner/items';
 import { FLAG_COLOUR } from './plan-palette';
-import { r2 } from '@liveworkspace/element-model/svg-render-primitives';
+import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
+import type { PlanPalette } from './plan-palette';
 import { text as faceText, wrapLines } from './svg-render-face-kit';
 import {
   BIT_GAP,
@@ -43,6 +44,28 @@ export {
   type CardFaceContext,
 } from './svg-render-plan-card-bits';
 
+// A card face-down while its board hides writing (docs/specs/026-plan/plan-board.md "Hide writing"): its author's
+// colour alone, as PlanCardFace draws it.
+const FACE_DOWN_H = 56;
+function faceDownCard(item: Item, x: number, y: number, w: number, p: PlanPalette): string {
+  const colour = xmlEscape(item.createdBy.color);
+  const box = `x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${FACE_DOWN_H}" rx="12"`;
+  return (
+    `<rect ${box} fill="${p.card}"/>` +
+    `<rect ${box} fill="${colour}" fill-opacity="0.08" stroke="${p.cardBorder}" stroke-width="1"/>` +
+    `<circle cx="${r2(x + 22)}" cy="${r2(y + FACE_DOWN_H / 2)}" r="10" fill="${colour}"/>` +
+    faceText(
+      x + 40,
+      y + FACE_DOWN_H / 2 + 4,
+      wrapLines('Hidden until reveal', w - 52, 12, 1)[0] ?? '',
+      {
+        size: 12,
+        color: p.muted,
+      },
+    )
+  );
+}
+
 // The face, drawn at (x, y) `w` wide, with the height it took. `measureOnly` skips the markup.
 export function planCardFace(
   item: Item,
@@ -53,6 +76,8 @@ export function planCardFace(
   measureOnly = false,
 ): { svg: string; height: number } {
   const p = ctx.palette;
+  if (ctx.faceDown?.(item))
+    return { svg: measureOnly ? '' : faceDownCard(item, x, y, w, p), height: FACE_DOWN_H };
   const types = ctx.types ?? ITEM_TYPES;
   const type = typeIn(types, item.type);
   const size: CardSize = ctx.size ?? 'detailed';

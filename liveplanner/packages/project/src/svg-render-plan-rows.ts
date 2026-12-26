@@ -3,6 +3,7 @@
 // title and due date. A section's rows that do not fit are counted under it ("+3 more"), as a column's cards are.
 import {
   boardShowsTicks,
+  cardIsFaceDown,
   cardRef,
   dayLabel,
   isDoneColumn,
@@ -91,6 +92,7 @@ export function svgPlanBoardRows(
   items: ReadonlyMap<string, Item> | undefined,
   surface: CanvasSurface,
   types: readonly ItemTypeDef[],
+  viewerId = '',
 ): string | null {
   const drawn = sectionsOf(el, items, types);
   if (!drawn) return null;
@@ -150,18 +152,19 @@ export function svgPlanBoardRows(
         );
         x += 30;
       }
-      const ref = cardRef(item, types);
+      const hidden = cardIsFaceDown(item, setup, viewerId);
+      const ref = hidden ? null : cardRef(item, types);
       if (ref) {
         parts.push(text(x, mid + 4.5, ref, { size: 12, color: p.muted, weight: 600 }));
         x += ref.length * 7.2 + 12;
       }
       const day = item.fields['due'];
       const due =
-        typeof day === 'string' && typeHasRowField(typeIn(types, item.type), 'due')
+        !hidden && typeof day === 'string' && typeHasRowField(typeIn(types, item.type), 'due')
           ? dayLabel(day)
           : '';
       const titleW = left + width - x - (due ? 96 : 12);
-      const title = fit(itemTitle(item) || 'Untitled', titleW, 13.5);
+      const title = fit(hidden ? 'Hidden card' : itemTitle(item) || 'Untitled', titleW, 13.5);
       parts.push(text(x, mid + 4.5, title, { size: 13.5, color: ticked ? p.muted : p.text }));
       if (ticked)
         parts.push(

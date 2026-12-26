@@ -16,6 +16,7 @@ import {
   type ItemTypeDef,
   type IsDoneStatus,
   blockingIndexOf,
+  cardIsFaceDown,
   hasBlocksFields,
 } from '@liveplanner/items';
 import type { BoxedElement } from './index';
@@ -83,6 +84,7 @@ function boardFaceCtx(
   surface: CanvasSurface,
   types: readonly ItemTypeDef[],
   itemsDone?: IsDoneStatus,
+  viewerId?: string,
 ): CardFaceContext {
   const setupOf = normaliseBoardSetup(el.planBoard);
   const ownDone = setupOf ? finishedOf(setupOf) : undefined;
@@ -94,6 +96,7 @@ function boardFaceCtx(
           size: setupOf.cardSize ?? 'detailed',
           // Its own done columns, for a Calculated field's Children Done.
           isDone: ownDone,
+          faceDown: (item: Item) => cardIsFaceDown(item, setupOf, viewerId ?? ''),
         }
       : {}),
     ...(items ? { items } : {}),
@@ -146,16 +149,19 @@ export function svgPlanBoard(
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   // The plan-wide done statuses, for the blocked badge; the board's own done columns without them.
   itemsDone?: IsDoneStatus,
+  // Who the picture is made for: their own cards show on a board that hides writing. Without one, every card is
+  // face-down there.
+  viewerId?: string,
 ): string {
   // A Rows board draws as its sections of rows (svg-render-plan-rows.ts).
-  const rows = isRowsBoard(el) ? svgPlanBoardRows(el, items, surface, types) : null;
+  const rows = isRowsBoard(el) ? svgPlanBoardRows(el, items, surface, types, viewerId) : null;
   if (rows !== null) return inFont(rows);
   const p = planPalette(surface, ownColours(el));
   const parts = [
     `<rect x="${r2(el.x)}" y="${r2(el.y)}" width="${r2(el.width)}" height="${r2(el.height)}" rx="12" fill="${p.surface}" stroke="${p.border}" stroke-width="1.5"/>`,
   ];
   // Each card as tall as its type's Display needs at the board's card size (svg-render-plan-card.ts).
-  const faceCtx = boardFaceCtx(el, items, surface, types, itemsDone);
+  const faceCtx = boardFaceCtx(el, items, surface, types, itemsDone, viewerId);
   const layout = planBoardLayout(el, items, types, measured(faceCtx));
   if (!layout) return inFont(parts.join(''));
   const { setup, projection } = layout;

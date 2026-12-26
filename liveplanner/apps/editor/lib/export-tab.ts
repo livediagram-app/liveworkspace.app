@@ -83,6 +83,9 @@ export type ImageExportOpts = {
   // The statuses the plan's boards count as done, for the blocked badge (docs/specs/026-plan/item-types.md
   // "Blocked By").
   itemsDone?: IsDoneStatus;
+  // The person the picture is made for, whose own cards show on a board that hides writing (docs/specs/026-plan/
+  // plan-board.md "Hide writing"); without one, every card there is face-down.
+  viewerId?: string;
   // Each Sheet's window of cells by sheet id (docs/specs/029-sheets/sheet.md "Exports and images"), from the sheet
   // store (plan-export-sheets.ts). Without it a Sheet draws its frame and headers alone.
   sheets?: ReadonlyMap<string, SheetRenderModel>;
@@ -282,6 +285,7 @@ export async function renderTabToCanvas(
         items: opts.items,
         itemTypes: opts.itemTypes,
         itemsDone: opts.itemsDone,
+        viewerId: opts.viewerId,
         sheets: opts.sheets,
         resolvePlanArt: opts.resolvePlanArt,
       })}</svg>`;
@@ -431,6 +435,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
             items: opts.items,
             itemTypes: opts.itemTypes,
             itemsDone: opts.itemsDone,
+            viewerId: opts.viewerId,
             sheets: opts.sheets,
             resolvePlanArt: opts.resolvePlanArt,
           }),

@@ -103,6 +103,9 @@ export type BoxedExportOptions = {
   // The statuses the plan's boards count as done, for the blocked badge (docs/specs/026-plan/item-types.md
   // "Blocked By").
   itemsDone?: IsDoneStatus;
+  // The person the picture is made for, whose own cards show on a board that hides writing (docs/specs/026-plan/
+  // plan-board.md "Hide writing"); without one, every card there is face-down.
+  viewerId?: string;
   // Sheet windows by sheet id (docs/specs/029-sheets/sheet.md "Exports and images").
   sheets?: ReadonlyMap<string, SheetRenderModel>;
   // A plan view's picture at its box (docs/specs/026-plan/plan-tabs.md "Export"), from a caller that has the charts'

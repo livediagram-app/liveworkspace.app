@@ -246,6 +246,9 @@ export function renderElementsToSvg(
     // The statuses the plan's boards count as done, for the blocked badge (docs/specs/026-plan/item-types.md
     // "Blocked By"); a board falls back on its own done columns.
     itemsDone?: IsDoneStatus;
+    // The person the picture is made for, whose own cards show on a board that hides writing (docs/specs/026-plan/
+    // plan-board.md "Hide writing"); without one, every card there is face-down.
+    viewerId?: string;
     // Each Sheet element's window of cells (docs/specs/029-sheets/sheet.md "Exports and images"), by sheet id,
     // worked out by the caller with the sheets engine. Without one a sheet draws its frame and headers.
     sheets?: ReadonlyMap<string, SheetRenderModel>;
@@ -310,6 +313,7 @@ export function renderElementsToSvg(
             items: opts.items,
             itemTypes: opts.itemTypes,
             itemsDone: opts.itemsDone,
+            viewerId: opts.viewerId,
             sheets: opts.sheets,
             resolvePlanArt: opts.resolvePlanArt,
           }),
