@@ -32,8 +32,10 @@ function roomDb(): CommunityPostDb {
 }
 
 class IndexError extends Error {
-  constructor(readonly status: number) {
+  readonly status: number;
+  constructor(status: number) {
     super(`index ${status}`);
+    this.status = status;
     this.name = 'IndexError';
   }
 }
