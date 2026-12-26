@@ -5,6 +5,19 @@ import { displayValue } from './number-format';
 
 const gb = (t: string, asText = false) => readLiteralInput(t, 'en-GB', asText);
 
+// formulas.md "What a typed input becomes": a minus sign (U+2212) reads as `-`.
+describe('a minus sign', () => {
+  it('reads as a hyphen wherever a number is read', () => {
+    expect(gb('\u22125')).toEqual({ kind: 'value', input: { n: -5 } });
+    expect(gb('£\u22125')).toMatchObject({ input: { n: -5 }, hint: { nf: 'currency', cur: '£' } });
+    expect(gb('1e\u22122')).toEqual({ kind: 'value', input: { n: 0.01 } });
+    expect(parseLocaleNumber('\u22121,5', 'sv-SE')).toBe(-1.5);
+    expect(parsePlainNumber('\u22121.5')).toBe(-1.5);
+    // Text stays as it was typed.
+    expect(gb('a \u2212 b')).toEqual({ kind: 'value', input: { s: 'a \u2212 b' } });
+  });
+});
+
 describe('readLiteralInput', () => {
   it.each([
     ['12', { n: 12 }, undefined],
