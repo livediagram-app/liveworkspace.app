@@ -195,13 +195,13 @@ You can also draw straight from your repository on the command line: `livediagra
 
 A tab drawn by the Infrastructure card remembers the files it came from. Open **Import** on that tab again and a **From Its Files** card sits above the formats, naming the files and when they were read. Press **Update From Files** to read new versions into the same tab:
 
-- Each remembered file is a row saying **Kept** (its text is used again), **Replaced** (you chose or pasted a new version; "No changes" when it reads the same), **Needed** (it was too large to remember, so choose it again or remove it) or **Removed**. Each row can **Choose** a new version, **Paste** one, or **Remove** it (and **Keep** it again). Drop new versions on the list and each replaces the file of the same name; **Add Files** brings in files the tab didn't come from.
+- Each remembered file is a row saying **Kept** (its text is used again), **Replaced** (you chose or pasted a new version; "No changes" when it reads the same), **Needed** (the tab doesn't hold its text, so choose it again or remove it) or **Removed**. Each row can **Choose** a new version, **Paste** one, or **Remove** it (and **Keep** it again). Drop new versions on the list and each replaces the file of the same name; **Add Files** brings in files the tab didn't come from.
 - **Update Diagram** keeps your work. Boxes stay where you put them, at their size, in their colours, and a label, note or icon you changed stays yours. A box new in the files is placed beside the box it joins, clear of everything else, and its frame grows to hold it. A box the files no longer name is removed with its lines. A box you deleted stays deleted, and anything you added yourself is never touched.
 - It is one undo step, and the summary says how many boxes and lines were added, removed and kept, and how many of your edits were kept.
 
 On the command line, `livediagram link from-code --doc <document> --tab <tab> --update` does the same from the files in your repository, and prints the command for each tab it makes. In a repository linked with `livediagram.toml`, list each tab's files under `[[sources]]` and a plain `livediagram link from-code` updates them all.
 
-Any other import onto the tab (Mermaid, JSON and the rest) replaces it with something no file drew, so the tab forgets its files. Updating is for Editors; it isn't offered on a locked tab, and from the command line it needs edit access.
+Any other import onto the tab (Mermaid, JSON and the rest) replaces it with something no file drew, so the tab forgets its files. Only Editors can read what is in the files: anyone else sees their names, and a copy they make asks for the files again. Updating is for Editors; it isn't offered on a locked tab, and from the command line it needs edit access.
 
 </AppNote>
 

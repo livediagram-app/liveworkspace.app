@@ -98,7 +98,7 @@ import {
   sendToPresenceFramed,
 } from '@liveworkspace/index-app/room/sessions/sockets';
 import {
-  FRAME_RULES,
+  frameRules,
   relaySessionOf,
   acceptSession as acceptRoomSession,
   turnAwayIfFull,
@@ -305,7 +305,8 @@ export class DocumentRoom extends DurableObject<Env> {
   readonly presenceRelay = new PresenceRelay<WebSocket>({
     sockets: () => this.state.getWebSockets(),
     sessionOf: (ws) => relaySessionOf(this.readSession(ws)),
-    frameFor: (ws, payload, serialized) => frameFor(this, FRAME_RULES, ws, payload, serialized),
+    frameFor: (ws, payload, serialized) =>
+      frameFor(this, frameRules(this), ws, payload, serialized),
     send: (ws, frame) => {
       try {
         ws.send(frame);
@@ -496,7 +497,7 @@ export class DocumentRoom extends DurableObject<Env> {
   exportCopy(
     documentId: string,
     onlyTabId: string | null,
-    copier: { by: string | null; code: string | null } | null,
+    copier: rpc.CopierAs | null,
   ): Promise<{ copy: DocumentCopy; community: boolean } | null> {
     return rpc.exportCopy(this, documentId, onlyTabId, copier);
   }
@@ -660,11 +661,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
+    sendToPresenceFramed(this, frameRules(this), presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcastFramed(this, FRAME_RULES, payload, except);
+    broadcastFramed(this, frameRules(this), payload, except);
   }
 
   closeSessionsOfChangedLink(op: unknown): void {

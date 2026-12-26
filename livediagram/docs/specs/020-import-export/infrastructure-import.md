@@ -227,7 +227,8 @@ was drawn as.
 - **The update panel** lists the remembered files, each a row with its state and its actions:
   - **Kept**: its text is remembered and used again as it was.
   - **Replaced**: a new version was chosen or pasted for it (the row says "No changes" when the text is the same).
-  - **Needed**: its text was too large to remember, so it must be chosen again (or removed) before the update runs.
+  - **Needed**: the tab doesn't hold its text (too large to remember, or a copy made by someone who
+    could not edit the source), so it must be chosen again (or removed) before the update runs.
   - **Removed**: taken out of the sources; what only it drew goes on update. Removing is undone from the same row.
   - Each row offers **Choose File** and **Paste** (an inline text box) to replace it, and **Remove** (or **Keep**).
   - **Add Files** adds files the tab did not come from; a file dropped on the panel replaces the row of the same name,

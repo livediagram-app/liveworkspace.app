@@ -32,6 +32,8 @@ export function replaceSourcesOf(
   if (!isRecord(raw)) return refusal('expected an object');
   if (body.source === 'mermaid' || body.source === 'template')
     return refusal('a record comes with a graph or elements, not with Mermaid or a template');
+  if (raw.heldBack !== undefined)
+    return refusal("this copy was read without the files' text; read the tab again as an Editor");
   const drawn = body.source === 'graph';
   if (drawn && (raw.nodes !== undefined || raw.edges !== undefined))
     return refusal('with a graph, nodes and edges are worked out from the drawing; leave them out');

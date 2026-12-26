@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { remapSourceIds, tabSourcesOf, type DiagramSources } from './diagram-sources';
+import {
+  remapSourceIds,
+  restoreHeldBackSources,
+  sourcesWithoutText,
+  tabSourcesOf,
+  tabWithSourcesHeldBack,
+  type DiagramSources,
+} from './diagram-sources';
 
 const RECORD: DiagramSources = {
   bridge: 'infra',
@@ -60,5 +67,46 @@ describe('remapSourceIds', () => {
     expect(remapSourceIds(RECORD, new Map([['arrow-1', 'a2']])).edges).toEqual({
       'svc-web>svc-db': 'a2',
     });
+  });
+});
+
+describe("the record without its files' text", () => {
+  const files = [{ name: 'compose.yml', format: 'compose', hash: 'abcd1234' }];
+
+  it('keeps names and fingerprints, and of a drawn value only what the element still shows', () => {
+    const web = { id: 'svc-web', label: 'web', note: 'edited since', iconId: 'nginx' };
+    expect(sourcesWithoutText(RECORD, [web])).toEqual({
+      ...RECORD,
+      files,
+      nodes: { 'svc-web': { el: 'svc-web', label: 'web', iconId: 'nginx' } },
+    });
+    // The element is gone: nothing of what it said.
+    expect(sourcesWithoutText(RECORD, []).nodes).toEqual({ 'svc-web': { el: 'svc-web' } });
+  });
+
+  it('marks what a reader is handed, and leaves a tab without a record as it is', () => {
+    const tab = { id: 't', sources: RECORD };
+    const seen = tabWithSourcesHeldBack(tab);
+    expect(seen.sources).toMatchObject({ files, heldBack: true });
+    expect(JSON.stringify(seen)).not.toContain('services: {}');
+    const plain = { id: 't' };
+    expect(tabWithSourcesHeldBack(plain)).toBe(plain);
+    // One that does not read is not handed on: nobody knows what it holds.
+    expect(tabWithSourcesHeldBack({ id: 't', sources: { text: 'secret' } })).toEqual({ id: 't' });
+    // A cleared one still says so (a changeset's relay).
+    expect(tabWithSourcesHeldBack({ sources: null })).toEqual({ sources: null });
+  });
+
+  it('puts the stored record back on a write made from it', () => {
+    const sent = { id: 't', ...tabWithSourcesHeldBack({ sources: RECORD }) };
+    expect(restoreHeldBackSources(sent, { sources: RECORD })).toEqual({ id: 't', sources: RECORD });
+    // Forgotten since: it stays forgotten.
+    expect(restoreHeldBackSources(sent, {})).toEqual({ id: 't' });
+    // A new tab: as sent, without the mark.
+    const made = restoreHeldBackSources(sent, null);
+    expect(made.sources).toMatchObject({ files });
+    expect(made.sources).not.toHaveProperty('heldBack');
+    const whole = { id: 't', sources: RECORD };
+    expect(restoreHeldBackSources(whole, null)).toBe(whole);
   });
 });

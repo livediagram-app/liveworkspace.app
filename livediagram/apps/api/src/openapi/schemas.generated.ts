@@ -3049,6 +3049,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "heldBack": {
+        "const": true,
+        "type": "boolean"
+      },
       "nodes": {
         "additionalProperties": {
           "$ref": "#/components/schemas/DiagramSourceNode"

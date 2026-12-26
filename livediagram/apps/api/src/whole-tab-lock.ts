@@ -14,6 +14,7 @@ import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import {
   lockCreatedTab,
   lockWholeTab,
+  restoreHeldBackSources,
   wholeTabLockNeeds,
   type Tab,
   type TabLedger,
@@ -29,17 +30,19 @@ type WholeTabWrite = 'save' | 'changeset' | 'recommit' | 'create';
 
 /**
  * The tab a whole-tab write stores. `person` is the writer's account or guest id, or null for an agent's token, which
- * may change nobody's entry. The SAME tab when nothing was locked.
+ * may change nobody's entry. A sources record its reader was handed without the files' text is the stored one again
+ * (docs/specs/027-repositories/diagram-sources.md "Who reads the files' text"). The SAME tab when nothing was locked.
  */
 export async function lockTabWrite<T extends Tab>(
   env: Env,
   documentId: string,
   tabId: string,
-  written: T,
+  sent: T,
   stored: Tab | null,
   person: string | null,
   write: WholeTabWrite,
 ): Promise<T> {
+  const written = restoreHeldBackSources(sent, stored);
   const key = person === null ? null : await collabKeyFor(person);
   const needs = wholeTabLockNeeds(written, stored, key);
   let ledger: TabLedger = { elements: {} };
@@ -107,7 +110,8 @@ export async function lockCreatedTabs(
     key: person === null ? null : await collabKeyFor(person),
     isDerivedKey: isCollabKey,
   };
-  return tabs.map((tab) => {
+  return tabs.map((sent) => {
+    const tab = restoreHeldBackSources(sent, null);
     const locked = lockCreatedTab(tab, writer);
     if (locked !== tab) {
       console.info('[whole-tab-lock] locked', { documentId, tabId: tab.id, write: 'create' });

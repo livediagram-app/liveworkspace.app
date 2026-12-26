@@ -346,7 +346,7 @@ files: sourceFiles(files), env?, nodes, edges } } }`, `base: rev` and `strict` (
 |                   | Terraform: Found no resource or module to draw.                                                                               |
 |                   | Kubernetes: Found no Kubernetes objects to draw: no Deployment, Service, Ingress or other workload.                           |
 | `too-many-files`  | Up to 20 files can be drawn at once.                                                                                          |
-| (editor) needed   | Choose `<name>` again, or remove it: it was too large to remember.                                                            |
+| (editor) needed   | Choose `<name>` again, or remove it: this tab doesn't hold its text.                                                          |
 | (editor) locked   | This tab is locked. Unlock it before importing.                                                                               |
 
 ## Security and trust
