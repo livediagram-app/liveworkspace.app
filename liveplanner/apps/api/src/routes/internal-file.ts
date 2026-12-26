@@ -22,7 +22,9 @@ export function importProjectFileFor(
     INDEX_APP,
     input,
     {
-      read: (file) => readProjectFile(file, undefined, { rulesMax: rulesCopyMax() }),
+      read: (file, newTabId) =>
+        readProjectFile(file, undefined, { rulesMax: rulesCopyMax(), newTabId }),
+      tabIds: async (id) => (await planRoom(env, id).outline()).tabs.map((t) => t.id),
       title: (name) => capStoredName(name, null, 'project') || 'Untitled',
       write: (id, content, name) =>
         planRoom(env, id).importFile({ ...content, name, ownerId: input.owner }),

@@ -3,6 +3,7 @@
 // Shapes and their readers only; the route is the index's, the door livediagram's.
 
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { readAttempt } from './attempt';
 import { isApp, type App } from './constants';
 import type { Item } from './types';
 
@@ -96,6 +97,8 @@ export type DiagramSendAsk = {
   graph: DiagramSendGraph;
   source: DiagramSendSource;
   target?: DiagramSendTarget;
+  // This attempt's id, for a new diagram or a new tab (attempt.ts).
+  attempt?: string;
 };
 
 /** One place's send, as its chip shows it: the diagram (its current name) and the tab drawn. */
@@ -131,6 +134,9 @@ export type DiagramFromGraphInput = {
   // An existing diagram: a new tab named `name` at its end, or `tabId` redrawn.
   itemId?: string;
   tabId?: string;
+  // One attempt's ids (attempt.ts): a new diagram's, or a new tab's in `itemId`.
+  newId?: string;
+  newTabId?: string;
 };
 
 export const DIAGRAM_FROM_GRAPH_PATH = '/api/internal/items/from-graph';
@@ -272,8 +278,15 @@ export function readDiagramSendAsk(v: unknown): DiagramSendAsk | null {
   const graph = readDiagramSendGraph(v.graph);
   const source = readSource(v.source);
   const target = readTarget(v.target);
-  if (!name || !graph || !source || target === null) return null;
-  return { name, graph, source, ...(target ? { target } : {}) };
+  const attempt = readAttempt(v.attempt);
+  if (!name || !graph || !source || target === null || attempt === null) return null;
+  return {
+    name,
+    graph,
+    source,
+    ...(target ? { target } : {}),
+    ...(attempt ? { attempt } : {}),
+  };
 }
 
 /** The door's body as livediagram takes it, or null. */
@@ -290,6 +303,8 @@ export function readDiagramFromGraphInput(v: unknown): DiagramFromGraphInput | n
   const itemId = v.itemId === undefined ? undefined : itemIdOf(v.itemId);
   const tabId = v.tabId === undefined ? undefined : itemIdOf(v.tabId);
   if (itemId === null || tabId === null || (tabId && !itemId)) return null;
+  if (v.newId !== undefined && (itemId || typeof v.newId !== 'string')) return null;
+  if (v.newTabId !== undefined && (!itemId || tabId || typeof v.newTabId !== 'string')) return null;
   return {
     owner: v.owner,
     name,
@@ -298,5 +313,7 @@ export function readDiagramFromGraphInput(v: unknown): DiagramFromGraphInput | n
     link,
     ...(itemId ? { itemId } : {}),
     ...(tabId ? { tabId } : {}),
+    ...(v.newId ? { newId: v.newId as string } : {}),
+    ...(v.newTabId ? { newTabId: v.newTabId as string } : {}),
   };
 }

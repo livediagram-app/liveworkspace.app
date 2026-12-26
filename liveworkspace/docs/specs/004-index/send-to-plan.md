@@ -69,6 +69,7 @@ Plan art.
    under it): once the cards are made, the source gets a connected tab that opens the plan, and with Both ways the
    plan one back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)). Sending again
    between the same two files adds no tab.
+   A **New Plan** tried again after an answer that never came is the same plan ([Trying again](send-to.md#trying-again)).
 5. **Send to Plan** makes the card(s) and closes; a toast says "Sent to <plan>" with **Open Card**.
 
 The plan, board and column are **remembered per source item** in this browser (local storage, one entry per item, the

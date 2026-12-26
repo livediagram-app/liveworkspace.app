@@ -77,7 +77,8 @@ Every reader is a hand-written walk with caps (no schema library), shared by the
 
 - `apps/api/src/routes/internal-plan-diagram.ts` + `document-room/plan-diagram-tab.ts`: the door, the graph compiled
   by `applyReplace` (`style: 'lanes'`, `direction: 'right'`), the ids rewritten (`card:`, `lane:`, `dep:`), then a new
-  canvas through the import door's path or a `replace` changeset as `owner`.
+  canvas through the import door's path or a `replace` changeset as `owner`. Under an attempt's id
+  ([send-to.md](send-to.md) "One item an attempt") a canvas found again is redrawn, unless its tab was saved since.
 - The editor: `lib/plan-cards/` (shapes, arrows, lanes and dates read into `PlanMakeCard`s; the offers a plan-drawn tab
   makes), `components/plan-cards/` (the entries, the dialog host, the dialog and the changes pill). The dialog is
   livediagram's own (one app makes plan cards), built from the workbench's Send to Plan parts (`SendPlanList`,

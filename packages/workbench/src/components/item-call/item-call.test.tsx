@@ -280,7 +280,7 @@ describe('Call', () => {
     expect(screen.queryByRole('heading', { name: 'Start a Call' })).toBeNull();
     await flush();
     // No Calls Space chosen: nothing sent beside the item, as before the setting.
-    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null);
+    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null, expect.any(String));
     expect(tab.location.href).toBe(ENTRY);
     expect(tab.opener).toBeNull();
     expect(track).toHaveBeenCalledWith('UI', 'Started', 'ItemCall');
@@ -314,7 +314,12 @@ describe('Call', () => {
     expect(screen.getByText('Team Space')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, 'lh_room');
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      'lh_room',
+      expect.any(String),
+    );
     expect(toastWarning).not.toHaveBeenCalled();
 
     open.mockReturnValue(fakeTab(true) as unknown as Window);
@@ -342,7 +347,12 @@ describe('Call', () => {
     expect((await radio('Studio')).checked).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, 'lh_b');
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      'lh_b',
+      expect.any(String),
+    );
 
     // A New Space over a set Calls Space sends none, so the index makes a Space as the default does.
     open.mockReturnValue(fakeTab(true) as unknown as Window);
@@ -351,7 +361,12 @@ describe('Call', () => {
     fireEvent.click(await radio('A New Space'));
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, null);
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      null,
+      expect.any(String),
+    );
     expect(prefs.current).toEqual({ callSpace: 'lh_room' });
   });
 
@@ -374,7 +389,12 @@ describe('Call', () => {
     expect((await radio('A New Meeting')).checked).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, '@meeting');
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      '@meeting',
+      expect.any(String),
+    );
     expect(prefs.current).toEqual({});
     open.mockRestore();
   });
@@ -397,7 +417,12 @@ describe('Call', () => {
     fireEvent.click(await radio('A New Space'));
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, null);
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      null,
+      expect.any(String),
+    );
     expect(prefs.current).toEqual({ callSpace: '@meeting' });
   });
 
@@ -459,6 +484,22 @@ describe('Call', () => {
     expect(startItemCall).toHaveBeenCalledOnce();
   });
 
+  it('is the same attempt when a start that got no answer is pressed again', async () => {
+    vi.spyOn(window, 'open').mockImplementation(() => fakeTab(true) as unknown as Window);
+    startItemCall.mockRejectedValueOnce(new Error('timeout'));
+    startItemCall.mockResolvedValue({ call: meeting({ people: 0 }), started: true });
+    render(<Editor />);
+    await flush();
+    for (let n = 0; n < 3; n += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Call' }));
+      fireEvent.submit((await radio('A New Space')).form!);
+      await flush();
+    }
+    const [first, again, next] = startItemCall.mock.calls.map((c) => c[3] as string);
+    expect(again).toBe(first);
+    expect(next).not.toBe(first);
+  });
+
   it('keeps Start Call working while the Spaces can’t load, and tries again', async () => {
     prefs.current = { callSpace: 'lh_room' };
     listItems.mockRejectedValueOnce(new Error('offline'));
@@ -478,7 +519,12 @@ describe('Call', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start Call' }));
     await flush();
-    expect(startItemCall).toHaveBeenLastCalledWith('D1', { code: 'link1' }, 'lh_room');
+    expect(startItemCall).toHaveBeenLastCalledWith(
+      'D1',
+      { code: 'link1' },
+      'lh_room',
+      expect.any(String),
+    );
   });
 
   it('shows the kept list at once on the next open, and offers to make a Space when there are none', async () => {
@@ -890,7 +936,7 @@ describe('Meetings', () => {
     fireEvent.click(document.querySelector<HTMLElement>('[data-start-call-go]')!);
     expect(open).toHaveBeenCalledWith('', 'lw-call-D1');
     await flush();
-    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null);
+    expect(startItemCall).toHaveBeenCalledWith('D1', { code: 'link1' }, null, expect.any(String));
   });
 
   it('is a taller button on a phone, and Join Call while someone is in a call', async () => {

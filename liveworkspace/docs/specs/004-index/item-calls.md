@@ -65,6 +65,7 @@ sees the call and can join."
   tab's link), signed in to an account: the Space needs an owner who keeps it. A guest is offered Join once a call is
   live, never Start.
 - If the index can't make the call, the new tab closes and a toast says "Couldn't start the call. Try again."
+  Pressing again uses the Space the unheard start made, if it made one ([Trying again](send-to.md#trying-again)).
 - With a [Calls Space](#your-calls-space) chosen, the call starts there instead of in a new Space.
 
 ### The Start a Call popover

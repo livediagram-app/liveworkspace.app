@@ -87,6 +87,7 @@ describe('makeBeside', () => {
     client: ReturnType<typeof besideClient>,
     addTab: (m: ConnectionMade) => Promise<void>,
     ask: Parameters<typeof makeBeside>[0]['ask'] = { offer: 'plan' },
+    again?: boolean,
   ) =>
     makeBeside({
       client,
@@ -96,6 +97,7 @@ describe('makeBeside', () => {
       ask,
       level: 'edit',
       both: false,
+      ...(again ? { again } : {}),
       addTab,
     });
 
@@ -122,6 +124,14 @@ describe('makeBeside', () => {
     expect(client.takeBackConnection).toHaveBeenCalledWith('cn_abcdefghijklmnopqrstuvwx', 'grant');
     // The file made for it goes for good: nothing is left behind.
     expect(client.deleteItem).toHaveBeenCalledWith(made.connection.itemId, { permanent: true });
+  });
+
+  it('bins, and never deletes for good, a file an earlier try may have made', async () => {
+    const client = besideClient();
+    await expect(
+      make(client, () => Promise.reject(new Error('save failed')), undefined, true),
+    ).rejects.toThrow('save failed');
+    expect(client.deleteItem).toHaveBeenCalledWith(made.connection.itemId, { permanent: false });
   });
 
   it("asks for a wizard's kind with its template and name (Work Tracker 1814)", async () => {

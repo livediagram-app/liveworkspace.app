@@ -25,6 +25,7 @@ import {
   PLAN_SEND_TITLE_MAX,
   PLAN_SENDS_PER_SOURCE_MAX,
   readAgentSentFrom,
+  readAttempt,
   readPlanCardChanges,
   readPlanSendAsk,
   textPart,
@@ -41,6 +42,7 @@ import { APP_ITEMS } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callApp, callAppForJson, eachLimited } from './app-calls';
+import { makeOnce } from './attempts';
 import type { Caller, Person } from './auth';
 import { isId } from './codec';
 import { APP_CALL_TIMEOUT_MS, KIT_CREATE_TIMEOUT_MS } from './config';
@@ -382,14 +384,23 @@ export async function handleNewPlanForSend(ctx: PersonContext): Promise<Response
   if (limited) return limited;
   const body = await readObject(request);
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
-  if (!name || name.length > NAME_MAX) return badRequest();
-  const res = await callAppForJson(
+  const attempt = readAttempt(body?.attempt);
+  if (!name || name.length > NAME_MAX || attempt === null) return badRequest();
+  const { answer: res } = await makeOnce(
     env,
+    person,
     PLAN_APP,
-    '/items/from-template',
-    // An empty Kanban board: the Board tab alone, no example cards (kits.md "The apps' door").
-    { owner: person.id, folderId: null, name, template: 'kanban', bare: true },
-    KIT_CREATE_TIMEOUT_MS,
+    ['plan-send', name],
+    attempt,
+    (named) =>
+      callAppForJson(
+        env,
+        PLAN_APP,
+        '/items/from-template',
+        // An empty Kanban board: the Board tab alone, no example cards (kits.md "The apps' door").
+        { owner: person.id, folderId: null, name, template: 'kanban', bare: true, ...named },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   const id = res.ok ? res.body.id : undefined;
   const row = isId(id) ? await getItemRow(env, id) : null;

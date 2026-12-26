@@ -18,6 +18,7 @@ import {
   type PlanDiagramDraw,
 } from '@liveworkspace/index-client';
 import { grantWrites, type AutomationDoorGrants } from './automation-step-door';
+import { isAttemptId } from './import-item';
 import { USER_ID, badRequest, bodyOf, json } from './internal-doors';
 
 export type PlanDiagramHandler = (
@@ -29,6 +30,7 @@ export type PlanDiagramHandler = (
 export type PlanDiagramDrawResult =
   | { status: 'ok'; id: string; tabId: string }
   | { status: 'not_found' }
+  | { status: 'moved_on' }
   | { status: 'invalid_graph' }
   | { status: 'too_large' };
 
@@ -71,6 +73,8 @@ export async function planDiagramDrawDoor(
   const draw = readPlanDiagramDraw(await bodyOf(request));
   if (!draw) return badRequest('body must be {owner, name, graph, caption, link}');
   if (!USER_ID.test(draw.owner)) return badRequest('owner must be an account id');
+  if (draw.newId !== undefined && !isAttemptId(draw.newId))
+    return badRequest('newId must be a UUID');
   let result: PlanDiagramDrawResult;
   try {
     result = await run(draw);
@@ -78,6 +82,7 @@ export async function planDiagramDrawDoor(
     console.error('[internal] plan diagram draw failed', { error: String(err) });
     return json({ error: 'unavailable' }, 503);
   }
+  if (result.status === 'moved_on') return json({ error: 'moved_on' }, 409);
   if (result.status !== 'ok') {
     console.warn('[internal] plan diagram draw refused', { status: result.status });
     const status = result.status === 'not_found' ? 404 : result.status === 'too_large' ? 413 : 422;

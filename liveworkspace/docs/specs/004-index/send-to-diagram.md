@@ -66,7 +66,8 @@ A centred dialog (a bottom sheet on a phone), with the shared illustrated header
   the diagram is written, the source gets a connected tab that opens the diagram, and with Both ways the diagram one
   back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)).
 - **Make Diagram** (**Add Tab**, **Update Tab**) writes the previewed graph ("Drawing"). A failure says why in the
-  dialog, in fixed words, and the person may try again. Escape or Cancel closes; nothing is written until the index
+  dialog, in fixed words, and the person may try again, which never makes a second diagram or tab
+  ([Trying again](send-to.md#trying-again)). Escape or Cancel closes; nothing is written until the index
   answers.
 
 ## The graph

@@ -513,8 +513,11 @@ export function createIndexClient({
         signal: options.signal,
         bounded: true,
       }),
-    newPlanForSend: (name: string) =>
-      call<{ item: Item }>('/plan-sends/plans', { method: 'POST', body: { name } }),
+    newPlanForSend: (name: string, attempt?: string) =>
+      call<{ item: Item }>('/plan-sends/plans', {
+        method: 'POST',
+        body: { name, ...(attempt ? { attempt } : {}) },
+      }),
     // Diagrams and Plans (diagrams-and-plans.md): a diagram's shapes made cards in a plan (Make Plan Cards), a board
     // drawn as a live diagram (View As Diagram), and the changes a drawn diagram offers, applied as the person.
     makePlanCards: (planId: string, ask: PlanMakeAsk) =>
@@ -581,10 +584,15 @@ export function createIndexClient({
     // Meetings, a Space's call for livehuddle's editor, and the call's summary and invites.
     // `space`: the person's Calls Space (item-calls.md "Your Calls Space"), sent only when they chose one.
     // `place`: A New Meeting (CALL_SPACE_MEETING), a Calls Space's id, or null for A New Space.
-    startItemCall: (itemId: string, share?: ShareAccess | null, place?: CallPlace) =>
+    startItemCall: (
+      itemId: string,
+      share?: ShareAccess | null,
+      place?: CallPlace,
+      attempt?: string,
+    ) =>
       call<ItemCallStart>(`/items/${enc(itemId)}/calls`, {
         method: 'POST',
-        body: itemCallAskFor(place ?? null),
+        body: { ...itemCallAskFor(place ?? null), ...(attempt ? { attempt } : {}) },
         share,
       }),
     itemCalls: (itemId: string, options: RequestOptions & { share?: ShareAccess | null } = {}) =>

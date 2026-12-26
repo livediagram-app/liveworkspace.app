@@ -280,6 +280,7 @@ describe('a deck or an infographic', () => {
       kind: 'infographic',
       name: 'Facts',
       sourceId: 'S',
+      attempt: expect.any(String),
     });
     const [base, fragment] = tab.location.href.split('#');
     expect(base).toBe('https://docs/document/D');
@@ -359,6 +360,53 @@ describe('a deck or an infographic', () => {
     expect(client.deleteItem).toHaveBeenLastCalledWith('LATER');
     expect(tab.location.href).toBe('');
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('keeps one attempt while it is tried again, and a new one once made', async () => {
+    const newDocumentForSend = vi
+      .fn()
+      .mockRejectedValueOnce(new IndexError(503, 'document_unavailable'))
+      .mockResolvedValue({ item: { id: 'D', title: '' }, link: 'https://docs/document/D' });
+    setup({ client: { newDocumentForSend } });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('link', { name: 'Open Deck' });
+    const [first, again] = newDocumentForSend.mock.calls.map(([a]) => a.attempt as string);
+    expect(again).toBe(first);
+  });
+
+  it('bins a document whose answer was lost after a Cancel, and never picks it up again', async () => {
+    const fails: ((e: unknown) => void)[] = [];
+    const newDocumentForSend = vi.fn((_ask: { attempt: string }) =>
+      fails.length === 0
+        ? new Promise((_, r) => fails.push(r))
+        : Promise.resolve({ item: { id: 'LATE', title: 'x' }, link: 'https://docs/document/LATE' }),
+    );
+    const { client } = setup({ client: { newDocumentForSend } });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await act(async () => fails[0]!(new IndexError(503, 'document_unavailable')));
+    await waitFor(() => expect(client.deleteItem).toHaveBeenCalledWith('LATE'));
+    fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
+    await screen.findByRole('link', { name: 'Open Deck' });
+    const [first, retake, next] = newDocumentForSend.mock.calls.map(([a]) => a.attempt);
+    expect(retake).toBe(first);
+    expect(next).not.toBe(first);
+  });
+
+  it('asks for nothing more after a Cancel that a refusal follows', async () => {
+    let fail: (e: unknown) => void = () => {};
+    const { client } = setup({
+      client: { newDocumentForSend: vi.fn(() => new Promise((_, r) => (fail = r))) },
+    });
+    fireEvent.click(tile('Slide Deck'));
+    fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await act(async () => fail(new IndexError(404, 'not_found')));
+    expect(client.newDocumentForSend).toHaveBeenCalledOnce();
   });
 
   it('closes on Cancel when nothing is under way, and keeps quiet on a refusal after a Cancel', async () => {

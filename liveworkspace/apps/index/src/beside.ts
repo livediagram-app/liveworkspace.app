@@ -16,6 +16,7 @@ import {
 } from '@liveworkspace/index-client';
 import { accessTo } from './access';
 import { callAppForJson } from './app-calls';
+import { makeOnce } from './attempts';
 import { scopeOf, type Person } from './auth';
 import { isId } from './codec';
 import { KIT_CREATE_TIMEOUT_MS } from './config';
@@ -119,24 +120,35 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   const ask = askOf(input, host.title);
   const place = await besidePlace(env, person, host);
   // The door makes the person's own item: in the host's folder when that is in their own space, else at the top.
-  const res = await callAppForJson(
+  // The new tab's id names the attempt: the browser keeps it while the person tries again.
+  const { answer: res, resumed } = await makeOnce(
     env,
+    person,
     ask.app,
-    '/items/from-template',
-    {
-      owner: person.id,
-      folderId: place.teamId === null ? place.folderId : null,
-      name: ask.name,
-      template: ask.template,
-    },
-    KIT_CREATE_TIMEOUT_MS,
+    ['beside', hostId, ask.template, isBesideKindInput(input) ? (input.name ?? null) : input.offer],
+    input.tabId,
+    (named) =>
+      callAppForJson(
+        env,
+        ask.app,
+        '/items/from-template',
+        {
+          owner: person.id,
+          folderId: place.teamId === null ? place.folderId : null,
+          name: ask.name,
+          template: ask.template,
+          ...named,
+        },
+        KIT_CREATE_TIMEOUT_MS,
+      ),
   );
   const id = res.ok ? res.body.id : undefined;
   const made = isId(id) ? await getItemRow(env, id) : null;
   if (
     !made ||
     made.owner_id !== person.id ||
-    made.team_id !== null ||
+    // An earlier try may have placed it already.
+    (made.team_id !== null && !resumed) ||
     made.app !== ask.app ||
     made.trashed_at !== null ||
     made.archived_at !== null
@@ -149,12 +161,12 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
   }
 
   let target = made;
-  if (place.teamId !== null) {
+  if (place.teamId !== null && made.team_id === null) {
     try {
       await placeInTeam(ctx, made, place.teamId, place.folderId);
     } catch (error) {
       console.warn('[beside] not placed', { error: String(error) });
-      await takeAway(ctx, made, person.id);
+      if (!resumed) await takeAway(ctx, made, person.id);
       return json({ error: 'unavailable' }, { status: 503 });
     }
     target = {
@@ -167,8 +179,8 @@ export async function makeBeside(ctx: RouteContext, hostId: string): Promise<Res
 
   const answer = await connectTo(ctx, person, host, target, input);
   // Refused (the host's or the file's limits): the starter made a moment ago goes for good, so a refusal leaves nothing
-  // behind.
-  if (answer.status !== 201) await takeAway(ctx, made, person.id);
+  // behind. One an earlier try made stays: the person may have opened it since.
+  if (answer.status !== 201 && !resumed) await takeAway(ctx, made, person.id);
   console.info('[beside] made', {
     what: isBesideKindInput(input) ? input.kind : input.offer,
     team: place.teamId !== null,
