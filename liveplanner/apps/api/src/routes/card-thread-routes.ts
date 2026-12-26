@@ -5,6 +5,7 @@
 // be on a card of it the caller reaches. The write itself is the home plan's (plan-room/card-thread-store.ts),
 // directly when that is this plan, else over its `threadWrite`.
 
+import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { queueComment, queueResolved } from './automation-source';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
 import {
@@ -18,7 +19,6 @@ import {
   sanitizeMentions,
   startThread,
   threadForViewer,
-  threadWithMentionsByName,
   type CardRef,
   type CardThread,
   type ThreadChange,
@@ -60,7 +60,7 @@ import {
 import { badRequest, json, methodNotAllowed, noContent } from '../responses';
 import { pushCardComment, pushItemOf } from '../person/push';
 import { afterCommentPosted, newComment } from './comment-routes';
-import { gateEdit, readBody, readsAsEditor, type PlanRouteContext } from './context';
+import { gateEdit, grantOn, readBody, type PlanRouteContext } from './context';
 import { itemCaller, itemNotFound, type ItemCaller, type ItemReader } from './item-route-kit';
 
 const threadNotFound = () => json({ error: 'thread_not_found' }, { status: 404 });
@@ -96,16 +96,19 @@ const defer = (ctx: PlanRouteContext) => (p: Promise<unknown>) => {
 // The partId a mention email names (email/templates.ts mentionedEmail): the card, and the thread its button opens.
 const mentionPart = (itemId: string, threadId: string) => `${itemId}/${threadId}`;
 
-// The thread as this caller reads it: author ids on their own comments only, mentions by name for anyone who cannot edit
-// (docs/specs/012-collaboration/comment-mentions.md "Reading a mention"), and (a link confined to one tab) only
+// The thread as this caller reads it: author ids on their own comments only, nobody else's ids for a Viewer
+// (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees"), and (a link confined to one tab) only
 // the cards of this plan that tab shows, so it names no card beyond the link's reach.
 function threadForCaller(
   ctx: PlanRouteContext,
   thread: CardThread,
   caller: ItemReader,
 ): CardThread {
-  const own = threadForViewer(thread, caller.owner);
-  const seen = readsAsEditor(ctx, caller.projectId) ? own : threadWithMentionsByName(own);
+  const seen = peopleForReader(
+    threadForViewer(thread, caller.owner),
+    grantOn(ctx, caller.projectId)?.role,
+    caller.owner,
+  );
   if (!caller.scope) return seen;
   const scope = caller.scope;
   return {

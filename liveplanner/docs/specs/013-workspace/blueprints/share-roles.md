@@ -32,6 +32,7 @@ The spec's [Later](../share-roles.md#later) items (token levels, ownership power
 | `apps/api/src/routes/project-room-routes.ts`                                                                                    | The ticket carries `adderKey` for a Participant; the upgrade forwards `X-Verified-Adder`      |
 | `apps/api/src/plan-room/plan-room.ts`, `apps/api/src/plan-room/plan-room-frames.ts`, `room-op-gate.ts`, `project-room-rules.ts` | Level on the session; op gate by class; participant `el` ops through the tab write queue      |
 | `apps/api/src/participant-write.ts`                                                                                             | `writeParticipantOp`, `writeParticipantAnswers`: compare-and-swap writes of the rule's output |
+| `../packages/api-kit/src/hidden-people.ts`, `../packages/model-core/src/hidden-person.ts`                                       | [Ids a Viewer sees](#ids-a-viewer-sees): the shared rule, and the placeholder it writes       |
 | `apps/api/src/routes/item-routes.ts`, `item-patches-route.ts`                                                                   | Create, patch, move and patches at participate                                                |
 | `apps/api/src/routes/sheet-route-kit.ts`, `sheet-write-route.ts`                                                                | `cells` writes at participate                                                                 |
 | `packages/agent-verbs/src/mcp/*`                                                                                                | `share_project.role` takes three levels, default `participate`                                |
@@ -346,8 +347,32 @@ lands in a new project, where no adder key matches it.
   under another's key, at any level. An Editor's whole-tab save can still write any key into the stored tab.
 - Rate: room frames ride `OP_RATE_CAP`; each drain of a tab's waiting ops is one read and one compare-and-swap.
 
+### Ids a Viewer sees
+
+The spec's "Ids a Viewer sees", through `@liveworkspace/api-kit/hidden-people`.
+
+- **Who**: `peopleForReader(value, role, caller)` on a read, and in the room `viewerOf(room, ws)` (`viewers`, read once
+  per socket from its attachment by `viewerOwnIds`). An unknown level hides.
+- **Reads**: `project-subresource-routes.ts` (tab GET, so the views, MCP and CLI), `comment-routes.ts` (the listing),
+  `card-thread-routes.ts` `threadForCaller` (every thread read and answer). `redactCommentAuthorIds` runs first, for
+  every non-owner.
+- **Room**: the shared `frameFor` and `replayFor` (`@liveworkspace/index-app/room/sessions/sockets`) with
+  `FRAME_RULES = { opForScope }`: scope, then the Viewer's ids, for the live relay and each op of a catch-up.
+- **Copies**: `exportPlanCopy` for anyone but the owner: `copyDataWithoutPeople` on each tab, `copyWithoutPeople` on
+  each thread, `publicItemRow` on each card's row.
+- **Writes**: `restoreHiddenPeople(incoming, stored)` in `tab-put-route.ts` (the delta save too), `withServerRules`
+  (`changesets/submit.ts`), `participantOpChange` (against the stored element for an update) and `project-create.ts`
+  (nothing stored). `sanitizeMentions` never keeps a hidden id, and `handlesWithoutIds` names the hidden ones for a
+  thread edit's `keepHandles`. The editor's Actions board writes no assignee from a hidden one
+  (`useLinkedActionCards`).
+- **Cards**: `publicPersonId(id)` (`packages/items/src/person.ts`) is `itemPersonId` at once, for an id shaped `user_`
+  or `guest_`; any other is as it is. Applied where a person, a voter or a time entry is checked, and to a stored row as
+  it is read (`parsePerson`; `withPublicPeople` for `fields`, only when the text holds such an id, `mayHoldOwnerIds`).
+  No row is rewritten and no schema step is needed.
+
 ## Performance and limits
 
+- A card row read costs two substring looks more; a Viewer's frame that names nobody one cached pattern test.
 - `isParticipationOp` and the op class check are constant-time on `op.kind` and `delta.kind`.
 - A Participant op costs one read and one compare-and-swap write of the tab row (≤ `MAX_TAB_BYTES`), serialised
   per project on the tab write queue. Measured CPU for one op (parse, rule, stringify): 0.23 ms on a 200-element
@@ -417,6 +442,9 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | `mergeLedgerAnswersIntoTab`                                                      | `packages/project/src/collab-ledger.test.ts`                                |
 | Write: applied, unchanged, refused, CAS retry, 404, 409, 413                     | `apps/api/src/participant-write.test.ts`                                    |
 | Room: op gate per level; participant path; adder header                          | `apps/api/src/project-room.test.ts`, `project-room-routes.test.ts`          |
+| Ids a Viewer sees: reads, saves, a raised link, cards, copies                    | `apps/api/src/routes/viewer-ids.test.ts`, `card-thread-routes.test.ts`      |
+| Ids a Viewer sees: frames and catch-up                                           | `apps/api/src/plan-room-viewer-ids.test.ts`                                 |
+| Ids a Viewer sees: the ids cards carry                                           | `packages/items/src/person.test.ts`                                         |
 | Items and Sheets doors at participate                                            | `apps/api/src/routes/item-routes.test.ts`, `sheet-routes.test.ts`           |
 | Capabilities per level                                                           | `apps/editor/lib/editor-capabilities.test.ts`                               |
 | Participant save branch                                                          | `apps/editor/app/project/[id]/tab-save-flow.test.ts`                        |

@@ -61,7 +61,6 @@ describe('cell threads behind the comment trust boundary', () => {
     const [out] = redactCommentAuthorIds(
       [sheet([c('a', { authorId: 'priya', tokenId: 'tok' }), c('b', { authorId: 'me' })])],
       'me',
-      true,
     );
     expect(cells(out!).comments.map((x) => x.authorId ?? null)).toEqual([null, 'me']);
     expect(cells(out!).comments[0]!.tokenId).toBeUndefined();
@@ -84,10 +83,8 @@ describe('cell threads behind the comment trust boundary', () => {
 
   it('lists a cell thread with the A1 the caller resolves', () => {
     const tab = { id: 't1', name: 'Main', elements: [sheet([c('a')])] };
-    const [thread] = threadsOfTab(tab, 'open', null, true, (_el, cell) =>
-      cell === B4 ? 'B4' : null,
-    );
+    const [thread] = threadsOfTab(tab, 'open', null, (_el, cell) => (cell === B4 ? 'B4' : null));
     expect(thread).toMatchObject({ elementId: 'sh', cell: B4, cellRef: 'B4' });
-    expect(threadsOfTab(tab, 'resolved', null, true)).toEqual([]);
+    expect(threadsOfTab(tab, 'resolved', null)).toEqual([]);
   });
 });

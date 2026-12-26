@@ -3,6 +3,7 @@
 // PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
+import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import {
   CHANGESET_MERGE_WINDOW_MS,
   CHANGESET_SEEN_HEADER,
@@ -128,7 +129,8 @@ export async function writeTabSave(
     const ledger = applyRoomLedger(merge.tab, fetchedLedger);
     const commentAuthors = ledger.commentAuthors;
     // A copy: each attempt starts again from the save as sent.
-    let body: Tab = { ...ledger.tab };
+    // Every id a Viewer's copy had hidden is put back from the stored tab (share-roles.md "Ids a Viewer sees").
+    let body: Tab = { ...restoreHiddenPeople(ledger.tab, existingTab) };
     // The name cap (docs/specs/006-project/name-length.md): a new or changed name is shortened;
     // an autosave echoing the stored name unchanged keeps it.
     body.name = capStoredName(body.name, existingTab?.name ?? null, 'tab');

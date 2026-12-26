@@ -6,6 +6,7 @@
 // Called ONLY from the project's room, on its tab write queue, so these writes never race each other. The
 // compare-and-swap is the second line, against an editor's autosave and a linked tab's other room.
 
+import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import {
   applyParticipantOp,
   mergeLedgerAnswersIntoTab,
@@ -51,12 +52,22 @@ export function participantTabStore(
 }
 
 // One element op through the participant content rule: written only when it applied and changed something.
+// An element sent from a Viewer's copy, its link raised since, keeps the ids it has here and brings no stand-in
+// (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
+function withoutStandIns(tab: Tab, op: ElementOp): ElementOp {
+  if (op.kind !== 'add' && op.kind !== 'update') return op;
+  const { id } = op.element;
+  const held = op.kind === 'update' ? tab.elements.find((el) => el.id === id) : undefined;
+  return { ...op, element: restoreHiddenPeople(op.element, held ?? null) };
+}
+
 export function participantOpChange(
   op: ElementOp,
   adderKey: string | null,
 ): TabChange<Tab, ParticipantOpResult> {
   return (tab) => {
-    const outcome = applyParticipantOp(tab, op, adderKey);
+    const sent = withoutStandIns(tab, op);
+    const outcome = applyParticipantOp(tab, sent, adderKey);
     const next = outcome.result === 'applied' && outcome.changed ? outcome.tab : null;
     return { next, answer: outcome };
   };

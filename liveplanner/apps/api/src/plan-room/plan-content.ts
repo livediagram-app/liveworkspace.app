@@ -126,7 +126,7 @@ export async function readPlanMeta(env: PlanEnv, planId: string): Promise<PlanMe
 }
 
 // Whose copy a copy's comments are cut to (exportPlanCopy `redactAuthorsFor`): null for the plan's owner, who takes
-// them whole. Anyone else, someone with no identity included, takes only their own author ids, and mentions by name.
+// them whole. Anyone else, someone with no identity included, takes only their own ids.
 export async function copyAuthorsFor(
   env: PlanEnv,
   planId: string,

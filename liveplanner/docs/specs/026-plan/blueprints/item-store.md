@@ -1302,7 +1302,8 @@ WHERE dirty = 0` and the presence of a dirty row (then now). `noteWrite()` (afte
 - Field values are validated and bounded; text is drawn as text, never HTML.
 - Vote budget is a facilitation aid enforced in the editor only (stated, not a trust boundary).
 - People on items (authors, voters) are keyed by `itemPersonId`, a one-way hash: a guest's owner id is their
-  credential and never reaches an item.
+  credential and never reaches an item. One a client sends, or an old row holds, is made that hash by
+  `publicPersonId` ([Share roles blueprint](../../013-workspace/blueprints/share-roles.md) "Ids a Viewer sees").
 - An AI assistant Assignee names its tool by the token's name and its person by that hash: no token id, secret or
   expiry is ever stored on a card. Anyone who may edit a card may hand it to any well-formed assistant, as they may
   assign any person; that gives the assistant nothing it can reach, since a token only reads plans its own account

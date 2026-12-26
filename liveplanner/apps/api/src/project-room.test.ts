@@ -838,44 +838,6 @@ describe('PlanRoom op-role enforcement', () => {
   });
 
   // docs/specs/012-collaboration/comment-mentions.md "Reading a mention".
-  it('sends a mention whole to an editor and by name to anyone else, live and in a catch-up', () => {
-    const { room } = newRoom();
-    const { ws: sender } = connect(room, 'ed', 'edit');
-    const { ws: peer } = connect(room, 'peer', 'edit');
-    const readers = [
-      connect(room, 'part', 'participate'),
-      connect(room, 'view', 'view'),
-      connect(room, 'none', undefined),
-    ];
-    const mention = { userId: 'acct-robin', memberId: 'mem-1', name: 'Robin', handle: 'robin' };
-    sendFrame(room, sender, {
-      kind: 'op',
-      op: {
-        kind: 'el-delta',
-        tabId: 't1',
-        elementId: 'e1',
-        delta: {
-          kind: 'comment-add',
-          comment: {
-            id: 'c1',
-            text: '@robin',
-            createdAt: 1,
-            authorName: 'x',
-            authorColor: '#fff',
-            mentions: [mention],
-          },
-        },
-      },
-    });
-    expect(JSON.stringify(receivedOf(peer, 'op'))).toContain('acct-robin');
-    for (const { ws } of readers) {
-      sendFrame(room, ws, { kind: 'sync', epoch: null, lastSeq: 0 });
-      const text = ws.sent.join('\n');
-      expect(text.match(/"handle":"robin"/g)).toHaveLength(2);
-      expect(text).not.toMatch(/acct-robin|mem-1/);
-    }
-  });
-
   it('drops an op from a view-role session so it never reaches peers', () => {
     const { room } = newRoom();
     const editor = connect(room, 'editor', 'edit');

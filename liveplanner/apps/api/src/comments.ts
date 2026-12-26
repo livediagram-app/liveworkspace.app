@@ -14,7 +14,6 @@ import {
   reactionSummary,
   sanitizeMentions,
   threadHolding,
-  withMentionsByName,
   withThreadAt,
   type Comment,
   type CommentMention,
@@ -279,38 +278,31 @@ export function findCommentHost(
 // their OWN author id (which they already know — it's their own id), so
 // the client can light up a delete button on their own comments. Pass
 // the project owner's id as `viewerId` to no-op (the owner sees all).
-// `editor`: whether they may edit here. Anyone else reads each comment's mentions by name, without the mentioned
-// people's ids (docs/specs/012-collaboration/comment-mentions.md "Reading a mention").
-export function redactCommentAuthorIds(
-  elements: Element[],
-  viewerId: string | null,
-  editor: boolean,
-): Element[] {
+export function redactCommentAuthorIds(elements: Element[], viewerId: string | null): Element[] {
   return elements.map((el) =>
     mapElementThreads(el, (thread) => {
       if (!thread?.comments?.length) return thread;
-      const comments = thread.comments.map((c) => {
-        const seen = editor ? c : withMentionsByName(c);
-        return c.authorId && c.authorId === viewerId
-          ? seen
-          : { ...seen, authorId: undefined, tokenId: undefined };
-      });
+      const comments = thread.comments.map((c) =>
+        c.authorId && c.authorId === viewerId
+          ? c
+          : { ...c, authorId: undefined, tokenId: undefined },
+      );
       return { ...thread, comments };
     }),
   );
 }
 
 // A stored tab's data (JSON) with its comments' author ids redacted for `viewerId`, as
-// redactCommentAuthorIds for someone who cannot edit: a copy made by someone other than the owner carries no one
-// else's ids. Data with none at all is returned as it is, without a parse.
+// redactCommentAuthorIds: a copy made by someone other than the owner carries no one else's ids.
+// Data with no author id at all is returned as it is, without a parse.
 export function redactTabDataAuthors(data: string, viewerId: string): string {
-  if (!/"(authorId|tokenId|mentions)"/.test(data)) return data;
+  if (!data.includes('"authorId"') && !data.includes('"tokenId"')) return data;
   try {
     const parsed = JSON.parse(data) as { elements?: unknown };
     if (!Array.isArray(parsed.elements)) return data;
     return JSON.stringify({
       ...parsed,
-      elements: redactCommentAuthorIds(parsed.elements as Element[], viewerId, false),
+      elements: redactCommentAuthorIds(parsed.elements as Element[], viewerId),
     });
   } catch {
     return data;
@@ -363,10 +355,9 @@ export function threadsOfTab(
   tab: Tab & { name: string },
   status: CommentListStatus,
   viewerId: string | null,
-  editor: boolean,
   cellRefOf: (el: Element, cell: string) => string | null = () => null,
 ): ProjectCommentThread[] {
-  const elements = redactCommentAuthorIds(tab.elements, viewerId, editor);
+  const elements = redactCommentAuthorIds(tab.elements, viewerId);
   const byId = new Map(elements.map((el) => [el.id, el]));
   return commentHosts(buildViewModel({ ...tab, elements })).flatMap(({ el, ref, label }) => {
     const host = byId.get(el.id)!;

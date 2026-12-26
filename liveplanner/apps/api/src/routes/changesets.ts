@@ -278,7 +278,7 @@ function redactConflicts(result: SubmitResult, project: ProjectDTO, viewer: stri
   const body = result.body as { conflicts?: ChangesetConflict[] };
   if (!Array.isArray(body?.conflicts)) return result;
   const conflicts = body.conflicts.map((c) =>
-    c.now ? { ...c, now: redactCommentAuthorIds([c.now], viewer, true)[0] ?? null } : c,
+    c.now ? { ...c, now: redactCommentAuthorIds([c.now], viewer)[0] ?? null } : c,
   );
   return { ...result, body: { ...body, conflicts } };
 }

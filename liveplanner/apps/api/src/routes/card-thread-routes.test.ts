@@ -246,30 +246,34 @@ describe('reading', () => {
     expect(await threads('p1', { owner: 'visitor', code: 'LOOK' })).toHaveLength(2);
   });
 
-  // docs/specs/012-collaboration/comment-mentions.md "Reading a mention".
-  it('names a mentioned person by name alone to anyone who cannot edit, whose edit keeps the ids', async () => {
-    const whole = { userId: 'acct-robin', memberId: 'mem-1', name: 'Robin', handle: 'robin' };
-    const named = { userId: null, name: 'Robin', handle: 'robin' };
+  // docs/specs/013-workspace/share-roles.md "Ids a Viewer sees".
+  it('hides who is mentioned from a Viewer alone, and an edit from such a copy keeps the ids', async () => {
+    const robin = { userId: 'acct-robin', memberId: 'mem-1', name: 'Robin', handle: 'robin' };
+    const sam = { userId: 'acct-sam', name: 'Sam', handle: 'sam' };
+    const hidden = { ...robin, userId: 'hidden', memberId: 'hidden' };
     const part = { owner: 'visitor', code: 'PART' };
-    const made = await start('p1', a.id, 'Hi @robin', part, { mentions: [whole] });
-    expect(made.body.thread!.comments[0]!.mentions).toEqual([named]);
-    for (const who of [part, { owner: 'other', code: 'LOOK' }, { owner: null, code: 'LOOK' }]) {
-      const seen = await threads('p1', who);
-      expect(seen[0]!.comments[0]!.mentions).toEqual([named]);
-      expect(JSON.stringify(seen)).not.toMatch(/acct-robin|mem-1/);
-    }
-    expect((await threads('p1'))[0]!.comments[0]!.mentions).toEqual([whole]);
+    const made = await start('p1', a.id, 'Hi @robin and @sam', part, { mentions: [robin, sam] });
+    const mentions = (list: CardThread[]) => list[0]!.comments[0]!.mentions;
+    for (const who of [part, { owner: 'other', code: 'EDIT' }, {}])
+      expect(mentions(await threads('p1', who))).toEqual([robin, sam]);
+    for (const owner of ['other', null])
+      expect(mentions(await threads('p1', { owner, code: 'LOOK' }))).toEqual([
+        hidden,
+        { ...sam, userId: 'hidden' },
+      ]);
+    // Their own id stays theirs.
+    expect(mentions(await threads('p1', { owner: 'acct-sam', code: 'LOOK' }))![1]).toEqual(sam);
 
+    // The link raised while the author still holds a Viewer's copy: the comment keeps the ids it has, whatever is
+    // left in it, and one it does not hold is dropped.
     const { id, comments } = made.body.thread!;
-    const edited = await call<CardThreadWriteResponse>(
-      'p1',
-      'PUT',
-      `/threads/${id}/comments/${comments[0]!.id}`,
-      { text: 'Hello @robin and @sam', mentions: [named, { ...named, handle: 'sam' }] },
-      part,
-    );
-    expect(edited.body.thread!.comments[0]!.mentions).toEqual([named]);
-    expect((await threads('p1'))[0]!.comments[0]!.mentions).toEqual([whole]);
+    const path = `/threads/${id}/comments/${comments[0]!.id}`;
+    const sent = [
+      { ...sam, userId: 'hidden' },
+      { ...hidden, handle: 'zoe' },
+    ];
+    await call('p1', 'PUT', path, { text: '@sam and @zoe', mentions: sent }, part);
+    expect(mentions(await threads('p1'))).toEqual([sam]);
   });
 
   it('refuses a caller with no access', async () => {

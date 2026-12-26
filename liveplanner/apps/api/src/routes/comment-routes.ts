@@ -3,6 +3,7 @@
 // endpoints, gated by participation; every write goes through the tab's revision (I8), retried once on a lost
 // race, and reaches the room as an `el-delta` without author or token ids.
 
+import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { logRefusal } from '@liveworkspace/api-kit/refusal-log';
 import { agentCommentMarksOf } from '@liveworkspace/index-app';
 import { AGENT_HEADERS } from '../changesets/front-door';
@@ -19,7 +20,6 @@ import {
   sanitizeMentions,
   takesCellThreads,
   threadAt,
-  withMentionsByName,
   type Comment,
   type Element,
   type ElementDelta,
@@ -48,9 +48,9 @@ import {
   deniedParticipate,
   gateParticipate,
   gateRead,
+  grantOn,
   missingProject,
   readBody,
-  readsAsEditor,
   requireOwner,
   type PlanRouteContext,
 } from './context';
@@ -240,12 +240,6 @@ function pushPosted(
   );
 }
 
-// The comment as its author reads it back: an Editor's whole, anyone else's with its mentions by name.
-function posted(ctx: PlanRouteContext, id: string, comment: Comment): Response {
-  const seen = readsAsEditor(ctx, id) ? comment : withMentionsByName(comment);
-  return json({ comment: seen }, { status: 201 });
-}
-
 async function addComment(ctx: PlanRouteContext, id: string, tabId: string): Promise<Response> {
   const caller = await participant(ctx, id, tabId);
   if (caller instanceof Response) return caller;
@@ -269,7 +263,7 @@ async function addComment(ctx: PlanRouteContext, id: string, tabId: string): Pro
     agent: ctx.token !== null,
     cell: cell !== undefined,
   });
-  return posted(ctx, id, comment);
+  return json({ comment }, { status: 201 });
 }
 
 // Delete-own only: removing someone else's comment goes through the edit-gated tab save.
@@ -331,7 +325,7 @@ async function threadVerb(
     afterCommentPosted(ctx, caller, comment);
     pushPosted(ctx, caller, comment, tabId, written);
     console.info('[comments] replied', { projectId: id, tabId, agent: ctx.token !== null });
-    return posted(ctx, id, comment);
+    return json({ comment }, { status: 201 });
   }
   const resolved = verb === 'resolve';
   const written = await writeTab(ctx, id, tabId, (tab) => {
@@ -373,7 +367,6 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
   if (!doc) return missingProject(ctx, id);
   const whole = await gateRead(ctx, id, doc.ownerId, doc.teamId);
   const viewer = ctx.resolveOwner();
-  const editor = readsAsEditor(ctx, id);
   const threads: ProjectCommentThread[] = [];
   let readable = whole;
   let tabsRead = 0;
@@ -390,7 +383,7 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
           const sheetId = el.type === 'shape' ? el.planSheet?.sheetId : undefined;
           return (sheetId ? names.cellRef(sheetId, cell) : undefined) ?? null;
         };
-        threads.push(...threadsOfTab(tab, status, viewer, editor, refOf));
+        threads.push(...threadsOfTab(tab, status, viewer, refOf));
       }
       tabsRead++;
     } catch (err) {
@@ -399,7 +392,10 @@ async function listThreads(ctx: PlanRouteContext, id: string): Promise<Response>
   }
   if (!readable) return deniedOnTab(ctx, doc);
   console.info('[comments] listed', { projectId: id, status, tabsRead, threads: threads.length });
-  const body: ProjectCommentsResponse = { threads };
+  // A Viewer reads who was mentioned by name, not by id (share-roles.md "Ids a Viewer sees").
+  const body: ProjectCommentsResponse = {
+    threads: peopleForReader(threads, grantOn(ctx, id)?.role, viewer),
+  };
   return json(body);
 }
 

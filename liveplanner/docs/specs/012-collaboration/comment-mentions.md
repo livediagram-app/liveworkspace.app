@@ -74,13 +74,12 @@ is drawn as a **chip**: semibold, in the accent, on a soft accent tint. An
 `@word` that matches no mention is plain text. The export draws the text as
 written.
 
-**The ids are an Editor's.** Anyone who cannot edit the plan (a Participant, a Viewer, a link visitor, an agent or a
-script acting for one) reads each mention by its `name` and `handle` alone, `userId` null and `memberId` absent, so
-the chip draws the same and nobody else's account id is handed out. It holds for every read and answer of a comment
-(a tab, the comment and thread listings, a write's own answer), for every live frame and catch-up the room sends such
-a session, and for a copy of the plan made by anyone but its owner. The stored comment keeps the ids. An author who
-cannot edit still edits their own comment: a mention sent by handle alone keeps the ids the comment already holds for
-that handle, and one the comment does not hold is dropped.
+**A Viewer reads no ids.** Someone who only views the plan (a link visitor, or an agent or a script acting for one,
+included) reads each mention by its `name` and `handle`, its `userId` and `memberId` reading `hidden` unless they are
+the Viewer's own, so the chip draws the same ([Share roles](../013-workspace/share-roles.md) "Ids a Viewer sees").
+Participants, Editors and the owner read them. The stored comment keeps the ids: an edit made from a Viewer's copy (a
+link raised while the plan was open) keeps the ids the comment already holds for each handle, and a mention the comment
+does not hold is dropped, as one sent with no id is.
 
 ## The Inbox
 

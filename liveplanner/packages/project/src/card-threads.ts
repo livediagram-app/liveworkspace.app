@@ -8,7 +8,6 @@ import { type Item } from '@liveplanner/items';
 import {
   MENTIONS_MAX,
   sanitizeMentions,
-  withMentionsByName,
   type CommentMention,
 } from '@liveworkspace/model-core/comment-mentions';
 import { withoutCommentAuthorId, type Comment, type CommentThread } from './comments';
@@ -36,8 +35,8 @@ export * from './card-thread-shape';
 
 export type ThreadChange =
   | { kind: 'add'; comment: Comment }
-  // `keepHandles`: the comment's own mentions the edit keeps, named by handle alone (an author who cannot edit the
-  // plan reads their mentions without ids, docs/specs/012-collaboration/comment-mentions.md "Reading a mention").
+  // `keepHandles`: the comment's own mentions the edit keeps, named by handle alone (an author whose copy was a
+  // Viewer's holds them without ids, docs/specs/012-collaboration/comment-mentions.md "Reading a mention").
   | {
       kind: 'edit';
       commentId: string;
@@ -348,12 +347,6 @@ export function threadForViewer(thread: CardThread, viewer: string | null): Card
   return comments === thread.comments && createdBy === thread.createdBy
     ? thread
     : { ...thread, comments, createdBy };
-}
-
-/** The thread as someone who cannot edit reads it: its mentions by name. The same object when it has none by id. */
-export function threadWithMentionsByName(thread: CardThread): CardThread {
-  const comments = mapComments(thread, withMentionsByName);
-  return comments === thread.comments ? thread : { ...thread, comments };
 }
 
 /** The thread as the room may carry it: no author or token ids at all. */

@@ -1,6 +1,7 @@
 // Making a plan (projects.ts, docs/specs/015-api/api.md): POST /api/projects inside the plan's Durable Object,
 // its seeded tabs, items, sheets and card types checked whole before anything is written. projects.ts routes to it.
 
+import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { readSeedItems, seedItems } from './item-routes';
 import { readSeedSheets, seedSheets } from './sheet-routes';
 import {
@@ -107,8 +108,9 @@ export async function createProject(ctx: PlanRouteContext): Promise<Response> {
   // create can't smuggle a malformed / oversized tab past the tab gate.
   if (Array.isArray(body.tabs)) {
     // Former stored shapes (an offline sync, an API-token script) are
-    // migrated before validation, as every tab read migrates them (docs/specs/015-api/api.md).
-    body.tabs = body.tabs.map((tab) => migrateIncomingTab(tab) as Tab);
+    // migrated before validation, as every tab read migrates them (docs/specs/015-api/api.md). A stand-in from a
+    // Viewer's copy is cleared, never stored (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
+    body.tabs = body.tabs.map((tab) => restoreHiddenPeople(migrateIncomingTab(tab) as Tab, null));
     for (const tab of body.tabs) {
       if (!isValidTab(tab)) return badRequest('invalid tab');
       // The cap D1's row sets (docs/specs/015-api/api.md "Tab size"), measured as stored,

@@ -248,6 +248,15 @@ describe('useLinkedActionCards', () => {
     });
   });
 
+  // docs/specs/013-workspace/share-roles.md "Ids a Viewer sees".
+  it("heals nothing from a Viewer's copy, whose assignees are hidden", async () => {
+    const sam = action('a1', { assignee: { userId: 'hidden', name: 'Sam' } });
+    const h = setUp({ tabs: [canvas([sam]), boardTab] });
+    await itemPersonId('hidden');
+    for (let i = 0; i < 3; i += 1) await settle();
+    expect(h.spies.writeQuiet).not.toHaveBeenCalled();
+  });
+
   it('heals nothing for a session that may not', async () => {
     const h = setUp({ tabs: [canvas([action('a1')]), boardTab], canHeal: false });
     await settle();

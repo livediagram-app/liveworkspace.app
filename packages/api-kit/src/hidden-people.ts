@@ -20,10 +20,14 @@
 
 import { sha256HexSync } from '@liveworkspace/api-schema/sha256';
 import { COLLAB_KEY_LENGTH } from '@liveworkspace/api-schema/collab-key';
+import {
+  HIDDEN_ENTRY,
+  HIDDEN_PERSON,
+  isHiddenPerson,
+} from '@liveworkspace/model-core/hidden-person';
 
-/** What a hidden person field reads. Not an id's shape, so it never matches anyone. */
-export const HIDDEN_PERSON = 'hidden';
-const HIDDEN_ENTRY = 'hidden-';
+export { HIDDEN_PERSON, isHiddenPerson };
+
 const NEUTRAL_ENTRY = 'someone-';
 
 /** Fields whose string value always names a person: an account, guest or team membership id. */
@@ -39,11 +43,6 @@ const KEY_FIELDS: ReadonlySet<string> = new Set(['participantId', 'startedBy', '
 const KEY_LIST_FIELDS: ReadonlySet<string> = new Set(['voters']);
 /** Fields holding lists of keys by element id (a dot vote's `votes`). */
 const KEY_RECORD_FIELDS: ReadonlySet<string> = new Set(['votes']);
-
-/** Whether a value is one of the placeholders hidePeople writes. */
-export function isHiddenPerson(value: unknown): value is string {
-  return typeof value === 'string' && (value === HIDDEN_PERSON || value.startsWith(HIDDEN_ENTRY));
-}
 
 /** Whether a value is an account id (`user_…`) or a guest id (`guest_…`). */
 export function isPersonIdShape(value: unknown): value is string {

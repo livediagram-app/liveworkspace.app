@@ -7,8 +7,11 @@ import {
   SNAPSHOT_REVERTED_CLOSE,
 } from '@liveplanner/api-schema';
 import type { ServerMessage } from '../types';
-import { levelAtLeast } from '@liveplanner/api-schema';
-import { holdsMentions, jsonWithMentionsByName } from '@liveplanner/project';
+import {
+  frameFor,
+  replayFor,
+  type FrameRules,
+} from '@liveworkspace/index-app/room/sessions/sockets';
 import { opForScope } from '../room-scope';
 import {
   accessCloseCode,
@@ -47,18 +50,9 @@ export function broadcast(
   except?: WebSocket,
   serialized: string = JSON.stringify(payload),
 ): void {
-  // Made at most once a frame, and only when a session that cannot edit is sent it.
-  const held = holdsMentions(serialized);
-  let byName: string | null = null;
   for (const ws of room.state.getWebSockets()) {
     if (ws === except) continue;
-    const whole = frameFor(room, ws, payload, serialized);
-    const out =
-      !held || whole === null || mayEdit(room, ws)
-        ? whole
-        : whole === serialized
-          ? (byName ??= jsonWithMentionsByName(serialized))
-          : jsonWithMentionsByName(whole);
+    const out = frameFor(room, FRAME_RULES, ws, payload, serialized);
     if (out === null) continue;
     try {
       ws.send(out);
@@ -68,41 +62,14 @@ export function broadcast(
   }
 }
 
-// The frame one socket should receive for `payload`: as serialised for an
-// unscoped session, redacted or withheld (null) for a tab-scoped one
-// (docs/specs/013-workspace/tab-scoped-share-links.md). Only op frames carry tab content.
-function frameFor(
-  room: PlanRoom,
-  ws: WebSocket,
-  payload: ServerMessage,
-  serialized: string,
-): string | null {
-  if (payload.kind !== 'op') return serialized;
-  const scope = scopeOf(room, ws);
-  if (scope === null) return serialized;
-  const op = opForScope(payload.op, scope);
-  if (op === null) return null;
-  return op === payload.op ? serialized : JSON.stringify({ ...payload, op });
-}
+// How a plan's frames are confined to a tab-scoped session's tab (docs/specs/013-workspace/tab-scoped-share-links.md).
+// The rest is every room's (@liveworkspace/index-app): a Viewer's socket is handed nobody else's ids
+// (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
+const FRAME_RULES: FrameRules = { opForScope };
 
-// Whether a session may edit, by the role the api verified for it. One with none may not.
-function mayEdit(room: PlanRoom, ws: WebSocket): boolean {
-  const role = room.readSession(ws)?.verifiedRole;
-  return role !== undefined && levelAtLeast(role, 'edit');
-}
-
-/** A frame as one session may read it: for anyone who cannot edit, its comments' mentions by name, without the
- *  mentioned people's ids (docs/specs/012-collaboration/comment-mentions.md "Reading a mention"). */
-export function frameForReader(room: PlanRoom, ws: WebSocket, frame: string): string {
-  return !holdsMentions(frame) || mayEdit(room, ws) ? frame : jsonWithMentionsByName(frame);
-}
-
-export function scopeOf(room: PlanRoom, ws: WebSocket): string | null {
-  if (room.scopes.has(ws)) return room.scopes.get(ws) ?? null;
-  const scope = room.readSession(ws)?.tabScope ?? null;
-  room.scopes.set(ws, scope);
-  return scope;
-}
+/** One logged op as this socket replays it in a catch-up, as the live relay framed it. Null to leave it out. */
+export const replayForSocket = (room: PlanRoom, ws: WebSocket, op: unknown): unknown =>
+  replayFor(room, FRAME_RULES, ws, op);
 
 // After a share-revoked / share-rescoped op has gone out, close every socket
 // its code admitted: its holders must stop receiving ops whether or not

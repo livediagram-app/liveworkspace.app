@@ -198,14 +198,6 @@ export async function gateEdit(
   return holds(ctx, projectId, 'edit', tabId);
 }
 
-// Whether what the caller is answered on the plan reads as an Editor's: their level alone, for a door whose own gate has
-// already checked their reach. Anyone else reads a comment's mentions by name
-// (docs/specs/012-collaboration/comment-mentions.md "Reading a mention").
-export function readsAsEditor(ctx: RouteContext, projectId: string): boolean {
-  const grant = grantOn(ctx, projectId);
-  return grant !== null && levelAtLeast(grant.role, 'edit');
-}
-
 // The caller's grant on a project, scope included, for the doors that narrow
 // what they return to a scoped visitor's tab rather than refuse them
 // (docs/specs/013-workspace/tab-scoped-share-links.md). Null = no access. A Community post's link answers null

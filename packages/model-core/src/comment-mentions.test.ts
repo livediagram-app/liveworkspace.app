@@ -11,8 +11,6 @@ import {
   textMentions,
   type CommentMention,
   handlesWithoutIds,
-  jsonWithMentionsByName,
-  withMentionsByName,
 } from './comment-mentions';
 
 // docs/specs/012-collaboration/comment-mentions.md
@@ -188,34 +186,31 @@ describe('scrubMentions (Work Tracker 1947)', () => {
   });
 });
 
-// docs/specs/012-collaboration/comment-mentions.md "Reading a mention": who cannot edit reads a mention by name.
-describe('mentions by name', () => {
+// @liveworkspace/api-kit/hidden-people: a Viewer's copy of a mention, its ids hidden.
+describe('a mention whose ids are hidden', () => {
   const robin = { userId: 'u1', memberId: 'm1', name: 'Robin', handle: 'robin' };
-  const named = { userId: null, name: 'Robin', handle: 'robin' };
+  const hidden = { ...robin, userId: 'hidden', memberId: 'hidden' };
 
-  it('takes the ids and keeps what the chip is drawn from', () => {
-    expect(withMentionsByName({ text: '@robin', mentions: [robin] })).toEqual({
-      text: '@robin',
-      mentions: [named],
-    });
-    expect(mentionSegments('@robin', [named])).toEqual([{ text: '@robin', mention: named }]);
-    const none = { text: 'x', mentions: [named] };
-    expect(withMentionsByName(none)).toBe(none);
+  it('is never cleaned into one that stores them, and keeps the id it has', () => {
+    expect(sanitizeMentions([hidden, { ...robin, memberId: 'hidden-2' }])).toEqual([
+      { userId: 'u1', name: 'Robin', handle: 'robin' },
+    ]);
+    expect(sanitizeMentions([{ ...robin, userId: 'hidden' }])).toEqual([
+      { ...robin, userId: null },
+    ]);
   });
 
-  it('reaches every mention in a payload however deep, and leaves the rest and a payload with none alone', () => {
-    const payload = { op: [{ el: { cells: { a: { comments: [{ mentions: [robin] }] } } } }] };
-    const out = jsonWithMentionsByName(JSON.stringify({ ...payload, mentions: ['x', robin] }));
-    expect(JSON.parse(out)).toEqual({
-      op: [{ el: { cells: { a: { comments: [{ mentions: [named] }] } } } }],
-      mentions: ['x', named],
-    });
-    const words = JSON.stringify({ text: '"mentions":[{"userId":"u1"}]' });
-    expect(jsonWithMentionsByName(words)).toBe(words);
+  it('stays apart from another hidden one in the same comment', () => {
+    const sam = { ...hidden, name: 'Sam', handle: 'sam' };
+    expect(mentionsInText('@robin and @sam', [hidden, sam, sam])).toEqual([hidden, sam]);
   });
 
-  it('names the handles sent without an id', () => {
-    expect(handlesWithoutIds([robin, named, null, { name: 'x' }, 'y'])).toEqual(['robin']);
+  it('is named by its handle, as one sent with no id is', () => {
+    const named = { userId: null, name: 'Sam', handle: 'sam' };
+    expect(handlesWithoutIds([robin, hidden, named, null, { name: 'x' }, 'y'])).toEqual([
+      'robin',
+      'sam',
+    ]);
     expect(handlesWithoutIds('robin')).toEqual([]);
   });
 });
