@@ -20,6 +20,7 @@ import {
 } from '@liveknowledge/agent-verbs/mcp';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import {
+  apiRefusalOf,
   jsonBody,
   knowledgePath,
   labelPage,
@@ -36,6 +37,28 @@ import { createdNext } from './change-next';
 // agents.md "Pictures in a page's Markdown"); a URL that fails is the tool's error, naming it.
 const withPictures = (api: ApiClient, markdown: string) =>
   withPictureUrlsUploaded(api, markdown, { source: 'mcp', words: MCP_GALLERY_WORDS });
+
+// The labels a call puts on a page after its write. The write has landed by now, so a failure is part of its answer,
+// never an error: the call sent again would make a second page, or append the passage twice.
+async function labelsAfter(
+  api: ApiClient,
+  documentId: string,
+  page: string,
+  labels: readonly string[] | undefined,
+): Promise<{ carried?: string[]; missed: string }> {
+  if (!labels?.length) return { missed: '' };
+  try {
+    return {
+      carried: (await labelPage(api, documentId, page, { add: labels })).labels,
+      missed: '',
+    };
+  } catch (err) {
+    const why = apiRefusalOf(err)?.message ?? 'The api failed.';
+    return {
+      missed: `The page is saved, but its labels were not put on it: ${why} Put them on with label_page; never send this write again. `,
+    };
+  }
+}
 
 export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
   registerTool(server, env, mcpCreatePage, async (args, extra) => {
@@ -55,19 +78,17 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
     );
     const verified = trust ?? 'never-verified';
     // Its labels after the page, as label_page puts them (knowledgebase-for-agents.md "Labels for agents").
-    const labelled = args.labels?.length
-      ? await labelPage(api, args.documentId, page.tab, { add: args.labels })
-      : null;
+    const { carried, missed } = await labelsAfter(api, args.documentId, page.tab, args.labels);
     return textResult({
       page: page.tab,
       title: page.title,
       ...(page.parent ? { parent: page.parent } : {}),
       verified,
       direct_write: aiWrite === true,
-      ...(labelled ? { labels: labelled.labels } : {}),
+      ...(carried ? { labels: carried } : {}),
       ...(sentFrom ? { sentFrom } : {}),
       url: deepLink(env, args.documentId),
-      next: createdNext(verified, aiWrite === true),
+      next: missed + createdNext(verified, aiWrite === true),
     });
   });
 
@@ -136,20 +157,19 @@ export function registerKnowledgeWriteTools(server: McpServer, env: Env): void {
         ...(args.cover !== undefined ? { cover: args.cover } : {}),
       }),
     );
-    const labelled = args.labels?.length
-      ? await labelPage(api, args.documentId, answer.tab.id, { add: args.labels })
-      : null;
+    const { carried, missed } = await labelsAfter(api, args.documentId, answer.tab.id, args.labels);
     return textResult({
       page: answer.tab.id,
       rev: answer.tab.rev,
       lines: answer.lines,
-      ...(labelled ? { labels: labelled.labels } : {}),
+      ...(carried ? { labels: carried } : {}),
       ...(answer.sentFrom ? { sentFrom: answer.sentFrom } : {}),
       url: deepLink(env, args.documentId),
       next:
-        args.markdown === undefined
+        missed +
+        (args.markdown === undefined
           ? 'The cover changed at once. read_page reads it back.'
-          : 'The page changed at once and is not verified by this write. read_page reads it back.',
+          : 'The page changed at once and is not verified by this write. read_page reads it back.'),
     });
   });
 

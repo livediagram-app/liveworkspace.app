@@ -99,7 +99,8 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
 - **`create_page`, `write_page` and `create_document`** take `labels` (names) for each page they write, making any
   label that does not exist yet, with the same rules. `create_document` makes the knowledgebase's labels with its
   pages in the one request; `create_page` and `write_page` put them on after the write, as `label_page` does.
-  `write_page` with `labels` alone changes no writing and is taken at every AI Editing level.
+  `write_page` with `labels` alone changes no writing and is taken at every AI Editing level. A page saved whose labels could not
+  then be put on is answered as saved, saying so, and never as a failure to send again.
 - **At every AI Editing level** (owner decision 2026-12-11): labelling changes none of a page's writing, so Suggest
   Edits Only does not hold it back, as it does not hold back a move ([AI Editing](../030-knowledgebase/ai-editing.md)
   "Moving and making pages stay by scope"). The person's role bounds it as it bounds the person: a Participant's or an

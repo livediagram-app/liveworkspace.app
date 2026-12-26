@@ -22,7 +22,8 @@ const picture = {
   label: 'Hello',
 };
 
-function harness(refuseAt = 0, status = 409) {
+// `readDown`: a tab reads until something is written to it, then the api answers 503.
+function harness(refuseAt = 0, status = 409, readDown = false) {
   const changesets: { path: string; body: Record<string, unknown> }[] = [];
   const handlers: Record<string, (args: unknown, extra: unknown) => Promise<unknown>> = {};
   const server = {
@@ -46,6 +47,7 @@ function harness(refuseAt = 0, status = 409) {
         }
         if (/\/documents\/[^/]+$/.test(path))
           return Response.json({ document: { id: 'd', tabs: [{ id: 't', name: 'T' }] } });
+        if (readDown && changesets.length > 0) return new Response('down', { status: 503 });
         if (/\/tabs\/[^/]+$/.test(path))
           return Response.json({ tab: { id: 't', name: 'T', elements: [], rev: 3 } });
         return new Response('nope', { status: 503 });
@@ -168,5 +170,24 @@ describe('add_tab with a template and elements', () => {
       elements: [{ ...picture, type: 'arrow', from: 'nowhere', to: 'pic' }],
     });
     expect(result.isError).toBe(true);
+  });
+});
+
+describe('update_document whose read after the write fails', () => {
+  it('says the change was made, so it is never sent twice', async () => {
+    const { call, changesets } = harness(0, 409, true);
+    const result = await call('update_document', {
+      documentId: 'd',
+      mode: 'ops',
+      ops: [
+        {
+          op: 'add',
+          element: { type: 'shape', x: 40, y: 40, width: 200, height: 100, label: 'Hello' },
+        },
+      ],
+    });
+    expect(changesets).toHaveLength(1);
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The change was made, but the api failed/);
   });
 });
