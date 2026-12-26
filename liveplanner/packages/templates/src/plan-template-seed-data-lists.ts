@@ -237,7 +237,7 @@ export const LIST_SEEDS: Readonly<Record<ListKind & PlanTemplateKind, readonly S
       description: 'Best between late September and March; three nights to be safe.',
       assignee: 'leo',
       custom: { 'f-group': 'Travel' },
-      dates: { 'f-date': 300 },
+      dates: { 'f-date': 50 },
     },
     {
       type: 'bk-idea',
