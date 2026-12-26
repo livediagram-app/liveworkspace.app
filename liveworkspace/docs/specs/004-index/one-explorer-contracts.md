@@ -117,7 +117,8 @@ after the cookie last vouched for the guest ([accounts.md](../003-accounts/accou
 **Becoming an account.** When someone signs in or signs up on liveworkspace.app with an `lw_guest`
 cookie, accounts tells the index (`POST /internal/merge`, accounts' own key), which moves the guest's
 items, folders, opens and placement defaults to the account in one batch, and clears the
-cookie. The index then tells each app, `POST /api/internal/people/:guest/merge {into}` (at once, and from its
+cookie. Where both opened a link to one item, Shared With Me keeps the link opened last, as when one person opens two,
+and never one that has expired over one that works. The index then tells each app, `POST /api/internal/people/:guest/merge {into}` (at once, and from its
 frequent cron until the app confirms, for up to a week), so the app moves what it keeps for the guest beside
 their items, such as their images or its own per-person store (`personMerged` in `@liveworkspace/index-app`). A link visitor with no identity needs no redirect: a share code is enough for a grant.
 

@@ -1,8 +1,8 @@
 // A guest becoming an account (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Becoming an account"):
 // accounts calls this with its own key, and everything the guest had moves to the account in one batch. Each
 // app is then told (person-merges.ts), so it moves what it keeps for the guest beside their items.
-// Where the account already has the same thing (a default, an open, a pin, a layout), the
-// account's stays. Running it again finds nothing left to move.
+// Where the account already has the same thing (a default, a pin, a layout), the
+// account's stays; of two links to one item (Shared with me), the one opened last, as when one person opens two. Running it again finds nothing left to move.
 //
 // `legacy: true` is the migration's returning guest of the old livediagram.app (docs/migration.md step 6), claimed
 // through accounts: its target may be a guest as well as an account, everything else the same. Without it a guest
@@ -16,6 +16,8 @@ import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 import { recordPersonAlias } from './person-aliases';
 import { drainPersonMerges, recordPersonMerges, redirectPersonMerges } from './person-merges';
+
+const LIVE = (now: string) => `(sl.expires_at IS NULL OR sl.expires_at > ${now})`;
 
 export async function handleMerge(
   request: Request,
@@ -79,10 +81,15 @@ export async function handleMerge(
     db.prepare('UPDATE events SET actor_id = ? WHERE actor_id = ?').bind(user, guest),
     db
       .prepare(
-        `INSERT OR IGNORE INTO shared_with (person_id, item_id, share_code, last_seen)
-         SELECT ?, item_id, share_code, last_seen FROM shared_with WHERE person_id = ?`,
+        `INSERT INTO shared_with (person_id, item_id, share_code, last_seen)
+         SELECT ?1, g.item_id, g.share_code, g.last_seen FROM shared_with g WHERE g.person_id = ?2
+         ON CONFLICT (person_id, item_id) DO UPDATE
+           SET share_code = excluded.share_code, last_seen = excluded.last_seen
+           WHERE EXISTS (SELECT 1 FROM share_links sl WHERE sl.code = excluded.share_code AND ${LIVE('?3')})
+             AND (excluded.last_seen > shared_with.last_seen
+               OR NOT EXISTS (SELECT 1 FROM share_links sl WHERE sl.code = shared_with.share_code AND ${LIVE('?3')}))`,
       )
-      .bind(user, guest),
+      .bind(user, guest, Date.now()),
     db.prepare('DELETE FROM shared_with WHERE person_id = ?').bind(guest),
     db
       .prepare(
