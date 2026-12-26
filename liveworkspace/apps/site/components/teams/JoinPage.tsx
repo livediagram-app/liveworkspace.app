@@ -6,7 +6,7 @@ import { signInHref, signUpHref } from '@/lib/accounts';
 import { isolatedName, joinTokenFrom, memberCountLabel, teamPath, INVITES_PATH } from '@/lib/teams';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
-import { Button } from '@liveworkspace/ui';
+import { Button, usePageRestore } from '@liveworkspace/ui';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
 import { TeamAvatar } from './Avatars';
 
@@ -54,6 +54,9 @@ export function JoinPage() {
       live = false;
     };
   }, [token]);
+
+  // Back from the team brings the page as it was left: the button is let go (busy-buttons.md).
+  usePageRestore(() => setBusy(false));
 
   async function join() {
     if (!token || state.kind !== 'ready') return;

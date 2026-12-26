@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 const state = vi.hoisted(() => ({
@@ -59,6 +59,12 @@ describe('the Pro for Individuals step', () => {
     fireEvent.click(screen.getByRole('button', { name: /Get Pro/ }));
     await waitFor(() => expect(state.checkout).toHaveBeenCalledWith({ kind: 'user', id: 'me' }));
     expect(state.order).toEqual(['saved', 'checkout']);
+    // Back from the checkout, out of the browser's cache: Get Pro is let go, and a press opens it again.
+    const back = new Event('pageshow');
+    Object.defineProperty(back, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(back));
+    fireEvent.click(screen.getByRole('button', { name: /Get Pro/ }));
+    await waitFor(() => expect(state.checkout).toHaveBeenCalledTimes(2));
   });
 
   it('says so for someone already on Pro, with nothing to buy', () => {
