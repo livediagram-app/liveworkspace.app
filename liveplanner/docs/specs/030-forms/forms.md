@@ -763,7 +763,8 @@ and **Calculated** (worked out from other fields, never typed), with **Time Spen
   the field spells the option ("Yes" for a question's "yes"), so the card sits in that option's row and matches its
   filter. Mapped, it keeps the field's
   options in step: an option added or renamed on the question is added to the field. The field never loses an
-  option this way (a card may hold it): one removed or renamed on the question stays on the field.
+  option this way (a card may hold it): one removed or renamed on the question stays on the field,
+  and a field already at its 20 options takes no more rather than dropping one it had.
 - A card holds 12 labels: a response with more picks for Labels keeps its first 12 as labels and is written whole in
   Description under its prompt too, so it is taken and no pick is lost.
 - A mapping whose field is later deleted, hidden from the type, or no longer fits (its kind or options changed)

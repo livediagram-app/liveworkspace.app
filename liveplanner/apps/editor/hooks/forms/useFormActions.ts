@@ -24,7 +24,12 @@ import {
 } from '@liveplanner/forms';
 import { isDefaultTabName, newPlanSheetId, type Tab } from '@liveplanner/project';
 import { placeNewSheet } from '@/lib/sheet-seeds';
-import { newCustomFieldId, newItemTypeId, type ItemTypeDef } from '@liveplanner/items';
+import {
+  CUSTOM_CHOICE_OPTIONS_MAX,
+  newCustomFieldId,
+  newItemTypeId,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import type { ItemTypesSlice } from '@/hooks/plan/useItemTypes';
 import { boardsShowingOf, planBoardsOf } from '@/components/forms/form-destination';
 import { track } from '@/lib/telemetry';
@@ -444,7 +449,11 @@ export function useFormActions({
       );
       // One the field already spells its own way ("Yes" for the question's "yes") keeps that spelling: its cards hold it.
       const spelled = options.map((o) => asOption(o, field));
-      const next = [...spelled, ...keep].slice(0, 20);
+      // A full field takes no more: a new option is left out, never one the field already had.
+      const held = new Set((field.options ?? []).map((o) => o.toLowerCase()));
+      let room = CUSTOM_CHOICE_OPTIONS_MAX - held.size;
+      const fits = spelled.filter((o) => held.has(o.toLowerCase()) || room-- > 0);
+      const next = [...fits, ...keep];
       if (next.join('\n') === (field.options ?? []).join('\n')) return;
       slice.saveType({
         ...current,
