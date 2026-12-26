@@ -11,10 +11,11 @@ import {
   type BackLinksResponse,
 } from '@liveplanner/api-schema';
 import { ITEM_TYPE_PATTERN } from '@liveplanner/items';
-import { getProject } from '../db';
+import { getProject, readItem } from '../db';
 import { backLinksOf } from '../plan-room/cross-plan-links';
 import { cardBriefsById, searchCardBriefs } from '../plan-room/card-briefs';
 import { badRequest, forbidden, json, methodNotAllowed } from '../responses';
+import { itemNotFound } from './item-route-kit';
 import { gateRead, missingProject, type PlanRouteContext } from './context';
 
 // The most characters a search reads: a ref or a few words of a title.
@@ -68,6 +69,9 @@ async function backLinks(
 ): Promise<Response> {
   const refused = await readable(ctx, projectId);
   if (refused) return refused;
+  // An id that names no card of this plan is not found, as every card door answers it. A card deleted for good keeps
+  // its links recorded, for an undo to bring back.
+  if (!(await readItem(ctx.env, projectId, itemId))) return itemNotFound();
   const links = await backLinksOf(ctx.env, itemId, BACK_LINKS_MAX);
   const body: BackLinksResponse = { links };
   return json(body);
