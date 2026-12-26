@@ -8,14 +8,20 @@ import {
   type ItemPatchOf,
   type ItemWrite,
 } from '@liveplanner/items';
-import type { ItemWriteAnswer } from '@/lib/api/items';
+import type { ItemSendOptions, ItemWriteAnswer } from '@/lib/api/items';
 import type { PlanQueue, QueuedChange } from './plan-queue';
 import { isConnectionFailure } from './reconnect';
 import { heldWhyOf, isRemovalHeld } from './removal-held';
 
 type ItemChange = Extract<QueuedChange, { store: 'items' }>;
 
-type ItemBatch = { ids: string[]; write: ItemWrite; lastSeq: number; confirmed?: true };
+type ItemBatch = {
+  ids: string[];
+  write: ItemWrite;
+  lastSeq: number;
+  confirmed?: true;
+  sendId?: string;
+};
 
 // The next request: the oldest change, or, when it is a field change newer than `splitThrough`, it and the field
 // changes straight after it with the same undo flag, up to ITEM_BULK_MAX, as one many-patch write.
@@ -26,6 +32,7 @@ export function nextItemBatch(changes: readonly ItemChange[], splitThrough: numb
     write: first.write,
     lastSeq: first.seq,
     ...(first.confirmed ? { confirmed: true as const } : {}),
+    ...(first.sendId ? { sendId: first.sendId } : {}),
   };
   // A confirmed removal goes alone, so its confirmation reaches no other change.
   if (first.write.kind !== 'patch' || first.seq <= splitThrough || first.confirmed) return single;
@@ -39,7 +46,8 @@ export function nextItemBatch(changes: readonly ItemChange[], splitThrough: numb
   if (run.length < 2) return single;
   const patches: ItemPatchOf[] = run.map((c) => {
     const w = c.write as Extract<ItemWrite, { kind: 'patch' }>;
-    return { id: w.id, patch: w.patch };
+    // Each under its own name, as it was sent the first time.
+    return { id: w.id, patch: w.patch, ...(c.sendId ? { sendId: c.sendId } : {}) };
   });
   return {
     ids: run.map((c) => c.id),
@@ -60,7 +68,7 @@ export function alreadyLanded(write: ItemWrite, e: unknown): boolean {
 
 type ItemReplayDeps = {
   queue: PlanQueue;
-  send: (write: ItemWrite, opts?: { confirmRemoval?: boolean }) => Promise<ItemWriteAnswer>;
+  send: (write: ItemWrite, opts?: ItemSendOptions) => Promise<ItemWriteAnswer>;
   // An answer to fold in (a whole one, or the part of a refused many-item write that landed).
   landed: (answer: ItemWriteAnswer) => void;
   // The titles of these cards as the store shows them, kept with a held removal for the Needs Review banner.
@@ -83,7 +91,10 @@ export async function replayItemQueue(
     const batch = nextItemBatch(changes, splitThrough);
     let answer: ItemWriteAnswer | null = null;
     try {
-      answer = await deps.send(batch.write, batch.confirmed ? { confirmRemoval: true } : undefined);
+      answer = await deps.send(batch.write, {
+        ...(batch.confirmed ? { confirmRemoval: true } : {}),
+        ...(batch.sendId ? { sendId: batch.sendId } : {}),
+      });
     } catch (e) {
       if (isConnectionFailure(e)) return { outcome: 'stalled', sent };
       const landed = (e as { landed?: ItemWriteAnswer } | null)?.landed;

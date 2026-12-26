@@ -220,7 +220,7 @@ describe('a held removal in the replay', () => {
     expect(d.send.mock.calls.map(([w, o]) => [w.kind, o])).toEqual([
       ['patch', { confirmRemoval: true }],
       ['patch', { confirmRemoval: true }],
-      ['patch', undefined],
+      ['patch', {}],
     ]);
     // Nothing held: nothing to tell.
     confirmHeldChanges();

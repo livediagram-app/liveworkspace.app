@@ -99,6 +99,40 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('a write on its way as the page goes', () => {
+  // docs/specs/007-editor/offline-changes.md "As the page goes": a page that closes never hears its last write fail.
+  it.each(['pagehide', 'visibilitychange'])(
+    'is kept in the browser on %s until answered',
+    async (event) => {
+      const { result } = mount();
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      let answer = (_: unknown) => {};
+      api.writeItem.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      let written: Promise<boolean> = Promise.resolve(false);
+      act(() => void (written = result.current.write(retitle('Last words'))));
+      await waitFor(() => expect(api.writeItem).toHaveBeenCalled());
+      const key = planQueueKey('doc', 'owner-me');
+      expect(localStorage.getItem(key)).toBeNull();
+      const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      act(() => void (event === 'pagehide' ? window : document).dispatchEvent(new Event(event)));
+      const [kept] = JSON.parse(localStorage.getItem(key)!).changes;
+      // Kept under the name it was sent with, so the next open's send counts it once.
+      expect(kept.write).toEqual(retitle('Last words'));
+      expect(kept.sendId).toBe(api.writeItem.mock.calls[0]![3].sendId);
+      // One made with the page hidden is kept as it is made.
+      act(() => void result.current.write(retitle('And more')));
+      await waitFor(() => expect(localStorage.getItem(key)).toContain('And more'));
+      await act(async () => {
+        answer({ upserts: [], removed: [], rev: 2 });
+        await written;
+      });
+      await waitFor(() => expect(localStorage.getItem(key)).toBeNull());
+      hidden.mockRestore();
+      window.dispatchEvent(new Event('pageshow'));
+    },
+  );
+});
+
 describe('usePlanItems offline', () => {
   it('keeps an Editor’s change made offline, shows it, and sends it when the connection is back', async () => {
     const { result } = mount();
@@ -338,7 +372,7 @@ describe('usePlanItems offline, by role', () => {
       expect.anything(),
       { kind: 'delete', id: 'item-one' },
       expect.anything(),
-      { confirmRemoval: true },
+      { confirmRemoval: true, sendId: expect.any(String) },
     );
   });
 

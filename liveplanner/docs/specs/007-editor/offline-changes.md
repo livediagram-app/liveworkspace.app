@@ -28,7 +28,7 @@ queue already holds a change of the same store (so nothing overtakes what waits)
 refusal is shown and taken back at once. A write left with no answer is given up after 20 seconds (longer for a large
 one, as a tab's save is; never an import's) and waits like any other. When one starts to wait, the writes made behind it
 join the queue with it, so a reload never loses them. A change of many cards sent in parts, whose later part got no
-answer, waits whole: what landed is set again to the same values.
+answer, waits whole: what landed is not taken twice.
 
 An **Offline Mode** project ([Offline mode](../006-project/offline-mode.md)) never queues: its writes go to this
 browser's own store, which needs no connection.
@@ -60,6 +60,18 @@ columns, a Dashboard's layout) are the tab autosave's and are still held in the 
   either tab while offline loses nothing: the plan opened again finds every change still waiting.
 - Repair This Browser keeps it ([Load recovery: Repairing a browser](load-recovery.md#repairing-a-browser)): it is
   work that exists nowhere else.
+
+### As the page goes
+
+A write online is on its way for a moment, and a page that closes in that moment never hears whether it landed. So as
+the page goes or is hidden:
+
+- What a field still holds is saved first ([Per-tab storage: Saving](../006-project/per-tab-storage.md#saving)).
+- Every card and sheet write not answered yet, and any made while the page is hidden, is kept in this browser beside
+  what waits, until its answer comes. It is not counted by the banner and this page does not send it twice.
+- A page that closed first leaves it there, and the plan opened again sends it. The api takes a write once however
+  often it is sent ([API: Storage](../015-api/api.md#storage)), so one that had landed changes nothing: no vote counts
+  twice, no row is inserted twice, and no older value replaces a newer one.
 
 ## Sending them
 
