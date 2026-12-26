@@ -362,6 +362,26 @@ describe('import <folder|zip>', () => {
     expect(IMPORT_BATCH_PAGES).toBe(20);
   });
 
+  it('links each of two pages of one title to its own page, and a title with brackets', async () => {
+    const { route, posted } = host();
+    const files = {
+      'a/intro.md': '# Overview\n',
+      'b/intro.md': '# Overview\n',
+      'c.md': '# Q3 [draft]\n',
+      'home.md': '# Start\n\n[one](a/intro.md), [two](b/intro.md) and [Q3 \\[draft\\]](c.md).\n',
+    };
+    const { code } = await cli(['import', folder('twins', files)], route);
+    expect(code).toBe(0);
+    const pages = posted.slice(1).map((p) => p.body);
+    const [first, second] = pages.filter((p) => p.title === 'Overview');
+    const start = pages.find((p) => p.title === 'Start')!;
+    const ids = start.pageIds as Record<string, string>;
+    const links = [...(start.markdown as string).matchAll(/\[\[([^[\]]+)\]\]/g)].map(
+      (m) => ids[m[1]!],
+    );
+    expect(links).toEqual([first!.id, second!.id, pages.find((p) => p.title === 'Q3 [draft]')!.id]);
+  });
+
   it('imports a zip into an existing knowledgebase, under a page', async () => {
     const zip = join(temp, 'export.zip');
     writeFileSync(zip, zipOf({ 'notes.md': '# Notes\n\nHello.\n' }, { deflate: true }));
