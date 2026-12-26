@@ -17,9 +17,9 @@ const off = (d: string) => {
 
 describe('pathBounds', () => {
   it('measures every vendored glyph as svg-path-bbox does', () => {
-    const paths = Object.values(lucide)
-      .flatMap((prims) => (Array.isArray(prims) ? prims : []))
-      .flatMap((p) => (p.t === 'path' ? [p.d as string] : []));
+    const paths = Object.values(lucide as Record<string, unknown>)
+      .flatMap((prims) => (Array.isArray(prims) ? (prims as { t: string; d?: string }[]) : []))
+      .flatMap((p) => (p.t === 'path' && p.d ? [p.d] : []));
     expect(paths.length).toBeGreaterThan(500);
     expect(paths.filter((d) => !(off(d) < 0.005))).toEqual([]);
   });
