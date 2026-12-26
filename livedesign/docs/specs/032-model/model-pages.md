@@ -416,7 +416,8 @@ sets each):
     under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
     first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
     the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
-    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, and a side finish stacked with another keeps
+    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, a round part's grooves are spaced wider where
+    they would be too fine for its mesh to show (1 mm rings on a cylinder over about 130 mm tall), and a side finish stacked with another keeps
     at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth

@@ -186,6 +186,22 @@ describe('finishes', () => {
     expect(ms).toBeLessThan(cpuBudgetMs(2000));
   });
 
+  it('still shows grooves finer than a tall round part’s mesh can hold', () => {
+    // 400 rings of 1 mm on a 400 mm cylinder: one row of points a ring cut every row alike, a plain thinner cylinder.
+    const tall = part({
+      shape: 'cylinder',
+      size: [40, 40, 400],
+      ...on('ridged', { spacing: 1, depth: 1 }),
+    });
+    const plain = Math.PI * 20 * 20 * 400;
+    const { ok, volume } = measure(tall);
+    expect(ok).toBe(true);
+    // About half the 1 mm skin goes, not all of it or none.
+    const skin = plain - Math.PI * 19 * 19 * 400;
+    expect((plain - volume) / skin).toBeGreaterThan(0.3);
+    expect((plain - volume) / skin).toBeLessThan(0.7);
+  });
+
   it('builds the heaviest finish on a big part within its budget', () => {
     const big = part({ shape: 'cylinder', size: [150, 150, 100], ...on('knurled') });
     const ms = cpuMsOf(() => expect(measure(big).ok).toBe(true));
