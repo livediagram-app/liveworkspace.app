@@ -4,9 +4,12 @@
 // and the deck's slides re-pointed, the tab and deck caps), the index makes the item as the owner's personal design
 // in the folder named (with this app's key, as the owner), and the new design's object writes it.
 import { importItemAs, type ImportInput, type ImportResult } from '@liveworkspace/index-app';
+import { levelAtLeast } from '@liveworkspace/index-client';
+import { PHOTO_ADOPT_MAX_IDS } from '@livedesign/photo-engine';
 import { designRoom } from '../design-client';
-import { readDesignFile } from '../design-room/design-file';
-import { INDEX_APP, indexFor } from '../index-service';
+import type { DesignCopy } from '../design-room/design-content';
+import { readDesignFile, type FilePhotoSource } from '../design-room/design-file';
+import { INDEX_APP, indexFor, indexService } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
 
@@ -23,10 +26,48 @@ export function importDesignFileFor(
     {
       read: readDesignFile,
       title: (name) => capStoredName(name, null, 'design') || 'Untitled',
-      write: (id, content, name) =>
-        designRoom(env, id).importFile({ ...content, name, ownerId: input.owner }),
+      write: async (id, { copy, photoFiles }, name) => {
+        const blobs = photoFiles ? await sourcePhotoFiles(env, input.owner, photoFiles) : [];
+        await designRoom(env, id).importFile({
+          copy: { ...copy, blobs },
+          name,
+          ownerId: input.owner,
+        });
+      },
     },
     undefined,
     source,
   );
+}
+
+// The photo and model files the file's pages name, from the design it came from (docs/specs/031-photo/photo-store.md
+// "Copies, duplicates and links"): only those a tab of it still holds, and only while the new design's owner may read
+// that tab. None is no failure: the design lands, and the editor says which pages miss their files.
+async function sourcePhotoFiles(
+  env: Env,
+  owner: string,
+  source: FilePhotoSource,
+): Promise<DesignCopy['blobs']> {
+  const named = source.tabs.reduce((n, t) => n + t.ids.length, 0);
+  const blobs: DesignCopy['blobs'] = [];
+  try {
+    const caller = { kind: 'delegate' as const, personId: owner, teams: [] };
+    const outcome = await indexService.requestGrant(env, caller, source.designId, null);
+    const grant = outcome.ok && levelAtLeast(outcome.grant.level, 'view') ? outcome.grant : null;
+    for (const { from, to, ids } of grant ? source.tabs : []) {
+      if (grant!.tabId !== null && grant!.tabId !== from) continue;
+      for (let i = 0; i < ids.length; i += PHOTO_ADOPT_MAX_IDS) {
+        const held = await designRoom(env, source.designId).heldBlobs(
+          from,
+          ids.slice(i, i + PHOTO_ADOPT_MAX_IDS),
+        );
+        blobs.push(...held.map((b) => ({ ...b, tabId: to })));
+      }
+    }
+  } catch (err) {
+    console.error('[photo-blobs] import source unread', { error: String(err) });
+  }
+  if (blobs.length < named)
+    console.warn('[photo-blobs] import without files', { missing: named - blobs.length });
+  return blobs;
 }

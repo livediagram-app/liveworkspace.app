@@ -34,6 +34,11 @@ export class PixelsStore {
   private readonly wait: (ms: number) => Promise<void>;
   // Blobs this session made itself, kept until the store has them (they may not be uploaded yet).
   private readonly own = new Map<string, Blob>();
+  // The tabs already told a file of theirs is missing.
+  private readonly toldMissing = new Set<string>();
+  /** The store answered that it holds no such file for the tab, after every retry (photo-store.md "Missing files"):
+   *  called once a tab. A fetch that failed says nothing. */
+  onMissing: ((tabId: string) => void) | null = null;
 
   constructor(
     fetcher: BlobFetcher,
@@ -93,11 +98,15 @@ export class PixelsStore {
     if (own) return own;
     for (let i = 0; ; i++) {
       // A fetch that fails (the connection, the server) is asked again too: its tile would else stay blank.
-      const blob = await this.fetcher(tabId, id).catch(() => null);
+      const blob = await this.fetcher(tabId, id).catch(() => undefined);
       if (blob) return blob;
       const delay = MISSING_RETRIES_MS[i];
       if (delay === undefined) {
         console.warn('[photo] tile-missing', { tabId, id });
+        if (blob === null && !this.toldMissing.has(tabId)) {
+          this.toldMissing.add(tabId);
+          this.onMissing?.(tabId);
+        }
         return null;
       }
       await this.wait(delay);

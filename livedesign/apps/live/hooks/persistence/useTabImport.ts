@@ -5,6 +5,7 @@
 import { remapElementRefs, savableElements, type Element, type Tab } from '@livedesign/design';
 import { mergeImportedTab } from '@/lib/import-merge';
 import type { ImportOutcome } from '@/lib/import-tab';
+import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
@@ -50,6 +51,8 @@ type TabImportDeps = {
   // Notes the view the import starts from and the elements it lands, just before its commit, so undoing it brings
   // the view back (@liveworkspace/workbench/hooks/canvas/useImportUndoView).
   noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
+  // Where the tab's photo and model files are stored; null before the design has an id.
+  blobScope?: PhotoBlobScope | null;
 };
 
 export function useTabImport({
@@ -62,6 +65,7 @@ export function useTabImport({
   setImportError,
   requestFit,
   noteImport,
+  blobScope = null,
 }: TabImportDeps) {
   // Replace the ACTIVE tab's content with an imported tab — its
   // elements + theme/background, keeping the tab's own id and name.
@@ -103,9 +107,23 @@ export function useTabImport({
     const { parseImportedTab } = await import('@/lib/import-tab');
     const result = parseImportedTab(text, from);
     if (!result.ok) return { status: 'error', error: result.error };
+    // Its photo and model pages' files first, stored for this tab: refused, nothing is replaced.
+    const { missingFilesLine, storeTabFiles } = await import('@/lib/tab-files');
+    const stored = await storeTabFiles(result.tab, result.files, activeId, blobScope);
+    if (!stored.ok) return { status: 'error', error: stored.error };
     replaceActiveTabContent(remintTabElements(result.tab));
     track('Tab', 'Imported', 'JSON');
-    return { status: 'done' };
+    return stored.missing > 0
+      ? {
+          status: 'done',
+          failures: [
+            {
+              title: 'Photo and 3D model pages',
+              message: missingFilesLine(stored.missing, 'import'),
+            },
+          ],
+        }
+      : { status: 'done' };
   };
 
   // Import a FILE into the active tab (docs/specs/020-import-export/README.md). Picks a file for the
@@ -118,8 +136,14 @@ export function useTabImport({
     }
     const accept = '.json,application/json';
     const { pickTabFile } = await import('@/lib/import-tab');
-    const picked = await pickTabFile(accept);
+    const { TAB_IMPORT_MAX_BYTES } = await import('@/lib/tab-files');
+    const picked = await pickTabFile(accept, { maxBytes: TAB_IMPORT_MAX_BYTES });
     if (!picked) return { status: 'cancelled' };
+    if (picked.tooBig)
+      return {
+        status: 'error',
+        error: `This file is bigger than ${TAB_IMPORT_MAX_BYTES / 1_000_000} MB, the most an import can take.`,
+      };
     return importTextIntoActiveTab(format, picked.text, 'file');
   };
 

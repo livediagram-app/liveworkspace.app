@@ -166,4 +166,22 @@ describe('LogoKitPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /^PNG/ }));
     expect(screen.getByLabelText<HTMLSelectElement>('Page to export').value).toBe('0');
   });
+
+  // docs/specs/020-import-export/README.md "Photo and model files".
+  it('says a downloaded .json holds the photo files, and names what it could not hold', async () => {
+    const photoTab = {
+      ...tab,
+      pages: [{ id: 'ph', orientation: 'portrait', kind: 'photo' }],
+      photos: { ph: { width: 10, height: 10, layers: [], preview: 'A'.repeat(22) } },
+    } as unknown as Tab;
+    const url = vi.fn(() => 'blob:x');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: url, revokeObjectURL: vi.fn() }));
+    render(<ExportTabDialog tab={photoTab} designName="Doc" onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /^JSON/ }));
+    expect(screen.getByRole('note').textContent).toContain('Copied text leaves them out');
+    fireEvent.click(screen.getByRole('button', { name: 'Download .json' }));
+    // No store to read from here, so its one file is missing.
+    expect((await screen.findByRole('alert')).textContent).toContain("1 file couldn't be added");
+    expect(url).toHaveBeenCalledOnce();
+  });
 });

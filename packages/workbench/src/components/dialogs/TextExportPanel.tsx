@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, BackBar } from '@liveworkspace/ui';
 import { useCopiedFlash } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 
 // The view/edit/copy sub-view for a text export format (docs/specs/020-import-export/markdown-import.md + docs/specs/020-import-export/mermaid.md):
 // a textarea pre-filled with the tab serialised to text, editable for a
@@ -18,6 +19,8 @@ export function TextExportPanel({
   onCopied,
   onBack,
   note,
+  downloading = false,
+  warning,
 }: {
   // The chosen format's name, shown as the bar's chip.
   formatTitle: string;
@@ -32,6 +35,10 @@ export function TextExportPanel({
   onBack: () => void;
   // What the text leaves out of the thing it was made from, named under the box; absent when nothing is.
   note?: string;
+  // The file is still being put together (a livedesign tab's photo files are read for it).
+  downloading?: boolean;
+  // What the file just saved could not hold, announced once it is known; absent when it holds everything.
+  warning?: string;
 }) {
   const [text, setText] = useState(initialText);
   const { copied, flash } = useCopiedFlash(1500);
@@ -68,12 +75,17 @@ export function TextExportPanel({
           {note}
         </p>
       ) : null}
+      {warning ? (
+        <Callout role="alert" tone="warning" className="mt-3">
+          {warning}
+        </Callout>
+      ) : null}
       <div className="mt-4 flex items-center justify-end gap-3">
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="md" onClick={() => void copy()}>
             {copied ? 'Copied!' : 'Copy'}
           </Button>
-          <Button variant="primary" size="md" onClick={() => onDownload(text)}>
+          <Button variant="primary" size="md" busy={downloading} onClick={() => onDownload(text)}>
             {downloadLabel}
           </Button>
         </div>

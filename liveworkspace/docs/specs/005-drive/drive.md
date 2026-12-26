@@ -80,7 +80,9 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
 - **Name:** the item's name plus its extension. A name Drive would alter is stored as Drive holds it, and the next
   inbound rename is compared against that stored form.
 - **Contents:** the app's whole-item envelope, `{ kind, schemaVersion, exportedAt, <item> }`, exactly what its CLI
-  exports. Images stay references to the media service; the file embeds no image bytes.
+  exports. Images stay references to the media service; the file embeds no image bytes. A livedesign photo or 3D
+  model page's files stay in its store too: an import takes them from the design the file came from, while the person
+  may still open it ([Photo store](../../../../livedesign/docs/specs/031-photo/photo-store.md)).
 - **Thumbnail:** a PNG of the item's preview (its first tab), 440 px on the long side, drawn by the service from the
   app's `svg` export with `@liveworkspace/render-png`, sent as `contentHints.thumbnail`. An item with nothing to
   draw has none.

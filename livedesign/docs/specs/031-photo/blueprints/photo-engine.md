@@ -346,7 +346,7 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
 | Case                                                   | Handling                                                                                     |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | A tile blob 404s (not uploaded yet) or its fetch fails | Retried after 1, 2, 4, 8 s; meanwhile the tile draws transparent with no error shown         |
-| A tile blob fails for good                             | The tile draws the checkerboard; `[photo] tile-missing` logged once per blob                 |
+| A tile blob fails for good                             | The tile draws the checkerboard; `[photo] tile-missing` logged; a 404 is said once a tab     |
 | WebGL context lost                                     | CPU view until `webglcontextrestored`; textures re-uploaded                                  |
 | Photo larger than the pixel cap (opened, PSD)          | Scaled down to fit (pictures) or refused (PSD) with the spec's toasts                        |
 | Painting on a hidden or locked layer                   | Refused with the spec's toasts                                                               |
