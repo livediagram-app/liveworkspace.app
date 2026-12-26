@@ -20,7 +20,7 @@ const set = { title: 'x' };
 describe('a named write', () => {
   it.each<[string, ItemWrite]>([
     ['field change', { kind: 'patch', id: 'i1', patch: { set } }],
-    ['move', { kind: 'move', id: 'i1', move: { after: null } } as ItemWrite],
+    ['move', { kind: 'move', id: 'i1', move: { after: null } }],
     ['time entry', { kind: 'time', id: 'i1', field: 'f-time', op: { op: 'stop' } } as ItemWrite],
   ])('of one card, a %s, sends it in the body', async (_kind, write) => {
     const fetch = stub(() => Response.json({ item: { id: 'i1', rev: 2 }, rev: 2 }));

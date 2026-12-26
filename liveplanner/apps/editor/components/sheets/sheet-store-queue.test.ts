@@ -160,9 +160,9 @@ describe('changes on their way as the page goes', () => {
     await tick();
     expect(store0.size).toBe(0);
     leave.keeps.forEach((keep) => keep());
-    const [kept] = JSON.parse(store0.get('k')!).changes;
+    const [kept] = (JSON.parse(store0.get('k')!) as { changes: { sendId?: string }[] }).changes;
     const sent = srv.api.writeSheet.mock.calls[0]![2] as { sendId?: string };
-    expect(kept.sendId).toBe(sent.sendId);
+    expect(kept!.sendId).toBe(sent.sendId);
 
     // Opened again: sent under the same name, answered as taken.
     srv.api.writeSheet.mockImplementationOnce(async () => ({

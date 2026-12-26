@@ -61,7 +61,9 @@ describe('as the page goes', () => {
   it('leaves the field being typed in, so one that saves when left saves, and comes back to it', () => {
     vi.useFakeTimers();
     const saved = vi.fn();
-    render(<input aria-label="Name" defaultValue="Old" onBlur={(e) => saved(e.target.value)} />);
+    render(
+      <input aria-label="Name" defaultValue="Old" onBlur={(e) => void saved(e.target.value)} />,
+    );
     const box = screen.getByLabelText<HTMLInputElement>('Name');
     box.focus();
     box.value = 'Typed';
