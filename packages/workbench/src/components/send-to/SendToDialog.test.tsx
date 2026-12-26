@@ -373,7 +373,9 @@ describe('a deck or an infographic', () => {
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: /Make Deck/ }));
     await screen.findByRole('link', { name: 'Open Deck' });
-    const [first, again] = newDocumentForSend.mock.calls.map(([a]) => a.attempt as string);
+    const [first, again] = newDocumentForSend.mock.calls.map(
+      ([a]) => (a as { attempt: string }).attempt,
+    );
     expect(again).toBe(first);
   });
 
@@ -418,6 +420,8 @@ describe('a deck or an infographic', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Make Deck/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
     await act(async () => fail(new Error('gone')));
+    // Asked for once more, to bin what was made; that failing is let go too.
+    await act(async () => fail(new Error('still gone')));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(track).not.toHaveBeenCalledWith('UI', 'Refused', 'SendToDocument');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

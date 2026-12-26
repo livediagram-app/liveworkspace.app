@@ -127,7 +127,7 @@ describe('a graph sent again under its attempt', () => {
           },
         ],
       },
-    } as never);
+    });
     expect(await documentFromGraph(env, { ...graph, newId: ID })).toEqual({ status: 'moved_on' });
     expect(await tabIds(env)).toEqual(['mine']);
   });
