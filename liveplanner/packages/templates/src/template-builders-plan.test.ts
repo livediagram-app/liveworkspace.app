@@ -84,6 +84,9 @@ describe('plan templates', () => {
       'client-onboarding': ['Clients', 'Tasks'],
       'editorial-pipeline': ['Pitches', 'Production'],
       'trip-planner': ['Itinerary', 'Bookings', 'Packing'],
+      reminders: ['Reminders', 'Calendar'],
+      'shopping-list': ['List'],
+      'bucket-list': ['Bucket List'],
     });
   });
 
@@ -319,6 +322,9 @@ describe('plan templates', () => {
     expect(takes('client-onboarding')).toEqual([['co-client'], ['co-task']]);
     expect(takes('editorial-pipeline')).toEqual([['ed-article'], ['ed-article', 'ed-task']]);
     expect(takes('trip-planner')).toEqual([['tr-idea', 'tr-note'], ['tr-booking'], ['tr-item']]);
+    expect(takes('reminders')).toEqual([['rm-reminder']]);
+    expect(takes('shopping-list')).toEqual([['sh-item']]);
+    expect(takes('bucket-list')).toEqual([['bk-idea']]);
   });
 
   // docs/specs/026-plan/plan-templates.md "Card types a template makes": no default type, no ready-made type.
@@ -428,6 +434,7 @@ describe('plan templates', () => {
       'client-onboarding',
       'editorial-pipeline',
       'trip-planner',
+      'reminders',
     ]);
   });
 
@@ -570,6 +577,118 @@ describe('a template board fills its tab', () => {
 
 // docs/specs/026-plan/board-layouts.md "Templates": a template's board may start in Rows, with Rows' settings.
 describe('a template board in Rows', () => {
+  // Every template board, by `kind › title`, with its set-up as the tab makes it.
+  const everyBoard = () =>
+    PLAN_TEMPLATE_KINDS.flatMap((kind) =>
+      PLAN_TEMPLATE_TABS[kind].flatMap((spec) =>
+        spec.board ? [{ id: `${kind} › ${spec.board.title}`, setup: boardSetup(spec.board) }] : [],
+      ),
+    );
+  // The boards that open in Rows, and how each sections its rows (the table in board-layouts.md "Templates").
+  const ROWS: Record<string, string> = {
+    'reminders › Reminders': 'column',
+    'shopping-list › Shopping List': 'f-aisle',
+    'bucket-list › Bucket List': 'f-group',
+    'project-planner › Backlog': 'parent',
+    'sprint-board › Backlog': 'column',
+    'team-retro › Actions': 'column',
+    'team-retro › Past Retros': 'column',
+    'meeting-agenda › Actions': 'column',
+    'meeting-agenda › Past Meetings': 'column',
+    'weekly-planner › Inbox': 'column',
+    'product-launch › Checklist': 'parent',
+    'product-launch › Go / No-Go': 'column',
+    'event-planner › Tasks': 'parent',
+    'client-onboarding › Tasks': 'parent',
+    'hiring-pipeline › Onboarding': 'f-new-starter',
+    'personal-goals › Milestones': 'f-goal',
+    'okrs › Key Results': 'f-objective',
+    'trip-planner › Bookings': 'column',
+    'trip-planner › Packing': 'assignee',
+    'study-planner › Revision': 'column',
+    'help-desk › Knowledge Base': 'column',
+  };
+  const sectionsOf = (setup: ReturnType<typeof boardSetup>) =>
+    setup.rows?.sectionBy === 'field'
+      ? setup.rows.sectionField
+      : (setup.rows?.sectionBy ?? 'column');
+
+  it('opens the boards people scan, tick off or compare in Rows, sectioned as the spec lists them', () => {
+    const rows = Object.fromEntries(
+      everyBoard()
+        .filter((b) => b.setup.layout === 'rows')
+        .map((b) => [b.id, sectionsOf(b.setup)]),
+    );
+    expect(rows).toEqual(ROWS);
+  });
+
+  it('keeps Columns where cards flow through stages, or WIP limits, votes or a row per person carry it', () => {
+    for (const { id, setup } of everyBoard()) {
+      if (setup.layout === 'rows') {
+        expect(
+          setup.columns.some((c) => c.wipLimit),
+          `${id} has a WIP limit`,
+        ).toBe(false);
+        expect(setup.cardFields.includes('votes'), `${id} is voted on`).toBe(false);
+        // A row per person stays in Rows only as its sections (Packing) or the assignee on each row (Actions).
+        if (setup.swimlaneBy === 'assignee')
+          expect(
+            setup.rows?.sectionBy === 'assignee' || setup.rows?.fields?.includes('assignee'),
+            id,
+          ).toBe(true);
+      }
+    }
+    for (const id of [
+      'kanban › Kanban',
+      'sprint-board › Sprint',
+      'project-planner › Sprint',
+      'project-planner › Daily Standup',
+      'bug-triage › Triage',
+      'bug-triage › Fixing',
+      'feedback-board › Feedback',
+      'content-calendar › Production',
+      'editorial-pipeline › Production',
+      'sales-crm › Deals',
+      'hiring-pipeline › Pipeline',
+      'help-desk › Tickets',
+      'weekly-planner › This Week',
+      'study-planner › Assignments',
+      'trip-planner › Itinerary',
+      'team-retro › Sprint Retro',
+      'meeting-agenda › Agenda',
+    ])
+      expect(everyBoard().find((b) => b.id === id)?.setup.layout, id).toBeUndefined();
+  });
+
+  it('gives every Rows board that is ticked off a done column, and keeps its row fields to what it can draw', () => {
+    for (const { id, setup } of everyBoard()) {
+      if (setup.layout !== 'rows') continue;
+      expect(setup.rows?.fields?.length ?? 0, id).toBeLessThanOrEqual(8);
+      // Its sections are its swimlanes, where it has them, so switching to Columns keeps their meaning.
+      if (setup.swimlaneBy === 'field' && setup.rows?.sectionBy === 'field')
+        expect(setup.rows.sectionField, id).toBe(setup.swimlaneField);
+    }
+    const ticked = everyBoard().filter(
+      (b) => b.setup.layout === 'rows' && !b.setup.archive && b.setup.rows?.ticks !== false,
+    );
+    const noDone = ticked.filter((b) => doneColumnsOf(b.setup).length === 0).map((b) => b.id);
+    // Backlogs and an inbox are moved on, never ticked off.
+    expect(noDone).toEqual([
+      'project-planner › Backlog',
+      'weekly-planner › Inbox',
+      'sprint-board › Backlog',
+    ]);
+  });
+
+  it('ticks a launch check Go, never No-Go', () => {
+    const launch = everyBoard().find((b) => b.id === 'product-launch › Go / No-Go')!.setup;
+    expect(launch.columns.map((c) => [c.name, !!c.done])).toEqual([
+      ['Not Checked', false],
+      ['No-Go', false],
+      ['Go', true],
+    ]);
+  });
+
   it('keeps the layout and Rows’ settings a spec gives', () => {
     const setup = boardSetup({
       preset: 'todo',

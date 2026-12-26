@@ -38,6 +38,9 @@ export const PLAN_TEMPLATE_KINDS = [
   'client-onboarding',
   'editorial-pipeline',
   'trip-planner',
+  'reminders',
+  'shopping-list',
+  'bucket-list',
 ] as const;
 export type PlanTemplateKind = (typeof PLAN_TEMPLATE_KINDS)[number];
 
@@ -69,6 +72,9 @@ export const STARTER_RULE_KINDS = [
   'client-onboarding',
   'editorial-pipeline',
   'trip-planner',
+  'reminders',
+  'shopping-list',
+  'bucket-list',
 ] as const satisfies readonly PlanTemplateKind[];
 export type StarterRuleKind = (typeof STARTER_RULE_KINDS)[number];
 

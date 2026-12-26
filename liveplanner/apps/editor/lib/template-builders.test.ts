@@ -60,6 +60,9 @@ const ALL_KINDS = [
   'client-onboarding',
   'editorial-pipeline',
   'trip-planner',
+  'reminders',
+  'shopping-list',
+  'bucket-list',
   'bug-report-form',
   'feedback-form',
   'feature-request-form',
@@ -103,7 +106,7 @@ describe('buildTemplate translation invariance', () => {
   const DY = -421;
 
   // 'blank' is intentionally empty (no seeded element, docs/specs/007-editor/new-project-route.md), so it has no
-  // coordinates to shift — excluded from this invariance check (it stays in
+  // coordinates to shift, so it is excluded from this invariance check (it stays in
   // ALL_KINDS above for the exhaustiveness assertion).
   it.each(
     ALL_KINDS.filter(

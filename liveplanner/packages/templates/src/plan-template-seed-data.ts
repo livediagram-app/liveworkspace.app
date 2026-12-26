@@ -9,6 +9,7 @@ import type { Priority, RepeatRule } from '@liveplanner/items';
 import type { PlanTemplateKind } from './plan-template-catalogue';
 import { USE_CASE_SEEDS } from './plan-template-seed-data-use-cases';
 import { WORKFLOW_SEEDS } from './plan-template-seed-data-workflows';
+import { LIST_SEEDS } from './plan-template-seed-data-lists';
 
 // The example team every template's cards are shared out among (assignees, swimlane rows, voters).
 export const SEED_PEOPLE = {
@@ -42,6 +43,8 @@ export type SeedCard = {
   links?: Readonly<Record<string, string>>;
   // The type's own text, choice and number fields ({ 'f-channel': 'Blog' }).
   custom?: Readonly<Record<string, string | number>>;
+  // The type's own date fields, in days from today ({ 'f-date': 45 }).
+  dates?: Readonly<Record<string, number>>;
   // Dots on the card, one each from as many example voters.
   votes?: number;
   // A repeat rule (docs/specs/026-plan/items.md "Repeating cards"), less the stamps the made card takes: `from` is the
@@ -1250,4 +1253,5 @@ export const PLAN_TEMPLATE_SEEDS: Readonly<Partial<Record<PlanTemplateKind, read
     // The templates added with the use-case categories, in a file of their own.
     ...USE_CASE_SEEDS,
     ...WORKFLOW_SEEDS,
+    ...LIST_SEEDS,
   };

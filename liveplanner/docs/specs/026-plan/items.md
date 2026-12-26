@@ -467,10 +467,11 @@ which a form's destination and an address both read.
   one undo step).
 - An ordinary board leaves archived items out altogether: not in its columns, its counts, its widgets or its
   "not on this board" list.
-- An **Archive board** shows only archived items, every one in its single **Archived** column, in Detailed cards. It
+- An **Archive board** shows only archived items, every one in its single **Archived** column; it opens in Rows (a
+  row each, [The Rows presets](board-layouts.md#the-set-up)), Detailed cards in Columns. It
   takes no new cards (no Add Card, and palette cards are refused). It is made the way any board is: Start Planning's
-  **Boards** category offers its **Archive** tile ("Every archived card, out of the way of the other boards, ready to
-  restore.", chip **Archived Cards**) just before All Cards, on any empty tab ([Plan mode](plan-mode.md)), and a
+  **Boards** category offers its **Archive** tile ("Every archived card in rows, out of the way of the other boards,
+  ready to restore.", chip **Archived Cards**) just before All Cards, on any empty tab ([Plan mode](plan-mode.md)), and a
   search there for "archived" or "restore" finds it.
 - **Where an archived card is found** (so one archived by mistake is never lost once Undo is out of reach): an Editor
   finds it in two ways, both from a fresh plan.
