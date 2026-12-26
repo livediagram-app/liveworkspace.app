@@ -177,7 +177,8 @@ each in its fixed value order (LN26):
 | `groups`    | `groups`, `no-groups`          | `no-groups` drops `input.groups` and every node's `group` |
 | `lines`     | `straight`, `angled`, `curved` | `input.lines`                                             |
 
-A source without groups collapses `groups` to `no-groups` alone. Each variant is `lintGraph`'d. The best row is the
+A source without groups collapses `groups` to `no-groups` alone. A dimension not named stays as creating the source
+draws it: no `lines` in the source means its style's own (`angled` for a flow). Each variant is `lintGraph`'d. The best row is the
 lowest by: errors; crossings plus behind (crossings counted as 0 when skipped in every row); warnings; `|ln(w/h)|`;
 area; enumeration index (LN27). At most 2 × 2 × 3 = 12 variants. `tab lint --compare` is refused: a stored tab is
 not a graph source (LN37).
