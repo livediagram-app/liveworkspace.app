@@ -115,8 +115,11 @@ shows the plan and writes it.
 - **Attachments** a page links to are named in a list under a bold **Attachments** at the foot of its writing.
 - **A Notion toggle** is read where the export writes it as `<details>`; one it writes as a plain list item stays a
   list item, as nothing tells the two apart.
-- **A link from the outer link of a picture link** (`[![alt](picture)](address)`) keeps its address as written; the
-  picture inside is collected.
+- **A picture link** (`[![alt](picture)](address)`) is the picture and a link to the address, which resolves as any
+  link does, read by the picture's alt text (its file's name when it has none). A picture that links to its own file
+  is the picture alone.
+- **A picture on the web** is never fetched: it becomes a link to it named by its alt text (its address when it has
+  none), or that link's words when it is already inside one.
 - **It cannot fit:** an archive past 200 MB, or more pages than the knowledgebase has room for, answers a plan with
   no pages that says which, with the count found and the room there is. Nothing is read to find that out.
 - **A page that cannot be read**, or whose source is past 5 MB, is listed by its path and left out; a link to it

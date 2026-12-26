@@ -236,6 +236,19 @@ describe('importedPageTab', () => {
     expect(new Set(blocksOf(tab).map((b) => b.id)).size).toBe(6);
   });
 
+  it('keeps the link round a picture, read by its description', () => {
+    const tab = make({
+      page: plannedPage('p1', {
+        markdown: '[![Shot](knowledgebase-picture:0)](https://example.com)',
+        pictures: [picture('img/s.png')],
+      }),
+      pictures: [storedPicture('img-1')],
+    });
+    const [, link, zone] = blocksOf(tab);
+    expect(link).toMatchObject({ runs: [{ text: 'Shot', href: 'https://example.com' }] });
+    expect(zone!.type).toBe('zone');
+  });
+
   it('keeps the description of a picture that was not stored, and makes no zone', () => {
     const tab = make({
       page: plannedPage('p1', {

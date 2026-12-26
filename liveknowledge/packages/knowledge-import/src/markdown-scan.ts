@@ -5,7 +5,8 @@
 
 export type MarkdownToken =
   | { kind: 'link'; text: string; target: string }
-  | { kind: 'picture'; alt: string; target: string }
+  /** `link`: the address of the link the picture is the whole words of (`[![alt](picture)](address)`). */
+  | { kind: 'picture'; alt: string; target: string; link?: string }
   | { kind: 'title-link'; target: string; label: string | null };
 
 /** What to write in the token's place, or null to keep it as written. */
@@ -77,6 +78,20 @@ function scanLine(line: string, visit: MarkdownVisitor): string {
     out += visit(token) ?? line.slice(start, end);
     return end;
   };
+  // The words and the address opened at `open` (a `[`), and where they end; null when it opens none.
+  const addressedAt = (open: number): { text: string; target: string; end: number } | null => {
+    const close = nextClose(open + 1);
+    const text = close === -1 ? '[' : line.slice(open + 1, close);
+    if (text.replace(/\\[\s\S]/g, '').includes('[') || line[close + 1] !== '(') return null;
+    if (nextParen(close + 2) === -1) return null;
+    const target = targetAt(close + 1);
+    return target && { text, ...target };
+  };
+  // The address opened at `open` (a `(`). Never through `nextParen`, which only looks on from where it last was.
+  const targetAt = (open: number): { target: string; end: number } | null => {
+    const end = closeOfTarget(line, open);
+    return end === -1 ? null : { target: targetOf(line.slice(open + 1, end)), end: end + 1 };
+  };
   while (at < line.length) {
     const char = line[at]!;
     if (char === '\\') {
@@ -123,23 +138,25 @@ function scanLine(line: string, visit: MarkdownVisitor): string {
         continue;
       }
     }
-    const close = nextClose(open + 1);
-    const text = close === -1 ? '[' : line.slice(open + 1, close);
-    if (
-      !text.replace(/\\[\s\S]/g, '').includes('[') &&
-      line[close + 1] === '(' &&
-      nextParen(close + 2) !== -1
-    ) {
-      const end = closeOfTarget(line, close + 1);
-      if (end !== -1) {
-        const target = targetOf(line.slice(close + 2, end));
-        at = emit(
-          at,
-          end + 1,
-          picture ? { kind: 'picture', alt: text, target } : { kind: 'link', text, target },
-        );
+    // A picture that is a link's whole words: one token, with the address it links to.
+    if (!picture && line.startsWith('![', open + 1)) {
+      const inner = addressedAt(open + 2);
+      const outer = inner && line.startsWith('](', inner.end) ? targetAt(inner.end + 1) : null;
+      if (inner && outer) {
+        const { text: alt, target } = inner;
+        at = emit(at, outer.end, { kind: 'picture', alt, target, link: outer.target });
         continue;
       }
+    }
+    const found = addressedAt(open);
+    if (found) {
+      const { text, target, end } = found;
+      at = emit(
+        at,
+        end,
+        picture ? { kind: 'picture', alt: text, target } : { kind: 'link', text, target },
+      );
+      continue;
     }
     out += line.slice(at, open + 1);
     at = open + 1;

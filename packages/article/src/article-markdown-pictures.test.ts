@@ -108,6 +108,21 @@ describe('withPicturesOnOwnLines', () => {
     ]);
   });
 
+  it('leaves the words of a link that was only a picture', () => {
+    expect(
+      withPicturesOnOwnLines(
+        [`[![a \\[b\\]](${ID})](https://x.y) [![](${ID})](https://z.y)`],
+        takes,
+      ),
+    ).toEqual([
+      `[a \\[b\\]](https://x.y) [${ID}](https://z.y)`,
+      '',
+      `![a \\[b\\]](${ID})`,
+      `![](${ID})`,
+      '',
+    ]);
+  });
+
   it('drops a line left empty once its pictures move', () => {
     expect(withPicturesOnOwnLines([`![a](${ID})![b](${ID})`], takes)).toEqual([
       '',
