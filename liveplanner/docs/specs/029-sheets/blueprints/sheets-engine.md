@@ -337,7 +337,12 @@ example }` feeds autocomplete, the hint card and the help article; a test checks
   change, not by each top-level read; format rules and links evaluated by `evaluateAt` keep a budget of their own); past `RECALC_READS_MAX` it stops, marks unreached dirty cells
   `#NUM!` with reason `too_large`, and returns `{ truncated: true }` (the editor toasts the spec's line once). A
   single range of more than `RANGE_CELLS_MAX` cells read at once is `#NUM!`. Whole-column refs read only to the last
-  filled row (`layoutSize` plus the sheet's filled extent).
+  filled row (`layoutSize` plus the sheet's filled extent, its spills included).
+- **Spill extents** (`SpillExtents`): a read of an open reference takes the last known reach of the sheet's spills; at
+  the top of the read every spill of that sheet is then worked out, and if they end elsewhere the formulas that read
+  the reach are forgotten and the read starts again (at most `SETTLE_ROUNDS_MAX` times). A formula that may spill and
+  was forgotten by a change is worked out before the next read, so no kept value misses cells it now fills. `extent`
+  is the inputs alone and works nothing out (sorting, shifting, listing); `filled` takes in the spills.
 - **Incremental**: `recalc()` returns `{ changed: Set<cellId> }` so views redraw only those. Slicing over frames is
   the editor's (it calls `recalcSome(budgetMs)`); the engine keeps the dirty queue between calls.
 

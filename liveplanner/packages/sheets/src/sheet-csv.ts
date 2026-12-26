@@ -7,7 +7,7 @@ import { displayValue } from './number-format';
 import type { Sheet } from './sheet';
 
 export function sheetCsvText(wb: Workbook, sheet: Sheet): string {
-  const ext = wb.extent(sheet.id);
+  const ext = wb.filled(sheet.id);
   const rows: string[][] = [];
   for (let r = 0; r < ext.rows; r++) {
     const row: string[] = [];

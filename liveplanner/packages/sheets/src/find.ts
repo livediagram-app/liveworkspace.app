@@ -2,7 +2,7 @@
 // in the layout's order; Replace All is one cells write of the changed inputs, never of formulas' results.
 import { displayValue } from './number-format';
 import { layoutIndex } from './layout';
-import { splitCellKey, type CellInput } from './sheet';
+import { cellKey, splitCellKey, type CellInput } from './sheet';
 import { escapeRegExp } from './input';
 import { inputAsText, readTypedInput } from './typed-input';
 import type { CellChange } from './store';
@@ -40,6 +40,11 @@ export function findMatches(
     const shown = displayValue(wb.value(sheetId, r, c), cell.format, wb.locale).text;
     const typed = opts.inFormulas ? inputAsText(cell.input, ctx, wb.locale) : '';
     if (test(shown) || (opts.inFormulas && test(typed))) out.push({ r, c });
+  }
+  // A spilled cell shows a value too, with nothing typed in it.
+  for (const { r, c } of wb.spilledCells(sheetId)) {
+    const format = sheet.cells.get(cellKey(sheet.layout.rows[r]!, sheet.layout.cols[c]!))?.format;
+    if (test(displayValue(wb.value(sheetId, r, c), format, wb.locale).text)) out.push({ r, c });
   }
   return out.sort((a, b) => a.r - b.r || a.c - b.c);
 }

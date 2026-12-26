@@ -142,7 +142,7 @@ export function regionAround(
   sheetId: string,
   at: { r: number; c: number },
 ): { r1: number; c1: number; r2: number; c2: number } {
-  const ext = wb.extent(sheetId);
+  const ext = wb.filled(sheetId);
   const filled = (r: number, c: number) => !isBlank(wb.value(sheetId, r, c));
   const g = { r1: at.r, c1: at.c, r2: at.r, c2: at.c };
   const rowHas = (r: number) => {

@@ -302,7 +302,7 @@ export function useSheetActions() {
       },
       // Double-click a header edge: the widest (tallest) value of the lines, measured roughly from their text.
       autofit: (axis: 'r' | 'c', positions: number[]) => {
-        const ext = c.workbook.extent(c.sheet.id);
+        const ext = c.workbook.filled(c.sheet.id);
         for (const p of positions) {
           let best = axis === 'c' ? 24 : 18;
           const n = axis === 'c' ? ext.rows : ext.cols;

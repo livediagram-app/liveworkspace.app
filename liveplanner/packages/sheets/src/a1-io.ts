@@ -35,7 +35,7 @@ export function readRange(wb: Workbook, sheetId: string, rangeText?: string): Ra
     range = parseRangeText(rangeText);
     if (!range) return { ok: false, error: 'range_invalid' };
   } else {
-    const ext = wb.extent(sheetId);
+    const ext = wb.filled(sheetId);
     range = { r1: 0, c1: 0, r2: Math.max(0, ext.rows - 1), c2: Math.max(0, ext.cols - 1) };
   }
   range = {

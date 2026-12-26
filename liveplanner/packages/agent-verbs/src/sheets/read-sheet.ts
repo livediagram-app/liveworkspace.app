@@ -41,7 +41,7 @@ export interface SheetRead {
   title: string;
   tabId: string;
   range: string;
-  // Rows and columns in use (to the last cell with an input).
+  // Rows and columns in use (to the last cell with a value, spilled cells included).
   rows: number;
   cols: number;
   cells: ReadCell[];
@@ -122,7 +122,7 @@ export async function readSheet(
       cells.push(out);
     }
   }
-  const extent = wb.extent(id);
+  const extent = wb.filled(id);
   const lastRow = start.r1 + read.rows.length;
   const note = cut
     ? `Stopped at ${cut}, the most one read answers with: read on with the range ${resume}.`

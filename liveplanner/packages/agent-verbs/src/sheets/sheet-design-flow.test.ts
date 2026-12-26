@@ -366,3 +366,27 @@ describe('a design through add_sheet', () => {
     ).toMatchObject({ ok: false, code: 'formula_invalid' });
   });
 });
+
+describe('a new Sheet sized to what it holds', () => {
+  const heightOf = async (cell: string, routes: Record<string, unknown> = {}) => {
+    const { api, server, sent } = setup();
+    Object.assign(server.routes, routes);
+    const made = await addSheet(api, DOC_A, { rows: [[cell]] }, 'mcp', seeded(9));
+    expect(made.ok).toBe(true);
+    return sent[0]!.operations[0]!.element.height;
+  };
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    id: `item${i}`,
+    type: 'task',
+    key: i + 1,
+    fields: { title: `Card ${i}` },
+  }));
+
+  it('takes in its spilled cells, a table of the plan’s cards included', async () => {
+    expect(await heightOf('=SEQUENCE(40)')).toBe(62 + 41 * 28);
+    const table = '=CARDS("title")';
+    expect(await heightOf(table, { [`/projects/${DOC_A}/items`]: { items } })).toBe(62 + 42 * 28);
+    // The cards could not be read: its usual size.
+    expect(await heightOf(table)).toBe(560);
+  });
+});

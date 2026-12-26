@@ -24,7 +24,9 @@ import {
   type ValueArray,
 } from '../formula/values';
 import { Dependencies } from './dependencies';
+import { depthWeight } from './depth';
 import { evaluate } from './evaluate';
+import { FILLED, furthest, inputExtent, SpillExtents, type Extent } from './extent';
 import { deref } from '../formula/fn';
 import type { Frame, RangeRef } from './frame';
 import { maySpill } from './spill-shape';
@@ -40,38 +42,9 @@ type WorkbookOptions = {
 
 const DEPTH_MAX = 250;
 const NONE: ReadonlySet<string> = new Set();
-
-// How many levels of a formula's tree count as one of DEPTH_MAX: the evaluator recurses once a level, so a few cells
-// of long operator chains (each up to FORMULA_OPERATORS_MAX tall) reading each other ran out of call stack.
-const LEVELS_A_DEPTH = 8;
-const HEIGHTS = new WeakMap<Node, number>();
-
-function treeHeight(node: Node): number {
-  switch (node.k) {
-    case 'neg':
-    case 'pos':
-    case 'pct':
-      return 1 + treeHeight(node.a);
-    case 'bin':
-      return 1 + Math.max(treeHeight(node.a), treeHeight(node.b));
-    case 'call':
-      return 1 + Math.max(0, ...node.args.map((a) => (a ? treeHeight(a) : 0)));
-    case 'arr':
-      return 2;
-    default:
-      return 1;
-  }
-}
-
-/** The depth a formula's evaluation counts for: one, and one more a LEVELS_A_DEPTH levels of its tree. */
-function depthWeight(ast: Node): number {
-  let height = HEIGHTS.get(ast);
-  if (height === undefined) {
-    height = treeHeight(ast);
-    HEIGHTS.set(ast, height);
-  }
-  return 1 + Math.floor(height / LEVELS_A_DEPTH);
-}
+// How often one read starts again while spills settle: each start is a spill that reached further, and formulas that
+// keep feeding each other's spills stop here.
+const SETTLE_ROUNDS_MAX = 20;
 
 // Thrown when a read nests past DEPTH_MAX: the read settles that cell on its own, then starts again.
 class Deep extends Error {
@@ -108,7 +81,11 @@ export class Workbook {
   private readonly spillersReady = new Set<string>();
   // The formulas that call a card function, by cell id.
   private readonly cardFormulas = new Set<string>();
-  private readonly extents = new Map<string, { rows: number; cols: number }>();
+  private readonly extents = new Map<string, Extent>();
+  private readonly spillExtents = new SpillExtents();
+  // Formulas that may spill, new or forgotten since they were last worked out: worked out before the next read, since
+  // a value kept from before may read a cell they now fill.
+  private readonly dirtySpillers = new Set<string>();
   private readonly ctxs = new Map<string, SheetsCtx>();
   private readonly computing = new Set<string>();
   private readonly stack: string[] = [];
@@ -130,6 +107,7 @@ export class Workbook {
     this.randFn = opts.rand ?? Math.random;
     for (const s of opts.sheets) this.sheets.set(s.id, s);
     this.reindexAll();
+    this.dirtySpillers.clear();
   }
 
   // ---- The sheets ---------------------------------------------------------------------------------------
@@ -191,15 +169,61 @@ export class Workbook {
   // A cell's value by position: its input, its formula's value (the top left of an array), or the value a spill
   // puts there.
   value(sheetId: string, r: number, c: number): Value {
-    for (;;) {
+    if (this.depth === 0) this.startRead();
+    return this.settled(() => scalarCell(this.cellValue(sheetId, r, c, null)));
+  }
+
+  // A read, started again when it nests too deep (that cell is settled on its own first) or when working it out moved
+  // a spill something it read depends on.
+  private settled(read: () => Value): Value {
+    for (let round = 0; ;) {
+      if (this.depth === 0) this.settleSpillers();
       try {
-        if (this.depth === 0) this.startRead();
-        return scalarCell(this.cellValue(sheetId, r, c, null));
+        const value = read();
+        if (this.depth > 0 || !this.spillsMoved()) return value;
+        if (++round < SETTLE_ROUNDS_MAX) continue;
+        this.dirtySpillers.clear();
+        this.spillExtents.pending.clear();
+        return value;
       } catch (e) {
         if (!(e instanceof Deep)) throw e;
         this.settle(e.id);
       }
     }
+  }
+
+  // Work out every formula that may spill and has no value kept. One a spill forgets on the way is worked out too, once.
+  private settleSpillers(): void {
+    if (this.dirtySpillers.size === 0) return;
+    const done = new Set<string>();
+    for (const id of this.dirtySpillers) {
+      this.dirtySpillers.delete(id);
+      if (done.has(id)) continue;
+      done.add(id);
+      if (!this.vals.has(id)) this.settle(id);
+    }
+  }
+
+  // Whether spills reach somewhere else than what was read of them, once all of them are worked out. The formulas that
+  // read it are forgotten, to be worked out again.
+  private spillsMoved(): boolean {
+    let moved = this.dirtySpillers.size > 0;
+    for (const sheetId of this.spillExtents.pending) {
+      for (const id of this.spillers.get(sheetId) ?? NONE) if (!this.vals.has(id)) this.settle(id);
+      const readers = this.spillExtents.settle(sheetId, this.claimOf.values());
+      if (!readers) continue;
+      moved = true;
+      this.invalidate(readers);
+    }
+    return moved;
+  }
+
+  // Forget what a formula read besides cells, before it is worked out again.
+  private forgetReader(id: string): void {
+    this.deps.clear(id);
+    this.volatileCells.delete(id);
+    this.cardReaders.delete(id);
+    this.spillExtents.forget(id);
   }
 
   // A stored formula worked out as if it sat in (r, c), keeping no value and no dependency: a format rule's Custom
@@ -236,12 +260,13 @@ export class Workbook {
     // A rule or link is not part of a recalculation (nothing is kept, so reading it again costs again): it gets a
     // budget of its own, and the formulas it cut short are forgotten, leaving the pass's budget as it was.
     const top = this.depth === 0;
-    const passReads = this.reads;
-    const cutBefore = this.overBudget.size === 0 ? NONE : new Set(this.overBudget);
     if (top) {
       this.startRead();
-      this.reads = 0;
+      this.settleSpillers();
     }
+    const passReads = this.reads;
+    const cutBefore = this.overBudget.size === 0 ? NONE : new Set(this.overBudget);
+    if (top) this.reads = 0;
     try {
       return this.evaluateNodeIn(id, sheetId, r, c, ast, refs);
     } finally {
@@ -260,23 +285,16 @@ export class Workbook {
     ast: Node,
     refs: StoredFormula['r'],
   ): Value {
-    for (;;) {
+    return this.settled(() => {
+      this.depth++;
       try {
-        this.depth++;
-        try {
-          const frame = this.frame(id, sheetId, r, c);
-          return scalarCell(deref(evaluate(ast, refs, frame), frame));
-        } finally {
-          this.depth--;
-          this.deps.clear(id);
-          this.volatileCells.delete(id);
-          this.cardReaders.delete(id);
-        }
-      } catch (e) {
-        if (!(e instanceof Deep)) throw e;
-        this.settle(e.id);
+        const frame = this.frame(id, sheetId, r, c);
+        return scalarCell(deref(evaluate(ast, refs, frame), frame));
+      } finally {
+        this.depth--;
+        this.forgetReader(id);
       }
-    }
+    });
   }
 
   // A top-level read. The read budget spans a whole recalculation (every read from one change to the next), so
@@ -316,24 +334,32 @@ export class Workbook {
     return claim.r1 === r && claim.c1 === c ? null : { r: claim.r1, c: claim.c1 };
   }
 
-  // How far a sheet is filled (positions + 1).
-  extent(sheetId: string): { rows: number; cols: number } {
+  // How far a sheet's values reach, its spilled cells included (positions + 1): works its spills out.
+  filled(sheetId: string): Extent {
+    this.startRead();
+    this.settled(() => (this.spillExtents.read(sheetId, FILLED), null));
+    const spilled = this.spillExtents.read(sheetId, FILLED);
+    this.spillExtents.forget(FILLED);
+    return furthest(this.extent(sheetId), spilled);
+  }
+
+  // The cells of a sheet that a spill fills, its formula's own cell left out: values with no input of their own.
+  *spilledCells(sheetId: string): Generator<{ r: number; c: number }> {
+    this.filled(sheetId);
+    for (const [id, claim] of [...this.claimOf]) {
+      if (claim.sheetId !== sheetId || !this.vals.has(id)) continue;
+      for (let r = claim.r1; r <= claim.r2; r++)
+        for (let c = claim.c1; c <= claim.c2; c++)
+          if (r !== claim.r1 || c !== claim.c1) yield { r, c };
+    }
+  }
+
+  // How far a sheet's inputs reach (positions + 1): works nothing out.
+  extent(sheetId: string): Extent {
     let e = this.extents.get(sheetId);
     if (!e) {
       const sheet = this.sheets.get(sheetId);
-      e = { rows: 0, cols: 0 };
-      if (sheet) {
-        const ix = layoutIndex(sheet.layout);
-        for (const [key, cell] of sheet.cells) {
-          if (!cell.input) continue;
-          const i = key.indexOf(':');
-          const r = ix.rowPos.get(key.slice(0, i));
-          const c = ix.colPos.get(key.slice(i + 1));
-          if (r === undefined || c === undefined) continue;
-          if (r + 1 > e.rows) e.rows = r + 1;
-          if (c + 1 > e.cols) e.cols = c + 1;
-        }
-      }
+      e = sheet ? inputExtent(sheet) : { rows: 0, cols: 0 };
       this.extents.set(sheetId, e);
     }
     return e;
@@ -484,9 +510,7 @@ export class Workbook {
     const colon = key.indexOf(':');
     const row = ix.rowPos.get(key.slice(0, colon)) ?? 0;
     const col = ix.colPos.get(key.slice(colon + 1)) ?? 0;
-    this.deps.clear(id);
-    this.volatileCells.delete(id);
-    this.cardReaders.delete(id);
+    this.forgetReader(id);
     this.releaseClaim(id);
     this.computing.add(id);
     this.stack.push(id);
@@ -547,6 +571,7 @@ export class Workbook {
       r2: row + d.rows - 1,
       c2: col + d.cols - 1,
     });
+    this.spillExtents.unsettle(sheet.id);
     // Whatever read these cells as empty before the spill reached them reads again.
     readers.delete(id);
     if (readers.size > 0) this.invalidate([...readers]);
@@ -561,6 +586,7 @@ export class Workbook {
       for (let c = claim.c1; c <= claim.c2; c++)
         if (claimed?.get(`${r},${c}`) === id) claimed.delete(`${r},${c}`);
     this.claimOf.delete(id);
+    this.spillExtents.unsettle(claim.sheetId);
     return claim;
   }
 
@@ -571,8 +597,9 @@ export class Workbook {
       col,
       ctx: this.ctxFor(sheetId),
       locale: this.locale,
-      cell: (s, r, c, inRange) => this.cellValue(s, r, c, inRange ? null : id),
-      extent: (s) => this.extent(s),
+      // A spilling formula's cell shows its first value: only `B2#` reads the rest (formulas.md "Arrays and spills").
+      cell: (s, r, c, inRange) => scalarCell(this.cellValue(s, r, c, inRange ? null : id)),
+      extent: (s) => furthest(this.extent(s), this.spillExtents.read(s, id)),
       isFormula: (s, r, c) => {
         const sh = this.sheets.get(s);
         const rowId = sh?.layout.rows[r];
@@ -622,7 +649,10 @@ export class Workbook {
       const bar = id.indexOf('|');
       const sheetId = id.slice(0, bar);
       const key = id.slice(bar + 1);
-      if (this.vals.delete(id)) this.spillersReady.delete(sheetId);
+      if (this.vals.delete(id)) {
+        this.spillersReady.delete(sheetId);
+        if (this.spillers.get(sheetId)?.has(id)) this.dirtySpillers.add(id);
+      }
       const claim = this.releaseClaim(id);
       const sheet = this.sheets.get(sheetId);
       if (!sheet) continue;
@@ -659,9 +689,12 @@ export class Workbook {
     this.extents.clear();
     this.ctxs.clear();
     this.spillersReady.clear();
+    this.spillExtents.clear();
     this.overBudget.clear();
     this.truncated = false;
     this.reindexAll();
+    // Nothing is kept, so nothing read a spill before it was worked out.
+    this.dirtySpillers.clear();
   }
 
   private reindexAll(): void {
@@ -679,16 +712,29 @@ export class Workbook {
     const ast = input && 'f' in input ? storedAst(input.f) : null;
     if (ast && callsCards(ast)) this.cardFormulas.add(id);
     else this.cardFormulas.delete(id);
-    if (input && 'f' in input && ast && maySpill(ast, input.f.r)) {
+    if (
+      input &&
+      'f' in input &&
+      ast &&
+      maySpill(ast, input.f.r, (n) => this.namesSeveral(sheet, n))
+    ) {
       if (!set) {
         set = new Set();
         this.spillers.set(sheet.id, set);
       }
       set.add(id);
+      this.dirtySpillers.add(id);
       this.spillersReady.delete(sheet.id);
+      this.spillExtents.unsettle(sheet.id);
     } else {
       set?.delete(id);
     }
+  }
+
+  // Whether a name reads more than one cell, so a formula of it may spill.
+  private namesSeveral(sheet: Sheet, name: string): boolean {
+    const at = this.ctxFor(sheet.id).name?.(name);
+    return !!at && (at.r1 !== at.r2 || at.c1 !== at.c2);
   }
 
   // A loop through other sheets names each cell's sheet ('Q3 Costs'!A1 → 'Sheet 1'!A1), else "A1 → A1" reads as a

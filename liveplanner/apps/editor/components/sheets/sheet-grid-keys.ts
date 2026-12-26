@@ -76,7 +76,7 @@ export function sheetGridKeyDown(
       return actions.startEdit('type', cmd.text);
     case 'home':
     case 'end': {
-      const ext = c.workbook.extent(c.sheet.id);
+      const ext = c.workbook.filled(c.sheet.id);
       return c.setSelection(
         homeEnd(sel, cmd.kind, cmd.toSheet, c.grid, {
           r: Math.max(0, ext.rows - 1),

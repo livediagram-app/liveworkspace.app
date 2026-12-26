@@ -161,9 +161,12 @@ In order of precedence, highest first; same as Google Sheets:
   as values with no input of their own; selecting one shows the formula greyed in the bar.
 - A spill blocked by a cell with an input shows `#SPILL!` in the formula's cell ("The result would overwrite
   B3"); emptying the blocker lets it spill.
-- A reference to a spilling cell followed by `#` (`=SUM(B2#)`) reads its whole spilled range.
+- A reference to a spilling cell reads the value shown in it, its first; followed by `#` (`=SUM(B2#)`) it reads the
+  whole spilled range. A named range of several cells spills as its range does.
+- Spilled cells count as filled: whole columns and rows and open ends (`A:A`, `A2:A`) read to the last of them, and so
+  do the status bar, Find, Ctrl/⌘ + End, Autofit, a Sheet's image and what an agent reads.
 - Spilled cells are worked out, never stored: a CSV export and an agent read their values; an import or paste
-  writes inputs only into cells it covers.
+  writes inputs only into cells it covers. Copied without their formula, they paste as the values they show.
 
 ## Functions
 

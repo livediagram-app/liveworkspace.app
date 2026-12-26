@@ -180,8 +180,12 @@ export function renderWindow(
 
 // The grid a sheet's cells fill, in px (docs/specs/029-sheets/sheet.md "Exports and images"): its visible rows and
 // columns through the last that holds an input, a fill, a border or a merge, and one more of each so the grid reads
-// as going on; null for a sheet with nothing in it. A Sheet tab's image grows its Sheet to this, as the tab shows it.
-export function sheetContentSize(sheet: Sheet): { width: number; height: number } | null {
+// as going on; null for a sheet with nothing in it. `filled` (Workbook.filled) takes in its
+// spilled cells too. A Sheet tab's image grows its Sheet to this, as the tab shows it.
+export function sheetContentSize(
+  sheet: Sheet,
+  filled?: { rows: number; cols: number },
+): { width: number; height: number } | null {
   const { layout } = sheet;
   const ix = layoutIndex(layout);
   let lastRow = -1;
@@ -192,6 +196,10 @@ export function sheetContentSize(sheet: Sheet): { width: number; height: number 
     const [r, c] = key.split(':');
     lastRow = Math.max(lastRow, ix.rowPos.get(r!) ?? -1);
     lastCol = Math.max(lastCol, ix.colPos.get(c!) ?? -1);
+  }
+  if (filled) {
+    lastRow = Math.max(lastRow, filled.rows - 1);
+    lastCol = Math.max(lastCol, filled.cols - 1);
   }
   for (const m of layout.merges ?? []) {
     const p = posRangeOf(layout, m);

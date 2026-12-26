@@ -89,24 +89,31 @@ function refIsRange(ref: StoredRef | undefined): boolean {
   );
 }
 
-export function maySpill(node: Node, refs: readonly StoredRef[]): boolean {
+/** `several`: whether a named range covers more than one cell. */
+export function maySpill(
+  node: Node,
+  refs: readonly StoredRef[],
+  several: (name: string) => boolean = () => false,
+): boolean {
   switch (node.k) {
     case 'stored':
       return refIsRange(refs[node.i]);
     case 'ref':
       return true;
+    case 'name':
+      return several(node.v);
     case 'arr':
       return node.rows.length > 1 || (node.rows[0]?.length ?? 0) > 1;
     case 'neg':
     case 'pos':
     case 'pct':
-      return maySpill(node.a, refs);
+      return maySpill(node.a, refs, several);
     case 'bin':
-      return maySpill(node.a, refs) || maySpill(node.b, refs);
+      return maySpill(node.a, refs, several) || maySpill(node.b, refs, several);
     case 'call':
       if (SCALAR_RESULT.has(node.name)) return false;
       if (ARRAY_RESULT.has(node.name)) return true;
-      return node.args.some((a) => a !== null && maySpill(a, refs));
+      return node.args.some((a) => a !== null && maySpill(a, refs, several));
     default:
       return false;
   }

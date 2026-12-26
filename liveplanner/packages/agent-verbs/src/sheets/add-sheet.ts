@@ -49,7 +49,7 @@ import {
 import { apiRefusalOf } from '../plan/api-refusal';
 import { tabPath } from '../verbs/shared';
 import { capsRefusal, sendSheetWrite } from './change-sheet';
-import { readSheets, sheetsPath, type SheetRefusal } from './sheet-state';
+import { readSheets, sheetsPath, withPlanCards, type SheetRefusal } from './sheet-state';
 import { buildDesign, darkCanvas, type SheetDesignInput } from './sheet-design';
 import { sheetChartElements, type SheetChartOut } from './sheet-charts';
 
@@ -206,7 +206,15 @@ export async function addSheet(
       headers: { [CLIENT_HEADER]: client },
       body: JSON.stringify(create),
     });
-    return await fillAndPlace(api, projectId, tabId, sheetFromJson(made), first, client);
+    return await fillAndPlace(
+      api,
+      projectId,
+      tabId,
+      sheetFromJson(made),
+      onTab.map(sheetFromJson),
+      first,
+      client,
+    );
   } catch (err) {
     const refusal = apiRefusalOf(err);
     if (!refusal) throw err;
@@ -226,6 +234,22 @@ async function deleteUnplaced(api: ApiClient, projectId: string, sheetId: string
   }
 }
 
+// How far the new sheet's values reach, its spilled cells (a CARDS table's rows) included; unknown when the plan's
+// cards cannot be read, and the element is then sized to what was written.
+async function spillsOf(
+  api: ApiClient,
+  projectId: string,
+  sheet: Sheet,
+  beside: readonly Sheet[],
+): Promise<{ rows: number; cols: number } | undefined> {
+  const wb = new Workbook({ sheets: [...beside, sheet], locale: AGENT_LOCALE });
+  try {
+    return (await withPlanCards(api, projectId, wb)).filled(sheet.id);
+  } catch {
+    return undefined;
+  }
+}
+
 // Fills the made sheet with its first cells, then places its element. A failure deletes the sheet, except a
 // placing request that never answered: its element may have landed, and a frame with no sheet is worse.
 async function fillAndPlace(
@@ -233,6 +257,7 @@ async function fillAndPlace(
   projectId: string,
   tabId: string,
   made: Sheet,
+  beside: readonly Sheet[],
   first: FirstCells,
   client: 'mcp' | 'cli',
 ): Promise<AddSheetResult> {
@@ -248,7 +273,7 @@ async function fillAndPlace(
   const { x, y } = placeBeside(tab.elements);
   // A Sheet as large as what it holds, so it shows every filled cell, within bounds; a blank one its usual size.
   const element = { ...createShape('plan-sheet', x, y), planSheet: { sheetId: sheet.id } };
-  const content = sheetContentSize(sheet);
+  const content = sheetContentSize(sheet, await spillsOf(api, projectId, sheet, beside));
   if (content) {
     element.width = Math.min(
       SHEET_FRAME_MAX.width,

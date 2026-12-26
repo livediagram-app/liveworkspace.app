@@ -13,7 +13,7 @@ import type { Workbook } from './engine/workbook';
 
 export type Edit = { sheetId: string; write: SheetWrite };
 
-// The positions a range really covers: a range of whole rows or columns stops at the filled extent, so formatting
+// The positions a range really covers: a range of whole rows or columns stops at the filled extent (its spilled cells included), so formatting
 // column A formats the cells in use, never all 10,000.
 export function boundedRange(
   range: GridRange,
@@ -132,7 +132,7 @@ export function formatRanges(
 ): SheetWrite | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
-  const extent = wb.extent(sheetId);
+  const extent = wb.filled(sheetId);
   const cells: CellChange[] = [];
   for (const raw of ranges) {
     const g = boundedRange(raw, sheet, extent);
@@ -174,7 +174,7 @@ export function borderRange(
 ): SheetWrite | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
-  const g = boundedRange(range, sheet, wb.extent(sheetId));
+  const g = boundedRange(range, sheet, wb.filled(sheetId));
   const cells: CellChange[] = [];
   for (let r = g.r1; r <= g.r2; r++)
     for (let c = g.c1; c <= g.c2; c++) {

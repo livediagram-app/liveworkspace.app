@@ -275,8 +275,8 @@ describe('reading a sheet', () => {
       filter: { r1: r1!, c1: c1!, r2: r2!, c2: c2!, conds: {} },
     };
     const { api } = setup([sheet]);
-    // The range in use ends at the last input, so the spill is read by range.
-    const r = await read(api, 'Spill', 'A1:B3');
+    // The range in use takes in the spilled cells, so the spill is read without naming a range.
+    const r = await read(api, 'Spill');
     expect(r.cells).toContainEqual({ at: 'A2', input: '', value: 2, display: '2' });
     expect(r).toMatchObject({ merges: ['A3:B3'], filter: 'A1:B2' });
   });
