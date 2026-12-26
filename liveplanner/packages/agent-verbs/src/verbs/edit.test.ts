@@ -70,6 +70,25 @@ describe('changeset apply', () => {
       expect(err).toMatchObject({ status: 400, message: `can't tell what ${named} holds` });
     }
   });
+
+  // `[]` is what a script with no operations writes: sent as elements it emptied the whole tab.
+  it('refuses an empty list, and clears the tab only for a replace that says so', async () => {
+    const { requests, api } = recording();
+    const files: Record<string, string> = {
+      'ops.json': '[]',
+      'clear.json': '{"replace":{"elements":[]}}',
+    };
+    const ctx = contextOf(api, [], [], { readInput: async (p) => files[p]! });
+    const apply = (file: string) =>
+      changesetApply.run!(ctx, changesetApply.input.parse({ project: 'Auth flow', file }));
+    expect(await apply('ops.json').catch((e: unknown) => e)).toMatchObject({
+      status: 400,
+      code: 'empty_source',
+    });
+    expect(requests).toEqual([]);
+    await apply('clear.json');
+    expect(requests).toEqual([{ replace: { elements: [] } }]);
+  });
 });
 
 describe('the element verbs', () => {

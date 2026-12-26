@@ -64,6 +64,14 @@ export const changesetApply = defineVerb({
         message: `can't tell what ${input.file === '-' ? 'stdin' : input.file} holds`,
         hint: 'expected edit operations or elements: liveplanner guide edit',
       });
+    // `[]` is a script with nothing to do as much as a tab with nothing on it: never read as "clear the tab".
+    if (source.kind === 'elements' && source.body.replace?.elements?.length === 0)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'empty_source',
+        message: `${input.file === '-' ? 'stdin' : input.file} holds an empty list: no edit operations and no elements`,
+        hint: 'to clear the tab, send {"replace":{"elements":[]}}',
+      });
     const target = await targetOf(ctx, input.project, input.tab);
     return outputOf(await submitChangeset(ctx, target, source.body, input));
   },

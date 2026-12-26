@@ -63,6 +63,14 @@ export const changesetApply = defineVerb({
         message: `can't tell what ${named} holds`,
         hint: 'expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit',
       });
+    // `[]` is a script with nothing to do as much as a tab with nothing on it: never read as "clear the tab".
+    if (source.kind === 'elements' && source.body.replace?.elements?.length === 0)
+      throw new VerbRefusal({
+        status: 400,
+        code: 'empty_source',
+        message: `${named} holds an empty list: no edit operations and no elements`,
+        hint: 'to clear the tab, send {"replace":{"elements":[]}}',
+      });
     sayPlantUml(ctx, source, named, 'livediagram guide edit');
     const replace = source.body.replace;
     if (!replace && (input.tidy || input.layout))
