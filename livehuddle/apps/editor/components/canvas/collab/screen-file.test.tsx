@@ -113,6 +113,23 @@ describe("a file on the Screen's wall", () => {
   });
 });
 
+describe("a wall's file that did not show", () => {
+  it.each(['failed', 'no-access'] as const)(
+    'asks afresh as the file opened large closes: %s',
+    async (reason) => {
+      ticket.answer = { ok: false, reason };
+      const { container, rerender } = render(<ScreenFileFace file={FILE} inRoom paused={false} />);
+      await screen.findByRole('status');
+      rerender(<ScreenFileFace file={FILE} inRoom paused />);
+      ticket.answer = OK;
+      expect(ticket.asked).toHaveLength(1);
+      rerender(<ScreenFileFace file={FILE} inRoom paused={false} />);
+      await waitFor(() => expect(ticket.asked).toHaveLength(2));
+      expect(container.querySelector('[data-screen-file="live"]')).toBeTruthy();
+    },
+  );
+});
+
 describe('the Screen with a file', () => {
   const screenEl = {
     ...createShape('screen', 0, 0),

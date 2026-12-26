@@ -202,6 +202,35 @@ describe('a live embed frame', () => {
     await waitFor(() => expect(result.current.state).toBe('no-access'));
   });
 
+  it('keeps the frame when a renewal gets no answer just now: it asks again', async () => {
+    const request = vi
+      .fn<() => Promise<LiveEmbedTicket>>()
+      .mockResolvedValueOnce(OK)
+      .mockResolvedValueOnce({ ok: false, reason: 'failed' });
+    const { result } = setup({}, request);
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:renew', v: 1 });
+    await act(async () => {});
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(result.current.state).toBe('live');
+  });
+
+  it.each([
+    ['back online', () => window.dispatchEvent(new Event('online'))],
+    ['shown again', () => document.dispatchEvent(new Event('visibilitychange'))],
+  ])('asks afresh after a failure once %s, never after a refusal', async (_when, happen) => {
+    const request = vi
+      .fn<() => Promise<LiveEmbedTicket>>()
+      .mockResolvedValueOnce({ ok: false, reason: 'failed' })
+      .mockResolvedValueOnce({ ok: false, reason: 'no-access' });
+    const { result } = setup({}, request);
+    await waitFor(() => expect(result.current.state).toBe('failed'));
+    act(() => void happen());
+    await waitFor(() => expect(result.current.state).toBe('no-access'));
+    act(() => void happen());
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it('hears only the frame, at the item app’s origin, and only its own messages', async () => {
     const { result } = setup({}, async () => OK);
     await waitFor(() => expect(result.current.state).toBe('live'));

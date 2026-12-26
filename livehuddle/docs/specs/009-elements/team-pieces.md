@@ -221,7 +221,7 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
     "You don't have access to this plan." Never the plan's name or any of its titles, on the wall or opened large.
     Opened large it offers **Request Access** (signed in) and **Open in liveplanner**, as every live embed does.
   - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
-    large.
+    large, asked again as a Screen's is.
   - **No plan chosen**: the liveplanner logo on the white face ([App boards "The face"](app-boards.md#the-face)), for
     everyone. An Editor's press, walking or editing, opens Show on the Plan Board to make a plan or attach one (the
     face reads only whether the session is an Editor's, never the editor's context). A Participant's or a Viewer's
