@@ -274,6 +274,30 @@ describe('inbound', () => {
     expect(h.index.items.get(inside.id)!.trashedAt).not.toBeNull();
   });
 
+  it('makes the root folder again when it is binned in Drive, and sends nothing to the Trash', async () => {
+    const inside = h.index.addItem({ name: 'Inside', folderId: folder.id });
+    await h.pass();
+    const liveRoot = () => h.files().find((f) => f.appProperties.lwRoot && !f.trashed);
+    const binned = liveRoot()!.id;
+    h.google.userTrash(binned);
+    h.index.writes = [];
+    await h.pass();
+    await h.pass();
+    await h.pass();
+    expect(h.index.writes).toEqual([]);
+    expect(h.index.items.get(a.id)!.trashedAt).toBeNull();
+    expect(h.index.items.get(inside.id)!.trashedAt).toBeNull();
+    // The files are live again, in a root that is.
+    const root = liveRoot()!;
+    expect(root.id).not.toBe(binned);
+    expect(h.fileOf(a.id)).toMatchObject({ trashed: false, parents: [root.id] });
+    expect(h.folderFileOf(folder.id)).toMatchObject({ trashed: false, parents: [root.id] });
+    expect(h.fileOf(inside.id)).toMatchObject({
+      trashed: false,
+      parents: [h.folderFileOf(folder.id)!.id],
+    });
+  });
+
   it('purges only from the Trash when a file is deleted for good', async () => {
     const fileId = h.fileOf(a.id)!.id;
     h.google.userDeleteForever(fileId);

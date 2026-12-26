@@ -99,6 +99,9 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
   `liveworkspace` in production, `liveworkspace (staging)` in staging and `liveworkspace (development)` locally,
   given only when the root is created. It may be renamed or moved anywhere in Drive; it is tracked by id, and its
   `lwRoot` lets a reconnect find it again rather than make a second one.
+- **The root folder deleted or binned in Drive** never touches the person's work: nothing goes to the Trash, the
+  mirror's rows are forgotten, and the next pass makes a fresh root and brings the files into it. Disconnect is how
+  someone stops the mirror.
 - Every folder in the person's tree is a Drive folder at the same place. The tree is the index's, shared by every
   app, so a folder holding a Plan and a Canvas holds both files.
 - **Folders made in Drive** are invisible under `drive.file` until the person shows them to liveworkspace
@@ -145,6 +148,7 @@ Explorer and open rooms behave exactly as if the person had done it in an app:
 | File permanently deleted                                | Item purged, only if it is in the Trash                                         |
 | Folder renamed / moved between mirrored folders         | Folder renamed / moved                                                          |
 | Folder moved to the bin                                 | Its items go to the Trash and the folder is removed; restoring it restores both |
+| The root folder moved to the bin, or deleted            | Nothing: the root is made again ([Folders](#folders))                           |
 | File contents edited                                    | Ignored; the file is rewritten from liveworkspace on the next pass              |
 
 These rules carry over from livediagram's mirror:
@@ -164,11 +168,8 @@ These rules carry over from livediagram's mirror:
 - **Open with on a copy.** Opening it grants access to that one file, which carries the **original's** `lwItemId`
   and `lwOrigin`. It is recognised as a copy because the mirror records another file for that item, and it is never
   taken for the original: never opened as it, re-tagged or adopted. It offers **Import as a copy**, which makes a
-  new item in the file's app from the **copy's contents**. A copy the person owns is then re-tagged with the new
-  item's id and recorded, so it mirrors the new item and no second file is made (one someone else owns is imported
-  and left as it is). The new item lands in the folder the copy's Drive folder mirrors: the root when the copy sits
-  in the root, and the root with [the notice](#folders-liveworkspace-cant-see) when it sits in a folder
-  liveworkspace can't see.
+  new item in the file's app from the **copy's contents**, at the top level of the person's work. The copy itself is
+  left as it is, and the new item gets a file of its own on the next pass, as any new item does.
 - **A copy's later changes** are ignored (`drive: inbound-foreign-copy`): an inbound change for a file carrying a
   mirrored item's id under another file id is never applied, re-tagged or adopted. Two files claiming one item after
   a reconnect are both left alone, and the next write makes a fresh file for it.
