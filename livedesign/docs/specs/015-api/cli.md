@@ -112,6 +112,8 @@ an agent through the CLI is designing their own pages.
 - Every write prints its result lines ([Edit operations](../024-agents/edit-operations.md#results)): what changed,
   the revision, the changeset, the lint summary and the revert command.
 - Lists end with one line saying what was left out and how to see it, never silently cut.
+- A command that made something and then failed at a later step (the tab's folder, elements beside a template) says what
+  stands and the command that finishes it, so it is not run again whole.
 - Errors name what was wrong, the valid values or candidates, and one runnable fix. A message from the engine the MCP
   shares names each MCP tool as the command that does its job (`style_design` is `tab style`, `change_components`
   is `component set`), and `read_design` with a view as the command that shows it (`view "components"` is

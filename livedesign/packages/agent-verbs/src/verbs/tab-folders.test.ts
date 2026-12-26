@@ -86,6 +86,27 @@ describe('tab add --folder', () => {
     expect(out.text.split('\n')[0]).toBe('+ tab new-1 "Board" in "Plans"');
   });
 
+  it.each([
+    [403, 'Only an Editor'],
+    [503, 'the api failed.'],
+  ])('says the tab stands when a %s keeps it out of the folder', async (status, why) => {
+    const { route } = fileWith([...TABS, { id: 'new-1', name: 'Board', orderIndex: 2 }], status);
+    const api = fakeApi({
+      ...library,
+      [FILE]: route,
+      [`${FILE}/tabs/new-1/changesets`]: changesets(false),
+    });
+    await expect(
+      tabAdd.run!(
+        contextOf(api),
+        tabAdd.input.parse({ doc: 'Auth flow', name: 'Board', folder: 'Plans' }),
+      ),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining(`tab new-1 was made, but it is in no folder: ${why}`),
+      hint: expect.stringContaining('tab folder'),
+    });
+  });
+
   it('files nothing on a dry run', async () => {
     const { writes, route } = fileWith(TABS);
     const api = fakeApi({
