@@ -16,11 +16,15 @@ export type MarkdownHeading = { level: number; text: string; line: number };
 
 const HEADING = /^(#{1,6})\s(.*)$/;
 
+// Words no mark or escape can be in, as most headings are: nothing in them to read, however long.
+const PLAIN = /^[\p{L}\p{N}\s.,:;'"()?#/-]*$/u;
 // The heading's words as the page shows them: its marks and escapes read, its closing hashes dropped ("## Title ##").
 // The Markdown escapes some of a heading's own characters (`1\. Set Up`, `snake\_case`), and an agent asks for one by
 // its words, as a search answer names it.
-const headingText = (rest: string): string =>
-  articleRunsText(parseInline(withoutClosingHashes(rest))).trim();
+const headingText = (rest: string): string => {
+  const text = withoutClosingHashes(rest);
+  return (PLAIN.test(text) ? text : articleRunsText(parseInline(text))).trim();
+};
 
 /** Told each line in turn, whether it is a code fence's or in one. A fence closes on a line of its own marks alone, at
  *  least as many, as the page's reader closes it: code that shows Markdown keeps its own ``` lines inside. */
