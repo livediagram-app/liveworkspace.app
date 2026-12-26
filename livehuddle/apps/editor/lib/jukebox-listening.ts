@@ -37,6 +37,8 @@ function current(): JukeboxListening {
 
 export function setJukeboxListening(next: JukeboxListening): void {
   listening = next;
+  // Turned on again, a source that failed earlier has another try: a press, never a loop.
+  if (next === 'on') failedSource = null;
   try {
     globalThis.localStorage?.setItem(STORAGE_KEY, next);
   } catch {
@@ -50,6 +52,12 @@ export function setJukeboxListening(next: JukeboxListening): void {
 /** The face's button and the avatar palette's switch: Play the first time, then Mute and Unmute. */
 export function toggleJukeboxListening(): void {
   setJukeboxListening(current() === 'on' ? 'muted' : 'on');
+}
+
+/** A press of a jukebox's own button: one reading Can't Play tries its source again; any other toggles. */
+export function pressJukebox(source: string): void {
+  if (current() === 'on' && failedSource === source) setJukeboxListening('on');
+  else toggleJukeboxListening();
 }
 
 export function useJukeboxListening(): JukeboxListening {
@@ -106,6 +114,11 @@ function setPlaying(id: string | null): void {
   listeners.notify();
 }
 
+// The link the audio element is asked for now, so a late error of one you walked away from stops nothing; and whether
+// that element failed, so another try loads the address afresh.
+let wantedLink: string | null = null;
+let linkFailed = false;
+
 function fail(source: string): void {
   failedSource = source;
   setPlaying(null);
@@ -128,10 +141,15 @@ function stopTune(): void {
   player?.stopTune();
 }
 
+function stopLink(): void {
+  wantedLink = null;
+  if (audio && !audio.paused) audio.pause();
+}
+
 // Plays a built-in tune: through the editor's one sound context, woken inside this call (the press a browser asks
 // for), the player loaded if it is not yet.
 function playTune(id: string, source: string, tune: JukeboxTuneId): void {
-  if (audio && !audio.paused) audio.pause();
+  stopLink();
   const ctx = soundContext();
   if (!ctx) return fail(source);
   if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
@@ -152,32 +170,40 @@ function playTune(id: string, source: string, tune: JukeboxTuneId): void {
  * the one audio element.
  */
 export function playJukebox(id: string | null, source: string | null): void {
-  if (!id || !source || current() !== 'on') {
+  // One that failed is not tried again here, and what the last area played stops as you leave it for this one.
+  if (!id || !source || current() !== 'on' || failedSource === source) {
     stopTune();
-    if (audio && !audio.paused) audio.pause();
+    stopLink();
     setPlaying(null);
     return;
   }
-  if (failedSource === source) return;
   const tune = jukeboxTuneOf(source);
   if (tune) return playTune(id, source, tune.id as JukeboxTuneId);
   stopTune();
   const el = audioElement();
   if (!el) return;
-  if (el.src !== source) el.src = source;
+  if (el.src !== source || linkFailed) el.src = source;
+  linkFailed = false;
+  wantedLink = source;
+  const failLink = () => {
+    if (wantedLink !== source) return;
+    linkFailed = true;
+    fail(source);
+  };
   el.volume = JUKEBOX_VOLUME;
   const started = el.play();
   setPlaying(id);
   // Older browsers answer play() with nothing; Promise.resolve gives every one a promise to watch.
   Promise.resolve(started).catch((err: unknown) => {
+    if (wantedLink !== source) return;
     const name = (err as { name?: string } | null)?.name;
     // A pause or a new source cut it short: nothing failed.
     if (name === 'AbortError') return;
     // The browser wants a press first: it plays on the next Play, the address is not at fault.
     if (name === 'NotAllowedError') return setPlaying(null);
-    fail(source);
+    failLink();
   });
-  el.onerror = () => fail(source);
+  el.onerror = failLink;
 }
 
 /** Forgets everything (tests). */
@@ -188,6 +214,8 @@ export function resetJukebox(): void {
   audio = null;
   area = null;
   wantedTune = null;
+  wantedLink = null;
+  linkFailed = false;
   player?.stopTune();
   player = null;
   loadingPlayer = null;

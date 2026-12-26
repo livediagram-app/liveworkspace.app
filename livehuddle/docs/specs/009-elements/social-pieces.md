@@ -171,7 +171,7 @@ A rounded, lit jukebox that plays a shared background stream to the people stand
 - **Playing shows**: the face's lights glow and three notes drift up while it plays for you (CSS; still under reduced
   motion). Who hears what is never shared: it is all on your own machine, and nothing is written to the document.
 - **A stream that fails** (an address that does not load, or refuses to play) shows **Can't Play** on the face for
-  you; the music never retries in a loop. A browser with no Web Audio shows **Can't Play** for a tune.
+  you; the music never retries in a loop, but a press of **Can't Play** tries it once more. A browser with no Web Audio shows **Can't Play** for a tune.
 - Calls are unaffected: the music plays under call audio at its low volume.
 - **Turned** ([Turning furniture](furniture-facing.md)): to face left, its rounded side is toward you with a lit tube
   round it, its front a narrow strip down its left (the arch's lit edge, the record window, the grille), and playing
