@@ -63,5 +63,7 @@ describe('parseItemLink', () => {
     expect(parseItemLink(`${base}ab`)).toBeNull();
     expect(parseItemLink(`${base}shared`)).toBeNull();
     expect(parseItemLink(`${base}a b c d`)).toBeNull();
+    // A malformed escape never throws: one such link on a page would stop Live links there.
+    expect(parseItemLink(`${base}50%off`)).toBeNull();
   });
 });
