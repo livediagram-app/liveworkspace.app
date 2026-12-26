@@ -84,7 +84,7 @@ describe('useLongPress', () => {
       hook.result.current.onPointerDown({
         ...press(90, 40),
         isPrimary: false,
-      } as ReactPointerEvent),
+      }),
     );
     act(() => {
       vi.advanceTimersByTime(LONG_PRESS_MS * 2);

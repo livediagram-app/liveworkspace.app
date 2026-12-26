@@ -127,10 +127,10 @@ describe('addForm', () => {
     const { client, writes } = api();
     const real = client.json.bind(client);
     let changesets = 0;
-    client.json = (async (path: string, init?: RequestInit) => {
+    client.json = async (path: string, init?: RequestInit) => {
       if (path.endsWith('/changesets') && (changesets += 1) === 2) throw new Error('down');
       return real(path, init);
-    }) as typeof client.json;
+    };
     const r = await addForm(
       client,
       { projectId: 'doc', name: 'Lunch Order', questions: [{ type: 'short', prompt: 'Main' }] },

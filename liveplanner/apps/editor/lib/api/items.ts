@@ -269,7 +269,7 @@ export async function writeItem(
         return one(await post(scope, '', write.creates[0], 'item create'));
       const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
       // A request per ITEM_BULK_MAX cards, each under the api's request cap (an import's cards carry their threads).
-      let there: unknown = null;
+      let there: Error | null = null;
       for (const items of createBatches(write.creates)) {
         try {
           const r = await post<ItemsResponse>(scope, '/bulk', { items }, 'items create');
@@ -278,7 +278,7 @@ export async function writeItem(
         } catch (err) {
           // Sent again after a later part got no answer: this part is there already, the ones after it may not be.
           if ((err as { code?: unknown } | null)?.code !== 'item_exists') throw err;
-          there = err;
+          there = err as Error;
         }
       }
       if (there && answer.upserts.length === 0) throw there;
