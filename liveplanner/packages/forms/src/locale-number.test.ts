@@ -20,6 +20,8 @@ describe('readLocaleNumber', () => {
     expect(readLocaleNumber('3,5', 'en-US')).toBe('3,5');
     expect(readLocaleNumber('1,23', 'en-GB')).toBe('1,23');
     expect(readLocaleNumber('12,345,678', 'en-GB')).toBe('12345678');
+    expect(readLocaleNumber('0,125', 'en-GB')).toBe('0,125');
+    expect(readLocaleNumber('0.125', 'de-DE')).toBe('0.125');
   });
 
   it('keeps text that is not a number in the locale', () => {
