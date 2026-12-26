@@ -1,7 +1,8 @@
 // The open design's component library (docs/specs/009-elements/components.md "The library" and "Sharing,
 // collaboration and storage"): loaded once the design is, kept current by the worker's `component` ops, published to
 // the export registry, and saved a short while after each change as a patch of the elements that changed, so two
-// people changing different elements of one main both keep their change.
+// people changing different elements of one main both keep their change. A save that does not go through is kept and
+// tried again.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   applyComponentPatch,
@@ -18,7 +19,7 @@ import type { ComponentRoomOp } from '@livesite/api-schema';
 import { apiLoadComponents, apiPatchComponent, apiPutComponent } from '@/lib/api/components';
 import { ApiError } from '@/lib/api/core';
 import { setComponentRegistry } from '@/lib/component-registry';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 export type ComponentLibraryState = {
   /** The design's mains by id, archived ones included. */
@@ -44,11 +45,33 @@ export function noteStored(stamps: Map<string, number>, c: DesignComponent): boo
   return true;
 }
 
-type Pending = {
-  base: DesignComponent;
-  latest: DesignComponent;
+// How long a save that did not go through waits before it is tried again.
+export const COMPONENT_SAVE_RETRY_MS = 10_000;
+
+/** A main as the worker holds it and as it stands here; `make` when the worker does not hold it yet. */
+type Unsaved = { base: DesignComponent; latest: DesignComponent; make?: boolean };
+type Pending = Unsaved & {
   timer: ReturnType<typeof setTimeout>;
+  // Its pause ran out while an earlier save of the main was on its way: saved as soon as that one settles.
+  due?: boolean;
+  // A save of it failed and was said: not said again until one goes through.
+  failed?: boolean;
 };
+
+/** Whether the worker said no to a save, so sending it again would only be refused again. */
+function refused(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return false;
+  return err.status >= 400 && err.status < 500 && ![401, 408, 429].includes(err.status);
+}
+
+/** What is not saved yet, on top of the main as the worker now holds it, element by element. */
+function rebased(unsaved: Unsaved, stored: DesignComponent): Unsaved {
+  const mine = diffComponent(unsaved.base, unsaved.latest);
+  return {
+    base: stored,
+    latest: mine ? applyComponentPatch(stored, mine, unsaved.latest.updatedAt) : stored,
+  };
+}
 
 export function useComponentLibrary(opts: {
   hydrated: boolean;
@@ -57,13 +80,19 @@ export function useComponentLibrary(opts: {
   shareCode: string | null;
   // The active tab's elements: an instance naming a main the library lacks sends for the library again.
   elements: readonly Element[];
-  onSaveError: () => void;
+  // A save did not go through: `willRetry` while it is kept and tried again, false when the worker refused it.
+  onSaveError: (willRetry: boolean) => void;
 }): ComponentLibraryState {
   const { hydrated, designId, ownerId, shareCode, elements, onSaveError } = opts;
   const [library, setLibrary] = useState<ReadonlyMap<string, DesignComponent>>(() => new Map());
   const [loaded, setLoaded] = useState(false);
   const [loadCount, setLoadCount] = useState(0);
   const pending = useRef(new Map<string, Pending>());
+  // The save of each main on its way, one at a time.
+  const sending = useRef(new Map<string, Unsaved & { failed?: boolean }>());
+  const closed = useRef(false);
+  // `save`, for the retry `send` sets up before it exists.
+  const saveRef = useRef<(id: string) => void>(() => {});
   // The newest stored version seen of each main (the worker's `updatedAt`, which only grows): two writes' ops can
   // arrive out of order, and the older one is dropped.
   const stamps = useRef(new Map<string, number>());
@@ -80,6 +109,7 @@ export function useComponentLibrary(opts: {
         // A main changed here and not saved yet keeps its local copy.
         for (const c of list) noteStored(stamps.current, c);
         const next = libraryOf(list);
+        for (const [id, p] of sending.current) next.set(id, p.latest);
         for (const [id, p] of pending.current) next.set(id, p.latest);
         setLibrary(next);
         setLoaded(true);
@@ -111,39 +141,85 @@ export function useComponentLibrary(opts: {
   }, [library]);
   useEffect(() => () => setComponentRegistry(null), []);
 
-  const save = useCallback(
-    (id: string) => {
-      const p = pending.current.get(id);
-      if (!p) return;
-      pending.current.delete(id);
-      const patch = diffComponent(p.base, p.latest);
-      if (!patch) return;
+  const send = useCallback(
+    (id: string, unsaved: Unsaved & { failed?: boolean }) => {
       const { designId: did, ownerId: oid, shareCode: code } = ctx.current;
-      if (!did) return;
-      apiPatchComponent(oid, did, id, patch, code, p.latest)
+      const patch = unsaved.make ? null : diffComponent(unsaved.base, unsaved.latest);
+      if (!did || (!unsaved.make && !patch)) return Promise.resolve();
+      const { latest } = unsaved;
+      sending.current.set(id, unsaved);
+      return (
+        patch
+          ? apiPatchComponent(oid, did, id, patch, code, latest)
+          : apiPutComponent(oid, did, latest, code)
+      )
         .then((stored) => {
+          sending.current.delete(id);
           noteStored(stamps.current, stored);
         })
         .catch((err: unknown) => {
-          console.warn('[components] save failed', err);
+          console.warn(`[components] ${unsaved.make ? 'make' : 'save'} failed`, err);
+          // As a peer's change meanwhile left it (receiveComponent).
+          const mine = sending.current.get(id) ?? unsaved;
+          sending.current.delete(id);
           // A main gone from the library (or out of this link's reach): read the library again.
-          if (err instanceof ApiError && err.status === 404) setLoadCount((n) => n + 1);
-          else ctx.current.onSaveError();
+          if (!unsaved.make && err instanceof ApiError && err.status === 404) {
+            setLoadCount((n) => n + 1);
+            return;
+          }
+          if (refused(err)) {
+            ctx.current.onSaveError(false);
+            return;
+          }
+          if (closed.current) return;
+          // Kept, with whatever changed since on top, and tried again: dropped here, it stayed on this screen alone
+          // and was gone at the next load, since only later changes were sent.
+          if (!unsaved.failed) ctx.current.onSaveError(true);
+          const later = pending.current.get(id);
+          pending.current.set(id, {
+            ...mine,
+            latest: later?.latest ?? mine.latest,
+            failed: true,
+            timer:
+              later && !later.due
+                ? later.timer
+                : setTimeout(() => saveRef.current(id), COMPONENT_SAVE_RETRY_MS),
+          });
+        })
+        .then(() => {
+          if (pending.current.get(id)?.due) saveRef.current(id);
         });
     },
     [ctx],
   );
 
+  const save = useCallback(
+    (id: string) => {
+      const p = pending.current.get(id);
+      if (!p) return;
+      if (sending.current.has(id) && !closed.current) {
+        p.due = true;
+        return;
+      }
+      pending.current.delete(id);
+      void send(id, p);
+    },
+    [send],
+  );
+  useAssignRef(saveRef, save);
+
   // Anything still waiting saves when the editor goes.
-  useEffect(
-    () => () => {
-      for (const [id, p] of pending.current) {
+  useEffect(() => {
+    closed.current = false;
+    const waiting = pending.current;
+    return () => {
+      closed.current = true;
+      for (const [id, p] of waiting) {
         clearTimeout(p.timer);
         save(id);
       }
-    },
-    [save],
-  );
+    };
+  }, [save]);
 
   const changeComponent = useCallback(
     (next: DesignComponent) => {
@@ -151,25 +227,24 @@ export function useComponentLibrary(opts: {
       const base = was?.base ?? libraryRef.current.get(next.id) ?? next;
       if (was) clearTimeout(was.timer);
       const timer = setTimeout(() => save(next.id), COMPONENT_SAVE_DEBOUNCE_MS);
-      pending.current.set(next.id, { base, latest: next, timer });
+      pending.current.set(next.id, {
+        base,
+        latest: next,
+        timer,
+        ...(was?.make ? { make: true } : {}),
+        ...(was?.failed ? { failed: true } : {}),
+      });
       setLibrary((prev) => new Map(prev).set(next.id, next));
     },
     [save, libraryRef],
   );
 
   const addComponent = useCallback(
-    async (component: DesignComponent) => {
+    (component: DesignComponent) => {
       setLibrary((prev) => new Map(prev).set(component.id, component));
-      const { designId: did, ownerId: oid, shareCode: code } = ctx.current;
-      if (!did) return;
-      try {
-        noteStored(stamps.current, await apiPutComponent(oid, did, component, code));
-      } catch (err) {
-        console.warn('[components] make failed', err);
-        ctx.current.onSaveError();
-      }
+      return send(component.id, { base: component, latest: component, make: true });
     },
-    [ctx],
+    [send],
   );
 
   const addMissing = useCallback(
@@ -182,13 +257,24 @@ export function useComponentLibrary(opts: {
   const receiveComponent = useCallback((op: ComponentRoomOp) => {
     const stored = op.component;
     if (!noteStored(stamps.current, stored)) return;
-    const p = pending.current.get(stored.id);
     let shown = stored;
+    // A change here not saved yet, on its way or waiting, goes on top of the stored main.
+    const s = sending.current.get(stored.id);
+    if (s) {
+      const next = rebased(s, stored);
+      sending.current.set(stored.id, { ...next, ...(s.failed ? { failed: true } : {}) });
+      shown = next.latest;
+    }
+    const p = pending.current.get(stored.id);
     if (p) {
-      // A change here not saved yet goes on top of the stored main, element by element.
-      const mine = diffComponent(p.base, p.latest);
-      shown = mine ? applyComponentPatch(stored, mine, p.latest.updatedAt) : stored;
-      pending.current.set(stored.id, { ...p, base: stored, latest: shown });
+      const next = rebased(p, shown);
+      pending.current.set(stored.id, {
+        ...next,
+        timer: p.timer,
+        ...(p.due ? { due: true } : {}),
+        ...(p.failed ? { failed: true } : {}),
+      });
+      shown = next.latest;
     }
     setLibrary((prev) => new Map(prev).set(stored.id, shown));
   }, []);

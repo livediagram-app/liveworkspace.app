@@ -116,6 +116,70 @@ describe('turning and resizing', () => {
     expect(ok(pageTurned(turned, 'p1', 'landscape'))).toBe(turned);
   });
 
+  it('scales what a table, a pointer note and a step measure in pixels, and leaves a badge its size', () => {
+    const tab = tabOf([{ id: 'a', orientation: 'portrait' }], [
+      { id: 'tall', type: 'shape', shape: 'square', x: -330, y: -500, width: 660, height: 1000 },
+      {
+        id: 'table',
+        type: 'table',
+        x: -300,
+        y: -400,
+        width: 400,
+        height: 200,
+        cells: [['a', 'b']],
+        colWidths: [300, null],
+        rowHeights: [200],
+      },
+      {
+        id: 'note',
+        type: 'shape',
+        shape: 'pointer-note',
+        x: 100,
+        y: 0,
+        width: 100,
+        height: 60,
+        pointerTip: { x: 200, y: 160 },
+      },
+      {
+        id: 'step',
+        type: 'shape',
+        shape: 'step',
+        x: 100,
+        y: 300,
+        width: 40,
+        height: 40,
+        textSize: 20,
+      },
+      {
+        id: 'badge',
+        type: 'shape',
+        shape: 'badge',
+        label: 'New',
+        x: 300,
+        y: 300,
+        width: 60,
+        height: 24,
+      },
+    ] as Element[]);
+    const out = pageTurned(tab, 'a', 'landscape');
+    if ('refused' in out) throw new Error(out.refused);
+    const by = Object.fromEntries(out.tab.elements.map((e) => [e.id, e])) as Record<
+      string,
+      unknown
+    >;
+    const s = (by.tall as { height: number }).height / 1000;
+    expect(s).toBeLessThan(0.8);
+    const table = by.table as { colWidths: number[]; rowHeights: number[] };
+    expect(table.colWidths[0]).toBeCloseTo(300 * s, 1);
+    expect(table.colWidths[1]).toBeNull();
+    expect(table.rowHeights[0]).toBeCloseTo(200 * s, 1);
+    expect((by.note as { pointerTip: { x: number } }).pointerTip.x).toBeCloseTo(200 * s, 1);
+    expect(by.step).toMatchObject({ textSize: Math.round(20 * s) });
+    expect(by.step).not.toHaveProperty('textScale');
+    expect(by.badge).toMatchObject({ width: 60, height: 24 });
+    expect(by.badge).not.toHaveProperty('textScale');
+  });
+
   it('refuses to turn a Fit to Content page, or a locked page', () => {
     const tab = tabOf([a4('s', { size: 'fit', fit: { width: 300, height: 200 } })]);
     expect(pageTurned(tab, 's', 'landscape')).toEqual({ refused: 'no_orientation' });

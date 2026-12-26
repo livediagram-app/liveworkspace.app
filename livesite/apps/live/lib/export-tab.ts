@@ -36,6 +36,7 @@ import {
   svgShadowDefs,
   xmlEscape,
 } from '@livesite/design';
+import { svgSketchArtDefs } from '@liveworkspace/element-model/svg-render-sketch';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -162,6 +163,9 @@ export function renderTabToSvg(source: Tab, opts: ImageExportOpts = {}): string 
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
+  // The wobbles Sketch draws icons and faces through (docs/specs/008-canvas/finish.md); empty when nothing does.
+  const sketchDefs = svgSketchArtDefs(els, tab.finish);
+  if (sketchDefs) parts.push(sketchDefs);
   // Backdrop pattern (docs/specs/010-palette/style-presets.md) over the colour.
   const bg = frame ? null : backgroundPatternDefs(tab, opts);
   if (bg) {
