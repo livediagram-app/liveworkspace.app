@@ -123,7 +123,6 @@ export * from './shape-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from '@liveworkspace/model-core/tab-stats';
-export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from './page';
 export * from './text-room';
 export * from './page-noun';

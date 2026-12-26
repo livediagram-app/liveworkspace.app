@@ -123,7 +123,6 @@ export * from './bpmn';
 export * from './connector-looks';
 export * from './notation-variants';
 export * from '@liveworkspace/model-core/title-caption';
-export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from './editor-mode';
 export * from './tab-stats';
 export * from '@liveworkspace/element-model/wordmark';
