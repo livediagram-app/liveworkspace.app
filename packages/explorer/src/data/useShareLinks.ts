@@ -109,19 +109,38 @@ export function useShareLinks(
   // an answer keeps any field changed since it was sent. A refused change's entries go with it; the rest stand
   // until no change is out, since an older answer may still land.
   const newest = useRef(new Map<string, number>());
+  // What the index last said each of those fields holds, kept while any change is out: where a refusal goes back to,
+  // never to an older change's own value, which may have been refused too.
+  const held = useRef(new Map<string, { value: unknown; at: number }>());
   const seq = useRef(0);
   const out = useRef(0);
 
-  // Starts a change to these fields of a link; answers, once it settles, the fields a newer one has changed since.
+  // Starts a change to these fields of a link; answers, once it settles, the fields a newer one has changed since
+  // (`later`) and what each held at the index before it (`before`).
   const begin = useCallback((code: string, keys: readonly string[]) => {
     const mine = ++seq.current;
     out.current += 1;
-    for (const k of keys) newest.current.set(`${code}:${k}`, mine);
+    const shown = latest.current.find((l) => l.code === code) as
+      Record<string, unknown> | undefined;
+    for (const k of keys) {
+      const key = `${code}:${k}`;
+      newest.current.set(key, mine);
+      if (!held.current.has(key)) held.current.set(key, { value: shown?.[k], at: 0 });
+    }
     // Read when the answer comes (not inside the state updater, which may run after a newer change settles).
-    return (taken: boolean) => {
+    return (taken: ShareLink | null) => {
+      const before = new Map(keys.map((k) => [k, held.current.get(`${code}:${k}`)?.value]));
       const later = new Set<string>();
       for (const [key, at] of newest.current) {
         if (at > mine && key.startsWith(`${code}:`)) later.add(key.slice(code.length + 1));
+      }
+      for (const k of taken ? keys : []) {
+        const word = held.current.get(`${code}:${k}`);
+        if (word && word.at < mine)
+          held.current.set(`${code}:${k}`, {
+            value: (taken as unknown as Record<string, unknown>)[k],
+            at: mine,
+          });
       }
       if (!taken) {
         for (const k of keys) {
@@ -129,8 +148,11 @@ export function useShareLinks(
         }
       }
       out.current -= 1;
-      if (out.current === 0) newest.current.clear();
-      return later;
+      if (out.current === 0) {
+        newest.current.clear();
+        held.current.clear();
+      }
+      return { later, before };
     };
   }, []);
 
@@ -148,22 +170,21 @@ export function useShareLinks(
 
   const update = useCallback<ShareLinksState['update']>(
     async (code, input) => {
-      const old = latest.current.find((l) => l.code === code);
-      if (!old) return false;
+      if (!latest.current.some((l) => l.code === code)) return false;
       const keys = Object.keys(input) as (keyof UpdateShareLinkInput)[];
       const settled = begin(code, keys);
       setLinks((all) => all.map((l) => (l.code === code ? { ...l, ...input } : l)));
       try {
         const { link } = await client.updateShareLink(code, input);
-        land(link, settled(true));
+        land(link, settled(link).later);
         return true;
       } catch (e) {
-        const later = settled(false);
+        const { later, before } = settled(null);
         setLinks((all) =>
           all.map((l) => {
             if (l.code !== code) return l;
             const next = { ...l } as Record<string, unknown>;
-            for (const k of keys) if (!later.has(k)) next[k] = old[k];
+            for (const k of keys) if (!later.has(k)) next[k] = before.get(k);
             return next as ShareLink;
           }),
         );
@@ -202,10 +223,10 @@ export function useShareLinks(
       const settled = begin(code, ['expiresAt']);
       try {
         const { link } = await client.extendShareLink(code);
-        land(link, settled(true));
+        land(link, settled(link).later);
         return true;
       } catch (e) {
-        settled(false);
+        settled(null);
         onError(failureText(e, `Couldn’t extend that link${forItem}. Try again.`));
         return false;
       }
