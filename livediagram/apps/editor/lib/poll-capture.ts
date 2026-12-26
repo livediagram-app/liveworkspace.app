@@ -7,7 +7,7 @@
 // "End & keep results", from tallies already in their own memory.
 
 import { pollOptionTokens, tallyPoll, type LivePoll } from '@livediagram/api-schema';
-import { createShape, type ShapeElement } from '@livediagram/document';
+import { createShape, IDEA_MAX_CARDS, type ShapeElement } from '@livediagram/document';
 
 // A token poll becomes a BAR CHART; a free-text poll becomes an opened IDEA
 // BOX. Neither is a new element kind, which is the point (docs/specs/012-collaboration/poll-result-capture.md): the
@@ -26,12 +26,18 @@ export function pollResultElement(
 
   if (poll.style === 'text') {
     const element = createShape('idea-box', x, y);
+    // A box holds IDEA_MAX_CARDS and a poll can take more answers: one card past the cap fails the whole tab's
+    // save, so the box holds the first ones and its title says so.
+    const total = results.textAnswers.length;
     return {
       ...element,
-      label: question,
+      label:
+        total > IDEA_MAX_CARDS
+          ? `${question} (first ${IDEA_MAX_CARDS} of ${total} answers)`
+          : question,
       // Already open: the room has just read these answers out loud, so a box
       // that arrives closed would be hiding what everyone has already seen.
-      ideaCards: results.textAnswers,
+      ideaCards: results.textAnswers.slice(0, IDEA_MAX_CARDS),
       ideasRevealed: true,
     };
   }
