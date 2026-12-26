@@ -25,7 +25,7 @@ const scaffold = {
 };
 const pin = (elementId: string) => ({ kind: 'pinned', elementId });
 
-function harness(refuseAt = 0) {
+function harness(refuseAt = 0, status = 409) {
   const changesets: { path: string; body: Record<string, unknown> }[] = [];
   const handlers: Record<string, (args: unknown, extra: unknown) => Promise<unknown>> = {};
   const server = {
@@ -44,7 +44,7 @@ function harness(refuseAt = 0) {
         if (request.method === 'POST' && path.endsWith('/changesets')) {
           changesets.push({ path, body: await request.json<Record<string, unknown>>() });
           return changesets.length === refuseAt
-            ? Response.json({ error: 'nope' }, { status: 409 })
+            ? Response.json({ error: 'nope' }, { status })
             : Response.json({ changeset: { id: 'c1' }, text: 'ok' });
         }
         if (/\/documents\/[^/]+$/.test(path))
@@ -154,6 +154,13 @@ describe('add_tab with a template and elements', () => {
     const result = await call('add_tab', { documentId: 'd', template: 'swot', elements: [box] });
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('The tab was made');
+  });
+
+  it('names the made tab when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(2, 503);
+    const result = await call('add_tab', { documentId: 'd', template: 'swot', elements: [box] });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The tab was made, but the api failed/);
   });
 
   it('names the made tab when an arrow pins to nothing', async () => {

@@ -206,6 +206,9 @@ existing tabs, to decide where a new one fits.)
 An optional `folder` puts the new tab in a [tab folder](../006-project/tab-folders.md#agents): an existing name adds it as
 that folder's last tab, a new name starts one. The answer's `folder` names it.
 
+Once the tab is made, a failure of any later step (its elements beside a template, reading it back, the folder) says the
+tab was made, so the agent does not add it a second time.
+
 ### 4.4 `update_project`
 
 Edit an existing tab. **Two modes** (the user asked for both):

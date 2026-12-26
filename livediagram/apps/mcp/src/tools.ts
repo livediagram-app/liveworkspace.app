@@ -42,6 +42,7 @@ import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api'
 import { READ_ONLY_TOKEN_CODE } from '@liveworkspace/api-client';
 import { readDocument } from './read-document';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
 import { deleteRefusal, searchDocuments } from '@livediagram/agent-verbs';
 import {
   deepLink,
@@ -500,7 +501,7 @@ export function registerTools(server: McpServer, env: Env): void {
       }
       // Elements given beside a template are added to the tab it built, as update_document's add ops would.
       if (args.template && args.elements?.length) {
-        const built = await getTab(env, token, args.documentId, tabId);
+        const built = await getTab(env, token, args.documentId, tabId).catch(afterTabMade);
         const added = addOperationsFor(args.elements, built);
         if ('error' in added)
           return errorResult(`The tab was made, but its elements: ${added.error}`);
@@ -518,7 +519,7 @@ export function registerTools(server: McpServer, env: Env): void {
             return errorResult(
               `The tab was made, but its elements were refused: ${changesetErrorText(err)}`,
             );
-          throw err;
+          return afterTabMade(err);
         }
       }
       // A C4 level links to the levels already in the document, as the editor's template flow does
@@ -528,11 +529,7 @@ export function registerTools(server: McpServer, env: Env): void {
         ? await linkC4LevelsOnAddTab(env, token, args.documentId, tabId)
         : null;
       // The result PNG: the tab as stored, read once more (CS36).
-      const { tab } = await apiJson<TabResponse>(
-        env,
-        token,
-        `/documents/${encodeURIComponent(args.documentId)}/tabs/${encodeURIComponent(tabId)}`,
-      );
+      const tab = await getTab(env, token, args.documentId, tabId).catch(afterTabMade);
       // A presented template's slides go on after the deck's own (docs/specs/015-api/mcp-server.md §4.3a).
       const deck = kind ? await appendTemplateDeck(env, token, args.documentId, kind, tab) : null;
       const notes = [

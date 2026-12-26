@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  afterTabMade,
   answerFixable,
   failureWords,
   TOOL_RESULT_MAX_CHARS,
@@ -198,6 +199,19 @@ describe('answerFixable', () => {
     const odd = { content: [null, { text: 3 }] };
     expect(await answerFixable(() => odd, refusalOf)).toBe(odd);
     expect(await answerFixable(() => ({ content: 'x' }), refusalOf)).toEqual({ content: 'x' });
+  });
+});
+
+describe('afterTabMade', () => {
+  it('answers in words that the tab is there, never as a call to make again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const answer = await answerFixable(
+      () => Promise.reject(new Error('api 503')).catch(afterTabMade),
+      () => null,
+    );
+    expect(isErrorResult(answer)).toBe(true);
+    expect(JSON.stringify(answer)).toContain('The tab was made');
+    warn.mockRestore();
   });
 });
 

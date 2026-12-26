@@ -12,6 +12,7 @@ import {
 } from '@livedocuments/templates';
 import { apiJson } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
@@ -97,7 +98,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       }
       // Elements given beside a template are added to the tab it built, as update_document's add ops would.
       if (args.template && args.elements?.length) {
-        const built = await getTab(env, token, args.documentId, tabId);
+        const built = await getTab(env, token, args.documentId, tabId).catch(afterTabMade);
         const added = addOperationsFor(args.elements, built);
         if ('error' in added)
           return errorResult(`The tab was made, but its elements: ${added.error}`);
@@ -115,7 +116,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
             return errorResult(
               `The tab was made, but its elements were refused: ${changesetErrorText(err)}`,
             );
-          throw err;
+          return afterTabMade(err);
         }
       }
       // The result PNG: the tab as stored, read once more (CS36).
@@ -123,7 +124,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
         env,
         token,
         `/documents/${encodeURIComponent(args.documentId)}/tabs/${encodeURIComponent(tabId)}`,
-      );
+      ).catch(afterTabMade);
       // A tab folder files the new tab (docs/specs/006-document/tab-folders.md "Agents").
       const filed = await fileAddedTab(env, token, args.documentId, tabId, args.folder);
       return imageResult(
