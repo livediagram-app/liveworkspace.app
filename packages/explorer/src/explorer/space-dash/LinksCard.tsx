@@ -57,7 +57,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** "Expires today", "Expires tomorrow", "Expires in 3 days": a link lapsing within the week; null otherwise. */
 export function expiryWords(expiresAt: number | null, now: number): string | null {
   if (expiresAt === null || expiresAt - now > 7 * DAY_MS) return null;
-  const days = Math.ceil((expiresAt - now) / DAY_MS);
+  // By the reader's calendar, not whole days from now: one lapsing at five today is today's.
+  const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(expiresAt) - midnight(now)) / DAY_MS);
   if (days <= 0) return 'Expires today';
   return days === 1 ? 'Expires tomorrow' : `Expires in ${days} days`;
 }
