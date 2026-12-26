@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bringManyToFront,
   bringToFront,
+  edgeLayerTakes,
   sendManyToBack,
   sendToBack,
   unionBoxedBounds,
@@ -85,6 +86,17 @@ describe('unionBoxedBounds', () => {
   it('returns null when the set contains no boxed elements', () => {
     expect(unionBoxedBounds([arrow('ar')], new Set(['ar']))).toBeNull();
     expect(unionBoxedBounds([box('a')], new Set(['x']))).toBeNull();
+  });
+});
+
+describe('edgeLayerTakes', () => {
+  it('takes a selection onto a layer in view, unlocked and holding nothing else', () => {
+    const selected = new Set(['a']);
+    expect(edgeLayerTakes({}, [box('a')], selected)).toBe(true);
+    expect(edgeLayerTakes({}, [], selected)).toBe(true);
+    expect(edgeLayerTakes({}, [box('a'), box('b')], selected)).toBe(false);
+    expect(edgeLayerTakes({ visible: false }, [], selected)).toBe(false);
+    expect(edgeLayerTakes({ locked: true }, [], selected)).toBe(false);
   });
 });
 

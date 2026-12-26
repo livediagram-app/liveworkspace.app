@@ -28,6 +28,17 @@ export function sendManyToBack<E extends Element>(elements: E[], ids: Set<Elemen
   return [...members, ...others];
 }
 
+/** Whether Bring to Front or Send to Back may put `selected` on the edge layer it finds, `band` being the elements
+ *  there: never a hidden or a locked one, empty or not (the selection would vanish from view or be frozen there), nor
+ *  one holding anything else. */
+export function edgeLayerTakes(
+  layer: { visible?: boolean; locked?: boolean },
+  band: readonly Element[],
+  selected: ReadonlySet<ElementId>,
+): boolean {
+  return layer.visible !== false && layer.locked !== true && band.every((e) => selected.has(e.id));
+}
+
 // Union bounding box of multiple boxed elements. Returns null if no boxed
 // elements were found.
 export function unionBoxedBounds(elements: Element[], ids: ReadonlySet<ElementId>): Rect | null {

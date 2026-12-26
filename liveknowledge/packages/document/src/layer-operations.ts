@@ -1,10 +1,13 @@
 import type { Element, ElementId, Tab } from './index';
-import { bringManyToFront, sendManyToBack } from '@liveworkspace/element-model/layer-order';
+import {
+  bringManyToFront,
+  edgeLayerTakes,
+  sendManyToBack,
+} from '@liveworkspace/element-model/layer-order';
 import { withAttachedArrows } from './arrow-rebind';
 import {
   DEFAULT_LAYER_ID,
   DEFAULT_LAYER_NAME,
-  isLayerLocked,
   isLayerVisible,
   layerElementCounts,
   resolveLayerId,
@@ -237,12 +240,8 @@ function layerEdgeMove(tab: Tab, ids: ReadonlySet<ElementId>, edge: 'front' | 'b
   let ls = t.layers!;
   const edgeLayer = edge === 'front' ? ls[ls.length - 1]! : ls[0]!;
   const edgeBand = t.elements.filter((el) => resolveLayerId(el.layerId, ls) === edgeLayer.id);
-  // A hidden or locked edge layer is never the target, empty or not: the selection would vanish from view or be
-  // frozen there (docs/specs/006-document/layers.md). A fresh layer beyond it takes the selection instead.
-  const edgeIsForeign =
-    !isLayerVisible(edgeLayer) ||
-    isLayerLocked(edgeLayer) ||
-    edgeBand.some((el) => !selected.has(el.id));
+  // Not one the selection may join: a fresh layer beyond it takes the selection instead.
+  const edgeIsForeign = !edgeLayerTakes(edgeLayer, edgeBand, selected);
   const allOnEdge = t.elements.every(
     (el) => !selected.has(el.id) || resolveLayerId(el.layerId, ls) === edgeLayer.id,
   );
