@@ -38,6 +38,10 @@ function changeOf(input: {
     (v) => v !== undefined,
   );
   if (asked.length > 1) throw usage('labels makes one change a call');
+  // A new name or a colour beside no change that takes it: refused, or the list alone would look like it was made.
+  if (input.to !== undefined && input.rename === undefined) throw usage('--to goes with --rename');
+  if (input.colour !== undefined && input.make === undefined && input.recolour === undefined)
+    throw usage('--colour goes with --make or --recolour');
   if (input.make !== undefined)
     return { make: input.make, ...(input.colour ? { colour: input.colour } : {}) };
   if (input.rename !== undefined) {

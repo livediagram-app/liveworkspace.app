@@ -102,6 +102,20 @@ describe('labels', () => {
 });
 
 describe('changeLabels and labelPage', () => {
+  it('refuses a new name or a colour beside no change that takes it, before any request', async () => {
+    const { ctx, sent } = setup({ [`${base}/labels`]: () => ({ labels: LISTED }) });
+    for (const flags of [
+      { to: 'Supper' },
+      { colour: 'red' },
+      { make: 'Lunch', to: 'Supper' },
+      { rename: 'Dinner', to: 'Supper', colour: 'red' },
+    ])
+      await expect(run(labels, ctx, { doc: DOC_A, ...flags })).rejects.toMatchObject({
+        code: 'usage',
+      });
+    expect(sent).toEqual([]);
+  });
+
   it('words a change the api answers without the label, a label on no page or on several, and none to name', async () => {
     const { ctx } = setup({
       [`${base}/labels`]: (r) =>
