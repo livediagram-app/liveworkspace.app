@@ -133,11 +133,8 @@ describe('how work moves between the apps', () => {
     });
   });
 
-  it('keeps a page link relative on liveworkspace.app and absolute on a product site', () => {
+  it("keeps a page link as its path, for PlatformLink to place on a product's site", () => {
     const link = { kind: 'page', href: '/kits', label: 'Start a Project' } as const;
     expect(togetherHref(link)).toBe('/kits');
-    expect(togetherHref(link, 'https://www.liveworkspace.app')).toBe(
-      'https://www.liveworkspace.app/kits',
-    );
   });
 });

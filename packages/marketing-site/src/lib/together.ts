@@ -173,11 +173,11 @@ export const TOGETHER: readonly TogetherCard[] = [
   },
 ];
 
-// Where a card's link opens. A page of liveworkspace.app is relative there and absolute on a product's site,
-// from `origin` (usePlatformOrigin).
-export function togetherHref(link: TogetherLink, origin = ''): string {
+// Where a card's link opens. A page of liveworkspace.app is its path: relative there, and through PlatformLink on a
+// product's site.
+export function togetherHref(link: TogetherLink): string {
   if (link.kind === 'help') return `${helpUrl(link.scope)}/${link.path}/`;
-  return `${origin}${link.href}`;
+  return link.href;
 }
 
 // The order a product's landing page picks its handoff cards in: what a visitor of any one app is likeliest to reach

@@ -6,12 +6,7 @@ import {
   lucideWorkflow,
 } from '@liveworkspace/icons/lucide';
 import { APP_SITES, type SiteId } from '@liveworkspace/sites';
-import {
-  lucideGlyph,
-  PlatformLink,
-  RAIL_CLEAR_PADDING,
-  usePlatformOrigin,
-} from '@liveworkspace/ui';
+import { lucideGlyph, PlatformLink, RAIL_CLEAR_PADDING } from '@liveworkspace/ui';
 import {
   handoffSpans,
   type RouteStop,
@@ -146,14 +141,23 @@ function CardLink({
   onPlatform: boolean;
   onDark?: boolean;
 }) {
-  const origin = usePlatformOrigin();
-  return (
-    <a
-      href={togetherHref(card.link, onPlatform ? '' : origin)}
-      className={`${CARD_LINK} ${onDark ? 'text-white' : 'text-slate-900 dark:text-white'}`}
-    >
+  const className = `${CARD_LINK} ${onDark ? 'text-white' : 'text-slate-900 dark:text-white'}`;
+  const href = togetherHref(card.link);
+  const words = (
+    <>
       {card.link.label}
       <span aria-hidden>→</span>
+    </>
+  );
+  // A page of liveworkspace.app, from a product's site. This section renders on the server, so the origin is
+  // PlatformLink's to read, never a hook's here.
+  return card.link.kind === 'page' && !onPlatform ? (
+    <PlatformLink path={href} className={className}>
+      {words}
+    </PlatformLink>
+  ) : (
+    <a href={href} className={className}>
+      {words}
     </a>
   );
 }
