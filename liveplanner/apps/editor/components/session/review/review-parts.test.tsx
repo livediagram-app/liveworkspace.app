@@ -188,7 +188,7 @@ describe('FeedbackStrip', () => {
   it('adds from its button, keeps the text when refused, and waits while saving', async () => {
     let finish: (kept: boolean) => void = () => {};
     const onAdd = vi.fn(() => new Promise<boolean>((r) => (finish = r)));
-    render(<FeedbackStrip cardRef="WI-1" count={0} canAdd onAdd={onAdd} />);
+    render(<FeedbackStrip draftKey="c1" cardRef="WI-1" count={0} canAdd onAdd={onAdd} />);
     const box = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Feedback on WI-1' });
     const add = screen.getByRole<HTMLButtonElement>('button', { name: /Add/ });
     expect(add.disabled).toBe(true);
@@ -206,6 +206,23 @@ describe('FeedbackStrip', () => {
     await act(async () => finish(false));
     expect(box.value).toBe('Nice');
     expect(screen.getByText('None yet')).toBeTruthy();
+    // Sent again: only what was sent goes, never what is typed meanwhile.
+    fireEvent.click(add);
+    fireEvent.change(box, { target: { value: 'Nice, and quick' } });
+    await act(async () => finish(true));
+    expect(box.value).toBe(', and quick');
+  });
+
+  it('keeps what is typed for its card when the room moves on', () => {
+    const strip = (key: string) => (
+      <FeedbackStrip key={key} draftKey={key} cardRef={key} count={0} canAdd onAdd={vi.fn()} />
+    );
+    const { rerender } = render(strip('WI-7'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Half a thought' } });
+    rerender(strip('WI-8'));
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('');
+    rerender(strip('WI-7'));
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('Half a thought');
   });
 });
 

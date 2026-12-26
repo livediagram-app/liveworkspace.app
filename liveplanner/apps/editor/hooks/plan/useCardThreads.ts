@@ -322,8 +322,10 @@ export function useCardThreads(opts: {
         return answer.thread;
       } catch (err) {
         console.warn('[threads] threads.write.failed', { kind: action.kind, error: String(err) });
-        // Put back what was shown, then read again: the stored threads decide.
-        set(before);
+        // Put back what was shown of this thread alone (others may have changed since), then read again: the stored
+        // threads decide.
+        const id = 'threadId' in action ? action.threadId : pendingId!;
+        settle(id, before.get(id) ?? null);
         callbacks.current.onError(threadRefusalMessage((err as { code?: string }).code ?? null));
         void load();
         return false;

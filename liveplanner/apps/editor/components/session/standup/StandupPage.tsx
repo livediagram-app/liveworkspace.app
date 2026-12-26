@@ -166,6 +166,7 @@ export function StandupPage({
       <SessionFoot>
         <FeedbackStrip
           key={`comment:${shown.id}`}
+          draftKey={`comment:${shown.id}`}
           cardRef={shownRef}
           canAdd={room.canComment}
           words={COMMENT_WORDS}

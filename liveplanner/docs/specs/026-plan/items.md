@@ -766,7 +766,9 @@ sets or clears it afterwards.
   Resolve shows only to those who may resolve, who are those who may reply. With text typed in the box, Resolve
   reads **Comment and Resolve**: it posts the text as a reply and
   then resolves the thread, as one action, announced "Reply posted, thread resolved". If the reply fails nothing is
-  resolved and the draft stays; with a blank box it is plain Resolve. Your own comment offers **Edit**
+  resolved and the draft stays; with a blank box it is plain Resolve. A new thread or reply that could not be saved
+  comes back to its own field to send again, on that card alone: with the panel closed or on another card by then, it
+  is there, its thread open, when that card is next opened. Your own comment offers **Edit**
   (in place: the text becomes a field, **Save** and **Cancel**, ⌘/Ctrl Enter saves, Escape cancels) and **Delete**; an
   Editor's row offers Delete on anyone's. Every comment takes **reactions**
   ([Comment reactions](../012-collaboration/comment-reactions.md)): **Add Reaction** in its row actions opens the
@@ -1354,8 +1356,8 @@ matches never moves the window.
   Attachments, a Several Images field, a Person or Card field that holds several) also offers **Keep Both** under its
   name: the kept card then holds the kept card's entries, then the merged-away card's not already there, never one
   twice (labels and options by their text, case aside; checklist rows by their text, a row on both keeping the kept
-  card's tick; pictures, people and cards by id). With Keep Both picked both sides carry the ring. When the two
-  together would pass the field's limit (12 labels, 50 checklist rows, 20 pictures, a Several field's values), Keep
+  card's tick, and rows one card holds twice kept twice; pictures, people and cards by id). With Keep Both picked both sides carry the ring. When the two
+  together would pass the field's limit (12 labels, 20 options, 50 checklist rows, 20 pictures, a Several field's values), Keep
   Both is off, saying so ("Together they hold 14 values; a card holds 12").
 - **What is picked to start**: the kept card's value, except where it is empty and the merged-away card's is not (that
   value then), and Keep Both for a list both cards fill. So a merge made without touching a row loses nothing either

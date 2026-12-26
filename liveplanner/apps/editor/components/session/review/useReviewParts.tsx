@@ -94,6 +94,7 @@ export function useReviewParts({
         // Keys apart from the Follow-up and Close dialogs' (same card id): they are siblings in SessionPage, and a shared
         // key there duplicates the strip.
         key={`feedback:${shown.id}`}
+        draftKey={`feedback:${shown.id}`}
         cardRef={ref}
         count={review.feedbackOn(shown.id)}
         canAdd={review.canFeedback}

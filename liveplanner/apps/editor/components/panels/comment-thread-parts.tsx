@@ -4,9 +4,13 @@
 // "Comments", "On Plan cards"): the list of comments, the composer with @-mentions, and the Resolve / Reopen
 // control. The canvas's comment popover and a Plan card's item panel both compose them; the panel draws them
 // `comfortable` (a feed: larger text, the composer beside your own avatar), the popover `compact`.
-import { useRefusedComment, withRefusedWords } from '@liveworkspace/workbench/lib/refused-comments';
+import {
+  keepRefusedComment,
+  useRefusedComment,
+  withRefusedWords,
+} from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { Button, CheckIcon, Chip, IDENTITY_FILL, PictureDisc, identityVars } from '@liveplanner/ui';
 import type { CommentMention, CommentThread } from '@liveplanner/project';
@@ -150,6 +154,8 @@ export interface ComposerDraft {
   text: string;
   mentions: () => CommentMention[];
   clear: () => void;
+  /** Sent and refused: the words are still in the field, or, its field gone meanwhile, kept for its thread. */
+  refused: () => void;
 }
 
 /** What sending a comment answers: nothing where it can't be refused here, or a promise of `false` when it was. */
@@ -170,7 +176,6 @@ export function CommentComposer({
   below,
   secondary,
   rail = false,
-  initial = '',
 }: {
   // Answering a promise of `false` (refused, or no connection) puts the words back in the field: they exist nowhere
   // else (docs/specs/026-plan/items.md "Where it shows").
@@ -198,10 +203,8 @@ export function CommentComposer({
   secondary?: React.ReactNode | ((draft: ComposerDraft) => React.ReactNode);
   // The end of a card thread's rail, running into your disc.
   rail?: boolean;
-  // Words to open with: a refused comment's, where the host closed the composer as it was sent.
-  initial?: string;
 }) {
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState('');
   const [focused, setFocused] = useState(false);
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const ref = fieldRef ?? ownRef;
@@ -214,8 +217,14 @@ export function CommentComposer({
   });
   useRefusedComment<CommentMention>(fieldKey, (refused) => {
     setDraft((now) => withRefusedWords(refused.text, now));
+    onDraft?.(withRefusedWords(refused.text, draft));
     mention.restore(refused.mentions);
   });
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => void (mountedRef.current = false);
+  }, []);
   const comfortable = density === 'comfortable';
   // Your own avatar beside the composer wears your Google picture, on your own screen always.
   const { picture: ownPicture } = useOwnPicture();
@@ -224,17 +233,21 @@ export function CommentComposer({
   const submit = () => {
     const text = draft.trim();
     if (!text) return;
-    const sent = onAddComment(text, mention.peek(text));
+    const mentions = mention.take(text);
+    const sent = onAddComment(text, mentions);
     setDraft('');
     onDraft?.('');
     // A cell's add answers its comment's id, not a promise: its own refusals come back by `fieldKey`.
-    if (!(sent instanceof Promise)) {
-      mention.take(text);
-      return;
-    }
-    // Refused: the words come back, before anything typed since. Its picks were kept for this.
+    if (!(sent instanceof Promise)) return;
+    // Refused: the words come back, before anything typed since, to the thread they were written on: this field, or,
+    // closed or moved to another thread meanwhile, that thread's when it next opens.
     void sent.then((ok) => {
-      if (ok === false) setDraft((now) => (now ? `${text}\n${now}` : text));
+      if (ok !== false) return;
+      if (fieldKey !== undefined) keepRefusedComment(fieldKey, { text, mentions });
+      else {
+        setDraft((now) => withRefusedWords(text, now));
+        mention.restore(mentions);
+      }
     });
   };
   return (
@@ -316,6 +329,13 @@ export function CommentComposer({
               ? secondary({
                   text: draft.trim(),
                   mentions: () => mention.peek(draft.trim()),
+                  refused: () => {
+                    if (fieldKey !== undefined && !mountedRef.current)
+                      keepRefusedComment(fieldKey, {
+                        text: draft.trim(),
+                        mentions: mention.peek(draft.trim()),
+                      });
+                  },
                   clear: () => {
                     mention.take(draft.trim());
                     setDraft('');

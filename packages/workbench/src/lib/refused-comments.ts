@@ -27,6 +27,9 @@ export function keepRefusedComment(key: string, refused: RefusedComment): void {
   for (const l of [...listeners]) l();
 }
 
+/** Whether a thread's refused words wait for its field to open. */
+export const hasRefusedComment = (key: string): boolean => held.has(key);
+
 /** What a thread's field shows once its refused words are back: ahead of anything typed since. */
 export const withRefusedWords = (refused: string, now: string): string =>
   now.trim() ? `${refused}\n${now}` : refused;
