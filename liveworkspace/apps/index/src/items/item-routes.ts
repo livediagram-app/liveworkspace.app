@@ -1,6 +1,6 @@
 // One item's routes, /items/:id and below (items.ts): reading, renaming and moving, the Trash, copies and grants.
 
-import { askNewOrganisation, movedCourseStatements } from '../courses';
+import { askNewOrganisation, movedCourseStatements, personalCourseStatement } from '../courses';
 import { inTeamNow } from '../fresh-teams';
 import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
@@ -218,6 +218,10 @@ async function tryUpdate(
       ...events,
       // Into another team: its courses are asked of that team now, never of the one it left.
       ...(teamId && teamId !== row.team_id ? movedCourseStatements(db, id, teamId) : []),
+      // Out of a team, or out of Archived, into their own work: of no team.
+      ...(!teamId && (row.team_id || archived) && moving
+        ? [personalCourseStatement(db, JSON.stringify([id]))]
+        : []),
       // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
       ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
     ]);

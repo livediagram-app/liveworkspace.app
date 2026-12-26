@@ -145,12 +145,14 @@ export function accountsPersonTeams(env: Env): PersonTeams {
   };
 }
 
-/** Every live team of a team's organisation, the team among them ([] for one in none), or null when accounts can't
- *  say: what a course asked of The Organisation reaches (courses.ts). */
-export type OrganisationTeams = (teamId: string) => Promise<string[] | null>;
+/** Every live team of an organisation, named by its id or by one of its teams ([] for a team in none), or null when
+ *  accounts can't say: what a course asked of The Organisation reaches (courses.ts, organisation-courses.ts). */
+export type OrganisationTeams = (
+  of: { teamId: string } | { organisationId: string },
+) => Promise<string[] | null>;
 
 export function accountsOrganisationTeams(env: Env): OrganisationTeams {
-  return async (teamId) => {
+  return async (of) => {
     const key = env.MERGE_KEY?.trim();
     if (!key) return null;
     try {
@@ -159,7 +161,7 @@ export function accountsOrganisationTeams(env: Env): OrganisationTeams {
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ teamId }),
+          body: JSON.stringify(of),
           signal: deadlineSignal(TIMEOUT_MS),
         },
       );

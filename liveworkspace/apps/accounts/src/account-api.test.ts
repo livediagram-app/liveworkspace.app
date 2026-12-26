@@ -676,6 +676,13 @@ describe('the account API, for the apps', () => {
       );
     expect(await (await ask({ teamId: team.id })).json()).toEqual({ teams: [team.id] });
     expect(await (await ask({ teamId: 'team_nobody' })).json()).toEqual({ teams: [] });
+    const mine = (await (await call('/teams')).json()) as {
+      teams: { id: string; organisationId: string }[];
+    };
+    const { organisationId } = mine.teams.find((t) => t.id === team.id)!;
+    expect(await (await ask({ organisationId })).json()).toEqual({ teams: [team.id] });
+    expect(await (await ask({ organisationId: 'org_nobody' })).json()).toEqual({ teams: [] });
+    expect((await ask({ organisationId: null })).status).toBe(400);
     expect((await ask({ teamId: 7 })).status).toBe(400);
     expect((await ask({ teamId: team.id }, 'nope')).status).toBe(401);
   });

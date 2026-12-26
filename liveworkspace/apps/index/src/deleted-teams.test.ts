@@ -137,6 +137,21 @@ describe('a team accounts names as deleted', () => {
     addItem('live', BEA, 'live', { folder: 'f-live' });
     addItem('own', BEA, null, { folder: 'f-own' });
     addItem('unasked', BEA, 'unasked');
+    // A course asked of everyone in the team, on an item leaving it and on one that stays.
+    for (const [id, team] of [
+      ['ada', 'D'],
+      ['live', 'live'],
+    ] as const) {
+      h.db.sql
+        .prepare(
+          `INSERT INTO item_courses (item_id, course_id, app, title, steps, audience, asked_at)
+           VALUES (?, 'c1', 'liveknowledge', 'Onboarding', 5, 'everyone', 1)`,
+        )
+        .run(id);
+      h.db.sql
+        .prepare(`INSERT INTO item_course_audience VALUES (?, ?, 'c1', 1)`)
+        .run(`t:${team}`, id);
+    }
 
     const res = await poke(['D']);
     expect(res.status).toBe(200);
@@ -156,6 +171,7 @@ describe('a team accounts names as deleted', () => {
       updated_at: 7,
     });
     expect(folders()).toEqual(['f-live', 'f-own']);
+    expect(rows('SELECT member FROM item_course_audience')).toEqual([{ member: 't:live' }]);
     // Another team's item, and one of nobody's team, stand.
     expect(item('live')).toMatchObject({ team_id: 'live', folder_id: 'f-live' });
     expect(item('unasked').team_id).toBe('unasked');
