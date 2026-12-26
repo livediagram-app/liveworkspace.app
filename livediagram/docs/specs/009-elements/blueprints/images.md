@@ -219,7 +219,7 @@ The media service sweeps its own images; this api reports what its documents pla
    transaction (`document-room/document-schema.ts`).
 2. **Push.** The room's alarm drains the outbox at most once a minute
    (`document-room/document-outbox.ts`): it writes the placement grants, then `media.syncRefs` sends
-   the document's whole set (at most `MEDIA_REFS_PER_DOCUMENT_MAX`, logging past it), replacing what
+   the document's whole set (`documentRefsSync`: past `MEDIA_REFS_PER_DOCUMENT_MAX` the rest go in `more`), replacing what
    the service held. A purged document sends an empty set. Without a client the key is dropped; a
    failed send throws and keeps the key for the next drain.
 

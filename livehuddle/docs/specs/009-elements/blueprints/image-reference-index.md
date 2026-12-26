@@ -64,7 +64,7 @@ document's outbox, in the writer's transaction. The drain (`drainOutbox`) reads 
 (`documentImageIds`), then, in order:
 
 1. `grantPlacedImages(env, documentId, ids, editorKeys, now)`: the placement grants below.
-2. `media.syncRefs`: the whole set (at most `MEDIA_REFS_PER_DOCUMENT_MAX`) to the media service, replacing what it
+2. `media.syncRefs`: the whole set (`documentRefsSync`, the media spec's "References") to the media service, replacing what it
    held, so its sweep sees every reference ([Images](images.md#retention)). A purged document sends an empty set.
 
 ### Readers

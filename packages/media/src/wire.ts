@@ -90,9 +90,10 @@ export type MediaUsageResponse = { usage: MediaUsage; library?: string[] };
 // app holds has now been sent at least once, which the unused-image sweep waits for. `pending` lists the images
 // other documents will report but have not yet (a copy, vouched for by its source): unconfirmed references, which keep
 // those images until each document's own report lands (liveworkspace/docs/specs/006-media/media.md "Unconfirmed
-// references").
+// references"). `more` carries a document's images past `MEDIA_REFS_PER_DOCUMENT_MAX`, part of the same set: a sync
+// that has any never says `complete` (./refs-sync.ts).
 export type MediaRefsSync = {
-  documents: { document: string; images: string[] }[];
+  documents: { document: string; images: string[]; more?: string[] }[];
   pending?: { document: string; images: string[] }[];
   complete?: boolean;
 };

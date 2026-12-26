@@ -13,7 +13,7 @@
 import {
   createMediaClient,
   isGuestOwner,
-  MEDIA_REFS_PER_DOCUMENT_MAX,
+  documentRefsSync,
   mediaGuestOwner,
   type MediaClient,
   type MediaImage,
@@ -122,17 +122,16 @@ export async function pushDesignMediaRefs(
   const client = mediaClient(env);
   if (!client) return;
   images ??= await designImageIds(env, designId);
-  if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
-    // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
-    console.error('[media] a design places more images than one sync carries', {
+  const sync = documentRefsSync(designId, images);
+  if (!sync) {
+    // Nothing is sent, so the service keeps what it last had for the design (documentRefsSync).
+    console.error('[media] a design places more images than one sync carries; not reported', {
       design: designId,
       images: images.length,
     });
+    return;
   }
-  const sent = await client.syncRefs({
-    documents: [{ document: designId, images: images.slice(0, MEDIA_REFS_PER_DOCUMENT_MAX) }],
-    complete: true,
-  });
+  const sent = await client.syncRefs(sync);
   if (!sent.ok) throw new Error(`media: refs sync answered ${sent.status}`);
 }
 
