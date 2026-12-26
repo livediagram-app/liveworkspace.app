@@ -10,6 +10,7 @@ import type { LintLogger } from '@liveworkspace/diagram-lint/log';
 const COMPARE_DIMENSIONS = ['direction', 'groups', 'lines'] as const;
 type CompareDimension = (typeof COMPARE_DIMENSIONS)[number];
 
+// `lines` only where they are compared: else the source's own, or those its style always draws.
 type CompareVariant = { direction: 'down' | 'right'; groups: boolean; lines?: ArrowStyle };
 
 type CompareRow = {
@@ -46,8 +47,6 @@ function variantsOf(input: GraphInput, dims: readonly CompareDimension[]): Compa
   const base: CompareVariant = {
     direction: input.direction ?? 'down',
     groups: hasGroups(input),
-    // None of its own: each style draws the lines it always does, as creating the source would.
-    ...(input.lines ? { lines: input.lines } : {}),
   };
   let variants: CompareVariant[] = [base];
   for (const dim of dims)

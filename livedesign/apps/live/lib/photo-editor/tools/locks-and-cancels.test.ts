@@ -138,7 +138,7 @@ describe('a press cut short', () => {
         align: 'left',
         at: { x: 10, y: 10 },
         boxWidth: 60,
-      } as TextLayer['text'],
+      },
     };
     const w = harness(photoOf(100, 60, [words]));
     draw(w, 'text', [15, 15], [40, 30]).t.cancel!();
@@ -165,7 +165,7 @@ describe('a gradient on a mask', () => {
           { at: 0, opacity: 1 },
           { at: 1, opacity: 0 },
         ],
-      } as never,
+      },
     };
     draw(h, 'gradient', [0, 2]).t.up!(at(20, 2));
     const m = h.s.raster('a', 'mask');
@@ -186,7 +186,7 @@ describe('Grow', () => {
     m.data[9 * 30 + 29] = 255;
     h.s.selection = m;
     expect(grow(h.s, 32)).toBeNull();
-    expect([maskAt(h.s.selection!, 9, 9), maskAt(h.s.selection!, 20, 0)]).toEqual([255, 255]);
-    expect(maskAt(h.s.selection!, 15, 5)).toBe(0);
+    expect([maskAt(h.s.selection, 9, 9), maskAt(h.s.selection, 20, 0)]).toEqual([255, 255]);
+    expect(maskAt(h.s.selection, 15, 5)).toBe(0);
   });
 });

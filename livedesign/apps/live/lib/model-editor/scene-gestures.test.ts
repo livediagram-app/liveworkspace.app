@@ -3,7 +3,7 @@
 // renderer, its pointer events the canvas's own.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3, type PerspectiveCamera } from 'three';
-import type { Model, Part } from '@livedesign/model-engine';
+import type { Part } from '@livedesign/model-engine';
 import type { ModelBuilder } from '@livedesign/model-engine/build';
 import { ModelScene } from './scene';
 import { toScreen } from './scene-camera';
@@ -63,7 +63,7 @@ function sceneOf(parts: Part[], selected: string[]) {
   );
   scene.setSize(800, 600, 1);
   const units = parts.map((p) => unit(p.id, p.at[0]));
-  scene.setModel({ parts } as Model, { build: () => ({ units }) } as unknown as ModelBuilder);
+  scene.setModel({ parts }, { build: () => ({ units }) } as unknown as ModelBuilder);
   scene.view('top', false);
   scene.setSelection(selected);
   scene.snapshot();
@@ -104,7 +104,7 @@ beforeEach(() => {
     moved: vi.fn(),
     turned: vi.fn(),
     sized: vi.fn(),
-  } as unknown as typeof host;
+  };
 });
 
 describe('a gesture on the model viewport', () => {
