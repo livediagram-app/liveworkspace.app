@@ -290,8 +290,9 @@ plan.
 - **Limits.** At most **60 calls a minute** per rule (verified calls; the 61st and on are **429**
   `webhook_rate_limited` with `Retry-After` in seconds until the minute ends). Every run counts toward the plan's
   1,000 a day; with the day's budget spent a call is **429** `automation_budget_spent`, `Retry-After` until UTC
-  midnight. The queue's cap holds as for other triggers: a burst past it drops the newest and logs one Skipped line,
-  and `queued` says how many went in. Calls from one network are also bound by the api's write limit, before the
+  midnight. A call the plan's queue (500 waiting) has no room for is refused whole: **429** `automation_queue_full` with
+  `Retry-After: 60`, one Skipped line logged as for any trigger turned away. No card of it ran and a signed one's
+  signature is not taken, so it may be sent again as it is. Calls from one network are also bound by the api's write limit, before the
   call's body is read or the plan is asked anything.
 - **No person behind it.** Its runs are by **Automation** (the card's History and comments as for any rule), the
   Audit Trail's first line reads "Webhook received: 2 cards" ("1 card", "no card"), and `{{person}}` (Who Did It)

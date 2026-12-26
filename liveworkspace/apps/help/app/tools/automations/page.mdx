@@ -423,7 +423,7 @@ curl -X POST '<address>' \
 
 A signed call is refused if its timestamp is more than five minutes away from now, either way, or if the same signed call already reached the rule in the last ten minutes, so a call someone copies can't be sent again. Make a fresh timestamp and signature for each call. A call answered `429` or `400` wasn't taken, so it can be sent again as it is.
 
-Name a <TabWord /> in `tab`, by its name or its id, to run the rule on that <TabWord />; with none, it runs once on the <Noun /> alone. Anything else in the body is yours to read with **Webhook Field…** values (`{{webhook.version}}`). The tool hears back `202` with how many runs were queued. A wrong or old secret, a missing or stale timestamp, a call sent twice, or a rule that is off or deleted, answers `401`; a call not sent as JSON `415`; a body over 16 KB `413`; more than 60 calls a minute, or a <Noun /> past its runs for the day, `429`. **Regenerate** makes a new secret and stops the old one at once.
+Name a <TabWord /> in `tab`, by its name or its id, to run the rule on that <TabWord />; with none, it runs once on the <Noun /> alone. Anything else in the body is yours to read with **Webhook Field…** values (`{{webhook.version}}`). The tool hears back `202` with how many runs were queued. A wrong or old secret, a missing or stale timestamp, a call sent twice, or a rule that is off or deleted, answers `401`; a call not sent as JSON `415`; a body over 16 KB `413`; more than 60 calls a minute, a <Noun /> with too many runs still waiting, or one past its runs for the day, `429` with when to try again (`Retry-After`). **Regenerate** makes a new secret and stops the old one at once.
 
 ## Revert to Snapshot
 

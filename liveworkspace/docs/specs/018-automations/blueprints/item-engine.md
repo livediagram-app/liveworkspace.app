@@ -246,7 +246,8 @@ no address, connection name or AI ask.
 `commentCount`, `latestText`, `latestAuthorId`, `latestAuthorName`, `latestAuthorColor?`; `actions`: `elementId`,
 `actionId`, `name`, `status`, `assigneeId`, `assigneeName?`): `comment_added` (the text's opening 500 characters and
 its author; its id holds the thread's count and a hash of both, so one written after another was deleted is heard and
-one an undo brings back is not heard twice), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
+one an undo brings back is not heard twice; a thread that gained several makes one each, read from `about.comments`,
+at most `COLLAB_COMMENTS_MAX` (20) a thread and, of a thread never seen, those within `COLLAB_FRESH_MS` (an hour)), `thread_resolved`, `threads_resolved`, `action_assigned`, `action_done`. A comment by Automation makes no
 event.
 
 ### AI (ai.ts)

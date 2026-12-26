@@ -130,7 +130,9 @@ Apps with comment threads (livediagram, livedocuments, livedesign; liveplanner h
 | **Action Assigned**      | an action gets a new assignee             | none             |
 | **Action Done**          | an action is turned done                  | none             |
 
-A rule's own comments start no rule.
+A rule's own comments start no rule. The room looks a moment after a save, so several comments may have come since it last
+looked: **each starts the rule once**, with its own author and text, up to the newest 20 of one thread. Of a thread that
+came to the tab whole (an element pasted or moved in), its latest comment and those written in the last hour count.
 
 ### An Incoming Webhook call
 
@@ -151,6 +153,11 @@ signature, a wrong one, a stale or missing timestamp, a replay, a wrong or old s
 trigger or never given a secret) is the same **401** `webhook_unauthorized`, after the same work, so a caller learns
 nothing of what exists. The item remembers the signatures it took for 10 minutes, at most 600 a rule (the rule's 60 a
 minute), and nothing else of a call.
+
+An accepted call is answered **202** `{queued: n}`. One the item's queue (500 waiting) has no room for is refused with
+**429** `automation_queue_full` and `Retry-After: 60`: nothing of it ran, the Audit Trail logs one Skipped line for the
+calls and triggers turned away, and the same call may be sent again. A call never reads as accepted when its run was
+dropped.
 
 ### Conditions every app has
 

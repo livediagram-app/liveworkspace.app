@@ -129,6 +129,23 @@ describe('a call to a rule’s address', () => {
     expect((await answerItemHook(w.engine, rule.id, call, NOW)).status).toBe(202);
   });
 
+  it('refuses a call its full queue has no room for, and takes the same signed call once it has', async () => {
+    const w = world();
+    const { rule, secret } = await hooked(w);
+    const call = await signedCall(secret, '{}');
+    for (let i = 0; i < AUTOMATION_QUEUE_MAX; i += 1)
+      w.sql.exec("INSERT INTO automation_queue (event, at) VALUES ('{}', ?)", NOW);
+    const full = { status: 429, body: { error: 'automation_queue_full' }, retryAfter: 60 };
+    expect(await answerItemHook(w.engine, rule.id, call, NOW)).toEqual(full);
+    expect(await answerItemHook(w.engine, rule.id, call, NOW)).toEqual(full);
+    expect(w.events.filter((e) => e.type === 'AutomationHookAccepted')).toHaveLength(0);
+    w.sql.exec('DELETE FROM automation_queue');
+    expect(await answerItemHook(w.engine, rule.id, call, NOW)).toEqual({
+      status: 202,
+      body: { queued: 1 },
+    });
+  });
+
   it('answers the same 401 for a wrong secret, a rule off, another trigger, an unknown rule and no item', async () => {
     const w = world();
     const { rule, call } = await hooked(w);
@@ -200,7 +217,7 @@ describe('a call to a rule’s address', () => {
     });
   });
 
-  it('says a call the queue had no room for was dropped', async () => {
+  it('counts a call the queue had no room for with the triggers turned away', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const w = world();
     const { rule, call } = await hooked(w);
@@ -208,7 +225,7 @@ describe('a call to a rule’s address', () => {
       `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${AUTOMATION_QUEUE_MAX})
        INSERT INTO automation_queue (event, at) SELECT '{}', 0 FROM n`,
     );
-    expect((await answerItemHook(w.engine, rule.id, call({}), NOW)).body).toEqual({ queued: 0 });
+    expect((await answerItemHook(w.engine, rule.id, call({}), NOW)).status).toBe(429);
     expect(w.engine.schedule.dropped).toBe(1);
   });
 });
