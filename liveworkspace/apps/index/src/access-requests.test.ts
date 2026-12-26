@@ -360,6 +360,52 @@ describe('granting', () => {
   });
 });
 
+describe('granting on an item kept to email domains', () => {
+  it('refuses a requester at another domain, leaving the request open, and grants once theirs is added', async () => {
+    const { ada, bo, item } = await setup();
+    await ask(bo.auth, item.id);
+    const [request] = rows();
+    const rule = (domains: string[]) =>
+      call(`/items/${item.id}/share-sign-in`, {
+        method: 'PUT',
+        auth: ada.auth,
+        body: { requireAccount: true, domains },
+      });
+    expect((await rule(['acme.com'])).status).toBe(200);
+    const asked: unknown[] = [];
+    let says: Response | null = null;
+    h.appAnswer = (c: AppCall) => {
+      const { ids, atDomains } = c.body as { ids?: string[]; atDomains?: string[] };
+      if (!c.url.endsWith('/api/account/index/people')) return new Response(null, { status: 200 });
+      if (!atDomains) return Response.json({ people: [] });
+      asked.push(atDomains);
+      return (
+        says ??
+        Response.json({
+          people: ids!.map((id) => ({ id, name: 'Bo', atDomain: atDomains.includes('bo.test') })),
+        })
+      );
+    };
+    const refused = await grant(ada.auth, item.id, request!.id);
+    expect(refused.status).toBe(409);
+    expect(await body(refused)).toEqual({
+      error: 'requester_outside_domains',
+      domains: ['acme.com'],
+    });
+    expect(rows()[0]!.state).toBe('open');
+    expect(notices('access_granted')).toEqual([]);
+    expect(asked).toEqual([['acme.com']]);
+    expect((await rule(['acme.com', 'bo.test'])).status).toBe(200);
+    expect((await grant(ada.auth, item.id, request!.id)).status).toBe(200);
+    // Accounts that can't say hold no grant up: the rule still guards the item.
+    says = new Response(null, { status: 503 });
+    const cy = await person('user_c');
+    await ask(cy.auth, item.id);
+    const second = rows().find((r) => r.requester_id === 'user_c')!;
+    expect((await grant(ada.auth, item.id, second.id)).status).toBe(200);
+  });
+});
+
 describe('granting, at the edges', () => {
   it('refuses a malformed body, and names nobody when accounts can’t say', async () => {
     const { ada, bo, item } = await setup();

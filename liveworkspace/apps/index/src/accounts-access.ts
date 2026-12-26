@@ -113,6 +113,31 @@ export function accountsPeopleNames(env: Env): PeopleNames {
   };
 }
 
+/** Whether a person's verified address is at one of these domains, as accounts says now: a yes or no, never the address.
+ *  Null when accounts can't say. */
+export async function accountsAtDomain(
+  env: Env,
+  personId: string,
+  domains: readonly string[],
+): Promise<boolean | null> {
+  const key = env.MERGE_KEY?.trim();
+  if (!key) return null;
+  try {
+    const res = await accountsFetch(env.ACCOUNTS)(`${accountsUrl(env)}/api/account/index/people`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: [personId], atDomains: domains }),
+      signal: deadlineSignal(TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const { people } = (await res.json()) as { people?: { id?: unknown; atDomain?: unknown }[] };
+    const at = people?.find((p) => p.id === personId)?.atDomain;
+    return typeof at === 'boolean' ? at : null;
+  } catch {
+    return null;
+  }
+}
+
 export function accountsPersonTeams(env: Env): PersonTeams {
   return async (personId) => {
     const now = await teamsNow(env, personId);
