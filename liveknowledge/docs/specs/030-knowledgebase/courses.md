@@ -188,7 +188,8 @@ who can build a course will mostly take them. The Courses view therefore has two
   explanation. Selecting words on the page while the panel is open sets its passage.
 - **Draft for Me** (in the gallery's rail and on each step) asks the knowledgebase's AI to draft questions on the
   page: the Editor picks how many (1 to 5) and which styles. Drafts are **suggestions**: shown in a lime dashed card with
-  **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them.
+  **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them. A draft's text over a limit is
+  cut there, never through an emoji.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
   suggest).

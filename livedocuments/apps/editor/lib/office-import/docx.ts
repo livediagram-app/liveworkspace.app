@@ -10,6 +10,7 @@ import {
   MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_BLOCKS,
   MAX_ARTICLE_TABLE_COLS,
+  cutText,
   isSafeArticleHref,
   nextArticleBlockId,
   normaliseRuns,
@@ -272,14 +273,14 @@ class DocxWalker {
       const joined = `${last.text}${'\n'.repeat(1 + this.codeBlanks)}${text}`;
       this.codeBlanks = 0;
       if (joined.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
-      last.text = joined.slice(0, MAX_ARTICLE_BLOCK_TEXT);
+      last.text = cutText(joined, MAX_ARTICLE_BLOCK_TEXT);
       return;
     }
     if (text.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
     this.push({
       id: nextArticleBlockId(),
       type: 'code',
-      text: text.slice(0, MAX_ARTICLE_BLOCK_TEXT),
+      text: cutText(text, MAX_ARTICLE_BLOCK_TEXT),
     });
   }
 

@@ -92,6 +92,16 @@ describe('readAiDrawReply', () => {
     }
   });
 
+  it('never cuts an emoji in half', () => {
+    const kept = 's'.repeat(CHANGESET_SUMMARY_MAX - 1);
+    const read = readAiDrawReply(
+      reply({ reply: 'Done', summary: `${kept}😀`, ops: 'rm a' }),
+      false,
+    );
+    if (!read.ok) throw new Error(read.problem);
+    expect(read.answer.summary).toBe(kept);
+  });
+
   it('cleans and cuts the reply and the summary', () => {
     const read = readAiDrawReply(
       reply({ reply: `a\u0007b\n\nc ${'x'.repeat(2000)}`, summary: 's'.repeat(500), ops: 'rm a' }),

@@ -14,7 +14,7 @@ import {
   type DraftOutline,
   type DraftOutlineRow,
 } from '@livedocuments/api-schema';
-import { STYLE_RECIPES } from '@livedocuments/document';
+import { cutText, STYLE_RECIPES } from '@livedocuments/document';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -48,7 +48,7 @@ export const pointsText = (points: readonly string[]) => points.join('\n');
 export const pointsOf = (text: string) =>
   text
     .split('\n')
-    .map((p) => p.trim().slice(0, DOCUMENT_DRAFT_POINT_MAX))
+    .map((p) => cutText(p.trim(), DOCUMENT_DRAFT_POINT_MAX))
     .filter(Boolean)
     .slice(0, DOCUMENT_DRAFT_POINTS_MAX);
 

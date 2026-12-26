@@ -11,6 +11,7 @@ import {
   ENTITY_KEYS,
   ENTITY_MAX_FIELDS,
   ENTITY_MAX_TEXT,
+  cutText,
   isBpmnSymbol,
   isRecord,
   resolveGraphInput,
@@ -57,7 +58,7 @@ function clean(v: unknown, max: number): string {
     const code = ch.codePointAt(0)!;
     out += code < 32 || code === 127 ? ' ' : ch;
   }
-  return out.replace(/\s+/g, ' ').trim().slice(0, max);
+  return cutText(out.replace(/\s+/g, ' ').trim(), max);
 }
 
 const optional = (v: unknown, max = TEXT_MAX): string | undefined => {

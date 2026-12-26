@@ -6,6 +6,7 @@
 // link, since it spends the team's key or liveknowledge's built-in AI and is the start of an edit. The description is untrusted
 // text to the model and the reply untrusted text to the app: one is fenced, the other is validated field by field
 // (`parseSetupSuggestion`) and only ever placed as text.
+import { cutText } from '@liveknowledge/document';
 import type { KnowledgeAiCredits } from '@liveknowledge/api-schema';
 import {
   BUILT_IN_CEILING,
@@ -101,7 +102,7 @@ function existingOf(value: unknown): SetupExistingPage[] {
     const { title, depth } = (entry ?? {}) as Partial<SetupExistingPage>;
     if (typeof title !== 'string' || !title.trim()) continue;
     pages.push({
-      title: title.trim().slice(0, SETUP_MAX_TITLE_CHARS),
+      title: cutText(title.trim(), SETUP_MAX_TITLE_CHARS),
       depth: typeof depth === 'number' && Number.isFinite(depth) ? depth : 1,
     });
   }

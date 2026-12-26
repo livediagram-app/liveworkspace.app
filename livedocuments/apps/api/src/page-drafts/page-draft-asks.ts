@@ -11,6 +11,7 @@ import { withLaidOutTexts } from '@liveworkspace/edit-operations/laid-out-texts'
 import { layoutNamed } from '@liveworkspace/edit-operations/layout-named';
 import { slotsInWords, type LayoutTextSlot } from '@liveworkspace/edit-operations/layout-slots';
 import {
+  cutText,
   isChartShape,
   layOutPages,
   pagesOf,
@@ -384,7 +385,7 @@ export function slotText(text: string, prompt: string, max = SLOT_TEXT_MAX): str
   const line = dropForeignLinks(text.replace(/\p{Cc}+/gu, ' '), prompt)
     .replace(/\s+/g, ' ')
     .trim();
-  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+  return line.length > max ? `${cutText(line, max - 1).trimEnd()}…` : line;
 }
 
 /** The request asked again once a reply held placeholders, or showed one number on two cards: the same, told so. */
@@ -453,7 +454,7 @@ const dropped = (line: string) => {
 // refuses (a placeholder), cut at WRITING_MAX.
 function writingBody(raw: unknown, prompt: string, kept: (line: string) => boolean): string {
   const text = typeof raw === 'string' ? raw : '';
-  return dropForeignLinks(text.slice(0, WRITING_MAX), prompt)
+  return dropForeignLinks(cutText(text, WRITING_MAX), prompt)
     .replaceAll('\r\n', '\n')
     .split('\n')
     .filter((line) => !dropped(line) && kept(line))
