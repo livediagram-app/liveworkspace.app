@@ -56,6 +56,9 @@ A free-text poll has no tallies to chart: it has a set of short, unattributed
 answers, which is exactly what an idea box holds. So it drops one, with the
 question as the prompt and the answers as its cards.
 
+A box holds 300 cards and a poll can take more answers, so a bigger poll keeps its first 300, and the box's title says
+"(first 300 of 412 answers)".
+
 It arrives **already open**: the room has just read these answers off the
 panel, and a box that landed closed would be hiding what everyone has seen. The
 answers keep the poll's own anonymity for free, because the idea box has
