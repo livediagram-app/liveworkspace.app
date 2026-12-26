@@ -220,6 +220,57 @@ describe('options', () => {
   });
 });
 
+// forms.md "Showing a section only sometimes": renaming a choice is not removing it.
+describe('renaming an option', () => {
+  const ruled = (): FormDefinition => {
+    const f = form();
+    f.sections[0]!.questions[1] = { ...f.sections[0]!.questions[1]!, fallback: 'X' };
+    f.sections[1]!.showIf = { questionId: 'q-b', anyOf: ['X', 'Y'] };
+    const rule = { id: 'r', typeId: 'bug', status: 'new' };
+    f.destination = {
+      typeId: 'task',
+      status: 'new',
+      typeRules: [
+        { ...rule, questionId: 'q-b', anyOf: ['X'] },
+        { ...rule, questionId: 'q-other', anyOf: ['X'] },
+      ],
+    };
+    return f;
+  };
+  const named = (f: FormDefinition) => [
+    f.sections[1]!.showIf?.anyOf,
+    f.destination?.typeRules?.map((r) => r.anyOf),
+    questionById(f, 'q-b')?.fallback,
+  ];
+
+  it('carries the rules and the default answer that name it', () => {
+    expect(named(setOptions(ruled(), 'q-b', ['Ex', 'Y']))).toEqual([
+      ['Ex', 'Y'],
+      [['Ex'], ['X']],
+      'Ex',
+    ]);
+    const multi = ruled();
+    multi.sections[0]!.questions[1] = {
+      ...multi.sections[0]!.questions[1]!,
+      type: 'multi',
+      fallback: ['X', 'Y'],
+    };
+    expect(named(setOptions(multi, 'q-b', ['X', 'x']))).toEqual([
+      ['X', 'x'],
+      [['X'], ['X']],
+      ['X', 'x'],
+    ]);
+    const plain = form();
+    expect(setOptions(plain, 'q-b', ['Ex', 'Y']).sections[1]).toBe(plain.sections[1]);
+  });
+
+  it('leaves them alone when an option is added, moved or removed, or several are replaced', () => {
+    for (const options of [['X', 'Y', 'Z'], ['Y', 'X'], ['Y'], ['P', 'Q'], ['Y', 'Y'], ['X', 'X']])
+      expect(named(setOptions(ruled(), 'q-b', options))).toEqual(named(ruled()));
+    expect(setOptions(form(), 'nope', ['P'])).toEqual(form());
+  });
+});
+
 describe('sections', () => {
   it('splits a section where you are, or adds one at the end', () => {
     const split = addSection(form(), newId, 'q-a');
