@@ -135,19 +135,21 @@ export function SubscriptionDriver({
   // Trash and usage read its plan as any team's.
   const [entered, setEntered] = useState<Readonly<Record<string, TeamSubscription>>>({});
   const asking = useRef(new Set<string>());
+  const readTeam = useCallback(
+    async (teamId: string) => {
+      const team = await client.team(teamId);
+      if (team) setEntered((current) => ({ ...current, [teamId]: team }));
+    },
+    [client],
+  );
   const enterTeam = useCallback(
     (teamId: string) => {
       if (asking.current.has(teamId)) return;
       asking.current.add(teamId);
-      client.team(teamId).then(
-        (team) => {
-          if (team) setEntered((current) => ({ ...current, [teamId]: team }));
-        },
-        // Not theirs after all, or the service is out of reach: no plan shows, as before; entering again asks again.
-        () => asking.current.delete(teamId),
-      );
+      // Not theirs after all, or the service is out of reach: no plan shows, as before; entering again asks again.
+      readTeam(teamId).catch(() => asking.current.delete(teamId));
     },
-    [client],
+    [readTeam],
   );
   const withEntered = useMemo((): SubscriptionLoad => {
     const extra = Object.values(entered);
@@ -194,7 +196,7 @@ export function SubscriptionDriver({
     [readOwner],
   );
 
-  // One refresh at a time (each is a `/me` and a request per asked owner). The read on its way may have left before
+  // One refresh at a time (each is a `/me` and a request per asked owner and entered team). The read on its way may have left before
   // what an asker just did (a credit spent, a checkout come back), so whoever asks meanwhile shares one more read
   // after it: a focus that wakes several askers costs two reads however many they are, and nobody is told old news.
   const refreshing = useRef<Promise<void> | null>(null);
@@ -211,11 +213,13 @@ export function SubscriptionDriver({
     refreshing.current = Promise.all([
       read(),
       ...[...asked.current].map((owner) => readOwner(owner)),
+      // A read that fails leaves the team as it was last read, as the person's own is left.
+      ...[...asking.current].map((teamId) => readTeam(teamId).catch(() => {})),
     ]).then(() => {
       refreshing.current = null;
     });
     return refreshing.current;
-  }, [read, readOwner]);
+  }, [read, readOwner, readTeam]);
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
 
@@ -306,7 +310,11 @@ export function SubscriptionDriver({
 
   // What a write changed of the person's own read, kept on screen without reading it all again.
   const patchOwner = useCallback(
-    (owner: OwnerScope, change: <T extends SubscriptionSummary>(summary: T) => T) =>
+    (owner: OwnerScope, change: <T extends SubscriptionSummary>(summary: T) => T) => {
+      setEntered((current) => {
+        const team = Object.values(current).find((held) => held.owner === owner);
+        return team ? { ...current, [team.teamId]: change(team) } : current;
+      });
       setFetched((current) => {
         if (current.status !== 'ready') return current;
         const { me } = current;
@@ -318,7 +326,8 @@ export function SubscriptionDriver({
             teams: me.teams.map((team) => (team.owner === owner ? change(team) : team)),
           },
         };
-      }),
+      });
+    },
     [],
   );
   const askTeam = useCallback(

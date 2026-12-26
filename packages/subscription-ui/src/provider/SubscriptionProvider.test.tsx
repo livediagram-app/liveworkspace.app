@@ -389,6 +389,51 @@ describe('a team its organisation’s admin entered (Work Tracker 1540)', () => 
     );
   });
 
+  it('reads it again with the person’s own, and drops its ending when dismissed', async () => {
+    const ended = {
+      ...team('t:team_support', 'Support', 'admin', 'free'),
+      endedAt: 1,
+      endedTier: 'team' as const,
+    };
+    const entered = { team_support: ended };
+    const { fetcher, calls } = serviceFetch({ entered });
+    function Ended() {
+      const load = useSubscription();
+      const billing = useBilling();
+      const refresh = useRefreshSubscription();
+      const held = load.status === 'ready' ? load.me.teams[0] : undefined;
+      return (
+        <>
+          <button type="button" onClick={() => billing?.dismissEnded('t:team_support')}>
+            Dismiss
+          </button>
+          <button type="button" onClick={() => void refresh()}>
+            Refresh
+          </button>
+          <p data-testid="ended">{held ? `${held.tier}:${held.endedAt ?? 'none'}` : 'nothing'}</p>
+        </>
+      );
+    }
+    render(
+      withProvider(
+        <>
+          <Teams enter="team_support" />
+          <Ended />
+        </>,
+        fetcher,
+      ),
+    );
+    await waitFor(() => expect(screen.getByTestId('teams').textContent).toBe(''));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
+    await waitFor(() => expect(screen.getByTestId('ended').textContent).toBe('free:1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.getByTestId('ended').textContent).toBe('free:none');
+    entered.team_support = team('t:team_support', 'Support', 'admin', 'team') as typeof ended;
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() => expect(screen.getByTestId('ended').textContent).toBe('team:none'));
+    expect(calls.filter((c) => c.path === '/team?id=team_support')).toHaveLength(2);
+  });
+
   it('lists nothing for a team the service refuses', async () => {
     const { fetcher, calls } = serviceFetch();
     render(withProvider(<Teams enter="team_other" />, fetcher));
