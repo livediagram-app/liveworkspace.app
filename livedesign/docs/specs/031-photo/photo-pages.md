@@ -447,7 +447,8 @@ a Participant or a Viewer.
   full-size composite (never over the photo's preview, or its checkerboard while it has none).
 - **Opening a PSD**: a .psd file is accepted wherever a picture starts a photo (Open a Picture's Upload, a drop, a
   paste). Its layers come in as pixel layers with their names, opacity, blend modes, visibility, masks, clipping and
-  groups; text and effects as their pixels. A PSD in 16 or 32 bits per channel, CMYK, or past the pixel cap is
+  groups; text and effects as their pixels. A mask that hides everything outside its own box hides what the layer (or
+  the group's layers) holds past the photo's edges too, so moving it never uncovers any. A PSD in 16 or 32 bits per channel, CMYK, or past the pixel cap is
   refused with a toast naming why.
 - **Server-made views** (the Explorer thumbnail, a share link's live image, an agent's preview) draw the photo's
   **preview**: a flattened copy no larger than 2048 px, kept beside its pixels ([Photo store](photo-store.md)

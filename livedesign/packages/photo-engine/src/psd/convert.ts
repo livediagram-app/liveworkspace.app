@@ -8,25 +8,34 @@ import { hasEffects } from '../composite/effects';
 import { newLayerId } from '../model/ids';
 import { maskOffsetOf, normaliseStack } from '../model/stack';
 import type { GroupLayer, Photo, PhotoLayer, PixelLayer } from '../model/types';
-import { alphaBounds, cropRaster, type Raster } from '../raster/raster';
+import { alphaBounds, cropRaster, type Raster, type Rect } from '../raster/raster';
 import { TiledRaster } from '../raster/tiles';
 import type { PsdDesign, PsdMask, PsdNode } from './model';
 
 export type PhotoPixels = { layers: Map<string, TiledRaster>; masks: Map<string, TiledRaster> };
 
-/** A mask's pixels in its layer's coordinates (the layer at `at`). */
+/** Everything a node draws, in photo coordinates: a layer's picture, or each of a group's layers'. */
+function drawnRects(n: PsdNode): Rect[] {
+  if (n.kind === 'group') return n.children.flatMap(drawnRects);
+  return [{ x: n.x, y: n.y, width: n.raster.width, height: n.raster.height }];
+}
+
+/** A mask's pixels in its layer's coordinates (the layer at `at`). `drawn` is what it masks (photo coordinates). */
 function maskRaster(
   m: PsdMask,
   at: { x: number; y: number },
   photo: { width: number; height: number },
+  drawn: readonly Rect[],
 ): TiledRaster {
   const t = new TiledRaster(1, 255);
   const rx = m.x - at.x;
   const ry = m.y - at.y;
   if (m.outside === 0) {
-    // Hidden outside its rect: every tile over the photo starts black.
-    const area = { x: -at.x, y: -at.y, width: photo.width, height: photo.height };
-    for (const [c, r] of TiledRaster.tilesIn(area)) t.markCleared(`${c}.${r}`);
+    // Hidden outside its rect: every tile over the photo starts black, and every one over what it masks past the
+    // photo's edges, which a move brings into view.
+    for (const area of [{ x: 0, y: 0, ...photo }, ...drawn])
+      for (const [c, r] of TiledRaster.tilesIn({ ...area, x: area.x - at.x, y: area.y - at.y }))
+        t.markCleared(`${c}.${r}`);
   }
   if (m.width > 0 && m.height > 0)
     t.writeChannel({ x: rx, y: ry, width: m.width, height: m.height }, m.data);
@@ -56,7 +65,10 @@ export function photoFromPsd(doc: PsdDesign): { photo: Photo; pixels: PhotoPixel
       };
       const at = n.kind === 'layer' ? { x: n.x, y: n.y } : { x: 0, y: 0 };
       if (n.mask) {
-        pixels.masks.set(lid, maskRaster(n.mask, at, doc));
+        pixels.masks.set(
+          lid,
+          maskRaster(n.mask, at, { width: doc.width, height: doc.height }, drawnRects(n)),
+        );
       }
       const mask = n.mask
         ? {
