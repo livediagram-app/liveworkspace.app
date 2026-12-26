@@ -466,3 +466,12 @@ describe('marks round code and links', () => {
     },
   );
 });
+
+describe('a code fence stepped in under a list item', () => {
+  it('reads its code without the step', () => {
+    const blocks = parseMarkdownBlocks(
+      ['1. Run it:', '', '   ```sh', '   if ok; then', '     go', ' fi', '   ```'].join('\n'),
+    );
+    expect(blocks[1]).toMatchObject({ type: 'code', lang: 'sh', text: 'if ok; then\n  go\nfi' });
+  });
+});
