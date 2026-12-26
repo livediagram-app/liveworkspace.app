@@ -35,7 +35,10 @@ with the fields of its kind:
 - `locks`: any of `transparency` (painting keeps each pixel's alpha), `pixels` (no tool or operation changes its
   pixels), `position` (no move or transform); `all` is all three plus no setting change but visibility.
 - `clip`: `true` clips it to the nearest unclipped layer under it in the same group (its **base**).
-- `parent`: the id of the group it is in; absent is the photo's top level. Groups nest up to five deep.
+- `parent`: the id of the group it is in; absent is the photo's top level. Groups nest up to five deep: grouping, or
+  dragging into a group, past that is refused with a toast ("Groups nest up to 5 deep.") and moves nothing. A stack that
+  arrives deeper (a PSD's, two people's groupings meeting) keeps every layer's place, a layer past the fifth group
+  sitting in the fifth.
 - `mask`: `{ pixels, enabled?, linked? }`: the mask's pixels (a grey layer the photo's size,
   [Photo store](photo-store.md) "Tiles"), `enabled: false` turns it off without removing it, `linked: false` keeps
   it still while the layer moves, at its own `offset`: it is drawn, exported (PNG and PSD) and reworked by a

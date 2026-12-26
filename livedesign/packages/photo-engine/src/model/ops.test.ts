@@ -124,6 +124,9 @@ describe('parsePhotoOps', () => {
     expect(parsePhotoOps([null])).toBeUndefined();
     expect(parsePhotoOps([{ op: 'size', width: 0, height: 1 }])).toBeUndefined();
     expect(parsePhotoOps([{ op: 'size', width: 9000, height: 1 }])).toBeUndefined();
+    // Within the cap each way, past the most pixels in all: the photo would read back as none.
+    expect(parsePhotoOps([{ op: 'size', width: 8192, height: 8192 }])).toBeUndefined();
+    expect(parsePhotoOps([{ op: 'size', width: 8000, height: 5000 }])).toHaveLength(1);
     expect(parsePhotoOps([{ op: 'put', layer: { id: 'x' } }])).toBeUndefined();
     expect(parsePhotoOps([{ op: 'remove' }])).toBeUndefined();
     expect(parsePhotoOps([{ op: 'order', ids: [1] }])).toBeUndefined();

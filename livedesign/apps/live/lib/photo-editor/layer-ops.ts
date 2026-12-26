@@ -8,16 +8,19 @@ import {
   duplicateLayers,
   effectsMargin,
   groupLayers,
+  groupTooDeep,
   hasEffects,
   moveLayer,
   newLayerId,
   nextLayerName,
+  PHOTO_MAX_GROUP_DEPTH,
   removeLayers,
   resizeRaster,
   setLayer,
   siblingsOf,
   stepLayer,
   TiledRaster,
+  tooDeepFor,
   ungroup,
   type AdjustmentId,
   type FillLayer,
@@ -66,10 +69,14 @@ export function newLayer(s: PhotoSession): string | null {
   return null;
 }
 
+/** What a group, or a layer dropped into one, that would nest past the most allowed is refused with. */
+export const TOO_DEEP = `Groups nest up to ${PHOTO_MAX_GROUP_DEPTH} deep.`;
+
 export function newGroup(s: PhotoSession, ids: readonly string[]): string | null {
   const full = layersFull(s.photo);
   if (full) return full;
   const chosen = ids.length ? ids : s.active ? [s.active] : [];
+  if (groupTooDeep(s.photo, chosen)) return TOO_DEEP;
   const made = chosen.length
     ? groupLayers(s.photo, chosen, nextLayerName('Group', s.photo.layers))
     : undefined;
@@ -85,6 +92,21 @@ export function newGroup(s: PhotoSession, ids: readonly string[]): string | null
   };
   s.commitStack(addLayer(s.photo, group, s.active ?? undefined), 'New Group');
   s.active = group.id;
+  return null;
+}
+
+/** A layer dropped above or below another, or into a group (the Layers tab's drag); why not, when groups would nest too
+ *  deep. */
+export function dropLayer(
+  s: PhotoSession,
+  id: string,
+  targetId: string,
+  at: 'above' | 'below' | 'into',
+): string | null {
+  const to =
+    at === 'into' ? { into: targetId } : at === 'above' ? { above: targetId } : { below: targetId };
+  if (tooDeepFor(s.photo, id, to)) return TOO_DEEP;
+  s.commitStack(moveLayer(s.photo, id, to), 'Move Layer');
   return null;
 }
 

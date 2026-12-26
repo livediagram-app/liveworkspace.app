@@ -3,9 +3,11 @@ import {
   addLayer,
   duplicateLayers,
   groupLayers,
+  groupTooDeep,
   moveLayer,
   removeLayers,
   setLayer,
+  tooDeepFor,
   stepLayer,
   ungroup,
 } from './edits';
@@ -33,6 +35,20 @@ describe('normaliseStack', () => {
     const c = pixel(undefined, { parent: g.id });
     // c is above its group: it moves under it.
     expect(normaliseStack([a, g, c]).map((l) => l.id)).toEqual([a.id, c.id, g.id]);
+  });
+
+  // docs/specs/031-photo/photo-layers.md "The data": a layer past the fifth group sits in it, its place kept.
+  it('keeps the place of a layer nested past the fifth group', () => {
+    const chain = Array.from({ length: 7 }, (_, i) => group(`ly-0000d0${i}0`));
+    for (let i = 1; i < chain.length; i++) chain[i] = { ...chain[i]!, parent: chain[i - 1]!.id };
+    const under = pixel('ly-0000d00a');
+    const deep = pixel('ly-0000d001', { parent: chain[6]!.id });
+    const top = pixel('ly-0000d002');
+    const out = normaliseStack([under, deep, ...[...chain].reverse(), top]);
+    expect(out.find((l) => l.id === deep.id)!.parent).toBe(chain[4]!.id);
+    expect(out.map((l) => l.id).indexOf(deep.id)).toBe(1);
+    expect(out.at(-1)!.id).toBe(top.id);
+    expect(normaliseStack(out)).toBe(out);
   });
 
   it('clears cycles and nesting past five', () => {
@@ -192,5 +208,40 @@ describe('layer operations', () => {
     const c = pixel(undefined, { parent: inner.id });
     const p = ungroup(photo([c, inner, outer]), inner.id);
     expect(p.layers.find((l) => l.id === c.id)!.parent).toBe(outer.id);
+  });
+});
+
+describe('how deep groups nest', () => {
+  // Five groups, one in the other, the innermost holding `leaf`; `loose` and `other` (a group of one) beside them.
+  const chain = Array.from({ length: 5 }, (_, i) =>
+    group(`ly-0000e0${i}0`, i ? { parent: `ly-0000e0${i - 1}0` } : {}),
+  );
+  const leaf = pixel('ly-0000e001', { parent: chain[4]!.id });
+  const loose = pixel('ly-0000e002');
+  const other = group('ly-0000e003');
+  const inOther = pixel('ly-0000e004', { parent: other.id });
+  const p = photo([leaf, ...[...chain].reverse(), loose, inOther, other]);
+
+  it('refuses a group past five, moving nothing', () => {
+    expect(groupTooDeep(p, [leaf.id])).toBe(true);
+    expect(groupLayers(p, [leaf.id], 'G')).toBeUndefined();
+    // Around the whole five, and around the two at the top when one of them holds five.
+    expect(groupTooDeep(p, [chain[0]!.id])).toBe(true);
+    expect(groupTooDeep(p, [chain[0]!.id, loose.id])).toBe(true);
+    expect(groupTooDeep(p, [loose.id, other.id])).toBe(false);
+    expect(groupTooDeep(p, [])).toBe(false);
+  });
+
+  it('refuses a group dropped where it would nest past five, and takes a plain layer', () => {
+    const into = { into: chain[4]!.id };
+    expect(tooDeepFor(p, other.id, into)).toBe(true);
+    expect(moveLayer(p, other.id, into)).toBe(p);
+    expect(tooDeepFor(p, other.id, { above: leaf.id })).toBe(true);
+    expect(tooDeepFor(p, loose.id, into)).toBe(false);
+    expect(moveLayer(p, loose.id, into).layers.find((l) => l.id === loose.id)!.parent).toBe(
+      chain[4]!.id,
+    );
+    expect(tooDeepFor(p, other.id, { into: chain[3]!.id })).toBe(false);
+    expect(tooDeepFor(p, chain[4]!.id, { top: true })).toBe(false);
   });
 });

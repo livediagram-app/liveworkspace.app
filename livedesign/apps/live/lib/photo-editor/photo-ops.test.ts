@@ -24,6 +24,7 @@ import {
 } from './image-ops';
 import {
   deleteLayers,
+  dropLayer,
   duplicate,
   flatten,
   flattenDiscards,
@@ -631,5 +632,24 @@ describe('fill, delete and the Select menu', () => {
     expect(pixel(h, 0, 0)).toEqual([255, 255, 255, 255]);
     deselect(h.s);
     expect(clearSelection(h.s, '#ffffff')).toMatch(/selection first/);
+  });
+
+  it('refuses a sixth group in a group, and a drop that would make one, moving nothing', () => {
+    const h = harness(photoOf(2, 2, [pixelLayer('a'), pixelLayer('b')]), {
+      a: solid(2, 2, [255, 0, 0, 255]),
+      b: solid(2, 2, [255, 0, 0, 255]),
+    });
+    for (let i = 0; i < 5; i++) expect(newGroup(h.s, ['a'])).toBeNull();
+    const deep = 'Groups nest up to 5 deep.';
+    const was = h.s.photo;
+    expect(newGroup(h.s, ['a'])).toBe(deep);
+    const inner = h.s.layer('a')!.parent!;
+    expect(newGroup(h.s, ['b'])).toBeNull();
+    const other = h.s.active!;
+    expect(dropLayer(h.s, other, inner, 'into')).toBe(deep);
+    expect(h.s.layer('a')).toEqual(was.layers.find((l) => l.id === 'a'));
+    expect(dropLayer(h.s, 'b', inner, 'into')).toBeNull();
+    expect(h.s.layer('b')!.parent).toBe(inner);
+    expect(lastCommit(h)?.label).toBe('Move Layer');
   });
 });
