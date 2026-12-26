@@ -194,6 +194,28 @@ describe('CSV', () => {
     expect(cpuMsOf(() => (safe = csvSafeField(field)))).toBeLessThan(cpuBudgetMs(50));
     expect(safe).toBe(`'${field}`);
   });
+  it('keeps a negative number as any locale and format shows it', () => {
+    const shown = [
+      '-1 234,50',
+      '-1\u202f234,50',
+      '-1’234.50',
+      '-kr45.00',
+      '-CHF3',
+      '-R$2',
+      '-3,00\u00a0%',
+    ];
+    shown.push('-1.20E+03', '-1:30:00');
+    expect(shown.map(csvSafeField)).toEqual(shown);
+    for (const formula of ['-1E+A1', '-kr', '-1 A1', "-1'x", '-2:A3'])
+      expect(csvSafeField(formula), formula).toBe(`'${formula}`);
+  });
+  it('reads a semicolon file whose quoted field runs over the lines its separator is read from', () => {
+    const rows = Array.from({ length: 19 }, (_, i) => `n${i};1,5;x`);
+    const text = [...rows, 'n19;"line 1', 'line 2";y', 'z;1;2'].join('\r\n');
+    const read = parseCsv(text).rows;
+    expect(read[0]).toEqual(['n0', '1,5', 'x']);
+    expect(read[19]).toEqual(['n19', 'line 1\r\nline 2', 'y']);
+  });
   // A phone number holds no formula, so a download keeps its + as quoted text with no ' (sheet.md "CSV").
   it('writes a phone number as quoted text, keeping its +, and still makes a formula inert', () => {
     expect(['+44 20 7946 0958', '+1 (555) 010-0199'].map(csvSafeField)).toEqual([
