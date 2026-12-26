@@ -3,7 +3,7 @@
 // about, for selecting them; and the fix a person can run with one press, where the finding's own fix is mechanical.
 
 import type { LintCode, LintFinding, LintSeverity } from '@livediagram/api-schema';
-import { computeRefs, type Element, type Endpoint, type Tab } from '@livediagram/document';
+import { cutText, computeRefs, type Element, type Endpoint, type Tab } from '@livediagram/document';
 
 /** What a Fix button does, for its label and its telemetry type. */
 export type CheckFixAction =
@@ -76,7 +76,7 @@ export function labelOf(el: Element): string {
         ? (el as { label: string }).label
         : '';
   const line = raw.replace(WHITE_SPACE, ' ').trim();
-  return line.length > CHECK_NAME_MAX ? `${line.slice(0, CHECK_NAME_MAX - 1).trimEnd()}…` : line;
+  return line.length > CHECK_NAME_MAX ? `${cutText(line, CHECK_NAME_MAX - 1).trimEnd()}…` : line;
 }
 
 // What an element with no label is, in words.

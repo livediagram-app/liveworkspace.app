@@ -21,6 +21,7 @@ import type { DrawioLibraryFile } from './files';
 import { attachDrawioImages } from '@livediagram/drawio-import/images';
 import { drawioSceneReport } from '@livediagram/drawio-import/report';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The host's create (the provider's `createLibrary`). */
 type CreateShapeLibrary = (input: {
@@ -69,7 +70,7 @@ export async function importShapeLibraries(
     );
     const stored: ShapeLibraryItem[] = items.map((item) => ({
       id: crypto.randomUUID(),
-      title: item.title.slice(0, MAX_SHAPE_LIBRARY_TITLE_CHARS),
+      title: cutText(item.title, MAX_SHAPE_LIBRARY_TITLE_CHARS),
       width: item.width,
       height: item.height,
       elements: item.elements,

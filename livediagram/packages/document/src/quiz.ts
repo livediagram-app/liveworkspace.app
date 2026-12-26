@@ -6,6 +6,7 @@
 // factories.ts reads these constants at module-init time, and importing them
 // from './index' would put a runtime read inside the index ⇄ factories cycle.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ShapeKind } from './index';
 import type { ParticipantResponse } from './responses';
 
@@ -269,7 +270,7 @@ export function compactQuizOptions(
     const text = raw.trim();
     if (!text) return;
     if (i === correct) next = kept.length;
-    kept.push(text.slice(0, QUIZ_OPTION_MAX_TEXT));
+    kept.push(cutText(text, QUIZ_OPTION_MAX_TEXT));
   });
   if (kept.length < QUIZ_MIN_OPTIONS || kept.length > QUIZ_MAX_OPTIONS || next < 0) return null;
   return { options: kept, correct: next };

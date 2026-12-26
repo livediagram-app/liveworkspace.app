@@ -2,6 +2,7 @@
 // plantuml-import.md "Sequence"), for sequence-layout.ts to draw. One pass over the statements; each line read left to
 // right by the shared token readers. A statement it does not draw is skipped and said, never an error.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   SEQUENCE_MAX_ITEMS,
   SEQUENCE_MAX_PARTICIPANTS,
@@ -27,7 +28,7 @@ export type PlantUmlSequenceRead =
 
 // A participant's text past this is cut, as a Mermaid sequence's is.
 const TEXT_MAX = 200;
-const clip = (t: string) => t.slice(0, TEXT_MAX);
+const clip = (t: string) => cutText(t, TEXT_MAX);
 
 const PARTICIPANT_WORDS = new Set([
   'participant',

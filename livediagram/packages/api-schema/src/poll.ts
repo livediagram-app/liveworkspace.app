@@ -14,6 +14,7 @@
 // every existing `import { PollStyle } from '@livediagram/api-schema'`
 // keeps resolving and there is still only one list.
 import {
+  cutText,
   POLL_OPTIONS_MAX,
   POLL_OPTIONS_MIN,
   pollStyleCarriesOptions,
@@ -97,12 +98,12 @@ export function pollOptionTokens(poll: LivePoll): string[] {
 // same trimming and floor. Asking the narrower question would have let a
 // roster poll through with fifty names and no minimum.
 export function sanitisePoll(poll: LivePoll): LivePoll | null {
-  const question = poll.question.trim().slice(0, POLL_QUESTION_MAX);
+  const question = cutText(poll.question.trim(), POLL_QUESTION_MAX);
   if (question.length === 0) return null;
   const carriesOptions = pollStyleCarriesOptions(poll.style);
   const options = carriesOptions
     ? poll.options
-        .map((o) => o.trim().slice(0, POLL_OPTION_MAX))
+        .map((o) => cutText(o.trim(), POLL_OPTION_MAX))
         // An option IS its answer token, so two equal options are one answer
         // shown twice: each row tallies every vote for it (shares past 100%),
         // the prompt renders two buttons under one React key, and "A, A"
@@ -120,7 +121,7 @@ export function sanitisePoll(poll: LivePoll): LivePoll | null {
 export function sanitisePollAnswer(poll: LivePoll, value: string | null): string | null {
   if (value === null) return null;
   if (poll.style === 'text') {
-    const text = value.trim().slice(0, POLL_TEXT_ANSWER_MAX);
+    const text = cutText(value.trim(), POLL_TEXT_ANSWER_MAX);
     return text.length > 0 ? text : null;
   }
   return pollOptionTokens(poll).includes(value) ? value : null;

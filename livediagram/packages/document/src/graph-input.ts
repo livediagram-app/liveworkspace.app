@@ -1,6 +1,5 @@
-// The MCP's graph-first input (docs/specs/015-api/mcp-server.md §4.7): a node/edge graph, or the same
-// thing written as Mermaid, turned into laid-out elements. Three things happen
-// here that the shared graph code doesn't do on its own:
+// The MCP's graph-first input (docs/specs/015-api/mcp-server.md §4.7): a node/edge graph, or the same thing written as
+// Mermaid, turned into laid-out elements. Three things happen here that the shared graph code doesn't do on its own:
 //
 //  - Labels are kept whole: a long one wraps and its box grows to hold it (graph-authoring.ts), and a long edge
 //    label wraps on its line. Only past GRAPH_LABEL_MAX characters is a label shortened, its full text moved into
@@ -137,6 +136,7 @@ export type GraphInput = {
 // Up to this many nodes a graph's text is `md`, the template's size; past it `sm`, so a large system still fits.
 export { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 // Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
 // fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
@@ -556,7 +556,7 @@ export function graphFromMermaid(
   return {
     ok: true,
     graph: {
-      ...(title ? { title: title.slice(0, 120) } : {}),
+      ...(title ? { title: cutText(title, 120) } : {}),
       nodes: parsed.graph.nodes,
       edges: parsed.graph.edges,
       groups: parsed.graph.clusters,

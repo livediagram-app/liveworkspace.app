@@ -1,4 +1,5 @@
 import type { Element, ShapeElement, Tab } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { UserPreferences } from '@/lib/user-preferences';
 import type { WhiteboardTool } from '@/lib/whiteboard-tool';
 import type { WhiteboardShapeKey } from '@/lib/whiteboard-shape-catalogue';
@@ -137,5 +138,5 @@ export const centreOf = (el: Pick<ShapeElement, 'x' | 'y' | 'width' | 'height'>)
 /** Typed out letter by letter between two beats. */
 export const typedAt = (text: string, ms: number, from: number, to: number) => {
   const p = (ms - from) / (to - from);
-  return text.slice(0, Math.max(0, Math.min(text.length, Math.ceil(p * text.length))));
+  return cutText(text, Math.max(0, Math.min(text.length, Math.ceil(p * text.length))));
 };

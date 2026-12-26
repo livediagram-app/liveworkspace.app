@@ -43,6 +43,7 @@ import {
   shapeGeometry,
   type ShapePart,
 } from '@liveworkspace/element-model/shape-geometry';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // The kinds this module draws: every kind in the geometry table except the
 // diamond, which svgBoxed draws as a native polygon at element coordinates
@@ -351,7 +352,7 @@ export function svgChecklistShape(
         `<text x="${r2(el.x + CHECK_PAD * 2 + CHECK_BOX_SIZE)}" y="${r2(boxY + CHECK_BOX_SIZE - 3)}"` +
         ` font-family="${face}" font-size="13" fill="${xmlEscape(textColor)}"` +
         `${item.done ? ' text-decoration="line-through" opacity="0.55"' : ''}>` +
-        `${xmlEscape(item.text.slice(0, maxChars))}</text>`;
+        `${xmlEscape(cutText(item.text, maxChars))}</text>`;
       return box + text;
     })
     .join('');
@@ -404,7 +405,7 @@ export function svgLegendShape(
       const text =
         `<text x="${r2(el.x + LEGEND_PAD * 2 + dotPx)}" y="${r2(midY + fontPx * 0.35)}"` +
         ` font-family="${face}" font-size="${fontPx}" fill="${xmlEscape(textColor)}">` +
-        `${xmlEscape(item.label.slice(0, maxChars))}</text>`;
+        `${xmlEscape(cutText(item.label, maxChars))}</text>`;
       return dot + text;
     })
     .join('');

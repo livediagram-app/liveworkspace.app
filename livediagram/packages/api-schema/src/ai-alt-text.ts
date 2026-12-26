@@ -1,6 +1,8 @@
 // Diagram Check's Write with AI on the wire (docs/specs/008-canvas/diagram-check.md "Alt text"): the request names a
 // picture (sent as a small JPEG) or the tab, and the answer is one or two plain sentences, at most AI_ALT_TEXT_MAX.
 
+import { cutText } from '@livediagram/document';
+
 /** The longest description written: an image's alt text's bound. */
 export const AI_ALT_TEXT_MAX = 250;
 /** The longest edge of the picture the browser sends, in px. */
@@ -51,7 +53,7 @@ export function altTextOf(answer: string): string {
   while (line.length > 1 && quotes.includes(line[0]!) && quotes.includes(line[line.length - 1]!))
     line = line.slice(1, -1).trim();
   if (line.length <= AI_ALT_TEXT_MAX) return line;
-  const cut = line.slice(0, AI_ALT_TEXT_MAX);
+  const cut = cutText(line, AI_ALT_TEXT_MAX);
   const space = cut.lastIndexOf(' ');
   let kept = space > AI_ALT_TEXT_MAX / 2 ? cut.slice(0, space) : cut;
   // Trailing spaces and joining marks off, by a scan rather than an end-anchored pattern.

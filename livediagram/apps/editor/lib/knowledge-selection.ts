@@ -24,6 +24,7 @@ import {
 import { LABEL_LINE_HEIGHT } from '@liveworkspace/element-model/svg-render-primitives';
 import { textWordsWidth, type FitText } from '@liveworkspace/element-model/text-fit';
 import { labelFontPx, readTextSize } from '@liveworkspace/model-core/label-font';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Each picture scale tried in turn until the PNG fits the platform's size (2x first, for a crisp page).
 const KNOWLEDGE_PICTURE_SCALES = [2, 1.5, 1, 0.75, 0.5] as const;
@@ -129,7 +130,7 @@ export function captureKnowledgeSelection(
       ...(first ? boxes.map((g) => g.el.id) : []),
       ...gathered.filter((g) => !isBoxed(g.el)).map((g) => g.el.id),
     ],
-    heading: heading ? wordsOf(heading).split('\n')[0]!.slice(0, 200) : '',
+    heading: heading ? cutText(wordsOf(heading).split('\n')[0]!, 200) : '',
   };
 }
 

@@ -29,6 +29,7 @@ import {
   type Tab,
 } from '@livediagram/document';
 import { atxHeadingText } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ImportOutcome } from './import-tab';
 import { getTheme, recolourElementsForTheme } from './themes';
 
@@ -306,7 +307,7 @@ function nodeSize(label: string, size: 'sm' | 'md' | 'lg'): { width: number; hei
 }
 
 function capLabel(label: string): string {
-  return label.length > LABEL_CAP ? `${label.slice(0, LABEL_CAP - 1).trimEnd()}…` : label;
+  return label.length > LABEL_CAP ? `${cutText(label, LABEL_CAP - 1).trimEnd()}…` : label;
 }
 
 function depthTextSize(depth: number): 'sm' | 'md' | 'lg' {

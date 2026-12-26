@@ -10,6 +10,7 @@ import {
   refElement,
   useAllSends,
 } from '@liveworkspace/workbench/components/send-to-plan/send-store';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { onMakePlanCards, type MakeAsk } from '@/lib/plan-cards/make-entry';
 import { drawnPlanOf, planChangeOffers } from '@/lib/plan-cards/plan-changes';
 import { readPlanShapes } from '@/lib/plan-cards/read-shapes';
@@ -118,7 +119,7 @@ export function PlanCardsHost({
         shapes={open.shapes}
         removed={open.removed}
         sends={sends}
-        source={{ itemId: live, tabId: open.tabId, label: open.label.slice(0, 120) || 'Untitled' }}
+        source={{ itemId: live, tabId: open.tabId, label: cutText(open.label, 120) || 'Untitled' }}
         sourceTitle={title}
         onClose={() => setOpen(null)}
       />
