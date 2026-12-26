@@ -3,6 +3,10 @@
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
 import { useSaveFailing } from '@liveworkspace/workbench/lib/save-health';
 import {
+  SessionBanner,
+  useSessionTrouble,
+} from '@liveworkspace/workbench/components/chrome/SessionBanner';
+import {
   TopCenterBanner,
   TopCenterRow,
 } from '@liveworkspace/workbench/components/chrome/TopCenter';
@@ -14,6 +18,8 @@ import {
 export function OfflineBanner({ readOnly }: { readOnly: boolean }) {
   const online = useOnline();
   const saveFailing = useSaveFailing();
+  const trouble = useSessionTrouble();
+  if (online && trouble && !readOnly) return <SessionBanner trouble={trouble} />;
   if (online && (readOnly || !saveFailing)) return null;
   return (
     <TopCenterRow across>

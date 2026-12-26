@@ -298,6 +298,45 @@ describe('useAutosave with a lapsed sign-in', () => {
     expect(apiSaveTab).toHaveBeenCalledTimes(2);
     expect(isSignInLapsed()).toBe(false);
   });
+
+  it('saves on its own once the session is back, with nothing edited since', async () => {
+    const { ApiError } = await import('@liveworkspace/workbench/lib/api/api-error');
+    const { noteTokenAnswer, resetTokenAnswerForTests } =
+      await import('@liveworkspace/workbench/lib/api/token-answer-note');
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new ApiError('save tab', 401, null)));
+    noteTokenAnswer('signed-out');
+    const { useSubject } = setup();
+    renderHook(() => useSubject([tab('mine')], 0));
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(apiSaveTab).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      noteTokenAnswer('signed-in');
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+    resetTokenAnswerForTests();
+  });
+
+  it('keeps retrying a lapsed sign-in on its timer', async () => {
+    const { ApiError } = await import('@liveworkspace/workbench/lib/api/api-error');
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new ApiError('save tab', 401, null)));
+    const { useSubject } = setup();
+    renderHook(() => useSubject([tab('mine')], 0));
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(5_000);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(apiSaveTab).toHaveBeenCalledTimes(2);
+  });
 });
 
 // docs/specs/016-platform/new-version-prompt.md: "Reload" waits until nothing edited is unsaved.

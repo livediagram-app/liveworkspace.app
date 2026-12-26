@@ -12,6 +12,7 @@ import {
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
+import { onSessionMayBeBack } from '../../lib/api/token-answer-note';
 import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
@@ -331,7 +332,12 @@ export function useAutosaveCore<
       setRetryTick((t) => t + 1);
     };
     window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
+    // Signed in again, in another tab ("An unauthenticated save names the sign-in").
+    const off = onSessionMayBeBack(onOnline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      off();
+    };
   }, []);
 
   // How many peer ops the `tabs` of THIS render already include. A peer's op reaches the baseline at once but the
@@ -631,7 +637,11 @@ export function useAutosaveCore<
           noteSaveFailing(status === 'error');
           noteTabTooLarge(status === 'tooLarge');
           noteSignInLapsed(status === 'unauthenticated');
-          if (status === 'error' && retryTimerRef.current === null) {
+          // A lapsed sign-in too: the session can come back with nothing edited since.
+          if (
+            (status === 'error' || status === 'unauthenticated') &&
+            retryTimerRef.current === null
+          ) {
             const delay = saveRetryDelayMs(retryAttemptsRef.current++);
             retryTimerRef.current = window.setTimeout(() => {
               retryTimerRef.current = null;

@@ -61,13 +61,15 @@ export function CommentRow({
   // Undefined when this session may not delete it, so the row never renders a delete affordance.
   onDelete?: () => void;
   // The same for an edit: only on this person's own comment, where its host offers editing.
-  onEdit?: (text: string, mentions: CommentMention[]) => void;
+  // A promise of `false` (the edit was refused) opens the field again with the words that were typed.
+  onEdit?: (text: string, mentions: CommentMention[]) => void | Promise<unknown>;
 }) {
   const now = useRelativeNow();
   const comfortable = density === 'comfortable';
   // A comment a rule added (docs/specs/026-plan/automations.md "On cards"): the bolt, Automation and the rule.
   const automation = isAutomationAuthor(comment);
   const [editing, setEditing] = useState(false);
+  const [refused, setRefused] = useState<{ text: string; mentions: CommentMention[] } | null>(null);
   // Its reactions (docs/specs/012-collaboration/comment-reactions.md): the trigger beside Edit and Delete opens the
   // tray under the text, where the chips are. The scope (the canvas's, or a card thread's) says how one is sent.
   const tray = useReactionTray();
@@ -129,13 +131,22 @@ export function CommentRow({
         {comment.label === 'review' ? <ReviewFeedbackMark /> : null}
         {editing && onEdit ? (
           <CommentEditField
-            initial={comment.text}
-            mentions={comment.mentions ?? []}
+            initial={refused?.text ?? comment.text}
+            mentions={refused?.mentions ?? comment.mentions ?? []}
             comfortable={comfortable}
-            onCancel={() => setEditing(false)}
+            onCancel={() => {
+              setRefused(null);
+              setEditing(false);
+            }}
             onSave={(text, mentions) => {
               setEditing(false);
-              if (text !== comment.text) onEdit(text, mentions);
+              setRefused(null);
+              if (text === comment.text) return;
+              void onEdit(text, mentions)?.then((ok) => {
+                if (ok !== false) return;
+                setRefused({ text, mentions });
+                setEditing(true);
+              });
             }}
           />
         ) : (

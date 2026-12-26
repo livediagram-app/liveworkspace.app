@@ -62,6 +62,8 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
   const open = threads.filter((t) => !t.resolved);
   const resolved = threads.filter((t) => t.resolved);
   const [starting, setStarting] = useState(false);
+  // The words of a start that was refused: the starter opens again with them.
+  const [unsent, setUnsent] = useState('');
   const [showResolved, setShowResolved] = useState(false);
   const [adding, setAdding] = useState<CardThread | null>(null);
   // Which threads are open: none when the card opens; one opens when its header is pressed, a link names it or it
@@ -138,6 +140,7 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
   );
   const start = (text: string, mentions: CommentMention[]) => {
     setStarting(false);
+    setUnsent('');
     // Kept in the panel (on New Thread) while the thread is made: its reply box takes it once it lands.
     setFocusNext('new-thread');
     void ctx.threads
@@ -149,7 +152,11 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
         ...(field !== COMMENTS_FIELD ? { field } : {}),
       })
       .then((made) => {
-        if (!made) return setFocusNext('new-thread');
+        if (!made) {
+          setUnsent(text);
+          setStarting(true);
+          return;
+        }
         setExpanded((prev) => new Set([...prev, made.id]));
         setFocusNext({ reply: made.id });
         ctx.announce(ANNOUNCE.started);
@@ -199,7 +206,9 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
         <ThreadStarter
           self={ctx.self}
           onStart={start}
+          initial={unsent}
           onCancel={() => {
+            setUnsent('');
             setStarting(false);
             setFocusNext('new-thread');
           }}

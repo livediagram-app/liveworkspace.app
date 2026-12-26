@@ -4,7 +4,7 @@
 // Comment / Ask AI switch above it. Comment starts a thread on the card in its first Comments field, or replies to
 // the thread picked in the chat; Ask AI asks Plan AI about this card ("About WI-142: …"), its answer shown above
 // the box. No composer for a Viewer, a practice card, or a type with no Comments field and no AI to ask.
-import { lazy, Suspense, useId, useState } from 'react';
+import { lazy, Suspense, useId } from 'react';
 import { COMMENTS_FIELD, commentsFieldsOf, type Item, type ItemTypeDef } from '@liveplanner/items';
 import type { CommentMention } from '@liveplanner/project';
 import { SparkleIcon, lucideGlyph } from '@liveplanner/ui';
@@ -43,7 +43,6 @@ export function CardComposer({
 }) {
   const ctx = useCardThreadsContext();
   const id = useId();
-  const [sent, setSent] = useState(0);
   const commentField = commentsFieldsOf(type)[0];
   const canComment = !!ctx?.canComment && !!commentField;
   if (!canComment && !canAsk) return null;
@@ -73,7 +72,7 @@ export function CardComposer({
   );
   const start = (text: string, mentions: CommentMention[]) => {
     if (!ctx || !commentField) return;
-    void ctx.threads.act(
+    const sending = ctx.threads.act(
       replyTo
         ? {
             kind: 'reply',
@@ -89,9 +88,13 @@ export function CardComposer({
             ...(commentField !== COMMENTS_FIELD ? { field: commentField } : {}),
           },
     );
-    ctx.announce(replyTo ? 'Reply sent' : 'Comment added');
-    setSent((n) => n + 1);
-    onReplyDone();
+    // Refused, the words come back to the field, still a reply to the same thread.
+    return sending.then((ok) => {
+      if (ok === false) return false;
+      ctx.announce(replyTo ? 'Reply sent' : 'Comment added');
+      onReplyDone();
+      return ok;
+    });
   };
   return (
     <div
@@ -141,7 +144,6 @@ export function CardComposer({
               </p>
             ) : null}
             <CommentComposer
-              key={sent}
               density="comfortable"
               self={ctx?.self ?? null}
               placeholder={placeholder ?? (replyTo ? 'Reply…' : 'Add a comment…')}

@@ -13,9 +13,12 @@ export function sheetWriteRetryMs(attempt: number): number {
 
 export const errorStatus = (e: unknown): number => (e instanceof ApiError ? e.status : 0);
 
-// Worth sending again: no answer at all (offline, a dropped connection), a timeout, a rate limit or a server error.
+// Worth sending again: no answer at all (offline, a dropped connection), a timeout, a rate limit, a server error
+// or a lapsed sign-in (a 401: the session can come back).
 // Any other answer is the server refusing the write, which a second send would not change.
 export function isTransientWriteError(e: unknown): boolean {
   if (!(e instanceof ApiError)) return true;
-  return e.status === 0 || e.status === 408 || e.status === 429 || e.status >= 500;
+  return (
+    e.status === 0 || e.status === 401 || e.status === 408 || e.status === 429 || e.status >= 500
+  );
 }

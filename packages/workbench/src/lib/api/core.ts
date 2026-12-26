@@ -8,7 +8,7 @@ import { isAccountIdShape } from '@liveworkspace/api-kit/request-auth';
 import { readErrorCode } from '@liveworkspace/api-schema/http-errors';
 import { readLocalStorageSafe, writeLocalStorageSafe } from '../local-storage-safe';
 import { ApiError } from './api-error';
-import { lastTokenAnswer, signedOutHeld } from './token-answer-note';
+import { lastTokenAnswer, noteTokenMissing, signedOutHeld } from './token-answer-note';
 import { API_BASE } from './base';
 import { xhrFetch, type UploadProgress } from './xhr-fetch';
 import { reportUnlessLeaving, watchPageLeaving } from './page-leaving';
@@ -338,10 +338,12 @@ export function createApiCore(config: ApiCoreConfig) {
       // The session's ask answered nothing it could read (token-answer-note.ts): say so beside the refusal, so a
       // spike reads as unreachable rather than as sessions ending.
       if (lastTokenAnswer() === 'unknown') report.apiWarning('SessionToken.Unreachable');
+      noteTokenMissing(true);
       report.noSessionToken();
       report.markReported(err);
       throw err;
     }
+    if (token) noteTokenMissing(false);
     if (opts.body) h['Content-Type'] = 'application/json';
     if (opts.share) h['X-Share-Code'] = opts.share;
     // Share password (share-password.md) rides on every request once the visitor has passed the gate; the api

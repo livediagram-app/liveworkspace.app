@@ -64,8 +64,9 @@ export function CardFeed({
   const status = (s: string | null) => (s ? (names.get(s) ?? s) : 'No status');
   const answer = (threadId: string, text: string) => {
     if (!ctx) return;
-    void ctx.threads.act({ kind: 'reply', threadId, text });
-    ctx.announce('Answer sent');
+    void ctx.threads.act({ kind: 'reply', threadId, text }).then((ok) => {
+      if (ok !== false) ctx.announce('Answer sent');
+    });
   };
   // Each entry's day heading, where a new day starts.
   const headings = shown.map((e, i) => {

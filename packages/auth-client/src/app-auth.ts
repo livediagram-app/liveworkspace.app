@@ -98,6 +98,10 @@ export type AppAuthEnv = {
   WRITE_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
 };
 
+// How long a refresh that lost a race waits before asking again: longer than the winner takes to store its answer, far
+// inside the 30 s the accounts site replays it for.
+const ROTATION_RACE_MS = 1_000;
+
 export type AppAuthConfigured = {
   accountsUrl: string;
   clientId: string;
@@ -375,11 +379,20 @@ export function createAppAuth<Env extends AppAuthEnv, User extends AppAuthUser =
     }
     let tokens: TokenSet;
     try {
-      tokens = await refreshTokens(
-        credentials(config),
-        { refreshToken, resource: config.resource },
-        accountsFetch(env.ACCOUNTS),
-      );
+      const refresh = () =>
+        refreshTokens(
+          credentials(config),
+          { refreshToken, resource: config.resource },
+          accountsFetch(env.ACCOUNTS),
+        );
+      tokens = await refresh().catch(async (err: unknown) => {
+        // Two tabs refreshing at once: the second meets a token the first has just rotated, before its answer is
+        // stored to be replayed, and is refused as if the session had ended. Asked once more a moment later, it gets
+        // the first one's answer; a session that has ended is refused again.
+        if (!(err instanceof Error) || !err.message.includes('invalid refresh token')) throw err;
+        await new Promise((resolve) => setTimeout(resolve, ROTATION_RACE_MS));
+        return refresh();
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'unknown';
       // No answer from the accounts site in time (a stall, a 5xx): not signed out. The cookies stay, so the page's

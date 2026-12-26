@@ -13,12 +13,15 @@ export function ThreadStarter({
   self,
   onStart,
   onCancel,
+  initial = '',
 }: {
   self: { name: string; color: string } | null;
   onStart: (text: string, mentions: CommentMention[]) => void;
   onCancel: () => void;
+  // The words of a start that was refused, back to send again.
+  initial?: string;
 }) {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initial);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     field.current?.focus();
@@ -37,6 +40,7 @@ export function ThreadStarter({
         fieldLabel="Start a thread"
         submitLabel="Start Thread"
         onCancel={onCancel}
+        initial={initial}
         onDraft={setDraft}
         onAddComment={onStart}
         className="relative flex gap-2.5"

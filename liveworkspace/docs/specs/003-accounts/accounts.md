@@ -756,7 +756,14 @@ again on its next request, nor on every request after: for five minutes each one
 asking (and without the second, uncached attempt a no-token answer otherwise gets), until the page comes back
 into view, regains focus or comes back online, when the next request asks once more
 (`token-answer-note.ts` in `@liveworkspace/workbench`). Before this, a tab left open after its session ended
-asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour.
+asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour. When the
+session is back (the person signed in from another tab), the page sends what waited straight away
+(`onSessionMayBeBack`), and until then its editor says so in a banner that stays. A session for another account than
+the one the page opened with is not the page's own, and reads as signed out (`page-account.ts`).
+
+**Two tabs refreshing at once.** The accounts site replays a rotated refresh token's answer for 30 s, but a second
+refresh that arrives before the first one's answer is stored is refused as an ended session would be. The app's API
+asks once more a second later, so that tab gets the first one's answer instead of signing the browser out.
 
 **The cost.** One bounce per new tab for a person with no session in the app, and one more on a tab's
 next full page load after it comes back into view or is opened from another site, never while a bounce

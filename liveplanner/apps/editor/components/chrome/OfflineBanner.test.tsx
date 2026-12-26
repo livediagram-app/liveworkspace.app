@@ -2,6 +2,11 @@
 import { act, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import {
+  noteTokenAnswer,
+  noteTokenMissing,
+  resetTokenAnswerForTests,
+} from '@liveworkspace/workbench/lib/api/token-answer-note';
 import { noteSaveFailing } from '@liveworkspace/workbench/lib/save-health';
 import { forgetPlanQueues, planQueue } from '@/lib/offline-queue/plan-queue';
 import { OfflineBanner, waitingCopy } from './OfflineBanner';
@@ -16,6 +21,7 @@ function setOnline(online: boolean) {
 afterEach(() => {
   setOnline(true);
   noteSaveFailing(false);
+  resetTokenAnswerForTests();
   localStorage.clear();
   forgetPlanQueues();
 });
@@ -125,5 +131,26 @@ describe('OfflineBanner', () => {
     expect(screen.getByRole('status').textContent).toBe(
       'Couldn’t save your changes. Retrying, so keep this tab open.',
     );
+  });
+
+  // docs/specs/007-editor/offline-changes.md "When the sign-in lapses".
+  it('counts what waits for a sign-in, over the saving line, and offers the way back', () => {
+    act(() => {
+      wait(1);
+      wait(2);
+      noteTokenAnswer('signed-out');
+      noteTokenMissing(true);
+    });
+    render(<OfflineBanner readOnly={false} />);
+    expect(screen.getByRole('status').textContent).toBe(
+      'You’re signed out, so nothing is saving. 2 changes wait in this browser until you sign in again.',
+    );
+    expect(screen.getByRole('link', { name: 'Sign In Again' })).toBeTruthy();
+    act(() => noteTokenAnswer('unknown'));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Can’t reach your account, so nothing is saving yet. 2 changes wait in this browser. Retrying.',
+    );
+    act(() => planQueue('p', 'o').remove(['i1']));
+    expect(screen.getByRole('status').textContent).toContain('1 change waits in this browser.');
   });
 });

@@ -216,8 +216,10 @@ So it gets its own `unauthenticated` save status (`saveFailureStatus` in
 
 - The toast reads "Your sign-in has lapsed, so changes aren't saving. Sign in
   again."
-- The autosave keeps retrying on the next edit, unlike `forbidden`: the
-  session can come back, and when it does the next save lands.
+- The autosave retries it as it does a failed save, unlike `forbidden`: the session can come back. It goes at once
+  when the session is back (signed in again from another tab), with no edit and no reload needed.
+- The top of the canvas says so until a save lands ([Load recovery](../007-editor/load-recovery.md) "Signed out under
+  an open page"), so the passing toast is never the only sign.
 - Leaving the page while it holds unsent changes asks first, as while saves fail
   ([Load recovery](../007-editor/load-recovery.md) "Leaving with unsaved changes asks first"): signing in again
   leaves the page, and the last-chance flush has no session to send with (it keeps its
