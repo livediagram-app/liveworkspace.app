@@ -470,6 +470,36 @@ describe('the sheet store client', () => {
     await Promise.all([first, second]);
     expect(slow.sheet('sheet0001')).toBeDefined();
   });
+  it('keeps what landed while the sheet was being read again, never the older answer', async () => {
+    const before = sheetToJson(srv.sheet);
+    let answer = (_: SheetJson[]) => {};
+    srv.api.fetchSheets.mockImplementationOnce(() => new Promise((r) => (answer = r)));
+    s.resync();
+    // Read by the server first, answered last: a collaborator's change and this person's own land in between.
+    s.receive(srv.external(set(0, 0, 1)));
+    s.write('sheet0001', set(1, 0, 2));
+    await flush();
+    answer([before]);
+    await flush();
+    expect(value(0, 0)).toBe(1);
+    expect(value(1, 0)).toBe(2);
+    s.receive(srv.external(set(2, 0, 3)));
+    expect(value(2, 0)).toBe(3);
+  });
+
+  it('shows a cell changed after its own write once that write is known stored, not its own value', async () => {
+    srv.hold(true);
+    s.write('sheet0001', set(0, 0, 1));
+    await flush();
+    srv.external(set(0, 0, 9));
+    // Read again (a rejoin) while the write's answer is on its way.
+    s.resync();
+    await flush();
+    srv.release();
+    await flush();
+    expect(value(0, 0)).toBe(9);
+  });
+
   it('fails a tab load quietly and resyncs', async () => {
     const bad = store({
       ...srv.api,
