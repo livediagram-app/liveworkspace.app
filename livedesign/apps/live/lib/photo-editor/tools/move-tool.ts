@@ -193,7 +193,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
           return false;
         }
         // Alt with a selection moves a copy of the pixels: the lift leaves them behind.
-        floating = lift(s, layer, s.selection);
+        floating = lift(s, layer, s.selection, ctx.state().background);
         if (!floating) {
           ctx.toast('Nothing selected on this layer to move.');
           return false;
@@ -285,7 +285,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
           ctx.toast(refused);
           return true;
         }
-        const lifted = lift(s, layer, s.selection);
+        const lifted = lift(s, layer, s.selection, ctx.state().background);
         if (lifted) putDown(s, lifted, translate(d.x, d.y), 'Nudge');
         return true;
       }

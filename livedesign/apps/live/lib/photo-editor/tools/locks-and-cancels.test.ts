@@ -13,6 +13,7 @@ import { at, harness, photoOf, pixelLayer, solid, type Harness } from '../photo-
 import { grow } from '../selection-ops';
 import type { PhotoToolId } from '../tool-state';
 import { toolHandler } from '.';
+import { beginTransform, commitTransform, setTransformReadout } from './transform-tool';
 
 // docs/specs/031-photo/photo-tools.md "Shared gestures and options": locked transparency keeps each pixel's alpha
 // whatever the tool, and a press cut short leaves the photo as it was.
@@ -61,6 +62,31 @@ describe('locked transparency', () => {
     if (typeof a === 'string') throw new Error(a);
     adjustArea(h.s, a, { id: 'invert' } as never);
     expect(alphas(h.s.raster('a'))).toEqual(was);
+  });
+
+  it('stays as it was when selected pixels are moved, nudged or transformed', () => {
+    const move = (h: Harness) => {
+      const { t } = draw(h, 'move', [9, 6], [14, 6]);
+      t.up!(at(14, 6));
+    };
+    const nudge = (h: Harness) =>
+      toolHandler('move', h.ctx).key!('ArrowRight', { shift: true, alt: false, mod: false });
+    const turn = (h: Harness) => {
+      beginTransform(h.ctx);
+      setTransformReadout(h.ctx, { x: 11 });
+      commitTransform(h.ctx);
+    };
+    for (const how of [move, nudge, turn]) {
+      const h = half({ transparency: true });
+      h.state.options.move = { ...h.state.options.move, autoSelect: false };
+      h.s.selection = createMask({ x: 6, y: 2, width: 6, height: 8 }, 255);
+      const was = alphas(h.s.raster('a'));
+      how(h);
+      expect(alphas(h.s.raster('a'))).toEqual(was);
+      // The background colour where they were, as Clear leaves it.
+      expect([0, 1, 2].map((c) => h.s.raster('a').sample(7, 6, c))).toEqual([0, 0, 255]);
+      expect(h.s.selection!.x).toBeGreaterThan(6);
+    }
   });
 
   it('refuses the Background Eraser, which can only erase', () => {

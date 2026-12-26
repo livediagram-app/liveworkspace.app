@@ -6,6 +6,7 @@ import {
   blendOnto,
   chain,
   createMask,
+  hexToBytes,
   maskBounds,
   transformRaster,
   translate,
@@ -40,8 +41,14 @@ const intersect = (a: Rect, b: Rect): Rect | null => {
 };
 
 /** The selection's pixels of a pixel layer lifted off it (the layer keeps what the selection only
- *  partly covers, in part). Null when nothing is there to lift. */
-export function lift(s: PhotoSession, layer: PixelLayer, selection: Mask8 | null): Lifted | null {
+ *  partly covers, in part). A layer with locked transparency keeps its alpha: the background colour shows where
+ *  they were, as Clear leaves it. Null when nothing is there to lift. */
+export function lift(
+  s: PhotoSession,
+  layer: PixelLayer,
+  selection: Mask8 | null,
+  background: string,
+): Lifted | null {
   const raster = s.raster(layer.id);
   const before = raster.clone();
   const o = offsetOf(layer);
@@ -56,6 +63,7 @@ export function lift(s: PhotoSession, layer: PixelLayer, selection: Mask8 | null
   let any = false;
   if (selection) {
     const left = raster.read(local);
+    const fill = layer.locks?.transparency ? hexToBytes(background) : null;
     for (let y = 0; y < rect.height; y++)
       for (let x = 0; x < rect.width; x++) {
         const mx = rect.x + x - selection.x;
@@ -67,7 +75,10 @@ export function lift(s: PhotoSession, layer: PixelLayer, selection: Mask8 | null
         const i = (y * rect.width + x) * 4 + 3;
         const a = pic.data[i]!;
         pic.data[i] = (a * m) / 255;
-        left.data[i] = (a * (255 - m)) / 255;
+        if (fill)
+          for (let c = 0; c < 3; c++)
+            left.data[i - 3 + c] = (left.data[i - 3 + c]! * (255 - m) + fill[c]! * m) / 255;
+        else left.data[i] = (a * (255 - m)) / 255;
         if (pic.data[i]) any = true;
       }
     if (!any) return null;
@@ -109,7 +120,8 @@ function transformMask(m: Mask8, t: Matrix): Mask8 | null {
 }
 
 /** The floating pixels put down through `matrix` (a transform of the photo's px, the identity where
- *  they were lifted), one edit; the selection goes with them. */
+ *  they were lifted), one edit; the selection goes with them. Selected pixels put down on a layer with locked
+ *  transparency change its colour alone. */
 export function putDown(
   s: PhotoSession,
   lifted: Lifted,
@@ -144,7 +156,10 @@ export function putDown(
     };
     const local = { x: rect.x - o.x, y: rect.y - o.y, width: rect.width, height: rect.height };
     const dst = raster.read(local);
+    const alpha =
+      lifted.selection && layer.locks?.transparency ? raster.readChannel(local, 3) : null;
     blendOnto(dst, rect, placed.raster, rect, 'normal', 1);
+    if (alpha) for (let i = 0; i < alpha.length; i++) dst.data[i * 4 + 3] = alpha[i]!;
     raster.write(dst, local.x, local.y);
   }
   if (lifted.selection) {

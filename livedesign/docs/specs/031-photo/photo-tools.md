@@ -41,7 +41,8 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   with a toast: "<name> is locked."
 - **Locked transparency**: a tool, a fill, a shape drawn into the layer, a filter or an adjustment changes colour alone
   and keeps each pixel's alpha. The Eraser paints the background colour; the Background Eraser, which can only erase, is
-  refused as on a locked layer.
+  refused as on a locked layer. Selected pixels moved or transformed leave the background colour where they were and
+  land only where the layer already shows.
 - **A stroke or drag cut short** (a second finger, the browser taking the pointer, the tool put away) leaves the photo as
   it was before the press.
 - **Hidden layers**: painting on a hidden layer is refused with a toast: "<name> is hidden. Show it to paint on it."
