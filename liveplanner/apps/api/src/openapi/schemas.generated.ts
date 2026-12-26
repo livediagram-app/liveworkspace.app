@@ -7782,6 +7782,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "additionalProperties": {},
         "type": "object"
       },
+      "sendId": {
+        "type": "string"
+      },
       "website": {
         "type": "string"
       }

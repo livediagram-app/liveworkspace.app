@@ -101,7 +101,28 @@ describe('the form page', () => {
       answers: { q: 'Great' },
       other: {},
       website: '',
+      sendId: expect.any(String) as string,
     });
+  });
+
+  it('sends the same id with each try of a response, and a new one with the next', async () => {
+    replies = [{ status: 200, body: OPEN }, { status: 503 }];
+    render(<FormRespondPage />);
+    await screen.findByLabelText(/^Thoughts/);
+    answer();
+    await submit();
+    replies = [{ status: 201, body: { number: 1 } }];
+    await submit();
+    fireEvent.click(await screen.findByRole('button', { name: /another/i }));
+    answer();
+    replies = [{ status: 201, body: { number: 2 } }];
+    await submit();
+    const ids = calls
+      .filter((c) => c.init?.method === 'POST')
+      .map((c) => (sentJson(c.init!) as { sendId: string }).sendId);
+    expect(ids).toHaveLength(3);
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[0]);
   });
 
   it('says a form is not available, or closed with its message', async () => {

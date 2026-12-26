@@ -544,6 +544,25 @@ describe('responses (docs/specs/030-forms/forms.md "What a response makes")', ()
     expect((await owner('POST', 'form-seen')).body).toMatchObject({ unseen: 0 });
   });
 
+  it('takes a send repeated after its answer was lost once, and changed answers as another', async () => {
+    writeForm(form({ limit: 1 }));
+    const code = await publish();
+    const body = { answers: { 'q-sum': 'Crash' }, other: {}, sendId: 'send-1' };
+    expect(await pub('POST', `${code}/responses`, body)).toEqual({
+      status: 201,
+      body: { number: 1 },
+    });
+    // Sent again: thanked, though the first try closed the form, and nothing more is made or counted.
+    expect(await pub('POST', `${code}/responses`, body)).toEqual({
+      status: 201,
+      body: { number: 0 },
+    });
+    expect(await items()).toHaveLength(1);
+    writeForm(form());
+    await pub('POST', `${code}/responses`, { ...body, answers: { 'q-sum': 'Crash on save' } });
+    expect((await items()).map((i) => i.fields[FROM_FORM_FIELD])).toEqual(['ftab:1', 'ftab:2']);
+  });
+
   it('refuses bad answers by question, taking no number', async () => {
     const code = await publish();
     const res = await pub('POST', `${code}/responses`, { answers: { 'q-sev': 'Medium' } });
