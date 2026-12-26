@@ -180,7 +180,7 @@ describe('No AI', () => {
 
 describe('the comment switches', () => {
   it('name every kind of item with comments, and no other: a livehuddle Space has none', () => {
-    const rows = [...NOTIFICATION_ROWS, ...PUSH_ROWS].filter((row) => /Comments$/.test(row.key));
+    const rows = [...NOTIFICATION_ROWS, ...PUSH_ROWS].filter((row) => row.key.endsWith('Comments'));
     expect(rows.map((row) => row.key)).toEqual(['notifyComments', 'pushComments']);
     for (const row of rows) {
       expect(row.description).toContain('a diagram, plan, document, design or knowledgebase you');
