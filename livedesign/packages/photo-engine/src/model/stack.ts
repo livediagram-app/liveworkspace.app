@@ -7,8 +7,9 @@ import type { PhotoLayer } from './types';
 type Node = { layer: PhotoLayer; children: Node[] };
 
 /** The layers in the stack's invariant order: each layer under its group (a `parent` naming no
- *  group, making a cycle, or nesting past five deep is cleared), siblings in their relative order, a
- *  group's place among its siblings its own entry's. Same array back when nothing moved. */
+ *  group or making a cycle is cleared; one nesting past five deep is the fifth group instead, so the layer keeps its
+ *  place in the stack), siblings in their relative order, a group's place among its siblings its own entry's. Same
+ *  array back when nothing moved. */
 export function normaliseStack(layers: readonly PhotoLayer[]): PhotoLayer[] {
   const byId = new Map(layers.map((l) => [l.id, l]));
   const parentOf = (l: PhotoLayer): string | undefined => {
@@ -16,23 +17,20 @@ export function normaliseStack(layers: readonly PhotoLayer[]): PhotoLayer[] {
     const p = byId.get(l.parent);
     return p && p.layerKind === 'group' ? p.id : undefined;
   };
-  // Clear cycles and too-deep nesting: walk up from each layer.
-  const cleared = new Set<string>();
+  // Cycles cleared and too-deep nesting brought up to the deepest group allowed: walk up from each layer.
+  const settled = new Map<string, string | undefined>();
   for (const l of layers) {
-    const seen = new Set<string>([l.id]);
-    let depth = 0;
+    const chain: string[] = [];
     let at = parentOf(l);
-    while (at) {
-      depth += 1;
-      if (seen.has(at) || depth > PHOTO_MAX_GROUP_DEPTH) {
-        cleared.add(l.id);
-        break;
-      }
-      seen.add(at);
+    while (at && at !== l.id && !chain.includes(at)) {
+      chain.push(at);
       at = parentOf(byId.get(at)!);
     }
+    // The walk ends at no parent, unless it came round again.
+    const parent = at ? undefined : chain[Math.max(0, chain.length - PHOTO_MAX_GROUP_DEPTH)];
+    settled.set(l.id, parent);
   }
-  const effectiveParent = (l: PhotoLayer) => (cleared.has(l.id) ? undefined : parentOf(l));
+  const effectiveParent = (l: PhotoLayer) => settled.get(l.id);
   const nodes = new Map<string, Node>(layers.map((l) => [l.id, { layer: l, children: [] }]));
   const roots: Node[] = [];
   for (const l of layers) {
@@ -45,11 +43,13 @@ export function normaliseStack(layers: readonly PhotoLayer[]): PhotoLayer[] {
   const emit = (node: Node) => {
     for (const child of node.children) emit(child);
     const l = node.layer;
-    if (l.parent && !effectiveParent(l)) {
+    const parent = effectiveParent(l);
+    if (l.parent === parent) out.push(l);
+    else {
       const { parent: _drop, ...rest } = l;
       void _drop;
-      out.push(rest);
-    } else out.push(l);
+      out.push(parent ? { ...rest, parent } : rest);
+    }
   };
   for (const r of roots) emit(r);
   return out.length === layers.length && out.every((l, i) => l === layers[i])
@@ -130,4 +130,17 @@ export function listedLayers(
 export function maskOffsetOf(l: PhotoLayer): { x: number; y: number } {
   if (l.mask?.linked === false) return l.mask.offset ?? { x: 0, y: 0 };
   return l.layerKind === 'pixel' && l.offset ? l.offset : { x: 0, y: 0 };
+}
+
+/** Whether the layer, with its group's layers, may sit `depth` groups down: groups nest up to
+ *  PHOTO_MAX_GROUP_DEPTH deep. */
+export function fitsAtDepth(layers: readonly PhotoLayer[], id: string, depth: number): boolean {
+  const kindOf = new Map(layers.map((l) => [l.id, l.layerKind]));
+  const by = depth - depthOf(layers, id);
+  // A group is itself one of the groups nested; any other layer only sits in them.
+  return [id, ...descendantIds(layers, id)].every(
+    (d) =>
+      depthOf(layers, d) + by <=
+      (kindOf.get(d) === 'group' ? PHOTO_MAX_GROUP_DEPTH - 1 : PHOTO_MAX_GROUP_DEPTH),
+  );
 }

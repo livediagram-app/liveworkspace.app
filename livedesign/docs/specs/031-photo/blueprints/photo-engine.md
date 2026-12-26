@@ -177,7 +177,7 @@ type Photo = {
 - Stack order is array order, bottom first; a group's children are contiguous **below** it in the array (the group
   entry sits directly above its last child), so a stack walk is one pass with a group stack.
   `normaliseStack(layers)` restores the invariant after any edit (children moved under their group, in their
-  relative order; a cycle or a depth past 5 clears the offending `parent`).
+  relative order; a cycle clears the offending `parent`, a depth past 5 makes it the fifth group).
 - Ids: `ly-` and 8 hex digits (`newLayerId(taken)`).
 - `rev` rises by 1 on every commit; the preview remake is keyed by it.
 
