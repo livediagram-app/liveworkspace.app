@@ -2,6 +2,7 @@
 // lost keeps the item's links; a decision on a request that closed changes nothing, and the last approval says it was
 // the last; two presses on Start a Call Here make one call; a folder or an item deleted meanwhile is 404.
 import type { Approval, Folder, ItemCallStart } from '@liveworkspace/index-client';
+import { TRASH_PURGE_AT_HEADER } from '@liveworkspace/api-schema/trash';
 import { describe, expect, it } from 'vitest';
 import type { Env } from './env';
 import { body, call, h, makeItem, person, settle, useHarness } from './test-support';
@@ -268,5 +269,39 @@ describe('a folder or an item deleted at the same moment', () => {
     );
     const res = await call(`/items/${item.id}/restore`, { method: 'POST', auth: ada.auth, env });
     expect(res.status).toBe(404);
+  });
+});
+
+describe('two people putting one item in the Trash, or bringing it back, at once', () => {
+  const recorded = (id: string, type: string) =>
+    rows('SELECT id FROM events WHERE item_id = ? AND type = ?', id, type);
+
+  it('records one move, tells the date of the one that landed, and is 404 when it is gone', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const trashing = (sql: string) => sql.includes('SET trashed_at = ?');
+    const remove = (env?: Env) =>
+      call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth, env });
+    let first: string | null = null;
+    const env = beforeBatch(trashing, async () => {
+      first = (await remove()).headers.get(TRASH_PURGE_AT_HEADER);
+    });
+    const second = await remove(env);
+    expect(second.status).toBe(204);
+    expect(first).not.toBeNull();
+    expect(second.headers.get(TRASH_PURGE_AT_HEADER)).toBe(first);
+    expect(recorded(item.id, 'trashed')).toHaveLength(1);
+
+    const restore = (over?: Env) =>
+      call(`/items/${item.id}/restore`, { method: 'POST', auth: ada.auth, env: over });
+    const restoring = beforeBatch(
+      (sql) => sql.includes('SET trashed_at = NULL'),
+      () => restore(),
+    );
+    expect((await restore(restoring)).status).toBe(200);
+    expect(recorded(item.id, 'restored')).toHaveLength(1);
+
+    const gone = beforeBatch(trashing, () => run('DELETE FROM items WHERE id = ?', item.id));
+    expect((await remove(gone)).status).toBe(404);
   });
 });
