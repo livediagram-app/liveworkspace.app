@@ -264,18 +264,20 @@ type NewForumPost = {
   state: ForumPostState;
 };
 
-/** A new topic or reply, in the state its check gave; a listed reply moves its topic up the list in the same batch. */
+/** A new topic or reply, in the state its check gave; a listed reply moves its topic up the list in the same batch.
+ *  Null for a reply whose topic was deleted, or stopped being listed, while the reply was checked. */
 export async function insertForumPost(
   env: Env,
   post: NewForumPost,
   now: number,
-): Promise<ForumRow> {
+): Promise<ForumRow | null> {
   const id = newPostId();
   const statements = [
     env.COMMUNITY_DB.prepare(
       `INSERT INTO forum_posts (id, topic_id, category, app, author_id, author_name, author_color, title, body, state,
          check_tries, checked_at, created_at, activity_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+       SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 1, ?11, ?11, ?11
+        WHERE ?2 IS NULL OR EXISTS (SELECT 1 FROM forum_posts t WHERE t.id = ?2 AND t.state = 'listed')`,
     ).bind(
       id,
       post.topicId,
@@ -288,16 +290,15 @@ export async function insertForumPost(
       post.body,
       post.state,
       now,
-      now,
-      now,
     ),
   ];
   if (post.topicId && post.state === 'listed') statements.push(bumpTopic(env, post.topicId, now));
   await env.COMMUNITY_DB.batch(statements);
-  return (await getForumPost(env, id))!;
+  return getForumPost(env, id);
 }
 
-/** An edit by its author, in the state its check gave. Never a hidden post's. */
+/** An edit by its author, in the state its check gave: the post as it now is, hidden (unedited) when reports hid it
+ *  meanwhile, or null when it was deleted. */
 export async function editForumPost(
   env: Env,
   row: ForumRow,
@@ -324,8 +325,7 @@ export async function editForumPost(
     statements.push(bumpTopic(env, row.topic_id, now));
   }
   await env.COMMUNITY_DB.batch(statements);
-  const after = await getForumPost(env, row.id);
-  return after && after.state !== 'hidden' ? after : null;
+  return getForumPost(env, row.id);
 }
 
 /** Deletes a post: a topic takes its replies, and a deleted answer clears its topic's mark (the foreign keys). */
@@ -335,7 +335,10 @@ export async function deleteForumPost(env: Env, id: string): Promise<void> {
 
 /** Marks a topic's answer, or clears it (null). */
 export async function setAnswer(env: Env, topicId: string, replyId: string | null): Promise<void> {
-  await env.COMMUNITY_DB.prepare('UPDATE forum_posts SET answer_id = ? WHERE id = ?')
+  await env.COMMUNITY_DB.prepare(
+    `UPDATE forum_posts SET answer_id = (SELECT r.id FROM forum_posts r WHERE r.id = ?1 AND r.topic_id = ?2)
+      WHERE id = ?2`,
+  )
     .bind(replyId, topicId)
     .run();
 }
@@ -351,7 +354,8 @@ export async function setReaction(
 ): Promise<void> {
   const statement = on
     ? env.COMMUNITY_DB.prepare(
-        'INSERT OR IGNORE INTO forum_reactions (post_id, account_id, reaction, created_at) VALUES (?, ?, ?, ?)',
+        `INSERT OR IGNORE INTO forum_reactions (post_id, account_id, reaction, created_at)
+         SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM forum_posts WHERE id = ?1)`,
       ).bind(postId, accountId, reaction, now)
     : env.COMMUNITY_DB.prepare(
         'DELETE FROM forum_reactions WHERE post_id = ? AND account_id = ? AND reaction = ?',
@@ -372,7 +376,7 @@ export async function recordForumReport(
 ): Promise<boolean> {
   const inserted = await env.COMMUNITY_DB.prepare(
     `INSERT OR IGNORE INTO forum_reports (post_id, reporter_key, network_hash, reason, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM forum_posts WHERE id = ?1)`,
   )
     .bind(postId, reporterKey, networkHash, reason, note, now)
     .run();

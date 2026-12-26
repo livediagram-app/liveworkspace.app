@@ -126,8 +126,8 @@ describe('the check’s tally', () => {
 
 describe('reports older than the window', () => {
   const author = { name: 'Ada', color: '#2563eb' };
-  const topic = () =>
-    insertForumPost(
+  const topic = async () =>
+    (await insertForumPost(
       env,
       {
         topicId: null,
@@ -140,7 +140,7 @@ describe('reports older than the window', () => {
         state: 'listed',
       },
       NOW,
-    );
+    ))!;
   const report = (id: string, n: number, at: number) =>
     recordForumReport(env, id, `key-${n}`, `net-${n}`, 'spam', null, at);
   const reportsOf = (id: string) =>

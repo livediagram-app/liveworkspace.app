@@ -1,5 +1,6 @@
 // What people do to posts (liveworkspace/docs/specs/007-community/community.md "Public routes"): likes keyed by the
 // community key, distinct copiers, and reports with automatic hiding, the only moderation there is.
+// Each goes in only while its post is there: one removed since the route read it takes nothing, and answers no error.
 // Counts are recomputed in the same batch as the row that changes them, so they cannot drift.
 
 import {
@@ -51,7 +52,8 @@ export async function setLike(
 ): Promise<number> {
   const change = liked
     ? env.COMMUNITY_DB.prepare(
-        'INSERT OR IGNORE INTO likes (post_id, liker_key, network_hash, created_at) VALUES (?, ?, ?, ?)',
+        `INSERT OR IGNORE INTO likes (post_id, liker_key, network_hash, created_at)
+         SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)`,
       ).bind(postId, likerKey, networkHash, now)
     : env.COMMUNITY_DB.prepare('DELETE FROM likes WHERE post_id = ? AND liker_key = ?').bind(
         postId,
@@ -77,7 +79,8 @@ export async function recordCopy(
 ): Promise<void> {
   await env.COMMUNITY_DB.batch([
     env.COMMUNITY_DB.prepare(
-      'INSERT OR IGNORE INTO copies (post_id, copier, network_hash, created_at) VALUES (?, ?, ?, ?)',
+      `INSERT OR IGNORE INTO copies (post_id, copier, network_hash, created_at)
+       SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)`,
     ).bind(postId, copier, networkHash, now),
     env.COMMUNITY_DB.prepare(RECOUNT_COPIES).bind(postId),
   ]);
@@ -143,7 +146,7 @@ export async function recordReport(
 ): Promise<boolean> {
   const inserted = await env.COMMUNITY_DB.prepare(
     `INSERT OR IGNORE INTO reports (post_id, reporter_key, network_hash, reason, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)`,
   )
     .bind(postId, reporterKey, networkHash, reason, note, now)
     .run();
