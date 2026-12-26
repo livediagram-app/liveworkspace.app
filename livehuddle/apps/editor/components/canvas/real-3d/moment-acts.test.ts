@@ -93,6 +93,56 @@ describe('each kind has its own moment', () => {
     expect(lift).not.toHaveBeenCalled();
   });
 
+  it('a Window turned onto a side wall plays along that wall, its light on your side of it', () => {
+    const el = { ...piece('window'), width: 96, height: 12, rotation: 90 } as Element;
+    const mid = { x: 100 + 48, y: 100 + 6 };
+    const scene = new THREE.Scene();
+    const fx = new MomentFx(scene, new THREE.MeshStandardMaterial());
+    // In the room to its left, by its lower end.
+    fx.start(el, 'window', 1, { x: mid.x - 40, y: mid.y + 30 }, () => () => {}, 0);
+    const glint = named(scene, 'glint')!;
+    const path = [0.2, 0.4, 0.6].map((t) => {
+      fx.update(t * MOMENT_MS.window);
+      return glint.position.clone();
+    });
+    for (const p of path) expect(p.x).toBeCloseTo(mid.x);
+    expect(path[0]!.y).toBeGreaterThan(mid.y);
+    expect(path[2]!.y).toBeLessThan(mid.y);
+    const pool = named(scene, 'pool')!;
+    expect(pool.position.x).toBeCloseTo(mid.x - 30);
+    expect(pool.position.y).toBeCloseTo(mid.y);
+    // Its long side runs down the wall.
+    expect(Math.abs(Math.sin(pool.rotation.z))).toBeCloseTo(1);
+  });
+
+  it('a solid bit fades out at the end, drawn see-through only then', () => {
+    for (const [kind, name, end] of [
+      ['vending-machine', 'can', 0.93],
+      ['printer', 'page', 0.95],
+      ['dartboard', 'dart', 0.9],
+    ] as const) {
+      const { scene, at } = play(kind);
+      const mats: THREE.Material[] = [];
+      named(scene, name)!.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (m) mats.push(m);
+      });
+      at(0.6);
+      expect(
+        mats.map((m) => m.transparent),
+        kind,
+      ).toEqual(mats.map(() => false));
+      const built = mats.map((m) => m.version);
+      at(end);
+      mats.forEach((m, i) => {
+        expect(m.transparent, kind).toBe(true);
+        expect(m.opacity, kind).toBeLessThan(1);
+        // Rebuilt, or the opaque program would go on drawing it whole.
+        expect(m.version, kind).toBe(built[i]! + 1);
+      });
+    }
+  });
+
   it('is listed in the 3D engine spec, kind by kind', () => {
     const spec = readFileSync(
       fileURLToPath(new URL('../../../../../docs/specs/008-canvas/3d-engine.md', import.meta.url)),

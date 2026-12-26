@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { KIND_HEIGHT, RISE } from '@/lib/real-3d/models/kit';
+import { rackedBikes } from '@/lib/real-3d/models/rounded';
 import {
   POOL_BALL_R,
   POOL_FELT_Z,
@@ -16,6 +17,7 @@ import {
   BOX_GEO,
   easeInOut,
   easeOut,
+  fadeTo,
   glowMaterial,
   litMaterial,
   pulse,
@@ -209,9 +211,7 @@ const dartboard: MomentAct = {
           (46 + (73 - 46) * u + 16 * u * (1 - u)) * RISE,
         );
         const k = t < 0.8 ? 1 : (1 - t) / 0.2;
-        fm.opacity = k;
-        fm.transparent = k < 1;
-        sm.transparent = k < 1;
+        fadeTo(fm, k);
         return k;
       },
       'dart',
@@ -243,17 +243,18 @@ const bikeRack: MomentAct = {
   // A wheel spins: a spoke turns fast and slows on the wheel nearest you, and its bell glints.
   motion: inPlace,
   bits: (c) => {
-    const { x0, x1, y0, y1 } = c.f.foot;
-    const wx = c.near * ((x1 - x0) / 2 - 14);
-    const at = c.p(wx, (y0 + y1) / 2 + (y1 - y0) * 0.3);
+    const bikes = rackedBikes(c.f);
+    const { wheel, bars } = c.near < 0 ? bikes[0]! : bikes[1]!;
+    // Just proud of the wheel's own spokes and tyre.
+    const at = c.p(wheel[0], wheel[1] + 1.8);
     const mat = solidMaterial(0xe2e8f0);
     const spoke = new THREE.Mesh(BOX_GEO, mat);
-    spoke.scale.set(0.8, 0.8, 22);
+    spoke.scale.set(0.8, 0.8, 18);
     c.add(
       spoke,
       mat,
       (t, o) => {
-        o.position.set(at.x, at.y, 13 * RISE);
+        o.position.set(at.x, at.y, wheel[2] * RISE);
         // Turns fast, slowing: the angle is the integral of a speed that falls away.
         o.rotation.set(0, (1 - (1 - t) ** 2) * Math.PI * 7, c.f.yaw, 'ZYX');
         return 1;
@@ -262,10 +263,10 @@ const bikeRack: MomentAct = {
     );
     const gm = glowMaterial(0xfff7cc);
     const bell = new THREE.Mesh(BALL_GEO, gm);
-    const top = c.p(wx * 0.5, (y0 + y1) / 2);
+    const top = c.p(bars[0], bars[1] + 3);
     c.add(bell, gm, (t, o) => {
       const k = pulse(t, 0.15, 0.45);
-      o.position.set(top.x, top.y, 30 * RISE);
+      o.position.set(top.x, top.y, (bars[2] + 2) * RISE);
       o.scale.setScalar(1 + k * 2.5);
       return k;
     });

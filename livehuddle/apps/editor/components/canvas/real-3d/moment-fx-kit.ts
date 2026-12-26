@@ -92,6 +92,17 @@ export function solidMaterial(colour: number): THREE.MeshLambertMaterial {
   return new THREE.MeshLambertMaterial({ color: colour, opacity: 1 });
 }
 
+/**
+ * Shows a bit at `opacity`. A solid one is drawn opaque until it fades: turned see-through then, and told to rebuild,
+ * since an opaque material's program draws every pixel full whatever its opacity.
+ */
+export function fadeTo(mat: THREE.Material & { opacity: number }, opacity: number): void {
+  mat.opacity = opacity;
+  if (mat.transparent || opacity >= 1 || opacity <= 0.01) return;
+  mat.transparent = true;
+  mat.needsUpdate = true;
+}
+
 export const LEAF_GEO = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute(
