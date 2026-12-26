@@ -1,6 +1,7 @@
 // The Form tab builder's edits (docs/specs/030-forms/forms.md "Building a form", blueprint §12, §15), shared by the
 // editor and agents: pure functions from a form to the next form, so each is one undo step when committed and each is
 // tested apart from the page. Ids come from `newId` (newFormPartId).
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   OPTIONS_MAX,
   PROMPT_MAX,
@@ -335,7 +336,7 @@ export function pastedQuestions(
 ): { form: FormDefinition; ids: string[] } | null {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim().replace(LIST_MARK, '').trim().slice(0, PROMPT_MAX))
+    .map((l) => cutText(l.trim().replace(LIST_MARK, '').trim(), PROMPT_MAX))
     .filter(Boolean);
   const at = findQuestion(form, id);
   if (lines.length < 2 || !at) return null;

@@ -2,6 +2,7 @@
 // automations.md "Values"): each question's answer as text, by its question's words, for a Form Response rule's
 // `{{answer.<Question>}}`. Content blocks ask nothing and give none; an empty answer reads as nothing. Each text is cut
 // to ANSWER_VALUE_MAX, so the queued event a rule's run reads stays small.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { AnswerValue } from './answers';
 import { answerText } from './card';
 import { promptOf, questionsOf, type FormDefinition } from './model';
@@ -22,7 +23,7 @@ export function answerValues(
     // The first of two questions worded alike keeps the name.
     if (Object.hasOwn(out, name)) continue;
     const value = get(q.id);
-    out[name] = value === undefined ? '' : answerText(q, value).slice(0, ANSWER_VALUE_MAX);
+    out[name] = value === undefined ? '' : cutText(answerText(q, value), ANSWER_VALUE_MAX);
   }
   return out;
 }

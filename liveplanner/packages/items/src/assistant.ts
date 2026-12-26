@@ -4,6 +4,7 @@
 // colour, so a reader that knows nothing of assistants reads a person of that name. Never a token's id or secret.
 // Pure and synchronous: the api, the offline store and the editor run the same check.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item, ItemPerson } from './item';
 import { isIdentityPersonId } from './person';
 import { cutSlug, slugText } from './slug';
@@ -44,7 +45,7 @@ export const assistantIdFor = (personId: string, client: string): string =>
 export function assistantNameFor(client: string, personName: string): string {
   const tool = client.trim();
   const first = personName.trim().split(/\s/, 1)[0]!;
-  return (first ? `${tool} (${first})` : tool).slice(0, NAME_MAX);
+  return cutText(first ? `${tool} (${first})` : tool, NAME_MAX);
 }
 
 const clientOf = (v: unknown): string | undefined => {

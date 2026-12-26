@@ -2,6 +2,7 @@
 // to one card, as the plan keeps it beside the card and the card panel reads it. Pure: the changes a write made, the
 // values kept of them, the grouping of quick runs by one person, and the shape a reader is answered with.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   ARCHIVED_FIELD,
   DONE_FROM_FIELD,
@@ -117,7 +118,7 @@ const SKIPPED = new Set([
 // Fields named, never copied: long text, and lists of rows. A field with formatting (a Long Text) is named too.
 const NAMED_ONLY = new Set(['description', 'checklist']);
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+const cut = (s: string, max: number) => (s.length > max ? `${cutText(s, max - 1)}…` : s);
 
 // A field's value as history keeps it, or undefined when it is named, not copied.
 export function historyValueOf(

@@ -17,6 +17,7 @@ import {
   cardRefOrKey,
 } from '@liveplanner/items';
 import type { PlanState } from '@liveplanner/agent-verbs';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Draw only what fits (the spec's VIEW_*): the cards a column draws, the cards the view draws in all, and the
 // longest title it carries. Safe ranges: 10 to 50 a column, 100 to 500 in all, 80 to 200 characters.
@@ -44,7 +45,7 @@ type BoardView = {
 };
 
 const cut = (text: string) =>
-  text.length > VIEW_CARD_TITLE_MAX ? `${text.slice(0, VIEW_CARD_TITLE_MAX - 1).trimEnd()}…` : text;
+  text.length > VIEW_CARD_TITLE_MAX ? `${cutText(text, VIEW_CARD_TITLE_MAX - 1).trimEnd()}…` : text;
 
 /**
  * The boards the view draws on `tabId`, or on the plan's first board tab when that tab has none (or none is named).

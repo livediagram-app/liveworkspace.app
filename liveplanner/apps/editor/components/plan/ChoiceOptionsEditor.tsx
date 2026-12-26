@@ -8,13 +8,14 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState } from 'react';
 import { CUSTOM_CHOICE_OPTIONS_MAX, CUSTOM_CHOICE_OPTION_MAX } from '@liveplanner/items';
 import { CloseIcon, PlusIcon } from '@liveplanner/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** Options as typed, read back trimmed, without blanks or repeats (case aside), at most the cap. */
 export function optionsFrom(rows: readonly string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of rows) {
-    const o = raw.trim().slice(0, CUSTOM_CHOICE_OPTION_MAX);
+    const o = cutText(raw.trim(), CUSTOM_CHOICE_OPTION_MAX);
     if (o && !seen.has(o.toLowerCase())) {
       seen.add(o.toLowerCase());
       out.push(o);

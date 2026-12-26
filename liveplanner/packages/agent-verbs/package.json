@@ -23,7 +23,6 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
-    "@liveworkspace/agent-verbs": "workspace:*",
     "@liveplanner/api-schema": "workspace:*",
     "@liveplanner/edit-operations": "workspace:*",
     "@liveplanner/forms": "workspace:*",
@@ -32,7 +31,9 @@
     "@liveplanner/project-views": "workspace:*",
     "@liveplanner/sheets": "workspace:*",
     "@liveplanner/templates": "workspace:*",
+    "@liveworkspace/agent-verbs": "workspace:*",
     "@liveworkspace/api-client": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/page-background": "workspace:*",
     "zod": "^4.6.7"
   },

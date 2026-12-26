@@ -3,6 +3,7 @@
 // (a WeakMap on both), so a scroll frame or a hover reads a ready list.
 import type { CellCommentThreads, Comment } from '@liveplanner/project';
 import { cellKey, layoutIndex, type SheetLayout } from '@liveplanner/sheets';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // The comment colour: a marker's triangle (Tailwind amber-500).
 export const CELL_COMMENT_COLOUR = '#f59e0b';
@@ -55,7 +56,7 @@ export function cellPreview(marker: Pick<CellMarker, 'count' | 'first'>): {
 } {
   const words = marker.first.text.trim();
   const text =
-    words.length > CELL_PREVIEW_CHARS ? `${words.slice(0, CELL_PREVIEW_CHARS - 1)}…` : words;
+    words.length > CELL_PREVIEW_CHARS ? `${cutText(words, CELL_PREVIEW_CHARS - 1)}…` : words;
   const rest = marker.count - 1;
   return {
     author: marker.first.authorName,

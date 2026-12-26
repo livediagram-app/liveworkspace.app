@@ -35,6 +35,7 @@ import {
   type PlanColumn,
   statusLabel,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 type FormStartPlan = {
   form: FormDefinition;
@@ -53,7 +54,7 @@ type FormStartPlan = {
 export function responsesSheetTab(heading: string, formTab: Tab, sheetId: string): Tab {
   return {
     id: crypto.randomUUID(),
-    name: `${heading} Responses`.slice(0, 80),
+    name: cutText(`${heading} Responses`, 80),
     elements: [{ ...createShape('plan-sheet', 0, 0), planSheet: { sheetId } }],
     defaultTextSize: 'sm',
     kind: 'sheet',
@@ -157,7 +158,7 @@ export function responsesBoardTab(
   random: () => number = Math.random,
   forType?: ResponsesBoardType,
 ): Tab {
-  const title = `${heading} Responses`.slice(0, 80);
+  const title = cutText(`${heading} Responses`, 80);
   const names = [...statusNames];
   const made =
     (forType && typeResponsesBoardSetup(forType, title, names, random)) ??
@@ -181,7 +182,7 @@ export function responsesBoardTab(
 
 // A type's name for a form, unique in the catalogue ignoring case ("Feedback", "Feedback 2").
 export function uniqueTypeLabel(heading: string, types: readonly ItemTypeDef[]): string {
-  const base = heading.trim().slice(0, 28) || 'Response';
+  const base = cutText(heading.trim(), 28) || 'Response';
   const taken = new Set(types.map((t) => t.label.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
   for (let n = 2; ; n += 1) if (!taken.has(`${base} ${n}`.toLowerCase())) return `${base} ${n}`;
@@ -298,7 +299,7 @@ export function withAutoBoardName(
     isDefaultTabName(was) ||
     was === `${names.heading} Responses` ||
     (!!names.from && was === `${names.from} Responses`);
-  const name = `${names.to} Responses`.slice(0, 80);
+  const name = cutText(`${names.to} Responses`, 80);
   if (!auto || name === was) return tab;
   return {
     ...tab,

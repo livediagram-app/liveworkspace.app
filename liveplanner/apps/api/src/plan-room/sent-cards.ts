@@ -10,6 +10,7 @@ import {
   type IndexAppClient,
   type PlanCardChange,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isItemsOp } from './items-op-split';
 
 type Sql = { exec: (query: string, ...bindings: unknown[]) => { toArray(): unknown[] } };
@@ -105,8 +106,8 @@ export class SentCards {
         const title = typeof item.fields['title'] === 'string' ? item.fields['title'] : '';
         return {
           id,
-          title: title.slice(0, 200),
-          column: places.columnOf(status).slice(0, 120),
+          title: cutText(title, 200),
+          column: cutText(places.columnOf(status), 120),
           done: places.isDone(status),
           gone: isTrashed(item),
         };

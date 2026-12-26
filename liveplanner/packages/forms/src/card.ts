@@ -19,6 +19,7 @@ import {
   type ItemFieldValue,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { AnswerValue } from './answers';
 import { effectiveTarget } from './mapping';
 import { priorityOfPick } from './built-in-targets';
@@ -74,7 +75,7 @@ function momentAnswer(value: string): string {
 
 // The title a card takes when no question goes to Title: the form's heading and the response number.
 export const numberedTitle = (heading: string, number: number) =>
-  `${heading} #${number}`.slice(0, ITEM_TITLE_MAX);
+  cutText(`${heading} #${number}`, ITEM_TITLE_MAX);
 
 // A pick as the field spells it: fieldTakes matches a question's options to the field's case aside, so "yes" is kept
 // as the field's "Yes", the option its row and its filter read. A pick the field lacks stays as it is.
@@ -87,7 +88,7 @@ export function asOption(pick: string, field: Pick<CustomFieldDef, 'options'>): 
 const labelsOf = (value: AnswerValue): string[] => [
   ...new Set(
     (Array.isArray(value) ? value : [String(value)]).map((l) =>
-      l.trim().slice(0, ITEM_LABEL_MAX).trim(),
+      cutText(l.trim(), ITEM_LABEL_MAX).trim(),
     ),
   ),
 ];
@@ -126,7 +127,7 @@ function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef):
       const picks = new Set(value as string[]);
       const rows = [...(q.options ?? []), ...[...picks].filter((p) => !q.options?.includes(p))];
       return rows.map((text) => ({
-        text: text.slice(0, ITEM_CHECKLIST_TEXT_MAX),
+        text: cutText(text, ITEM_CHECKLIST_TEXT_MAX),
         done: picks.has(text),
       }));
     }
@@ -140,7 +141,7 @@ function fieldValue(q: FormQuestion, value: AnswerValue, field: CustomFieldDef):
 // What a Preview's card is marked with (docs/specs/030-forms/forms.md "Preview"), before its title.
 const PREVIEW_TITLE_PREFIX = 'Preview: ';
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+const cut = (s: string, max: number) => (s.length > max ? `${cutText(s, max - 1)}…` : s);
 
 interface ResponseCard {
   type: string;

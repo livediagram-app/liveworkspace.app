@@ -2,6 +2,7 @@
 // "Comments", "Limits"): what the writes, reads and redaction there build on. card-threads.ts re-exports it all.
 
 import { CUSTOM_FIELD_ID_PATTERN } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { type Comment } from './comments';
 import { isComment } from './element-deltas';
 
@@ -92,7 +93,7 @@ export function newThreadId(random: () => number = Math.random): string {
 function opening(text: string, max: number): string {
   const line = (text.split(/\r?\n/).find((l) => l.trim()) ?? '').trim().replace(/\s+/g, ' ');
   if (line.length <= max) return line;
-  const cut = line.slice(0, max);
+  const cut = cutText(line, max);
   const space = cut.lastIndexOf(' ');
   // A word longer than most of the room is cut where it is rather than leaving almost nothing.
   const at = space > max * 0.5 ? space : max;
@@ -105,7 +106,7 @@ export function autoThreadTitle(name: string, text: string): string {
   const who = name.trim() || 'Someone';
   const what = opening(text, THREAD_OPENING_MAX);
   const title = what ? `${who}: ${what}` : who;
-  return title.length <= THREAD_TITLE_MAX ? title : `${title.slice(0, THREAD_TITLE_MAX - 1)}…`;
+  return title.length <= THREAD_TITLE_MAX ? title : `${cutText(title, THREAD_TITLE_MAX - 1)}…`;
 }
 
 /** What a thread is called: its title, or (a moved thread, a title cleared) the automatic one. */

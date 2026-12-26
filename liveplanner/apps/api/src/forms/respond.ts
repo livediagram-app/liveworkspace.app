@@ -27,6 +27,7 @@ import {
 } from '../db';
 import { objectOrEmpty, readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { monthKey, refusedByService } from '@liveworkspace/subscription';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { tierOn } from '../plan-room/tier/plan-tier';
 import { notifyFormResponse } from '../email/notifications';
 import { json } from '../responses';
@@ -51,7 +52,7 @@ const FORM_PERSON_COLOR = '#0284c7';
 function formPerson(code: string, form: Pick<FormDefinition, 'heading'>): ItemPerson {
   return {
     id: `form:${code.slice(0, 8)}`,
-    name: `${form.heading} form`.slice(0, 80),
+    name: cutText(`${form.heading} form`, 80),
     color: FORM_PERSON_COLOR,
   };
 }

@@ -26,6 +26,7 @@
     "@liveplanner/items": "workspace:*",
     "@liveplanner/project": "workspace:*",
     "@liveplanner/sheets": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/template-previews": "workspace:*"
   },
   "devDependencies": {

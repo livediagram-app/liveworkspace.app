@@ -38,6 +38,7 @@ import { publicVoterId } from './roadmap-code';
 import { recordRoadmapIdea, roadmapIdeasOf, roadmapIdeasThisHour } from './roadmap-ideas-store';
 import type { RoadmapRow } from './roadmap-store';
 import { themePalette } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // How many ideas one browser key sends a roadmap an hour, and one roadmap takes from everyone (spec "Ideas: limits
 // and trust"). Safe ranges 1..20 and 10..500.
@@ -53,7 +54,7 @@ export function roadmapPerson(roadmap: Pick<RoadmapRow, 'code' | 'settings'>): I
   const title = roadmap.settings.title.trim();
   return {
     id: `roadmap:${roadmap.code.slice(4, 12)}`,
-    name: (/\broadmap$/i.test(title) ? title : `${title} roadmap`).slice(0, 80),
+    name: cutText(/\broadmap$/i.test(title) ? title : `${title} roadmap`, 80),
     color: ROADMAP_PERSON_COLOR,
   };
 }
