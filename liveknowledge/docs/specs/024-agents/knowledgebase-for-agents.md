@@ -183,7 +183,8 @@ each email on its page in a knowledgebase of the emails a product sends.
   by its id (`list_images`, `upload_image`) or a public `https` URL. It lands as a picture zone holding the picture,
   its alt text the image's description, as a [Markdown import](../020-import-export/knowledgebase-import.md) places
   one: a picture is a block of its own, so one written on a line of its own sits there, and one inside other writing
-  (a sentence, a list item, a table row) follows that block. A picture in a code block is code. Any other `src`
+  (a sentence, a list item, a table row) follows that block. One that is a link's whole words
+  (`[![alt](src)](address)`) follows it too, and the link reads as its alt text. A picture in a code block is code. Any other `src`
   (`http`, a path) stays the words it was written as, as before.
 - **An `https` URL is fetched into the caller's gallery** before the write, by the MCP tool or the CLI command,
   through the same fetch as `upload_image` (https on port 443 only, no user name or password, no private, loopback,

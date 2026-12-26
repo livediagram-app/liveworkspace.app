@@ -119,7 +119,7 @@ export function resolvePage(page: KeyedDraft, context: ResolveContext): PlannedP
     return text;
   };
 
-  // A picture's index in `pictures`; else what stands in its place: its alt, or null to keep it as written.
+  // A picture's index in `pictures`; else what stands in its place: its alt, or null for one on the web.
   const storedPicture = (alt: string, target: string): number | string | null => {
     if (/^https?:/i.test(target)) return null;
     const path = archivePathOf(draft, target);
@@ -147,14 +147,28 @@ export function resolvePage(page: KeyedDraft, context: ResolveContext): PlannedP
     }
     return index;
   };
-  const picture = (alt: string, target: string): string | null => {
-    const stored = storedPicture(alt, target);
-    return typeof stored === 'number' ? `![${alt}](${PICTURE_SCHEME}${stored})` : stored;
+  const picture = (alt: string, target: string, address?: string): string | null => {
+    const linked = address !== undefined;
+    // A link always has words: a picture with no description gives its file's name.
+    const words = alt.trim() || !linked ? alt : stemOf(target.replace(/[?#].*$/, '')) || target;
+    const stored = storedPicture(words, target);
+    // A picture on the web is never fetched, and a page's `!` is a word: it is a link to the picture, or, already
+    // inside a link, that link's words.
+    const inner =
+      typeof stored === 'number'
+        ? `![${words}](${PICTURE_SCHEME}${stored})`
+        : (stored ??
+          (linked ? words : `[${alt.trim() || target}](${target.replace(/\s/g, '%20')})`));
+    if (!linked) return inner;
+    // Its own file again (a thumbnail that opens itself) is no link.
+    const path = archivePathOf(draft, address);
+    if (path !== null && path === archivePathOf(draft, target)) return inner;
+    return link(inner, address) ?? `[${inner}](${address.replace(/\s/g, '%20')})`;
   };
 
   const visit = (token: MarkdownToken): string | null => {
     if (token.kind === 'link') return link(token.text, token.target);
-    if (token.kind === 'picture') return picture(token.alt, token.target);
+    if (token.kind === 'picture') return picture(token.alt, token.target, token.link);
     const name = token.target.replace(/#.*$/, '').trim();
     const to = lookups.byName.get(keyOf(name));
     return to === undefined ? null : pageLink(to, token.label ?? name);

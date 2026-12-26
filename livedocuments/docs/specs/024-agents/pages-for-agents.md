@@ -308,7 +308,8 @@ read and written by the shared `@liveworkspace/article` (`article-markdown-pictu
   own, an object zone holding one image element whose `alt` is the alt text, sized to the picture (scaled down to the
   text's width, never grown). It is parked beside the article's first page, as an import's pictures are, and the
   editor's first layout settles it in place. A picture inside other writing (a sentence, a list item) follows its
-  block; one in a code fence is code; any other source stays the words it was written as.
+  block, and one that is a link's whole words (`[![alt](src)](address)`) leaves its alt text as the link's; one in a
+  code fence is code; any other source stays the words it was written as.
 - **A URL is fetched first** by the MCP or the CLI, into the caller's gallery, through `upload_image`'s own SSRF-safe
   fetch and upload ([images](../009-elements/images.md#agents)): PNG, JPEG, WebP or GIF up to 10 MB. Each URL is
   fetched once a call, one at a time, at most 20 a call (`PICTURE_URLS_MAX`). A URL that fails refuses the whole call,

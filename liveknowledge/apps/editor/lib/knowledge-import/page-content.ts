@@ -114,13 +114,15 @@ function placePictures(
       continue;
     }
     const zones: string[] = [];
-    const rest = line.replace(PICTURE, (_all, alt: string, at: string) => {
+    const rest = line.replace(PICTURE, (all: string, alt: string, at: string, start: number) => {
       const index = Number(at);
       if (!stored(index)) return alt;
       const zone = nextZone();
       zones.push(zone);
       placed.push({ zone, index, alt });
-      return '';
+      // A picture that is a link's words leaves the link its description to be read by.
+      const linked = line[start - 1] === '[' && line.startsWith('](', start + all.length);
+      return linked ? alt : '';
     });
     if (zones.length === 0) out.push(rest);
     else if (rest.trim() === '') for (const zone of zones) out.push('', `[zone ${zone}]`, '');
