@@ -249,16 +249,12 @@ function DropForm({
 
 type ListStatus = { kind: 'loading' } | { kind: 'ready'; notes: Suggestion[] } | { kind: 'failed' };
 
-/** `notes` with `note` back where `before` had it: after the nearest note above it that is still there. */
+/** `notes`, newest first, with `note` back in its place: just above the first that stood below it in `before`. */
 function withNoteBack(notes: Suggestion[], note: Suggestion, before: Suggestion[]): Suggestion[] {
   if (notes.some((n) => n.id === note.id)) return notes;
-  const above = new Set<string>();
-  for (const n of before) {
-    if (n.id === note.id) break;
-    above.add(n.id);
-  }
-  let at = notes.length;
-  while (at > 0 && !above.has(notes[at - 1]!.id)) at--;
+  const older = new Set(before.slice(before.indexOf(note) + 1).map((n) => n.id));
+  const found = notes.findIndex((n) => older.has(n.id));
+  const at = found < 0 ? notes.length : found;
   return [...notes.slice(0, at), note, ...notes.slice(at)];
 }
 

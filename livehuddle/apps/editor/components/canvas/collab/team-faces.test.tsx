@@ -413,6 +413,13 @@ describe('the Suggestion Box', () => {
     await within(list).findByText('Note d');
     await act(async () => lands[3]!());
     expect(shown()).toEqual(['Note e', 'Note b', 'Note c']);
+    // The newest fails once one newer still is there: back under it, over the older.
+    press(0);
+    api.apiListSuggestions.mockResolvedValueOnce(['f', 'b', 'c'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note f');
+    await act(async () => fails[4]!());
+    expect(shown()).toEqual(['Note f', 'Note e', 'Note b', 'Note c']);
     api.apiRemoveSuggestion.mockReset();
   });
 
