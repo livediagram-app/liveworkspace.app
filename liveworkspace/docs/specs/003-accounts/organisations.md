@@ -313,7 +313,10 @@ An admin of two organisations can absorb one into the other (**Merge Organisatio
 organisation's ⋯ menu; with no other organisation they run, it says so and how to become an admin of one): every team moves, every admin of the absorbed one becomes an admin of the receiving one,
 open requests move with them, and the absorbed organisation is closed (`deletedAt`, `mergedInto`). Its billing
 moves too ([../019-subscription/subscription.md](../019-subscription/subscription.md#organisations)): a merge is
-refused (`409 both_subscribed`) while both pay for Pro, so nobody pays twice; cancel one first.
+refused (`409 both_subscribed`) while both pay for Pro, so nobody pays twice; cancel one first. The billing moves
+first, so the teams never move without what pays for them; a merge accounts then refuses (the team cap, an admin no
+longer of both) moves it back. The merge is one write that holds only while both organisations are live and their teams
+together fit the cap, so two admins merging each into the other at once make one merge, never two closed organisations.
 
 The dialog (owner's design, Option 1, Work Tracker 1837) stacks the two organisations as full-width rows, so neither
 name is ever cut off, however long:

@@ -9,7 +9,10 @@ import { TeamsProvider } from '../teams/context';
 import { MergeDialog, teamsAndPeople } from './MergeDialog';
 
 // Pro on or off for a test, and billing's merge (check, then move) as the subscription service answers it.
-const pro = vi.hoisted(() => ({ on: false, organisationMerge: vi.fn(async () => {}) }));
+const pro = vi.hoisted(() => ({
+  on: false,
+  organisationMerge: vi.fn(async () => ({ ok: true, moves: true })),
+}));
 vi.mock('@liveworkspace/subscription-ui', async (original) => ({
   ...(await original<typeof import('@liveworkspace/subscription-ui')>()),
   proOn: () => pro.on,
@@ -243,6 +246,36 @@ describe('Merge Organisations', () => {
     );
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['organisation_team_limit', true, true],
+    ['organisation_team_limit', false, false],
+    ['offline', true, false],
+  ])(
+    'refused with %s after billing (moved: %s), gives the billing back: %s',
+    async (error, moves, back) => {
+      pro.on = true;
+      pro.organisationMerge.mockClear();
+      pro.organisationMerge.mockResolvedValue({ ok: true, moves });
+      try {
+        setup([ORGS[0]!, ORGS[1]!], {
+          mergeOrganisations: vi.fn(async () => ({ ok: false as const, error })),
+        });
+        await waitFor(() => expect(row('from').textContent).toContain(LONG));
+        fireEvent.click(screen.getByRole('button', { name: 'Merge' }));
+        await screen.findByRole('alert');
+        expect(pro.organisationMerge.mock.calls).toEqual([
+          ['org_a', INTO.id, true],
+          ['org_a', INTO.id],
+          ...(back ? [[INTO.id, 'org_a']] : []),
+        ]);
+      } finally {
+        pro.on = false;
+        pro.organisationMerge.mockClear();
+        pro.organisationMerge.mockResolvedValue({ ok: true, moves: true });
+      }
+    },
+  );
 
   it('with Pro on, checks and moves the billing first, and stops when billing refuses', async () => {
     pro.on = true;
