@@ -13,18 +13,20 @@
 // (@liveworkspace/index-app room/storage/outbox.ts); this names the design's tables, its Inbox rows and its numbers.
 
 import { collabIndexRowsFromElements, type Element } from '@livesite/design';
-import type { ContentSummary } from '@liveworkspace/index-app';
+import type { ContentSummary, ItemHead } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import {
   drainRoomOutbox,
   elementsOfTabData,
+  keepLeftTeamImages,
   readRoomContentSummary,
   roomItemSummary,
   roomOutbox,
   type RoomDrainResult,
+  type RoomImages,
   type RoomSummaryShape,
 } from '@liveworkspace/index-app/room/storage/outbox';
-import { grantPlacedImages } from '../db/image-grants';
+import { grantLeavingImages, grantPlacedImages } from '../db/image-grants';
 import { keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import { designStatsSql } from '../db/tab-stats';
 import { indexAppClient } from '../index-service';
@@ -46,6 +48,29 @@ export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
 export const DESIGN_OUTBOX = roomOutbox('design');
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
+
+// The images the design places and how it grants them, for the drain below and for leaving a team.
+const imagesOf = (env: DesignEnv, designId: string): RoomImages => ({
+  media: mediaClient(env),
+  placed: () => designImageIds(env, designId),
+  grant: (placed, editorKeys, now) => grantPlacedImages(env, designId, placed, editorKeys, now),
+  // The pictures the kept snapshots name count too (liveworkspace/docs/specs/014-snapshots/snapshots.md
+  // "Pictures a snapshot holds"). Granted only where placed.
+  kept: async () => {
+    await scanSnapshotImages(env, designId);
+    return keptSnapshotImageIds(env, designId);
+  },
+  leaving: (left, next, ids, now) => grantLeavingImages(env, left, next, ids, now),
+});
+
+// The design is leaving team `left` for `next`, as a grant names them: it keeps the team's pictures it shows
+// (room/storage/outbox.ts keepLeftTeamImages).
+export const keepLeftTeamPictures = (
+  env: DesignEnv,
+  designId: string,
+  left: string,
+  next: ItemHead,
+): Promise<void> => keepLeftTeamImages(imagesOf(env, designId), left, next);
 
 // One drain (room/storage/outbox.ts drainRoomOutbox). The images key is `media` here.
 export function drainOutbox(
@@ -69,17 +94,7 @@ export function drainOutbox(
       participant: (personId) => getParticipant(env, personId),
     },
     summary: { ...SUMMARY, of: itemSummaryOf },
-    images: {
-      media: mediaClient(env),
-      placed: () => designImageIds(env, designId),
-      grant: (placed, editorKeys, now) => grantPlacedImages(env, designId, placed, editorKeys, now),
-      // The pictures the kept snapshots name count too (liveworkspace/docs/specs/014-snapshots/snapshots.md
-      // "Pictures a snapshot holds"). Granted only where placed.
-      kept: async () => {
-        await scanSnapshotImages(env, designId);
-        return keptSnapshotImageIds(env, designId);
-      },
-    },
+    images: imagesOf(env, designId),
     imagesKind: 'media',
   });
 }

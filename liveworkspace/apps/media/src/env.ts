@@ -65,6 +65,7 @@ export interface Env {
   TELEMETRY_KEY_LIVEDESIGN?: string;
   TELEMETRY_KEY_LIVEHUDDLE?: string;
   TELEMETRY_KEY_LIVEKNOWLEDGE?: string;
+  TELEMETRY_KEY_LIVESITE?: string;
   // Where each app answers its export door (`<origin>/api/internal/items/:id/export`), called with that app's
   // media key. Unset, that app's items have no previews.
   APP_ORIGIN_LIVEDIAGRAM?: string;

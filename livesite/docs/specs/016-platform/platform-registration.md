@@ -64,7 +64,8 @@ change: it updated [liveworkspace/docs/specs](../../../../liveworkspace/docs/spe
    `items.kind` takes `site`. `scripts/items-rebuild-check.ts` names it `LATEST_REBUILD_MIGRATION`, the rehearsal CLI
    runs it, and `src/livesite-migration.test.ts` proves it keeps every row, column, foreign key, CHECK, index and
    cascade. **Rehearse it on a copy of production before it deploys** (owner only, below).
-5. **Media.** `packages/media/src/apps.ts`, and the media Worker's `env.ts`, `wrangler.toml` and `.dev.vars.example`.
+5. **Media.** `packages/media/src/apps.ts`, and the media Worker's `env.ts`, `wrangler.toml` and `.dev.vars.example`,
+   with `TELEMETRY_KEY_LIVESITE` in `env.ts` and `telemetry.ts`, so the service counts its own crashes under livesite.
 6. **Telemetry.** `packages/telemetry/src/apps.ts` (`TELEMETRY_APPS`, `TELEMETRY_APP_ORIGINS`), the telemetry
    Worker's vocabulary (`@livesite/api-schema`) and env, and its dashboard under the site's `/telemetry`
    (`liveworkspace/apps/site/app/telemetry/livesite/`, started from livedesign's).

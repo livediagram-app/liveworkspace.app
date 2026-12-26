@@ -287,7 +287,7 @@ Explorer hero pictures in the same change. It was forked from livedesign, so its
 (`design`) and editor route (`/design/<id>`). Its API resource (`https://livesite.app/api`) is in every
 `INDEX_AUDIENCES`, and the index, media, Drive, Community and export services name its keys (`INDEX_KEY_LIVESITE`,
 `MEDIA_KEY_LIVESITE`, `DRIVE_KEY_LIVESITE`, `COMMUNITY_KEY_LIVESITE`, `DATA_EXPORT_KEY_LIVESITE`, with
-`TELEMETRY_KEY_LIVESITE` on telemetry) and its `APP_ORIGIN_LIVESITE`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`
+`TELEMETRY_KEY_LIVESITE` on telemetry and media) and its `APP_ORIGIN_LIVESITE`. What waited was the owner's (its domain, accounts client, KV namespaces and R2), so its CI group was `held: true`
 until its launch change lifted the hold and folded it into the one MCP and the one CLI. It is a help scope of its own
 ([help-centre.md](../017-help/help-centre.md#livesite)).
 

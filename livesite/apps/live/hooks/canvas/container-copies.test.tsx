@@ -31,9 +31,7 @@ const box = (id: string, x: number, w: number, over: Partial<ShapeElement> = {})
   ...over,
 });
 const holder = (kind: Kind): ShapeElement =>
-  kind === 'container'
-    ? box('c', 0, 300, { container: true })
-    : box('c', 0, 300, { shape: kind as ShapeElement['shape'] });
+  kind === 'container' ? box('c', 0, 300, { container: true }) : box('c', 0, 300, { shape: kind });
 // Both orders a board is drawn in: the container first, or drawn round what was there.
 const boards = (kind: Kind): Element[][] => [
   [holder(kind), box('a', 40, 30), box('b', 120, 30)],
