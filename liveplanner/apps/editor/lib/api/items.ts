@@ -20,7 +20,7 @@ import { isOfflineId } from '../offline/offline-store';
 import { refusedFieldOf, type RefusedField } from './refused-field';
 import { heldWhyOf, type HeldWhy } from '../offline-queue/removal-held';
 import { offlineFetchItems, offlineWriteItem } from '../offline/offline-items';
-import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
+import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk, saveTimeoutSignal } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 export type ItemsScope = {
@@ -42,11 +42,15 @@ export class ItemWritePartlyLanded extends Error {
   readonly landed: ItemWriteAnswer;
   readonly field?: string;
   readonly limit?: FieldLimit;
-  constructor(landed: ItemWriteAnswer, failure: unknown) {
+  // Why the rest did not land, where all of it may be sent again (a later part that got no answer waits for the
+  // connection, docs/specs/007-editor/offline-changes.md "What waits"); absent for a tally, which would count twice.
+  readonly resendable?: unknown;
+  constructor(landed: ItemWriteAnswer, failure: unknown, resendable = false) {
     super(failure instanceof Error ? failure.message : String(failure));
     this.name = 'ItemWritePartlyLanded';
     this.code = (failure as { code?: string } | null)?.code ?? null;
     this.landed = landed;
+    if (resendable) this.resendable = failure;
     Object.assign(this, refusedFieldOf(failure));
   }
 }
@@ -128,12 +132,18 @@ async function post<T>(
   body: unknown,
   action: string,
   confirm = false,
+  // An import's parts take as long as they take: the last one lands every card at once.
+  bounded = true,
 ): Promise<T> {
+  const text = JSON.stringify(body);
   for (let attempt = 1; ; attempt += 1) {
     const res = await apiFetch(itemsUrl(scope, rest, confirm), {
       method: 'POST',
       headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-      body: JSON.stringify(body),
+      body: text,
+      // A write left hanging on a stalled connection says nothing and holds its card's later writes: given up, it
+      // waits in the queue as any other with no answer does (offline-changes.md "What waits").
+      ...(bounded ? { signal: saveTimeoutSignal(text) } : {}),
     });
     if (
       res.status === 409 &&
@@ -180,13 +190,16 @@ async function postInChunks(
   for (const items of createBatches(entries)) {
     const own = first ? firstExtra : {};
     first = false;
-    const res = await apiFetch(itemsUrl(scope, path, confirm), {
-      method: 'POST',
-      headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-      body: JSON.stringify(undoBody({ items, ...extra, ...own }, undo)),
-    });
-    const partial = res.ok ? null : await landedOf(res);
+    const text = JSON.stringify(undoBody({ items, ...extra, ...own }, undo));
+    let partial: ItemsResponse | null = null;
     try {
+      const res = await apiFetch(itemsUrl(scope, path, confirm), {
+        method: 'POST',
+        headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
+        body: text,
+        ...(path === '/tally' ? {} : { signal: saveTimeoutSignal(text) }),
+      });
+      partial = res.ok ? null : await landedOf(res);
       const r = await expectItemsOk<ItemsResponse>(res, action);
       answer.upserts.push(...r.items);
       answer.rev = r.rev;
@@ -196,7 +209,7 @@ async function postInChunks(
         answer.rev = partial.rev;
       }
       if (answer.upserts.length === 0) throw err;
-      throw new ItemWritePartlyLanded(answer, err);
+      throw new ItemWritePartlyLanded(answer, err, path !== '/tally');
     }
   }
   return answer;
@@ -213,7 +226,14 @@ async function importWhole(
 ): Promise<ItemWriteAnswer> {
   const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
   for (const part of importParts(crypto.randomUUID(), creates)) {
-    const r = await post<ItemsResponse | ItemsImportStaged>(scope, '/import', part, 'items import');
+    const r = await post<ItemsResponse | ItemsImportStaged>(
+      scope,
+      '/import',
+      part,
+      'items import',
+      false,
+      false,
+    );
     if ('items' in r) {
       answer.upserts = r.items;
       answer.rev = r.rev;
@@ -245,11 +265,19 @@ export async function writeItem(
         return one(await post(scope, '', write.creates[0], 'item create'));
       const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
       // A request per ITEM_BULK_MAX cards, each under the api's request cap (an import's cards carry their threads).
+      let there: unknown = null;
       for (const items of createBatches(write.creates)) {
-        const r = await post<ItemsResponse>(scope, '/bulk', { items }, 'items create');
-        answer.upserts.push(...r.items);
-        answer.rev = r.rev;
+        try {
+          const r = await post<ItemsResponse>(scope, '/bulk', { items }, 'items create');
+          answer.upserts.push(...r.items);
+          answer.rev = r.rev;
+        } catch (err) {
+          // Sent again after a later part got no answer: this part is there already, the ones after it may not be.
+          if ((err as { code?: unknown } | null)?.code !== 'item_exists') throw err;
+          there = err;
+        }
       }
+      if (there && answer.upserts.length === 0) throw there;
       return answer;
     }
     case 'patch':
@@ -301,6 +329,7 @@ export async function writeItem(
         action: 'item delete',
         share: scope.shareCode,
         allow404: false,
+        signal: saveTimeoutSignal(''),
       });
       return { upserts: [], removed: [write.id], rev: -1 };
     }

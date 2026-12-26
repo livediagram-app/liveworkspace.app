@@ -164,6 +164,8 @@ export type ApiDeleteOptions = {
   // Declarative markers this DELETE carries, e.g. the Offline Mode conversion header: without one the worker cannot
   // tell "take offline" from a real delete and records the wrong event.
   extra?: Record<string, string>;
+  // Gives the request up (saveTimeoutSignal), for a delete later writes wait on.
+  signal?: AbortSignal;
 };
 
 export function createApiCore(config: ApiCoreConfig) {
@@ -458,6 +460,7 @@ export function createApiCore(config: ApiCoreConfig) {
         ...(opts.share === undefined ? {} : { share: opts.share }),
         ...(opts.extra ? { extra: opts.extra } : {}),
       }),
+      ...(opts.signal ? { signal: opts.signal } : {}),
     });
     if (opts.allow404 ?? true) {
       await expectOkOr404Void(res, opts.action);

@@ -23,6 +23,7 @@ import {
   asUndoWrite,
   inverseItemWrites,
   itemPersonId,
+  itemIdsNamedBy,
   itemIdsOfWrite,
   itemTitle,
   mergeItemChanges,
@@ -56,7 +57,7 @@ import {
   type HeldWhy,
 } from '@/lib/offline-queue/removal-held';
 import type { ItemUndoStep } from './item-undo-journal';
-import { useItemQueue, withWaitingItems, withWritesLaid } from './useItemQueue';
+import { useItemQueue, withWaitingItems, withWaitingOver, withWritesLaid } from './useItemQueue';
 import {
   addPracticeItems,
   applyPracticeWrite,
@@ -291,8 +292,9 @@ export function usePlanItems(opts: {
   // Items whose last write was refused or failed: the next load takes the server's copy of them as it is.
   const unconfirmedRef = useRef(new Set<string>());
   // The writes sent and not yet answered, by their sequence number: a read of the store that lands meanwhile was taken
-  // before them, so they are laid back over it (blueprint item-store.md "Optimistic").
-  const inFlightRef = useRef(new Map<number, ItemWrite>());
+  // before them, so they are laid back over it (blueprint item-store.md "Optimistic"). `answered` settles once the
+  // write has landed, been taken back or joined the queue: a later write naming one of its cards waits for it.
+  const inFlightRef = useRef(new Map<number, { write: ItemWrite; answered: Promise<void> }>());
   // The newest load, for a read that comes back older than the store it would replace to ask again.
   const loadRef = useRef<() => Promise<void>>(async () => {});
   // The practice cards on this screen (practice-items.ts): the ref for writes, the state for drawing.
@@ -349,7 +351,7 @@ export function usePlanItems(opts: {
         void loadRef.current();
         return;
       }
-      const flying = [...inFlightRef.current.values()];
+      const flying = [...inFlightRef.current.values()].map((f) => f.write);
       serverRevRef.current = fetched.rev;
       unconfirmed.forEach((id) => unconfirmedRef.current.delete(id));
       // What waits for the connection is laid back over the server's copy.
@@ -422,9 +424,19 @@ export function usePlanItems(opts: {
     (op: ItemsRoomOp) => {
       const gap = op.rev > serverRevRef.current + 1;
       serverRevRef.current = Math.max(serverRevRef.current, op.rev);
+      const queue = queueOf();
+      // Laid over the op's copies, their revs run ahead of the server's: the replay's reload takes its copies as they are.
+      if (queue && queue.count('items') > 0)
+        for (const u of op.upserts) unconfirmedRef.current.add(u.id);
       bigStoreChange(
         setStore,
-        (prev) => mergeItemChanges(prev, op.upserts, op.removed, op.rev),
+        (prev) =>
+          withWaitingOver(
+            mergeItemChanges(prev, op.upserts, op.removed, op.rev),
+            queue,
+            op.upserts,
+            layBy(),
+          ),
         op.upserts.length + op.removed.length,
       );
       // A tab-scoped session hears the rev without the items; anyone may have missed one.
@@ -433,7 +445,7 @@ export function usePlanItems(opts: {
         refetch();
       }
     },
-    [refetch],
+    [refetch, queueOf, layBy],
   );
 
   // Folds an api answer in: a room op newer than it already landed, so an item that op removed stays removed.
@@ -537,8 +549,27 @@ export function usePlanItems(opts: {
       }
       storeRef.current = local.state;
       bigStoreChange(setStore, local.state, write.kind === 'create' ? write.creates.length : 0);
-      inFlightRef.current.set(seq, write);
+      const named = new Set(itemIdsNamedBy(write));
+      const earlier = [...inFlightRef.current.values()].filter((f) =>
+        itemIdsNamedBy(f.write).some((id) => named.has(id)),
+      );
+      let answered = () => {};
+      inFlightRef.current.set(seq, {
+        write,
+        answered: new Promise((resolve) => (answered = resolve)),
+      });
       try {
+        // One card's writes go in the order they were made ("Sending them"): sent beside an earlier one, this could
+        // land first, and the earlier one, sent again after a dropped connection, would put the older value back.
+        if (earlier.length > 0) {
+          await Promise.all(earlier.map((f) => f.answered));
+          // The earlier one waits for the connection now, so this one waits behind it.
+          if (queue && change && queue.waiting('items') > 0 && queue.add(change) === 'ok') {
+            inFlightRef.current.delete(seq);
+            itemQueue.kick();
+            return { ok: true, made: [] };
+          }
+        }
         const answer = await writeItem(s, write, by);
         inFlightRef.current.delete(seq);
         settle(answer);
@@ -548,8 +579,10 @@ export function usePlanItems(opts: {
         console.warn('[items] items.write.failed', { kind: write.kind, error: String(err) });
         // ItemWritePartlyLanded carries what landed before the failure.
         const landed = (err as { landed?: ItemWriteAnswer } | null)?.landed ?? null;
-        // No answer at all: the change waits for the connection instead, still shown.
-        if (queue && change && !landed && isConnectionFailure(err) && queue.add(change) === 'ok') {
+        // No answer (to the whole of it, or to a later part of a many-card one, whose parts are safe to send again):
+        // the change waits for the connection instead, still shown.
+        if (queue && change && isConnectionFailure(err) && queue.add(change) === 'ok') {
+          if (landed) settle(landed);
           itemQueue.kick();
           return { ok: true, made: [] };
         }
@@ -570,6 +603,8 @@ export function usePlanItems(opts: {
         if (!silent) callbacks.current.onError(failureMessage(err, write));
         void load();
         return { ok: false, made: landed?.upserts ?? [] };
+      } finally {
+        answered();
       }
     },
     [load, settle, callbacks, scopeRef, selfRef, queueOf, levelRef, itemQueue, failureMessage],
@@ -705,7 +740,7 @@ export function usePlanItems(opts: {
   // Whether a write to this item is on its way to the api: the card lock keeps a card held until its change lands
   // (docs/specs/012-collaboration/README.md "The card lock"). Read when asked, never on a render.
   const isWriting = useCallback((itemId: string) => {
-    for (const w of inFlightRef.current.values()) {
+    for (const { write: w } of inFlightRef.current.values()) {
       if (itemIdsOfWrite(w).includes(itemId)) return true;
     }
     return false;
