@@ -45,6 +45,12 @@ describe('classifyRoomOp', () => {
     expect(classifyRoomOp({ kind: 'changeset', tabId: 't1' })).toEqual([]);
   });
 
+  it('reads an article’s writing as its tab changing', () => {
+    expect(classifyRoomOp({ kind: 'article', tabId: 't1', flow: 'f1', ops: [] })).toEqual([
+      { kind: 'tab', tabId: 't1' },
+    ]);
+  });
+
   it('reads element ops as added, changed or removed, and a reorder as the tab changing', () => {
     const el = (op: unknown) => classifyRoomOp({ kind: 'el', tabId: 't1', op });
     expect(el({ kind: 'add', element: { id: 'a' }, at: 0 })).toEqual([

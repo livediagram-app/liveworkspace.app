@@ -273,7 +273,8 @@ answers after it cannot write it back as pending, whatever KV's cross-region sta
   `WAIT_SETTLE_MS` passes without another, so a burst of edits is one change. Every ending (a print, a timeout,
   SIGINT, the Trash, a refused reconnect) cancels a settle still pending, so nothing reads or prints after it.
 - Ops on other tabs count unless `--tab` is given.
-- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0; SIGINT ends `wait` with exit 1 and
+- An article's writing (`article`) is a change to its tab.
+- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0, or the change when one is still settling; SIGINT ends `wait` with exit 1 and
   `watch` with exit 0, both after closing the socket.
 - The room-ticket mint is outside the token write choke point, so a token of any role opens the stream; the room
   then delivers what the ticket's role admits.

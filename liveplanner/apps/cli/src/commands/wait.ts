@@ -2,13 +2,29 @@
 // until a comment is added, or until a change settles for WAIT_SETTLE_MS, then prints it. `--timeout` ends with a
 // line saying nothing came; Ctrl-C ends with exit 1; the project moved to the Trash with exit 3.
 
-import { projectOf, resolveTab, tabPath, type VerbContext } from '@liveplanner/agent-verbs';
+import {
+  projectOf,
+  resolveTab,
+  tabPath,
+  threadLinesNow,
+  type VerbContext,
+} from '@liveplanner/agent-verbs';
 import { revOfEtag, type ProjectCommentsResponse } from '@liveplanner/api-schema';
 import { threadListingLines } from '@liveplanner/project-views';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { classifyRoomOp, onTab, type RoomEvent } from '../room/room-events';
+import { cardCommentsSeen } from '../room/card-comments';
+import {
+  cardCommentLine,
+  cardLines,
+  classifyRoomOp,
+  isComment,
+  newCardComments,
+  onTab,
+  type ChangeEvent,
+  type RoomEvent,
+} from '../room/room-events';
 import { openRoomStream } from '../room/room-stream';
 import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
@@ -32,12 +48,17 @@ export const trashedError = () =>
 
 const quoted = (text: string) => JSON.stringify(text);
 
-// The thread a new comment landed in, as `comment ls` prints it; the comment alone when the thread is gone.
+// The thread a new comment landed in, as `comment ls` prints it, or `thread ls` for a card's; the comment alone when
+// the thread is gone.
 async function commentLines(
   ctx: VerbContext,
   projectId: string,
-  event: Extract<RoomEvent, { kind: 'comment' }>,
+  event: Extract<RoomEvent, { kind: 'comment' | 'card-comment' }>,
 ): Promise<string[]> {
+  if (event.kind === 'card-comment') {
+    const lines = await threadLinesNow(ctx.api, projectId, event.threadId);
+    return lines ?? [cardCommentLine(event)];
+  }
   const { threads } = await ctx.api.json<ProjectCommentsResponse>(
     `/projects/${encodeURIComponent(projectId)}/comments?status=all`,
   );
@@ -55,8 +76,10 @@ async function changeLines(
   ctx: VerbContext,
   input: WaitInput,
   project: { id: string; tabs: { id: string; name: string }[] },
-  event: RoomEvent,
+  event: ChangeEvent,
 ): Promise<string[]> {
+  if (event.kind === 'cards') return cardLines(event);
+  if (event.kind === 'card-types') return ['card types changed'];
   if (event.kind === 'project') return [`project ${quoted(event.name)} changed`];
   const name = project.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
   const { etag } = await ctx.api.text(tabPath(project.id, event.tabId));
@@ -79,8 +102,10 @@ export async function waitFor(
   const project = await projectOf(ctx, input.project);
   const tabId =
     input.tab === undefined ? null : resolveTab(project.tabs, input.tab, input.project, ctx.log).id;
+  const seen =
+    input.for === 'comment' ? await cardCommentsSeen(ctx, project.id) : new Set<string>();
   return new Promise<StreamResult>((resolve, reject) => {
-    let first: RoomEvent | null = null;
+    let first: ChangeEvent | null = null;
     let cancelSettle: (() => void) | null = null;
     // Set by the first ending; every timer and listener that could end it again is cancelled with it.
     let done = false;
@@ -92,6 +117,9 @@ export async function waitFor(
       stream.stop();
       Promise.resolve(result).then(resolve, reject);
     };
+    // The change it heard, printed.
+    const heard = (event: ChangeEvent) =>
+      finish(changeLines(ctx, input, project, event).then((lines) => ({ lines, exit: EXIT.done })));
     const stream = openRoomStream({
       io,
       api: ctx.api,
@@ -100,25 +128,18 @@ export async function waitFor(
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {
-        for (const event of classifyRoomOp(op)) {
+        for (const event of [...classifyRoomOp(op), ...newCardComments(op, seen)]) {
           if (done || !onTab(event, tabId)) continue;
           ctx.log(`room event ${event.kind}`);
-          if (input.for === 'comment' && event.kind === 'comment')
+          if (input.for === 'comment' && isComment(event))
             return finish(
               commentLines(ctx, project.id, event).then((lines) => ({ lines, exit: EXIT.done })),
             );
-          if (input.for === 'change' && event.kind !== 'comment') {
+          if (input.for === 'change' && !isComment(event)) {
             first ??= event;
             cancelSettle?.();
             const settled = first;
-            cancelSettle = io.timer(WAIT_SETTLE_MS, () =>
-              finish(
-                changeLines(ctx, input, project, settled).then((lines) => ({
-                  lines,
-                  exit: EXIT.done,
-                })),
-              ),
-            );
+            cancelSettle = io.timer(WAIT_SETTLE_MS, () => heard(settled));
           }
         }
       },
@@ -143,7 +164,10 @@ export async function waitFor(
       const seconds = input.timeout;
       cleanups.push(
         io.timer(seconds * 1000, () =>
-          finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
+          // A change still settling is one that came: it is printed, never "nothing new".
+          first
+            ? heard(first)
+            : finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
         ),
       );
     }

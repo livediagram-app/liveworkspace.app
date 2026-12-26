@@ -272,7 +272,13 @@ answers after it cannot write it back as pending, whatever KV's cross-region sta
 - `wait --for change` finishes after the first mutation-class or `changeset` op that is not a comment delta, once
   `WAIT_SETTLE_MS` passes without another, so a burst of edits is one change.
 - Ops on other tabs count unless `--tab` is given.
-- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0; SIGINT ends `wait` with exit 1 and
+- Cards written or deleted (`items`), the card types (`item-types`) and a Sheet's cells (`sheets`, its tab) are a change:
+  `card #12 "<title>" changed`, a count past ten cards, `<n> cards deleted`. A pull request's state is not.
+- A card's comment (`threads`) is a comment: `wait --for comment` prints the thread as `thread ls` does and `watch`
+  prints `comment on card thread "<title>" by <who>: "<text>"`. The comments there are read once as either starts, so a
+  thread sent again (a resolve, a reaction, an edit) is not a new one. Cards and their comments are on no one tab, so
+  `--tab` never leaves them out.
+- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0, or the change when one is still settling; SIGINT ends `wait` with exit 1 and
   `watch` with exit 0, both after closing the socket.
 - The room-ticket mint is outside the token write choke point, so a token of any role opens the stream; the room
   then delivers what the ticket's role admits.

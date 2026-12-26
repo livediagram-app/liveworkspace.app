@@ -127,6 +127,7 @@ export {
   type SheetRead,
   type SheetRefusal,
 } from './sheets';
+export { threadLinesNow } from './verbs/thread';
 export * from './forms';
 export * from './images';
 export * from './rules';

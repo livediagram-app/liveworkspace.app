@@ -8,6 +8,8 @@ import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
 export type RoomEvent =
   | { kind: 'comment'; tabId: string; elementId: string; authorName: string; text: string }
+  // A comment in a thread at the foot of a page (page-comments.md), which is on no element.
+  | { kind: 'page-comment'; tabId: string; commentId: string; authorName: string; text: string }
   | {
       kind: 'changeset';
       tabId: string;
@@ -86,6 +88,25 @@ function deltaEvent(op: Record<string, unknown>, tabId: string): RoomEvent[] {
   return [{ kind: 'element', tabId, elementId, change: 'changed' }];
 }
 
+// A page thread as one change left it. Its last activity is a new comment when the newest one was written at that very
+// moment; an edit, a resolve, a reopen and a delete each move the thread on past it, and are neither.
+function pageCommentEvent(op: Record<string, unknown>, tabId: string): RoomEvent[] {
+  const thread = isRecord(op.thread) ? op.thread : {};
+  const newest: unknown = Array.isArray(thread.comments) ? thread.comments.at(-1) : null;
+  if (!isRecord(newest) || newest.createdAt !== thread.updatedAt) return [];
+  const commentId = str(newest, 'id');
+  if (commentId === null) return [];
+  return [
+    {
+      kind: 'page-comment',
+      tabId,
+      commentId,
+      authorName: str(newest, 'authorName') ?? 'someone',
+      text: str(newest, 'text') ?? '',
+    },
+  ];
+}
+
 function documentEvent(op: Record<string, unknown>): RoomEvent[] {
   const name = str(op, 'name');
   if (name === null || !Array.isArray(op.tabs)) return [];
@@ -113,12 +134,28 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       return deltaEvent(op, tabId);
     case 'tab':
     case 'tab-meta':
+    // An article's writing, block by block: its page changed.
+    case 'article':
     case 'article':
       return [{ kind: 'tab', tabId }];
+    case 'page-thread':
+      return pageCommentEvent(op, tabId);
     default:
       return [];
   }
 }
+
+export const isComment = (
+  event: RoomEvent,
+): event is Extract<RoomEvent, { kind: 'comment' | 'page-comment' }> =>
+  event.kind === 'comment' || event.kind === 'page-comment';
+
+// A page's new comment, in one line.
+export const pageCommentLine = (
+  event: Extract<RoomEvent, { kind: 'page-comment' }>,
+  page: string,
+): string =>
+  `comment on page ${quoted(page)} by ${oneLine(event.authorName)}: ${quoted(event.text)}`;
 
 // Whether an event is on the tab a command was narrowed to; a document event concerns every tab.
 export function onTab(event: RoomEvent, tabId: string | null): boolean {
@@ -164,6 +201,8 @@ export function watchLines(event: RoomEvent, names: Names): string[] {
       return [
         `comment on ${names.refOf(event.tabId, event.elementId)} by ${oneLine(event.authorName)}: ${quoted(event.text)}`,
       ];
+    case 'page-comment':
+      return [pageCommentLine(event, names.tabName(event.tabId))];
     case 'element':
       return [`element ${names.refOf(event.tabId, event.elementId)} ${event.change}`];
     case 'tab':

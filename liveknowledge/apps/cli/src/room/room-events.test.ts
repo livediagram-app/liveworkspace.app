@@ -45,6 +45,17 @@ describe('classifyRoomOp', () => {
     expect(classifyRoomOp({ kind: 'changeset', tabId: 't1' })).toEqual([]);
   });
 
+  it('reads a page thread as a comment only when a comment is what it last did', () => {
+    const page = (thread: unknown) => classifyRoomOp({ kind: 'page-thread', tabId: 't1', thread });
+    expect(page({ updatedAt: 2, comments: [{ id: 'c1', createdAt: 2 }] })).toEqual([
+      { kind: 'page-comment', tabId: 't1', commentId: 'c1', authorName: 'someone', text: '' },
+    ]);
+    expect(page({ updatedAt: 3, comments: [{ id: 'c1', createdAt: 2 }] })).toEqual([]);
+    expect(page({ updatedAt: 2, comments: [{ createdAt: 2 }] })).toEqual([]);
+    expect(page({ updatedAt: 2 })).toEqual([]);
+    expect(classifyRoomOp({ kind: 'page-thread', tabId: 't1', removed: true })).toEqual([]);
+  });
+
   it('reads element ops as added, changed or removed, and a reorder as the tab changing', () => {
     const el = (op: unknown) => classifyRoomOp({ kind: 'el', tabId: 't1', op });
     expect(el({ kind: 'add', element: { id: 'a' }, at: 0 })).toEqual([
