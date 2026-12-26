@@ -792,7 +792,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      "Save a rule's trigger, conditions, actions and details. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.",
+      "Save a rule's trigger, conditions, actions and details. ?base= is the edited.at of the version it was changed from: a newer one it is saved over stays named on the rule as replaced. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.",
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationRuleBody',

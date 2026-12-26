@@ -272,7 +272,11 @@ export function AutomationsDialog({
     onTakeOver: () =>
       void withBusy(rule.id, async () => {
         const { name, trigger, conditions, steps, chain, timeZone } = rule;
-        await api.save(rule.id, { name, trigger, conditions, steps, chain, timeZone });
+        await api.save(
+          rule.id,
+          { name, trigger, conditions, steps, chain, timeZone },
+          rule.edited.at,
+        );
         await api.toggle(rule.id, true);
         track('rule_taken_over');
         toast.success(`The rule “${rule.name}” now runs as you`);

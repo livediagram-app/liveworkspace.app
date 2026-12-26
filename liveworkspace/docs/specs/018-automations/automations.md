@@ -363,6 +363,19 @@ Each app's spec holds its own tables; in short:
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
 
+## Two Editors saving one rule
+
+The later save stands whole: a rule is saved as one thing, never merged step by step. Nobody's version goes unsaid:
+
+- The builder saves with the moment the version it opened was saved. When someone saved a newer one meanwhile, the
+  rule keeps whose it was and when, until the next save.
+- The person who saved over it is told at once: "Saved the rule “Tidy Up” over Ana Costa’s newer version".
+- The rule itself says it to everyone, the earlier Editor first of all: "Saved over Ana Costa’s version from 4 min
+  ago, which it does not include.", above its steps in the builder until the next save, and in the Rules list for a
+  week.
+- An agent's change is made to the rule as it reads it that moment, so it says nothing. A duplicate, a copy and an
+  export carry none of this.
+
 ## Steps in other apps
 
 A rule's steps above act on its own item, yet the rules people want cross apps: a card Done writes the release note

@@ -213,9 +213,9 @@ export async function anonymisePlan(
           WHERE plan_id = ?2 AND ${isAnySql(personIdOf('connected_by'), '?3')}`,
       )
       .bind(ANONYMISED_AUTHOR, planId, hashList),
-    // A rule's Made by and Edited by (docs/specs/026-plan/automations.md "A rule"), and the triggers of theirs still
+    // A rule's Made by, Edited by and the version it was saved over (docs/specs/026-plan/automations.md "A rule"), and the triggers of theirs still
     // queued or held by a Wait, which a run's Who Did It and trigger line read.
-    ...(['made', 'edited'] as const).map((stamp) =>
+    ...(['made', 'edited', 'replaced'] as const).map((stamp) =>
       db
         .prepare(
           `UPDATE automation_rules SET body = json_set(body, '$.${stamp}.by', json(?1))
