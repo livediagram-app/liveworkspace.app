@@ -2,6 +2,7 @@
 // each ticked or not and with the title the person gave it. Pure: every change answers a new list, the pages in
 // tree order as they came (a parent always before its subpages).
 import {
+  cutText,
   MAX_KNOWLEDGEBASE_PAGES,
   MAX_PAGE_DEPTH,
   truncateName,
@@ -40,7 +41,7 @@ export function withTick(pages: readonly ReviewPage[], id: string, ticked: boole
 /** A page renamed in place. The text is kept as typed, within a title's length; what is created is `titleOf`. */
 export const withTitle = (pages: readonly ReviewPage[], id: string, title: string): ReviewPage[] =>
   pages.map((page) =>
-    page.id === id ? { ...page, title: title.slice(0, SETUP_MAX_TITLE_CHARS) } : page,
+    page.id === id ? { ...page, title: cutText(title, SETUP_MAX_TITLE_CHARS) } : page,
   );
 
 /** The title a page is created with: one line, capped as every page name is; never empty. */

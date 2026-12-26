@@ -274,3 +274,8 @@ describe('parseArticleFlow: a suggestion stored before suggestions were retired'
     ]);
   });
 });
+
+it('cuts a code block past its length before an emoji it cannot hold whole', () => {
+  const text = 'x'.repeat(MAX_ARTICLE_BLOCK_TEXT - 1);
+  expect(parseArticleBlock({ id: 'a', type: 'code', text: `${text}🚀` })).toMatchObject({ text });
+});

@@ -3,6 +3,7 @@
 // regular expression with repeats (so no input can make it backtrack). Pure.
 
 /** The longest title the card is offered; longer words are cut at a word. */
+import { cutText } from '@liveworkspace/model-core/text-cut';
 export const SEND_TITLE_MAX = 120;
 
 // Words past this are never read: a card's words are a sticky's or a paragraph's, and the platform keeps 2000.
@@ -175,7 +176,7 @@ function cutAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
   const room = text.slice(0, max + 1);
   const space = room.lastIndexOf(' ');
-  return (space > max / 2 ? room.slice(0, space) : text.slice(0, max)).trim();
+  return (space > max / 2 ? room.slice(0, space) : cutText(text, max)).trim();
 }
 
 /** The words read as a card: title, mention and day. `today` is the person's own local day. */

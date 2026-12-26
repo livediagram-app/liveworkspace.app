@@ -15,6 +15,7 @@ import {
   type DocumentCommentsResponse,
 } from '@liveknowledge/api-schema';
 import {
+  cutText,
   COMMENT_MAX_TEXT,
   applyElementDelta,
   isReactionId,
@@ -125,7 +126,7 @@ async function newComment(
   // With no profile name (a guest, say), the name on the caller's cursor: display identity, as presence's is, and the
   // name the room would stamp on the same comment from an Editor. An agent's is its token's, never one it sends.
   const sent =
-    !ctx.token && typeof body.name === 'string' ? body.name.trim().slice(0, COMMENT_NAME_MAX) : '';
+    !ctx.token && typeof body.name === 'string' ? cutText(body.name.trim(), COMMENT_NAME_MAX) : '';
   return {
     id: crypto.randomUUID(),
     text,

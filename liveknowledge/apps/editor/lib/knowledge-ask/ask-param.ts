@@ -3,6 +3,7 @@
 // a copied link asks nothing again.
 
 /** The longest question taken from an address; past it the rest is dropped. */
+import { cutText } from '@liveknowledge/document';
 export const ASK_PARAM_MAX = 2000;
 
 /** The question the address carries, removed from it; null when there is none. */
@@ -16,6 +17,6 @@ export function takeAskParam(win: Pick<Window, 'location' | 'history'> = window)
   } catch {
     // An address that cannot be rewritten still asks once here.
   }
-  const question = raw.trim().slice(0, ASK_PARAM_MAX);
+  const question = cutText(raw.trim(), ASK_PARAM_MAX);
   return question === '' ? null : question;
 }

@@ -4,6 +4,7 @@
 // target app's `GET /api/<items>/:id/tabs` (one-explorer-contracts.md "An item's tabs") with the reader's own token, so
 // only the tabs they may see come back (a tab's share link sees its own alone). Read when a picker row or the tab chip's
 // menu opens, never before and never kept: a tab can be renamed, added or removed at any moment.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import {
@@ -56,7 +57,7 @@ export async function loadLiveItemTabs(
       if (!tab || !isLiveTabId(tab.id)) continue;
       out.push({
         id: tab.id,
-        name: typeof tab.name === 'string' ? tab.name.slice(0, LIVE_NAME_MAX) : '',
+        name: typeof tab.name === 'string' ? cutText(tab.name, LIVE_NAME_MAX) : '',
       });
       if (out.length === LIVE_TABS_MAX) break;
     }

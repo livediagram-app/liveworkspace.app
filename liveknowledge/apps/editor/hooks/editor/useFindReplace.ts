@@ -5,6 +5,7 @@
 // (never the editor); the editor reaches it through a FindDoor. The bar (FindBar) only renders it.
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
+  cutText,
   articlesOf,
   elementBounds,
   layOutPages,
@@ -303,7 +304,7 @@ export function useFindReplace(deps: FindDeps): FindView {
     }
     setOpen(true);
     if (withReplace && canReplace) setReplaceOpenState(true);
-    if (seed) setQueryState(seed.slice(0, FIND_QUERY_MAX));
+    if (seed) setQueryState(cutText(seed, FIND_QUERY_MAX));
     setFocusSeq((n) => n + 1);
   };
   const openRef = useRef(openBar);
@@ -427,7 +428,7 @@ export function useFindReplace(deps: FindDeps): FindView {
     replaceOpen: replaceOpen && canReplace,
     canReplace,
     query,
-    setQuery: (q) => setQueryState(q.slice(0, FIND_QUERY_MAX)),
+    setQuery: (q) => setQueryState(cutText(q, FIND_QUERY_MAX)),
     by,
     setBy,
     opts,

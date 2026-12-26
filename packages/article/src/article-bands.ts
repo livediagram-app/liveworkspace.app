@@ -4,6 +4,7 @@
 // each page shows is worked out here, never stored. Pure.
 
 // The longest a part of a header or footer may be.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 export const ARTICLE_BAND_MAX = 200;
 
 /** A header or a footer: its left, centre and right parts, plain text with fields. */
@@ -32,7 +33,7 @@ export function parseArticleBand(v: unknown): ArticleBand | undefined {
   for (const part of PARTS) {
     const raw = b[part];
     if (typeof raw !== 'string') continue;
-    const text = raw.replace(CONTROL, ' ').slice(0, ARTICLE_BAND_MAX);
+    const text = cutText(raw.replace(CONTROL, ' '), ARTICLE_BAND_MAX);
     if (text.trim()) out[part] = text;
   }
   return Object.keys(out).length > 0 ? out : undefined;

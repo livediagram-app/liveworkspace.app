@@ -4,6 +4,7 @@
 // editor's ShapeSvgOverlay draws from, mapped into the element box
 // (svg-shape-fit.ts) with the same fit the canvas uses, so they match it at any aspect ratio
 // without a scaled stroke. A silhouette changes in the table, never here.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { BORDER_DASH_ARRAY, BORDER_STROKE_PX } from '@liveworkspace/model-core/border-style';
 import { finishBorderStroke, type Finish } from '@liveworkspace/element-model/finish';
 import type { BoxedElement, FreehandElement } from './index';
@@ -309,7 +310,7 @@ export function svgChecklistShape(
         `<text x="${r2(el.x + CHECK_PAD * 2 + CHECK_BOX_SIZE)}" y="${r2(boxY + CHECK_BOX_SIZE - 3)}"` +
         ` font-family="${face}" font-size="13" fill="${xmlEscape(textColor)}"` +
         `${item.done ? ' text-decoration="line-through" opacity="0.55"' : ''}>` +
-        `${xmlEscape(item.text.slice(0, maxChars))}</text>`;
+        `${xmlEscape(cutText(item.text, maxChars))}</text>`;
       return box + text;
     })
     .join('');
@@ -362,7 +363,7 @@ export function svgLegendShape(
       const text =
         `<text x="${r2(el.x + LEGEND_PAD * 2 + dotPx)}" y="${r2(midY + fontPx * 0.35)}"` +
         ` font-family="${face}" font-size="${fontPx}" fill="${xmlEscape(textColor)}">` +
-        `${xmlEscape(item.label.slice(0, maxChars))}</text>`;
+        `${xmlEscape(cutText(item.label, maxChars))}</text>`;
       return dot + text;
     })
     .join('');

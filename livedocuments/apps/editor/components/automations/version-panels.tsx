@@ -6,6 +6,7 @@
 // one) and a name with values; Restore a Version takes a tab, then one of that tab's named versions, read from Version
 // History when the tab is picked. Loaded with the screen.
 
+import { cutText } from '@livedocuments/document';
 import {
   KINDS,
   RESTORE_VERSION_STEP,
@@ -156,7 +157,7 @@ function VersionField({
                 kind: RESTORE_VERSION_STEP,
                 tab: action.tab,
                 version: picked.id,
-                name: picked.name.slice(0, STEP_NAME_MAX),
+                name: cutText(picked.name, STEP_NAME_MAX),
               });
           }}
         >

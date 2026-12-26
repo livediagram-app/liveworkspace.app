@@ -1,4 +1,5 @@
 import {
+  cutText,
   addTableColumn,
   addTableRow,
   CHECKLIST_MAX_ITEMS,
@@ -105,7 +106,7 @@ export function useDataShapeSetters({
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'code-block'
-          ? { ...el, code: code.slice(0, CODE_MAX_LENGTH), codeLanguage: language }
+          ? { ...el, code: cutText(code, CODE_MAX_LENGTH), codeLanguage: language }
           : el,
       ),
     );
@@ -122,7 +123,7 @@ export function useDataShapeSetters({
     if (ids.size === 0) return;
     const clean = items
       .slice(0, LEGEND_MAX_ITEMS)
-      .map((item) => ({ ...item, label: item.label.slice(0, LEGEND_MAX_TEXT) }));
+      .map((item) => ({ ...item, label: cutText(item.label, LEGEND_MAX_TEXT) }));
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'legend'
@@ -169,7 +170,7 @@ export function useDataShapeSetters({
     if (ids.size === 0) return;
     const bounded = items
       .slice(0, CHECKLIST_MAX_ITEMS)
-      .map((i) => ({ text: i.text.slice(0, CHECKLIST_MAX_TEXT), done: i.done }));
+      .map((i) => ({ text: cutText(i.text, CHECKLIST_MAX_TEXT), done: i.done }));
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && el.type === 'shape' && el.shape === 'checklist'

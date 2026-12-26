@@ -4,6 +4,7 @@
 // Content only: never a document's contents, only the user's own account facts
 // plus a team name the inviter already chose.
 
+import { cutText } from '@livedocuments/document';
 import { xmlEscape } from '@liveworkspace/icons';
 import { dueDayWords, mentionQuote, subjectText } from '@liveworkspace/email/layout';
 import { accessGrantedParts, accessRequestedParts } from '@liveworkspace/email/access-request';
@@ -126,7 +127,7 @@ export function actionAssignedEmail(
   const detail = description?.trim()
     ? escapeHtml(
         description.trim().length > ACTION_DESCRIPTION_PREVIEW_CHARS
-          ? `${description.trim().slice(0, ACTION_DESCRIPTION_PREVIEW_CHARS)}…`
+          ? `${cutText(description.trim(), ACTION_DESCRIPTION_PREVIEW_CHARS)}…`
           : description.trim(),
       )
     : null;
@@ -174,7 +175,7 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
   const note = input.note?.trim()
     ? escapeHtml(
         input.note.trim().length > ACTION_DESCRIPTION_PREVIEW_CHARS
-          ? `${input.note.trim().slice(0, ACTION_DESCRIPTION_PREVIEW_CHARS)}…`
+          ? `${cutText(input.note.trim(), ACTION_DESCRIPTION_PREVIEW_CHARS)}…`
           : input.note.trim(),
       )
     : null;

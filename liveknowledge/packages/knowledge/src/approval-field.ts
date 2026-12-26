@@ -1,5 +1,6 @@
 // A page's approval field (docs/specs/030-knowledgebase/approval.md "The field"), read defensively. Its own module so
 // the knowledge fields (trust.ts) read it without importing the rules (approval.ts), which build on Verify.
+import { cutText } from '@liveknowledge/document';
 import type { PageApproval, PageApprovalState } from '@liveknowledge/document';
 
 export type { PageApproval, PageApprovalState } from '@liveknowledge/document';
@@ -21,7 +22,7 @@ const STATES: readonly PageApprovalState[] = ['pending', 'approved', 'rejected']
 const personId = (v: unknown): string | undefined =>
   typeof v === 'string' && v.length > 0 && v.length <= MAX_PERSON_ID ? v : undefined;
 const personName = (v: unknown): string | undefined =>
-  typeof v === 'string' && v.trim() ? v.trim().slice(0, MAX_PERSON_NAME) : undefined;
+  typeof v === 'string' && v.trim() ? cutText(v.trim(), MAX_PERSON_NAME) : undefined;
 const moment = (v: unknown): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : undefined;
 
@@ -35,7 +36,7 @@ export function parseApproval(v: unknown): PageApproval | undefined {
   if (!state || !requestedBy || requestedAt === undefined) return undefined;
   const approval: PageApproval = { state, requestedBy, requestedAt };
   if (typeof raw.requestedByAgent === 'string' && raw.requestedByAgent.trim())
-    approval.requestedByAgent = raw.requestedByAgent.trim().slice(0, MAX_AGENT_NAME);
+    approval.requestedByAgent = cutText(raw.requestedByAgent.trim(), MAX_AGENT_NAME);
   const requestedByName = personName(raw.requestedByName);
   if (requestedByName) approval.requestedByName = requestedByName;
   if (state !== 'pending') {
@@ -47,6 +48,6 @@ export function parseApproval(v: unknown): PageApproval | undefined {
     if (decidedByName) approval.decidedByName = decidedByName;
   }
   if (state === 'rejected' && typeof raw.note === 'string' && raw.note.trim())
-    approval.note = raw.note.trim().slice(0, APPROVAL_NOTE_MAX);
+    approval.note = cutText(raw.note.trim(), APPROVAL_NOTE_MAX);
   return approval;
 }

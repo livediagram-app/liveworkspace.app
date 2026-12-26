@@ -4,6 +4,7 @@
 // is the explicit action that breaks a Fit to Content page into one page per cluster (things
 // joined by arrows, and things close together), in reading order, each cluster moved onto its own
 // page and never scaled (withPageSplit). Pure: tab in, tab out, one edit.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { elementIndexFor, endpointPosition } from '@liveworkspace/element-model/geometry';
 import {
   pageAt,
@@ -237,7 +238,7 @@ export function withPageSplit<T extends Pick<Tab, 'elements'>>(
     const name = target.name
       ? i === 0
         ? target.name
-        : `${target.name.slice(0, PAGE_NAME_MAX - 4)} ${i + 1}`
+        : `${cutText(target.name, PAGE_NAME_MAX - 4)} ${i + 1}`
       : undefined;
     added.push({
       ...pageAround(box, nextPageId([...pages, ...added])),

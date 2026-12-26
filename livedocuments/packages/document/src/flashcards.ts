@@ -2,6 +2,7 @@
 // one-page article that never flows. A new card's writing, the words on a card and how long they
 // take to say, the text-only cut of a card's blocks, adding a card and splitting a too-long one onto
 // a new card. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   articlesOf,
   nextArticleBlockId,
@@ -213,7 +214,7 @@ export function withFlashcardSplit<T extends PagesTab>(
           id: 'lead',
           type: 'paragraph',
           style: 'title',
-          runs: [{ text: `${titleText.slice(0, CONTINUED_TITLE_MAX)}${CONTINUED}` }],
+          runs: [{ text: `${cutText(titleText, CONTINUED_TITLE_MAX)}${CONTINUED}` }],
         },
       ]
     : [];
