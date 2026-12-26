@@ -33,6 +33,12 @@ function metricsOf(cs: CSSStyleDeclaration, text: string): { ascent: number; des
     descent: m.fontBoundingBoxDescent || size * 0.2,
   };
 }
+// In a right-to-left block a word drawn alone would put its full stop, comma or bracket on the wrong side of it:
+// right-to-left marks about it (nothing is drawn for them) set it as its line does.
+const inItsDirection = (word: string, cs: CSSStyleDeclaration) =>
+  cs.direction === 'rtl' && /^[^\p{L}\p{N}]|[^\p{L}\p{N}]$/u.test(word)
+    ? `\u200f${word}\u200f`
+    : word;
 const ascentOf = (cs: CSSStyleDeclaration, text: string) => metricsOf(cs, text).ascent;
 
 // A split row's own rules, its side rules (drawn as backgrounds on screen) on each part as cut, and a closing rule
@@ -250,14 +256,15 @@ export function snapshotWriting(
     }
     const ascent = ascentOf(cs, content);
     const tagged = blockOf(parent);
-    const flushWord = (word: string, first: DOMRect | null) => {
-      if (!word.trim() || !first) return;
-      const p = toCanvas(first.left, first.top);
+    // `at`: the word's first character's top, and its left edge (a right-to-left word's is its last character's).
+    const flushWord = (word: string, at: { left: number; top: number } | null) => {
+      if (!word.trim() || !at) return;
+      const p = toCanvas(at.left, at.top);
       text.push({
         k: 'text',
         x: p.x,
         y: p.y + ascent,
-        text: word,
+        text: inItsDirection(word, cs),
         family: cs.fontFamily,
         size: parseFloat(cs.fontSize),
         weight: cs.fontWeight,
@@ -271,7 +278,7 @@ export function snapshotWriting(
     // Word by word, each where the browser put it: a justified line's spaces, a wrapped line's
     // break and a word moved to the next page all come out as laid out.
     let word = '';
-    let first: DOMRect | null = null;
+    let first: { left: number; top: number } | null = null;
     let lastTop = Number.NaN;
     for (let i = 0; i < content.length; i++) {
       const ch = content[i]!;
@@ -290,7 +297,8 @@ export function snapshotWriting(
         }
       }
       if (!rect) continue;
-      if (!first) first = rect;
+      if (!first) first = { left: rect.left, top: rect.top };
+      else first.left = Math.min(first.left, rect.left);
       word += ch;
       lastTop = rect.top;
     }
@@ -332,18 +340,20 @@ function markerOps(
   // On the first line's baseline: the line's half-leading above the content area, then the ascent.
   const m = metricsOf(cs, marker);
   const content = (m.ascent + m.descent) * scale;
-  const p = toCanvas(left + width, box.top + (lineH - content) / 2 + m.ascent * scale);
+  // Against the item's words: its right edge, or its left in a right-to-left item.
+  const rtl = cs.direction === 'rtl';
+  const p = toCanvas(rtl ? left : left + width, box.top + (lineH - content) / 2 + m.ascent * scale);
   ops.push({
     k: 'text',
     x: p.x,
     y: p.y,
-    text: marker,
+    text: inItsDirection(marker, cs),
     family: cs.fontFamily,
     size: parseFloat(cs.fontSize),
     weight: '400',
     style: 'normal',
     color: before.color || cs.color,
-    anchor: 'end',
+    ...(rtl ? {} : { anchor: 'end' as const }),
     ...(tagged ?? {}),
   });
 }
