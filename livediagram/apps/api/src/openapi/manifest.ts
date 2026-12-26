@@ -1204,7 +1204,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     path: '/shape-libraries/{id}',
     segment: 'shape-libraries',
     tag: 'Shape libraries',
-    summary: 'Rename a shape library, or replace its items.',
+    summary:
+      'Rename a shape library, take items off it by id, or replace its items; with `expectedUpdatedAt`, only while it is still that version.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: {
@@ -1212,6 +1213,8 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       properties: {
         name: { type: 'string' },
         items: { type: 'array', items: ref('ShapeLibraryItem') },
+        removeItems: { type: 'array', items: { type: 'string' } },
+        expectedUpdatedAt: { type: 'number' },
       },
     },
     responseSchema: wrap('library', 'ShapeLibrary'),

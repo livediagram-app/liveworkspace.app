@@ -156,9 +156,47 @@ describe('PUT /api/shape-libraries/:id', () => {
     expect((await list())[0]!.items).toEqual([]);
   });
 
+  it('takes shapes off the library as it is stored, keeping one saved since it was read', async () => {
+    await create({ items: [item, { ...item, id: 'i2' }] });
+    // Another tab adds a shape after this one read the library.
+    await send('PUT', '/api/shape-libraries/lib-1', {
+      body: { items: [item, { ...item, id: 'i2' }, { ...item, id: 'new' }] },
+    });
+    const res = await send('PUT', '/api/shape-libraries/lib-1', {
+      body: { removeItems: ['i1', 'gone already'] },
+    });
+    expect(res.status).toBe(200);
+    expect((await list())[0]!.items).toEqual([
+      { ...item, id: 'i2' },
+      { ...item, id: 'new' },
+    ]);
+  });
+
+  it('409 when the library is no longer the version the caller read', async () => {
+    await create();
+    const at = async () => ((await list())[0] as unknown as { updatedAt: number }).updatedAt;
+    const read = await at();
+    const save = (items: unknown[]) =>
+      send('PUT', '/api/shape-libraries/lib-1', { body: { items, expectedUpdatedAt: read } });
+    expect((await save([item, { ...item, id: 'i2' }])).status).toBe(200);
+    expect(await at()).toBeGreaterThan(read);
+    const late = await save([item, { ...item, id: 'i3' }]);
+    expect(late.status).toBe(409);
+    expect(await errorOf(late)).toBe('shape_library_changed');
+    expect((await list())[0]!.items).toHaveLength(2);
+  });
+
   it('400 for invalid items or name', async () => {
     await create();
-    for (const b of [{ items: [{ id: '' }] }, { name: '' }]) {
+    const invalid = [
+      { items: [{ id: '' }] },
+      { name: '' },
+      { removeItems: 'i1' },
+      { removeItems: [1] },
+      { items: [], removeItems: ['i1'] },
+      { name: 'x', expectedUpdatedAt: 'now' },
+    ];
+    for (const b of invalid) {
       expect((await send('PUT', '/api/shape-libraries/lib-1', { body: b })).status).toBe(400);
     }
     expect((await list())[0]).toMatchObject({ name: 'Team icons', items: [item] });

@@ -114,22 +114,39 @@ export function createLibraryChecked(
   return createLibrary(sql, ownerId, { ...lib, name: uniqueLibraryName(lib.name, taken) }, now);
 }
 
-// An update as the route asks for it: a rename refused when another of the person's libraries has the name.
+// What an update may carry. `items` replaces the whole list; `removeItems` takes those ids off the list as it is
+// stored now, so what another tab or a script saved since the caller read it stays. With `expectedUpdatedAt` the
+// update is made only while the library is still that version.
+export type ShapeLibraryPatch = {
+  name?: string;
+  items?: ShapeLibraryItem[];
+  removeItems?: string[];
+  expectedUpdatedAt?: number;
+};
+
+// An update as the route asks for it: a rename refused when another of the person's libraries has the name, a
+// guarded one when the library changed since. The caller's transaction makes the read and the write one step.
 export function updateLibraryChecked(
   sql: DocumentSql,
   ownerId: string,
   id: string,
-  patch: { name?: string; items?: ShapeLibraryItem[] },
+  patch: ShapeLibraryPatch,
   now: number,
-): ShapeLibrary | 'not_found' | 'name_taken' {
+): ShapeLibrary | 'not_found' | 'name_taken' | 'changed' {
   const existing = getLibrary(sql, ownerId, id);
   if (!existing) return 'not_found';
+  if (patch.expectedUpdatedAt !== undefined && patch.expectedUpdatedAt !== existing.updatedAt) {
+    return 'changed';
+  }
   if (patch.name !== undefined) {
     const name = patch.name;
     const others = libraryNames(sql).filter((n) => !sameName(n, existing.name));
     if (others.some((n) => sameName(n, name))) return 'name_taken';
   }
-  updateLibrary(sql, id, patch, now);
+  const gone = new Set(patch.removeItems);
+  const items = gone.size > 0 ? existing.items.filter((item) => !gone.has(item.id)) : patch.items;
+  // Always later than the version it replaces, so two saves in one millisecond are still two versions.
+  updateLibrary(sql, id, { name: patch.name, items }, Math.max(now, existing.updatedAt + 1));
   return getLibrary(sql, ownerId, id) ?? existing;
 }
 

@@ -243,7 +243,7 @@ function galleryHost(
 // How many library versions' drawings a host keeps at once.
 const PREVIEWS_KEPT = 20;
 
-// A library as the app keeps it: its shapes carry their drawing, which a change sends back whole.
+// A library as the app keeps it: its shapes carry their drawing.
 type WireLibrary = ShapeLibrary & { items: (LibraryShape & Record<string, unknown>)[] };
 
 function shapeLibrariesHost(path: string, token: Token, origin: string): ShapeLibrariesHost {
@@ -302,7 +302,8 @@ function shapeLibrariesHost(path: string, token: Token, origin: string): ShapeLi
       await call(token, `${base}/${encodeURIComponent(library.id)}`, { method: 'DELETE' });
     },
     removeShape: async (library, shape) => {
-      await put(library, { items: library.items.filter((s) => s.id !== shape.id) });
+      // By id: the list here may be older than what another tab or a script saved since.
+      await put(library, { removeItems: [shape.id] });
     },
     nameMax: 120,
     helpHref: `${origin}/help/explorer/shape-libraries/`,

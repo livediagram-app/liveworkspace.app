@@ -5,6 +5,7 @@
 
 import {
   MAX_SHAPE_LIBRARIES_PER_OWNER,
+  MAX_SHAPE_LIBRARY_ITEMS,
   MAX_TAB_BYTES,
   SHAPE_LIBRARY_SOURCES,
   normaliseLibraryName,
@@ -17,6 +18,7 @@ import { renderElementsToSvg, type Tab } from '@livediagram/document';
 import { resolveIconExportArt, resolveStickerArt } from '@liveworkspace/icons/resolve';
 import { personStore } from '../person-client';
 import { badRequest, conflict, json, noContent, notFound, payloadTooLarge } from '../responses';
+import type { ShapeLibraryPatch } from '../person-store/shape-library-store';
 import { requireOwner, type RouteContext, readBody } from './context';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -100,7 +102,7 @@ export async function handleShapeLibraries(ctx: RouteContext): Promise<Response>
       const read = await readBody(ctx);
       if (read instanceof Response) return read;
       const body = read;
-      const patch: { name?: string; items?: ShapeLibraryItem[] } = {};
+      const patch: ShapeLibraryPatch = {};
       if (body.name !== undefined) {
         const name = normaliseLibraryName(body.name);
         if (!name) return rejected('invalid-name', badRequest('invalid name'));
@@ -111,11 +113,30 @@ export async function handleShapeLibraries(ctx: RouteContext): Promise<Response>
         if (items instanceof Response) return items;
         patch.items = items;
       }
+      if (body.removeItems !== undefined) {
+        const ids = body.removeItems;
+        if (
+          body.items !== undefined ||
+          !Array.isArray(ids) ||
+          ids.length > MAX_SHAPE_LIBRARY_ITEMS ||
+          !ids.every((id) => typeof id === 'string')
+        ) {
+          return rejected('invalid-remove-items', badRequest('invalid removeItems'));
+        }
+        patch.removeItems = ids;
+      }
+      if (body.expectedUpdatedAt !== undefined) {
+        if (typeof body.expectedUpdatedAt !== 'number') {
+          return rejected('invalid-version', badRequest('invalid expectedUpdatedAt'));
+        }
+        patch.expectedUpdatedAt = body.expectedUpdatedAt;
+      }
       const library = await store.updateShapeLibrary(libraryId, patch);
       if (library === 'not_found') return notFound();
       if (library === 'name_taken') {
         return rejected('name-taken', conflict('shape_library_name_taken'));
       }
+      if (library === 'changed') return rejected('changed', conflict('shape_library_changed'));
       return json({ library });
     }
     if (request.method === 'DELETE') {
