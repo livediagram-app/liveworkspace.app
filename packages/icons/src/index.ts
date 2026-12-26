@@ -26,7 +26,7 @@ export type {
   TechIconDef,
   TechProvider,
 } from './types';
-export { xmlEscape } from './xml';
+export { withoutInvalidXmlChars, xmlEscape } from './xml';
 export { matches, paletteRank } from './search-rank';
 export { inkInsets, pathBounds, primsBounds, unionBounds, type Bounds } from './ink';
 export {
