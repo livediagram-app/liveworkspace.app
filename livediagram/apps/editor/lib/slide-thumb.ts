@@ -15,6 +15,7 @@ import {
   type Tab,
 } from '@livediagram/document';
 import { exportChartInk } from '@/lib/export-chart-ink';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import {
   resolveIconArtLoaded,
   resolveStickerArtLoaded,
@@ -55,6 +56,7 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
   // Charts in the tab theme's colours, as on the canvas and in the exports (without the palette
   // every chart fell back to the built-in ramp).
   const { chartPalette } = exportChartInk(tab);
+  const tagColours = tagColoursOf(tab);
   for (const el of elements) {
     if (el.type !== 'arrow') {
       parts.push(
@@ -65,6 +67,8 @@ export function slideThumbFor(slide: Slide, tab: Tab, opts: SlideThumbOptions): 
           sketchBackdrop: backdrops.has(el.id),
           surface,
           chartPalette,
+          // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+          tagColours,
         }),
       );
     }
