@@ -55,10 +55,15 @@ export function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// A minus sign (U+2212) is how some locales show a negative number (sv, nb, fi): read as `-`, wherever a number is
+// read (after a currency symbol, in an exponent, in a filter or a rule).
+const withPlainMinus = (text: string) => text.replace(/\u2212/g, '-');
+
 // A number typed in a locale ("1,234.5", "1.234,5", "1.2e3", "-3"), or null. Group separators must sit in
 // threes, so "1,2" in en is not a number (it reads as text, as Sheets does); a locale that groups in twos above the
 // thousands (en-IN) reads them as it shows them too ("12,34,567").
-export function parseLocaleNumber(text: string, locale: string): number | null {
+export function parseLocaleNumber(typed: string, locale: string): number | null {
+  const text = withPlainMinus(typed);
   const { group, decimal, lakh } = localeSeparators(locale);
   // A no-break space group (fr) also accepts a plain space.
   const g = group === ' ' || group === ' ' ? '[\\s  ]' : escapeRegExp(group);
@@ -76,7 +81,7 @@ export function parseLocaleNumber(text: string, locale: string): number | null {
 
 // A plain `.`-decimal number with no grouping, as text in formulas is coerced ("3", "-1.5", "2e3").
 export function parsePlainNumber(text: string): number | null {
-  const t = text.trim();
+  const t = withPlainMinus(text.trim());
   // The fraction only after a point, so the digits either side never compete for one run (linear).
   if (!/^[+-]?(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(t)) return null;
   const n = Number(t);
@@ -84,8 +89,7 @@ export function parsePlainNumber(text: string): number | null {
 }
 
 function readNumberish(text: string, locale: string): LiteralRead | null {
-  // A minus sign (U+2212) is how some locales show a negative number (sv, nb, fi): read as `-`.
-  let t = text.startsWith('\u2212') ? `-${text.slice(1)}` : text;
+  let t = withPlainMinus(text);
   let sign = '';
   if (t.startsWith('-') || t.startsWith('+')) {
     sign = t[0]!;
