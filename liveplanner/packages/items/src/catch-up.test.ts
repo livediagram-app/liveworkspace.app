@@ -1,3 +1,4 @@
+import { timeOfDayText } from './date-time-fields';
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
@@ -325,7 +326,9 @@ describe('catchUpSince', () => {
 
 describe('the summary words', () => {
   it('names the start as a time today, yesterday, a weekday, else a date', () => {
-    expect(catchUpStartWords(new Date(2026, 11, 17, 9, 4).getTime(), NOW)).toBe('09:04');
+    expect(catchUpStartWords(new Date(2026, 11, 17, 9, 4).getTime(), NOW)).toBe(
+      timeOfDayText(new Date(2026, 11, 17, 9, 4).getTime()),
+    );
     expect(catchUpStartWords(NOW - DAY, NOW)).toBe('yesterday');
     expect(catchUpStartWords(NOW - 2 * DAY, NOW)).toBe('Tuesday');
     expect(catchUpStartWords(new Date(2026, 11, 3).getTime(), NOW)).toBe(dayLabel('2026-12-03'));

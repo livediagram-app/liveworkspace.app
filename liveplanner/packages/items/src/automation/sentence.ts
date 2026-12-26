@@ -28,6 +28,7 @@ import { builtInFieldLabel, builtInFieldName } from '../built-in-field-labels';
 import { isPriority, PRIORITY_LABELS } from '../fields';
 import type { ItemPerson } from '../item';
 import type { ItemTypeDef } from '../item-types';
+import type { ClockWords } from '@liveworkspace/automations';
 import { clockWords, type AutomationTimeTrigger } from './schedule';
 import type {
   AutomationAction,
@@ -62,6 +63,8 @@ export interface RuleSentenceOutline {
   webhooks?: ReadonlyMap<string, string>;
   // A column, card type, field or Form tab the plan no longer has reads in words, not as its stored id (the editor's).
   goneWords?: boolean;
+  // How a time of day reads (the editor's: its reader's clock); absent, as clockWords reads it for everyone.
+  clock?: ClockWords;
 }
 
 // What a gone column, card type, field or Form tab reads as, where `goneWords` asks.
@@ -176,8 +179,11 @@ const ordinal = (n: number): string => {
 
 /** A time trigger in words: "Every Weekday at 9:00", "Every Mon and Thu at 17:30", "Monthly on the 31st at 9:00",
  *  "Due in 2 Days at 9:00", "Overdue at 9:00". */
-export function timeTriggerWords(trigger: AutomationTimeTrigger): string {
-  const at = `at ${clockWords(trigger.at)}`;
+export function timeTriggerWords(
+  trigger: AutomationTimeTrigger,
+  clock: ClockWords = clockWords,
+): string {
+  const at = `at ${clock(trigger.at)}`;
   if (trigger.kind === 'due_in')
     return `Due in ${trigger.days} Day${trigger.days === 1 ? '' : 's'} ${at}`;
   if (trigger.kind === 'overdue') return `Overdue ${at}`;
@@ -425,7 +431,7 @@ export function triggerParts(
 ): RuleSentencePart[] {
   // A schedule reads as the design draws it, "Every [Weekday at 9:00]"; the other times "When [Overdue at 9:00]".
   if (isTimeTrigger(trigger)) {
-    const words = timeTriggerWords(trigger);
+    const words = timeTriggerWords(trigger, outline.clock);
     return words.startsWith('Every ')
       ? [{ word: 'Every' }, { chip: words.slice('Every '.length), trigger: true }]
       : [{ word: 'When' }, { chip: words, trigger: true }];

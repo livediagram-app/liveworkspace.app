@@ -3,7 +3,7 @@
 
 import { inTabWords } from './tab-word';
 import { DAY_MS } from '../dates';
-import { clockWords } from '../schedule';
+import { clockWords, type ClockWords } from '../schedule';
 import type { AutomationScheduled } from '../types';
 import { clock, id, whole, type Obj } from '../validate-read';
 import { readScheduled } from '../validate-scheduled';
@@ -27,8 +27,8 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 export const weekdayName = (day: number): string => WEEKDAYS[day]!;
 
 /** A Scheduled trigger as its chip reads: "Every Weekday at 9:00", "Weekly on Monday, Friday at 17:00". */
-export function scheduledWords(t: AutomationScheduled): string {
-  const at = `at ${clockWords(t.at)}`;
+export function scheduledWords(t: AutomationScheduled, clock: ClockWords = clockWords): string {
+  const at = `at ${clock(t.at)}`;
   if (t.every === 'week') return `Weekly on ${t.days!.map(weekdayName).join(', ')} ${at}`;
   if (t.every === 'month') return `Monthly on Day ${t.dayOfMonth!} ${at}`;
   return `Every ${t.every === 'day' ? 'Day' : 'Weekday'} ${at}`;
@@ -128,7 +128,7 @@ const scheduled = defineTrigger<AutomationScheduled & ItemPart>({
   read: (value) => readScheduled(value),
   defaults: () => ({ kind: 'scheduled', every: 'weekday', at: '09:00' }),
   matches: () => false,
-  words: (trigger) => [{ chip: scheduledWords(trigger), trigger: true }],
+  words: (trigger, names) => [{ chip: scheduledWords(trigger, names.clock), trigger: true }],
   said: (trigger) => `Automation · ${scheduledWords(trigger)}`,
 });
 

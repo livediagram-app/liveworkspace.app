@@ -246,20 +246,23 @@ describe('TimeSpentField', () => {
   });
 
   it('says when an entry was made', () => {
-    expect(entryWhen(T0 - 60_000, T0)).toBe('Today, 13:59');
-    expect(entryWhen(T0 - 86_400_000, T0)).toBe('Yesterday, 14:00');
-    expect(entryWhen(new Date(2026, 9, 3, 16, 45).getTime(), T0)).toMatch(/16:45$/);
+    expect(entryWhen(T0 - 60_000, T0, 'en-GB')).toBe('Today, 13:59');
+    expect(entryWhen(T0 - 86_400_000, T0, 'en-GB')).toBe('Yesterday, 14:00');
+    const older = new Date(2026, 9, 3, 16, 45).getTime();
+    expect(entryWhen(older, T0, 'en-GB')).toBe('3 Oct, 16:45');
+    expect(entryWhen(older, T0, 'en-US')).toMatch(/^Oct 3, 4:45\sPM$/);
   });
 
   it('says Yesterday just after the midnight that ends a 23-hour day', () => {
     // London springs forward on Sunday 29 March 2026; at 00:30 on Monday, 24 hours back is Saturday.
     const zone = process.env['TZ'];
+    // A locale of its own: a formatter keeps the zone it was made in, and the others' are made already.
     process.env['TZ'] = 'Europe/London';
     try {
       const now = Date.UTC(2026, 2, 29, 23, 30);
-      expect(entryWhen(Date.UTC(2026, 2, 29, 9, 0), now)).toBe('Yesterday, 10:00');
+      expect(entryWhen(Date.UTC(2026, 2, 29, 9, 0), now, 'en-IE')).toBe('Yesterday, 10:00');
       // Two days back shows its date, in the viewer's locale ("28 Mar" or "Mar 28"), as the entry above does.
-      const saturday = entryWhen(Date.UTC(2026, 2, 28, 12, 0), now);
+      const saturday = entryWhen(Date.UTC(2026, 2, 28, 12, 0), now, 'en-IE');
       expect(saturday).not.toMatch(/^(Today|Yesterday)/);
       expect(saturday).toMatch(/\b28\b.*, 12:00$/);
     } finally {

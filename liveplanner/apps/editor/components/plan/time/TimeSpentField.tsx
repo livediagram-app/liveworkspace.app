@@ -6,6 +6,7 @@
 // people's timers never overwrite each other. A Participant touches only their own timer and entries; an Editor any;
 // a Viewer reads.
 import { isComposingKey } from '@liveworkspace/ui';
+import { DAY_MONTH, TIME } from '@liveworkspace/ui/date-format';
 import { useId, useMemo, useState } from 'react';
 import { Button, CompactEmptyState, TextInput, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucideTimer } from '@liveworkspace/icons/lucide';
@@ -32,12 +33,11 @@ const TimerIcon = lucideGlyph(lucideTimer, 16);
 // Entries shown before Show All.
 const ENTRIES_SHOWN = 5;
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
-// When an entry was recorded: "Today, 14:02", "Yesterday, 09:30", "3 Oct, 16:45".
-export function entryWhen(at: number, now: number = Date.now()): string {
+// When an entry was recorded, in the reader's own clock and date style: "Today, 14:02", "Yesterday, 09:30",
+// "3 Oct, 16:45" ("Oct 3, 4:45 PM" in the US).
+export function entryWhen(at: number, now: number = Date.now(), locale?: string): string {
   const d = new Date(at);
-  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const time = TIME.format(d, locale);
   const day = (t: number) => new Date(t).toDateString();
   // The local day before today, by the calendar: 24 hours back can land two days back (just after midnight following a
   // clock change's 23-hour day).
@@ -45,7 +45,7 @@ export function entryWhen(at: number, now: number = Date.now()): string {
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).getTime();
   if (day(at) === day(now)) return `Today, ${time}`;
   if (day(at) === day(yesterday)) return `Yesterday, ${time}`;
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${time}`;
+  return `${DAY_MONTH.format(d, locale)}, ${time}`;
 }
 
 const ROW = 'flex min-h-8 items-center gap-2 text-[13px] text-slate-700 dark:text-slate-200';

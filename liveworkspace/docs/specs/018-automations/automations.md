@@ -107,7 +107,9 @@ steps, the saver's time zone, and whether its changes may start other rules. An 
   settles, never per keystroke, and not again until a later edit. A rule's own changes are never edits, even when
   the rule lets its changes start other rules ([below](#runs-limits-and-loops)).
 - **Scheduled** reads its time as a clock ("at 9:00", "at 17:30"), and its two named times as words: "at
-  Midnight" for 0:00 and "at Noon" for 12:00.
+  Midnight" for 0:00 and "at Noon" for 12:00. On the screen (the sentence, the time picker, "Next: Mon 09:00") a time
+  is in the reader's own clock ("at 09:00", or "at 9:00 AM" in the US); what a run writes down, and what the api, the
+  CLI and the MCP answer, read the same for everyone, as here.
 - **Not Edited For** fires once each time the item goes that long untouched, not daily while it stays untouched.
 - A step panel's whole-number field (Not Edited For's days, a date's Today ± days) keeps what is typed: a cleared
   field stays clear and a minus typed first stays, a number past its range is held at the end, and leaving the field

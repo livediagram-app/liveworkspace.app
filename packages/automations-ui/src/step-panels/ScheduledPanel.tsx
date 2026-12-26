@@ -5,11 +5,8 @@
 // saying whose time zone the times are in. ScheduledPanel is the whole panel, for an app whose Scheduled has nothing
 // more; an app with time triggers of its own builds theirs from the parts (AtField, TimeZoneNote).
 
-import {
-  clockWords,
-  type AutomationClock,
-  type AutomationScheduled,
-} from '@liveworkspace/automations';
+import { type AutomationClock, type AutomationScheduled } from '@liveworkspace/automations';
+import { readerClock } from '../run-words';
 import { SegmentedToggle, type SegmentedOption } from '@liveworkspace/ui';
 import type { TriggerPanelProps } from '../kit';
 import { ChipToggles, PanelField, PanelSelect } from './panel-parts';
@@ -69,7 +66,7 @@ export function AtField({ at, onChange }: { at: AutomationClock; onChange: (at: 
         <PanelSelect id={id} value={at} onChange={(e) => onChange(e.target.value)}>
           {QUARTER_HOURS.map((q) => (
             <option key={q} value={q}>
-              {clockWords(q)}
+              {readerClock(q)}
             </option>
           ))}
         </PanelSelect>

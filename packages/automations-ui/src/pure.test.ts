@@ -12,6 +12,7 @@ import {
   lastRunWords,
   meterWords,
   nextRunWords,
+  readerClock,
   RESULT_LABELS,
   RESULT_PILL,
   runsWords,
@@ -159,11 +160,27 @@ describe('the Audit Trail’s words', () => {
   });
 
   it('says a time rule’s next moment: today, tomorrow, within the week, else its day', () => {
-    expect(nextRunWords(new Date(2026, 10, 20, 17, 5).getTime(), NOW)).toBe('Today 17:05');
-    expect(nextRunWords(new Date(2026, 10, 21, 9, 0).getTime(), NOW)).toBe('Tomorrow 9:00');
-    expect(nextRunWords(new Date(2026, 10, 23, 9, 0).getTime(), NOW)).toBe('Mon 9:00');
-    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-GB')).toBe('12 Dec 9:00');
-    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-US')).toBe('Dec 12 9:00');
+    expect(nextRunWords(new Date(2026, 10, 20, 17, 5).getTime(), NOW, 'en-GB')).toBe('Today 17:05');
+    expect(nextRunWords(new Date(2026, 10, 21, 9, 0).getTime(), NOW, 'en-GB')).toBe(
+      'Tomorrow 09:00',
+    );
+    expect(nextRunWords(new Date(2026, 10, 23, 9, 0).getTime(), NOW, 'en-GB')).toBe('Mon 09:00');
+    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-GB')).toBe('12 Dec 09:00');
+    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-US')).toMatch(
+      /^Dec 12 9:00\sAM$/,
+    );
+    expect(nextRunWords(new Date(2026, 10, 20, 17, 5).getTime(), NOW, 'en-US')).toMatch(
+      /^Today 5:05\sPM$/,
+    );
+  });
+
+  it('reads a rule’s time of day in the reader’s own clock', () => {
+    expect(readerClock('09:00', 'en-GB')).toBe('09:00');
+    expect(readerClock('17:45', 'en-US')).toMatch(/^5:45\sPM$/);
+    expect([readerClock('00:00', 'en-US'), readerClock('12:00', 'en-US')]).toEqual([
+      'Midnight',
+      'Noon',
+    ]);
   });
 });
 

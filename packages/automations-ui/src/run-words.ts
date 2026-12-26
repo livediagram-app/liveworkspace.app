@@ -2,9 +2,14 @@
 // "The Automations screen"): "4 min ago", "Never", "38 runs", "10:42", "Yesterday", "38 ms", "1.2 s", and each
 // result's pill. Pure.
 
-import type { AutomationResult } from '@liveworkspace/automations';
+import {
+  clockMinutes,
+  clockWords,
+  type AutomationClock,
+  type AutomationResult,
+} from '@liveworkspace/automations';
 import { formatRelativeTimeShort } from '@liveworkspace/ui';
-import { DAY_MONTH } from '@liveworkspace/ui/date-format';
+import { DAY_MONTH, TIME } from '@liveworkspace/ui/date-format';
 
 export const RESULT_LABELS: Readonly<Record<AutomationResult, string>> = {
   done: 'Done',
@@ -60,20 +65,28 @@ export function meterWords(used: number, max: number): string {
   return `${used.toLocaleString('en-GB')} of ${max.toLocaleString('en-GB')}`;
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+/** A rule's time of day in the reader's own clock: "09:00", or "9:00 AM" in the US; "Midnight" and "Noon" as a rule's
+ *  words say them everywhere. */
+export function readerClock(at: AutomationClock, locale?: string): string {
+  const minutes = clockMinutes(at);
+  if (minutes === null || minutes % 720 === 0) return clockWords(at);
+  return TIME.format(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60), locale);
+}
 
-/** A time rule's next moment, in this browser's time: "Today 9:00", "Tomorrow 9:00", "Mon 9:00" within the week,
- *  else its day ("12 Dec 9:00"). */
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** A time rule's next moment, in this browser's time and the reader's clock: "Today 09:00" ("Today 9:00 AM" in the US),
+ *  "Tomorrow 09:00", "Mon 09:00" within the week, else its day ("12 Dec 09:00"). */
 export function nextRunWords(at: number, now: number, locale?: string): string {
   const d = new Date(at);
+  const time = TIME.format(d, locale);
   const day = (offset: number) => {
     const x = new Date(now);
     x.setDate(x.getDate() + offset);
     return dayKey(x);
   };
-  if (dayKey(d) === day(0)) return `Today ${clock(d)}`;
-  if (dayKey(d) === day(1)) return `Tomorrow ${clock(d)}`;
-  if (at - now < 6 * 24 * 60 * 60 * 1000) return `${WEEKDAYS[d.getDay()]!} ${clock(d)}`;
-  return `${DAY_MONTH.format(d, locale)} ${clock(d)}`;
+  if (dayKey(d) === day(0)) return `Today ${time}`;
+  if (dayKey(d) === day(1)) return `Tomorrow ${time}`;
+  if (at - now < 6 * 24 * 60 * 60 * 1000) return `${WEEKDAYS[d.getDay()]!} ${time}`;
+  return `${DAY_MONTH.format(d, locale)} ${time}`;
 }

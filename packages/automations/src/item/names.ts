@@ -2,6 +2,7 @@
 // connections and templates by id. A list the caller lacks reads as its plain noun; an id the list lacks reads as
 // gone; an empty id as not picked yet. Pure.
 
+import type { ClockWords } from '../schedule';
 import { inTabWords } from './tab-word';
 import type { ItemOutline, ItemWord } from './types';
 
@@ -14,9 +15,11 @@ export interface ItemNames {
   snapshots?: ReadonlyMap<string, string>;
   connections?: ReadonlyMap<string, string>;
   templates?: ReadonlyMap<string, string>;
+  // How a time of day reads (a screen's: its reader's clock); absent, as clockWords reads it for everyone.
+  clock?: ClockWords;
 }
 
-const LISTS: Readonly<Record<ItemRefKind, keyof Omit<ItemNames, 'itemWord'>>> = {
+const LISTS: Readonly<Record<ItemRefKind, keyof Omit<ItemNames, 'itemWord' | 'clock'>>> = {
   tab: 'tabs',
   snapshot: 'snapshots',
   connection: 'connections',
@@ -51,7 +54,7 @@ export function refName(names: ItemNames, kind: ItemRefKind, id: string): string
 export function itemNames(
   itemWord: ItemWord,
   outline: Pick<ItemOutline, 'tabs' | 'people'>,
-  more: Pick<ItemNames, 'snapshots' | 'connections' | 'templates'> = {},
+  more: Pick<ItemNames, 'snapshots' | 'connections' | 'templates' | 'clock'> = {},
 ): ItemNames {
   return {
     itemWord,

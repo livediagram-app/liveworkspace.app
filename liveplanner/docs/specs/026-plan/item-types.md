@@ -483,7 +483,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       - **others' running timers**: each a row of their avatar disc, their name and their elapsed time ticking, "Stop"
         beside it for an Editor;
       - **Entries**, newest first: each the person's disc, name, its time ("1h 15m") and when ("Today, 14:02",
-        "Yesterday, 09:30", "3 Oct, 16:45"), with a remove cross ("Remove 1h 15m by Sam") on the viewer's own
+        "Yesterday, 09:30", "3 Oct, 16:45", in the reader's own clock and date style), with a remove cross ("Remove 1h 15m by Sam") on the viewer's own
         entries (an Editor's on every entry); past five, **Show All N Entries** opens the rest;
       - **Add Time**: a dashed row that opens, in place, a small box ("1h 15m") and **Add**: Enter adds, Escape or
         Cancel closes it, and text that is no duration says so under the box.
