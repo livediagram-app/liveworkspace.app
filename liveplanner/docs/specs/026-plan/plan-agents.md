@@ -229,7 +229,7 @@ caller named one.
   Cards menu gives them, whole) set what each card draws, as the board's element menu does; each card type's
   display places them, and custom fields follow the display alone. The answer names both.
 - `swimlanes` sets its rows as the board's menu does: none, assignee, type, priority, status (or "column"), or a field
-  by name ("Severity"), any field a row can group by; anything else is refused naming those there are.
+  by name ("Severity"), any field a row can group by that a card type the board takes, once the change is made, has; anything else is refused naming those there are.
   `sortBy` sets [Sort Cards](plan-board.md#the-board-set-up): up to two `{ field, direction }`, the field by name
   ("Priority", "Due Date", a custom field such as "Value") or id, the direction `ascending` (lowest or earliest
   first, a Choice in option order; the default) or `descending`; an empty list turns sorting off. The fields are
@@ -280,8 +280,8 @@ caller named one.
   - `metrics`: metric tiles, four to a row: `count` (cards), `progress` (percent done), `people`, `types`,
     `priorities`, `due` (overdue and due soon), `unassigned`, `points` (estimates), `top-voted`, `stale`.
   - `charts`: `{ view, groupBy?, types?, name?, startField?, dueField?, measure?, rangeDays? }`, two to a row and a Gantt a row of its own: `gantt`, `calendar` (by
-    due date), `start-calendar`, `workload` (Cards by a field: `groupBy` assignee, type, priority, status or a field by
-    name), `priority-matrix` (Priority by Status), `search`, and the [flow charts](plan-views.md#flow-charts)
+    due date), `start-calendar`, `workload` (Cards by a field: `groupBy` assignee, type, priority, status or a field of
+    its `types`, every type without them, by name), `priority-matrix` (Priority by Status), `search`, and the [flow charts](plan-views.md#flow-charts)
     `cycle-time`, `throughput` and `cumulative-flow`, whose `rangeDays` is 14, 30 (the default, never stored), 90 or
     180; any other range, or a `rangeDays` on another chart, is refused naming what fits; `types` narrows a chart to card types by name; `name` is
     the slot's own name in place of the generated heading ([A slot's name](plan-tabs.md#dashboard-tab)), trimmed, up

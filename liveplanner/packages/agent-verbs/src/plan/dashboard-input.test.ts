@@ -147,6 +147,14 @@ describe('resolveDashboardInput', () => {
       resolveDashboardInput({ charts: [{ view: 'gantt', types: ['Mood'] }] }, TABS, types).ok,
     ).toBe(false);
     expect(
+      resolveDashboardInput(
+        // Only a Bug has Severity, and this chart draws Tasks.
+        { charts: [{ view: 'workload', groupBy: 'Severity', types: ['Task'] }] },
+        TABS,
+        types,
+      ).ok,
+    ).toBe(false);
+    expect(
       resolveDashboardInput({ charts: [{ view: 'workload', groupBy: 'Mood' }] }, TABS, types).ok,
     ).toBe(false);
   });
