@@ -254,7 +254,7 @@ export function dropHookSignature(sql: Sql, ruleId: string, call: HookCall): voi
 /** Whether the item's queue has no room for all `runs` of a call: it is refused whole, so the tool that sends it again
  *  starts no run twice. */
 export const hookQueueFull = (sql: Sql, runs: number): boolean =>
-  Number(sql.exec('SELECT COUNT(*) AS n FROM automation_queue').toArray()[0]?.['n'] ?? 0) + runs >
+  Number(sql.exec('SELECT COUNT(*) AS n FROM automation_queue').toArray()[0]!['n']) + runs >
   AUTOMATION_QUEUE_MAX;
 
 /** The answer to a call the queue has no room for. The queue empties in batches on the room's alarm, so a minute. */
