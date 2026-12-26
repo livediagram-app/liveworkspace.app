@@ -121,7 +121,12 @@ export function resolveDashboardInput(
       }
     }
     if (c.groupBy !== undefined) {
-      const lanes = swimlanesNamed(c.groupBy, types);
+      // By a field of the card types it draws, as its own menu lists them.
+      const drawn = settings.types;
+      const lanes = swimlanesNamed(
+        c.groupBy,
+        drawn ? types.filter((t) => drawn.includes(t.id)) : types,
+      );
       if (!lanes.ok) return { ok: false, message: lanes.message };
       settings.swimlaneBy = lanes.value.by;
       if (lanes.value.field) settings.swimlaneField = lanes.value.field;

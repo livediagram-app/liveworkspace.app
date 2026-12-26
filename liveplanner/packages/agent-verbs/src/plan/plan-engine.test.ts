@@ -1248,6 +1248,15 @@ describe('changeBoard', () => {
         },
       },
     });
+    // Swimlanes too: by a field only another board's types offer they would show no rows, so it is refused.
+    const lanes = await changeBoard(a, D, { board: 'Sprint', swimlanes: 'Severity' }, 'mcp');
+    expect(lanes).toMatchObject({ ok: false, code: 'board_invalid' });
+    expect(!lanes.ok && lanes.message).toMatch(
+      /^No swimlanes "Severity"\..* or a field: .*Due Date/,
+    );
+    expect(!lanes.ok && lanes.message).not.toContain(', Severity');
+    const both = { board: 'Sprint', types: ['Bug'], swimlanes: 'Severity' };
+    expect(await changeBoard(api().api, D, both, 'mcp')).toMatchObject({ ok: true });
     const r = await changeBoard(
       a,
       D,
