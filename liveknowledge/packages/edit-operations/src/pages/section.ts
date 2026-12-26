@@ -12,8 +12,10 @@ import {
   pageDimensions,
   pagesOf,
   parkedPictureZone,
+  parseInline,
   pictureZoneSize,
   withPictureZonePlaced,
+  withoutClosingHashes,
   type ArticleBlock,
   type ArticleFlow,
   type ArticleZoneBlock,
@@ -61,13 +63,18 @@ export function articleHeadings(
 /**
  * Where blocks written under `after` go: the index just past the end of that heading's part (before the next heading
  * of the same or a higher level, else the end). `after` is the heading's block id, else its words (the first heading
- * that reads so, case and spacing aside). Null when no heading matches.
+ * that reads so, case and spacing aside), or the Markdown line that writes it. Null when no heading matches.
  */
 export function sectionEndOf(blocks: readonly ArticleBlock[], after: string): number | null {
   let at = blocks.findIndex((b) => b.id === after && headingLevel(b) !== null);
   if (at < 0) {
-    const want = key(after);
-    at = blocks.findIndex((b) => headingLevel(b) !== null && key(blockText(b)) === want);
+    // Its words, or the line read_page shows it as (`## 1\. Set Up`): the Markdown escapes some of its characters.
+    const read = parseInline(withoutClosingHashes(after.replace(/^#{1,6}\s+/, '')));
+    const wants = [after, read.map((r) => r.text).join('')].map(key);
+    for (const want of wants) {
+      if (at >= 0) break;
+      at = blocks.findIndex((b) => headingLevel(b) !== null && key(blockText(b)) === want);
+    }
   }
   if (at < 0) return null;
   const level = headingLevel(blocks[at]!)!;

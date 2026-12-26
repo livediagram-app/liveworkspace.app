@@ -74,6 +74,16 @@ describe('sectionEndOf', () => {
     expect(sectionEndOf(blocks, 'a1')).toBeNull();
     expect(sectionEndOf(blocks, 'Nowhere')).toBeNull();
   });
+
+  it('finds a heading by the line read_page shows for it, its escapes read', () => {
+    const steps: ArticleFlow['blocks'] = [
+      { id: 'h', type: 'paragraph', style: 'h2', runs: [{ text: '1. Set Up' }] },
+      { id: 'p', type: 'paragraph', runs: [{ text: 'Install it.' }] },
+    ];
+    expect(sectionEndOf(steps, '## 1\\. Set Up')).toBe(2);
+    expect(sectionEndOf(steps, '1\\. Set Up')).toBe(2);
+    expect(sectionEndOf(steps, '1. set up')).toBe(2);
+  });
 });
 
 describe('articleHeadings', () => {
