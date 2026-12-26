@@ -78,10 +78,19 @@ function seenAt(scene: ModelScene, x: number, y = 0): [number, number] {
 
 const send = (type: string, x: number, y: number, pointerId = 1) =>
   input.dispatchEvent(
-    Object.assign(new MouseEvent(type, { clientX: x, clientY: y, button: 0, buttons: 1 }), {
-      pointerId,
-      pointerType: 'touch',
-    }),
+    Object.assign(
+      new MouseEvent(type, {
+        clientX: x,
+        clientY: y,
+        button: type === 'pointermove' ? -1 : 0,
+        buttons: 1,
+        bubbles: true,
+      }),
+      {
+        pointerId,
+        pointerType: 'touch',
+      },
+    ),
   );
 
 const meshX = (scene: ModelScene, id: string): number =>
@@ -95,6 +104,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('');
   input = document.createElement('div');
   Object.assign(input, { setPointerCapture: () => {}, releasePointerCapture: () => {} });
+  Object.defineProperties(input, { clientWidth: { value: 800 }, clientHeight: { value: 600 } });
   input.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
   document.body.append(input);
   host = {
@@ -137,6 +147,57 @@ describe('a gesture on the model viewport', () => {
     expect(host.pick.mock.calls).toEqual([[['a'], false]]);
     expect(host.moved).toHaveBeenCalledTimes(1);
     scene.dispose();
+  });
+
+  it('keeps a handle drag under the finger that took it when another lands, moves and lifts', () => {
+    const run = (second: boolean) => {
+      host.moved.mockClear();
+      const scene = sceneOf([part('a', 0)], ['a']);
+      const { gizmo } = scene as unknown as { gizmo: { dragging: boolean } };
+      const [x, y] = seenAt(scene, 0);
+      send('pointerdown', x, y);
+      send('pointermove', x + 40, y);
+      if (second) {
+        send('pointerdown', 20, 20, 2);
+        send('pointermove', 200, 90, 2);
+        send('pointerup', 200, 90, 2);
+        expect(gizmo.dragging).toBe(true);
+      }
+      send('pointermove', x + 60, y);
+      send('pointerup', x + 60, y);
+      expect(gizmo.dragging).toBe(false);
+      scene.dispose();
+      return host.moved.mock.calls;
+    };
+    const alone = [...run(false)];
+    expect(alone).toHaveLength(1);
+    expect(run(true)).toEqual(alone);
+  });
+
+  it('pinches the view where the second finger lands on a part or a handle', () => {
+    for (const selected of [['a'], []]) {
+      const scene = sceneOf([part('a', 60)], selected);
+      const { gizmo } = scene as unknown as { gizmo: { dragging: boolean } };
+      const [x, y] = seenAt(scene, 60);
+      send('pointerdown', 20, 20);
+      send('pointerdown', x, y, 2);
+      send('pointermove', x + 60, y, 2);
+      expect(gizmo.dragging).toBe(false);
+      expect(meshX(scene, 'a')).toBe(0);
+      send('pointerup', x + 60, y, 2);
+      send('pointerup', 20, 20);
+      expect(host.moved).not.toHaveBeenCalled();
+      expect(host.pick).not.toHaveBeenCalled();
+      // Every finger up: the next press takes the part again.
+      const [u, v] = seenAt(scene, 60);
+      send('pointerdown', u, v);
+      send('pointermove', u + 60, v);
+      send('pointerup', u + 60, v);
+      expect(host.moved).toHaveBeenCalledTimes(1);
+      host.moved.mockClear();
+      host.pick.mockClear();
+      scene.dispose();
+    }
   });
 
   it('leaves a locked part of the selection where it is while the rest is dragged', () => {

@@ -45,6 +45,7 @@ import {
   type CameraPose,
   type ScreenBox,
 } from './scene-camera';
+import { Fingers } from './scene-fingers';
 import { followGrip, handleAt, styleGizmo } from './scene-gizmo';
 import { meshBounds, openingAim } from './scene-opening';
 
@@ -79,6 +80,7 @@ export class ModelScene {
   private readonly camera: PerspectiveCamera;
   private readonly controls: OrbitControls;
   private readonly gizmo: TransformControls;
+  private readonly fingers: Fingers;
   private readonly pivot = new Object3D();
   private readonly plate = new Group();
   private readonly world = new Group();
@@ -103,7 +105,6 @@ export class ModelScene {
   private shiftHeld = false;
   private gizmoDragging = false;
   private drag: {
-    pointerId: number;
     plane: Plane;
     from: Vector3;
     delta: Vector3;
@@ -181,6 +182,7 @@ export class ModelScene {
     );
 
     this.gizmo = new TransformControls(this.camera, input);
+    this.fingers = new Fingers(this.controls, this.gizmo);
     this.gizmo.setSize(0.9);
     styleGizmo(this.gizmo);
     this.scene.add(this.gizmo.getHelper());
@@ -474,16 +476,16 @@ export class ModelScene {
   };
 
   private readonly onDown = (e: PointerEvent): void => {
-    if (e.button !== 0) return;
-    // A second finger (or a resting palm) while a part is dragged is no press of its own: the drag keeps the part.
-    if (this.drag && e.pointerId !== this.drag.pointerId) {
-      e.stopImmediatePropagation();
-      return;
-    }
+    if (this.fingers.other(e) || e.button !== 0) return;
+    this.press = null;
+    if (this.fingers.joinsView()) return;
     // The gizmo's handle under the pointer is the gizmo's (looked up now: scene-gizmo.ts handleAt), but for Shift with
     // the Move or Turn handles: that picks the part under them (Shift on a size handle keeps proportions).
     const shiftPick = e.shiftKey && this.mode !== 'size';
-    if (!shiftPick && handleAt(this.gizmo, this.ndc(e), e.button)) return;
+    if (!shiftPick && handleAt(this.gizmo, this.ndc(e), e.button)) {
+      this.fingers.holder = e.pointerId;
+      return;
+    }
     // The plate's button: a click opens its menu, and the press never turns the camera.
     if (this.overPlateButton(e)) {
       this.press = { x: e.clientX, y: e.clientY, ids: null, add: false, plate: true };
@@ -514,8 +516,8 @@ export class ModelScene {
       return;
     }
     this.controls.enabled = false;
+    this.fingers.holder = e.pointerId;
     this.drag = {
-      pointerId: e.pointerId,
       plane: new Plane(new Vector3(0, 0, 1), -h.point.z),
       from: h.point.clone(),
       delta: new Vector3(),
@@ -528,10 +530,11 @@ export class ModelScene {
   };
 
   private readonly onMove = (e: PointerEvent): void => {
+    if (this.fingers.other(e)) return;
     this.shiftHeld = e.shiftKey;
     const d = this.drag;
     if (!d && e.buttons === 0) this.hoverPlateButton(this.overPlateButton(e));
-    if (!d || e.pointerId !== d.pointerId) return;
+    if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
     d.moved = true;
     this.ray.setFromCamera(this.ndc(e), this.camera);
@@ -550,8 +553,9 @@ export class ModelScene {
   private readonly pivotBase = new Vector3();
 
   private readonly onUp = (e: PointerEvent): void => {
+    if (this.fingers.other(e)) return;
+    this.fingers.holder = null;
     const d = this.drag;
-    if (d && e.pointerId !== d.pointerId) return;
     const press = this.press;
     this.press = null;
     this.controls.enabled = true;
@@ -603,7 +607,8 @@ export class ModelScene {
   }
 
   private readonly onCancel = (e: PointerEvent): void => {
-    if (this.drag && e.pointerId !== this.drag.pointerId) return;
+    if (this.fingers.other(e)) return;
+    this.fingers.holder = null;
     // three's handles hear no cancel: left holding, the next press anywhere finished the gesture the browser took away.
     if (this.gizmoStart) {
       this.gizmoStart = null;
