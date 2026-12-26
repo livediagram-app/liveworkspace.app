@@ -27,7 +27,7 @@ const box = (id: string) => ({
   colour: '#3b82f6',
 });
 
-function setup() {
+function setup(open: () => Tab = () => tab) {
   // A commit that runs later, as React may run a state update.
   const queued: ((tabs: Tab[]) => Tab[])[] = [];
   const commitTabs = vi.fn((map: (tabs: Tab[]) => Tab[]) => void queued.push(map));
@@ -39,7 +39,7 @@ function setup() {
     useModelEditor({
       pagesModeView: null,
       pages,
-      activeTab: tab,
+      activeTab: open(),
       commitTabs,
       tickTabs,
       markCheckpoint,
@@ -87,6 +87,19 @@ describe('useModelEditor', () => {
     expect(queued).toHaveLength(2);
     const after = queued.reduce((tabs, map) => map(tabs), [tab]);
     expect(after[0]!.models?.mp?.parts.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
+  it('makes an edit that comes in after its tab was left on that tab, keeping what it holds', () => {
+    let open: Tab = { ...tab, models: { mp: { parts: [box('kept')] } } };
+    const stored = open;
+    const { hook, queued } = setup(() => open);
+    const importing = hook.result.current.model;
+    open = { ...tab, id: 't2', models: {} };
+    hook.rerender();
+    importing.edit((m) => ({ ...m, parts: [...m.parts, box('late')] }));
+    const after = queued.reduce((tabs, map) => map(tabs), [stored, open]);
+    expect(after[0]!.models?.mp?.parts.map((p) => p.id)).toEqual(['kept', 'late']);
+    expect(after[1]).toBe(open);
   });
 
   it("keeps a replay's edits on its own copy: nothing committed, and the model back when it ends", () => {
