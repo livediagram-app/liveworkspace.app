@@ -119,11 +119,17 @@ describe('a send to a diagram', () => {
 });
 
 // A share link at `level`, opened by `visitor` so it is theirs.
-async function visit(owner: string, itemId: string, visitor: string, level: string) {
+async function visit(
+  owner: string,
+  itemId: string,
+  visitor: string,
+  level: string,
+  tabId?: string,
+) {
   const res = await call(`/items/${itemId}/share`, {
     method: 'POST',
     auth: owner,
-    body: { level },
+    body: { level, ...(tabId ? { tabId } : {}) },
   });
   const { link } = await body<{ link: { code: string } }>(res);
   expect((await call(`/share/${link.code}`, { auth: visitor })).status).toBe(200);
@@ -217,6 +223,18 @@ describe("a source's diagram sends", () => {
     expect((await sendsOf(ben.auth, kb.id)).map((s) => s.diagram.title)).toEqual(['First']);
     h.db.sql.prepare('UPDATE items SET trashed_at = 1 WHERE id = ?').run(second.id);
     expect((await sendsOf(ada.auth, kb.id)).map((s) => s.diagram.title)).toEqual(['First']);
+  });
+
+  it('shows someone whose link opens one tab only the sends to that tab', async () => {
+    const { ada, ben, kb } = await world();
+    await visit(ada.auth, kb.id, ben.auth, 'view');
+    const diagram = await makeItem(ada.auth, { app: 'livediagram', title: 'Flows' });
+    for (const tabId of ['tab-1', 'tab-2']) {
+      h.appAnswer = () => Response.json({ id: diagram.id, tabId });
+      expect((await send(ada.auth, ask(kb.id))).status).toBe(201);
+    }
+    await visit(ada.auth, diagram.id, ben.auth, 'view', 'tab-2');
+    expect((await sendsOf(ben.auth, kb.id)).map((s) => s.tabId)).toEqual(['tab-2']);
   });
 
   it("is refused to someone who can't read the source", async () => {

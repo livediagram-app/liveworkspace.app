@@ -154,7 +154,8 @@ page's history, Updated, the page's watchers told, never verified by it):
 - **On the source**: each sent element shows liveknowledge's logo among its [indicators](send-to-plan.md#the-chip),
   its hover naming the page and knowledgebase ("On Onboarding · Team Wiki"), and a press opens the page in a new tab.
   Read with the source's sends (`GET /items/:id/knowledge-sends`) when the item opens and after each send; only for a
-  reader who can open the knowledgebase themselves, so its name never reaches anyone who could not.
+  reader who can open the knowledgebase themselves, so its name never reaches anyone who could not. A link to one page
+  of it shows the sends to that page alone.
 - **On the page**: the Sent From line shows a chip after its words: the source app's logo and the source's **current
   name**, read live from the index (`GET /items/:kb/knowledge-sends?received=1`) when the page opens, for a reader who
   can open the source; to anyone else the line stays plain words and its link, which opens at whatever their own

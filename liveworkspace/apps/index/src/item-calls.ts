@@ -62,6 +62,7 @@ import {
   itemLink,
   liveCallOf,
   newestCallOfSpace,
+  openable,
   readMeetings,
   tellItemCalls,
   type CallRow,
@@ -356,6 +357,9 @@ async function readSpaceCall(ctx: RouteContext, spaceId: string): Promise<Respon
   const person = ctx.caller.person;
   const host = !!person && person.kind === 'account' && person.id === call.host_id;
   const read = callOf(env, call, now);
+  // The summary's page is named only to a reader who can open its knowledgebase, as the item's Meetings name it.
+  const summaryIn = call.summary_item_id;
+  const opens = !!summaryIn && (await openable(env, person, [summaryIn])).has(summaryIn);
   const answer: SpaceCall = {
     id: call.id,
     item: { app: item.app, id: item.id, title: item.title, link: itemLink(env, item) },
@@ -365,7 +369,7 @@ async function readSpaceCall(ctx: RouteContext, spaceId: string): Promise<Respon
     startedAt: call.started_at,
     names: read.names,
     summary:
-      call.summary_link && call.summary_title
+      opens && call.summary_link && call.summary_title
         ? { title: call.summary_title, link: call.summary_link }
         : null,
     summaryDefault: host && person ? await defaultKnowledgebase(env, item, person) : null,

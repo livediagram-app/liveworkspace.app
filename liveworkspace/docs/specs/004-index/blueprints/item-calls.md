@@ -149,7 +149,8 @@ NULL`); the call link is the Space's newest `participate` link that a call row n
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
 - `GET /items/:space/call`: the Space's newest row first (one indexed read; none answers `{call: null}`), then
   `loadItem(view)` on the Space with the caller. A row `endedForGood` (below) is let go there and then and answers
-  `{call: null}`. `chosen` is the row's `chosen = 1`. `summaryDefault` only for the host: the knowledgebase connected to the
+  `{call: null}`. `chosen` is the row's `chosen = 1`. `summary` only for a reader who can open its whole
+  knowledgebase (`openable`, as the item's read). `summaryDefault` only for the host: the knowledgebase connected to the
   item (`connections` either way, the target's app liveknowledge, not trashed), else the newest liveknowledge item in
   the item's team the host can edit.
 - `GET /items/:space/call/people`: an account at `participate` or above on the Space (as invite) who reaches the

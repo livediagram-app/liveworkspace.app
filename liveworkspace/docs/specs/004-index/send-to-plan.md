@@ -116,7 +116,8 @@ Trash shows no chip, and the place may be sent again. A place sent to several ca
 
 - **Only for those who may see the card.** A reader of the source sees a send's chip only when they can open its plan
   themselves; to anyone else the place shows nothing, so the plan's name and the card's progress never reach a reader
-  who could not open them. The sender always can.
+  who could not open them. A link to one tab of the plan is not enough: the card may be on another. The sender always
+  can.
 - **Live, never polled.** liveplanner tells the index when a sent card's title, column, done state or Trash changes,
   gathered for `PLAN_CARDS_SETTLE_MS` (1.5 s), as one call (`POST /app/items/:id/plan-cards`, at most
   `PLAN_CARDS_CHANGED_MAX` cards; a burst of more goes as several calls, so none is dropped). The index updates the sends and tells each source item whose send changed (at most

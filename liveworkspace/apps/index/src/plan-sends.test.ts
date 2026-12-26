@@ -244,6 +244,11 @@ describe("a source's chips", () => {
     expect(await sends(ben.auth, doc.id)).toEqual([]);
     await visit(ada.auth, plan.id, ben.auth, 'view');
     expect(await sends(ben.auth, doc.id)).toHaveLength(1);
+    // A link to one tab of the plan: the card may be on another, so its title and progress stay unsaid.
+    const dev = await person('user_dev');
+    await visit(ada.auth, doc.id, dev.auth, 'view');
+    await visit(ada.auth, plan.id, dev.auth, 'edit', 'tab-1');
+    expect(await sends(dev.auth, doc.id)).toEqual([]);
     // No read on the source: nothing at all.
     const cara = await person('user_cara');
     expect((await call(`/items/${doc.id}/plan-sends`, { auth: cara.auth })).status).toBe(404);
