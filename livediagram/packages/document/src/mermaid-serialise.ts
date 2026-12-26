@@ -33,7 +33,7 @@ const SHAPE_TO_AT_NAME: Record<string, string> = {
 };
 
 // Element label -> Mermaid quoted-label text. `&` first so the entities it
-// introduces aren't double-escaped; newlines become <br/>. A `#` that would
+// introduces aren't double-escaped; newlines (and the Unicode line separators) become <br/>. A `#` that would
 // read as an entity code is itself written as one (`#35;`), and `%%` (a
 // comment opener in an unquoted edge label) as `#37;#37;`, so every label
 // round-trips. So are a backtick (`#96;`: a label wrapped in them read back as
@@ -47,7 +47,7 @@ function escapeLabel(label: string): string {
     .replace(/%%/g, '#37;#37;')
     .replace(/`/g, '#96;')
     .replace(/<(?=br\s*\/?>)/gi, '#60;')
-    .replace(/\n/g, '<br/>');
+    .replace(/[\n\u2028\u2029]/g, '<br/>');
 }
 
 // What an unlabelled node or frame is written with: one space, a label Mermaid accepts that reads back as none.

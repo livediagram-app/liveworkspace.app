@@ -14,7 +14,8 @@ Putting the tools ON the canvas makes the canvas self-facilitating. A retro temp
 
 - A **shape kind**, `session-button`, sharing the Selection Mode button's face and rules: a fixed-size tile, the tool's glyph in a chip over the action's name, a light button surface, pressable inside the pointer-inert Avatar / Spotlight / Isometric layers.
 - What it starts lives in **`ShapeElement.session`**, one small object rather than a scatter of fields:
-  - `{ tool: 'timer', minutes }`: a countdown of that many minutes (default 5).
+  - `{ tool: 'timer', minutes }`: a countdown of that many minutes (default 5). A length that is not a number
+    shows and starts as the default, and one out of range as the nearest it takes, so the face and the press agree.
   - `{ tool: 'vote', dots }`: a dot vote with that many dots each (default 3).
   - `{ tool: 'poll', style, question, options }`: a live poll, pre-written.
 - Absent `session` means a timer, so a button authored by an older client (or hand-written through the API) still does something sensible.
