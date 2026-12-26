@@ -158,6 +158,29 @@ describe('Tab in the top popover', () => {
     expect(document.activeElement).toBe(cell);
   });
 
+  it("leaves an input method's Escape to the word it drops, the popover staying open", () => {
+    const heard = vi.fn();
+    function Field() {
+      const ref = useRef<HTMLDivElement>(null);
+      usePopoverLayer(ref, (e) => heard(e.key));
+      return (
+        <div ref={ref}>
+          <input aria-label="Name" />
+        </div>
+      );
+    }
+    render(<Field />);
+    const press = (init: KeyboardEventInit) =>
+      screen
+        .getByRole('textbox', { name: 'Name' })
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, ...init }));
+    press({ isComposing: true });
+    press({ keyCode: 229 });
+    expect(heard).not.toHaveBeenCalled();
+    press({});
+    expect(heard).toHaveBeenCalledWith('Escape');
+  });
+
   it('keeps one listener waiting for the page, however many Tabs a handler stopped', () => {
     function Stopper() {
       const ref = useRef<HTMLDivElement>(null);

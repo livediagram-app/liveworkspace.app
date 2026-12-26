@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { uiUnscaleStyle } from '../../lib/ui-scale';
 
 // A popover hanging under the Toolbar layout's strip (docs/specs/007-editor/toolbar-layout.md): More
@@ -53,7 +54,7 @@ export function useStripPopover(rootRef: RefObject<HTMLElement | null>, ownSelec
       close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || isComposingKey(e)) return;
       const focus = document.activeElement;
       // A switch menu open inside the popover (its menu portalled out of it) closes itself and hands focus back to
       // its chip; the popover stays.

@@ -5,6 +5,7 @@
 // Go To and Settings under the status bar's cog. Preview (and everyone who may not edit) sees it exactly as the form
 // link draws it. The status bar holds the help link and the cog; the menu box, its name; the corner's Share is Share
 // Form, with Preview to its left (lib/form-share-store.ts).
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { useNow } from '@liveworkspace/workbench/hooks/ui/useNow';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -231,7 +232,7 @@ export function FormPage({
   useEffect(() => {
     if (!preview && !summarising) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || isComposingKey(e)) return;
       setPreview(false);
       setSummary(false);
     };

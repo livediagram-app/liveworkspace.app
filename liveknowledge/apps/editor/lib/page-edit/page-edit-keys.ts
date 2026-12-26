@@ -2,12 +2,15 @@
 // reading is Edit, Mod-S while editing is Save (never the browser's Save Page), Escape while editing is Cancel. A key
 // someone else took (a menu, a dialog, the writing's own Escape) is theirs. Pure: an event in, the action out.
 
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
+
 type PageEditKey = 'edit' | 'save' | 'cancel';
 
 type KeyEventLike = Pick<
   KeyboardEvent,
   'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'repeat' | 'defaultPrevented' | 'target'
->;
+> &
+  Partial<Pick<KeyboardEvent, 'isComposing' | 'keyCode'>>;
 
 // Typing somewhere: a field, an editable region (the writing), a select.
 function typingIn(target: EventTarget | null): boolean {
@@ -37,7 +40,8 @@ export function pageEditKeyAction(
   // the flyout's own Escape closes it before this handler, on the window's bubble, sees the key.
   state: { editing: boolean; mayEdit: boolean; overlayAtKeyDown?: boolean },
 ): PageEditKey | null {
-  if (e.defaultPrevented || !state.mayEdit) return null;
+  // An input method's Escape drops the word being written, never the page's edit.
+  if (e.defaultPrevented || !state.mayEdit || isComposingKey(e)) return null;
   const mod = e.metaKey || e.ctrlKey;
   if (state.editing && mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's')
     return 'save';

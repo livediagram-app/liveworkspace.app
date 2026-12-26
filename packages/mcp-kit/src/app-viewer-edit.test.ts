@@ -329,6 +329,9 @@ describe('a view whose token is edit-level', () => {
     // A press in the box stays there.
     f.stage.fire('pointerdown', f.at(10, 10, { target: f.el('name-box') }));
     f.el('name-box').fire('keydown', { key: 'x' });
+    // The Enter that picks an input method's word names nothing yet.
+    f.el('name-box').fire('keydown', { key: 'Enter', isComposing: true });
+    expect(f.calls('view_edit')).toHaveLength(0);
     f.el('name-box').fire('keydown', { key: 'Enter' });
     expect(f.calls('view_edit').map((m) => m.params!.arguments!.edits)).toEqual([
       [{ elementId: 'a', label: 'Charge' }],
