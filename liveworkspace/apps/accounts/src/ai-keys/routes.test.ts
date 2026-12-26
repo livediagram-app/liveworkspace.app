@@ -226,6 +226,15 @@ describe('a person’s own key', () => {
     expect(sent.map((m) => m.text!.match(/was (\w+)/)![1])).toEqual(['added', 'removed']);
   });
 
+  it('is not kept when the account closed while the provider was asked', async () => {
+    providerAnswer = () => {
+      sql.prepare(`DELETE FROM "user" WHERE id = 'user_ada'`).run();
+      return new Response('{}', { status: 200 });
+    };
+    expect((await putKey('/ai-key', { provider: 'anthropic', key: KEY })).status).toBe(404);
+    expect(await readAiKey(env.AUTH_DB, 'account', 'user_ada')).toBeNull();
+  });
+
   it('refuses what is no provider, no model or no key, before any provider call', async () => {
     const refusals: [unknown, string][] = [
       [{ provider: 'gemini', key: KEY }, 'invalid_provider'],
@@ -671,6 +680,43 @@ describe("a team's key", () => {
     await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
     expect((await call('/teams/team_1', { method: 'DELETE' })).status).toBe(200);
     expect(await readAiKey(env.AUTH_DB, 'team', 'team_1')).toBeNull();
+  });
+
+  // The provider's check takes seconds: what changed meanwhile is read as the key is written.
+  it.each([
+    ['the team was deleted', `UPDATE team SET deletedAt = 5 WHERE id = 'team_1'`, 404],
+    [
+      'they were removed from it',
+      `UPDATE team_member SET status = 'removed' WHERE id = 'team_1-user_ada'`,
+      404,
+    ],
+    [
+      'they stopped being its admin',
+      `UPDATE team_member SET role = 'member' WHERE id = 'team_1-user_ada'`,
+      403,
+    ],
+  ])('is not kept when %s while the provider was asked', async (_, change, status) => {
+    providerAnswer = () => {
+      sql.prepare(change).run();
+      return new Response('{}', { status: 200 });
+    };
+    const saved = await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY });
+    expect(saved.status).toBe(status);
+    expect(await readAiKey(env.AUTH_DB, 'team', 'team_1')).toBeNull();
+    // Nobody is told of a key that was not kept.
+    expect(sql.prepare('SELECT * FROM index_events_outbox').all()).toEqual([]);
+    expect(sent).toEqual([]);
+  });
+
+  it('is saved by an organisation’s admin who is not in the team', async () => {
+    sql.exec(`INSERT INTO organisation (id, name, createdAt, updatedAt) VALUES ('org_1', 'Org', 1, 1);
+      INSERT INTO organisation_admin (organisationId, userId, createdAt) VALUES ('org_1', 'user_ada', 1);
+      UPDATE team SET organisationId = 'org_1' WHERE id = 'team_1';
+      UPDATE team_member SET status = 'removed' WHERE id = 'team_1-user_ada';`);
+    expect(
+      (await putKey('/teams/team_1/ai-key', { provider: 'openai', key: TEAM_KEY })).status,
+    ).toBe(200);
+    expect(await readAiKey(env.AUTH_DB, 'team', 'team_1')).not.toBeNull();
   });
 });
 

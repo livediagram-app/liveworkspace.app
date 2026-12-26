@@ -270,6 +270,9 @@ Losing the secret makes every stored key unreadable: each person and team saves 
 - **Leaving or being removed** from a team ends the person's use of its key at once (above). A team key the person
   set goes with them, in the same batch, written to the audit log as removed: their provider bills it, and once out
   of the team they could no longer remove it. A key another admin set stays.
+- **While the provider is asked about a new key**, the team may be deleted, its admin removed or made a member, or the
+  account closed: the write checks again that the person may set it, and a key that may no longer be set is not kept,
+  logged or emailed about.
 - **Download Your Data** never includes a key, sealed or not, nor its hint ([data-export.md](data-export.md)).
 
 ## Never readable
