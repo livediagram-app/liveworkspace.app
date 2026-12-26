@@ -16,7 +16,8 @@ import { indexPurgeConfig, type IndexPurgeConfig } from './index-purge.ts';
 export const EVENTS_BATCH = 100;
 // Calls the cron makes per run, at most.
 export const EVENTS_CALLS_PER_RUN = 10;
-// An event the index keeps refusing (a malformed one: a 4xx) is dropped after this many tries.
+// An event the index keeps refusing (a malformed one: a 4xx) is dropped after this many tries. A try the index did
+// not answer counts for none.
 export const EVENTS_MAX_ATTEMPTS = 96;
 // The most events kept waiting: with no index to send to (INDEX_URL or its key unset), or one that is down for
 // days, the oldest beyond this go, so the outbox never grows without bound. A day's worth many times over.
@@ -73,7 +74,7 @@ export function eventStatement(
     .bind(event.id, body, event.at, ...(guard?.args ?? []));
 }
 
-type OutboxRow = { id: string; body: string; attempts: number };
+type OutboxRow = { id: string; body: string };
 
 async function post(config: IndexPurgeConfig, events: unknown[]): Promise<number> {
   const send = config.indexService ? config.indexService.fetch.bind(config.indexService) : fetch;
@@ -91,51 +92,95 @@ async function post(config: IndexPurgeConfig, events: unknown[]): Promise<number
   }
 }
 
+type Sent = { taken: string[]; refused: string[]; away: boolean };
+
+// What the index answers for a call it read and would not take. Anything else (it is down, busy, or its key is being
+// changed) says nothing about the events, so it is never counted against them.
+const REFUSED: ReadonlySet<number> = new Set([400, 413, 422]);
+
+/** Sends `rows` in one call; a call the index refuses is halved until the event at fault is alone, so one it will
+ *  never take holds back none of the others, in a call for each halving. */
+async function sendRows(config: IndexPurgeConfig, rows: OutboxRow[]): Promise<Sent> {
+  const status = await post(
+    config,
+    rows.map((r) => JSON.parse(r.body) as unknown),
+  );
+  const ids = rows.map((r) => r.id);
+  if (status >= 200 && status < 300) return { taken: ids, refused: [], away: false };
+  if (!REFUSED.has(status)) {
+    console.warn('[events] events not taken; the cron sends them again', { status });
+    return { taken: [], refused: [], away: true };
+  }
+  if (rows.length === 1) {
+    console.warn('[events] an event refused', { status, id: ids[0] });
+    return { taken: [], refused: ids, away: false };
+  }
+  const half = Math.ceil(rows.length / 2);
+  const first = await sendRows(config, rows.slice(0, half));
+  if (first.away) return first;
+  const rest = await sendRows(config, rows.slice(half));
+  return {
+    taken: [...first.taken, ...rest.taken],
+    refused: [...first.refused, ...rest.refused],
+    away: rest.away,
+  };
+}
+
 /**
- * Sends what is waiting, oldest first, up to `calls` calls of EVENTS_BATCH. A batch the index took is
- * cleared; one it didn't is tried again later, and dropped after EVENTS_MAX_ATTEMPTS. Never throws.
+ * Sends what is waiting, oldest first, up to `calls` batches of EVENTS_BATCH. What the index took is cleared; an event
+ * it refused is tried again by a later run and dropped after EVENTS_MAX_ATTEMPTS. `fresh`: only events never refused,
+ * for the send after a request, so a refused one costs each request nothing. Never throws.
  */
 export async function flushEvents(
   db: D1Database,
   config: IndexPurgeConfig,
   calls = 1,
+  { fresh = false }: { fresh?: boolean } = {},
 ): Promise<{ sent: number; waiting: boolean }> {
   if (!config.indexUrl || !config.indexKey) return { sent: 0, waiting: false };
   let sent = 0;
+  const refused: string[] = [];
   try {
     for (let i = 0; i < calls; i++) {
       const { results } = await db
         .prepare(
-          'SELECT id, body, attempts FROM index_events_outbox ORDER BY createdAt, id LIMIT ?',
+          `SELECT id, body FROM index_events_outbox
+           WHERE id NOT IN (SELECT value FROM json_each(?)) ${fresh ? 'AND attempts = 0' : ''}
+           ORDER BY createdAt, id LIMIT ?`,
         )
-        .bind(EVENTS_BATCH)
+        .bind(JSON.stringify(refused), EVENTS_BATCH)
         .all<OutboxRow>();
-      if (results.length === 0) return { sent, waiting: false };
-      const ids = JSON.stringify(results.map((r) => r.id));
-      const status = await post(
-        config,
-        results.map((r) => JSON.parse(r.body) as unknown),
-      );
-      if (status >= 200 && status < 300) {
-        await db
-          .prepare('DELETE FROM index_events_outbox WHERE id IN (SELECT value FROM json_each(?))')
-          .bind(ids)
-          .run();
-        sent += results.length;
-        if (results.length < EVENTS_BATCH) return { sent, waiting: false };
-        continue;
-      }
-      await db.batch([
-        db
-          .prepare(
-            `UPDATE index_events_outbox SET attempts = attempts + 1
-             WHERE id IN (SELECT value FROM json_each(?))`,
-          )
-          .bind(ids),
-        db.prepare('DELETE FROM index_events_outbox WHERE attempts >= ?').bind(EVENTS_MAX_ATTEMPTS),
-      ]);
-      console.warn('[events] events not taken; the cron sends them again', { status });
-      return { sent, waiting: true };
+      if (results.length === 0) return { sent, waiting: refused.length > 0 };
+      const answer = await sendRows(config, results);
+      refused.push(...answer.refused);
+      const statements = [
+        ...(answer.taken.length > 0
+          ? [
+              db
+                .prepare(
+                  'DELETE FROM index_events_outbox WHERE id IN (SELECT value FROM json_each(?))',
+                )
+                .bind(JSON.stringify(answer.taken)),
+            ]
+          : []),
+        ...(answer.refused.length > 0
+          ? [
+              db
+                .prepare(
+                  `UPDATE index_events_outbox SET attempts = attempts + 1
+                   WHERE id IN (SELECT value FROM json_each(?))`,
+                )
+                .bind(JSON.stringify(answer.refused)),
+              db
+                .prepare('DELETE FROM index_events_outbox WHERE attempts >= ?')
+                .bind(EVENTS_MAX_ATTEMPTS),
+            ]
+          : []),
+      ];
+      if (statements.length > 0) await db.batch(statements);
+      sent += answer.taken.length;
+      if (answer.away) return { sent, waiting: true };
+      if (results.length < EVENTS_BATCH) return { sent, waiting: refused.length > 0 };
     }
     return { sent, waiting: true };
   } catch (error) {
@@ -169,5 +214,5 @@ export async function trimEventOutbox(db: D1Database, max = EVENTS_OUTBOX_MAX): 
 export function flushEventsAfter(env: Env, ctx: Pick<ExecutionContext, 'waitUntil'>): void {
   if (!written) return;
   written = false;
-  ctx.waitUntil(flushEvents(env.AUTH_DB, indexPurgeConfig(env)));
+  ctx.waitUntil(flushEvents(env.AUTH_DB, indexPurgeConfig(env), 1, { fresh: true }));
 }
