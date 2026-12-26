@@ -89,7 +89,7 @@ describe('locked transparency', () => {
       expect(alphas(h.s.raster('a'))).toEqual(was);
       // The background colour where they were, as Clear leaves it.
       expect([0, 1, 2].map((c) => h.s.raster('a').sample(7, 6, c))).toEqual([0, 0, 255]);
-      if (how !== cut) expect(h.s.selection!.x).toBeGreaterThan(6);
+      if (how !== cut) expect(h.s.selection.x).toBeGreaterThan(6);
     }
   });
 
