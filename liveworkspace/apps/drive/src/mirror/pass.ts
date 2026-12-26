@@ -73,8 +73,8 @@ async function ensureRoot(
 
 // Inbound, behind the gate: the start token names the position after the latest change, so one equal to the stored
 // token means nothing new. Returns how many changes reached liveworkspace (adoptions count, so the picture is read
-// again) and whether all were applied (the page token moves on only then), or `root-gone` when the root was deleted
-// for good.
+// again) and whether all were applied (the page token moves on only then), or `root-gone` when the root was binned or
+// deleted for good.
 async function inbound(state: PassState): Promise<InboundRun | 'root-gone'> {
   const { rt } = state;
   const { store } = rt.deps;
@@ -92,7 +92,9 @@ async function inbound(state: PassState): Promise<InboundRun | 'root-gone'> {
   }
   const rootId = state.snapshot.rootFolderId;
   const root = read.changes.findLast((c) => c.fileId === rootId);
-  if (root && (root.removed || !root.file)) {
+  // Binned counts as gone, as a team's folder does (team.ts ensureTeamRoot): its files read as binned with it, and
+  // taking them one by one would send everything the person has to the Trash.
+  if (root && (root.removed || !root.file || root.file.trashed)) {
     driveWarn('root-missing', { person: rt.personId, root: rootId });
     store.clearRows();
     store.updateConnection({ rootId: null, rootName: null, pageToken: read.nextToken });
