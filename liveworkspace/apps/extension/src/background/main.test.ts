@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetChrome } from '../test/setup';
 
 let chromeStub: ReturnType<typeof resetChrome>;
-/** Who liveworkspace.app says is signed in: an account's id, null for a guest, or `down` for no answer. */
-let who: string | null | 'down';
+/** Who liveworkspace.app says is signed in: an account's id, null for a guest, or 'down' for no answer. */
+let who: string | null;
 let cached: Map<string, Response>;
 
 const json = (body: unknown) => new Response(JSON.stringify(body));
