@@ -14,7 +14,10 @@ export type PdfLink = { x: number; y: number; w: number; h: number } & (
 /** A PDF string literal: backslash and parentheses escaped, anything past ASCII percent-encoded (an address is ASCII
  *  in a PDF). */
 export function pdfString(s: string): string {
-  const ascii = s.replace(/[^\x20-\x7e]/g, (c) => encodeURIComponent(c));
+  // By whole characters (an emoji is two halves); a half on its own has no encoding, so it reads as U+FFFD.
+  const ascii = s
+    .replace(/\p{Surrogate}/gu, '\ufffd')
+    .replace(/[^\x20-\x7e]/gu, (c) => encodeURIComponent(c));
   return `(${ascii.replace(/[\\()]/g, (c) => `\\${c}`)})`;
 }
 

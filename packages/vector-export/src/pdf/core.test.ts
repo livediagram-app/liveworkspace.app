@@ -505,6 +505,12 @@ describe('glyph forms', () => {
 });
 
 describe('links and page size', () => {
+  it('encodes every character past ASCII in an address, an emoji and a lone half of one included', () => {
+    expect(pdfString('https://a.b/é')).toBe('(https://a.b/%C3%A9)');
+    expect(pdfString('https://a.b/\u{1f680}')).toBe('(https://a.b/%F0%9F%9A%80)');
+    expect(pdfString('https://a.b/\ud83d')).toBe('(https://a.b/%EF%BF%BD)');
+  });
+
   it('writes link annotations to a page or an address', () => {
     expect(linkAnnotation({ x: 1, y: 2, w: 3, h: 4, page: 1 }, (i) => `${i + 10} 0 R`)).toBe(
       '<< /Type /Annot /Subtype /Link /Rect [1 2 4 6] /Border [0 0 0] /Dest [11 0 R /Fit] >>',
