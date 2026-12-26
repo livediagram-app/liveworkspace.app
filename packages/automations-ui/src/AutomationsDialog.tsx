@@ -10,7 +10,7 @@
 // in the tab's place, or as a tab of their own. Everything an app's own is read from its kit (kit.ts).
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AUTOMATION_RULES_MAX, freeRuleName } from '@liveworkspace/automations';
+import { AUTOMATION_RULES_MAX } from '@liveworkspace/automations';
 import {
   Button,
   CompactEmptyState,
@@ -33,7 +33,7 @@ import { ConnectionsTab } from './ConnectionsTab';
 import { DescribeRuleDialog } from './DescribeRuleDialog';
 import { DraftedNote } from './DraftedNote';
 import { BoltIcon } from './glyphs';
-import type { AnyAutomationsKit, AutomationsScope, AutomationsView } from './kit';
+import type { AutomationsScope, AutomationsView } from './kit';
 import {
   AutomationsScreenContext,
   useAutomationsKit,
@@ -51,6 +51,7 @@ import { RunLog, type RunLogReload } from './RunLog';
 import { RunsMeter } from './RunsMeter';
 import { localZone, useMinuteClock } from './screen-clock';
 import { ScreenTabs, screenPanelId, screenTabId, type ScreenTab } from './ScreenTabs';
+import { templateStart } from './template-start';
 import { TemplatesGallery } from './TemplatesGallery';
 import {
   GuestLimitNote,
@@ -77,22 +78,6 @@ import { readAutomations, useAutomations } from './use-automations';
 import { useCarriedRule } from './use-carried-rule';
 import { useBusyIds } from './useBusyIds';
 import { AutomationsHelp } from './AutomationsHelp';
-
-/** A template's rule over this item, named so no rule here has its name, and what it left to pick. */
-export function templateStart(
-  kit: AnyAutomationsKit,
-  id: string,
-  outline: unknown,
-  rules: readonly { id: string; name: string }[],
-  timeZone: string,
-): RuleStart | null {
-  const start = kit.templates.build(id, outline, timeZone);
-  if (!start) return null;
-  return {
-    body: { ...start.body, name: freeRuleName(start.body.name, rules) },
-    picks: start.picks,
-  };
-}
 
 // Inside Tools or not, read where it counts: the Dialog sets it for what it draws.
 function WhenInline({ children, not = false }: { children: ReactNode; not?: boolean }) {
@@ -568,7 +553,15 @@ export function AutomationsDialog({
       phone={phone}
       onDirty={setDirty}
       onBack={guard(() => onTarget({ view: 'rules' }))}
-      onSaved={(rule) => onTarget({ view: 'rule', ruleId: rule.id })}
+      // A new rule's builder mounts afresh under its id: a change made while it saved goes with it, still unsaved.
+      onSaved={(rule, edited) => {
+        const kept = edited && !editing.ruleId ? builderDraft.current : null;
+        onTarget({
+          view: 'rule',
+          ruleId: rule.id,
+          ...(kept ? { kept: { ...kept, ruleId: rule.id } } : {}),
+        });
+      }}
       trailing={<HeaderCloseWell help={<AutomationsHelp />} onClose={close} />}
     />
   ) : null;

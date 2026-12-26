@@ -12,7 +12,7 @@
 // Add a Connection… and an app's round trip can come back to it. A save stamps the rule with this browser's time
 // zone, the saver's.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AUTOMATION_NAME_MAX, type AutomationTemplatePickAt } from '@liveworkspace/automations';
 import { Button, Chip, Switch, formatRelativeTimeShort } from '@liveworkspace/ui';
 import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
@@ -79,7 +79,8 @@ export function RuleBuilder({
   now: number;
   phone: boolean;
   onBack: () => void;
-  onSaved: (rule: ListedRule) => void;
+  // `edited`: the rule was changed while it saved, so what the builder holds is newer than what was saved.
+  onSaved: (rule: ListedRule, edited: boolean) => void;
   onDirty: (dirty: boolean) => void;
   // The dialog's close, at the bar's end.
   trailing?: React.ReactNode;
@@ -107,6 +108,11 @@ export function RuleBuilder({
   });
   const [saved, setSaved] = useState(() => bodyOf(initial));
   const [body, setBody] = useState(() => bodyOf(resume?.body ?? initial));
+  // The rule as it stands when a save is answered.
+  const held = useRef(body);
+  useEffect(() => {
+    held.current = body;
+  }, [body]);
   const [selected, setSelected] = useState<RulePart | null>(resume?.part ?? { part: 'trigger' });
   // A phone's step drawer: opened by a pick, an add or a refusal, never by the first selection; a rule come back to
   // opens on the step it was left on.
@@ -174,10 +180,10 @@ export function RuleBuilder({
       const next = await api.save(rule?.id ?? null, { ...sent, timeZone });
       if (!rule) track('rule_created', body.trigger.kind);
       setSaved(bodyOf(next));
-      setBody((held) => (held === sent ? bodyOf(next) : held));
+      setBody((now) => (now === sent ? bodyOf(next) : now));
       setFault(null);
       toast.success(`Saved the rule “${next.name}”`);
-      onSaved(next);
+      onSaved(next, held.current !== sent);
     } catch (error) {
       debugLog('[automations] save.failed', { error: String(error) });
       if (error instanceof AutomationRefusal) refused(error);
