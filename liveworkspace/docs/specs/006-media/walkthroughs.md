@@ -401,7 +401,9 @@ and a save the service refuses for any other reason (a forbidden caller, an outa
 - **A document purged** from the Trash: the app's purge asks for every walkthrough on it to go, beside its previews.
 - **An account deleted**: every walkthrough it recorded, in every app, goes with its images (`DELETE /owners/<owner>`).
 - **A guest signs up**: their walkthroughs move to the account with their images (`POST /owners/merge`).
-- **An abandoned upload**: the daily sweep deletes rows still not ready an hour after they began, and their objects.
+- **An abandoned upload**: the daily sweep deletes rows still not ready an hour after they began, and their objects. A
+  save cut off part way (the connection lost) deletes its row before Try Again starts another, so it neither holds a
+  place nor leaves a second copy.
 
 A walkthrough is not swept for age: it stays until someone deletes it or its document goes.
 

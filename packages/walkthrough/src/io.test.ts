@@ -498,6 +498,32 @@ describe('the api', () => {
     expect(await halfway.save(input)).toMatchObject({ ok: false });
     expect(deletes).toEqual(['/api/walkthroughs/w1?d=d']);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    // Cut off with the media on its way: the started one goes before the next save, so it is never there twice.
+    const cut: string[] = [];
+    let line: 'down' | 'up' = 'down';
+    const cutOff = walkthroughApi(
+      {
+        base: '/api',
+        fetch: async (url, init) => {
+          cut.push(`${init?.method} ${url}`);
+          if (url.includes('/media') && line === 'down') throw new TypeError('Failed to fetch');
+          return respond(200, { walkthrough: summary });
+        },
+      },
+      'd',
+    );
+    expect(await cutOff.save(input)).toMatchObject({ ok: false });
+    line = 'up';
+    cut.length = 0;
+    expect(await cutOff.save(input)).toMatchObject({ ok: true });
+    expect(cut).toEqual([
+      'DELETE /api/walkthroughs/w1?d=d',
+      'POST /api/walkthroughs?d=d',
+      'PUT /api/walkthroughs/w1/media?d=d',
+    ]);
+    cut.length = 0;
+    await cutOff.save(input);
+    expect(cut[0]).toBe('POST /api/walkthroughs?d=d');
     const broken = walkthroughApi(
       { base: '/api', fetch: () => Promise.reject(new Error('x')) },
       'd',
