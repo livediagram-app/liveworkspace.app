@@ -20,7 +20,7 @@ function drawnLink(title: string, boxes: DOMRect[], before = title): HTMLElement
   const real = window.getComputedStyle.bind(window);
   window.getComputedStyle = ((el: Element, pseudo?: string | null) =>
     el === link && pseudo === '::before'
-      ? ({ content: cssString(before) } as CSSStyleDeclaration)
+      ? { content: cssString(before) }
       : real(el)) as typeof window.getComputedStyle;
   return link;
 }
