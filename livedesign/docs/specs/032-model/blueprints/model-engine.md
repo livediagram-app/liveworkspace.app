@@ -22,7 +22,9 @@ How [Model pages](../model-pages.md) are built.
 - Every edit returns the same model object when nothing changed, so the editor commits nothing.
 - Mirror: a part whose shape is its own mirror under a local reflection F (`selfMirrors`) turns by M · R · F, the
   smallest of those turns; an extrusion turns by M · R · Fy and its outline is reflected across its own Y, and a
-  text part toggles `flip` so a later change of its words or face is drawn mirrored too.
+  text part toggles `flip` so a later change of its words or face is drawn mirrored too. An imported model turns as an
+  extrusion does and toggles `flip`, which its solid is built mirrored by. A box open at the top, and a part with a
+  texture on its top, are not their own mirror upside down, so on Z they turn over.
 
 ### Building
 

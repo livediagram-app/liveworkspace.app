@@ -12,6 +12,12 @@ describe('attrs', () => {
     });
   });
 
+  it('reads the characters a value escapes', () => {
+    expect(attrs('name="Nuts &amp; &quot;Bolts&quot; &#x2014;&#65; &nope; &amp;lt;"')).toEqual({
+      name: 'Nuts & "Bolts" \u2014A &nope; &lt;',
+    });
+  });
+
   it('skips an = with no quoted value and stops at an unclosed quote', () => {
     expect(attrs('a=b c="d" e="f')).toEqual({ c: 'd' });
     expect(attrs('="x" y="z"')).toEqual({ y: 'z' });

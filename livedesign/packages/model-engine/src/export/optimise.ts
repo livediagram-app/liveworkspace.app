@@ -6,19 +6,14 @@
 //   hangs over thin air. A unit over, under or touching another is part of an assembly and keeps its turn.
 // - Onto the plate: a free-standing unit floating above the plate, or sunk below it, is set on it, so it needs no
 //   supports under it and prints whole.
-// - Slim raised details: text and symbols (outlines) standing more than 1.2 mm proud of the solid under them are cut
-//   down to 1.2 mm above it, still plain to see and to feel.
-// - Even heights: raised parts on one base whose tops are within 0.5 mm of each other are brought to the lowest of
-//   them, so fewer layers hold more than one colour.
 // - Fewer colours: colours so close the eye barely tells them apart become the one used most, saving a filament and
 //   its colour changes.
 //
-// Holes, widths and where parts stand on the plate stay as they were; a turned part (other than about Z) keeps its
-// height.
+// No part's shape or size changes, and none is laid onto another or off the plate.
 import type { BuiltModel } from '../build';
 import { moveParts, turnParts } from '../edits';
 import { apply3, turnMatrix } from '../geometry';
-import type { Model, Vec3 } from '../model';
+import { plateOf, type Model, type Vec3 } from '../model';
 import {
   DEFAULT_ESTIMATE,
   estimatePrint,
@@ -100,6 +95,18 @@ function shapeOf(
   return { lo, hi, overhang };
 }
 
+// Whether a shape stands wholly on the plate.
+const onPlate = (model: Model, s: Shape) => {
+  const { width, depth } = plateOf(model);
+  const E = 0.01;
+  return (
+    s.lo[0] >= -width / 2 - E &&
+    s.hi[0] <= width / 2 + E &&
+    s.lo[1] >= -depth / 2 - E &&
+    s.hi[1] <= depth / 2 + E
+  );
+};
+
 // A part's box as it stands, unturned (mm): its centre on X and Y, its bottom on Z.
 function partBox(p: Model['parts'][number]): { lo: Vec3; hi: Vec3 } {
   const [w, d, h] = p.size;
@@ -157,12 +164,17 @@ export function optimiseModel(
       // Much lower (by two fifths at least), with no more overhang than it has now: a design keeps its way up unless
       // laying it down plainly prints better.
       if (h > height * 0.6 || shape.overhang > here.overhang + 1) continue;
+      // Lying down it takes more of the plate: never onto another unit, nor off the plate's edge.
+      if (units.some((o) => o !== unit && sharesColumn(o.here, shape))) continue;
+      if (onPlate(model, here) && !onPlate(model, shape)) continue;
       if (!best || h < best.shape.hi[2] - best.shape.lo[2] - 0.01) best = { turn, shape };
     }
     let floor = here.lo[2];
     if (best) {
       next = turnParts(next, ids, best.turn, pivot);
       floor = best.shape.lo[2];
+      // Where it lies now, for the units still to turn.
+      unit.here = best.shape;
       turned++;
     }
     if (Math.abs(floor) > 0.01) {

@@ -69,6 +69,7 @@ function shapeKey(p: Part): string {
     p.thickness,
     p.outline,
     p.mesh,
+    p.shape === 'mesh' && p.flip,
     p.finishes,
   ]);
 }
@@ -200,7 +201,7 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
       }
       case 'mesh': {
         if (!mesh) return Manifold.cube([w, d, h], true);
-        return keep(meshManifold(k, mesh)).scale([w, d, h]);
+        return keep(meshManifold(k, mesh)).scale([w, p.flip ? -d : d, h]);
       }
       default:
         return Manifold.cube([w, d, h], true);
