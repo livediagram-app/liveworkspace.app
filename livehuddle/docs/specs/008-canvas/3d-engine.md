@@ -509,6 +509,8 @@ How a moment plays:
 - **Its bits** are a few small meshes (a ball, a box, a ring, a leaf, a wing) made from shapes built once for the
   page's life, with materials made when the moment starts and freed when it ends. Each bit's place is worked out from
   time alone, so a moment plays the same way every time and makes nothing per frame.
+  A bit is placed by the piece's own model: its footprint (seldom its box's middle), its turn and its raised height,
+  so none is lost inside or behind the piece, and a solid bit that ends by fading fades.
 - **A wall piece** (the Dartboard, the boards, the Clock, the Team Photo Wall) plays on the wall it hangs on, in the
   frame it is hung in.
 - **From your side**, as in 2D: what comes in comes from you, what leaves goes away from you, and what moves at one end
@@ -525,8 +527,8 @@ How a moment plays:
 | `fountain`                                                  | stays                      | a coin flips in from your side, two rings in the basin                                                                                                                              |
 | `fireplace`, `campfire`                                     | stays                      | the flames flare up and settle, sparks rise                                                                                                                                         |
 | `kettle`                                                    | shivers                    | three puffs of steam rise                                                                                                                                                           |
-| `fridge`                                                    | stays                      | a cold puff spills down                                                                                                                                                             |
-| `hand-dryer`                                                | shivers                    | warm puffs blow out                                                                                                                                                                 |
+| `fridge`                                                    | stays                      | a cold puff spills down the front of its door                                                                                                                                       |
+| `hand-dryer`                                                | shivers                    | warm puffs blow down out of its nozzle                                                                                                                                              |
 | `floor-lamp`                                                | rocks                      | its halo flickers off and on twice                                                                                                                                                  |
 | `table-lamp`, `desk-lamp`                                   | stays                      | its halo flickers off and on twice                                                                                                                                                  |
 | `car-park`                                                  | stays                      | the car nearest you flashes its headlamps twice                                                                                                                                     |

@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { KIND_HEIGHT, RISE } from '@/lib/real-3d/models/kit';
+import { canvasToFrame } from '@/lib/real-3d/piece-frame';
 import { CLOCK_Z } from '@/lib/real-3d/models/outdoor-kit';
 import {
   BALL_GEO,
@@ -198,9 +199,12 @@ const windowPane: MomentAct = {
   // Brightening: a glint crosses the pane from your end, and the light on the floor on your side brightens.
   motion: inPlace,
   bits: (c) => {
-    const along = c.box.width >= c.box.height;
-    const len = along ? c.box.width : c.box.height;
-    const end = c.feet ? Math.sign((along ? c.feet.x - c.cx : c.feet.y - c.cy) || 1) : 1;
+    // Along its wall and into the room in its own frame, so one turned onto a side wall plays along that wall.
+    const along = c.f.W >= c.f.D;
+    const len = along ? c.f.W : c.f.D;
+    const you = c.feet ? canvasToFrame(c.f, c.feet) : { x: 1, y: 1 };
+    const end = Math.sign((along ? you.x : you.y) || 1);
+    const side = Math.sign((along ? you.y : you.x) || 1);
     const gm = glowMaterial(0xffffff);
     const glint = new THREE.Mesh(BOX_GEO, gm);
     c.add(
@@ -209,21 +213,28 @@ const windowPane: MomentAct = {
       (t, o) => {
         const u = span(t, 0.1, 0.7);
         const d = end * (len / 2 - 6) * (1 - 2 * u);
-        o.position.set(c.cx + (along ? d : 0), c.cy + (along ? 0 : d), 62 * RISE);
+        const at = c.q(along ? d : 0, along ? 0 : d);
+        o.position.set(at.x, at.y, 62 * RISE);
         o.scale.set(along ? 2 : 5, along ? 5 : 2, 34);
-        o.rotation.z = 0.3;
+        o.rotation.z = c.f.yaw + 0.3;
         return 0.6 * Math.sin(u * Math.PI);
       },
       'glint',
     );
     const fm = glowMaterial(0xfff3c4);
     const pool = new THREE.Mesh(BOX_GEO, fm);
-    const side = c.feet ? Math.sign((along ? c.feet.y - c.cy : c.feet.x - c.cx) || 1) : 1;
-    c.add(pool, fm, (t, o) => {
-      o.position.set(c.cx + (along ? 0 : side * 30), c.cy + (along ? side * 30 : 0), 0.4);
-      o.scale.set(along ? len * 0.8 : 46, along ? 46 : len * 0.8, 0.2);
-      return 0.22 * pulse(t, 0, 1);
-    });
+    const lit = c.p(along ? 0 : side * 30, along ? side * 30 : 0);
+    c.add(
+      pool,
+      fm,
+      (t, o) => {
+        o.position.set(lit.x, lit.y, 0.4);
+        o.scale.set(along ? len * 0.8 : 46, along ? 46 : len * 0.8, 0.2);
+        o.rotation.z = c.f.yaw;
+        return 0.22 * pulse(t, 0, 1);
+      },
+      'pool',
+    );
   },
 };
 

@@ -65,7 +65,8 @@ const vending: MomentAct = {
     const mat = solidMaterial(0xdc2626);
     const can = new THREE.Mesh(CAN_GEO, mat);
     can.scale.set(4, 4, 7);
-    const at = c.p(-halfW(c) * 0.25, front(c) - 3);
+    // In front of the snacks behind the glass, which stand proud of the machine's front (models/storage.ts).
+    const at = c.p(-halfW(c) * 0.25, front(c) + 4.5);
     c.add(
       can,
       mat,
@@ -152,7 +153,7 @@ const copier: MomentAct = {
       o.scale.set(2, deep, 0.6);
       return u > 0 && u < 1 ? 0.85 : 0;
     });
-    page(c, 'copy', c.f.foot.y0 + 4, front(c) - 10, H - 12, 0.5, 0.85);
+    page(c, 'copy', c.f.foot.y0 + 4, front(c) - 10, H - 0.8, 0.5, 0.85);
   },
 };
 
@@ -220,13 +221,14 @@ const kitchenSink: MomentAct = {
   // The tap drips three drops into the sink, each with a ring.
   motion: inPlace,
   bits: (c) =>
-    drips(c, c.p(0, (c.f.foot.y0 + c.f.foot.y1) / 2 - 2), COUNTER_Z + 12, COUNTER_Z - 4, 3),
+    // From the tap's tip over the sink onto its bowl, which lies on the worktop (models/storage.ts).
+    drips(c, c.p(0, c.f.foot.y0 + 12), COUNTER_Z + 5, COUNTER_Z + 0.5, 3),
 };
 
 const washbasin: MomentAct = {
   // The tap drips into the basin with a ring.
   motion: inPlace,
-  bits: (c) => drips(c, c.p(0, (c.f.foot.y0 + c.f.foot.y1) / 2), c.H + 6, c.H - 4, 2),
+  bits: (c) => drips(c, c.p(0, (c.f.foot.y0 + c.f.foot.y1) / 2 - 7), 31, 28.3, 2),
 };
 
 const kitchenCounter: MomentAct = {

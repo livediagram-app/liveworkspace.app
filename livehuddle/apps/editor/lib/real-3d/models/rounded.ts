@@ -4,6 +4,7 @@
 // drawing's size. Pure: no three.js, no DOM.
 import { CAR_LENGTH, CAR_WIDTH } from '@livehuddle/document';
 import { shade, type Rgb, type Vec3 } from '../mesh-builder';
+import type { PieceFrame } from '../piece-frame';
 import type { Builder } from './kit';
 import { mix, type ModelTable } from './kit';
 
@@ -90,7 +91,7 @@ function bikeWheel(m: Builder, x: number, y: number, z: number, r: number): void
 
 /** A bike side on along x, its wheels' feet on z0, `dir` 1 nose to +x: as the drawing's `bike()`, in the round. */
 function bike(m: Builder, ox: number, y: number, z0: number, colour: Rgb, dir: 1 | -1): void {
-  const r = 11;
+  const r = BIKE_WHEEL;
   const wz = z0 + r;
   const P = (dx: number, dz: number): Vec3 => [ox + dx * dir, y, z0 + dz];
   const back = P(-17, r);
@@ -160,6 +161,10 @@ function hoop(m: Builder, x0: number, x1: number, y: number, z0: number, h: numb
     }
 }
 
+const wheelRadius = (w: number) => Math.min(7, w * 0.15);
+/** Where a car's body ends and its cabin starts: its lamps sit just under it. */
+const bonnetHeight = (w: number, l: number) => wheelRadius(w) * 0.55 + l * 0.2;
+
 /**
  * A car facing +y (nose to the front of the bay) about (cx, cy), `w` wide and `l` long: a body with eased edges, a
  * glass cabin with its pillars and roof, four wheels, lamps, tail lights, a number plate and mirrors.
@@ -177,9 +182,9 @@ export function car(
   const x1 = cx + w / 2;
   const y0 = cy - l / 2;
   const y1 = cy + l / 2;
-  const r = Math.min(7, w * 0.15);
+  const r = wheelRadius(w);
   const zb = r * 0.55;
-  const zt = zb + l * 0.2;
+  const zt = bonnetHeight(w, l);
   // The shadow under it is the scene's; the body, with a darker sill.
   m.rounded(x0 + 1, y0 + 1, zb, x1 - 1, y1 - 1, zb + 3, deep, 1.4);
   m.rounded(x0, y0, zb + 2, x1, y1, zt, body, 3.2, { top: mix(body, 0xffffff, 0.1) });
@@ -294,6 +299,48 @@ const BAY_PAINT = 0xf8fafc;
 export const CAR_PARK_GROUND_Z = 0.3;
 const CAR_PARK_BAY_LINES = [4, 80, 156, 232] as const;
 
+/** The Car Park's two cars in its frame: each one's middle, and how long it is. */
+function parkedCars(f: PieceFrame): { x: number; y: number; l: number }[] {
+  const Y = (v: number) => -f.D / 2 + f.D * (v / 128);
+  const l = Math.min(CAR_LENGTH, Y(127) - Y(33));
+  return [44, 196].map((u) => ({ x: -f.W / 2 + f.W * (u / 240), y: Y(33) + l / 2, l }));
+}
+
+/** Each parked car's headlamps in the model's frame (model heights): where its moment flashes them. */
+export function parkedCarLamps(f: PieceFrame): { x: number; lamps: Vec3[] }[] {
+  return parkedCars(f).map(({ x, y, l }) => ({
+    x,
+    lamps: [-1, 1].map((s): Vec3 => [
+      x + s * (CAR_WIDTH / 2 - 7),
+      y + l / 2 + 0.6,
+      bonnetHeight(CAR_WIDTH, l) - 3.5,
+    ]),
+  }));
+}
+
+const BIKE_WHEEL = 11;
+const BIKE_PAD_Z = 2.4;
+
+/** Each bike on the Bike Rack in the model's frame (model heights), left then right, both nose to the right. */
+export function rackedBikes(f: PieceFrame): { x: number; y: number; wheel: Vec3; bars: Vec3 }[] {
+  const { x0, y0, x1, y1 } = f.foot;
+  const y = (y0 + y1) / 2 + 2;
+  return [34, 100].map((u) => {
+    const x = x0 + (x1 - x0) * (u / 136);
+    return {
+      x,
+      y,
+      wheel: [x + 17, y, BIKE_PAD_Z + BIKE_WHEEL],
+      bars: [x + 10, y, BIKE_PAD_Z + BIKE_WHEEL + 22],
+    };
+  });
+}
+
+/** A Fountain's heights are drawn for a 120 px basin, and follow its size within bounds. */
+const fountainRise = (R: number) => Math.max(0.8, Math.min(1.25, R / 60));
+/** How high the water in a Fountain's basin lies (model height), just over its ripples: where a coin lands. */
+export const fountainWaterZ = (f: PieceFrame) => 9 * fountainRise((f.foot.x1 - f.foot.x0) / 2);
+
 export const ROUNDED_MODELS: ModelTable = {
   campfire: (m, { f }) => {
     // A ring of pale and grey stones, two logs crossed in it on a bed of embers, and an orange flame with a yellow heart.
@@ -358,10 +405,9 @@ export const ROUNDED_MODELS: ModelTable = {
       });
     m.rounded(-f.W / 2, Y(18), 0, f.W / 2, Y(31), 3, CONCRETE, 1);
     m.rounded(X(98), Y(40), 0, X(142), Y(46), 2.4, CONCRETE, 1);
-    const l = Math.min(CAR_LENGTH, Y(127) - Y(33));
-    const cy = Y(33) + l / 2;
-    car(m, X(44), cy, CAR_WIDTH, l, 0xd23030, 0x942020);
-    car(m, X(196), cy, CAR_WIDTH, l, 0x386ad8, 0x1f3b89);
+    const [red, blue] = parkedCars(f);
+    car(m, red!.x, red!.y, CAR_WIDTH, red!.l, 0xd23030, 0x942020);
+    car(m, blue!.x, blue!.y, CAR_WIDTH, blue!.l, 0x386ad8, 0x1f3b89);
   },
 
   'bike-rack': (m, { f }) => {
@@ -372,11 +418,12 @@ export const ROUNDED_MODELS: ModelTable = {
     const cy = (y0 + y1) / 2;
     const at = (u: number) => x0 + W * u;
     const s = W / 136;
-    m.rounded(x0 + 1, y0 + 1, 0, x1 - 1, y1 - 1, 2.4, CONCRETE, 1.2);
-    hoop(m, at(12 / 136), at(60 / 136), cy - 4, 2.4, 32 * Math.min(1.2, s));
-    hoop(m, at(76 / 136), at(124 / 136), cy - 4, 2.4, 32 * Math.min(1.2, s));
-    bike(m, at(34 / 136), cy + 2, 2.4, 0xde5555, 1);
-    bike(m, at(100 / 136), cy + 2, 2.4, 0x22aa9b, 1);
+    m.rounded(x0 + 1, y0 + 1, 0, x1 - 1, y1 - 1, BIKE_PAD_Z, CONCRETE, 1.2);
+    hoop(m, at(12 / 136), at(60 / 136), cy - 4, BIKE_PAD_Z, 32 * Math.min(1.2, s));
+    hoop(m, at(76 / 136), at(124 / 136), cy - 4, BIKE_PAD_Z, 32 * Math.min(1.2, s));
+    const [left, right] = rackedBikes(f);
+    bike(m, left!.x, left!.y, BIKE_PAD_Z, 0xde5555, 1);
+    bike(m, right!.x, right!.y, BIKE_PAD_Z, 0x22aa9b, 1);
   },
 
   fountain: (m, { f }) => {
@@ -390,7 +437,7 @@ export const ROUNDED_MODELS: ModelTable = {
     const k = Math.max(0.8, Math.min(1, (y1 - y0) / (x1 - x0)));
     const o = { sx: 1, sy: k, segments: 48 };
     const s = R / 60;
-    const z = (v: number) => v * Math.max(0.8, Math.min(1.25, s));
+    const z = (v: number) => v * fountainRise(R);
     m.cylinder(cx, cy, 0, z(2.5), R, R - 1, STONE_DARK, { ...o, top: STONE_DARK });
     // The basin's wall: out, up, over its lip and down inside.
     m.lathe(
