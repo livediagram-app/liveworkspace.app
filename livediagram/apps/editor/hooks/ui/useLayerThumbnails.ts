@@ -25,6 +25,7 @@ import {
   useCanvasSurface,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 
 // Per-layer preview markup (docs/specs/006-document/layers.md), shared by the Layers panel rows and
 // the context menu's Move-to-layer tiles: the SAME headless renderer the
@@ -56,6 +57,8 @@ export function useLayerThumbnails(
   const surface = useCanvasSurface();
   // The theme's chart colours, so a chart's row preview matches the canvas.
   const chartPalette = useCanvasChartPalette();
+  // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+  const tagColours = useTagColours();
   // The tab's finish (docs/specs/008-canvas/finish.md), so a sketched layer previews sketched.
   const tabFinish = useTabFinish();
   return useMemo(() => {
@@ -83,6 +86,7 @@ export function useLayerThumbnails(
               sketchBackdrop: backdrops.has(el.id),
               surface,
               chartPalette,
+              tagColours,
             }),
           );
         }
@@ -116,5 +120,15 @@ export function useLayerThumbnails(
       thumbMarkup: markup,
       thumbViewBox: `${r2(b.x - pad)} ${r2(b.y - pad)} ${r2(b.w + pad * 2)} ${r2(b.h + pad * 2)}`,
     };
-  }, [enabled, elements, layers, tabFont, tabFinish, iconsLoaded, surface, chartPalette]);
+  }, [
+    enabled,
+    elements,
+    layers,
+    tabFont,
+    tabFinish,
+    iconsLoaded,
+    surface,
+    chartPalette,
+    tagColours,
+  ]);
 }

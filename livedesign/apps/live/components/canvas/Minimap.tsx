@@ -39,6 +39,7 @@ import {
   useCanvasSurface,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { selectionBoxColors } from '@/lib/selection-box';
 import { useSettledElements } from '@liveworkspace/workbench/hooks/canvas/useSettledElements';
 
@@ -131,13 +132,22 @@ type MinimapBuildContext = {
   iconsLoaded: boolean;
   surface: NonNullable<NonNullable<Parameters<typeof svgBoxed>[1]>['surface']>;
   chartPalette: NonNullable<Parameters<typeof svgBoxed>[1]>['chartPalette'];
+  tagColours?: NonNullable<Parameters<typeof svgBoxed>[1]>['tagColours'];
 };
 
 // The Map's picture for `elements` (see Minimap), drawing afresh only the parts `parts` cannot carry over.
 export function minimapBuild(
   parts: ReturnType<typeof minimapParts>,
   elements: Element[],
-  { pages, tabFont, tabFinish, iconsLoaded, surface, chartPalette }: MinimapBuildContext,
+  {
+    pages,
+    tabFont,
+    tabFinish,
+    iconsLoaded,
+    surface,
+    chartPalette,
+    tagColours,
+  }: MinimapBuildContext,
 ) {
   const drawn = elements.map((el) => {
     let plain = parts.plain.get(el);
@@ -145,7 +155,7 @@ export function minimapBuild(
     return plain;
   });
   // What every part reads beyond its element and its page: a part drawn under another is drawn again.
-  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify(chartPalette ?? null)}`;
+  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify([chartPalette, tagColours])}`;
   const corners: Point[] = [];
   const markup: string[] = [];
   // The pages first, under everything: each sheet in its own paint with a crisp outline, so
@@ -197,6 +207,7 @@ export function minimapBuild(
           sketchBackdrop: backdrops.has(el.id),
           surface: boxSurface,
           chartPalette,
+          tagColours,
           chartGrounds,
         }),
       };
@@ -274,6 +285,8 @@ export function Minimap({
   const surface = useCanvasSurface();
   const tabFinish = useTabFinish();
   const chartPalette = useCanvasChartPalette();
+  // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+  const tagColours = useTagColours();
   const viewColors = selectionBoxColors(accentColor, surface);
   // Re-render once the async icon catalogues land so Technology marks pop in.
   const iconsLoaded = useIconCatalogs();
@@ -296,8 +309,9 @@ export function Minimap({
         iconsLoaded,
         surface,
         chartPalette,
+        tagColours,
       }),
-    [elements, pages, tabFont, tabFinish, iconsLoaded, surface, chartPalette, parts],
+    [elements, pages, tabFont, tabFinish, iconsLoaded, surface, chartPalette, tagColours, parts],
   );
 
   if (!bounds) return null; // Nothing to map.

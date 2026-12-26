@@ -25,6 +25,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useImageBlobUrl } from '@/hooks/persistence/useImageBlobUrl';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { exportChartInk } from '@/lib/export-chart-ink';
+import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import { tabAsSeen } from '@/lib/export-as-seen';
 import { CANVAS_PAPER } from '@/lib/page-paint';
 
@@ -67,6 +68,7 @@ export function useElementPicture(el: BoxedElement): ElementPicture | null {
             surface: canvasSurface(paper),
             paper,
             chartPalette: exportChartInk(tab, undefined).chartPalette,
+            tagColours: tagColoursOf(tab),
           }),
         );
         return {
