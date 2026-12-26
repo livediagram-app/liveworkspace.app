@@ -157,6 +157,31 @@ describe('Publish to the Web', () => {
     );
   });
 
+  it('can still publish after a section is chosen and changed back before its preview came', async () => {
+    const { dialog } = await open();
+    api.apiPublishingState.mockReturnValue(new Promise(() => {}));
+    fireEvent.change(dialog.querySelector('select')!, { target: { value: 'p1' } });
+    expect((button('Publish') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(dialog.querySelector('select')!, { target: { value: '' } });
+    expect((button('Publish') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('says a section’s preview could not be read, and never publishes it unseen', async () => {
+    const { dialog } = await open();
+    api.apiPublishingState.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.change(dialog.querySelector('select')!, { target: { value: 'p1' } });
+    const retry = await screen.findByRole('button', { name: 'Try Again' });
+    expect((button('Publish') as HTMLButtonElement).disabled).toBe(true);
+    api.apiPublishingState.mockResolvedValue(
+      state({
+        preview: { root: 'p1', pages: [{ id: 'p1', title: 'Release Process' }], leftOut: [] },
+      }),
+    );
+    fireEvent.click(retry);
+    await waitFor(() => expect((button('Publish') as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull();
+  });
+
   it('checks the address as it is typed', async () => {
     await open();
     fireEvent.change(address(), { target: { value: 'ab' } });
