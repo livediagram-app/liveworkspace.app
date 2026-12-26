@@ -13,9 +13,11 @@ import {
 import {
   compositePhoto,
   encodePngStream,
+  ancestorIds,
   isShown,
   psdFromPhoto,
   writePsd,
+  type Photo,
   type PhotoLayer,
   type Raster,
 } from '@livedesign/photo-engine';
@@ -260,6 +262,25 @@ export async function allSizesZip(
   };
 }
 
+/** The photo with one layer in it, as it draws (its opacity, mask and effects), whole when it is clipped; the groups
+ *  it is in keep what they hide or fade of it (their mask and opacity), and nothing else of theirs. */
+export function layerAlone(photo: Photo, layer: PhotoLayer): Photo {
+  const groups = ancestorIds(photo.layers, layer.id).map((id): PhotoLayer => {
+    const { name, parent, opacity, mask } = photo.layers.find((l) => l.id === id)!;
+    return {
+      id,
+      name,
+      layerKind: 'group',
+      ...(parent ? { parent } : {}),
+      ...(opacity !== undefined ? { opacity } : {}),
+      ...(mask ? { mask } : {}),
+    };
+  });
+  const { clip: _clip, ...own } = layer;
+  void _clip;
+  return { ...photo, layers: [own as PhotoLayer, ...groups] };
+}
+
 /** The photo as a file, by its format. */
 export async function photoFile(
   s: PhotoSession,
@@ -289,11 +310,7 @@ export async function photoFile(
     for (const l of [...s.photo.layers].reverse()) {
       if (!isShown(s.photo.layers, l.id) || l.layerKind === 'group' || l.layerKind === 'adjustment')
         continue;
-      // Each layer alone, as it draws (its opacity, mask and effects), the photo's size.
-      const alone = {
-        ...s.photo,
-        layers: [{ ...l, parent: undefined, clip: undefined } as PhotoLayer],
-      };
+      const alone = layerAlone(s.photo, l);
       const blob = await encodePngStream(
         W,
         H,

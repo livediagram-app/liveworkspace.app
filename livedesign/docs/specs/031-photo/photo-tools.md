@@ -80,7 +80,8 @@ Classical, in the browser, with no model to download:
 - **Refining**: with a selection made by Subject or Quick Select, **Select and Mask…** (Select menu) opens a dialog
   showing the selection over black, white or the checkerboard, with **Smooth** (0 to 100), **Feather** (0 to 250
   px), **Contrast** (0 to 100%), **Shift Edge** (-100 to 100%) and a **Refine Edge** brush that re-decides pixels
-  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**.
+  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**
+  (a layer that already has a mask says to delete it first, and nothing changes: the selection and the settings stay).
 
 ## Moving and transforming
 

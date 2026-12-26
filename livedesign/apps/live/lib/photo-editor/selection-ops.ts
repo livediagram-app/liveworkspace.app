@@ -196,6 +196,10 @@ export async function applySelectAndMask(
 ): Promise<string | null> {
   const m = s.selection;
   if (!m) return 'Make a selection first.';
+  // Refused before anything changes: the selection is what the dialog, still open, works from.
+  const layer = output === 'mask' ? s.layer(s.active) : undefined;
+  if (output === 'mask' && !layer) return 'Choose a layer for the mask.';
+  if (layer?.mask) return `${layer.name} already has a mask. Delete it first.`;
   let next = refineMask(m, r);
   const zb = zone ? maskBounds(zone) : null;
   if (zone && zb) {
@@ -229,9 +233,7 @@ export async function applySelectAndMask(
     }
   }
   setSelection(s, next);
-  if (output === 'selection') return null;
-  const layer = s.layer(s.active);
-  if (!layer) return 'Choose a layer for the mask.';
+  if (!layer) return null;
   const refused = addMask(s, layer.id, 'selection');
   if (refused) return refused;
   setSelection(s, null);
