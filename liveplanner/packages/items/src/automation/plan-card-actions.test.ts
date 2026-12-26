@@ -147,7 +147,7 @@ describe('Copy Card', () => {
       'f-score': { u1: 3 },
       'f-spent': [{ id: 'e1', minutes: 30 }],
       [LINKED_FIELD]: { app: 'x' },
-    } as unknown as Item['fields']);
+    });
     const r = done(run([{ kind: 'copy_card' }], card, { outline: { ...OUTLINE, types: [type] } }));
     expect(r.created[0]!.fields).toEqual({ title: 'Login fails', 'f-severity': 'High' });
   });

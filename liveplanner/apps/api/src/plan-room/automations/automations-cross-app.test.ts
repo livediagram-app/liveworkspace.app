@@ -114,7 +114,7 @@ describe('a plan rule’s step in another app', () => {
   // Spec "Steps in other apps": a step before the one that failed still goes, and one after it is never said done.
   it('goes when a later step fails, and reads Not done when an earlier one in another app did', async () => {
     const gone = { kind: 'move', status: 'nowhere' } as const;
-    await w.rule({ steps: [kb as never, gone as never] });
+    await w.rule({ steps: [kb as never, gone] });
     const card = await w.make('A', { title: 'Search' });
     await move(card.id, 'done');
     await room().alarm();

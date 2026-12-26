@@ -386,7 +386,11 @@ describe('syncFieldOptions', () => {
   it('adds the options a field lacks and never respells one its cards hold', () => {
     const { actions, saveType } = actionsOn([formTab({}), board]);
     actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high', 'Urgent']);
-    expect(saveType.mock.calls[0]![0].custom[0].options).toEqual(['Low', 'High', 'Urgent']);
+    expect((saveType.mock.calls[0]![0] as ItemTypeDef).custom![0]!.options).toEqual([
+      'Low',
+      'High',
+      'Urgent',
+    ]);
     actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high']);
     expect(saveType).toHaveBeenCalledTimes(1);
   });

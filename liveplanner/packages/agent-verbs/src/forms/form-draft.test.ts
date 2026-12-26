@@ -222,8 +222,12 @@ describe('syncChoiceField', () => {
     ];
     const type = { ...BUG, fields: [...BUG.fields, ...custom.map((f) => f.id)], custom };
     const d = formDraft(bugForm(), { ...formWorld(), types: [type] });
-    const ask = (x: Partial<FormQuestion>): FormQuestion =>
-      ({ id: 'q-sum', type: 'number', prompt: 'It?', ...x }) as FormQuestion;
+    const ask = (x: Partial<FormQuestion>): FormQuestion => ({
+      id: 'q-sum',
+      type: 'number',
+      prompt: 'It?',
+      ...x,
+    });
     const whole = { whole: true, min: 0, max: 100 } as const;
     for (const [asked, field, words] of [
       [ask({}), 'Done', 'min 0 or more'],
