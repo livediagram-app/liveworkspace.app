@@ -46,7 +46,7 @@ describe('dragging a column', () => {
     const grip = screen.getByRole('button', { name: 'Move Backlog' });
     fireEvent.pointerDown(grip, { button: 0, clientY: 120, pointerId: 1 });
     act(() => {
-      window.dispatchEvent(new MouseEvent('pointermove', { clientY: 220 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientY: 220 }));
     });
     // The slot (the drop indicator) now sits last, after Doing and Done.
     const rows = [...document.querySelectorAll('[data-setup-column]')];
@@ -56,7 +56,7 @@ describe('dragging a column', () => {
       'slot',
     ]);
     act(() => {
-      window.dispatchEvent(new MouseEvent('pointerup'));
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
     });
     expect(onChange).toHaveBeenCalledWith([COLS[1], COLS[2], COLS[0]]);
   });
@@ -73,11 +73,11 @@ describe('dragging a column', () => {
       pointerId: 1,
     });
     act(() => {
-      window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientY: 100 }));
     });
     fireEvent.keyDown(window, { key: 'Escape' });
     act(() => {
-      window.dispatchEvent(new MouseEvent('pointerup'));
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
     });
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getAllByRole('button', { name: /^Move / })).toHaveLength(3);

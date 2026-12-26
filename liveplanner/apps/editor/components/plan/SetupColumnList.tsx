@@ -71,13 +71,20 @@ export function SetupColumnList({
     const box = boxes[i];
     if (!box) return;
     e.preventDefault();
-    // Followed on the window: the dragged row (and its grip) gives way to the slot as the drag starts.
-    const onMove = (ev: PointerEvent) => move(ev.clientY);
-    const onUp = () => {
+    stopRef.current?.();
+    // Followed on the window: the dragged row (and its grip) gives way to the slot as the drag starts. Only by the
+    // finger that began it: a second one's moves and lift are not the drag's.
+    const mine = (ev: PointerEvent) => ev.pointerId === e.pointerId;
+    const onMove = (ev: PointerEvent) => {
+      if (mine(ev)) move(ev.clientY);
+    };
+    const onUp = (ev: PointerEvent) => {
+      if (!mine(ev)) return;
       stop();
       end();
     };
-    const onCancel = () => {
+    const onCancel = (ev: PointerEvent) => {
+      if (!mine(ev)) return;
       stop();
       set(null);
     };

@@ -58,7 +58,7 @@ export function useGanttRowReorder({
         last = { ...last, dy, to };
         setDrag(last);
       };
-      stop.current = followWindowDrag(onMove, (commit) => {
+      stop.current = followWindowDrag(e, onMove, (commit) => {
         stop.current = null;
         setDrag(null);
         if (!commit || last.to === last.from) return;
