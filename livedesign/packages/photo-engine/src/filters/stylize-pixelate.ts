@@ -181,7 +181,10 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
     name: 'Oil Paint',
     category: 'stylize',
     params: oilSpecs,
-    margin: (p) => (readParams(oilSpecs, p).stylization as number) + 1,
+    margin: (p) => {
+      const { stylization, cleanliness } = readParams(oilSpecs, p) as Record<string, number>;
+      return Math.ceil(stylization! + (cleanliness! / 5) * 3);
+    },
     run: (src, p, ctx) => {
       // Kuwahara: each pixel the mean of the calmest of its four quadrants.
       const { stylization, cleanliness } = readParams(oilSpecs, p) as Record<string, number>;
@@ -265,7 +268,10 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
     name: 'Glowing Edges',
     category: 'stylize',
     params: glowSpecs,
-    margin: (p) => (readParams(glowSpecs, p).width as number) * 3 + 2,
+    margin: (p) => {
+      const { width, smoothness } = readParams(glowSpecs, p) as Record<string, number>;
+      return Math.ceil((width! / 2) * 3 + smoothness!) + 1;
+    },
     run: (src, p) => {
       const { width, brightness, smoothness } = readParams(glowSpecs, p) as Record<string, number>;
       const soft = gaussianBlurRaster(src, smoothness! / 3);
