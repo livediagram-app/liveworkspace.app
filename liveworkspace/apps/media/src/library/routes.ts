@@ -251,8 +251,10 @@ async function copyLegacy(
   library: Parameters<typeof legacyCopyRows>[2],
 ): Promise<boolean> {
   const rows = legacyCopyRows(app, owner, library);
+  const last = rows.at(-1);
+  if (!last) return true;
   const ok = await insertRows(env, rows, [
-    markCopiedStatement(env, owner, legacyKey(app, library.id)),
+    markCopiedStatement(env, owner, legacyKey(app, library.id), last.id),
   ]);
   if (ok)
     console.info('[library] copied a shape library on first write', { app, items: rows.length });
