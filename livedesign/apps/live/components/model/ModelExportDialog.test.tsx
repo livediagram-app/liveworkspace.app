@@ -61,6 +61,30 @@ describe('the 3D Print export', () => {
     expect(h!.group).toBe(a!.group);
   });
 
+  it('says so while an imported model has not arrived, and offers the file once it has', () => {
+    const mesh = 'M'.repeat(22);
+    const v = modelView([{ ...cube('m'), shape: 'mesh', mesh }]);
+    let arrived = false;
+    const built = {
+      units: [{ key: 'm', group: false, hole: false, mesh: { positions: new Float32Array(9) } }],
+      bounds: {},
+    };
+    const builder = {
+      hasMesh: () => arrived,
+      build: () => (arrived ? built : { units: [], bounds: {} }),
+    } as unknown as NonNullable<typeof v.view.builder>;
+    modelUi.openDialog('export');
+    const show = (meshes: number) => (
+      <ModelDialogs model={{ ...v.view, builder, meshes }} pages={pages} designName="Gifts" />
+    );
+    const { rerender } = render(show(0));
+    expect(screen.getByText('Part of the model is still loading')).toBeTruthy();
+    arrived = true;
+    rerender(show(1));
+    expect(screen.queryByText('Part of the model is still loading')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Export 3MF' })).toHaveProperty('disabled', false);
+  });
+
   it('browses the icons while the library loads', () => {
     render(<ModelIconsBrowser view={modelView([]).view} done={() => {}} />);
     expect(screen.getByLabelText('Search icons')).toBeTruthy();

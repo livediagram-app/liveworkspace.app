@@ -467,8 +467,8 @@ Undo takes back (`optimiseModel`, then `view.edit`):
 
 - **Lay flat**: a free-standing unit (a group or a part alone, with no other unit over, under or touching it: text floating over a
   plaque is part of it) is turned by a quarter or half turn onto the side that prints lowest, when that is plainly lower
-  (by two fifths at least) and leaves no more of it hanging over air (faces steeper than 45° below level, off the
-  plate). A unit that touches another is part of an assembly and keeps its turn and place. A unit a hole stands in or
+  (by two fifths at least), leaves no more of it hanging over air (faces steeper than 45° below level, off the
+  plate), and lays it on no other unit and not over the plate's edge. A unit that touches another is part of an assembly and keeps its turn and place. A unit a hole stands in or
   against (a hole not grouped with it) keeps its way up: laid down, the hole would be left behind, buried in it.
 - **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it, with any hole in it.
 - **Never the shapes**: a part's size, shape and height are the design's; Optimise does not slim or even them.
@@ -521,6 +521,8 @@ the real 3D chrome while a person watches.
   shows as a hole and prints as nothing. The dialog says so ("A hole will not cut", or how many) with **Group and
   Cut** for an Editor on the page in view: each such hole joins the group of the solids its box overlaps, one undo
   step, and the export then cuts it.
+- **Still loading**: an imported model whose triangles have not arrived, or text whose letters are not drawn yet, would
+  be missing from the file: the dialog says so ("Part of the model is still loading") until it is there.
 - An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
 - **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
   rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off
@@ -554,15 +556,17 @@ The room refuses a `model` op from a Participant or a Viewer, as the api refuses
 ## Agents
 
 - `read_design`'s pages view names a model page's kind, plate and parts: a line `model on 256 x 256 mm plate (Bambu
-Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · <W>x<D>x<H> mm ·
-at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
+Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · font <font> ·
+mesh <mesh> · <W>x<D>x<H> mm · at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
 - An agent may add a model page (`change_pages` `{ "op": "add", "kind": "model" }`), rename one, delete one, and set
   its parts: `change_pages` `{ "op": "model", "page": "<id>", "parts": [...], "plate": "a1" }`, the whole part list,
   each part read as the editor reads one (unknown fields dropped, sizes clamped), and the plate's surface
   (`"surface": "cool"`; one the printer does not take is refused, naming those it does). `read_design` names the
   surface beside the plate. An imported model reads as shape `mesh` with its `mesh` id: an agent keeps one by sending
   it back unchanged, and a `mesh` the page does not already hold is refused (`invalid_value`): imports come from the
-  editor. Every other agent write keeps the tab's models as they are.
+  editor. A part sent back by its id keeps what the agent is not shown, while its shape stands: a drawing's outline (with
+  no `path`), its textures, its mirror and a text part's face and letters. A locked part stays as it is, changed or left
+  out, and the answer says how many did. Every other agent write keeps the tab's models as they are.
 
 ## Model AI
 
