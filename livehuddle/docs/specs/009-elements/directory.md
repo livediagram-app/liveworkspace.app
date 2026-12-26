@@ -66,6 +66,10 @@ Floor** (a space's tabs are its floors, the same word the [Elevator](elevator.md
   it are shown in its **Around** row, headed **On This Floor**.
 - **Empty states.** A space with no places at all shows "No rooms yet" and a line saying Rooms, Office Pods and
   Stages appear here. A tab with none is listed with "No rooms on this floor" so its people still show.
+- **Floors not opened yet.** Tabs load lazily, so opening the Directory fetches the floors nobody has visited this
+  session, as the [Elevator's panel](elevator.md) does ("Floors not opened yet"). Until one lands its group reads
+  **Loading this floor**, never "No rooms on this floor", and the space never reads "No Rooms Yet"; one still not here
+  after eight seconds (a failed fetch) reads **Couldn't load this floor**, until it lands.
 - **Live.** The list recomputes only when presence changes (someone moves into or out of a place, joins, leaves or
   changes tab) or the tabs change, never every frame a character walks, and only while the popover is open.
 
