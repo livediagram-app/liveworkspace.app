@@ -42,7 +42,8 @@ plan"); the editor's side is one copy in `@liveworkspace/workbench` (`components
   Cards per column", "Budget · B2:E9", "Dashboard · Progress") and offers **Open Plan** (the plan in liveplanner, a new
   tab), **Update**, **Freeze**, **Change…** and **Unlink**.
 - **Freeze** keeps the numbers as they are and stops updating: for a report that must not change after it is sent.
-  The link stays (frozen), the line says "From Launch Plan · frozen 12 Nov", and **Unfreeze** reads again. A frozen element is
+  The link stays (frozen), the line says "From Launch Plan · frozen 12 Nov" (the day in
+  the reader's locale: "Nov 12" in the US), and **Unfreeze** reads again. A frozen element is
   never read, so it costs no reads and no watches.
 - **Tables.** A linked table's cells are the read: a header row (the label column's heading, then each series' name)
   and a row per category. The heading names what a board is counted by ("Priority"); it is blank for a range, and for a

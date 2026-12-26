@@ -24,6 +24,7 @@ import {
   type SheetRangeRead,
 } from '@liveworkspace/index-client';
 import { formatRelativeTimeShort } from '@liveworkspace/ui';
+import { DAY_MONTH, DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 
 // Any element of any product: what the helpers below need of one to tell a chart or a table.
 export type SheetLinkElement = { id: string; type: string };
@@ -215,15 +216,11 @@ export function linkedAgo(readAt: number, now: number): string {
   return formatRelativeTimeShort(Math.max(0, now - readAt));
 }
 
-// "12 Nov" (and the year when it is not this one): the day a frozen link's numbers are from.
-export function frozenDay(readAt: number, now: number): string {
-  const day = new Date(readAt);
-  const sameYear = day.getFullYear() === new Date(now).getFullYear();
-  return day.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    ...(sameYear ? {} : { year: 'numeric' }),
-  });
+// "12 Nov" (and the year when it is not this one): the day a frozen link's numbers are from, as the reader's locale
+// writes it ("Nov 12" in the US).
+export function frozenDay(readAt: number, now: number, locale?: string): string {
+  const sameYear = new Date(readAt).getFullYear() === new Date(now).getFullYear();
+  return (sameYear ? DAY_MONTH : DAY_MONTH_YEAR).format(readAt, locale);
 }
 
 export type SheetLinkTone = 'live' | 'quiet' | 'warn';
