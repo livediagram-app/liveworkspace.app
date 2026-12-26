@@ -271,6 +271,7 @@ export function roundFinish(
     size.spacing,
     (GROOVE_POINTS_MIN * h * (level ? 1 : lean)) / (level ? LEVEL_ROWS_MAX : LEAN_ROWS_MAX),
     level && !how.dense ? 0 : (GROOVE_POINTS_MIN * perimeter) / COLS_MAX,
+    how.dense ? GROOVE_POINTS_MIN * Math.sqrt((perimeter * h) / GRID_MAX) : 0,
   );
   const depth = Math.min(size.depth, Math.min(w, d) / 4);
   const rx = w / 2;
@@ -282,11 +283,11 @@ export function roundFinish(
   let rows = level
     ? Math.min(LEVEL_ROWS_MAX, Math.max(2, Math.ceil((h / pitch) * 8)))
     : Math.min(LEAN_ROWS_MAX, Math.max(2, Math.ceil(h / Math.min(h, pitch / lean / 6))));
-  // A grid that varies both ways (Waffle, Dimpled) is held to GRID_MAX points, coarsened evenly.
+  // A grid that varies both ways (Waffle, Dimpled) is held to about GRID_MAX points, as many a period each way.
   if (how.dense && cols * rows > GRID_MAX) {
-    const f = Math.sqrt(GRID_MAX / (cols * rows));
-    cols = Math.max(24, Math.floor(cols * f));
-    rows = Math.max(2, Math.floor(rows * f));
+    const each = Math.sqrt(GRID_MAX / ((around * h) / pitch));
+    cols = Math.min(cols, Math.max(24, Math.ceil(around * each)));
+    rows = Math.min(rows, Math.max(2, Math.ceil((h / pitch) * each)));
   }
   const vert = new Float32Array((cols * (rows + 1) + 2) * 3);
   let v = 0;

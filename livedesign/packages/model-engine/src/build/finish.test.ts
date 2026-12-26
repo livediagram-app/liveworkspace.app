@@ -1,5 +1,6 @@
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { roundFinish } from './finish';
 import { loadKernel, shapeSolid, type Kernel } from './index';
 import {
   FINISHES,
@@ -200,6 +201,26 @@ describe('finishes', () => {
     const skin = plain - Math.PI * 19 * 19 * 400;
     expect((plain - volume) / skin).toBeGreaterThan(0.3);
     expect((plain - volume) / skin).toBeLessThan(0.7);
+  });
+
+  it('reads every stud of a big round part’s grid at enough points to show it', () => {
+    // A 100 mm by 300 mm cylinder of 2 mm studs: the grid's cap left fewer than two points a stud, a moire of them.
+    const round = new Set<number>();
+    const up = new Set<number>();
+    const m = roundFinish(k, 100, 100, 300, { spacing: 2, depth: 0.5, direction: 'level' }, {
+      lean: 0,
+      dense: true,
+      cut: (a, b, z) => {
+        round.add(Math.round((a + b) * 5e5));
+        up.add(Math.round(z * 1e6));
+        return 0;
+      },
+    });
+    m.delete();
+    expect(round.size * up.size).toBeLessThanOrEqual(41_000);
+    const most = (s: Set<number>) => Math.max(...s) / s.size / 1e6;
+    expect(most(round)).toBeLessThanOrEqual(0.34);
+    expect(most(up)).toBeLessThanOrEqual(0.34);
   });
 
   it('builds the heaviest finish on a big part within its budget', () => {
