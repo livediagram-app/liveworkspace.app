@@ -94,6 +94,10 @@ export async function closeAccount(
   await deleteAccountAiKey(db, userId);
   const ctx = await config.auth.$context;
   await ctx.internalAdapter.deleteUser(userId);
+  // One saved from another tab while the steps above ran: none can be from here on (ai-keys/store.ts mayHoldKey).
+  await deleteAccountAiKey(db, userId).catch((error: unknown) =>
+    console.warn('[ai-keys] second delete failed', String(error)),
+  );
   // Once the user is deleted, and not before: the service asks whether they are gone before it cancels.
   config.endBilling?.(userId, closedTeams);
   // A failure is logged and left for the cron; it never keeps the account open.
