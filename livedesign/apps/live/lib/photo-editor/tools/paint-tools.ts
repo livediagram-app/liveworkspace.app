@@ -4,6 +4,7 @@
 // Heal fills what was painted from what is around it, in the worker.
 import {
   DabToolEngine,
+  hasFillSource,
   removeRedEye,
   lumaByte,
   poissonBlend,
@@ -26,6 +27,7 @@ import {
   type PhotoPoint,
   type ToolCtx,
 } from './tool-context';
+import { NOTHING_TO_FILL_FROM } from '../edit-ops';
 import { mixPixels, selectedShare } from '../layer-pixels';
 import type { ToolHandler } from './tool-handler';
 
@@ -371,6 +373,7 @@ export function spotHealTool(ctx: ToolCtx): ToolHandler {
       const share = selectedShare(s, area);
       for (let i = 0; i < hole.length; i++) if (!hole[i]) share[i] = 0;
       if (!share.some((v) => v > 0)) return;
+      if (!hasFillSource(pic, hole)) return void ctx.toast(NOTHING_TO_FILL_FROM);
       void photoWorkers()
         .run({ kind: 'fill', raster: pic, hole, seed: 7 })
         .result.then((res) => {

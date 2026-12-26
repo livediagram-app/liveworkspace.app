@@ -134,8 +134,11 @@ words stay editable), and the Adjust tab its adjustment layers.
   content-aware fill (a patch search across the layer that matches texture and colour, PatchMatch) and its edge
   blended so tones match. Option **Type**: **Content-Aware** (the default), **Proximity Match** (the nearest ring
   only).
+  See-through pixels lend it no colour: beside a cut-out's edge it fills from the picture alone, and with nothing but
+  see-through around it says so and changes nothing.
 - **Heal**: Alt+press sets the source point; painting copies texture from the source, offset as the stroke moves,
-  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area).
+  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area; a
+  see-through pixel, in either, has no colour to blend to).
   **Aligned** (on: the offset holds for every stroke; off: each stroke starts from the source again). **Sample**:
   **Current Layer**, **All Layers**.
 - **Red Eye**: a press on a red pupil darkens the red of the pupil around it (**Pupil Size** 50%, **Darken** 50%).
