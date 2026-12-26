@@ -3,6 +3,7 @@
 // stencil lookups, and the container kinds; everything else is unmatched and
 // becomes a labelled box.
 
+import { ownNames } from './own-names';
 import type { BpmnSymbol, ShapeKind } from '@livediagram/document';
 import { bpmnStencil } from './bpmn-stencils';
 import type { DrawioCell, DrawioGraph } from './cells';
@@ -31,7 +32,7 @@ const exact = (shape: ShapeKind): Row => ({ shape });
 const near = (shape: ShapeKind): Row => ({ shape, approximated: true });
 const f = (name: string) => `mxgraph.flowchart.${name}`;
 
-const SHAPES: Record<string, Row> = {
+const SHAPES: Record<string, Row> = ownNames({
   '': exact('square'),
   rect: exact('square'),
   label: exact('square'),
@@ -119,7 +120,7 @@ const SHAPES: Record<string, Row> = {
   [f('sort')]: near('diamond'),
   [f('merge_or_storage')]: near('triangle'),
   [f('extract_or_measurement')]: near('triangle'),
-};
+});
 
 // A class / entity box: a stack of text rows and separator lines, nothing nested.
 function isEntityStack(cell: DrawioCell, graph: DrawioGraph): boolean {
@@ -189,10 +190,20 @@ const SYMMETRIC = new Set<ShapeKind>([
   'star',
 ]);
 
-const TRIANGLE_TURN: Record<string, number> = { east: 90, south: 180, west: 270, north: 0 };
+const TRIANGLE_TURN: Record<string, number> = ownNames({
+  east: 90,
+  south: 180,
+  west: 270,
+  north: 0,
+});
 
 // A flip across the pointing axis turns a triangle round.
-const FLIP: Record<string, string> = { east: 'west', west: 'east', north: 'south', south: 'north' };
+const FLIP: Record<string, string> = ownNames({
+  east: 'west',
+  west: 'east',
+  north: 'south',
+  south: 'north',
+});
 
 type ShapeTurn = { rotation: number; swap: boolean; approximated: boolean };
 

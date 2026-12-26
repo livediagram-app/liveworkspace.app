@@ -4,6 +4,7 @@
 // waypoints, the heads, the stroke, and one label from the edge and its
 // label children.
 
+import { ownNames } from './own-names';
 import {
   anchorPosition,
   arrowLabelFontSize,
@@ -39,7 +40,7 @@ const DRAWIO_ANGLED_EDGE_STYLES = new Set([
 type Marker = { shape: ArrowheadShape; exact: boolean };
 
 /** draw.io marker names to livediagram heads; `exact: false` is approximated. */
-const DRAWIO_MARKERS: Record<string, Marker> = {
+const DRAWIO_MARKERS: Record<string, Marker> = ownNames({
   classic: { shape: 'triangle', exact: true },
   classicThin: { shape: 'triangle', exact: true },
   block: { shape: 'triangle', exact: true },
@@ -63,7 +64,7 @@ const DRAWIO_MARKERS: Record<string, Marker> = {
   ERmany: { shape: 'many', exact: true },
   ERzeroToMany: { shape: 'zero-or-many', exact: true },
   ERoneToMany: { shape: 'one-or-many', exact: true },
-};
+});
 
 const HOLLOW: Partial<Record<ArrowheadShape, ArrowheadShape>> = {
   triangle: 'triangle-hollow',

@@ -4,6 +4,7 @@
 // (mxgraph/src/util/mxUtils.js, mxConstants.js; Apache-2.0). Each function names its source.
 // Units are draw.io's own: the view at scale 1, translate 0.
 
+import { ownNames } from '../own-names';
 import { boundsOfPoints } from '@livediagram/document';
 
 export type Pt = { x: number; y: number };
@@ -95,12 +96,12 @@ export function reversePortConstraints(constraint: number): number {
 }
 
 // The masks of north, west, south and east, each turned by a quarter `quad` times clockwise.
-const TURNED: Record<string, readonly number[]> = {
+const TURNED: Record<string, readonly number[]> = ownNames({
   north: [MASK_NORTH, MASK_EAST, MASK_SOUTH, MASK_WEST],
   west: [MASK_WEST, MASK_NORTH, MASK_EAST, MASK_SOUTH],
   south: [MASK_SOUTH, MASK_WEST, MASK_NORTH, MASK_EAST],
   east: [MASK_EAST, MASK_SOUTH, MASK_WEST, MASK_NORTH],
-};
+});
 
 /** mxUtils.getPortConstraints: `portConstraint` names as a direction mask, else `fallback`. */
 export function portConstraints(
