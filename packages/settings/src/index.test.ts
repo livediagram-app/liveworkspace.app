@@ -14,6 +14,7 @@ import {
   settingKeyOfRow,
   splitSettings,
 } from './index';
+import { NOTIFICATION_ROWS, PUSH_ROWS } from './account';
 
 describe('settings scopes', () => {
   it('splits shared keys into all and the rest into the app', () => {
@@ -174,5 +175,15 @@ describe('No AI', () => {
     expect(RESERVED_ALL_KEYS).toEqual([NO_AI_KEY]);
     expect(isAllSetting(NO_AI_KEY)).toBe(false);
     expect(joinSettings({ [NO_AI_KEY]: true, uiScale: 1 }, {})).toEqual({ uiScale: 1 });
+  });
+});
+
+describe('the comment switches', () => {
+  it('name every kind of item with comments, and no other: a livehuddle Space has none', () => {
+    const rows = [...NOTIFICATION_ROWS, ...PUSH_ROWS].filter((row) => /Comments$/.test(row.key));
+    expect(rows.map((row) => row.key)).toEqual(['notifyComments', 'pushComments']);
+    for (const row of rows) {
+      expect(row.description).toContain('a diagram, plan, document, design or knowledgebase you');
+    }
   });
 });
