@@ -255,8 +255,6 @@ export function EditorView() {
     isReadOnly,
     makeCopy,
     pendingDraw,
-    connectSourceId,
-    cancelConnect,
     sessionShareCode,
     renameTabNonce,
     tabs,
@@ -535,29 +533,6 @@ export function EditorView() {
                               data-editor-mode={ctx.editorMode.mode}
                               className="flex h-dvh flex-col"
                             >
-                              {/* Arrow click-to-connect hint (docs/specs/008-canvas/canvas-and-palette.md): shown while the gesture
-          is armed so the user knows the next shape click connects, and
-          gives a click target to cancel (clicking empty canvas also
-          cancels). */}
-                              {connectSourceId !== null ? (
-                                <div className="pointer-events-none fixed inset-x-0 top-16 z-[var(--z-modal)] flex justify-center">
-                                  <button
-                                    type="button"
-                                    onClick={cancelConnect}
-                                    className="pointer-events-auto flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 shadow-sm transition hover:bg-brand-100 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200"
-                                  >
-                                    <span className="text-optical-line">
-                                      Click a shape to connect the arrow
-                                    </span>
-                                    <span className="text-optical-line text-brand-300" aria-hidden>
-                                      |
-                                    </span>
-                                    <span className="text-optical-line text-brand-700 dark:text-brand-300">
-                                      Cancel
-                                    </span>
-                                  </button>
-                                </div>
-                              ) : null}
                               {/* The approver's banner, above the canvas and its top row (approvals.md "Where it sits"). */}
                               <ApprovalBanner />
                               {KNOWLEDGE_VIEW_ANCHOR}

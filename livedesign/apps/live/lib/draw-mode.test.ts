@@ -306,3 +306,16 @@ describe('the Path tool (docs/specs/023-draw-mode/path-tool.md)', () => {
     expect(drawBannerMessage({ type: 'path' }, false)).toBe('Click to place points, drag to curve');
   });
 });
+
+// Click-to-connect's tray (docs/specs/008-canvas/canvas-and-palette.md "Adding an arrow"): the one banner while an arrow
+// is armed from a selected shape, as the palette's Arrow tile or Shift+A arms it (Work Tracker 1993).
+describe('drawBannerMessage while connecting from a shape', () => {
+  it('says the next shape connects, by the arrow or the line', () => {
+    expect(drawBannerMessage({ type: 'arrow', connectFrom: 's1' }, false)).toBe(
+      'Click a shape to connect the arrow, or drag to draw one',
+    );
+    expect(drawBannerMessage({ type: 'arrow', ends: 'none', connectFrom: 's1' }, true)).toBe(
+      'Tap a shape to connect the line, or drag to draw one',
+    );
+  });
+});
