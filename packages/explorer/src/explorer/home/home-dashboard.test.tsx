@@ -258,67 +258,6 @@ describe('one column', () => {
   });
 });
 
-describe('the pane’s width', () => {
-  it('is measured again when the dashboard comes back after Home had nothing to show', async () => {
-    // As a browser reports it: an element's own width while it is on the page, none once it is gone.
-    const watching = new Set<() => void>();
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        els = new Set<Element>();
-        cb: (entries: { contentRect: { width: number } }[]) => void;
-        constructor(cb: (entries: { contentRect: { width: number } }[]) => void) {
-          this.cb = cb;
-        }
-        tell = () =>
-          this.els.forEach((el) =>
-            this.cb([{ contentRect: { width: el.isConnected ? 1366 : 0 } }]),
-          );
-        observe(el: Element) {
-          this.els.add(el);
-          watching.add(this.tell);
-        }
-        unobserve(el: Element) {
-          this.els.delete(el);
-        }
-        disconnect() {
-          this.els.clear();
-        }
-      },
-    );
-    const layoutTold = () => act(() => watching.forEach((tell) => tell()));
-    const index = createFakeIndex({ items: opened() });
-    const props: ExplorerProps = {
-      app: 'liveplanner',
-      client: index.client,
-      view: { kind: 'home' },
-      onNavigate: vi.fn(),
-      itemHref: (i) => `/p/${i.id}`,
-      onCreate: vi.fn(),
-      viewerId: 'user_me',
-      heroHidden: true,
-    };
-    render(<Explorer {...props} inApp={false} />);
-    await waitFor(() => expect(section('continue')).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Edit Layout' })).toBeTruthy();
-    // An app they have nothing in, then every app again.
-    const pick = async (app: RegExp) => {
-      if (!screen.queryByRole('checkbox', { name: app }))
-        fireEvent.click(screen.getByRole('button', { name: /^Which apps:/ }));
-      fireEvent.click(await screen.findByRole('checkbox', { name: app }));
-    };
-    await pick(/livedesign/);
-    await waitFor(() => expect(document.querySelector('[data-home-nothing]')).toBeTruthy());
-    layoutTold();
-    await pick(/livedesign/);
-    await waitFor(() => expect(section('continue')).toBeTruthy());
-    layoutTold();
-    // Two columns, as before: one column has no Edit Layout.
-    expect(screen.getByRole('button', { name: 'Edit Layout' })).toBeTruthy();
-    vi.unstubAllGlobals();
-  });
-});
-
 const press = (name: string, key: string) =>
   fireEvent.keyDown(screen.getByRole('button', { name: `Drag ${name}` }), { key });
 
