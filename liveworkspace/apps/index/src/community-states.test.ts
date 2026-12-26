@@ -54,15 +54,17 @@ describe('POST /app/community/states', () => {
   it('answers away for an item now someone else’s, but not for a migrated guest’s post now its account’s', async () => {
     const { id, code } = await published();
     expect(await stateOf(id, code, 'user_b')).toBe('away');
+    // The move dropped the public link too, and it is away all the same.
+    expect(await stateOf(id, 'ZZZZZZZZ', 'user_b')).toBe('away');
     // The guest signed up and the index re-owned the item to their account: the post still stands.
     expect(await stateOf(id, code, 'guest_0b7a2b6e')).toBe('public');
   });
 
-  it('answers gone once archived (Archived drops the link)', async () => {
+  it('answers away once archived (Archived drops the link)', async () => {
     const { ada, id, code } = await published();
     const res = await call(`/items/${id}/archive`, { method: 'POST', auth: ada.auth });
     expect(res.status).toBe(200);
-    expect(await stateOf(id, code, 'user_a')).toBe('gone');
+    expect(await stateOf(id, code, 'user_a')).toBe('away');
   });
 
   it('answers gone once deleted for good', async () => {
@@ -71,18 +73,19 @@ describe('POST /app/community/states', () => {
     expect(await stateOf(id, code, 'user_a')).toBe('gone');
   });
 
-  it('answers gone for a closed account’s item a team keeps, a revoked link, or another app’s item', async () => {
+  it('answers gone for a closed account’s item a team keeps or another app’s item, away for a revoked link', async () => {
     const { ada, id, code } = await published();
     h.db.sql.prepare('UPDATE items SET owner_id = ? WHERE id = ?').run(ANONYMISED_PERSON, id);
     expect(await stateOf(id, code, ANONYMISED_PERSON)).toBe('gone');
 
     const other = await published();
     await call(`/share/${other.code}`, { method: 'DELETE', auth: ada.auth });
-    expect(await stateOf(other.id, other.code, 'user_a')).toBe('gone');
+    // The item is still here, so its post is away: one hidden after reports stays with it.
+    expect(await stateOf(other.id, other.code, 'user_a')).toBe('away');
 
     const third = await published();
     // The link of another item is not this one's.
-    expect(await stateOf(third.id, other.code, 'user_a')).toBe('gone');
+    expect(await stateOf(third.id, other.code, 'user_a')).toBe('away');
     // livediagram asks about liveplanner's item: none of its own.
     expect(await stateOf(third.id, third.code, 'user_a', 'livediagram', 'ld-key')).toBe('gone');
     expect(await stateOf('missing-item', third.code, 'user_a')).toBe('gone');

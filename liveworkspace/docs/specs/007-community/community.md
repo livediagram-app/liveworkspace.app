@@ -405,14 +405,14 @@ document stands, one of three states:
   no share password, no Require Sign In on its links). Listed, unless hidden after reports.
 - **closed**: in a team library, or behind a share password or Require Sign In. Not listed, but still the author's, so
   still in their My Shares.
-- **away**: in the Trash, or now someone else's. The post is **removed**, with its likes, copies and reports, the
+- **away**: in the Trash, archived, now someone else's, or without the post's link (Archived drops every link the
+  document had, the community link with them, and so does its author removing it). The post is **removed**, with its likes, copies and reports, the
   moment the service hears it (owner, 2026-11-10: the Community never shows what its author put away). A post hidden
   after reports is the one exception: it stays, not listed and not in My Shares, so hiding stays final for whoever
   owns the document next.
 
-A document deleted for good (one item, an emptied Trash, the Trash's 30 days), archived (Archived drops every link
-the document had, the community link with them), or whose link went with its author's account, is **gone**: its post
-is deleted with everything on it. So is a document whose owner's account closed and that a team keeps (the index
+A document deleted for good (one item, an emptied Trash, the Trash's 30 days) is **gone**: its post is deleted with
+everything on it. So is a document whose owner's account closed and that a team keeps (the index
 names its owner `deleted`, [one-explorer-contracts.md](../004-index/one-explorer-contracts.md#closing-an-account)):
 no one could list that post again, and it would keep the closed account's id. Closing an account also removes every
 post its author made in the app at once (`POST /app/copiers/forget` with the `owner`).
@@ -470,18 +470,18 @@ accounts Worker's published keys as the index and the Drive service check it (is
 app API's audience, `INDEX_AUDIENCES`). A guest token, an API token, an expired or forged one answers
 `401 sign_in_required`. A report carries the browser's community key, as a gallery report does.
 
-| Route                                          | What it does                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| `GET /forum/topics`                            | 20 topics (`category`, `app`, `sort` `active`/`new`/`unanswered`, `offset`)     |
-| `POST /forum/topics`                           | `{ category, app, title, body, author }` (`app` null: Any App); `201 { topic }` |
-| `GET /forum/topics/<id>`                       | The topic and its replies (the answer first); `404` when not to be seen         |
-| `POST /forum/topics/<id>/replies`              | `{ body, author }`: a reply, checked; `201 { reply }`                           |
-| `PUT`/`DELETE /forum/topics/<id>/answer`       | `{ reply }`: mark or unmark the answer, a Question's author only                |
-| `PATCH /forum/posts/<id>`                      | `{ title?, body }`: an edit by its author, checked again                        |
-| `DELETE /forum/posts/<id>`                     | Delete by its author (a topic takes its replies)                                |
-| `PUT`/`DELETE /forum/posts/<id>/reactions/<r>` | React or take it back (`helpful`, `thanks`, `celebrate`); `{ reactions }`       |
-| `POST /forum/posts/<id>/report`                | `{ reason, note? }`, with `X-Community-Key`; `204` always, as a gallery post    |
-| `GET /forum/checks`                            | The check's last 30 days and its caps: counts only, cached five minutes         |
+| Route                                          | What it does                                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /forum/topics`                            | 20 topics (`category`, `app`, `sort` `active`/`new`/`unanswered`, `offset`)                                                        |
+| `POST /forum/topics`                           | `{ category, app, title, body, author }` (`app` null: Any App); `201 { topic }`                                                    |
+| `GET /forum/topics/<id>`                       | The topic and its replies (the answer first); `404` when not to be seen                                                            |
+| `POST /forum/topics/<id>/replies`              | `{ body, author }`: a reply, checked; `201 { reply }`; `404` when its topic is not to be seen, or went while the reply was checked |
+| `PUT`/`DELETE /forum/topics/<id>/answer`       | `{ reply }`: mark or unmark the answer, a Question's author only                                                                   |
+| `PATCH /forum/posts/<id>`                      | `{ title?, body }`: an edit by its author, checked again                                                                           |
+| `DELETE /forum/posts/<id>`                     | Delete by its author (a topic takes its replies)                                                                                   |
+| `PUT`/`DELETE /forum/posts/<id>/reactions/<r>` | React or take it back (`helpful`, `thanks`, `celebrate`); `{ reactions }`                                                          |
+| `POST /forum/posts/<id>/report`                | `{ reason, note? }`, with `X-Community-Key`; `204` always, as a gallery post                                                       |
+| `GET /forum/checks`                            | The check's last 30 days and its caps: counts only, cached five minutes                                                            |
 
 `author` is how the page shows the person, `{ name, color }` (the name 1 to 60 characters, checked with the post;
 a colour that isn't `#rrggbb` is replaced by one picked from the account id). A write answers its post's `state`
@@ -545,6 +545,10 @@ old link to go, and answers `503 index_unavailable` when it won't), and a docume
 account closed. And when an item moves out of a team into someone else's work, the index drops its public link with the
 move, since the post was its author's.
 
+An answer about a post that was removed or published again while the index was asked changes nothing. And the index may
+know of a new owner before the room does: it then answers the old author that the item is missing, which the room
+reads as **away**, never **gone**, since the document is still here.
+
 A post whose document is purged takes it with it (the room sends `gone` before its storage is dropped). That send
 does not hold the purge up: a failed one is caught by the sweep.
 
@@ -560,13 +564,14 @@ So the service checks every post against the index itself, from its own cron, **
 2. It asks the app's door, `POST <app origin>/api/internal/items/community-states` with the app's own community key
    as the bearer (the key both already hold, so nothing new is shared), `{ posts: [{ id, code, owner }] }`.
 3. The app's door asks the index's `POST /app/community/states` (the app's index key) and answers
-   `{ states: [{ id, state }] }`: `gone` for an item that is missing, another app's, archived, owned by a closed
-   account (`deleted`), or no longer holding the post's link; `away` in the Trash, or now someone other than the
+   `{ states: [{ id, state }] }`: `gone` for an item that is missing, another app's or owned by a closed account
+   (`deleted`); `away` in the Trash, archived, no longer holding the post's link, or now someone other than the
    post's owner's (a guest's post, which only the migration made, follows its guest into the account it became);
    `closed` in a team or behind a share password; else `public`. Two indexed reads whatever the batch.
 4. The service applies the answers as one sync (the rules above: `gone` removes the post, `away` removes it unless
    hidden after reports, `closed` and `public` set its state) and stamps the batch `checked_at`. An app that does not
-   answer is asked again on the next run, and nothing is changed for it.
+   answer is asked again on the next run, and nothing is changed for it. An answer applies to the post it was asked
+   about alone: one published in its place meanwhile, or given another link, is left for the next run.
 
 So the Community catches up with any document within about fifteen minutes while an app has at most 200 posts (each
 re-checked every 10 minutes, 100 per run, two runs in 10 minutes); past that, a full pass takes `posts / 100 x 5`

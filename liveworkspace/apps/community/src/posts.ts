@@ -206,12 +206,20 @@ export async function syncDocuments(
   if (statements.length > 0) await env.COMMUNITY_DB.batch(statements);
 }
 
-// The sync's statements, for a caller that batches them with its own (the sweep).
+// The sync's statements, for a caller that batches them with its own (the sweep). `asked`: the posts the answers are
+// about, when they were read before asking; a post published in one's place since, or one whose link changed, is not
+// touched.
 export function syncStatements(
   env: Env,
   app: CommunityApp,
   sync: CommunityAppSync,
+  asked?: readonly { id: string; share_code: string }[],
 ): D1PreparedStatement[] {
+  const same = asked
+    ? ` AND EXISTS (SELECT 1 FROM json_each(?) a
+              WHERE json_extract(a.value, '$[0]') = posts.id AND json_extract(a.value, '$[1]') = posts.share_code)`
+    : '';
+  const askedBind = asked ? [JSON.stringify(asked.map((p) => [p.id, p.share_code]))] : [];
   const byState = new Map<string, string[]>();
   for (const { document, state } of sync.documents) {
     const documents = byState.get(state) ?? [];
@@ -224,21 +232,21 @@ export function syncStatements(
       ? [
           env.COMMUNITY_DB.prepare(
             `DELETE FROM posts WHERE app = ? AND state = 'listed'
-              AND document IN (SELECT value FROM json_each(?))`,
-          ).bind(app, JSON.stringify(away)),
+              AND document IN (SELECT value FROM json_each(?))${same}`,
+          ).bind(app, JSON.stringify(away), ...askedBind),
         ]
       : []),
     ...[...byState].map(([state, documents]) =>
       env.COMMUNITY_DB.prepare(
         `UPDATE posts SET document_state = ?
-          WHERE app = ? AND document IN (SELECT value FROM json_each(?))`,
-      ).bind(state, app, JSON.stringify(documents)),
+          WHERE app = ? AND document IN (SELECT value FROM json_each(?))${same}`,
+      ).bind(state, app, JSON.stringify(documents), ...askedBind),
     ),
     ...(sync.gone.length > 0
       ? [
           env.COMMUNITY_DB.prepare(
-            'DELETE FROM posts WHERE app = ? AND document IN (SELECT value FROM json_each(?))',
-          ).bind(app, JSON.stringify(sync.gone)),
+            `DELETE FROM posts WHERE app = ? AND document IN (SELECT value FROM json_each(?))${same}`,
+          ).bind(app, JSON.stringify(sync.gone), ...askedBind),
         ]
       : []),
   ];
