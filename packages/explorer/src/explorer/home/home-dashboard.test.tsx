@@ -266,7 +266,10 @@ describe('the pane’s width', () => {
       'ResizeObserver',
       class {
         els = new Set<Element>();
-        constructor(private cb: (entries: { contentRect: { width: number } }[]) => void) {}
+        cb: (entries: { contentRect: { width: number } }[]) => void;
+        constructor(cb: (entries: { contentRect: { width: number } }[]) => void) {
+          this.cb = cb;
+        }
         tell = () =>
           this.els.forEach((el) =>
             this.cb([{ contentRect: { width: el.isConnected ? 1366 : 0 } }]),
