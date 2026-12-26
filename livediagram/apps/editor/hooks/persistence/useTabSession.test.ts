@@ -104,6 +104,11 @@ describe('extendTimer', () => {
     blocked.session().extendTimer(60_000);
     expect(blocked.tab().timer).toEqual(countdown);
 
+    // Somebody else is facilitating: the clock is theirs to lengthen, as it is to pause.
+    const led = harness({ timer: countdown }, { sessionToolsBlocked: true });
+    led.session().extendTimer(60_000);
+    expect(led.tab().timer).toEqual(countdown);
+
     const zero = harness({ timer: countdown });
     zero.session().extendTimer(0);
     expect(zero.tab().timer).toEqual(countdown);
