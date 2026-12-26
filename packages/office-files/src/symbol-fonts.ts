@@ -58,13 +58,16 @@ const FONTS: ReadonlyMap<string, ReadonlyMap<number, string>> = new Map([
   ['wingdings 2', table(WINGDINGS_2)],
 ]);
 
+const fontNamed = (face: string | undefined) => FONTS.get((face ?? '').trim().toLowerCase());
+const PRIVATE_CODES = /[\uf000-\uf0ff]/;
+
 /** The character a `w:sym` shows, or null for a symbol font's drawing no character stands for. A place outside the
  *  symbol fonts' own range (U+F000 to U+F0FF) is the character itself, whatever the font. */
 export function symbolText(sym: XmlElement): string | null {
   const hex = sym.attrs['w:char'] ?? '';
   if (!/^[0-9a-f]{1,6}$/i.test(hex)) return null;
   const code = Number.parseInt(hex, 16);
-  const font = FONTS.get((sym.attrs['w:font'] ?? '').trim().toLowerCase());
+  const font = fontNamed(sym.attrs['w:font']);
   // Some writers leave the font's code bare (`w:char="B7"`), so a font known here reads both.
   if (font && (code < 0x100 || (code >= 0xf000 && code <= 0xf0ff)))
     return font.get(code & 0xff) ?? null;
@@ -72,4 +75,36 @@ export function symbolText(sym: XmlElement): string | null {
   const privateUse = code >= 0xe000 && code <= 0xf8ff;
   if (code < 0x20 || surrogate || privateUse || code > 0x10ffff) return null;
   return String.fromCodePoint(code);
+}
+
+// The faces AutoCorrect puts beside a run's own (`a:sym`): its arrow, and its J, K and L faces.
+const SMILEYS = /^\s*[JKL]\s*$/;
+const HIGH_CODES = /^[\s\u00a1-\u00ff]+$/;
+
+/** A run's typed text as the characters it shows, where its font draws symbols: a font's code sits in the text bare
+ *  (Wingdings' tick is `ü`) or at U+F000 plus it. `face` is the run's own font, every character of which is read
+ *  through it. `beside` is a PowerPoint run's `a:sym`, which words can keep after the symbol was typed: a bare code
+ *  is read through it only in a run that is nothing else (PowerPoint's own arrow is `à`). `left` counts the drawings
+ *  no character stands for, left out. */
+export function symbolRunText(
+  text: string,
+  face: string | undefined,
+  beside?: string,
+): { text: string; left: number } {
+  const own = fontNamed(face);
+  const font = own ?? fontNamed(beside);
+  if (!font && !PRIVATE_CODES.test(text)) return { text, left: 0 };
+  const bare = !!own || HIGH_CODES.test(text) || SMILEYS.test(text);
+  let out = '';
+  let left = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0)!;
+    const coded = code >= 0xf000 && code <= 0xf0ff;
+    // A no-break space is a space in every font.
+    const shown = coded || (bare && code < 0x100 && code !== 0xa0) ? font?.get(code & 0xff) : char;
+    if (shown !== undefined) out += shown;
+    else if (coded) left += 1;
+    else out += char;
+  }
+  return { text: out, left };
 }

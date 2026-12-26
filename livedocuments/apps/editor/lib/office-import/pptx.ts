@@ -29,6 +29,7 @@ import {
   masterStyleSize,
   placeholderOf,
   readTextBody,
+  runTextOf,
   spTreeOf,
   type EmuBox,
   type GroupMap,
@@ -104,6 +105,7 @@ function textShape(shape: XmlElement, map: GroupMap, ctx: SlideContext): void {
   const body = readTextBody(
     child(shape, 'p:txBody'),
     bulletDefault([shape, layoutShape, masterShape], ctx.inherit.master, ph?.type),
+    (count) => addSkip(ctx.tally, 'symbols', count),
   );
   if (!body) {
     // An empty placeholder shows its prompt only while editing; a text-less shape is decoration.
@@ -233,7 +235,7 @@ function notesText(notes: XmlElement | undefined): string | undefined {
     .filter((p) => p.name === 'a:p')
     .map((p) =>
       kids(p)
-        .map((r) => (r.name === 'a:br' ? '\n' : textOf(child(r, 'a:t'))))
+        .map((r) => (r.name === 'a:br' ? '\n' : runTextOf(r)))
         .join(''),
     );
   const text = lines.join('\n').trim();
