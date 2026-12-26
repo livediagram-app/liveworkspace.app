@@ -2,6 +2,7 @@
 // the person's selection) as a removable chip, the answer streaming in, and its sources as chips (an item opens it; This
 // Page is only named). With answers it grows, and Expand gives it the whole panel.
 import { useEffect, useRef } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import {
   lucideArrowUp,
   lucideGlobe,
@@ -204,7 +205,7 @@ export function AskDock({
             value={draft}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && !isComposingKey(e)) {
                 e.preventDefault();
                 submit();
               }

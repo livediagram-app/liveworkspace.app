@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AskContext } from '../../background/ask';
 import type { Place, SendPayload, SendResult } from '../../shared/places';
 import type { Appearance } from '../../shared/types';
@@ -83,6 +84,7 @@ export function CaptureTray({ appearance, base, area, page, onClose, onSaved }: 
   const undo = () => setShapes((s) => s.slice(0, -1));
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (
       trapTab(
         e,
@@ -297,6 +299,8 @@ function TextField({ at, onDone }: { at: Point; onDone: (text: string) => void }
       onChange={(e) => setText(e.target.value)}
       onBlur={() => finish(text)}
       onKeyDown={(e) => {
+        // An input method's own Enter and Escape pick or drop a word, never the label.
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           finish(text);

@@ -3,6 +3,7 @@
 // which always goes. Save sends it and hands the result back for the toast.
 import { Switch } from '../../options/Switch';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AskContext } from '../../background/ask';
 import type { Place, PlaceKind, SendPayload, SendResult } from '../../shared/places';
 import { RpcError } from '../../shared/rpc';
@@ -133,6 +134,8 @@ export function SaveSheet({
   }, [layout]);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // An input method's Escape drops a word in the note, never the sheet and what is typed in it.
+    if (isComposingKey(e)) return;
     if (layout === 'modal') {
       if (
         trapTab(

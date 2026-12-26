@@ -1,14 +1,17 @@
 // The command bar's keyboard (extension.md "Command bar"): arrows move, Enter inserts the link (or copies it when no
 // field was focused), Ctrl or Cmd Enter opens, Escape closes; Tab stays inside the bar.
 
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
+
 export type Intent = 'up' | 'down' | 'first' | 'last' | 'insert' | 'open' | 'close' | null;
 
 type Key = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'> & {
   isComposing?: boolean;
+  keyCode?: number;
 };
 
 export function intentOf(e: Key): Intent {
-  if (e.isComposing) return null;
+  if (isComposingKey(e)) return null;
   switch (e.key) {
     case 'ArrowUp':
       return 'up';

@@ -97,6 +97,11 @@ browser and read before the first paint. The grid of cards fills whatever width 
 
 The toolbar badge is the Inbox's unread count. While the person is in a call it turns green.
 
+## Typing with an input method
+
+While an input method is composing a word (Japanese, Chinese or Korean input), Enter picks it and Escape drops it, in
+every field of the extension: nothing is sent, opened, closed or cleared until the word is done.
+
 ## Command bar
 
 Alt L (changeable in the browser's shortcuts page), or the popup's search, opens a bar over the page the person is on.

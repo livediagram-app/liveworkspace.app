@@ -46,6 +46,8 @@ export function HeroSearch() {
     // Only the box and the results: Start Blank in the bar keeps its own keys.
     const target = e.target as HTMLElement;
     if (target !== inputRef.current && !target.hasAttribute('data-hero-result')) return;
+    // An input method's keys pick or drop a word: the search keeps what is typed.
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (e.key === 'Escape') {
       setQuery('');
       inputRef.current?.focus();
