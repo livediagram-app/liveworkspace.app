@@ -132,6 +132,33 @@ describe('Not Edited For', () => {
     expect(await time(w, at(10, 9))).toBe(1);
   });
 
+  it('reads the item’s last save, never a stamp from before its rule was off and edits went unheard', async () => {
+    const w = world();
+    w.addTab('t1');
+    const rule = stale(w);
+    w.editTab('t1');
+    w.engine.store.update({ ...rule, enabled: false });
+    vi.setSystemTime(at(9, 8));
+    w.editTab('t1');
+    w.outline.editedAt = at(9, 8);
+    w.engine.store.update({ ...rule, enabled: true });
+    expect(await time(w, at(9, 9))).toBe(0);
+    expect(await time(w, at(11, 9))).toBe(1);
+    expect(queued(w.sql)[0]).toMatchObject({ id: `t:${rule.id}:${at(9, 8)}` });
+  });
+
+  it('keeps the stretch of an item archived and brought back', async () => {
+    const w = world();
+    w.addTab('t1');
+    stale(w);
+    w.editTab('t1');
+    w.state.putAway = true;
+    w.engine.sync();
+    w.state.putAway = false;
+    w.engine.sync();
+    expect(rowsOf(w.sql, 'SELECT tab_id FROM automation_edits')).toEqual([{ tab_id: 't1' }]);
+  });
+
   it('reads the app’s own last edit, else the rule’s own stamp, when no edit was stamped', async () => {
     const w = world();
     w.outline.editedAt = at(1, 0);

@@ -220,6 +220,10 @@ export class ItemEngine
     if (!this.live()) return;
     const sql = this.sql();
     const hears = this.kinds;
+    // Edits are stamped only while a rule that is on hears them: stamps left behind would say nothing of what changed
+    // since, so they go, and Not Edited For reads the item's own last save. The rules alone are asked (not what is
+    // heard now): an item put away hears nothing, but is not edited either.
+    if (!this.store.kinds.has(ITEM_EDIT_EVENT)) sql.exec('DELETE FROM automation_edits');
     sql.exec('DELETE FROM automation_hears');
     sql.exec(
       'INSERT INTO automation_hears (kind) SELECT value FROM json_each(?)',
