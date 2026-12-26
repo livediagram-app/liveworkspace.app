@@ -268,7 +268,8 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
       if (entryKeyRef.current !== from) return;
       // The emptied draft disables Send: the keyboard goes back to the reply box rather than the page body.
       if (document.activeElement === sendRef.current) replyRef.current?.focus();
-      setDraft('');
+      // Only what was sent is cleared: words typed while it was on its way are the next reply.
+      setDraft((now) => (now.trim() === text ? '' : now));
       setSent((s) => [
         ...s,
         { id: `sent-${s.length}`, authorName: null, mine: true, text, at: Date.now() },
@@ -279,6 +280,9 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
       if (entryKeyRef.current !== from) {
         setUnsent({ key: from, text });
         toast.error(`Couldn’t send your reply on ${quoted(f.title)}.`);
+      } else {
+        // Left and come back to while it was on its way, the row shows an empty box: its words go back in it.
+        setDraft((now) => now || text);
       }
     }
   };
