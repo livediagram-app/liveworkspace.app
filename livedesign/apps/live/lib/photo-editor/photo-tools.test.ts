@@ -572,6 +572,23 @@ describe('filters and applied adjustments', () => {
     return h.s.raster('a');
   };
 
+  it('previews Dehaze and Colour Halftone on the visible part as OK then makes them', async () => {
+    const hazy = createRaster(140, 100);
+    for (let y = 0; y < 100; y++)
+      for (let x = 0; x < 140; x++)
+        hazy.data.set([240 - x, 230 - x - (y % 7) * 4, 220 - x, 255], (y * 140 + x) * 4);
+    const seen = { x: 70, y: 45, width: 20, height: 20 };
+    for (const id of ['dehaze', 'colour-halftone']) {
+      const h = harness(photoOf(140, 100), { a: hazy });
+      const a = startApplying(h.s) as Exclude<ReturnType<typeof startApplying>, string>;
+      await filterArea(h.s, a, id, {}, colours, seen).done;
+      const preview = [...h.s.raster('a').read(seen).data];
+      await filterArea(h.s, a, id, {}, colours).done;
+      const applied = h.s.raster('a').read(seen).data;
+      expect(Math.max(...preview.map((v, i) => Math.abs(v - applied[i]!)))).toBeLessThanOrEqual(2);
+    }
+  });
+
   it('keeps a solid photo solid to its edges under a blur or a sharpen', async () => {
     for (const [id, params] of [
       ['gaussian-blur', { radius: 5 }],

@@ -58,6 +58,8 @@ export type FilterContext = {
   background: readonly [number, number, number];
   // The whole photo's size, for filters placed by its centre when run on part of it.
   photo?: { width: number; height: number; x: number; y: number };
+  // The haze's colour measured over all the filter changes (hazeColour), for Dehaze run on part of it.
+  haze?: readonly [number, number, number];
 };
 
 export type FilterParams = Record<string, unknown>;

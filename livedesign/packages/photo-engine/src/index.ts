@@ -65,6 +65,7 @@ export {
 export { fractalNoise, medianFilter, minMaxFilter, rng } from './filters/helpers';
 export * from './filters/catalogue';
 export { runFilter } from './filters/run';
+export { hazeColour } from './filters/render-enhance-other';
 export { convolve3, unsharp } from './filters/sharpen-noise';
 export * from './psd/model';
 export * from './psd/blend-keys';

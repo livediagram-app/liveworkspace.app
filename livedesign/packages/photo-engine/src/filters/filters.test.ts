@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRaster, pixelAt, setPixel, solidRaster, type Raster } from '../raster/raster';
 import { FILTER_LIST, FILTERS, filterDefaults } from './catalogue';
+import { hazeColour } from './render-enhance-other';
 import { fractalNoise, medianFilter, minMaxFilter, rng, valueNoise } from './helpers';
 import { boxesForGauss, gaussianBlurPlane, gaussianKernel, planeFrom } from './kernel';
 import { FilterCancelled, paramValue, readParams, type FilterContext } from './types';
@@ -233,6 +234,50 @@ describe('stylize and pixelate', () => {
       for (let x = 0; x < 30; x++) colours.add(pixelAt(pts, x, y).join());
     expect(colours.has('255,255,255,255')).toBe(true);
     expect(colours.has('0,0,255,255')).toBe(true);
+  });
+});
+
+describe('a filter on part of a picture', () => {
+  it('gives Colour Halftone and Dehaze what they give the whole', () => {
+    // Grey ramps, hazier to the left, with the brightest haze outside the part.
+    const whole = createRaster(120, 90);
+    for (let y = 0; y < 90; y++)
+      for (let x = 0; x < 120; x++)
+        setPixel(whole, x, y, [230 - x, 225 - x - (y % 7) * 4, 215 - x, 255]);
+    const part = { x: 53, y: 11, width: 60, height: 70 };
+    const cut = (r: Raster) => {
+      const out = createRaster(part.width, part.height);
+      for (let y = 0; y < part.height; y++)
+        for (let x = 0; x < part.width; x++)
+          setPixel(out, x, y, pixelAt(r, part.x + x, part.y + y));
+      return out;
+    };
+    const at = (x: number, y: number) => ({ width: 120, height: 90, x, y });
+    for (const [id, inset] of [
+      ['colour-halftone', 12],
+      ['dehaze', 28],
+    ] as const) {
+      const def = FILTERS[id]!;
+      const p = filterDefaults(def);
+      const all = cut(def.run(whole, p, ctx({ photo: at(0, 0) })));
+      const one = def.run(
+        cut(whole),
+        p,
+        ctx({ photo: at(part.x, part.y), haze: hazeColour(whole) }),
+      );
+      for (const [x, y] of [
+        [inset, inset],
+        [30, 35],
+        [31, 40],
+        [33, 38],
+      ] as const)
+        for (let c = 0; c < 3; c++)
+          expect(Math.abs(pixelAt(one, x, y)[c]! - pixelAt(all, x, y)[c]!)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('measures a large picture’s haze from a sample of it', () => {
+    expect(hazeColour(solidRaster(2100, 1100, [200, 190, 180, 255]))).toEqual([200, 190, 180]);
   });
 });
 

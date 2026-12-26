@@ -6,6 +6,7 @@ import {
   FILTERS,
   adjustmentForm,
   applyForm,
+  hazeColour,
   hexToBytes,
   histogramOf,
   maskBounds,
@@ -35,6 +36,8 @@ export type Applying = {
   selection: Mask8 | null;
   // The target's pixels before, for Cancel and for each preview to start from.
   before: TiledRaster;
+  // The haze's colour over the whole area, measured once Dehaze asks: its previews and OK all use it.
+  haze?: [number, number, number];
 };
 
 const intersect = (a: Rect, b: Rect): Rect | null => {
@@ -126,6 +129,10 @@ function source(a: Applying, rect: Rect): Raster {
 const readRect = (a: Applying, rect: Rect, margin: number): Rect =>
   intersect(grow(rect, Math.ceil(margin)), unionRects(a.whole, rect)!)!;
 
+/** What Dehaze needs beside the pixels it is run on. */
+const hazeOf = (a: Applying, id: string): { haze?: [number, number, number] } =>
+  id === 'dehaze' ? { haze: (a.haze ??= hazeColour(source(a, a.area))) } : {};
+
 /** Cut a change worked over `read` back to `rect`. */
 function crop(r: Raster, read: Rect, rect: Rect): Raster {
   if (
@@ -188,6 +195,7 @@ export function filterSquare(
       foreground: hexToBytes(colours.foreground),
       background: hexToBytes(colours.background),
       photo: { width: s.photo.width, height: s.photo.height, x: read.x, y: read.y },
+      ...hazeOf(a, id),
     },
   });
   const done = handle.result
@@ -221,6 +229,7 @@ export function filterArea(
         foreground: hexToBytes(colours.foreground),
         background: hexToBytes(colours.background),
         photo: { width: s.photo.width, height: s.photo.height, x: read.x, y: read.y },
+        ...hazeOf(a, id),
       },
     },
     progress,
