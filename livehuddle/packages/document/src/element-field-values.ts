@@ -3,11 +3,17 @@
 // edit operation's `set` and the MCP's whole-element check refuse the same values the same way. A value off its list
 // used to be stored and drawn wrong in silence (`textSize: "xl"` drew tiny overlapping text).
 
+import {
+  BOX_STYLE_VALUES,
+  arrowStrokeIssue,
+  numberFits,
+} from '@liveworkspace/element-model/element-field-values';
 import { BORDER_DASH_ARRAY } from '@liveworkspace/model-core/border-style';
 import { FONTS } from '@liveworkspace/model-core/fonts';
 import { ICON_WEIGHTS } from '@liveworkspace/model-core/icon-weight';
 
 export const ELEMENT_FIELD_VALUES: Readonly<Record<string, readonly string[]>> = {
+  ...BOX_STYLE_VALUES,
   textSize: ['sm', 'md', 'lg', 'scale'],
   textAlignX: ['left', 'center', 'right'],
   textAlignY: ['top', 'middle', 'bottom'],
@@ -21,13 +27,15 @@ export const ELEMENT_FIELD_VALUES: Readonly<Record<string, readonly string[]>> =
 };
 
 // Why a field's value is off its list, as a sentence ending in the values it takes; null when it fits or the field
-// has no closed list.
-export function fieldValueIssue(key: string, value: unknown): string | null {
+// has no closed list. `type` is the element's, for a field whose values turn on it (an arrow's strokeWidth is px).
+export function fieldValueIssue(key: string, value: unknown, type?: string): string | null {
+  const arrowStroke = arrowStrokeIssue(key, value, type);
+  if (arrowStroke) return arrowStroke;
   const values = Object.hasOwn(ELEMENT_FIELD_VALUES, key) ? ELEMENT_FIELD_VALUES[key]! : null;
   if (!values || value === undefined || value === null || values.includes(value as string))
     return null;
-  // A text size may also be a pixel number (a custom size, or the one a Step number derives from its disc); the
-  // renderer clamps it, so any finite number fits.
-  if (key === 'textSize' && typeof value === 'number' && Number.isFinite(value)) return null;
+  if (numberFits(key, value, type)) return null;
   return `${key} ${JSON.stringify(value)} is not one of ${values.join(', ')}`;
 }
+
+export { fieldTakes } from '@liveworkspace/element-model/element-field-values';

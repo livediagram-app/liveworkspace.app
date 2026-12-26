@@ -40,6 +40,18 @@ describe('set', () => {
     expect(lines(run([set('n3', { textAlignX: 'left' })]))).toEqual(['~ n3  textAlignX →left']);
   });
 
+  it("names a box's border weights and paddings, and an arrow's stroke in px", () => {
+    const said = (target: string, fields: Record<string, unknown>) =>
+      JSON.stringify(refused(run([set(target, fields)])));
+    expect(said('n3', { strokeWidth: 'heavy' })).toContain(
+      'none, thin, medium, thick, extra-thick',
+    );
+    expect(said('n3', { strokeWidth: 3 })).toContain('none, thin, medium, thick, extra-thick');
+    expect(said('n3', { padding: 'xl' })).toContain('padding takes none, sm, md, lg');
+    expect(said('a1', { strokeWidth: 'thick' })).toContain('a number of px on an arrow');
+    expect(lines(run([set('a1', { strokeWidth: 4 })]))).toHaveLength(1);
+  });
+
   it('unsets a field given null', () => {
     const tab = checkoutFlow();
     tab.elements[3] = { ...tab.elements[3]!, opacity: 0.5 };

@@ -28,3 +28,27 @@ describe('fieldValueIssue', () => {
     expect(fieldValueIssue('stackAlign', 'middle')).toMatch(/start, center, end/);
   });
 });
+
+// docs/specs/024-agents/edit-operations.md "Closed vocabularies": a box's border weight and padding are named, an
+// arrow's stroke is px.
+describe('border weight and padding', () => {
+  it('refuses a name off the list, and a number on a box, naming what it takes', () => {
+    expect(fieldValueIssue('strokeWidth', 'heavy', 'shape')).toBe(
+      'strokeWidth "heavy" is not one of none, thin, medium, thick, extra-thick',
+    );
+    expect(fieldValueIssue('strokeWidth', 3, 'shape')).toMatch(/is not one of none, thin/);
+    expect(fieldValueIssue('padding', 'xl', 'shape')).toBe(
+      'padding "xl" is not one of none, sm, md, lg',
+    );
+    expect(fieldValueIssue('padding', 12)).toMatch(/none, sm, md, lg/);
+    expect(fieldValueIssue('strokeWidth', 'thick', 'shape')).toBeNull();
+    expect(fieldValueIssue('padding', 'none', 'text')).toBeNull();
+  });
+
+  it("takes px on an arrow, and says so of a box's name there", () => {
+    expect(fieldValueIssue('strokeWidth', 3, 'arrow')).toBeNull();
+    expect(fieldValueIssue('strokeWidth', 'thick', 'arrow')).toBe(
+      'strokeWidth "thick" is not a number of px on an arrow (1 is thin, 2 is medium, 4 is thick, 7 is extra-thick)',
+    );
+  });
+});

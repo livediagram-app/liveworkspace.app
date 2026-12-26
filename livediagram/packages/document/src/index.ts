@@ -122,6 +122,7 @@ export * from './bpmn';
 export * from './connector-looks';
 export * from './notation-variants';
 export * from '@liveworkspace/model-core/title-caption';
+export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from './editor-mode';
 export * from './tab-stats';
 export * from '@liveworkspace/element-model/wordmark';
@@ -351,7 +352,12 @@ export {
   SEQUENCE_MAX_PARTICIPANTS,
   type SequenceDiagram,
 } from './mermaid-sequence';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue, fieldValueMeant } from './element-field-values';
+export {
+  ELEMENT_FIELD_VALUES,
+  fieldTakes,
+  fieldValueIssue,
+  fieldValueMeant,
+} from './element-field-values';
 export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './mind-template';
 export {
   inlineIconGap,

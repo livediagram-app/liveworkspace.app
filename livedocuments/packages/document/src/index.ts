@@ -122,6 +122,7 @@ export * from './shape-variants';
 export * from '@liveworkspace/model-core/title-caption';
 export * from './editor-mode';
 export * from '@liveworkspace/model-core/tab-stats';
+export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from './page';
 export * from './text-room';
 export * from './page-noun';
@@ -334,6 +335,7 @@ export * from './svg-render';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
 export {
   ELEMENT_FIELD_VALUES,
+  fieldTakes,
   fieldValueIssue,
 } from '@liveworkspace/element-model/element-field-values';
 export {

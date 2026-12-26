@@ -438,7 +438,7 @@ export * from './tab-builders';
 // shared by the in-app export and the api's server-side renders.
 export * from './svg-render';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-field-values';
 export {
   inlineIconGap,
   inlineIconMetrics,
