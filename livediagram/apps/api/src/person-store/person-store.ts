@@ -72,8 +72,8 @@ export class PersonStore extends DurableObject<Env> {
   async updateShapeLibrary(
     ownerId: string,
     id: string,
-    patch: { name?: string; items?: ShapeLibraryItem[] },
-  ): Promise<ShapeLibrary | 'not_found' | 'name_taken'> {
+    patch: ShapeLibraryPatch,
+  ): Promise<ShapeLibrary | 'not_found' | 'name_taken' | 'changed'> {
     const sql = this.readable();
     if (!sql) return 'not_found';
     return this.ctx.storage.transactionSync(() =>
