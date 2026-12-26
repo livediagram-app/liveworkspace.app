@@ -480,12 +480,23 @@ describe('an export changed while a chunk waits', () => {
     expect(t.sources.readyCalls).toEqual([]);
   });
 
-  it('removed as an item is read, or its upload is made, writes nothing back', async () => {
-    for (const at of ['item', 'upload'] as const) {
+  it('removed at any wait, writes nothing back', async () => {
+    for (const at of ['list', 'item', 'failing item', 'upload'] as const) {
       const t = testContext();
       t.sources.items = [item('A', { threads: [thread('user_ada', 'mine')] })];
       await begin(t);
-      if (at === 'item') {
+      if (at === 'list') {
+        const list = t.sources.listItems;
+        t.sources.listItems = async (...args) => {
+          await removeJob(t.ctx);
+          return list(...args);
+        };
+      } else if (at === 'failing item') {
+        t.store.next = () => {
+          t.store.forget();
+          throw new Error('storage');
+        };
+      } else if (at === 'item') {
         const read = t.sources.doors.exportFile;
         t.sources.doors.exportFile = async (...args) => {
           await removeJob(t.ctx);
@@ -497,16 +508,27 @@ describe('an export changed while a chunk waits', () => {
           await removeJob(t.ctx);
           return create(key);
         };
+        const resume = t.bucket.resumeMultipartUpload.bind(t.bucket);
+        t.bucket.resumeMultipartUpload = (key, uploadId) => {
+          const upload = resume(key, uploadId);
+          // R2 answering the abort with an error stops nothing.
+          const abort = async () => {
+            await upload.abort();
+            throw new Error('r2 down');
+          };
+          return { ...upload, abort };
+        };
       }
       expect((await runChunk(t.ctx)).alarmAt, at).toBeNull();
       expect(t.store.job(), at).toBeNull();
       expect(t.store.comments(), at).toEqual([]);
       expect(t.store.entryStats().count, at).toBe(0);
       expect(t.bucket.objects.size, at).toBe(0);
-      expect(
-        [...t.bucket.uploads.values()].every((u) => u.aborted),
-        at,
-      ).toBe(true);
+      if (at !== 'failing item')
+        expect(
+          [...t.bucket.uploads.values()].every((u) => u.aborted),
+          at,
+        ).toBe(true);
     }
   });
 
