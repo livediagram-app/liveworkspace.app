@@ -90,7 +90,8 @@ centred and never mirrored, at every facing.
 - **Up to 200 notes a box.** A full box refuses a drop (**The box is full. An Editor can empty it.**). A box never
   closes otherwise.
 - **Where notes go**: deleting the box leaves its notes unread (undo brings the box back with them); they go with
-  the tab or the Space. Removing a note removes it for good.
+  the tab or the Space. Removing a note removes it for good. One that
+  could not be removed goes back in its own place, whatever else came or went meanwhile.
 - **A Space saved Offline** has nobody else to collect from: the box says **Share this Space to collect
   suggestions.** and drops nothing.
 

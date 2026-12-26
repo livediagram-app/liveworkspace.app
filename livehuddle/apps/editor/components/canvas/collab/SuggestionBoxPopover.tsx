@@ -249,6 +249,19 @@ function DropForm({
 
 type ListStatus = { kind: 'loading' } | { kind: 'ready'; notes: Suggestion[] } | { kind: 'failed' };
 
+/** `notes` with `note` back where `before` had it: after the nearest note above it that is still there. */
+function withNoteBack(notes: Suggestion[], note: Suggestion, before: Suggestion[]): Suggestion[] {
+  if (notes.some((n) => n.id === note.id)) return notes;
+  const above = new Set<string>();
+  for (const n of before) {
+    if (n.id === note.id) break;
+    above.add(n.id);
+  }
+  let at = notes.length;
+  while (at > 0 && !above.has(notes[at - 1]!.id)) at--;
+  return [...notes.slice(0, at), note, ...notes.slice(at)];
+}
+
 function EditorNotes({
   z,
   load,
@@ -277,8 +290,17 @@ function EditorNotes({
   const drop = (id: string) => {
     if (status.kind !== 'ready') return;
     const before = status.notes;
-    setStatus({ kind: 'ready', notes: before.filter((n) => n.id !== id) });
-    remove(id).catch(() => setStatus({ kind: 'ready', notes: before }));
+    const note = before.find((n) => n.id === id);
+    if (!note) return;
+    // Each answer changes that one note in the list as it is by then: others may have gone, or it was read again.
+    const change = (next: (notes: Suggestion[]) => Suggestion[]) =>
+      setStatus((now) => (now.kind === 'ready' ? { kind: 'ready', notes: next(now.notes) } : now));
+    const without = (notes: Suggestion[]) => notes.filter((n) => n.id !== id);
+    change(without);
+    remove(id).then(
+      () => change(without),
+      () => change((notes) => withNoteBack(notes, note, before)),
+    );
   };
   return (
     <section aria-label="Notes in the box" className="flex min-h-0 flex-col gap-1.5">
