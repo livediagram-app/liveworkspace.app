@@ -240,6 +240,19 @@ describe('Popup', () => {
     await waitFor(() => expect(rpc.markAllRead).toHaveBeenCalled());
   });
 
+  it('leaves Escape in a reply to an input method’s word, then puts the reply away', async () => {
+    render(<Popup />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Inbox/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    const field = screen.getByRole('textbox', { name: 'Reply to Priya Shah' });
+    fireEvent.change(field, { target: { value: '了解' } });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    expect(screen.getByRole('textbox', { name: 'Reply to Priya Shah' })).toBe(field);
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: 'Reply to Priya Shah' })).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it('says when a reply did not send', async () => {
     rpc.reply.mockRejectedValueOnce(new Error('no'));
     render(<Popup />);
