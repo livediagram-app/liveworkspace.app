@@ -288,5 +288,21 @@ describe('an instance whose component is being edited', () => {
     expect(one.tab.elements.map((e) => e.id)).toEqual(['top', 'top-bar', 'keep']);
     const all = applied(run('rm top-brand\nrm top-bar', editing(), { components }));
     expect(all.tab.elements.map((e) => e.id)).toEqual(['keep']);
+    // An arrow pinned to the hidden instance goes with it, as with any element removed.
+    const arrow: Element = {
+      id: 'link',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'top', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'keep', anchor: 'w' },
+    };
+    const tab = editing();
+    const linked = applied(
+      run(
+        'rm top-brand\nrm top-bar',
+        { ...tab, elements: [...tab.elements, arrow] },
+        { components },
+      ),
+    );
+    expect(linked.tab.elements.map((e) => e.id)).toEqual(['keep']);
   });
 });
