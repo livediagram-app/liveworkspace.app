@@ -1725,8 +1725,9 @@ Every step of the platform's [Steps in other apps](../../../../liveworkspace/doc
 Card in a Plan, Write a Page in a Knowledgebase, Post in a Space, Add a Tab (to a livedocuments or livediagram item) and Notify. Each acts as the
 rule's author, with their rights alone, through the target app's own door; lost access pauses the rule, and a chain
 stops after 3 hops or on a rule it already ran. Their values are the card's (`{{card.title}}`, `{{card.url}}`,
-`{{card.assignee}}`), as every card step's. They run after the card's own writes, beside the messages, and never
-inside For Related Cards or an If / Else.
+`{{card.assignee}}`), as every card step's: after an AI action, the card's as that left it. They run after the
+card's own writes and the messages, and never inside For Related Cards or an If / Else. A step before the one that
+failed still goes; one the run stopped before reads "Not done: a step before it failed".
 
 **As a target**, a plan takes **Create a Card in a Plan**: a card on the chosen board (one that files cards by column:
 an All Cards or Archive board is never offered, and a step naming one fails), in the chosen column (by name), its

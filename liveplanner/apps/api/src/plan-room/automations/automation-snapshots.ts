@@ -23,6 +23,7 @@ import {
 import type { OwnerScope } from '@liveworkspace/subscription';
 import type { PlanEnv } from '../../types';
 import { planSnapshotDoor } from '../plan-snapshots';
+import { notDone } from './automation-cross';
 import type { AutomationTally } from './automation-telemetry';
 
 /** The plan's snapshots as a rule's steps take and revert them. */
@@ -81,7 +82,7 @@ export async function runPlanSnapshotSteps(
   const snapshots = run.dry ? null : planKitSnapshots(run.env, run.planId, run.owner);
   const author = automationAuthor({ rule: run.rule });
   const outcome: PlanSnapshotOutcome = {};
-  for (const p of planned) {
+  for (const [i, p] of planned.entries()) {
     const at = offset + p.line;
     if (!snapshots) {
       // Take Snapshot's name was filled from the card as it was planned.
@@ -104,6 +105,7 @@ export async function runPlanSnapshotSteps(
     console.info('[automations] snapshot', { step, ok: out.ok });
     if (!out.ok) {
       run.tally?.track('Plan', 'Ran', 'AutomationSnapshotFailed');
+      notDone(planned.slice(i + 1), lines, offset);
       return {
         failed: out.text,
         ...(out.gone ? { gone: { kind: 'snapshot', id: out.gone.id } } : {}),

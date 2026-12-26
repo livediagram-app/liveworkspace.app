@@ -1,20 +1,28 @@
 // Automations: the rest of a run planned afresh after an AI step (docs/specs/026-plan/automations.md "How a step
 // runs"; blueprint automations.md "Steps after an AI step"). planActions plans a whole run ahead, from the card as it
 // was; once an AI step has written (or the day's cap skipped it), the api plans the steps after it again from the card
-// it left, and `replanAfter` puts that plan in place of the old one's tail: its lines, its later AI steps and outgoing
-// messages (their lines shifted to the run's), its Wait, its failure and the turns it takes. Pure.
+// it left, and `replanAfter` puts that plan in place of the old one's tail: its lines, its later AI steps, outgoing
+// messages, steps in other apps and snapshot steps (their lines shifted to the run's), its Wait, its failure and the turns it takes. Pure.
 
 import type { AutomationGone, AutomationStepLine } from './types';
 import type { PlannedAi } from './ai-steps';
-import type { PlannedRun, PlannedSegment, PlannedSend } from './plan-walk';
+import type {
+  PlannedCross,
+  PlannedRun,
+  PlannedSegment,
+  PlannedSend,
+  PlannedSnapshot,
+} from './plan-walk';
 
 /** A run's plan as it goes: the run's lines (the plan's from `offset`, nothing after them), the AI steps still to
- *  ask, the outgoing messages, the Wait it reaches, the planning's failure and the Assign in Turn turns it takes. */
+ *  ask, the outgoing messages, the steps in other apps, the snapshot steps, the Wait it reaches, the planning's failure and the Assign in Turn turns it takes. */
 export interface LivePlan {
   lines: AutomationStepLine[];
   offset: number;
   ai: PlannedAi[];
   sends: PlannedSend[];
+  cross: PlannedCross[];
+  snapshots: PlannedSnapshot[];
   wait: { hours: number; from: number } | undefined;
   failed: string | null;
   gone: AutomationGone | undefined;
@@ -31,7 +39,13 @@ export function replanAfter(live: LivePlan, p: PlannedAi, next: PlannedRun): Pla
   const shift = <T extends { line: number }>(x: T): T => ({ ...x, line: x.line + at });
   const i = live.ai.indexOf(p);
   live.ai.splice(i + 1, live.ai.length - i - 1, ...(writes.ai ?? []).map(shift));
-  live.sends = [...live.sends.filter((s) => s.line < at), ...writes.sends.map(shift)];
+  const spliced = <T extends { line: number }>(was: readonly T[], now: readonly T[] = []): T[] => [
+    ...was.filter((s) => s.line < at),
+    ...now.map(shift),
+  ];
+  live.sends = spliced(live.sends, writes.sends);
+  live.cross = spliced(live.cross, writes.cross);
+  live.snapshots = spliced(live.snapshots, writes.snapshots);
   live.wait = 'failed' in next ? undefined : next.wait;
   live.failed = 'failed' in next ? next.failed : null;
   live.gone = 'failed' in next ? next.gone : undefined;

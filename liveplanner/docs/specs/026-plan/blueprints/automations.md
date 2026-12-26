@@ -1626,7 +1626,8 @@ and `PlannedAi` records `carry` at its step. In `automation-runner.ts` the AI ho
 skipped it, reads the card again (`readItem`) and re-plans the rest,
 `planActions(rule.steps, { ...ctx, card }, { from: p.step + 1, carry: p.carry })`, then `replanAfter`
 (`packages/items/src/automation/replan.ts`) splices it into the run's live plan: the lines after the AI step's are
-replaced by the new plan's, the later AI steps and outgoing messages by the new plan's (their lines shifted), and the
+replaced by the new plan's, the later AI steps, outgoing messages, steps in other apps and snapshot steps by the new
+plan's (their lines shifted), and the
 Wait, the planning failure and the turns taken by the new plan's; the hook writes the new plan's first segment. Notes
 the writes add (typed-in addresses) are held apart and appended as the run settles, so a splice never moves them.
 Test on a Card plans once: `aiDryLine(step, outline, labels, then)` adds ". The steps after it read the card as the

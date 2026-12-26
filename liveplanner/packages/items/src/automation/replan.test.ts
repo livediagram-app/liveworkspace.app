@@ -22,6 +22,8 @@ function liveOf(steps: readonly AutomationStep[], card: Item): LivePlan {
     offset: 1,
     ai: [...(writes.ai ?? [])],
     sends: writes.sends,
+    cross: writes.cross ?? [],
+    snapshots: writes.snapshots ?? [],
     wait: 'wait' in writes ? writes.wait : undefined,
     failed: 'failed' in planned ? planned.failed : null,
     gone: 'failed' in planned ? planned.gone : undefined,
@@ -110,6 +112,37 @@ describe('replanAfter', () => {
       [0, 0],
       [2, 2],
     ]);
+  });
+
+  it('plans the steps in other apps and the snapshots after it from the card the AI left', () => {
+    const page = {
+      kind: 'kb_page',
+      target: { app: 'liveknowledge', item: 'kb1', title: 'Docs' },
+      title: '{{card.title}}',
+      body: 'x',
+    } as unknown as AutomationStep;
+    const steps: AutomationStep[] = [
+      page,
+      suggest,
+      { kind: 'move', status: 'done' },
+      page,
+      { kind: 'take_snapshot', name: '{{card.title}}' },
+    ];
+    const live = liveOf(steps, { ...note(), fields: { ...note().fields, title: 'Note' } });
+    // Planned ahead from the Note, the Move fails and nothing after it is planned.
+    expect(live.cross).toHaveLength(1);
+    expect(live.snapshots).toEqual([]);
+    const p = live.ai[0]!;
+    replanAfter(
+      live,
+      p,
+      planActions(steps, ctxFor(bug({ title: 'Bug' })), { from: 2, carry: p.carry }),
+    );
+    expect(live.cross).toMatchObject([
+      { step: 0, line: 0, filled: { title: 'Note' } },
+      { step: 3, line: 3, filled: { title: 'Bug' } },
+    ]);
+    expect(live.snapshots).toMatchObject([{ line: 4, filled: 'Bug' }]);
   });
 
   it('carries the run’s counts, so a card made before the AI step still counts', () => {
