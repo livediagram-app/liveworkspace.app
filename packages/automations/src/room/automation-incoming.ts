@@ -17,6 +17,7 @@ import {
   WEBHOOK_SEEN_MAX,
   WEBHOOK_SKEW_MS,
 } from '../incoming';
+import { AUTOMATION_QUEUE_MAX } from '../limits';
 import type { AutomationHookInfo } from '../types';
 import type { Sql } from './sql';
 
@@ -238,6 +239,30 @@ export function takeHookSignature(sql: Sql, ruleId: string, call: HookCall, now:
     WEBHOOK_SEEN_MAX,
   );
 }
+
+/** A signed call whose runs found no room after all: its signature is free again, so the same call may be sent again. */
+export function dropHookSignature(sql: Sql, ruleId: string, call: HookCall): void {
+  const signature = hookSignature(call);
+  if (signature === null) return;
+  sql.exec(
+    'DELETE FROM automation_hook_seen WHERE rule_id = ? AND signature = ?',
+    ruleId,
+    signature,
+  );
+}
+
+/** Whether the item's queue has no room for all `runs` of a call: it is refused whole, so the tool that sends it again
+ *  starts no run twice. */
+export const hookQueueFull = (sql: Sql, runs: number): boolean =>
+  Number(sql.exec('SELECT COUNT(*) AS n FROM automation_queue').toArray()[0]?.['n'] ?? 0) + runs >
+  AUTOMATION_QUEUE_MAX;
+
+/** The answer to a call the queue has no room for. The queue empties in batches on the room's alarm, so a minute. */
+export const HOOK_QUEUE_FULL: HookAnswer = {
+  status: 429,
+  body: { error: 'automation_queue_full' },
+  retryAfter: 60,
+};
 
 // The rule's minute: this call counted in it, and the last use stamped, in one statement (every SET reads the row as
 // it was). Answers the calls so far and when the minute started.

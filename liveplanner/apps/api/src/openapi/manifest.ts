@@ -840,7 +840,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'hooks',
     tag: 'Automations',
     summary:
-      "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveplanner-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `cards` names up to 10 cards by number. 60 calls a minute a rule. Every wrong secret, unknown rule or rule turned off answers the same 401.",
+      "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveplanner-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `cards` names up to 10 cards by number. 60 calls a minute a rule; 429 automation_queue_full, with Retry-After, while too many runs wait. Every wrong secret, unknown rule or rule turned off answers the same 401.",
     auth: 'public',
     requestSchema: 'AutomationHookRequest',
     responseSchema: 'AutomationHookAccepted',

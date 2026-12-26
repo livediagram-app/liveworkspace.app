@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { COLLAB_COMMENTS_MAX, COLLAB_FRESH_MS } from '../../item';
+import { AUTOMATION_PERSON_ID } from '../../types';
 import { queued, rowsOf, world, ANA, type World } from '../item/test-kit';
 import {
   COLLAB_BASELINE_MORE_MS,
@@ -189,6 +191,55 @@ describe('a changed tab', () => {
     expect(queued(w.sql)).toMatchObject([
       { kind: 'comment_added', tab: 't1', by: { id: 'ben', name: 'Ben Okafor' } },
     ]);
+  });
+
+  const body = (...comments: { text: string; createdAt: number; authorId: string }[]) =>
+    JSON.stringify({ elements: [null, { id: 'e1', commentThread: { comments } }] });
+  const said = (text: string, createdAt: number, authorId = 'ben') => ({
+    text,
+    createdAt,
+    authorId,
+    authorName: authorId,
+  });
+
+  it('queues each of several comments added between two looks, by its author, Automation’s own left out', async () => {
+    const w = world();
+    const { watch } = watched(w);
+    w.rule({ trigger: { kind: 'comment_added' } });
+    await watch.note('t1', rows([thread('e1')]), 1, nobody);
+    const data = body(
+      said('first', 1),
+      said('second', 2, 'ana'),
+      said('done', 3, AUTOMATION_PERSON_ID),
+      said('third', 4),
+    );
+    expect(await watch.note('t1', rows([thread('e1', 4)]), 2, nobody, data)).toBe(2);
+    const events = queued(w.sql);
+    expect(events).toMatchObject([
+      { by: { id: 'ana' }, data: { comment: 'second' } },
+      { by: { id: 'ben' }, data: { comment: 'third' } },
+    ]);
+    expect(new Set(events.map((e) => e.id)).size).toBe(2);
+  });
+
+  it('bounds a thread to its newest comments, and one pasted in whole to its latest and what was written lately', async () => {
+    const w = world();
+    const { watch } = watched(w);
+    w.rule({ trigger: { kind: 'comment_added' } });
+    await watch.note('t1', rows([thread('e1')]), 1, nobody);
+    const many = Array.from({ length: 41 }, (_, i) => said(`c${i}`, i));
+    expect(await watch.note('t1', rows([thread('e1', 41)]), 2, nobody, body(...many))).toBe(
+      COLLAB_COMMENTS_MAX,
+    );
+    const now = 10 * COLLAB_FRESH_MS;
+    await watch.note('t2', rows([]), now, nobody);
+    const pasted = body(
+      said('old', 1),
+      said('older', 2),
+      said('now', now - 5),
+      said('and now', now),
+    );
+    expect(await watch.note('t2', rows([thread('e1', 4)]), now, nobody, pasted)).toBe(2);
   });
 
   it('names whoever alone saved for a resolve, an assign and a done, and nobody when several did', async () => {

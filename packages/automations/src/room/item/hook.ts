@@ -23,10 +23,13 @@ import { AUTOMATION_QUEUE_MAX } from '../../limits';
 import { WEBHOOK_VALUE_PREFIX, webhookPathOf } from '../../webhook-paths';
 import { optOutAddress } from '../automation-addresses';
 import {
+  HOOK_QUEUE_FULL,
   HOOK_UNAUTHORIZED,
   countHookCall,
+  dropHookSignature,
   hookHash,
   hookJson,
+  hookQueueFull,
   hookReplayed,
   hookRetryAfter,
   provesSecret,
@@ -134,6 +137,13 @@ function dataOf(rule: ItemRule, payload: unknown): ItemEventData {
   return out;
 }
 
+// Counted with the triggers a full queue turned away, so the Audit Trail says it happened.
+function queueFull(engine: ItemEngine): HookAnswer {
+  engine.queued(1);
+  log('queue_full');
+  return HOOK_QUEUE_FULL;
+}
+
 /** One call to a rule's address, as the room answers it. */
 export async function answerItemHook(
   engine: ItemEngine,
@@ -200,12 +210,14 @@ export async function answerItemHook(
     tally(kit, 'AutomationHookInvalid');
     return { status: 400, body: { error: 'webhook_body_invalid', message: read.error } };
   }
-  tally(kit, 'AutomationHookAccepted');
+  // Before the signature is taken, so the same call may be sent again.
+  if (hookQueueFull(sql, 1)) return queueFull(engine);
   takeHookSignature(sql, ruleId, call, now);
   const [ref] = read.subjects;
   const tab = ref === undefined ? undefined : await tabNamed(kit, ref);
   // A tab the item lacks: the call is taken and nothing runs.
   if (tab === null) {
+    tally(kit, 'AutomationHookAccepted');
     log('accepted');
     return { status: 202, body: { queued: 0 } };
   }
@@ -226,7 +238,13 @@ export async function answerItemHook(
       AUTOMATION_QUEUE_MAX,
     )
     .toArray().length;
-  engine.queued(1 - queued);
+  // Filled while the tab was looked up.
+  if (queued === 0) {
+    dropHookSignature(sql, ruleId, call);
+    return queueFull(engine);
+  }
+  tally(kit, 'AutomationHookAccepted');
+  engine.queued(0);
   log('accepted', queued);
   return { status: 202, body: { queued } };
 }

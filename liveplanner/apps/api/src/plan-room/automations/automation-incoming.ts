@@ -24,11 +24,14 @@ import {
 } from '@liveplanner/items';
 import type { AutomationHookInfo } from '@liveplanner/api-schema';
 import {
+  HOOK_QUEUE_FULL,
   HOOK_UNAUTHORIZED as UNAUTHORIZED,
   countHookCall,
+  dropHookSignature,
   hookHash,
   hookInfos as hooksOf,
   hookJson,
+  hookQueueFull,
   hookReplayed,
   hookRetryAfter,
   makeHookSecret as makeSecret,
@@ -171,6 +174,13 @@ export async function answerHookCall(
     defer(reportServerEvent(env, 'Plan', 'Ran', 'AutomationHookInvalid'));
     return { status: 400, body: { error: 'webhook_body_invalid', message: read.error } };
   }
+  const queueFull = (): HookAnswer => {
+    automations.queued(1);
+    log('queue_full');
+    return HOOK_QUEUE_FULL;
+  };
+  // Before the signature is taken, so the same call may be sent again.
+  if (hookQueueFull(sql, Math.max(1, read.cards.length))) return queueFull();
   takeHookSignature(sql, ruleId, call, now);
   const cards = read.cards.length ? await namedCards(env, planId, read.cards) : null;
   const webhook = webhookValues(read.payload, webhookPathsIn(live.steps));
@@ -187,13 +197,20 @@ export async function answerHookCall(
     at: now,
   });
   const events = cards ? cards.map((c) => event(c.id)) : [event('')];
-  defer(reportServerEvent(env, 'Plan', 'Ran', 'AutomationHookAccepted'));
+  const accepted = () => defer(reportServerEvent(env, 'Plan', 'Ran', 'AutomationHookAccepted'));
   if (events.length === 0) {
+    accepted();
     log('accepted');
     return { status: 202, body: { queued: 0 } };
   }
   const res = await enqueueStatement(env.PLAN_DB, events, now).run();
   const queued = Number(res.meta.changes ?? 0);
+  // Filled while the cards were looked up.
+  if (queued === 0) {
+    dropHookSignature(sql, ruleId, call);
+    return queueFull();
+  }
+  accepted();
   automations.queued(events.length - queued);
   log('accepted', queued);
   return { status: 202, body: { queued } };

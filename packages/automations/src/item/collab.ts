@@ -18,6 +18,21 @@ export type CollabThread = {
   latestAuthorColor?: string;
 };
 
+// One comment of a thread, as its element stores it.
+export type CollabComment = {
+  text: string;
+  createdAt: number;
+  authorId?: string | null;
+  authorName?: string;
+  authorColor?: string;
+};
+
+// How many comments added to one thread between two looks each start rules: past it, the newest.
+export const COLLAB_COMMENTS_MAX = 20;
+// A thread never seen before may have come whole from elsewhere (an element pasted or moved in): beside its latest
+// comment, only those written this lately were added here.
+export const COLLAB_FRESH_MS = 60 * 60 * 1000;
+
 export type CollabAction = {
   elementId: string;
   actionId: string;
@@ -39,12 +54,43 @@ export type CollabAbout = {
   // Whoever alone wrote since `before`, when there was one person: who resolved, assigned or finished.
   by?: AutomationPerson;
   role?: ItemRole;
+  // A thread's own comments, read only when more than one was added to it since `before`; absent, its latest speaks
+  // for them all.
+  comments?: (elementId: string) => readonly CollabComment[];
 };
 
 // Whose comment it is and what it says: one written after another was deleted (the thread's count back where it was)
 // is a trigger of its own, while a deleted one an undo brings back is the one already heard.
-const commentKey = (t: CollabThread) =>
-  fnv1aString(`${t.latestAuthorId ?? ''}\u0000${t.latestText}`).toString(36);
+const commentKey = (c: AddedComment) =>
+  fnv1aString(`${c.authorId ?? ''}\u0000${c.text}`).toString(36);
+
+// `count`: the thread's count once it was in.
+type AddedComment = Omit<CollabComment, 'createdAt'> & { count: number };
+
+// The comments a thread gained since it held `had` (undefined: it was not there), oldest first.
+function addedComments(
+  thread: CollabThread,
+  had: number | undefined,
+  about: CollabAbout,
+): AddedComment[] {
+  const gained = thread.commentCount - (had ?? 0);
+  if (gained <= 0) return [];
+  const latest: AddedComment = {
+    text: thread.latestText,
+    authorId: thread.latestAuthorId,
+    authorName: thread.latestAuthorName,
+    authorColor: thread.latestAuthorColor,
+    count: thread.commentCount,
+  };
+  if (gained === 1 || !about.comments) return [latest];
+  const added = [...about.comments(thread.elementId)]
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .slice(-Math.min(gained, COLLAB_COMMENTS_MAX));
+  const fresh =
+    had === undefined ? added.filter((c) => c.createdAt > about.at - COLLAB_FRESH_MS) : added;
+  if (fresh.length <= 1) return [latest];
+  return fresh.map((c, i) => ({ ...c, count: thread.commentCount - (fresh.length - 1 - i) }));
+}
 
 const actionKey = (a: CollabAction) => `${a.elementId}\u0000${a.actionId}`;
 
@@ -66,23 +112,22 @@ export function collabEvents(
   let resolved = false;
   for (const thread of after.threads) {
     const was = threadsBefore.get(thread.elementId);
-    if (
-      thread.commentCount > (was?.commentCount ?? 0) &&
-      thread.latestAuthorId !== AUTOMATION_PERSON_ID
-    )
+    for (const comment of addedComments(thread, was?.commentCount, about)) {
+      if (comment.authorId === AUTOMATION_PERSON_ID) continue;
       out.push({
-        id: `c:${tab}:${thread.elementId}:${thread.commentCount}:${commentKey(thread)}`,
+        id: `c:${tab}:${thread.elementId}:${comment.count}:${commentKey(comment)}`,
         kind: 'comment_added',
         at,
         tab,
         by: {
-          id: thread.latestAuthorId ?? '',
-          name: thread.latestAuthorName,
-          color: thread.latestAuthorColor ?? '',
+          id: comment.authorId ?? '',
+          name: comment.authorName ?? '',
+          color: comment.authorColor ?? '',
         },
         ...(about.role ? { role: about.role } : {}),
-        data: { comment: cutText(thread.latestText, ITEM_COMMENT_MAX) },
+        data: { comment: cutText(comment.text, ITEM_COMMENT_MAX) },
       });
+    }
     if (thread.resolved && was && !was.resolved) {
       resolved = true;
       out.push({
