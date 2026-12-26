@@ -43,8 +43,14 @@ export const MAX_ID = 200;
 export const MAX_CODES = 500;
 
 // Who copies an item, the link they came in by, and the address they copied from (the visitor's, as the index saw
-// it; null when it did not know), for anything the app counts per network.
-export type Copier = { by: string | null; code: string | null; ip: string | null };
+// it; null when it did not know), for anything the app counts per network. `level`: what they may do in the source;
+// null or absent from an index that does not send it, which reads as the least.
+export type Copier = {
+  by: string | null;
+  code: string | null;
+  ip: string | null;
+  level?: Level | null;
+};
 
 // An address as the index forwards it: IPv4 or IPv6 text, nothing longer.
 export const IP_TEXT = /^[0-9A-Fa-f:.]{2,45}$/;

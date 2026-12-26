@@ -12,7 +12,7 @@ import type { SessionAttachment } from '../room-session';
 import type { ClientMessage } from '../types';
 import { storedTabName } from './room-content-state';
 import { notePollEnded, relayPollAnswer } from './room-qa-poll';
-import { FRAME_RULES, relaySessionOf } from './room-sockets';
+import { frameRules, relaySessionOf } from './room-sockets';
 import type { DocumentRoom } from './document-room';
 import { parseRoomFrame } from '@liveworkspace/api-kit/room-frame';
 
@@ -265,7 +265,7 @@ function sendCatchup(
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
   );
   // A tab-scoped session replays its own tab only, and a Viewer's without other people's ids, like the live relay.
-  sendResolvedCatchup(room, FRAME_RULES, ws, resolved);
+  sendResolvedCatchup(room, frameRules(room), ws, resolved);
 }
 
 // The element gate (the room's `elementGate`): answers a refused op to its sender alone.

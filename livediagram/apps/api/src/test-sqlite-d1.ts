@@ -291,7 +291,7 @@ function testDocumentRooms(
     exportCopy: async (
       documentId: string,
       onlyTabId: string | null,
-      copier: { by: string | null; code: string | null } | null,
+      copier: { by: string | null; code: string | null; level?: string | null } | null,
     ) => {
       const content = await import('./document-room/document-content');
       const meta = await content.readDocumentMeta(env, documentId);
@@ -305,6 +305,8 @@ function testDocumentRooms(
         onlyTabId,
         by !== null && by !== meta.ownerId ? by : null,
         community,
+        false,
+        by === meta.ownerId || copier?.level === 'edit',
       );
       return copy ? { copy, community } : null;
     },

@@ -182,7 +182,10 @@ export type ChangesetBase = { rev: number; elements?: Record<string, string> };
 // The files a replace was drawn from (docs/specs/027-repositories/diagram-sources.md "Writing the record"): the tab's
 // sources record without `readAt`, which the api stamps. `nodes` and `edges` come with an elements body and are left
 // out with a graph body, where the api works them out from what it drew.
-export type ChangesetReplaceSources = Omit<DiagramSources, 'readAt' | 'nodes' | 'edges'> &
+export type ChangesetReplaceSources = Omit<
+  DiagramSources,
+  'readAt' | 'nodes' | 'edges' | 'heldBack'
+> &
   Partial<Pick<DiagramSources, 'nodes' | 'edges'>>;
 
 // The whole-tab body: exactly one source; `layout` for elements, `theme` and `name` for a tab it

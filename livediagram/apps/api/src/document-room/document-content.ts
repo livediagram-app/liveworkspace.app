@@ -7,6 +7,9 @@ import {
   remapTabLinks,
   type Element,
   type Slide,
+  sourcesWithoutText,
+  tabSourcesOf,
+  type Tab,
 } from '@livediagram/document';
 import { redactTabDataAuthors } from '../comments';
 import { redactTabDataForCommunity } from '@liveworkspace/community/app';
@@ -366,6 +369,8 @@ export async function readContentTabRows(
 // account or guest id but their own (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
 // `redactForCommunity`: a copy through a Community post's link (docs/specs/025-community/community.md) carries the
 // document without its comments or the people on its actions.
+// `withSources`: whether each tab's sources record keeps its files' text, as an Editor's copy does
+// (docs/specs/027-repositories/diagram-sources.md "Who reads the files' text").
 // `withRules`: the copy carries the document's Automations rules (room-rpc.ts exportCopy decides).
 export async function exportDocumentCopy(
   env: DocumentEnv,
@@ -374,6 +379,7 @@ export async function exportDocumentCopy(
   redactAuthorsFor: string | null,
   redactForCommunity = false,
   withRules = false,
+  withSources = false,
 ): Promise<DocumentCopy | null> {
   const rows = await readContentTabRows(env, documentId, onlyTabId);
   // Every fresh tab id minted up front, so a tab or element link on one tab can be re-pointed at its sibling's copy.
@@ -381,7 +387,8 @@ export async function exportDocumentCopy(
   const copy: DocumentCopy = {
     images: [],
     tabs: rows.map((row) => {
-      const remapped = remapTabDataLinks(row.data, tabIdMap);
+      const linked = remapTabDataLinks(row.data, tabIdMap);
+      const remapped = withSources ? linked : dataWithoutSourceText(linked);
       return {
         id: tabIdMap.get(row.id)!,
         name: row.name,
@@ -417,6 +424,23 @@ export async function exportDocumentCopy(
     if (deck) copy.presentation = deck;
   }
   return copy;
+}
+
+// A stored tab's data as someone who cannot edit it copies it: its sources record without the files' text. Data
+// without a record, or that does not parse, is returned as it is.
+function dataWithoutSourceText(data: string): string {
+  if (!data.includes('"sources"')) return data;
+  try {
+    const tab = JSON.parse(data) as Pick<Tab, 'elements' | 'sources'>;
+    if (tab.sources === undefined) return data;
+    const { sources: _whole, ...rest } = tab;
+    const read = tabSourcesOf(tab);
+    return JSON.stringify(
+      read ? { ...rest, sources: sourcesWithoutText(read, tab.elements ?? []) } : rest,
+    );
+  } catch {
+    return data;
+  }
 }
 
 // The images a copy's bodies place, for the placement grants the copy carries (db/image-grants.ts).

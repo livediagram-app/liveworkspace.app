@@ -82,6 +82,24 @@ no table of its own, no migration, and a tab without one (every tab before this)
 - It never leaves through a Community post: neither the viewer nor a copy of the post carries it, since the text of
   the files is not on the drawing its author shared.
 
+### Who reads the files' text
+
+The text of a source file can say more than the drawing does, so only an **Editor** (the owner included) reads it. A
+Participant, a Viewer or a link visitor reads each file's **name, format and fingerprint** (decided 2026-12-26).
+
+- **Held back** with the text: what the record says a node was drawn with, wherever its element no longer shows it (a
+  note since edited or deleted), since that too is only in the files.
+- **Where.** The tab read and everything built on it (an embed, a presentation, Compare Versions' tab before a change,
+  the MCP's and the CLI's reads, an export made from any of them) and every op the realtime room sends a session that
+  cannot edit, its catch-up included. The canvas's Drive file and its snapshots are its Editors' and keep the text.
+- **A copy** made by anyone who cannot edit the source keeps the names and fingerprints, so an update of the copy asks
+  for each file again ("Needed"); its merge is otherwise the same.
+- **Never written back.** The record as handed out is marked (`heldBack`). A whole-tab write that carries the mark (the
+  tab save, its delta save, an offline sync) keeps the stored record, and a changeset's `replace` that carries it is
+  refused `422 invalid_value`. The mark itself is never stored.
+- **Raised to Editor.** A link or a person raised to Editor reloads the editor
+  ([Share roles](../013-workspace/share-roles.md)), which then reads the whole record.
+
 ## Re-reading a source
 
 A re-read is a three-way merge: the **base** is what the record says was drawn, **local** is the source parsed again,

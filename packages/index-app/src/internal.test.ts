@@ -254,11 +254,11 @@ describe('handleInternalItems', () => {
     expect(ok.status).toBe(201);
     expect(await ok.json()).toEqual({ ok: true, tabs: 1, items: 0 });
     // An index that does not say who copies leaves them null.
-    expect(seen).toEqual({ by: null, code: null, ip: null });
+    expect(seen).toEqual({ by: null, code: null, ip: null, level: null });
     await send(
       'POST',
       '/api/internal/items/A/copy-to/B',
-      { by: 'user_b', code: 'abc123', tabId: null, ip: '2001:db8::1' },
+      { by: 'user_b', code: 'abc123', tabId: null, ip: '2001:db8::1', level: 'participate' },
       {
         copy: async (_f, _t, _tab, copier) => {
           seen = copier;
@@ -266,12 +266,17 @@ describe('handleInternalItems', () => {
         },
       },
     );
-    expect(seen).toEqual({ by: 'user_b', code: 'abc123', ip: '2001:db8::1' });
+    expect(seen).toEqual({
+      by: 'user_b',
+      code: 'abc123',
+      ip: '2001:db8::1',
+      level: 'participate',
+    });
     // Anything but an address is no address.
     await send(
       'POST',
       '/api/internal/items/A/copy-to/B',
-      { by: 'user_b', ip: '<script>' },
+      { by: 'user_b', ip: '<script>', level: 'owner' },
       {
         copy: async (_f, _t, _tab, copier) => {
           seen = copier;
@@ -279,7 +284,7 @@ describe('handleInternalItems', () => {
         },
       },
     );
-    expect(seen).toEqual({ by: 'user_b', code: null, ip: null });
+    expect(seen).toEqual({ by: 'user_b', code: null, ip: null, level: null });
     // The index's title for the copy reaches the app trimmed and at most TITLE_MAX; anything else is none.
     const titled = async (body: Record<string, unknown>) => {
       let named: string | null | undefined;
