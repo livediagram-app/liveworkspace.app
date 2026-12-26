@@ -6,7 +6,7 @@ import { readStyles, runHidden, type DocxStyles } from './docx-styles';
 import { child, findAll, kids, textOf, type XmlElement } from '@liveworkspace/office-files/xml';
 
 /** A document's footnotes by id, each its paragraphs' text as one plain line (the separators Word keeps there are
- *  left out). */
+ *  left out: a footnote typed anything but `normal`, the type a note without one has). */
 export function readFootnotes(
   root: XmlElement | undefined,
   styles: DocxStyles = readStyles(undefined),
@@ -14,7 +14,8 @@ export function readFootnotes(
   const out = new Map<string, string>();
   for (const note of kids(root)) {
     const id = note.attrs['w:id'];
-    if (note.name !== 'w:footnote' || !id || note.attrs['w:type']) continue;
+    const type = note.attrs['w:type'];
+    if (note.name !== 'w:footnote' || !id || (type && type !== 'normal')) continue;
     const paragraphs = findAll(note, 'w:p').map((p) => footnoteText(p, styles));
     const text = cleanFootnoteText(paragraphs.join(' ').trim());
     out.set(id, text);
