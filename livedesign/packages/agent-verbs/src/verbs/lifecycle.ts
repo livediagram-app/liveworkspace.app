@@ -459,7 +459,7 @@ export const tabAdd = defineVerb({
     positionals: ['doc', 'name'],
     flags: { file: { short: 'f' } },
     examples: [
-      'livedesign tab add "Auth flow" Details -f detail.mmd',
+      'livedesign tab add "Auth flow" Details -f detail.json',
       'livedesign tab add 3f9c Logo --template blank-logo --theme ocean --finish sketch',
     ],
     prints: '+ tab <id> "<name>", the result lines, then the footer with the tab rm that undoes it',
