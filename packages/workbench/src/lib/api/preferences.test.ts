@@ -63,6 +63,8 @@ describe('apiPutPreferences', () => {
     expect(await apiPutPreferences('u1', { a: 1 })).toBe(true);
     expect(fetch.mock.calls[0]![1]).toMatchObject({
       method: 'PUT',
+      // The save a closing page sends must outlive it.
+      keepalive: true,
       headers: { 'X-Owner': 'u1', Authorization: 'Bearer t', B: '1' },
       body: JSON.stringify({ prefs: { a: 1 } }),
     });

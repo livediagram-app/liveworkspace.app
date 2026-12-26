@@ -44,6 +44,8 @@ export async function apiPutPreferences(
       method: 'PUT',
       headers: await apiHeaders(ownerId, { body: true }),
       body: JSON.stringify({ prefs: patch }),
+      // A patch is a few KB at most, and the save the page sends as it closes must outlive the page.
+      keepalive: true,
     });
     if (res.ok) return 'saved';
     // No toast for a settings-sync failure (more annoying than useful): the toggle has already
