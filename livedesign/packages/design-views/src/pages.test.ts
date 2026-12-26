@@ -266,6 +266,23 @@ describe('a model page (docs/specs/032-model/model-pages.md "Agents")', () => {
               colour: '#22c55e',
               thickness: 3,
             },
+            {
+              id: 'name',
+              shape: 'text',
+              size: [30, 8, 3],
+              at: [0, 0, 90],
+              colour: '#22c55e',
+              text: 'Pot',
+              font: 'Lobster',
+            },
+            {
+              id: 'lid',
+              shape: 'mesh',
+              size: [60, 60, 5],
+              at: [0, 0, 95],
+              colour: '#22c55e',
+              mesh: 'MMMMMMMMMMMMMMMMMMMMMM',
+            },
           ],
         },
         'page-n': {
@@ -283,10 +300,12 @@ describe('a model page (docs/specs/032-model/model-pages.md "Agents")', () => {
       },
     } as unknown as Tab;
     const out = pagesOf(tab);
-    expect(out.text).toMatch(/model on 180x180 mm plate \(a1mini\), 2 parts/);
+    expect(out.text).toMatch(/model on 180x180 mm plate \(a1mini\), 4 parts/);
     expect(out.text).toContain('· sides 6 · top 0.5');
     expect(out.text).toContain('· thickness 3');
     expect(out.text).toMatch(/plate \(bambu\), 1 part ·/);
     expect(out.text).toContain('· wall 2');
+    expect(out.text).toContain('text "Pot" · font Lobster ·');
+    expect(out.text).toContain('· mesh MMMMMMMMMMMMMMMMMMMMMM ·');
   });
 });

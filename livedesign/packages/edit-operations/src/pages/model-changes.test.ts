@@ -165,7 +165,7 @@ describe('an agent’s model pages', () => {
       { id: 'base', shape: 'box', size: [50, 50, 50] },
     ]);
     if ('refusal' in out) throw new Error(out.refusal.message);
-    expect(out.lines.at(-1)).toBe("Set page 1's model: 3 parts, 2 locked parts left as they were.");
+    expect(out.lines.at(-1)).toBe("Set page 1's model: 3 parts, 2 locked parts kept.");
     const by = Object.fromEntries(modelOfPage(out.tab, 'm').parts.map((p) => [p.id, p]));
     expect(by.cup).toMatchObject({ size: [20, 20, 20], finishes });
     expect(by.star).toMatchObject({ colour: '#e5484d', outline: square });
@@ -229,6 +229,9 @@ describe('an agent’s model pages', () => {
     );
     expect(refused([{ shape: 'box', size: [1, 1, 1], hole: 'yes' }])).toContain(
       '"hole" is true or false',
+    );
+    expect(refused([{ shape: 'box', size: [1, 1, 1], locked: 'yes' }])).toContain(
+      '"locked" is true or false',
     );
     expect(refused([{ shape: 'outline', size: [1, 1, 1] }])).toContain('takes "path"');
     expect(refused([{ shape: 'outline', size: [1, 1, 1], path: 'M0 0 L1 0 Z' }])).toContain(

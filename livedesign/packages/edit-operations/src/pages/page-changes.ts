@@ -411,7 +411,7 @@ export function applyPageChanges(
           current = withModel(current, page.id, model);
           const said = [
             ...(change.parts ? [plural(change.parts.length, 'part')] : []),
-            ...(locked ? [`${plural(locked, 'locked part')} left as they were`] : []),
+            ...(locked ? [`${plural(locked, 'locked part')} kept`] : []),
             ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
             ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
           ];
