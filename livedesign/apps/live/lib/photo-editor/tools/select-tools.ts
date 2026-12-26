@@ -244,6 +244,10 @@ function polygonLasso(ctx: ToolCtx): ToolHandler {
   };
 }
 
+// Where on the line's free end the next anchor of its own goes, once that end is long enough: short of the pointer, so
+// the last stretch still follows it. 64 px apart at the default Frequency.
+const ANCHOR_SHARE = 0.6;
+
 function magneticLasso(ctx: ToolCtx): ToolHandler {
   let anchors: { x: number; y: number }[] = [];
   let fixed: { x: number; y: number }[] = [];
@@ -302,11 +306,11 @@ function magneticLasso(ctx: ToolCtx): ToolHandler {
       trace(p);
       // Anchors laid on their own every so often (Frequency).
       const every = Math.max(16, 220 - o.frequency * 2);
-      if (live.length > every) {
-        const at = live[Math.floor(live.length * 0.6)]!;
-        fixed = [...fixed, ...live.slice(0, Math.floor(live.length * 0.6))];
-        anchors.push(at);
-        live = live.slice(Math.floor(live.length * 0.6));
+      const gap = Math.round(every * ANCHOR_SHARE);
+      while (live.length > every) {
+        anchors.push(live[gap]!);
+        fixed = [...fixed, ...live.slice(0, gap)];
+        live = live.slice(gap);
       }
       ctx.setOverlay({ kind: 'path', points: [...fixed, ...live], closed: false });
     },

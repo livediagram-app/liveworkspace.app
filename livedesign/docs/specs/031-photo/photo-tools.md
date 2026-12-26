@@ -52,7 +52,7 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 - **Lasso** (L): draws the selection freehand, closing at release. **Polygon Lasso**: a press per corner; a
   double-press, Enter or a press on the first corner closes it, Backspace removes the last corner, Escape cancels.
   **Magnetic Lasso**: the edge snaps to the strongest nearby edge as the pointer moves (an edge-following path
-  between anchors laid every 64 px or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
+  between anchors laid every 64 px, more often with a higher Frequency, or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
   and **Frequency** (anchors, 57).
 - **Magic Wand** (W): a press selects the pixels of a like colour to the one pressed, within **Tolerance** (32),
   **Contiguous** (only touching pixels; on by default), **Sample All Layers** (the composite, not the active layer).
