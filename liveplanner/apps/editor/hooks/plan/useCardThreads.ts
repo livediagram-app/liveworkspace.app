@@ -331,7 +331,7 @@ export function useCardThreads(opts: {
         return false;
       }
     },
-    [scopeRef, selfRef, ownerId, settle, set, load, callbacks],
+    [scopeRef, selfRef, ownerId, settle, load, callbacks],
   );
 
   const threadsOf = useCallback(

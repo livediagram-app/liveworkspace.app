@@ -67,7 +67,7 @@ export async function removeFromGallery(
   const unchecked = new Set(used.unchecked ?? []);
   const keptFor = (id: string): KeptReason | null =>
     library.has(id) ? 'library' : used.unknown === true || unchecked.has(id) ? 'unchecked' : null;
-  let failure: unknown;
+  let failure: Error | undefined;
   const results = await Promise.all(
     wanted.map(async (id): Promise<RemovedImage> => {
       const image = own.get(id);
@@ -83,7 +83,7 @@ export async function removeFromGallery(
       } catch (err) {
         // Gone between the listing and the delete: what the caller asked for is true.
         if (err instanceof ApiError && err.status === 404) return { id, outcome: 'not_found' };
-        failure ??= err;
+        failure ??= err as Error;
         return { id, outcome: 'failed', name };
       }
       return { id, outcome: 'deleted', name, ...(usedIn.length > 0 ? { usedIn } : {}) };

@@ -119,7 +119,7 @@ describe('the form page', () => {
     await submit();
     const ids = calls
       .filter((c) => c.init?.method === 'POST')
-      .map((c) => (sentJson(c.init!) as { sendId: string }).sendId);
+      .map((c) => (sentJson(c.init) as { sendId: string }).sendId);
     expect(ids).toHaveLength(3);
     expect(ids[1]).toBe(ids[0]);
     expect(ids[2]).not.toBe(ids[0]);

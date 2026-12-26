@@ -10,7 +10,7 @@ import {
   withRefusedWords,
 } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { Button, CheckIcon, Chip, IDENTITY_FILL, PictureDisc, identityVars } from '@liveplanner/ui';
 import type { CommentMention, CommentThread } from '@liveplanner/project';
@@ -158,6 +158,16 @@ export interface ComposerDraft {
   refused: () => void;
 }
 
+// Whether the field is still on screen, asked once an answer comes.
+function useIsOpen(): () => boolean {
+  const openRef = useRef(true);
+  useEffect(() => {
+    openRef.current = true;
+    return () => void (openRef.current = false);
+  }, []);
+  return useCallback(() => openRef.current, []);
+}
+
 /** What sending a comment answers: nothing where it can't be refused here, or a promise of `false` when it was. */
 export type CommentSent = void | Promise<unknown>;
 
@@ -220,11 +230,7 @@ export function CommentComposer({
     onDraft?.(withRefusedWords(refused.text, draft));
     mention.restore(refused.mentions);
   });
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => void (mountedRef.current = false);
-  }, []);
+  const isOpen = useIsOpen();
   const comfortable = density === 'comfortable';
   // Your own avatar beside the composer wears your Google picture, on your own screen always.
   const { picture: ownPicture } = useOwnPicture();
@@ -330,7 +336,7 @@ export function CommentComposer({
                   text: draft.trim(),
                   mentions: () => mention.peek(draft.trim()),
                   refused: () => {
-                    if (fieldKey !== undefined && !mountedRef.current)
+                    if (fieldKey !== undefined && !isOpen())
                       keepRefusedComment(fieldKey, {
                         text: draft.trim(),
                         mentions: mention.peek(draft.trim()),

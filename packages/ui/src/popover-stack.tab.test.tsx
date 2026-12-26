@@ -162,7 +162,7 @@ describe('Tab in the top popover', () => {
     const heard = vi.fn();
     function Field() {
       const ref = useRef<HTMLDivElement>(null);
-      usePopoverLayer(ref, (e) => heard(e.key));
+      usePopoverLayer(ref, (e) => void heard(e.key));
       return (
         <div ref={ref}>
           <input aria-label="Name" />
