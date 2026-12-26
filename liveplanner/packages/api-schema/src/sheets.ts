@@ -47,13 +47,21 @@ export type SheetCreateRequest = {
 export type SheetWriteRequest = {
   write: SheetWrite;
   wid?: string;
+  /** Names this write (a UUID): sent again under the same name, it changes nothing and is answered `again`. */
+  sendId?: string;
   undo?: boolean;
   unchecked?: boolean;
 };
 
 // The write as it landed, the sheet's new rev, and the stored state of every cell it touched (a cell with no `i`
-// and no `f` is gone).
-export type SheetWriteResponse = { applied: SheetWrite; rev: number; cells: SheetCellDto[] };
+// and no `f` is gone). `again`: the write was taken before under its `sendId`, so nothing was changed now, `applied` and
+// `cells` are empty and `rev` is the sheet's as it stands: read the sheet for what it holds.
+export type SheetWriteResponse = {
+  applied: SheetWrite;
+  rev: number;
+  cells: SheetCellDto[];
+  again?: true;
+};
 
 export const SHEET_ERRORS = [
   'sheet_not_found',

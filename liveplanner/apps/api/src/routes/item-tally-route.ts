@@ -4,7 +4,8 @@
 // rev raise and one room op; a card a concurrent write moved on is read again and retried (item-write-loop.ts), and a
 // retry still busy at the end carries the cards already tallied, so the host never sends them again. Edit access.
 // An optional `field` names the Votes field the vote counts in (session-tools.md "Count In"): the built-in `votes` or
-// a custom field's id; a card whose type does not offer it takes its dots in the built-in Votes.
+// a custom field's id; a card whose type does not offer it takes its dots in the built-in Votes. An entry's `sendId`
+// names its tally: sent again, it counts once (plan-room/taken-writes.ts).
 import type { ItemsResponse } from '@liveplanner/api-schema';
 import {
   CUSTOM_FIELD_ID_PATTERN,
@@ -21,6 +22,7 @@ import {
   publicPersonId,
 } from '@liveplanner/items';
 import { badRequest, json } from '../responses';
+import { sendIdOf } from '../plan-room/taken-writes';
 import { readBody, type PlanRouteContext } from './context';
 import { forCaller, itemCaller, itemNotFound, writer } from './item-route-kit';
 import { writeItemsWithRetry } from './item-write-loop';
@@ -33,7 +35,7 @@ function readTallies(raw: unknown): ItemTally[] | Response {
     return badRequest(`items must be 1 to ${ITEM_BULK_MAX} items`);
   const out: ItemTally[] = [];
   for (const entry of raw) {
-    const e = entry as { id?: unknown; votes?: unknown };
+    const e = entry as { id?: unknown; votes?: unknown; sendId?: unknown };
     if (!e || typeof e.id !== 'string') return badRequest('each item needs its id');
     if (!e.votes || typeof e.votes !== 'object' || Array.isArray(e.votes))
       return badRequest('each item needs its votes');
@@ -46,7 +48,8 @@ function readTallies(raw: unknown): ItemTally[] | Response {
         return badRequest(`a count must be 1 to ${ITEM_VOTES_PER_PERSON_MAX}`);
       votes[publicPersonId(person)] = n as number;
     }
-    out.push({ id: e.id, votes });
+    const sendId = sendIdOf(e.sendId);
+    out.push({ id: e.id, votes, ...(sendId ? { sendId } : {}) });
   }
   return out;
 }

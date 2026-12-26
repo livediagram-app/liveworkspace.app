@@ -14,7 +14,7 @@ import {
 } from './apply';
 import { statusSinceUndo } from './status-since';
 
-export type ItemMoveOf = { id: string; move: ItemMove };
+export type ItemMoveOf = { id: string; move: ItemMove; sendId?: string };
 
 // What a card adds to its own move (a swimlane's field, an Archive board's restore).
 type PerCard = (id: string) => Pick<ItemMove, 'set' | 'clear' | 'type'> | undefined;

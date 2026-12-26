@@ -49,7 +49,7 @@ export type FormResponseBody = {
   // The hidden field: a person never fills it.
   website?: string;
   // The page's own id for this send, the same when one that got no answer is sent again: the response is then taken
-  // once. Kept only as part of the card's id.
+  // once. Kept only as part of the card's id, or of the sheet row's note (docs/specs/015-api/api.md "Storage").
   sendId?: string;
 };
 export type FormResponseAccepted = { number: number };

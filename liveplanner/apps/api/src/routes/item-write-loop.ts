@@ -14,6 +14,7 @@ import {
 } from '@liveplanner/items';
 import { fieldsGrowth, planFullFor, readItems, updateItemsAtRev } from '../db';
 import { appendItemHistory } from '../db/item-history';
+import { takenParts } from '../plan-room/taken-writes';
 import { json } from '../responses';
 import type { PlanRouteContext } from './context';
 import {
@@ -50,8 +51,10 @@ async function withLanded(
 
 // The written items, or a refusal (carrying any that landed). An id gone since is left out of the retry. `history`:
 // each landed card's history entry is kept, with its tag (docs/specs/026-plan/items.md "History"); a tally keeps none.
+// An entry's `sendId` names the write it came in (plan-room/taken-writes.ts): one taken before is answered with its card
+// as it is now, nothing written, so a write sent again never counts twice nor lands over what came after it.
 // `extra`: changes a card's entry carries beside what the write changed (a merge's, items.md "Merging cards").
-export async function writeItemsWithRetry<T extends { id: string }>(
+export async function writeItemsWithRetry<T extends { id: string; sendId?: string }>(
   ctx: PlanRouteContext,
   caller: ItemCaller,
   projectId: string,
@@ -66,6 +69,19 @@ export async function writeItemsWithRetry<T extends { id: string }>(
     const ids = [...new Set(pending.map((p) => p.id))];
     const stored = new Map((await readItems(ctx.env, projectId, ids)).map((i) => [i.id, i]));
     pending = pending.filter((p) => stored.has(p.id));
+    const taken = await takenParts(
+      ctx.env,
+      projectId,
+      pending.flatMap((p) => (p.sendId ? [{ sendId: p.sendId, part: p.id }] : [])),
+    );
+    const isAgain = (p: T) => !!p.sendId && taken({ sendId: p.sendId, part: p.id });
+    const again = pending.filter(isAgain);
+    if (again.length > 0) {
+      console.info('[items] items.write.again', { projectId, count: again.length });
+      for (const { id } of again) if (!done.has(id)) done.set(id, stored.get(id)!);
+      pending = pending.filter((p) => !isAgain(p));
+      if (pending.length === 0) break;
+    }
     const nexts = await build(pending, stored, { attempt, missing: ids.length - stored.size });
     if (nexts instanceof Response) return withLanded(nexts, caller, done, rev);
     if (nexts.size === 0) break;
@@ -80,10 +96,18 @@ export async function writeItemsWithRetry<T extends { id: string }>(
     const trashed = trashedBy([...nexts].map(([id, next]) => ({ before: stored.get(id)!, next })));
     const ticket = await admitRemovals(ctx, caller, trashed);
     if (ticket instanceof Response) return withLanded(ticket, caller, done, rev);
+    // The names of the writes behind each card's next state, to be noted as taken with it.
+    const sendIds = new Map<string, string[]>();
+    for (const { id, sendId } of pending)
+      if (sendId) sendIds.set(id, [...(sendIds.get(id) ?? []), sendId]);
     const written = await updateItemsAtRev(
       ctx.env,
       projectId,
-      [...nexts].map(([id, next]) => ({ next, expectedRev: stored.get(id)!.rev })),
+      [...nexts].map(([id, next]) => ({
+        next,
+        expectedRev: stored.get(id)!.rev,
+        sendIds: sendIds.get(id),
+      })),
     );
     rev = written.rev;
     ticket.release(trashed.filter((id) => !written.landed.has(id)));

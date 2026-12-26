@@ -838,6 +838,44 @@ describe('responses to a Sheet (docs/specs/030-forms/forms.md "Responses to a Sh
     expect(textAt('ra02')).toContainEqual({ s: 'Only a sheet' });
   });
 
+  it('writes one row for a send repeated after its answer was lost, even one that closed the form', async () => {
+    seedSheet();
+    writeForm(form({ limit: 1, sheet: { tabId: 'stab', sheetId: SHEET } }));
+    const code = await publish();
+    const body = { answers: { 'q-sum': 'Crash' }, other: {}, sendId: 'send-1' };
+    const rows = () => cells().filter((c) => c.input.includes('"Crash')).length;
+    expect(await pub('POST', `${code}/responses`, body)).toEqual({
+      status: 201,
+      body: { number: 1 },
+    });
+    expect(await pub('POST', `${code}/responses`, body)).toEqual({
+      status: 201,
+      body: { number: 0 },
+    });
+    expect(rows()).toBe(1);
+    // Two tries that race: one row, one number.
+    writeForm(form({ sheet: { tabId: 'stab', sheetId: SHEET } }));
+    const next = { ...body, answers: { 'q-sum': 'Crash again' } };
+    const both = await Promise.all([
+      pub('POST', `${code}/responses`, next),
+      pub('POST', `${code}/responses`, next),
+    ]);
+    expect(both.map((r) => r.status)).toEqual([201, 201]);
+    expect(rows()).toBe(2);
+    expect(
+      (await pub('POST', `${code}/responses`, { answers: { 'q-sum': 'Other' } })).body,
+    ).toEqual({ number: 3 });
+  });
+
+  it('writes a preview of an unpublished form once when it is sent again', async () => {
+    seedSheet();
+    writeForm(form({ sheet: { tabId: 'stab', sheetId: SHEET } }));
+    const body = { answers: { 'q-sum': 'Try' }, sendId: 'send-1' };
+    for (let i = 0; i < 2; i++)
+      expect((await owner('POST', 'form-preview', { body })).body).toEqual({ number: 0 });
+    expect(cells().filter((c) => c.input.includes('"Try"'))).toHaveLength(1);
+  });
+
   it('fills its extra columns on the server', async () => {
     seedSheet();
     writeForm(

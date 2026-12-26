@@ -55,9 +55,10 @@ export type ItemWrite =
   | { kind: 'time'; id: string; field: string; op: TimeOp; at?: number }
   | { kind: 'delete'; id: string };
 
-export type ItemPatchOf = { id: string; patch: ItemPatch };
+// `sendId` names the write an entry came in, so one sent again counts once (docs/specs/015-api/api.md "Storage").
+export type ItemPatchOf = { id: string; patch: ItemPatch; sendId?: string };
 // One card's tally: each voter's (pseudonymous person id) dots.
-export type ItemTally = { id: string; votes: Record<string, number> };
+export type ItemTally = { id: string; votes: Record<string, number>; sendId?: string };
 
 type ItemWriteError = 'item_not_found' | 'item_exists' | 'items_full' | 'time_full';
 

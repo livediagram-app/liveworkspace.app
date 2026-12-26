@@ -38,6 +38,13 @@ import {
   type SheetHead,
 } from '../db';
 import { forbidden, json } from '../responses';
+import {
+  clearTakenStatements,
+  isTaken,
+  sendIdOf,
+  takeStatement,
+  type TakenPart,
+} from '../plan-room/taken-writes';
 import { readBody, type PlanRouteContext } from './context';
 import { writer } from './item-route-kit';
 import {
@@ -55,8 +62,10 @@ function readWrite(raw: unknown): SheetWriteRequest | null {
   const b = raw as Record<string, unknown>;
   if (typeof b.write !== 'object' || b.write === null) return null;
   if (b.wid !== undefined && (typeof b.wid !== 'string' || b.wid.length > 64)) return null;
+  const sendId = sendIdOf(b.sendId);
   return {
     write: b.write as SheetWrite,
+    ...(sendId ? { sendId } : {}),
     ...(typeof b.wid === 'string' ? { wid: b.wid } : {}),
     ...(b.undo === true ? { undo: true } : {}),
     ...(b.unchecked === true ? { unchecked: true } : {}),
@@ -198,11 +207,26 @@ export async function storeSheetWrite(
   // sheet_busy for the caller to plan again, so a plan never lands on a sheet that changed under it. Such a write is
   // stored whole or not at all: one whose cells would not all land is refused (write_invalid) before anything is
   // stored, so a response that gives its number back never leaves part of its row behind.
-  { atRev }: { atRev?: number } = {},
+  // `taken`: the write's name, noted as taken with it (plan-room/taken-writes.ts); the body's `sendId` unless given.
+  {
+    atRev,
+    taken = body.sendId ? { sendId: body.sendId, part: sheetId } : undefined,
+  }: { atRev?: number; taken?: TakenPart | undefined } = {},
 ): Promise<Response> {
   for (let attempt = 0; attempt < SHEET_WRITE_RETRIES; attempt++) {
     const head = await readSheetHead(ctx.env, projectId, sheetId);
     if (!head || (scopeTab && head.tabId !== scopeTab)) return sheetNotFound();
+    // Taken before (sent again after its answer was lost): nothing is written over what came after it.
+    if (taken && (await isTaken(ctx.env, projectId, taken))) {
+      console.info('[sheets] sheets.write.again', { projectId });
+      const again: SheetWriteResponse = {
+        applied: { kind: 'cells', cells: [] },
+        rev: head.rev,
+        cells: [],
+        again: true,
+      };
+      return json(again);
+    }
     if (atRev !== undefined && head.rev !== atRev) return sheetBusy();
     const write = body.write;
     if (write.kind === 'title') {
@@ -286,6 +310,20 @@ export async function storeSheetWrite(
       );
     }
     statements.push(projectSavedStatement(ctx.env, projectId, sheetId, nonce, now));
+    if (taken)
+      statements.push(
+        takeStatement(
+          ctx.env,
+          projectId,
+          [taken],
+          {
+            sql: 'EXISTS (SELECT 1 FROM sheets WHERE plan_id = ? AND id = ? AND write_nonce = ?)',
+            bind: [projectId, sheetId, nonce],
+          },
+          now,
+        ),
+        ...clearTakenStatements(ctx.env, projectId, now),
+      );
     const results = await ctx.env.PLAN_DB.batch(statements);
     const raised = (results[0]?.results ?? []) as { rev: number }[];
     if (raised.length === 0) {

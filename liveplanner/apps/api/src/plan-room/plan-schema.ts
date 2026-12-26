@@ -30,6 +30,7 @@ import {
 import { IMAGE_RELEASES_SCHEMA } from './image-release';
 import { COPY_IMAGE_CLAIMS_SCHEMA } from './copy-image-claims';
 import { KNOWN_ASSISTANTS_SCHEMA } from './known-assistants';
+import { TAKEN_WRITES_SCHEMA } from './taken-writes';
 import { FLOW_COUNTS_SCHEMA } from './flow-counts-schema';
 import { itemsBytesStep } from './items-bytes-schema';
 import { ITEM_HISTORY_SCHEMA } from './item-history-schema';
@@ -699,6 +700,9 @@ const V53 = (exec: Exec) => {
   }
 };
 
+// Writes already taken, by the id they were sent under (taken-writes.ts).
+const V54 = TAKEN_WRITES_SCHEMA;
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -753,6 +757,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V51,
   V52,
   V53,
+  V54,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

@@ -424,19 +424,19 @@ WHERE id = ? RETURNING items_rev, items_next_key`, then the row write guarded by
 All under `/projects/:id/items`, auth `guest-or-clerk`, token-usable, registered in `openapi/manifest.ts`
 (tag `Items`), DTOs in `packages/api-schema/src/items.ts` (`ItemsResponse { items, rev }`, `ItemResponse { item, rev }`).
 
-| Method | Path                   | Gate | Body                                                         | Answers             |
-| ------ | ---------------------- | ---- | ------------------------------------------------------------ | ------------------- |
-| GET    | `/items[?tabId=]`      | read |                                                              | `ItemsResponse`     |
-| POST   | `/items`               | edit | `ItemCreate`                                                 | 201 `ItemResponse`  |
-| POST   | `/items/bulk`          | edit | `{ items: ItemCreate[] }` ≤ `ITEM_BULK_MAX`                  | 201 `ItemsResponse` |
-| POST   | `/items/import`        | edit | `{ importId, part, parts, items }` ≤ `ITEM_BULK_MAX` a part  | 202 / 201           |
-| POST   | `/items/import/people` | edit | `{ emails: string[] }` ≤ `TRACKER_MATCH_EMAILS_MAX`          | `ItemsImportPeople` |
-| POST   | `/items/patches`       | edit | `{ items: ({ id } & ItemPatch)[], undo? }` ≤ `ITEM_BULK_MAX` | `ItemsResponse`     |
-| POST   | `/items/moves`         | edit | `{ items: ({ id } & ItemMove)[], undo? }` ≤ `ITEM_BULK_MAX`  | `ItemsResponse`     |
-| POST   | `/items/:itemId`       | edit | `ItemPatch`                                                  | `ItemResponse`      |
-| POST   | `/items/:itemId/move`  | edit | `ItemMove`                                                   | `ItemResponse`      |
-| POST   | `/items/tally`         | edit | `{ items: { id, votes }[], field? }` ≤ `ITEM_BULK_MAX`       | `ItemsResponse`     |
-| DELETE | `/items/:itemId`       | edit |                                                              | 204                 |
+| Method | Path                   | Gate | Body                                                                  | Answers             |
+| ------ | ---------------------- | ---- | --------------------------------------------------------------------- | ------------------- |
+| GET    | `/items[?tabId=]`      | read |                                                                       | `ItemsResponse`     |
+| POST   | `/items`               | edit | `ItemCreate`                                                          | 201 `ItemResponse`  |
+| POST   | `/items/bulk`          | edit | `{ items: ItemCreate[] }` ≤ `ITEM_BULK_MAX`                           | 201 `ItemsResponse` |
+| POST   | `/items/import`        | edit | `{ importId, part, parts, items }` ≤ `ITEM_BULK_MAX` a part           | 202 / 201           |
+| POST   | `/items/import/people` | edit | `{ emails: string[] }` ≤ `TRACKER_MATCH_EMAILS_MAX`                   | `ItemsImportPeople` |
+| POST   | `/items/patches`       | edit | `{ items: ({ id, sendId? } & ItemPatch)[], undo? }` ≤ `ITEM_BULK_MAX` | `ItemsResponse`     |
+| POST   | `/items/moves`         | edit | `{ items: ({ id, sendId? } & ItemMove)[], undo? }` ≤ `ITEM_BULK_MAX`  | `ItemsResponse`     |
+| POST   | `/items/:itemId`       | edit | `ItemPatch`                                                           | `ItemResponse`      |
+| POST   | `/items/:itemId/move`  | edit | `ItemMove`                                                            | `ItemResponse`      |
+| POST   | `/items/tally`         | edit | `{ items: { id, votes, sendId? }[], field? }` ≤ `ITEM_BULK_MAX`       | `ItemsResponse`     |
+| DELETE | `/items/:itemId`       | edit |                                                                       | 204                 |
 
 Comment writes (below, "Comments") add four more under `/items/:itemId/comments`.
 
@@ -475,7 +475,8 @@ agent's import's emails to the plan's team, answering only a joined member of it
   `[items] patched` with the count. Every attempt checks all its items before writing its batch; a retry that then
   fails (an item refused as read again, or `item_busy` after the retries) answers its refusal with the items that
   already landed added (`items`, `rev`, as `ItemsResponse`), logging `[items] items.write.partial`. `/items/tally` shares
-  the same loop (`routes/item-write-loop.ts`), so a busy tally names the cards already tallied and they are never resent. The editor's
+  the same loop (`routes/item-write-loop.ts`), so a busy tally names the cards already tallied, and an entry sent again under its `sendId` is
+  answered as it stands and counted once ([API](../../015-api/api.md#storage), `taken_writes`). The editor's
   client (`lib/api/items.ts`) throws `ItemWritePartlyLanded { landed, code }` for that, or for a later request of
   a many-item write failing after earlier ones landed; `usePlanItems` keeps what landed and pushes one undo step for
   it alone (`writeLimitedTo`).

@@ -20,6 +20,7 @@ import {
   type Item,
 } from '@liveplanner/items';
 import { json } from '../responses';
+import { sendIdOf } from '../plan-room/taken-writes';
 import { readBody, type PlanRouteContext } from './context';
 import {
   forCaller,
@@ -65,11 +66,12 @@ export async function trackTime(
     const answer: ItemResponse = { item: forCaller(caller, [item])[0]!, rev: -1 };
     return json(answer);
   };
+  const sendId = sendIdOf(body.sendId);
   const result = await writeItemsWithRetry(
     ctx,
     caller,
     projectId,
-    [{ id: itemId }],
+    [{ id: itemId, ...(sendId ? { sendId } : {}) }],
     async (pending, stored) => {
       const item = pending.length ? stored.get(itemId) : undefined;
       if (!item) return new Map();
