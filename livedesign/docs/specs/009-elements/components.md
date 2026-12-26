@@ -176,7 +176,8 @@ Detaching never changes the main.
   Editor) and is hidden for anyone else. In the category bar's flyout it is the first group, headed like the others;
   in the palette's Components tab it is a band above the blocks.
 - **Rename Component** (an instance's Component section): a name of up to 60 characters, collapsed whitespace, like a
-  tab name.
+  tab name. What is typed there (and in an override's text) is kept when a press outside closes the menu; Escape drops
+  it.
 - **Remove from Library** (same section) takes the main out of the band (`archived: true`). Instances already placed
   keep drawing it and can still be detached; it cannot be placed again. It is not deleted, since an instance on a tab
   not loaded may still use it.
