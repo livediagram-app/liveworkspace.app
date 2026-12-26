@@ -156,10 +156,14 @@ export function readPsd(bytes: Uint8Array, { maxSide = MAX_SIDE } = {}): PsdDesi
   const maskInfoEnd = r.at + maskInfoLength;
   const records: Record_[] = [];
   const pixels: Map<number, Uint8Array>[] = [];
+  // Whether the merged picture's first extra channel is its transparency: a flattened file has no layer
+  // section, and what follows its colours is a selection the person saved.
+  let mergedAlpha = false;
   if (maskInfoLength > 0) {
     const layerInfoLength = r.u32();
     const layerInfoEnd = r.at + layerInfoLength;
     if (layerInfoLength > 0) {
+      mergedAlpha = true;
       const count = Math.abs(r.i16());
       for (let i = 0; i < count; i++) {
         const top = r.i32();
@@ -217,6 +221,8 @@ export function readPsd(bytes: Uint8Array, { maxSide = MAX_SIDE } = {}): PsdDesi
             rec.name = String.fromCharCode(...codes).replace(/\0+$/, '');
           } else if (key === 'lsct' || key === 'lsdk') {
             rec.section = r.u32();
+            // A group's own blend mode: its record says Normal for one that passes through.
+            if (len >= 12 && r.ascii(4) === '8BIM') rec.blend = r.ascii(4);
           } else if (key === 'Lr16' || key === 'Lr32') {
             throw new PsdError('depth', 'This PSD has layers of more than 8 bits a channel.');
           }
@@ -333,7 +339,7 @@ export function readPsd(bytes: Uint8Array, { maxSide = MAX_SIDE } = {}): PsdDesi
       }
       if (planes.length > 0) {
         composite = createRaster(width, height);
-        const alphaPlane = grey ? planes[1] : planes[3];
+        const alphaPlane = mergedAlpha ? planes[grey ? 1 : 3] : undefined;
         for (let p = 0; p < width * height; p++) {
           composite.data[p * 4] = planes[0]![p]!;
           composite.data[p * 4 + 1] = (grey ? planes[0] : planes[1])![p]!;
