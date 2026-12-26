@@ -42,6 +42,70 @@ describe('a debounced text field', () => {
     expect(box.value).toBe('New');
   });
 
+  it.each(['beforeunload', 'pagehide', 'visibilitychange'])(
+    'saves typing still waiting on the debounce on %s',
+    (event) => {
+      const onSave = vi.fn(async () => true);
+      render(<DebouncedText id="t" label="Title" value="Old" disabled={false} onSave={onSave} />);
+      fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Typed fast' } });
+      expect(onSave).not.toHaveBeenCalled();
+      const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      (event === 'visibilitychange' ? document : window).dispatchEvent(new Event(event));
+      hidden.mockRestore();
+      expect(onSave).toHaveBeenCalledExactlyOnceWith('Typed fast');
+    },
+  );
+
+  it('puts a required field left empty back, with the reason, until it is typed in again', async () => {
+    const onSave = vi.fn(async () => true);
+    const onEnter = vi.fn();
+    render(
+      <DebouncedText
+        id="t"
+        label="Title"
+        value="Old"
+        required="A title is needed."
+        disabled={false}
+        onSave={onSave}
+        onEnter={onEnter}
+      />,
+    );
+    const box = screen.getByLabelText<HTMLInputElement>('Title');
+    fireEvent.change(box, { target: { value: '  ' } });
+    await act(async () => {
+      fireEvent.blur(box);
+    });
+    expect(box.value).toBe('Old');
+    expect(screen.getByRole('status').textContent).toBe('A title is needed.');
+    fireEvent.change(box, { target: { value: '' } });
+    expect(screen.queryByRole('status')).toBeNull();
+    // Enter does the same, and stays in the field.
+    await act(async () => {
+      fireEvent.keyDown(box, { key: 'Enter' });
+    });
+    expect(box.value).toBe('Old');
+    expect(onEnter).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('keeps the caret as the count near its limit comes', () => {
+    render(
+      <DebouncedText
+        id="t"
+        label="Title"
+        value=""
+        maxLength={10}
+        disabled={false}
+        onSave={vi.fn()}
+      />,
+    );
+    const box = screen.getByLabelText<HTMLInputElement>('Title');
+    box.focus();
+    fireEvent.change(box, { target: { value: 'x'.repeat(9) } });
+    expect(screen.getByText('1 character left')).toBeTruthy();
+    expect(document.activeElement).toBe(box);
+  });
+
   it('caps typing at its limit and counts down near it', () => {
     render(
       <DebouncedText

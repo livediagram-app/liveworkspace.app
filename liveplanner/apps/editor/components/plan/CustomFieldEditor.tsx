@@ -4,6 +4,7 @@
 // its kind. Every value is a plain string, number or true/false under the field's id; clearing a
 // field removes its value. A value of the wrong kind (the field's kind changed) shows empty and is
 // replaced by the next edit.
+import { useState } from 'react';
 import { CloseIcon, TextInput } from '@liveplanner/ui';
 import {
   CURRENCY_DEFAULT,
@@ -37,19 +38,29 @@ const LINK = /^https:\/\/\S+$/i;
 // Whether a typed Link is one the field keeps: an `https://` address with no spaces.
 export const isLinkText = (text: string): boolean => LINK.test(text);
 
-export function CustomFieldEditor({
-  id,
-  field,
-  value,
-  disabled,
-  onSave,
-}: {
+type CustomFieldEditorProps = {
   id: string;
   field: CustomFieldDef;
   value: ItemFieldValue | undefined;
   disabled: boolean;
   onSave: Save;
-}) {
+};
+
+// A save the host refuses (a required field emptied; the host says why) puts the saved value back in the field: a box
+// that keeps its own text is made again from it. The text fields go back on their own (DebouncedText).
+export function CustomFieldEditor(props: CustomFieldEditorProps) {
+  const [refusals, setRefusals] = useState(0);
+  const { field, onSave } = props;
+  if (field.kind === 'text' || field.kind === 'longtext') return <FieldControl {...props} />;
+  const save: Save = async (value) => {
+    const ok = (await onSave(value)) !== false;
+    if (!ok) setRefusals((n) => n + 1);
+    return ok;
+  };
+  return <FieldControl key={refusals} {...props} onSave={save} />;
+}
+
+function FieldControl({ id, field, value, disabled, onSave }: CustomFieldEditorProps) {
   const text = typeof value === 'string' ? value : '';
   switch (field.kind) {
     case 'text':

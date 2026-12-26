@@ -287,6 +287,19 @@ describe('useComponentLibrary', () => {
     expect(result.current.lookup('fresh')).toBeDefined();
   });
 
+  it('saves what is still waiting as the page goes, though an earlier save has no answer yet', async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    api.patch.mockReturnValue(new Promise(() => {}));
+    act(() => result.current.changeComponent(main({ name: 'First' })));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    act(() => result.current.changeComponent(main({ name: 'Last' })));
+    act(() => void window.dispatchEvent(new Event('pagehide')));
+    expect(api.patch.mock.calls.map((c) => c[3])).toEqual([{ name: 'First' }, { name: 'Last' }]);
+    window.dispatchEvent(new Event('pageshow'));
+  });
+
   it('saves what is still waiting when the editor closes', async () => {
     const { result, unmount } = setup();
     await waitFor(() => expect(result.current.loaded).toBe(true));

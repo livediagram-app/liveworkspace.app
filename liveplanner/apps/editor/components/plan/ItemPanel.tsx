@@ -686,7 +686,7 @@ function ItemPanelContent({
       onEnter={onClose}
       // A long title wraps to three lines, then scrolls; a short one keeps to one (plan-board.md "Look").
       wrapLines={3}
-      required
+      required="A card needs a title, so its last one is back."
       placeholder="Title"
       disabled={!canEdit}
       onSave={(v) => onSave('title', v)}

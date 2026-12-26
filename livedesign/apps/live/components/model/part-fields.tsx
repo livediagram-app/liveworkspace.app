@@ -139,16 +139,18 @@ export function NumberField({
       setText(showMm(at));
       l.onLive(at);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        at = null;
-        latest.current.onSettle?.();
-      }, WHEEL_SETTLE_MS);
+      timer = window.setTimeout(settle, WHEEL_SETTLE_MS);
+    };
+    const settle = () => {
+      window.clearTimeout(timer);
+      if (at === null) return;
+      at = null;
+      latest.current.onSettle?.();
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => {
       el.removeEventListener('wheel', wheel);
-      window.clearTimeout(timer);
-      if (at !== null) latest.current.onSettle?.();
+      settle();
     };
   }, []);
 

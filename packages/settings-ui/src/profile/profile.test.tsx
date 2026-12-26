@@ -577,6 +577,17 @@ describe('Name and Colour, in place', () => {
     expect(saveOnLeave).toHaveBeenCalledWith({ name: old });
   });
 
+  it('saves a name still waiting when the page is hidden', async () => {
+    const save = vi.fn(async () => ({ ok: true }));
+    const profile = fakeProfile({ save: save as never });
+    const field = await editor(profile);
+    fireEvent.change(field, { target: { value: 'New Name' } });
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    hidden.mockRestore();
+    await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith({ name: 'New Name' }));
+  });
+
   it('sends a name still waiting as the panel goes', async () => {
     const saveOnLeave = vi.fn();
     const profile = fakeProfile({ saveOnLeave });

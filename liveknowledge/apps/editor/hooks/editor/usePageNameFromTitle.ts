@@ -2,7 +2,8 @@
 // Title renames the page, once, when the typing stops (the tree shows each key at once, live-page-title.ts). Only a title this editor wrote renames it: a
 // title that changes with no local edit (a peer typing, the page's writing loading) is that peer's to follow, so
 // opening a page never writes. A rename still waiting when the person moves to another page is made at once.
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import type { Tab } from '@liveknowledge/document';
 import { pageTitleOf, truncateName } from '@liveknowledge/document';
 import { clearLivePageTitle } from '@/lib/article/live-page-title';
@@ -43,14 +44,17 @@ export function usePageNameFromTitle({
     timer: ReturnType<typeof setTimeout>;
   } | null>(null);
 
+  const flush = useCallback(() => {
+    const waiting = pending.current;
+    if (!waiting) return;
+    pending.current = null;
+    clearTimeout(waiting.timer);
+    latest.current(waiting.tabId, waiting.title);
+  }, []);
+  // The page going or hidden with a rename waiting: made now, so the name goes with the Title in the last save.
+  useSaveOnLeave(flush);
+
   useEffect(() => {
-    const flush = () => {
-      const waiting = pending.current;
-      if (!waiting) return;
-      pending.current = null;
-      clearTimeout(waiting.timer);
-      latest.current(waiting.tabId, waiting.title);
-    };
     const before = seen.current;
     const seq = localEditSeq.current ?? 0;
     seen.current = { tabId, title, seq };
@@ -69,7 +73,7 @@ export function usePageNameFromTitle({
     if (seq === before.seq) return;
     if (pending.current) clearTimeout(pending.current.timer);
     pending.current = { tabId, title, timer: setTimeout(flush, PAGE_NAME_SETTLE_MS) };
-  }, [tabId, title, name, canEdit, localEditSeq]);
+  }, [tabId, title, name, canEdit, localEditSeq, flush]);
 
   // Another page opened, or the editor closed: the tree's live title was the last page's (live-page-title.ts). Before
   // paint, so the new page's row never shows the last one's title.

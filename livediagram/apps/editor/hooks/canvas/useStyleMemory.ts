@@ -5,6 +5,7 @@
 // synced and never in the document. The logic is pure, in lib/style-memory.
 
 import { useEffect, useRef } from 'react';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import type { Element, ThemeDefinition } from '@livediagram/document';
 import {
   readLocalStorageSafe,
@@ -88,6 +89,10 @@ export function useStyleMemory({
 
   // A document switch or unmount writes what is pending for the old one.
   useEffect(() => () => flush(), [documentId]);
+  // And when the page goes, or is hidden.
+  useSaveOnLeave(() => {
+    if (pending.current) flush();
+  });
 
   const commit = (next: StyleMemory, log: string, detail: unknown) => {
     if (next === memoryRef.current) return;

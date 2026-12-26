@@ -8,8 +8,7 @@
 // out. Every editor's app/<item>/[id]/useUnloadFlush.ts binds this to its own calls (UnloadFlushDeps) and keeps its
 // old path and names.
 import { useEffect, useRef } from 'react';
-import { flushSync } from 'react-dom';
-import { commitOpenEdit } from '../../lib/open-edit';
+import { saveHeldTyping } from '../../lib/page-leave';
 import {
   isDeckSaveWaiting,
   isSaveFailing,
@@ -121,10 +120,11 @@ export function useUnloadFlushCore<Tab extends { id: string }, R, C = never>(
       );
     };
     // The page going: a label still being typed commits on blur, which this never fires, so commit it first, and
-    // synchronously, so the tabs the flush reads hold it (lib/open-edit.ts). Not on unmount below: that runs inside
+    // synchronously, so the tabs the flush reads hold it (lib/open-edit.ts), and so does what a field holds until the
+    // typing pauses or it is left (lib/page-leave.ts). Not on unmount below: that runs inside
     // React's commit, where flushSync cannot, and a click away from the editor has already blurred it.
     const leave = () => {
-      flushSync(() => commitOpenEdit());
+      saveHeldTyping();
       flush();
     };
     // Closing while saves fail or the browser is offline: the browser's own "Leave site?" first

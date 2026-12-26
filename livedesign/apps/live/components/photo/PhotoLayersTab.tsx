@@ -5,6 +5,7 @@
 // onto a group's middle to put it in); under it New Layer, New Group, Add Mask (Alt: Hide All), New
 // Fill or Adjustment, Effects and Delete. A Participant sees it read-only; an empty stack shows its
 // empty state.
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   lucideFolderPlus,
@@ -78,6 +79,8 @@ export function useRestingCommit(photo: PhotoEditorView) {
   }, []);
   // The panel closed (or its tab left) before it rested: committed now, never left shown but unsaved.
   useEffect(() => () => rest(), [rest]);
+  // Nor when the page goes, or is hidden.
+  useSaveOnLeave(rest);
   return (
     patch: (p: ReturnType<typeof setLayer>) => ReturnType<typeof setLayer>,
     label: string,

@@ -54,6 +54,14 @@ describe('useStyleMemory', () => {
     expect(other.result.current.styleNewElement(plain)).toBe(plain);
   });
 
+  it('writes what is pending as the page goes', () => {
+    const { result } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
+    act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));
+    window.dispatchEvent(new Event('pagehide'));
+    expect(localStorage.getItem(styleMemoryKey('d1'))).not.toBeNull();
+    window.dispatchEvent(new Event('pageshow'));
+  });
+
   it('flushes a pending write on unmount', () => {
     const { result, unmount } = renderHook(() => useStyleMemory({ designId: 'd1', theme }));
     act(() => result.current.recordEdit([circle('a')], [circle('a', { strokeWidth: 'thin' })]));

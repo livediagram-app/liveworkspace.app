@@ -364,7 +364,7 @@ sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
   characters, the model following as they are typed (a moment after each pause), the whole run one step to undo,
-  closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
+  closed on Enter or leaving the field (picking another part or hiding the page draws what is still waiting, and a closing page asks first until the words are on the model); the letters drawn in once the font is in are part of that step, never one of
   their own. New words or a new font resize the text part alone, never the rest of its group (a Name Tag's plate and
   ring hole keep their size). Enter and a double-click on the part focus the field
   with its words selected.

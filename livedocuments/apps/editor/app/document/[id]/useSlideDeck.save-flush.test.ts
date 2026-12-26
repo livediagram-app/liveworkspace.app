@@ -102,6 +102,17 @@ describe('deck saves', () => {
     expect(saveDeck).toHaveBeenCalledTimes(1);
   });
 
+  it('saves the waiting deck as any other save when the page is hidden, which a phone may never show again', () => {
+    const { result, saveDeck } = deckHook();
+    act(() => result.current.setSlideNoteCards('s1', [{ id: 'c1', text: 'Switched app' }]));
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    hidden.mockRestore();
+    expect(saveDeck).toHaveBeenCalledTimes(1);
+    expect(savedCards(saveDeck.mock.calls[0]![0])).toEqual(['Switched app']);
+    expect(saveDeck.mock.calls[0]).toHaveLength(1);
+  });
+
   it('saves the waiting deck when the editor unmounts, where the timer would have dropped it', () => {
     const { result, saveDeck, unmount } = deckHook();
     act(() => result.current.setSlideNoteCards('s1', [{ id: 'c1', text: 'Before leaving' }]));

@@ -8,6 +8,7 @@ import {
   type DesignComponent,
 } from '@livedesign/design';
 import { isOfflineId, offlineLoadComponents, offlineSaveComponent } from '../offline/offline-store';
+import { outliving } from '@liveworkspace/workbench/lib/page-leave';
 import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkOrNull } from './core';
 
 const base = (designId: string) => `${API_BASE}/designs/${designId}/components`;
@@ -49,10 +50,12 @@ export async function cloudPutComponent(
   component: DesignComponent,
   shareCode: string | null,
 ): Promise<DesignComponent> {
+  const body = JSON.stringify(component);
   const res = await apiFetch(`${base(designId)}/${encodeURIComponent(component.id)}`, {
     method: 'PUT',
     headers: await apiHeaders(ownerId, { share: shareCode, body: true }),
-    body: JSON.stringify(component),
+    body,
+    ...outliving(body),
   });
   return (await expectOk<ComponentResponse>(res, 'save component')).component;
 }
@@ -71,10 +74,12 @@ export async function apiPatchComponent(
     await offlineSaveComponent(designId, local);
     return local;
   }
+  const body = JSON.stringify(patch);
   const res = await apiFetch(`${base(designId)}/${encodeURIComponent(componentId)}`, {
     method: 'PATCH',
     headers: await apiHeaders(ownerId, { share: shareCode, body: true }),
-    body: JSON.stringify(patch),
+    body,
+    ...outliving(body),
   });
   return (await expectOk<ComponentResponse>(res, 'save component')).component;
 }
