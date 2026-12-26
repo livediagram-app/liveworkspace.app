@@ -132,6 +132,32 @@ describe('two editors writing note cards on one slide at once', () => {
     expect(storedCards(db)).toEqual([]);
   });
 
+  it("keeps another person's new slide when this editor's last slide goes", async () => {
+    const db = await setUp();
+    const slide = (id: string, tabId: string, text: string) => ({
+      id,
+      tabId,
+      elementIds: [],
+      noteCards: [{ id: `c_${id}`, text }],
+    });
+    const added = JSON.stringify({
+      decks: [{ slides: [slide('s1', 't1', 'Mine'), slide('s2', 't2', 'Theirs')] }],
+    });
+    await put(db.env, 'alex', { presentation: added, presentationBase: loaded });
+    await put(db.env, 'sam', { presentation: null, presentationBase: loaded });
+    const { presentation } = db.sql
+      .prepare('SELECT presentation FROM document WHERE id = ?')
+      .get('d1') as { presentation: string | null };
+    expect(parseStoredPresentation(presentation)?.decks[0]?.slides).toEqual([
+      slide('s2', 't2', 'Theirs'),
+    ]);
+    // Nobody else's slide left: the deck is cleared, stored as none.
+    await put(db.env, 'sam', { presentation: null, presentationBase: presentation });
+    expect(db.sql.prepare('SELECT presentation FROM document WHERE id = ?').get('d1')).toEqual({
+      presentation: null,
+    });
+  });
+
   it('writes the deck as sent when its base does not parse', async () => {
     const db = await setUp();
     const mine = deckOf([{ id: 'c1', text: 'Mine' }]);
