@@ -65,7 +65,8 @@ step for the Explorer or a landing page, one click away through the logo (Novemb
   and returns focus to the chevron. Enter on the logo still goes home.
 - Sites are plain links to each site's own origin (`https://www.livediagram.app`, …; app links always use `www.`), since every site
   is a different origin.
-- On staging (a page on `staging.<site>`), every link goes to that site's
+- On staging (a page on `staging.<site>`), every link (a page's links to liveworkspace.app too: the footer, the FAQ,
+  the marketing pages, Settings and the Inbox) goes to that site's
   staging origin instead (`https://staging.liveplanner.app`), so staging
   never sends you to production. `siteHrefFrom(site, href, host)` in `@liveworkspace/sites` does it, after the page
   has loaded (the pages are static, built once for both). A public footer's liveworkspace links (Status, Terms of Use,

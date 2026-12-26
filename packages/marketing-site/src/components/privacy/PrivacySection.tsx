@@ -7,6 +7,7 @@
 // what the lede calls the product ("an editor", "a planner").
 
 import type { ReactNode } from 'react';
+import { PlatformLink } from '@liveworkspace/ui';
 import { BAND_CARD, BAND_LEAD, BAND_SECTION, BAND_TITLE } from '../../lib/band-classes';
 import { EYEBROW } from '../../lib/eyebrow';
 
@@ -53,12 +54,12 @@ export function PrivacySection({
 
         <p className="mt-12 text-center text-xs text-slate-600 dark:text-slate-400">
           Read the full{' '}
-          <a
-            href="https://www.liveworkspace.app/privacy"
+          <PlatformLink
+            path="/privacy"
             className="underline transition hover:text-slate-900 dark:hover:text-slate-200"
           >
             privacy policy
-          </a>
+          </PlatformLink>
           {' or check the live '}
           <a
             href="/telemetry"

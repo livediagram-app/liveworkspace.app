@@ -5,8 +5,13 @@ import {
   lucideSparkles,
   lucideWorkflow,
 } from '@liveworkspace/icons/lucide';
-import { APP_SITES, type SiteId, PLATFORM_SITE } from '@liveworkspace/sites';
-import { lucideGlyph, RAIL_CLEAR_PADDING } from '@liveworkspace/ui';
+import { APP_SITES, type SiteId } from '@liveworkspace/sites';
+import {
+  lucideGlyph,
+  PlatformLink,
+  RAIL_CLEAR_PADDING,
+  usePlatformOrigin,
+} from '@liveworkspace/ui';
 import {
   handoffSpans,
   type RouteStop,
@@ -116,13 +121,13 @@ export function Together({ app }: { app?: SiteId } = {}) {
               })}
             </ul>
             {site ? (
-              <a
-                href={`${PLATFORM_SITE.url}/#together`}
+              <PlatformLink
+                path="/#together"
                 className="relative touch-target-y mt-8 inline-flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:underline"
               >
                 See how every app works together
                 <span aria-hidden>→</span>
-              </a>
+              </PlatformLink>
             ) : null}
           </div>
         ) : null}
@@ -141,9 +146,10 @@ function CardLink({
   onPlatform: boolean;
   onDark?: boolean;
 }) {
+  const origin = usePlatformOrigin();
   return (
     <a
-      href={togetherHref(card.link, onPlatform)}
+      href={togetherHref(card.link, onPlatform ? '' : origin)}
       className={`${CARD_LINK} ${onDark ? 'text-white' : 'text-slate-900 dark:text-white'}`}
     >
       {card.link.label}

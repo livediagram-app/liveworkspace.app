@@ -136,6 +136,8 @@ describe('how work moves between the apps', () => {
   it('keeps a page link relative on liveworkspace.app and absolute on a product site', () => {
     const link = { kind: 'page', href: '/kits', label: 'Start a Project' } as const;
     expect(togetherHref(link)).toBe('/kits');
-    expect(togetherHref(link, false)).toMatch(/^https?:\/\/.+\/kits$/);
+    expect(togetherHref(link, 'https://www.liveworkspace.app')).toBe(
+      'https://www.liveworkspace.app/kits',
+    );
   });
 });
