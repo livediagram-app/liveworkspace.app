@@ -10,6 +10,7 @@ import type {
 } from '@liveworkspace/community';
 import type { CommunitySession } from '../lib/session';
 import { ALL_APPS_WORDS } from '../CommunityBinding';
+import { CommunitySiteProvider } from '../client';
 import { communityLinks } from '../lib/links';
 import {
   communityTestSite,
@@ -499,6 +500,34 @@ describe('All Apps', () => {
     expect(all!.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(app!);
     expect(set).toHaveBeenCalledWith('app');
+  });
+
+  it("never adds the app's next page to All Apps", async () => {
+    let releaseMore: (r: Response) => void = () => {};
+    route(isPosts, (url) => {
+      if (queryOf(url).get('app') === 'all')
+        return Response.json({ posts: [post({ title: 'Everyone' })], nextOffset: 24 });
+      return queryOf(url).get('offset')
+        ? new Promise<Response>((resolve) => (releaseMore = resolve))
+        : Response.json({ posts: [post({ title: 'First' })], nextOffset: 24 });
+    });
+    const at = (scope: 'livediagram.app' | 'all') => (
+      <CommunitySiteProvider site={communityTestSite({ scope })}>
+        <GalleryView />
+      </CommunitySiteProvider>
+    );
+    const { rerender } = render(at('livediagram.app'));
+    await screen.findByText('First');
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
+    rerender(at('all'));
+    // The app's cards are not All Apps' while those load.
+    expect(screen.queryByText('First')).toBeNull();
+    await screen.findByText('Everyone');
+    await act(async () =>
+      releaseMore(Response.json({ posts: [post({ title: 'App page two' })], nextOffset: null })),
+    );
+    expect(screen.queryByText('App page two')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Load More' })).toBeTruthy();
   });
 
   it('loads nothing until the page knows whose address it is on', () => {
