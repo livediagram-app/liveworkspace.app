@@ -2,7 +2,7 @@
 
 // A Plan board's frame (PlanBoardView.tsx): its region with the header, the selection bar and example-cards notice,
 // the scrolling body holding Setup Board and the grid, a card's menu and the dragged card's ghost.
-import { CARD_FIELDS } from '@liveplanner/items';
+import { CARD_FIELDS, cardIsFaceDown } from '@liveplanner/items';
 import { planBoardBodyCursor } from './board-cursors';
 import { planBoardFontStyle } from '@/lib/plan-font';
 import { PlanDragGhost } from './PlanBoardCells';
@@ -16,6 +16,8 @@ import { BoardSelectionBar } from './BoardSelectionBar';
 import { boardSurface, keepBoardPress } from './plan-board-view-consts';
 import { planBoardViewHeader } from './PlanBoardViewHeader';
 import { planBoardGrid } from './PlanBoardGrid';
+import { PlanBoardRows } from './rows/PlanBoardRows';
+import { RowDragGhost } from './rows/RowDragGhost';
 import type { PlanBoardViewValues } from './plan-board-view-values';
 
 export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
@@ -129,7 +131,7 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           canEdit={canEdit}
           pickable={pickable}
         />
-        {setup.columns.length === 0 ? null : planBoardGrid(v)}
+        {setup.columns.length === 0 ? null : v.rows ? <PlanBoardRows v={v} /> : planBoardGrid(v)}
       </div>
       {menu && plan ? (
         <PlanCardMenuHost
@@ -143,7 +145,17 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           {...(canEditCards && !simplified ? { onSelect: selection.start } : {})}
         />
       ) : null}
-      {dragging && items.get(dragging.itemId) ? (
+      {dragging && items.get(dragging.itemId) && v.rows ? (
+        // A row carried is drawn as a row (board-layouts.md "Moving rows").
+        <RowDragGhost
+          drag={dragging}
+          pointer={drag.pointer}
+          item={items.get(dragging.itemId)!}
+          palette={palette}
+          count={dragging.group?.length ?? 1}
+          faceDown={cardIsFaceDown(items.get(dragging.itemId)!, setup, v.self?.id ?? '')}
+        />
+      ) : dragging && items.get(dragging.itemId) ? (
         <PlanDragGhost
           drag={dragging}
           pointer={drag.pointer}
@@ -154,6 +166,7 @@ export function PlanBoardFrame({ v }: { v: PlanBoardViewValues }) {
           palette={palette}
           fields={CARD_FIELDS}
           count={dragging.group?.length ?? 1}
+          faceDown={cardIsFaceDown(items.get(dragging.itemId)!, setup, v.self?.id ?? '')}
         />
       ) : null}
     </div>

@@ -32,7 +32,8 @@ reader never sees it, and a copy through the post's link carries none (community
 
 The knowledgebase also keeps one row a page in its own SQLite, `page_approvals` (schema step after the automations'
 steps), the page's current approval as the field holds it, so Home and agents list the pages waiting without reading
-every page. The route writes the field and the row in one transaction; a deleted page takes its row with it.
+every page. The route writes the field and the row in one transaction; a deleted page takes its row with it; a copy, a
+knowledgebase file and a revert to a snapshot, whose pages bring their fields with them, make the rows again.
 
 ## States
 

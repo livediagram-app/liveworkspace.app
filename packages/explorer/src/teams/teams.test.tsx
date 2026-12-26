@@ -11,7 +11,7 @@ import type { ExplorerView } from '../views';
 import { Explorer } from '../explorer/Explorer';
 import { landOnMyWork } from '../explorer/TeamPane';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
-import { lastAdmin, memberName, orderMembers, removalCopy } from './rules';
+import { deleteCopy, lastAdmin, memberName, orderMembers, removalCopy } from './rules';
 
 /** New Team's Organisation Name field, after turning Add to Organisation on. */
 function organisationField(form: HTMLElement) {
@@ -658,6 +658,33 @@ describe('a team’s view', () => {
     expect(screen.getByRole('alert').textContent).toContain('taken@x.test');
   });
 
+  it('keeps an address added while the others are being sent', async () => {
+    let answer = () => {};
+    const invite = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve({ ok: true as const, value: undefined });
+        }),
+    );
+    const host = fakeHost(details(), { invite } as unknown as Partial<TeamsHost>);
+    page({ kind: 'team', id: 't1', tab: 'people' }, host);
+    await card();
+    const field = screen.getByLabelText<HTMLInputElement>('Invite by Email');
+    fireEvent.paste(field, { clipboardData: { getData: () => 'zoe@x.test ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send Invite' }));
+    await waitFor(() => expect(invite).toHaveBeenCalledTimes(1));
+    fireEvent.paste(field, { clipboardData: { getData: () => 'amy@x.test ' } });
+    fireEvent.change(field, { target: { value: 'kim@x.te' } });
+    await act(async () => answer());
+    expect(await screen.findByText('Invitation sent to zoe@x.test.')).toBeTruthy();
+    expect(
+      [...document.querySelectorAll('[data-invite-chip]')].map((c) =>
+        c.getAttribute('data-invite-chip'),
+      ),
+    ).toEqual(['amy@x.test']);
+    expect(field.value).toBe('kim@x.te');
+  });
+
   it('won’t send while a word isn’t an address', async () => {
     const host = fakeHost();
     page({ kind: 'team', id: 't1', tab: 'people' }, host);
@@ -1043,7 +1070,18 @@ describe('the team rules', () => {
   it('names someone from their address, and words each removal', () => {
     expect(memberName({ name: null, email: 'anna.smith@x.test' }, false)).toBe('Anna Smith');
     expect(removalCopy('self', 'You', 'Design', true).confirm).toBe('Leave and Delete');
+    // Both ways to end a team say where its work goes.
+    const goes =
+      'Work kept in the team goes to whoever made it, or to you if their account is closed.';
+    expect(removalCopy('self', 'You', 'Design', true).message).toContain(goes);
+    expect(removalCopy('self', 'You', 'Design').message).not.toContain(goes);
+    expect(deleteCopy('Design').message).toContain(goes);
     expect(removalCopy('declined', 'Kai', 'Design').title).toBe('Remove from List?');
+    // What deletes a team says its paid plan goes too; leaving one that stays does not.
+    const ends = 'Any paid plan of its own ends straight away.';
+    expect(deleteCopy('Design').message).toContain(ends);
+    expect(removalCopy('self', 'You', 'Design', true).message).toContain(ends);
+    expect(removalCopy('self', 'You', 'Design').message).not.toContain(ends);
   });
 
   it('shows a team left here again only once a later read lists it (added back elsewhere)', () => {

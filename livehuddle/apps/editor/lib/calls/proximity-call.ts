@@ -18,6 +18,7 @@ import { AudioWake } from './audio-wake';
 import { CallBeacon, trackSignalOf } from './call-beacon';
 import {
   RENEW_MAX,
+  RENEW_RETRY_MS,
   RENEW_WINDOW_MS,
   REPROVE_MS,
   type CallScene,
@@ -68,7 +69,9 @@ export {
   CAMERA_ENCODINGS,
   LOCATOR_RESEND_MS,
   MIC_IDLE_CLOSE_MS,
+  PUBLISH_RETRY_MS,
   RENEW_MAX,
+  RENEW_RETRY_MS,
   RENEW_WINDOW_MS,
   REPROVE_MS,
   SCREEN_CONSTRAINTS,
@@ -78,6 +81,10 @@ export {
   type CallSignal,
   type ProximityCallInput,
 } from './call-config';
+
+// Whether a mint may succeed if asked again: nothing answered (the network), or the service failed. A refusal may not.
+const transient = (error: unknown) =>
+  !(error instanceof CallsApiError) || (error.status >= 500 && error.code !== 'calls_off');
 
 // Out of the call: off every stage, hand down.
 const LEFT_STAGE = { stage: 'none', barredBy: null, hand: 'down', handsUp: 0 } as const;
@@ -119,6 +126,9 @@ export class ProximityCall {
   // Renewing a session Realtime dropped, and the renewals counted in the current window (renew).
   private renewing = false;
   private renewals: number[] = [];
+  // The renewed session went too while it was being set up: it is renewed once this one settles.
+  private renewAgain: 'session' | 'connection' | null = null;
+  private renewRetry: ReturnType<typeof setTimeout> | null = null;
 
   constructor(input: ProximityCallInput) {
     this.input = input;
@@ -159,7 +169,10 @@ export class ProximityCall {
     this.video = new CallVideo({ input, sfu, trackToken, stopped, renewing, announce });
     this.hand = new RaisedHand((signal) => this.beacon.send(signal));
     this.unsubscribe = [
-      onCallTracks(() => this.hear()),
+      onCallTracks(() => {
+        this.receiver.follow();
+        this.hear();
+      }),
       onCallsMode(() => this.applyMode()),
       onCallMaximised(() => this.hear()),
       // Opening or closing the mini view changes what a hidden tab receives (its tiles' cameras).
@@ -281,7 +294,11 @@ export class ProximityCall {
    * RENEW_MAX inside RENEW_WINDOW_MS is a broken call: it fails into Retry.
    */
   private async renew(why: 'session' | 'connection' = 'session'): Promise<void> {
-    if (this.stopped || this.renewing) return;
+    if (this.stopped) return;
+    if (this.renewing) {
+      this.renewAgain = why;
+      return;
+    }
     const now = performance.now();
     this.renewals = this.renewals.filter((at) => now - at < RENEW_WINDOW_MS);
     if (this.renewals.length >= RENEW_MAX) {
@@ -290,6 +307,7 @@ export class ProximityCall {
     }
     this.renewals.push(now);
     this.renewing = true;
+    this.renewAgain = null;
     debugLog(`[calls] ${why === 'session' ? 'session gone' : 'connection failed'}, renewing`);
     track('Canvas', 'Used', 'CallRenewed');
     const old = this.sfu;
@@ -301,6 +319,8 @@ export class ProximityCall {
         this.mic.published || this.video.cameraAnnounced || this.video.screenAnnounced;
       await this.mic.republish();
       await this.video.republish();
+      // Gone again meanwhile: the next renewal says where everything is.
+      if (this.renewAgain) return;
       // A microphone released before the renewal is no longer published: the room learns that too. With nothing left
       // to locate, the beacon has nothing to send, so the old session's locator is taken back here.
       if (
@@ -313,9 +333,22 @@ export class ProximityCall {
       else this.beacon.sendLocator(true);
       this.hear();
     } catch (error) {
+      // Nothing answered (a laptop awake before its network, the service down): asked again after a wait, in the same
+      // budget. Still renewing until then, so a press of the microphone or the camera waits for the new session.
+      if (transient(error) && !this.stopped && this.renewals.length < RENEW_MAX) {
+        this.renewRetry = setTimeout(() => {
+          this.renewRetry = null;
+          this.renewing = false;
+          void this.renew(why);
+        }, RENEW_RETRY_MS * this.renewals.length);
+        return;
+      }
       this.refused(error, 'renew');
     } finally {
-      this.renewing = false;
+      if (!this.renewRetry) {
+        this.renewing = false;
+        if (this.renewAgain) void this.renew(this.renewAgain);
+      }
     }
   }
 
@@ -539,6 +572,7 @@ export class ProximityCall {
     this.hand.lower();
     this.stopped = true;
     this.mic.clearIdle();
+    if (this.renewRetry) clearTimeout(this.renewRetry);
     this.beacon.clear();
     this.wake.dispose();
     for (const unsubscribe of this.unsubscribe) unsubscribe();

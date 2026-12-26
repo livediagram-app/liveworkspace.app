@@ -148,6 +148,7 @@ const perApp = APPS.flatMap((app) => {
     pair(`telemetry-${app}`, [
       h(api, 'TELEMETRY_KEY', true, false),
       h('accounts', `TELEMETRY_KEY_${U}`, true, false),
+      h('media', `TELEMETRY_KEY_${U}`, true, false),
       ...(MCP_APPS.includes(app) ? [h('mcp', `${U}_TELEMETRY_KEY`, true, false)] : []),
       h('telemetry', `TELEMETRY_KEY_${U}`, false, true),
     ]),

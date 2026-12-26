@@ -1,5 +1,6 @@
 'use client';
 
+import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ShapeLibraryProvider } from '@/components/primitives/ShapeLibraryProvider';
@@ -29,7 +30,7 @@ function ImportFromSearch() {
   const guestId = useGuestId(authLoaded, accountUserId);
   const ownerId = authLoaded ? (accountUserId ?? guestId) : null;
   useEffect(() => {
-    if (!request) replaceAppLocation(explorerHref());
+    if (!request) replaceAppLocation(carryToExplorer(explorerHref()));
   }, [request]);
   if (!request || !ownerId) return null;
   return (
@@ -54,12 +55,12 @@ function OpenImport({ ownerId, request }: { ownerId: string; request: ImportRequ
       return;
     }
     if (shown.current) {
-      replaceAppLocation(importReturnUrl(request));
+      replaceAppLocation(carryToExplorer(importReturnUrl(request)));
       return;
     }
     if (asked.current) return;
     asked.current = true;
-    if (!open(request.source)) replaceAppLocation(importReturnUrl(request));
+    if (!open(request.source)) replaceAppLocation(carryToExplorer(importReturnUrl(request)));
   }, [dialogs, open, request]);
   return (
     <main className="min-h-screen bg-slate-50 dark:bg-slate-950" aria-label="Import">

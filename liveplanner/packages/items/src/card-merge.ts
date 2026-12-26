@@ -3,7 +3,7 @@
 // the merged-away card to the kept one. No AI and no guessing: the kept card ends with values a person saw and left
 // picked. Pure, shared by the editor (which sends the write) and the api (which moves any link the editor missed).
 import type { Item, ItemFieldValue, ItemFields } from './item';
-import { itemTitle } from './item';
+import { DONE_FROM_FIELD, itemTitle } from './item';
 import { TRASHED_FROM_FIELD, TRASH_STATUS, isTrashed } from './board-model';
 import { builtInFieldName, typeFieldLabel } from './built-in-field-labels';
 import { linkTypesOf, type CustomFieldDef, type ItemTypeDef } from './item-types';
@@ -86,6 +86,7 @@ const NOT_OFFERED = new Set([
   'statusSince',
   REPEAT_FIELD,
   TRASHED_FROM_FIELD,
+  DONE_FROM_FIELD,
 ]);
 
 const isEmpty = (v: ItemFieldValue | undefined): boolean =>

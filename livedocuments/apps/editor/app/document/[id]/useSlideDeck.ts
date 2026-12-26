@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   deckFollowingPages,
+  deckWithCopiedPageSlides,
   deckWithPageSlideDetails,
   GoneSlides,
   EMPTY_DECK,
@@ -236,6 +237,16 @@ export function useSlideDeck({
     [commitDeck, isReadOnly],
   );
 
+  // A duplicated page's slide, and a duplicated tab's, carry their source's notes and hidden flag (docs/specs/
+  // 007-editor/pages-mode.md "Slides"), in the same update as the copy.
+  const copyPageSlides = useCallback(
+    (copies: Parameters<typeof deckWithCopiedPageSlides>[1]) => {
+      if (isReadOnly) return;
+      commitDeck((prev) => deckWithCopiedPageSlides(prev, copies));
+    },
+    [commitDeck, isReadOnly],
+  );
+
   /** Leave a slide out of the run without losing it. */
   const toggleSlideHidden = useCallback(
     (slideId: string) => {
@@ -303,6 +314,7 @@ export function useSlideDeck({
     setSlideNoteCards,
     flushDeckSave,
     adoptImportedSlides,
+    copyPageSlides,
     followPages,
     toggleSlideHidden,
     presentingAt,

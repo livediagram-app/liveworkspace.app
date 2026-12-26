@@ -24,6 +24,7 @@ export function ItemTypePill({
   types,
   canEdit,
   onType,
+  compact = false,
 }: {
   // The card's type as drawn (a fallback when its id is not in the catalogue).
   type: ItemTypeDef;
@@ -32,7 +33,11 @@ export function ItemTypePill({
   types: readonly ItemTypeDef[];
   canEdit: boolean;
   onType: (typeId: string) => void;
+  // A phone's crowded header: the glyph (and the picker's chevron) alone, the name kept for screen readers, so the
+  // status pill beside it has the room (plan-board.md "status pill").
+  compact?: boolean;
 }) {
+  const name = compact ? 'sr-only' : undefined;
   const glyph = (
     <span className={`shrink-0 ${ACCENT_TEXT}`} style={accentVars(type.color)}>
       <PlanTypeGlyph glyph={type.glyph} size={15} />
@@ -44,13 +49,13 @@ export function ItemTypePill({
     return (
       <span className="flex shrink-0 items-center gap-1.5 px-1 text-[13px] font-semibold text-slate-900 dark:text-slate-50">
         {glyph}
-        {type.label}
+        <span className={name}>{type.label}</span>
       </span>
     );
   return (
     <label className="relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white py-1 pl-2 pr-1.5 text-[13px] font-semibold text-slate-900 shadow-sm transition hover:border-slate-300 focus-within:ring-2 focus-within:ring-brand-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:hover:border-slate-600">
       {glyph}
-      <span>{type.label}</span>
+      <span className={name}>{type.label}</span>
       <span aria-hidden className="text-slate-400">
         <ChevronDownIcon size={12} />
       </span>

@@ -34,7 +34,13 @@ export function remintElements(elements: Element[]): {
     ids.set(el.id, id);
     // A Sheet's copy frames a new sheet made from the original's (freshCopyFields).
     const sheet = el.type === 'shape' && el.shape === 'plan-sheet' ? freshCopyFields(el) : {};
-    const copy = { ...el, id, ...sheet } as Element;
+    // Nobody added a copy (docs/specs/013-workspace/share-roles.md): the adder stays with the original.
+    const copy = {
+      ...el,
+      id,
+      ...('addedBy' in el ? { addedBy: undefined } : {}),
+      ...sheet,
+    } as Element;
     const pair = copiedSheetId(el, copy as { planSheet?: { sheetId: string } });
     if (pair) sheetIds.set(pair[0], pair[1]);
     return copy;

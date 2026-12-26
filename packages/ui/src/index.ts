@@ -32,7 +32,9 @@ export {
   type CodeDigitsProps,
 } from './CodeDigits';
 export {
+  DATE_CLEAR_ROW,
   DATE_YEAR_MIN,
+  DateClear,
   DateInput,
   dateCommit,
   isWholeDay,
@@ -145,6 +147,7 @@ export { Select, type SelectProps, type SelectVariant, type SelectSize } from '.
 export { DialogCloseButton } from './dialog/DialogCloseButton';
 export { HeaderCloseWell } from './dialog/HeaderCloseWell';
 export { HeaderHelpLink } from './dialog/HeaderHelpLink';
+export { HeaderMenuButton } from './dialog/HeaderMenuButton';
 export { bindHelpOpened, helpPathOfHref } from './dialog/help-opened';
 export { useDialogDismiss, type DialogDismiss } from './dialog/dialog-dismiss';
 export {

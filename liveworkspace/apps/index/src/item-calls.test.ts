@@ -622,3 +622,58 @@ describe('the edges', () => {
     expect(count(`SELECT COUNT(*) AS n FROM item_calls`)).toBe(1);
   });
 });
+
+// A public link is a Community post's: its code is on a public page, so anyone at all holds it.
+describe('through the Community', () => {
+  const publicCode = async (owner: string, itemId: string) => {
+    const res = await call(`/items/${itemId}/share`, {
+      method: 'POST',
+      auth: owner,
+      body: { public: true },
+    });
+    return (await body<{ link: { code: string } }>(res)).link.code;
+  };
+
+  it('shows no call and no way into one, and starts none', async () => {
+    const { ada, doc } = await world();
+    const space = await spaceFor(ada.auth);
+    expect((await start(ada.auth, doc.id)).status).toBe(201);
+    await people(space.id, { people: 1, names: ['Ada'] });
+    const code = await publicCode(ada.auth, doc.id);
+    const headers = { 'X-Share-Code': code };
+    const cy = await person('user_cy');
+    for (const auth of [null, cy.auth]) {
+      const res = await call(`/items/${doc.id}/calls`, { auth, headers });
+      expect(res.status).toBe(200);
+      expect(await body<ItemCallsRead>(res)).toEqual({ live: null, meetings: [] });
+    }
+    // Neither the live call's link nor a call of their own.
+    expect((await start(cy.auth, doc.id, headers)).status).toBe(404);
+    // The owner, on their own access, still sees it; so does someone holding an ordinary link.
+    expect((await calls(ada.auth, doc.id)).live).toMatchObject({ people: 1, names: ['Ada'] });
+    const ben = await person('user_ben');
+    await visit(ada.auth, doc.id, ben.auth);
+    expect((await calls(ben.auth, doc.id)).live).toMatchObject({ people: 1 });
+  });
+
+  it("shows, invites to and ends nothing of a published Space's call", async () => {
+    const { ada, doc } = await world();
+    const space = await spaceFor(ada.auth);
+    await start(ada.auth, doc.id);
+    const headers = { 'X-Share-Code': await publicCode(ada.auth, space.id) };
+    const at = (path: string, method = 'GET', payload?: unknown) =>
+      call(`/items/${space.id}/call${path}`, { method, auth: ada.auth, headers, body: payload });
+    expect(await body(await at(''))).toEqual({ call: null });
+    // A public link is `view`, below what inviting asks.
+    expect((await at('/people')).status).toBe(403);
+    expect((await at('/invite', 'POST', { people: ['user_ben'] })).status).toBe(403);
+    expect(
+      (await at('/summary', 'POST', { knowledgebase: 'kb', title: 'T', body: 'B' })).status,
+    ).toBe(404);
+    expect((await at('/end', 'POST')).status).toBe(404);
+    const own = await body<{ call: SpaceCall | null }>(
+      await call(`/items/${space.id}/call`, { auth: ada.auth }),
+    );
+    expect(own.call).toMatchObject({ item: { id: doc.id } });
+  });
+});

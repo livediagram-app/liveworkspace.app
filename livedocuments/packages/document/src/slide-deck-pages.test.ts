@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   deckFollowingPages,
+  deckWithCopiedPageSlides,
   deckWithPageSlideDetails,
   GoneSlides,
   GONE_SLIDES_MAX,
@@ -267,5 +268,40 @@ describe('deckWithPageSlideDetails (docs/specs/020-import-export/office-import.m
   it('is the same deck when nothing is given', () => {
     const deck: Deck = { slides: [] };
     expect(deckWithPageSlideDetails(deck, 't', [])).toBe(deck);
+  });
+});
+
+// docs/specs/007-editor/pages-mode.md "A copy keeps its slide's notes".
+describe('deckWithCopiedPageSlides', () => {
+  const said = pageSlide('t', 'a', {
+    noteCards: [{ id: 'c1', text: 'Open strong' }],
+    notes: 'Open strong',
+    hidden: true,
+  });
+
+  it("gives a duplicated slide its source's notes and hidden flag, in page order", () => {
+    const deck: Deck = { slides: [said, pageSlide('t', 'b')] };
+    const next = deckWithCopiedPageSlides(deck, [
+      { from: { tabId: 't', pageId: 'a' }, to: { tabId: 't', pageId: 'a2' } },
+    ]);
+    const tab = deckTab('t', [slidePage('a'), slidePage('a2'), slidePage('b')]);
+    const followed = deckFollowingPages(next, [tab]);
+    expect(pagesOf(followed)).toEqual(['a', 'a2', 'b']);
+    expect(followed.slides[1]).toEqual({ ...said, id: pageSlideIdFor('t', 'a2'), pageId: 'a2' });
+  });
+
+  it("carries a duplicated tab's slides, a page added by hand among them, and only once", () => {
+    const deck: Deck = { slides: [said, pageSlide('t', 'info', { notes: 'The figures' })] };
+    const copies = ['a', 'info', 'plain'].map((pageId) => ({
+      from: { tabId: 't', pageId },
+      to: { tabId: 'u', pageId },
+    }));
+    const next = deckWithCopiedPageSlides(deck, copies);
+    const followed = deckFollowingPages(next, [deckTab('u', [slidePage('a'), infoPage('info')])]);
+    expect(followed.slides.filter((s) => s.tabId === 'u')).toMatchObject([
+      { pageId: 'a', hidden: true, notes: 'Open strong' },
+      { pageId: 'info', notes: 'The figures' },
+    ]);
+    expect(deckWithCopiedPageSlides(next, copies)).toBe(next);
   });
 });

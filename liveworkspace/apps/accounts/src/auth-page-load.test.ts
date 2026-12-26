@@ -93,10 +93,11 @@ afterEach(() => {
 });
 
 // A signed-in browser: an account and its session, and the cookie Better Auth reads.
-async function signedIn(): Promise<{ userId: string; cookie: string }> {
+async function signedIn(ageSeconds = 0): Promise<{ userId: string; cookie: string }> {
   const userId = `user_${crypto.randomUUID()}`;
   const token = crypto.randomUUID();
-  const now = new Date();
+  // When the session signed in: `ageSeconds` ago.
+  const now = new Date(Date.now() - ageSeconds * 1000);
   const later = new Date(now.getTime() + 86_400_000);
   sql
     .prepare(
@@ -128,7 +129,12 @@ async function guest(): Promise<{ guestId: string; cookie: string }> {
 function silentAuthorize(
   origin: string,
   cookie: string | null,
-  { clientId = 'liveplanner-client', redirectUri = CALLBACK, resource = RESOURCE } = {},
+  {
+    clientId = 'liveplanner-client',
+    redirectUri = CALLBACK,
+    resource = RESOURCE,
+    maxAge,
+  }: { clientId?: string; redirectUri?: string; resource?: string; maxAge?: number } = {},
 ) {
   const query = new URLSearchParams({
     response_type: 'code',
@@ -140,6 +146,7 @@ function silentAuthorize(
     code_challenge_method: 'S256',
     resource,
     prompt: 'none',
+    ...(maxAge !== undefined && { max_age: String(maxAge) }),
   });
   return worker.fetch(
     new Request(`${origin}/api/auth/oauth2/authorize?${query}`, {
@@ -208,6 +215,23 @@ describe('the silent sign-in a call tab takes, through the whole Worker', () => 
     const response = await silentAuthorize(BARE, `${stale}; ${cookie}`);
     expect(response.status).toBe(302);
     expect(locationOf(response).searchParams.get('code')).toBeTruthy();
+  });
+
+  // Signed out of the app alone (silent.ts's `t<seconds>` mark): the bounce asks only for a session made since the
+  // sign-out, `max_age` seconds, so the session signed out of answers login_required and a newer one a code (Work
+  // Tracker 2003).
+  it('answers max_age: a code for a session made since, login_required for an older one', async () => {
+    const { cookie: old } = await signedIn(300);
+    const refused = await silentAuthorize(WWW, old, { maxAge: 60 });
+    expect(refused.status).toBe(302);
+    expect(locationOf(refused).searchParams.get('error')).toBe('login_required');
+    expect(locationOf(refused).searchParams.get('code')).toBeNull();
+    const { cookie: fresh } = await signedIn(10);
+    const answered = await silentAuthorize(WWW, fresh, { maxAge: 60 });
+    expect(locationOf(answered).searchParams.get('code')).toBeTruthy();
+    // Signed out this very second: no session is new enough.
+    const none = await silentAuthorize(WWW, fresh, { maxAge: 0 });
+    expect(locationOf(none).searchParams.get('error')).toBe('login_required');
   });
 
   it.each([

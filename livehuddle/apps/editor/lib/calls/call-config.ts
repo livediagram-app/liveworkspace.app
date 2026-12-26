@@ -32,6 +32,11 @@ export const REPROVE_MS = 2000;
  */
 export const RENEW_MAX = 3;
 export const RENEW_WINDOW_MS = 60_000;
+/** A renewal nothing answered (a laptop awake before its Wi-Fi) is tried again after this long, times the tries so far. */
+export const RENEW_RETRY_MS = 5000;
+/** A microphone whose publish failed is published again after this long, doubling, at most PUBLISH_RETRY_MAX times. */
+export const PUBLISH_RETRY_MS = 4000;
+export const PUBLISH_RETRY_MAX = 3;
 /**
  * A publishing call that has sent the room nothing this long asks it to read the kill switch (#463): just past a
  * talking speaker's level refresh, so a speaker who is talking never sends one.

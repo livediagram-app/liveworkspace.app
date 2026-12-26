@@ -28,6 +28,7 @@ export * from './tier-limits';
 export * from './wire';
 export * from './usage';
 export * from './unused';
+export * from './unavailable';
 export * from './walkthrough';
 export * from './walkthrough-client';
 export * from './walkthrough-door';

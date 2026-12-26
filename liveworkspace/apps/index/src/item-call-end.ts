@@ -72,6 +72,8 @@ export async function endCall(
   // A reader first, so someone who can't open the Space learns nothing of its call.
   const space = await loadItem(env, spaceId, ctx.caller, 'view');
   if (space instanceof Response) return space;
+  // Through the Community its call is never shown, so there is none to end.
+  if (space.access.public) return notFound();
   if (call.chosen !== 1) return fail(409, 'not_calls_space');
   const host = call.host_id === person.id;
   if (!host) {

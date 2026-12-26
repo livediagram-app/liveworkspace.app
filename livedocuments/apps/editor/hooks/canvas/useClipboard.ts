@@ -48,6 +48,7 @@ import {
   inAppCopyIdOf,
   parseElementsPayload,
   stripIdentity,
+  TABLE_CELL_EDITOR_SELECTOR,
 } from '@/lib/clipboard-payload';
 import { offShutLayers } from '@/lib/shut-layers';
 import { pasteTranslation } from '@/lib/paste-placement';
@@ -474,20 +475,25 @@ export function useClipboard(deps: ClipboardDeps) {
   // land on the canvas, exactly as if the note had not been open.
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    if (isReadOnly || editingId === null) return;
+    if (isReadOnly) return;
     const onPasteIntoLabel = (e: ClipboardEvent) => {
       if (anyModalOpen()) return;
       if (primaryPaste.current?.isPrimarySelectionPaste()) return;
       const target = e.target as Element | null;
       if (!(target instanceof HTMLElement) || !target.isContentEditable) return;
       if (!target.closest(CANVAS_ROOT_SELECTOR)) return;
+      // A table cell being typed in is a label too, with no `editingId` of its own.
+      const inTableCell = target.closest(TABLE_CELL_EDITOR_SELECTOR) !== null;
+      if (editingId === null && !inTableCell) return;
+      // Leaving the cell keeps what was typed there, as any blur does.
+      const endTyping = () => (inTableCell ? target.blur() : setEditingId(null));
       const text = e.clipboardData?.getData('text/plain');
       const elements = parseElementsPayload(text);
       const inAppCopy = elements ? null : inAppCopyIdOf(text);
       if (!elements && inAppCopy === null) return;
       e.preventDefault();
       e.stopPropagation();
-      setEditingId(null);
+      endTyping();
       if (elements) pasteRef.current.pasteFromClipboard(elements);
       else if (inAppCopy !== null) pasteRef.current.pasteInAppCopy(inAppCopy);
     };

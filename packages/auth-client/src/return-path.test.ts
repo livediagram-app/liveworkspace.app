@@ -25,6 +25,14 @@ const OFF_SITE = [
   '/\u007f/x',
 ];
 
+// On this site as written, but the browser's own normalising drops the dot segment and leaves `//evil.example`.
+const OFF_SITE_ONCE_NORMALISED = [
+  '/.//evil.example/x',
+  '/a/..//evil.example',
+  '/%2e//evil.example',
+  '/a/%2E%2e//evil.example',
+];
+
 describe('hasControlOrSpace', () => {
   it('finds C0 controls, space and DEL, and nothing else', () => {
     expect(hasControlOrSpace('/explorer?x=1#y')).toBe(false);
@@ -64,7 +72,7 @@ describe('sameOriginPath', () => {
     expect(sameOriginPath('/a/../b')).toBe('/b');
   });
 
-  it.each([null, undefined, '', ...OFF_SITE])('refuses %j', (path) => {
+  it.each([null, undefined, '', ...OFF_SITE, ...OFF_SITE_ONCE_NORMALISED])('refuses %j', (path) => {
     expect(sameOriginPath(path)).toBeNull();
   });
 });
@@ -83,9 +91,12 @@ describe('normalisedReturnPath', () => {
     expect(normalisedReturnPath('/explorer?x=1#y', '/home')).toBe('/explorer?x=1#y');
   });
 
-  it.each([null, undefined, '', ...OFF_SITE])('falls back for %j', (path) => {
-    expect(normalisedReturnPath(path, '/home')).toBe('/home');
-  });
+  it.each([null, undefined, '', ...OFF_SITE, ...OFF_SITE_ONCE_NORMALISED])(
+    'falls back for %j',
+    (path) => {
+      expect(normalisedReturnPath(path, '/home')).toBe('/home');
+    },
+  );
 });
 
 describe('isPostAuthPath', () => {

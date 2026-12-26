@@ -1,7 +1,7 @@
 // The onboarding series' emails (liveworkspace/docs/specs/003-accounts/accounts.md "Onboarding emails"): a welcome, the
 // Explorer at a week, teams at two weeks, a nudge for someone who hasn't made anything, and a win-back
 // for someone who has been away. One series per account, from liveworkspace, whichever apps the person
-// uses. The same timings and the same tips as each app's series had, worded for all four apps. Plain,
+// uses. The same timings and the same tips as each app's series had, worded for every app. Plain,
 // inline-styled HTML that email clients keep; nothing a person wrote is ever in one.
 import { APP_SITES, type SiteId } from '@liveworkspace/sites';
 import { settingsUrl } from './email.ts';
@@ -67,7 +67,7 @@ function homeOf(env: Pick<Env, 'ENVIRONMENT' | 'BASE_URL'>, recipient: Recipient
   };
 }
 
-// The four apps, each a line with a link: what one account opens.
+// The apps, each a line with a link: what one account opens.
 function appLines(env: Pick<Env, 'ENVIRONMENT'>): { html: string[]; text: string[] } {
   const html = APP_SITES.map(
     (site) =>
@@ -206,7 +206,7 @@ export function lifecycleEmail(
         intro:
           'You haven’t worked in liveworkspace for a few weeks, and everything is right where you left it. A few things you can pick back up:',
         points: both([
-          'Start something new in seconds from a template, in any of the four apps.',
+          `Start something new in seconds from a template, in any of the ${appCountWord()} apps.`,
           'Share your work with a live link, or bring a team into it.',
           'Find everything from every app in the Explorer.',
         ]),

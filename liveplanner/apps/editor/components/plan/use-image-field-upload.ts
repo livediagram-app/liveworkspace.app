@@ -25,7 +25,6 @@ import { usePlanCard, usePlanLatest } from './PlanCardContext';
 import { ATTACHMENTS_OFFLINE } from './use-attachment-upload';
 import { uploadPercent } from './UploadRing';
 
-const IMAGE_UNAVAILABLE = "Image uploads aren't available here.";
 const IMAGE_NOT_SAVED = "The image couldn't be added to the card. Try again.";
 
 /** What a full field says: "Designs holds up to 20." */
@@ -74,11 +73,10 @@ export function useImageFieldUpload(
   const [pending, setPending] = useState<PendingImage[]>([]);
   const [problems, setProblems] = useState<string[]>([]);
   const [limit, setLimit] = useState<ImageLimitRefusal | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
   // One queue: files added while others upload wait behind them, so the order is the order they were given.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const nextKey = useRef(0);
-  const blocked = offline ? ATTACHMENTS_OFFLINE : unavailable ? IMAGE_UNAVAILABLE : null;
+  const blocked = offline ? ATTACHMENTS_OFFLINE : null;
   const canAdd = canEdit && !!scope && !blocked;
   const { id: fieldId, label } = field;
   const pendingCount = useRef(0);
@@ -192,7 +190,6 @@ export function useImageFieldUpload(
             if (stop.signal.aborted) continue;
             const refused =
               err instanceof ImageUploadError ? err : new ImageUploadError('upload_failed');
-            if (refused.code === 'images_unavailable') setUnavailable(true);
             if (refused.limit) setLimit(refused.limit);
             else said.push(`${job.name}: ${refused.message}`);
           } finally {

@@ -311,6 +311,7 @@ export function PlanDragGhost({
   numberFrom,
   stacked = false,
   count = 1,
+  faceDown,
 }: {
   drag: {
     clientX: number;
@@ -333,6 +334,8 @@ export function PlanDragGhost({
   // A group carried together (docs/specs/026-plan/plan-board.md "Several cards at once"): copies stacked behind the held
   // card and a count badge.
   count?: number;
+  // Hide Writing: the card it carries is face-down to this person, so its copy is too.
+  faceDown?: boolean;
 }) {
   const at = usePlanDragPointer(pointer) ?? drag;
   // Portalled out of the board, so it takes the tab's text scale itself (fonts.md "Text size on boards and cards").
@@ -371,6 +374,7 @@ export function PlanDragGhost({
           size={size}
           {...(numberFrom ? { numberFrom } : {})}
           stacked={stacked}
+          {...(faceDown ? { faceDown } : {})}
         />
       </div>
       {count > 1 ? (

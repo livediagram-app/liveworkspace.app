@@ -5,9 +5,15 @@
 
 import { useId, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { OTHER_ANSWER, OTHER_MAX, type PublicQuestion } from '@liveplanner/forms';
-import { fromLocalInput, localInputValue } from '@liveplanner/items';
-import { ChevronDownIcon, PlusIcon, Tooltip } from '@liveplanner/ui';
+import { OTHER_ANSWER, OTHER_MAX, promptOf, type PublicQuestion } from '@liveplanner/forms';
+import {
+  ChevronDownIcon,
+  DATE_CLEAR_ROW,
+  DateClear,
+  DateInput,
+  PlusIcon,
+  Tooltip,
+} from '@liveplanner/ui';
 
 // The one colour picker (docs/specs/004-interface-design/colour-picker.md), loaded only when Custom is opened, so a
 // form without a Colour question, or a respondent who takes a swatch, never downloads it.
@@ -15,6 +21,7 @@ const ColourPopover = dynamic(
   () => import('../colour/ColourPopover').then((m) => m.ColourPopover),
   { ssr: false },
 );
+import { DateTimeInput } from '../plan/DateTimeInput';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
 
 // Radio buttons or checkboxes, each option a row the whole width can be clicked on, with Other and its text.
@@ -242,31 +249,65 @@ export function RangeAnswer({
   };
   const timed = q.withTime === true;
   const field = `${FIELD} ${invalid ? FIELD_BAD : FIELD_OK} tabular-nums`;
-  const set = (i: number, raw: string) => {
-    const v = timed ? (fromLocalInput(raw) ?? '') : raw;
+  // Bumped by the range's Clear, for both boxes (DateInput `clears`).
+  const [clears, setClears] = useState(0);
+  const set = (i: number, v: string) => {
     const next = i === 0 ? [v, end(1)] : [end(0), v];
     onChange(next[0] === '' && next[1] === '' ? [] : next);
   };
-  const box = (i: number, word: string) => (
-    <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
-      <span className="form-ink text-[13px] font-medium text-slate-600 dark:text-slate-300">
-        {word}
-      </span>
-      <input
-        id={i === 0 ? controlId : `${controlId}-to`}
-        type={timed ? 'datetime-local' : 'date'}
-        step={timed ? 60 : undefined}
-        disabled={disabled}
-        onBlur={onBlur}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        aria-required={q.required || undefined}
-        className={field}
-        value={timed ? localInputValue(end(i)) : end(i)}
-        onChange={(e) => set(i, e.target.value)}
-      />
-    </label>
-  );
+  const box = (i: number, word: string) => {
+    const id = i === 0 ? controlId : `${controlId}-to`;
+    const own = {
+      onBlur,
+      'aria-invalid': invalid || undefined,
+      'aria-describedby': describedBy,
+      'aria-required': q.required || undefined,
+      className: `${field} min-w-0`,
+    };
+    const shared = {
+      id,
+      disabled,
+      unstyled: true,
+      // One Clear for the range, after To (date-fields.md "Clearing a date").
+      clearable: false,
+      clears,
+      value: end(i) || undefined,
+      onCommit: (v: string | undefined) => set(i, v ?? ''),
+    };
+    const input = timed ? (
+      <DateTimeInput {...shared} inputProps={own} />
+    ) : (
+      <DateInput {...own} {...shared} />
+    );
+    return (
+      // Its word labels the box alone, so To's Clear is never read as part of its name.
+      <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
+        <label
+          htmlFor={id}
+          className="form-ink text-[13px] font-medium text-slate-600 dark:text-slate-300"
+        >
+          {word}
+        </label>
+        {i === 0 || disabled ? (
+          input
+        ) : (
+          <div className={DATE_CLEAR_ROW}>
+            {input}
+            <DateClear
+              label={`Clear ${promptOf(q)}`}
+              shown={end(0) !== '' || end(1) !== ''}
+              compact={false}
+              onClear={() => {
+                setClears((n) => n + 1);
+                onChange([]);
+              }}
+              returnFocus={() => document.getElementById(controlId)?.focus()}
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
   return (
     <div role="group" aria-labelledby={labelledBy} className="flex max-w-lg flex-wrap gap-3">
       {box(0, 'From')}

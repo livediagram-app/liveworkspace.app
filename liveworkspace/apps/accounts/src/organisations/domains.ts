@@ -78,6 +78,9 @@ export async function setDomains(
   raw: unknown,
   now = Date.now(),
 ): Promise<Result<{ domains: string[] }>> {
+  const standing = await organisationStanding(db, organisationId, actor.id);
+  if (!standing?.role) return fail(404, 'not_found');
+  if (standing.role !== 'admin') return fail(403, 'admin_only');
   if (!Array.isArray(raw)) return fail(400, 'domains_invalid');
   const domains: string[] = [];
   for (const item of raw) {
@@ -90,12 +93,11 @@ export async function setDomains(
         extra: { domain: String(item).slice(0, 100) },
       };
     }
-    if (!domains.includes(d)) domains.push(d);
+    if (domains.includes(d)) continue;
+    // Stopped at the first over the limit, so a list of any length costs no more to refuse.
+    if (domains.length >= MAX_ORGANISATION_DOMAINS) return fail(400, 'too_many_domains');
+    domains.push(d);
   }
-  if (domains.length > MAX_ORGANISATION_DOMAINS) return fail(400, 'too_many_domains');
-  const standing = await organisationStanding(db, organisationId, actor.id);
-  if (!standing?.role) return fail(404, 'not_found');
-  if (standing.role !== 'admin') return fail(403, 'admin_only');
   domains.sort();
   await db.batch([
     db.prepare('DELETE FROM organisation_domain WHERE organisationId = ?').bind(organisationId),

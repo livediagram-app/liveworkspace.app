@@ -69,7 +69,11 @@ export async function handleParticipants(ctx: RouteContext): Promise<Response> {
     } catch (err) {
       // liveworkspace refused the values (its own checks match the ones above): a 400 like ours.
       if (err instanceof ProfileError) return badRequest(`invalid ${err.code}`);
-      throw err;
+      // liveworkspace failed on its side or didn't answer (a 5xx, a timeout, a dropped connection): a retryable 503,
+      // never a throw, which would count as this Worker's own crash (`Internal.Put.Participants`, Work Tracker 2009).
+      // The editor keeps the name it chose either way, and its next save asks again.
+      console.warn('[participants] save_failed', { error: String(err) });
+      return json({ error: 'profile_unavailable' }, { status: 503 });
     }
     // Nowhere to keep it (a guest-only deployment, docs/specs/015-api/api.md "participants"): the
     // editor keeps the name it chose, and presence carries it to everyone in the room.

@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 // package's source for:
 // - a hero header that closes (`onClose=`) with no `help=`;
 // - a help link handed to a hero header's `actions` (it belongs in `help`, inside the pill);
-// - a close placed by hand (`<DialogCloseButton`) outside the pill, beside or without its Help.
+// - a close placed by hand (`<DialogCloseButton`) outside the pill, beside or without its Help;
+// - a ⋯ menu beside the pill rather than in it (close-button.md "The ⋯ menu, inside the pill"): a file that draws the
+//   pill and a ⋯ menu hands the menu to the pill (`menu=`), never to a hero header's `actions`.
 // A file that must keep one is listed below with why.
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
@@ -91,6 +93,46 @@ const files = SCANNED.flatMap((d) => sources(join(ROOT, d))).map((f) => ({
 
 const HELP_LINK = /<(?:HelpArticleLink|HelpLink|HeaderHelpLink|\w*HelpLink)\b/;
 
+// The ⋯ triggers, and every menu component (named `…Menu`, `…MenuButton` or `…More`) exported from a file that draws
+// one (an app's `ItemPanelMenu`): a ⋯ menu.
+const ELLIPSIS_TRIGGER =
+  /<(?:EllipsisTriggerButton|EllipsisMenuButton|EllipsisGlyph|EllipsisIcon|HeaderMenuButton)\b/;
+// The pill's and the hero header's own files, and the triggers' own, draw them by definition.
+const PILL_SELF = new Set([
+  'packages/ui/src/dialog/HeaderCloseWell.tsx',
+  'packages/ui/src/dialog/HeaderMenuButton.tsx',
+  'packages/ui/src/dialog/hero/HeroDialogHeader.tsx',
+]);
+
+export function ellipsisMenuNames(srcs: readonly string[]): Set<string> {
+  const names = new Set(['EllipsisTriggerButton', 'EllipsisMenuButton', 'HeaderMenuButton']);
+  for (const src of srcs) {
+    if (!ELLIPSIS_TRIGGER.test(src)) continue;
+    for (const m of src.matchAll(
+      /export\s+(?:function|const)\s+([A-Z]\w*(?:Menu|MenuButton|More))\b/g,
+    ))
+      names.add(m[1] ?? '');
+  }
+  return names;
+}
+
+// A file that draws the pill (`<HeaderCloseWell`, `<HeroDialogHeader`) and a ⋯ menu beside it: no pill there takes
+// a `menu=`, or a hero header's `actions` holds the ⋯ menu.
+export function menuBesidePill(src: string, menuNames: ReadonlySet<string>): boolean {
+  const pills = [...elements(src, 'HeaderCloseWell'), ...elements(src, 'HeroDialogHeader')];
+  if (!pills.length) return false;
+  const tags = [...src.matchAll(/<([A-Z]\w*)\b/g)].map((m) => m[1] ?? '');
+  const isMenu = (text: string) =>
+    [...text.matchAll(/<([A-Z]\w*)\b/g)].some((m) => menuNames.has(m[1] ?? ''));
+  const inActions = elements(src, 'HeroDialogHeader').some((el) => {
+    const actions = el.match(/\bactions=\{([\s\S]*?)\}\s*(?:\w+=|\/?>)/);
+    return actions ? isMenu(actions[1] ?? '') : false;
+  });
+  if (inActions) return true;
+  if (!tags.some((t) => menuNames.has(t))) return false;
+  return !pills.some((el) => /\bmenu=\{/.test(el));
+}
+
 describe('header Help and close guard', () => {
   it('gives every hero header that closes a Help', () => {
     const offenders = files
@@ -140,6 +182,59 @@ describe('header Help and close guard', () => {
       .filter(({ src }) => /<DialogCloseButton\b/.test(src))
       .map(({ path }) => path);
     expect(offenders).toEqual([]);
+  });
+
+  it('puts every ⋯ menu beside the pill inside it, between Help and the close', () => {
+    const names = ellipsisMenuNames(files.map((f) => f.src));
+    const offenders = files
+      .filter(({ path }) => !PILL_SELF.has(path))
+      .filter(({ src }) => menuBesidePill(src, names))
+      .map(({ path }) => path);
+    expect(offenders).toEqual([]);
+  });
+
+  it('knows a ⋯ menu beside the pill from one inside it', () => {
+    const names = ellipsisMenuNames([
+      "export function CardMenu() { return <EllipsisTriggerButton label='More' />; }",
+    ]);
+    expect(names.has('CardMenu')).toBe(true);
+    // Loose beside the pill: caught.
+    expect(
+      menuBesidePill(
+        '<div><CardMenu /><HeaderCloseWell help={<HelpLink variant="header" />} onClose={close} /></div>',
+        names,
+      ),
+    ).toBe(true);
+    // A hand-drawn ⋯ beside the pill: caught.
+    expect(
+      menuBesidePill(
+        '<div><EllipsisTriggerButton label="More" /><HeaderCloseWell help={h} onClose={close} /></div>',
+        names,
+      ),
+    ).toBe(true);
+    // In a hero header's actions: caught, even with a `menu=` elsewhere.
+    expect(
+      menuBesidePill(
+        '<HeroDialogHeader art={a} actions={<CardMenu />} help={h} menu={m} onClose={close} />',
+        names,
+      ),
+    ).toBe(true);
+    // Inside the pill, through a variable or in place: passes.
+    expect(
+      menuBesidePill(
+        'const menu = <CardMenu inPill />; <HeaderCloseWell help={h} menu={menu} onClose={close} />',
+        names,
+      ),
+    ).toBe(false);
+    expect(
+      menuBesidePill(
+        '<HeroDialogHeader art={a} help={h} menu={<CardMenu inPill />} onClose={close} />',
+        names,
+      ),
+    ).toBe(false);
+    // A ⋯ menu with no pill in the file, or a pill with no ⋯ menu: not this rule's.
+    expect(menuBesidePill('<div><CardMenu /></div>', names)).toBe(false);
+    expect(menuBesidePill('<HeaderCloseWell help={h} onClose={close} />', names)).toBe(false);
   });
 
   it('lists only files that still need it', () => {

@@ -46,11 +46,17 @@ export function watchedD1(db: D1Database): D1Database {
   return watched(db);
 }
 
-/** Runs one request. If D1 was unavailable during it and the answer is an error, the outage is thrown instead, for
+/** Runs one request. If D1 was unavailable during it and the answer is an error (or it threw), the outage is thrown instead, for
  *  the request-failure guard to answer as 503. A request that still answered well keeps its answer. */
 export async function withD1OutageWatch(run: () => Promise<Response>): Promise<Response> {
   const watch: Watch = {};
-  const response = await current.run(watch, run);
+  let response: Response;
+  try {
+    response = await current.run(watch, run);
+  } catch (err) {
+    // Better Auth throws its own error in the outage's place.
+    throw watch.outage ?? err;
+  }
   if (watch.outage && response.status >= 400) throw watch.outage;
   return response;
 }

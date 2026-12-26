@@ -136,6 +136,29 @@ describe('SendToPlanDialog', () => {
     expect(c.automationTarget).toHaveBeenCalledWith('P', expect.anything());
   });
 
+  it('reads the mention again in the next plan picked, never keeping someone it does not have', async () => {
+    const c = client({
+      listItems: vi.fn().mockResolvedValue({ items: [plan('P', 'Sprint'), plan('Q', 'Launch')] }),
+      automationTarget: vi.fn(async (id: string) => ({
+        app: 'liveplanner',
+        title: id,
+        boards: [{ id: 'b1', name: 'Board', columns: ['To Do'] }],
+        people: [{ name: id === 'P' ? 'Ben Ito' : 'Ben Smith' }, { name: 'Asha Rao' }],
+      })),
+    });
+    open(c);
+    const assignee = () => screen.getByLabelText<HTMLSelectElement>('Assignee').value;
+    fireEvent.click(await screen.findByRole('button', { name: /Sprint/ }));
+    await waitFor(() => expect(assignee()).toBe('Ben Ito'));
+    fireEvent.click(screen.getByRole('button', { name: /Launch/ }));
+    await waitFor(() => expect(assignee()).toBe('Ben Smith'));
+    // Someone both plans have stays picked.
+    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'Asha Rao' } });
+    fireEvent.click(screen.getByRole('button', { name: /Sprint/ }));
+    await screen.findByRole('option', { name: /Ben Ito/ });
+    expect(assignee()).toBe('Asha Rao');
+  });
+
   it('makes one card each, or one with a checklist, from several places', async () => {
     const c = client({
       sendToPlan: vi.fn().mockResolvedValue({

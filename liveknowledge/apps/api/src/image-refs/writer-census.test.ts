@@ -35,6 +35,8 @@ const KNOWN_WRITERS: Record<string, number> = {
   // The rooms' shared anonymise (index-app room/storage/anonymise.ts): a closed account's name off the comments in a
   // body; it changes no image id, so the body's references stay as they were.
   'index-app/src/room/storage/anonymise.ts': 1,
+  // The same for the pages in the page Trash, which have no link row for the shared pass to find them by.
+  'api/src/document-room/document-anonymise.ts': 1,
   // A shared tab's copies (docs/specs/006-document/tab-document-many-to-many.md): @liveworkspace/index-app takes one in through
   // tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data in the same
   // batch as this file's bodyTaken, which stamps the element count and replaces its references.

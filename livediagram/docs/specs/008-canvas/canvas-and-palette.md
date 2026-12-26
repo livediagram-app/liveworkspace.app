@@ -1298,6 +1298,8 @@ When a **boxed element** (shape, text, sticky note) is selected and not in edit/
 
 **A concept graphic grows, it doesn't connect; a Sankey does neither** (owner, 2026-11-19): a layer stack, pyramid, funnel, cycle, hub and spoke, onion, chevrons or timeline is a self-contained picture of an idea, not a node a flow is drawn from, so it shows **one "+" beneath it** whose ring offers only its add (Add Layer, Add Tier, Add Step, Add Satellite, Add Ring, Add Stage, Add Milestone), and none once it is full (`QuickConnectPluses`); a Sankey shows none (`isSankeyShape` in `canvas-selection.ts`). An arrow can still be pinned to either by dragging an arrow's end onto it.
 
+**A mind node grows from its ghosts** (Work Tracker 2002): its ghost child and ghost sibling are where Add Child and Add Sibling live on the canvas, so the "+" on the side each ghost grows toward is left out and the other sides' rings hold Duplicate alone ([The mind node](../009-elements/mind-node.md) "Ghost child and sibling"). Every other element's "+" is as below.
+
 Each plus is a **click trigger** for a **radial quick-action ring**, not an instant action. **Clicking / tapping** a plus animates a ring of options (five on a shape or sticky note, four elsewhere) in around the button: each option grows **out of the plus** (slides from the plus centre to its slot + scales up), staggered for a fan effect, fanning **outward** from the element so it never overlaps the shape; closing reverses the same motion back into the plus. The open menu is **kept on screen**: beside an element that reaches the edge of the viewport (a phone, where most elements do) it would fan past the edge, so it is nudged back inside, a viewport margin from the edge, even where that sets it over the element. While open the plus becomes an **×**. The ring closes when the plus (×) is clicked again, when another plus is opened (only one ring is open at a time), or on any pointer-down outside a ring. There is **no hover-to-open**: the trigger is a deliberate click so it doesn't fire while the pointer just passes over the element. The plus does not duplicate in one click; every action is chosen from the ring. Each option carries a tooltip.
 
 A ring open on the **same side as the selection toolbar** would collide with it (the toolbar sits above the element on desktop, below on mobile), so while a top **or** bottom ring is open the toolbar is forced to the **opposite** side.
@@ -1911,15 +1913,16 @@ the JSON envelope would be typed into the element. While a label on the canvas
 is open for typing, a capture-phase listener in `useClipboardPaste` recognises the
 envelope before the editor sees the paste: typing ends and the elements paste
 exactly as if no label were open. Ordinary text still pastes into the label, and
-a text field outside the canvas is left alone.
+a text field outside the canvas is left alone. A table's cell is the same, typed in or
+only selected: words fill the cell, copied elements land on the canvas.
 
 **A middle-click never pastes on the canvas.** Linux browsers paste the primary
 selection when the middle button is released, as a `paste` event that looks
 exactly like `⌘V`. On the canvas that button pans, so the paste would drop the
 in-app buffer (or selected element JSON) at the end of a pan. `useClipboardPaste`
 ignores any paste fired in the same task as a middle-button `pointerup`
-(`../packages/workbench/src/lib/primary-selection-paste.ts`), for the canvas and label handlers
-alike; a text field still takes its primary-selection paste from the browser.
+(`../packages/workbench/src/lib/primary-selection-paste.ts`), for the canvas, label and
+selected table cell handlers alike; a text field still takes its primary-selection paste from the browser.
 
 Pasting foreign text as a text element is the obvious next step and is
 deliberately not built: it needs the viewport centre in canvas coordinates,

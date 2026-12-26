@@ -353,7 +353,9 @@ export function SendToKnowledgeDialog({
             <WordsSent markdown={words.markdown} />
           ) : null}
           {step.at === 'form' || step.at === 'writing' ? (
-            <>
+            // Held while the AI writes: another knowledgebase or page picked meanwhile would send the summary somewhere
+            // the preview never asked about.
+            <fieldset disabled={step.at === 'writing'} className="contents">
               <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
                 <section className="flex min-w-0 flex-col gap-2" aria-label="Knowledgebase">
                   <h3 className={LABEL}>Knowledgebase</h3>
@@ -423,7 +425,7 @@ export function SendToKnowledgeDialog({
                   names={{ source: sourceTitle, target: kb.title }}
                 />
               ) : null}
-            </>
+            </fieldset>
           ) : step.at === 'credits' ? (
             <CreditsUsed refused={step.refused} onWithout={withoutSummary} />
           ) : (

@@ -10,9 +10,11 @@ import {
   PARAGRAPH_MAX,
   RATING_SCALE_DEFAULT,
   SHORT_ANSWER_MAX,
+  promptOf,
   type PublicQuestion,
 } from '@liveplanner/forms';
-import { fromLocalInput, localInputValue } from '@liveplanner/items';
+import { DateInput } from '@liveplanner/ui';
+import { DateTimeInput } from '../plan/DateTimeInput';
 import { CharacterCount } from './CharacterCount';
 import { RatingInput } from './RatingInput';
 import { FIELD, FIELD_BAD, FIELD_OK } from './answer-field';
@@ -168,26 +170,31 @@ export function QuestionControl({
           onChange={(e) => onChange(e.target.value)}
         />
       );
+    // With a Clear beside it, since iOS Safari's picker never empties a date (date-fields.md "Clearing a date").
     case 'date':
       return (
-        <input
+        <DateInput
           {...common}
-          type="date"
-          className={`${field} max-w-xs`}
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
+          unstyled
+          compact={false}
+          clearLabel={`Clear ${promptOf(q)}`}
+          className={`${field} min-w-0 max-w-xs`}
+          value={text || undefined}
+          onCommit={(day) => onChange(day ?? '')}
         />
       );
     // A moment in the respondent's own zone, sent as its UTC instant with that zone (forms.md "Question types").
     case 'datetime':
       return (
-        <input
-          {...common}
-          type="datetime-local"
-          step={60}
-          className={`${field} max-w-xs tabular-nums`}
-          value={localInputValue(text)}
-          onChange={(e) => onChange(fromLocalInput(e.target.value) ?? '')}
+        <DateTimeInput
+          id={controlId}
+          disabled={disabled}
+          unstyled
+          compact={false}
+          label={promptOf(q)}
+          inputProps={{ ...common, className: `${field} min-w-0 max-w-xs tabular-nums` }}
+          value={text || undefined}
+          onCommit={(at) => onChange(at ?? '')}
         />
       );
     case 'daterange':

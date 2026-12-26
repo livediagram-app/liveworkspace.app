@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@liveworkspace/source-ast": "workspace:*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",

@@ -74,4 +74,14 @@ describe('a mistyped style on the way in', () => {
     }) as Tab;
     expect(renderElementsToSvg(tab)).not.toMatch(/NaN/);
   });
+
+  it('keeps no pattern scale that is text, which the export writes into the drawing', () => {
+    const tab = migrateIncomingTab({
+      id: 't',
+      name: 'T',
+      elements: [],
+      backgroundPatternScale: '2"/><script>1</script>',
+    }) as Tab;
+    expect('backgroundPatternScale' in tab).toBe(false);
+  });
 });

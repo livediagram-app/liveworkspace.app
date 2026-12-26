@@ -50,9 +50,53 @@ describe('a Key Date’s date', () => {
     expect(setSlotContent.mock.calls[0]![1]).toMatchObject({ date: '2026-12-25' });
   });
 
+  // date-fields.md "Typing and saving": a part-typed date reads as '' too, and is never kept.
+  it('keeps the saved date when a part-typed one is left', () => {
+    const { setSlotContent, field } = show();
+    Object.defineProperty(field, 'validity', { configurable: true, value: { badInput: true } });
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.blur(field);
+    expect(setSlotContent).not.toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLInputElement>('Date').value).toBe('2026-10-01');
+  });
+
+  it('never saves a year still being typed', () => {
+    const { setSlotContent, field } = show();
+    fireEvent.change(field, { target: { value: '0002-10-01' } });
+    fireEvent.blur(field);
+    expect(setSlotContent).not.toHaveBeenCalled();
+  });
+
   it('saves nothing when left unchanged', () => {
     const { setSlotContent, field } = show();
     fireEvent.blur(field);
     expect(setSlotContent).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/004-interface-design/date-fields.md "Clearing a date": iOS Safari's picker never empties a date.
+describe('a Key Date’s Clear', () => {
+  it('clears the date as one step, and keeps its place, hidden, once there is none', () => {
+    const { setSlotContent, field } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Date' }), { detail: 0 });
+    expect(setSlotContent).toHaveBeenCalledExactlyOnceWith('s', {
+      type: 'key-date',
+      title: 'Launch',
+      date: '',
+    });
+    expect(document.activeElement).toBe(field);
+    cleanup();
+    show('');
+    const none = document.querySelector<HTMLButtonElement>('button[aria-label="Clear Date"]')!;
+    expect(none.disabled).toBe(true);
+    expect(screen.getByText('No date set.')).toBeTruthy();
+  });
+
+  it('drops a date typed but not yet saved without writing anything', () => {
+    const { setSlotContent, field } = show('');
+    fireEvent.change(field, { target: { value: '2026-12-25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Date' }));
+    expect(setSlotContent).not.toHaveBeenCalled();
+    expect((field as HTMLInputElement).value).toBe('');
   });
 });

@@ -229,8 +229,11 @@ export function ApprovalDoorProvider({
             failed,
             refresh: read,
             setApproval: (next) => {
+              // A read still out was asked before this change: its answer would put back the old one.
+              reading.current?.abort();
               lastRead.current = Date.now();
               setApproval(next);
+              setLoaded(true);
               setFailed(false);
             },
             openApprovalTab:

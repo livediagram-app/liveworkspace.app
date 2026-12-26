@@ -20,12 +20,14 @@ import {
 } from '@liveplanner/items';
 import type { PlanContextValue } from '@/components/plan/PlanContext';
 import {
+  KEEP_STATUS,
   boardMoveFor,
   canvasDropWrite,
   groupDropMoves,
   landingStatus,
   laneMove,
   newCardStatus,
+  slotNeighbour,
   sortedSlot,
 } from '@/components/plan/plan-board-moves';
 import { cardsStayedMessage, moveStatusRefusal } from './status-refusal';
@@ -35,11 +37,21 @@ import { registerPlanBoardTarget, sameIncoming, type PlanIncoming } from './plan
 import { track } from '@/lib/telemetry';
 import { usePlanCardDrag, type PlanDropSlot } from './usePlanCardDrag';
 
+const NONE_CARRIED: ReadonlySet<string> = new Set();
+
 // "A, B and C".
 function listOf(names: readonly string[]): string {
   return names.length <= 1
     ? (names[0] ?? '')
     : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+// Where a slot is, as an announcement names it: its column, or a Rows field section's name
+// (docs/specs/026-plan/board-layouts.md "Moving rows").
+function slotName(setup: PlanBoardSetup, projection: BoardProjection, slot: PlanDropSlot): string {
+  if (slot.status === KEEP_STATUS)
+    return projection.lanes.find((l) => l.key === slot.laneKey)?.label ?? 'the section';
+  return setup.columns.find((c) => c.status === slot.status)?.name ?? slot.status;
 }
 
 export function usePlanBoardDrop(opts: {
@@ -85,13 +97,12 @@ export function usePlanBoardDrop(opts: {
     const move = restored ? { ...lands, clear: [...(lands.clear ?? []), ARCHIVED_FIELD] } : lands;
     plan.moveItem(itemId, move);
     if (restored) track('Plan', 'Restored', 'Card');
-    const column = setup.columns.find((c) => c.status === slot.status);
-    plan.announce(`Moved to ${column?.name ?? slot.status}`);
+    plan.announce(`Moved to ${slotName(setup, projection, slot)}`);
   };
 
   // A group of selected cards let go in one of this board's cells (docs/specs/026-plan/plan-board.md "Several cards at
   // once"): one write landing them together, in order; the cards the cell's status refuses stay, announced once.
-  const dropGroup = (ids: readonly string[], slot: PlanDropSlot) => {
+  const dropGroup = (ids: readonly string[], slot: PlanDropSlot, fromLane?: string) => {
     if (!plan || !setup || !projection) return;
     // A card of a type this board does not show stays where it is (a group dropped from another board).
     const shown = ids.filter((id) => {
@@ -109,7 +120,9 @@ export function usePlanBoardDrop(opts: {
       return;
     }
     const columnName = (s: string) =>
-      setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s;
+      s === KEEP_STATUS
+        ? slotName(setup, projection, slot)
+        : (setup.columns.find((c) => c.status === s)?.name ?? plan.statusNames.get(s) ?? s);
     const { moves, stayed } = groupDropMoves(
       setup,
       projection,
@@ -117,6 +130,7 @@ export function usePlanBoardDrop(opts: {
       shown,
       slot,
       (item, move) => moveStatusRefusal(plan.types, item, move, columnName) !== null,
+      fromLane,
     );
     if (moves.length) {
       plan.moveItems?.(moves);
@@ -192,19 +206,19 @@ export function usePlanBoardDrop(opts: {
       const lane = projection.lanes.find((l) => l.key === slot.laneKey);
       const set = projection.swimlanes ? laneMove(lane) : {};
       const id = newItemId();
+      const status = newCardStatus(setup, slot.status, lane);
       void plan.addItem({
         id,
         type: def.id,
         fields: { title: def.newTitle, ...(set.set ?? {}) },
-        status: newCardStatus(setup, slot.status, lane),
+        status,
         after: null,
-        before: slot.beforeId,
+        before: slotNeighbour(projection, slot, status, NONE_CARRIED),
         // Closed untouched, it goes again (plan-board.md "A card just made opens at once").
         draft: true,
       });
       plan.openNewItem(id);
-      const column = setup.columns.find((c) => c.status === slot.status);
-      plan.announce(`${def.label} added to ${column?.name ?? slot.status}`);
+      plan.announce(`${def.label} added to ${slotName(setup, projection, slot)}`);
     },
     canvasDrop: (itemId: string, slot: PlanDropSlot) => {
       const item = items.get(itemId);

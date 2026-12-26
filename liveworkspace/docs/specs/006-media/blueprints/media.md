@@ -13,7 +13,7 @@ Scope, by file:
 | `liveworkspace/apps/media/src/env.ts`                         | `Env`, `appKey`, `keyedApps`, `mediaEnabled`, `parsePositiveCap`, `appDoor`, `indexAppOf`                                                                                                                                                         |
 | `liveworkspace/apps/media/src/http.ts`                        | `ok`, `notFound`, `badRequest`, `forbidden`, `unauthorized`, `unavailable`                                                                                                                                                                        |
 | `liveworkspace/apps/media/src/routes.ts`                      | `handleApp`: images, previews purge, usage, refs, owner merge and delete; `upload`; `originalNameOf`                                                                                                                                              |
-| `liveworkspace/apps/media/src/images.ts`                      | `images` reads and writes: `listImages`, `getImage`, `findBySha`, `ownerTotals`, `insertImage` (atomic caps), `deleteImageRow`, `usageOf`, `mergeOwner`, `deleteOwnerRows`                                                                        |
+| `liveworkspace/apps/media/src/images.ts`                      | `images` reads and writes: `listImages`, `getImage`, `findBySha`, `ownerTotals`, `insertImage` (atomic caps), `deleteImageRow`, `usageOf`, `mergeOwner`, `deleteOwnerRows`, `deleteUnplacedRows`                                                  |
 | `liveworkspace/apps/media/src/release.ts`                     | `releaseImage`: a document's release of a picture it claimed, re-checked in one statement, then the bytes                                                                                                                                         |
 | `liveworkspace/apps/media/src/refs.ts`                        | `syncRefs` (with unconfirmed references), `claimRef`, `pendingApps`                                                                                                                                                                               |
 | `liveworkspace/apps/media/src/retention.ts`                   | `sweepUnusedImages`, `sweepTripped`, `reap`                                                                                                                                                                                                       |
@@ -233,6 +233,14 @@ Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves 
 members; `grantOwn` grants one to a member of `T`. Each team's members are read once per isolate per
 `teamTtlMs` (30 s), as for an item's own team.
 
+Leaving a team: `sqlItemHeadSync` (`room/sessions/head.ts`) calls its `leaving(left, next)` hook before it writes a
+row whose team was `left` and is not any more, and only then, so a grant that agrees costs nothing. The five apps with
+a `document` or `design` room pass `keepLeftTeamImages` (`room/storage/outbox.ts`), which gives the ids the item places
+and its kept save points name to `grantLeaving`: the ungranted ones whose owner is `team:<left>` are granted. An
+`image_owners` row naming a person other than the next owner is asked again first, since `moveTeamPictures` may have
+moved the picture since. A throw (the service unreached) leaves the row as it was, and the next grant tries again. A
+liveplanner plan serves by its own grants (`card_image_grants`), which name no team, so its pictures never depended on one.
+
 ### The one-off team gallery move (the daily cron, `moveTeamPictures`, media.md "Team galleries")
 
 `src/team-move.ts`. Runs after the deleted-team sweep and before the unused-image sweep. Needs the `INDEX` and
@@ -341,6 +349,7 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 | No door configured for an app           | its items have no previews (`app_not_configured`)                                                                     |
 | Share password                          | the share doors answer `404` (an `<img>` can't send one)                                                              |
 | An answer the client can't read as JSON | `createMediaClient`: `502 media_unreadable { status, contentType, sample }` (a 5xx keeps its status); apps log, `503` |
+| The service can't be reached at all     | `createMediaClient`: its result calls answer `503 media_unreached`; the rest throw `MediaUnavailableError`            |
 
 ## Security and trust
 
@@ -387,6 +396,16 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 | `warn`  | `[previews] card write failed { key }`                                 | `previews/routes.ts` |
 | `warn`  | `[previews] appearance refused { itemId, appearance }`                 | `previews/routes.ts` |
 | `warn`  | `[previews] embed index unreachable`, `embed index refused { status }` | `previews/embeds.ts` |
+
+### Telemetry (`src/telemetry.ts`, media.md "Telemetry")
+
+`reportMediaFailure(env, ctx, request, kind, route)` is the one emit, called from the guard's `reportCrash` (kind
+`Internal`) and `reportOutage` (kind `Unavailable`) in `index.ts`. The type is `errorTypeToken(kind, route)`. The app is
+`X-Media-App` when it is a media app, else nothing is sent. `ctx.waitUntil` posts one batch of one event with
+`sendTelemetryBatch`, under that app's `TELEMETRY_KEY_<APP>`. Per isolate, `PER_TYPE_CAP` (10) events of one app and
+type go in each `CAP_WINDOW_MS` (60 000); the count map is pruned as windows lapse, so it never grows past the types
+seen in one window. No key, no `TELEMETRY` binding and `TELEMETRY_URL`, or a throw while sending: nothing sent, nothing
+thrown.
 
 ## Testing
 

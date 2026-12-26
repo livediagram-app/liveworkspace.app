@@ -153,7 +153,8 @@ export function duplicateElements(
       return existingIds.has(end.arrowId) ? end : null;
     }
     const dup = idMap.get(end.elementId);
-    if (dup) return { kind: 'pinned', elementId: dup, anchor: end.anchor };
+    // The rest of the end rides along: the field it joins (docs/specs/009-elements/entity.md "Field to field").
+    if (dup) return { ...end, elementId: dup };
     return existingIds.has(end.elementId) ? end : null;
   };
 

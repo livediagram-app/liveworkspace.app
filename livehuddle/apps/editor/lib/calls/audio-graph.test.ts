@@ -50,6 +50,19 @@ afterEach(() => vi.unstubAllGlobals());
 
 // docs/specs/012-collaboration/blueprints/proximity-audio.md "Audio graph".
 describe('AudioGraph', () => {
+  it('keeps a voice playing under a new id, placed as theirs', () => {
+    const ctx = fakeContext();
+    const graph = new AudioGraph(ctx as unknown as AudioContext);
+    graph.rename('nobody', 'p1');
+    graph.attach('p1', {} as MediaStream);
+    graph.rename('p1', 'p2');
+    expect([graph.has('p1'), graph.has('p2')]).toEqual([false, true]);
+    graph.place('p2', 0.5, 0);
+    const gain = first(ctx.createGain);
+    expect(gain.gain.setTargetAtTime).toHaveBeenCalledWith(0.5, 3, GLIDE_S);
+    expect(gain.disconnect).not.toHaveBeenCalled();
+  });
+
   it('plays a speaker silent until placed, then glides gain and pan', () => {
     const ctx = fakeContext();
     const graph = new AudioGraph(ctx as unknown as AudioContext);

@@ -130,7 +130,8 @@ export function applyInsert(
     state,
     withoutRoute({
       ...arrow,
-      from: { kind: 'pinned', elementId: a.el.id, anchor: into.from },
+      // The outer ends keep the fields they join (docs/specs/009-elements/entity.md "Field to field").
+      from: { ...arrow.from, kind: 'pinned', elementId: a.el.id, anchor: into.from },
       to: { kind: 'pinned', elementId: node.id, anchor: into.to },
     }),
     index,
@@ -143,7 +144,7 @@ export function applyInsert(
     id,
     type: 'arrow',
     from: { kind: 'pinned', elementId: node.id, anchor: outOf.from },
-    to: { kind: 'pinned', elementId: b.el.id, anchor: outOf.to },
+    to: { ...arrow.to, kind: 'pinned', elementId: b.el.id, anchor: outOf.to },
   };
   // The node is the newest element, so later in the order than b.
   insertElement(state, continuation, index, { after: node.id });

@@ -200,7 +200,8 @@ rename, `PUT /folders` rename a folder, `DELETE /:id`; `PUT` rather than `PATCH`
 read-only token gate apply as to every other write) through `@liveworkspace/media`'s `handleLibraryDoor`, binding
 only what is its own: its kinds, its element check and migration, its server-side SVG renderer for the preview, its
 media owner rule and its teams claim. A guest has a Personal library and no teams. An app without a media key answers
-`503 { error: 'library_unavailable' }`, and its palette shows no Library.
+`503 { error: 'library_unavailable' }`, and its palette shows no Library. So does one whose service fails (a 5xx, out
+of reach) or refuses the app's own key (`401`, which would read as the caller signed out).
 
 The editor asks for the list the first time something needs it: the palette's Library opening, or Save to Library. An
 editor session that never opens either makes no request. The list is asked again after each save, rename or delete.
@@ -251,7 +252,12 @@ Library chart.
 - **An account is deleted**: `DELETE /owners/<owner>` deletes its Personal items with its pictures. Items it saved to a
   team stay the team's.
 - **A team is deleted** (by an admin, by its last member leaving, or with the account that ran it alone): its Library
-  items and its gallery (`team:<teamId>`) go, rows, references and bytes. The media Worker's daily run finds them: it
+  items go with their references, and then every picture of its gallery (`team:<teamId>`) that nothing places, rows and
+  bytes. A picture an item places stays, under the same owner, since the team's items went to their makers and still
+  show it ([media.md](media.md#team-galleries) "Leaving a team"); the first daily run after its last placement goes
+  takes it. An unplaced picture whose placement might not be recorded stays too: one less than a day old waits for a
+  later run, and one from before team galleries began is left to the unused-image sweep, which waits for every app's
+  report ([media.md](media.md#references)). The media Worker's daily run finds them: it
   lists the teams it holds items or pictures for and asks accounts which of them are deleted (`POST
 /api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`). Only a
   team accounts answers as deleted is touched: a live team, a team accounts doesn't know, or no answer at all leaves

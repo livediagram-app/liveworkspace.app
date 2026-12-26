@@ -115,8 +115,8 @@ export function useInboxNotices({
   const seen = on ? (givenSeen ?? seenStoreFor(viewerId)) : null;
   const openCount = on ? (givenOpenCount ?? openCountFor(viewerId)) : null;
   const subscribe = useCallback(
-    (listener: () => void) => watch.subscribe(listener, { readNow: true }),
-    [watch],
+    (listener: () => void) => watch.subscribe(listener, { readNow: true, reader: viewerId }),
+    [watch, viewerId],
   );
   const answer = useSyncExternalStore(
     on ? subscribe : noSubscribe,

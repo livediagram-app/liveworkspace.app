@@ -1,5 +1,6 @@
 // One item's routes, /items/:id and below (items.ts): reading, renaming and moving, the Trash, copies and grants.
 
+import { askNewOrganisation, movedCourseStatements } from '../courses';
 import { inTeamNow } from '../fresh-teams';
 import { copyName } from '@liveworkspace/model-core/names';
 import { loadItem } from '../access';
@@ -75,8 +76,32 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
   });
 }
 
+// A move is decided on the row as read (its scope, who may move it), so it is written only while the item is still in
+// that scope; one archived or moved in between is read again and decided afresh, this many times at most.
+const MOVE_TRIES = 3;
+
 async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
-  const { request, env, caller, url } = ctx;
+  let body: Promise<Record<string, unknown> | null> | undefined;
+  const read = () => (body ??= readObject(ctx.request));
+  for (let i = 0; i < MOVE_TRIES; i++) {
+    const res = await tryUpdate(ctx, id, read);
+    if (res) return res;
+  }
+  return fail(503, 'storage_unavailable');
+}
+
+type Placed = Pick<
+  ItemRow,
+  'title' | 'owner_id' | 'team_id' | 'scope' | 'folder_id' | 'updated_at' | 'archived_at'
+>;
+
+// One try at a PATCH: its answer, or null when the item left the scope a move was decided on.
+async function tryUpdate(
+  ctx: RouteContext,
+  id: string,
+  readBody: () => Promise<Record<string, unknown> | null>,
+): Promise<Response | null> {
+  const { env, caller, url } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit');
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
@@ -84,7 +109,7 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   // otherwise be moved to the top of My Work (out of its team and folder) under the word "unarchived".
   if (url.searchParams.get('from') === 'archived' && !isArchived(row))
     return conflict('not_archived');
-  const body = await readObject(request);
+  const body = await readBody();
   if (!body) return badRequest();
 
   let title = row.title;
@@ -134,11 +159,14 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   }
   // updatedAt is the last content or title change, so a move leaves it.
   const now = Date.now();
-  const updatedAt = title !== row.title ? now : row.updated_at;
   const db = env.INDEX_DB;
   const actorId = person?.id ?? null;
   const events: D1PreparedStatement[] = [];
-  if (title !== row.title) {
+  // Each write names only what it changes: a rename never puts back the place it read, nor a move the title, so
+  // neither undoes an archive, a move or a rename that landed since the read. A move's events ride the same guard.
+  const renamed = title !== row.title;
+  const landed = moving ? { sql: 'scope = ?', args: [scope] } : undefined;
+  if (renamed) {
     events.push(
       ...eventStatements(db, {
         itemId: id,
@@ -146,6 +174,7 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
         actorId,
         detail: { from: row.title },
         at: now,
+        when: landed,
       }),
     );
   }
@@ -162,20 +191,47 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
         at: now,
         // Into, out of or between teams: in the audit log of each team involved; a move between folders, in none.
         auditTeams: teamChanged ? [row.team_id, teamId] : [],
+        when: landed,
       }),
     );
   }
-  await db.batch([
-    db
-      .prepare(
-        `UPDATE items SET title = ?, owner_id = ?, team_id = ?, scope = ?, folder_id = ?, updated_at = ?,
-         archived_at = ? WHERE id = ?`,
-      )
-      .bind(title, ownerId, teamId, scope, folderId, updatedAt, archivedAt, id),
-    ...events,
-    // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
-    ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
-  ]);
+  const sets = [
+    ...(renamed ? ['title = ?', 'updated_at = ?'] : []),
+    ...(moving
+      ? ['owner_id = ?', 'team_id = ?', 'scope = ?', 'folder_id = ?', 'archived_at = ?']
+      : []),
+  ];
+  let stored: Placed = row;
+  if (sets.length > 0) {
+    const [written] = await db.batch<Placed>([
+      db
+        .prepare(
+          `UPDATE items SET ${sets.join(', ')} WHERE id = ?${moving ? ' AND scope = ?' : ''}
+           RETURNING title, owner_id, team_id, scope, folder_id, updated_at, archived_at`,
+        )
+        .bind(
+          ...(renamed ? [title, now] : []),
+          ...(moving ? [ownerId, teamId, scope, folderId, archivedAt] : []),
+          id,
+          ...(moving ? [row.scope] : []),
+        ),
+      ...events,
+      // Into another team: its courses are asked of that team now, never of the one it left.
+      ...(teamId && teamId !== row.team_id ? movedCourseStatements(db, id, teamId) : []),
+      // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
+      ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
+    ]);
+    const after = written?.results[0];
+    // Deleted for good since (a rename), or moved or archived (a move: read again, which finds a deleted one gone).
+    if (!after) return moving ? null : notFound();
+    stored = after;
+    if (teamId && teamId !== row.team_id)
+      ctx.waitUntil(
+        askNewOrganisation(env, id, teamId).catch((err: unknown) =>
+          console.warn('[index] moved courses not asked', { error: String(err) }),
+        ),
+      );
+  }
   // Moved out of Archived: its app starts what it runs on its own clock for it again (one-explorer-contracts.md
   // "Where an item stands").
   if (archived && moving) {
@@ -186,24 +242,15 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
     });
   }
   // Renamed: its app names its own content so, and the editors open on it hear it (item-title.ts).
-  if (title !== row.title) tellTitle(env, ctx.waitUntil, row.app, id, title);
+  if (renamed) tellTitle(env, ctx.waitUntil, row.app, id, title);
   // Renamed or moved: its owner's mirror before and after (into or out of a team, one side is personal). A move
   // leaves updatedAt alone, so the signal names the item for the mirror to read on its own.
   if (events.length > 0) {
     const moved = folderId !== row.folder_id || teamId !== row.team_id ? id : undefined;
     touchItem(ctx.drive, row, moved);
-    touchItem(ctx.drive, { owner_id: ownerId, team_id: teamId }, moved);
+    touchItem(ctx.drive, stored, moved);
   }
-  const next: ItemRow = {
-    ...row,
-    title,
-    owner_id: ownerId,
-    team_id: teamId,
-    scope,
-    folder_id: folderId,
-    updated_at: updatedAt,
-    archived_at: archivedAt,
-  };
+  const next: ItemRow = { ...row, ...stored };
   const nextAccess: Access =
     access.via === 'link' ? access : { level: 'edit', tabId: null, via: 'owner', code: null };
   return json({ item: await itemFor(env, person, next, nextAccess) });
@@ -225,10 +272,18 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     offline && row.team_id !== null && caller.person !== null && caller.person.id !== row.owner_id;
   if (url.searchParams.get('permanent') === 'true' && !teammate) {
     const now = Date.now();
-    await purgeRows(env, [{ id: row.id, app: row.app }], now, {
-      actorId: caller.person?.id ?? null,
-      ...(offline ? { detail: { reason: 'offline' } } : {}),
-    });
+    // From the Trash, only while it is still there: a restore that landed since keeps it.
+    const purged = await purgeRows(
+      env,
+      [{ id: row.id, app: row.app }],
+      now,
+      {
+        actorId: caller.person?.id ?? null,
+        ...(offline ? { detail: { reason: 'offline' } } : {}),
+      },
+      { trashed: fromTrash(url) },
+    );
+    if (purged.length === 0) return conflict('not_trashed');
     // Deleted for good while live it leaves no trace a read of what changed can see: the signal names it. (From the
     // Trash, the mirror's read of the Trash shows it gone.)
     touchItem(ctx.drive, row, row.trashed_at === null ? row.id : undefined);
@@ -308,11 +363,13 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     );
   }
   await db.batch(statements);
+  // Deleted for good at the same moment: nothing came back.
+  const row = await getItemRow(env, id);
+  if (!row) return notFound();
   // Out of the Trash (back to Archived, for an archived item): its mirror, its app and the knowledgebases reading it
   // hear. One that was not in the Trash changed nothing.
   if (loaded.row.trashed_at !== null) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
-  const row = await getItemRow(env, id);
-  return json({ item: await itemFor(env, caller.person, row!, loaded.access) });
+  return json({ item: await itemFor(env, caller.person, row, loaded.access) });
 }
 
 // `?from=trash`: the call came through an app's Trash door, which acts only on what is in the Trash.

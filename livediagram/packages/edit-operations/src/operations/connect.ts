@@ -330,7 +330,15 @@ export function applyRewire(
     box: BoxedElement | undefined,
     towards: { x: number; y: number },
   ): Endpoint =>
-    box ? { kind: 'pinned', elementId: box.id, anchor: bestAnchorTowards(box, towards) } : end;
+    box
+      ? {
+          // An end staying on its box keeps the field it joins (docs/specs/009-elements/entity.md "Field to field").
+          ...(end.kind === 'pinned' && end.elementId === box.id ? end : {}),
+          kind: 'pinned',
+          elementId: box.id,
+          anchor: bestAnchorTowards(box, towards),
+        }
+      : end;
   const fromEl =
     fromBox?.el ??
     (arrow.from.kind === 'pinned' ? boxedOf(state, arrow.from.elementId) : undefined);

@@ -1,7 +1,7 @@
 // Import From CSV on an organisation's People tab (liveworkspace/docs/specs/003-accounts/organisations.md "Importing
 // people from a CSV", Work Tracker 1788): its admins choose a file and the two options (both off), check it, read the
 // report in the future tense, then import or cancel. Nothing is sent to be saved before Import.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   ImportDone,
@@ -283,6 +283,51 @@ describe('Import From CSV', () => {
       expect.objectContaining({ kind: 'organisation', id: ORG, tab: 'audit' }),
       expect.anything(),
     );
+  });
+
+  it('imports only what the report shows: a Create Team whose check failed is not made', async () => {
+    let checks = 0;
+    const host = fakeHost('admin', {
+      checkPeopleImport: vi.fn(async () =>
+        ++checks === 1
+          ? { ok: true as const, value: REPORT }
+          : { ok: false as const, error: 'offline' as never },
+      ),
+    });
+    page(people, host);
+    const dialog = await openImport();
+    choose(dialog, csvFile(GOOD));
+    await within(dialog).findByText('new-starters.csv');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Check File' }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Create Partnerships' }));
+    await within(dialog).findByRole('alert');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Import 2 People' }));
+    await waitFor(() => expect(host.importPeople).toHaveBeenCalled());
+    expect(vi.mocked(host.importPeople!).mock.calls[0]![1].createTeams).toEqual([]);
+  });
+
+  it('passes over a check whose file was replaced while it was on its way', async () => {
+    let answer: (v: { ok: true; value: ImportReport }) => void = () => {};
+    const host = fakeHost('admin', {
+      checkPeopleImport: vi.fn(
+        () => new Promise<{ ok: true; value: ImportReport }>((resolve) => (answer = resolve)),
+      ),
+    });
+    page(people, host);
+    const dialog = await openImport();
+    choose(dialog, csvFile(GOOD));
+    await within(dialog).findByText('new-starters.csv');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Check File' }));
+    fireEvent.drop(within(dialog).getByText('new-starters.csv'), {
+      dataTransfer: { files: [csvFile(GOOD, 'other.csv')] },
+    });
+    await within(dialog).findByText('other.csv');
+    await act(async () => answer({ ok: true, value: REPORT }));
+    // Still on the file step, the new file waiting for its own check.
+    expect(within(dialog).queryByRole('button', { name: /^Import \d/ })).toBeNull();
+    expect(
+      within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Check File' }).disabled,
+    ).toBe(false);
   });
 
   it('sends the options as set, and Back keeps the file; Cancel imports nothing', async () => {

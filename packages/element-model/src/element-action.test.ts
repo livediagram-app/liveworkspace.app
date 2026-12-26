@@ -44,6 +44,14 @@ describe('elementActions', () => {
     expect(elementActions({ action: a })).toEqual([a]);
     expect(elementActions({})).toEqual([]);
   });
+
+  it('reads past an action with no name or nobody on it', () => {
+    const a = action();
+    const { assignee: _nobody, ...unassigned } = a;
+    expect(elementActions({ actions: [null, 'x', unassigned, { ...a, name: 5 }, a] })).toEqual([a]);
+    for (const junk of ['x', 5, {}, unassigned])
+      expect(elementActions({ action: junk })).toEqual([]);
+  });
 });
 
 describe('capElementActions', () => {

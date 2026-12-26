@@ -95,7 +95,7 @@ describe('Connect a File on the tab bar', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { origin: 'https://example.test', assign });
     onOpenExplorer();
-    expect(assign).toHaveBeenCalledWith('https://example.test/explorer');
+    expect(assign).toHaveBeenCalledWith('/explorer');
     vi.unstubAllGlobals();
     // Added at the end of the bar: no empty start tab gives way.
     void dialog.props.addTab({ name: 'Launch plan' }, 'new-tab');

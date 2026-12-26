@@ -46,9 +46,13 @@ Scope, by file:
 'open'` with its `approval_cancelled` event (only when the read before found one); `INSERT` the request; one
   `INSERT … SELECT FROM json_each(?)` for its approvers; the `approval_requested` event; `DELETE FROM approvals WHERE
 item_id = ? AND id NOT IN (the newest APPROVALS_KEPT)`.
-- Decide: one batch: the approver's row updated; the event; then `UPDATE approvals SET state = 'approved', closed_at =
-now WHERE id = ? AND state = 'open' AND NOT EXISTS (a decision other than approved)`. The event's `complete` is
-  worked out before the batch from the rows read (every other approver approved and this one approves).
+- Decide: one batch: the approver's row updated while the request is `open`; then, for an approval, `UPDATE approvals
+SET state = 'approved', closed_at = now WHERE id = ? AND state = 'open' AND NOT EXISTS (a decision other than
+approved)`; then the event, with `complete` when that closed the request, asked in the batch: of two last approvers at
+  the same moment, the later one's event carries it. A request that closed since it was read takes no decision: 404
+  `approval_not_found`, no event.
+- Cancel: the `UPDATE` and its event, written only when the `UPDATE` closed the request (also a replaced one's); one that
+  closed since it was read is 404 `approval_not_found`.
 - A decision equal to the one held (and the same note) answers the approval unchanged and writes nothing.
 - The unique partial index `approvals_open (item_id) WHERE state = 'open'` makes a second open request impossible even
   when two requests race: the loser's batch fails and answers 409 `approval_conflict`.

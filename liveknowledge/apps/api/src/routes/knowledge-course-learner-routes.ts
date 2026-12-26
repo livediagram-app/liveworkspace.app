@@ -7,7 +7,8 @@ import {
 } from '@liveknowledge/api-schema';
 import { isAiRefusal, personAi } from '../knowledge/ai-settings';
 import { COURSE_MARK_TRIES, markShortAnswer } from '../knowledge/course-ai';
-import { cleanAnswer, markAnswer, scoreOf } from '../knowledge/course-marking';
+import { cleanAnswer, markAnswer } from '../knowledge/course-marking';
+import { coursePassed, stepFinished } from '../knowledge/course-settle';
 import { waitingAsk } from '../knowledge/course-sign-offs';
 import {
   answersOf,
@@ -20,10 +21,10 @@ import {
   setPassed,
   setStepDone,
   startCourse,
+  stepsAgainOf,
   stepsDoneOf,
   stepsOf,
   triesOf,
-  type Answer,
   type Course,
   type Question,
   type Step,
@@ -34,19 +35,6 @@ import { buildsOf, liveSteps, personOf, rate, readBody, refused } from './knowle
 import { courseAnswer, learnerQuestion } from './knowledge-course-views';
 
 // ---- Learning ----
-
-/** Whether the person finished the step: a read step once confirmed; a questions step once every live question on
- *  it is answered and none of them wrong. A Sign-off counts once it is signed off: an ask still waiting holds the step
- *  open (a Short Answer waiting to be marked never does: courses.md "Question styles"). */
-function stepFinished(step: Step, questions: Question[], answers: Map<string, Answer>): boolean {
-  const own = questions.filter((q) => q.step === step.id && q.status === 'live');
-  if (step.check === 'read' || own.length === 0) return false;
-  return own.every((q) => {
-    const a = answers.get(q.id);
-    if (a === undefined) return false;
-    return q.body.style === 'sign_off' ? a.mark === 'right' : a.mark !== 'wrong';
-  });
-}
 
 /** After any answer: the step's done row and the course's Passed follow from the stored answers. */
 async function settleLearner(
@@ -74,15 +62,11 @@ async function settleLearner(
     }
   }
   const live = liveSteps(document, steps);
-  const score = scoreOf(answers.map((a) => a.mark));
-  const passed =
-    live.length > 0 &&
-    live.every((s) => doneSet.has(s.id)) &&
-    (score === undefined || score >= course.passMark);
+  const passed = coursePassed(live, doneSet, answers, course.passMark);
   const learner = (await learnersOf(ctx.env, course.id)).find((l) => l.person === person);
   if (passed && !learner?.passedAt) {
     await setPassed(ctx.env, course.id, person, now);
-    console.info('[courses] passed', { documentId: document.id, course: course.id, score });
+    console.info('[courses] passed', { documentId: document.id, course: course.id });
   } else if (!passed && learner?.passedAt) await setPassed(ctx.env, course.id, person, null);
 }
 
@@ -183,11 +167,15 @@ export async function doneRoute(route: KnowledgeRoute, course: Course): Promise<
   const step = (await stepsOf(ctx.env, course.id)).find((s) => s.id === body?.step);
   if (!step || !document.tabs.some((t) => t.id === step.tab)) return refused('not_found');
   // A page with no live questions is finished by reading it, whatever it is set to (Study offers I've Read This there).
-  if (
-    step.check !== 'read' &&
-    (await questionsOf(ctx.env, course.id)).some((q) => q.step === step.id && q.status === 'live')
-  )
-    return refused('invalid_change', { message: "This step's questions finish it." });
+  // One asked to be read again whose questions are all answered is too: its answers are kept, so reading is what's left.
+  const questions = step.check === 'read' ? [] : await questionsOf(ctx.env, course.id);
+  if (questions.some((q) => q.step === step.id && q.status === 'live')) {
+    const answers = await answersOf(ctx.env, course.id, person);
+    const reads =
+      (await stepsAgainOf(ctx.env, course.id, person)).has(step.id) &&
+      stepFinished(step, questions, new Map(answers.map((a) => [a.question, a])));
+    if (!reads) return refused('invalid_change', { message: "This step's questions finish it." });
+  }
   await startCourse(ctx.env, course.id, person, now);
   await setStepDone(ctx.env, course.id, step.id, person, true, now);
   await settleLearner(route, course, person, null, now);

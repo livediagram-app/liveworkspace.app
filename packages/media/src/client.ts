@@ -3,7 +3,8 @@
 // back as `{ ok: false, status, body }` rather than throwing, because most of them (a full gallery, an
 // unsupported file) are answers the app passes on to its editor as they are.
 
-import { readMediaAnswer, type MediaAnswer } from './answer';
+import { MEDIA_UNREACHED, readMediaAnswer, type MediaAnswer } from './answer';
+import { mediaReadError, MediaUnavailableError } from './unavailable';
 import type { MediaApp } from './apps';
 import { LIBRARY_PATH } from './library';
 import { libraryCalls } from './library-client';
@@ -66,12 +67,32 @@ export type MediaClientOptions = {
 
 export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: MediaClientOptions) {
   const base = url || MEDIA_API_URL;
-  const call = (path: string, init: RequestInit = {}, search?: Record<string, string>) => {
+  // A fetch that rejects (the binding and MEDIA_URL both out of reach) is the service unreached, not a bug in the call.
+  const call = async (path: string, init: RequestInit = {}, search?: Record<string, string>) => {
     const query = search ? `?${new URLSearchParams(search)}` : '';
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${key}`);
     headers.set(MEDIA_APP_HEADER, app);
-    return doFetch(`${base}/app${path}${query}`, { ...init, headers });
+    try {
+      return await doFetch(`${base}/app${path}${query}`, { ...init, headers });
+    } catch (err) {
+      throw new MediaUnavailableError(`${init.method ?? 'GET'} ${path.split('/')[1]}`, null, {
+        cause: err,
+      });
+    }
+  };
+  // The same where the caller reads the answer: unreached is the service failing (a 503), as its own 5xx is, so a
+  // gallery, an upload, the Library and a walkthrough say so and no app counts a crash for it.
+  const ask: typeof call = async (path, init, search) => {
+    try {
+      return await call(path, init, search);
+    } catch (err) {
+      console.warn('[media] unreached', {
+        error: String(err),
+        cause: String((err as Error).cause),
+      });
+      return Response.json({ error: MEDIA_UNREACHED }, { status: 503 });
+    }
   };
   const json = readMediaAnswer;
   const send = (method: string, value: unknown): RequestInit => ({
@@ -82,7 +103,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
 
   return {
     /** The owner's gallery, from every app, newest first. */
-    list: async (owner: string) => json<MediaListResponse>(await call('/images', {}, { owner })),
+    list: async (owner: string) => json<MediaListResponse>(await ask('/images', {}, { owner })),
 
     /** Store a file in the owner's gallery, or answer the one they already have with those bytes. */
     upload: async (input: MediaUpload) => {
@@ -98,7 +119,7 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       if (input.document) headers.set(MEDIA_DOCUMENT_HEADER, input.document);
       if (input.source) headers.set(IMAGE_SOURCE_HEADER, input.source);
       if (input.itemOwner) headers.set(MEDIA_ITEM_OWNER_HEADER, input.itemOwner);
-      const res = await call(
+      const res = await ask(
         '/images',
         { method: 'POST', headers, body: input.bytes, duplex: 'half' } as RequestInit,
         { owner: input.owner },
@@ -106,20 +127,25 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
       return json<MediaUploadResponse>(res);
     },
 
-    /** One image and its owner, or null when there is none. */
+    /** One image and its owner, or null when there is none. Throws MediaUnavailableError when the service fails or
+     *  can't be reached (./unavailable.ts), a plain error for any other answer. */
     get: async (id: string): Promise<MediaImageResponse | null> => {
       const res = await call(`/images/${encodeURIComponent(id)}`);
       if (res.status === 404) return null;
       const out = await json<MediaImageResponse>(res);
-      if (!out.ok) throw new Error(`media: GET image answered ${out.status}`);
+      if (!out.ok) throw mediaReadError('GET image', out.status);
       return out.value;
     },
 
-    /** An image's bytes and its owner, or null when there is none. The app decides who may see them. */
+    /** An image's bytes and its owner, or null when there is none. The app decides who may see them. Throws as `get`
+     *  does. */
     bytes: async (id: string): Promise<MediaBytes | null> => {
       const res = await call(`/images/${encodeURIComponent(id)}/bytes`);
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`media: GET bytes answered ${res.status}`);
+      if (!res.ok) {
+        await res.body?.cancel().catch(() => {});
+        throw mediaReadError('GET bytes', res.status);
+      }
       return {
         owner: res.headers.get(MEDIA_OWNER_HEADER) ?? '',
         contentType: res.headers.get('Content-Type') ?? 'application/octet-stream',
@@ -130,24 +156,24 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
     /** Delete one of the owner's images. Documents that place it show a broken picture. */
     remove: async (owner: string, id: string) =>
       json<{ ok: true }>(
-        await call(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' }, { owner }),
+        await ask(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' }, { owner }),
       ),
 
     /** A document no longer places a picture it was uploaded for: the service deletes it now when nothing else could
      *  place it, and answers why it kept it otherwise (media.md "Releases"). */
     release: async (id: string, document: string) =>
       json<MediaReleaseResponse>(
-        await call(`/images/${encodeURIComponent(id)}/release`, { method: 'POST' }, { document }),
+        await ask(`/images/${encodeURIComponent(id)}/release`, { method: 'POST' }, { document }),
       ),
 
     /** Which documents, in any app, place each of the owner's images. */
-    usage: async (owner: string) => json<MediaUsageResponse>(await call('/usage', {}, { owner })),
+    usage: async (owner: string) => json<MediaUsageResponse>(await ask('/usage', {}, { owner })),
 
     /** Which of the owner's images of `ids` nothing but `document` (in this app) uses: no other document's
      *  reference in any app, no Library item's and no unconfirmed one (media.md "Unused after a delete"). */
     unused: async (owner: string, document: string, ids: readonly string[]) =>
       json<MediaUnusedResponse>(
-        await call('/unused', {}, { owner, document, ids: unusedImageIdsParam(ids) }),
+        await ask('/unused', {}, { owner, document, ids: unusedImageIdsParam(ids) }),
       ),
 
     /** Tell the service which images each document places now. */
@@ -198,11 +224,11 @@ export function createMediaClient({ app, key, url, fetch: doFetch = fetch }: Med
 
     /** The Library (liveworkspace/docs/specs/006-media/libraries.md): Personal and team items every app reads. */
     library: libraryCalls(async <T>(path: string, body: unknown) =>
-      json<T>(await call(`${LIBRARY_PATH}${path}`, send('POST', body))),
+      json<T>(await ask(`${LIBRARY_PATH}${path}`, send('POST', body))),
     ),
 
     /** Walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md): the narrated recordings of the canvas apps. */
-    walkthroughs: walkthroughCalls(call),
+    walkthroughs: walkthroughCalls(ask, call),
   };
 }
 

@@ -536,7 +536,7 @@ What a space's Dashboard tab reads from the index (one-explorer.md "[A space's
 Dashboard](one-explorer.md#a-spaces-dashboard)"). The shapes and limits are `@liveworkspace/index-client`'s
 `space-dash.ts`.
 
-- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list a bounded union over them, for Home's widgets) → `{items, added, changed, today, recent, activity,
+- **`GET /space-dash?team=<id>`** (no `team`: the person's own space; `all=1`: every space the person is in at once, their own and each team's, each list bounded per space, the spaces going in as one `json_each` parameter, so it holds at the most teams an account may join, for Home's widgets) → `{items, added, changed, today, recent, activity,
 trash, links}`.
   A team the person is not in now (the token's claim, then accounts asked once, as `inTeamNow`) is 404 `not_found`,
   the same answer as a team that doesn't exist; a `team` that is no id is 400 `invalid_team`. A guest has a space of
@@ -618,7 +618,8 @@ holds for that person:
   the apps' notices, below).
 - **Kept by the team**: an item or folder they made in a team stays with that team, its owner anonymised.
   `teamIds` names the teams that closed with the account (one it ran alone); their items and folders in
-  those go too, while anyone else's stay theirs.
+  those go too, while anyone else's go to whoever made them, as in any deleted team
+  ([A deleted team](#a-deleted-team)).
 - **Anonymised**: on other people's items, a comment thread they are in or are mentioned in, an action
   assigned to or by them, an event they did (in a team, an edit of someone else's item, a visit through a link), a
   team's event about them (its detail's `personId`), an action given to them in the event log (its detail's
@@ -688,6 +689,40 @@ what one call leaves, the 15-minute cron finishes. It answers `{done, items}`; r
 nothing. The record is kept, and the purge run again, for two hours, so anything written with an access
 token issued before the account closed goes too. A guest's things have no account to close; the same
 purge serves a guest id when one is asked for.
+
+## A deleted team
+
+A team ends when an admin (its own, or its organisation's) deletes it, when its last member leaves, or with the account
+that ran it alone. Its work outlives it: **each item goes to whoever made it, or, where their account is closed, to
+whoever deleted the team** (owner, 2026-12-25).
+
+- **What moves**: every item in the team, in every app, as a move to My Work puts it there: its owner's own, in no team,
+  at the top of My Work, `updatedAt` as it was, with a `moved` event in its History that names nobody. An item in the
+  team's Trash goes to that person's Trash, with the purge date it had. Its share links, comments and connected tabs
+  go with it. No item is refused or deleted because My Work is then over a limit; from then on each follows its new
+  owner's tier, its version history included, as anything in their My Work does. It keeps
+  showing the pictures it places from the team's gallery, for as long as it places them
+  ([../006-media/media.md](../006-media/media.md#team-galleries) "Leaving a team"); the team's Library goes.
+- **Folders**: the team's folders go once it holds no item. A folder is the team's, filled by several people, so no one
+  person's My Work takes it; an item leaving a team lands in no folder for the same reason.
+- **Who deleted it**: whoever pressed Delete Team, an organisation's admin from outside the team included, or the last
+  member, whose leaving deleted it. Only accounts says: its event of the deletion (`team_deleted`, in the organisation's
+  [audit log](team-audit-log.md)), else the one admin the team's own rows name
+  ([accounts.md](../003-accounts/accounts.md#teams), "How the index learns a team is gone").
+- **Nobody to go to**: an item whose maker's account is closed, in a team that closed with an account, that nobody can say
+  who deleted, or whose deleter's account is closed too, stays exactly as it is, with the team's folders. It is never
+  deleted, and each run counts such items in its log.
+- **At once**: accounts names the team right after the deletion (`POST /internal/teams-deleted {teamIds}`, at most 200,
+  the key the merge uses), answered `{done, items}`. The index takes no one's word for it: it asks accounts
+  (`POST /api/account/index/teams-deleted {ids}`) before it touches anything.
+- **And always**: every 15 minutes the index asks accounts about each team it holds items or folders for, 100 a call and
+  up to 2,000 a run from a place that moves each run. So a team deleted at any time is made good, whether or not it was
+  named here. Only a team accounts answers as deleted is touched: a live team, one accounts doesn't know, or no answer
+  changes nothing, and the next run asks again.
+- **In chunks** of 200 items, each written only while the item is still in the team: an item someone moves meanwhile
+  stays where they put it, and what one run leaves the next carries on. Running it again changes nothing.
+
+Each app's own copy of the item's owner and team follows from the next grant, as after any move ([Grants](#grants)).
 
 ## Revoking an AI tool's token
 
@@ -783,7 +818,8 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   `POST /items/:id/share` with a level the item's app does not offer is 400 `level_not_offered`, and so is a
   `PATCH /share/:code` that changes a link to one; a link already holding such a level (made before the app stopped
   offering it) keeps working, opens at its level and can be rescoped to another tab. A public link is always `view`,
-  outside the table. The shared Share dialog reads the same table for the item's app: its role picker's card names the
+  outside the table: it is made at `view` whatever level is asked, a `PATCH` to another is 400 `level_not_offered`, and
+  the access rule reads it as `view` whatever its row holds. The shared Share dialog reads the same table for the item's app: its role picker's card names the
   chosen level (the default at first) and unfolds only the other offered levels, never the chosen one again (owner,
   2026-11-19), and a pass whose level is no longer offered reads "Viewer (Legacy)". A public link is not a pass anyone was
   given: its band reads "Community Post" in the Public pink with the globe (never "Viewer"), it notes that unpublishing
@@ -842,6 +878,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   outlook.com, icloud.com and the like), where it is null; the dialog starts its domain box with it. A team item's
   answer also carries `teamName`, the team's name as the asker's own token names it (its `teams` claim), or null when
   the token names none (a delegated caller); the Team tab says it.
+- **The Share dialog before its passes are read** says "Checking who can open this <kind>…", and when they can't be
+  read "Couldn't check who can open this <kind>.", in its status line: never "Private" on a guess. The access card
+  takes no press until the read is in, and is left out when the read failed, since it would show every rule as off.
 - **The Share dialog's access card**: Password Protection, Require Sign In and Anybody With Email Address Domain are
   three rows of one settings card, a hairline between them and no section rule, each with an icon tile (a lock, a
   person, an at sign), its words and its switch. Password Protection and Require Sign In carry a help icon beside
@@ -1200,7 +1239,9 @@ learners}]}`, the item's whole set of **open courses** (liveknowledge's
 askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and never the same, `learnerName` cut to 80
   characters and `what` (what the signer confirms) to 300, one per `(questionId, learnerId)`.
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
-  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Read by the Inbox (below) and a team's and an
+  batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Moved into another team, the item's `everyone` and `organisation`
+  courses are asked of that team, and of its organisation's other teams, at once and no longer of the ones before
+  (while accounts can't name the organisation's teams, only of the new team, until the next push). Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
   log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
   every sign-off it asked or was asked.
@@ -1608,7 +1649,7 @@ courseId, title, steps, done, dueAt?, askedBy?, askedAt}` (`done` my own pages d
   ([inbox-notices.md](inbox-notices.md)): **Bo asked you to complete a course**, its title.
 - **Sign-offs** (liveknowledge's [Courses](../../../../liveknowledge/docs/specs/030-knowledgebase/courses.md), Work
   Tracker 1880): `signOffs` answers each Sign-off waiting on me (`signOffs` of the courses push, `signerId` mine), on
-  items I reach or, for an `organisation` course, on any item of my organisation, not in the Trash, newest `askedAt`
+  items I reach or, for an `organisation` course, on any item in a team of my organisation, in neither the Trash nor Archived, newest `askedAt`
   first, at most the read's limit, each `{id, app, itemId, itemTitle, itemTeamId, courseId, courseTitle, stepId,
 questionId, learnerId, learnerName, what, askedAt}`. One indexed query, from `item_course_sign_offs (signer_id,
 asked_at)`. A row is **who** (the learner), its age; **what** (what they confirm) and the item; and **why** as a

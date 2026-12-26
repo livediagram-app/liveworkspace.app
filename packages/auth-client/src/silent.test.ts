@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   finishSilentSignIn,
   signedOutCookie,
+  signedOutSince,
   signOutSilentCookies,
   silentCookieNames,
   silentCookiesForHint,
@@ -253,16 +254,39 @@ describe('the boot script, after the page paints (a marketing page)', () => {
 });
 
 describe('the cookies a sign-out sets', () => {
-  it('sets no mark when the liveworkspace session ended, only the guard', () => {
+  it('sets no mark when the liveworkspace session ended, only the guard, for ten seconds', () => {
+    // Long enough for the page the sign-out lands on; short enough that signing straight back in elsewhere carries
+    // over (Work Tracker 2003).
     expect(signOutSilentCookies(cookies, true)).toEqual([
       signedOutCookie(cookies, false),
-      expect.stringMatching(/^lp_silent=1; .*Max-Age=120$/),
+      expect.stringMatching(/^lp_silent=1; .*Max-Age=10$/),
     ]);
   });
 
-  it('marks a sign-out of this app alone', () => {
-    expect(signOutSilentCookies(cookies, false)).toEqual([signedOutCookie(cookies, true)]);
-    expect(signedOutCookie(cookies, true)).toMatch(/^lp_signed_out=2; /);
+  it('marks a sign-out of this app alone with when it happened', () => {
+    const at = Date.UTC(2026, 11, 23, 9, 30, 15, 900);
+    expect(signOutSilentCookies(cookies, false, at)).toEqual([signedOutCookie(cookies, true, at)]);
+    expect(signedOutCookie(cookies, true, at)).toMatch(
+      new RegExp(`^lp_signed_out=t${Math.floor(at / 1000)}; .*Max-Age=${400 * 24 * 3600}$`),
+    );
+  });
+
+  it("reads the mark: an old one blocks, today's names when, anything else is none", () => {
+    expect(signedOutSince('a=1; lp_signed_out=2', cookies)).toBe('blocked');
+    expect(signedOutSince('lp_signed_out=t1766482215', cookies)).toBe(1766482215);
+    for (const header of [
+      null,
+      '',
+      'lp_signed_out=1',
+      'lp_signed_out=',
+      'lp_signed_out=t',
+      'lp_signed_out=t12x',
+      'lp_signed_out=t1234567890123',
+      'lp_signed_out=22',
+      'xlp_signed_out=2',
+    ]) {
+      expect(signedOutSince(header, cookies)).toBeNull();
+    }
   });
 });
 
@@ -327,7 +351,7 @@ describe('the boot script', () => {
     expect(boot({ storage, referrer: 'https://liveplanner.app.example/' }).to).not.toBeNull();
   });
 
-  it('still never asks again within two minutes of a bounce, nor in a tab whose storage is blocked', () => {
+  it('still never asks again while a bounce is out or just back, nor in a tab whose storage is blocked', () => {
     const storage = new Map<string, string>([[SILENT_SESSION_KEY, '1']]);
     const page = boot({ storage, cookie: 'lp_silent=1', referrer: 'https://www.livediagram.app/' });
     expect(page.to).toBeNull();
@@ -346,9 +370,11 @@ describe('the boot script', () => {
     expect(boot({ cookie: 'lp_signed_in=10' }).to).not.toBeNull();
   });
 
-  it('stays put after the person signed out of this app alone', () => {
+  it('stays put after the person signed out of this app alone, with a mark from before it named a time', () => {
     expect(boot({ cookie: 'lp_signed_out=2' }).to).toBeNull();
     expect(boot({ cookie: 'lp_signed_out=' }).to).not.toBeNull();
+    // Today's mark names when: the page bounces, and the route asks only for a session made since.
+    expect(boot({ cookie: 'lp_signed_out=t1766482215' }).to).not.toBeNull();
     // A mark from before signing out became global no longer blocks it.
     expect(boot({ cookie: 'lp_signed_out=1' }).to).not.toBeNull();
   });
@@ -420,7 +446,7 @@ describe('the boot script', () => {
   });
 });
 
-function start(query: string, cookie?: string, withConfig = true) {
+function start(query: string, cookie?: string, withConfig = true, now?: number) {
   return startSilentSignIn({
     request: new Request(`${APP}/api/auth/silent?${query}`, {
       headers: cookie ? { cookie } : {},
@@ -429,6 +455,7 @@ function start(query: string, cookie?: string, withConfig = true) {
     callbackUrl,
     fallbackReturn: '/explorer/home',
     cookies,
+    ...(now !== undefined && { now }),
   });
 }
 
@@ -444,9 +471,26 @@ describe('GET /api/auth/silent', () => {
     expect(to.searchParams.get('redirect_uri')).toBe(callbackUrl);
     expect(to.searchParams.get('code_challenge_method')).toBe('S256');
     expect(cookieValue(res, 'lp_silent')).toBe('1');
+    expect(setCookies(res).find((c) => c.startsWith('lp_silent='))).toMatch(/Max-Age=120$/);
+    // No sign-out to look past: any session counts.
+    expect(to.searchParams.has('max_age')).toBe(false);
     const pkce = setCookies(res).find((c) => c.startsWith('lp_silent_pkce='))!;
     expect(pkce).toContain('HttpOnly');
     expect(pkce).toContain('Path=/api/auth');
+  });
+
+  it('signed out of this app alone, asks only for a liveworkspace session made since', async () => {
+    const signedOutAt = 1_766_482_215;
+    const now = (signedOutAt + 95) * 1000 + 700;
+    const res = await start('return=/project/abc', `lp_signed_out=t${signedOutAt}`, true, now);
+    const to = new URL(res.headers.get('location')!);
+    expect(to.searchParams.get('prompt')).toBe('none');
+    expect(to.searchParams.get('max_age')).toBe('95');
+    // A clock behind the mark, or the same second: no session is new enough (max_age 0 always asks again).
+    for (const at of [(signedOutAt - 30) * 1000, signedOutAt * 1000 + 400]) {
+      const early = await start('return=/p', `lp_signed_out=t${signedOutAt}`, true, at);
+      expect(new URL(early.headers.get('location')!).searchParams.get('max_age')).toBe('0');
+    }
   });
 
   it('goes straight back after an explicit sign-out, or with a bounce already out', async () => {
@@ -491,10 +535,10 @@ describe('the callback, coming back from a bounce', () => {
     return { state, pkce: cookieValue(res, 'lp_silent_pkce')! };
   }
 
-  function finish(query: string, pkce: string, fetchImpl?: typeof fetch) {
+  function finish(query: string, pkce: string, fetchImpl?: typeof fetch, cookie = '') {
     return finishSilentSignIn({
       request: new Request(`${callbackUrl}?${query}`, {
-        headers: { cookie: `other=1; lp_silent_pkce=${pkce}` },
+        headers: { cookie: `other=1; lp_silent_pkce=${pkce}${cookie}` },
       }),
       credentials,
       resource: config.resource,
@@ -514,6 +558,8 @@ describe('the callback, coming back from a bounce', () => {
     expect(done?.tokens?.refreshToken).toBe('r');
     expect(done?.cookies.some((c) => c.startsWith('lp_silent_pkce=;'))).toBe(true);
     expect(done?.cookies).toContain(signedOutCookie(cookies, false));
+    // The bounce is over: the guard only covers the page it lands on.
+    expect(done?.cookies).toContainEqual(expect.stringMatching(/^lp_silent=1; .*Max-Age=10$/));
     const body = new URLSearchParams(String(fetchImpl.mock.calls[0]![1]!.body));
     expect(body.get('code')).toBe('c1');
     expect(body.get('redirect_uri')).toBe(callbackUrl);
@@ -526,9 +572,68 @@ describe('the callback, coming back from a bounce', () => {
     expect(done).toEqual({
       returnTo: '/project/abc#h',
       tokens: null,
-      cookies: [expect.stringMatching(/^lp_silent_pkce=;/)],
+      // The guard cut to ten seconds, so a sign-in on liveworkspace.app straight after is asked about on the next page
+      // opened from there (Work Tracker 2003).
+      cookies: [
+        expect.stringMatching(/^lp_silent_pkce=;/),
+        expect.stringMatching(/^lp_silent=1; .*Max-Age=10$/),
+      ],
     });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  describe('signed out of this app alone (the mark names when)', () => {
+    const signedOutAt = 1_766_482_215;
+    const idToken = (claims: Record<string, unknown>) =>
+      `h.${btoa(JSON.stringify({ sub: 'u1', given_name: 'Zoë', ...claims }))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '')}.s`;
+    const swap = (id_token?: string) =>
+      vi.fn<typeof fetch>(async () =>
+        Response.json({ access_token: 'a', refresh_token: 'r', expires_in: 600, id_token }),
+      );
+    const mark = `; lp_signed_out=t${signedOutAt}`;
+
+    it('signs in with a session made since the sign-out, and clears the mark', async () => {
+      for (const authTime of [signedOutAt, signedOutAt + 300]) {
+        const { state, pkce } = await bounced();
+        const done = await finish(
+          `code=c1&state=${state}`,
+          pkce,
+          swap(idToken({ auth_time: authTime })),
+          mark,
+        );
+        expect(done?.tokens?.refreshToken).toBe('r');
+        expect(done?.cookies).toContain(signedOutCookie(cookies, false));
+      }
+    });
+
+    it('stays a guest with the session signed out of, or one it cannot date, and keeps the mark', async () => {
+      for (const token of [
+        idToken({ auth_time: signedOutAt - 1 }),
+        idToken({ auth_time: 'yesterday' }),
+        idToken({}),
+        'not-a-jwt',
+        'h.%%%.s',
+        undefined,
+      ]) {
+        const { state, pkce } = await bounced();
+        const done = await finish(`code=c1&state=${state}`, pkce, swap(token), mark);
+        expect(done?.tokens).toBeNull();
+        expect(done?.returnTo).toBe('/project/abc#h');
+        expect(done?.cookies.some((c) => c.startsWith('lp_signed_out='))).toBe(false);
+        expect(done?.cookies).toContainEqual(expect.stringMatching(/^lp_silent=1; .*Max-Age=10$/));
+      }
+    });
+
+    it('needs no date without a mark that names one', async () => {
+      for (const cookie of ['', '; lp_signed_out=1']) {
+        const { state, pkce } = await bounced();
+        const done = await finish(`code=c1&state=${state}`, pkce, swap(undefined), cookie);
+        expect(done?.tokens?.refreshToken).toBe('r');
+      }
+    });
   });
 
   it('comes back a guest when the code swap fails', async () => {

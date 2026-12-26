@@ -2,10 +2,59 @@
 // resync-without-reload.md "Fault 2"). A resync re-reads a tab because ops were missed, but what was edited
 // here and not yet saved (offline, or inside the debounce) is not on the server: overwriting with the fetched
 // copy threw it away. Each element changed, added or deleted here since the last save (judged against the save
-// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements; so
-// is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
+// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements, but
+// for the content everyone shares on it (resync-shared-fields.ts); so is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
 // these edits. Pure.
-import type { Element, Tab } from '@livehuddle/document';
+import {
+  COMMENTS_MAX,
+  NOTES_MAX,
+  arcadeTableWith,
+  boardTakes,
+  type ArcadeScore,
+  type Element,
+  type Tab,
+  type WhiteboardMark,
+} from '@livehuddle/document';
+import {
+  mergeById,
+  mergeThread,
+  rebaseSharedFields,
+  takeMine,
+  takeTheirs,
+  type SharedFieldRule,
+} from '@liveworkspace/workbench/lib/resync-shared-fields';
+
+const byId = mergeById(Infinity);
+
+// A table keeps its best ten and a board its limits, so what was added here lands as its delta would.
+const mergeScores: SharedFieldRule<unknown> = (theirs, mine, base) => {
+  const all = byId(theirs, mine, base) as ArcadeScore[] | undefined;
+  return all?.reduce<ArcadeScore[]>((table, score) => arcadeTableWith(table, score) ?? table, []);
+};
+const mergeMarks: SharedFieldRule<unknown> = (theirs, mine, base) => {
+  const all = byId(theirs, mine, base) as WhiteboardMark[] | undefined;
+  const stored = new Set(((theirs ?? []) as WhiteboardMark[]).map((m) => m.id));
+  return all?.reduce<WhiteboardMark[]>(
+    (marks, mark) => (stored.has(mark.id) || boardTakes(marks, mark) ? [...marks, mark] : marks),
+    [],
+  );
+};
+
+// What everyone shares on an element, which travels as deltas and not with it (mergeIncomingElement's fields). A
+// press on a clock here waits in the room's outbox and lands last, so it is what everyone ends on; an act on a game
+// the room moved past does not land, so the room's game stands.
+const SHARED = {
+  commentThread: mergeThread(COMMENTS_MAX),
+  action: takeMine,
+  actions: byId,
+  noticeNotes: mergeById(NOTES_MAX),
+  arcadeScores: mergeScores,
+  whiteboardMarks: mergeMarks,
+  pieceTimer: takeMine,
+  piecePlay: takeTheirs,
+};
+const rebaseElement = (theirs: Element, mine: Element, was: Element) =>
+  rebaseSharedFields(theirs, mine, was, SHARED);
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -13,12 +62,12 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
   if (!baseline) return fetched;
   const baseById = new Map(baseline.elements.map((e) => [e.id, e] as const));
   const screenIds = new Set(screen.elements.map((e) => e.id));
-  const changed = new Map<string, Element>();
+  const changed = new Map<string, { el: Element; was: Element }>();
   const added: Element[] = [];
   for (const el of screen.elements) {
     const was = baseById.get(el.id);
     if (!was) added.push(el);
-    else if (!same(was, el)) changed.set(el.id, el);
+    else if (!same(was, el)) changed.set(el.id, { el, was });
   }
   const deleted = new Set(baseline.elements.filter((e) => !screenIds.has(e.id)).map((e) => e.id));
   const fields: Partial<Tab> = {};
@@ -43,7 +92,12 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
     return fetched;
   const fetchedIds = new Set(fetched.elements.map((e) => e.id));
   const elements = [
-    ...fetched.elements.filter((e) => !deleted.has(e.id)).map((e) => changed.get(e.id) ?? e),
+    ...fetched.elements
+      .filter((e) => !deleted.has(e.id))
+      .map((e) => {
+        const own = changed.get(e.id);
+        return own ? rebaseElement(e, own.el, own.was) : e;
+      }),
     ...added.filter((e) => !fetchedIds.has(e.id)),
   ];
   const out: Tab = { ...fetched, ...fields, elements };

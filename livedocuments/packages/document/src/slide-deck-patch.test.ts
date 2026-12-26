@@ -22,8 +22,13 @@ describe('deckSlidePatch', () => {
     );
     expect(deckSlidePatch(mine, base)).toEqual({
       slides: [
-        { slide: mine.decks[0]!.slides[0], baseCards: [card('a', 'One')], after: null },
-        { slide: mine.decks[0]!.slides[2], baseCards: [], after: 's2' },
+        {
+          slide: mine.decks[0]!.slides[0],
+          baseCards: [card('a', 'One')],
+          baseHidden: false,
+          after: null,
+        },
+        { slide: mine.decks[0]!.slides[2], baseCards: [], baseHidden: false, after: 's2' },
       ],
     });
   });
@@ -94,6 +99,19 @@ describe('applyDeckSlidePatch', () => {
         slide('s2', [], { name: 'Kept' }),
       ),
     );
+  });
+
+  it('keeps a slide hidden that this editor never saw hidden, unless it does not say', () => {
+    const stored = deck(slide('s1', [], { hidden: true }));
+    const entry = { slide: slide('s1', [card('m', 'Mine')]), baseCards: [], after: null };
+    const applied = (baseHidden?: boolean) => {
+      const patch = parseDeckSlidePatch({ slides: [{ ...entry, baseHidden }] })!;
+      return applyDeckSlidePatch(stored, patch).decks[0]!.slides[0]!.hidden;
+    };
+    expect(applied(false)).toBe(true);
+    expect(applied(true)).toBeUndefined();
+    expect(applied()).toBeUndefined();
+    expect(parseDeckSlidePatch({ slides: [{ ...entry, baseHidden: 'no' }] })).toBeNull();
   });
 
   it('keeps a slide whose cards merge to its own as sent', () => {

@@ -255,6 +255,7 @@ export function DeleteAccountDialog({
                 </li>
                 <li>your folders, settings and API tokens</li>
                 <li>any team you run on your own</li>
+                <li>any paid plan you or those teams have, which ends straight away</li>
               </ul>
               <p>
                 You will be signed out of every app.{' '}

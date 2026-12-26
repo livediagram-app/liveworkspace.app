@@ -9,8 +9,8 @@
 // its content places (`grantPlaced`, from the outbox drain) while X's owner is entitled, when a copy carries an
 // image its source could serve (`grant`), and when X's owner, able to add to the item, claims X as they place it
 // (`grantOwn`: a Participant's placement goes through the item's room, which knows no person, so it leaves no edit
-// key). The live entitlement serves a placement before that push lands; the grant
-// keeps serving it after the entitlement ends.
+// key), and as the item leaves a team, for the pictures it places from that team's gallery (`grantLeaving`). The live
+// entitlement serves a placement before that push lands; the grant keeps serving it after the entitlement ends.
 //
 // Owners are as the media service names them (a guest's id is a one-way hash there), learned from the service once
 // per image and kept in `image_owners`. The app supplies the three things only it knows: how to ask the service who
@@ -152,12 +152,25 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       JSON.stringify(ids),
     );
     for (const row of rows) owners.set(row.image_id, row.owner_id);
-    const missing = ids.filter((id) => !owners.has(id));
-    if (missing.length === 0) return owners;
+    await askOwners(
+      sql,
+      ids.filter((id) => !owners.has(id)),
+      owners,
+    );
+    return owners;
+  }
+
+  // Asks the service whose each image is, into `owners` and `image_owners`.
+  async function askOwners(
+    sql: ImageGrantSql,
+    ids: readonly string[],
+    owners: Map<string, string>,
+  ): Promise<void> {
+    if (ids.length === 0) return;
     const learned: [string, string][] = [];
-    for (let i = 0; i < missing.length; i += inFlight) {
+    for (let i = 0; i < ids.length; i += inFlight) {
       await Promise.all(
-        missing.slice(i, i + inFlight).map(async (id) => {
+        ids.slice(i, i + inFlight).map(async (id) => {
           const owner = (await deps.lookupOwner(id)) ?? '';
           owners.set(id, owner);
           learned.push([id, owner]);
@@ -169,7 +182,6 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
        SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?)`,
       JSON.stringify(learned),
     );
-    return owners;
   }
 
   async function grantedOf(sql: ImageGrantSql, ids: readonly string[]): Promise<Set<string>> {
@@ -300,6 +312,39 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       const own = ids.filter((_, i) => theirs[i]);
       await grantImages(sql, own, at);
       return own.length;
+    },
+
+    /**
+     * As the item leaves team `left` for `next` (the owner and team it has from now on; room/sessions/head.ts), before
+     * its row says so: grant each of `ids`, the images it holds at that moment, that is in the gallery of the team it is
+     * leaving, which the item served as its own until now. Anyone else's is left alone, and one added later is judged as
+     * any placement is. An owner remembered as a person may since have been moved into the team's gallery (media.md
+     * "Team galleries"), so it is asked again, unless that person owns the item from now on. Throws when the service
+     * can't be asked. Answers how many it granted.
+     */
+    async grantLeaving(
+      sql: ImageGrantSql,
+      left: string,
+      next: ImageGrantItem,
+      ids: readonly string[],
+      at: number,
+    ): Promise<number> {
+      if (ids.length === 0) return 0;
+      const granted = await grantedOf(sql, ids);
+      const open = ids.filter((id) => !granted.has(id));
+      const owners = await imageOwners(sql, open);
+      const nextOwner = next.ownerId ? await deps.mediaOwnerOf(next.ownerId) : '';
+      await askOwners(
+        sql,
+        open.filter((id) => {
+          const owner = owners.get(id)!;
+          return owner !== '' && owner !== nextOwner && teamOfOwner(owner) === null;
+        }),
+        owners,
+      );
+      const theirs = open.filter((id) => teamOfOwner(owners.get(id)!) === left);
+      await grantImages(sql, theirs, at);
+      return theirs.length;
     },
 
     /** Grant images outright: a copy's, which its source could serve. */

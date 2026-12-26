@@ -370,6 +370,7 @@
     "./components/providers/E2EAuthBridge": "./src/components/providers/E2EAuthBridge.tsx",
     "./components/providers/KeyboardAvoidanceBoot": "./src/components/providers/KeyboardAvoidanceBoot.tsx",
     "./components/providers/StaleBuildBoot": "./src/components/providers/StaleBuildBoot.tsx",
+    "./components/providers/OfflineCarryBoot": "./src/components/providers/OfflineCarryBoot.tsx",
     "./components/providers/deferred-auth": "./src/components/providers/deferred-auth.tsx",
     "./components/providers/subscription-mount": "./src/components/providers/subscription-mount.tsx",
     "./components/providers/ui-scale": "./src/components/providers/ui-scale.tsx",
@@ -624,6 +625,7 @@
     "./lib/explorer-accounts": "./src/lib/explorer-accounts.ts",
     "./lib/drag-affected-arrows": "./src/lib/drag-affected-arrows.ts",
     "./lib/drag-look": "./src/lib/drag-look.ts",
+    "./lib/gesture-landing": "./src/lib/gesture-landing.ts",
     "./lib/drag-ride": "./src/lib/drag-ride.ts",
     "./lib/drawn-cursors": "./src/lib/drawn-cursors.ts",
     "./lib/drag-ride-dom": "./src/lib/drag-ride-dom.ts",
@@ -642,6 +644,7 @@
     "./lib/element-picture": "./src/lib/element-picture.ts",
     "./lib/embed": "./src/lib/embed.ts",
     "./lib/explorer-href": "./src/lib/explorer-href.ts",
+    "./lib/offline-carry": "./src/lib/offline-carry.ts",
     "./lib/item-command-names": "./src/lib/item-command-names.ts",
     "./lib/shortcut-sections": "./src/lib/shortcut-sections.ts",
     "./lib/explorer-cross-app": "./src/lib/explorer-cross-app.ts",
@@ -912,6 +915,7 @@
     "./lib/changeset-seen": "./src/lib/changeset-seen.ts",
     "./lib/changeset-unseen": "./src/lib/changeset-unseen.ts",
     "./lib/resync-own-saves": "./src/lib/resync-own-saves.ts",
+    "./lib/resync-shared-fields": "./src/lib/resync-shared-fields.ts",
     "./hooks/editor/useChangesetSeen": "./src/hooks/editor/useChangesetSeen.ts",
     "./components/palette/StylePresets": "./src/components/palette/StylePresets.tsx",
     "./components/palette/context-menu-tiles": "./src/components/palette/context-menu-tiles.tsx",
@@ -1259,7 +1263,7 @@
     "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

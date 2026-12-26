@@ -24,18 +24,26 @@ Each storage-owning Worker's `fetch` is `guardRequest(run, answer)`: an app's ap
 service around its own dispatch (`serve` in accounts, index, media, community, telemetry and status; `handle` in
 Drive's `dispatch.ts`). `answer` is built only when `run` threw: the route words, the Worker's own `json` (so CORS and
 caching headers are its usual ones: community adds CORS on public routes only, telemetry `*`, index and Drive
-`private, no-store`, accounts `no-store`), and, in an app's api only, `reportCrash`, its `Error·Api·Internal.<Route>`
-emit (kept in `apps/api/src/index.ts`, where the telemetry emitter scan reads it). `failedRequestResponse`:
+`private, no-store`, accounts `no-store`), and, in an app's api and the media service only, `reportCrash`, its
+`Error·Api·Internal.<Route>` emit (kept in `apps/api/src/index.ts`, or the media service's `src/telemetry.ts`, where the
+telemetry emitter scan reads it), and, in the media service only, `reportOutage(outage)`, its
+`Error·Api·Unavailable.<Route>` emit. `failedRequestResponse`:
 
 1. `storageOutageOf(err)`: `'d1'` when the message matches D1's own failures (`D1_ERROR: internal error`, `network
 connection lost`, `D1 DB is overloaded`, `cannot resolve D1 DB due to transient issue`, `D1 DB storage operation
 exceeded timeout`, `internal error while starting up D1 DB storage`, `D1 DB reset because its code was updated`);
    else `'durable-object'` when the error carries `retryable === true` or `overloaded === true`; else null.
-2. An outage: `console.error('[<outage>] unavailable route=<route>', err)`, then `503 { error: 'storage_unavailable' }`
-   with `Retry-After: 5`. No crash is reported.
-3. Anything else: `console.error('api error route=<route>', err)`, `reportCrash()` (a throw there logs
+2. An outage: `console.error('[<outage>] unavailable route=<route>', err)`, `reportOutage(outage)` when given (a throw
+   there logs `[telemetry] outage report failed` and is swallowed), then `503 { error: 'storage_unavailable' }` with
+   `Retry-After: 5`. No crash is reported.
+3. Else `isMediaUnavailable(err)` (`@liveworkspace/media/unavailable`: a `MediaUnavailableError` from the media
+   client's `get`, `bytes`, `syncRefs`, `mergeOwner`, `forgetOwner` or a purge): `console.error('[images] media service unavailable route=<route> status=<status |
+unreached>', err)`, then `503 { error: 'images_unavailable' }` with `Retry-After: 5`. No crash is reported. It is
+   not a `StorageOutage`, so `storageOutageOf` (which accounts, Drive and status read to spot their own D1 failing)
+   never names it.
+4. Anything else: `console.error('api error route=<route>', err)`, `reportCrash()` (a throw there logs
    `[telemetry] crash report failed` and is swallowed), then `500 { error: 'internal_error' }`.
-4. With `answer.page` (given only for a browser page load: the accounts Worker's sign-in routes), a
+5. With `answer.page` (given only for a browser page load: the accounts Worker's sign-in routes), a
    `failureReference()` (`XXXX-XXXX`, from Crockford base32 by `crypto.getRandomValues`) is appended to either log
    line as ` ref=<code>`, and the answer is `page({ status: 503 | 500, reference })` instead of the JSON. A throw from
    `page` logs `[request-failure] error page failed` and answers the JSON.
@@ -141,8 +149,8 @@ api-kit importing it back would make a package cycle. All six rooms run it. A ro
   and huddle; the other three turn a full room away inside their `acceptSession`), a join its link change left
   behind, then the product's `accept` and `join`. `revokeLinkSessions` ends a revoked or rescoped link's sessions
   (every product's `revokeCodes`).
-- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`, `taken`
-  hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
+- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`,
+  `leaving`, `taken` hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
 - `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in index-app's
   `vitest.config.ts`).
 
@@ -365,17 +373,17 @@ Each Worker's own logs are in its blueprint. The status service checks every ser
 Production names and bindings (staging adds `-staging` to every Worker, database and bucket name and routes on
 `staging.liveworkspace.app`), from each `apps/<service>/wrangler.toml`:
 
-| Service      | Worker                       | Routes                                                                                                            | D1                           | R2                    | Durable Objects  | Service bindings              | Crons                        | Dev port |
-| ------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------- | ---------------- | ----------------------------- | ---------------------------- | -------- |
-| accounts     | `liveworkspace-accounts`     | `/api/auth/*`, `/api/account/*`, `/.well-known/openid-configuration*`, `/.well-known/oauth-authorization-server*` | `liveworkspace-accounts`     |                       | `WorkbenchStore` | `INDEX`, `TELEMETRY`, `DRIVE` | `17 * * * *`, `*/15 * * * *` | 8787     |
-| index        | `liveworkspace-index`        | `/api/index*`                                                                                                     | `liveworkspace-index`        |                       |                  | `DRIVE`, `ACCOUNTS`           | `23 4 * * *`, `*/15 * * * *` | 8793     |
-| drive        | `liveworkspace-drive`        | `/api/drive*`                                                                                                     |                              |                       | `DriveMirror`    | `INDEX`, `ACCOUNTS`           | (alarms per Durable Object)  | 3011     |
-| media        | `liveworkspace-media`        | `/api/media*`, `/api/previews*`                                                                                   | `liveworkspace-media`        | `liveworkspace-media` |                  | `INDEX`                       | `41 3 * * *`                 | 8792     |
-| community    | `liveworkspace-community`    | `/api/community*`                                                                                                 | `liveworkspace-community`    |                       |                  |                               |                              | 8791     |
-| subscription | `liveworkspace-subscription` | `/api/subscription*`                                                                                              | `liveworkspace-subscription` |                       |                  | `ACCOUNTS`                    | `17 * * * *`                 | 8794     |
-| telemetry    | `liveworkspace-telemetry`    | `/api/telemetry*`                                                                                                 | `liveworkspace-telemetry`    |                       |                  |                               | `17 3 * * *`                 | 8790     |
-| status       | `liveworkspace-status`       | `/api/status*`                                                                                                    | `liveworkspace-status`       |                       |                  |                               | `7 * * * *`                  | 3010     |
-| site         | `liveworkspace-site`         | `liveworkspace.app`, `www.liveworkspace.app` (custom domains)                                                     |                              |                       |                  |                               |                              | 3000     |
+| Service      | Worker                       | Routes                                                                                                            | D1                           | R2                    | Durable Objects  | Service bindings                              | Crons                        | Dev port |
+| ------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------- | ---------------- | --------------------------------------------- | ---------------------------- | -------- |
+| accounts     | `liveworkspace-accounts`     | `/api/auth/*`, `/api/account/*`, `/.well-known/openid-configuration*`, `/.well-known/oauth-authorization-server*` | `liveworkspace-accounts`     |                       | `WorkbenchStore` | `INDEX`, `TELEMETRY`, `DRIVE`, `SUBSCRIPTION` | `17 * * * *`, `*/15 * * * *` | 8787     |
+| index        | `liveworkspace-index`        | `/api/index*`                                                                                                     | `liveworkspace-index`        |                       |                  | `DRIVE`, `ACCOUNTS`                           | `23 4 * * *`, `*/15 * * * *` | 8793     |
+| drive        | `liveworkspace-drive`        | `/api/drive*`                                                                                                     |                              |                       | `DriveMirror`    | `INDEX`, `ACCOUNTS`                           | (alarms per Durable Object)  | 3011     |
+| media        | `liveworkspace-media`        | `/api/media*`, `/api/previews*`                                                                                   | `liveworkspace-media`        | `liveworkspace-media` |                  | `INDEX`                                       | `41 3 * * *`                 | 8792     |
+| community    | `liveworkspace-community`    | `/api/community*`                                                                                                 | `liveworkspace-community`    |                       |                  |                                               |                              | 8791     |
+| subscription | `liveworkspace-subscription` | `/api/subscription*`                                                                                              | `liveworkspace-subscription` |                       |                  | `ACCOUNTS`                                    | `17 * * * *`                 | 8794     |
+| telemetry    | `liveworkspace-telemetry`    | `/api/telemetry*`                                                                                                 | `liveworkspace-telemetry`    |                       |                  |                                               | `17 3 * * *`                 | 8790     |
+| status       | `liveworkspace-status`       | `/api/status*`                                                                                                    | `liveworkspace-status`       |                       |                  |                                               | `7 * * * *`                  | 3010     |
+| site         | `liveworkspace-site`         | `liveworkspace.app`, `www.liveworkspace.app` (custom domains)                                                     |                              |                       |                  |                                               |                              | 3000     |
 
 Every route is on the `liveworkspace.app` zone and every `wrangler.toml` pins `account_id =
 "851be7d244b76a6557bcbe6c4ded80f5"`. `apps/migrate` has no `wrangler.toml`: it is never deployed.
@@ -492,6 +500,7 @@ drives it with fake timers.
 | A malformed `Set-Cookie` name on a flow route   | dropped                                               |
 | A storage-owning Worker's D1 down               | `503 storage_unavailable`, `Retry-After: 5`           |
 | A Durable Object marked retryable or overloaded | `503 storage_unavailable`, `Retry-After: 5`           |
+| An app's api reading the media service, down    | `503 images_unavailable`, `Retry-After: 5`            |
 | Anything else a request throws                  | `500 internal_error`; the body never echoes the error |
 
 ## The shared element model (`packages/element-model`)

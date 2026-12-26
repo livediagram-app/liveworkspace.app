@@ -261,7 +261,9 @@ export async function handleItemShare(ctx: RouteContext, id: string): Promise<Re
     const link: LinkRow = {
       code: generateShareCode(),
       item_id: id,
-      level: (body.level as Level | undefined) ?? APP_DEFAULT_LINK_LEVEL[row.app],
+      level: isPublic
+        ? 'view'
+        : ((body.level as Level | undefined) ?? APP_DEFAULT_LINK_LEVEL[row.app]),
       tab_id: tab ?? null,
       expiry,
       expires_at: expiry === 'never' ? null : now + SHARE_LINK_EXPIRY_MS[expiry],
@@ -361,6 +363,9 @@ export async function handleShareCode(ctx: RouteContext): Promise<Response> {
       body.level !== link.level &&
       !linkLevelOffered(loaded.row.app, body.level as Level)
     )
+      return badRequest('level_not_offered');
+    // A public link (a Community post's) is always `view`.
+    if (link.public && body.level !== undefined && body.level !== 'view')
       return badRequest('level_not_offered');
     const tab = readTab(body.tabId);
     if (tab === INVALID) return badRequest('invalid_tab');

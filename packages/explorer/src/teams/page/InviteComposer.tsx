@@ -57,8 +57,12 @@ export const InviteComposer = forwardRef<
       else failed.push({ address, reason: teamErrorMessage(result.error) });
     }
     setBusy(false);
-    setText('');
-    setChips(failed.map((f) => f.address));
+    // What was sent goes and what was refused stays, with whatever was typed while they were sent.
+    setText((was) => (all.includes(tidyAddress(was)) ? '' : was));
+    setChips((was) => [
+      ...failed.map((f) => f.address),
+      ...was.filter((address) => !all.includes(address)),
+    ]);
     setRefused(failed);
     if (sent.length > 0) {
       toast.show(

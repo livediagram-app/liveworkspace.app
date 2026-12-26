@@ -340,9 +340,21 @@ describe('pages/:tab/reading', () => {
     const insert = kit.db.sql.prepare(
       `INSERT INTO page_required_reading (tab, audience, set_by, set_at, asked_at) VALUES (?, 'everyone', ?, 1, 1)`,
     );
-    for (let i = 0; i < REQUIRED_READING_PAGES_MAX; i++) insert.run(`gone-${i}`, OWNER);
+    // Each stands for a page in the knowledgebase: its link row, which is all the bound reads of it.
+    kit.db.sql.exec('PRAGMA foreign_keys = OFF');
+    const link = kit.db.sql.prepare(
+      `INSERT INTO document_tabs (document_id, tab_id, order_index, added_at) VALUES ('kb', ?, 9, 1)`,
+    );
+    for (let i = 0; i < REQUIRED_READING_PAGES_MAX; i++) {
+      insert.run(`more-${i}`, OWNER);
+      link.run(`more-${i}`);
+    }
     const full = await require('editor', { audience: 'everyone' });
     expect([full.status, await errorOf(full)]).toEqual([409, 'reading_pages_full']);
+    // One of them in the Trash is listed nowhere and holds no place.
+    kit.db.sql.exec(`DELETE FROM document_tabs WHERE tab_id = 'more-0'`);
+    expect((await require('editor', { audience: 'everyone' }, 'holidays')).status).toBe(200);
+    expect((await require('editor', { audience: 'everyone' })).status).toBe(409);
     // A page already required still changes at the bound.
     insert.run('deploys', OWNER);
     expect((await require('editor', { audience: 'people', people: ['user_p'] })).status).toBe(200);

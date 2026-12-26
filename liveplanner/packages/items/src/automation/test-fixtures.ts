@@ -121,3 +121,23 @@ export function ruleBody(extra: Partial<AutomationRuleBody> = {}): AutomationRul
     ...extra,
   };
 }
+
+// Card F-6 on the Feedback plan (Work Tracker 2007), wholly in English, and what Summarise Card wrote for it on
+// 2026-12-24 (its title and the answer as the card quotes them; the description and Respond as the card describes
+// them, short and in English).
+export const F6_TITLE = 'TEST: the export button is hard to find';
+export const F6_DESCRIPTION = 'On my phone I couldn’t see where to export the plan.';
+export const F6_RESPOND =
+  'Thanks for telling us. Export now sits at the top of the More menu on mobile, so it is one tap away.';
+export const F6_FRENCH =
+  'Cette carte de type Feedback concerne la difficulté de trouver le bouton d’exportation sur mobile... La carte se ' +
+  'trouve dans la colonne Respond...';
+
+// Card F-4 on the Feedback plan (Work Tracker 2008): its Respond field, and the reply emailed to a real user on
+// 2026-12-24, which changed the switch's name (the app's label is Drop as Shape, packages/workbench IconsCategoryTab).
+export const F4_RESPOND = 'Turn on "Drop as Shape" in the Icons panel.';
+export const F4_MISQUOTED = "By turning on 'Draw as Shape' in the Icons panel";
+// What the real model wrote for F-4 when told to copy the card's quoted name exactly: it wrote the card's straight
+// double quotation mark unescaped, which ended its JSON string there (Workers AI, 2026-12-24).
+export const F4_CUT =
+  'Thanks for your report. To have icons land on the canvas as shapes that you can recolour and resize, you can turn on the ';

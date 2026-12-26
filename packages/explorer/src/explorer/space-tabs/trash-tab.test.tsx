@@ -120,6 +120,23 @@ describe('the Trash tab (Work Tracker 1716)', () => {
     );
   });
 
+  it('stays while Which Apps narrows the Trash to apps with nothing in it', async () => {
+    window.history.replaceState(null, '', '/?apps=livediagram,livedocuments');
+    try {
+      const index = createFakeIndex({ items: [binned(1)] });
+      const { onNavigate } = page({ kind: 'trash' }, index);
+      await waitFor(() => expect(index.count('listTrash')).toBe(1));
+      await screen.findByRole('tab', { name: 'Trash', selected: true });
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 20));
+      });
+      expect(trashEl()?.hidden).toBe(false);
+      expect(onNavigate).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('goes once the last item in the Trash is restored, landing on Files', async () => {
     const index = createFakeIndex({ items: [binned(1)] });
     const { onNavigate } = page({ kind: 'trash' }, index);

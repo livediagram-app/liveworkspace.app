@@ -117,6 +117,22 @@ describe('RepeatDialog', () => {
     });
   });
 
+  // docs/specs/004-interface-design/date-fields.md "Clearing a date": a date a setting needs says why it stays.
+  it('keeps the last day when Clear is pressed, saying to pick Never instead', () => {
+    const fns = dialog();
+    fireEvent.click(screen.getByRole('radio', { name: 'On a date' }));
+    const last = screen.getByLabelText<HTMLInputElement>('Last day');
+    const day = last.value;
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Last day' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'A repeat that ends needs its last day. To keep it going, pick Never.',
+    );
+    expect(last.value).toBe(day);
+    fireEvent.change(last, { target: { value: '' } });
+    save();
+    expect(fns.onSave).toHaveBeenCalledWith(expect.objectContaining({ until: day }));
+  });
+
   it('refuses an end before today until it is fixed, and goes back to Never', () => {
     const fns = dialog();
     fireEvent.click(screen.getByRole('radio', { name: 'Day' }));

@@ -123,6 +123,29 @@ describe('what stops reading a built-in', () => {
     ]);
   });
 
+  // board-layouts.md "The set-up": a Rows board reads its sections and row fields, never its swimlanes.
+  it('lists a Rows board’s sections and row fields, not the swimlanes it does not draw', () => {
+    const lines = fieldRetypeImpact(
+      input({
+        field: 'priority',
+        name: 'Priority',
+        boards: [
+          board('List', {
+            layout: 'rows',
+            swimlaneBy: 'priority',
+            rows: { sectionBy: 'priority', fields: ['priority', 'due'] },
+          }),
+          board('Laned', { layout: 'rows', swimlaneBy: 'priority', rows: { fields: ['due'] } }),
+        ],
+      }),
+    );
+    expect(lines.slice(0, 2)).toEqual([
+      'List sections by Priority',
+      'List shows Priority in its rows',
+    ]);
+    expect(lines.some((l) => l.startsWith('Laned'))).toBe(false);
+  });
+
   it('lists a field lane and a field widget', () => {
     const lines = fieldRetypeImpact(
       input({

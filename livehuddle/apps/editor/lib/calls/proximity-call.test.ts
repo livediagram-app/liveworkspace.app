@@ -24,7 +24,9 @@ import {
   LOCATOR_RESEND_MS,
   MIC_IDLE_CLOSE_MS,
   ProximityCall,
+  PUBLISH_RETRY_MS,
   RENEW_MAX,
+  RENEW_RETRY_MS,
   REPROVE_MS,
   SCREEN_CONSTRAINTS,
   type CallSignal,
@@ -41,6 +43,8 @@ const telemetry = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/telemetry', () => telemetry);
 
 const sfu = vi.hoisted(() => ({
+  // The next session's first publish finds it gone.
+  goneOnPublish: null as Error | null,
   instances: [] as {
     events: {
       onTrack: (p: string, name: string, s: unknown) => void;
@@ -76,7 +80,13 @@ vi.mock('@/lib/api/calls', async (load) => ({
 vi.mock('./sfu-session', () => ({
   SfuSession: class {
     events: (typeof sfu.instances)[number]['events'];
-    publish = vi.fn(async () => {});
+    publish = vi.fn(async () => {
+      const error = this === (sfu.instances[1] as unknown) ? sfu.goneOnPublish : null;
+      if (!error) return;
+      sfu.goneOnPublish = null;
+      this.events.onSessionGone();
+      throw error;
+    });
     replaceMic = vi.fn(async () => {});
     replaceTrack = vi.fn(async () => {});
     want = vi.fn();
@@ -1392,7 +1402,7 @@ describe('ProximityCall with a stage', () => {
     publish('p');
     call.update(hallScene({ x: 600, y: 130 }, [['p', 600, 120]]));
     expect(callSelf().heard).toEqual(new Set(['p']));
-    api.apiCallSession.mockRejectedValueOnce(new Error('offline'));
+    api.apiCallSession.mockRejectedValueOnce(new CallsApiError(403, 'forbidden'));
     sfu.instances.at(-1)!.events.onSessionGone();
     await settle();
     expect(callSelf()).toMatchObject({ phase: 'error', someoneNear: false, heard: new Set() });
@@ -1885,10 +1895,86 @@ describe('ProximityCall renewing a session Realtime dropped', () => {
     setCallsMode('on');
     const failed = makeCall();
     await failed.call.start();
-    api.apiCallSession.mockRejectedValueOnce(new Error('offline'));
+    api.apiCallSession.mockRejectedValueOnce(new CallsApiError(403, 'forbidden'));
     sfu.instances.at(-1)!.events.onSessionGone();
     await settle();
     expect(callSelf().phase).toBe('error');
+  });
+
+  it('a renewal nothing answered is tried again after a wait, and fails once the budget is spent', async () => {
+    const back = makeCall();
+    await speak(back.call);
+    api.apiCallSession.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    sfu.instances[0]!.events.onFailed();
+    await settle();
+    expect(callSelf().phase).toBe('live');
+    await vi.advanceTimersByTimeAsync(RENEW_RETRY_MS);
+    expect(api.apiCallSession).toHaveBeenCalledTimes(3);
+    expect(sfu.instances[1]!.publish).toHaveBeenCalledWith(back.mic.track);
+    back.call.stop();
+
+    api.apiCallSession.mockClear();
+    const lost = makeCall();
+    await lost.call.start();
+    api.apiCallSession.mockRejectedValue(new CallsApiError(502, 'calls_upstream'));
+    sfu.instances.at(-1)!.events.onFailed();
+    await vi.advanceTimersByTimeAsync(RENEW_RETRY_MS * 10);
+    expect(api.apiCallSession).toHaveBeenCalledTimes(1 + RENEW_MAX);
+    expect(callSelf().phase).toBe('error');
+  });
+
+  it('a call left while a renewal waits to try again asks for nothing more', async () => {
+    const { call } = makeCall();
+    await call.start();
+    api.apiCallSession.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    sfu.instances[0]!.events.onFailed();
+    await settle();
+    call.stop();
+    await vi.advanceTimersByTimeAsync(RENEW_RETRY_MS * 4);
+    expect(api.apiCallSession).toHaveBeenCalledTimes(2);
+  });
+
+  it('renews again when the new session goes while it is being set up', async () => {
+    const { call, mic } = makeCall();
+    await speak(call);
+    sfu.goneOnPublish = gone();
+    sfu.instances[0]!.events.onSessionGone();
+    await settle();
+    await settle();
+    expect(sfu.instances[1]!.publish).toHaveBeenCalledTimes(1);
+    expect(sfu.instances).toHaveLength(3);
+    expect(sfu.instances[2]!.publish).toHaveBeenCalledWith(mic.track);
+    expect(callSelf()).toMatchObject({ phase: 'live', mic: 'open' });
+    call.stop();
+  });
+
+  it('publishes an open microphone again after a publish that failed, by itself and on the next unmute', async () => {
+    const { call, sent } = makeCall();
+    await call.start();
+    const publish = sfu.instances[0]!.publish;
+    publish.mockRejectedValueOnce(new CallsApiError(502, 'calls_upstream'));
+    call.toggleMute();
+    await settle();
+    expect(sent.some((s) => s.kind === 'call-track')).toBe(false);
+    await vi.advanceTimersByTimeAsync(PUBLISH_RETRY_MS);
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(sent.at(-1)).toMatchObject({ kind: 'call-track', track: { trackName: 'mic' } });
+    call.stop();
+
+    const next = makeCall();
+    await next.call.start();
+    const again = sfu.instances.at(-1)!.publish;
+    again.mockRejectedValueOnce(new CallsApiError(502, 'calls_upstream'));
+    next.call.toggleMute();
+    await settle();
+    next.call.toggleMute();
+    next.call.toggleMute();
+    await settle();
+    expect(again).toHaveBeenCalledTimes(2);
+    // Published: the retry that was waiting is gone.
+    await vi.advanceTimersByTimeAsync(PUBLISH_RETRY_MS * 4);
+    expect(again).toHaveBeenCalledTimes(2);
+    next.call.stop();
   });
 
   it('stops renewing a call that ended meanwhile', async () => {

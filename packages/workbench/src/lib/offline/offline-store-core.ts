@@ -72,7 +72,7 @@ export function tabToSummaryFor<IdKey extends string>(idKey: IdKey) {
 
 // Apply a meta change (rename + tab order/folder, and a deck where the product keeps one) to a record, returning a
 // new record. Mirrors the api's meta save: `tabs` (when given) reorders the existing tab bodies by id and refreshes
-// each tab's folder and its colour (one left out keeps the stored one). A deck absent leaves the stored one alone; null clears it, the server PUT's contract.
+// each tab's folder and its colour (a colour left out keeps the stored one). A deck absent leaves the stored one alone; null clears it, the server PUT's contract.
 export function applyMeta<
   Tab extends { id: string; folder?: string; folderColor?: string },
   Rec extends OfflineRecordBase<Tab> & { name: string },
@@ -99,6 +99,10 @@ export function applyMeta<
           : { ...tab, folder: entry.folder, folderColor };
       })
       .filter((t): t is Tab => t !== null);
+    // A tab the list leaves out was made in another browser tab this one has not read: kept, after the listed ones,
+    // as the api keeps its row. Only deleteTab removes one.
+    const listed = new Set(patch.tabs.map((entry) => entry.id));
+    tabs = [...tabs, ...rec.tabs.filter((t) => !listed.has(t.id))];
   }
   return {
     ...rec,

@@ -20,6 +20,7 @@ const root = { ...createShape('mind-node', 0, 0), id: 'root', label: 'Offsite' }
 const startTab = (): Tab => ({ id: 't', name: 'Map', elements: [root] });
 
 function setup() {
+  const commits = { count: 0 };
   const setEditingId = vi.fn();
   const setSelectedId = vi.fn();
   const hook = renderHook(() => {
@@ -31,14 +32,17 @@ function setup() {
       editsBlocked: false,
       activeId: 't',
       activeTab: tabs[0]!,
-      commitTabs: (update) => setTabs(update),
+      commitTabs: (update) => {
+        commits.count += 1;
+        setTabs(update);
+      },
       setSelectedId,
       setEditingId,
       scrollIntoView: () => {},
     });
     return { api, tab: tabs[0]!, patch };
   });
-  return { hook, setEditingId, setSelectedId };
+  return { hook, setEditingId, setSelectedId, commits };
 }
 
 const grownId = (setSelectedId: ReturnType<typeof vi.fn>) =>
@@ -66,6 +70,24 @@ describe('useMindGrowth', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'B', cancelable: true }));
     });
     expect(setEditingId).toHaveBeenLastCalledWith(grownId(setSelectedId));
+  });
+
+  // A ghost tapped on a touch screen (mind-node.md "Ghost child and sibling"): the same growth, in one
+  // commit (one undo step), then the new node's label editor opens for the on-screen keyboard.
+  it('opens the new node label for a ghost tapped on touch, in one commit', () => {
+    const { hook, setEditingId, setSelectedId, commits } = setup();
+    act(() => hook.result.current.api.growMindNode('root', 'child', { edit: true }));
+    const id = grownId(setSelectedId);
+    expect(commits.count).toBe(1);
+    expect(hook.result.current.tab.elements.some((e) => e.id === id)).toBe(true);
+    expect(setEditingId).toHaveBeenLastCalledWith(id);
+  });
+
+  it('opens no editor when there was nothing to grow', () => {
+    const { hook, setEditingId, commits } = setup();
+    act(() => hook.result.current.api.growMindNode('missing', 'child', { edit: true }));
+    expect(commits.count).toBe(0);
+    expect(setEditingId).not.toHaveBeenCalled();
   });
 
   it('removes the just-grown node on Escape while it is still empty', () => {

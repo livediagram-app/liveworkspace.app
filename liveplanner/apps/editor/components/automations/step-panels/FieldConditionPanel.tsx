@@ -8,7 +8,7 @@ import {
   type AutomationCondition,
   type AutomationDay,
 } from '@liveplanner/items';
-import { TextInput } from '@liveplanner/ui';
+import { DateInput, TextInput } from '@liveplanner/ui';
 import { outlineFields, type AutomationOutline } from '../automation-outline';
 import { FLAG_OP_WORDS, fieldClass, isDateOp, opTakesValue, opsFor } from '../field-kinds';
 import {
@@ -93,12 +93,12 @@ export function FieldConditionPanel({
         'day' in day ? (
           <PanelField label="Day">
             {(id) => (
-              <TextInput
+              <DateInput
                 compact
                 id={id}
-                type="date"
-                value={day.day}
-                onChange={(e) => onChange({ ...condition, value: { day: e.target.value } })}
+                clearLabel="Clear Day"
+                value={day.day || undefined}
+                onCommit={(next) => onChange({ ...condition, value: { day: next ?? '' } })}
               />
             )}
           </PanelField>

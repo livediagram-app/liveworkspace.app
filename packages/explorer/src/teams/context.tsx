@@ -255,6 +255,9 @@ export function TeamsProvider({
         if (result.ok && result.value.status === 'joined') {
           teamChanges.made({ id: result.value.teamId, name: result.value.teamName });
           changed();
+        } else if (result.ok && eager) {
+          // A list read asked before the answer would bring the invitation back.
+          refresh();
         }
         return result;
       },
@@ -266,6 +269,7 @@ export function TeamsProvider({
     myTeamsFailed,
     refresh,
     changed,
+    eager,
     setMyTeams,
     organisations,
     organisationOf,

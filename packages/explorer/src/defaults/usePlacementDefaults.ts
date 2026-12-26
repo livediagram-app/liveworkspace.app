@@ -6,8 +6,9 @@
 // roll back, with a toast, when the index refuses. A key an app retired reads as the app's own while that holds none,
 // and clearing the app's entry clears its retired keys too (foldRetiredDefaults, RETIRED_PLACEMENT_KEYS).
 
-import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { IndexClient } from '@liveworkspace/index-client';
+import { createChangeLog } from '../data/change-log';
 import { isAbort } from '../data/errors';
 import { placementDefaultTelemetry, type OrganiseTelemetry } from '../types';
 import { foldRetiredDefaults, isApp, retiredKeysClearedWith } from '@liveworkspace/index-client';
@@ -36,10 +37,8 @@ export function usePlacementDefaults(
 ): PlacementDefaultsStore {
   const [status, setStatus] = useState<PlacementDefaultsStatus>('loading');
   const [defaults, setDefaults] = useState<ReadonlyMap<string, string>>(EMPTY);
-  const latest = useRef(defaults);
-  useInsertionEffect(() => {
-    latest.current = defaults;
-  });
+  // The changes made here over what the index last said (data/change-log.ts).
+  const [log] = useState(() => createChangeLog(defaults, setDefaults));
 
   if (useChanged(client)) setStatus('loading');
   useEffect(() => {
@@ -49,7 +48,7 @@ export function usePlacementDefaults(
       .then(
         (res) => {
           if (!live) return;
-          setDefaults(foldRetiredDefaults(res.defaults));
+          log.rebase(foldRetiredDefaults(res.defaults));
           setStatus('ready');
         },
         (e: unknown) => {
@@ -60,16 +59,16 @@ export function usePlacementDefaults(
     return () => {
       live = false;
     };
-  }, [client]);
+  }, [client, log]);
 
   const write = useCallback(
     async (key: string, folderId: string | null): Promise<boolean> => {
-      const before = latest.current;
+      const before = log.current();
       const previous = before.get(key) ?? null;
       if (previous === folderId) return true;
       // Clearing an app's entry clears the retired keys it reads, else one would answer for it again.
       const retired = folderId ? [] : retiredKeysClearedWith(key).filter((k) => before.has(k));
-      setDefaults((now) => {
+      const answered = log.push((now) => {
         const next = new Map(now);
         if (folderId === null) next.delete(key);
         else next.set(key, folderId);
@@ -79,6 +78,7 @@ export function usePlacementDefaults(
       try {
         if (folderId) await client.setPlacementDefault(key, folderId);
         else await Promise.all([key, ...retired].map((k) => client.clearPlacementDefault(k)));
+        answered(true);
         const app = key.split(':')[0];
         onOrganise?.(
           folderId ? 'Folder·Changed' : 'Folder·Cleared',
@@ -87,29 +87,22 @@ export function usePlacementDefaults(
         );
         return true;
       } catch {
-        setDefaults((now) => {
-          const next = new Map(now);
-          for (const k of [key, ...retired]) {
-            const id = before.get(k);
-            if (id === undefined) next.delete(k);
-            else next.set(k, id);
-          }
-          return next;
-        });
+        answered(false);
         onError('Couldn’t change your default folder. Try again.');
         return false;
       }
     },
-    [client, onError, onOrganise],
+    [client, log, onError, onOrganise],
   );
   const set = useCallback((key: string, folderId: string) => write(key, folderId), [write]);
   const clear = useCallback((key: string) => write(key, null), [write]);
-  const forgetFolder = useCallback((folderId: string) => {
-    setDefaults((now) => {
-      if (![...now.values()].includes(folderId)) return now;
-      return new Map([...now].filter(([, id]) => id !== folderId));
-    });
-  }, []);
+  const forgetFolder = useCallback(
+    (folderId: string) => {
+      if (![...log.current().values()].includes(folderId)) return;
+      log.push((now) => new Map([...now].filter(([, id]) => id !== folderId)))(true);
+    },
+    [log],
+  );
 
   return useMemo(
     () => ({ status, defaults, set, clear, forgetFolder }),

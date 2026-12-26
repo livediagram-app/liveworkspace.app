@@ -87,8 +87,8 @@ item's rows reach the index only when its outbox drains (at least 60 seconds apa
 
 - **One reader per browser per address.** Every tab of one app address shares one read: a tab reads `GET /inbox`
   (every app, the default limit) at most every 30 seconds, and only when no other tab of that address read in that
-  time (the time of the last read is kept in `localStorage`); the answer goes to every tab of the address over a
-  `BroadcastChannel`. So the reads per hour are those of one tab however many are open.
+  time (the time of the last read is kept in `localStorage`); the answer goes to every tab of the address signed in
+  as the same person (never to another account's) over a `BroadcastChannel`. So the reads per hour are those of one tab however many are open.
 - **Only while someone is there.** A tab reads only while it is visible and has had a key or pointer press in the
   last 10 minutes; coming back (visible again, focus, or the first press after a pause) reads at once when the last
   read is more than 15 seconds old. A browser left on a page overnight reads nothing after its first 10 quiet

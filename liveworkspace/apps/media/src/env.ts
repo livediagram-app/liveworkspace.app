@@ -52,6 +52,19 @@ export interface Env {
   SUBSCRIPTION_KEY?: string;
   SUBSCRIPTION_URL?: string;
   SUBSCRIPTION?: SubscriptionFetcher;
+  // Telemetry (liveworkspace/docs/specs/006-media/media.md "Telemetry"): the service counts its own crashes and storage
+  // outages under the app that called it. TELEMETRY is the telemetry Worker's service binding (a Worker's fetch to
+  // another Worker's route on its own zone isn't routed to it), TELEMETRY_URL its public route, the fallback; each
+  // TELEMETRY_KEY_<APP> is that app's key on it, the same value as the app's api TELEMETRY_KEY. An app without its key
+  // isn't counted.
+  TELEMETRY?: Fetcher;
+  TELEMETRY_URL?: string;
+  TELEMETRY_KEY_LIVEDIAGRAM?: string;
+  TELEMETRY_KEY_LIVEPLANNER?: string;
+  TELEMETRY_KEY_LIVEDOCUMENTS?: string;
+  TELEMETRY_KEY_LIVEDESIGN?: string;
+  TELEMETRY_KEY_LIVEHUDDLE?: string;
+  TELEMETRY_KEY_LIVEKNOWLEDGE?: string;
   // Where each app answers its export door (`<origin>/api/internal/items/:id/export`), called with that app's
   // media key. Unset, that app's items have no previews.
   APP_ORIGIN_LIVEDIAGRAM?: string;

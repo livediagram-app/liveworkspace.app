@@ -48,7 +48,10 @@ Scope, by file:
 | `apps/editor/components/canvas/RichTextEditor.tsx`             | Hands its key events to `useMindLabelKeys`                                                                                         |
 | `apps/editor/components/canvas/MindGrowContext.tsx`            | `useMindGrow`: grow and abandon, editor canvas only                                                                                |
 | `apps/editor/components/canvas/quick-connect-options.tsx`      | `MIND_CHILD_OPTION`, `MIND_SIBLING_OPTION`                                                                                         |
-| `apps/editor/components/canvas/QuickConnectRing.tsx`           | Leads with the two growth options                                                                                                  |
+| `apps/editor/components/canvas/QuickConnectRing.tsx`           | `duplicateOnly`: a mind node's ring holds Duplicate alone                                                                          |
+| `apps/editor/lib/mind-ghosts.ts`                               | `mindGhostSlots`, `placeMindGhosts`, `mindGhostsShown`, `mindGhostSides`: where the ghosts go, pure                                |
+| `apps/editor/hooks/canvas/useMindGhosts.ts`                    | The ghosts for the selection, planned once per element list and placed per zoom; the toolbar extent                                |
+| `apps/editor/components/canvas/MindGhosts.tsx`                 | Draws the ghosts and their dashed connectors in the grips layer; a press grows the node                                            |
 | `apps/editor/components/canvas/SelectionPopover.tsx`           | `onAddMindChild`, `onAddMindSibling`: the toolbar buttons                                                                          |
 | `apps/editor/components/canvas/CanvasSelectionToolbars.tsx`    | Offers the toolbar buttons on an editable, unlocked mind node                                                                      |
 | `apps/editor/hooks/canvas/useMindMapSetters.ts`                | `setMindFlowSelected`, `tidyMindMapSelected`, `tidyMindMap` (with its notification)                                                |
@@ -259,8 +262,53 @@ Tab when `ownsTabKey(selectedId)`, unless `selectedId` is `walkedTo` (the elemen
 - **Toolbar:** Add child and Add sibling (`MIND_CHILD_OPTION` / `MIND_SIBLING_OPTION` labels and
   hover cards) after Edit text, passed only when `!readOnly && !selectedLocked` and the selection
   is a mind node.
-- **Ring:** `showPlus` is false on a locked element, read-only and a locked tab; on a mind node
-  with a grower the ring leads with the two options, then the standard ones.
+- **Ring:** `showPlus` is false on a locked element, read-only and a locked tab. On a mind node the
+  ring is `duplicateOnly` (Duplicate alone), and `QuickConnectPluses` leaves out the sides in
+  `mindGhostSides(ghosts)`, the sides the shown ghosts grow toward. A flowchart step's ring is
+  unchanged (Add Step, Add Branch, Duplicate).
+
+### Ghosts (`useMindGhosts`, `MindGhosts`)
+
+Shown when `mindGhostsShown` holds: one selected element (`multiSelectedIds` empty) that is a mind
+node, not locked, not in `layerInertIds`, no element menu open, not paint mode, not an
+event-storming board, no inert tool in hand (`elementsInertTool`), the tab not locked, `!readOnly || participantPalette`, `canGrowMindNode(id)`
+(absent while presenting, in the share view's Viewer role and the embed), and no move, resize or
+reshape gesture (`selectionMoving`). The label editor open on the node does not hide them.
+
+1. **Slots** (`mindGhostSlots(elements, id)`, zoom-free, cached per `elements` array and id in a
+   `WeakMap`): the kinds are `child`, plus `sibling` unless the node is a root (no `mindParentId`
+   naming a mind node, E1). For each, `planMindGrowth(elements, id, kind, MIND_GHOST_IDS)`; the slot
+   is the plan's node box moved by the node's own planned move (`node - move(node)`), so it is drawn
+   relative to the node as it stands now. `round` when the plan's `styleFrom` has `borderRadius ===
+'full'`. The connector joins the parent as drawn now (the node for a child, its parent for a
+   sibling) to the slot through `mindConnectorAnchors(flow, parent, slot)` at `anchorPosition`: an
+   S-curve along x (tree, leftward, balanced), along y (downward, upward), a straight spoke (bubble).
+   `side`: a child's from the parent anchor (`e` right, `w` left, `s` below, `n` above; a bubble
+   spoke by its dominant axis), a sibling's by the dominant axis from the node's centre to the slot's.
+   Obstacles: every boxed element but the node, an arrow or a freehand stroke, and a container whose
+   box holds the node (a frame, lane or page), within `MIND_GHOST_REACH` of the node or meeting a
+   slot.
+2. **Placement** (`placeMindGhosts(slots, zoom, hitPx)`): child first, then sibling, each also
+   clear of the ghosts placed before it. A slot whose hit box (its box grown to `hitPx` screen px
+   each way, `MIND_GHOST_TOUCH_PX` on a coarse pointer, else 0) keeps `MIND_GHOST_CLEARANCE_PX`
+   clear of every obstacle is drawn whole (`form: 'node'`). Otherwise a chip (`form: 'chip'`,
+   `MIND_GHOST_CHIP_PX` square, no connector) on `side`, the first clear of: centred just outside
+   the edge (`MIND_GHOST_CHIP_GAP_PX` out); across the edge, its centre on it, one chip along from
+   the middle; just inside the edge, tucked into its start corner, then its end corner; beside the
+   node, level with the edge, past either end. A spot must also keep clear of the node's own label
+   box (`mindLabelBox(node)`, `slots.label`: the label's lines estimated at its font px, D228,
+   centred as drawn). None clear with the finger's pad: the first clear by sight alone. None at
+   all: the inside corner clear of the label, else the start corner. Far out of zoom (a chip taller
+   than the node) that last can still touch the label; from a phone's fitted view in it never does.
+3. **Press** (`MindGhosts`): `pointerdown` stops propagation (no marquee, pan or deselect) and blurs
+   the focused label editor, so its label commits before the growth; `click` calls
+   `onGrow(id, kind, { edit })` with `edit` true for a touch or pen press. That is
+   `growMindNode(id, kind)`, the keyboard's path (one commit, `reveal`, `[mind-grow]`,
+   `Element·Added·MindNode`), then, with `edit`, `setEditingId(node.id)` so the label editor and
+   the on-screen keyboard open.
+4. **Toolbar**: `CanvasSelectionToolbars` anchors the popover on `mindGhostExtent(bounds, ghosts)`:
+   the selection bounds grown vertically over each ghost whose x-range meets the node's, so a
+   popover placed below the node (a phone) sits past the sibling ghost rather than over it.
 
 ### Escape on an empty new leaf (`abandonMindNode(id)`)
 
@@ -549,6 +597,10 @@ No migration: absent fields mean root and `tree`. Tidiness is derived, never sto
 | E14 | Map dragged out of tidy                | Growth falls back to free placement until Tidy Map               |
 | E15 | Two growths from one rendered frame    | Each plans against the tab in its own commit [QA19]              |
 | E16 | Round node wanted                      | Radius from `borderRadius`, set from the Radius grid             |
+| E17 | Ghost slot held by a neighbour         | A chip on the node's edge instead, never over the neighbour      |
+| E18 | Ghost on a root                        | Child only; a dangling parent counts as a root (E1)              |
+| E19 | Ghost for a Viewer, locked, inert      | None (`mindGhostsShown` false)                                   |
+| E20 | Ghost pressed while the label edits    | The editor blurs on `pointerdown`, commits, then the growth runs |
 
 ## Security and trust
 
@@ -565,6 +617,14 @@ listener only reads keys while a growth it opened is pending, and lets modified 
   real maps are hundreds of nodes, where it is well under a frame. A parent-index map would make
   each `O(n)`. Not covered.
 - `makeRoom` is `O(t^2)` in trees `t`.
+- Ghosts: two `planMindGrowth` calls per selected node and element list (one for a root), cached
+  in a `WeakMap` on the list so the grips layer and the toolbar share one run, and never during a
+  drag (a preview frame does not change the list; the ghosts hide while `selectionMoving`). They
+  plan from `useDeferredValue` copies of the list and selection, so the selection paints first and
+  the planner runs in the deferred render after it. A zoom re-runs only the placement, a few rect
+  tests against the nearby obstacles (about 0.01 ms). Measured (`cpuMsOf`, M-series): 6 ms for a
+  node of a 300-node map, 73 ms at 1,000, the planner cost a Tab pays twice over.
+  `mind-ghosts.perf.test.ts` guards a 300-node map at 60 ms and a placement at 8 ms.
 - A growth re-plans inside its commit only when the tab changed since the render (a label commit
   just before it); the canvas keys plan once. Measured (Node, M-series): `planMindGrowth` on a
   keyboard-built map takes 0.4 ms at 100 nodes, 2.3 ms at 300 and 28 ms at 1 000, so the editor
@@ -591,10 +651,20 @@ listener only reads keys while a growth it opened is pending, and lets modified 
   category's Radius grid (single and multi-selection menus) and a whiteboard's Corners row. The grid
   highlights `shownBorderRadius(el)`: the node's own preset, else `'md'` (12px, the default).
 - Toolbar: Add child and Add sibling after Edit text, each naming its shortcut in its hover card.
-- Ring: a selected mind node's quick-connect ring leads with "Add Child" ("Shortcut: Tab.") and
-  "Add Sibling" ("Shortcut: Enter. While typing a label, Shift+Enter starts a new line."), then
-  Duplicate alone of the standard options (no Arrow, Pencil or Text). The toolbar buttons share
-  these hover cards.
+- Ring: a selected mind node's quick-connect ring holds Duplicate alone, and has no "+" on the
+  sides its ghosts grow toward.
+- Ghosts: a full ghost is its box with `rounded-xl` (or `rounded-full` when round), a 2 px dashed
+  `slate-300` border over a `white/50` wash (dark `slate-500` over `slate-800/60`), its "+" glyph
+  and its name (`MIND_CHILD_OPTION.label`, `MIND_SIBLING_OPTION.label`) in `slate-500` (dark
+  `slate-300`) at 14 canvas px. Faintness comes from the dashes, the wash and the muted ink, never
+  from opacity, so the name keeps its contrast. The name is left out under
+  `MIND_GHOST_LABEL_MIN_PX` screen px tall or `MIND_GHOST_LABEL_MIN_WIDTH_PX` wide. Hover and
+  focus-visible: `brand-400` border, `brand-50/70` wash (dark `brand-500/10`), `brand-700` ink
+  (dark `brand-300`); focus-visible adds a 2 px `brand-500` ring; pressed: `scale(0.98)`. The
+  connector is 2 canvas px, dashed 6 5, `slate-400` at 70% (dark `slate-400` at 80%). A chip is
+  the same skin, round, `MIND_GHOST_CHIP_PX` on screen (counter-scaled), the "+" alone, padded `MIND_GHOST_CHIP_PAD_PX` each way on touch and lifted (`z-[1]`) over the node's resize grips, which the grips layer paints after its own children, so the whole 44 px pad takes the tap. Both fade
+  in (`animate-fade-in`, `motion-safe` only). Each carries the toolbar button's hover card
+  (`HoverCard`, `MIND_*_OPTION`).
 - Keyboard settings list, Navigate & select: "On a mind node: add a child" (Tab), "On a mind
   node: add a sibling" (Enter), "In a mind node’s label: new line" (⇧ Enter), in that order.
 - Growing to fit: the node draws taller as lines are typed (downward), and a tidy map re-lays on
@@ -609,7 +679,12 @@ listener only reads keys while a growth it opened is pending, and lets modified 
 
 ## Accessibility
 
-- Every growth action is reachable by keyboard (Tab / Enter), toolbar button and ring option.
+- Every growth action is reachable by keyboard (Tab / Enter), toolbar button and ghost.
+- A ghost is a `button` named by its option label ("Add Child", "Add Sibling"), `tabIndex={-1}`:
+  the keys and the toolbar are the keyboard path, and a ghost in the canvas walk would sit between
+  a node and its Tab. Its ink meets 4.5:1 on its wash in light and dark (`slate-500` on white,
+  `slate-300` on `slate-800`).
+- On a coarse pointer every ghost takes taps over at least `MIND_GHOST_TOUCH_PX` each way.
 - Shift+Tab keeps element traversal on the canvas; inside the label editor it grows nothing [GA9].
 - Hover cards name the shortcuts. Scrolling a grown node into view is the only motion.
 
@@ -687,24 +762,36 @@ Abandon, the canvas key guards and `makeRoom` emit nothing [GA1].
 | Mind Map menu: Outline, Branching, Spacing            | MindMapMenuSections (six cases)                                                                          | `apps/editor/components/palette/MindMapMenuSections.test.tsx`                                                                                                              |
 | Sitemap is a live downward map                        | sitemap template (seven cases)                                                                           | `apps/editor/lib/template-hierarchies.test.ts`                                                                                                                             |
 | Templates are tidy, live maps                         | none [GA14]                                                                                              |                                                                                                                                                                            |
+| Ghost child and sibling, in place, every flow         | mindGhostSlots (child, sibling, root, balanced left, flows, round, chip)                                 | `apps/editor/lib/mind-ghosts.test.ts`                                                                                                                                      |
+| Ghosts shown only to who may grow, unlocked           | mindGhostsShown (viewer, participant, locked, inert, multi, gesture)                                     | `apps/editor/lib/mind-ghosts.test.ts`                                                                                                                                      |
+| A ghost press is a keyboard growth, one undo step     | MindGhosts; useMindGrowth (edit on touch)                                                                | `apps/editor/components/canvas/MindGhosts.test.tsx`; `apps/editor/app/document/[id]/useMindGrowth.test.tsx`                                                                |
+| A mind node's ring: Duplicate, no "+" on ghost sides  | QuickConnectPluses (mind node)                                                                           | `apps/editor/components/canvas/QuickConnectPluses.test.tsx`                                                                                                                |
+| Ghost cost on a large map                             | mind ghosts perf                                                                                         | `apps/editor/lib/mind-ghosts.perf.test.ts`                                                                                                                                 |
 
 ## Constants and configuration
 
-| Name                        | Value           | Provenance / safe range                                         |
-| --------------------------- | --------------- | --------------------------------------------------------------- |
-| `MIND_CHILD_GAP_X`          | 64              | Parent to child along the flow at Comfortable; 32 to 120        |
-| `MIND_SIBLING_GAP_Y`        | 18              | Siblings at Comfortable; shifted trees always; 8 to 40          |
-| `MIND_CHILD_GAP_Y`          | 50              | Level gap of the downward and upward flows; derived             |
-| `MIND_SPACING_SCALE`        | ½ … 1½          | Tight 0.5, Compact 0.75, Comfortable 1, Wide 1.5; spec table    |
-| `DEFAULT_MIND_SPACING`      | `'comfortable'` | Maps drawn before spacing keep their gaps                       |
-| `BUBBLE_STEP`               | 50°             | Free-placement fan step; 30° to 60° (`mind-flow.ts`, private)   |
-| `BUBBLE_SEAM`               | π (west)        | Where the tidy bubble circle starts (`mind-layout.ts`, private) |
-| `MIND_TIDY_TOLERANCE`       | 1               | Rounding is the only drift a tidy map has; fixed                |
-| `MIND_HANDOFF_TIMEOUT_MS`   | 1500            | Longer than any render, short enough to go unnoticed; 500+      |
-| `GROWTH_REVEAL_SIDE_MARGIN` | 300             | Screen px clear of the side panels (`useGrowthLanding.ts`)      |
-| `DEFAULT_MIND_FLOW`         | `'tree'`        | Maps drawn before flows keep their shape                        |
-| Default size                | 250 × 80        | `SHAPE_DEFAULT_SIZE['mind-node']`; a phrase fits                |
-| Corner radius               | 12px            | Canvas and export, when `borderRadius` is unset                 |
+| Name                            | Value           | Provenance / safe range                                         |
+| ------------------------------- | --------------- | --------------------------------------------------------------- |
+| `MIND_CHILD_GAP_X`              | 64              | Parent to child along the flow at Comfortable; 32 to 120        |
+| `MIND_SIBLING_GAP_Y`            | 18              | Siblings at Comfortable; shifted trees always; 8 to 40          |
+| `MIND_CHILD_GAP_Y`              | 50              | Level gap of the downward and upward flows; derived             |
+| `MIND_SPACING_SCALE`            | ½ … 1½          | Tight 0.5, Compact 0.75, Comfortable 1, Wide 1.5; spec table    |
+| `DEFAULT_MIND_SPACING`          | `'comfortable'` | Maps drawn before spacing keep their gaps                       |
+| `BUBBLE_STEP`                   | 50°             | Free-placement fan step; 30° to 60° (`mind-flow.ts`, private)   |
+| `BUBBLE_SEAM`                   | π (west)        | Where the tidy bubble circle starts (`mind-layout.ts`, private) |
+| `MIND_TIDY_TOLERANCE`           | 1               | Rounding is the only drift a tidy map has; fixed                |
+| `MIND_HANDOFF_TIMEOUT_MS`       | 1500            | Longer than any render, short enough to go unnoticed; 500+      |
+| `GROWTH_REVEAL_SIDE_MARGIN`     | 300             | Screen px clear of the side panels (`useGrowthLanding.ts`)      |
+| `MIND_GHOST_CLEARANCE_PX`       | 4               | Screen px a ghost keeps from a neighbour (`D224`); 2 to 8       |
+| `MIND_GHOST_CHIP_PX`            | 28              | A chip's drawn size, screen px (`D225`); 24 to 32               |
+| `MIND_GHOST_CHIP_GAP_PX`        | 6               | A chip outside the edge, screen px (`D225`); 4 to 12            |
+| `MIND_GHOST_TOUCH_PX`           | 44              | Touch target, WCAG 2.5.5 / the card; fixed                      |
+| `MIND_GHOST_LABEL_MIN_PX`       | 36              | Shortest on-screen ghost that shows its name (`D226`)           |
+| `MIND_GHOST_LABEL_MIN_WIDTH_PX` | 96              | Narrowest on-screen ghost that shows its name (`D226`)          |
+| `MIND_GHOST_REACH`              | 1200            | Canvas px around the node searched for obstacles; past any chip |
+| `DEFAULT_MIND_FLOW`             | `'tree'`        | Maps drawn before flows keep their shape                        |
+| Default size                    | 250 × 80        | `SHAPE_DEFAULT_SIZE['mind-node']`; a phrase fits                |
+| Corner radius                   | 12px            | Canvas and export, when `borderRadius` is unset                 |
 
 Telemetry: `Element·Added·MindNode` per growth, `Element·Deleted·MindNode` per abandon,
 `Element·Changed·MindFlow`, `Element·Changed·MindSpacing`, `Element·Changed·MindTidy` and

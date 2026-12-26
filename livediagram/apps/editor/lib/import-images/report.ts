@@ -12,7 +12,7 @@ const FAILURE_SENTENCES: Record<ImportImageFailure, string> = {
   unsupported: "The image format couldn't be read.",
   'too-large': 'The image was too large to import.',
   'gallery-full': "Your image gallery is full. Free up space in the Explorer's Image Gallery.",
-  'images-unavailable': "This server doesn't store images.",
+  'images-unavailable': "Images can't be stored right now.",
   'offline-budget': 'This offline canvas reached its image limit for one import.',
   'upload-failed': "The upload didn't go through. Check your connection and try again.",
 };

@@ -16,6 +16,11 @@ describe('mergeImportedTab', () => {
     expect('layers' in mergeImportedTab(tab(), old)).toBe(false);
   });
 
+  it('carries Opens As, so an exported Meeting comes back as one (meetings.md "Opens As")', () => {
+    expect(mergeImportedTab(tab(), tab({ opensAs: 'meeting' })).opensAs).toBe('meeting');
+    expect(mergeImportedTab(tab({ opensAs: 'meeting' }), tab()).opensAs).toBe('meeting');
+  });
+
   it('leaves an ordinary import where it was', () => {
     const shape = {
       id: 's',

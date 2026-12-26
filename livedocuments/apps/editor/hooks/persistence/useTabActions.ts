@@ -18,6 +18,7 @@
 import { defaultTabName } from '@livedocuments/document';
 import {
   normalizeFolderOrder,
+  pagesOf,
   tabFolderName,
   tabInFolder,
   copyName,
@@ -42,6 +43,8 @@ import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { linkTabFailure } from '@liveworkspace/workbench/lib/link-tab-failure';
 import { stripIdentity } from '@/lib/clipboard-payload';
+
+type PageOfTab = { tabId: string; pageId: string };
 
 type TabActionsDeps = {
   tabs: Tab[];
@@ -86,6 +89,8 @@ type TabActionsDeps = {
   noteImport?: (tabId: string, elements: readonly { id: string }[]) => void;
   // Hands an imported deck's speaker notes and hidden slides to the Slide Deck (office-import.md).
   onSlidesImported?: Parameters<typeof useTabImport>[0]['onSlidesImported'];
+  // Hands a duplicated tab's pages to the slide deck, so their slides keep their notes and hidden flags.
+  onPagesCopied?: (copies: { from: PageOfTab; to: PageOfTab }[]) => void;
   // Re-pulls the owner's document list after a cross-document tab link.
   refreshDocumentList: (ownerId: string) => void;
   toast: ReturnType<typeof useToast>;
@@ -255,6 +260,15 @@ export function useTabActions(deps: TabActionsDeps) {
       next.splice(srcIndex + 1, 0, copy);
       return next;
     });
+    // The copy's pages keep their ids under the new tab's.
+    if (Array.isArray(src.pages) && src.pages.length > 0) {
+      deps.onPagesCopied?.(
+        pagesOf(src).map(({ id: pageId }) => ({
+          from: { tabId: src.id, pageId },
+          to: { tabId: copy.id, pageId },
+        })),
+      );
+    }
     markTabLoaded(copy.id);
     setActiveId(copy.id);
     setSelectedId(null);

@@ -4,6 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AVATAR_CONFIG } from '../config';
 import type { AvatarPoint } from '../walk';
+import type { AvatarSceneElement } from '../scene';
+import type { AvatarSnapshot } from './avatarWalkTypes';
 import { useAvatarWalk } from './useAvatarWalk';
 import { avatarPadCore } from '../pad-art';
 import { PAD_SPOT_GAP } from '../pad';
@@ -142,6 +144,40 @@ describe('useAvatarWalk walking on to another tab', () => {
     expect(at).not.toEqual({ x: 200, y: 300 });
     expect(at.x).toBeGreaterThan(PAD.x);
     expect(at.x).toBeLessThan(PAD.x + PAD.width);
+  });
+
+  it('tells everyone where it stands on the new tab at once, and again as its pieces come', () => {
+    const onPresence = vi.fn<(at: AvatarSnapshot | null) => void>();
+    const main = { current: node(rect(0, 0, 1000, 800)) };
+    const box = { id: 'c', type: 'shape', shape: 'square', x: 0, y: 0, width: 9, height: 9 };
+    const hook = renderHook(
+      ({ resumeKey, elements }: { resumeKey: string; elements: readonly AvatarSceneElement[] }) =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements,
+          mainRef: main,
+          wrapperRef: main,
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          onPresence,
+          resumeKey,
+        }),
+      { initialProps: { resumeKey: 'tab-a', elements: [box] as readonly AvatarSceneElement[] } },
+    );
+    const told = () => {
+      const last = onPresence.mock.calls.at(-1)?.[0];
+      onPresence.mockClear();
+      return last && { x: last.x, y: last.y };
+    };
+    told();
+    // Still loading, then its pieces: each arrival leaves (null) and must say where it landed.
+    hook.rerender({ resumeKey: 'tab-b', elements: [] });
+    expect(told()).toEqual(hook.result.current.readPos());
+    hook.rerender({ resumeKey: 'tab-b', elements: [PAD] });
+    expect(told()).toEqual(hook.result.current.readPos());
   });
 
   it('stands up when it changes tab seated', () => {

@@ -364,8 +364,9 @@ export async function removeMember(
     // Only the last member leaving deletes the team. An organisation's admin outside it removing its one admin falls
     // to the last-admin refusal below: a removal never deletes a team (accounts.md "Teams").
     if (self && (joined?.n ?? 0) <= 1) {
-      await db.batch(deleteTeamRows(db, teamId, now));
-      return ok({ id: memberId, teamDeleted: true, removed });
+      const [, deleted] = await db.batch(deleteTeamRows(db, teamId, now, memberId, actor.id));
+      if (deleted?.meta?.changes) return ok({ id: memberId, teamDeleted: true, removed });
+      // Someone joined since the count: the team is theirs too, so its only admin can't leave.
     }
     if ((await adminCount(db, teamId)) <= 1) return fail(409, 'last_admin');
   }
@@ -385,10 +386,10 @@ export async function removeMember(
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET status = 'removed', updatedAt = ?2, rev = ${REV} WHERE id = ?3
+        `UPDATE team_member SET status = 'removed', updatedAt = ?2, rev = ${REV} WHERE id = ?3 AND status = ?4
          ${KEEPS_AN_ADMIN}`,
       )
-      .bind(teamId, now, memberId),
+      .bind(teamId, now, memberId, target.status),
     ...(theirKey
       ? [
           db
@@ -433,7 +434,14 @@ export async function removeMember(
         ]
       : []),
   ]);
-  if ((updated?.meta?.changes ?? 0) === 0) return fail(409, 'last_admin');
+  if ((updated?.meta?.changes ?? 0) === 0) {
+    // The row moved on since it was read. An invitation accepted as it was withdrawn is a member now, removed as one:
+    // their team AI key and the audit log go with them. A row already gone has nothing left to remove.
+    const after = await openMember(db, teamId, memberId);
+    if (!after) return fail(404, 'not_found');
+    if (after.status !== target.status) return removeMember(db, actor, teamId, memberId, now);
+    return fail(409, 'last_admin');
+  }
   return ok({ id: memberId, teamDeleted: false, removed });
 }
 
@@ -555,9 +563,10 @@ export async function leaveAllTeams(
   db: D1Database,
   userId: string,
   now = Date.now(),
-  // Statements for the same batch, given the teams that close (the account deletion's purge record), so what
-  // closed is written down with the closing itself: a retry after a later step failed finds those teams gone.
-  alongside: (closed: string[]) => D1PreparedStatement[] = () => [],
+  // Statements for the end of the same batch, given the teams that close (the account deletion's purge record), so what
+  // closed is written down with the closing itself: a retry after a later step failed finds those teams gone. A team
+  // someone joined since the count is among them and stays open, so a statement checks it is deleted.
+  alongside: (closing: string[]) => D1PreparedStatement[] = () => [],
 ): Promise<string[]> {
   const { results } = await db
     .prepare(
@@ -574,12 +583,14 @@ export async function leaveAllTeams(
     // An organisation it was the only admin of passes to someone in it first (organisations.md).
     ...closeAccountOrganisationStatements(db, userId, now),
   ];
-  const closed: string[] = [];
+  // Each team it ran alone, with its delete's place in the batch.
+  const alone: { teamId: string; at: number }[] = [];
   for (const row of results) {
     if (row.joined <= 1) {
-      statements.push(...deleteTeamRows(db, row.teamId, now));
-      closed.push(row.teamId);
-      continue;
+      // Only while nobody else is in it, checked inside the delete; should someone have joined since the count, the
+      // statements below pass the team to them, and otherwise they find the row already removed and change nothing.
+      alone.push({ teamId: row.teamId, at: statements.length + 1 });
+      statements.push(...deleteTeamRows(db, row.teamId, now, row.id));
     }
     if (row.role === 'admin' && row.admins <= 1) {
       statements.push(
@@ -597,7 +608,7 @@ export async function leaveAllTeams(
       db.prepare(BUMP),
       db
         .prepare(
-          `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV} WHERE id = ?`,
+          `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV} WHERE id = ? AND status = 'joined'`,
         )
         .bind(now, row.id),
     );
@@ -626,6 +637,6 @@ export async function leaveAllTeams(
       .prepare('UPDATE team_member SET invitedBy = ? WHERE invitedBy = ?')
       .bind(ANONYMISED_PERSON, userId),
   );
-  await db.batch([...statements, ...alongside(closed)]);
-  return closed;
+  const written = await db.batch([...statements, ...alongside(alone.map((team) => team.teamId))]);
+  return alone.filter(({ at }) => written[at]?.meta.changes).map((team) => team.teamId);
 }

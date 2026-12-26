@@ -1,4 +1,5 @@
 import { TRASHED_FROM_FIELD, type PlanBoardSetup } from './board';
+import { DONE_FROM_FIELD } from './item';
 import type { Item } from './item';
 import type { ItemPatchOf } from './store';
 import { PLAN_COLUMN_NAME_MAX } from './limits';
@@ -71,7 +72,7 @@ export function mergedStatusPatches(
   const out: ItemPatchOf[] = [];
   for (const it of items) {
     const set: Record<string, string> = {};
-    for (const key of ['status', TRASHED_FROM_FIELD]) {
+    for (const key of ['status', TRASHED_FROM_FIELD, DONE_FROM_FIELD]) {
       const from = it.fields[key];
       const to = typeof from === 'string' ? merged.get(from) : undefined;
       if (to) set[key] = to;

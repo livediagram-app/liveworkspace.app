@@ -57,7 +57,9 @@ describe('opForScope (what a scoped session receives)', () => {
   });
 
   it('delivers the tab-less session ops', () => {
-    for (const kind of ['share-revoked', 'share-rescoped', 'document-trashed']) {
+    const kinds = ['share-revoked', 'share-rescoped', 'document-trashed'];
+    // A visitor's call ends with the owner's minutes and with the calls kill switch, as everyone's does.
+    for (const kind of [...kinds, 'call-minutes', 'calls-mode']) {
       const op = { kind };
       expect(opForScope(op, SCOPE), kind).toBe(op);
     }

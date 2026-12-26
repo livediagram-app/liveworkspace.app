@@ -301,6 +301,12 @@ describe('POST /api/auth/token when the accounts site is slow or bound (accounts
     const offline = await call(routes(), '/api/auth/token', post);
     expect(offline.status).toBe(503);
     expect(setCookies(offline)).toBe('');
+    for (const status of [408, 425, 429]) {
+      fetchMock.mockResolvedValueOnce(new Response('later', { status }));
+      const later = await call(routes(), '/api/auth/token', post);
+      expect(later.status).toBe(503);
+      expect(setCookies(later)).toBe('');
+    }
     fetchMock.mockRejectedValueOnce('not an error');
     expect((await call(routes(), '/api/auth/token', post)).status).toBe(503);
     fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 200 }));

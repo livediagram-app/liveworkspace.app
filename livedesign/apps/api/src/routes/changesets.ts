@@ -170,6 +170,7 @@ async function handleRevert(
     tokenId: ctx.token?.id ?? null,
     tokenName: ctx.token?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
+    tabScoped: (grantOn(ctx, design.id)?.tabScope ?? null) !== null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, design.id, record.tabId, author, result);

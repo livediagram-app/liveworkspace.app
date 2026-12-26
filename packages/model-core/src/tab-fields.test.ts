@@ -26,6 +26,28 @@ describe('settleTabFields', () => {
     expect('patternColor' in out).toBe(false);
   });
 
+  it.each([['2"/><script>1</script>'], [Number.NaN], [null], [{}]])(
+    'drops a pattern scale that is not a number (%j)',
+    (backgroundPatternScale) => {
+      const out = settleTabFields({ ...base, backgroundPatternScale });
+      expect('backgroundPatternScale' in out).toBe(false);
+    },
+  );
+
+  // It fades the pattern's colour, written into the drawn pattern (`rgba(…, <opacity>)`).
+  it.each([['0.5"/><script>1</script>'], [Number.NaN], [null], [['1']]])(
+    'drops a backdrop opacity that is not a number (%j)',
+    (backgroundOpacity) => {
+      const out = settleTabFields({ ...base, backgroundOpacity });
+      expect('backgroundOpacity' in out).toBe(false);
+    },
+  );
+
+  it('keeps a pattern scale and a backdrop opacity that are numbers', () => {
+    const tab = { ...base, backgroundPatternScale: 1.5, backgroundOpacity: 0 };
+    expect(settleTabFields(tab)).toBe(tab);
+  });
+
   it.each([['x'], [0.5], [{}], [null], [[]], [[null, 1, 'a']]])(
     'drops a layers value that keeps no layer (%j)',
     (layers) => {

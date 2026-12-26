@@ -31,6 +31,7 @@ export function QuickConnectPluses({
   onAddEntityField,
   onAddRelatedEntity,
   onAddNextStep,
+  mindGhostSides,
 }: {
   selectedElement: Element | undefined;
   bounds: Rect;
@@ -50,6 +51,9 @@ export function QuickConnectPluses({
   onAddRelatedEntity?: (side: QuickConnectDirection) => void;
   // Next Step (docs/specs/008-canvas/canvas-and-palette.md "Next Step"): absent in read-only.
   onAddNextStep?: (elementId: string, side: QuickConnectDirection) => void;
+  // The sides a selected mind node's ghosts grow toward (docs/specs/009-elements/mind-node.md "Ghost child and
+  // sibling"): no "+" there, since the ghost is that side's control.
+  mindGhostSides?: ReadonlySet<QuickConnectDirection>;
 }) {
   const growMind = useMindGrow();
   const selectedIsTable = selectedElement?.type === 'table';
@@ -80,7 +84,9 @@ export function QuickConnectPluses({
     ? webRow
       ? allSides.filter((s) => s.placement === 'below')
       : []
-    : allSides;
+    : selectedIsMind && mindGhostSides
+      ? allSides.filter((s) => !mindGhostSides.has(s.placement))
+      : allSides;
   return (
     <>
       {sides.map(({ placement, x, y }) => (
@@ -108,12 +114,15 @@ export function QuickConnectPluses({
           // shortcut in the hover card. Only on a mind node, and only where there is a grower (not
           // the share view, embed, or exports).
           // A flowchart step grows the same way (docs/specs/009-elements/flowchart.md): Add Step / Add Branch.
+          // A mind node grows from its ghosts instead (mind-node.md "Ghost child and sibling"): its ring
+          // holds Duplicate alone, so no action has two controls.
           onGrowMind={
-            (selectedIsMind || selectedIsStep) && growMind
+            selectedIsStep && growMind
               ? (relation) => growMind.grow(selectedElement.id, relation)
               : undefined
           }
           growing={selectedIsStep ? 'flowchart' : 'mind'}
+          duplicateOnly={selectedIsMind}
           // An entity's ring (docs/specs/009-elements/entity.md): Add Related Entity on every side, Add
           // Field on the bottom one.
           entity={

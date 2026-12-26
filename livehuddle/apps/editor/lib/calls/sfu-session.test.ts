@@ -315,6 +315,19 @@ describe('SfuSession', () => {
   });
 
   // The calls kill switch (docs/specs/016-platform/calls-kill-switch.md "Calls Paused").
+  it('counts an answer Realtime never got as a failed connection, unless the refusal says why', async () => {
+    const { sfu, events } = open();
+    api.apiCallRenegotiate.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    sfu.want([loc('a')]);
+    await settle();
+    expect(events.onFailed).toHaveBeenCalledTimes(1);
+    api.apiCallRenegotiate.mockRejectedValueOnce(new CallsApiError(410, 'calls_session_gone'));
+    sfu.want([loc('a'), loc('b')]);
+    await settle();
+    expect(events.onSessionGone).toHaveBeenCalledTimes(1);
+    expect(events.onFailed).toHaveBeenCalledTimes(1);
+  });
+
   it('says so when a step is refused because calls are paused, and only then', async () => {
     const { sfu, events } = open();
     api.apiCallTracks.mockRejectedValueOnce(new CallsApiError(503, 'calls_off', 'unconfigured'));

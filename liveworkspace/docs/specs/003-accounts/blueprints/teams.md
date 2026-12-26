@@ -49,7 +49,7 @@ Scope, by file:
 | invited, declined | `removeMember` by an admin        | removed       | withdrawn or cleared; no event                                                                                                      |
 | invited           | its address's account closes      | removed       | email `Deleted account` (`leaveAllTeams`); no event                                                                                 |
 | declined, removed | 90 days on, no account (daily)    | (deleted)     | `sweepExpired`: declined, expired or withdrawn; no event                                                                            |
-| any open          | the team deleted                  | removed       | no event (the team and its audit log go)                                                                                            |
+| any open          | the team deleted                  | removed       | no event (the team and its audit log go); `role` stays `admin` on the deleter's row alone                                           |
 
 Every write is `BUMP` (`UPDATE team_seq SET value = value + 1`) then the row with `rev = (SELECT value FROM team_seq)`,
 in one batch, so the feed sees every change. A role change or removal carries `KEEPS_AN_ADMIN`, so two admins
@@ -80,16 +80,18 @@ The limiter is keyed `team-link:<range>` (an IPv4 /24 or IPv6 /48).
 
 ### The apps' doors (client credentials)
 
-| Route                                                | Body                                         | Answer                                                                                                                                                                                |
-| ---------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/account/internal/teams`                   | `{ accessToken, name, organisation? }`       | a team for the person the token names (introspected, this client's): `201`                                                                                                            |
-| `POST /api/account/internal/teams/of`                | `{ userId }`                                 | `{ teams: TeamClaim[] }`                                                                                                                                                              |
-| `POST /api/account/internal/teams/members`           | `{ teamId (1 to 100 chars) }`                | `{ team, members: TeamPerson[] }`: joined and invited, names from the profile then the account, `color` a joined person's profile colour (null for Automatic or an invitation); `404` |
-| `POST /api/account/internal/teams/member-counts`     | `{ teamIds (1 to 50, each 1 to 100 chars) }` | `{ counts: { [teamId]: number } }`: joined people only, one query over `json_each`; a deleted or unknown team left out; `400 team_ids_required`, `400 too_many_teams`                 |
-| `POST /api/account/internal/invitations`             | `{ userId }`                                 | `{ invitations }` for the account's verified address (none without one)                                                                                                               |
-| `GET /api/account/internal/teams/changes?cursor=`    |                                              | `{ teams, members, cursor, more }`                                                                                                                                                    |
-| `POST /api/account/index/teams` (`INDEX_MERGE_KEY`)  | `{ userId }`                                 | `{ teams }`; `400 invalid_user`, `401`                                                                                                                                                |
-| `POST /api/account/index/people` (`INDEX_MERGE_KEY`) | `{ ids }` (accounts' ids, 1 to 100)          | `{ people: [{ id, name }] }`, names from the profile then the account, ids not found left out; `400 too_many_ids`, `401`                                                              |
+| Route                                                       | Body                                         | Answer                                                                                                                                                                                |
+| ----------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/account/internal/teams`                          | `{ accessToken, name, organisation? }`       | a team for the person the token names (introspected, this client's): `201`                                                                                                            |
+| `POST /api/account/internal/teams/of`                       | `{ userId }`                                 | `{ teams: TeamClaim[] }`                                                                                                                                                              |
+| `POST /api/account/internal/teams/members`                  | `{ teamId (1 to 100 chars) }`                | `{ team, members: TeamPerson[] }`: joined and invited, names from the profile then the account, `color` a joined person's profile colour (null for Automatic or an invitation); `404` |
+| `POST /api/account/internal/teams/member-counts`            | `{ teamIds (1 to 50, each 1 to 100 chars) }` | `{ counts: { [teamId]: number } }`: joined people only, one query over `json_each`; a deleted or unknown team left out; `400 team_ids_required`, `400 too_many_teams`                 |
+| `POST /api/account/internal/owners/gone`                    | `{ owners (at most 100 strings) }`           | `{ owners: { [scope]: here, gone or unknown } }` (`owners-gone.ts`); `400 owners_required`, `400 too_many_owners`                                                                     |
+| `POST /api/account/internal/invitations`                    | `{ userId }`                                 | `{ invitations }` for the account's verified address (none without one)                                                                                                               |
+| `GET /api/account/internal/teams/changes?cursor=`           |                                              | `{ teams, members, cursor, more }`                                                                                                                                                    |
+| `POST /api/account/index/teams` (`INDEX_MERGE_KEY`)         | `{ userId }`                                 | `{ teams }`; `400 invalid_user`, `401`                                                                                                                                                |
+| `POST /api/account/index/people` (`INDEX_MERGE_KEY`)        | `{ ids }` (accounts' ids, 1 to 100)          | `{ people: [{ id, name }] }`, names from the profile then the account, ids not found left out; `400 too_many_ids`, `401`                                                              |
+| `POST /api/account/index/teams-deleted` (`INDEX_MERGE_KEY`) | `{ ids }` (at most 100)                      | `{ deleted: [{ id, deletedBy, organisations, admin }] }` (`deleted-team-work.ts`): the ids whose team is deleted, and what is known of who deleted each; `400 too_many_ids`, `401`    |
 
 The change feed: two keyset reads in one batch, `rev > ? OR (rev = ? AND id > ?) ORDER BY rev, id LIMIT 500` on
 `team_rev_idx` and `team_member_rev_idx`; the cursor is `"<rev>:<id>,<rev>:<id>"` (one position per table, start
@@ -151,16 +153,19 @@ space-separated (default `''`); `reminder1SentAt`..`reminder3SentAt`, `reminderA
 
 ## Errors and edge cases
 
-| Case                                    | Answer                                                                                       |
-| --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Two invitations to one address at once  | the unique index lets one in: `409 already_invited`                                          |
-| Two admins removing each other          | one wins, the other `409 last_admin`                                                         |
-| A join by one person twice at once      | the unique index admits one; they are in                                                     |
-| A decline link opened by a mail scanner | `GET` reads only; declining needs the `POST`                                                 |
-| An invitation email that fails          | logged; the invitation stands                                                                |
-| A resend that fails to email            | logged; the clock was restarted all the same                                                 |
-| Two resends at once                     | the update holds `clockStartedAt <= now - 10 min`: one wins, the other `429 resend_too_soon` |
-| A resend of an expired invitation       | `404 invite_not_found`: it is closed; invite the address again                               |
+| Case                                      | Answer                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Two invitations to one address at once    | the unique index lets one in: `409 already_invited`                                                          |
+| Two admins removing each other            | one wins, the other `409 last_admin`                                                                         |
+| A join by one person twice at once        | the unique index admits one; they are in                                                                     |
+| An invitation sent as they join by link   | the index refuses the second row; the join runs once more and accepts the invitation                         |
+| Someone joins as the last member leaves   | the delete holds "nobody else joined": the leaver is `409 last_admin`; an account closing passes the team on |
+| An invitation accepted as it is withdrawn | the removal holds the status it read, so it runs again as a member's, logged                                 |
+| A decline link opened by a mail scanner   | `GET` reads only; declining needs the `POST`                                                                 |
+| An invitation email that fails            | logged; the invitation stands                                                                                |
+| A resend that fails to email              | logged; the clock was restarted all the same                                                                 |
+| Two resends at once                       | the update holds `clockStartedAt <= now - 10 min`: one wins, the other `429 resend_too_soon`                 |
+| A resend of an expired invitation         | `404 invite_not_found`: it is closed; invite the address again                                               |
 
 ## Security and trust
 

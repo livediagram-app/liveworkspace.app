@@ -28,7 +28,7 @@ const UPLOAD_ERROR_MESSAGES: Record<string, string> = {
   gallery_full: 'Your image gallery is full. Delete some images and try again.',
   unsupported_type: `Unsupported file type. Use ${IMAGE_TYPES_LABEL}.`,
   file_too_large: `Too large. Limit is ${MAX_IMAGE_MB} MB.`,
-  images_unavailable: 'Image uploads are not available on this server.',
+  images_unavailable: "Images aren't available right now. Try again later.",
 };
 
 // Shared client-side file → /api/images upload flow. Called from

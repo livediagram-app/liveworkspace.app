@@ -31,6 +31,7 @@ import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
 import { lintResult } from './lint';
 import { changesetLog, engineLog } from './log';
 import { engineRefusal, type ParsedChangeset } from './request';
+import { scopedPictureRefusal } from './scoped-pictures';
 import { readStoredTab, withRev, type StoredTab } from './stored-tab';
 import { pagesRoomOps, TEMPLATE_TAB_FIELDS, writeTabAtRev } from './tab-fields';
 import { writeChangeset, type Author } from './write';
@@ -83,6 +84,10 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     }
     const compiled = compile(args, stored, selections, components);
     if ('errors' in compiled) return rejected(args, stored, compiled.errors, where);
+    if (args.tabScoped && stored) {
+      const refused = await scopedPictureRefusal(env, args.author.id, stored.tab, compiled.tab);
+      if (refused) return refused;
+    }
     const base = checkBase(
       request.base,
       withRev(stored),

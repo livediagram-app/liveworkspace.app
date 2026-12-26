@@ -642,7 +642,7 @@ step is done; nothing is sent). A Mention Someone's thread is written all the sa
 
 Send Email can go to the address in one of the card's **Email fields** (an Email Address field a form, an email or a
 webhook filled, or one a person typed in), so a rule can reply to whoever reported something: "When a card moves to
-Respond, Summarise Card into Response, then Send Email to its Email Address with `{{card.field.Response}}`". Thomas
+Respond, Summarise Card as a Reply to the Reporter into Response, then Send Email to its Email Address with `{{card.field.Response}}`". Thomas
 chose it on 2026-12-18 (Work Tracker 1914) for **any card with an Email field**, not only cards from a form or an
 email.
 
@@ -666,7 +666,7 @@ email.
   liveplanner. You got this because your address is on a card in the plan.", and the email has no **Open the card**
   button (the reporter can't open the plan).
 - **What to send.** Comments can hold the team's internal notes: an email to a reporter should carry what a rule
-  wrote for them (an AI summary into a field, `{{card.field.Response}}`), not `{{card.comments}}` itself. Help says
+  wrote for them (an AI reply into a field, `{{card.field.Response}}`), not `{{card.comments}}` itself. Help says
   so.
 - **Test on a Card** sends nothing and counts nothing; its line reads the address the card holds now.
 - The sentence reads **Email the Card’s Email Address** (the field's name, as To offers it, so a field named Email
@@ -835,11 +835,23 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
 - **Summarise Card** writes a summary of at most **600 characters**, plain text, of the card's title, description,
   checklist, **every comment** (oldest first, each cut to 400 characters, at most 50 and 6,000 characters in all,
   the newest kept when there are more) and its own text fields, saying what the card is about, where it stands,
-  **what was done** (from its comments) and what is left, so a rule can write a short reply to a reporter from it. It is in English unless the card's own text is plainly written
+  **what was done** (from its comments) and what is left. It is in English unless the card's own text is plainly written
   in one other language, which it then uses; a short or mixed card is summarised in English, never in a language the card
-  doesn't use. **Where It Goes**: **A Comment** (the default: a new thread by Automation) or one of
+  doesn't use ([The language is checked](#the-language-is-checked)). **Where It Goes**: **A Comment** (the default: a new thread by Automation) or one of
   the plan's custom Text and Long Text fields, by name (the field is set; a card whose type lacks it fails the
   step "A Bug card has no Notes").
+  - **Write It As** (Work Tracker 2007): **A Summary for the Team** (the default, and every rule saved before it, which
+    keeps the summary it always wrote) or **A Reply to the Reporter**. A summary describes the card for the team: what
+    it is about, where it stands, what was done and what is left. A **reply** is written to whoever reported the
+    card, to email them (a Send Email to [the card's Email field](#an-email-field-of-the-card) with
+    `{{card.field.Summary}}`): it speaks to them as "you", says plainly what was done or changed for them (only what the card shows was done: with nothing done yet, that it reached the team, promising nothing), and never
+    mentions the card, its type, its column, its fields, the planner or what is left for the team; it may open with a
+    short thanks, and has no greeting by name and no sign-off (the email's own words frame it). A name it puts in
+    quotation marks, such as a button's, is the card's word for word ([Quoted words are checked](#quoted-words-are-checked)). The model is not sent
+    the card's type or column for a reply, so it can't name them. The rule's step reads `{"as": "reply"}`; a summary
+    leaves it out (`"as": "summary"` is read as no option). Test on a Card says "Would write a reply to the reporter
+    into Summary", the Audit Trail "Wrote a reply to the reporter into Summary" (or "in a comment"), the step's chip
+    "Summarise Card as a Reply".
 - **Suggest Card Type** picks one of the plan's card types. **With the Suggestion**: **Set the Card Type** (the
   default; a type the card already has is "Already so") or **Comment the Suggestion** ("Suggested card type: Bug"). The
   model chooses only from the list it is given: anything else fails the step, "The AI picked a card type the plan
@@ -881,13 +893,82 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
   - the model errs or is out of its limit: "The AI couldn't answer: try again later";
   - no answer within **15 seconds**: "The AI took too long to answer";
   - a reply that is not the JSON asked for: "The AI's reply couldn't be read"; one that breaks a constraint, its own
-    reason (above).
+    reason (above);
+  - a summary or reply in the wrong language, asked again once and wrong again: "The AI wrote in French, not in the
+    card's language (English)" ([The language is checked](#the-language-is-checked));
+  - a summary or reply that quotes words the card doesn't have, asked again once and wrong again: 'The AI quoted
+    "Draw as Shape", which the card doesn't say word for word', or that stops where a quotation mark opened: "The
+    AI's answer stopped short where a quotation mark opened" ([Quoted words are checked](#quoted-words-are-checked)).
 - **Test on a Card** calls nothing and costs nothing: its line says what the step would do, "Would summarise the card
   into a comment", "Would suggest a card type from Bug, Task or Story and set it", "Would set priority and add labels
   from billing, urgent and 3 more". It can't know the answer, so a step that writes the card (Summarise Card into a
   field, Suggest Card Type set, Triage) with steps after it says so: "…and set it. The steps after it read the card
   as the AI leaves it", and those steps are shown on the card as it is now.
 - **Time triggers** may use AI actions; each card's step counts toward the day's 100 like any other.
+
+### The language is checked
+
+Asking in the prompt is not enough: on 2026-12-24 a Summarise Card wrote French for a wholly English card (Work
+Tracker 2007). So a summary's language, and a reply's, is checked in code before it is written.
+
+- **How a text's language is told**: a small fixed check, no model and no service. A text in a non-Latin script
+  (Cyrillic, Greek, Arabic, Hebrew, Devanagari, Thai, Korean, Chinese or Japanese) is that script when at least half
+  its letters are in it. A Latin-script text is told by its common short words (English, French, Spanish, German,
+  Italian, Portuguese and Dutch): a language is the text's only when at least **3** of its words are that language's
+  and (for any but English, whose notes can be terse) they are at least a quarter of its words, and it has at least twice as many as the next, a word several languages share counting a share toward each. A language not on the list (Swedish, Hungarian) shares only a few of them, so it is not taken for German or Dutch. A Latin-script text with a tenth or more of its letters in another script is a mix. Anything else, such as a short title, a list of names, code or a mix
+  of two languages, is **unsure**.
+- **What is checked**: the card's own text (its title, description and the text fields it is sent; not its
+  comments or checklist) is told first. When the card is unsure, the answer passes whatever it is: a short or mixed
+  card never fails a good summary. When the card is plainly one language, the answer passes when it is unsure, in
+  that language, or in English (the prompt's own fallback). Anything else is a **mismatch**: an English card
+  summarised in French is the case it catches.
+- **A mismatch is asked again once**, with the same card and a line added to the instructions saying which language
+  the last answer was in and which to write in. The second call counts toward the day's 100 like any call (Test on a
+  Card asks neither) and spends no second AI credit; when the day's count is used up there is no second call and the
+  step fails. A second mismatch **fails the step**: "The AI wrote in French, not in the card's language (English)".
+  Like any failed AI step, the run stops there: no later card step is written and **no later email or message is
+  sent**.
+
+### Quoted words are checked
+
+Steps in a reply are only useful when their names are exact: on 2026-12-24 a reply emailed to a real user (Work
+Tracker 2008, card F-4 of the Feedback plan) said "By turning on 'Draw as Shape' in the Icons panel" where the card's
+Respond field said Turn on "Drop as Shape", so they were told to look for a switch that doesn't exist. So a summary's
+quoted words, and a reply's, are checked in code before it is written, alongside its language.
+
+- **What a quote is**: words between a pair of quotation marks, straight or curly, single or double (`'` `"` `‘` `’`
+  `“` `”`, and `‚` `„` `«` `»` `‹` `›`), all treated alike: any single mark closes a single quote and any double mark
+  a double one, whichever way it curls. A mark opens a quote only when what comes before it is not a letter or digit
+  and what comes after it is not a space, and closes one only when what comes before it is not a space and what
+  comes after it is not a letter or digit (a guillemet may have a space inside it). So an apostrophe inside or at
+  the end of a word (don't, it's, l'export, the reporter's, the reporters' notes) never opens a quote, and 5" is not
+  one. A single mark that can only open, met while a single quote is open, starts the quote afresh (the one before
+  it was an apostrophe at a word's start: 's avonds, the '90s). A letter of a script written without spaces
+  (Chinese, Japanese, Thai) or with endings joined on (Korean) beside a mark never makes it an apostrophe, so
+  点击'导出'按钮 quotes 导出. A quote still open at the end of a line, or never closed, is not checked. Single and double quotes are read
+  apart, so 'X' inside "… 'X' …" is a quote of its own.
+- **What is checked**: each quote's words must be in the text the model was sent (the card's title, type, column,
+  description, checklist, comments and fields with their names, as it was sent them) word for word: the same words in the same order, starting and
+  ending on a word's edge. Words are runs of letters and digits: case, spaces and punctuation between them are not
+  compared (so 'Drop-as-Shape' and 'Drop as Shape.' match Drop as Shape), and the quotation marks and apostrophes
+  themselves drop out on both sides (so "Drop as Shape" matches 'Drop as Shape' and «Drop as Shape», and Don’t
+  matches don't). In those scripts each letter counts as a word, so 导出 is found in 导出按钮. An accent typed apart
+  from its letter is the same letter. A quote of no letters or digits is skipped. Words the answer writes without quotation marks
+  are not checked: changing them still gets past, and the prompt asks the model to keep names exact either way.
+- **The prompt asks for single quotation marks**: a name from the app goes in single quotation marks, 'like this',
+  copied exactly, nothing else is quoted, and no double quotation marks are used. Checked against the real model on
+  2026-12-24: told only to copy names exactly, it copied the card's straight double quotation mark unescaped, which
+  ends the JSON string it answers in, so its reply stopped mid-sentence ("...you can turn on the "). So an answer that
+  **ends on a space** is also a miss, the mark of a reply cut where a quotation mark opened, unless what comes
+  before the space finishes a sentence (a full stop, a closing quotation mark).
+- **A mismatch is asked again**, in the same one retry as the language's: a step is asked **at most twice**. The
+  second call's instructions gain a line for each check the first answer missed (for quotes: that it quoted words the
+  card doesn't have or stopped where a quotation mark opened, and to put only the short names of things in the app in
+  single quotation marks, each copied exactly). The answer's own words never go into the instructions. The second
+  answer is checked again for all of it, and any miss **fails the step**, the language's reason first, then the
+  quote's: 'The AI quoted "Draw as Shape", which the card doesn't say word for word' (the quote cut to 60
+  characters), then "The AI's answer stopped short where a quotation mark opened". The second call counts as the language's does; with no room in the day there is
+  none and the step fails. Like any failed AI step, the run stops there and **no later email or message is sent**.
 
 ### The daily cap
 
@@ -915,9 +996,16 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
   **card type** and **column** names, **checklist** (up to 20 rows of 120 characters, each with its tick), and its
   for Summarise Card its **comments** on threads this plan holds (every one, oldest first, up to 400 characters each,
   text only, at most 50 and 6,000 characters in all, the newest kept when there are more), and up to 5 of its card
-  type's filled **Text, Long Text, Choice and Multiple Choice** fields by name (up to 400 characters each; never a
-  Link, Email, Phone or Person field); for Suggest Card Type the
+  type's filled **Text, Long Text, Choice and Multiple Choice** fields by name (never a Link, Email, Phone or Person
+  field); for Suggest Card Type the
   plan's card type names, for Triage the four priorities and up to 50 of the labels its cards use, the most used first.
+  A **reply** (Summarise Card's Write It As) is not sent the card type or column.
+- **How much of a field**: Summarise Card reads each field **whole up to 4,000 characters**, the fields **8,000 in
+  all** (in the type's order; a field past what is left is cut to it), so a long Respond field reaches the model
+  whole (Work Tracker 2007: at 400 a field, a longer answer lost its end without a word). Suggest Card Type and
+  Triage, which only sort the card, read each field up to 400 characters as before. When Summarise Card's description
+  or a field was cut, its Audit Trail line says so: "Summarised the card into Summary. The AI read only the start of
+  Respond".
 - It is never sent a person's name, email or id, another card, the plan's name, a link, or anything about the plan
   beyond those lists.
 
@@ -948,15 +1036,22 @@ card at every cap with 50 card types, 50 labels and five filled text fields, and
 
 | Step              | Input, worst card        | Output cap | Neurons, worst | Cost, worst | Input, typical | Neurons, typical |
 | ----------------- | ------------------------ | ---------- | -------------- | ----------- | -------------- | ---------------- |
-| Summarise Card    | 10,537 chars, 2,634 tok. | 300 tokens | 32.1           | $0.00035    | 285 tokens     | about 5          |
-| Suggest Card Type | 11,701 chars, 2,925 tok. | 40 tokens  | 27.7           | $0.00030    | 628 tokens     | about 6          |
-| Triage            | 12,092 chars, 3,023 tok. | 80 tokens  | 29.7           | $0.00033    | 726 tokens     | about 7          |
+| Summarise Card    | 20,638 chars, 5,160 tok. | 300 tokens | 55.1           | $0.00061    | 403 tokens     | about 6          |
+| (as a reply)      | 21,120 chars, 5,280 tok. | 300 tokens | 56.2           | $0.00062    | 523 tokens     | about 8          |
+| Suggest Card Type | 9,673 chars, 2,418 tok.  | 40 tokens  | 23.1           | $0.00025    | 628 tokens     | about 6          |
+| Triage            | 10,064 chars, 2,516 tok. | 80 tokens  | 25.1           | $0.00028    | 726 tokens     | about 7          |
 
-- **One plan at its cap**: 100 steps of the dearest kind, about **3,210 Neurons a day**, a third of the free
-  allowance; all paid, $0.035 a day.
-- **N plans at their caps**: N × 3,210 Neurons a day, so about **3 plans** fit in the free allowance; past it,
-  (N × 3,210 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.24**, 100 plans **$3.42** (about $103 a month), 1,000
-  plans **$35.20** (about $1,056 a month). Typical cards cost about a quarter of that.
+- **Longer fields** (Work Tracker 2007): Summarise Card's fields went from 400 characters each to 4,000 each and
+  8,000 in all, which raised its worst card from about 14,400 characters (41 Neurons) to 20,421 (54.6), a third
+  more; a typical card, whose fields are short, costs the same. A language or quote retry (at most one a step) is a
+  second call of the same size, and counts toward the day's 100 like any call, so a plan's day costs no more than 100
+  calls. The quote rule and retry line (Work Tracker 2008) add about 220 characters to Summarise Card's instructions,
+  under 1 Neuron a call.
+- **One plan at its cap**: 100 steps of the dearest kind, about **5,620 Neurons a day**, about half the free
+  allowance; all paid, $0.062 a day.
+- **N plans at their caps**: N × 5,620 Neurons a day, so about **1 plan** fits in the free allowance; past it,
+  (N × 5,620 − 10,000) × $0.011 / 1,000 a day: 10 plans **$0.51**, 100 plans **$6.07** (about $182 a month), 1,000
+  plans **$61.71** (about $1,851 a month). Typical cards cost about a tenth of that.
 - **The account-wide ceiling** is the owner's: paid usage is their decision. An optional `AI_GATEWAY` variable sends
   every call through that [AI Gateway](https://developers.cloudflare.com/ai-gateway/features/spend-limits/), whose
   **spend limit** (say $1 a day for the whole gateway) blocks calls past it with a 429, which a step reads as "The AI
@@ -1364,6 +1459,9 @@ place and the focus with it).
   | **Other Tools** | Send to Webhook, Post to Slack, Post to Microsoft Teams              |
   | **AI**          | Summarise Card, Suggest Card Type, Triage ("100 a day per plan")     |
 
+  Summarise Card's panel holds **Write It As** (A Summary for the Team, A Reply to the Reporter) above **Where It
+  Goes**, both the panel's own selects, each with a hint saying what it writes.
+
   Each group is one thing, named in a word or two, never two things joined by "and".
 
   From `sm` the groups are also a rail at the left (**All** first) that scrolls to its group; on a phone they are
@@ -1541,7 +1639,9 @@ same words.
   ("Done") for a status, a **card type** by name ("Bug"; Card Moved's `types` too), a **field** by its name ("Completed On", "Due"), a
   **person** by name ("Ana Costa", exactly as `list_rules` lists the plan's people, case and spacing aside) wherever a
   rule takes one (Mention, Send Email, Assign and its people in turn, a Set Field of the Assignee or a Person field,
-  the Who Did It condition and the Mentioned trigger), and a **Form tab** by its name. Email Received's **board**
+  the Who Did It condition and the Mentioned trigger), and a **Form tab** by its name. Summarise Card's Write It As
+  is `"as": "reply"` (a reply to the reporter), left out for the team's summary, the same in the MCP's
+  `change_rules`, the CLI's `rule add` and `rule set`, and Describe a Rule. Email Received's **board**
   by its title (or id), as `list_rules` lists the plan's boards (a title two boards share is kept as written and
   needs attention, as a shared person's name does). An id is kept as it is, and a
   name the plan lacks is kept as written, so the rule saves and its list line says it needs attention, as a rule

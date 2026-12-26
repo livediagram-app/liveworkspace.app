@@ -82,6 +82,22 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('ShareDialog', () => {
+  it('says who can open the item only once its passes are read, and that it couldn’t when they aren’t', async () => {
+    const { client } = fakeShareClient();
+    let fail = () => {};
+    client.listShareLinks = () =>
+      new Promise((_, reject) => (fail = () => reject(new Error('offline'))));
+    renderDialog({ client });
+    const status = () => screen.getByRole('status').textContent;
+    expect(status()).toContain('Checking who can open this plan…');
+    expect(status()).not.toContain('Private');
+    await act(async () => fail());
+    expect(status()).toContain('Couldn’t check who can open this plan.');
+    expect(status()).not.toContain('Private');
+    // A password may well be set: no switch says it is off.
+    expect(screen.queryByRole('switch', { name: /Password/ })).toBeNull();
+  });
+
   it('starts a new pass as an Editor’s, and issues and copies it with a note and a highlight', async () => {
     const { calls, notify, onTelemetry } = renderDialog();
     expect(screen.getByRole('button', { name: /^Pass level: Editor\./ })).toBeTruthy();

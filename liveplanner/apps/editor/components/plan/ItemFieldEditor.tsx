@@ -353,7 +353,13 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
       const late = typeof value === 'string' && typeof due === 'string' && value > due;
       return (
         <div className="flex flex-col gap-1">
-          <DateField id={id} value={value} disabled={disabled} onSave={save} />
+          <DateField
+            id={id}
+            label={fieldLabel(type, f)}
+            value={value}
+            disabled={disabled}
+            onSave={save}
+          />
           {late ? (
             <span className="text-[12px] text-amber-700 dark:text-amber-300" role="note">
               Starts after it is due
@@ -363,7 +369,15 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
       );
     }
     case 'due':
-      return <DateField id={id} value={value} disabled={disabled} onSave={save} />;
+      return (
+        <DateField
+          id={id}
+          label={fieldLabel(type, f)}
+          value={value}
+          disabled={disabled}
+          onSave={save}
+        />
+      );
     case 'checklist':
       // Its save's answer, so a refused step comes back into Add a step.
       return <ChecklistEditor value={value} disabled={disabled} onSave={(v) => onSave(f, v)} />;

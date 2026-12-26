@@ -103,8 +103,10 @@ reported after the change succeeds and the app is looked up only when the batch 
 response, so a request does no extra query or request for it. One that speaks for liveworkspace.app
 itself isn't counted, since no dashboard charts the platform. An account closed from liveworkspace.app's own Settings (Work Tracker 1758) counts as `Session·Deleted·Account` the same way, in that app's Account Activity chart beside the editors' own
 count of it; its app is read before the close, which deletes the record of it, so that one request does one extra
-query. The dashboard's emitter checks scan
-the accounts Worker beside each app (`apps/site/app/telemetry/platform-emitters.ts`). Worker batches skip the rate limit, and they are the only way to send
+query. The media service counts its own crashes and storage outages the same way, under the app that called it
+(`Error·Api·Internal.<Route>` and `Error·Api·Unavailable.<Route>`, [media.md](../006-media/media.md#telemetry), Work
+Tracker 2011), at most 10 of one type per app a minute per isolate. The dashboard's emitter checks scan
+the accounts and media Workers beside each app (`apps/site/app/telemetry/platform-emitters.ts`). Worker batches skip the rate limit, and they are the only way to send
 the events an app marks as server-only (its `server-emitted-events.ts`), so a stale browser bundle
 can't count those twice.
 
@@ -114,14 +116,15 @@ under its key, so the service never needs to trust an unsigned, origin-less batc
 
 Each app configures where to send:
 
-| Where          | Setting                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| Browser builds | `NEXT_PUBLIC_TELEMETRY_URL` (default `https://www.liveworkspace.app/api/telemetry`)         |
-| api Workers    | `TELEMETRY_URL` var (same default) and the `TELEMETRY_KEY` secret                           |
-| api Workers    | `TELEMETRY` binding to `liveworkspace-telemetry` (`-staging`), used first at the URL's path |
-| the one MCP    | `<APP>_TELEMETRY_KEY` secrets, the same value as that app's api `TELEMETRY_KEY`             |
-| the one MCP    | `TELEMETRY` binding (`-staging` in staging), handed to every app's package, used first      |
-| Both           | The app's own `TELEMETRY_ENABLED` / `NEXT_PUBLIC_TELEMETRY_ENABLED` gates still apply       |
+| Where          | Setting                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Browser builds | `NEXT_PUBLIC_TELEMETRY_URL` (default `https://www.liveworkspace.app/api/telemetry`)                          |
+| api Workers    | `TELEMETRY_URL` var (same default) and the `TELEMETRY_KEY` secret                                            |
+| api Workers    | `TELEMETRY` binding to `liveworkspace-telemetry` (`-staging`), used first at the URL's path                  |
+| media service  | `TELEMETRY_KEY_<APP>` secrets, the same value as that app's api `TELEMETRY_KEY`, and the `TELEMETRY` binding |
+| the one MCP    | `<APP>_TELEMETRY_KEY` secrets, the same value as that app's api `TELEMETRY_KEY`                              |
+| the one MCP    | `TELEMETRY` binding (`-staging` in staging), handed to every app's package, used first                       |
+| Both           | The app's own `TELEMETRY_ENABLED` / `NEXT_PUBLIC_TELEMETRY_ENABLED` gates still apply                        |
 
 An api posts its own events over its `TELEMETRY` binding, falling back to `TELEMETRY_URL` with no binding or when
 local dev's telemetry Worker isn't running (`bindingFetch`, `@liveworkspace/auth-client/binding-fetch`): a call the

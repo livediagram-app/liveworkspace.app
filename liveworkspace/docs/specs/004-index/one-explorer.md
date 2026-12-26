@@ -770,6 +770,8 @@ still pinned, unpinned and reordered there.
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
+- **Edit Layout** is disabled until the saved layout has been read (Home's and a space's Dashboard's alike), so an
+  arrangement begun on the default is never saved over it.
 - **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
   widget removed); Escape leaves without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
@@ -1371,7 +1373,7 @@ included (`GET /space-dash?app=`, which an app acting for a person can't widen p
 the rows on the page, the counts staying every app's.
 
 - **Where each is offered.** Recently Changed, Shared by Link, Trash and Activity are offered everywhere; on Home they
-  read every space at once (`GET /space-dash?all=1`, one bounded union, contracts "[A space's
+  read every space at once (`GET /space-dash?all=1`, one bounded read, contracts "[A space's
   dashboard](one-explorer-contracts.md#a-spaces-dashboard)"), their headings leading to Recent and the Trash. Folder
   and Ask Knowledge are offered everywhere too. **People** is a team's only; the **Inbox**, **Live Now** and **My
   Cards** are Home's only, as they belong to a person, not a space. Most Used Images and Image Storage stay a
@@ -1398,7 +1400,8 @@ the rows on the page, the counts staying every app's.
 - **Each person's own.** Every person arranges their own view of My Work and of each team (owner, 2026-12-12). Kept
   in the account's shared settings as `spaceLayouts` (`@liveworkspace/settings/space-layouts`): a map from the space
   (`personal`, or the team's id) to its three columns, bounded to 60 spaces and 16 widgets a column, the least
-  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A guest's stay
+  recently saved dropped first; a space with no entry shows its default, and Reset removes its entry. A layout the account
+  would not keep stays on the page and says so. A guest's stay
   in this browser. A card the space can no longer show (People once it isn't a team, the images with no gallery) is
   skipped, never a gap.
 
@@ -1596,6 +1599,9 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   its folders and items move up a level, to its parent, as an account folder's delete does; nothing is deleted with
   it. They nest as deep as My Work's. Names are trimmed, at most 120 characters, and need not be unique (as My
   Work's). At most 200 folders are kept; New Folder past that says so.
+- **A change this browser won't keep.** Its storage can be full or blocked: a move, rename, new folder, delete or
+  archive it refuses changes nothing and says "Couldn't save that change. This browser's storage is full or blocked.",
+  never "Moved".
 - **Moving items.** A live item has **Move to Folder** (a folder button on its row, beside Move to Archived, and on
   its card's menu on Home), which picks among Offline's root and its folders (the placement browser's tree, Offline's
   own); signed in, the account's places are offered too, and choosing one goes through Sync (below). A drag of a
@@ -1640,10 +1646,10 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   page load lists every record again). Known and accepted: it lasts only while such a tab stays open.
 - **On Home.** Offline's opened items are among Continue's and Recent's ([Offline on Home](#offline-on-home)); its
   folders and Trash are reached from the sidebar and the panel.
-- **liveworkspace.app** can't read an app's origin storage, so it can't know whether Offline holds anything
-  and never shows it as a Space (an always-shown Space would break the rule above, and one that guesses would lie).
-  Nor does it show a link to it (owner, 2026-11-25: Offline is in Spaces when it holds something, and not shown at
-  all when it doesn't): the sidebar has no Offline row there. `/explorer/offline` there still leaves for the app's
+- **liveworkspace.app** can't read an app's origin storage, so it knows what Offline holds only from the copy the
+  app's last door carried ([Offline comes along](#one-explorer-on-liveworkspaceapp), Work Tracker 2018), and shows it
+  as a Space only while that copy holds a live item, by the rule above (owner, 2026-11-25: Offline is in Spaces when
+  it holds something, and not shown at all when it doesn't); with no copy the sidebar has no Offline row there. `/explorer/offline` there still leaves for the app's
   own `/explorer/offline`, where the Space and its folders are, so old links keep working. The
   Explorer on each app's address reads the store and follows the rule; the editors' panel has no Offline of its own
   (its foot's Explorer link is the way there) beyond an Offline open item's This <Kind> card.
@@ -1794,6 +1800,44 @@ app's address and are still forwarded as below:
 - **Offline** (`/explorer/offline…`): what it lists is kept in the app's own browser storage, which liveworkspace.app
   can't read. On liveworkspace.app, Offline is a link into each app.
 - **A page's payloads** (`….txt`), asked for only by a page already open on the app's address (Offline's).
+
+**Offline comes along** (Work Tracker 2018). A guest's new item is kept Offline (each app's Save Locations), and
+liveworkspace.app can't read the app's browser storage, so before this a guest who made a mind map and went to the
+Explorer found Home empty ("Whatever you make lands here") and the work looked lost, though Back opened it. So every
+door from an app's editor to the Explorer carries the app's Offline list with it, and the open item's door goes to
+the place that already holds it:
+
+- **The open item's door** (`/explorer?item=<id>`: the logo, Open Explorer, the phone's Apps drawer tile) for an item
+  in the app's Offline list goes to the app's own `/explorer/offline?item=<id>` instead, on the app's address, which
+  reads the list: Offline at the item's local folder, the item marked ([Opening from an open
+  item](#opening-from-an-open-item)). No hop through liveworkspace.app.
+- **Every other door** (the account menu's Explorer, the panel's Home and Explorer links, the Inbox links, any link
+  to `/explorer…` but Offline's) carries the list in the address's fragment, `#lw-offline=<payload>`, added as the
+  link is followed (a click or a middle click, so a new tab carries it too; the link is then put back as it was drawn)
+  and as an editor leaves for the Explorer by itself (a "not found" or archived card's Explorer button, the open item
+  deleted or archived, a revoked link, a folder or team picked in Search, New Connected Tab's). A fragment never leaves the browser: no server, the app's router and liveworkspace.app's included, sees
+  it, so Offline stays what it says, nothing uploaded. The payload is base64url JSON
+  `{ v: 1, app, at, n, items: [[id, title, createdAt, updatedAt, lastOpenedAt, folderId]] }`: the live items only
+  (out of the Trash and Archived), newest change first, at most 100 (`n` is how many there are), titles cut to 200
+  characters; never content. An empty list carries too (`items: []`), so a list emptied in the app empties the copy.
+- **liveworkspace.app keeps a copy.** The page takes the fragment as it loads (and drops it from the address, so a
+  reload, a bookmark or a shared link never holds it), and keeps it in its own localStorage under
+  `liveworkspace:offline-copy:<app>`, replacing the app's last copy whole. It takes it only when it names the app the
+  page is opened from (`?from=`) and the page's referrer is that app's origin, so a link from anywhere else can't put
+  items in someone's Explorer; a payload that doesn't parse, or isn't the app's, is dropped unread.
+- **What the copy shows.** The app's copy (the app the page is opened from, else the last app this browser used) is
+  the Explorer's Offline there, read-only: Offline's Space in the sidebar with its count, and its opened items in
+  Home's Continue and Recent (so Home is no first run). Each opens in its app, on its own address. Its menu is
+  **Open** and **Open Containing Folder**; Offline's Space, a folder and Open Containing Folder go to the app's own
+  `/explorer/offline`, where Sync, Delete, Move, Archive and the folders are. Nothing on liveworkspace.app changes the
+  copy but the next carry, so it can't drift from what the app holds for longer than the next door.
+- **Stale by design.** The copy is as the app's list stood at the last door followed. An item made in another tab
+  shows at the next door; one deleted shows until then and opens the app's own "not found". Reloads, a closed and
+  reopened browser, and a later visit straight to liveworkspace.app keep it.
+- **Signing in** moves nothing Offline (each app's "Moving offline items after signing in") and the guest merge only
+  moves the index's items, so the copy lists the same items before and after, once each.
+- **Who sees it.** Offline belongs to the browser, not the person, on the app's address as here: the copy is this
+  browser's, never sent anywhere, so nobody else's browser ever shows it.
 
 The header is liveworkspace's alone (owner, 2026-12-12): the liveworkspace logo with no second app logo beside it,
 and the site header's Product and Support menus, whichever app the person came from; which apps are shown is the Which
@@ -2139,7 +2183,9 @@ editor, resolves it).
 
 - **Where it lands** (`viewOfItem` in `packages/explorer/src/item-view.ts`), first match wins:
   - kept only in this browser (in Offline's list, read on the app's address): **Offline** at its local
-    folder (`{ kind: 'offline', folder }`), or its root;
+    folder (`{ kind: 'offline', folder }`), or its root. Since the Explorer moved to liveworkspace.app the editor
+    sends such an item's door to its own `/explorer/offline?item=<id>` (`explorerDoorHref`), and liveworkspace.app,
+    handed an id its Offline copy holds, goes on there too;
   - in the Trash: the **Trash** of its space (a team's the person is in, else My Work's); in the person's Archived: **Archived**;
   - in a team the person is in: that **team's library** at its folder (`{ kind: 'team', id, folderId }`), or the
     team's root;
@@ -2256,7 +2302,8 @@ The journeys, one way each:
      restarts the 28 days) and **Withdraw**; an ended or declined one **Invite Again** and **Remove**.
    - **The ⋯ menu** in the header: Edit Team (name and organisation; admins), Invite Link (admins), Leave Team
      (anyone but the only admin while others remain; leaving alone deletes the team, and says so), Delete Team
-     (admins). **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
+     (admins). Both ways to delete it say where its work goes: "Work kept in the team goes to whoever made it, or to you
+     if their account is closed." **Leave Team** also stands under the side cards, off with why for the only admin. Each asks once.
      Leaving or deleting goes to My Work, with a toast, and the keyboard lands on My Work's row in the sidebar.
    - **Removed elsewhere.** A team the person is removed from (by an admin, or from another device) leaves the
      sidebar without a reload: the page reads the person's teams again when they come back to the tab (at most
@@ -2292,7 +2339,9 @@ Old addresses keep working: `liveworkspace.app/account/teams` goes to `/explorer
 
 `/explorer/organisation?id=<id>` (`&tab=people`, `billing`, `requests`, `audit`), opened by the Organisation button on
 its sidebar heading, is built like [a team's page](#a-teams-page) (owner's design, Option 1,
-[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open.
+[organisations.md](../003-accounts/organisations.md)). Its sidebar heading is lit while it is open. One the reader
+can't reach says Organisation not found; a read that fails says "Couldn't load this organisation." with **Try Again**,
+and a page already up (an organisation's or a team's) stays as last read when reading it again fails.
 
 - **Header**: the organisation's logo ([organisations.md "The organisation's logo"](../003-accounts/organisations.md#the-organisations-logo)), else its initial tile, its name, an **Organisation Admin** pill for its admins, and one
   line: how many teams · how many people · "Pro for N teams" (with Pro on). For admins, **Invite People** (a team, an

@@ -242,6 +242,7 @@ function AuditBody({
             <DateInput
               id={`${ids}-from`}
               compact
+              clearLabel="Clear From"
               value={filters.from}
               onCommit={(day) => set({ from: day })}
             />
@@ -253,6 +254,7 @@ function AuditBody({
             <DateInput
               id={`${ids}-to`}
               compact
+              clearLabel="Clear To"
               value={filters.to}
               onCommit={(day) => set({ to: day })}
             />

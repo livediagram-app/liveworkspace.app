@@ -235,13 +235,19 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   if (team && !(await inTeamNow(env, person, team))) return forbidden('not_team_member');
   // The person's own Trash holds their archived items' too (blueprints/archive.md).
   const scopes = JSON.stringify(team ? [teamScope(team)] : ownScopes(person.id));
-  const { results } = await env.INDEX_DB.prepare(
+  const { results: listed } = await env.INDEX_DB.prepare(
     `SELECT id, app FROM items WHERE scope IN (SELECT value FROM json_each(?)) AND trashed_at IS NOT NULL${appParam ? ' AND app = ?' : ''}
      ORDER BY updated_at DESC LIMIT ?`,
   )
     .bind(...(appParam ? [scopes, appParam, EMPTY_TRASH_MAX] : [scopes, EMPTY_TRASH_MAX]))
     .all<Pick<ItemRow, 'id' | 'app'>>();
-  await purgeRows(env, results, Date.now(), { actorId: person.id });
+  const results = await purgeRows(
+    env,
+    listed,
+    Date.now(),
+    { actorId: person.id },
+    { trashed: true },
+  );
   // From the Trash: the mirror's read of the Trash shows them gone, so no item needs naming.
   if (results.length > 0) touchItem(ctx.drive, { owner_id: person.id, team_id: team || null });
   if (results.length > 0) {

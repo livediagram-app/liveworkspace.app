@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { HoverCard } from './HoverCard';
 import { Glyph } from './icons/Glyph';
 import { SearchIcon } from './icons/navigation';
@@ -59,6 +60,7 @@ export function SearchInput({
   autoFocus?: boolean;
   size?: keyof typeof FIELD;
 }) {
+  const box = useRef<HTMLInputElement>(null);
   return (
     <div className="relative flex-1">
       {size === 'md' ? null : (
@@ -68,6 +70,7 @@ export function SearchInput({
         />
       )}
       <input
+        ref={box}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -86,7 +89,11 @@ export function SearchInput({
         <HoverCard title="Clear search" description={clearDescription}>
           <button
             type="button"
-            onClick={() => onChange('')}
+            // The button goes with the words it cleared: the box takes focus back, ready for the next search.
+            onClick={() => {
+              onChange('');
+              box.current?.focus();
+            }}
             aria-label={clearAriaLabel}
             // slate-500 / slate-400 rather than a fainter grey: an icon needs 3:1 against the field
             // (WCAG 2.2 1.4.11), and the lighter one was easy to miss.

@@ -18,23 +18,24 @@ import {
 } from '@liveworkspace/auth-client';
 import { accountCredentials } from '@liveworkspace/auth-client/api-tokens';
 import { MOCK } from './billing/mock';
-import { stripeApi, type StripeCall } from './billing/stripe/api';
-import { STRIPE, stripeConfig, type StripeConfig } from './billing/stripe/config';
+import { STRIPE } from './billing/stripe/config';
+import { stripeOf, type Stripe } from './billing/stripe/connect';
 import { setStripeSeats } from './billing/stripe/provider';
 import { syncSubscription } from './billing/stripe/sync';
 import { SERVICE_CALL_TIMEOUT_MS } from './config';
 import { accountsUrl, type Env } from './env';
+import { endGoneOwners } from './gone-owners';
 import { refusal } from './http';
 import { isLive, stateAt, type SubscriptionRow } from './subscriptions/state';
 import {
   applyChange,
+  endMirrorsStatement,
+  ORGANISATION_PROVIDER,
   readSubscription,
   subscriptionsOf,
   writeSubscriptionStatement,
 } from './subscriptions/store';
 
-/** The provider of a covered team's row. */
-export const ORGANISATION_PROVIDER = 'organisation';
 /** How many organisations the hourly sweep keeps in step a run. */
 export const ORGANISATION_SYNCS_PER_SWEEP = 20;
 /** How long an organisation goes unread before the sweep reads it again. */
@@ -120,13 +121,6 @@ export async function tellBilling(
   }
 }
 
-type Stripe = { config: StripeConfig; call: StripeCall } | null;
-
-function stripeOf(env: Env, fetcher: typeof fetch): Stripe {
-  const config = env.BILLING_PROVIDER?.trim().toLowerCase() === STRIPE ? stripeConfig(env) : null;
-  return config ? { config, call: stripeApi(config.secretKey, fetcher) } : null;
-}
-
 /** A covered team's row: the organisation's subscription, with the team's own members as its pooled seats. */
 export function mirrorRow(
   org: SubscriptionRow,
@@ -187,7 +181,8 @@ async function endWithItsPeriod(
   return false;
 }
 
-async function rowsOf(
+/** Several owners' rows by owner, however many they are. */
+export async function rowsOf(
   db: D1Database,
   owners: readonly OwnerScope[],
 ): Promise<Map<string, SubscriptionRow>> {
@@ -200,22 +195,6 @@ async function rowsOf(
     for (const row of read.results) rows.set(row.owner, row);
   }
   return rows;
-}
-
-/** Ends at once every row the organisation keeps for a team not in `keep`. */
-function endMirrors(
-  db: D1Database,
-  owner: OrganisationScope,
-  keep: readonly OwnerScope[],
-  now: number,
-): D1PreparedStatement {
-  return db
-    .prepare(
-      `UPDATE subscriptions SET state = 'ended', ended_at = ?1, updated_at = ?1
-       WHERE provider = 'organisation' AND provider_ref = ?2 AND state != 'ended'
-         AND owner NOT IN (SELECT value FROM json_each(?3))`,
-    )
-    .bind(now, owner, JSON.stringify(keep));
 }
 
 export type OrganisationSync = {
@@ -280,7 +259,7 @@ export async function syncOrganisation(
   };
 
   if (!live) {
-    await db.batch([endMirrors(db, owner, [], now), touch]);
+    await db.batch([endMirrorsStatement(db, owner, [], now), touch]);
     await heard();
     return { covered: [], waiting: [], seats: 0, read: null };
   }
@@ -292,7 +271,10 @@ export async function syncOrganisation(
   );
   if (first === 'unknown') return 'unknown';
   if (first === 'not_found') {
-    await db.batch([endMirrors(db, owner, [], now), touch]);
+    await db.batch([endMirrorsStatement(db, owner, [], now), touch]);
+    // Its own subscription goes too, once accounts says outright that it was deleted: a 404 alone could be a door that
+    // is not there.
+    await endGoneOwners(env, [owner], now, fetcher);
     return { covered: [], waiting: [], seats: 0, read: null };
   }
   const chosen = new Set(coverage.chosen);
@@ -333,7 +315,7 @@ export async function syncOrganisation(
         mirrorRow(live, team.id, team.members, rows.get(teamScope(team.id)) ?? null, now),
       ),
     ),
-    endMirrors(db, owner, keep, now),
+    endMirrorsStatement(db, owner, keep, now),
     touch,
   ]);
   if (seats !== live.seats) await setSeats(env, stripe, live, seats, now);

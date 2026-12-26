@@ -905,9 +905,11 @@ built once here. It is shown here and, through each switched-on app's router, at
   page hands the Explorer `createTeamsHost({ fetch: accountFetch })` over this origin's `/api/account/teams…`, and
   after a team is made, joined, left or deleted it asks for a fresh workspace token, whose `teams` claim names
   them (`lib/explorer/new-team.ts` `renewIdentity`).
-- **Offline.** Not shown here (owner, 2026-11-25): what a browser keeps belongs to the app's origin, which this one
-  can't read, so it can't know whether Offline holds anything, and Offline shows only as a Space that does.
-  `/explorer/offline` leaves for the app's own offline view (`offlinePath`). On the app's address the Explorer lists
+- **Offline.** What a browser keeps belongs to the app's origin, which this one can't read: it shows the copy the
+  app's last door carried in the address's fragment (one-explorer.md "Offline comes along", Work Tracker 2018), kept
+  in this origin's localStorage, read-only, and Offline shows only as a Space while that copy holds something (owner,
+  2026-11-25). `/explorer/offline`, and an open item's door naming an item the copy holds, leave for the app's own
+  offline view (`offlinePath`). On the app's address the Explorer lists
   it itself, as a Space (below).
 - **Addresses handed over.** `?settings=<category>` (every notification email's unsubscribe link, the old
   `/account/settings` and `/account/tokens`, a Search result) opens the Settings panel here, in place, once the

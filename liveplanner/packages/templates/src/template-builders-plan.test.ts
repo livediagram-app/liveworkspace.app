@@ -567,3 +567,21 @@ describe('a template board fills its tab', () => {
             expect(el.planBoard?.cardSize, kind).toBeUndefined();
   });
 });
+
+// docs/specs/026-plan/board-layouts.md "Templates": a template's board may start in Rows, with Rows' settings.
+describe('a template board in Rows', () => {
+  it('keeps the layout and Rows’ settings a spec gives', () => {
+    const setup = boardSetup({
+      preset: 'todo',
+      title: 'Reminders',
+      width: 960,
+      height: 640,
+      setup: { layout: 'rows', rows: { fields: ['due', 'repeat'], ticks: false } },
+    });
+    expect(setup.layout).toBe('rows');
+    expect(normaliseBoardSetup(setup)).toMatchObject({
+      layout: 'rows',
+      rows: { fields: ['due', 'repeat'], ticks: false },
+    });
+  });
+});

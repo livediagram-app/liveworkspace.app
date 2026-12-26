@@ -514,6 +514,14 @@ describe('<Explorer>', () => {
         app: 'liveplanner',
       }),
     );
+    // The page a link leads to names the choice, so it stands there after a reload, and going back and forward.
+    onNavigate.mockClear();
+    const myWork = within(screen.getByRole('navigation', { name: 'Sections' })).getByRole(
+      'treeitem',
+      { name: /^My Work/ },
+    );
+    fireEvent.keyDown(myWork, { key: 'Enter' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all?apps=liveplanner');
     unmount();
     // In no app the picker is there too (one Explorer, on liveworkspace.app), on All Apps when the address names none.
     window.history.replaceState(null, '', '/');

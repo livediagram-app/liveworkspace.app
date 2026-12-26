@@ -2,6 +2,8 @@
 // tab then canvas order, the statuses they name (each once, the first board's name winning) and the card types.
 // Pure: the api's plan route builds it from tab bodies, and the editor names its statuses the same way.
 import type { PlanBoardSetup } from './board';
+import { boardAddTypes } from './board-setup';
+import { rowsText, type RowsText } from './board-rows';
 import type { BoardSortLevel } from './board-sort';
 import { normaliseBoardSetup } from './board';
 import { widgetsOf, type BoardWidgetId } from './board-widgets';
@@ -34,6 +36,10 @@ export interface PlanBoardOutline {
   // Its header widgets in order (docs/specs/026-plan/board-widgets.md), the default set when it never arranged them:
   // kind ids and field widget keys. Absent from an api older than widgets for agents.
   widgets?: BoardWidgetId[];
+  // Rows (docs/specs/026-plan/board-layouts.md); absent is Columns.
+  layout?: 'rows';
+  // A Rows board's settings, every part named as change_board takes them.
+  rows?: RowsText;
 }
 
 export interface PlanStatusName {
@@ -92,6 +98,7 @@ export function planOutline(
   tabs: readonly PlanTabInput[],
   catalogue: ItemTypeCatalogue | null | undefined,
 ): PlanOutline {
+  const types = typesOf(catalogue);
   const boards: PlanBoardOutline[] = [];
   const setups: PlanBoardSetup[] = [];
   for (const tab of tabs) {
@@ -112,12 +119,15 @@ export function planOutline(
         })),
         ...(setup.sortBy ? { sortBy: setup.sortBy } : {}),
         widgets: widgetsOf(setup),
+        ...(setup.layout
+          ? { layout: setup.layout, rows: rowsText(setup, boardAddTypes(setup, types)) }
+          : {}),
       });
     }
   }
   return {
     boards,
     statuses: statusColumnsOfSetups(setups).map(([status, name]) => ({ status, name })),
-    types: typesOf(catalogue),
+    types,
   };
 }

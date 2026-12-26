@@ -193,7 +193,7 @@ export function ItemTypeDisplay({
           data-slot={slot}
           role="group"
           aria-label={label}
-          className={`flex flex-wrap items-center gap-1 rounded-md border border-dashed px-1 py-0.5 transition ${
+          className={`flex min-w-0 flex-wrap items-center gap-1 rounded-md border border-dashed px-1 py-0.5 transition ${
             bits.length === 0 ? 'min-h-6 min-w-10' : 'min-h-7'
           } ${slot === 'head' || slot === 'body' || slot === 'foot' ? 'flex-1' : ''} ${
             lit
@@ -220,7 +220,7 @@ export function ItemTypeDisplay({
           aria-label={`${label}, in ${CARD_SLOT_LABELS[size][slot]}. Drag or use the arrow keys to move it; Delete takes it off.`}
           {...dragProps(field)}
           onKeyDown={chipKeys(field, slot)}
-          className={`group/chip relative inline-flex cursor-grab touch-none select-none items-center rounded-md p-0.5 outline-none ring-1 ring-transparent transition hover:ring-brand-300 pointer-coarse:ring-brand-300 dark:pointer-coarse:ring-brand-500/60 focus-visible:ring-2 focus-visible:ring-brand-400 active:cursor-grabbing dark:hover:ring-brand-500/60 ${
+          className={`group/chip relative inline-flex min-w-0 max-w-full cursor-grab touch-none select-none items-center rounded-md p-0.5 outline-none ring-1 ring-transparent transition hover:ring-brand-300 pointer-coarse:ring-brand-300 dark:pointer-coarse:ring-brand-500/60 focus-visible:ring-2 focus-visible:ring-brand-400 active:cursor-grabbing dark:hover:ring-brand-500/60 ${
             drag?.moving && drag.field === field ? 'opacity-40' : ''
           }`}
         >

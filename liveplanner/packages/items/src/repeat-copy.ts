@@ -2,6 +2,7 @@
 // a fresh card of the same type, with the source's content and none of its history, its dates moved on to its day.
 import {
   ARCHIVED_FIELD,
+  DONE_FROM_FIELD,
   STATUS_SINCE_FIELD,
   type ItemFields,
   type ItemPerson,
@@ -27,6 +28,7 @@ const LEFT_BEHIND = [
   'status',
   STATUS_SINCE_FIELD,
   TRASHED_FROM_FIELD,
+  DONE_FROM_FIELD,
   ARCHIVED_FIELD,
   'flagged',
   EXAMPLE_FIELD,

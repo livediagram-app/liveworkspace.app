@@ -1,6 +1,8 @@
 // How a Worker answers a request that threw (liveworkspace/docs/specs/002-architecture/architecture.md "When a request
-// fails"): its storage failing on its own side is a retryable 503, anything else a 500. Neither body echoes the
-// error's text, which can name tables.
+// fails"): its storage failing on its own side is a retryable 503, the media service failing a picture's read too,
+// anything else a 500. Neither body echoes the error's text, which can name tables.
+
+import { isMediaUnavailable } from '@liveworkspace/media/unavailable';
 
 // Seconds a caller waits before retrying a request a service could not serve: storage, or accounts out of reach.
 export const UNAVAILABLE_RETRY_AFTER_SECONDS = 5;
@@ -37,6 +39,10 @@ export type RequestFailureAnswer = {
   // Counts a 500 where the Worker reports its crashes (each product's `Error·Api·Internal.<Route>`). Off the response's
   // critical path: it schedules the report, it never awaits it.
   reportCrash?: () => void;
+  // Counts a 503 `storage_unavailable` where the Worker reports its own failures (the media service's
+  // `Error·Api·Unavailable.<Route>`, Work Tracker 2011), with the storage that failed. Off the critical path like
+  // `reportCrash`.
+  reportOutage?: (outage: StorageOutage) => void;
   // A browser page load's answer in place of the JSON (the accounts Worker's sign-in routes, liveworkspace/docs/specs/
   // 003-accounts/sign-in.md "When signing in fails on a page"). Given only for a page load: with it, the failure is
   // logged with a reference (`ref=`) the page shows, so a screenshot finds the log line.
@@ -72,9 +78,30 @@ export function failedRequestResponse(err: unknown, answer: RequestFailureAnswer
   };
   if (outage) {
     console.error(`[${outage}] unavailable route=${answer.route}${ref}`, err);
+    try {
+      answer.reportOutage?.(outage);
+    } catch (reportErr) {
+      // The 503 must still go out.
+      console.error('[telemetry] outage report failed', reportErr);
+    }
     return pageOr(503, () =>
       answer.json(
         { error: 'storage_unavailable' },
+        { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
+      ),
+    );
+  }
+  // The media service failing a picture's read (@liveworkspace/media/unavailable): the routes' own answer for that
+  // service failing, never a crash, since the api did nothing wrong (Work Tracker 2010). Not a StorageOutage, so
+  // the Workers that read storageOutageOf for their own D1 never take it for one.
+  if (isMediaUnavailable(err)) {
+    console.error(
+      `[images] media service unavailable route=${answer.route} status=${err.status ?? 'unreached'}${ref}`,
+      err,
+    );
+    return pageOr(503, () =>
+      answer.json(
+        { error: 'images_unavailable' },
         { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
       ),
     );

@@ -225,15 +225,17 @@ describe('an Image field', () => {
     ).toBeTruthy();
   });
 
-  it('offers no upload once the server says it has no media service', async () => {
+  it('says the media service failed, and still offers the upload', async () => {
     const { ImageUploadError } = await import('@/lib/api/images');
     api.upload.mockRejectedValue(new ImageUploadError('images_unavailable'));
     const { container } = render(<ItemFieldEditor f="f-shot" ctx={ctx(make({}))} />);
     fireEvent.change(container.querySelector('input[type="file"]')!, {
       target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] },
     });
-    expect(await screen.findByText("Image uploads aren't available here.")).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Add an Image/ })).toHaveProperty('disabled', true);
+    expect(
+      await screen.findByText("Images aren't available right now. Try again later."),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Add an Image/ })).toHaveProperty('disabled', false);
   });
 
   it('shows the picture with Replace and Remove, and Remove clears it', async () => {

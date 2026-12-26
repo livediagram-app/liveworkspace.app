@@ -418,9 +418,12 @@ describe('POST /api/projects/:id/file', () => {
       media.refusePending = false;
       expect((await call('POST', 'B', { body: file })).status).toBe(201);
       expect(media.pending.get('B')).toEqual(new Set(['pic1']));
-      // Any other failure is not the claim's, and goes on as it did.
+      // Out of reach, the service says the same, with nothing made.
       vi.mocked(fetch).mockRejectedValueOnce(new TypeError('network down'));
-      await expect(call('POST', 'C', { body: file })).rejects.toThrow('network down');
+      const unreached = await call('POST', 'C', { body: file });
+      expect(unreached.status).toBe(503);
+      expect(await unreached.json()).toEqual({ error: 'media_unavailable' });
+      expect(db.sql.prepare('SELECT id FROM plan WHERE id = ?').get('C')).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

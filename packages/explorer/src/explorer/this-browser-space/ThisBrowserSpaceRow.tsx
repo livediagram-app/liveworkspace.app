@@ -13,7 +13,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
 import { InlineRenameInput } from '../../ui/InlineRenameInput';
 import { SIDEBAR_LABELS } from '../../views';
 import { useExplorer } from '../context';
-import { BrowserIcon } from '../host';
+import { BrowserIcon, useHostExtras } from '../host';
 import { SIDEBAR_RENAME_FIELD, SidebarRow } from '../Sidebar';
 import { LocalFolderMenu, ThisBrowserSpaceMenu } from './LocalFolderMenu';
 import { LOCAL_ROW_KEY, localKey, useRenameLocalFolder, useThisBrowserSpace } from './space';
@@ -31,7 +31,10 @@ export function ThisBrowserSpaceRow({
 }) {
   const { view, navigate, expansion } = useExplorer();
   const { live, folders, holds, trashed, readable } = useThisBrowserSpace();
-  const menu = useRowMenu();
+  // A carried copy (liveworkspace.app, one-explorer.md "Offline comes along"): the row leads to the app's Offline
+  // view, with no menu, folders or drops of its own here.
+  const elsewhere = Boolean(useHostExtras().thisBrowser?.elsewhere);
+  const menu = useRowMenu({ disabled: elsewhere });
   const onView = view.kind === 'offline';
   // Its Trash, its page's Trash tab (one-explorer.md "A space's tabs").
   const onTrash = view.kind === 'trash' && view.offline === true;
@@ -46,7 +49,7 @@ export function ThisBrowserSpaceRow({
   }, [onView, path, expansion]);
   const spaceOpen = expanded.has(LOCAL_ROW_KEY);
   if (!readable || (!holds && trashed === 0 && !onView && !onTrash)) return null;
-  const roots = localChildren(folders, null);
+  const roots = elsewhere ? [] : localChildren(folders, null);
   return (
     <SidebarRow
       icon={<BrowserIcon />}
@@ -56,30 +59,32 @@ export function ThisBrowserSpaceRow({
       selected={(onView && (open === null || !spaceOpen)) || onTrash}
       onActivate={() => navigate({ kind: 'offline' })}
       depth={0}
-      dropTo={{ local: null }}
+      dropTo={elsewhere ? undefined : { local: null }}
       badge={live.length || undefined}
       badgeLabel={`${live.length} kept Offline`}
       expandable={roots.length > 0}
       expanded={spaceOpen}
       onToggleExpand={() => toggle(LOCAL_ROW_KEY)}
-      onContextMenu={menu.onContextMenu}
+      onContextMenu={elsewhere ? undefined : menu.onContextMenu}
       trailing={
-        <>
-          <EllipsisTriggerButton
-            {...menu.triggerProps}
-            size="md"
-            reveal
-            tabIndex={-1}
-            label={`Menu for ${SIDEBAR_LABELS.thisBrowser}`}
-          />
-          {menu.open ? (
-            <ThisBrowserSpaceMenu
-              anchor={menu.triggerRef.current}
-              onClose={menu.close}
-              onRename={rename.setRenamingId}
+        elsewhere ? null : (
+          <>
+            <EllipsisTriggerButton
+              {...menu.triggerProps}
+              size="md"
+              reveal
+              tabIndex={-1}
+              label={`Menu for ${SIDEBAR_LABELS.thisBrowser}`}
             />
-          ) : null}
-        </>
+            {menu.open ? (
+              <ThisBrowserSpaceMenu
+                anchor={menu.triggerRef.current}
+                onClose={menu.close}
+                onRename={rename.setRenamingId}
+              />
+            ) : null}
+          </>
+        )
       }
     >
       {roots.map((f) => (

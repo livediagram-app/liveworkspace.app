@@ -18,6 +18,7 @@ import { sha256Hex } from '@liveworkspace/api-schema/sha256';
 import {
   CALL_SPACE_LINK_DAYS,
   ITEM_CALL_APP,
+  ITEM_CALL_START_GRACE_MS,
   ITEM_CALL_MEETING_TEMPLATE,
   ITEM_CALL_NAME_SUFFIX,
   ITEM_CALL_TEMPLATE,
@@ -26,6 +27,7 @@ import {
   readItemCallAsk,
   type CallSpaceFallback,
   type ItemCallStart,
+  type ItemCallsRead,
   type Level,
   type SpaceCall,
 } from '@liveworkspace/index-client';
@@ -63,7 +65,9 @@ import {
   tellItemCalls,
   type CallRow,
 } from './item-call-reads';
+import { touchItem } from './drive';
 import { overRunLimit } from './kits';
+import { drainTombstonesSoon, purgeRows } from './purge';
 import { getItemRow, type ItemRow } from './rows';
 
 const NAME_MAX = 120;
@@ -83,6 +87,22 @@ function account(ctx: RouteContext): Person | Response {
 
 const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 
+// No live call about the item: asked inside the statement that makes one, so two presses at once make one call, not two
+// (item-calls.md "One call an item"). Its binds: the item, the start's grace.
+const NO_LIVE_CALL = `NOT EXISTS (SELECT 1 FROM item_calls l WHERE l.item_id = ? AND l.space_id IS NOT NULL
+  AND l.ended_at IS NULL AND (l.people > 0 OR l.started_at >= ?))`;
+
+const wrote = (result: D1Result | undefined) => (result?.meta.changes ?? 0) > 0;
+
+/** The call another press started while this one was being made: joined, as a live call is. */
+async function joinStarted(ctx: RouteContext, itemId: string): Promise<Response> {
+  const now = Date.now();
+  const live = await liveCallOf(ctx.env, itemId, now);
+  // Over already, or its Space gone: they press again.
+  if (!live) return fail(503, 'call_unavailable');
+  return json({ call: callOf(ctx.env, live, now), started: false } satisfies ItemCallStart);
+}
+
 /** POST /items/:id/calls: the item's live call, or a new one (in the person's Calls Space when they chose one). */
 async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   const { env } = ctx;
@@ -95,6 +115,8 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   if (!ask) return badRequest();
   const item = await loadItem(env, itemId, ctx.caller, 'view');
   if (item instanceof Response) return item;
+  // The Community (a public link) starts and joins no calls (item-calls.md "Who may do what").
+  if (item.access.public) return notFound();
   if (item.row.app === ITEM_CALL_APP) return badRequest('not_for_spaces');
   if (item.row.trashed_at !== null || item.row.archived_at !== null) return notFound();
   const now = Date.now();
@@ -139,7 +161,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   }
   const id = newCallId();
   const code = generateShareCode();
-  await env.INDEX_DB.batch([
+  const [, inserted] = await env.INDEX_DB.batch([
     // Its way in: a Participant link on the Space, never expiring, every tab.
     env.INDEX_DB.prepare(
       `INSERT INTO share_links (code, item_id, level, tab_id, expiry, expires_at, created_at, public)
@@ -150,9 +172,16 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
     env.INDEX_DB.prepare(
       `INSERT INTO item_calls (id, item_id, space_id, host_id, share_code, people, names, started_at, updated_at,
          made)
-       VALUES (?, ?, ?, ?, (SELECT code FROM share_links WHERE code = ?), 0, '[]', ?, ?, 1)`,
-    ).bind(id, itemId, space.id, person.id, code, now, now),
+       SELECT ?, ?, ?, ?, (SELECT code FROM share_links WHERE code = ?), 0, '[]', ?, ?, 1 WHERE ${NO_LIVE_CALL}`,
+    ).bind(id, itemId, space.id, person.id, code, now, now, itemId, now - ITEM_CALL_START_GRACE_MS),
   ]);
+  if (!wrote(inserted)) {
+    // The Space made for this press holds nothing and nobody has its link: it goes, and they join the other's call.
+    await purgeRows(env, [space]);
+    touchItem(ctx.drive, space, space.id);
+    ctx.waitUntil(drainTombstonesSoon(env, [space.id]));
+    return joinStarted(ctx, itemId);
+  }
   return markAndAnswer(ctx, id, space.id, item.row.app, now, fallback, ask.meeting);
 }
 
@@ -227,29 +256,39 @@ async function startInCallsSpace(
   const code = kept?.code ?? generateShareCode();
   const expiresAt = now + CALL_SPACE_LINK_DAYS * DAY_MS;
   const id = newCallId();
-  await env.INDEX_DB.batch([
+  const grace = now - ITEM_CALL_START_GRACE_MS;
+  // Every statement asks again that neither the item nor the Space got a live call since the reads above, and the
+  // rest follow the call's own row, so a press that lost writes nothing.
+  const free = `${NO_LIVE_CALL} AND NOT EXISTS (SELECT 1 FROM item_calls s WHERE s.space_id = ?
+    AND s.ended_at IS NULL AND (s.people > 0 OR s.started_at >= ?))`;
+  const freeArgs = [item.id, grace, space.id, grace];
+  const [, inserted] = await env.INDEX_DB.batch([
+    kept
+      ? env.INDEX_DB.prepare(
+          `UPDATE share_links SET expiry = 'week', expires_at = ? WHERE code = ? AND ${free}`,
+        ).bind(expiresAt, code, ...freeArgs)
+      : env.INDEX_DB.prepare(
+          `INSERT INTO share_links (code, item_id, level, tab_id, expiry, expires_at, created_at, public)
+           SELECT ?, ?, 'participate', NULL, 'week', ?, ?, 0 WHERE ${free}`,
+        ).bind(code, space.id, expiresAt, now, ...freeArgs),
+    env.INDEX_DB.prepare(
+      `INSERT INTO item_calls (id, item_id, space_id, host_id, share_code, people, names, started_at, updated_at,
+         chosen)
+       SELECT ?, ?, ?, ?, (SELECT code FROM share_links WHERE code = ?), 0, '[]', ?, ?, 1 WHERE ${free}`,
+    ).bind(id, item.id, space.id, person.id, code, now, now, ...freeArgs),
     // Every earlier call there ends, and a Calls Space's lets go of it: the Space shows only the new item.
     env.INDEX_DB.prepare(
       `UPDATE item_calls SET ended_at = COALESCE(ended_at, ?1), people = 0, updated_at = ?1,
          space_id = CASE WHEN chosen = 1 THEN NULL ELSE space_id END
-       WHERE space_id = ?2 AND (ended_at IS NULL OR chosen = 1)`,
-    ).bind(now, space.id),
+       WHERE space_id = ?2 AND id <> ?3 AND (ended_at IS NULL OR chosen = 1)
+         AND EXISTS (SELECT 1 FROM item_calls n WHERE n.id = ?3)`,
+    ).bind(now, space.id, id),
     // A Calls Space is never made by Call, even one that was.
     keepMadeSpace(env.INDEX_DB, space.id),
-    kept
-      ? env.INDEX_DB.prepare(
-          `UPDATE share_links SET expiry = 'week', expires_at = ? WHERE code = ?`,
-        ).bind(expiresAt, code)
-      : env.INDEX_DB.prepare(
-          `INSERT INTO share_links (code, item_id, level, tab_id, expiry, expires_at, created_at, public)
-           VALUES (?, ?, 'participate', NULL, 'week', ?, ?, 0)`,
-        ).bind(code, space.id, expiresAt, now),
-    env.INDEX_DB.prepare(
-      `INSERT INTO item_calls (id, item_id, space_id, host_id, share_code, people, names, started_at, updated_at,
-         chosen)
-       VALUES (?, ?, ?, ?, (SELECT code FROM share_links WHERE code = ?), 0, '[]', ?, ?, 1)`,
-    ).bind(id, item.id, space.id, person.id, code, now, now),
   ]);
+  // Another press got there first: the item's own call is joined; the Space taken by another item's is busy.
+  if (!wrote(inserted))
+    return (await liveCallOf(env, item.id, now)) ? joinStarted(ctx, item.id) : 'busy';
   return markAndAnswer(ctx, id, space.id, item.app, now);
 }
 
@@ -272,6 +311,8 @@ async function readCalls(ctx: RouteContext, itemId: string): Promise<Response> {
   const { env, caller } = ctx;
   const item = await loadItem(env, itemId, caller, 'view');
   if (item instanceof Response) return item;
+  // A Community visitor hears of no call: neither who was in one, nor its way in.
+  if (item.access.public) return json({ live: null, meetings: [] } satisfies ItemCallsRead);
   return json(await readMeetings(env, itemId, caller.person, Date.now()));
 }
 
@@ -293,6 +334,8 @@ async function callOfSpace(
   if (!call) return null;
   const space = await loadItem(env, spaceId, ctx.caller, level);
   if (space instanceof Response) return space;
+  // A Space opened through the Community shows none of its call.
+  if (space.access.public) return null;
   const item = await getItemRow(env, call.item_id);
   if (!item || item.trashed_at !== null) return null;
   return { call, item };

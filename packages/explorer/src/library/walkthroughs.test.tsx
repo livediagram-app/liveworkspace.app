@@ -133,6 +133,20 @@ describe('Walkthroughs in the Library', () => {
     expect(screen.getByText('Walk 2')).toBeTruthy();
   });
 
+  it('says so when one can’t be deleted, and keeps its card', async () => {
+    const h = host([entry(1)]);
+    h.remove.mockRejectedValueOnce(new Error('offline'));
+    page(h);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete Walk 1' }));
+    await act(async () =>
+      fireEvent.click(
+        within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
+      ),
+    );
+    expect((await screen.findByRole('alert')).textContent).toContain('Couldn’t delete it');
+    expect(screen.getByRole('button', { name: 'Play Walk 1' })).toBeTruthy();
+  });
+
   it('says when there are none, and offers Try Again when the list fails', async () => {
     page(host([]));
     expect(await screen.findByText('No walkthroughs yet')).toBeTruthy();

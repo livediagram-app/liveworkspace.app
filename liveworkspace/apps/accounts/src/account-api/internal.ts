@@ -60,6 +60,7 @@ import { handleWorkbenchInternal } from '../workbench/internal.ts';
 import { tokenBySecret, endTokenWorkbench } from '../workbench/revoke.ts';
 import { tellAssistantRevoked } from '../assistant-revoked.ts';
 import { answer, error, json, readBody, type WaitUntil } from './http.ts';
+import { MAX_OWNER_STANDINGS, ownerStandings } from './owners-gone.ts';
 
 // --- The apps' servers ---
 
@@ -416,6 +417,16 @@ export async function handleInternal(
     if (typeof userId !== 'string' || !USER_ID.test(userId)) return error(400, 'invalid_user');
     // With the teams they reach as an organisation's admin, `via: 'organisation'` (organisations.md).
     return json({ teams: await teamsClaim(db, userId, { entered: true }) });
+  }
+
+  // Which payers are gone, for the subscription service to cancel what they paid for (owners-gone.ts).
+  if (route === 'POST owners/gone') {
+    const { owners } = await readBody(request);
+    if (!Array.isArray(owners) || !owners.every((owner) => typeof owner === 'string')) {
+      return error(400, 'owners_required');
+    }
+    if (owners.length > MAX_OWNER_STANDINGS) return error(400, 'too_many_owners');
+    return json({ owners: await ownerStandings(db, owners as string[]) });
   }
 
   // An organisation's teams, admins and seats, for the subscription service (subscription.md "Organisations").

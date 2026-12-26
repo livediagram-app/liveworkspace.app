@@ -6,6 +6,7 @@ import {
   drainRoomOutbox,
   elementsOfTabData,
   forgetRoomImageRefs,
+  keepLeftTeamImages,
   pushRoomImageRefs,
   readRoomContentSummary,
   roomItemSummary,
@@ -315,6 +316,7 @@ describe('the images', () => {
       placed: async () => ['a', 'b'],
       grant,
       kept: async () => ['b', 'c'],
+      leaving: async () => 0,
     };
     expect(await pushRoomImageRefs('doc', images, ['edit-key'])).toBe(true);
     expect(grant).toHaveBeenCalledWith(['a', 'b'], ['edit-key'], expect.any(Number));
@@ -323,6 +325,29 @@ describe('the images', () => {
       complete: true,
     });
     expect(await pushRoomImageRefs('doc', { ...images, media: null }, [])).toBe(false);
+  });
+
+  it('leaving a team hands over what its tabs and its kept save points hold then, once each; nothing without the service', async () => {
+    const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const leaving = vi.fn(async () => 2);
+    const images: RoomImages = {
+      media: media(),
+      placed: async () => ['a', 'b'],
+      grant: async () => {},
+      kept: async () => ['b', 'c'],
+      leaving,
+    };
+    const next = { ownerId: 'user_a', teamId: null };
+    await keepLeftTeamImages(images, 't1', next);
+    expect(leaving).toHaveBeenCalledWith('t1', next, ['a', 'b', 'c'], expect.any(Number));
+    expect(log).toHaveBeenCalledTimes(1);
+    leaving.mockResolvedValue(0);
+    await keepLeftTeamImages(images, 't1', next);
+    expect(log).toHaveBeenCalledTimes(1);
+    leaving.mockClear();
+    await keepLeftTeamImages({ ...images, media: null }, 't1', next);
+    expect(leaving).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 });
 
@@ -408,7 +433,13 @@ describe('drainRoomOutbox', () => {
       statsSql: `(SELECT NULL WHERE ?1 IS NOT NULL) AS doc_stats`,
       of: (summary: { hasContent: boolean }) => ({ hasContent: summary.hasContent }),
     },
-    images: { media: null, placed: async () => [], grant: async () => {}, kept: async () => [] },
+    images: {
+      media: null,
+      placed: async () => [],
+      grant: async () => {},
+      kept: async () => [],
+      leaving: async () => 0,
+    },
   });
 
   it("pushes each tab's rows naming the sole editor, its name where shown, and tends parked keys", async () => {
@@ -496,6 +527,7 @@ describe('drainRoomOutbox', () => {
       placed: async () => ['p'],
       grant: async () => {},
       kept: async () => [],
+      leaving: async () => 0,
     };
     const pushed = await drainRoomOutbox({
       ...base(db),

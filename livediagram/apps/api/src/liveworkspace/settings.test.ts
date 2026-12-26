@@ -1,4 +1,3 @@
-import { SettingsError } from '@liveworkspace/auth-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handlePreferences, PREFERENCES_PATCH_MAX } from '../routes/preferences';
 import { makeTestRouteContext } from '../routes/test-route-context';
@@ -116,11 +115,11 @@ describe('/api/preferences', () => {
     expect((await call('PUT', 'user_a', { prefs: { a: 1 } })).status).toBe(400);
   });
 
-  it('PUT rethrows anything that is not a refusal', async () => {
+  it('PUT answers 503 when liveworkspace fails the save', async () => {
     accounts.failWith = 500;
-    await expect(call('PUT', 'user_a', { prefs: { a: 1 } })).rejects.not.toBeInstanceOf(
-      SettingsError,
-    );
+    const res = await call('PUT', 'user_a', { prefs: { a: 1 } });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'preferences_unavailable' });
   });
 
   it('needs an owner, and answers 404 off its route', async () => {

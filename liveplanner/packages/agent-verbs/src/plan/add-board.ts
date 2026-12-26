@@ -12,6 +12,7 @@ import {
 } from '@liveplanner/api-schema';
 import {
   READY_MADE_CARD_TYPES,
+  boardLayoutOf,
   placeBoard,
   resolveType,
   type BoardRequest,
@@ -38,6 +39,8 @@ type AddBoardResult =
       takes: string[] | 'every type';
       // The card types the project gained with it (a Bug Triage board's Bug), by name.
       brought: string[];
+      // Its layout (docs/specs/026-plan/board-layouts.md).
+      layout: 'columns' | 'rows';
       changesetId: string | null;
       rev: number | null;
     }
@@ -121,6 +124,7 @@ export async function addBoard(
         ? labels(placed.board.planBoard.addTypes)
         : 'every type',
       brought: labels(brought),
+      layout: boardLayoutOf(placed.board.planBoard),
       changesetId: answer.changeset?.id ?? null,
       rev: answer.changeset?.rev ?? null,
     };

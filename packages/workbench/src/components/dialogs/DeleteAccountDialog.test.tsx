@@ -83,6 +83,9 @@ describe('DeleteAccountDialog', () => {
     open();
     expect(screen.getByText(/everything you own in every liveworkspace app/)).toBeTruthy();
     expect(screen.getByText(/not just livediagram/)).toBeTruthy();
+    expect(
+      screen.getByText('any paid plan you or those teams have, which ends straight away'),
+    ).toBeTruthy();
     expect(screen.getByText(/Canvases kept Offline stay on this device/)).toBeTruthy();
     // Every app's work goes, so every app is named: the five that share the account today.
     expect(

@@ -138,6 +138,25 @@ async function readyKit(fake = fakeIndex()) {
 const itemsOf = (kit: Kit) =>
   kit.db.sql.prepare('SELECT item_id, state, chunks FROM source_items ORDER BY item_id').all();
 
+// The room takes other work while it waits for the index, so a source can go before its text comes back.
+describe('a source dropped while it is read', () => {
+  it('keeps none of its text', async () => {
+    const fake = fakeIndex();
+    const { kit } = await readyKit(fake);
+    const sql = nodeItemSql(kit.db.sql);
+    fake.client.text = async (_kb, itemId) => {
+      takeSourceChange(sql, { itemId, gone: true } as never, Date.now());
+      return TEXTS[itemId] ?? null;
+    };
+    owe(kit, 'd1');
+    await drain(kit);
+    expect(itemsOf(kit)).toEqual([{ item_id: 'p1', state: 'read', chunks: 1 }]);
+    expect(kit.db.sql.prepare('SELECT DISTINCT item_id FROM source_passages').all()).toEqual([
+      { item_id: 'p1' },
+    ]);
+  });
+});
+
 describe('the Sources settings', () => {
   it('reads for every role, with connected items on and no folder by default', async () => {
     const { kit } = await readyKit();

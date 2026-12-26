@@ -308,6 +308,56 @@ export async function pushCourses(
   return noContent();
 }
 
+// The teams of an item's courses put anew: `everyone` and `organisation` ask the teams in the list. Only while the item
+// is still in the team it was moved to.
+const reask = (db: D1Database, itemId: string, teamId: string, scopes: readonly string[]) =>
+  db
+    .prepare(
+      `INSERT OR IGNORE INTO item_course_audience (member, item_id, course_id, asked_at)
+       SELECT t.value, c.item_id, c.course_id, c.asked_at FROM item_courses c JOIN json_each(?1) t
+       WHERE c.item_id = ?2 AND c.audience IN ('everyone', 'organisation')
+         AND (c.audience = 'organisation' OR t.value = ?4)
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?2 AND team_id = ?3)`,
+    )
+    .bind(JSON.stringify(scopes), itemId, teamId, teamScope(teamId));
+
+/** The statements, in the batch that moves an item into `teamId`, that ask its courses of that team in place of the
+ *  teams they reached before: its app pushes only when a course changes, and until then the old team, or every team of
+ *  the old organisation, would keep them in the Inbox. The rest of the new organisation follows
+ *  (`askNewOrganisation`). */
+export const movedCourseStatements = (
+  db: D1Database,
+  itemId: string,
+  teamId: string,
+): D1PreparedStatement[] => [
+  db
+    .prepare(
+      `DELETE FROM item_course_audience WHERE item_id = ?1 AND member LIKE 't:%'
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND team_id = ?2)`,
+    )
+    .bind(itemId, teamId),
+  reask(db, itemId, teamId, [teamScope(teamId)]),
+];
+
+/** After that move, off its path: an `organisation` course is asked of every team of the new team's organisation.
+ *  While accounts can't say which they are, only the new team is asked, until the item's next push. */
+export async function askNewOrganisation(
+  env: Env,
+  itemId: string,
+  teamId: string,
+  organisationTeams: OrganisationTeams = accountsOrganisationTeams(env),
+): Promise<void> {
+  const asked = await env.INDEX_DB.prepare(
+    "SELECT 1 FROM item_courses WHERE item_id = ? AND audience = 'organisation' LIMIT 1",
+  )
+    .bind(itemId)
+    .first();
+  if (!asked) return;
+  const teams = await organisationTeams(teamId);
+  if (teams && teams.length > 0)
+    await reask(env.INDEX_DB, itemId, teamId, teams.map(teamScope)).run();
+}
+
 export type CourseRow = {
   app: App;
   item_id: string;
@@ -322,8 +372,12 @@ export type CourseRow = {
   asked_at: number;
 };
 
+// A course asked of The Organisation reaches past the item's own team only while the item is in one: archived or moved
+// to someone's own space, it is asked of nobody who cannot open the item, though its rows wait for the next push.
+const ORGANISATION_ASKED = "(c.audience = 'organisation' AND i.team_id IS NOT NULL)";
+
 /** The reader's open courses, newest `askedAt` first: those whose audience holds their id or one of their teams,
- *  that they have not passed, on an item not in the Trash that they reach (`reachable`, the whole-item reach over
+ *  that they have not passed, on an item in neither the Trash nor Archived that they reach (`reachable`, the whole-item reach over
  *  `i`, and `reachArgs` its arguments), or for `organisation` on any item of their organisation (the course lets
  *  them read its pages). One walk of item_course_audience_asked. */
 export function coursesQuery(
@@ -345,8 +399,8 @@ export function coursesQuery(
       JOIN items i ON i.id = c.item_id
       LEFT JOIN item_course_learners l
         ON l.item_id = c.item_id AND l.course_id = c.course_id AND l.person_id = ?
-      WHERE i.trashed_at IS NULL AND l.passed_at IS NULL ${app ? 'AND c.app = ?' : ''}
-        AND (c.audience = 'organisation' OR ${reachable})
+      WHERE i.trashed_at IS NULL AND i.archived_at IS NULL AND l.passed_at IS NULL ${app ? 'AND c.app = ?' : ''}
+        AND (${ORGANISATION_ASKED} OR ${reachable})
       ORDER BY c.asked_at DESC, c.item_id, c.course_id LIMIT ?`,
     args: [
       JSON.stringify([personId, ...teams.map(teamScope)]),
@@ -403,7 +457,7 @@ export type SignOffRow = {
   asked_at: number;
 };
 
-/** The Sign-offs waiting on the reader as their signer, newest ask first: on an item not in the Trash that they reach
+/** The Sign-offs waiting on the reader as their signer, newest ask first: on an item in neither the Trash nor Archived that they reach
  *  (`reachable` over `i`, bound with `reachArgs`), or on any item for an `organisation` course (as `coursesQuery`).
  *  One walk of item_course_sign_offs_signer. */
 export function signOffsQuery(
@@ -419,8 +473,8 @@ export function signOffsQuery(
       FROM item_course_sign_offs s
       JOIN item_courses c ON c.item_id = s.item_id AND c.course_id = s.course_id
       JOIN items i ON i.id = s.item_id
-      WHERE s.signer_id = ? AND i.trashed_at IS NULL ${app ? 'AND c.app = ?' : ''}
-        AND (c.audience = 'organisation' OR ${reachable})
+      WHERE s.signer_id = ? AND i.trashed_at IS NULL AND i.archived_at IS NULL ${app ? 'AND c.app = ?' : ''}
+        AND (${ORGANISATION_ASKED} OR ${reachable})
       ORDER BY s.asked_at DESC, s.item_id, s.course_id, s.question_id, s.learner_id LIMIT ?`,
     args: [personId, ...(app ? [app] : []), ...reachArgs, limit],
   };

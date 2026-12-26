@@ -88,6 +88,13 @@ export function useAvatarKeys({
         heldRef.current = heldFrom(pressed, run, heldRef.current);
         return;
       }
+      // Command pressed: a Mac never tells a page that a key let go while it is down, so an arrow released under it
+      // would steer for good. The arrows drop, and one pressed with it is the browser's (Cmd+Left goes back).
+      if (e.key === 'Meta' && pressed.size > 0) {
+        pressed.clear();
+        heldRef.current = heldFrom(pressed, run, heldRef.current);
+        return;
+      }
       // A panel input (search, rename), an open modal or a start screen in front of the canvas owns the keyboard
       // (walk-guard): arrowing through Start a Space's templates never walks the character behind it.
       if (isTypingTarget(e.target, { select: false }) || walkInputBlocked()) return;
@@ -95,6 +102,7 @@ export function useAvatarKeys({
       if (avatarKeyClaimed(e)) return;
       const dir = ARROW_KEYS[e.key];
       if (dir) {
+        if (e.metaKey) return;
         e.preventDefault();
         // A held key repeats: only a new arrow steers afresh, so holding two never stutters the walk.
         if (!pressed.has(dir)) liveRef.current.onSteer();

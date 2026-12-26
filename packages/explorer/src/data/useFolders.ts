@@ -31,6 +31,12 @@ export type FolderStore = {
   reload: () => void;
 };
 
+type Saving = {
+  taken: string | null;
+  waiting: { value: string | null }[];
+  refused: boolean;
+};
+
 // Folders past this many pages are not loaded (100,000 folders); a guard, not a limit anyone meets.
 const MAX_PAGES = 500;
 
@@ -149,33 +155,62 @@ export function useFolderStore(
     [client, optimistic, onOrganise],
   );
 
+  // The names and places still being saved, by folder and field: what the index last took, and what it has yet to
+  // answer, oldest first. A refusal takes back its own change alone: the newest still standing shows.
+  const saving = useRef(new Map<string, Saving>());
   const patchOne = useCallback(
-    async (id: string, patch: Partial<Folder>, call: () => Promise<unknown>, fallback: string) => {
+    async <K extends 'name' | 'parentId'>(
+      id: string,
+      field: K,
+      value: Folder[K],
+      call: () => Promise<unknown>,
+      fallback: string,
+    ) => {
       const old = latest.current.find((f) => f.id === id);
       if (!old) return false;
-      const back: Partial<Folder> = {};
-      for (const key of Object.keys(patch) as (keyof Folder)[]) {
-        (back as Record<string, unknown>)[key] = old[key];
+      const key = `${id}/${field}`;
+      const entry = saving.current.get(key) ?? { taken: old[field], waiting: [], refused: false };
+      saving.current.set(key, entry);
+      const mine = { value };
+      entry.waiting.push(mine);
+      const show = (shown: string | null) =>
+        setFolders((all) => all.map((f) => (f.id === id ? { ...f, [field]: shown } : f)));
+      // Drops this change, and on success the older ones with it: an answer to one of those is older news. False when a
+      // newer change already dropped it.
+      const settle = (taken: boolean) => {
+        const at = entry.waiting.indexOf(mine);
+        if (at < 0) return false;
+        if (taken) entry.taken = value;
+        entry.waiting.splice(taken ? 0 : at, taken ? at + 1 : 1);
+        if (entry.waiting.length === 0) saving.current.delete(key);
+        return true;
+      };
+      const standing = () => {
+        const newest = entry.waiting.at(-1);
+        return newest ? newest.value : entry.taken;
+      };
+      show(value);
+      try {
+        await call();
+        // A newer change refused meanwhile showed what stood before this one.
+        if (settle(true) && entry.refused) show(standing());
+        return true;
+      } catch (e) {
+        entry.refused = true;
+        if (settle(false)) show(standing());
+        onError(failureText(e, fallback));
+        return false;
       }
-      const res = await optimistic(
-        (all) => all.map((f) => (f.id === id ? { ...f, ...patch } : f)),
-        (all) => all.map((f) => (f.id === id ? { ...f, ...back } : f)),
-        async () => {
-          await call();
-          return true;
-        },
-        fallback,
-      );
-      return res === true;
     },
-    [optimistic],
+    [onError],
   );
 
   const rename = useCallback<FolderStore['rename']>(
     async (id, name) => {
       const ok = await patchOne(
         id,
-        { name },
+        'name',
+        name,
         () => client.updateFolder(id, { name }),
         `Couldn’t rename ${folderNamed(id)}. Try again.`,
       );
@@ -189,7 +224,8 @@ export function useFolderStore(
     async (id, parentId) => {
       const ok = await patchOne(
         id,
-        { parentId },
+        'parentId',
+        parentId,
         () => client.updateFolder(id, { parentId }),
         `Couldn’t move ${folderNamed(id)}. Try again.`,
       );
@@ -212,7 +248,13 @@ export function useFolderStore(
             all
               .filter((f) => f.id !== id)
               .map((f) => (movedUp.has(f.id) ? { ...f, parentId: gone.parentId } : f)),
-          (all) => [...all.map((f) => (movedUp.has(f.id) ? { ...f, parentId: id } : f)), gone],
+          // One moved elsewhere meanwhile stays where it went.
+          (all) => [
+            ...all.map((f) =>
+              movedUp.has(f.id) && f.parentId === gone.parentId ? { ...f, parentId: id } : f,
+            ),
+            gone,
+          ],
           async () => {
             await client.deleteFolder(id);
             return true;

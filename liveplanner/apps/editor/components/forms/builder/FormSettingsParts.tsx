@@ -4,14 +4,16 @@
 // tile of Configure Form (FormConfigure, docs/specs/026-plan/configure.md): Taking Responses (Accepting Responses, the
 // link's switch once published, then Close On and Response Limit side by side), Layout (the form's Width, Narrow or
 // Wide) and Messages (the confirmation and closed messages).
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
   DEFAULT_CLOSED_MESSAGE,
   DEFAULT_CONFIRMATION,
   FORM_RESPONSE_LIMIT_MAX,
   MESSAGE_MAX,
 } from '@liveplanner/forms';
+import { instantValue, readInstant } from '@liveplanner/items';
 import { TextInput, SwitchRow } from '@liveplanner/ui';
+import { DateTimeInput } from '@/components/plan/DateTimeInput';
 import { SettingsField } from '@/components/plan/settings-panel-parts';
 import { patchForm } from '@liveplanner/forms';
 import type { FormLinkState } from '@/hooks/forms/useFormLink';
@@ -22,12 +24,10 @@ import { FormMonth } from '../FormMonth';
 const BOX =
   'rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-800 focus-within:border-brand-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 
-// A time as a datetime-local field writes it, in the person's own zone.
-function localValue(ms: number | undefined): string {
-  if (ms === undefined) return '';
-  const d = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+// A stored time as the date-and-time box takes it; '' (an empty box that can still be cleared) for one no date holds.
+function momentOf(ms: number | undefined): string | undefined {
+  if (ms === undefined) return undefined;
+  return Number.isNaN(new Date(ms).getTime()) ? '' : instantValue(ms);
 }
 
 // Writes a change to the form's own settings, one undo step.
@@ -51,6 +51,7 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
   // The clock as the tab opened: whether Close On has passed, read once.
   const [now] = useState(() => Date.now());
   const past = form.closesAt !== undefined && form.closesAt <= now;
+  const closeId = useId();
   return (
     <div className="flex flex-col gap-3 px-3 py-2">
       <div>
@@ -76,27 +77,14 @@ export function FormTakingResponses({ link }: { link: FormLinkState }) {
       {published ? <FormMonth link={link.link} /> : null}
       <div className="grid grid-cols-[1fr_8.5rem] gap-2 [&>*]:min-w-0">
         <SettingsField label="Close On">
-          <div className="flex items-center gap-2">
-            <TextInput
-              compact
-              type="datetime-local"
-              className="min-w-0 flex-1"
-              value={localValue(form.closesAt)}
-              onChange={(e) => {
-                const t = e.target.value ? new Date(e.target.value).getTime() : NaN;
-                set({ closesAt: Number.isFinite(t) ? t : undefined });
-              }}
-            />
-            {form.closesAt !== undefined ? (
-              <button
-                type="button"
-                onClick={() => set({ closesAt: undefined })}
-                className="cursor-pointer text-[12px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
-              >
-                Clear
-              </button>
-            ) : null}
-          </div>
+          {/* Saves only a whole time (date-fields.md "Typing and saving"): a year being typed never closes the form. */}
+          <DateTimeInput
+            id={closeId}
+            label="Close On"
+            value={momentOf(form.closesAt)}
+            inputProps={{ className: 'min-w-0 flex-1' }}
+            onCommit={(v) => set({ closesAt: readInstant(v)?.ms })}
+          />
         </SettingsField>
         <SettingsField label="Response Limit">
           <TextInput

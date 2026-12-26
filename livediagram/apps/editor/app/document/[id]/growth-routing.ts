@@ -4,10 +4,11 @@
 // `escapeGrown`; routing here lets every one of them serve a flowchart step without a second copy of
 // that plumbing. A child is a step's next step, a sibling a parallel one.
 import type { FlowchartGrowth } from '@livediagram/document';
+import type { MindGrowOptions } from './useMindGrowth';
 
 type MindGrowthApi = {
   canGrowMindNode: (id: string) => boolean;
-  growMindNode: (id: string, kind: 'child' | 'sibling') => void;
+  growMindNode: (id: string, kind: 'child' | 'sibling', opts?: MindGrowOptions) => void;
   abandonMindNode: (id: string) => boolean;
   escapeGrownMindNode: (id: string) => boolean;
 };
@@ -25,10 +26,10 @@ const flowchartGrowthOf = (kind: 'child' | 'sibling'): FlowchartGrowth =>
 export function routeGrowth(mind: MindGrowthApi, flow: FlowchartGrowthApi): MindGrowthApi {
   return {
     canGrowMindNode: (id) => mind.canGrowMindNode(id) || flow.canGrowFlowchartStep(id),
-    growMindNode: (id, kind) =>
+    growMindNode: (id, kind, opts) =>
       flow.canGrowFlowchartStep(id)
         ? flow.growFlowchartStep(id, flowchartGrowthOf(kind))
-        : mind.growMindNode(id, kind),
+        : mind.growMindNode(id, kind, opts),
     abandonMindNode: (id) => mind.abandonMindNode(id) || flow.abandonFlowchartStep(id),
     escapeGrownMindNode: (id) => mind.escapeGrownMindNode(id) || flow.escapeGrownFlowchartStep(id),
   };

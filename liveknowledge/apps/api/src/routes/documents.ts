@@ -51,6 +51,7 @@ import {
 } from '@liveknowledge/api-schema';
 import { getDocument, readReorderEntries, reorderTabs, seedTabs } from '../db';
 import { relinkListedPages } from '../document-room/page-trash';
+import { settleCoursesOnPages } from '../knowledge/course-settle';
 import { scopeRefusalOf, withAgentAccess } from '../knowledge/agent-access';
 import {
   badRequest,
@@ -573,11 +574,15 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
       // knowledgebase's Trash is linked back where the list puts it (page-trash.ts relinkListedPages), so one that
       // was never opened, whose body the editor does not hold to save, comes back too.
       if (order && !ctx.token)
-        await relinkListedPages(
+        await settleCoursesOnPages(
           env,
-          id,
-          order.map((entry) => (typeof entry === 'string' ? entry : entry.id)),
-          owner,
+          await relinkListedPages(
+            env,
+            id,
+            order.map((entry) => (typeof entry === 'string' ? entry : entry.id)),
+            owner,
+          ),
+          Date.now(),
         );
       // A rename meets the name cap (docs/specs/006-document/name-length.md); a
       // name echoed back unchanged (a reorder) is kept even if it predates it.

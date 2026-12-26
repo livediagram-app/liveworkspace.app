@@ -15,6 +15,7 @@ Scope, by file:
 | `liveworkspace/apps/index/src/account-purge.ts`                                                          | `POST /internal/purge-person`, `purgePerson`, `continuePurges`                                                                                                     |
 | `liveworkspace/apps/index/src/account-purge-names.ts`                                                    | `readPurgeNames`, `namesOf`, `callNameStatements`, `scrubThreadMentions` (with `mentionTokens`, `scrubMentions` from `@liveworkspace/model-core/comment-mentions`) |
 | `liveworkspace/apps/index/src/person-notices.ts`                                                         | `recordPersonNotices`, `drainPersonNotices`                                                                                                                        |
+| `liveworkspace/apps/index/src/deleted-teams.ts`                                                          | `POST /internal/teams-deleted`, `returnTeamsWork`, `sweepDeletedTeams`                                                                                             |
 | `liveworkspace/apps/index/src/assistant-notices.ts`                                                      | `POST /internal/assistant-revoked`, `recordAssistantNotices`, `drainAssistantNotices` (Work Tracker 1294)                                                          |
 | `liveworkspace/apps/index/src/notice-queue.ts`                                                           | `giveUpStale`, `dueRows`, `settle`: the retry rule the three notice queues share (Work Tracker 1319)                                                               |
 | `packages/index-app/src/purge.ts`, `anonymise.ts`                                                        | Each app's side: drop an item's room, anonymise a closed account in its items                                                                                      |
@@ -136,6 +137,27 @@ first 25 purged items are drained at once, and person notices sent.
 The frequent cron (`continuePurges`): up to 20 recorded purges oldest first within 30 s and 300 calls; then up to 300
 tombstones never tried or not tried for an hour; then `drainPersonNotices`.
 
+### A deleted team (`deleted-teams.ts`)
+
+`POST /internal/teams-deleted {teamIds}` (merge key, at most 200, else `400`) works on those teams within 5 s and 200
+calls and answers `{ done, items }`. The frequent cron (`sweepDeletedTeams`, after the purges) works on every team held,
+within 20 s and 300 calls, up to `TEAMS_PER_RUN` (2,000):
+
+1. The teams held (`HELD_SQL`): `t:` scopes in `items` and `folders`, one seek of each index a team, 100 a page, from a
+   start that moves each quarter hour, wrapping round.
+2. `POST /api/account/index/teams-deleted` with the page. No answer, or one that is no list, ends the run.
+3. For each deleted team, its owners with counts, live and trashed; which still have an account (`POST
+/api/account/index/people`, once a person a run). Where one has none, who deleted the team: accounts' `deletedBy`, else
+   the actor of its `team_deleted` row in `team_audit_events` under one of its `organisations` (`deleted` once that
+   account closed, which is nobody), else `admin`; asked about the same way.
+4. The items of everyone with somebody to go to, `CHUNK` (200) a batch, every statement guarded by the team's scope: a
+   `moved` event (no actor, `{ folderName: null, teamId: null, fromTeamId }`), `item_calls.made` 0, then `owner_id`,
+   `team_id` null, `scope` `p:<owner>`, `folder_id` null. Then the Drive signals of the team and each new owner.
+5. No item left: the team's folders, `CHUNK` a statement. An item with nobody to go to keeps them, and is counted (`left`).
+
+A team with such items costs its reads again each run and no write. Logged `[index] deleted teams` with
+`{ teams, items, folders, left, done }`.
+
 ### Person notices (`drainPersonNotices`)
 
 Rows older than 7 days are given up (logged). Up to 20 due (person, app) groups a run (never tried, or not for an
@@ -210,6 +232,7 @@ at risk, and one shared limit letting one queue starve the others.
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/index/src/items.test.ts` (35)              | the Trash among items                                                                                                                                                           |
 | `liveworkspace/apps/index/src/app.test.ts` (15)                | the daily purge; the empty clean-up                                                                                                                                             |
+| `liveworkspace/apps/index/src/deleted-teams.test.ts`           | a deleted team's items to their makers or its deleter, on both paths; no answer changes nothing; chunks, budget and a crossing move                                             |
 | `liveworkspace/apps/index/src/account-purge.test.ts` (17)      | `POST /internal/purge-person`; a closed account's name off meetings, invites and mentions (Work Tracker 1947); telling the apps about a closed account, its merged guests named |
 | `liveworkspace/apps/index/src/account-purge-names.test.ts` (5) | reading names; names from the index's rows; paging and the budget (the scanner's own tests are model-core's)                                                                    |
 | `packages/index-app/src/purge.test.ts`, `anonymise.test.ts`    | each app dropping rooms and anonymising                                                                                                                                         |

@@ -91,7 +91,7 @@ client (`401 invalid_token` otherwise; `400 access_token_required` without one).
   app API's `ACCOUNTS` binding when it has one (`accountsFetch`, the public route on a throw or on
   local dev's 503 for a bound Worker that isn't running, `boundWorkerMissing`); a token request gives
   up after `TOKEN_REQUEST_TIMEOUT_MS` (8 s) and fails with `TokenRequestError` (`status` null for no answer).
-  `createAppAuth`'s `POST /api/auth/token` signs out only on a 4xx (`accountsRefused`); no answer or a 5xx is 503
+  `createAppAuth`'s `POST /api/auth/token` signs out only on a 4xx that isn't a 408, 425 or 429 (`accountsRefused`); no answer or anything else is 503
   `accounts_unreachable` with the cookies kept ([accounts.md](../accounts.md#when-the-accounts-site-doesnt-answer)).
 - The editors' side of that answer: `createAuthProvider` (`@liveworkspace/workbench`) reads the app's sign-in hint
   once (`readSignedInHint`, each editor's `lib/signed-in-hint.ts`). With it, until the bridge publishes a settled
@@ -136,10 +136,17 @@ client (`401 invalid_token` otherwise; `400 access_token_required` without one).
   deletion code's send and check (`close-account.ts`) use the binding with `CODE_TIMEOUT_MS` (10 s); `closeAccount`
   has no timeout. Deadlines are `deadlineSignal` timers, so tests drive them with fake timers.
 - Silent sign-in: once per tab until the tab comes back into view or is opened from another site, never in a frame, for a crawler or a Lighthouse audit, on sign-in pages,
-  embeds or share links, or after a sign-out of the app alone (the global sign-out failed; mark `2`, remembered 400 days;
-  a successful one sets the 120 s guard instead, and the old mark `1` is ignored); the editors bounce before paint, the
+  embeds or share links, or after a sign-out of the app alone with a legacy mark `2` (the global sign-out failed;
+  remembered 400 days). Today's mark is `t<seconds>` (`signedOutCookie(cookies, true, now)`, the Worker's clock): the page
+  bounces past it, `startSilentSignIn` adds `max_age=<now - seconds>` (0 at least) to the authorize, and
+  `finishSilentSignIn` comes back a guest unless the ID token's `auth_time` is at or after the mark, so only a session made
+  since the sign-out signs in. A successful sign-out sets the 10 s guard instead, and the old mark `1` is ignored. The
+  editors bounce before paint, the
   marketing pages (`afterPaint`) once loaded and idle and only while untouched, marking the page they land back on
-  (`data-silent-return`) so its page view and Web Vitals are skipped; a 120 s guard cookie stops loops; the PKCE verifier and return
+  (`data-silent-return`) so its page view and Web Vitals are skipped; a guard cookie stops loops, 120 s from the bounce
+  leaving and cut to 10 s (`SILENT_BACK_GUARD_MAX_AGE_SECONDS`) by the callback whichever way it comes back (Work Tracker
+  2003: a guard that outlived its bounce kept a page opened from the Explorer straight after a liveworkspace sign-in
+  signed out); the PKCE verifier and return
   path ride in cookies for 600 s; a return longer than 1,500 characters is not bounced. `prompt=none` answers a code or
   `login_required` at once. The boot script also leaves `window.__liveworkspaceSilentSignIn` (`SILENT_RETRY_GLOBAL`), which
   `retrySilentSignIn` calls after a page's first token answer: it bounces once when the hint was `1` at load and no longer
@@ -276,7 +283,8 @@ Registration (`POST /oauth/register`, RFC 7591) is open, so a registered client'
 `https://livedocuments.app/api`, `https://livedesign.app/api`, `https://livehuddle.app/api`; staging their
 `staging.` twins;
 development `http://localhost/api`. `SILENT_SESSION_KEY`, `SILENT_GUARD_MAX_AGE_SECONDS` 120,
-`SIGNED_OUT_MAX_AGE_SECONDS` 400 d, `SIGNED_OUT_VALUE` `2`, `SILENT_RETURN_KEY`, `SILENT_RETURN_ATTRIBUTE`, `SILENT_RETRY_GLOBAL`, `SILENT_LEAVING_GLOBAL`,
+`SILENT_BACK_GUARD_MAX_AGE_SECONDS` 10, `SIGNED_OUT_MAX_AGE_SECONDS` 400 d, `SIGNED_OUT_VALUE` `2` (a mark from before
+2026-12-23, which blocks outright), `SIGNED_OUT_SINCE_PREFIX` `t` (today's mark, `t<seconds>`), `SILENT_RETURN_KEY`, `SILENT_RETURN_ATTRIBUTE`, `SILENT_RETRY_GLOBAL`, `SILENT_LEAVING_GLOBAL`,
 `SILENT_RETURN_MAX_LENGTH` 1,500, `GUEST_STATE_PATTERN`,
 `END_SESSION_TIMEOUT_MS` 5 s
 (`packages/auth-client`); `DEVICE_CODE_TTL_S` 600, `DEVICE_POLL_INTERVAL_S` 5, `DEVICE_SLOW_DOWN_S` 5,

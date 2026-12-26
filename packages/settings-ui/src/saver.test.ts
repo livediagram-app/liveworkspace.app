@@ -60,6 +60,33 @@ describe('createScopesSaver', () => {
     expect(shown()).toBe(true);
   });
 
+  it('keeps a change whose answer lands before an older one that never saw it', async () => {
+    const answers: ((all: Record<string, unknown>) => void)[] = [];
+    const store = {
+      rememberShared: () => {},
+      patchShared: () =>
+        new Promise((resolve) => {
+          answers.push((all) => resolve({ ok: true, data: { all } }));
+        }),
+    } as unknown as SettingsStore;
+    let shown: PanelScopes = { all: { theme: 'light', telemetry: false }, apps: {} };
+    const saver = createScopesSaver({ store, initial: shown });
+    saver.connect({ show: (next) => (shown = next), error: () => {}, saved: () => {} });
+    saver.changeShared('theme', 'dark');
+    saver.changeShared('telemetry', true);
+    // The server took the theme first, then telemetry; the theme's answer is the slower one home.
+    answers[1]!({ theme: 'dark', telemetry: true });
+    await tick();
+    answers[0]!({ theme: 'dark', telemetry: false });
+    await tick();
+    expect(shown.all).toEqual({ theme: 'dark', telemetry: true });
+    // Alone again, a write shows the server's copy.
+    saver.changeShared('theme', 'light');
+    answers[2]!({ theme: 'light', telemetry: true, other: 1 });
+    await tick();
+    expect(shown.all).toEqual({ theme: 'light', telemetry: true, other: 1 });
+  });
+
   it('puts back the stored value when the later change is refused first', async () => {
     const { saver, answers, shown } = setup();
     saver.changeShared('telemetry', true);

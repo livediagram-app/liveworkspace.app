@@ -6,6 +6,8 @@
 // is one step, not four; the count follows the date as it is typed). The count moves on with the shared clock.
 import { calendarDayAfter, daysUntil, isCalendarDay } from '@liveplanner/project';
 import { keyDateCount } from '@liveplanner/plan-art';
+import { DateClear, DateInput } from '@liveplanner/ui';
+import { useId, useState } from 'react';
 import { useRelativeNow } from '@/lib/relative-time';
 import { useDashboard } from './dashboard-context';
 import { CARD_BODY, CardHeading } from './card-parts';
@@ -30,6 +32,9 @@ export function DashboardKeyDateCard({
 }) {
   const { canEdit, actions } = useDashboard();
   const [date, setDate] = useSlotDraft(keyDate.date);
+  const dateId = useId();
+  // Bumped by Clear, so the box shows it with focus back in it (DateInput `clears`).
+  const [clears, setClears] = useState(0);
   const now = useRelativeNow();
   const today = now > 0 ? calendarDayAfter(new Date(now), 0) : '';
   const days = daysUntil(isCalendarDay(date) ? date : keyDate.date, today);
@@ -67,17 +72,35 @@ export function DashboardKeyDateCard({
         )}
       </div>
       {canEdit ? (
-        <input
-          type="date"
-          aria-label="Date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          onBlur={commitDate}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commitDate();
-          }}
-          className="w-fit cursor-pointer rounded-md border border-slate-200 bg-transparent px-2 py-0.5 text-[12px] text-slate-600 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:[color-scheme:dark]"
-        />
+        // With a Clear beside it, as iOS Safari's picker never empties a date (date-fields.md "Clearing a date").
+        <div className="flex items-stretch gap-2">
+          {/* Only a whole date reaches the draft, so leaving a part-typed one never clears it (date-fields.md
+              "Typing and saving"). */}
+          <DateInput
+            id={dateId}
+            unstyled
+            clearable={false}
+            clears={clears}
+            aria-label="Date"
+            value={date || undefined}
+            onCommit={(day) => setDate(day ?? '')}
+            onBlur={commitDate}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitDate();
+            }}
+            className="w-fit cursor-pointer rounded-md border border-slate-200 bg-transparent px-2 py-0.5 text-[12px] text-slate-600 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-300 dark:[color-scheme:dark]"
+          />
+          <DateClear
+            label="Clear Date"
+            shown={keyDate.date !== '' || date !== ''}
+            onClear={() => {
+              setClears((n) => n + 1);
+              setDate('');
+              if (keyDate.date !== '') save({ date: '' });
+            }}
+            returnFocus={() => document.getElementById(dateId)?.focus()}
+          />
+        </div>
       ) : keyDate.date ? (
         <span className="text-[12px] text-slate-500 dark:text-slate-400">
           {longDate(keyDate.date)}

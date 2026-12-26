@@ -411,6 +411,15 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
               onAddRelatedEntity: h.onAddRelatedEntity,
               onAddNextStep: props.nextStep?.add,
             }}
+            mindGhosts={{
+              growth: {
+                canGrowMindNode: props.canGrowMindNode,
+                participantPalette: props.participantPalette,
+                layerInertIds: props.layerInertIds,
+                canvasTool: props.canvasTool,
+              },
+              onGrow: props.onGrowMindNode,
+            }}
             onBeginDrag={onBeginDrag}
           />
         </SelectionGripsLayer>

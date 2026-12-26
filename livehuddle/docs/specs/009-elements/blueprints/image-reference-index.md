@@ -100,6 +100,8 @@ owner lookup, `mediaOwner` and a team's joined people from liveworkspace account
   its outbox, `editorKeys`). No row for an empty id list.
 - **Copy writer** `importDocumentCopy` (`document-content.ts`): `INSERT OR IGNORE` the copy's grants for each image
   its source could serve and its own bodies place.
+- **Leaving writer** `grantLeavingImages(env, left, next, ids, now)`, run by the room before its row takes a new team
+  (`document-room/document-outbox.ts` `keepLeftTeamPictures`): one row per image the document holds from team `left`'s gallery.
 - A purged document's grants go with its object.
 - I5: a document serves an image only if `SERVES` holds; a grant is written only by the writers above.
 

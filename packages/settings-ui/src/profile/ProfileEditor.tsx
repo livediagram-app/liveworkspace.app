@@ -143,7 +143,9 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
       if (pending.current === null) return;
       const clean = cleanProfileName(pending.current);
       pending.current = null;
-      if (clean === stored.current) return;
+      // Against the newest name on its way, not the stored one: typing the old name back must still undo it.
+      const settled = sending.current.count > 0 ? sending.current.newest : stored.current;
+      if (clean === settled) return;
       hostRef.current.saveOnLeave?.({ name: clean });
     };
     window.addEventListener('pagehide', leave);

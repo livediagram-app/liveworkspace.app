@@ -5,6 +5,7 @@ import {
   tidyLayoutElements,
   tidyMindmapFits,
 } from './auto-layout-tidy';
+import { autoLayoutElements } from './auto-layout';
 import { createPinnedArrow, createText } from './testing/elements';
 import { createShape } from './testing/elements';
 import { arrowPathPolyline } from './arrow-path';
@@ -264,5 +265,32 @@ describe('tidyMindmapFits', () => {
     ];
     expect(tidyMindmapFits(tree)).toBe(true);
     expect(tidyMindmapFits([...tree, link('a', 's', 'b', 'e')])).toBe(false);
+  });
+});
+
+// docs/specs/009-elements/entity.md "Field to field".
+describe('ends joined to an entity field', () => {
+  const field = (el: Element | undefined, end: 'from' | 'to') => {
+    const at = el?.type === 'arrow' ? el[end] : undefined;
+    return at?.kind === 'pinned' ? at.field : undefined;
+  };
+  const joined: ArrowElement = {
+    id: 'rel',
+    type: 'arrow',
+    from: { kind: 'pinned', elementId: 'a', anchor: 'e', field: 1 },
+    to: { kind: 'pinned', elementId: 'b', anchor: 'w', field: 2 },
+  };
+  const drawn = [box('a', 0, 0), box('b', 400, 130), box('c', 390, 500), joined];
+
+  it('stay joined to it through every layout', () => {
+    for (const style of ['flow', 'tree', 'mindmap'] as const) {
+      for (const laid of [
+        tidyLayoutElements(drawn, { style }),
+        autoLayoutElements(drawn, { style }),
+      ]) {
+        const rel = laid.find((el) => el.id === 'rel');
+        expect([style, field(rel, 'from'), field(rel, 'to')]).toEqual([style, 1, 2]);
+      }
+    }
   });
 });

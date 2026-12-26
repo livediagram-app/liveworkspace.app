@@ -10,6 +10,7 @@ import type { CollabPush, IndexAppClient, ItemSummary } from '@liveworkspace/ind
 import { MEDIA_REFS_PER_DOCUMENT_MAX, type MediaClient } from '@liveworkspace/media';
 import { reportOwnerActivity } from '../../activity';
 import { isEmptyCount, type ContentSummary } from '../../content-summary';
+import type { ItemHead } from '../../item-head';
 import {
   capCollabPush,
   drainIndexOutbox,
@@ -335,7 +336,23 @@ export type RoomImages = {
   // The ids the item's kept save points hold (its snapshots, its versions), scanned first, so a revert never meets a
   // swept picture.
   kept: () => Promise<readonly string[]>;
+  // Grants those of `ids` in the gallery of team `left`, which the item is leaving for `next` (`grantLeaving`).
+  leaving: (left: string, next: ItemHead, ids: readonly string[], now: number) => Promise<number>;
 };
+
+/** The item is leaving team `left` (room/sessions/head.ts `leaving`): the team's pictures it holds now, in its tabs and
+ *  its kept save points, are granted to it, so it keeps showing them (liveworkspace/docs/specs/006-media/media.md "Team
+ *  galleries"). Read only then; an item whose team stays the same never comes here. */
+export async function keepLeftTeamImages(
+  images: RoomImages,
+  left: string,
+  next: ItemHead,
+): Promise<void> {
+  if (!images.media) return;
+  const held = [...new Set([...(await images.placed()), ...(await images.kept())])];
+  const granted = await images.leaving(left, next, held, Date.now());
+  if (granted > 0) console.info("[media] kept the left team's pictures", { granted });
+}
 
 /** The item's images to the service, after granting the placed ones. Answers whether it told the service. */
 export async function pushRoomImageRefs(

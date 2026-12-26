@@ -24,7 +24,7 @@ import {
   type ItemPerson,
   type ItemTypeDef,
 } from '@liveplanner/items';
-import { CloseIcon, Select, TextInput } from '@liveplanner/ui';
+import { CloseIcon, DateInput, Select, TextInput } from '@liveplanner/ui';
 import { ICON_BUTTON } from './ItemTypeFieldForms';
 
 type ConditionType = Pick<ItemTypeDef, 'fields' | 'custom' | 'fieldLabels'>;
@@ -316,16 +316,15 @@ function ConditionValue({
     );
   if (op === 'before' || op === 'after')
     return (
-      <TextInput
+      <DateInput
         compact
-        type="date"
         aria-label="Day"
         className="w-40"
         invalid={invalid}
         hintId={hintId}
         readOnly={readOnly}
-        value={typeof value === 'string' ? value : ''}
-        onChange={(e) => onChange(e.target.value)}
+        value={typeof value === 'string' && value ? value : undefined}
+        onCommit={(day) => onChange(day ?? '')}
       />
     );
   return (

@@ -31,6 +31,8 @@ const SETUP_KEYS = new Set([
   'title',
   'doneColumnId',
   'swimlaneBy',
+  // The custom field `swimlaneBy: 'field'` groups by (docs/specs/026-plan/plan-board.md "Swimlanes by a field").
+  'swimlaneField',
   // Sort Cards (docs/specs/026-plan/plan-board.md "The board set-up").
   'sortBy',
   'cardFields',
@@ -49,6 +51,9 @@ const SETUP_KEYS = new Set([
   'savedFilters',
   // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"): it travels whole.
   'filter',
+  // The layout and Rows' settings (docs/specs/026-plan/board-layouts.md): `rows` travels whole.
+  'layout',
+  'rows',
 ]);
 // `done`: Counts as Done (docs/specs/026-plan/plan-board.md "Done columns").
 const COLUMN_KEYS = new Set(['status', 'name', 'wipLimit', 'color', 'width', 'done']);

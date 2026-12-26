@@ -234,6 +234,8 @@ export function EditorCanvasHost() {
               {...panelProps}
               {...insertProps}
               {...editProps}
+              // A ghost child and sibling are never presented (mind-node.md "Ghost child and sibling").
+              canGrowMindNode={presenting ? undefined : editProps.canGrowMindNode}
               tabName={activeTab.name}
               tabSummaries={tabSummaries}
               activeTabId={activeTab.id}

@@ -62,9 +62,16 @@ import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
 
 // `laid`: the texts of each page a change laid out, by page id, the last layout each took (pages-for-agents.md "A
-// laid-out page's texts").
+// laid-out page's texts"). `copied`: each slide page a change duplicated, copy's page id to its source's in the tab as
+// given (a copy of a copy names the first), so its caller carries the source's speaker notes over.
 export type PageChangesOutcome =
-  { tab: Tab; lines: string[]; laid: Map<string, LayoutTextSlot[]> } | { refusal: PagesRefusal };
+  | {
+      tab: Tab;
+      lines: string[];
+      laid: Map<string, LayoutTextSlot[]>;
+      copied: Map<string, string>;
+    }
+  | { refusal: PagesRefusal };
 
 const CODE: Record<PageEditRefusal, PagesRefusal['code']> = {
   unknown_page: 'page_unknown',
@@ -158,6 +165,7 @@ export function applyPageChanges(
   // naming one by its id or its name is answered rather than refused.
   const removed: Page[] = [];
   const laidOut = new Map<string, LayoutTextSlot[]>();
+  const copies = new Map<string, string>();
   try {
     // The pages this call has added, which a later add never takes as a blank.
     const madeHere = new Set<string>();
@@ -337,6 +345,7 @@ export function applyPageChanges(
           const before = new Set(pages().map((p) => p.id));
           current = take(pageDuplicated(current, page.id, newPageId(), newFlowId()), page);
           const made = pages().filter((p) => !before.has(p.id));
+          if (page.kind === 'slide') copies.set(made[0]!.id, copies.get(page.id) ?? page.id);
           lines.push(
             page.flow
               ? `Duplicated the article on page ${placeOf(page.id)} (${plural(made.length, 'page')}, from page ${placeOf(made[0]!.id)}).`
@@ -463,8 +472,9 @@ export function applyPageChanges(
       `${plural(empty, 'picture frame')} added empty (the pages view marks each "no-picture"): find the subject's ` +
         'own pictures, add each with upload_image, then set the frame’s imageId with the update tool.',
     );
-  // A page laid out and then deleted in the same call lists no texts.
+  // A page laid out and then deleted in the same call lists no texts, and one copied then deleted is no copy.
   const kept = new Set(pagesOf(current).map((p) => p.id));
   const laid = new Map([...laidOut].filter(([id]) => kept.has(id)));
-  return { tab: current, lines, laid };
+  const copied = new Map([...copies].filter(([id]) => kept.has(id)));
+  return { tab: current, lines, laid, copied };
 }

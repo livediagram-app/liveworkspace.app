@@ -121,6 +121,12 @@ The deck is saved whole, so the server merges the slide's cards **card by card**
 - **A card removed** by either person goes, unless the other person changed it since (then their edit keeps it).
 - **The order** is this editor's, with the cards only the other person has placed as above. The slides themselves,
   their names, budgets and everything else in the deck are written as this editor has them, as before.
+- **Hide in Slides** is this editor's when it changed it since that deck, else the stored slide's: a slide another
+  person hid (or an agent copied hidden) stays hidden through the save of an editor that has not heard of it.
+- **A slide another person added** since that deck stays, with its cards: an editor holds no slides of a tab that
+  arrived while it was open and that it has not opened, so written as it has them, its next save would take the other
+  person's notes away. A slide the deck it was built on had, and this editor's no longer has, is one it took out, and
+  goes. A page this editor already has a slide of takes no second one.
 - **The same card** written by both at once is last-write-wins: the later save's text stands.
 - A slide still holds at most 20 cards after a merge: past that, the stored list's extras are read off by the usual
   parse.

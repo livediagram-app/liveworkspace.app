@@ -45,6 +45,10 @@ export interface Env {
   // (drive-disconnect.ts): its Worker and the key it takes from accounts. Either unset, nothing is sent.
   DRIVE?: Fetcher;
   DRIVE_KEY_ACCOUNTS?: string;
+  // The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md "When the owner is deleted"),
+  // nudged when an account, a team or an organisation goes (billing-poke.ts). It takes no key. Unset, nothing is sent
+  // and its hourly sweep finds the owner gone.
+  SUBSCRIPTION?: Fetcher;
   // The data export's service (liveworkspace/docs/specs/003-accounts/data-export.md): its Worker, and the key both
   // sides share, with which accounts starts and reads exports and the service says one finished. Either unset,
   // Download Your Data answers 503.

@@ -48,10 +48,40 @@ header (Thomas, from the Import dialog): a 44 px pill, the close's well widened 
   square, slate 400 (slate 300 in dark), rounded with a slate 100 hover (slate 800 in dark), no well; on a touch screen
   its tap area still grows to 44 px (`touch-target`). The same panel as a drawer on a phone, or with a hero header,
   keeps the pill.
-- **Inside Tools** a dialog shows neither: Tools' band backs out of it, and Tools' own header carries Help.
+- **Inside Tools** a dialog shows neither: Tools' band backs out of it, and Tools' own header carries Help (a header's
+  ⋯ menu, below, stays, on its own in a circle, as the dialog's other controls do).
 - **Over a picture or a video** (the image viewer's bar, livehuddle's Screen) the pill takes its dark tone: a faint
   white well (`white/10`), both halves white, hover `white/20` and a press `white/25`, the hairline `white/25`. The
   app's help link takes the tone from the pill, so the host hands in the same link it would anywhere else.
+
+### The ⋯ menu, inside the pill
+
+A header that has a **⋯** menu (more of the dialog's or the card's verbs) as well as Help and the close puts it inside
+the pill, between the two: `?`, then ⋯, then X (Thomas, Work Tracker 2012: "Any time in any app we have a ... menu next
+to the help and close" pill it "should be the same"). The same on a desktop and a phone, in every app; never a loose ⋯
+button beside the pill.
+
+- **When the middle part shows.** Only when the header has a ⋯ menu. A header with none keeps the two-part pill exactly
+  as above: same width, same hairline, same hover.
+- **The three parts.** Each a 44 px square hit area in the one 44 px pill (so the pill is 134 px wide: three squares and
+  two hairlines), the ⋯ an 18 px glyph, the weight of the X. A 20 px hairline sits either side of the ⋯.
+- **Hover and press.** Each part's lit shape is its own part of the pill: Help's round at the left end, the X's round at
+  the right, the ⋯'s square at both hairlines, never a circle. A hairline fades while a part beside it is lit (both of
+  them for the ⋯), so the lit part reads whole, and the hairline beyond it stays.
+- **Open.** While its menu is open the ⋯ stays lit (as it is pressed) and both its hairlines stay faded. The menu hangs
+  below the pill, its right edge under the ⋯'s, flipped and held on screen as every menu is, above the dialog or the
+  phone sheet it came from.
+- **Names and keys.** The ⋯ is a real button named for what it holds ("More for WI-12"), with its tooltip, `aria-haspopup`
+  and `aria-expanded`, and the shared focus ring; Tab reaches Help, then the ⋯, then the X. Escape closes the open menu
+  first and leaves the dialog open; the next Escape closes the dialog.
+- **Fewer parts.** With no close the ⋯ ends the pill, rounding its right end; with no Help (not allowed, above) it starts
+  it. Inside Tools the ⋯ stays as the dialog's other controls do, a circle of its own.
+- **A crowded phone header.** When a header's controls do not fit on a phone, its AI button leaves the row and becomes
+  the menu's first row (its sparkle and its name), so what the header is about (a card's status) shows in full.
+
+The ⋯ is `@liveworkspace/ui`'s `HeaderMenuButton`, handed to the pill as `menu` (the dialog hero header takes `menu`
+too and passes it on); the menu it opens is the app's own. A guard fails a header that draws the pill and a ⋯ menu
+without handing the menu to the pill.
 
 The pill is `@liveworkspace/ui`'s `HeaderCloseWell` (the dialog hero header draws it from its `help` and `onClose`);
 Help's half is `HeaderHelpLink`, which each app's help link draws as its `header` look; `tone="dark"` on the pill is the

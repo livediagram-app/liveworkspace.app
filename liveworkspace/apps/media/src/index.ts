@@ -25,6 +25,7 @@ import { handleApp } from './routes';
 import { under } from '@liveworkspace/platform-kit/worker-http';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
+import { reportMediaFailure } from './telemetry';
 
 // The route words a failure is logged under (`Get.Media.App.Images.Bytes`), never an id.
 const routeLabel = createApiRouteLabel(
@@ -99,7 +100,16 @@ const worker = {
   fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     return guardRequest(
       () => serve(request, env, ctx),
-      () => ({ route: routeLabel(request.method, request.url), json }),
+      () => {
+        const route = routeLabel(request.method, request.url);
+        // Counts its own failures, under the app that called (media.md "Telemetry", Work Tracker 2011).
+        return {
+          route,
+          json,
+          reportCrash: () => reportMediaFailure(env, ctx, request, 'Internal', route),
+          reportOutage: () => reportMediaFailure(env, ctx, request, 'Unavailable', route),
+        };
+      },
     );
   },
 

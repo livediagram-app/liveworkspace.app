@@ -57,7 +57,7 @@ Plan art.
    refused), read through liveplanner's own door with the person's grant (`GET /items/:id/automation-target`, an
    Editor's alone). The first board and its first column are picked until the person picks another.
 3. **The card**: its **Title**, from the words (below), editable; **Assignee**, the plan person a mention names, or
-   anyone of the plan's people, or nobody; **Due**, a date the words name, or one picked, or none. A send of several
+   anyone of the plan's people, or nobody (picking another plan reads the mention again among its people); **Due**, a date the words name, or one picked, or none. A send of several
    places offers **One Card Each** (the default) or **One Card with a Checklist** (the first place's words the title,
    every place a checklist row). livediagram alone sends a selection of two or more shapes through
    [Make Plan Cards](../../../../livediagram/docs/specs/013-workspace/make-plan-cards.md)' preview instead: Send To's

@@ -326,13 +326,16 @@ export type AutomationBranch = {
 
 // Summarise Card, Suggest Card Type and Triage (spec "AI actions"): one model call each, at the rule's top level only.
 export type AutomationAi =
-  // `field`: a custom text field to set; absent, a comment.
-  | { kind: 'ai'; task: 'summarise'; field?: string }
+  // `field`: a custom text field to set; absent, a comment. `as`: 'reply', a reply to the card's reporter (spec
+  // "What each does", Write It As); absent, the team's summary.
+  | { kind: 'ai'; task: 'summarise'; field?: string; as?: 'reply' }
   // `set`: set the card type; false, comment the suggestion.
   | { kind: 'ai'; task: 'card_type'; set: boolean }
   // At least one of the two is on.
   | { kind: 'ai'; task: 'triage'; priority: boolean; labels: boolean };
 export type AutomationAiTask = AutomationAi['task'];
+// Summarise Card's Write It As, as a rule may say it: 'summary' is read as no option.
+export const AUTOMATION_SUMMARY_AS = ['summary', 'reply'] as const;
 export const AUTOMATION_AI_TASKS: readonly AutomationAiTask[] = [
   'summarise',
   'card_type',

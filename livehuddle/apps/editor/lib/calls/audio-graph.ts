@@ -52,6 +52,15 @@ export class AudioGraph {
     this.voices.set(id, { element, source, gain, pan, lastGain: Number.NaN, lastPan: Number.NaN });
   }
 
+  /** A speaker came back under a new id: the same voice, placed as theirs from now on. */
+  rename(from: string, to: string): void {
+    const voice = this.voices.get(from);
+    if (!voice) return;
+    this.detach(to);
+    this.voices.delete(from);
+    this.voices.set(to, voice);
+  }
+
   has(id: string): boolean {
     return this.voices.has(id);
   }

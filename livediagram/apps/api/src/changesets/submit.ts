@@ -31,6 +31,7 @@ import { heldTargets } from '@liveworkspace/api-kit/changeset-plans';
 import { lintResult } from './lint';
 import { changesetLog, engineLog } from './log';
 import { engineRefusal, type ParsedChangeset } from './request';
+import { scopedPictureRefusal } from './scoped-pictures';
 import { readStoredTab, withRev, type StoredTab } from './stored-tab';
 import { writeChangeset, type Author } from './write';
 
@@ -56,6 +57,8 @@ type SubmitArgs = {
   // The agent's name for the record (CS49); null for a person.
   agentName?: string | null;
   frontDoor: FrontDoor;
+  // A tab-scoped grant's: it places only its own tab's pictures (scoped-pictures.ts).
+  tabScoped?: boolean;
   // False for a tab-scoped grant, which writes its own tab and never makes one
   // (docs/specs/013-workspace/tab-scoped-share-links.md): its tab gone, a `replace` reads as missing.
   mayCreateTab?: boolean;
@@ -85,6 +88,10 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     }
     const compiled = compile(args, stored, selections);
     if ('errors' in compiled) return rejected(args, stored, compiled.errors, where);
+    if (args.tabScoped && stored) {
+      const refused = await scopedPictureRefusal(env, args.author.id, stored.tab, compiled.tab);
+      if (refused) return refused;
+    }
     const base = checkBase(
       request.base,
       withRev(stored),

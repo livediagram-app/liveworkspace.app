@@ -6,7 +6,7 @@
 // offers them; it lists a request only to a manager of its item, and refuses anyone else. Done, the row leaves (the
 // pane's `onGone`); a request another manager answered first leaves too; the cap and Archived keep it, saying why.
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   APP_DEFAULT_LINK_LEVEL,
   APP_LINK_LEVELS,
@@ -21,6 +21,7 @@ import { LEVEL_PASS, levelBlurb } from '../../dialogs/share/parts';
 import type { InboxTelemetry } from '../../types';
 import { CheckIcon, ChevronDownIcon, CloseIcon, ShareIcon } from '../../ui/icons';
 import { PortalMenu } from '../../ui/Menu';
+import { useRowPress } from './useRowPress';
 import { firstName, type InboxAccessEntry, type InboxEntry } from './sections';
 
 /** The level a request is shared at with one press: Viewer where the app offers it, else the app's default. */
@@ -64,14 +65,7 @@ export function useAccessAnswer({
   announce: (message: string) => void;
   onTelemetry?: InboxTelemetry;
 }): AccessAnswer {
-  const [state, setState] = useState<{
-    key: string;
-    busy: AccessAnswer['busy'];
-    failed: Failure | null;
-  }>({ key: entry.key, busy: null, failed: null });
-  // A new row on show: no stale press or error (the pane is patched in place).
-  const held = state.key === entry.key ? state : { key: entry.key, busy: null, failed: null };
-  const busyRef = useRef(false);
+  const { busy, failed, start } = useRowPress<'share' | 'decline', Failure>(entry.key);
   const r = entry.kind === 'AccessRequest' ? entry.row : null;
   const who = firstName(r?.requesterName) ?? 'them';
   const item = r?.itemTitle || 'Untitled';
@@ -81,10 +75,9 @@ export function useAccessAnswer({
 
   const answer = useCallback(
     async (verb: 'share' | 'decline', level: Level) => {
-      if (busyRef.current || !itemId || !requestId) return;
-      busyRef.current = true;
+      const end = itemId && requestId ? start(verb) : null;
+      if (!end || !itemId || !requestId) return;
       const key = entry.key;
-      setState({ key, busy: verb, failed: null });
       try {
         if (verb === 'share') {
           await client.grantAccessRequest(itemId, requestId, { level });
@@ -95,14 +88,14 @@ export function useAccessAnswer({
           onTelemetry?.('Resolved', 'AccessDeclined');
           announce(`Declined ${who === 'them' ? 'the' : `${who}’s`} request`);
         }
-        setState({ key, busy: null, failed: null });
+        end();
         onGone(key);
       } catch (e) {
         const code = e instanceof IndexError ? e.code : null;
         if (code === 'access_request_not_found') {
           // Another manager answered first: nothing is left to do here.
           announce('Already answered');
-          setState({ key, busy: null, failed: null });
+          end();
           onGone(key);
         } else {
           const failed: Failure =
@@ -113,13 +106,11 @@ export function useAccessAnswer({
                 : verb === 'share'
                   ? 'share'
                   : 'decline';
-          setState({ key, busy: null, failed });
+          end(failed);
         }
-      } finally {
-        busyRef.current = false;
       }
     },
-    [client, itemId, requestId, entry.key, item, who, announce, onGone, onTelemetry],
+    [client, itemId, requestId, start, entry.key, item, who, announce, onGone, onTelemetry],
   );
 
   const share = useCallback(
@@ -127,7 +118,7 @@ export function useAccessAnswer({
     [answer, app],
   );
   const decline = useCallback(() => answer('decline', 'view'), [answer]);
-  return { busy: held.busy, failed: held.failed, share, decline };
+  return { busy, failed, share, decline };
 }
 
 const FOCUS =

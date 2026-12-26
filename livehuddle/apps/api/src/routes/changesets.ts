@@ -106,6 +106,7 @@ async function handleSubmit(
     tokenId: ctx.token?.id ?? null,
     agentComments: agentCommentStampOf(ctx.request, ctx.token, AGENT_HEADERS),
     frontDoor: frontDoorOf(ctx.request),
+    tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, document.id, tabId, author, result);
@@ -172,6 +173,7 @@ async function handleRevert(
     author,
     tokenId: ctx.token?.id ?? null,
     frontDoor: frontDoorOf(ctx.request),
+    tabScoped: (grantOn(ctx, document.id)?.tabScope ?? null) !== null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
   refreshAfterWrite(ctx, document.id, record.tabId, author, result);

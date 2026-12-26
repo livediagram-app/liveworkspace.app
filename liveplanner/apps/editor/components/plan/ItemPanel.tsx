@@ -437,16 +437,48 @@ function ItemPanelContent({
       </div>
     ) : null;
 
+  const askLabel = `Ask AI about ${cardRefIn(types)(item)}`;
+  // The ⋯ menu: inside the Help and close pill wherever the pill shows (close-button.md "The ⋯ menu, inside the
+  // pill"), loose only where the panel has no pill of its own (embedded in a Session page). On a phone it leads with
+  // Ask AI, which leaves the header's row so the status pill shows whole (plan-board.md "status pill").
+  const pill = !(embedded || sample);
+  const menu =
+    practice || sample ? null : (
+      <ItemPanelMenu
+        itemRef={cardRefIn(types)(item)}
+        canEdit={canEdit}
+        canRetire={canRetire}
+        archived={isArchived(item)}
+        flagged={isFlagged(item)}
+        onDuplicate={onDuplicate}
+        onFlag={onFlag}
+        onArchive={onArchive}
+        onTrash={onTrash}
+        onEditType={onEditType}
+        onCopyLink={onCopyLink}
+        repeat={repeat.menu}
+        runRules={canEdit ? runRules : null}
+        onMerge={
+          plan?.startMerge && !isTrashed(item) ? () => plan.startMerge?.(item.id) : undefined
+        }
+        inPill={pill}
+        askAi={canAsk && mobile ? { label: askLabel, onAsk: askAi } : null}
+      />
+    );
+
   const header = (
     // Its right end keeps clear of whatever the page lays over it (`--item-head-end`: a Session page's corner card).
-    <div className="flex min-h-12 min-w-0 items-center gap-2 py-2 pl-4 pr-4 sm:pl-6 sm:pr-[var(--item-head-end,1.5rem)]">
-      {/* The current card: its type picker and number, the trail's end (not a link). */}
+    // A phone's row is a step tighter, so the status pill has the room.
+    <div className="flex min-h-12 min-w-0 items-center gap-1.5 py-2 pl-4 pr-4 sm:gap-2 sm:pl-6 sm:pr-[var(--item-head-end,1.5rem)]">
+      {/* The current card: its type picker and number, the trail's end (not a link). A phone's picker is its
+          glyph and chevron, the name left to the picker's list and its accessible name. */}
       <ItemTypePill
         type={type}
         value={item.type}
         types={typeChoices(types, statusTypes, item)}
         canEdit={canEdit}
         onType={onType}
+        compact={mobile}
       />
       {practice ? (
         <Chip className="bg-brand-700 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-brand-600">
@@ -467,20 +499,22 @@ function ItemPanelContent({
       ) : null}
       {isFlagged(item) ? (
         <span
-          className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+          className={`flex shrink-0 items-center gap-1 rounded-full py-0.5 text-[11px] font-semibold ${mobile ? 'px-1.5' : 'px-2'}`}
           style={{ color: FLAG_COLOUR, backgroundColor: `${FLAG_COLOUR}14` }}
         >
           <PlanTypeGlyph glyph="flag" size={12} color={FLAG_COLOUR} />
-          <span className="text-optical-line">Flagged</span>
+          {/* A phone's is its flag alone, still named. */}
+          <span className={mobile ? 'sr-only' : 'text-optical-line'}>Flagged</span>
         </span>
       ) : null}
       <span className="flex-1" />
       {practice || sample ? null : <PresenceDiscs presence={plan?.presence?.get(item.id)} />}
-      {canAsk ? (
-        <Tooltip label={`Ask AI about ${cardRefIn(types)(item)}`}>
+      {/* A desktop's Ask AI; a phone's is the ⋯ menu's first row. */}
+      {canAsk && !mobile ? (
+        <Tooltip label={askLabel}>
           <button
             type="button"
-            aria-label={`Ask AI about ${cardRefIn(types)(item)}`}
+            aria-label={askLabel}
             aria-pressed={composerMode === 'ask'}
             onClick={askAi}
             className="touch-target relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-violet-700 transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.96] motion-reduce:active:scale-100 dark:text-violet-300 dark:hover:bg-violet-500/10"
@@ -489,35 +523,17 @@ function ItemPanelContent({
           </button>
         </Tooltip>
       ) : null}
-      {practice || sample ? null : (
-        <ItemPanelMenu
-          itemRef={cardRefIn(types)(item)}
-          canEdit={canEdit}
-          canRetire={canRetire}
-          archived={isArchived(item)}
-          flagged={isFlagged(item)}
-          onDuplicate={onDuplicate}
-          onFlag={onFlag}
-          onArchive={onArchive}
-          onTrash={onTrash}
-          onEditType={onEditType}
-          onCopyLink={onCopyLink}
-          repeat={repeat.menu}
-          runRules={canEdit ? runRules : null}
-          onMerge={
-            plan?.startMerge && !isTrashed(item) ? () => plan.startMerge?.(item.id) : undefined
-          }
-        />
-      )}
+      {pill ? null : menu}
       {onMaximise && !mobile ? (
         <ItemMaximiseButton maximised={maximised} onToggle={onMaximise} />
       ) : null}
-      {embedded || sample ? null : (
+      {pill ? (
         <HeaderCloseWell
           help={<HelpArticleLink article="planCards" variant="header" />}
+          menu={menu}
           onClose={onClose}
         />
-      )}
+      ) : null}
     </div>
   );
 

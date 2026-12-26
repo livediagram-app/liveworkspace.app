@@ -2,10 +2,47 @@
 // resync-without-reload.md "Fault 2"). A resync re-reads a tab because ops were missed, but what was edited
 // here and not yet saved (offline, or inside the debounce) is not on the server: overwriting with the fetched
 // copy threw it away. Each element changed, added or deleted here since the last save (judged against the save
-// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements; so
-// is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
+// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements, but
+// for the content everyone shares on it (resync-shared-fields.ts); so is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
 // these edits. Pure.
-import type { Element, Tab } from '@liveplanner/project';
+import {
+  COMMENTS_MAX,
+  LIVE_ELEMENT_FIELDS,
+  RESPONSES_MAX,
+  applyPlanBoardPatch,
+  planBoardPatch,
+  type Element,
+  type Tab,
+} from '@liveplanner/project';
+import type { PlanBoardSetup } from '@liveplanner/items';
+import {
+  mergeById,
+  mergeThread,
+  mergeThreads,
+  rebaseSharedFields,
+  takeMine,
+  type SharedFieldRule,
+} from '@liveworkspace/workbench/lib/resync-shared-fields';
+
+// A board set up on both sides takes what changed here as its delta would: column by column, not whole.
+const mergeBoard: SharedFieldRule<unknown> = (theirs, mine, base) => {
+  if (!theirs || !mine || !base) return mine;
+  const patch = planBoardPatch(base as PlanBoardSetup, mine as PlanBoardSetup);
+  return patch ? applyPlanBoardPatch(theirs as PlanBoardSetup, patch) : theirs;
+};
+
+// What everyone shares on an element, which travels as deltas or presses and not with an edit of it.
+const OF_ROUND = ['responses', 'pickerResult', 'pickerDrawn', 'pickerRolledAt'];
+const SHARED = {
+  ...Object.fromEntries(LIVE_ELEMENT_FIELDS.map((f) => [f, takeMine])),
+  commentThread: mergeThread(COMMENTS_MAX),
+  cellComments: mergeThreads(COMMENTS_MAX),
+  actions: mergeById(Infinity),
+  responses: mergeById(RESPONSES_MAX, 'participantId'),
+  planBoard: mergeBoard,
+};
+const rebaseElement = (theirs: Element, mine: Element, was: Element) =>
+  rebaseSharedFields(theirs, mine, was, SHARED, { round: 'collabRound', ofRound: OF_ROUND });
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
@@ -13,30 +50,45 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
   if (!baseline) return fetched;
   const baseById = new Map(baseline.elements.map((e) => [e.id, e] as const));
   const screenIds = new Set(screen.elements.map((e) => e.id));
-  const changed = new Map<string, Element>();
+  const changed = new Map<string, { el: Element; was: Element }>();
   const added: Element[] = [];
   for (const el of screen.elements) {
     const was = baseById.get(el.id);
     if (!was) added.push(el);
-    else if (!same(was, el)) changed.set(el.id, el);
+    else if (!same(was, el)) changed.set(el.id, { el, was });
   }
   const deleted = new Set(baseline.elements.filter((e) => !screenIds.has(e.id)).map((e) => e.id));
   const fields: Partial<Tab> = {};
-  for (const key of Object.keys(screen) as (keyof Tab)[]) {
+  // A field cleared here is a field the screen no longer has (a tab look reset deletes its font, an
+  // ended vote or timer is dropped), so the keys come from both sides: one only the baseline holds
+  // is an edit too, and the fetched copy must lose it.
+  const cleared: (keyof Tab)[] = [];
+  const keys = new Set([...Object.keys(screen), ...Object.keys(baseline)] as (keyof Tab)[]);
+  for (const key of keys) {
     if (key === 'elements') continue;
-    if (!same(screen[key], baseline[key])) Object.assign(fields, { [key]: screen[key] });
+    if (same(screen[key], baseline[key])) continue;
+    if (key in screen) Object.assign(fields, { [key]: screen[key] });
+    else cleared.push(key);
   }
   if (
     changed.size === 0 &&
     added.length === 0 &&
     deleted.size === 0 &&
-    Object.keys(fields).length === 0
+    Object.keys(fields).length === 0 &&
+    cleared.length === 0
   )
     return fetched;
   const fetchedIds = new Set(fetched.elements.map((e) => e.id));
   const elements = [
-    ...fetched.elements.filter((e) => !deleted.has(e.id)).map((e) => changed.get(e.id) ?? e),
+    ...fetched.elements
+      .filter((e) => !deleted.has(e.id))
+      .map((e) => {
+        const own = changed.get(e.id);
+        return own ? rebaseElement(e, own.el, own.was) : e;
+      }),
     ...added.filter((e) => !fetchedIds.has(e.id)),
   ];
-  return { ...fetched, ...fields, elements };
+  const out: Tab = { ...fetched, ...fields, elements };
+  for (const key of cleared) delete out[key];
+  return out;
 }

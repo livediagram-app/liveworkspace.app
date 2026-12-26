@@ -46,7 +46,8 @@ export function remintElements(elements: Element[]): {
   const minted = elements.map((el) => {
     const id = crypto.randomUUID();
     ids.set(el.id, id);
-    return { ...el, id };
+    // Nobody added a copy (docs/specs/013-workspace/share-roles.md): the adder stays with the original.
+    return 'addedBy' in el ? { ...el, id, addedBy: undefined } : { ...el, id };
   });
   // Arrow endpoints, mind-map parents (docs/specs/009-elements/mind-node.md) and portal partners
   // (a retired Portal's, docs/specs/009-elements/retired-elements.md) follow the new ids. Missed, a duplicated tab's mind-map

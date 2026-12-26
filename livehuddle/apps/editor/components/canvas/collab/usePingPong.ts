@@ -99,8 +99,17 @@ export function usePingPong(
     if (!keysOn) return;
     const isPaddleKey = (e: ClaimedKey) => paddleKey(e, across) !== 0;
     const release = claimAvatarKeys(isPaddleKey);
+    const blur = () => {
+      held.current = { up: false, down: false };
+    };
     const onKey = (down: boolean) => (e: KeyboardEvent) => {
-      const way = paddleKey(e, across);
+      // Command pressed: a Mac never says a key was let go while it is down, so whatever is held drops.
+      if (down && e.key === 'Meta') {
+        blur();
+        return;
+      }
+      // A press with a modifier is not the paddle's; a release always is, or Ctrl pressed mid-hold ran it for good.
+      const way = paddleKey(down ? e : { key: e.key }, across);
       if (way === 0) return;
       if (down && (isTypingTarget(e.target) || (!panelOpen && walkInputBlocked()))) return;
       if (down) e.preventDefault();
@@ -109,9 +118,6 @@ export function usePingPong(
     };
     const keyDown = onKey(true);
     const keyUp = onKey(false);
-    const blur = () => {
-      held.current = { up: false, down: false };
-    };
     window.addEventListener('keydown', keyDown);
     window.addEventListener('keyup', keyUp);
     window.addEventListener('blur', blur);

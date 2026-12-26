@@ -145,7 +145,8 @@ missing picture (the owner, 2026-12-01).
   of a 25 KB tab, a picture on each, take about 60 ms of CPU to read the first time; a push after that reads no body
   (under 1 ms), and one after a new version reads that one alone (under 1 ms).
 - **Placement grants are the tab's.** Only the pictures the tab places earn a grant on the push
-  ([Placement grants](../009-elements/images.md#placement-grants)); a version's pictures are kept, not granted.
+  ([Placement grants](../009-elements/images.md#placement-grants)); a version's pictures are kept, not granted,
+  except the old team's as the item leaves its team.
 
 ## Opening a version
 

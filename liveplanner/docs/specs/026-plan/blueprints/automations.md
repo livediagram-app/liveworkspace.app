@@ -2015,3 +2015,123 @@ string` (the reason an Email field's send went nowhere) and `field?: true` (the 
   `IncomingWebhook.test.tsx` (the third line).
 - api edges: `automations-made-edges.test.ts` (a number taken while an AI step ran, the next free one used; a made
   card or the triggering card refusing a thread, the card still made and named; a card whose type has no prefix).
+
+## Summarise Card as a reply, its language checked, longer fields (Work Tracker 2007)
+
+Spec "What each does" (Write It As), "How a step runs", "The language is checked", "The model and what it is sent"
+(How much of a field) and "The MCP tools".
+
+### Shapes and pure parts (`packages/items/src/automation`)
+
+- `types.ts`: the summarise step is `{ kind: 'ai'; task: 'summarise'; field?: string; as?: 'reply' }`; absent `as`
+  is the team's summary, so every saved rule reads as before. `AUTOMATION_SUMMARY_AS = ['summary', 'reply']`.
+- `ai-steps.ts` `readAiStep`: `as` absent or `'summary'` reads as no option; `'reply'` is kept; anything else is
+  `automation_invalid` at `.as`, "as must be summary or reply". `aiStepChip`: "Summarise Card as a Reply" (and
+  " into <Field>"); `aiDryWords`: "Would write a reply to the reporter into <Field>" / "in a comment".
+- `ai-steps.ts` caps: `AI_FIELD_TEXT_MAX = 400` (Suggest Card Type, Triage) and, for Summarise Card,
+  `AI_SUMMARY_FIELD_TEXT_MAX = 4000` a field and `AI_SUMMARY_FIELDS_TEXT_MAX = 8000` in all (a field past what is
+  left cut to it; none left, left out and named as cut).
+- `aiCardRead(card, outline, step, comments)` answers `{ input, cut }`: `input` as `aiCardInput` builds it with the
+  step's caps (a reply leaves out `type` and `column`), `cut` the names of the description and fields that were cut,
+  in the card's order (never the title, checklist or comments, which keep their caps). `aiCardInput(card, outline,
+comments)` stays the sorting steps' (400 a field) and is `aiCardRead(...).input` for them.
+- `aiRequest(task, input, choices, more?)`: `more.reply` picks `SYSTEM_REPLY` for summarise (the reply's words, the
+  same JSON and schema `{"summary": string}`, the same 600 characters and the same language rule); `more.again`, a
+  `LanguageMiss`, appends the retry line to the system message: "Your last answer was written in <got>. Write it in
+  <expected>." The user message is unchanged, so card text never enters the system message.
+- `aiOutcome` ctx gains `cut?: readonly string[]`: a summarise line ends ". The AI read only the start of <names>"
+  (names joined "A, B and C"). The reply's lines: "Wrote a reply to the reporter into <Field>" / "in a comment".
+- `ai-language.ts` (new, pure): `textLanguage(text)` answers a `TextLanguage` code (`en`, `fr`, `es`, `de`, `it`,
+  `pt`, `nl`, or a script: `cyrillic`, `greek`, `arabic`, `hebrew`, `devanagari`, `thai`, `hangul`, `cjk`) or null
+  (unsure). One left-to-right pass over at most `LANGUAGE_READ_MAX = 12_000` characters: each code point classed by
+  range (no regular expression over the text), letters counted per script, Latin words gathered lower case (an
+  apostrophe splits a word: "l'export" is "l" and "export") and looked up in each language's set of common short
+  words. A script wins when it holds at least half of `LANGUAGE_MIN_LETTERS = 3` or more letters; else a language wins
+  with `LANGUAGE_MIN_HITS = 3` hits and at least twice the next's weight (a word k languages share weighs 1/k
+  toward each), one in `LANGUAGE_HIT_SHARE = 4` of the Latin words being its common words (not asked of English), and fewer than one letter in
+  `LANGUAGE_MIX_SHARE = 10` being in another script. `languageMiss(answer, cardText)`: null when the card
+  is unsure, the answer unsure, the same as the card's or English; else `{ got, expected }`. `languageName(code)`
+  for the words. `aiLanguageMiss(step, reply, input)`: the check on a summarise reply's `summary` (null for the other
+  tasks and for a reply with no string summary, which `aiOutcome` refuses as ever), the card's own text being its
+  title, description and fields' values. `aiWrongLanguage(miss)`: "The AI wrote in <got>, not in the card's language
+  (<expected>)".
+
+### The api (`apps/api/src/plan-room/automations/automation-ai.ts`)
+
+- The card is read with `aiCardRead` (the step's caps and `cut`), `cut` passed to `aiOutcome`.
+- After `readAiReply`, `aiLanguageMiss`: a miss asks once more (`aiRequest(..., { again: miss })`) when the day's count
+  has room (`dayNow() < automationAiPerDay(metered)`): the call is marked as any (`made += 1`, `markAiAsked`, the room's
+  and state's counts moved, `called` telemetry), no credit spent. A second miss, or no room, is the outcome
+  `{ failed: aiWrongLanguage(miss) }`, which fails the step as any failure: later AI steps "Not asked", later card
+  steps "Not done", later messages "Not sent". The log line gains `retried: true` when it asked again.
+
+### Editor
+
+- `AiStepPanel.tsx` `SummarisePart`: **Write It As** (a `PanelSelect` in a `PanelField`, A Summary for the Team / A
+  Reply to the Reporter, the hint saying what each writes) above **Where It Goes**; each change keeps the other
+  (`as` is left out for a summary). The same primitives as the panel's other selects, so hover, focus, disabled,
+  dark and touch follow theirs.
+
+### Tests
+
+- items `ai-language.test.ts`: each language and script, short, mixed and unsure text, card F-6's exact text and its
+  French answer, the CPU time of a 12,000-character input (`cpuMsOf`). `ai-steps.test.ts`: `as` read and refused, the
+  chip and dry line, the reply's prompt (no type or column, the reply words), the retry line, the caps and `cut`, the
+  cut line, the prompt sizes for the cost table.
+- api `automations-ai.test.ts`: an English card answered in French, asked again and answered in English (written,
+  two calls counted, one credit); French twice fails the step and a Send Email after it is not sent; no room in the
+  day, no second call; a long Respond field reaches the model whole and the line says when it was cut.
+- editor `AiSteps.test.tsx`: Write It As saves `as: 'reply'` and back, keeps the field, and the field keeps `as`.
+
+## Summarise Card's quoted words checked (Work Tracker 2008)
+
+Spec "Quoted words are checked", "How a step runs" and "What each does" (Write It As).
+
+### Pure parts (`packages/items/src/automation`)
+
+- `ai-quotes.ts` (new, pure): `quotedPhrases(text)` answers the quotes' inner text, trimmed, in the order they close
+  (an empty one left out). One left-to-right pass over the code points of at most `QUOTE_READ_MAX = 4_000` characters
+  (an answer is at most 300 tokens), no regular expression over the text (a
+  one-character test classes each neighbour as a letter or digit, `\p{L}\p{M}\p{N}`, or a space). Two kinds read
+  apart, each with its own open position: single (`'` U+0027, `‘` `’` `‚` `‛`) and double (`"` U+0022, `“` `”` `„`
+  `‟`, `«` `»` `‹` `›`). A mark opens when its kind is not open, the character before it is absent or not a letter or
+  digit, and the one after is present and not a space (a guillemet: any); it closes an open quote of its kind when the
+  character before it is not a space (a guillemet: any) and the one after is absent or not a letter or digit. A line
+  break drops every open quote. `quoteMiss(answer, source)`: the first quote whose words are not in `source`, or null.
+  Both sides go through one `plain` pass: quotation marks and apostrophes dropped (they join), every other
+  character that is not a letter or digit parting words, a letter of a script written without spaces (`UNSPACED`) a
+  word alone, accents composed (NFC), the words folded to lower case one space apart; the source
+  is read to `QUOTE_SOURCE_MAX = 40_000` characters. A quote whose plain form is empty is skipped; found means
+  `` ` ${source} `.includes(` ${quote} `) `` (one search a quote, starting and ending on a word's edge).
+  `aiMisquoted(quote)`: 'The AI quoted "<quote>", which the card doesn't say word for word', the quote cut to
+  `QUOTE_SHOWN_MAX = 60` characters with an ellipsis. `cutAtQuote(answer)`: the answer has a character that is not a
+  space, ends on a space and does not finish a sentence before it (an unescaped `"` ended the model's JSON string); `AI_CUT_AT_QUOTE`, "The AI's answer
+  stopped short where a quotation mark opened".
+- `ai-prompts.ts`: `QUOTE_RULE`, in both Summarise Card prompts (summary and reply): a name from the app in single
+  quotation marks, 'like this', copied exactly as the card writes it; nothing else quoted and no double marks.
+  `AI_QUOTES_AGAIN`, the retry line: the last answer quoted words the card doesn't have or stopped where a quotation
+  mark opened; only short names in single quotation marks, each copied exactly, nothing else quoted.
+- `ai-steps.ts`: `aiQuoteMiss(step, reply, input)`: for a summarise reply's string `summary`, `quoteMiss` against all
+  of `input` as sent (title, type, column, description, checklist rows, comments, each field's name and value, joined
+  by line breaks); null for the other tasks. `aiCutAtQuote(step, reply)`: `cutAtQuote` on a summarise reply's string
+  `summary`. `AnswerMiss = { language?: LanguageMiss; quote?: string; cut?: true }` and
+  `aiAnswerMiss(step, reply, input)`: all three checks, null when all pass. `aiAnswerFailed(miss)`: the language's
+  reason first, then `aiMisquoted`, then `AI_CUT_AT_QUOTE`. `AiAsk.misquoted?: true` appends `AI_QUOTES_AGAIN` to the system message, after the
+  language line when both are set.
+
+### The api (`apps/api/src/plan-room/automations/automation-ai.ts`)
+
+- `missOf` is `aiAnswerMiss`: one retry a step whichever check missed (at most two calls), asked with
+  `{ again: miss.language, misquoted: true }` as each applies (`misquoted` for a quote or a cut answer), counted and marked as before. The second answer's miss,
+  or no room in the day, fails with `aiAnswerFailed(miss)`.
+
+### Tests
+
+- items `ai-quotes.test.ts`: card F-4's exact Respond text and its 'Draw as Shape' answer; straight and curly, single
+  and double, low and angle marks alike; apostrophes in don't, it's, l'export, reporter's and reporters' never quote;
+  nested, unclosed and line-broken quotes; case, punctuation and word edges; `cutAtQuote` on the real model's cut F-4
+  answer; the CPU time of long hostile inputs (`cpuMsOf`). `ai-steps-reply.test.ts`: `aiQuoteMiss`, `aiCutAtQuote`
+  and `aiAnswerMiss` on F-4, the prompts' rule and retry line.
+- api `automations-reply.test.ts`: F-4 answered 'Draw as Shape' then 'Drop as Shape' (written, emailed, two calls);
+  misquoted twice fails the step and sends no email; French and misquoted at once ask once with both lines; an answer
+  cut at a quotation mark asked again, and cut twice failing with no email; apostrophes and unquoted words pass.

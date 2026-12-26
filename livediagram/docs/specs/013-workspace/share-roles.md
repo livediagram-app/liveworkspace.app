@@ -110,8 +110,8 @@ both.
 ## The Participant palette
 
 - **One category, Participate**, holding just what a Participant may add, as the palette's own tiles: an Event
-  Storming board's coloured notes, else Sticky and Text (whatever the mode's Popular holds); then Image. On every mode, Draw included. No Search, no More. A mind map grows from a selected node (Tab, Enter, or Add
-  child and Add sibling on its toolbar), not from a tile. Each tile works as an Editor's does: dragged onto the
+  Storming board's coloured notes, else Sticky and Text (whatever the mode's Popular holds); then Image. On every mode, Draw included. No Search, no More. A mind map grows from a selected node (Tab, Enter, its ghost
+  child and sibling, or Add child and Add sibling on its toolbar), not from a tile. Each tile works as an Editor's does: dragged onto the
   canvas it lands where it is let go; pressed, it arms a tap to drop or a drag to draw; its key (N, T, 9, as the tiles show, and 8, the number Text has for everyone) arms it the same way, and no other add key runs (`PARTICIPANT_KEYS`).
 - **The selection modes it needs**: Select, Hand, Laser, Spotlight, Isometric and Zen. Eraser, Format
   Painter and Slide Deck are an Editor's. Avatar is in the picker only while you are in it; a Participant enters it,
@@ -164,7 +164,8 @@ and moves stay with the owner and joined team members. No level grants any of th
 - **A Participant's answers persist without an editor.** Each content write also folds the room's recorded answers
   (dots, responses, ideas) into the stored tab, and the editor flushes one after an answer.
 - **The adder is stamped by the server**, never read from the request, from the caller's identity on the document.
-  A copy is nobody's addition: duplicating or pasting an element never carries its adder along.
+  A copy is nobody's addition: duplicating or pasting an element, or duplicating its tab, never carries its
+  adder along.
 - **Peers take only what a Participant changed.** The room relays a Participant's update as the fields it changed,
   never the stored element whole, so an Editor's change that has not been saved yet is never undone by it.
 - **A Participant answers as itself.** Its dots, responses and reactions must name the collab key the server pinned

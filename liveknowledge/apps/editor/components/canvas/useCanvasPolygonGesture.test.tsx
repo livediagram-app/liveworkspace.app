@@ -16,6 +16,7 @@ type Props = { pendingDraw: PendingDraw | null; onCommitPolygon: CanvasProps['on
 function setup(onCommitPolygon: CanvasProps['onCommitPolygon'] = vi.fn()) {
   const wrapper = document.createElement('div');
   wrapper.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 1000 }) as DOMRect;
+  const initialProps: Props = { pendingDraw: POLYGON, onCommitPolygon };
   return renderHook(
     (p: Props) =>
       useCanvasPolygonGesture({
@@ -25,7 +26,7 @@ function setup(onCommitPolygon: CanvasProps['onCommitPolygon'] = vi.fn()) {
         viewportZoom: 1,
         onCommitPolygon: p.onCommitPolygon,
       }),
-    { initialProps: { pendingDraw: POLYGON as PendingDraw | null, onCommitPolygon } },
+    { initialProps },
   );
 }
 

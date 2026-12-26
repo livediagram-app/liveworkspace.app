@@ -149,6 +149,41 @@ describe('hooks', () => {
     expect(localStorage.getItem('lw-cache:list')).toBeNull();
   });
 
+  it('drops the kept answers when another account is signed in, and keeps the same account’s', async () => {
+    const as = (sub: string) => ({ signedIn: true, sub, email: null, name: null, teams: [] });
+    rpc.session.mockResolvedValue(as('u1'));
+    const first = renderHook(() => useSession());
+    await waitFor(() => expect(first.result.current.session).toEqual(as('u1')));
+    localStorage.setItem('lw-cache:list', JSON.stringify(['u1’s']));
+    act(() => first.result.current.recheck());
+    await waitFor(() => expect(rpc.session.mock.calls.length).toBeGreaterThan(2));
+    await act(async () => undefined);
+    expect(localStorage.getItem('lw-cache:list')).not.toBeNull();
+    first.unmount();
+    rpc.session.mockResolvedValue(as('u2'));
+    const second = renderHook(() => useSession());
+    await waitFor(() => expect(second.result.current.session).toEqual(as('u2')));
+    expect(localStorage.getItem('lw-cache:list')).toBeNull();
+  });
+
+  it('never shows one list’s answer under another’s name, while it loads or when it fails', async () => {
+    let refuse: (e: Error) => void = () => undefined;
+    const load = vi
+      .fn<() => Promise<string[]>>()
+      .mockResolvedValueOnce(['a pin'])
+      .mockImplementationOnce(() => new Promise((_, no) => (refuse = no)));
+    const { result, rerender } = renderHook(({ k }) => useLoad(load, [k], `other:${k}`), {
+      initialProps: { k: 'pinned' },
+    });
+    await waitFor(() => expect(result.current.data).toEqual(['a pin']));
+    rerender({ k: 'shared' });
+    expect(result.current.loading).toBe(true);
+    expect(result.current.data).toBeUndefined();
+    await act(async () => refuse(new Error('no')));
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    expect(result.current.data).toBeUndefined();
+  });
+
   it('loads, reloads, and keeps an older answer from overwriting a newer one', async () => {
     let resolveFirst: (v: string) => void = () => undefined;
     const load = vi

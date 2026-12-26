@@ -337,9 +337,10 @@ describes it (draft-ietf-oauth-client-id-metadata-document; Work Tracker 1449), 
 connection. Discovery says `client_id_metadata_document_supported: true`.
 
 - **Which URLs.** `https` only, at most 255 characters, a path other than `/`, no user, password, fragment, dot
-  segments or port other than 443, and a host name (no IP address, `localhost`, `.local`, `.localhost` or
-  `.internal`).
-- **The fetch.** No redirects followed (a 3xx is refused), at most 5 KB (a larger `Content-Length` is refused
+  segments or port other than 443, and a host name, never an IP address or an internal name, that resolves only to
+  public addresses: the platform's one rule
+  ([architecture.md](../002-architecture/architecture.md#fetching-a-url-someone-gave)).
+- **The fetch.** The name is resolved right before it, inside its 3 seconds. No redirects followed (a 3xx is refused), at most 5 KB (a larger `Content-Length` is refused
   before reading, and reading stops at 5 KB), 3 seconds for the whole fetch, at most 30 uncached fetches an hour
   per address (2,000 from Anthropic's range).
 - **The document.** JSON whose `client_id` is exactly the URL, with `redirect_uris` every one of which this server

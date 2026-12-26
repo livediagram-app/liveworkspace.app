@@ -4,7 +4,7 @@
 // see what. An offline plan uploads into the person's gallery without naming the plan, and reads its pictures
 // as their uploader.
 
-import { INDEX_GRANT_HEADER, sha256Hex } from '@liveplanner/api-schema';
+import { INDEX_GRANT_HEADER, readErrorCode, sha256Hex } from '@liveplanner/api-schema';
 import {
   imageCeilingLabel,
   imageLimitRefusalOf,
@@ -40,6 +40,7 @@ import {
 } from './core';
 import { hasCaller } from '@liveworkspace/workbench/lib/api/core';
 import { planGrant } from './plan-grants';
+import { reportApiError } from './error-report';
 
 /** Which plan a picture is for, and as whom: the ids every plan call carries. */
 export type ImagesScope = { ownerId: string; projectId: string; shareCode: string | null };
@@ -77,7 +78,7 @@ export const IMAGE_UPLOAD_MESSAGES: Record<ImageUploadFailure, string> = {
   empty_file: 'That file is empty.',
   unreadable: "That image can't be read.",
   gallery_full: 'Your image gallery is full. Delete some images and try again.',
-  images_unavailable: "Image uploads aren't available here.",
+  images_unavailable: "Images aren't available right now. Try again later.",
   upload_failed: "The image couldn't be uploaded. Try again.",
 };
 
@@ -237,7 +238,7 @@ export async function apiImageUrl(
         `${API_BASE}/images/${encodeURIComponent(imageId)}${planQuery(scope, local)}`,
         { headers: await planHeaders(scope, local) },
       );
-      return res.ok ? await res.blob() : null;
+      return await pictureOf(res);
     } catch {
       // Offline, or a session that can't send: shown as can't be shown, and asked again next time.
       return null;
@@ -257,10 +258,23 @@ export async function apiImageOriginal(scope: ImagesScope, imageId: string): Pro
       `${API_BASE}/images/${encodeURIComponent(imageId)}${planQuery(scope, local)}`,
       { headers: await planHeaders(scope, local) },
     );
-    return res.ok ? await res.blob() : null;
+    return await pictureOf(res);
   } catch {
     return null;
   }
+}
+
+/**
+ * A picture read's bytes, or null when it can't be shown. The read checks its own response rather than going
+ * through `expectOk*`, so it reports a failure itself (docs/specs/017-telemetry/telemetry.md 'Error'): a 5xx is
+ * `Http<status>.LoadImage.<Code>` (`Http503.LoadImage.ImagesUnavailable`), a 404 (a deleted picture, or one this
+ * person may not see) nothing. Before it did, a failed picture read reached Failed Requests not at all (Work Tracker
+ * 2010). The per-type cap keeps a board of failing pictures to ten reports.
+ */
+async function pictureOf(res: Response): Promise<Blob | null> {
+  if (res.ok) return await res.blob();
+  if (res.status >= 500) reportApiError(res.status, 'load image', await readErrorCode(res));
+  return null;
 }
 
 /**

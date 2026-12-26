@@ -14,7 +14,7 @@ import {
   isObjectLiteralExpression,
   isStringLiteral,
   type ObjectLiteralExpression,
-} from 'typescript/unstable/ast';
+} from 'typescript/ast';
 import { COMPUTED, propertyValue, type Emit, type Value } from './emitter-scan';
 
 export function settingsRowEmits(path: string, row: ObjectLiteralExpression): Emit[] {

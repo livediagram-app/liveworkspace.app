@@ -253,24 +253,41 @@ export async function updateTeam(
 }
 
 // The team and every open row in it go; the apps' copies follow from the change feed. Also a team closing with the
-// account that ran it alone.
-export function deleteTeamRows(db: D1Database, teamId: string, now: number): D1PreparedStatement[] {
+// account that ran it alone. With `lastMemberId` (the last member leaving, or their account closing) only while nobody
+// else is in it, checked inside the second statement, the team's own: someone who joined since it was counted keeps
+// the team, and every statement after it then changes nothing.
+export function deleteTeamRows(
+  db: D1Database,
+  teamId: string,
+  now: number,
+  lastMemberId: string | null = null,
+  // Who deleted it (null: it closed with an account). Their row alone keeps `admin`, so the team's rows go on saying who
+  // it was (deleted-team-work.ts).
+  deletedBy: string | null = null,
+): D1PreparedStatement[] {
   return [
     db.prepare(BUMP),
     db
       .prepare(
         `UPDATE team SET deletedAt = ?, updatedAt = ?, rev = ${REV},
            inviteLinkNonce = NULL, inviteLinkHash = NULL, inviteLinkExpiresAt = NULL
-         WHERE id = ?`,
+         WHERE id = ?${
+           lastMemberId === null
+             ? ''
+             : ` AND NOT EXISTS (SELECT 1 FROM team_member o
+                 WHERE o.teamId = team.id AND o.status = 'joined' AND o.id != ?)`
+         }`,
       )
-      .bind(now, now, teamId),
+      .bind(now, now, teamId, ...(lastMemberId === null ? [] : [lastMemberId])),
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV}
-         WHERE teamId = ? AND status IN ('invited', 'joined')`,
+        `UPDATE team_member SET status = 'removed', updatedAt = ?, rev = ${REV},
+           role = CASE WHEN userId = ? THEN 'admin' ELSE 'member' END
+         WHERE teamId = ? AND status IN ('invited', 'joined')
+           AND EXISTS (SELECT 1 FROM team WHERE id = team_member.teamId AND deletedAt IS NOT NULL)`,
       )
-      .bind(now, teamId),
+      .bind(now, deletedBy, teamId),
     // Its AI key goes with it (ai-keys.md "Deletion and export").
     deleteTeamAiKeyStatement(db, teamId),
     // And its brand kit (brand-kit.md "Where it is kept").
@@ -293,7 +310,7 @@ export async function deleteTeam(
   if (me.role !== 'admin') return fail(403, 'admin_only');
   // Nothing goes to the team's own audit log: the team is gone, so nobody can read it. Its organisation's log says so.
   await db.batch([
-    ...deleteTeamRows(db, teamId, now),
+    ...deleteTeamRows(db, teamId, now, null, actor.id),
     ...(me.organisationId && me.organisation
       ? [
           organisationEvent(db, {

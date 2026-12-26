@@ -458,7 +458,8 @@ controls have room (owner, 2026-11-17). It lists every walkthrough the person re
 - **Under it**: the title, the item it was recorded on (its name from the index, a link that opens the item; "An item
   you can no longer open" when the index has none), and when it was recorded with its size.
 - **Delete** (a bin on the card) asks in a confirm popover ("Delete this walkthrough? It can't be undone."), then
-  deletes it for good (`DELETE /api/walkthroughs/<id>?d=<item>`), the media and events with it.
+  deletes it for good (`DELETE /api/walkthroughs/<id>?d=<item>`), the media and events with it. A delete refused
+  leaves the card and says so on it.
 - Empty, the page says "No walkthroughs yet" with a line on recording one from Tools on any item. While it loads,
   skeleton cards in the grid's shape.
 - **With Pro on, what the person's tier keeps** (owner, 2026-11-22), over the cards: the shared usage meter, Stored

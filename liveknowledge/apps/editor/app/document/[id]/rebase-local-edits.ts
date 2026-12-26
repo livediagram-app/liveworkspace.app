@@ -2,10 +2,17 @@
 // resync-without-reload.md "Fault 2"). A resync re-reads a tab because ops were missed, but what was edited
 // here and not yet saved (offline, or inside the debounce) is not on the server: overwriting with the fetched
 // copy threw it away. Each element changed, added or deleted here since the last save (judged against the save
-// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements; so
-// is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
+// baseline, by content, since a peer's op makes new objects on both sides) is applied to the fetched elements, but
+// for the content everyone shares on it (resync-shared-fields.ts); so is each tab field changed here. The baseline then moves to the fetched copy, so the next save sends exactly
 // these edits. Pure.
 import {
+  mergeThread,
+  mergeTicks,
+  rebaseSharedFields,
+  takeMine,
+} from '@liveworkspace/workbench/lib/resync-shared-fields';
+import {
+  COMMENTS_MAX,
   applyArticleOps,
   articlesOf,
   diffArticleFlow,
@@ -14,18 +21,27 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 
+// What everyone shares on an element, which travels as deltas and not with it.
+const SHARED = {
+  commentThread: mergeThread(COMMENTS_MAX),
+  action: takeMine,
+  checklistItems: mergeTicks,
+};
+const rebaseElement = (theirs: Element, mine: Element, was: Element) =>
+  rebaseSharedFields(theirs, mine, was, SHARED);
+
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | undefined): Tab {
   if (!baseline) return fetched;
   const baseById = new Map(baseline.elements.map((e) => [e.id, e] as const));
   const screenIds = new Set(screen.elements.map((e) => e.id));
-  const changed = new Map<string, Element>();
+  const changed = new Map<string, { el: Element; was: Element }>();
   const added: Element[] = [];
   for (const el of screen.elements) {
     const was = baseById.get(el.id);
     if (!was) added.push(el);
-    else if (!same(was, el)) changed.set(el.id, el);
+    else if (!same(was, el)) changed.set(el.id, { el, was });
   }
   const deleted = new Set(baseline.elements.filter((e) => !screenIds.has(e.id)).map((e) => e.id));
   const fields: Partial<Tab> = {};
@@ -57,7 +73,12 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
     return fetched;
   const fetchedIds = new Set(fetched.elements.map((e) => e.id));
   const elements = [
-    ...fetched.elements.filter((e) => !deleted.has(e.id)).map((e) => changed.get(e.id) ?? e),
+    ...fetched.elements
+      .filter((e) => !deleted.has(e.id))
+      .map((e) => {
+        const own = changed.get(e.id);
+        return own ? rebaseElement(e, own.el, own.was) : e;
+      }),
     ...added.filter((e) => !fetchedIds.has(e.id)),
   ];
   const out: Tab = { ...fetched, ...fields, elements };

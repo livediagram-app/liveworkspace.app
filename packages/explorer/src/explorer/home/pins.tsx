@@ -11,13 +11,13 @@ import {
   Suspense,
   useCallback,
   useContext,
-  useInsertionEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { IndexError, PINS_MAX, type IndexClient, type Item } from '@liveworkspace/index-client';
+import { createChangeLog } from '../../data/change-log';
 import type { ToastApi } from '../../ui/Toasts';
 
 const PinsFullDialog = lazy(() =>
@@ -76,19 +76,23 @@ export function PinsProvider({
 }) {
   const [state, setState] = useState<State>({ ids: null, items: new Map() });
   const [full, setFull] = useState<Item | null>(null);
-  // Changes made here still out: a read that lands meanwhile doesn't put back what they changed.
-  const pending = useRef(0);
+  // The changes made here over what the index last said (data/change-log.ts).
+  const [log] = useState(() => createChangeLog<State>(state, setState));
   const asked = useRef(false);
-  const stateRef = useRef(state);
-  useInsertionEffect(() => {
-    stateRef.current = state;
-  });
 
-  const seed = useCallback((pins: readonly Item[]) => {
-    if (pending.current > 0) return;
-    asked.current = true;
-    setState({ ids: pins.map((p) => p.id), items: new Map(pins.map((p) => [p.id, p])) });
-  }, []);
+  const seed = useCallback(
+    (pins: readonly Item[]) => {
+      // A read that lands while a change is still out doesn't put back what it changed, unless it is the first word on
+      // what is pinned: the change then stands over it.
+      if (log.busy() && log.base().ids !== null) return;
+      asked.current = true;
+      log.rebase({
+        ids: pins.map((p) => p.id),
+        items: new Map(pins.map((p) => [p.id, p])),
+      });
+    },
+    [log],
+  );
 
   const load = useCallback(() => {
     asked.current = true;
@@ -104,40 +108,41 @@ export function PinsProvider({
   }, [client, seed]);
 
   const ensure = useCallback(() => {
-    if (!asked.current && stateRef.current.ids === null) load();
-  }, [load]);
+    if (!asked.current && log.current().ids === null) load();
+  }, [load, log]);
 
-  // Lays `next` over the pins at once, runs `write`, and puts the pins back if the index refuses.
+  // Lays a change over the pins at once, runs `write`, and takes that change back if the index refuses.
   const change = useCallback(
-    (next: State, write: () => Promise<unknown>, failed: (error: unknown) => void) => {
-      const before = stateRef.current;
-      setState(next);
-      pending.current += 1;
-      write()
-        .catch((error: unknown) => {
-          setState(before);
+    (
+      apply: (now: State) => State,
+      write: () => Promise<unknown>,
+      failed: (error: unknown) => void,
+    ) => {
+      const answered = log.push(apply);
+      write().then(
+        () => answered(true),
+        (error: unknown) => {
+          answered(false);
           failed(error);
-        })
-        .finally(() => {
-          pending.current -= 1;
-        });
+        },
+      );
     },
-    [],
+    [log],
   );
 
   const pin = useCallback(
     (item: Item) => {
-      const { ids, items } = stateRef.current;
+      const { ids } = log.current();
       if (ids?.includes(item.id)) return;
       if (ids && ids.length >= PINS_MAX) {
         setFull(item);
         return;
       }
       change(
-        {
-          ids: [...(ids ?? []), item.id],
-          items: new Map(items).set(item.id, item),
-        },
+        (now) => ({
+          ids: now.ids?.includes(item.id) ? now.ids : [...(now.ids ?? []), item.id],
+          items: new Map(now.items).set(item.id, item),
+        }),
         () => client.pinItem(item.id),
         (error) => {
           if (isPinsFull(error)) {
@@ -148,14 +153,13 @@ export function PinsProvider({
         },
       );
     },
-    [change, client, load, toast],
+    [change, client, load, log, toast],
   );
 
   const unpin = useCallback(
     (item: Pick<Item, 'id' | 'title'>) => {
-      const { ids, items } = stateRef.current;
       change(
-        { ids: (ids ?? []).filter((id) => id !== item.id), items },
+        ({ ids, items }) => ({ ids: ids?.filter((id) => id !== item.id) ?? null, items }),
         () => client.unpinItem(item.id),
         () => toast.error(`Couldn’t unpin ${item.title || 'Untitled'}.`),
       );
@@ -165,13 +169,11 @@ export function PinsProvider({
 
   const replace = useCallback(
     (item: Item, replaceId: string) => {
-      const { ids, items } = stateRef.current;
-      const order = ids ?? [];
       change(
-        {
-          ids: order.map((id) => (id === replaceId ? item.id : id)),
+        ({ ids, items }) => ({
+          ids: ids?.map((id) => (id === replaceId ? item.id : id)) ?? null,
           items: new Map(items).set(item.id, item),
-        },
+        }),
         () => client.pinItem(item.id, replaceId),
         () => toast.error(`Couldn’t pin ${item.title || 'Untitled'}.`),
       );
@@ -181,9 +183,14 @@ export function PinsProvider({
 
   const reorder = useCallback(
     (next: readonly string[]) => {
-      const { items } = stateRef.current;
+      // One pinned or unpinned meanwhile keeps its own change: the order names the ones it knew.
       change(
-        { ids: [...next], items },
+        ({ ids, items }) => ({
+          ids: ids
+            ? [...next.filter((id) => ids.includes(id)), ...ids.filter((id) => !next.includes(id))]
+            : [...next],
+          items,
+        }),
         () => client.orderPins(next),
         () => toast.error('Couldn’t save the order of your pins.'),
       );

@@ -20,6 +20,44 @@ const json = (body: unknown, status = 200) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the Library's hosts over an app's API", () => {
+  it('takes a 503 to a change as the refusal it is, never as done', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ error: 'storage_unavailable' }, 503)),
+    );
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => ({ width: 1, height: 1, close: () => {} })),
+    );
+    const { gallery, shapeLibraries, walkthroughs, spaces } = libraryHosts('livediagram');
+    const image = {
+      id: 'i1',
+      name: null,
+      contentType: 'image/png',
+      byteSize: 1,
+      width: 1,
+      height: 1,
+      createdAt: 1,
+    };
+    const library = { id: 'l1', name: 'Icons', items: [] };
+    const item = { id: 's1', title: 'Box', folder: '', preview: null, updatedAt: 1 };
+    const entry = { id: 'w1', item: 'd1' } as WalkthroughEntry;
+    await expect(gallery!.remove(image)).rejects.toThrow();
+    await expect(gallery!.upload!(new File(['x'], 'a.png', { type: 'image/png' }))).rejects.toThrow(
+      'Upload failed.',
+    );
+    await expect(shapeLibraries!.rename(library, 'New')).resolves.toMatchObject({ ok: false });
+    await expect(shapeLibraries!.remove(library)).rejects.toThrow();
+    await expect(walkthroughs!.remove(entry)).rejects.toThrow();
+    // Never a recording that is really the refusal's words.
+    await expect(walkthroughs!.media(entry)).rejects.toThrow();
+    await expect(spaces!(null).library!.rename(item, 'New')).rejects.toThrow();
+    // Its storage failing is not an empty library either.
+    await expect(gallery!.list()).rejects.toThrow();
+    await expect(walkthroughs!.list()).rejects.toThrow();
+    await expect(spaces!(null).library!.list()).rejects.toThrow();
+  });
+
   it('offers a page only where the app keeps one, the same host each time', () => {
     expect(Object.keys(libraryHosts('livediagram')).sort()).toEqual([
       'gallery',

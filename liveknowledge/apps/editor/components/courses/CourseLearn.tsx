@@ -267,6 +267,13 @@ export function CourseLearn({
       <div className="mx-auto h-64 max-w-4xl animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
     );
   const { course, steps } = data;
+  // Asked to be read again with every question already answered: nothing is left to answer, so reading finishes it.
+  const readsAgain =
+    !!step?.mine?.again &&
+    questions.length > 0 &&
+    questions.every((q) =>
+      q.body.style === 'sign_off' ? q.mine?.mark === 'right' : !!q.mine && q.mine.mark !== 'wrong',
+    );
   const index = steps.findIndex((s) => s.id === open);
   const next = steps[index + 1];
 
@@ -456,7 +463,7 @@ export function CourseLearn({
               <StepPage session={session} tab={step.tab} title={step.title} />
             </div>
             <div className="flex min-w-0 flex-col gap-4 border-slate-200 px-4 pt-2 pb-8 sm:px-6 xl:w-[24rem] xl:shrink-0 xl:overflow-y-auto xl:border-l xl:px-5 xl:pt-5 xl:pb-24 2xl:w-[27rem] dark:border-slate-800">
-              {step.check === 'read' || questions.length === 0 ? (
+              {step.check === 'read' || questions.length === 0 || readsAgain ? (
                 <section className="flex flex-col items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 sm:flex-row sm:items-center dark:border-brand-400/30 dark:bg-brand-500/10">
                   <span className="text-brand-700 dark:text-brand-300">
                     {step.mine?.done ? <DoneIcon /> : <ReadIcon />}
@@ -464,7 +471,9 @@ export function CourseLearn({
                   <p className="flex-1 text-[14px] text-slate-700 dark:text-slate-200">
                     {step.mine?.done
                       ? 'You’ve read this page.'
-                      : 'Read the page, then confirm you have.'}
+                      : readsAgain
+                        ? 'This page has changed since you finished it. Read it again, then confirm you have. Your answers are kept.'
+                        : 'Read the page, then confirm you have.'}
                   </p>
                   {!step.mine?.done ? (
                     <Button
@@ -477,7 +486,8 @@ export function CourseLearn({
                     </Button>
                   ) : null}
                 </section>
-              ) : (
+              ) : null}
+              {step.check === 'read' || questions.length === 0 ? null : (
                 <>
                   <h2 className="flex items-baseline gap-2 text-[15px] font-semibold text-slate-900 dark:text-slate-50">
                     Check What Stuck

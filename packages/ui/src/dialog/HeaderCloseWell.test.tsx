@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { HeaderCloseWell } from './HeaderCloseWell';
 import { HeaderHelpLink } from './HeaderHelpLink';
+import { HeaderMenuButton } from './HeaderMenuButton';
 import { DialogInlineContext } from './dialog-slot';
 
 // liveworkspace/docs/specs/022-interface-design/close-button.md "Help and the close, one well": Help and the close
@@ -143,6 +144,108 @@ describe('HeaderCloseWell', () => {
       const link = screen.getByRole('link', { name: 'Learn about Import' });
       expect(link.className).toMatch(/text-slate-700/);
       expect(link.className).not.toMatch(/\btext-white\b/);
+    });
+  });
+
+  // close-button.md "The ⋯ menu, inside the pill": `?`, then ⋯, then X, a hairline either side of the ⋯.
+  describe('with a ⋯ menu', () => {
+    const menu = (expanded = false, onClick = () => {}) => (
+      <HeaderMenuButton label="More for WI-12" expanded={expanded} onClick={onClick} />
+    );
+    const parts = (root: HTMLElement) =>
+      [
+        ...root.querySelectorAll<HTMLElement>('[data-header-close-well] > [data-header-well-part]'),
+      ].map((p) => p.dataset.headerWellPart);
+    const lines = (root: HTMLElement) => [
+      ...root.querySelectorAll<HTMLElement>('[data-header-close-well] > span[aria-hidden]'),
+    ];
+
+    it('puts the ⋯ between Help and the close, a hairline either side, in the one 44px pill', () => {
+      const onClick = vi.fn();
+      const { container } = render(
+        <HeaderCloseWell help={help} menu={menu(false, onClick)} onClose={() => {}} />,
+      );
+      const well = container.querySelector<HTMLElement>('[data-header-close-well]')!;
+      expect(well.className).toMatch(/\bh-11\b/);
+      expect(well.className).toMatch(/\brounded-full\b/);
+      expect(parts(container)).toEqual(['help', 'menu', 'close']);
+      // Children in order: Help, hairline, ⋯, hairline, close.
+      expect(
+        [...well.children].map((c) => c.getAttribute('data-header-well-part') ?? 'line'),
+      ).toEqual(['help', 'line', 'menu', 'line', 'close']);
+      const more = screen.getByRole('button', { name: 'More for WI-12' });
+      expect(more.className).toMatch(/\bsize-11\b/);
+      expect(more.className).not.toMatch(/rounded/);
+      expect(more.getAttribute('aria-haspopup')).toBe('menu');
+      expect(more.getAttribute('aria-expanded')).toBe('false');
+      expect(more.className).toMatch(/focus-visible:outline-brand-600/);
+      fireEvent.click(more);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      // Tab order: Help, the ⋯, the close.
+      const focusable = [...well.querySelectorAll('a, button')].map((el) =>
+        el.getAttribute('aria-label'),
+      );
+      expect(focusable).toEqual(['Learn about Import', 'More for WI-12', 'Close']);
+    });
+
+    it('fades only the hairlines beside the lit part, and both while its menu is open', () => {
+      const { container } = render(
+        <HeaderCloseWell help={help} menu={menu()} onClose={() => {}} />,
+      );
+      for (const line of lines(container)) {
+        const cls = line.getAttribute('class') ?? '';
+        expect(cls).toMatch(/\[:hover\+&\]:opacity-0/);
+        expect(cls).toMatch(/\[&:has\(\+:hover\)\]:opacity-0/);
+        expect(cls).toMatch(/\[:active\+&\]:opacity-0/);
+        expect(cls).toMatch(/aria-expanded=true/);
+        // Not the whole pill's group: Help's hover leaves the hairline beyond the ⋯ in place.
+        expect(cls).not.toMatch(/group-has/);
+      }
+    });
+
+    it('keeps the ⋯ lit while its menu is open', () => {
+      render(<HeaderCloseWell help={help} menu={menu(true)} onClose={() => {}} />);
+      const more = screen.getByRole('button', { name: 'More for WI-12' });
+      expect(more.getAttribute('aria-expanded')).toBe('true');
+      expect(more.className).toMatch(/aria-expanded:bg-slate-900\/\[0\.12\]/);
+    });
+
+    it('rounds the ⋯ at the end it holds when Help or the close is left out', () => {
+      const { container, rerender } = render(<HeaderCloseWell help={help} menu={menu()} />);
+      const well = () => container.querySelector<HTMLElement>('[data-header-close-well]')!;
+      expect(parts(container)).toEqual(['help', 'menu']);
+      expect(well().className).toMatch(/\[&_\[data-header-menu\]\]:rounded-r-full/);
+      expect(lines(container)).toHaveLength(1);
+      rerender(<HeaderCloseWell menu={menu()} onClose={() => {}} />);
+      expect(parts(container)).toEqual(['menu', 'close']);
+      expect(well().className).toMatch(/\[&_\[data-header-menu\]\]:rounded-l-full/);
+      expect(well().className).not.toMatch(/rounded-r-full\]/);
+    });
+
+    it('takes the dark tone over a picture', () => {
+      render(<HeaderCloseWell help={help} menu={menu()} onClose={() => {}} tone="dark" />);
+      const more = screen.getByRole('button', { name: 'More for WI-12' });
+      expect(more.className).toMatch(/\btext-white\b/);
+      expect(more.className).toMatch(/hover:bg-white\/20/);
+    });
+
+    it('leaves the pill as it was with no ⋯', () => {
+      const { container } = render(<HeaderCloseWell help={help} onClose={() => {}} />);
+      expect(container.querySelector('[data-header-well-part]')).toBeNull();
+      expect(container.querySelector('[data-header-menu]')).toBeNull();
+      expect(lines(container)).toHaveLength(1);
+    });
+
+    it('keeps the ⋯ alone, round, inside Tools', () => {
+      const { container } = render(
+        <DialogInlineContext.Provider value={true}>
+          <HeaderCloseWell help={help} menu={menu()} onClose={() => {}} />
+        </DialogInlineContext.Provider>,
+      );
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'More for WI-12' })).toBeTruthy();
+      expect(container.firstElementChild?.className).toMatch(/rounded-full/);
     });
   });
 });

@@ -33,6 +33,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   status,
   onPresence,
   peers,
+  resumeKey,
   elements,
   fences,
   poseStore,
@@ -56,6 +57,8 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   status: AvatarStatus | null;
   onPresence?: (snapshot: AvatarSnapshot | null) => void;
   peers?: number;
+  /** The tab walked on. */
+  resumeKey?: string | undefined;
   elements: readonly E[];
   fences: FenceSegment[];
   poseStore: StateStore<AvatarPose>;
@@ -106,9 +109,13 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   // The facing is read from its ref (the snapshot's value only), since re-publishing on a turn would
   // fight the loop, which already publishes while walking. `posRef` is useAvatarWalk's ref, the same object every
   // render, so naming it never re-runs the effect.
+  // The tab and its pieces arriving are in the deps because walking on to another tab leaves and enters in one commit
+  // (useAvatarWalkEntry, whose effects run before this one): peers were told `null`, and `placed` never changed, so
+  // nothing said where the character now stood until the next heartbeat, and the call could not place it either.
+  const loaded = elements.length > 0;
   useEffect(() => {
     if (active && placed && posRef.current) publishStanding(posRef.current);
-  }, [active, placed, config, status, posRef]);
+  }, [active, placed, config, status, posRef, resumeKey, loaded]);
 
   // Which element the avatar is standing on (the "you are here" ring). Cheap rectangle scan, run on each change of
   // the pose (and of the board, a new selector), held by value: the host renders only when the element changes.

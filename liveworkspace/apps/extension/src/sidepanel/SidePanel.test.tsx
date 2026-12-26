@@ -336,6 +336,17 @@ describe('SidePanel', () => {
     expect(await screen.findByText('You can view this plan but not add cards to it')).toBeTruthy();
   });
 
+  it('starts again when another account is signed in on the website, never sending the last one’s questions', async () => {
+    rpc.takeAsk.mockResolvedValueOnce({ question: 'What is our margin?', at: Date.now() });
+    render(<SidePanel />);
+    expect(await screen.findByText('What is our margin?')).toBeTruthy();
+    rpc.session.mockResolvedValue({ signedIn: true, sub: 'u2', email: null, teams: [] });
+    act(() => void window.dispatchEvent(new Event('focus')));
+    await waitFor(() => expect(screen.queryByText('What is our margin?')).toBeNull());
+    // The old panel's clean-up runs just after its page goes.
+    await waitFor(() => expect(port.disconnect).toHaveBeenCalled());
+  });
+
   it('streams an answer over the Ask port with the page as a removable chip and sources as chips', async () => {
     rpc.takeAsk.mockResolvedValueOnce({
       context: {

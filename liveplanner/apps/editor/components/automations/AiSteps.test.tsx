@@ -151,6 +151,49 @@ describe('the AI panels', () => {
     expect(latest.steps[0]).toEqual(summarise);
   });
 
+  // Work Tracker 2007 (spec "What each does", Write It As): a reply to the reporter, kept as the field changes.
+  it('writes a reply to the reporter, keeping where it goes, and back to the team’s summary', async () => {
+    render(<Panel start={{ kind: 'ai', task: 'summarise', field: 'f-notes' }} />);
+    const as = screen.getByRole('combobox', { name: 'Write It As' });
+    expect(as).toHaveProperty('value', 'summary');
+    expect(as.getAttribute('aria-describedby')).toBeTruthy();
+    expect(screen.getByText(/Tells the team what the card is about/)).toBeTruthy();
+    pick('Write It As', 'reply');
+    expect(latest.steps[0]).toEqual({
+      kind: 'ai',
+      task: 'summarise',
+      field: 'f-notes',
+      as: 'reply',
+    });
+    expect(await screen.findByText(/Speaks to whoever reported the card/)).toBeTruthy();
+    pick('Where It Goes', '');
+    expect(latest.steps[0]).toEqual({ kind: 'ai', task: 'summarise', as: 'reply' });
+    pick('Where It Goes', 'f-line');
+    expect(latest.steps[0]).toEqual({
+      kind: 'ai',
+      task: 'summarise',
+      field: 'f-line',
+      as: 'reply',
+    });
+    pick('Write It As', 'summary');
+    // The team's summary is no option at all, as every rule saved before it.
+    expect(latest.steps[0]).toEqual({ kind: 'ai', task: 'summarise', field: 'f-line' });
+    expect(await screen.findByText(/Tells the team what the card is about/)).toBeTruthy();
+  });
+
+  it('names a reply step in the rule', () => {
+    render(
+      <RuleSteps
+        body={body({ steps: [{ kind: 'ai', task: 'summarise', field: 'f-notes', as: 'reply' }] })}
+        outline={withNotes()}
+        selected={null}
+        fault={null}
+        actions={actions()}
+      />,
+    );
+    expect(screen.getByText('Summarise Card as a Reply into Notes')).toBeTruthy();
+  });
+
   it('keeps a field the plan lost, named as gone', () => {
     render(<Panel start={{ kind: 'ai', task: 'summarise', field: 'f-gone' }} />);
     expect(screen.getByRole('option', { name: 'A field no longer here' })).toBeTruthy();

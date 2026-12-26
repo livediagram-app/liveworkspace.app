@@ -29,6 +29,7 @@ import {
   type PlacedComponent,
   type Pt,
   type Size,
+  keepingFieldEnds,
 } from './auto-layout-shared';
 import type { AutoLayoutOptions, LayoutDirection } from './auto-layout';
 import { positionTreeComponent } from './auto-layout-tree';
@@ -96,7 +97,7 @@ export function tidyLayoutElements<E extends Element>(
   opts: Pick<AutoLayoutOptions, 'style' | 'direction' | 'lockedIds'> = {},
 ): E[] {
   // Each element comes back as it was or moved (and an arrow re-routed): still an E.
-  return tidyLayoutOf(elements, opts) as E[];
+  return keepingFieldEnds(elements, tidyLayoutOf(elements, opts)) as E[];
 }
 
 function tidyLayoutOf(

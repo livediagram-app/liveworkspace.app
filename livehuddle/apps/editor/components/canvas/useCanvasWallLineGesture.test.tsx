@@ -26,6 +26,7 @@ type Props = { pendingDraw: PendingDraw | null };
 function setup(onCommitWallLine: NonNullable<CanvasProps['onCommitWallLine']> = vi.fn()) {
   const wrapper = document.createElement('div');
   wrapper.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 1000 }) as DOMRect;
+  const initialProps: Props = { pendingDraw: WALL };
   const hook = renderHook(
     (p: Props) =>
       useCanvasWallLineGesture({
@@ -35,7 +36,7 @@ function setup(onCommitWallLine: NonNullable<CanvasProps['onCommitWallLine']> = 
         viewportZoom: 1,
         onCommitWallLine,
       }),
-    { initialProps: { pendingDraw: WALL as PendingDraw | null } },
+    { initialProps },
   );
   return { ...hook, onCommitWallLine };
 }

@@ -51,23 +51,51 @@ const sameCards = (a: readonly NoteCard[], b: readonly NoteCard[]) =>
 const slideIn = (deck: Deck | undefined, id: string): Slide | undefined =>
   deck?.slides.find((s) => s.id === id);
 
+/** Whether a slide is left out of the show. */
+export const isHiddenSlide = (slide: Slide | undefined): boolean => slide?.hidden === true;
+
 /**
- * `slide` (the saving editor's) with its note cards merged against the cards it was built on and the stored slide's;
- * everything else is `slide`'s, and `slide` itself comes back when the merged cards are its own.
+ * `slide` (the saving editor's) with its note cards merged against the cards it was built on and the stored slide's,
+ * and Hide in Slides the stored slide's when this editor left it as it was (`baseHidden`; left out, from an editor
+ * that does not say, it is `slide`'s). Everything else is `slide`'s, and `slide` itself comes back when nothing of the
+ * stored slide's is taken.
  */
 export function slideWithMergedNoteCards(
   slide: Slide,
   baseCards: readonly NoteCard[],
   stored: Slide,
+  baseHidden?: boolean,
 ): Slide {
   const own = slideNoteCards(slide);
   const merged = mergeNoteCards(baseCards, own, slideNoteCards(stored));
-  return sameCards(merged, own) ? slide : withNoteCards(slide, merged);
+  const noted = sameCards(merged, own) ? slide : withNoteCards(slide, merged);
+  const hidden = isHiddenSlide(slide);
+  if (hidden !== baseHidden || hidden === isHiddenSlide(stored)) return noted;
+  const { hidden: _was, ...shown } = noted;
+  return hidden ? shown : { ...shown, hidden: true };
 }
 
 /**
- * The deck `mine` with each slide's note cards merged against `base` and `theirs` (decks by index, slides by id).
- * Everything else in the deck is `mine`'s; a slide whose merged cards are `mine`'s own is left as it is.
+ * The slides only `theirs` holds that the saving editor never had: in neither its deck nor the one it built on, so
+ * someone else added them since. One the base holds is a slide this editor took out. A page `mine` already has a slide
+ * of (both people pressed Add to Slides) takes no second one.
+ */
+function slidesAddedByOthers(
+  mine: readonly Slide[],
+  base: readonly Slide[],
+  theirs: readonly Slide[],
+): Slide[] {
+  const pageOf = (s: Slide) => `${s.tabId}\n${s.pageId}`;
+  const known = new Set([...mine, ...base].map((s) => s.id));
+  const pages = new Set(mine.filter((s) => s.pageId).map(pageOf));
+  return theirs.filter((s) => !known.has(s.id) && !(s.pageId && pages.has(pageOf(s))));
+}
+
+/**
+ * The deck `mine` with each slide's note cards and Hide in Slides merged against `base` and `theirs` (decks by index, slides by id), and
+ * the slides someone else added since `base` kept after its own: an editor that never opened their tab knows nothing
+ * of those slides, and its save would take their notes with them. Everything else in the deck is `mine`'s; a slide
+ * whose merged cards are `mine`'s own is left as it is.
  */
 export function mergePresentationNoteCards(
   mine: StoredPresentation,
@@ -76,13 +104,18 @@ export function mergePresentationNoteCards(
 ): StoredPresentation {
   if (!theirs) return mine;
   return {
-    decks: mine.decks.map((deck, d) => ({
-      slides: deck.slides.map((slide) => {
-        const stored = slideIn(theirs.decks[d], slide.id);
-        if (!stored) return slide;
-        const before = slideIn(base?.decks[d], slide.id);
-        return slideWithMergedNoteCards(slide, before ? slideNoteCards(before) : [], stored);
-      }),
-    })),
+    decks: mine.decks.map((deck, d) => {
+      const stored = theirs.decks[d];
+      const before = base?.decks[d];
+      const slides = deck.slides.map((slide) => {
+        const now = slideIn(stored, slide.id);
+        if (!now) return slide;
+        const was = slideIn(before, slide.id);
+        const cards = was ? slideNoteCards(was) : [];
+        return slideWithMergedNoteCards(slide, cards, now, isHiddenSlide(was));
+      });
+      const added = slidesAddedByOthers(deck.slides, before?.slides ?? [], stored?.slides ?? []);
+      return { slides: [...slides, ...added] };
+    }),
   };
 }

@@ -52,6 +52,16 @@ describe('settleTabFields', () => {
     ]);
   });
 
+  // Both are written into the drawn backdrop, so text in one would be markup in an exported SVG.
+  it.each(['backgroundPatternScale', 'backgroundOpacity'])(
+    'drops a %s that is not a number',
+    (field) => {
+      expect(field in settleTabFields({ ...base, [field]: '2"/><script>1</script>' })).toBe(false);
+      const kept = { ...base, [field]: 0.5 };
+      expect(settleTabFields(kept)).toBe(kept);
+    },
+  );
+
   it("settles a dot vote's tallies, and drops a vote that is not one", () => {
     const vote = { active: true, revealed: false, votesPerPerson: 3, votes: { a: ['p1', 'p1'] } };
     const kept = { ...base, vote };

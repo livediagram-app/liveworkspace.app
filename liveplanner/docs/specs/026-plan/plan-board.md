@@ -28,6 +28,10 @@ is about.
 
 Stored on the element, shared by everyone, undone like any element edit:
 
+- <a id="layout"></a>**Layout**: **Columns** (the default, everything below) or **Rows**, folding sections of one-line
+  rows with tick circles, chosen first in Configure Board ([Board layouts](board-layouts.md)). A board whose layout
+  is unknown, or none, draws as Columns.
+
 - **Field names** in every menu below (Swimlanes, Sort Cards, the Filter widget, saved filters, field widgets, the
   selection bar): a built-in field reads as every card type the board shows names it, when they all agree
   ([Edit Field](item-types.md#built-in-full-edit): "Sort By Points" on a board of types calling Estimate Points);
@@ -69,9 +73,11 @@ Stored on the element, shared by everyone, undone like any element edit:
   pressing Board again does too. Its header is the [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn as the board's set-up: a faint grid
   fading toward the title, and in the bottom right three columns, the middle one
   lifted and tilted out of its dashed slot as if being dragged, bobbing twice, motion allowing; the title mark is a
-  board's columns, and its line "Start from a preset, then fine-tune any part." It holds **Create
+  board's columns, and its line "Pick how it looks, then fine-tune any part." It holds **Create
   Form** (where the board can take one, as in its element menu: a form whose responses come to this board) beside
   the close button, left out on a phone, where it does not fit beside the title. Its home holds:
+  - **Layout**: Columns or Rows, first ([Board layouts](board-layouts.md#configure-board)). What follows is
+    Columns'; Rows hides the presets and shows its own Fine-Tune parts.
   - **Suggested for This Board**: presets, each a small drawing of what it does, its name, a line on what it does and,
     when the board's cards give one, why it suits them ("5 of 8 cards have someone on them"). A preset sets the
     swimlanes, the sort and the card size at once and never the columns or the cards, so trying one is safe and one
@@ -596,7 +602,8 @@ In Plan mode:
     type this board adds."); at the right an
     **Open** button (an expand glyph, its hover card "Open in Full" over "Add it and open the whole card.
     Shift+Enter.") and an **Add** button in the board's ink.
-  - **The default type** is the column's: the first type the board takes (in the project's order) whose Default
+  - **The default type** is the row's on a board with rows by Type, so the card lands in the row it was added in; else
+    the column's: the first type the board takes (in the project's order) whose Default
     State is the column's status, else the first that uses the column's status, else the board's first type. A
     chip's click starts with its own type. The box keeps the type picked while it stays open.
   - **The type chip** switches the type before saving: it opens the **Add a Card** menu (below) hung from it, headed
@@ -648,7 +655,7 @@ In Plan mode:
   over "Click to add one, or drag it onto the board.", and its accessible name is "Add a Task".
   - **A click** (or Enter or Space on a focused chip) opens the [title box](#card-entry) of the type at the foot of the
     column of the type's starting status (its Default State, as New {Type} uses) when the board has one, else the
-    board's first column, in the first row (taking that row's field), the column expanded first if collapsed and
+    board's first column, in the first row (taking that row's field; on a board with rows by Type, the type's own row), the column expanded first if collapsed and
     brought into view, exactly as that cell's Add Card does but with the chip's type. For a type with
     [card templates](item-types.md#the-add-card-picker), the press opens the Add a Card menu hung from the chip with
     that type alone (blank first, then its templates), and the choice opens the same title box with it. The chip's
@@ -735,7 +742,7 @@ In Plan mode:
     (hidden from assistive technology): a tab's name stays its accessible name and is its tooltip. A name longer
     than the strip allows (past 10 rem) is cut with an ellipsis, the tooltip giving it whole.
   - **Maximised**: on a desktop the header holds a **Maximise Card** button (the maximise glyph a board's own
-    Maximise uses) just left of the close button, after the ⋯ menu. Pressed, the panel grows to fill the window
+    Maximise uses) just left of the Help, ⋯ and close pill. Pressed, the panel grows to fill the window
     less a 1 rem margin on every side (corners kept rounded, the dimmed editor showing as a thin frame, so it
     still reads as the card over the plan: Escape, the close button and a press on that frame close it as
     before), and the button becomes **Minimise Card** (the minimise glyph, pressed), which puts it back to its
@@ -755,8 +762,12 @@ In Plan mode:
     it is tracked as `UI · Toggled · CardMaximisedOn` or `CardMaximisedOff`, before the preference is saved.
   - **Header**: the type (a picker, with its glyph), the key, a **⋯** menu of **Duplicate** (a copy right after
     it, without its votes, as the card menu's), **Flag** (or **Remove Flag**), **Archive** (or **Restore**), **Merge Into…** (an Editor's: [Merging cards](items.md#merging-cards)) and **Edit Card Type** (closing the panel and opening the card's type in the type
-    editor), then, after a separator, **Copy Card Link** (the card's address, below) and **Help** (opening the Cards article), then, after another, **Trash** (to the Trash) at the bottom of the list, as icon-left rows, then **Maximise Card** on a desktop (above), then the close button. Someone who
-    may only view gets a ⋯ of Copy Card Link and Help.
+    editor), then, after a separator, **Copy Card Link** (the card's address, below) and **Help** (opening the Cards article), then, after another, **Trash** (to the Trash) at the bottom of the list, as icon-left rows, then **Maximise Card** on a desktop (above), then the
+    Help, ⋯ and close pill: the ⋯ sits inside it, between Help and the close, on a desktop and a phone alike, never a
+    loose button beside it ([close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md)
+    "The ⋯ menu, inside the pill"). Someone who may only view gets a ⋯ of Copy Card Link and Help. On a phone, where
+    the header has no room for it, **Ask AI** (its sparkle) is the menu's first row, above a separator, and opens the
+    same Ask AI as the desktop's header button (Work Tracker 2012).
   - **Its address**: while a card is open, the page's address names it beside the tab pin, as
     `#t=<tab>&item=<card id>` (the same fragment an Inbox row opens a card with,
     [Inbox](../013-workspace/inbox.md) §1), and closing it takes the card back off. Opening that address opens the
@@ -815,7 +826,12 @@ In Plan mode:
       (Work Tracker 1512): a small dot in the column's colour (the colour the first board naming the status gives
       its column, else its stage's colour), the column's name cut with an ellipsis, and a small chevron, as tall as
       the header's other chips, so the header never grows. Below 360 px the name drops and the pill is the dot and
-      the chevron (its accessible name still says "Status: In Progress"); it never wraps or pushes the ⋯ and Close off.
+      the chevron (its accessible name still says "Status: In Progress"); it never wraps or pushes the pill off.
+      So it has the room (Work Tracker 2012: "To Do" was cut to "To ..."), a phone's header holds only the type, the
+      number, the status pill and the Help, ⋯ and close pill: Ask AI moves into the ⋯ menu (above), the type picker
+      shows its glyph and chevron without its name (the name still its accessible name, and the picker lists every
+      type by name), Flagged shows its flag alone (named "Flagged"), and the row's gaps are a step tighter. At 375 px
+      "To Do" and "In Progress" show whole; a longer name takes the room left before it is cut.
       A card with no status reads **No status**, its dot hollow.
       - **Pressed**, it opens a **bottom sheet** (not a dropdown), over the panel: the grab handle, the card's title
         small and muted, then the columns the card's type uses, in board order (the Details Status picker's list),
@@ -834,7 +850,7 @@ In Plan mode:
       - **Share roles**: an Editor and a Participant (who edit cards) move a card from it; a Viewer sees the pill
         without the chevron, and it does not open.
       - A desktop keeps its header as it is: the status is the first row of Details beside the main column.
-    - after a gap, the **⋯** menu and **Close**, each named by a tooltip.
+    - after a gap, the **Help, ⋯ and close** pill, each part named by a tooltip.
   - **Moving between cards** keeps the panel open: it changes card in place, without opening again, and each card
     starts on its own first tab.
   - **Labels** are coloured chips in one field (each label keeps its colour everywhere: a 12% tint of it, inked with
@@ -1051,7 +1067,7 @@ box:
 
 - **Header**: the type picker, the number, Flagged, **who else has it open** (their disc ringed in their colour and
   "Leo is here" or "Leo is editing", from the plan's card presence, so no new request; hidden on a phone), **Ask AI**
-  (a sparkle, below), the ⋯ menu, Maximise Card and the close button.
+  (a sparkle, below; on a phone a row of the ⋯ menu instead), Maximise Card and the Help, ⋯ and close pill.
 - **Status track**: the statuses the type uses that the tab's boards name, in the type's order, as one row of
   segments of one width. A tick marks only a state the card's history shows it in; its own is filled in the brand
   colour with a dot, how long it has been there on its tooltip and spoken name, never in the box; a state whose Entry
@@ -1121,7 +1137,7 @@ box:
   practice card or a Session tab's card; a Viewer gets Ask AI alone (answers, no changes) and a type without
   Comments gets Ask AI alone. Telemetry: `Plan` · `Opened` · `CardAskAi` for each card question and the header's
   button.
-- **Ask AI** in the header switches the composer to Ask AI.
+- **Ask AI** in the header switches the composer to Ask AI; on a phone it is the ⋯ menu's first row, which does the same.
 
 **Command Center** (the default): the type band, the header, then the status track with Blocked at its end; under
 it the main column (the title, the linked action, Progress as two cards side by side, then the type's tabs) beside a

@@ -226,11 +226,12 @@ describe('a Client ID Metadata Document client (Work Tracker 1449)', () => {
   const CALLBACK = 'https://client.example.com/callback';
 
   function serve(doc: Record<string, unknown>) {
-    return vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(async () =>
-        Response.json({ client_id: CLIENT, redirect_uris: [CALLBACK], ...doc }),
-      );
+    return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      // Its host is resolved first (DNS over HTTPS), then the document fetched.
+      typeof input === 'string' && input.startsWith('https://cloudflare-dns.com/')
+        ? Response.json({ Answer: [{ type: 1, data: '93.184.216.34' }] })
+        : Response.json({ client_id: CLIENT, redirect_uris: [CALLBACK], ...doc }),
+    );
   }
 
   it('signs in end to end, its document fetched once, shown unverified', async () => {
@@ -246,7 +247,7 @@ describe('a Client ID Metadata Document client (Work Tracker 1449)', () => {
     });
     const token = await signIn(CLIENT, CALLBACK);
     expect(token.body.access_token).toMatch(/^lwm_/);
-    expect(network).toHaveBeenCalledTimes(1);
+    expect(network.mock.calls.filter(([url]) => url === CLIENT)).toHaveLength(1);
     // Refresh binds to the same URL client id.
     const refreshed = await tokenCall({
       grant_type: 'refresh_token',

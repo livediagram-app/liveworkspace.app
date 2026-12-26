@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { IndexError } from '@liveworkspace/index-client';
+import { IndexError, type Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { createItemOverlay } from './overlay';
 import { useItemList } from './useItemList';
@@ -376,6 +376,53 @@ describe('useItemList, a quiet read again past the first page', () => {
     await waitFor(() => expect(result.current.items).toHaveLength(450));
     expect(new Set(result.current.items.map((i) => i.id)).size).toBe(450);
     expect(result.current.hasMore).toBe(false);
+  });
+
+  it('keeps the rows that new ones at the top pushed off the first page', async () => {
+    const index = createFakeIndex({ items: many(450) });
+    const { result, rerender } = renderHook(
+      ({ fresh }) => useView(index, { kind: 'all' }, undefined, fresh),
+      { initialProps: { fresh: 0 } },
+    );
+    await waitFor(() => expect(result.current.items).toHaveLength(200));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.items).toHaveLength(400));
+    const before = result.current.items.map((i) => i.id);
+    index.items.unshift(makeItem(900, { updatedAt: Date.now() + 9_000_000 }));
+    index.items.unshift(makeItem(901, { updatedAt: Date.now() + 9_000_001 }));
+    rerender({ fresh: 1 });
+    await waitFor(() => expect(result.current.items[0]!.id).toBe('item-901'));
+    expect(result.current.items.map((i) => i.id)).toEqual(['item-901', 'item-900', ...before]);
+  });
+
+  it('drops a next page asked before the first was read again, which would leave a gap', async () => {
+    const pages: { cursor: string | null; send: (ids: number[], next: string | null) => void }[] =
+      [];
+    const load = (cursor: string | null) =>
+      new Promise<{ items: Item[]; nextCursor: string | null }>((resolve) =>
+        pages.push({
+          cursor,
+          send: (ids, nextCursor) => resolve({ items: ids.map((n) => makeItem(n)), nextCursor }),
+        }),
+      );
+    const overlay = createItemOverlay();
+    const { result, rerender } = renderHook(
+      ({ fresh }) => useItemList({ key: 'k', load, overlay, fresh }),
+      { initialProps: { fresh: 0 } },
+    );
+    const ids = () => result.current.items.map((i) => i.id);
+    await act(async () => pages[0]!.send([1, 2], 'after-2'));
+    rerender({ fresh: 1 });
+    act(() => result.current.loadMore());
+    // The first page read again: a new row has pushed item 2 off it.
+    await act(async () => pages[1]!.send([0, 1], 'after-1'));
+    await act(async () => pages[2]!.send([3, 4], null));
+    expect(ids()).toEqual(['item-0', 'item-1']);
+    expect(result.current.hasMore).toBe(true);
+    act(() => result.current.loadMore());
+    expect(pages[3]!.cursor).toBe('after-1');
+    await act(async () => pages[3]!.send([2, 3, 4], null));
+    expect(ids()).toEqual([0, 1, 2, 3, 4].map((n) => `item-${n}`));
   });
 
   it('reads one page again when only one was loaded', async () => {

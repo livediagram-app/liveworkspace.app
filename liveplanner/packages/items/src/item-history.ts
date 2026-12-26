@@ -4,6 +4,7 @@
 
 import {
   ARCHIVED_FIELD,
+  DONE_FROM_FIELD,
   STATUS_SINCE_FIELD,
   type Item,
   type ItemFieldValue,
@@ -105,6 +106,8 @@ const SKIPPED = new Set([
   // When the card reached its column: the move stamps it, so it reads as the move.
   STATUS_SINCE_FIELD,
   TRASHED_FROM_FIELD,
+  // Where a ticked card came from (board-layouts.md): the move it rides on reads as the move.
+  DONE_FROM_FIELD,
   ARCHIVED_FIELD,
   'flagged',
   'votes',

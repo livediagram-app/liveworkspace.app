@@ -34,6 +34,24 @@ each product's `@<product>/ui` and the Explorer's `ui/Dialog.tsx`, which re-expo
   keeps `pr-28` and the title row `max-sm:pr-24`.
 - Version History (livedocuments, liveknowledge): its bar is `h-14` for the circle, which leads it.
 
+## The ⋯ in the pill
+
+- `HeaderCloseWell` (`packages/ui/src/dialog/HeaderCloseWell.tsx`) takes `menu?: ReactNode` (default size only). Without
+  it every branch renders as before (the two-part pill, Help alone, the close alone), so no existing header changes.
+  With it the pill draws each part in a `data-header-well-part` span: Help, a hairline, the menu, a hairline, the close
+  (a part left out takes its hairline with it). A hairline hides while the part before it (`[:hover+&]`,
+  `[:active+&]`) or after it (`[&:has(+:hover)]`) is lit, or while an open menu's trigger (`[aria-expanded=true]`)
+  sits beside it. The pill rounds the menu's end that is the pill's (`rounded-l-full` first, `rounded-r-full` last).
+- `HeaderMenuButton` (`packages/ui/src/dialog/HeaderMenuButton.tsx`, exported from `@liveworkspace/ui`): a forwardRef
+  `button` (the caller anchors its menu to it), `size-11`, square, the 18 px ellipsis glyph, the tone from
+  `HeaderWellToneContext` (the light tone's hover `/[0.07]`, press and open `/[0.12]`; the dark tone's `white/20`,
+  `white/25`), `aria-haspopup="menu"`, `aria-expanded`, `data-header-menu`, wrapped in the shared `Tooltip`.
+- `HeroDialogHeader` takes `menu` and hands it to the pill; drawn inside Tools it joins the inline header's actions.
+- Inside Tools (`useDialogInline()`) the pill renders the menu alone, rounded whole.
+- liveplanner's `ItemPanelMenu` takes `inPill` (draws `HeaderMenuButton` rather than `EllipsisTriggerButton`) and
+  `askAi` (`{ label, onAsk }`: the Ask AI row first, the sparkle, then a separator), which `ItemPanel` passes on a
+  phone in place of its header button.
+
 ## The guard
 
 `packages/ui/src/dialog/close-button-guard.test.ts` reads every `.tsx` under `packages`, `liveworkspace/apps` and each
@@ -43,6 +61,10 @@ product's `apps`. A file that draws a modal, a sheet or a drawer (`<Dialog`, `<H
 ReaderShell's backdrop, Page Info's popover card, the widget gallery's popover header). A second test fails an
 allowed file that no longer has what it was allowed for. Popovers (`role="dialog"` without `aria-modal`) are not
 modals and are not read.
+
+`packages/ui/src/dialog/header-help-guard.test.ts` also fails a file that draws the pill (`<HeaderCloseWell`,
+`<HeroDialogHeader`) and a ⋯ menu (`<EllipsisTriggerButton`, `<EllipsisMenuButton`, the ellipsis glyph, or a component
+exported from a file that draws one) without a `menu=` on the pill, or with the ⋯ menu in a hero header's `actions`.
 
 `<product>/packages/ui/src/touch-targets.test.tsx` holds the circle's `size-11 rounded-full`.
 

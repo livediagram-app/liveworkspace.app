@@ -16,6 +16,7 @@ import type { Auth } from './auth.ts';
 import { basicClientId } from './app-caller.ts';
 import type { Env } from './env.ts';
 import { findClient } from './guests.ts';
+import { readSession } from './session-read.ts';
 
 export const END_SESSION_PATH = '/end-session';
 // Long enough for the page to take the hop it was just handed, short enough that one lifted from a log is stale.
@@ -72,7 +73,9 @@ export async function endSessionTokensOf(
   auth: Auth,
   db: D1Database,
 ): Promise<void> {
-  const found = await auth.api.getSession({ headers: request.headers }).catch(() => null);
+  // A session that couldn't be read throws, so the sign-out fails whole: Better Auth's own answers 200 and clears the
+  // cookie even with its database down, leaving the session and every app's refresh token alive.
+  const found = await readSession(request, auth);
   if (!found) return;
   const { id: current, userId } = found.session;
   let ids: string[] = [];

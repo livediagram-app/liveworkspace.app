@@ -13,6 +13,9 @@ export type ItemHeadRow<B = undefined> = {
   ensureSchema(): void;
   /** Read just before the row changes, handed to `taken` (the owner it is leaving, say). */
   before?(): B;
+  /** Before the row changes, when the item is leaving a team: what it must keep from it (room/storage/outbox.ts
+   *  `keepLeftTeamImages`). One that fails leaves the row as it was, so the next grant tries again. */
+  leaving(left: string, next: ItemHead): Promise<void>;
   /** After the row took a fresh owner or team. */
   taken(head: ItemHead, before: B): void;
 };
@@ -32,7 +35,9 @@ export function sqlItemHeadSync<B = undefined>(row: ItemHeadRow<B>): ItemHeadSyn
         .toArray()[0];
       return found ? { ownerId: found.owner_id ?? '', teamId: found.team_id ?? null } : null;
     },
-    write: async (head) => {
+    write: async (head, stored) => {
+      if (stored.teamId !== null && stored.teamId !== head.teamId)
+        await row.leaving(stored.teamId, head);
       const before = row.before?.() as B;
       row
         .sql()

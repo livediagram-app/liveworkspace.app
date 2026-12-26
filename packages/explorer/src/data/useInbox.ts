@@ -122,6 +122,14 @@ export function useInbox(
   const key = String(attempt);
   // When this hook's latest read started: an answer of the watch's from before it never replaces it.
   const readAt = useRef(0);
+  // The host's reads in the order asked, and the newest that landed: rows read beside a slow index answer never
+  // replace ones read since.
+  const localReads = useRef({ asked: 0, landed: 0 });
+  const landsLocal = useCallback((read: number) => {
+    if (read < localReads.current.landed) return false;
+    localReads.current.landed = read;
+    return true;
+  }, []);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -129,10 +137,20 @@ export function useInbox(
     readAt.current = started;
     inboxWatchFor(client).touch();
     const localFrom = hostRef.current?.localRows;
+    const localRead = ++localReads.current.asked;
     Promise.all([client.inbox({}, { signal: controller.signal }), readLocal(hostRef.current)])
       .then(([raw, local]) => {
         if (!controller.signal.aborted) {
-          setState({ key, raw, local, localFrom, error: false, readStarted: started });
+          const rows = landsLocal(localRead) ? { local, localFrom } : null;
+          setState((prev) => ({
+            key,
+            raw,
+            local: prev.local,
+            localFrom: prev.localFrom,
+            ...rows,
+            error: false,
+            readStarted: started,
+          }));
         }
       })
       .catch((e: unknown) => {
@@ -140,11 +158,11 @@ export function useInbox(
         setState((prev) =>
           prev.key === key && prev.raw
             ? prev
-            : { key, raw: null, local: NO_LOCAL, localFrom, error: true, readStarted: 0 },
+            : { ...prev, key, raw: null, error: true, readStarted: 0 },
         );
       });
     return () => controller.abort();
-  }, [client, key, refresh, enabled]);
+  }, [client, key, refresh, enabled, landsLocal]);
   useReturnToTab(() => setRefresh((n) => n + 1));
   // The page's watch: its newer answers keep the list live.
   const held = useRef(state);
@@ -154,7 +172,7 @@ export function useInbox(
   useEffect(() => {
     if (!enabled) return;
     const watch = inboxWatchFor(client);
-    return watch.subscribe(() => {
+    const hear = () => {
       const { data: answer, at } = watch.current();
       const prev = held.current;
       if (!answer || !prev.raw || prev.key !== key || at < readAt.current) return;
@@ -162,25 +180,17 @@ export function useInbox(
       setState((p) =>
         p.key === key && p.raw ? { ...p, raw: answer, error: false, readStarted: at } : p,
       );
-    });
-  }, [client, key, enabled]);
+    };
+    return watch.subscribe(hear, { reader: viewerId });
+  }, [client, key, enabled, viewerId]);
   // The host's rows alone, read again: the latest read wins, and the index's rows stay as they are.
-  const localReads = useRef(0);
   const rereadLocal = useCallback(() => {
-    const read = ++localReads.current;
+    const read = ++localReads.current.asked;
     const localFrom = hostRef.current?.localRows;
     void readLocal(hostRef.current).then((local) => {
-      if (read !== localReads.current) return;
-      setState((prev) => (prev.raw ? { ...prev, local, localFrom } : prev));
+      if (landsLocal(read)) setState((prev) => ({ ...prev, local, localFrom }));
     });
-  }, []);
-  useEffect(
-    () => () => {
-      // Unmounted: a read still out lands nowhere.
-      localReads.current++;
-    },
-    [rereadLocal],
-  );
+  }, [landsLocal]);
   // The host's rows changed (an offline item saved).
   const subscribeLocal = enabled ? host?.subscribeLocal : undefined;
   useEffect(() => subscribeLocal?.(rereadLocal), [subscribeLocal, rereadLocal]);

@@ -100,7 +100,8 @@ export const RULE_STEPS_FORMAT =
   'if the conditions still hold); ' +
   '{"kind":"notify","via":"webhook"|"slack"|"teams","webhook":the webhook’s id from the plan’s Webhooks dialog,' +
   '"text":"..."} (top level only, up to 5 a rule; only an Editor of the whole plan can name one); ' +
-  '{"kind":"ai","task":"summarise","field"?:a Text or Long Text field (absent: a comment)}, ' +
+  '{"kind":"ai","task":"summarise","field"?:a Text or Long Text field (absent: a comment),"as"?:"reply" (a ' +
+  'reply to whoever reported the card, to email them; absent: a summary for the team)}, ' +
   '{"kind":"ai","task":"card_type","set":true (set it)|false (comment the suggestion)} or ' +
   '{"kind":"ai","task":"triage","priority":true|false,"labels":true|false (at least one true)} (the AI actions: ' +
   'top level only, up to 3 a rule, each one of the plan’s 100 AI steps a day); ' +

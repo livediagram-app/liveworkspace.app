@@ -58,6 +58,9 @@ export function createScopesSaver({
   const pending: Record<string, number> = {};
   const confirmed: Record<string, { turn: number; back: Back }> = {};
   let inFlight = 0;
+  // Whether writes have crossed since the last time none was on its way: the answers then land in any order, and the last
+  // one to land may be from before another write, so none of them stands for the whole blob.
+  let crossed = false;
   let handlers: ScopesSaverHandlers = { show: () => {}, error: () => {}, saved: () => {} };
 
   const show = (next: PanelScopes) => {
@@ -92,17 +95,20 @@ export function createScopesSaver({
     pending[turnKey] = (pending[turnKey] ?? 0) + 1;
     handlers.error(null);
     show(apply(current));
+    crossed ||= inFlight > 0;
     inFlight += 1;
     const result = await send();
     inFlight -= 1;
+    const alone = !crossed;
+    if (inFlight === 0) crossed = false;
     pending[turnKey] -= 1;
     if (result.ok && turn > confirmed[turnKey]!.turn) {
       confirmed[turnKey] = { turn, back: { had: true, value: sent } };
     }
     if (latest[turnKey] !== turn) return;
     if (result.ok) {
-      // The server's copy, once nothing else is on its way.
-      if (inFlight === 0) show(result.settle(current));
+      // The server's copy, when no other write crossed this one; what is shown is already each key's newest otherwise.
+      if (alone) show(result.settle(current));
       handlers.saved();
       return;
     }

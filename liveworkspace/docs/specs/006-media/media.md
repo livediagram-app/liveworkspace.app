@@ -46,7 +46,7 @@ the link a read tool lists, `https://www.<app>.app/api/images/<id>?p=<plan>`) is
 `parsePictureAddress`, and the item parameter each app takes by `pictureItemParam`.
 
 The app writes a placement grant only at a trusted moment: an Editor's write (the document's push), a copy,
-or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
+the document leaving a team ([Team galleries](#team-galleries), "Leaving a team"), or a **placement claim**. A Participant's element ops reach the document through its room, which knows no
 person, so their editor first asks the app to let the document serve the pictures those ops place
 (`POST /api/images/grants?d=<document>`, `{ ids }`, at most `IMAGE_GRANT_IDS_MAX` = 100 a request). The app
 grants only the caller's own images, and only while the index lets the caller add to the document (a
@@ -131,7 +131,17 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   Only the Explorer's explicit `?team=<id>` uploads to a team's gallery there; a plan's upload (`?p=`) never does.
   Its gallery routes answer the person themself only: an API token and a workbench session are refused (`403`), as
   its picker always was, since no liveplanner tool reads or deletes the gallery.
-- **A team deleted** takes its gallery with it ([libraries.md](libraries.md#account-and-guest-lifecycle)). A member
+- **Leaving a team.** An item that leaves a team, by a move to My Work or to another team or because the team was
+  deleted, keeps showing the team's pictures it places. The app learns that its item's team changed from the first
+  grant that says so, and before it takes the new team it grants the item the pictures it holds at that moment (in its
+  tabs, and in the snapshots and versions kept of it, so a restore shows them too) that are in the old team's gallery.
+  Until then the item still counts as the team's and serves them, however long nobody opens it. The pictures stay in
+  the team's gallery. Another team's picture is granted nothing by this, and one of the old team's added afterwards
+  follows the rules above. If the service can't be asked, the item takes its new team at the next grant instead. An
+  item whose team has not changed reads nothing for this.
+- **A team deleted** loses the pictures in its gallery that nothing places; one an item still places stays, and goes
+  on the daily run after the last item placing it does
+  ([libraries.md](libraries.md#account-and-guest-lifecycle)). A kept one is in nobody's gallery or storage. A member
   leaving, or being removed, moves nothing: the pictures they added stay the team's.
 - **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
   name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
@@ -154,6 +164,19 @@ sample }` (a 5xx keeps its own status rather than 502), the status it came with,
 5xx: logged as `[images] media service answered` with that body, and answered `503 images_unavailable`, so an editor
 shows its fixed copy and an agent hears that the image store did not take the picture, not that the picture was wrong
 (Work Tracker 1632).
+
+**A read the service fails.** The two reads an app's api makes on a request's path, a picture's record (`get`) and
+its bytes (`bytes`), answer the picture or null (a `404`). When the service fails instead (a 5xx, an answer that is
+not its own, `401` for the app's key) or cannot be reached at all (both the binding and `MEDIA_URL` rejected), they
+throw `MediaUnavailableError` (`@liveworkspace/media/unavailable`) with the status, or null for unreached. Every app's
+request guard answers it `503 images_unavailable` with `Retry-After: 5`, never a crash
+([architecture.md](../002-architecture/architecture.md#when-a-request-fails)), as the routes answer the service
+failing an upload. Every other call an app makes for a person (the gallery's list, an upload, a delete, the usage, the
+Library, a walkthrough) answers its result, so the service out of reach reads there as `503 { error:
+"media_unreached" }`, a failure of its own like its 5xx, and each app answers its own `503`. The calls that must be
+tried again (`syncRefs`, `mergeOwner`, `forgetOwner`, a purge) throw `MediaUnavailableError`. Any other answer (a `400` or `403` to a well-formed read) is a bug in the app and still throws a
+plain error, counted as a crash. Liveplanner's picture read once counted every such failure as a crash with no
+caller's report beside it: 16 `Internal.Get.Images` on 20 December 2026 (Work Tracker 2010).
 
 | Route                                 | What it does                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -492,12 +515,13 @@ report`).
 
 ## Configuring an app
 
-| Where      | Setting                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret |
-| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                  |
-| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                            |
-| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                         |
+| Where      | Setting                                                                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| api Worker | `MEDIA` service binding to `liveworkspace-media` (`-staging`), `MEDIA_URL` var (default `https://www.liveworkspace.app/api/media`), `MEDIA_KEY` secret                  |
+| Service    | `MEDIA_KEY_<APP>` secret, the same value: `LIVEDIAGRAM`, `LIVEPLANNER`, `LIVEDOCUMENTS`, `LIVEDESIGN`                                                                   |
+| Export     | `MEDIA_KEY_EXPORT` secret, the data export service's own (read only, above)                                                                                             |
+| Community  | `MEDIA_KEY_COMMUNITY` secret, the Community Worker's `FEEDBACK_MEDIA_KEY` (upload only, as liveplanner, above)                                                          |
+| Telemetry  | `TELEMETRY` service binding to `liveworkspace-telemetry` (`-staging`), `TELEMETRY_URL` var, `TELEMETRY_KEY_<APP>` secrets, the same value as that app's `TELEMETRY_KEY` |
 
 **Over the binding.** Every app's api reaches the service through its `MEDIA` binding, the request's URL still
 `MEDIA_URL`'s (the service routes on `/api/media`), and falls back to the public `MEDIA_URL` only when there is no
@@ -515,6 +539,27 @@ CLI reach the api through the app's own domain (another zone), so theirs always 
 An app without a key can't use the service, and the sweep doesn't wait for it. The same key lets the service ask
 the app's export door for a drawing: every app's previews (Explorer thumbnails, live images, share cards) live here
 too, under `previews/` in the same bucket ([previews.md](previews.md)), so no app keeps a bucket of pictures.
+
+## Telemetry
+
+The service counts its own failures, like every api Worker (Work Tracker 2011; before it, a media outage showed only
+second-hand in the apps that called it: liveplanner's 16 picture-read crashes of 2026-12-20, Work Tracker 2010). It
+runs inside the shared request guard (`guardRequest`, [architecture.md](../002-architecture/architecture.md#when-a-request-fails)):
+
+- **A crash.** A request that throws anything but a storage outage is `Error·Api·Internal.<Method>.Media.<route words>`
+  (`Internal.Get.Media.App.Images.Bytes`), the route by its words only, never an id. An R2 read or write that throws is
+  one of these.
+- **A storage outage.** A D1 failure (or a Durable Object's) the guard answers `503 storage_unavailable` is
+  `Error·Api·Unavailable.<Method>.Media.<route words>`.
+- **Whose.** Each is counted under the app that called it, the `X-Media-App` its own Worker sent, so the dashboard that
+  shows the picture failing shows the service behind it. A request that names no app (a preview, a walkthrough's public
+  link, a tour or a model, the daily run) is logged and not counted.
+- **Bounded.** An isolate sends at most 10 of one app's one type a minute, and over the `TELEMETRY` binding like every
+  Worker; a missing key or an unreachable service drops the event and never changes the answer. During an outage the
+  count therefore shows that it happened and where, not how many requests it refused.
+
+The dashboards chart them with the apps' own: Server Crashes and Failed Requests (Exceptions tab), the route words
+telling the media service's from the app's own.
 
 ## Running it locally
 

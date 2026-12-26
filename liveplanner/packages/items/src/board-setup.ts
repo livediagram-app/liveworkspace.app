@@ -19,6 +19,7 @@ import {
 } from './limits';
 import { HEX_COLOUR, isObj } from './validate';
 import { isStampField } from './card-stamps';
+import { readBoardLayout, readBoardRows } from './board-rows';
 import {
   CARD_FIELDS,
   LINKED_RECORD_KINDS,
@@ -187,8 +188,13 @@ export function normaliseBoardSetup(input: unknown): PlanBoardSetup | null {
     typeof input['doneColumnId'] === 'string' && seenIds.has(input['doneColumnId'])
       ? input['doneColumnId']
       : undefined;
+  // Rows (docs/specs/026-plan/board-layouts.md): an unknown layout reads as Columns; Rows' settings are kept either way.
+  const layout = readBoardLayout(input['layout']);
+  const rows = readBoardRows(input['rows'], input['allCards'] === true);
   return {
     title: typeof input['title'] === 'string' ? input['title'].slice(0, PLAN_TITLE_MAX) : 'Board',
+    ...(layout ? { layout } : {}),
+    ...(rows ? { rows } : {}),
     columns,
     ...(doneColumnId ? { doneColumnId } : {}),
     swimlaneBy,

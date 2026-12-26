@@ -16,6 +16,7 @@ import {
   AI_TYPE_UNKNOWN,
   AI_UNREADABLE,
   aiCardInput,
+  aiCardRead,
   AI_FIELDS_MAX,
   AI_FIELD_TEXT_MAX,
   aiDryLine,
@@ -441,19 +442,26 @@ describe('what the model is sent', () => {
         kind: 'longtext' as const,
       })),
     };
-    const worst = aiCardInput(
-      story({
-        title: 'T'.repeat(500),
-        description: 'D'.repeat(5000),
-        checklist: Array.from({ length: 50 }, () => ({ text: 'x'.repeat(200), done: false })),
-        ...Object.fromEntries(fieldIds.map((id) => [id, 'w'.repeat(900)])),
-      }),
-      { ...O, types: [BUG, NOTE, wide] },
-      Array.from({ length: 90 }, () => 'c'.repeat(900)),
-    );
-    expect(worst.fields).toHaveLength(AI_FIELDS_MAX);
-    // Only Summarise Card is sent the comments (automation-ai.ts).
-    const { comments: _comments, ...uncommented } = worst;
+    const worstCard = story({
+      title: 'T'.repeat(500),
+      description: 'D'.repeat(5000),
+      checklist: Array.from({ length: 50 }, () => ({ text: 'x'.repeat(200), done: false })),
+      ...Object.fromEntries(fieldIds.map((id) => [id, 'w'.repeat(5000)])),
+    });
+    const worstOutline = { ...O, types: [BUG, NOTE, wide] };
+    const worstComments = Array.from({ length: 90 }, () => 'c'.repeat(900));
+    // Summarise Card reads its fields up to 4,000 characters each, 8,000 in all (Work Tracker 2007).
+    const worst = aiCardRead(
+      worstCard,
+      worstOutline,
+      { kind: 'ai', task: 'summarise' },
+      worstComments,
+    ).input;
+    expect(worst.fields!.reduce((n, f) => n + f.value.length, 0)).toBe(8000);
+    // The sorting steps read 400 a field, and are never sent the comments (automation-ai.ts).
+    const sorted = aiCardInput(worstCard, worstOutline);
+    expect(sorted.fields).toHaveLength(AI_FIELDS_MAX);
+    const uncommented = sorted;
     const typical = aiCardInput(
       story({
         description: 'Checkout takes 8 seconds on mobile since the last release. '.repeat(4),
@@ -472,12 +480,19 @@ describe('what the model is sent', () => {
     };
     const sizes = {
       summarise: [size('summarise', worst), size('summarise', typical)],
+      reply: [worst, typical].map((input) => {
+        const r = aiRequest('summarise', input, {}, { reply: true });
+        return (
+          r.messages.reduce((n, m) => n + m.content.length, 0) +
+          JSON.stringify(r.response_format).length
+        );
+      }),
       card_type: [size('card_type', uncommented), size('card_type', typical)],
       triage: [size('triage', uncommented), size('triage', typical)],
     };
     console.info('[ai-steps] prompt characters (worst, typical)', sizes);
     // Every comment within AI_COMMENTS_TEXT_MAX: about 4,500 tokens at worst, well inside the model's window.
-    expect(sizes.summarise[0]).toBeLessThan(19_000);
+    expect(sizes.summarise[0]).toBeLessThan(25_000);
     expect(sizes.card_type[0]).toBeLessThan(13_000);
     expect(sizes.triage[0]).toBeLessThan(13_000);
   });

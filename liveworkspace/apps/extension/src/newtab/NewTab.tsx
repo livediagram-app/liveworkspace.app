@@ -10,7 +10,7 @@ import { explorerUrl } from '../shared/env';
 import { scopeName, type Scope } from '../shared/scope';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton } from '../ui/Button';
-import { useLoad, useSession } from '../ui/hooks';
+import { useAccountKey, useLoad, useSession } from '../ui/hooks';
 import { BellIcon, CheckIcon, CustomiseIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { useItemMenu } from '../ui/ItemMenu';
 import { rpc } from '../ui/rpc';
@@ -106,6 +106,7 @@ function Dashboard() {
     void readSettings().then((s) => setTeam(s.team));
   }, []);
   const signedIn = session?.signedIn ? session : null;
+  const accountKey = useAccountKey(signedIn?.sub);
   const teamName = scopeName(team, signedIn?.teams ?? []);
   const name = greetName(signedIn?.name, signedIn?.email);
   // The moment the tab opened: the greeting and the day hold still while it stays open.
@@ -176,7 +177,7 @@ function Dashboard() {
             <SignedOut />
           </div>
         ) : (
-          <Day session={signedIn} team={team} layout={layout} />
+          <Day key={accountKey} session={signedIn} team={team} layout={layout} />
         )}
       </main>
       {customising && (

@@ -97,8 +97,8 @@ pts }` while their dialog for that board is open, append `pts` while `down`, cle
 
 ## Data and persistence
 
-- `whiteboardMarks` is a stored element field, oldest first, absent when empty. A copy, a duplicate and a template
-  carry none (`duplicate.ts`). Strokes carry their drawer's opaque signing key in `by`, never a name; nothing
+- `whiteboardMarks` is a stored element field, oldest first, absent when empty. A copied or duplicated board
+  and a template carry none (`duplicate.ts`); Duplicate Tab and a copied Space keep it (`stripIdentityForTab`). Strokes carry their drawer's opaque signing key in `by`, never a name; nothing
   redacts it further.
 
 ## Errors and edge cases

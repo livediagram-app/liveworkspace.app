@@ -1,7 +1,7 @@
 // The board verb (docs/specs/026-plan/plan-agents.md "Adding a board"): `board add` puts a Plan board on a tab,
 // from a preset or columns by name, through the Plan engine the MCP's add_board shares.
 import { z } from 'zod';
-import { CARD_SIZES, PLAN_BOARD_PRESET_IDS } from '@liveplanner/items';
+import { BOARD_LAYOUTS, CARD_SIZES, PLAN_BOARD_PRESET_IDS } from '@liveplanner/items';
 import { defineVerb, VerbRefusal } from '../define';
 import { addBoard } from '../plan/add-board';
 import { changeBoard, EVERY_TYPE } from '../plan/change-board';
@@ -32,12 +32,14 @@ export const boardAdd = defineVerb({
     title: z.string().optional().describe('The board title'),
     columns: z.string().optional().describe('Column names, comma separated, left to right'),
     types: z.string().optional().describe('The card types it takes, comma separated'),
+    layout: z.enum(BOARD_LAYOUTS).optional().describe('columns (the default) or rows'),
   }),
   output: z.object({
     tabId: z.string(),
     elementId: z.string(),
     title: z.string(),
     columns: z.array(z.object({ name: z.string(), status: z.string() })),
+    layout: z.enum(BOARD_LAYOUTS),
   }),
   run: async (ctx, input) => {
     const project = await projectOf(ctx, input.project);
@@ -52,6 +54,7 @@ export const boardAdd = defineVerb({
         ...(input.title ? { title: input.title } : {}),
         ...(columns ? { columns } : {}),
         ...(types ? { types } : {}),
+        ...(input.layout ? { layout: input.layout } : {}),
       },
       'cli',
     );
@@ -67,17 +70,18 @@ export const boardAdd = defineVerb({
       elementId: result.elementId,
       title: result.title,
       columns: result.columns,
+      layout: result.layout,
     };
   },
-  text: ({ title, columns }) => [
-    `+ board ${JSON.stringify(title)}: ${columns.map((c) => c.name).join(' · ')}`,
+  text: ({ title, columns, layout }) => [
+    `+ board ${JSON.stringify(title)}: ${columns.map((c) => c.name).join(' · ')}${layout === 'rows' ? ' (rows)' : ''}`,
   ],
   quiet: ({ elementId }) => [elementId],
   cli: {
     positionals: ['project'],
     examples: [
       'liveplanner board add "Sprint 14" --preset sprint',
-      'liveplanner board add 3f9c --columns "Ideas,Doing,Shipped" --title Roadmap --types project',
+      'liveplanner board add 3f9c --columns "Ideas,Doing,Shipped" --title Roadmap --types project --layout rows',
     ],
     prints: '+ board "<title>": <column> · <column> ...',
   },
@@ -228,4 +232,82 @@ export const boardSet = defineVerb({
   },
 });
 
-export const boardVerbs = [boardAdd, boardSet];
+// The board's layout and Rows' settings (docs/specs/026-plan/board-layouts.md "Agents"), through change_board.
+export const boardLayout = defineVerb({
+  id: 'board.layout',
+  summary: 'Set a Plan board’s layout',
+  description:
+    "Sets a board's layout, columns or rows, and Rows' sections, row fields and tick circles, kept while it shows columns.",
+  behaviour: 'write',
+  input: z.object({
+    project: z.string().describe('A name, id prefix or liveplanner URL'),
+    board: z.string().describe('The board, by title or element id'),
+    layout: z.enum(BOARD_LAYOUTS).optional().describe('columns or rows'),
+    sections: z.string().optional().describe('column, assignee, type, priority or a field'),
+    rowFields: z
+      .string()
+      .optional()
+      .describe('The fields each row lines up, comma separated, or none'),
+    ticks: z.enum(['on', 'off']).optional().describe('Tick circles on or off'),
+    tickColumn: z.string().optional().describe('The done column a tick moves a card to'),
+  }),
+  output: z.object({
+    elementId: z.string(),
+    title: z.string(),
+    layout: z.enum(BOARD_LAYOUTS),
+    rows: z.object({
+      sections: z.string(),
+      rowFields: z.array(z.string()),
+      tickCircles: z.boolean(),
+      tickColumn: z.string().nullable(),
+    }),
+  }),
+  run: async (ctx, input) => {
+    const project = await projectOf(ctx, input.project);
+    // "none" is what an answer with no row fields prints, as `board set --card-fields none` takes it.
+    const rowFields = input.rowFields?.trim().toLowerCase() === 'none' ? [] : csv(input.rowFields);
+    const result = await changeBoard(
+      ctx.api,
+      project.id,
+      {
+        board: input.board,
+        ...(input.layout ? { layout: input.layout } : {}),
+        ...(input.sections !== undefined ? { sections: input.sections } : {}),
+        ...(rowFields ? { rowFields } : {}),
+        ...(input.ticks ? { tickCircles: input.ticks === 'on' } : {}),
+        ...(input.tickColumn !== undefined ? { tickColumn: input.tickColumn } : {}),
+      },
+      'cli',
+    );
+    if (!result.ok)
+      throw new VerbRefusal({
+        status: result.code === 'board_unknown' ? 404 : 400,
+        code: result.code,
+        message: result.message,
+        hint: 'list the boards with: liveplanner item ls <project>',
+      });
+    return {
+      elementId: result.elementId,
+      title: result.title,
+      layout: result.layout,
+      rows: result.rows,
+    };
+  },
+  text: ({ title, layout, rows }) => [
+    `~ board ${JSON.stringify(title)}: ${layout}`,
+    `  rows: sections by ${rows.sections}; fields ${rows.rowFields.join(' · ') || 'none'}; ticks ${
+      rows.tickCircles ? `to ${rows.tickColumn}` : 'off'
+    }`,
+  ],
+  quiet: ({ elementId }) => [elementId],
+  cli: {
+    positionals: ['project', 'board'],
+    examples: [
+      'liveplanner board layout 3f9c Sprint --layout rows --sections App',
+      'liveplanner board layout 3f9c Reminders --row-fields "Due Date,Repeats" --ticks off',
+    ],
+    prints: '~ board "<title>": its layout, then Rows\' settings',
+  },
+});
+
+export const boardVerbs = [boardAdd, boardSet, boardLayout];

@@ -317,6 +317,17 @@ describe("an organisation's billing", () => {
     expect((await row(`o:${ORG}`))?.seats).toBe(5);
   });
 
+  it('says which team pays itself however many teams the organisation has', async () => {
+    model[ORG]!.teams = Array.from({ length: 120 }, (_, at) => ({
+      id: `team_${String(at).padStart(3, '0')}`,
+      name: `Team ${String(at).padStart(3, '0')}`,
+      people: ['user_ada'],
+    }));
+    await subscribe(db.env, 't:team_119', NOW - 10 * DAY, { period_end: NOW + 20 * DAY });
+    const view = await as<OrganisationBilling>('user_ada', `/organisation?id=${ORG}`);
+    expect(view.body.teams.filter((t) => t.paysItself).map((t) => t.teamId)).toEqual(['team_119']);
+  });
+
   it("ends every team's Pro with the organisation's subscription", async () => {
     await subscribeOrganisation();
     vi.setSystemTime(NOW + 60 * DAY);

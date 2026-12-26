@@ -157,7 +157,7 @@ each once; ids missing or out of reach are left out.
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET /folders?team=&limit=&cursor=` | the scopes' folders by `created_at, id` ascending, `limit` default 200                                                                                                   |
 | `POST /folders`                     | `name` trimmed 1 to 500 (`invalid_name`); `id` optional (`409 folder_exists`); `teamId` joined; `parentId` in the same scope (`404 folder_not_found`); `201 { folder }`  |
-| `PATCH /folders/:id`                | the whole body checked first; a move's cycle check is inside its `UPDATE` (a recursive walk up), `409 cycle`; then the name                                              |
+| `PATCH /folders/:id`                | the whole body checked first; a move's cycle check is inside its `UPDATE` (a recursive walk up), `409 cycle`; then the name; one deleted since it was read `404`         |
 | `DELETE /folders/:id`               | its folders and items move up to its parent, then it goes; `204`                                                                                                         |
 | `GET /folders/previews?ids=&app=`   | ≤ 60 ids of the person's folders; per folder its 4 newest live items, a count capped at 1000 and `apps` (every app's count, subfolders included, 1000 in all); one batch |
 

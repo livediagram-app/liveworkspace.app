@@ -52,6 +52,58 @@ describe('ItemPanelMenu', () => {
     expect(fns.onTrash).toHaveBeenCalledOnce();
   });
 
+  // close-button.md "The ⋯ menu, inside the pill" (Work Tracker 2012): in the panel's pill its ⋯ is the pill's part, and
+  // on a phone Ask AI leads the menu.
+  it('draws its ⋯ as the pill’s middle part when in the pill', () => {
+    const fns = { onDuplicate: vi.fn(), onFlag: vi.fn(), onArchive: vi.fn(), onTrash: vi.fn() };
+    render(<ItemPanelMenu itemRef="#7" canEdit archived={false} flagged={false} inPill {...fns} />);
+    const more = screen.getByRole('button', { name: 'More for #7' });
+    expect(more.hasAttribute('data-header-menu')).toBe(true);
+    expect(more.className).toMatch(/\bsize-11\b/);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(more);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0);
+  });
+
+  it('leads with Ask AI when given it, which asks and closes', () => {
+    const onAsk = vi.fn();
+    const fns = { onDuplicate: vi.fn(), onFlag: vi.fn(), onArchive: vi.fn(), onTrash: vi.fn() };
+    render(
+      <ItemPanelMenu
+        itemRef="#7"
+        canEdit={false}
+        archived={false}
+        flagged={false}
+        inPill
+        askAi={{ label: 'Ask AI about #7', onAsk }}
+        {...fns}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More for #7' }));
+    const rows = screen.getAllByRole('menuitem');
+    expect(rows.map((m) => m.textContent)).toEqual(['Ask AI about #7', 'Help']);
+    // Its sparkle beside its name.
+    expect(rows[0]!.querySelector('svg')).not.toBeNull();
+    fireEvent.click(rows[0]!);
+    expect(onAsk).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menuitem')).toBeNull();
+  });
+
+  it('has no Ask AI row unless given one', () => {
+    open();
+    expect(screen.queryByRole('menuitem', { name: /Ask AI/ })).toBeNull();
+  });
+
+  it('closes on Escape, its trigger taking focus back', async () => {
+    const fns = { onDuplicate: vi.fn(), onFlag: vi.fn(), onArchive: vi.fn(), onTrash: vi.fn() };
+    render(<ItemPanelMenu itemRef="#7" canEdit archived={false} flagged={false} inPill {...fns} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More for #7' }));
+    const first = await screen.findAllByRole('menuitem');
+    fireEvent.keyDown(first[0]!, { key: 'Escape' });
+    expect(screen.queryByRole('menuitem')).toBeNull();
+  });
+
   // items.md "Merging cards": Merge Into… for an Editor, never a Participant.
   it('offers an Editor Merge Into…', () => {
     const onMerge = vi.fn();

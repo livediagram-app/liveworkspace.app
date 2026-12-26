@@ -92,6 +92,8 @@ export function SwimlaneOptions({
   noNone,
   noStatus,
   palette,
+  label = 'Group Rows By',
+  noneLabel,
   onPick,
 }: {
   by: SwimlaneBy;
@@ -107,6 +109,9 @@ export function SwimlaneOptions({
   noStatus?: boolean;
   // The board's colours (Setup Board), else the menu's.
   palette?: PlanPalette;
+  // The list's name, and None's: a Rows board's Sections list "Column" for none (board-layouts.md "Configure Board").
+  label?: string;
+  noneLabel?: string;
   // A built-in grouping (no field), or a field's id with `field`.
   onPick: (by: SwimlaneBy, field?: string) => void;
 }) {
@@ -128,7 +133,7 @@ export function SwimlaneOptions({
   return (
     <OptionRows
       kind="single"
-      label="Group Rows By"
+      label={label}
       palette={palette}
       className={palette ? '' : 'mx-3 my-1.5'}
       selected={by === 'field' && field ? `${FIELD}${field}` : by}
@@ -136,9 +141,12 @@ export function SwimlaneOptions({
         ...built.map((s) => ({
           id: s,
           // A built-in field's grouping by the name the board's types agree on (item-types.md "Edit Field").
-          label: BUILT_IN_GROUPINGS.has(s)
-            ? builtInFieldLabel(s, types, SWIMLANE_LABELS[s])
-            : SWIMLANE_LABELS[s],
+          label:
+            s === 'none' && noneLabel
+              ? noneLabel
+              : BUILT_IN_GROUPINGS.has(s)
+                ? builtInFieldLabel(s, types, SWIMLANE_LABELS[s])
+                : SWIMLANE_LABELS[s],
           icon: <PlanTypeGlyph glyph={ROW_GLYPHS[s]} size={16} />,
         })),
         ...lanes.map((f) => ({

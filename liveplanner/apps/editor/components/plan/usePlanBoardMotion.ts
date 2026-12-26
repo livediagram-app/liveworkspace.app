@@ -4,7 +4,7 @@
 // dragging a column head, edge scrolling, the board's look, a phone's column swipe, a slot board's width, and the
 // column hover, spotlight and fan-in.
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import type { BoardProjection, PlanBoardSetup } from '@liveplanner/items';
+import { boardLayoutOf, type BoardProjection, type PlanBoardSetup } from '@liveplanner/items';
 import type { ShapeElement } from '@liveplanner/project';
 import { useObservedSize } from '@liveworkspace/workbench/hooks/canvas/useObservedSize';
 import type { SlotSettingsValue } from '@/components/plan/dashboard/slot-menu';
@@ -102,8 +102,9 @@ export function usePlanBoardMotion({
       ?.focus({ preventScroll: true });
   });
   // Columns collapse for this person on a board they work in Plan mode, but not on a phone nor in a Dashboard slot's
-  // compact board, which draw every column open.
-  const canCollapse = interactive && !phone && !simplified;
+  // compact board, which draw every column open, nor in Rows, whose sections fold instead (board-layouts.md "Sections").
+  const layout = setup ? boardLayoutOf(setup) : 'columns';
+  const canCollapse = interactive && !phone && !simplified && layout !== 'rows';
   const shutColumns = canCollapse ? collapse.columns : NONE_SHUT;
   const shutKey = [...shutColumns].join(',');
 
@@ -166,6 +167,7 @@ export function usePlanBoardMotion({
       simple: simplified,
     },
     setup?.cardSize,
+    layout,
   );
   // On a phone board that shows one column a screen, a column changes only on a swipe meant for it (phone-swipe.ts).
   usePhoneColumnSwipe(bodyRef, look.swipe, !!dragging || !!incoming);

@@ -127,7 +127,10 @@ describe('routeGrowth', () => {
       ['s', 'parallel'],
     ]);
     r.growMindNode('m', 'child');
-    expect(mind.growMindNode).toHaveBeenCalledWith('m', 'child');
+    expect(mind.growMindNode).toHaveBeenCalledWith('m', 'child', undefined);
+    // A ghost tapped on touch opens the new node's label (mind-node.md "Ghost child and sibling").
+    r.growMindNode('m', 'sibling', { edit: true });
+    expect(mind.growMindNode).toHaveBeenLastCalledWith('m', 'sibling', { edit: true });
     expect(r.abandonMindNode('s')).toBe(true);
     expect(r.escapeGrownMindNode('s')).toBe(true);
   });

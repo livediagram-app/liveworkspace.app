@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@liveplanner/project';
+import { presetSetup, type PlanBoardSetup } from '@liveplanner/items';
 import { rebaseLocalEdits } from './rebase-local-edits';
 
 // docs/specs/012-collaboration/resync-without-reload.md "Fault 2": a resync keeps what was not saved yet.
@@ -48,5 +49,66 @@ describe('rebaseLocalEdits', () => {
     const baseline = tab([el('a')]);
     const fetched = tab([el('a', 3)]);
     expect(rebaseLocalEdits(fetched, tab([el('a')]), baseline)).toBe(fetched);
+  });
+
+  it('keeps the comments a peer added to an element changed here', () => {
+    const said = (...ids: string[]) => ({
+      commentThread: {
+        comments: ids.map((id) => ({
+          id,
+          text: id,
+          authorName: 'Peer',
+          authorColor: '#123456',
+          createdAt: 1,
+        })),
+        resolved: false,
+      },
+    });
+    const baseline = tab([{ ...el('a'), ...said('old') }]);
+    const screen = tab([{ ...el('a', 50), ...said('old') }]);
+    const fetched = tab([{ ...el('a'), ...said('old', 'theirs') }]);
+    const [out] = rebaseLocalEdits(fetched, screen, baseline).elements;
+    expect(out).toEqual({ ...el('a', 50), ...said('old', 'theirs') });
+    // A comment posted here in the gap joins theirs.
+    const both = tab([{ ...el('a'), ...said('old', 'mine') }]);
+    expect(rebaseLocalEdits(fetched, both, baseline).elements[0]).toEqual({
+      ...el('a'),
+      ...said('old', 'theirs', 'mine'),
+    });
+  });
+
+  it('keeps a tab field cleared here cleared, rather than taking the stored one back', () => {
+    const baseline = tab([el('a')], { font: 'serif' });
+    const out = rebaseLocalEdits(tab([el('a', 4)], { font: 'serif' }), tab([el('a')]), baseline);
+    expect('font' in out).toBe(false);
+    expect((out.elements[0] as { x: number }).x).toBe(4);
+  });
+
+  it('puts a column set up here onto the board a peer set up meanwhile', () => {
+    const setup = presetSetup('bug-triage');
+    const board = (columns: PlanBoardSetup['columns']): Tab =>
+      tab([
+        {
+          id: 'b',
+          type: 'shape',
+          shape: 'plan-board',
+          x: 0,
+          y: 0,
+          width: 10,
+          height: 10,
+          planBoard: { ...setup, columns },
+        },
+      ]);
+    const [first, second, ...rest] = setup.columns;
+    const mine = { ...first!, name: 'Mine' };
+    const theirs = { ...second!, name: 'Theirs' };
+    const out = rebaseLocalEdits(
+      board([first!, theirs, ...rest]),
+      board([mine, second!, ...rest]),
+      board(setup.columns),
+    );
+    expect(
+      (out.elements[0] as { planBoard: PlanBoardSetup }).planBoard.columns.map((c) => c.name),
+    ).toEqual(['Mine', 'Theirs', ...rest.map((c) => c.name)]);
   });
 });

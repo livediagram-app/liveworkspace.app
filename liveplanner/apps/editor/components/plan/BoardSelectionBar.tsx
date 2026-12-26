@@ -34,6 +34,8 @@ import { moveStatusRefusal, cardsStayedMessage } from '@/hooks/plan/status-refus
 import type { PlanContextValue } from './PlanContext';
 import type { PlanPalette } from './plan-palette';
 import { PlanBoardTileArt } from './plan-tile-art';
+import { cardHeld, heldStayed } from './card-held';
+import { withDoneFrom } from './plan-board-moves';
 import { moveToColumns, selectionCountLabel } from './board-selection';
 import {
   archivePatches,
@@ -89,8 +91,11 @@ export function BoardSelectionBar({
   onClear: () => void;
 }) {
   const [open, setOpen] = useState<{ menu: Menu; at: HTMLElement } | null>(null);
-  const selected = ordered.map((id) => plan.items.get(id)).filter((i): i is Item => !!i);
+  const picked = ordered.map((id) => plan.items.get(id)).filter((i): i is Item => !!i);
+  // A card somebody else holds stays as it is (the card lock): every change is to the others.
+  const selected = picked.filter((i) => !cardHeld(plan, i.id));
   const n = selected.length;
+  const held = heldStayed(picked.length - n);
   const { types } = plan;
   // Priority and Labels by the name the board's types agree on (docs/specs/026-plan/item-types.md "Edit Field").
   const shown = boardAddTypes(setup, types);
@@ -107,12 +112,12 @@ export function BoardSelectionBar({
   const write = (patches: ItemPatchOf[], done: string) => {
     setOpen(null);
     if (patches.length === 0) {
-      plan.announce('No selected card changed');
+      plan.announce(`No selected card changed${held}`);
       return;
     }
     plan.patchItems?.(patches);
     track('Plan', 'Changed', 'Cards');
-    plan.announce(done);
+    plan.announce(`${done}${held}`);
   };
   const cards = (k: number) => (k === 1 ? '1 card' : `${k} cards`);
   // An All Cards board offers the plan's states, an Archive board none (moveToColumns).
@@ -128,13 +133,18 @@ export function BoardSelectionBar({
     }
     if (landing.length) {
       plan.moveItems?.(
-        groupMoves(landing, { status, before: null }, (id) =>
-          isArchived(plan.items.get(id)!) ? { clear: ['archived'] } : {},
-        ),
+        groupMoves(landing, { status, before: null }, (id) => {
+          const it = plan.items.get(id)!;
+          const { set, clear } = withDoneFrom(setup, it, {
+            status,
+            ...(isArchived(it) ? { clear: ['archived'] } : {}),
+          });
+          return { ...(set ? { set } : {}), ...(clear ? { clear } : {}) };
+        }),
       );
       track('Plan', 'Moved', 'Cards');
-      plan.announce(`${cards(landing.length)} moved to ${columnName(status)}`);
-    } else if (!stayed) plan.announce('No selected card changed');
+      plan.announce(`${cards(landing.length)} moved to ${columnName(status)}${held}`);
+    } else if (!stayed) plan.announce(`No selected card changed${held}`);
     if (stayed) plan.announce(cardsStayedMessage(stayed, columnName(status)));
   };
 
@@ -192,7 +202,7 @@ export function BoardSelectionBar({
           className="mr-1 shrink-0 px-1 text-[12px] font-semibold"
           style={{ color: palette.focus }}
         >
-          {selectionCountLabel(n)}
+          {selectionCountLabel(picked.length)}
         </span>
         {moveColumns.length
           ? button('Move To', <MoveIcon />, toggle('move'), { menu: 'move' })
@@ -233,11 +243,11 @@ export function BoardSelectionBar({
               'Move to Trash',
               <TrashIcon />,
               () => {
-                const went = plan.trashItems(ordered);
+                const went = plan.trashItems(selected.map((i) => i.id));
                 if (went) {
                   track('Plan', 'Changed', 'Cards');
-                  plan.announce(`${cards(went)} moved to the Trash`);
-                }
+                  plan.announce(`${cards(went)} moved to the Trash${held}`);
+                } else if (held) plan.announce(`No selected card changed${held}`);
                 onClear();
               },
               { danger: true },

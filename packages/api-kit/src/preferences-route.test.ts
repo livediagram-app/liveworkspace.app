@@ -107,8 +107,11 @@ describe('createPreferencesRoute', () => {
     expect(res.status).toBe(400);
   });
 
-  it('rethrows a failure that is not a refusal', async () => {
+  it('answers 503 when a save finds liveworkspace failing or out of reach', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     writePreferences.mockRejectedValueOnce(new Error('boom'));
-    await expect(call('PUT', { body: '{"prefs":{"a":1}}' })).rejects.toThrow('boom');
+    const res = await call('PUT', { body: '{"prefs":{"a":1}}' });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'preferences_unavailable' });
   });
 });

@@ -896,6 +896,22 @@ html {
 [data-plan-busy='minimal'] .plan-card-run:not([data-plan-run-near]) {
   height: var(--run-h, calc(var(--run-cards, 1) * 52px + 40px));
 }
+/* A Rows board's runs (docs/specs/026-plan/board-layouts.md "Everything else in Rows"): rows touch, 45 px each with
+ * their rule, 61 px under 600 px where the title takes two lines over its meta line. */
+[data-plan-rows] .plan-card-run {
+  contain-intrinsic-size: auto calc(var(--run-cards, 1) * 45px);
+}
+[data-plan-rows] .plan-card-run:not([data-plan-run-near]) {
+  height: var(--run-h, calc(var(--run-cards, 1) * 45px + 48px));
+}
+@container rows (max-width: 600px) {
+  [data-plan-rows] .plan-card-run {
+    contain-intrinsic-size: auto calc(var(--run-cards, 1) * 61px);
+  }
+  [data-plan-rows] .plan-card-run:not([data-plan-run-near]) {
+    height: var(--run-h, calc(var(--run-cards, 1) * 61px + 48px));
+  }
+}
 
 /* A Plan card's frame (PlanCardFace; docs/specs/026-plan/plan-board.md "Card hover"): its face, edge and shadow from
  * the --card-* its frame sets, so the hover can shift them. */

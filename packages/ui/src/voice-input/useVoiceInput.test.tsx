@@ -78,6 +78,26 @@ describe('useVoiceInput', () => {
     expect(h.view.result.current.placeholder('Ask')).toBe('Ask');
   });
 
+  it('keeps listening when results come faster than the page draws them', () => {
+    const h = host('Plan');
+    act(() => h.view.result.current.toggle());
+    // Two results before the field has drawn the first, then the first drawn alone.
+    act(() => {
+      lastSpeech().hear(['a', false]);
+      lastSpeech().hear(['a launch', false]);
+    });
+    expect(h.onText).toHaveBeenLastCalledWith('Plan a launch');
+    h.view.rerender({ value: 'Plan a' });
+    expect(h.view.result.current.listening).toBe(true);
+    h.view.rerender({ value: 'Plan a launch' });
+    act(() => lastSpeech().hear(['a launch today', true]));
+    expect(h.onText).toHaveBeenLastCalledWith('Plan a launch today');
+    // Words no speech wrote still stop it, an earlier write of its own included.
+    h.view.rerender({ value: 'Plan a launch today' });
+    h.view.rerender({ value: 'Plan a' });
+    expect(h.view.result.current.listening).toBe(false);
+  });
+
   it('keeps to the field limit and skips empty pieces', () => {
     const h = host('', { max: 5 });
     act(() => h.view.result.current.toggle());

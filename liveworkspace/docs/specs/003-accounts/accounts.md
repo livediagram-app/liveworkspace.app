@@ -30,7 +30,8 @@ can't step down or leave while others remain, and the last member leaving delete
 an organisation's admin who is not in the team can't remove its last joined admin (`409 last_admin`), even when that
 admin is its only member, so a removal never deletes a team; Delete Team is the way.
 Closing an account leaves every team first: a team it ran alone goes, and one where it was the only
-admin passes to the longest-standing member. Its address then comes off every team row it had (joined, removed, left
+admin passes to the longest-standing member. Both ways a team goes with its last member check inside the write that
+nobody joined meanwhile: someone who did keeps the team, and its things. Its address then comes off every team row it had (joined, removed, left
 or declined), which reads "Deleted account" instead, in the members lists and the change feed alike, and its id comes
 off every invitation it sent, which then names no inviter. An invitation still waiting for its address is withdrawn
 (`removed`, the address off it too), so no reminder goes to an address whose account closed.
@@ -48,6 +49,22 @@ team takes effect when the person's token is next minted.
 `POST /api/account/media/teams-deleted {ids}` (with the key it shares with accounts, `ACCOUNTS_KEY_MEDIA`) and gets
 back `{ deleted }`: those of the ids, up to 100 a call, whose team is deleted (`deletedAt` set). A live team and an
 id that is no team are left out, so the service never deletes for a team that still stands.
+
+**How the index learns a team is gone.** A deleted team's work goes to whoever made it, or to whoever deleted the team
+where their account is closed; the index holds the work and moves it
+([../004-index/one-explorer-contracts.md](../004-index/one-explorer-contracts.md#a-deleted-team) "A deleted team").
+Right after any of the ways a team ends (Delete Team, the last member leaving, the account that ran it alone closing),
+and after the answer, accounts names the team to it (`POST /internal/teams-deleted {teamIds}`, `INDEX_MERGE_KEY`). For a
+closed account that is after the index has purged the account's own things. A call that fails is logged and never fails or
+delays what the person did: the index asks for itself every 15 minutes. Either way it asks
+`POST /api/account/index/teams-deleted {ids}` (the same key, up to 100 a call) and gets back `{ deleted }`: those of the
+ids whose team is deleted, each with what is known of who deleted it:
+
+- `deletedBy`: the actor of the organisation's `team_deleted` event, while it still waits here to be sent;
+- `organisations`: whose audit log at the index may hold that event since: the team's, and any merged into it;
+- `admin`: the one admin whose membership ended with the team. A deletion leaves the role `admin` on the row of whoever
+  deleted the team and on no other, so the rows go on saying who it was. In a team deleted before they did, it is the
+  only admin the team had, and null where it had several or one of its admins' accounts has closed since.
 
 **Who is a team's member, for the media service.** Its one-off move of pictures from before team galleries
 ([../006-media/media.md](../006-media/media.md) "Team galleries") asks `POST /api/account/media/team-members {pairs}`
@@ -563,7 +580,8 @@ cookie rather than an OAuth client. It asks `GET /api/auth/workspace-token` (`sr
 token for the browser's `lw_guest` guest (made here on a first visit), the same guest every app's hand-off names.
 Its audiences are every app's API, so the index takes it, and so does an app's API when the Explorer asks it for
 an item's preview. It lasts 15 minutes; the page asks again a minute before it runs out. It answers only this
-origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused.
+origin: there is no CORS, and a cross-site request (by `Sec-Fetch-Site`) is refused. A session that couldn't be read
+(the database down) answers `503`, never a guest's token.
 
 On an app's own address the Explorer asks as that app, with a token addressed to that app's API alone, yet it
 draws every app's items. So each app's API takes a token addressed to any of the four apps' APIs (in the same
@@ -603,38 +621,60 @@ quick bounce through the accounts site. The mechanism is shared, in `@liveworksp
    script marks it (`<html data-silent-return>`) and its page view and Web Vitals aren't counted twice.
 2. **The app's Worker** (`startSilentSignIn`) sends it to `/api/auth/oauth2/authorize` with
    `prompt=none`, keeping its PKCE verifier and the return address in its own HttpOnly cookie (so a
-   clicked sign-in in another tab is untouched) and setting a two-minute guard cookie.
+   clicked sign-in in another tab is untouched) and setting a two-minute guard cookie while the
+   bounce is out.
 3. **The accounts Worker** answers at once and never shows a page: a code when there is a session
    (taking a guest's things along, [above](#guests)), `error=login_required` when there isn't.
    Better Auth's OAuth provider does this for `prompt=none`; the apps' clients skip consent, so a
    session is all it needs.
 4. **The app's callback** (`finishSilentSignIn`) knows the bounce by its cookie's `state`: with a
    code it signs in exactly as a clicked sign-in does; with an error, or a code swap that fails, it
-   does nothing. Either way the browser goes back to the same path, query and hash.
+   does nothing. Either way the browser goes back to the same path, query and hash, and the guard is
+   cut to ten seconds: the bounce is over, and the guard only has to cover the page it lands on.
 
 `return` is followed only when it is a path on the app: another origin, `//host`, `/\host`, or a path with a
-space, tab, newline or other control character (which the browser drops, so `/<tab>/host` would land on `//host`)
-goes to the app's fallback page instead (`safeReturnPath`). A path that passes is sent back percent-encoded,
+space, tab, newline or other control character (which the browser drops, so `/<tab>/host` would land on `//host`),
+or one that is `//host` once its dot segments are resolved (`/.//host`), goes to the app's fallback page instead (`safeReturnPath`). A path that passes is sent back percent-encoded,
 as a browser sends it (`normalisedReturnPath`), so `/Équipe` comes back as `/%C3%89quipe`.
 
 It never bounces:
 
 - more than once per tab (`sessionStorage`) while the person can't have signed in anywhere else since,
-  nor again in any tab of the app within two minutes (the guard cookie, `<prefix>silent`, which the route
-  also refuses to bounce past, so it can't loop). The tab's mark is dropped when the tab comes back into
+  nor in any tab of the app while a bounce is out or has just come back (the guard cookie,
+  `<prefix>silent`, which the route also refuses to bounce past, so it can't loop): two minutes from the
+  bounce leaving, cut to ten seconds when it comes back, and ten seconds after a sign-out that ended the
+  liveworkspace session. The tab's mark is dropped when the tab comes back into
   view after being hidden (the person was in another tab or app, where they may have signed in) and when
   the page was opened from another site (the same tab may have been through a sign-in there), so the
   tab's next full page load asks again. Without that, a tab that asked as a guest stayed a guest after
-  the person signed in on another app, however often it reloaded;
+  the person signed in on another app, however often it reloaded.
+  The page a bounce lands back on is never "opened from another site": its referrer is the app's own
+  page or none (the route's `no-referrer`), in Safari and Chrome alike, and its guard is still up.
+  **Why the guard is short once the bounce is back** (Work Tracker 2003). The guard used to last its
+  full two minutes whatever happened, and a page opened from another site kept its tab's mark while the
+  guard was up. So someone who opened an app signed out (a guest bounce), went to liveworkspace.app,
+  signed in and opened a file from the Explorer inside those two minutes landed in the app signed out,
+  in a new tab or the same one, and had to press Sign In; the same after signing out and straight back in.
+  On a phone, a sign-in with an emailed code or Google easily fits in two minutes. Ten seconds still
+  covers the page the bounce lands on, which loads within a second of the callback, and leaves no
+  window a person could sign in elsewhere in;
 - with a session in the app already (its hint cookie, `<prefix>signed_in=1`);
 - after the person signed out of that app alone. Signing out ends the liveworkspace session and every
   app's session in that browser ([Signing out](#signing-out)), so a bounce from any app finds no
   session and needs no mark, and the next sign-in asks for an email code or Google. Only when that
   fails (no refresh token, or the accounts site didn't answer) does the app sign out of itself alone
-  while the liveworkspace session may live on; then it sets `<prefix>signed_out=2` (readable, the
-  whole site, 400 days), which the page and the route both respect, and the next sign-in to the app
-  clears it. A mark of `1`, which every sign-out set before signing out became global, means nothing
-  now: it would keep someone signed out of an app after they signed in again elsewhere;
+  while the liveworkspace session may live on; then it sets the signed-out mark,
+  `<prefix>signed_out=t<seconds>` (readable, the whole site, 400 days), naming when, by the app
+  Worker's clock. The page still bounces with it, and the route asks the accounts site with
+  `max_age=<seconds since the sign-out>`, so only a liveworkspace session made after the sign-out
+  answers with a code: the session the person signed out of answers `login_required` and they stay
+  signed out, while a sign-in on liveworkspace.app (or any app) since then carries over, as anywhere
+  else. The callback checks the same of the ID token's `auth_time` and comes back a guest when it is
+  older or missing, so an accounts site that ignored `max_age` still couldn't sign the person back in.
+  The next sign-in to the app clears the mark. A mark of `2`, which named no time (before 2026-12-23),
+  still stops the page and the route outright until then. A mark of `1`, which every sign-out set
+  before signing out became global, means nothing now: it would keep someone signed out of an app after
+  they signed in again elsewhere;
 - inside a frame (embeds, the workbench), for a crawler or a Lighthouse audit (by user agent), or for an automated browser
   (`navigator.webdriver`), which also keeps the apps' own end-to-end suites unbounced;
 - on the sign-in pages, the guest hand-off's way back, embeds, a share link (`?s=`) or liveplanner's
@@ -719,8 +759,8 @@ into view, regains focus or comes back online, when the next request asks once m
 asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour.
 
 **The cost.** One bounce per new tab for a person with no session in the app, and one more on a tab's
-next full page load after it comes back into view or is opened from another site, never more than once
-in two minutes: four extra requests (the
+next full page load after it comes back into view or is opened from another site, never while a bounce
+is out or in the ten seconds after one came back: four extra requests (the
 stopped page, the app's route, the accounts site, the callback, which for a signed-in person also
 swaps the code). Measured locally against the dev stacks (median of seven cold loads), it adds about
 85 ms to a signed-in person's first load and about 50 ms to a guest's; on the deployed apps each hop is
@@ -786,10 +826,10 @@ another Worker's public route can stall: on 2026-11-15 every app's token answer 
 stayed on its placeholders. So:
 
 - **Bounded.** Each token request gives up after 8 s (`TOKEN_REQUEST_TIMEOUT_MS`).
-- **A stall never signs anyone out.** With no answer in time, a network error or a 5xx from the accounts site,
-  `POST /api/auth/token` answers **503** `{ "error": "accounts_unreachable" }` and leaves every cookie as it
-  is (the refresh token, the hint, the name). Only a 4xx from the accounts site (revoked, expired, a closed
-  account) is signed out: 401 and the cookies cleared, as before.
+- **A stall never signs anyone out.** With no answer in time, a network error, a 5xx, or a `408`, `425` or `429`
+  (asked too slowly, too early or too often) from the accounts site, `POST /api/auth/token` answers **503** `{ "error":
+"accounts_unreachable" }` and leaves every cookie as it is (the refresh token, the hint, the name). Only another 4xx
+  from the accounts site (revoked, expired, a closed account) is signed out: 401 and the cookies cleared, as before.
 - **The pages.** The Explorer's token ask gives up after 10 s, and treats a 5xx, a network error and no answer
   alike: not signed out (no guest handoff), but its error state with **Try Again**
   ([site.md](../010-site/site.md#the-explorer)). The account menu's own ask gives up after 10 s too and reads
@@ -873,8 +913,9 @@ belong to the account rather than to a browser. The accounts side is `src/end-se
    access and refresh token issued on that session, every app's, then the session, and answers a **ticket**: the
    client and the account, signed with the Worker's secret, good for five minutes.
 2. Clears its own cookies and answers `{ signedIn: false, next }`. With the session ended it clears any signed-out
-   mark and sets the two-minute silent guard, so the page it lands on spends no bounce learning there is no
-   session; without (`next` null) it sets the signed-out mark, since only this app signed out
+   mark and sets the silent guard for ten seconds, so the page it lands on spends no bounce learning there is no
+   session (and a sign-in elsewhere straight after still carries over); without (`next` null) it sets the
+   signed-out mark with the time, since only this app signed out
    ([Signing in without a click](#signing-in-without-a-click)).
    `next` is the accounts site's
    `GET /api/auth/end-session?client_id=…&post_logout_redirect_uri=<app origin><path>&ticket=…`, or null when there
@@ -923,7 +964,9 @@ fail (the accounts site down), step 1 has already ended the session in every app
 **On liveworkspace.app.** Its Sign out (Better Auth's `POST /api/auth/sign-out`, same site) first deletes every app's
 tokens issued on the session, then Better Auth deletes the session and its cookie. Settings › Security's Sign Out of
 another device and Sign Out Others (Better Auth's `revoke-session`, `revoke-other-sessions`, and `revoke-sessions`)
-do the same for the sessions they end, so that device's apps are signed out with it.
+do the same for the sessions they end, so that device's apps are signed out with it. When the session can't be read or
+its tokens can't be deleted (the database down), the request fails with `503`, the cookie kept, rather than answer
+signed out with the session and its apps' tokens still alive.
 
 **From the Explorer.** Signing out from the Explorer (its header's account menu, or Settings › Your Account) leaves
 it for the signed-out home page: `/` on liveworkspace.app, and on an app's own address that app's landing page, `/`,
@@ -1851,6 +1894,22 @@ Then:
 7. After the answer too, the export service deletes the person's latest export and its file
    (`DELETE /internal/exports/personal:<id>` on the `EXPORT` binding, `Bearer ${EXPORT_KEY_ACCOUNTS}`;
    [data-export.md](data-export.md#the-service)), best effort as Drive's is.
+8. After the answer too, the subscription service is told, so what the person and the teams deleted in step 1 paid for
+   is cancelled at once ("Telling billing", below).
+
+### Telling billing
+
+An account closing, a team deleted (by its admins or by its last member leaving) and an organisation closing each end
+what was paid for ([subscription.md](../019-subscription/subscription.md#when-the-owner-is-deleted)). After the answer,
+accounts names who went to the subscription service (`POST /api/subscription/owners-gone` `{ owners }` on the
+`SUBSCRIPTION` binding, `src/billing-poke.ts`), with any organisation closed in the last minute, since one closes in the
+same write as its last team's leaving. It carries no key: the service asks accounts back before it cancels anything.
+Best effort: a failure is logged and never fails or slows the deletion, and the service's hourly sweep finds the owner.
+
+`POST /api/account/internal/owners/gone` is what it asks (`src/account-api/owners-gone.ts`). A team or an organisation
+is `gone` when its row has a `deletedAt` (one merged into another included), `here` when it has none, and `unknown`
+with no row. An account's row goes with it, so an account is `gone` when its id has an account id's shape and no row has
+it; any other shape is `unknown`, and so is every account when the database has none at all.
 
 After step 4 no accounts row holds the account's id but three that are there to finish the close or are about to
 go: its `pending_purges` row (cleared once the index takes it, step 5), team events in `index_events_outbox`
@@ -1896,6 +1955,14 @@ cd liveworkspace/apps/accounts
 corepack pnpm db:migrate:local
 node scripts/map-clients.ts --local
 ```
+
+## How big a request may be
+
+Every request to the accounts Worker, signed in or not, is held to 2 MB before any route reads it, by its declared
+length and then by counting the bytes that arrive, since a body sent in pieces declares none. Past it the answer is
+`413 payload_too_large` and the rest is never read. Signing in is one Worker for every app, so one caller's huge body
+must not take the memory everyone else's sign-in needs. The largest honest body is an organisation's import (1,000 rows,
+from a file of at most 1 MB); routes that take less keep their own smaller limits.
 
 ## The API
 
@@ -1956,32 +2023,33 @@ sessions and connects Google, a trade-off accepted on purpose
 For an app's server, by its OAuth client credentials (`Authorization: Basic`, checked by the OAuth
 provider's own introspection and remembered per isolate for five minutes):
 
-| Route                                            | Does                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/account/internal/tokens/verify`       | `{ token }` → the account and its teams, or 404                                                                                  |
-| `POST /api/account/internal/tokens`              | `{ accessToken, name, readOnly }` → a token, shown once                                                                          |
-| `POST /api/account/internal/teams`               | `{ accessToken, name, organisation? }` → 201 the team made, the person its admin                                                 |
-| `POST /api/account/internal/invitations`         | `{ userId }` → `{ invitations }`: those waiting for the account's verified address                                               |
-| `POST /api/account/internal/teams/of`            | `{ userId }` → `{ teams }`: the claim a token minted now would carry                                                             |
-| `GET /api/account/internal/teams/changes`        | `?cursor=` → the next page of the change feed (no app reads it now)                                                              |
-| `POST /api/account/internal/tokens/revoke`       | `{ token }` → revokes it (a CLI signing out), or 404                                                                             |
-| `POST /api/account/internal/tokens/live`         | `{ ids }` (up to 100) → which still work, so an app can end what hangs off a revoked one                                         |
-| `POST /api/account/internal/settings/read`       | `{ owner, app }` → `{ all, app, updatedAt }`                                                                                     |
-| `POST /api/account/internal/settings/write`      | `{ owner, app, patch: { all?, app? } }` → `{ all, app, updatedAt }`                                                              |
-| `POST /api/account/internal/settings/notify`     | `{ owners, app, keys }` (up to 100 accounts, 8 `notify…` keys) → `{ settings }`                                                  |
-| `POST /api/account/internal/teams/members`       | `{ teamId }` → `{ team, members }`, joined and invited, or 404                                                                   |
-| `POST /api/account/internal/teams/member-counts` | `{ teamIds }` (up to 50) → `{ counts }`, joined people a team, deleted or unknown teams left out                                 |
-| `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                 |
-| `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                  |
-| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                             |
-| `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                |
-| `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                           |
-| `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                               |
-| `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                  |
-| `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                  |
-| `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                              |
-| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                   |
-| `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only |
+| Route                                            | Does                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/account/internal/tokens/verify`       | `{ token }` → the account and its teams, or 404                                                                                                                    |
+| `POST /api/account/internal/tokens`              | `{ accessToken, name, readOnly }` → a token, shown once                                                                                                            |
+| `POST /api/account/internal/teams`               | `{ accessToken, name, organisation? }` → 201 the team made, the person its admin                                                                                   |
+| `POST /api/account/internal/invitations`         | `{ userId }` → `{ invitations }`: those waiting for the account's verified address                                                                                 |
+| `POST /api/account/internal/teams/of`            | `{ userId }` → `{ teams }`: the claim a token minted now would carry                                                                                               |
+| `GET /api/account/internal/teams/changes`        | `?cursor=` → the next page of the change feed (no app reads it now)                                                                                                |
+| `POST /api/account/internal/tokens/revoke`       | `{ token }` → revokes it (a CLI signing out), or 404                                                                                                               |
+| `POST /api/account/internal/tokens/live`         | `{ ids }` (up to 100) → which still work, so an app can end what hangs off a revoked one                                                                           |
+| `POST /api/account/internal/settings/read`       | `{ owner, app }` → `{ all, app, updatedAt }`                                                                                                                       |
+| `POST /api/account/internal/settings/write`      | `{ owner, app, patch: { all?, app? } }` → `{ all, app, updatedAt }`                                                                                                |
+| `POST /api/account/internal/settings/notify`     | `{ owners, app, keys }` (up to 100 accounts, 8 `notify…` keys) → `{ settings }`                                                                                    |
+| `POST /api/account/internal/teams/members`       | `{ teamId }` → `{ team, members }`, joined and invited, or 404                                                                                                     |
+| `POST /api/account/internal/teams/member-counts` | `{ teamIds }` (up to 50) → `{ counts }`, joined people a team, deleted or unknown teams left out                                                                   |
+| `POST /api/account/internal/owners/gone`         | `{ owners }` (up to 100 of `p:<account>`, `t:<team>`, `o:<organisation>`) → `{ owners: { [owner]: 'here' \| 'gone' \| 'unknown' } }`, for the subscription service |
+| `POST /api/account/internal/profiles/read`       | `{ ids }` (up to 100) → `{ profiles: Profile[] }`, the ids found                                                                                                   |
+| `POST /api/account/internal/profiles/write`      | `{ owner, name?, color? }` → `{ profile }`; null clears a field                                                                                                    |
+| `POST /api/account/internal/sightings`           | `{ userId }` → `{ first }`, for the client's own app                                                                                                               |
+| `POST /api/account/internal/milestones/claim`    | `{ userId, milestone }` → `{ claimed }`, for the client's own app                                                                                                  |
+| `POST /api/account/internal/emails`              | `{ ids }` (up to 100 accounts) → `{ emails }`, verified addresses only                                                                                             |
+| `POST /api/account/internal/activity`            | `{ userId, at? }` → `{ ok }`: they saved something they own (a guest's is ignored)                                                                                 |
+| `POST /api/account/internal/push`                | `{ notifications }` (up to 50) → 202 `{ accepted }`, sent after the answer ([push.md](push.md))                                                                    |
+| `POST /api/account/internal/workbench/session`   | `{ session }` → the workbench session for the client's app, or 404 `{ reason }`                                                                                    |
+| `POST /api/account/internal/workbench/rooms`     | `{ ownerId, sessionId, itemId }` → 204: a workspace session joined that item's room                                                                                |
+| `POST /api/account/internal/allowance`           | `{ personId, kind, max, windowMs, count }` → `{ taken }`, per the client's app                                                                                     |
+| `POST /api/account/internal/legacy-guests/claim` | `{ legacyId, signature, into }` → `{ merged }` ([above](#returning-guests-of-the-old-livediagramapp)); livediagram's client only                                   |
 
 An app's server reads the AI key that applies to the person it serves through `POST /internal/ai-key`, over its
 `ACCOUNTS` service binding only, with the person's own access token ([ai-keys.md](ai-keys.md#how-an-apps-server-gets-the-key)).

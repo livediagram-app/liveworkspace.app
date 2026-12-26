@@ -2,6 +2,7 @@
 // in, null in the Space, and the Meeting view's shown page for the call. Memory only: a meeting id never outlives the
 // visit, and the call and the broadcast read it from here.
 import { useSyncExternalStore } from 'react';
+import { SPACE_MEETING_ID } from '@livehuddle/api-schema';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { holdWalk } from '@livehuddle/avatar/walk-guard';
@@ -16,6 +17,12 @@ export type MeetingState = {
 };
 /** The Room your feet are in, as the Space's call zones it (null: the open floor), for Switch to Meeting. */
 export type SpaceZone = { readonly id: string; readonly name: string };
+
+/** Which kind of Meeting an id from an invite is: the tab's own, a Room's, else a side meeting. */
+export function meetingKindOf(meetingId: string): MeetingKind {
+  if (meetingId === SPACE_MEETING_ID) return 'space';
+  return meetingId.startsWith('room-') ? 'room' : 'side';
+}
 
 let state: MeetingState | null = null;
 const listeners = createListeners();

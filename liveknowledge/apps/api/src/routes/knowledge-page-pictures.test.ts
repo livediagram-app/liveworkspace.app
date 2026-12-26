@@ -38,7 +38,7 @@ async function uploaded(owner: string, n = 0, team?: string): Promise<string> {
   const ctx = makeTestRouteContext('POST', path, {
     owner,
     accountUserId: owner,
-    env: kit.db.env as Env,
+    env: kit.db.env,
     ...(team ? { teams: [{ id: team, name: 'Team', role: 'member' as const }] } : {}),
   });
   const res = await handleImages({

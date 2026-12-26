@@ -9,6 +9,7 @@ import {
   ProfileError,
   readProfiles,
   readSettings,
+  readOwnerStandings,
   readTeamMemberCounts,
   recordSighting,
   reportActivity,
@@ -317,6 +318,35 @@ describe('readTeamMemberCounts', () => {
     );
     const empty = fakeFetch(() => Response.json({}));
     expect(await readTeamMemberCounts(CREDENTIALS, ['t1'], empty.fetcher)).toEqual({});
+  });
+});
+
+describe('readOwnerStandings', () => {
+  it('asks once, and keeps only a word it knows about an owner it asked about', async () => {
+    const { fetcher, calls } = fakeFetch(() =>
+      Response.json({
+        owners: { 'p:a': 'gone', 't:b': 'here', 'o:c': 'unknown', 't:d': true, 'p:e': 'gone' },
+      }),
+    );
+    const asked = ['p:a', 't:b', 'o:c', 't:d', 'toString'];
+    expect([...(await readOwnerStandings(CREDENTIALS, asked, fetcher))]).toEqual([
+      ['p:a', 'gone'],
+      ['t:b', 'here'],
+      ['o:c', 'unknown'],
+    ]);
+    expect(calls[0]!.url).toBe('https://liveworkspace.app/api/account/internal/owners/gone');
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ owners: asked });
+  });
+
+  it('throws on a refusal and on an answer of any other shape', async () => {
+    const read = (answer: () => Response) =>
+      readOwnerStandings(CREDENTIALS, ['p:a'], fakeFetch(answer).fetcher);
+    await expect(read(() => new Response('', { status: 404 }))).rejects.toThrow(
+      'owner standings failed: 404',
+    );
+    for (const body of [null, {}, { owners: ['p:a'] }, { owners: 'gone' }])
+      await expect(read(() => Response.json(body))).rejects.toThrow('malformed');
+    await expect(read(() => new Response('<html>'))).rejects.toThrow();
   });
 });
 

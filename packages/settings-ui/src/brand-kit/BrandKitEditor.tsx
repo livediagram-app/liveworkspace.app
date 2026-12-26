@@ -4,7 +4,7 @@
 // Fonts and, on a team's kit, Start New Team Documents Branded, edited in place as a draft the view saves. Read only
 // for a team's member. Every value is the kit's shape (@liveworkspace/settings/brand-kit), so what is drawn is what is
 // saved.
-import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import { FONTS } from '@liveworkspace/model-core/fonts';
 import {
   BRAND_COLOUR_NAME_MAX,
@@ -164,6 +164,11 @@ function LogoTile({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const label = side === 'light' ? 'On Light Pages' : 'On Dark Pages';
+  // Reading a picture takes a moment: it goes into the kit as it is then, not as it was when the file was picked.
+  const latest = useRef(onLogo);
+  useLayoutEffect(() => {
+    latest.current = onLogo;
+  });
   const pick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -171,7 +176,8 @@ function LogoTile({
     setBusy(true);
     setProblem(null);
     try {
-      onLogo(await fitLogo(file, codec));
+      const fitted = await fitLogo(file, codec);
+      latest.current(fitted);
     } catch (err) {
       setProblem(
         err instanceof LogoError && err.code === 'logo_too_large'

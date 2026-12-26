@@ -185,6 +185,27 @@ describe('one reader per browser', () => {
     stopC();
   });
 
+  it('never shares between two people signed in in two tabs, each on their own turns', async () => {
+    const b = browser();
+    const mine = { ...EMPTY, forms: [] };
+    const theirs = { ...EMPTY, actions: [] };
+    const a = b.tab(() => mine);
+    const c = b.tab(() => theirs);
+    const stopA = a.watch.subscribe(() => {}, { readNow: true, reader: 'user_a' });
+    const stopC = c.watch.subscribe(() => {}, { readNow: true, reader: 'user_c' });
+    await vi.advanceTimersByTimeAsync(INBOX_WATCH_POLL_MS * 2);
+    expect(a.watch.current().data).toBe(mine);
+    expect(c.watch.current().data).toBe(theirs);
+    expect(a.read).toHaveBeenCalledTimes(3);
+    expect(c.read).toHaveBeenCalledTimes(3);
+    // Someone else signs in on this page: the last person's rows go before theirs are read.
+    stopA();
+    const again = a.watch.subscribe(() => {}, { reader: 'user_c' });
+    expect(a.watch.current().data).toBeNull();
+    again();
+    stopC();
+  });
+
   it('ignores an older answer and anything that is not one', async () => {
     const b = browser();
     const a = b.tab();

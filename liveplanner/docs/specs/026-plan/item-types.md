@@ -338,7 +338,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       09:00 to 17:00" within one day, in the viewer's zone (with times, the zone line as a Date and Time's, for its start).
     - **Edited** in the panel as two boxes, **From** and **To** (date boxes, or date-and-time boxes with Include
       Time): picking a From with no To sets both to it; moving From past To moves To with it, and To before From
-      moves From, so the range never runs backwards. Clearing either clears the field.
+      moves From, so the range never runs backwards. Clearing either clears the field, as does the range's one
+      Clear button ([date-fields.md](../004-interface-design/date-fields.md#clearing-a-date)).
     - Sorts by its start, and lays no swimlanes. **Past due** when its end has passed (by the day for a range of
       days, to the minute with times), drawn in red on the card.
   - **Dates elsewhere**: a Date and Time or a Date Range is read and written as ISO 8601 by Export and Import CSV,
@@ -1163,9 +1164,8 @@ Budget * 100`), and a Rollup or a Lookup may read a Formula on the cards it read
     Full at 20, Add Images is disabled with the tooltip "{Field} holds up to 20".
   - **What it refuses**, inline under the control, before anything is sent: a file that is not PNG, JPEG, WebP or
     GIF ("Use a PNG, JPEG, WebP or GIF image."), one over 10 MB ("That image is over 10 MB."), an empty file; and
-    from the service, a full gallery ("Your image gallery is full. Delete some images and try again."). A server
-    without the media service answers 503: the control then says "Image uploads aren't available here." and
-    offers no upload.
+    from the service, a full gallery ("Your image gallery is full. Delete some images and try again."). The media
+    service failing, or a server without one, answers 503: the control then says "Images aren't available right now. Try again later." and keeps offering the upload.
   - **With Pro on** ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md) "With Pro on") the largest
     picture is a tier's, not 10 MB: the better of the uploader's own tier and the tier of the owner of plan `p` (its
     team's for a team's plan), so Free takes 5 MB and Pro and Pro for Teams 25 MB, and anyone adding to a team's plan
@@ -1559,6 +1559,11 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
     part of a size that draws it; the person chooses where.
     A type's Display is, per size, which fields sit in which slot (`display: { detailed: { head: ['key'], foot: ['due']
 } }`); a field in no slot is not shown.
+  - **A long type name** never pushes anything off the card: in the Header and Header End row, the Number and every
+    other bit show whole, and the **Type** chip alone gives way, its glyph kept and its name cut with an ellipsis
+    ("Customer Feedback Inv…" beside "T-1"), at every width, a phone's included. The whole name stays the chip's text
+    (a screen reader reads it in full) and shows in the chip's tooltip on hover while it is cut (no tooltip while it
+    shows whole). The Display's example card does the same inside its Header part.
 - **Defaults**, for a size a type has not set:
 
   | Type                                        | Minimal    | Detailed                                                                                          |
@@ -2078,7 +2083,8 @@ A custom tab's **Show When**, renaming a state and a state's **Entry Rules** are
         which has no pencil, "Title names the card, so it keeps its type."
       - **What stops reading it**: before Save, under the values line, a list (at most 6 rows, then "and 3 more")
         says what in the plan reads the built-in for this type and won't any more, from one bounded scan of the
-        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), board
+        plan's tabs and card types: boards sorted, laned or grouped by it ("Sprint board sorts by Priority"), a Rows
+        board sectioned by it or showing it in its rows, board
         widgets reading it, views drawn from it (a Gantt's or calendar's dates, Cards by Field, a metric's
         measure), saved filters and view filters on it (counted above), forms asking for it ("Bug Report asks for
         Due Date"), Formula, Rollup and Lookup fields naming it ("Days Left reads Due Date"), and a board's CSV

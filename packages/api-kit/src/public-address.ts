@@ -3,10 +3,10 @@
 // (liveworkspace/docs/specs/004-index/webhooks.md "Security"), the MCP's image upload by URL and live status
 // (public-fetch.ts).
 
-import { isPrivateAddress } from '@liveworkspace/model-core/private-host';
+import { classifyHost, isPrivateAddress } from '@liveworkspace/model-core/private-host';
 
 // The address list is the platform's one rule (model-core's private-host), shared with the URL checks.
-export { isPrivateAddress };
+export { classifyHost, isPrivateAddress };
 
 /** A host's A and AAAA answers, or null when they couldn't be had (a resolver failure, a timeout). */
 export type Resolve = (host: string) => Promise<string[] | null>;

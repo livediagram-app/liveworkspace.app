@@ -8,7 +8,8 @@ import type { SpaceColumns } from './space-layout';
 /** The host's side: the account's layouts (null while unread) and a write of one space's (null: Reset). */
 export type SpaceLayoutsHost = {
   layouts: SpaceLayouts | null;
-  save: (space: string, columns: SpaceColumns | null) => void;
+  /** Answers whether it was kept. */
+  save: (space: string, columns: SpaceColumns | null) => Promise<boolean>;
 };
 
 export const SpaceLayoutsContext = createContext<SpaceLayoutsHost | null>(null);

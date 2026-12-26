@@ -252,6 +252,19 @@ describe('a board’s widgets in list_items', () => {
   it('leaves widgets out when the api did not send them', () => {
     expect(listed(board(undefined))).not.toHaveProperty('widgets');
   });
+
+  // docs/specs/026-plan/board-layouts.md "Agents": a Rows board lists its layout, and its settings when sent.
+  it('lists a Rows board’s layout, and its settings when the api sent them', () => {
+    const rows = { sections: 'column', rowFields: ['Number'], tickCircles: true, tickColumn: null };
+    expect(listed(Object.assign(board(undefined), { layout: 'rows', rows }))).toMatchObject({
+      layout: 'rows',
+      rows,
+    });
+    const bare = listed(Object.assign(board(undefined), { layout: 'rows' }));
+    expect(bare.layout).toBe('rows');
+    expect(bare).not.toHaveProperty('rows');
+    expect(listed(board(undefined))).not.toHaveProperty('layout');
+  });
 });
 
 // docs/specs/026-plan/card-conditions.md "Agents": list_items gives a tab's Show When and each state's Entry Rules.

@@ -193,13 +193,17 @@ export function RepeatDialog({
             })}
           </div>
           {draft.until !== null ? (
-            <DateInput
-              aria-label="Last day"
-              className="mt-2"
-              compact
-              value={draft.until}
-              onCommit={(day) => set({ until: day ?? today })}
-            />
+            <div className="mt-2">
+              <DateInput
+                aria-label="Last day"
+                compact
+                value={draft.until}
+                requiredReason="A repeat that ends needs its last day. To keep it going, pick Never."
+                onCommit={(day) => {
+                  if (day) set({ until: day });
+                }}
+              />
+            </div>
           ) : null}
         </SheetRow>
         <SheetRow label="Lands In" htmlFor={`${base}-status`}>

@@ -60,3 +60,39 @@ describe('the Explorer landing', () => {
     expect(landingNow()).toMatchObject({ archived: null });
   });
 });
+
+// Offline comes along (one-explorer.md, Work Tracker 2018): the carry is taken on landing, and an open item's door
+// naming an item the app's Offline copy holds goes on to the app's own Offline view.
+describe('Offline carried from an app', () => {
+  it('takes the carry, and sends an item the copy holds on to the app’s Offline view', async () => {
+    const { encodeOfflineCarry, OFFLINE_CARRY_PARAM, readOfflineCopy } =
+      await import('@liveworkspace/explorer/this-browser');
+    const { siteOfApp, APP_ITEMS } = await import('@liveworkspace/sites');
+    const map = {
+      id: 'm1',
+      title: 'Map',
+      createdAt: 1,
+      updatedAt: 2,
+      lastOpenedAt: 3,
+      trashedAt: null,
+    };
+    Object.defineProperty(document, 'referrer', {
+      value: `${siteOfApp('livediagram').url}/document/m1`,
+      configurable: true,
+    });
+    window.history.replaceState(
+      null,
+      '',
+      `/explorer?item=m1&from=livediagram#${OFFLINE_CARRY_PARAM}=${encodeOfflineCarry('livediagram', [map])}`,
+    );
+    const landed = landingNow();
+    expect(readOfflineCopy('livediagram')?.items).toHaveLength(1);
+    expect(landed.leave).toMatch(new RegExp(`${APP_ITEMS.livediagram.offlinePath}\\?item=m1$`));
+    // Another item is the index's: the page stays and opens its place.
+    forgetLanding();
+    window.history.replaceState(null, '', '/explorer?item=cloud&from=livediagram');
+    expect(landingNow()).toMatchObject({ leave: null, item: 'cloud' });
+    localStorage.clear();
+    Object.defineProperty(document, 'referrer', { value: '', configurable: true });
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { presetSetup, projectBoard, type Item } from '@liveplanner/items';
+import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/items';
 import { planBoardKey } from './plan-board-keys';
 
 let n = 0;
@@ -53,6 +53,29 @@ describe('planBoardKey', () => {
       itemId: a.id,
     });
     expect(planBoardKey(p, c.id, 'ArrowRight', false, true)).toBeNull();
+  });
+
+  // item-types.md "Holds Several": the card is drawn in each of its values' rows; a key works the one focused.
+  it('works the row a card holding several values is focused in', () => {
+    const [ana, bo] = ['Ana', 'Bo'].map((name) => ({ id: name, name, color: '#0ea5e9' }));
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const custom = [{ id: 'f-who', label: 'Who', kind: 'person' as const, multiple: true }];
+    const job = { ...task, fields: [...task.fields, 'f-who'], custom };
+    const both = item('todo', 'Both', 'a');
+    both.fields['f-who'] = [ana!, bo!];
+    const last = item('todo', 'Last', 'b');
+    last.fields['f-who'] = [bo!];
+    const laned = projectBoard(
+      { ...threeColumns(), swimlaneBy: 'field', swimlaneField: 'f-who' },
+      new Map([both, last].map((i) => [i.id, i])),
+      undefined,
+      [job],
+    );
+    const key = laned.lanes.find((l) => l.label === 'Bo')!.key;
+    const down = (laneKey?: string) =>
+      planBoardKey(laned, both.id, 'ArrowDown', false, true, undefined, undefined, [job], laneKey);
+    expect(down()).toBeNull();
+    expect(down(key)).toEqual({ kind: 'focus', itemId: last.id });
   });
 
   it('moves the card with Shift and says where it went', () => {

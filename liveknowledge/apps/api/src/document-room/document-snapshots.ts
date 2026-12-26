@@ -16,6 +16,8 @@ import {
   snapshotRetention,
 } from '@liveworkspace/snapshots/server';
 import { replaceTabs } from '../db/tabs';
+import { COURSES_PUSH_DELAY_MS, settleOpenCourses } from '../knowledge/course-settle';
+import { pageApprovalsAgain } from '../knowledge/page-approvals';
 import { authorOf } from '../routes/changesets';
 import { gateEdit, type DocumentRouteContext } from '../routes/context';
 import {
@@ -49,6 +51,10 @@ export function documentSnapshotDoor(
       // rules stay as they are: a snapshot puts back content, never a rule.
       await silently(env, async () => {
         await replaceTabs(env, documentId, tabs);
+        // What is kept of the pages beside them: who waits for approval, and the courses whose pages came or went.
+        await env.DOCUMENT_DB.batch(pageApprovalsAgain(env.DOCUMENT_DB));
+        if (await settleOpenCourses(env, Date.now()))
+          env.COURSES_OWED?.(Date.now() + COURSES_PUSH_DELAY_MS);
         await setDocumentPresentation(env, documentId, read.content.presentation);
         // The Review Period as the snapshot held it; one that names none held the default.
         await setKnowledgeSettings(

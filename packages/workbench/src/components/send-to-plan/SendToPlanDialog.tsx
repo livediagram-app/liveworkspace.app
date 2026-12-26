@@ -190,7 +190,8 @@ export function SendToPlanDialog({
     setBoard(keep?.id ?? '');
     setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
     const named = words.mention ? matchPerson(words.mention, d.people ?? []) : null;
-    setAssignee((was) => was || named || '');
+    // Someone picked in the plan before stays only where this plan has them too, as the column does.
+    setAssignee((was) => (d.people?.some((p) => p.name === was) ? was : (named ?? '')));
   });
   useEffect(() => {
     if (!planId) return;
@@ -567,6 +568,7 @@ function CardFields(props: {
           </label>
           <DateInput
             id={ids.due}
+            clearLabel="Clear Due"
             value={props.due || undefined}
             onCommit={(d) => props.onDue(d ?? '')}
           />

@@ -6,7 +6,7 @@
 // uses; a changed value is the person's (no tick, no wash). An empty row reads "Not in the photo". The title is always
 // a text box: Enter in it adds the card.
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { CheckIcon, isComposingKey } from '@liveplanner/ui';
+import { CheckIcon, DateInput, isComposingKey } from '@liveplanner/ui';
 import type { ItemTypeDef } from '@liveplanner/items';
 import { personValue, type ReviewRow } from './card-photo-review';
 
@@ -271,12 +271,39 @@ function RowValue({
         onDone={done}
       />
     );
+  // A date saves only once it is whole, with a Clear beside it (docs/specs/004-interface-design/date-fields.md).
+  if (r.kind === 'date')
+    return (
+      <div
+        // A press on Clear leaves focus in the box, which would otherwise close before the click landed.
+        onMouseDown={(e) => {
+          if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setEditing(false);
+        }}
+      >
+        <DateInput
+          unstyled
+          autoFocus
+          aria-labelledby={labelId}
+          clearLabel={`Clear ${r.name}`}
+          value={typeof r.value === 'string' ? r.value : undefined}
+          className={box}
+          onCommit={(day) => {
+            setSaid(null);
+            onChange(day);
+          }}
+          onKeyDown={keys}
+        />
+      </div>
+    );
   const listed = r.kind === 'labels';
   return (
     <input
       autoFocus
       aria-labelledby={labelId}
-      type={r.kind === 'date' ? 'date' : 'text'}
+      type="text"
       inputMode={
         r.kind === 'number' || r.kind === 'currency' || r.kind === 'percent' ? 'decimal' : undefined
       }

@@ -182,7 +182,7 @@ describe('storeSearchResult stages', () => {
 describe('pickFailureMessage', () => {
   it('maps failures to the picker copy', () => {
     expect(pickFailureMessage('gallery-full')).toMatch(/gallery is full/);
-    expect(pickFailureMessage('images-unavailable')).toMatch(/not available on this server/);
+    expect(pickFailureMessage('images-unavailable')).toMatch(/aren't available right now/);
     expect(pickFailureMessage('offline-budget')).toBe('That image is too large to add.');
     expect(pickFailureMessage('download-failed')).toMatch(/Try another one/);
   });

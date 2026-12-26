@@ -108,6 +108,8 @@ access token (`invalid_grant`); a client id that isn't the sign-in's is `invalid
 | Refetch on a new URI | once, when the kept copy is over 5 minutes old                           |
 
 `/oauth/authorize` reads an `https://` client id through `cimdClient`; a refusal answers the page (400) in words.
+`cimdUrl` holds the host to `classifyHost` (no address, no internal name); `fetchDocument` runs `checkPublicHop` (DNS
+over HTTPS, `@liveworkspace/api-kit/public-fetch`) before its one request.
 Such a client is never renewed in KV and never built in; `/oauth/token` binds its code to the URL as to any id.
 
 ## Catalogue

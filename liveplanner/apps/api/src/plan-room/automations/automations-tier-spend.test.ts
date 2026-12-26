@@ -49,10 +49,12 @@ vi.mock('./automation-sends', async (original) => ({
 }));
 
 let asked: number;
+// Answers to give first, in turn (then 'A summary.').
+let replies: string[] = [];
 const ai: AutomationsAi = {
   run: () => {
     asked += 1;
-    return Promise.resolve({ response: { summary: 'A summary.' } });
+    return Promise.resolve({ response: { summary: replies.shift() ?? 'A summary.' } });
   },
 };
 
@@ -67,6 +69,7 @@ beforeEach(() => {
   checked = [];
   refusedHooks = new Set();
   asked = 0;
+  replies = [];
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -227,6 +230,20 @@ describe('AI credits', () => {
     await w.rule({ name: 'Sum', steps: [SUMMARISE] });
     expect((await ran()).result).toBe('done');
     expect(asked).toBe(1);
+    expect(spends('aiCredits')).toEqual([{ owner: ME, meter: 'aiCredits', amount: 1 }]);
+  });
+
+  // Spec "The language is checked": the model's wrong language is asked again, a call that costs no second credit.
+  it('spend one for a step asked again for its language', async () => {
+    await world({});
+    replies = [
+      'Cette carte concerne la difficulté de trouver le bouton dans la colonne et sur le mobile.',
+    ];
+    await w.rule({ name: 'Sum', steps: [SUMMARISE] });
+    expect(
+      (await ran('The export button is hard to find on the phone and it is not there')).result,
+    ).toBe('done');
+    expect(asked).toBe(2);
     expect(spends('aiCredits')).toEqual([{ owner: ME, meter: 'aiCredits', amount: 1 }]);
   });
 
