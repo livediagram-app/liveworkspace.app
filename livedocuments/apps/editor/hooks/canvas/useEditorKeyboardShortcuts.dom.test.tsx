@@ -420,3 +420,100 @@ describe('Escape with click-to-connect armed (docs/specs/008-canvas/canvas-and-p
     expect(onDeselect).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/008-canvas/canvas-and-palette.md "`⇧A` is the Arrow's" (Work Tracker 1993): Shift+A arms the Arrow (its
+// addArrow connects from the selected shape), while plain A and every other letter still type into the label.
+describe('Shift+A over a selected shape', () => {
+  it('arms the Arrow instead of typing into the label', () => {
+    const addArrow = vi.fn();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ addArrow, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('A', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(addArrow).toHaveBeenCalledTimes(1);
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+  });
+
+  it('counts Shift+A under Caps Lock (a lower-case a)', () => {
+    const addArrow = vi.fn();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ addArrow, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('a', { shiftKey: true });
+    expect(addArrow).toHaveBeenCalledTimes(1);
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+  });
+
+  it('leaves plain A and the other letters to type-to-edit', () => {
+    const addArrow = vi.fn();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ addArrow, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('a');
+    press('A');
+    press('R', { shiftKey: true });
+    press('r');
+    expect(onTypeIntoSelected.mock.calls).toEqual([
+      ['a', 'a'],
+      ['a', 'A'],
+      ['a', 'R'],
+      ['a', 'r'],
+    ]);
+    expect(addArrow).not.toHaveBeenCalled();
+  });
+
+  it('types a capital A while the label is open', () => {
+    const addArrow = vi.fn();
+    const { bag } = deps({ addArrow, editingId: 'a' });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('A', { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(addArrow).not.toHaveBeenCalled();
+  });
+
+  it('arms the Arrow with nothing selected, as plain A does', () => {
+    const addArrow = vi.fn();
+    const { bag } = deps({ addArrow, selectedId: null });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('A', { shiftKey: true });
+    press('a');
+    expect(addArrow).toHaveBeenCalledTimes(2);
+  });
+
+  it('arms the Arrow over a multi-selection, as plain A does', () => {
+    const addArrow = vi.fn();
+    const { bag } = deps({ addArrow, selectedId: null, multiSelectedIds: new Set(['a', 'b']) });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('A', { shiftKey: true });
+    expect(addArrow).toHaveBeenCalledTimes(1);
+  });
+
+  it('stands down for Cmd, Ctrl and Alt', () => {
+    const addArrow = vi.fn();
+    const { bag } = deps({ addArrow, onSelectAll: vi.fn() });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('A', { shiftKey: true, metaKey: true });
+    press('A', { shiftKey: true, ctrlKey: true });
+    press('A', { shiftKey: true, altKey: true, code: 'KeyA' });
+    expect(addArrow).not.toHaveBeenCalled();
+  });
+
+  it('still types for a Participant, who has no Arrow key', () => {
+    const addArrow = vi.fn();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ addArrow, onTypeIntoSelected, isReadOnly: true, participant: true });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('A', { shiftKey: true });
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', 'A');
+    expect(addArrow).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for a Viewer', () => {
+    const addArrow = vi.fn();
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ addArrow, onTypeIntoSelected, isReadOnly: true });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('A', { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(addArrow).not.toHaveBeenCalled();
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+  });
+});
