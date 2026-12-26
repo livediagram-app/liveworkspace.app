@@ -6,13 +6,25 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { layOutPages, newSlidePage, pagesOf, type Tab } from '@liveknowledge/document';
+import {
+  createFreehand,
+  createShape,
+  layOutPages,
+  newSlidePage,
+  pagesOf,
+  penColourHex,
+  type Tab,
+} from '@liveknowledge/document';
 import { ExportTabDialog } from './ExportTabDialog';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', async (orig) => ({
   ...(await orig<typeof import('@liveworkspace/workbench/lib/icon-registry')>()),
   ensureIconCatalogs: vi.fn(async () => {}),
+}));
+vi.mock('@/lib/map-geometry-loader', async (orig) => ({
+  ...(await orig<typeof import('@/lib/map-geometry-loader')>()),
+  ensureMapGeometryFor: vi.fn(async () => {}),
 }));
 vi.mock('@/lib/print-frame', () => ({ printInFrame: vi.fn(async () => {}) }));
 vi.mock('@/lib/export-tab', async (orig) => ({
@@ -28,6 +40,8 @@ vi.mock('@/lib/current-page-kind', async (orig) => ({
 
 const { track } = await import('@/lib/telemetry');
 const { printInFrame } = await import('@/lib/print-frame');
+const { renderTabToSvg } = await import('@/lib/export-tab');
+const { ensureMapGeometryFor } = await import('@/lib/map-geometry-loader');
 
 afterEach(() => {
   cleanup();
@@ -135,6 +149,31 @@ describe('ExportTabDialog, Print', () => {
     const order = [...html.matchAll(/data-sheet="([^"]+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['a:a1', 'd:s1', 'd:s2', 'd:s3', 'c:c1', 'c:c2']);
     expect(track).toHaveBeenCalledWith('UI', 'Used', 'PrintDocument');
+  });
+
+  it('draws another tab as its own export would: its colours for the paper, its maps loaded', async () => {
+    const stroke = {
+      ...createFreehand(
+        [
+          { x: 0, y: 0 },
+          { x: 9, y: 9 },
+        ],
+        false,
+      ),
+      penColour: 'red' as const,
+    };
+    const other = { ...infographicTab, elements: [stroke, createShape('map', 0, 0)] } as Tab;
+    open(deckTab, { documentTabs: [deckTab, other] });
+    fireEvent.click(card(/^Print/)!);
+    fireEvent.click(screen.getByRole('radio', { name: 'Whole Knowledgebase' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    await waitFor(() => expect(printInFrame).toHaveBeenCalledTimes(1));
+    const drawn = vi
+      .mocked(renderTabToSvg)
+      .mock.calls.map(([t]) => t)
+      .find((t) => t.id === 'i')!;
+    expect(drawn.elements[0]!.strokeColor).toBe(penColourHex('red', 'light'));
+    expect(ensureMapGeometryFor).toHaveBeenCalledWith(other.elements);
   });
 
   it('names a failure and stays open; Back returns to the formats', async () => {
