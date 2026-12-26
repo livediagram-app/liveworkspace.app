@@ -5,6 +5,7 @@
 // code) and border (a quote's bar, a heading's rule, a divider), each list marker and to-do box, as
 // draw operations in canvas coordinates. article-draw.ts paints them into an SVG or onto a canvas.
 import type { ArticleDrawOp } from '@liveknowledge/document';
+import { pageLinkWords } from './article-page-link-words';
 import { splitPartsOf, type PartRect } from './article-footnote-split-look';
 import {
   blockTagger,
@@ -20,14 +21,19 @@ const transparent = (c: string) =>
   !c || c === 'transparent' || /^rgba\([^)]*,\s*0(\.0*)?\)$/.test(c) || /\/\s*0(\.0*)?\)$/.test(c);
 
 let measureCtx: CanvasRenderingContext2D | null = null;
+// Words measured in the element's font, in its own px.
+function measured(cs: CSSStyleDeclaration, text: string): TextMetrics | null {
+  measureCtx ??= document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return null;
+  measureCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  return measureCtx.measureText(text);
+}
 // The font's ascent and descent about the baseline, as the browser lays its content area out
 // (fontBoundingBox), in the element's own px.
 function metricsOf(cs: CSSStyleDeclaration, text: string): { ascent: number; descent: number } {
   const size = parseFloat(cs.fontSize);
-  measureCtx ??= document.createElement('canvas').getContext('2d');
-  if (!measureCtx) return { ascent: size * 0.8, descent: size * 0.2 };
-  measureCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const m = measureCtx.measureText(text || 'x');
+  const m = measured(cs, text || 'x');
+  if (!m) return { ascent: size * 0.8, descent: size * 0.2 };
   return {
     ascent: m.fontBoundingBoxAscent || size * 0.8,
     descent: m.fontBoundingBoxDescent || size * 0.2,
@@ -39,6 +45,8 @@ const inItsDirection = (word: string, cs: CSSStyleDeclaration) =>
   cs.direction === 'rtl' && /^[^\p{L}\p{N}]|[^\p{L}\p{N}]$/u.test(word)
     ? `\u200f${word}\u200f`
     : word;
+const widthOf = (cs: CSSStyleDeclaration, text: string) =>
+  measured(cs, text)?.width ?? text.length * parseFloat(cs.fontSize) * 0.5;
 const ascentOf = (cs: CSSStyleDeclaration, text: string) => metricsOf(cs, text).ascent;
 
 // A split row's own rules, its side rules (drawn as backgrounds on screen) on each part as cut, and a closing rule
@@ -91,6 +99,8 @@ function splitRowOps(
 // What is never drawn: a page break's label, a zone (its elements are drawn by the canvas), a
 // collaborator's caret, and editing chrome (a contents block's level chips and its hint).
 const SKIP = '.article-page-break, .article-zone, .article-peer-caret, .article-chrome';
+// A page link's stored words, hidden on screen: its page's title is drawn in their place.
+const LINK_WORDS = '.article-page-link-text';
 
 export function snapshotWriting(
   root: HTMLElement,
@@ -109,7 +119,7 @@ export function snapshotWriting(
   // Backgrounds and borders first, under the words.
   for (const el of Array.from(elements)) {
     // Collaborators' carets are someone else's live presence, never part of the writing.
-    if (el.closest(SKIP)) continue;
+    if (el.closest(SKIP) || el.closest(LINK_WORDS)) continue;
     // A margin note's tint is review furniture, never printed (its words are, as written); so is the
     // tint of cells selected by a drag.
     if (el.classList.contains('article-note')) continue;
@@ -240,12 +250,16 @@ export function snapshotWriting(
   // Then every word, where it landed.
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
+  let lastLink: Element | null = null;
   while (walker.nextNode()) {
     const node = walker.currentNode as Text;
-    const parent = node.parentElement;
+    const link = node.parentElement?.closest(LINK_WORDS)?.closest<HTMLElement>('a') ?? null;
+    if (link && link === lastLink) continue;
+    lastLink = link;
+    const parent = link ?? node.parentElement;
     if (!parent || parent.closest(SKIP)) continue;
     const content = node.textContent ?? '';
-    if (!content.trim()) continue;
+    if (!link && !content.trim()) continue;
     const cs = getComputedStyle(parent);
     let underline = false;
     let strike = false;
@@ -275,6 +289,11 @@ export function snapshotWriting(
         ...(tagged ?? {}),
       });
     };
+    if (link) {
+      const width = (words: string) => widthOf(cs, words) * scale;
+      for (const w of pageLinkWords(link, width)) flushWord(w.text, w);
+      continue;
+    }
     // Word by word, each where the browser put it: a justified line's spaces, a wrapped line's
     // break and a word moved to the next page all come out as laid out.
     let word = '';
