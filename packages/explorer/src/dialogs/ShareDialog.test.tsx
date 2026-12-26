@@ -98,6 +98,33 @@ describe('ShareDialog', () => {
     expect(screen.queryByRole('switch', { name: /Password/ })).toBeNull();
   });
 
+  it('reads its passes again on Try Again, the button held until the answer', async () => {
+    const { client } = fakeShareClient({ links: [link('abc')], passwordSet: true });
+    const list = client.listShareLinks;
+    let answer = (_ok: boolean) => {};
+    client.listShareLinks = () =>
+      new Promise((resolve, reject) => {
+        answer = (ok) => (ok ? resolve(list('p1')) : reject(new Error('offline')));
+      });
+    renderDialog({ client });
+    await act(async () => answer(false));
+    const again = () => screen.getByRole('button', { name: 'Try Again' });
+    again().focus();
+    fireEvent.click(again());
+    expect(again().getAttribute('aria-busy')).toBe('true');
+    // Refused again, it is offered again.
+    await act(async () => answer(false));
+    expect(screen.getByText('Couldn’t load the passes.')).toBeTruthy();
+    expect(again().getAttribute('aria-busy')).toBeNull();
+    expect(document.activeElement).toBe(again());
+    fireEvent.click(again());
+    await act(async () => answer(true));
+    expect(screen.queryByText('Couldn’t load the passes.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull();
+    expect(screen.getByRole('heading', { name: /^Passes/ }).textContent).toContain('1');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: /^Passes/ }));
+  });
+
   it('starts a new pass as an Editor’s, and issues and copies it with a note and a highlight', async () => {
     const { calls, notify, onTelemetry } = renderDialog();
     expect(screen.getByRole('button', { name: /^Pass level: Editor\./ })).toBeTruthy();

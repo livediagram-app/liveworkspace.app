@@ -27,6 +27,8 @@ type ShareLinksState = {
   loading: boolean;
   error: boolean;
   busy: boolean;
+  // Reads them again after a failed read: `error` stands, with `loading`, until the answer.
+  retry: () => void;
   create: (input: CreateShareLinkInput) => Promise<ShareLink | null>;
   update: (code: string, input: UpdateShareLinkInput) => Promise<boolean>;
   revoke: (code: string) => Promise<boolean>;
@@ -62,7 +64,11 @@ export function useShareLinks(
   // What was made or set here since the read went out: its answer may be older, and never takes them back.
   const since = useRef<Since>({ made: [], password: false, signIn: false });
 
-  if (useChanged(client, itemId)) setLoading(true);
+  const [tries, setTries] = useState(0);
+  if (useChanged(client, itemId)) {
+    setLoading(true);
+    setError(false);
+  }
   useEffect(() => {
     let live = true;
     const here = { made: [], password: false, signIn: false } as Since;
@@ -84,7 +90,11 @@ export function useShareLinks(
     return () => {
       live = false;
     };
-  }, [client, itemId]);
+  }, [client, itemId, tries]);
+  const retry = useCallback(() => {
+    setLoading(true);
+    setTries((n) => n + 1);
+  }, []);
 
   const create = useCallback<ShareLinksState['create']>(
     async (input) => {
@@ -279,6 +289,7 @@ export function useShareLinks(
     loading,
     error,
     busy,
+    retry,
     create,
     update,
     revoke,

@@ -36,6 +36,7 @@ import { Button, CountBadge } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { shareHeroArt } from '@liveworkspace/ui/dialog-hero-art/share';
 import { Dialog } from '../ui/Dialog';
+import { useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ItemRef, ShareUrl } from '../types';
 import { kindWords, scopeWords } from '../words';
 import { ActivePass } from './share/ActivePass';
@@ -206,6 +207,9 @@ export function ShareDialog({
   );
   const notifyError = useCallback((text: string) => notify(text, 'error'), [notify]);
   const share = useShareLinks(client, item.id, notifyError, quoted(item.title || 'Untitled'));
+  // Try Again leaves once the passes are read: focus goes to their heading.
+  const passesHeading = useRef<HTMLHeadingElement>(null);
+  const passesRead = useFocusHandOver(share.error, () => passesHeading.current);
   const passwordSetChanged = useRef(onPasswordSetChange);
   useInsertionEffect(() => {
     passwordSetChanged.current = onPasswordSetChange;
@@ -404,14 +408,32 @@ export function ShareDialog({
             data-tour-id="share-passes"
             className="flex flex-col gap-2 border-t border-slate-100 pt-5 dark:border-slate-800"
           >
-            <h3 id="share-passes-heading" className={`${SECTION_LABEL} flex items-center gap-1.5`}>
+            <h3
+              id="share-passes-heading"
+              ref={passesHeading}
+              tabIndex={-1}
+              className={`${SECTION_LABEL} flex items-center gap-1.5`}
+            >
               Passes
               {active.length > 0 ? <CountBadge count={active.length} /> : null}
             </h3>
-            {share.loading ? (
+            {share.loading && !share.error ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">Loading passes…</p>
             ) : share.error ? (
-              <p className="text-sm text-rose-700 dark:text-rose-300">Couldn’t load the passes.</p>
+              <div className="flex items-center justify-between gap-3 text-sm text-rose-700 dark:text-rose-300">
+                <p>Couldn’t load the passes.</p>
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  busy={share.loading}
+                  onClick={() => {
+                    passesRead();
+                    share.retry();
+                  }}
+                >
+                  Try Again
+                </Button>
+              </div>
             ) : active.length === 0 ? (
               <p className="rounded-xl border-2 border-dashed border-slate-200 px-4 py-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 {share.links.length === 0
