@@ -252,18 +252,38 @@ export function useAutosaveCore<
     currentRef.current = { hydrated, itemId, isReadOnly, tabs, itemName };
   }, [hydrated, itemId, isReadOnly, tabs, itemName]);
   const { computeTabSaveDiff } = deps;
+  // New tabs whose first save failed: it may have reached the server all the same, so one undone before the retry is
+  // owed a delete, or it stays in the item as a tab nobody made ("Retrying a failed save"). Kept until a later save
+  // of the tab, or its delete, lands.
+  const strayTabIdsRef = useRef(new Set<string>());
+  // The baseline as a diff reads it: the saved tabs, and each stray tab no longer on screen, which reads as deleted.
+  const savedWithStrays = useCallback(
+    (now: readonly Tab[]): Tab[] => {
+      const saved = lastSavedTabsRef.current;
+      if (strayTabIdsRef.current.size === 0) return saved;
+      const known = new Set([...saved, ...now].map((t) => t.id));
+      const strays = [...strayTabIdsRef.current].filter((id) => !known.has(id));
+      return strays.length > 0 ? [...saved, ...strays.map((id) => ({ id }) as Tab)] : saved;
+    },
+    [lastSavedTabsRef],
+  );
+  const [unloadBaseline] = useState(() => ({
+    get current() {
+      return savedWithStrays(currentRef.current.tabs);
+    },
+  }));
   const hasUnsavedChanges = useCallback((): boolean => {
     const now = currentRef.current;
     if (!now.hydrated || !now.itemId || now.isReadOnly) return false;
     if (savesInFlightRef.current > 0) return true;
     return computeTabSaveDiff(
-      lastSavedTabsRef.current,
+      savedWithStrays(now.tabs),
       now.tabs,
       lastSavedNameRef.current,
       now.itemName,
       loadedTabIdsRef.current,
     ).hasChanges;
-  }, [lastSavedTabsRef, lastSavedNameRef, loadedTabIdsRef, computeTabSaveDiff]);
+  }, [savedWithStrays, lastSavedNameRef, loadedTabIdsRef, computeTabSaveDiff]);
 
   // Saves can overlap (a PUT slower than the debounce). Only the NEWEST one to land may move the baseline, or a
   // slow older save would roll it back.
@@ -325,6 +345,7 @@ export function useAutosaveCore<
     writesForbiddenRef.current = false;
     resaveMetaRef.current = false;
     failedRef.current = false;
+    strayTabIdsRef.current.clear();
     noteSaveFailing(false);
     noteTabTooLarge(false);
     noteSignInLapsed(false);
@@ -345,7 +366,7 @@ export function useAutosaveCore<
     itemName,
     selfId,
     sessionShareCode,
-    lastSavedTabsRef,
+    lastSavedTabsRef: unloadBaseline,
     lastSavedNameRef,
     loadedTabIdsRef,
     changesetSeen,
@@ -388,7 +409,7 @@ export function useAutosaveCore<
       // re-create it.
       if (deps.isItemDeleted(itemId)) return;
       const { changedTabs, deletedIds, orderChanged, nameChanged, hasChanges } = computeTabSaveDiff(
-        lastSavedTabsRef.current,
+        savedWithStrays(tabs),
         tabs,
         lastSavedNameRef.current,
         itemName,
@@ -561,6 +582,7 @@ export function useAutosaveCore<
             tellLanded({ tabs: next.tabs, name: next.name, revs });
             // Written since any older save failed over them.
             for (const id of savedTabIds) resaveTabIdsRef.current.delete(id);
+            for (const id of [...savedTabIds, ...deletedIds]) strayTabIdsRef.current.delete(id);
             if (writeMeta) resaveMetaRef.current = false;
             failedRef.current = false;
           }
@@ -592,6 +614,8 @@ export function useAutosaveCore<
           timing.cancel();
           // What was to be written again still is, and so is what this save held, undone since or not.
           for (const id of [...savedTabIds, ...deletedIds]) resaveTabIdsRef.current.add(id);
+          if (!participant)
+            for (const id of savedTabIds) if (!savedIds.has(id)) strayTabIdsRef.current.add(id);
           if (writeMeta) resaveMetaRef.current = true;
           failedRef.current = true;
           if (deps.isItemTrashedError(err)) {
@@ -652,6 +676,7 @@ export function useAutosaveCore<
     setSavedAt,
     deps,
     computeTabSaveDiff,
+    savedWithStrays,
   ]);
 
   return { hasUnsavedChanges };
