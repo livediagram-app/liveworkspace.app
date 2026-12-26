@@ -49,7 +49,9 @@ canvas editor gets it from one place, `../packages/workbench/src/lib/smooth-zoom
 ## Who follows you
 
 Following sends your view at most ten times a second. The last view of a burst is now always sent when its window
-ends (as liveplanner already did), so a follower lands on your final zoom, not on a frame from the middle of an ease.
+ends (as liveplanner already did), so a follower lands on your final zoom, not on a frame from the middle of an ease. What the window
+held back (a view, a cursor, a walking character) names the tab it was made on, so changing tab mid-move never shows
+the new tab's view on the old one.
 
 ## Where it applies
 
