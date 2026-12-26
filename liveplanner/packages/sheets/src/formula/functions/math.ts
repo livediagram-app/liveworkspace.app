@@ -46,6 +46,14 @@ function toMultiple(x: number, factor: number, up: boolean): Value {
   return Number(((up ? Math.ceil(q) : Math.floor(q)) * factor).toPrecision(15));
 }
 
+// A logarithm in `base`, exact at whole powers of 10 and 2: a quotient of natural logs gives 2.9999999999999996 for
+// LOG(1000), so INT(LOG(1000)) read 2.
+function logOf(x: number, base: number): number {
+  if (base === 10) return Math.log10(x);
+  if (base === 2) return Math.log2(x);
+  return Number((Math.log(x) / Math.log(base)).toPrecision(15));
+}
+
 function sum(ns: number[]): number {
   let s = 0;
   for (const n of ns) s += n;
@@ -113,7 +121,7 @@ export const MATH_FUNCTIONS: Record<string, FnDef> = {
   EXP: numFn(1, 1, ([x]) => Math.exp(x!)),
   LN: numFn(1, 1, ([x]) => (x! <= 0 ? err('#NUM!') : Math.log(x!))),
   LOG: numFn(1, 2, ([x, base = 10]) =>
-    x! <= 0 || base <= 0 || base === 1 ? err('#NUM!') : Math.log(x!) / Math.log(base),
+    x! <= 0 || base <= 0 || base === 1 ? err('#NUM!') : logOf(x!, base),
   ),
   LOG10: numFn(1, 1, ([x]) => (x! <= 0 ? err('#NUM!') : Math.log10(x!))),
   PI: fn(0, 0, () => Math.PI),
