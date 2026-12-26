@@ -61,6 +61,7 @@ export function postNote(
 }
 
 async function postInSpace(
+  room: DocumentRoom,
   env: DocumentEnv,
   documentId: string,
   step: SpacePostStep,
@@ -106,6 +107,15 @@ async function postInSpace(
     return { ok: false, code: 'failed', reason: 'The tab came out too large to store' };
   if (outcome.kind !== 'written')
     return { ok: false, code: 'failed', reason: 'The tab was busy; the run may be tried again' };
+  // A board's notes reach an open editor as pins alone (@livehuddle/document mergeIncomingElement keeps its own over
+  // the changeset's), so the note goes out as one too, kept in the room's ledger: everyone sees it land, and a save
+  // from before it arrived keeps it.
+  room.sequenceMutation('system', {
+    kind: 'el-delta',
+    tabId: step.spaceTab,
+    elementId: board.id,
+    delta: { kind: 'notice-pin', note },
+  });
   return {
     ok: true,
     text: `Pinned a note on the Notice Board in “${step.target.title || 'Untitled'}”`,
@@ -125,7 +135,7 @@ export async function itemAutomationStep(
   return takeCrossAppStep(
     env,
     call,
-    { space_post: (step) => postInSpace(env, documentId, step, call.rule.name, author) },
+    { space_post: (step) => postInSpace(room, env, documentId, step, call.rule.name, author) },
     author,
   );
 }
