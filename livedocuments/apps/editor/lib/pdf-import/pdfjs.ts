@@ -80,6 +80,26 @@ function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   );
 }
 
+type PdfPage = Awaited<ReturnType<PdfDocument['getPage']>>;
+type TextItem = Awaited<ReturnType<PdfPage['getTextContent']>>['items'][number];
+
+// PDF.js's runs as one text. It writes the page's spaces as text of their own, and starts a new run at a change of
+// font, so runs join as they are: a space put between them would split a word, or stand before a comma. The one gap
+// it leaves unwritten is a run drawn back to the left of the one before it on the same line (a row's cells drawn
+// out of order).
+function joinedText(items: readonly TextItem[]): string {
+  let text = '';
+  let before: number | null = null;
+  for (const item of items) {
+    if (!('str' in item)) continue;
+    const x: number = item.dir === 'ltr' ? item.transform[4] : NaN;
+    if (before !== null && x < before) text += ' ';
+    text += item.hasEOL ? `${item.str}\n` : item.str;
+    before = item.hasEOL || Number.isNaN(x) ? null : x;
+  }
+  return text;
+}
+
 type PdfDocument = Awaited<ReturnType<Pdfjs['getDocument']>['promise']>;
 
 // A worker that fails to load (a blocked script, a chunk gone after a deploy) only says so in an error event; PDF.js
@@ -163,9 +183,7 @@ export async function openPdf(
         heightPt: base.height,
         text: async () => {
           const content = await page.getTextContent();
-          return content.items
-            .map((item) => ('str' in item ? `${item.str}${item.hasEOL ? '\n' : ' '}` : ''))
-            .join('');
+          return joinedText(content.items);
         },
         render: async (width, height) => {
           const canvas = document.createElement('canvas');
