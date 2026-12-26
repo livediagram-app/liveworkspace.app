@@ -542,7 +542,8 @@ describe('a table pasted', () => {
         .join(''),
     ).toBe('A\nB10');
     const cells = new Slice(blocksToDoc([table(1, 2, false)]).firstChild!.content, 1, 1);
-    expect(pasteIntoCell(view, cells)).toBe(false);
+    expect(pasteIntoCell(view, cells)).toBe(true);
+    expect(tableOf(view).header).toBe(true);
   });
 
   it('counts a paste that makes a table block, never one into a cell', () => {

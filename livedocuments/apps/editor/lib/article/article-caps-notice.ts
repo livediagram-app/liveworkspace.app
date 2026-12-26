@@ -7,12 +7,13 @@ import {
   MAX_ARTICLE_CELL_TEXT,
 } from '@livedocuments/document';
 
-export type ArticleCap = 'blocks' | 'text' | 'cell';
+export type ArticleCap = 'blocks' | 'text' | 'cell' | 'table';
 
 export const ARTICLE_CAP_NOTICE: Record<ArticleCap, string> = {
   blocks: `An article holds at most ${MAX_ARTICLE_BLOCKS.toLocaleString('en-GB')} blocks.`,
   text: `A paragraph holds at most ${MAX_ARTICLE_BLOCK_TEXT.toLocaleString('en-GB')} characters.`,
   cell: `A table cell holds at most ${MAX_ARTICLE_CELL_TEXT.toLocaleString('en-GB')} characters.`,
+  table: 'This table is full: it holds as much as a table can.',
 };
 
 // One notice per stretch of refused edits, not one per key held down.

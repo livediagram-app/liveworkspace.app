@@ -1,6 +1,6 @@
 // How much an article holds, kept while writing (docs/specs/007-editor/article-pages.md "Blocks", How much an
-// article holds): a local edit that would take the writing past a block, a block's text or a cell's text
-// cap is refused before it lands, rather than cut by the stored form's reading a commit later.
+// article holds): a local edit that would take the writing past a block, a block's text, a cell's text or a
+// table's size cap is refused before it lands, rather than cut by the stored form's reading a commit later.
 import { Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import type { Node as PMNode } from 'prosemirror-model';
 import {
@@ -8,9 +8,11 @@ import {
   MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_BLOCKS,
   MAX_ARTICLE_CELL_TEXT,
+  MAX_ARTICLE_TABLE_CHARS,
 } from '@liveknowledge/document';
 
 import type { ArticleCap } from './article-caps-notice';
+import { tableStoredSize } from './article-table-size';
 
 // The notice and its toast live in the light module the editor imports as it mounts.
 export { ARTICLE_CAP_NOTICE, announceArticleCap, setArticleCapsToast } from './article-caps-notice';
@@ -41,11 +43,15 @@ export function textblockSize(node: PMNode): number {
   return size;
 }
 
-// How far the textblocks in [from, to] of `doc` go past their caps, by cap.
-function excessIn(doc: PMNode, from: number, to: number, out: Record<'text' | 'cell', number>) {
+type Excess = Record<'text' | 'cell' | 'table', number>;
+
+// How far the textblocks and tables in [from, to] of `doc` go past their caps, by cap.
+function excessIn(doc: PMNode, from: number, to: number, out: Excess) {
   const lo = Math.max(0, Math.min(from, doc.content.size));
   const hi = Math.max(lo, Math.min(to, doc.content.size));
   doc.nodesBetween(lo, hi, (node) => {
+    if (node.type.name === 'table')
+      out.table += Math.max(0, tableStoredSize(node) - MAX_ARTICLE_TABLE_CHARS);
     if (!node.isTextblock) return true;
     const cell = isCell(node);
     const over = textblockSize(node) - (cell ? MAX_ARTICLE_CELL_TEXT : MAX_ARTICLE_BLOCK_TEXT);
@@ -62,8 +68,8 @@ export function capPassed(tr: Transaction): ArticleCap | null {
   const after = tr.doc;
   if (after.childCount > MAX_ARTICLE_BLOCKS && after.childCount > before.childCount)
     return 'blocks';
-  const now = { text: 0, cell: 0 };
-  const was = { text: 0, cell: 0 };
+  const now: Excess = { text: 0, cell: 0, table: 0 };
+  const was: Excess = { text: 0, cell: 0, table: 0 };
   const back = tr.mapping.invert();
   tr.steps.forEach((step, i) => {
     const s = step as unknown as { from?: number; to?: number };
@@ -77,6 +83,7 @@ export function capPassed(tr: Transaction): ArticleCap | null {
   });
   if (now.text > was.text) return 'text';
   if (now.cell > was.cell) return 'cell';
+  if (now.table > was.table) return 'table';
   return null;
 }
 
