@@ -380,6 +380,15 @@ describe('Sign-in Methods and Where You’re Signed In', () => {
       'Firefox on Linux',
     );
     expect(deviceName(null)).toBe('Unknown device');
+    const phone = (app: string) =>
+      `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 ${app} Mobile/15E148 Safari/604.1`;
+    expect(deviceName(phone('Version/18.0'))).toBe('Safari on iOS');
+    expect(deviceName(phone('CriOS/130.0'))).toBe('Chrome on iOS');
+    expect(deviceName(phone('FxiOS/130.0'))).toBe('Firefox on iOS');
+    expect(deviceName(phone('Version/18.0 EdgiOS/130.0'))).toBe('Edge on iOS');
+    expect(
+      deviceName('Mozilla/5.0 (Linux; Android 10; K) Chrome/130.0 Mobile Safari/537.36 EdgA/130.0'),
+    ).toBe('Edge on Android');
   });
 });
 
@@ -626,6 +635,9 @@ describe('a host over a request', () => {
         keepalive: true,
       },
     );
+    // The page may stay (the dialog closed on a name still waiting), so it is told of that save too.
+    await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(2));
+    expect(heard.mock.lastCall![0]).toMatchObject({ patch: { name: 'Ada B' } });
     stop();
   });
 
