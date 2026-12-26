@@ -168,10 +168,51 @@ describe('the store', () => {
     api.empty.mockRejectedValueOnce(new Error('x'));
     await expect(store.empty()).rejects.toThrow('x');
     expect(store.get().pages).toHaveLength(2);
+    api.list.mockResolvedValue([RELEASE]);
     await store.deleteForever('notes');
     expect(store.get().pages.map((p) => p.id)).toEqual(['release']);
+    api.list.mockResolvedValue([]);
     await store.empty();
     expect(store.get().pages).toEqual([]);
+  });
+
+  it('never shows a page deleted forever again from a read that began before', async () => {
+    const store = createPageTrashStore();
+    store.attach(SESSION);
+    await flush();
+    let answer: (pages: TrashedPage[]) => void = () => {};
+    api.list.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    store.open();
+    let gone: () => void = () => {};
+    api.forever.mockReturnValueOnce(new Promise<void>((resolve) => (gone = resolve)));
+    const deleting = store.deleteForever('release');
+    answer([RELEASE, NOTES]);
+    await flush();
+    expect(store.get().pages).toEqual([NOTES]);
+    api.list.mockResolvedValue([NOTES]);
+    gone();
+    await deleting;
+    await flush();
+    expect(store.get().pages).toEqual([NOTES]);
+    // Put in the Trash again, it is listed again.
+    api.list.mockResolvedValue([RELEASE, NOTES]);
+    await store.refresh();
+    expect(store.get().pages).toEqual([RELEASE, NOTES]);
+  });
+
+  it('puts back only the page whose request failed', async () => {
+    const store = createPageTrashStore();
+    store.attach(SESSION);
+    await flush();
+    let fail: (error: Error) => void = () => {};
+    api.forever.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+    const failing = store.deleteForever('release');
+    api.list.mockResolvedValue([RELEASE]);
+    await store.deleteForever('notes');
+    await flush();
+    fail(new Error('x'));
+    await expect(failing).rejects.toThrow('x');
+    expect(store.get().pages).toEqual([RELEASE]);
   });
 
   it('opens at a page, and closes', async () => {

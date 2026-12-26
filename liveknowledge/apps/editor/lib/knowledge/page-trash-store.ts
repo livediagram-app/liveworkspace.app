@@ -64,6 +64,8 @@ export function createPageTrashStore() {
   let session: TrashSession | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let reading = 0;
+  // The pages a request is taking out of the Trash.
+  const leaving = new Set<string>();
   const listeners = new Set<() => void>();
   const set = (next: Partial<PageTrashState>) => {
     state = { ...state, ...next };
@@ -82,15 +84,38 @@ export function createPageTrashStore() {
       const pages = await apiPageTrash(s.who, s.documentId);
       // A later read, or another knowledgebase, has taken over.
       if (mine !== reading || session !== s) return;
-      set({ pages, loaded: true, failed: false });
+      set({ pages: pages.filter((p) => !leaving.has(p.id)), loaded: true, failed: false });
     } catch {
       if (mine !== reading || session !== s) return;
       set({ failed: !state.loaded });
     }
   }
 
-  // Drops the page from what is shown at once, so a press is answered before the request is.
-  const without = (id: string) => state.pages.filter((p) => p.id !== id);
+  // Takes pages out of what is shown at once, so a press is answered before the request is, and asks for it. A read
+  // that began before the answer still lists them, so it never puts them back: none is shown while the request runs,
+  // and a new read replaces it after. When the request fails its pages come back, and no other's.
+  async function takeOut<T>(s: TrashSession, ids: readonly string[], ask: () => Promise<T>) {
+    const before = state.pages;
+    ids.forEach((id) => leaving.add(id));
+    set({ pages: before.filter((p) => !leaving.has(p.id)) });
+    try {
+      const answer = await ask();
+      if (session === s) void refresh().finally(() => release(s, ids));
+      return answer;
+    } catch (error) {
+      release(s, ids);
+      if (session === s) {
+        const shown = new Map(state.pages.map((p) => [p.id, p]));
+        const back = before.filter((p) => ids.includes(p.id) && !shown.has(p.id));
+        const pages = [...state.pages, ...back].sort((a, b) => b.trashedAt - a.trashedAt);
+        set({ pages });
+      }
+      throw error;
+    }
+  }
+  const release = (s: TrashSession, ids: readonly string[]) => {
+    if (session === s) ids.forEach((id) => leaving.delete(id));
+  };
 
   return {
     get: (): PageTrashState => state,
@@ -104,6 +129,7 @@ export function createPageTrashStore() {
       clearTimeout(timer);
       session = next;
       reading++;
+      leaving.clear();
       state = { ...EMPTY, documentId: next?.documentId ?? null };
       listeners.forEach((listener) => listener());
       if (next) void refresh();
@@ -129,41 +155,17 @@ export function createPageTrashStore() {
     },
     async restore(id: string): Promise<PageRestoreResponse | null> {
       const s = session;
-      if (!s) return null;
-      const before = state.pages;
-      set({ pages: without(id) });
-      try {
-        const answer = await apiRestorePage(s.who, s.documentId, id);
-        void refresh();
-        return answer;
-      } catch (error) {
-        if (session === s) set({ pages: before });
-        throw error;
-      }
+      return s ? takeOut(s, [id], () => apiRestorePage(s.who, s.documentId, id)) : null;
     },
     async deleteForever(id: string): Promise<void> {
       const s = session;
-      if (!s) return;
-      const before = state.pages;
-      set({ pages: without(id) });
-      try {
-        await apiDeletePageForever(s.who, s.documentId, id);
-      } catch (error) {
-        if (session === s) set({ pages: before });
-        throw error;
-      }
+      if (s) await takeOut(s, [id], () => apiDeletePageForever(s.who, s.documentId, id));
     },
     async empty(): Promise<void> {
       const s = session;
       if (!s) return;
-      const before = state.pages;
-      set({ pages: [] });
-      try {
-        await apiEmptyPageTrash(s.who, s.documentId);
-      } catch (error) {
-        if (session === s) set({ pages: before });
-        throw error;
-      }
+      const ids = state.pages.map((p) => p.id);
+      await takeOut(s, ids, () => apiEmptyPageTrash(s.who, s.documentId));
     },
   };
 }
