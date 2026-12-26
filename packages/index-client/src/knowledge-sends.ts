@@ -3,6 +3,7 @@
 // captures, the model's material made from it and the list written without a summary, the ask the index takes, the
 // door's call and answer, and the reads for both sides' chips. Shapes and their readers only: pure and linear.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isApp, type App } from './constants';
 
 // The spec's Limits.
@@ -147,8 +148,8 @@ function oneLine(v: string): string {
 }
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== 'string') return null;
-  const s = oneLine(v.slice(0, max * 4));
-  return s ? s.slice(0, max) : null;
+  const s = oneLine(cutText(v, max * 4));
+  return s ? cutText(s, max) : null;
 };
 const idOf = (v: unknown): string | null =>
   typeof v === 'string' && v.length > 0 && v.length <= ID_MAX ? v : null;

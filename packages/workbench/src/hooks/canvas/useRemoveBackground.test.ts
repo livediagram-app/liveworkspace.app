@@ -297,6 +297,10 @@ describe('cutoutName', () => {
     expect(cutoutName(undefined)).toBe('Picture (no background).png');
   });
 
+  it('never ends its cut in half an emoji', () => {
+    expect(cutoutName(`${'a'.repeat(79)}😀 more`)).toBe(`${'a'.repeat(79)} (no background).png`);
+  });
+
   it("drops the source file's extension", () => {
     expect(cutoutName('01-person-brunette.jpg')).toBe('01-person-brunette (no background).png');
     expect(cutoutName('Logo.PNG ')).toBe('Logo (no background).png');

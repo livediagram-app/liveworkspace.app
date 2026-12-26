@@ -5,6 +5,7 @@ import { InlineTextLine } from '../InlineTextLine';
 import { LabelRegion } from './LabelRegion';
 import { rectStyle, type WebFaceProps } from './web-face-props';
 import { GlyphDisc } from '@liveworkspace/ui';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { useCanvasZoom } from '../CanvasZoomContext';
 
 // Header (docs/specs/009-elements/web-components-and-no-groups.md): a website header bar, a round logo, the brand (the
@@ -26,7 +27,7 @@ export function SiteHeaderFace({
   const l = headerLayout(element.width, element.height, links);
   const bar = element.fillColor ?? accent;
   const d = l.logo.r * 2;
-  const initial = (element.label ?? '').trim().charAt(0).toUpperCase();
+  const initial = firstCharacter(element.label ?? '').toUpperCase();
   const edit = (i: number, v: string) =>
     onSetRows({ navLinks: links.map((k, j) => (j === i ? v : k)) });
   return (

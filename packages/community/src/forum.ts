@@ -1,3 +1,4 @@
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isCommunityApp, type CommunityApp } from './apps';
 
 // The Forum (liveworkspace/docs/specs/007-community/community.md "The Forum"): one forum for every app, on the Community
@@ -270,7 +271,7 @@ export function validateForumAuthor(value: unknown, accountId: string): Valid<Fo
 export function forumExcerpt(body: string): string {
   const line = body.replace(/\s+/g, ' ').trim();
   if (line.length <= FORUM_EXCERPT_MAX) return line;
-  const cut = line.slice(0, FORUM_EXCERPT_MAX);
+  const cut = cutText(line, FORUM_EXCERPT_MAX);
   const space = cut.lastIndexOf(' ');
   return `${(space > FORUM_EXCERPT_MAX / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }

@@ -6,6 +6,8 @@
 // a module. The card is one shape for every product; what is a product's own (its mark, its wordmark,
 // colours and copy) it hands in through createSocialCard.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 // The subtitle a page's own social card shows (marketing's per-page cards, the help centre's
 // article cards). The card sets it at 32px in an 880px column, so about fifty characters a line; past two lines it runs
 // into the footer pill. The first sentence is used when it fits, otherwise the text is cut at the last
@@ -17,7 +19,7 @@ export function cardSubtitle(text: string, max = CARD_SUBTITLE_MAX): string {
   if (clean.length <= max) return clean;
   const sentence = clean.match(/^.+?[.!?](?=\s)/)?.[0];
   if (sentence && sentence.length <= max) return sentence;
-  const cut = clean.slice(0, max - 1);
+  const cut = cutText(clean, max - 1);
   const space = cut.lastIndexOf(' ');
   const words = (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '');
   return `${words}…`;

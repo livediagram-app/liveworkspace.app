@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/ui": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",

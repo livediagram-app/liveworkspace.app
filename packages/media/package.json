@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription": "workspace:*"
   },

@@ -15,6 +15,7 @@ import {
   type KnowledgeChunk,
   type KnowledgePlace,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // The keys whose string values are words a person wrote on an element: its label, text and notes, a page's title,
 // a caption, an image's alt text, a field's name and value.
@@ -107,7 +108,7 @@ type Piece = { elementId: string | null; text: string };
 function cutWords(text: string, max: number): string {
   if (text.length <= max) return text;
   const space = text.lastIndexOf(' ', max);
-  return (space > max / 2 ? text.slice(0, space) : text.slice(0, max)).trimEnd();
+  return (space > max / 2 ? text.slice(0, space) : cutText(text, max)).trimEnd();
 }
 
 // Gathers chunks under the door's caps: each at most the chunk cap, the source at most its chunk count and

@@ -11,6 +11,7 @@ import { GlyphDisc } from '@liveworkspace/ui';
 import { CONTENTS_SIDEBAR_SELECTOR } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { MAP_PANEL_SELECTOR } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 
 const BUBBLE_PX = 132; // The player's bar (Player.tsx), which a bottom corner's mark keeps clear of on a narrow window.
 const PLAYER_BAR_SELECTOR = '[data-walkthrough-bar]';
@@ -208,7 +209,7 @@ export function VoiceChip({
   fallback: string;
   playing: boolean;
 }) {
-  const initial = ((name ?? fallback).trim()[0] ?? '?').toUpperCase();
+  const initial = (firstCharacter(name ?? fallback) || '?').toUpperCase();
   return (
     <CornerFrame
       corner={corner}

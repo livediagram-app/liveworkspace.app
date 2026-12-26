@@ -1,6 +1,8 @@
 // Every timing and size the Drive mirror runs on, in one place (liveworkspace/docs/specs/005-drive/drive.md "Cadence"). Tune here,
 // never in the service.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
@@ -119,7 +121,7 @@ export function driveRootName(environment: DriveEnvironment): string {
 export function driveTeamFolderName(teamName: string): string {
   const suffix = ' (liveworkspace)';
   const name = teamName.trim() || 'Team';
-  return `${name.slice(0, DRIVE_TEAM_FOLDER_NAME_MAX - suffix.length).trim()}${suffix}`;
+  return `${cutText(name, DRIVE_TEAM_FOLDER_NAME_MAX - suffix.length).trim()}${suffix}`;
 }
 
 /** A team's folder name as typed, trimmed, or null when empty or longer than DRIVE_TEAM_FOLDER_NAME_MAX. */

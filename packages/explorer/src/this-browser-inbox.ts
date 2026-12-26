@@ -12,6 +12,7 @@
 // Plain TypeScript, no React: the apps' offline stores import it.
 
 import type { App, InboxAction, InboxThread } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { InboxLocalRows } from './types';
 
 /** Each list is cut at this many, newest first: the apps' own Inbox reads cap each of their lists at 100 too. */
@@ -44,7 +45,7 @@ function storage(): Storage | null {
   }
 }
 
-const cut = (text: string) => (text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX - 1)}…` : text);
+const cut = (text: string) => (text.length > TEXT_MAX ? `${cutText(text, TEXT_MAX - 1)}…` : text);
 
 function bounded(rows: InboxLocalRows): InboxLocalRows {
   return {

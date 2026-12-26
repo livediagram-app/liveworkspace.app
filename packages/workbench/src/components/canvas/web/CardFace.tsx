@@ -11,6 +11,7 @@ import { colorWash } from '@liveworkspace/model-core/color-wash';
 import { labelOn } from '@liveworkspace/element-model/readable-colour';
 import { TAG_CHIP_WASH, tagColourOf } from '@liveworkspace/element-model/tag-colours';
 import { GlyphDisc } from '@liveworkspace/ui';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { IconGlyph } from '../../primitives/icon-glyph';
 import { TechIconArt } from '../../primitives/tech-icon-glyph';
 import { InlineTextLine } from '../InlineTextLine';
@@ -96,7 +97,7 @@ function CardMediaArt({
       ) : badge ? (
         'i'
       ) : (
-        (title.trim()[0] ?? '?').toUpperCase()
+        (firstCharacter(title) || '?').toUpperCase()
       )}
     </GlyphDisc>
   );

@@ -44,6 +44,7 @@ import {
   type ItemSummary,
   parseItemAgent,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // How long the outbox waits after a write before it pushes (the contract's "on idle"), the least gap between two
 // pushes ("at most once a minute"), and when a failed push is tried again.
@@ -266,13 +267,13 @@ export const cardMoveKeyOf = (move: CardMove): string =>
   JSON.stringify({
     cardId: move.cardId,
     cardKey: move.cardKey,
-    card: move.card.slice(0, CARD_TEXT_MAX),
-    from: move.from.slice(0, CARD_TEXT_MAX),
-    to: move.to.slice(0, CARD_TEXT_MAX),
-    ...(move.fromName ? { fromName: move.fromName.slice(0, CARD_TEXT_MAX) } : {}),
-    ...(move.toName ? { toName: move.toName.slice(0, CARD_TEXT_MAX) } : {}),
+    card: cutText(move.card, CARD_TEXT_MAX),
+    from: cutText(move.from, CARD_TEXT_MAX),
+    to: cutText(move.to, CARD_TEXT_MAX),
+    ...(move.fromName ? { fromName: cutText(move.fromName, CARD_TEXT_MAX) } : {}),
+    ...(move.toName ? { toName: cutText(move.toName, CARD_TEXT_MAX) } : {}),
     ...(move.actorId ? { actorId: move.actorId.slice(0, CARD_TEXT_MAX) } : {}),
-    ...(move.actorName ? { actorName: move.actorName.slice(0, CARD_TEXT_MAX) } : {}),
+    ...(move.actorName ? { actorName: cutText(move.actorName, CARD_TEXT_MAX) } : {}),
     at: move.at,
   } satisfies CardMove);
 
@@ -423,10 +424,8 @@ function noteCapped(itemId: string, tabId: string, rows: CollabPush, kept: Colla
 
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-const cutText = <T>(value: T): T =>
-  (typeof value === 'string' && value.length > COLLAB_TEXT_MAX
-    ? value.slice(0, COLLAB_TEXT_MAX)
-    : value) as T;
+const cutCollabText = <T>(value: T): T =>
+  (typeof value === 'string' ? cutText(value, COLLAB_TEXT_MAX) : value) as T;
 
 // The index counts a list before it drops repeats, so a list is cut only once it is past the cap.
 const cutIds = <T>(ids: T): T =>
@@ -437,7 +436,7 @@ const cutIds = <T>(ids: T): T =>
 function cutThread(thread: CollabThreadInput): CollabThreadInput {
   const out = {
     ...thread,
-    latestText: cutText(thread.latestText),
+    latestText: cutCollabText(thread.latestText),
     participantIds: cutIds(thread.participantIds),
     mentionedIds: cutIds(thread.mentionedIds),
   };
@@ -455,19 +454,16 @@ function cutThread(thread: CollabThreadInput): CollabThreadInput {
 function cutAction(action: CollabActionInput): CollabActionInput {
   return action.description === undefined
     ? action
-    : { ...action, description: cutText(action.description) };
+    : { ...action, description: cutCollabText(action.description) };
 }
-
-const cutTo = (value: string, max: number): string =>
-  value.length > max ? value.slice(0, max) : value;
 
 function cutSuggestion(suggestion: CollabSuggestionInput): CollabSuggestionInput {
   return {
     ...suggestion,
-    agent: cutTo(suggestion.agent, COLLAB_SUGGESTION_AGENT_MAX),
-    reason: cutTo(suggestion.reason, COLLAB_SUGGESTION_REASON_MAX),
-    before: cutTo(suggestion.before, COLLAB_SUGGESTION_TEXT_MAX),
-    after: cutTo(suggestion.after, COLLAB_SUGGESTION_TEXT_MAX),
+    agent: cutText(suggestion.agent, COLLAB_SUGGESTION_AGENT_MAX),
+    reason: cutText(suggestion.reason, COLLAB_SUGGESTION_REASON_MAX),
+    before: cutText(suggestion.before, COLLAB_SUGGESTION_TEXT_MAX),
+    after: cutText(suggestion.after, COLLAB_SUGGESTION_TEXT_MAX),
   };
 }
 

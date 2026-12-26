@@ -1367,5 +1367,8 @@ describe('the bubble', () => {
     expect(chip().textContent).toBe('T');
     rerender(<VoiceChip corner="top-left" name={null} fallback="  " playing={false} />);
     expect(chip().textContent).toBe('?');
+    // A whole emoji, never the first half of its pair.
+    rerender(<VoiceChip corner="top-left" name={null} fallback="🚀 Launch" playing={false} />);
+    expect(chip().textContent).toBe('🚀');
   });
 });
