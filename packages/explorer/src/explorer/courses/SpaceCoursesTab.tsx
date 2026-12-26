@@ -40,8 +40,7 @@ function Loaded({ data, organisation }: { data: SpaceCourses; organisation: bool
   // Due and overdue are judged against the time the courses were read.
   const [now] = useState(() => Date.now());
   const [find, setFind] = useState('');
-  // The course chosen; on a wide pane the first shows until one is.
-  const [picked, setPicked] = useState<string | null>(null);
+  const [chosen, setPicked] = useState<string | null>(null);
   const shownCourses = useMemo(() => {
     const q = find.trim().toLowerCase();
     return q
@@ -62,6 +61,9 @@ function Loaded({ data, organisation }: { data: SpaceCourses; organisation: bool
     ];
   }, [shownCourses, organisation]);
   const order = groups.flatMap(([, g]) => g);
+  // The course chosen; on a wide pane the first shows until one is. One that has closed since is no longer chosen, so a
+  // narrow pane goes back to the list rather than showing another course in its place.
+  const picked = order.some((c) => keyOf(c) === chosen) ? chosen : null;
   const open = order.find((c) => keyOf(c) === picked) ?? order[0] ?? null;
   const openKey = open ? keyOf(open) : null;
   const rows = useRef<Map<string, HTMLButtonElement>>(new Map());
