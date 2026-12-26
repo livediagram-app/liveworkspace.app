@@ -25,6 +25,17 @@ describe('firstTabTheme', () => {
     expect(seen).toEqual(['https://host.test/api/documents/d1/tabs/b']);
   });
 
+  // A connected tab first in the bar has no theme of its own, so the new tab landed in the default.
+  it('reads past a connected tab to the first of the file’s own', async () => {
+    const seen: string[] = [];
+    await firstTabTheme(
+      api(() => Response.json({ tab: { theme: 'forest' } }), seen),
+      '/documents/d1',
+      [{ id: 'a', connection: { id: 'c1' } }, { id: 'b' }],
+    );
+    expect(seen).toEqual(['https://host.test/api/documents/d1/tabs/b']);
+  });
+
   it('is undefined with no tab it reaches, a tab without a theme, or a refusal', async () => {
     const never = api(() => {
       throw new Error('not read');
