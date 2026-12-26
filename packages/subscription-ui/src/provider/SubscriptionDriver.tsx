@@ -108,12 +108,22 @@ export function SubscriptionDriver({
   // Bumped by each read and on unmount: an answer applies only while its read is still the newest.
   const newest = useRef(0);
   const readAt = useRef(0);
+  // Whose answers the page holds, as their own scope: the token is the browser's, so signing in as someone else in
+  // another tab changes it under an open page. Everything else read for the last person goes with them (`forget`).
+  const person = useRef<OwnerScope | null>(null);
+  const reads = useRef(0);
+  const changedPerson = useRef<() => void>(() => {});
   const read = useCallback(async () => {
     const mine = ++newest.current;
     readAt.current = Date.now();
     try {
       const me = await client.me();
       if (mine !== newest.current) return;
+      if (me) {
+        const before = person.current;
+        person.current = me.personal.owner;
+        if (before && before !== me.personal.owner) changedPerson.current();
+      }
       setFetched(me ? { status: 'ready', me } : SUBSCRIPTION_SIGNED_OUT);
     } catch {
       // What was last read stays on screen: a failed refresh never blanks a page that had its answer.
@@ -137,8 +147,9 @@ export function SubscriptionDriver({
   const asking = useRef(new Set<string>());
   const readTeam = useCallback(
     async (teamId: string) => {
+      const mine = reads.current;
       const team = await client.team(teamId);
-      if (team) setEntered((current) => ({ ...current, [teamId]: team }));
+      if (team && mine === reads.current) setEntered((current) => ({ ...current, [teamId]: team }));
     },
     [client],
   );
@@ -173,13 +184,16 @@ export function SubscriptionDriver({
   const asked = useRef(new Set<OwnerScope>());
   const readOwner = useCallback(
     async (owner: OwnerScope) => {
+      const mine = reads.current;
       try {
         const view = await client.ownerView(owner);
+        if (mine !== reads.current) return;
         setOwnerViews((current) => ({
           ...current,
           [owner]: view ? { status: 'ready', view } : OWNER_SIGNED_OUT,
         }));
       } catch {
+        if (mine !== reads.current) return;
         setOwnerViews((current) =>
           current[owner]?.status === 'ready' ? current : { ...current, [owner]: OWNER_ERROR },
         );
@@ -195,6 +209,35 @@ export function SubscriptionDriver({
     },
     [readOwner],
   );
+
+  // Another person: what was read for the last one goes, and what the page still shows is asked again for this one. An
+  // answer to the last person's question that is still on its way is dropped.
+  const forget = useCallback(() => {
+    reads.current += 1;
+    setEntered({});
+    setOwnerViews({});
+  }, []);
+  const askAgain = useCallback(() => {
+    for (const owner of asked.current) void readOwner(owner);
+    for (const teamId of asking.current) readTeam(teamId).catch(() => {});
+  }, [readOwner, readTeam]);
+  changedPerson.current = () => {
+    forget();
+    askAgain();
+  };
+  // Signed out in place, then in again: nothing of the last person's is drawn while the next one's read is on its way.
+  const signedOut = useRef(false);
+  useEffect(() => {
+    if (account === 'out') {
+      signedOut.current = true;
+      person.current = null;
+      setFetched(SUBSCRIPTION_LOADING);
+      forget();
+    } else if (account === 'in' && signedOut.current) {
+      signedOut.current = false;
+      askAgain();
+    }
+  }, [account, forget, askAgain]);
 
   // One refresh at a time (each is a `/me` and a request per asked owner and entered team). The read on its way may have left before
   // what an asker just did (a credit spent, a checkout come back), so whoever asks meanwhile shares one more read
