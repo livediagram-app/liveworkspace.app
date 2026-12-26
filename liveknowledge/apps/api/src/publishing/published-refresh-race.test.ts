@@ -58,6 +58,22 @@ describe('a change while the snapshot is drawn', () => {
     expect((await read(kit, '/kb/handbook')).text).toContain('Time Away');
   });
 
+  it('shows the newest name when a later read finished first', async () => {
+    const kit = await knowledgeKit();
+    await publish(kit);
+    await rename(kit, 'Days Off');
+    // While the first read waits, the page is renamed and a second read draws it and clears its mark.
+    meanwhile = async () => {
+      await rename(kit, 'Time Away');
+      await read(kit, '/kb/handbook');
+    };
+    await read(kit, '/kb/handbook');
+    expect(meanwhile).toBeNull();
+    const now = (await read(kit, '/kb/handbook')).text;
+    expect(now).toContain('Time Away');
+    expect(now).not.toContain('Days Off');
+  });
+
   it('takes a page put in the Trash meanwhile off the site at the next read', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
