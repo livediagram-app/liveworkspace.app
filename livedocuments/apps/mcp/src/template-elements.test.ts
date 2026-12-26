@@ -110,6 +110,16 @@ describe('create_document with a template and elements', () => {
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('The document was made');
   });
+
+  it('names the made document when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(1, 503);
+    const result = await call('create_document', {
+      name: 'Doc',
+      tabs: [{ name: 'T', template: 'blank-infographic', elements: [picture] }],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The document \(.+\) was made, but the api failed/);
+  });
 });
 
 describe('add_tab with a template and elements', () => {

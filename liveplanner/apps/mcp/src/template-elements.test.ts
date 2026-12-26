@@ -110,6 +110,16 @@ describe('create_project with a template and elements', () => {
     expect(result.content![0]!.text).toContain('The plan was made');
   });
 
+  it('names the made plan when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(1, 503);
+    const result = await call('create_project', {
+      name: 'Plan',
+      tabs: [{ name: 'T', template: 'kanban', elements: [view] }],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The plan \(.+\) was made, but the api failed/);
+  });
+
   it('refuses a dashboard given with a template or elements, naming the tab', async () => {
     const { call } = harness();
     for (const extra of [{ template: 'kanban' }, { elements: [view] }]) {

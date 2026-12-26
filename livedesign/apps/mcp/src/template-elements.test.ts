@@ -113,6 +113,16 @@ describe('create_design with a template and elements', () => {
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('The design was made');
   });
+
+  it('names the made design when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(1, 503);
+    const result = await call('create_design', {
+      name: 'Design',
+      tabs: [{ name: 'T', template: 'blank-logo', elements: [box] }],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The design \(.+\) was made, but the api failed/);
+  });
 });
 
 describe('add_tab with a template and elements', () => {
