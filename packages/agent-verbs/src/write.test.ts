@@ -168,6 +168,22 @@ describe('submitChangeset', () => {
     expect(await copies.revisions(DOC_A, 'tab-one-0000')).toEqual([2]);
   });
 
+  it('stands when the read after it fails, and says to read before the next write', async () => {
+    const copies = memoryCopies();
+    const ctx = contextOf(
+      fakeApi({
+        [`${TAB}/changesets`]: changesetRoute([], () => Response.json(written())),
+        [TAB]: () => Response.json({ error: 'internal' }, { status: 500 }),
+      }),
+      [],
+      [],
+      { copies },
+    );
+    const answer = await submitChangeset(ctx, target, { operations: 'add square "B"' }, {});
+    expect(answer.changeset?.rev).toBe(6);
+    expect(ctx.notices.join('\n')).toContain('the change was made');
+  });
+
   it('retries while people hold the elements, every interval until --wait-held runs out', async () => {
     let calls = 0;
     const held = () =>

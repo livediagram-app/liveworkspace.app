@@ -222,6 +222,7 @@ summary }`.
    Each of `warnings` prints to stderr.
 6. When the write landed with `rebasedOver` 0, read the plain tab and `recordCopy` it (CLI24); a rebased write keeps
    the older copy, so a later write over someone else's change conflicts rather than passes.
+   A read that fails here is a warning, never the write's failure: the change is made, and said to be.
 
 ### Credentials
 
