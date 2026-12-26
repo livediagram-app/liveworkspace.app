@@ -69,15 +69,14 @@ Where an app's answer differs, it is listed here:
 </AppNote>
 
 <AppNote app="liveknowledge">
-  **`409`**: `ai_editing_suggest_only` when the Knowledgebase's AI Editing keeps agents to
-  suggesting, `page_verified` or `page_review_due` when an agent writes a page a person vouched for
-  under Edit Unverified Pages (see [An Agent Cannot
-  Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget` when a page would take
-  Always in Context past 8,000 tokens. For a page write, `paragraphs_held` (someone is typing in a
-  paragraph it would change). **`403`**: `scope_needed` when a read-only token, or an agent of a
-  Participant moving a verified page, asks for more than it may do; `ai_editing_needs_editor` or
-  `ai_editing_needs_write` when a connection that is not an Editor's full token asks to change AI
-  Editing (`set_knowledge_ai_editing`).
+  **`409`**: `ai_editing_suggest_only` when the Knowledgebase's AI Editing keeps agents to suggesting,
+  `page_verified` or `page_review_due` when an agent writes a page a person vouched for under Edit Unverified Pages
+  (see [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget`
+  when a page would take Always in Context past 8,000 tokens. For a page write, `paragraphs_held`
+  (someone is typing in a paragraph it would change). **`403`**: `scope_needed` when a
+  read-only token, or an agent of a Participant moving a verified page, asks for more than it may do;
+  `ai_editing_needs_editor` or `ai_editing_needs_write` when a connection that is not an Editor's full
+  token asks to change AI Editing (`set_knowledge_ai_editing`).
 </AppNote>
 
 <AppNote app="livediagram,livedocuments,livedesign,liveknowledge,livesite">
@@ -101,11 +100,11 @@ On the hosted service the budgets are **300 writes a minute** and **120 token re
 
 <AppNote app="liveplanner">
   More tight limits: 60 form reads and 60 form responses a minute on a form's public link, and 60
-  reads and votes a minute on a public roadmap, each counted per network rather than per token. A
-  form also takes at most 500 responses an hour from everyone (`429 form_busy`), and refuses new
-  ones with `409 form_closed` once its owner's monthly responses are used. Running an automation
-  answers `429 automation_budget_spent` past a plan's 1,000 runs a day, and `429
-  automation_runs_used` (with `Retry-After`) once the owner's monthly runs are used.
+  reads and votes a minute on a public roadmap, each counted per network rather than per token. A form
+  also takes at most 500 responses an hour from everyone (`429 form_busy`), and refuses new ones with
+  `409 form_closed` once its owner's monthly responses are used. Running an automation answers `429
+  automation_budget_spent` past a plan's 1,000 runs a day, and `429 automation_runs_used` (with
+  `Retry-After`) once the owner's monthly runs are used.
 </AppNote>
 
 <NotFor app="liveplanner">

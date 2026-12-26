@@ -67,16 +67,7 @@ They stay put <Per liveplanner="whichever tab you are on" all="while the rest of
 
 <NotFor app="liveknowledge">
 
-<Per
-  livehuddle={
-    <>
-      Three controls, left to right, with <strong>Learn</strong> ahead of them while there is
-      something to show you:
-    </>
-  }
-  liveplanner="Three controls, left to right:"
-  all="Left to right:"
-/>
+<Per livehuddle={<>Three controls, left to right, with <strong>Learn</strong> ahead of them while there is something to show you:</>} liveplanner="Three controls, left to right:" all="Left to right:" />
 
 </NotFor>
 
@@ -197,6 +188,7 @@ Signed out, **Walkthroughs**, **History** and **Automations…** still show, wit
 Most tools open inside the popover, the header taking the tool's name and a back arrow at its left to return to the list, so you can hop from one to the next. **Search…** and **Automations…** close Tools and open their own window, which is what the ellipsis on their names says. Escape steps back a level, then closes Tools. A small amber dot on the button means an automation rule has paused itself.
 
 On a phone, Tools opens as a sheet across the foot of the screen instead of a popover, and Learn rises from the foot of the screen with its levels as a switch along the top.
+
 
 **Tools that need an account or a synced plan.** A tool that needs you signed in, or needs the plan saved to liveplanner, still shows in Tools so you can find it. Small badges beside its name say what it needs first: **Sign In**, then **Sync Plan** for a plan kept Offline. Pressing it opens a short step in its place: **Sign In** takes you to sign in and brings you back with the tool open, and **Sync Plan** saves the plan to liveplanner and carries straight on to the tool. Automations, Email to Board, Subscribe to Calendar and History work this way. A tool your role can't use stays out of the list.
 

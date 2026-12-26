@@ -37,9 +37,8 @@ livehuddle has no CLI and no MCP server: review and undo from the editor or the 
 <AppNote app="liveplanner">
   In liveplanner a changeset can be a change to a board's settings, a dashboard's charts or a new
   tab from a template. Cards, Sheet cells and card types change through their own calls rather than
-  changesets. Those changes arrive live too, and a card's History names the agent and whom it works
-  for ("Claude Code for Priya Shah", from the `X-Liveplanner-Agent` header or the token's name), but
-  they have no change note and no changeset to revert: to put one back, change it again.
+  changesets. Those changes arrive live too, and a card's History names the agent and whom it works for ("Claude Code for Priya Shah", from the `X-Liveplanner-Agent` header or the token's name), but they have no change
+  note and no changeset to revert: to put one back, change it again.
 </AppNote>
 
 ## In the Editor
@@ -48,8 +47,7 @@ If you have the <Noun /> open when a changeset lands, you see it happen.
 
 The change arrives on your <Per liveplanner="tab" all="canvas" /> straight away, everything it touched is outlined in its author's colour for two seconds, and a note appears at the bottom of the screen.
 
-<Figure
-  app="livediagram"
+<Figure app="livediagram"
   caption="The change toast: who changed how many elements and why, with Show and Undo."
 >
   <AgentChangeToast />
@@ -62,17 +60,11 @@ The change arrives on your <Per liveplanner="tab" all="canvas" /> straight away,
   <DesignAgentChangeToast />
 </Figure>
 
-<Figure
-  app="livedocuments"
-  caption="When an agent changes a tab, a toast names what changed, with Show and Undo."
->
+<Figure app="livedocuments" caption="When an agent changes a tab, a toast names what changed, with Show and Undo.">
   <DocumentsAgentChangeToast />
 </Figure>
 
-<Figure
-  app="livehuddle"
-  caption="An agent's change, outlined on the floor, with a toast naming who changed what, and Show and Undo."
->
+<Figure app="livehuddle" caption="An agent's change, outlined on the floor, with a toast naming who changed what, and Show and Undo.">
   <HuddleAgentChangeToast />
 </Figure>
 
@@ -477,32 +469,7 @@ Each changeset in the list looks like this:
 
 </AppNote>
 
-<NotFor app="liveplanner">
-  It also carries `lint`,{' '}
-  <Per
-    livehuddle={
-      <>
-        which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so
-        a script that reads it keeps working
-      </>
-    }
-    livedesign={
-      <>
-        the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert
-        leaves
-      </>
-    }
-    livesite="the lint report of the tab the revert leaves"
-    all={
-      <>
-        the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert
-        leaves
-      </>
-    }
-  />
-  .{' '}
-</NotFor>
-`changeset` is `null` when there was nothing to revert.
+<NotFor app="liveplanner">It also carries `lint`, <Per livehuddle={<>which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so a script that reads it keeps working</>} livedesign={<>the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert leaves</>} livesite="the lint report of the tab the revert leaves" all={<>the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert leaves</>} />. </NotFor>`changeset` is `null` when there was nothing to revert.
 
 Reading the history needs read access to the <Noun />; reverting needs edit access to the tab. A revert made with a token is refused with `409 elements_held` when somebody has one of its elements selected, as any agent change is; one made from the editor's **Undo** never is. See [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) for the other answers.
 

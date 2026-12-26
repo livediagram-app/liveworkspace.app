@@ -191,8 +191,8 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
 <AppNote app="livediagram">
 
 <Figure caption="A canvas embedded in another page, alongside the iframe snippet that places it.">
-  <EmbeddedWork product="livediagram" />
-</Figure>
+    <EmbeddedWork product="livediagram" />
+  </Figure>
 
 </AppNote>
 
@@ -205,12 +205,9 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
   <EmbeddedWork product="livedocuments" />
 </Figure>
 
-<Figure
-  app="livedocuments"
-  caption="Paste the embed snippet into another page to show the document there."
->
-  <EmbeddedDocument />
-</Figure>
+  <Figure app="livedocuments" caption="Paste the embed snippet into another page to show the document there.">
+    <EmbeddedDocument />
+  </Figure>
 
 </AppNote>
 
@@ -259,12 +256,9 @@ The embed honours the link's role: an Editor pass embeds an editable <Per livehu
   <EmbeddedWork product="livehuddle" />
 </Figure>
 
-<Figure
-  app="livehuddle"
-  caption="A Space embedded in another page, beside the iframe snippet that places it."
->
-  <EmbeddedSpace />
-</Figure>
+  <Figure app="livehuddle" caption="A Space embedded in another page, beside the iframe snippet that places it.">
+    <EmbeddedSpace />
+  </Figure>
 
 </AppNote>
 
@@ -285,25 +279,7 @@ To stop a link working, press the bin (**Revoke link**) on its pass and confirm 
 <Note>
   A [<Noun /> kept Offline](/help/privacy-and-security/offline-mode/) lives only in your browser, so
   there is nothing on the server to share yet. Opening **Share** on one shows a gate instead of the
-  link controls, with a button that uploads it to your account first.
-  <ForApps app="livediagram,livedocuments,livedesign,livehuddle">
-    {' '}
-    The button reads **Sync{' '}
-    <Per
-      livediagram="Canvas"
-      livedocuments="Document"
-      livedesign="Design"
-      livesite="Site"
-      livehuddle="Space"
-    />
-    **.
-  </ForApps>
-  <ForApps app="livesite">
-    {' '}
-    The button reads **Sync{' '}
-    <Per livediagram="Canvas" livedocuments="Document" livesite="Site" livehuddle="Space" />
-    **.
-  </ForApps>
+  link controls, with a button that uploads it to your account first.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livedesign="Design" livesite="Site" livehuddle="Space" />**.</ForApps><ForApps app="livesite"> The button reads **Sync <Per livediagram="Canvas" livedocuments="Document" livesite="Site" livehuddle="Space" />**.</ForApps>
 </Note>
 
 <FeatureGrid>
