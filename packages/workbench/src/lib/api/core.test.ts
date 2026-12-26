@@ -15,7 +15,12 @@ import {
 } from './core';
 import { ApiError } from './api-error';
 import { LEAVING_GRACE_MS, resetPageLeavingForTests } from './page-leaving';
-import { noteTokenAnswer, resetTokenAnswerForTests, SIGNED_OUT_HOLD_MS } from './token-answer-note';
+import {
+  noteTokenAnswer,
+  noteTokenMissing,
+  resetTokenAnswerForTests,
+  SIGNED_OUT_HOLD_MS,
+} from './token-answer-note';
 
 // The XMLHttpRequest transport (xhr-fetch.test.ts covers it): here only which requests take it.
 const xhr = vi.hoisted(() => ({ xhrFetch: vi.fn() }));
@@ -374,6 +379,27 @@ describe('a signed-out answer holds the token asks', () => {
       noteTokenAnswer('signed-out', Date.now() - SIGNED_OUT_HOLD_MS - 1);
       await expect(core.apiHeaders('user_1')).rejects.toBeInstanceOf(SessionTokenUnavailableError);
       expect(provider).toHaveBeenCalledTimes(3);
+    } finally {
+      resetTokenAnswerForTests();
+    }
+  });
+
+  it('lets the ask on coming back fail quietly, leaving no unhandled rejection', async () => {
+    const { core } = setup();
+    // A plain function: `vi.fn` settles the promises it returns, and would hide the rejection.
+    let asks = 0;
+    const provider = async (): Promise<string | null> => {
+      asks += 1;
+      throw new Error('offline');
+    };
+    core.setTokenProvider(provider);
+    noteTokenAnswer('signed-out');
+    noteTokenMissing(true);
+    try {
+      window.dispatchEvent(new Event('focus'));
+      expect(asks).toBe(1);
+      // Past the rejection: one left unhandled fails the run.
+      await new Promise((done) => setTimeout(done, 0));
     } finally {
       resetTokenAnswerForTests();
     }

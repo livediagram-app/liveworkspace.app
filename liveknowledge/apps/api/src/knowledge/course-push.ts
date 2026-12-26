@@ -84,7 +84,7 @@ export function coursePushOf(
       ? {
           askedBy: {
             id: course.askedBy,
-            name: (askedByName ?? '').slice(0, COURSE_ASKER_NAME_MAX),
+            name: cutText(askedByName ?? '', COURSE_ASKER_NAME_MAX),
           },
         }
       : {}),

@@ -183,6 +183,11 @@ export function finishedPrism(
 
 // The most points in a round part's grid when its cut varies both round and up: about twice as many triangles.
 const GRID_MAX = 40_000;
+// Its most columns round, and rows up (level grooves, leaning ones), and the fewest points across one groove.
+const COLS_MAX = 720;
+const LEVEL_ROWS_MAX = 400;
+const LEAN_ROWS_MAX = 160;
+const GROOVE_POINTS_MIN = 3;
 
 // The most slices a level finish is cut in.
 const LEVEL_SLICES_MAX = 320;
@@ -258,20 +263,25 @@ export function roundFinish(
   // `dense`: the cut varies round the part as well as up it (Waffle, Dimpled), so it takes as many columns as a lean.
   how: { lean: number; cut: (a: number, b: number, z: number) => number; dense?: boolean },
 ): M {
-  const pitch = size.spacing;
-  const depth = Math.min(size.depth, Math.min(w, d) / 4);
+  // Spaced wider on a part so big that the grid's most rows or columns would hold too few points a groove to show it.
   const lean = Math.max(1e-6, Math.tan((how.lean * Math.PI) / 180));
   const level = how.lean === 0;
+  const perimeter = (Math.PI * (w + d)) / 2;
+  const pitch = Math.max(
+    size.spacing,
+    (GROOVE_POINTS_MIN * h * (level ? 1 : lean)) / (level ? LEVEL_ROWS_MAX : LEAN_ROWS_MAX),
+    level && !how.dense ? 0 : (GROOVE_POINTS_MIN * perimeter) / COLS_MAX,
+  );
+  const depth = Math.min(size.depth, Math.min(w, d) / 4);
   const rx = w / 2;
   const ry = d / 2;
-  const perimeter = Math.PI * (rx + ry);
   const around = Math.max(3, Math.round(perimeter / pitch));
   // Each groove's rise per turn: one helix climbs perimeter / lean for a whole turn.
   const climb = perimeter / lean;
-  let cols = level && !how.dense ? 96 : Math.min(720, Math.max(24, around * 6));
+  let cols = level && !how.dense ? 96 : Math.min(COLS_MAX, Math.max(24, around * 6));
   let rows = level
-    ? Math.min(400, Math.max(2, Math.ceil((h / pitch) * 8)))
-    : Math.min(160, Math.max(2, Math.ceil(h / Math.min(h, pitch / lean / 6))));
+    ? Math.min(LEVEL_ROWS_MAX, Math.max(2, Math.ceil((h / pitch) * 8)))
+    : Math.min(LEAN_ROWS_MAX, Math.max(2, Math.ceil(h / Math.min(h, pitch / lean / 6))));
   // A grid that varies both ways (Waffle, Dimpled) is held to GRID_MAX points, coarsened evenly.
   if (how.dense && cols * rows > GRID_MAX) {
     const f = Math.sqrt(GRID_MAX / (cols * rows));

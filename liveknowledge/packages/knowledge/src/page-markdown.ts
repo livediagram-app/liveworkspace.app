@@ -3,6 +3,7 @@
 // Pure text work: the Markdown itself is `articleToMarkdown`'s (@liveknowledge/document).
 
 import {
+  cutText,
   articleRunsText,
   closesFence,
   fenceOpening,
@@ -104,7 +105,7 @@ export function cutMarkdown(
   maxChars: number,
 ): { markdown: string; leftOut: number } {
   if (markdown.length <= maxChars) return { markdown, leftOut: 0 };
-  const head = markdown.slice(0, Math.max(0, maxChars));
+  const head = cutText(markdown, Math.max(0, maxChars));
   const at = head.lastIndexOf('\n\n');
   const kept = (at > 0 ? head.slice(0, at) : head).trimEnd();
   return { markdown: kept, leftOut: markdown.length - kept.length };

@@ -227,6 +227,28 @@ describe('fill', () => {
 });
 
 describe('splitWrite', () => {
+  it('empties cells before it fills others, so an undone cut fits a nearly full sheet', () => {
+    const fill = Array.from({ length: 6000 }, (_, i) => ({
+      r: `a${i}`,
+      c: 'c0',
+      i: { n: i },
+      f: null,
+    }));
+    const empty = fill.map((ch) => ({ ...ch, c: 'c1', i: null }));
+    const cells = [...fill, ...empty];
+    const sent = splitWrite({ kind: 'cells', cells }).flatMap((w) =>
+      w.kind === 'cells' ? w.cells : [],
+    );
+    expect(sent).toHaveLength(cells.length);
+    expect(sent.slice(0, 6000).every((ch) => ch.i === null)).toBe(true);
+    // A cell named twice keeps its order, the last word on it.
+    const twice = [...fill, { ...fill[0]!, i: null }];
+    expect(
+      splitWrite({ kind: 'cells', cells: twice }).flatMap((w) =>
+        w.kind === 'cells' ? w.cells : [],
+      ),
+    ).toEqual(twice);
+  });
   it('splits by cells and bytes, layout first', () => {
     const cells = Array.from({ length: 12_000 }, (_, i) => ({ r: `r${i}`, c: 'c', i: { n: i } }));
     expect(
@@ -433,6 +455,38 @@ describe('rows and columns', () => {
       sortRange(b.wb, id, { r1: 1, c1: 0, r2: 3, c2: 0 }, [{ col: 0, ascending: true }], false),
     ).toBeNull();
     expect(sortRange(b.wb, 'nope', { r1: 0, c1: 0, r2: 3, c2: 0 }, [], false)).toBeNull();
+  });
+  it('moves a card table’s links with the rows a Custom Sort moves, and refuses part of its columns', () => {
+    const b = book({ A1: 'Title', B1: 'Due', A2: 'c', A3: 'a', A4: 'b', D2: '1', D3: '0' });
+    const own = b.sheets[0]!;
+    const [head, r2, r3, r4] = own.layout.rows as [string, string, string, string];
+    const [a, second] = own.layout.cols as [string, string];
+    const table = {
+      id: 'tbl1',
+      head,
+      cols: [
+        { c: a, field: 'Title' },
+        { c: second, field: 'Due' },
+      ],
+      rows: { [r2]: 'cardC', [r3]: 'cardA' },
+      type: 'task',
+      drafts: [r4],
+    };
+    const sheet = { ...own, layout: { ...own.layout, cardTables: [table] } };
+    b.wb.updateSheet(sheet);
+    const sort = (c1: number, c2: number, col: number, r2At = 3) =>
+      sortRange(b.wb, own.id, { r1: 0, c1, r2: r2At, c2 }, [{ col, ascending: true }], true);
+    const write = sort(0, 1, 0) as SheetWrite;
+    const after = applySheetWrite(sheet, write, ctx).sheet;
+    expect(after.layout.cardTables![0]).toMatchObject({
+      head,
+      rows: { [r2]: 'cardA', [r4]: 'cardC' },
+      drafts: [r3],
+    });
+    expect(after.cells.get(`${r4}:${a}`)?.input).toEqual({ s: 'c' });
+    expect(sort(0, 0, 0)).toMatchObject({ code: 'card_table_split' });
+    // Cells beside the table sort as any others.
+    expect(sort(3, 3, 3)).toMatchObject({ kind: 'cells' });
   });
   it('turns the filter on over the filled block, and off', () => {
     const b = book({ A1: 'h', A2: '1', B2: '2' });

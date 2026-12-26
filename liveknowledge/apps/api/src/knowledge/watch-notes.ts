@@ -4,6 +4,7 @@
 // the updates to the Inbox and sends the digests (watch-work.ts), never the request that made the change.
 //
 // A knowledgebase nobody watches pays one indexed read, and never asks who made the change.
+import { cutText } from '@liveknowledge/document';
 import { UPDATE_ACTORS_MAX, type UpdateActor, type UpdateKind } from '@liveworkspace/index-client';
 import { getParticipant } from '../person/profiles';
 import type { DocumentEnv } from '../types';
@@ -101,7 +102,7 @@ export function foldChange(
 ): { kinds: UpdateKind[]; actors: UpdateActor[]; actorIds: string[] } {
   const kinds = held.kinds.includes(kind) ? [...held.kinds] : [...held.kinds, kind];
   if (!actor) return { kinds, actors: [...held.actors], actorIds: [...held.actorIds] };
-  const who = { id: actor.id, name: actor.name.trim().slice(0, NAME_MAX) || 'Someone' };
+  const who = { id: actor.id, name: cutText(actor.name.trim(), NAME_MAX) || 'Someone' };
   const actors = [who, ...held.actors.filter((a) => a.id !== who.id)].slice(0, UPDATE_ACTORS_MAX);
   const actorIds = held.actorIds.includes(who.id)
     ? [...held.actorIds]
@@ -133,10 +134,7 @@ export async function noteWatched(env: DocumentEnv, note: WatchNote): Promise<bo
         db.prepare('SELECT name FROM tabs WHERE id = ?').bind(tab),
       ]);
       const row = open?.results?.[0] as OpenUpdate | undefined;
-      const name = ((named?.results?.[0] as { name?: string } | undefined)?.name ?? '').slice(
-        0,
-        200,
-      );
+      const name = cutText((named?.results?.[0] as { name?: string } | undefined)?.name ?? '', 200);
       const next = foldChange(
         row
           ? {

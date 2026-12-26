@@ -279,7 +279,11 @@ describe('useAutosave with a tab too big to save', () => {
 // per-tab-storage.md "An unauthenticated save names the sign-in": leaving asks first while it holds the edits.
 describe('useAutosave with a lapsed sign-in', () => {
   it('marks the edits unsent for the leave prompt until a save lands again', async () => {
-    const { isSignInLapsed } = await import('@liveworkspace/workbench/lib/save-health');
+    const { isSaveFailing, isSignInLapsed } =
+      await import('@liveworkspace/workbench/lib/save-health');
+    const { noteTokenAnswer, resetTokenAnswerForTests } =
+      await import('@liveworkspace/workbench/lib/api/token-answer-note');
+    noteTokenAnswer('signed-in');
     const { ApiError } = await import('@liveworkspace/workbench/lib/api/api-error');
     apiSaveTab.mockImplementationOnce(() => Promise.reject(new ApiError('save tab', 401, null)));
     const { useSubject } = setup();
@@ -297,6 +301,14 @@ describe('useAutosave with a lapsed sign-in', () => {
     });
     expect(apiSaveTab).toHaveBeenCalledTimes(2);
     expect(isSignInLapsed()).toBe(false);
+    // A guest has no sign-in to go back to: their banner says the save failed, never to sign in again.
+    resetTokenAnswerForTests();
+    apiSaveTab.mockImplementationOnce(() => Promise.reject(new ApiError('save tab', 401, null)));
+    view.rerender({ tabs: [tab('as a guest')] });
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect([isSignInLapsed(), isSaveFailing()]).toEqual([false, true]);
   });
 
   it('saves on its own once the session is back, with nothing edited since', async () => {

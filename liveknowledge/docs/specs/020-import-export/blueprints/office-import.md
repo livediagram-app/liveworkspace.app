@@ -153,7 +153,7 @@ Follows the spec's table. Precisely:
 - Breaks: `w:br` `type="page"` ends the paragraph and adds a page break (the rest continues as a new paragraph of
   the same style); `w:pageBreakBefore` (the paragraph's, else its style's) adds one before the paragraph; other `w:br` and `w:cr` are `\n`; `w:tab`
   and `w:ptab` a space; `w:noBreakHyphen` `-`; `w:sym` its character (`symbolText`, office-files `symbol-fonts.ts`), else
-  `symbols`.
+  `symbols`; a `w:t` whose run names a symbol font (`fontOf`) the same (`symbolRunText`).
 - A style's `w:jc` and `w:pageBreakBefore` (`paragraphProp`): along its `basedOn` chain (the default paragraph style's
   when none is named), else `w:docDefaults`'.
 - Pictures: `w:drawing` → `wp:inline` or `wp:anchor`, `wp:extent` (EMU) is its size, `wp:docPr` `descr` (else

@@ -10,6 +10,7 @@ import {
 } from '@liveworkspace/platform-kit/onboarding';
 import type { OnboardingTelemetryAction, OnboardingTelemetryStep } from '@liveworkspace/telemetry';
 import type { BrandApp } from '@liveworkspace/brand';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { flowSteps, joinWords, STEP_LABELS, STEP_TELEMETRY } from '@/lib/onboarding';
 
 /** A screen of the flow: the welcome, a step, the invitation (in the Team step's place) or the finish. */
@@ -149,9 +150,9 @@ export function skippedLine(skipped: readonly OnboardingStep[]): string | null {
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
-  const first = words[0]![0] ?? '';
-  const last = words.length > 1 ? (words.at(-1)![0] ?? '') : (words[0]![1] ?? '');
-  return (first + last).toUpperCase();
+  const letters = Array.from(words[0]!);
+  const last = words.length > 1 ? firstCharacter(words.at(-1)!) : (letters[1] ?? '');
+  return `${letters[0]}${last}`.toUpperCase();
 }
 
 /** The first word of a display name, for "Welcome in, Sam." */

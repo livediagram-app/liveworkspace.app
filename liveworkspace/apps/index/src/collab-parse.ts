@@ -14,6 +14,7 @@ import {
   type CollabSuggestionInput,
   type CollabThreadInput,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isId, isPartId } from './codec';
 
 export const LABEL_MAX = 200;
@@ -25,7 +26,7 @@ const PEOPLE_MAX = COLLAB_PEOPLE_MAX;
 export const RESPONSES_MAX = 10_000_000;
 
 export const clip = (value: unknown, max: number): string | null =>
-  typeof value === 'string' ? value.slice(0, max) : null;
+  typeof value === 'string' ? cutText(value, max) : null;
 const optionalText = (value: unknown, max: number): string | null | undefined =>
   value === undefined || value === null ? null : (clip(value, max) ?? undefined);
 export const isTime = (value: unknown): value is number =>
@@ -92,7 +93,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 export function parseColumn(value: unknown): CardColumn | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const c = value as Record<string, unknown>;
-  const name = typeof c.name === 'string' ? c.name.trim().slice(0, LABEL_MAX) : '';
+  const name = typeof c.name === 'string' ? cutText(c.name.trim(), LABEL_MAX) : '';
   if (!name || typeof c.done !== 'boolean') return null;
   return {
     name,

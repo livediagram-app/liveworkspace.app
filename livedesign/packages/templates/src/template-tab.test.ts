@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidTab, parseStrokePoints } from '@livedesign/design';
+import { isValidTab, parseStrokePoints, type Tab } from '@livedesign/design';
 import {
   buildTemplateTab,
   buildTemplateTabs,
@@ -7,6 +7,7 @@ import {
   closestTemplateKinds,
   closestTemplatesHint,
   CLOSEST_TEMPLATES_MAX,
+  templateOntoTab,
   templateTabName,
   validTemplateKinds,
 } from './template-tab';
@@ -35,6 +36,26 @@ describe('buildTemplateTab', () => {
       if (kind === 'blank') continue;
       expect(buildTemplateTab('t', kind, kind).pages?.length, kind).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('templateOntoTab', () => {
+  it('leaves no picture or model of the pages it replaces under a page of the same id', () => {
+    const photo = { width: 10, height: 10, layers: [] };
+    const model = { parts: [] };
+    const stored = {
+      ...buildTemplateTab('t', 'T', 'photo-edit'),
+      photos: { 'page-1': photo },
+      models: { 'page-2': model },
+    } as unknown as Tab;
+    const next = templateOntoTab(stored, 'photo-edit');
+    expect(next.pages?.[0]?.id).toBe('page-1');
+    expect([next.photos, next.models]).toEqual([undefined, undefined]);
+    // A template's own model lands, over the one the tab held.
+    const tidy = templateOntoTab(stored, 'model-keyring');
+    expect(Object.keys(tidy.models ?? {})).toEqual([tidy.pages![0]!.id]);
+    // Blank Tab brings no pages, so the tab's stay as they are, pictures and all.
+    expect(templateOntoTab(stored, 'blank').photos).toEqual({ 'page-1': photo });
   });
 });
 

@@ -45,6 +45,18 @@ describe('classifyRoomOp', () => {
     expect(classifyRoomOp({ kind: 'changeset', tabId: 't1' })).toEqual([]);
   });
 
+  it('reads a photo, a model and a component’s main as their tabs changing', () => {
+    for (const kind of ['photo', 'model'])
+      expect(classifyRoomOp({ kind, tabId: 't1', pageId: 'p1', ops: [] })).toEqual([
+        { kind: 'tab', tabId: 't1' },
+      ]);
+    expect(classifyRoomOp({ kind: 'component', component: {}, tabIds: ['t1', 't2', 3] })).toEqual([
+      { kind: 'tab', tabId: 't1' },
+      { kind: 'tab', tabId: 't2' },
+    ]);
+    expect(classifyRoomOp({ kind: 'component' })).toEqual([]);
+  });
+
   it('reads element ops as added, changed or removed, and a reorder as the tab changing', () => {
     const el = (op: unknown) => classifyRoomOp({ kind: 'el', tabId: 't1', op });
     expect(el({ kind: 'add', element: { id: 'a' }, at: 0 })).toEqual([

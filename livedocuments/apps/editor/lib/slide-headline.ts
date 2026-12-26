@@ -6,6 +6,7 @@
 // SLIDE_HEADLINE_MAX characters. Only text showing at step 0 counts ("Jump to a slide"): text a build brings in
 // later never names the slide, so the name never gives away what is still to come. Pure.
 import {
+  cutText,
   pagePlaceName,
   pagesOf,
   presentedBuild,
@@ -46,7 +47,7 @@ export function slideHeadline(slide: Slide, tab: Tab | undefined): string | null
   }
   if (!best) return null;
   return best.label.length > SLIDE_HEADLINE_MAX
-    ? `${best.label.slice(0, SLIDE_HEADLINE_MAX - 1)}…`
+    ? `${cutText(best.label, SLIDE_HEADLINE_MAX - 1)}…`
     : best.label;
 }
 

@@ -143,6 +143,10 @@ describe('words and addresses', () => {
     expect(initialsOf('  ada  ')).toBe('AD');
     expect(initialsOf('Mary Ann Lee')).toBe('ML');
     expect(initialsOf('')).toBe('?');
+    // Whole emoji, never half of a pair.
+    expect(initialsOf('🚀 Lee')).toBe('🚀L');
+    expect(initialsOf('🚀')).toBe('🚀');
+    expect(initialsOf('Sam 🎨')).toBe('S🎨');
     expect(firstNameOf(' Sam Rivera ')).toBe('Sam');
   });
 

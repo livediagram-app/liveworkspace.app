@@ -6,6 +6,8 @@
 // rather than refused. Citations are numbered 1 to n in the order they are first cited (owner, 2026-11-21), whatever
 // number a passage was sent under: the stream's pieces and the finished answer share one numbering (`CitationOrder`).
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** A passage as it was sent: `number` is what the model cites it by, `passage.id` what the page knows it by. */
 export type SentPassage = { number: number; passage: { id: string } };
 
@@ -34,7 +36,7 @@ export type AskAnswer = {
 };
 
 const oneLine = (text: string, max: number): string =>
-  text.replace(/\s+/g, ' ').trim().slice(0, max);
+  cutText(text.replace(/\s+/g, ' ').trim(), max);
 
 /** A passage's sent number to the number shown, given as each is first cited. */
 export type CitationOrder = Map<number, number>;

@@ -30,7 +30,7 @@ describe('duplicateItem', () => {
     expect(announce).toHaveBeenCalledWith('Card duplicated');
   });
 
-  it("leaves out a Votes field's own votes, the source's Age stamp and its example flag", () => {
+  it("leaves out a Votes field's own votes, the source's Age stamp, its example flag and its form response", () => {
     const addItem = vi.fn(async () => undefined);
     const item = {
       id: 'i1',
@@ -42,6 +42,7 @@ describe('duplicateItem', () => {
         status: 'doing',
         statusSince: 1_000,
         example: true,
+        fromForm: 'form-1:3',
         'f-score': { u1: 3, u2: 1 },
         'f-notes': 'Keep',
       },

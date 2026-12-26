@@ -48,7 +48,7 @@ export async function withLook(
   };
 }
 
-type StyledTab = { id: string; name: string; connection?: unknown; outOfScope?: true };
+type StyledTab = { id: string; name: string; connection?: unknown; outOfScope?: boolean };
 
 // The tab `tabId` names (`pick` finds it among the tabs, or answers undefined), or every tab that is the document's
 // own: a connected tab stands for another item, and a tab outside a scoped grant cannot be written. A string is the

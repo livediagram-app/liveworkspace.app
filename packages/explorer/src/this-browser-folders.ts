@@ -5,6 +5,7 @@
 // TypeScript, no React.
 
 import type { App } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   readThisBrowserStore,
   writeThisBrowserStore,
@@ -24,7 +25,7 @@ function storage(): Storage | null {
   }
 }
 
-const tidy = (name: string) => name.trim().slice(0, LOCAL_FOLDER_NAME_MAX);
+const tidy = (name: string) => cutText(name.trim(), LOCAL_FOLDER_NAME_MAX);
 
 function newId(): string {
   const c = typeof crypto !== 'undefined' ? crypto : undefined;

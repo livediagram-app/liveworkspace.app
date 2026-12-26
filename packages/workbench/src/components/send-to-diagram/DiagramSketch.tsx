@@ -4,12 +4,13 @@
 // sequence's lifelines. Scaled to fit its box, in the app's colours; livediagram draws the real diagram.
 import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { DiagramSendGraph } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { SKETCH_BOX_H, SKETCH_BOX_W, sketchGraph, type SketchBox } from './graph-sketch';
 
 const LABEL_CHARS = 20;
 // Never drawn smaller than this, so a long flow's labels stay readable: its box scrolls instead.
 const MIN_SCALE = 0.8;
-const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const cut = (s: string, n: number) => (s.length > n ? `${cutText(s, n - 1)}…` : s);
 
 function Box({ box }: { box: SketchBox }) {
   const { x, y } = box;

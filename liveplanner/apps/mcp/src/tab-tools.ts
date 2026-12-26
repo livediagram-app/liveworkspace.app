@@ -13,6 +13,7 @@ import {
 } from '@liveplanner/templates';
 import { apiJson, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
 import { bringBoardCardTypes, imageIdIssue } from '@liveplanner/agent-verbs';
 import { dashboardLeftOffNote, dashboardRowsLeftOff, projectDashboard } from './dashboard-tabs';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
@@ -115,7 +116,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
     }
     // Elements given beside a template are added to the tab it built, as update_project's add ops would.
     if (args.template && args.elements?.length) {
-      const built = await getTab(env, token, args.projectId, tabId);
+      const built = await getTab(env, token, args.projectId, tabId).catch(afterTabMade);
       const added = addOperationsFor(args.elements, built);
       if ('error' in added)
         return errorResult(`The tab was made, but its elements: ${added.error}`);
@@ -126,7 +127,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
           return errorResult(
             `The tab was made, but its elements were refused: ${changesetErrorText(err)}`,
           );
-        throw err;
+        return afterTabMade(err);
       }
     }
     // The result PNG: the tab as stored, read once more (CS36).
@@ -134,10 +135,12 @@ export function registerTabTools(server: McpServer, env: Env): void {
       env,
       token,
       `/projects/${encodeURIComponent(args.projectId)}/tabs/${encodeURIComponent(tabId)}`,
-    );
+    ).catch(afterTabMade);
     // A Plan template's boards bring their card types (docs/specs/026-plan/plan-agents.md "Adding a board").
     if (args.template)
-      await bringBoardCardTypes(clientFor(env, token), args.projectId, tab.elements);
+      await bringBoardCardTypes(clientFor(env, token), args.projectId, tab.elements).catch(
+        afterTabMade,
+      );
     // A tab folder files the new tab (docs/specs/006-project/tab-folders.md "Agents").
     const filed = await fileAddedTab(env, token, args.projectId, tabId, args.folder);
     return imageResult(

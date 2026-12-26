@@ -156,6 +156,17 @@ describe('PresenceRelay in a busy room', () => {
     expect(sockets[4]!.sent).toEqual([]);
     expect(sockets[5]!.sent).toHaveLength(1);
   });
+
+  it('drops a leaver’s own samples held for the others, so none lands after the roster without them', () => {
+    const { relay, sockets, runTimers } = room(12);
+    relay.relay(sockets[0]!, 'p0', cursor());
+    relay.relay(sockets[1]!, 'p1', cursor(2));
+    relay.forget(sockets[0]!, 'p0');
+    runTimers();
+    expect(sockets[5]!.sent.map(parsed)).toEqual([{ kind: 'op', from: 'p1', op: cursor(2) }]);
+    // Nothing else was held for p1: no empty frame.
+    expect(sockets[1]!.sent).toEqual([]);
+  });
 });
 
 describe('PresenceRelay with a product’s own sample kinds', () => {

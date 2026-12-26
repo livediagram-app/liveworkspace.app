@@ -4,6 +4,7 @@
 // assistant's name, `agent`; it reaches nobody's Inbox unless it asks for a response (`needsResponse`).
 
 /** The comment fields this reads: every app's comment carries them (the last three only on an agent's). */
+import { cutText } from './text-cut';
 export type AiMarkedComment = {
   createdAt: number;
   ai?: boolean;
@@ -28,7 +29,7 @@ export function commentAgentName(value: unknown): string | null {
     const code = ch.codePointAt(0)!;
     out += code < 32 || code === 127 ? ' ' : ch;
   }
-  const name = out.replace(/\s+/g, ' ').trim().slice(0, COMMENT_AGENT_MAX).trim();
+  const name = cutText(out.replace(/\s+/g, ' ').trim(), COMMENT_AGENT_MAX).trim();
   return name || null;
 }
 

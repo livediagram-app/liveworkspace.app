@@ -90,7 +90,7 @@ const SLASH_ITEMS: readonly SlashItem[] = [
     id: 'todo',
     label: 'To-Do List',
     group: 'Lists',
-    keywords: 'checklist tasks checkbox tick',
+    keywords: 'todo checklist tasks checkbox tick',
     hint: 'Tasks to tick off',
     action: { kind: 'list', list: 'todo' },
   },
@@ -221,13 +221,15 @@ const TEXT_SLASH_ITEMS = SLASH_ITEMS.filter(isTextItem);
  *  flashcard): the text blocks alone. */
 export function filterSlashItems(query: string, textOnly = false): SlashItem[] {
   const items = textOnly ? TEXT_SLASH_ITEMS : SLASH_ITEMS;
-  const q = query.trim().toLowerCase();
+  // "to do" and "to-do" both find To-Do List.
+  const plain = (text: string) => text.toLowerCase().replace(/-/g, ' ');
+  const q = plain(query.trim());
   if (!q) return [...items];
   const starts: SlashItem[] = [];
   const contains: SlashItem[] = [];
   const keyword: SlashItem[] = [];
   for (const item of items) {
-    const name = item.label.toLowerCase();
+    const name = plain(item.label);
     if (name.startsWith(q)) starts.push(item);
     else if (name.includes(q)) contains.push(item);
     else if (item.keywords.split(' ').some((k) => k.startsWith(q))) keyword.push(item);

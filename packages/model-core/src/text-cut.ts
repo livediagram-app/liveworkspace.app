@@ -10,4 +10,11 @@ export function cutText(text: string, max: number): string {
   return text.slice(0, Math.max(0, end));
 }
 
+/** The first character of `text`, spaces before it dropped, for an initial on a disc: a whole emoji, never the first
+ *  half of its pair. Empty when there is none. */
+export function firstCharacter(text: string): string {
+  const [first = ''] = text.trimStart();
+  return first;
+}
+
 const isHighSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;

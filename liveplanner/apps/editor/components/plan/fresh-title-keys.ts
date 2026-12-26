@@ -4,6 +4,8 @@
 // when the card is made (openNewItem), this holds those keys and hands them to the title when it takes focus
 // (ItemPanel useTitleFocus). Blueprint: docs/specs/026-plan/blueprints/plan-board.md "Typing ahead".
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 // How long it holds keys with no title to take them: past this, it lets go (the panel never opened).
 export const FRESH_TITLE_KEYS_MS = 2000;
 
@@ -72,7 +74,7 @@ export function takeFreshTitleKeys(): string {
 // field's onChange takes it (React tracks the value it set, so a plain `.value =` would be missed), caret at its end.
 export function typeIntoField(field: HTMLInputElement | HTMLTextAreaElement, typed: string): void {
   // A field's limit holds for typing ahead too.
-  const text = field.maxLength > 0 ? typed.slice(0, field.maxLength) : typed;
+  const text = field.maxLength > 0 ? cutText(typed, field.maxLength) : typed;
   const proto =
     field instanceof HTMLTextAreaElement
       ? HTMLTextAreaElement.prototype

@@ -92,6 +92,47 @@ describe('FootnoteNotes', () => {
     expect(notes.roots()).toEqual([]);
   });
 
+  it('keeps the note being typed in its own as another is put in above it', () => {
+    const { notes, on } = notesOf();
+    notes.render([page(0, [{ n: 1, text: 'Mine' }])]);
+    notes.focus(1);
+    textOf(notes, 1).textContent = 'Mine, typed';
+    const sel = window.getSelection()!;
+    sel.collapse(textOf(notes, 1).firstChild, 4);
+    // A collaborator's footnote goes in before it: this one is number 2 now.
+    notes.follow((n) => n + 1);
+    expect(notes.editing()).toEqual({ n: 2, text: 'Mine, typed' });
+    notes.render([
+      page(0, [
+        { n: 1, text: 'Theirs' },
+        { n: 2, text: 'Mine, typed' },
+      ]),
+    ]);
+    expect(textOf(notes, 1).textContent).toBe('Theirs');
+    expect(document.activeElement).toBe(textOf(notes, 2));
+    expect(notes.editing()).toEqual({ n: 2, text: 'Mine, typed' });
+    expect(window.getSelection()!.getRangeAt(0).startOffset).toBe(4);
+    expect(on.commit).not.toHaveBeenCalled();
+    textOf(notes, 2).blur();
+    expect(on.commit).toHaveBeenCalledTimes(1);
+    expect(on.commit).toHaveBeenCalledWith(2, 'Mine, typed');
+  });
+
+  it('writes a note being typed in nowhere once its footnote is gone', () => {
+    const { notes, on } = notesOf();
+    const both = [
+      { n: 1, text: 'One' },
+      { n: 2, text: 'Two' },
+    ];
+    notes.render([page(0, both)]);
+    notes.focus(1);
+    notes.follow(() => null);
+    notes.render([page(0, [{ n: 1, text: 'Two' }])]);
+    expect(textOf(notes, 1).textContent).toBe('Two');
+    expect(notes.editing()).toBeNull();
+    expect(on.commit).not.toHaveBeenCalled();
+  });
+
   it('shows notes read-only to someone who may not write', () => {
     const { notes } = notesOf(false);
     notes.render([page(0, [{ n: 1, text: 'One' }])]);
@@ -165,6 +206,17 @@ describe('FootnoteNotes', () => {
     expect(on.resize).toHaveBeenCalled();
     notes.roots()[0]!.dispatchEvent(new Event('input', { bubbles: true }));
     expect(on.resize).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a word being composed whole past the limit, and cuts it as it ends', () => {
+    const { notes } = notesOf();
+    notes.render([page(0, [{ n: 1, text: 'One' }])]);
+    const text = textOf(notes, 1);
+    text.textContent = 'x'.repeat(MAX_ARTICLE_FOOTNOTE_TEXT + 5);
+    text.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+    expect(text.textContent).toHaveLength(MAX_ARTICLE_FOOTNOTE_TEXT + 5);
+    text.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    expect(text.textContent).toHaveLength(MAX_ARTICLE_FOOTNOTE_TEXT);
   });
 
   it('keeps a press on the notes from the canvas', () => {

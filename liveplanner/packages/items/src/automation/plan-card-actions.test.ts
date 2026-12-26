@@ -5,6 +5,7 @@ import { BUG, NOTE, OUTLINE, bug, ctxFor } from './test-fixtures';
 import type { ItemTypeDef } from '../item-types';
 import type { Item, ItemFieldValue } from '../item';
 import { validateFields } from '../fields';
+import { LINKED_FIELD } from '../linked-fields';
 
 // docs/specs/026-plan/automations.md "Actions" (Change Card Type, Copy Card, Add a Checklist, Link Cards) and
 // "Wait": the actions after Phase 3 planned, pure.
@@ -126,6 +127,31 @@ describe('Copy Card', () => {
     expect(loose.created[0]).not.toHaveProperty('status');
   });
 
+  // Copied whole, the copy repeated beside its source, held its votes and time, and was a second card of one link.
+  it('leaves behind what a Duplicate does', () => {
+    const type: ItemTypeDef = {
+      ...BUG,
+      fields: [...BUG.fields, 'f-score', 'f-spent'],
+      custom: [
+        ...BUG.custom!,
+        { id: 'f-score', label: 'Score', kind: 'votes' },
+        { id: 'f-spent', label: 'Time Spent', kind: 'duration', timeSpent: true },
+      ],
+    };
+    const card = bug({
+      repeat: { freq: 'daily', from: '2026-11-02', zone: 'Europe/London' },
+      votes: { u1: 1 },
+      statusSince: 1000,
+      example: true,
+      fromForm: 'form-1:3',
+      'f-score': { u1: 3 },
+      'f-spent': [{ id: 'e1', minutes: 30 }],
+      [LINKED_FIELD]: { app: 'x' },
+    });
+    const r = done(run([{ kind: 'copy_card' }], card, { outline: { ...OUTLINE, types: [type] } }));
+    expect(r.created[0]!.fields).toEqual({ title: 'Login fails', 'f-severity': 'High' });
+  });
+
   it.each([
     [{ kind: 'copy_card', status: 'qa' }, bug(), 'Column qa is gone'],
     [{ kind: 'copy_card', status: 'done' }, note(), "A Note card can't go in Done"],
@@ -220,6 +246,18 @@ describe('Link Cards', () => {
       [`Link Links to B-${target.key}`, false],
       [`Link Links to B-${target.key}`, true],
     ]);
+  });
+
+  it('stops at the 20 cards a field of several holds', () => {
+    const full = note({ 'f-links': Array.from({ length: 20 }, (_, i) => `c-${i}`) });
+    const link = (id: string): AutomationAction => ({
+      kind: 'link_card',
+      field: 'f-links',
+      to: { card: id },
+    });
+    expect(failed(run([link('c-new')], full))).toBe('Links holds up to 20 cards');
+    // One it already links is Already so.
+    expect(done(run([link('c-3')], full)).patch).toEqual({});
   });
 
   it('replaces a single Card field, and names "a card" without the plan’s cards', () => {

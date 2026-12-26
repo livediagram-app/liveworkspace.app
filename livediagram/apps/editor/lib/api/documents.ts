@@ -18,11 +18,13 @@ import { ITEM_GRANT_HEADER } from '@liveworkspace/index-client/browser';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
 import {
   isOfflineId,
+  isOfflineIdSync,
   offlineLoadDocument,
   offlineSaveDocumentMeta,
 } from '../offline/offline-store';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { markReported, reportApiError } from './error-report';
+import { unloadHeaders } from './tabs';
 import { documentGrant, seedDocumentGrant } from './document-grants';
 import {
   API_BASE,
@@ -140,7 +142,14 @@ export async function apiSaveDocumentMeta(
     presentation?: string | null;
   },
   shareCode: string | null = null,
+  // The page is going (docs/specs/012-collaboration/presentation-mode.md "Persistence"): the deck goes synchronously,
+  // before this function's first await, with headers built without waiting and kept alive past the page.
+  opts: { unload?: boolean } = {},
 ): Promise<void> {
+  if (opts.unload && d.presentation !== undefined) {
+    saveDeckOnUnload(ownerId, d.id, d.presentation, shareCode);
+    return;
+  }
   if (await isOfflineId(d.id)) {
     await offlineSaveDocumentMeta(
       d.id,
@@ -163,6 +172,35 @@ export async function apiSaveDocumentMeta(
   });
   await expectOkVoid(res, 'save document meta');
   if (typeof d.name === 'string' && d.name) renameInIndex(d.id, d.name, shareCode);
+}
+
+// A browser lets a closing page send about 64 KB kept alive in all, the tabs' flush included; a deck past this goes as a
+// plain request, which lands only if the page lives long enough. Safe range: 8 KB to 60 KB.
+const UNLOAD_DECK_KEEPALIVE_BYTES = 30 * 1024;
+
+function saveDeckOnUnload(
+  ownerId: string,
+  id: string,
+  presentation: string | null,
+  shareCode: string | null,
+): void {
+  if (isOfflineIdSync(id)) {
+    void offlineSaveDocumentMeta(id, { presentation }, Date.now());
+    return;
+  }
+  const headers = unloadHeaders(ownerId, id, shareCode);
+  if (!headers) return;
+  const body = JSON.stringify({ presentation });
+  void apiFetch(
+    `${API_BASE}/documents/${id}`,
+    {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body,
+      keepalive: new TextEncoder().encode(body).length <= UNLOAD_DECK_KEEPALIVE_BYTES,
+    },
+    { documentGrant: false },
+  ).catch(() => {});
 }
 
 // Create a brand-new document with an optional initial set of tabs.

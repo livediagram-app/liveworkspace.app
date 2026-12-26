@@ -2,7 +2,11 @@
 // The walkthroughs as an app mounts them (walkthroughs.md "In Tools", "Recording", "Playing"): the row in the footer's
 // Tools and its panel, recording from set-up to save with what is hidden kept out, and playing with the viewer's tab
 // and view put back on close. Over a fake api, devices and recorder.
-import type { WalkthroughEvents, WalkthroughSummary } from '@liveworkspace/media/walkthrough';
+import type {
+  WalkthroughEvents,
+  WalkthroughLimits,
+  WalkthroughSummary,
+} from '@liveworkspace/media/walkthrough';
 import {
   configureWorkbench,
   resetWorkbenchForTests,
@@ -10,7 +14,7 @@ import {
 } from '@liveworkspace/workbench/bindings';
 import { ChromeToolsMenu } from '@liveworkspace/workbench/components/chrome/ChromeToolsMenu';
 import { testBindings } from '@liveworkspace/workbench/lib/testing/bindings';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WalkthroughHideable, WalkthroughHost } from './host';
@@ -126,7 +130,11 @@ function fakeFetch(server: Server) {
         return Response.json({ walkthrough: saved });
       }
       if (url.includes('/media')) return new Response(new Uint8Array([1, 2, 3]));
-      if (url.includes('/w1?')) return Response.json({ walkthrough: W, events: EVENTS });
+      if (/\/w[12]\?/.test(url))
+        return Response.json({
+          walkthrough: server.list.find((w) => url.includes(`/${w.id}?`)) ?? W,
+          events: EVENTS,
+        });
       if (server.hold) await server.hold;
       return Response.json({ walkthroughs: server.list, canRecord: server.canRecord });
     },
@@ -336,6 +344,40 @@ describe('the Walkthroughs row in Tools', () => {
     expect(server.requests.filter((r) => r.url.includes('/poster'))).toHaveLength(1);
   });
 
+  // walkthroughs.md "In Tools": the list is read again after a save, a delete and an upgrade.
+  it('keeps the list when a read again cannot be made', async () => {
+    const limits = { maxMs: 600_000, owner: null } as unknown as WalkthroughLimits;
+    let reads = 0;
+    const fetch = async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'DELETE') return Response.json({ ok: true });
+      reads += 1;
+      return reads === 1
+        ? Response.json({ walkthroughs: [W, { ...W, id: 'w2' }], canRecord: true, limits })
+        : Response.json({ error: 'unavailable' }, { status: 503 });
+    };
+    const host: WalkthroughHost = {
+      itemId: 'doc',
+      api: { base: '/api', fetch },
+      viewport: { get: () => view, subscribe: () => () => undefined, setView },
+      canvasRoot: () => null,
+      tab: 't1',
+      tabName: (t) => t,
+      showTab: () => true,
+      fingerprint: () => 'same',
+      selection: () => [],
+      author: null,
+    };
+    const { result } = renderHook(() => useWalkthroughs(host));
+    await waitFor(() => expect(result.current.list).toHaveLength(2));
+    await act(async () => {
+      await result.current.remove('w2');
+    });
+    await waitFor(() => expect(reads).toBe(2));
+    await act(async () => {});
+    expect(result.current.list.map((w) => w.id)).toEqual(['w1']);
+    expect(result.current.canRecord).toBe(true);
+  });
+
   it('deletes a walkthrough after asking', async () => {
     const server: Server = { list: [W], canRecord: true, requests: [] };
     render(<Harness server={server} />);
@@ -428,6 +470,19 @@ describe('playing', () => {
     await waitFor(() =>
       expect(setView).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: 0, y: 0 } }),
     );
+  });
+
+  it('puts the viewer back where they were when another is played over the first', async () => {
+    const second = { ...W, id: 'w2', title: 'Second' };
+    render(<Harness server={{ list: [W, second], canRecord: false, requests: [] }} />);
+    await openWalkthroughs();
+    fireEvent.click(screen.getByText('Tour'));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t2'));
+    await openWalkthroughs();
+    fireEvent.click(screen.getByText('Second'));
+    await screen.findByRole('region', { name: 'Walkthrough: Second' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close walkthrough' }));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t1'));
   });
 
   it('pauses when the viewer looks around, and resumes', async () => {
@@ -1097,6 +1152,30 @@ describe('recording, beyond the canvas', () => {
       ]);
     });
 
+    it('saves nothing of a recording thrown away while its last bytes are gathered', async () => {
+      stubDevices();
+      const server = await openDock();
+      let stopped: () => void = () => undefined;
+      vi.stubGlobal(
+        'MediaRecorder',
+        class extends FakeRecorder {
+          override stop() {
+            this.state = 'inactive';
+            stopped = () => this.onstop?.();
+          }
+        },
+      );
+      fakeTimers();
+      await countDown();
+      vi.useRealTimers();
+      fireEvent.click(screen.getByRole('button', { name: /Finish/ }));
+      await discardRecording();
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Recording' })).toBeNull());
+      await act(async () => stopped());
+      expect(screen.queryByRole('region', { name: 'Save Walkthrough' })).toBeNull();
+      expect(server.requests.some((r) => r.init?.method === 'POST')).toBe(false);
+    });
+
     it('counts a finished recording thrown away on the save card as abandoned', async () => {
       stubDevices();
       const server = await openDock();
@@ -1288,5 +1367,8 @@ describe('the bubble', () => {
     expect(chip().textContent).toBe('T');
     rerender(<VoiceChip corner="top-left" name={null} fallback="  " playing={false} />);
     expect(chip().textContent).toBe('?');
+    // A whole emoji, never the first half of its pair.
+    rerender(<VoiceChip corner="top-left" name={null} fallback="🚀 Launch" playing={false} />);
+    expect(chip().textContent).toBe('🚀');
   });
 });

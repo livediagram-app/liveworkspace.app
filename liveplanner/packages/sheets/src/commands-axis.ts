@@ -4,7 +4,7 @@ import type { GridRange } from './address';
 import { makeAxisIds, type Rand } from './ids';
 import { idRangeOf, layoutIndex, posRangeOf } from './layout';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
-import { cellKey, type FilterCondition, type Sheet } from './sheet';
+import { cellKey, type FilterCondition, type Sheet, type SheetLayout } from './sheet';
 import { sortedOrder, type SortKey } from './sort';
 import { shiftForCopy } from './formula/stored';
 import { scalarOf } from './formula/values';
@@ -13,6 +13,7 @@ import type { CellChange, LayoutChange, SheetWrite } from './store';
 import type { Workbook } from './engine/workbook';
 import { currentRegion, type Grid } from './selection';
 import {
+  CARD_TABLE_SORT_REFUSAL,
   MERGE_RANGE_SORT_REFUSAL,
   MERGE_SORT_REFUSAL,
   mergeMoveRefusal,
@@ -176,6 +177,35 @@ export function sortFilter(
   return { kind: 'layout', changes };
 }
 
+// A card table's rows whose cells a Custom Sort moves: which row is which card (and which are drafts) goes with the
+// cells, so a sorted row still says what its own card says (sheet.md "Card tables"). A range over some of the table's
+// columns would mix cards up, and is refused.
+function sortedCardTables(
+  layout: SheetLayout,
+  range: GridRange,
+  movedTo: ReadonlyMap<string, string>,
+): LayoutChange[] | MergeRefusal {
+  const { colPos } = layoutIndex(layout);
+  const out: LayoutChange[] = [];
+  const to = (r: string) => movedTo.get(r) ?? r;
+  for (const t of layout.cardTables ?? []) {
+    if (![...Object.keys(t.rows), ...(t.drafts ?? [])].some((r) => movedTo.has(r))) continue;
+    const cols = t.cols.map((col) => colPos.get(col.c)).filter((c) => c !== undefined);
+    const inside = cols.filter((c) => c >= range.c1 && c <= range.c2).length;
+    if (inside === 0) continue;
+    if (inside < cols.length) return { refused: CARD_TABLE_SORT_REFUSAL, code: 'card_table_split' };
+    const rows = Object.fromEntries(Object.entries(t.rows).map(([r, id]) => [to(r), id]));
+    const table = {
+      ...t,
+      head: to(t.head),
+      rows,
+      ...(t.drafts ? { drafts: t.drafts.map(to) } : {}),
+    };
+    out.push({ k: 'cardTable', id: t.id, table });
+  }
+  return out;
+}
+
 // Sort Range: only the selection's cells move (inputs and formats), each formula shifted with its row.
 export function sortRange(
   wb: Workbook,
@@ -196,10 +226,12 @@ export function sortRange(
   const order = sortedOrder(count, (i, c) => scalarOf(wb.value(sheetId, r1 + i, c)), keys);
   const ctx = wb.ctxFor(sheetId);
   const cells: CellChange[] = [];
+  const movedTo = new Map<string, string>();
   for (let k = 0; k < count; k++) {
     const fromRow = r1 + order[k]!;
     const toRow = r1 + k;
     if (fromRow === toRow) continue;
+    movedTo.set(sheet.layout.rows[fromRow]!, sheet.layout.rows[toRow]!);
     for (let c = range.c1; c <= range.c2; c++) {
       const src = sheet.cells.get(cellKey(sheet.layout.rows[fromRow]!, sheet.layout.cols[c]!));
       const input = src?.input;
@@ -218,7 +250,10 @@ export function sortRange(
       });
     }
   }
-  return cells.length ? { kind: 'cells', cells } : null;
+  if (cells.length === 0) return null;
+  const changes = sortedCardTables(sheet.layout, range, movedTo);
+  if ('refused' in changes) return changes;
+  return changes.length ? { kind: 'layout', changes, cells } : { kind: 'cells', cells };
 }
 
 // Filter on (over the filled block around the selection, or the selection when it is more than one cell) or off.

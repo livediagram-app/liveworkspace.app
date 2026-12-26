@@ -189,7 +189,8 @@ whatever still differs from the last saved state, so nothing is sent twice
 A save that failed may have reached the server all the same, so what it held is sent again as it is now even when it
 was undone before the retry, and the failure clears once that lands or nothing is left to send.
 A new tab whose first save failed is owed a delete the same way: undone or deleted before the retry (or as the page
-closes), it is deleted on the server too, so the item never keeps a tab its maker took back.
+closes), it is deleted on the server too, so the item never keeps a tab its maker took back. One deleted while
+its first save is still on the wire is deleted there once that save has landed.
 
 The debounce, the retry, the write-again over a peer's change and the baseline are one copy every editor shares
 (`@liveworkspace/workbench/hooks/persistence/useAutosaveCore`); `app/document/[id]/useAutosave.ts` binds it with
@@ -204,7 +205,8 @@ above sends the newest content on a fresh connection.
 
 ### An unauthenticated save names the sign-in
 
-A **401**, or a signed-in client with no session token to send
+A **401**, a `400 auth_required` to a signed-in client's token,
+or a signed-in client with no session token to send
 (`SessionTokenUnavailableError`, see [Auth + guest access](../014-identity/auth-and-guest-access.md)), is neither a
 connection problem nor a refusal: the server couldn't tie the save to the
 signed-in account. Production showed it as `Http401.SaveTab` bursts, each

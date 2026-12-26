@@ -2,6 +2,7 @@
 // the brand badge with the surface's glyph, a "No <things>" heading, an optional line and at most one way forward.
 // The page-sized one is EmptyState; NoMatches is this, written for a search or a filter that found nothing.
 import { useEffect, useRef, type ReactNode } from 'react';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { Button } from './Button';
 import { SearchIcon } from './icons/navigation';
 
@@ -108,7 +109,7 @@ function LiveStatus({ message }: { message: string }) {
 // The person's words as a no-match heading quotes them: trimmed, and cut to NO_MATCH_QUERY_MAX with an ellipsis.
 function quotedQuery(query: string): string {
   const q = query.trim().replace(/\s+/g, ' ');
-  return `“${q.length > NO_MATCH_QUERY_MAX ? `${q.slice(0, NO_MATCH_QUERY_MAX - 1).trimEnd()}…` : q}”`;
+  return `“${q.length > NO_MATCH_QUERY_MAX ? `${cutText(q, NO_MATCH_QUERY_MAX - 1).trimEnd()}…` : q}”`;
 }
 
 // The heading of a search or filter that found nothing: "No cards match “launch”", or "No cards match these

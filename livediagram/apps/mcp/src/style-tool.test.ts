@@ -186,4 +186,15 @@ describe('style_document', () => {
       'Tab "Detail": tab_locked: the tab is locked Restyled tab "Flow": theme forest.',
     );
   });
+
+  it('says which tabs were restyled when the api fails part way', async () => {
+    const { call } = harness((tabId) =>
+      tabId === 't1' ? written(tabId, 2) : Response.json({ error: 'internal' }, { status: 500 }),
+    );
+    const answer = await call({ documentId: 'd1', theme: 'forest' });
+    expect(answer.isError).toBe(true);
+    expect(answer.content[0]!.text).toBe(
+      'Tab "Detail": The api failed part way: the next change may or may not have been made, and none after it was. Read what is there before going on. Restyled tab "Flow": theme forest.',
+    );
+  });
 });

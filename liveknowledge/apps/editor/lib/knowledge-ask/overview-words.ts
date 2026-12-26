@@ -8,6 +8,7 @@ import type {
   KnowledgeQuestion,
   KnowledgeSuggestion,
 } from '@liveknowledge/api-schema';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { shortDate } from '@/lib/knowledge/page-trust';
 
 const count = (n: number) => n.toLocaleString('en');
@@ -133,9 +134,9 @@ export function agentSample(overview: KnowledgeOverviewResponse | null, now: num
   const title =
     side?.title ?? overview?.context.pages[0]?.title ?? overview?.agents[0]?.topPages[0]?.title;
   const page = title ?? 'Release Process';
-  const text =
-    side?.text.replace(/\s+/g, ' ').trim().slice(0, 220) ??
-    'We release on Thursdays, after the checks pass.';
+  const text = side
+    ? cutText(side.text.replace(/\s+/g, ' ').trim(), 220)
+    : 'We release on Thursdays, after the checks pass.';
   // Verification off (a Review Period of Never): agents are told so, whatever page the sample shows.
   const trust =
     overview?.reviewEvery === 'never' || side?.trust === 'off'

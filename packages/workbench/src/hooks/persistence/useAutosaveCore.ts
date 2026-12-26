@@ -12,7 +12,7 @@ import {
 import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
-import { onSessionMayBeBack } from '../../lib/api/token-answer-note';
+import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
 import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
@@ -253,9 +253,9 @@ export function useAutosaveCore<
     currentRef.current = { hydrated, itemId, isReadOnly, tabs, itemName };
   }, [hydrated, itemId, isReadOnly, tabs, itemName]);
   const { computeTabSaveDiff } = deps;
-  // New tabs whose first save failed: it may have reached the server all the same, so one undone before the retry is
-  // owed a delete, or it stays in the item as a tab nobody made ("Retrying a failed save"). Kept until a later save
-  // of the tab, or its delete, lands.
+  // New tabs whose first save has gone out and not been seen to land: on the wire, or failed, when it may have reached
+  // the server all the same. One undone or deleted meanwhile is owed a delete, or it stays in the item as a tab nobody
+  // made ("Retrying a failed save"). Kept until a save of the tab, or its delete, lands.
   const strayTabIdsRef = useRef(new Set<string>());
   // The baseline as a diff reads it: the saved tabs, and each stray tab no longer on screen, which reads as deleted.
   const savedWithStrays = useCallback(
@@ -469,6 +469,8 @@ export function useAutosaveCore<
       // The saves of tabs the last save did not have: the tab order waits for them (below).
       const newTabWrites: Promise<unknown>[] = [];
       const savedIds = new Set(lastSavedTabsRef.current.map((t) => t.id));
+      if (!participant)
+        for (const id of savedTabIds) if (!savedIds.has(id)) strayTabIdsRef.current.add(id);
       // The revision each tab PUT of this save wrote, for the last seen copy.
       const revs = new Map<string, number>();
       for (const t of [...changedTabs, ...resaveTabs]) {
@@ -620,8 +622,6 @@ export function useAutosaveCore<
           timing.cancel();
           // What was to be written again still is, and so is what this save held, undone since or not.
           for (const id of [...savedTabIds, ...deletedIds]) resaveTabIdsRef.current.add(id);
-          if (!participant)
-            for (const id of savedTabIds) if (!savedIds.has(id)) strayTabIdsRef.current.add(id);
           if (writeMeta) resaveMetaRef.current = true;
           failedRef.current = true;
           if (deps.isItemTrashedError(err)) {
@@ -634,9 +634,11 @@ export function useAutosaveCore<
           if (status === 'forbidden') writesForbiddenRef.current = true;
           setSaveStatus(status);
           // A failure the retry may fix keeps the banner up and the leave prompt armed (lib/save-health.ts).
-          noteSaveFailing(status === 'error');
+          // A guest has no sign-in to go back to: their refused save is a failing one like any other.
+          const signedIn = lastTokenAnswer() !== null;
+          noteSaveFailing(status === 'error' || (status === 'unauthenticated' && !signedIn));
           noteTabTooLarge(status === 'tooLarge');
-          noteSignInLapsed(status === 'unauthenticated');
+          noteSignInLapsed(status === 'unauthenticated' && signedIn);
           // A lapsed sign-in too: the session can come back with nothing edited since.
           if (
             (status === 'error' || status === 'unauthenticated') &&

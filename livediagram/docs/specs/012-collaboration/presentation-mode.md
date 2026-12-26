@@ -68,6 +68,11 @@ This is the one part of the feature that is not free. Tab bodies live in their o
 - A `presentation TEXT NULL` column on the document's own `document` row, holding the serialised `Deck`.
 - The api's document DTO in `@livediagram/api-schema` carries it through, and the read / save routes round-trip it.
 - Null / absent = no deck, which is every existing document.
+- **A deck save is kept until it lands.** The deck saves a moment after the last change, at once as the page goes, one
+  save at a time. A save that failed for want of a connection or a session goes again on its own, as a tab's does
+  ([Per-tab storage](../006-document/per-tab-storage.md) "Retrying a failed save"), with the same banner up and the same
+  question before leaving. The first failure says "Couldn’t save your slides. Check your connection.", or, for a lapsed
+  sign-in or a canvas no longer editable, what a tab's save says.
 - **A copy keeps the deck.** Make a Copy (and every copy the index asks for: Duplicate, a copy through a share
   link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
   copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with

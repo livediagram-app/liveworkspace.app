@@ -3,6 +3,7 @@
 // changed), a Checklist (items ticked off), a Key Date (a date counted down to) and Links (labelled links to sites or
 // this project's tabs). Pure: each is read safely from storage, within its limits, never trusted as stored.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { PLAN_SHEET_ID_PATTERN } from './element-types';
 import type { DashboardCardStyle } from './dashboard-card-style';
 
@@ -125,7 +126,7 @@ function readSheetMetric(c: Record<string, unknown>): SheetMetricContent | undef
   };
 }
 
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+const str = (v: unknown, max: number) => (typeof v === 'string' ? cutText(v, max) : '');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isCalendarDay(v: unknown): v is string {

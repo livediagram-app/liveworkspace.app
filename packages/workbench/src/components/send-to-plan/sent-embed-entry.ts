@@ -3,6 +3,7 @@
 // app that keeps it (liveknowledge) registers what to do with the file a send went to; the selection menu and the page
 // toolbar hand a send that entry as its `onSent`, and the send's dialog calls it once the send succeeds. A module-level
 // relay, as the send entries are: one editor runs per page.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { LIVE_NAME_MAX, type LiveItem, type LiveTab } from '@liveworkspace/element-model/live-item';
 import type { LiveEmbedChoice } from '../live-embed/choose-live-embed';
 
@@ -39,7 +40,7 @@ export function sentEmbedOf(
 export function sentEmbedChoice(target: SentTarget): LiveEmbedChoice {
   return {
     liveItem: target.item,
-    liveName: target.name.trim().slice(0, LIVE_NAME_MAX) || 'Untitled',
+    liveName: cutText(target.name.trim(), LIVE_NAME_MAX) || 'Untitled',
     ...(target.tab ? { liveTab: target.tab } : {}),
   };
 }

@@ -51,6 +51,8 @@ describe('planning the rest again after each AI step', () => {
         lines: [...planned.lines],
         offset: 0,
         ai: [...(writes.ai ?? [])],
+        cross: [],
+        snapshots: [],
         sends: writes.sends,
         wait: undefined,
         failed: null,

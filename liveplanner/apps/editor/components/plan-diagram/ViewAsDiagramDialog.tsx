@@ -30,6 +30,7 @@ import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { LinkTabsOption } from '@liveworkspace/workbench/components/link-tabs/LinkTabsOption';
 import { useLinkTabs } from '@liveworkspace/workbench/components/link-tabs/useLinkTabs';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
@@ -86,7 +87,7 @@ export function ViewAsDiagramDialog({
   const setup = (boards.find((b) => b.elementId === boardId) ?? boards[0]!).setup;
   const hasFilter = !!setup.filter;
   const [filtered, setFiltered] = useState(false);
-  const [name, setName] = useState(() => `${setup.title || 'Board'} diagram`.slice(0, NAME_MAX));
+  const [name, setName] = useState(() => cutText(`${setup.title || 'Board'} diagram`, NAME_MAX));
   const [drawing, setDrawing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Add as a connected tab (connected-tabs.md "Linked from a Send to"): the diagram gets a tab back to this plan, paired
@@ -207,7 +208,7 @@ export function ViewAsDiagramDialog({
                   const next = boards.find((b) => b.elementId === e.target.value);
                   setBoardId(e.target.value);
                   setFiltered(false);
-                  setName(`${next?.setup.title || 'Board'} diagram`.slice(0, NAME_MAX));
+                  setName(cutText(`${next?.setup.title || 'Board'} diagram`, NAME_MAX));
                 }}
                 className="w-full"
                 selectClassName="w-full"

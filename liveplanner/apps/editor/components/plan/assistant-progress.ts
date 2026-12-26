@@ -9,6 +9,7 @@ import {
   type ItemAssistant,
 } from '@liveplanner/items';
 import type { CardThread } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // The most of a note the line repeats.
 export const ASSISTANT_NOTE_MAX = 80;
@@ -34,7 +35,7 @@ export function spanWords(ms: number): string {
 
 const firstLine = (text: string): string => {
   const line = text.trim().split('\n', 1)[0]!.trim();
-  return line.length > ASSISTANT_NOTE_MAX ? `${line.slice(0, ASSISTANT_NOTE_MAX - 1)}…` : line;
+  return line.length > ASSISTANT_NOTE_MAX ? `${cutText(line, ASSISTANT_NOTE_MAX - 1)}…` : line;
 };
 
 export function assistantProgress(

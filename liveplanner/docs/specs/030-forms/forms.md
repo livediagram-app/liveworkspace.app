@@ -760,6 +760,8 @@ and **Calculated** (worked out from other fields, never typed), with **Time Spen
   filter. Mapped, it keeps the field's
   options in step: an option added or renamed on the question is added to the field. The field never loses an
   option this way (a card may hold it): one removed or renamed on the question stays on the field.
+- A card holds 12 labels: a response with more picks for Labels keeps its first 12 as labels and is written whole in
+  Description under its prompt too, so it is taken and no pick is lost.
 - A mapping whose field is later deleted, hidden from the type, or no longer fits (its kind or options changed)
   falls back to Description: the question's chip turns amber reading "Description (its field was removed)", an
   unselected question says "Goes to Description", and Answer Goes To explains, until changed.
@@ -1380,7 +1382,9 @@ with the ones there are. Question types go by their ids (`short`, `paragraph`, `
     A board form's card type is the one named (one the project lacks is the ready-made type of that name, brought in,
     else a new type of that name), or a new type named after the form (as + New Card Type), which a board confining
     its types also takes. A question's `goesTo` (`title`, `description`, or a field's name) maps its answer: a name
-    the card type lacks makes that field, of the kind the question's type makes (New Field), options included; a
+    the card type lacks makes that field, of the kind the question's type makes (New Field), options included (a name
+    over 32 characters is refused, and so is a field that cannot keep the answer as the question asks it, saying what
+    it takes); a
     choice with **Other** gets a text field (Long Text for Multiple Choice), as its Other answer is no option of a
     choice field; a new choice or rating field is drawn on the card face, as a starter's are. A first section's
     description given to `add_form` is the form's description, and a title given it is said not to show. A Close On

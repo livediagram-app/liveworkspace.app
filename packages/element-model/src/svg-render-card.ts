@@ -4,6 +4,7 @@
 import { capBandBaselineY } from '@liveworkspace/icons';
 import { cardLayout, cardMediaOf, cardSlotsOf } from './card';
 import { colorWash } from '@liveworkspace/model-core/color-wash';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { borderOf } from './svg-render-border';
 import { labelOn } from './readable-colour';
 import { TAG_CHIP_WASH, tagColourOf } from './tag-colours';
@@ -69,7 +70,7 @@ export function svgCard(el: Shape, o: WebFaceOptions): string {
         out += `<rect x="${r2(el.x + m.x)}" y="${r2(el.y + m.y)}" width="${r2(m.width)}" height="${r2(m.height)}" rx="${r2(m.width * 0.24)}" fill="${xmlEscape(colorWash(stroke, 0.16))}"/>`;
       if (art) out += glyph(el, art, art.colored ? m : inset(m, 0.2), stroke);
     } else {
-      const initial = ((el.pageTitle ?? '').trim()[0] ?? '?').toUpperCase();
+      const initial = (firstCharacter(el.pageTitle ?? '') || '?').toUpperCase();
       const px = Math.round(m.width * 0.42);
       out +=
         `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(m.width / 2)}" fill="${xmlEscape(colorWash(stroke, 0.16))}"/>` +

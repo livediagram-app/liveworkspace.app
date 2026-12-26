@@ -26,6 +26,7 @@ import {
 } from '@liveplanner/project';
 import { track } from '@/lib/telemetry';
 import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Layers domain slice (docs/specs/006-project/layers.md): the per-tab ACTIVE layer (session-scoped
 // UI state — deliberately never persisted or synced) plus every layer
@@ -256,7 +257,7 @@ export function useLayersState(opts: {
         resolveLayerId(other.layerId, layers) === layerId,
     );
     if (othersLabelled) return;
-    const name = label.split('\n')[0]!.slice(0, 40).trim();
+    const name = cutText(label.split('\n')[0]!, 40).trim();
     if (!name) return;
     tickTabs((ts) => ts.map((t) => (t.id === activeId ? renameLayer(t, layerId, name) : t)));
     // Smart naming is a distinct feature from a manual rename (docs/specs/006-project/layers.md) —

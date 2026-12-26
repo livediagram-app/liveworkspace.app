@@ -9,6 +9,7 @@ import { CheckIcon, CloseIcon, PlusIcon } from '@liveplanner/ui';
 import { useRef, useState } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { ITEM_CHECKLIST_MAX, type ItemFieldValue } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<boolean>;
 type Row = { text: string; done: boolean };
@@ -144,7 +145,7 @@ export function ChecklistEditor({
                 const typed = draft;
                 const saved = save([
                   ...rows,
-                  { text: typed.trim().slice(0, STEP_MAX), done: false },
+                  { text: cutText(typed.trim(), STEP_MAX), done: false },
                 ]);
                 setDraft('');
                 // A refused save puts the step back, unless something new was typed meanwhile.

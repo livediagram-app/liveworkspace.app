@@ -107,6 +107,8 @@ describe('inspectElement', () => {
     expect(spec.rotation).toBe(15);
     expect(spec.opacity).toBe(0.5);
     expect(spec.text?.font).toBe('System Sans');
+    // A plain label is drawn in the medium weight, so that is what it reads and copies.
+    expect(spec.text?.weight).toBe(500);
   });
 
   it('reads an opacity in whole percent as it was set, never rounded to a tenth', () => {
@@ -160,6 +162,21 @@ describe('inspectElement', () => {
     expect(text.border).toBeNull();
     expect(text.radius).toBeNull();
     expect(text.text).toMatchObject({ weight: 600, align: 'left' });
+    const drawn = (extra: object) =>
+      inspectElement(
+        {
+          id: 't',
+          type: 'text',
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 20,
+          label: 'T',
+          ...extra,
+        } as unknown as BoxedElement,
+        { origin: { x: 0, y: 0 } },
+      ).text?.weight;
+    expect([drawn({}), drawn({ textBold: true }), drawn({ textArc: 90 })]).toEqual([500, 700, 400]);
   });
 
   it('reads an image placeholder by its corner and a right-aligned label', () => {

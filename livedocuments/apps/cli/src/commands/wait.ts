@@ -87,6 +87,11 @@ export async function waitFor(
       stream.stop();
       Promise.resolve(result).then(resolve, reject);
     };
+    // The change it heard, printed.
+    const heard = (event: RoomEvent) =>
+      finish(
+        changeLines(ctx, input, document, event).then((lines) => ({ lines, exit: EXIT.done })),
+      );
     const stream = openRoomStream({
       io,
       api: ctx.api,
@@ -106,14 +111,7 @@ export async function waitFor(
             first ??= event;
             cancelSettle?.();
             const settled = first;
-            cancelSettle = io.timer(WAIT_SETTLE_MS, () =>
-              finish(
-                changeLines(ctx, input, document, settled).then((lines) => ({
-                  lines,
-                  exit: EXIT.done,
-                })),
-              ),
-            );
+            cancelSettle = io.timer(WAIT_SETTLE_MS, () => heard(settled));
           }
         }
       },
@@ -138,7 +136,10 @@ export async function waitFor(
       const seconds = input.timeout;
       cleanups.push(
         io.timer(seconds * 1000, () =>
-          finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
+          // A change still settling is one that came: it is printed, never "nothing new".
+          first
+            ? heard(first)
+            : finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
         ),
       );
     }

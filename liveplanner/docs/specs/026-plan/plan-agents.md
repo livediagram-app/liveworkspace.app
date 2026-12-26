@@ -30,7 +30,7 @@ never told a change worked when it shows on no board.
     custom fields by id, name and kind (and a Choice's options), and the statuses it uses, in its order
     ([Item types](item-types.md#the-statuses-a-type-uses); a type stored before the list reads as every status
     the boards name less those it left out);
-  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, and a Sheet tab's sheet ids, read
+  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, whether it is a connected tab, and a Sheet tab's sheet ids, read
     from the stored tabs without their bodies, so a form verb names a board, a sheet or a Form tab in one request
     ([Forms](../030-forms/forms.md#agents)).
 - A card link (Parent, a Card field) reads as its card's number and title (`"#12 Fix login"`, its type's prefix before
@@ -170,7 +170,9 @@ Every write takes what a person would say, and stores the ids:
   Tracker 1616). Each refusal lists what is there ("Columns: Backlog, In Progress, Review, Done"). A card that
   should wait off every board is made with no status. A key a change does not take is refused as well, never dropped
   (`column` for `status` would otherwise leave the card off every board with nothing said).
-- A refused change stops the batch; the answer says what was applied before it, and why the rest was not.
+- A refused change stops the batch; the answer says what was applied before it, and why the rest was not. An api failure
+  once a change has landed answers the same way in every batch tool (cards, card types, threads, rules, sheets), so the
+  batch is never sent again whole.
 - The api's own refusals (`status_excluded`, `fields_invalid`, ...) carry their meaning and a hint, the same on the
   CLI and the MCP.
 

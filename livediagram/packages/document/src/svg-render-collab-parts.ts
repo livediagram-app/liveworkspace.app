@@ -6,6 +6,7 @@
 
 import type { QaNote } from './qa-board';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { PAD_Y, personDisc, text, type CollabAccent } from './svg-render-face-kit';
 
 // Where a CollabPanel's body starts: the 14px padding, the header row (as
@@ -191,7 +192,7 @@ export function authorChip(x: number, cy: number, author: QaNote['author'], colo
   }
   return (
     personDisc(x + 7, cy, 7, color, {
-      initials: author.name.trim().charAt(0).toUpperCase() || '?',
+      initials: firstCharacter(author.name).toUpperCase() || '?',
       fill: author.color,
     }) + text(x + 18, cy + 3.5, author.name, { size: 10, color, opacity: 0.7 })
   );

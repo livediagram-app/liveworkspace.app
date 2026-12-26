@@ -1,6 +1,7 @@
 // Bulk Create's data (docs/specs/007-editor/bulk-create.md "1. Data"): the columns and rows a run makes pages from,
 // read from a CSV or a Sheet's rows, every value text. Pure: no reading, only shaping what was read.
 import { parseCsv } from '@liveworkspace/model-core/csv';
+import { cutText } from './text-cut';
 
 /** The most rows one run makes pages from (the card's decision). */
 export const BULK_ROWS_MAX = 500;
@@ -41,7 +42,7 @@ export function columnLetter(index: number): string {
 export function bulkColumns(header: readonly string[]): string[] {
   const taken = new Set<string>();
   return header.slice(0, BULK_COLUMNS_MAX).map((cell, i) => {
-    const base = cell.trim().slice(0, 200) || `Column ${columnLetter(i)}`;
+    const base = cutText(cell.trim(), 200) || `Column ${columnLetter(i)}`;
     let name = base;
     for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} ${n}`;
     taken.add(name.toLowerCase());
@@ -73,7 +74,7 @@ function valueText(v: unknown): string {
   if (v === null || v === undefined) return '';
   const text =
     typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '';
-  return text.trim().slice(0, BULK_VALUE_MAX);
+  return cutText(text.trim(), BULK_VALUE_MAX);
 }
 
 /** Data from CSV text: its first record the header (parseCsv, left to right). */

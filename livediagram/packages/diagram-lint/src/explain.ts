@@ -3,7 +3,7 @@
 // about, for selecting them; and the fix a person can run with one press, where the finding's own fix is mechanical.
 
 import type { LintCode, LintFinding, LintSeverity } from '@livediagram/api-schema';
-import { computeRefs, type Element, type Endpoint, type Tab } from '@livediagram/document';
+import { cutText, computeRefs, type Element, type Endpoint, type Tab } from '@livediagram/document';
 
 /** What a Fix button does, for its label and its telemetry type. */
 export type CheckFixAction =
@@ -76,7 +76,7 @@ export function labelOf(el: Element): string {
         ? (el as { label: string }).label
         : '';
   const line = raw.replace(WHITE_SPACE, ' ').trim();
-  return line.length > CHECK_NAME_MAX ? `${line.slice(0, CHECK_NAME_MAX - 1).trimEnd()}…` : line;
+  return line.length > CHECK_NAME_MAX ? `${cutText(line, CHECK_NAME_MAX - 1).trimEnd()}…` : line;
 }
 
 // What an element with no label is, in words.
@@ -171,6 +171,8 @@ function selectorId(selector: string, r: Resolve): string | undefined {
   return undefined;
 }
 
+const GAP = /^gap:\d+$/;
+
 /** The one-press fix for a finding's fix line, or null where it needs a person's words or judgement. */
 export function fixOf(finding: Pick<LintFinding, 'code' | 'fix'>, r: Resolve): CheckFix | null {
   const line = finding.fix.trim();
@@ -200,9 +202,12 @@ export function fixOf(finding: Pick<LintFinding, 'code' | 'fix'>, r: Resolve): C
       return edit('UseTheme');
     return null;
   }
+  // A move apart may carry the gap that clears the first one's lines (fixes.ts textOverlap).
+  const apart = field.startsWith('right-of:') || field.startsWith('below:');
+  if (verb === 'move' && apart && (rest.length === 1 || (rest.length === 2 && GAP.test(rest[1]!))))
+    return edit('MoveApart');
   if (verb === 'move' && rest.length === 1) {
     if (field.startsWith('by=')) return edit('Move');
-    if (field.startsWith('right-of:') || field.startsWith('below:')) return edit('MoveApart');
     if (field.startsWith('inside:')) return edit('MoveInside');
     return null;
   }

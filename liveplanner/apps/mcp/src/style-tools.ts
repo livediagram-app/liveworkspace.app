@@ -6,7 +6,7 @@
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ProjectResponse } from '@liveplanner/api-schema';
-import { styleLineFor, styleOf } from '@liveplanner/agent-verbs';
+import { PART_WAY, styleLineFor, styleOf } from '@liveplanner/agent-verbs';
 import { mcpStyleProject } from '@liveplanner/agent-verbs/mcp';
 import { tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
 import type { Env } from '@liveworkspace/mcp-kit/env';
@@ -28,8 +28,8 @@ export function registerStyleTool(server: McpServer, env: Env): void {
       `/projects/${encodeURIComponent(args.projectId)}`,
     );
     // A tab by its id, or by its name when one tab alone has it; every tab the caller reaches when none is named (a
-    // tab outside a tab-scoped grant answers 404, so it is left out, as the other products' restyle tools do).
-    let tabs = project.tabs.filter((t) => !t.outOfScope);
+    // tab outside a tab-scoped grant answers 404, so it is left out, as is a connected tab, which stands for another file, as the other products' restyle tools do).
+    let tabs = project.tabs.filter((t) => !t.outOfScope && !t.connection);
     if (args.tabId !== undefined) {
       const id = tabIdNamed(project.tabs, args.tabId) ?? args.tabId;
       tabs = project.tabs.filter((t) => t.id === id);
@@ -38,7 +38,7 @@ export function registerStyleTool(server: McpServer, env: Env): void {
           `No tab "${args.tabId}" in this plan. Tabs: ${project.tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,
         );
     }
-    // One tab after another: a refusal stops the run, saying which tabs were restyled before it.
+    // One tab after another: a refusal, or the api failing part way, stops the run, saying which tabs were restyled before it.
     const done: Styled[] = [];
     const lines: string[] = [];
     for (const tab of tabs) {
@@ -47,9 +47,12 @@ export function registerStyleTool(server: McpServer, env: Env): void {
         done.push({ tabId: tab.id, name: tab.name, rev: answer.changeset?.rev ?? null });
         lines.push(styleLineFor(tab.name, style, answer.changeset !== null));
       } catch (err) {
-        if (!isChangesetRefusal(err)) throw err;
+        const refused = isChangesetRefusal(err);
+        if (!refused && done.length === 0) throw err;
         const before = done.length ? ` ${lines.join(' ')}` : '';
-        return errorResult(`Tab "${tab.name}": ${changesetErrorText(err)}.${before}`);
+        return errorResult(
+          `Tab "${tab.name}": ${refused ? `${changesetErrorText(err)}.` : PART_WAY.message}${before}`,
+        );
       }
     }
     return textResult({ projectId: args.projectId, tabs: done, lines });

@@ -102,3 +102,8 @@ describe('pageTitleOf: the name Contents gives an unnamed page', () => {
     expect((user + system) / 1000).toBeLessThan(16);
   });
 });
+
+it('cuts a long title before an emoji it cannot hold whole', () => {
+  const words = 'x'.repeat(PAGE_TITLE_MAX - 2);
+  expect(pageTitleOf([text('t', `${words}🚀 and on`, 0)])).toBe(`${words}…`);
+});

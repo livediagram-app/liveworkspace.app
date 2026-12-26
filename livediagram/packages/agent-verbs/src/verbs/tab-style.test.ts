@@ -118,4 +118,13 @@ describe('tab style', () => {
     expect(err).toMatchObject({ status: 423 });
     expect(ctx.notices[0]).toBe('Restyled tab "Overview": font inter.');
   });
+
+  it('says them too when the next tab cannot be read to pick its look', async () => {
+    // tab-two has no answer to a read in the host.
+    const { ctx } = host();
+    await expect(
+      tabStyle.run!(ctx, tabStyle.input.parse({ doc: 'Auth flow', style: 'auto' })),
+    ).rejects.toThrow();
+    expect(ctx.notices[0]).toMatch(/^Restyled tab "Overview": /);
+  });
 });

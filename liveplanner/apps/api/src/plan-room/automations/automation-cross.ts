@@ -4,7 +4,12 @@
 // rule's author: the account behind the person who last saved it, as the plan knows its people. Each answer settles its
 // step's line. Lost access pauses the rule at once; a loop or a cap skips the step and the run ends Skipped; any other
 // refusal fails the run. A test says what each would do and sends nothing.
-import type { AutomationRule, AutomationStepLine, PlannedCross } from '@liveplanner/items';
+import {
+  STEP_NOT_DONE,
+  type AutomationRule,
+  type AutomationStepLine,
+  type PlannedCross,
+} from '@liveplanner/items';
 import {
   chainOf,
   type CrossAppChain,
@@ -74,6 +79,16 @@ export function withAccounts(
   return { ...step, to };
 }
 
+/** Steps the run stopped before (in other apps, or snapshots): each line says it was not done, never that it was. */
+export function notDone(
+  steps: readonly { line: number }[],
+  lines: AutomationStepLine[],
+  offset: number,
+): void {
+  for (const s of steps)
+    lines[offset + s.line] = { kind: 'action', ok: false, text: STEP_NOT_DONE };
+}
+
 export async function runPlanCrossSteps(
   run: PlanCrossRun,
   cross: readonly PlannedCross[],
@@ -86,7 +101,7 @@ export async function runPlanCrossSteps(
   const author = run.rule.edited.account ?? run.plan.accounts.get(run.rule.edited.by.id) ?? null;
   const chain = chainOf(run.carried, run.runId);
   const client = run.dry ? null : kitCrossApp(indexAppClient(run.env));
-  for (const c of cross) {
+  for (const [i, c] of cross.entries()) {
     const at = offset + c.line;
     const line = lines[at];
     if (run.dry) {
@@ -117,6 +132,8 @@ export async function runPlanCrossSteps(
     lines[at] = { kind: 'action', ok: out.ok, text: out.text };
     run.tally?.track('Plan', 'Ran', eventOf(out));
     if (out.ok) continue;
+    // A pause or a failure stops the run: the steps after it are not sent.
+    if (out.pause || !out.skip) notDone(cross.slice(i + 1), lines, offset);
     if (out.pause) return { pause: out.text };
     if (out.skip) {
       outcome.skipped ??= out.text;

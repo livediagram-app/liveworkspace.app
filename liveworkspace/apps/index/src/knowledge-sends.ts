@@ -27,6 +27,7 @@ import {
   type KnowledgeSendDoorCall,
   type KnowledgeSentFrom,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
 import type { Caller, Person } from './auth';
@@ -44,7 +45,6 @@ const KNOWLEDGE_APP = 'liveknowledge' as const;
 const TITLE_MAX = 200;
 const HEADINGS_MAX = 200;
 const enc = encodeURIComponent;
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 const newSendId = () => `ks_${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`;
 
 type SendRow = {
@@ -162,7 +162,7 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
   });
   const sentFrom: KnowledgeSentFrom = {
     app: source.row.app,
-    title: cut(source.row.title || 'Untitled', TITLE_MAX),
+    title: cutText(source.row.title || 'Untitled', TITLE_MAX),
     link: place,
   };
   const res = await callDoor(
@@ -187,7 +187,7 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
   const answer = res.body as { ok?: unknown; page?: unknown; code?: unknown; reason?: unknown };
   const page = answer.page as { id?: unknown; title?: unknown } | undefined;
   if (answer.ok !== true || typeof page?.id !== 'string' || !page.id || page.id.length > 200) {
-    const reason = typeof answer.reason === 'string' ? answer.reason.slice(0, 200) : '';
+    const reason = typeof answer.reason === 'string' ? cutText(answer.reason, 200) : '';
     const code = typeof answer.code === 'string' ? answer.code.slice(0, 40) : 'failed';
     console.warn('[index] knowledge send refused', { code });
     return json({ error: 'knowledge_refused', code, reason }, { status: 422 });
@@ -199,7 +199,7 @@ export async function handleKnowledgeSends(ctx: PersonContext): Promise<Response
     elements: JSON.stringify(ask.source.elementIds),
     kb_id: kb.row.id,
     page_id: page.id,
-    page_title: cut(typeof page.title === 'string' ? page.title : '', TITLE_MAX),
+    page_title: cutText(typeof page.title === 'string' ? page.title : '', TITLE_MAX),
     place_link: place,
     at: Date.now(),
   };
@@ -332,7 +332,7 @@ async function readOutline(ctx: RouteContext, kbId: string): Promise<Response> {
     if (!h || typeof h.id !== 'string' || typeof h.text !== 'string') continue;
     const level = h.level === 1 || h.level === 2 || h.level === 3 ? h.level : null;
     if (!level || h.id.length > 200) continue;
-    headings.push({ id: h.id, level, text: cut(h.text, TITLE_MAX) });
+    headings.push({ id: h.id, level, text: cutText(h.text, TITLE_MAX) });
   }
   return json({ headings });
 }
@@ -370,7 +370,7 @@ export async function handleAgentKnowledgeSends(
   });
   const sentFrom: KnowledgeSentFrom = {
     app: source.row.app,
-    title: cut(source.row.title || 'Untitled', TITLE_MAX),
+    title: cutText(source.row.title || 'Untitled', TITLE_MAX),
     link,
   };
   if (body?.record === true) {

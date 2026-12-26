@@ -4,6 +4,7 @@
 // organisation's team by team.
 
 import type { SpaceCourse, SpaceCourseCounts } from '@liveworkspace/index-client';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { FOCUS_RING, MUTED } from '../../ui/classes';
 import { lucide } from '../../ui/icons';
 import { useExplorer } from '../context';
@@ -171,7 +172,7 @@ export function ByTeam({ teams }: { teams: NonNullable<SpaceCourse['teams']> }) 
             .split(/\s+/)
             .filter(Boolean)
             .slice(0, 2)
-            .map((w) => w[0]!.toUpperCase())
+            .map((w) => firstCharacter(w).toUpperCase())
             .join('');
           const left = t.overdue
             ? `${t.overdue} overdue`

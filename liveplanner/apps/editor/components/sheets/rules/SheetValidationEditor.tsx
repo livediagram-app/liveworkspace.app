@@ -28,6 +28,7 @@ import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/
 import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { noColour, standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { GREY_PEN_COLOUR, INK_PEN_COLOUR, standardColours } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useSheetController, type SheetController } from '../sheet-controller';
 import type { SheetActions } from '../useSheetActions';
 
@@ -186,7 +187,7 @@ export function settingsOf(
 ): { ok: true; settings: RuleSettings } | { ok: false; why: string } {
   const extra = {
     ...(d.warn ? { warn: true as const } : {}),
-    ...(d.help.trim() ? { help: d.help.trim().slice(0, VALIDATION_HELP_MAX) } : {}),
+    ...(d.help.trim() ? { help: cutText(d.help.trim(), VALIDATION_HELP_MAX) } : {}),
   };
   switch (d.is) {
     case 'check':

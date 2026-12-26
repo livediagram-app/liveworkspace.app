@@ -4,6 +4,7 @@
 // for an article or a card. Describe a Page makes one; Describe a Document (drafted-document.ts) makes every page of
 // an outline through it. Pure: the tab in, the tab out, so the editor commits it as one edit (one undo).
 import {
+  cutText,
   MAX_PAGES,
   nextArticleFlowId,
   nextPageId,
@@ -65,7 +66,7 @@ export function withDraftedPage(
     if ('refusal' in out) return null;
     const tidied = withoutDroppedSlots(out.tab);
     // Contents names the page by its heading, not by whichever text is largest (a card's big figure).
-    const name = draft.name?.trim().slice(0, NAME_MAX);
+    const name = draft.name && cutText(draft.name.trim(), NAME_MAX);
     const named = name
       ? { ...tidied, pages: pagesOf(tidied).map((p) => (p.id === pageId ? { ...p, name } : p)) }
       : tidied;

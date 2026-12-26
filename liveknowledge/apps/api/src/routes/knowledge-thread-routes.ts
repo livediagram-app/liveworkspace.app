@@ -4,6 +4,7 @@
 // Reading is every role's; a change is a Participant's, as commenting is everywhere on the platform (an Editor, a
 // Participant, an edit link's visitor, an agent that may suggest or write). Edit and delete are the author's own.
 // Every change is told to the room as one `page-thread` op with the thread whole, so everyone on the page sees it.
+import { cutText } from '@liveknowledge/document';
 import { guestName } from '@liveknowledge/knowledge';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
 import type { PageThreadChange, PageThreadOp } from '@liveknowledge/api-schema';
@@ -96,7 +97,7 @@ async function authorOf(
 ): Promise<ThreadAuthor> {
   const person = await getParticipant(ctx.env, owner);
   // A guest has no profile: the name on their cursor. An agent's is its person's, never one it sends.
-  const typed = !ctx.token && sent ? sent.trim().slice(0, NAME_MAX) : '';
+  const typed = !ctx.token && sent ? cutText(sent.trim(), NAME_MAX) : '';
   return {
     id: owner,
     key: await collabKeyFor(owner),

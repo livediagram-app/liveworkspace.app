@@ -21,6 +21,7 @@ import {
   type Item,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { listItems, readItems } from '../db';
 import type { PlanEnv } from '../types';
 import { readCardPlaces, type CardPlaces } from './card-places';
@@ -34,7 +35,7 @@ function briefOf(item: Item, types: readonly ItemTypeDef[], places: CardPlaces):
     ref: cardRefOrKey(item, types),
     title: itemTitle(item),
     type: item.type,
-    column: places.columnOf(status).slice(0, 120),
+    column: cutText(places.columnOf(status), 120),
     done: places.isDone(status),
     ...(isArchived(item) ? { archived: true as const } : {}),
     ...(isTrashed(item) ? { trashed: true as const } : {}),

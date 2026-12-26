@@ -342,6 +342,15 @@ describe('changing the rules', () => {
         'The api refused the rule (automation_invalid at steps.0.status): steps.0.status must be an id. Fix that part and send the change again.',
     });
     await expect(apply([{ op: 'run', rule: 'r1', card: '#12' }], w)).rejects.toThrow(/503/);
+    const partWay = await apply(
+      [
+        { op: 'duplicate', rule: 'r1' },
+        { op: 'run', rule: 'r1', card: '#12' },
+      ],
+      w,
+    );
+    expect(partWay.applied).toHaveLength(1);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 });
 

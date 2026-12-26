@@ -150,6 +150,9 @@ describe('add_tab’s folder', () => {
       /^The tab was made, but not put in a folder: Only an Editor/,
     );
     const broken = harness(500, added);
-    await expect(fileAddedTab(broken.env, 'tok', 'f1', 't5', 'Plans')).rejects.toThrow();
+    // The tab stands, so a failure says that too, never an error that would have it made again.
+    expect((await fileAddedTab(broken.env, 'tok', 'f1', 't5', 'Plans')).refused).toBe(
+      'The tab was made, but not put in a folder: the api failed. Put it in one with change_tabs.',
+    );
   });
 });

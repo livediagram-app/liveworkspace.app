@@ -6,6 +6,7 @@ import { lucideLightbulb, lucideRefreshCw } from '@liveworkspace/icons/lucide';
 import type { Suggestion } from '@livehuddle/api-schema';
 import { SUGGESTION_TEXT_MAX, type ShapeElement } from '@livehuddle/document';
 import { Button, CompactEmptyState, lucideGlyph, Tooltip } from '@livehuddle/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { apiDropSuggestion, apiListSuggestions, apiRemoveSuggestion } from '@/lib/api-client';
 import { shortDay } from '@/lib/calendar-month';
@@ -185,7 +186,7 @@ function DropForm({
   const submit = () => {
     if (!body || sending) return;
     setStatus({ kind: 'sending' });
-    onDrop(body.slice(0, SUGGESTION_TEXT_MAX)).then(
+    onDrop(cutText(body, SUGGESTION_TEXT_MAX)).then(
       () => {
         setText('');
         setStatus({ kind: 'sent' });

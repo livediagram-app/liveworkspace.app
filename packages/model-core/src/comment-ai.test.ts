@@ -72,3 +72,8 @@ describe('agentCommentMarks', () => {
     expect(agentCommentMarks(null, { needsResponse: 'yes' })).toEqual({});
   });
 });
+
+it('cuts a long agent name before an emoji it cannot hold whole', () => {
+  const name = 'x'.repeat(COMMENT_AGENT_MAX - 1);
+  expect(commentAgentName(`${name}🚀`)).toBe(name);
+});

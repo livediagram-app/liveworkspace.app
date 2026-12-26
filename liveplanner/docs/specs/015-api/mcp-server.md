@@ -142,7 +142,7 @@ here**, kept lightweight so the model can scan many results cheaply, then
 ### 4.2 `read_project`
 
 Fetch one project's full content **and render it**; this is the "visualise"
-capability. Input: `projectId`, optional `tabId` (defaults to the first tab).
+capability. Input: `projectId`, optional `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Wraps `GET /api/projects/:id` + `GET /api/projects/:id/tabs/:tabId?view=outline`. Returns the
 tab's [outline view](../024-agents/project-views.md), about a tenth of the element JSON, with
 the refs the edit tools take (`format: "json"` returns the elements instead), plus the deep-link
@@ -168,7 +168,7 @@ canvas overrides; the model then personalises labels via `update_project`'s
 `ops` mode. A template tab may also carry `elements`: once the project exists they are added to the template's
 first tab as `update_project`'s `add` ops would add them, at the `x` and `y` given, so a Board or Sheet template's
 tab holds them beside its own, never silently dropped. They are checked like any other tab's elements before
-anything is written; if the api then refuses them the answer says the project was made and why. Every template's
+anything is written; if the api then refuses them, or fails, the answer says the project was made and why. Every template's
 first tab is a Board, Sheet or plain tab, never a Dashboard (a Dashboard is built whole from its rows and could not
 hold them), and a test keeps it so. A `dashboard` makes the whole tab, so one given with a `template` or `elements`
 is refused, naming the tab, before anything is written. `add_tab` does the same. A `theme` (the project's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
@@ -205,6 +205,9 @@ existing tabs, to decide where a new one fits.)
 
 An optional `folder` puts the new tab in a [tab folder](../006-project/tab-folders.md#agents): an existing name adds it as
 that folder's last tab, a new name starts one. The answer's `folder` names it.
+
+Once the tab is made, a failure of any later step (its elements beside a template, reading it back, the folder) says the
+tab was made, so the agent does not add it a second time.
 
 ### 4.4 `update_project`
 
@@ -259,7 +262,7 @@ of `theme` (a theme id, Board themes included), `finish` (`flexible`, `professio
 refuses one. Each tab is one `style` [changeset](../024-agents/agent-changesets.md#style), so the api recolours it as
 the editor's pick does, records it and relays it to anyone with the tab open. Behaviour `write`. Answers
 `{ projectId, tabs: [{ tabId, name, rev }], lines }`, one line a tab (`Restyled tab "Board": theme forest, finish
-sketch.`); `rev` is null for a tab that already had that style. A refused tab stops the run, the error naming the tabs
+sketch.`); `rev` is null for a tab that already had that style. A refused tab, or the api failing part way, stops the run, the error naming the tabs
 restyled before it. `update_project` does not change a tab's look; its description points here.
 
 ### 4.5 `list_templates`

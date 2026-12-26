@@ -1,6 +1,7 @@
 // A Bug Triage session's rules (docs/specs/026-plan/session-tabs.md "Bug Triage", blueprint session-tabs.md
 // "Behaviour and state"): where Close takes a card, the field a duplicate is linked through, and a Close reason as kept.
 // Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { doneNameKey } from './done-columns';
 import { itemStatus, type Item } from './item';
 import { linkTypesOf, type CustomFieldDef, type ItemTypeDef } from './item-types';
@@ -41,7 +42,7 @@ const DUPLICATE_FIELDS = ['duplicate of', 'duplicates', 'duplicate', 'duplicated
 // A Close reason as kept: trimmed, at most SESSION_REASON_MAX characters; empty reads as none.
 export function sessionReason(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
-  const reason = raw.trim().slice(0, SESSION_REASON_MAX).trim();
+  const reason = cutText(raw.trim(), SESSION_REASON_MAX).trim();
   return reason || undefined;
 }
 

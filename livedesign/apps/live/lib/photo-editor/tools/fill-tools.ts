@@ -25,7 +25,8 @@ import {
 } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 
-/** A raster's colours turned to their grey, for a mask target. */
+/** A raster's colours turned to their grey, for a mask target: its alpha stays, so a see-through part of a gradient
+ *  leaves the mask as it was. */
 function toGrey(r: Raster): void {
   const d = r.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -33,7 +34,6 @@ function toGrey(r: Raster): void {
     d[i] = g;
     d[i + 1] = g;
     d[i + 2] = g;
-    d[i + 3] = 255;
   }
 }
 

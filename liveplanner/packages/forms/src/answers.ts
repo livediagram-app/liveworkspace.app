@@ -8,6 +8,7 @@ import {
   parseDuration,
   readInstant,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { OTHER_MAX, PARAGRAPH_MAX, SHORT_ANSWER_MAX } from './limits';
 import { shownQuestions } from './branching';
 import type { FormDefinition, FormQuestion } from './model';
@@ -73,7 +74,7 @@ export function normaliseLink(v: string): string | null {
 }
 
 // The text of an Other answer: what was typed, trimmed and capped.
-const otherText = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, OTHER_MAX) : '');
+const otherText = (v: unknown) => (typeof v === 'string' ? cutText(v.trim(), OTHER_MAX) : '');
 
 // An answer that says nothing: no value, empty text, no picks, an unticked box.
 export function isEmptyAnswer(v: unknown): boolean {

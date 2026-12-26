@@ -10,6 +10,7 @@ import {
   type App,
   type AutomationStepAnswer,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { isId } from './codec';
 import type { Env } from './env';
@@ -39,7 +40,7 @@ export async function pushAutomationNotices(
   now: number,
 ): Promise<AutomationStepAnswer> {
   const text =
-    typeof push.step['text'] === 'string' ? push.step['text'].trim().slice(0, TEXT_MAX) : '';
+    typeof push.step['text'] === 'string' ? cutText(push.step['text'].trim(), TEXT_MAX) : '';
   const people = noticePeople(push.step['to']);
   if (!text || people.length === 0)
     return { ok: false, code: 'invalid', reason: 'Nobody to notify, or nothing to say' };
@@ -58,7 +59,7 @@ export async function pushAutomationNotices(
   );
   const reached = reach.filter((id): id is string => id !== null);
   if (reached.length === 0) return { ok: false, code: 'no_access', reason: '' };
-  const rule = push.rule.name.trim().slice(0, RULE_MAX) || 'Untitled';
+  const rule = cutText(push.rule.name.trim(), RULE_MAX) || 'Untitled';
   const rows = await Promise.all(
     reached.map(async (person) => ({
       id: `an:${await sha256Hex(new TextEncoder().encode(`${push.key}\n${person}`))}`,

@@ -14,6 +14,7 @@ const TABS = {
         { id: 'tab-two-0000', name: 'Details', orderIndex: 1 },
         { id: 'tab-one-0000', name: 'Overview', orderIndex: 0 },
         { id: 'tab-out-0000', name: 'Hidden', orderIndex: 2, outOfScope: true },
+        { id: 'tab-con-0000', name: 'Roadmap', orderIndex: 3, connection: { id: 'c1' } },
       ],
     },
   },

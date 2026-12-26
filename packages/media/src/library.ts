@@ -3,6 +3,7 @@
 // whether an app can draw them, the gallery pictures it places and their copies, who may see and tidy a scope, and the
 // ids of the old shape libraries read in place.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { MEDIA_APPS, type MediaApp } from './apps';
 import { isGalleryImageId } from './gallery-id';
 
@@ -241,7 +242,7 @@ export function parseLibraryActor(value: unknown): LibraryActor | null {
   for (const t of value.teams) {
     if (!isRecord(t) || !isId(t.id) || typeof t.name !== 'string') return null;
     if (t.role !== 'admin' && t.role !== 'member') return null;
-    teams.push({ id: t.id, name: t.name.slice(0, 120), role: t.role });
+    teams.push({ id: t.id, name: cutText(t.name, 120), role: t.role });
   }
   return { owner: value.owner, teams };
 }

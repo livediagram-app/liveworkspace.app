@@ -173,6 +173,10 @@ lands only if the page lives long enough.
 - Any other failure (the connection, the server): "Couldn’t save your speaker notes. Check your connection."
 - No longer allowed to edit, or the sign-in lapsed: the same messages as a tab's save.
 
+A save that failed for the connection, the server or a lapsed sign-in **goes again on its own**, as a tab's does
+([Per-tab storage](../006-document/per-tab-storage.md) "Retrying a failed save"): it says so once, the banner stays up
+until it lands, and leaving asks first.
+
 The next save is still built on the deck that was last **stored**, not on the one that failed, so the cards in a failed
 save are sent again as this editor's changes rather than read as someone else's removals. For that, an editor's deck
 saves go **one at a time**: a save asked for while another is on its way waits for it and is built on how it ended

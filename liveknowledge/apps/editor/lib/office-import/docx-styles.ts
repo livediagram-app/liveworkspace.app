@@ -76,7 +76,8 @@ function headingRole(outline: number): ParagraphRole {
 }
 
 const FONT_KEYS = ['w:ascii', 'w:hAnsi', 'w:cs'];
-function fontOf(rPr: XmlElement | undefined): string | undefined {
+/** The font a run's properties name themselves. */
+export function fontOf(rPr: XmlElement | undefined): string | undefined {
   const fonts = child(rPr, 'w:rFonts');
   if (!fonts) return undefined;
   for (const k of FONT_KEYS) if (fonts.attrs[k]) return fonts.attrs[k];

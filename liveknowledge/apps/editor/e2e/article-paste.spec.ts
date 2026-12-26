@@ -30,3 +30,35 @@ test('a rich paste into an article keeps its text and formatting', async ({ page
   await expect(editor.locator('em', { hasText: 'italic' })).toBeVisible();
   expectNoPageErrors(pageErrors);
 });
+
+// article-pages.md "Tables": cells pasted over a table's own take the kind of the row they land in, so the header row
+// stays a header whatever was copied, and the table grows to hold the rest.
+test('cells pasted over a table keep its header row and grow it', async ({ page, pageErrors }) => {
+  await page.goto('/new?template=article');
+  const editor = page.locator('.ProseMirror').first();
+  await editor.waitFor({ timeout: 30_000 });
+  await ensureEditing(page);
+  await editor.locator('[data-block-id]').first().click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  const paste = (html: string) =>
+    page.evaluate((markup) => {
+      const data = new DataTransfer();
+      data.setData('text/html', markup);
+      document.activeElement?.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      );
+    }, html);
+  await paste('<table><tr><th>Day</th><th>Job</th></tr><tr><td>Mon</td><td>Shop</td></tr></table>');
+  const table = editor.locator('table').filter({ hasText: 'Job' }).first();
+  await expect(table.locator('th')).toHaveText(['Day', 'Job']);
+  // Plain cells, over the first one.
+  await table.locator('th').first().click();
+  await paste(
+    '<table><tr><td>When</td><td>What</td></tr><tr><td>Tue</td><td>Cook</td></tr><tr><td>Wed</td><td>Rest</td></tr></table>',
+  );
+  const pasted = editor.locator('table').filter({ hasText: 'What' }).first();
+  await expect(pasted.locator('th')).toHaveText(['When', 'What']);
+  await expect(pasted.locator('td')).toHaveText(['Tue', 'Cook', 'Wed', 'Rest']);
+  expectNoPageErrors(pageErrors);
+});

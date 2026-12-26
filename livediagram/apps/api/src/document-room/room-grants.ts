@@ -41,6 +41,7 @@ export function roomFetch(
           v.reactionPerson ?? null,
           v.viewOnly,
           v.apiToken,
+          v.account === true,
         ),
       join: async (v) => {
         if (!v.documentId) return;

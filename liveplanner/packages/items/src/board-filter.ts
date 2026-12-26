@@ -1,6 +1,7 @@
 // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"; blueprint board-widgets.md): what the
 // board's widgets narrow it to, kept on its set-up and shared with everyone on it. Kept as a saved filter is (a
 // saved filter without its id and name), so Only Mine and a Due Soon window resolve for each viewer, on the day.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { QuickFilter } from './board';
 import {
   resolveSavedFilter,
@@ -37,7 +38,7 @@ export function readBoardFilter(v: unknown): BoardFilter | undefined {
 // The quick filter kept as the board's filter, or undefined when nothing narrows. The words are kept as typed (a
 // trailing space survives the round trip while someone types), cut to SAVED_FILTER_TEXT_MAX.
 export function boardFilterFrom(quick: QuickFilter): BoardFilter | undefined {
-  const text = quick.text?.trim() ? quick.text.slice(0, SAVED_FILTER_TEXT_MAX) : undefined;
+  const text = quick.text?.trim() ? cutText(quick.text, SAVED_FILTER_TEXT_MAX) : undefined;
   const f: BoardFilter = {
     ...(text ? { text } : {}),
     ...(quick.mine !== undefined ? { mine: true as const } : {}),

@@ -94,6 +94,7 @@ import { BULK_PURGE_MAX, purgeEach } from './purge';
 import { templateDoor } from './template-item';
 import { graphDoor } from './graph-item';
 import { bearerMatchesServiceKey, keysOf } from '@liveworkspace/api-kit/service-keys';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   type Copier,
   type CopyOutcome,
@@ -479,7 +480,7 @@ export async function handleInternalItems(
     // The copy's name as the index titled it. Absent (an older index), blank or not text: the app starts the copy
     // as it always has.
     const title =
-      typeof body['title'] === 'string' ? body['title'].trim().slice(0, TITLE_MAX) || null : null;
+      typeof body['title'] === 'string' ? cutText(body['title'].trim(), TITLE_MAX) || null : null;
     let outcome: CopyOutcome;
     try {
       outcome = await handlers.copy(id, to, validId(tabId) ? tabId : null, copier, title);

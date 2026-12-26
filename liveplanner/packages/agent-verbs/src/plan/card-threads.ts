@@ -5,6 +5,7 @@
 // refuses an agent's edit or delete of any comment it did not write.
 
 import type { ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type {
   CardThreadWriteResponse,
   CardThreadsResponse,
@@ -392,8 +393,8 @@ export async function applyThreadChanges(
       const code = (err as { stopCode?: string }).stopCode;
       if (code) return { applied, refusal: { code, message: (err as Error).message } };
       const refusal = refusedBy(err);
-      if (!refusal) throw err;
-      return { applied, refusal };
+      if (!refusal && applied.length === 0) throw err;
+      return { applied, refusal: refusal ?? PART_WAY };
     }
   }
   return { applied };

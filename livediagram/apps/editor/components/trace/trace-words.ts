@@ -7,6 +7,7 @@ import type {
   TraceHit,
   TraceRoute,
 } from '@liveworkspace/element-model/trace-graph';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { kindLabel } from '@/lib/element-names';
 
 /** The longest a name runs in the view before it is cut with an ellipsis. */
@@ -21,7 +22,7 @@ export function traceName(el: Element): string {
 
 /** A name cut to TRACE_NAME_MAX with an ellipsis, for the view. */
 export function shortName(name: string): string {
-  return name.length > TRACE_NAME_MAX ? `${name.slice(0, TRACE_NAME_MAX - 1).trimEnd()}…` : name;
+  return name.length > TRACE_NAME_MAX ? `${cutText(name, TRACE_NAME_MAX - 1).trimEnd()}…` : name;
 }
 
 const quoted = (name: string) => `"${name}"`;

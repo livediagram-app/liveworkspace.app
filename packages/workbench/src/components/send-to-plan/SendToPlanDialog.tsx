@@ -39,6 +39,7 @@ import { chipWords, openSentCard } from './SentChip';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 const PLAN_LIST_LIMIT = 30;
 const SEARCH_SETTLE_MS = 250;
@@ -318,7 +319,7 @@ export function SendToPlanDialog({
               pickedId={plan?.id ?? null}
               picked={plan}
               onPick={(p) => setPlan({ id: p.id, title: p.title })}
-              newName={`Plans from ${sourceTitle || 'Untitled'}`.slice(0, 120)}
+              newName={cutText(`Plans from ${sourceTitle || 'Untitled'}`, 120)}
               onCreate={(name) => void makePlan(name)}
               creating={creating}
             />

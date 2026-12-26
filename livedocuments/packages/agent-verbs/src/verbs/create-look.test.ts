@@ -1,4 +1,3 @@
-import { ApiError } from '@liveworkspace/api-client';
 import { isValidTab } from '@livedocuments/document';
 import { applyReplace } from '@livedocuments/edit-operations';
 import { describe, expect, it } from 'vitest';
@@ -259,19 +258,22 @@ describe('document create, as create_document makes one', () => {
     ).rejects.toMatchObject({
       code: 'invalid_value',
       message:
-        'the document was made (new-1), but its elements for tab "T new-2" were refused: No such kind.',
+        'document new-1 was made, but its elements for tab "D" were not added: No such kind.',
       hint: 'add them with: livedocuments edit new-1 --tab new-2 -f <file>',
     });
     const bare = setUp(files, { changesets: () => new Response('no', { status: 403 }) });
     await expect(
       create(bare.ctx, { name: 'D', file: 'a.json', template: 'slide-deck' }),
     ).rejects.toMatchObject({
-      message: expect.stringContaining('were refused: The api refused it'),
+      message: expect.stringContaining('were not added: The api refused it'),
     });
     const down = setUp(files, { changesets: () => new Response('down', { status: 503 }) });
     await expect(
       create(down.ctx, { name: 'D', file: 'a.json', template: 'slide-deck' }),
-    ).rejects.toBeInstanceOf(ApiError);
+    ).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringMatching(/^document new-1 was made.*the api failed\.$/),
+    });
     const look = setUp(
       {},
       {
@@ -280,8 +282,12 @@ describe('document create, as create_document makes one', () => {
     );
     await expect(create(look.ctx, { name: 'E', finish: 'marker' })).rejects.toMatchObject({
       code: 'tab_locked',
-      message: 'the document was made (new-1), but its look was refused: Locked.',
+      message: 'document new-1 was made, but its look was refused: Locked.',
       hint: 'restyle it with: livedocuments tab style new-1',
+    });
+    const lookDown = setUp({}, { pages: () => new Response('down', { status: 503 }) });
+    await expect(create(lookDown.ctx, { name: 'E', finish: 'marker' })).rejects.toMatchObject({
+      message: 'document new-1 was made, but its look was not set: the api failed.',
     });
   });
 });

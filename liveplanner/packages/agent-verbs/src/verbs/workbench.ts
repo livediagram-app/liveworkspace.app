@@ -122,7 +122,7 @@ export const workbenchOpen = defineVerb({
     folder: z
       .string()
       .optional()
-      .describe('With --workspace, the folder it starts on: its id, id prefix or name'),
+      .describe('With --workspace, the folder it starts on: its id, id prefix, name or path'),
     tab: z
       .string()
       .optional()

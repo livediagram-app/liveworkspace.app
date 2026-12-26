@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { symbolText } from './symbol-fonts';
+import { symbolRunText, symbolText } from './symbol-fonts';
 
 const sym = (font: string, char: string) =>
   symbolText({
@@ -48,5 +48,23 @@ describe('symbolText', () => {
     expect(sym('Symbol', 'F0E8')).toBeNull();
     expect(sym('Arial', 'zz')).toBeNull();
     expect(sym('Arial', 'D800')).toBeNull();
+  });
+});
+
+describe('symbolRunText', () => {
+  it('reads every code of a run set in a symbol font', () => {
+    expect(symbolRunText('ü J', 'Wingdings')).toEqual({ text: '✓ ☺', left: 0 });
+    expect(symbolRunText('\uf0fc\uf0c0', 'Wingdings')).toEqual({ text: '✓', left: 1 });
+  });
+  it('reads a face kept beside words only where the run is the symbol alone', () => {
+    expect(symbolRunText(' à ', '+mn-lt', 'Wingdings').text).toBe(' → ');
+    expect(symbolRunText('J', undefined, 'Wingdings').text).toBe('☺');
+    expect(symbolRunText('à la carte', undefined, 'Wingdings').text).toBe('à la carte');
+    expect(symbolRunText('Next \uf0e0', undefined, 'Wingdings').text).toBe('Next →');
+  });
+  it('leaves any other font’s words as they are, and leaves out a code no known font has', () => {
+    expect(symbolRunText('déjà vu', 'Arial', 'Arial')).toEqual({ text: 'déjà vu', left: 0 });
+    expect(symbolRunText('a\uf050b', 'Webdings')).toEqual({ text: 'ab', left: 1 });
+    expect(symbolRunText('5\u00a0', 'Symbol').text).toBe('5\u00a0');
   });
 });

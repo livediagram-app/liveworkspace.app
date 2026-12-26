@@ -58,6 +58,7 @@ import {
   type TableRights,
 } from '@/lib/article/article-table-editor';
 import {
+  footnoteAfter,
   footnoteKey,
   footnoteNodeView,
   footnotesPlugin,
@@ -282,8 +283,8 @@ export function mountArticleView({
     clipboardSerializer: articleClipboardSerializer,
     // A card holds text only: a pasted table comes as a list, a page break or a zone not at all
     // (docs/specs/007-editor/flashcards.md "Text only").
-    transformPasted: (slice) => {
-      if (!latest.current.card) return slice;
+    transformPasted: (slice, view, plain) => {
+      if (!latest.current.card) return pasteProps.transformPasted!(slice, view, plain);
       const onCard = cardPasteSlice(slice);
       if (onCard.cut) announceTextOnly();
       return onCard.slice;
@@ -306,7 +307,10 @@ export function mountArticleView({
     dispatchTransaction(tr: Transaction) {
       const v = viewRef.current;
       if (!v) return;
-      v.updateState(v.state.apply(tr));
+      const before = v.state;
+      v.updateState(before.apply(tr));
+      // A note being typed in stays its own footnote's as others come and go above it.
+      if (tr.docChanged) notesRef.current?.follow((n) => footnoteAfter(before, tr, v.state, n));
       // Collaborators' carets and holds arriving change nothing of ours: no commit, no toolbar update.
       if (onlyPeers(tr) || onlyPeerChanges(tr) || onlyHolds(tr) || onlySent(tr)) return;
       if (tr.docChanged) {

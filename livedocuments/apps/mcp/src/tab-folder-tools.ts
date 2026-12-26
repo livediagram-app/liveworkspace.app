@@ -40,7 +40,10 @@ export async function fileAddedTab(
     return { folder: await fileTabIn(clientFor(env, token), id, tabId, folder) };
   } catch (err) {
     const stop = tabFolderStopText(err);
-    if (stop === undefined) throw err;
-    return { refused: `The tab was made, but not put in a folder: ${stop}` };
+    // Any other failure says so too: a call that only failed would be made again, and make a second tab.
+    if (stop === undefined) console.warn('[mcp] add_tab folder failed', err);
+    return {
+      refused: `The tab was made, but not put in a folder: ${stop ?? 'the api failed. Put it in one with change_tabs.'}`,
+    };
   }
 }

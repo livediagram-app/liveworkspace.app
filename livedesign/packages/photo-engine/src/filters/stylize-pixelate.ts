@@ -181,7 +181,10 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
     name: 'Oil Paint',
     category: 'stylize',
     params: oilSpecs,
-    margin: (p) => (readParams(oilSpecs, p).stylization as number) + 1,
+    margin: (p) => {
+      const { stylization, cleanliness } = readParams(oilSpecs, p) as Record<string, number>;
+      return Math.ceil(stylization! + (cleanliness! / 5) * 3);
+    },
     run: (src, p, ctx) => {
       // Kuwahara: each pixel the mean of the calmest of its four quadrants.
       const { stylization, cleanliness } = readParams(oilSpecs, p) as Record<string, number>;
@@ -265,7 +268,10 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
     name: 'Glowing Edges',
     category: 'stylize',
     params: glowSpecs,
-    margin: (p) => (readParams(glowSpecs, p).width as number) * 3 + 2,
+    margin: (p) => {
+      const { width, smoothness } = readParams(glowSpecs, p) as Record<string, number>;
+      return Math.ceil((width! / 2) * 3 + smoothness!) + 1;
+    },
     run: (src, p) => {
       const { width, brightness, smoothness } = readParams(glowSpecs, p) as Record<string, number>;
       const soft = gaussianBlurRaster(src, smoothness! / 3);
@@ -392,7 +398,7 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
     category: 'pixelate',
     params: halftoneSpecs,
     margin: (p) => (readParams(halftoneSpecs, p).radius as number) * 2,
-    run: (src, p) => {
+    run: (src, p, ctx) => {
       const { radius, angle1, angle2, angle3 } = readParams(halftoneSpecs, p) as Record<
         string,
         number
@@ -401,6 +407,9 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
       const angles = [angle1!, angle2!, angle3!].map((a) => (a * Math.PI) / 180);
       const w = src.width;
       const h = src.height;
+      // The screens are laid out from the photo's corner, so a part of it shows the dots the whole gets.
+      const ox = ctx.photo?.x ?? 0;
+      const oy = ctx.photo?.y ?? 0;
       const out = createRaster(w, h);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
@@ -408,12 +417,12 @@ export const STYLIZE_PIXELATE_FILTERS: FilterDef[] = [
           for (let c = 0; c < 3; c++) {
             // Each channel a screen of dots at its angle, each dot as large as its cell's ink.
             const a = angles[c]!;
-            const u = (x * Math.cos(a) + y * Math.sin(a)) / cell;
-            const v = (-x * Math.sin(a) + y * Math.cos(a)) / cell;
+            const u = ((x + ox) * Math.cos(a) + (y + oy) * Math.sin(a)) / cell;
+            const v = (-(x + ox) * Math.sin(a) + (y + oy) * Math.cos(a)) / cell;
             const cu = Math.floor(u) + 0.5;
             const cv = Math.floor(v) + 0.5;
-            const sx = (cu * Math.cos(a) - cv * Math.sin(a)) * cell;
-            const sy = (cu * Math.sin(a) + cv * Math.cos(a)) * cell;
+            const sx = (cu * Math.cos(a) - cv * Math.sin(a)) * cell - ox;
+            const sy = (cu * Math.sin(a) + cv * Math.cos(a)) * cell - oy;
             const q =
               (Math.min(h - 1, Math.max(0, Math.round(sy))) * w +
                 Math.min(w - 1, Math.max(0, Math.round(sx)))) *

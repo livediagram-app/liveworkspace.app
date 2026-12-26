@@ -19,6 +19,7 @@ import { Button, DialogFooter, Select, TextInput, isComposingKey } from '@livewo
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { lucideGlyph } from '@liveplanner/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { newCardStatus } from '@/components/plan/new-card-status';
 import { refOf } from '../session-words';
 import { followUpHeroArt } from './FollowUpHeroArt';
@@ -47,7 +48,7 @@ export function FollowUpDialog({
   const id = useId();
   const titleId = `${id}-title`;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState(() => initialTitle.slice(0, FOLLOW_UP_TITLE_MAX));
+  const [title, setTitle] = useState(() => cutText(initialTitle, FOLLOW_UP_TITLE_MAX));
   const [typeId, setTypeId] = useState(item.type);
   // With a mouse the title takes focus at once; on a touch screen the keyboard would cover the sheet.
   useEffect(() => {

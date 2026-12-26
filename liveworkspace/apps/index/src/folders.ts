@@ -5,6 +5,7 @@
 import { inTeamNow, reachesFolder } from './fresh-teams';
 import { FOLDER_NAME_MAX, TITLE_MAX, type Folder } from '@liveworkspace/index-client';
 import { truncateName } from '@liveworkspace/model-core/names';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { personalScope, scopeOf, scopesOf, teamScope, type Person } from './auth';
 import { decodeCursor, encodeCursor, isId, parseLimit } from './codec';
 import type { PersonContext } from './context';
@@ -75,7 +76,7 @@ function readName(value: unknown, max: number): string | null {
 export function readTitle(value: unknown, stored: string | null = null): string | null {
   if (typeof value !== 'string') return null;
   if (stored !== null && value === stored) return stored;
-  const title = truncateName(value.slice(0, TITLE_MAX));
+  const title = truncateName(cutText(value, TITLE_MAX));
   return title.length > 0 ? title : null;
 }
 

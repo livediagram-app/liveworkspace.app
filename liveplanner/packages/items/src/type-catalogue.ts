@@ -2,6 +2,7 @@
 // (null) means the built-in catalogue, read from code; once changed, the whole catalogue is stored
 // with the project. Validation here is the api's and the editor's both, so a catalogue the editor
 // saves is one the api keeps.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { readCardDisplay } from './card-display';
 import { normalPrefix } from './card-prefix';
 import { readFieldLabels } from './built-in-field-labels';
@@ -462,7 +463,7 @@ function readType(input: unknown, at: string, newer: NewerFields): ItemTypeDef |
   }
   const newTitle =
     typeof input['newTitle'] === 'string' && input['newTitle'].trim()
-      ? input['newTitle'].trim().slice(0, ITEM_TYPE_LABEL_MAX + 4)
+      ? cutText(input['newTitle'].trim(), ITEM_TYPE_LABEL_MAX + 4)
       : defaultNewTitle(label);
   return {
     id,

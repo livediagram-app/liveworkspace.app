@@ -59,6 +59,10 @@ describe('fileReadCopies', () => {
     await copies.record('d', 'c', big(1));
     expect(await copies.revisions('d', 'a')).toEqual([]);
     expect(await copies.revisions('d', 'c')).toEqual([1]);
+    // Counted as the bytes on disk: a letter outside ASCII takes more than one.
+    await copies.record('d', 'cjk', copy(1, '図'.repeat(READ_COPY_MAX_BYTES / 4)));
+    expect(await copies.revisions('d', 'c')).toEqual([]);
+    await copies.record('d', 'c', big(1));
     const huge = copy(1, 'x'.repeat(READ_COPY_MAX_BYTES));
     await copies.record('d', 'z', huge);
     expect(await copies.revisions('d', 'z')).toEqual([1]);

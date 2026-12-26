@@ -15,6 +15,9 @@
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf node_modules .turbo coverage"
   },
+  "dependencies": {
+    "@liveworkspace/model-core": "workspace:*"
+  },
   "devDependencies": {
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",

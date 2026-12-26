@@ -99,8 +99,10 @@ background, with a progress bar on the dialog for anything past half a second, a
 - **Other**: **Offset** (Horizontal and Vertical px, **Wrap Around**, **Repeat Edge** or **Transparent**),
   **Maximum** and **Minimum** (Radius), **Custom** (a 5 x 5 kernel, Scale, Offset).
 
-A filter on a layer with transparency treats the edge as its own pixels repeated, never as black. A filter needs a
-pixel layer: on a text or fill layer it offers to **Rasterize and Apply**.
+A filter on a layer with transparency treats the edge as its own pixels repeated, never as black, and the photo's own
+edge the same way (a blurred photo stays solid to its edges). Pinch, Twirl and Spherize work about the middle of the
+selection when there is one, else of the photo; the centres placed on the preview, Vignette and Lens Correction stay
+the photo's. A filter needs a pixel layer: on a text or fill layer it offers to **Rasterize and Apply**.
 
 ## Performance
 

@@ -2,6 +2,7 @@
 // the request URL, a defensive parse of the answer, and the credit a picked
 // picture leaves on its element. Pure, so it runs under Node in tests.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   IMAGE_CREDIT_TEXT_MAX,
   isCreditUrl,
@@ -132,7 +133,7 @@ export function creditFor(result: OpenverseImage): ImageCredit | undefined {
   const licence = licenceLabel(result.license, result.licenseVersion);
   const text = [parts, licence].filter(Boolean).join(', ').trim() || 'Openverse image';
   const credit: ImageCredit = {
-    text: text.slice(0, IMAGE_CREDIT_TEXT_MAX),
+    text: cutText(text, IMAGE_CREDIT_TEXT_MAX),
     sourceUrl: result.landingUrl,
   };
   if (result.licenseUrl && isCreditUrl(result.licenseUrl)) credit.licenseUrl = result.licenseUrl;

@@ -32,6 +32,7 @@ import {
 } from '@liveknowledge/knowledge-import';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
+import { cutText } from '@liveknowledge/document';
 import { CliError } from '../output/cli-error';
 import { patiently } from './export';
 import { openZip } from './zip-reader';
@@ -109,11 +110,7 @@ export function linkTitlesFor(plan: ImportPlan): Map<string, string> {
   const taken = new Set<string>();
   const titles = new Map<string, string>();
   for (const { key, title } of plan.pages) {
-    const base =
-      title
-        .replace(/[[\]\s]+/g, ' ')
-        .trim()
-        .slice(0, 180) || 'Page';
+    const base = cutText(title.replace(/[[\]\s]+/g, ' ').trim(), 180) || 'Page';
     let name = base;
     for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} (${n})`;
     taken.add(name.toLowerCase());

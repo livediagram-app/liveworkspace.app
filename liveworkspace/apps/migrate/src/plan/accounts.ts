@@ -3,6 +3,7 @@
 // owner map; a row for an account the new side doesn't have (an old id with no Clerk row) is skipped and reported,
 // since its foreign key would fail.
 import { splitSettings } from '@liveworkspace/settings';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { RECENT_EXCLUDED_KEY } from './recent-hidden.ts';
 import { LIVEDIAGRAM_MEDIA_APP, sha256Hex } from '../ids.ts';
 import { DAY_MS, type PlanContext } from './context.ts';
@@ -77,11 +78,8 @@ function memberStatus(
 export function writeTeams(ctx: PlanContext): void {
   const teams = ctx.snapshot.prepare('SELECT * FROM teams ORDER BY id');
   for (const t of teams.iterate() as Iterable<Row>) {
-    const name =
-      String(t.name ?? '')
-        .trim()
-        .slice(0, TEAM_NAME_MAX) || 'Team';
-    const organisation = s(t.organisation)?.trim().slice(0, ORGANISATION_MAX) || null;
+    const name = cutText(String(t.name ?? '').trim(), TEAM_NAME_MAX) || 'Team';
+    const organisation = cutText(s(t.organisation)?.trim() ?? '', ORGANISATION_MAX) || null;
     ctx.sql.accounts.row({
       table: 'team',
       key: String(t.id),
@@ -506,7 +504,7 @@ export function writeProfiles(ctx: PlanContext): void {
       owner.startsWith('user_') ? !ctx.owners.account(owner) : ctx.owners.invalidGuests.has(oldId)
     )
       continue;
-    const name = (s(r.name) ?? '').trim().slice(0, PROFILE_NAME_MAX) || null;
+    const name = cutText((s(r.name) ?? '').trim(), PROFILE_NAME_MAX) || null;
     const color = (s(r.color) ?? '').trim().slice(0, PROFILE_COLOR_MAX) || null;
     if (!name && !color) continue;
     const at = Number(r.created_at);

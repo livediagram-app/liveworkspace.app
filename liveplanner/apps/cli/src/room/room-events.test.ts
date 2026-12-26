@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRoomOp, onTab, watchLines, type Names, type RoomEvent } from './room-events';
+import {
+  classifyRoomOp,
+  newCardComments,
+  onTab,
+  watchLines,
+  type Names,
+  type RoomEvent,
+} from './room-events';
 
 // docs/specs/015-api/blueprints/cli.md "The room stream", CLI33.
 
@@ -9,6 +16,17 @@ const comment = {
   createdAt: 1,
   authorName: 'Sam',
   authorColor: '#000',
+};
+
+const names: Names = {
+  tabName: (id) => (id === 't1' ? 'Main' : id),
+  refOf: (_t, id) => id.slice(0, 4),
+  tabs: [
+    { id: 't1', name: 'Main' },
+    { id: 't2', name: 'Old' },
+    { id: 't3', name: 'Gone' },
+  ],
+  projectName: 'Shop',
 };
 
 describe('classifyRoomOp', () => {
@@ -43,6 +61,38 @@ describe('classifyRoomOp', () => {
       },
     ]);
     expect(classifyRoomOp({ kind: 'changeset', tabId: 't1' })).toEqual([]);
+  });
+
+  it('reads cards written and deleted, a count past ten, and says so when it is told neither', () => {
+    const lines = (upserts?: unknown, removed?: unknown) =>
+      classifyRoomOp({ kind: 'items', upserts, removed }).flatMap((e) => watchLines(e, names));
+    const card = (key: number) => ({ key, fields: { title: `Card ${key}` } });
+    expect(lines([card(1), { key: 2 }, { key: 3, fields: {} }, 'nope'], ['x'])).toEqual([
+      'card #1 "Card 1" changed',
+      'card #2 "" changed',
+      'card #3 "" changed',
+      '1 card deleted',
+    ]);
+    expect(lines(Array.from({ length: 11 }, (_, i) => card(i)))).toEqual(['11 cards changed']);
+    expect(lines(undefined)).toEqual(['cards changed']);
+    expect(lines([], ['x', 'y'])).toEqual(['2 cards deleted']);
+    expect(classifyRoomOp({ kind: 'item-types' }).flatMap((e) => watchLines(e, names))).toEqual([
+      'card types changed',
+    ]);
+  });
+
+  it('reads a card comment once, by the id nobody saw', () => {
+    const seen = new Set(['c1']);
+    const sent = (...upserts: unknown[]) => newCardComments({ kind: 'threads', upserts }, seen);
+    const thread = { id: 'th-1', comments: [{ id: 'c1' }, { id: 'c2' }] };
+    const [event] = sent(thread);
+    expect(watchLines(event!, names)).toEqual(['comment on card thread th-1 by someone: ""']);
+    expect(sent(thread)).toEqual([]);
+    expect(sent({ comments: [{ id: 'c3' }] }, { id: 'th-2' }, 'nope')).toEqual([]);
+    expect(sent({ id: 'th-3', comments: ['nope', { id: 'c4' }, {}] })).toEqual([]);
+    expect(newCardComments({ kind: 'items' }, seen)).toEqual([]);
+    expect(newCardComments('nope', seen)).toEqual([]);
+    expect(newCardComments({ kind: 'threads' }, seen)).toEqual([]);
   });
 
   it('reads element ops as added, changed or removed, and a reorder as the tab changing', () => {
@@ -114,17 +164,6 @@ describe('onTab', () => {
 });
 
 describe('watchLines', () => {
-  const names: Names = {
-    tabName: (id) => (id === 't1' ? 'Main' : id),
-    refOf: (_t, id) => id.slice(0, 4),
-    tabs: [
-      { id: 't1', name: 'Main' },
-      { id: 't2', name: 'Old' },
-      { id: 't3', name: 'Gone' },
-    ],
-    projectName: 'Shop',
-  };
-
   it('prints each event as one line', () => {
     expect(
       [

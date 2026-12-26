@@ -3,6 +3,7 @@
 // the theme exactly as the editor does, records it, and relays it to anyone with the tab open.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { DocumentResponse, TabResponse } from '@livediagram/api-schema';
+import { PART_WAY } from '@livediagram/agent-verbs';
 import {
   mcpStyleDocument,
   restyledLine,
@@ -41,28 +42,31 @@ export function registerStyleTool(server: McpServer, env: Env): void {
     const tabs: Restyled[] = [];
     const lines: string[] = [];
     for (const tab of targets) {
-      // A look (docs/specs/011-theme/style-guide.md): named, or "auto" for what this tab's content suits.
-      const body =
-        args.style === undefined
-          ? given
-          : await withLook(
-              given,
-              args.style,
-              async () => (await getTab(env, token, args.documentId, tab.id)).elements,
-              tab.name,
-            );
-      let rev: number;
       try {
+        // A look (docs/specs/011-theme/style-guide.md): named, or "auto" for what this tab's content suits.
+        const body =
+          args.style === undefined
+            ? given
+            : await withLook(
+                given,
+                args.style,
+                async () => (await getTab(env, token, args.documentId, tab.id)).elements,
+                tab.name,
+              );
         const answer = await submitChangeset(env, token, args.documentId, tab.id, { style: body });
         // A restyle that changed nothing writes no changeset, so the revision is read instead.
-        rev = answer.changeset?.rev ?? (await tabRev(env, token, args.documentId, tab.id));
+        const rev = answer.changeset?.rev ?? (await tabRev(env, token, args.documentId, tab.id));
+        tabs.push({ tabId: tab.id, name: tab.name, rev });
+        lines.push(restyledLine(tab.name, body));
       } catch (err) {
-        if (!isChangesetRefusal(err)) throw err;
+        // A refusal, or the api failing part way: the tabs restyled before it are named.
+        const refused = isChangesetRefusal(err);
+        if (!refused && lines.length === 0) throw err;
         const done = lines.length ? ` ${lines.join(' ')}` : '';
-        return errorResult(`Tab "${tab.name}": ${changesetErrorText(err)}${done}`);
+        return errorResult(
+          `Tab "${tab.name}": ${refused ? changesetErrorText(err) : PART_WAY.message}${done}`,
+        );
       }
-      tabs.push({ tabId: tab.id, name: tab.name, rev });
-      lines.push(restyledLine(tab.name, body));
     }
     return textResult({ documentId: args.documentId, tabs, lines });
   });

@@ -14,6 +14,7 @@ import {
 } from '@liveknowledge/document';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { mayEditPage } from '@/lib/page-edit/page-edit-roles';
 import { pageEditDirty, withTypedWriting } from '@/lib/page-edit/page-edit-dirty';
@@ -379,6 +380,6 @@ export type EditorPageEditing = ReturnType<typeof useEditorPageEditing>;
 
 /** The save toast: "Release Process Saved", a long title cut to 60 characters, "Page Saved" with none. */
 export function savedToast(title: string): string {
-  const name = title.length > 60 ? `${title.slice(0, 59).trimEnd()}…` : title;
+  const name = title.length > 60 ? `${cutText(title, 59).trimEnd()}…` : title;
   return name ? `${name} Saved` : 'Page Saved';
 }

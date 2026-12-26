@@ -16,6 +16,7 @@ import {
   withReaction,
   type CommentReactionId,
 } from '@liveworkspace/model-core/comment-reactions';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isComment } from './element-deltas';
 import {
   type CardRef,
@@ -409,7 +410,7 @@ export function readRestoredThread(raw: unknown, owner: string): CardThread | nu
   const { authorId, ...by } = raw.createdBy;
   return {
     ...raw,
-    title: raw.title.slice(0, THREAD_TITLE_MAX),
+    title: cutText(raw.title, THREAD_TITLE_MAX),
     comments: raw.comments.map((c) => restoredComment(c, owner)),
     createdBy: authorId === owner ? { ...by, authorId } : by,
   };

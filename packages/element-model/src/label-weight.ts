@@ -4,6 +4,7 @@
 // weight (`labelTypographyClass`, 500), a bold one at 700 (`labelTextStyleCss`) and a sticky's writing at the regular
 // weight; a text's own weight (`fontWeight`, wordmark type) wins over all three.
 import { EXPORT_DEFAULT_FONT } from './svg-render-labels';
+import { resolvedFontWeight } from './wordmark';
 
 export const LABEL_REGULAR_WEIGHT = 400;
 export const LABEL_MEDIUM_WEIGHT = 500;
@@ -17,6 +18,29 @@ export function labelWeight(
   if (el.fontWeight) return el.fontWeight;
   if (el.textBold) return LABEL_BOLD_WEIGHT;
   return multiline ? LABEL_REGULAR_WEIGHT : LABEL_MEDIUM_WEIGHT;
+}
+
+/** The weight the canvas draws a text element in: along an arc its own or bold's, else regular (WordmarkArcLabel); flat,
+ *  as any label. */
+export function textPaintWeight(el: {
+  textArc?: number;
+  textBold?: boolean;
+  fontWeight?: number;
+}): number {
+  return el.textArc
+    ? resolvedFontWeight(el as Parameters<typeof resolvedFontWeight>[0])
+    : labelWeight(el);
+}
+
+/** What a rich run that is not bold carries where a product keeps bold at the export's 600: the text's own weight, else
+ *  the label's (a box's medium). Empty for a bold run, and for a sticky's writing (400). */
+export function plainRunWeight(
+  bold: boolean,
+  el: { type: string; fontWeight?: number },
+  labelWeightOf?: number,
+): { weight?: number } {
+  const weight = (el.type === 'text' ? el.fontWeight : undefined) ?? labelWeightOf;
+  return bold || !weight ? {} : { weight };
 }
 
 /** The CSS font a label is measured and painted in: weight, style, size and face (the UI sans when unset). */

@@ -32,7 +32,7 @@ export function selectionStats(
   let seen = 0;
   let min = Infinity;
   let max = -Infinity;
-  const ext = c.workbook.extent(c.sheet.id);
+  const ext = c.workbook.filled(c.sheet.id);
   for (const g of c.selection.ranges) {
     const r2 = Math.min(g.r2, ext.rows - 1);
     const c2 = Math.min(g.c2, ext.cols - 1);

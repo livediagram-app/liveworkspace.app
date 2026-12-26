@@ -18,6 +18,7 @@ import {
   type DiagramFromGraphInput,
   type DiagramSend,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
 import { isId } from './codec';
@@ -62,7 +63,7 @@ const sendOf = (env: Env, r: SendRow, title: string): DiagramSend => ({
   at: r.at,
 });
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+const cut = (s: string, max: number) => (s.length > max ? `${cutText(s, max - 1)}…` : s);
 
 /** The caption under the diagram's title: where the words came from. */
 export const diagramCaption = (sourceTitle: string, label: string): string =>

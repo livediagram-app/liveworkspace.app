@@ -21,6 +21,7 @@
     "@liveworkspace/explorer": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:^",
     "@liveworkspace/ui": "workspace:*",

@@ -8,6 +8,7 @@ import { IDENTITY_FILL, PictureDisc, identityVars } from '@liveplanner/ui';
 import { useOwnPicture } from '@/lib/own-picture';
 import { relativeSince } from '@/lib/relative-time';
 import { MentionText } from '@liveworkspace/workbench/components/primitives/MentionText';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { tint } from '../collab-chrome';
 import { COLLAB_ACCENT } from '../collab-parts';
 
@@ -61,7 +62,7 @@ export function CommentBubbles({
                 className={`font-bold text-white ${IDENTITY_FILL}`}
                 style={{ ...identityVars(first.authorColor), fontSize: 10 }}
               >
-                {first.authorName.trim().charAt(0).toUpperCase() || '?'}
+                {firstCharacter(first.authorName).toUpperCase() || '?'}
               </PictureDisc>
             </span>
             <div className={`flex min-w-0 flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>

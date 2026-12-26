@@ -754,12 +754,19 @@ token on a failure, and the next request asks again.
 **A session that ended under an open page.** Once the API has said signed out, an open page does not ask
 again on its next request, nor on every request after: for five minutes each one answers no token without
 asking (and without the second, uncached attempt a no-token answer otherwise gets), until the page comes back
-into view, regains focus or comes back online, when the next request asks once more
+into view, regains focus or comes back online, when a page whose requests had no token asks once by itself and any
+other asks with its next request
 (`token-answer-note.ts` in `@liveworkspace/workbench`). Before this, a tab left open after its session ended
 asked twice for every save, poll and resync it made: one such tab sent several hundred `401`s an hour. When the
 session is back (the person signed in from another tab), the page sends what waited straight away
 (`onSessionMayBeBack`), and until then its editor says so in a banner that stays. A session for another account than
 the one the page opened with is not the page's own, and reads as signed out (`page-account.ts`).
+
+**A token the API won't take.** An app's API answers a Bearer it can't verify as it does no Bearer at all, `400
+auth_required`: one that has lapsed by the server's clock (the browser's runs slow), or any while the accounts site's
+keys can't be read. The page then asks for a fresh token before its next request, at most every 30 s, and keeps the
+change (`isSignInLapsedError`): a person's tab save reads as a lapsed sign-in, a guest's as a failed save, and both are
+sent again. A visitor with no identity at all (an Embed's) is refused outright.
 
 **Two tabs refreshing at once.** The accounts site replays a rotated refresh token's answer for 30 s, but a second
 refresh that arrives before the first one's answer is stored is refused as an ended session would be. The app's API

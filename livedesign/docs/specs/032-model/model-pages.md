@@ -130,6 +130,9 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
   **Size** (R: a handle on each axis; Shift keeps proportions; the selection grows no wider or deeper than the
   plate, which the Part panel's sizes and the agents' keep to as well, as it would not print). Each drag is one edit (one undo step).
+- **One finger holds a drag.** A second finger or a resting palm changes nothing until the first lifts, and a drag the browser
+  takes away (a call, a system gesture) puts the part back. While the view is being moved, a second finger pinches
+  it, whatever it lands on.
 - **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
   the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no
@@ -288,6 +291,7 @@ camera, the bar shows only Duplicate and **Unlock**, and the Part panel shows it
 under a "Locked. Unlock it to move or change it." note with an **Unlock** button. Every edit passes `keepLocked`
 (the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Edit with AI change,
 a nudge, a delete), so no path changes it; only its own `locked` may change, and then nothing else of it in that edit.
+Dragging a selection with a locked part in it moves the rest and leaves the locked part standing.
 `locked: true` is kept in the model (absent is free), so a lock holds for everyone and through reloads.
 
 ### Importing a file
@@ -416,7 +420,8 @@ sets each):
     under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
     first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
     the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
-    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, and a side finish stacked with another keeps
+    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, a round part's grooves are spaced wider where
+    they would be too fine for its mesh to show (1 mm rings on a cylinder over about 130 mm tall), and a side finish stacked with another keeps
     at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
@@ -530,7 +535,7 @@ the real 3D chrome while a person watches.
 - **The sketch**: where there is no still (a page not yet rendered, and every view made without a browser: the
   Explorer thumbnail, a share link's preview, Community cards, an agent's preview) the sheet draws an isometric sketch
   of the model from the Home side: the plate, then its solids back to front (blocks for boxes and wedges, upright
-  cylinders for round shapes, a ball for a sphere, an outline lifted to its height for text, icons and drawings),
+  cylinders for round shapes, a ball for a sphere, an outline lifted to its height, turned as its part is, for text, icons and drawings),
   framed to the parts with the plate clipped to the page; holes are left out. A model page with parts counts as
   something to show for a Community card.
 

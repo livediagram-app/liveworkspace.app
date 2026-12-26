@@ -3,7 +3,7 @@
 // colour from, placed by the picture's centre.
 import { createRaster } from '../raster/raster';
 import { sampleInto } from '../transform/resample';
-import { centreOf, remap } from './helpers';
+import { centreOf, frameOf, remap } from './helpers';
 import { checkpoint, choice, num, readParams, type FilterDef } from './types';
 
 const pinchSpecs = [num('amount', 'Amount', -100, 100, 50, 1, '%')];
@@ -46,6 +46,9 @@ const lensSpecs = [
   num('blueYellow', 'Fix Blue/Yellow Fringe', -100, 100, 0, 1),
 ];
 
+const rippleLength = (size: string) => (size === 'small' ? 8 : size === 'large' ? 32 : 16);
+const rippleAmplitude = (amount: number, size: string) => (amount / 100) * (rippleLength(size) / 4);
+
 function toggleDir(key: string, name: string, def: boolean) {
   return { key, name, kind: 'toggle' as const, default: def };
 }
@@ -59,8 +62,8 @@ export const DISTORT_FILTERS: FilterDef[] = [
     margin: () => Infinity,
     run: (src, p, ctx) => {
       const amount = (readParams(pinchSpecs, p).amount as number) / 100;
-      const c = centreOf(src, { x: 0.5, y: 0.5 }, ctx);
-      const radius = Math.min(src.width, src.height) / 2;
+      const c = frameOf(src, ctx);
+      const radius = Math.min(c.width, c.height) / 2;
       return remap(
         src,
         (x, y) => {
@@ -83,8 +86,8 @@ export const DISTORT_FILTERS: FilterDef[] = [
     margin: () => Infinity,
     run: (src, p, ctx) => {
       const angle = ((readParams(twirlSpecs, p).angle as number) * Math.PI) / 180;
-      const c = centreOf(src, { x: 0.5, y: 0.5 }, ctx);
-      const radius = Math.min(src.width, src.height) / 2;
+      const c = frameOf(src, ctx);
+      const radius = Math.min(c.width, c.height) / 2;
       return remap(
         src,
         (x, y) => {
@@ -109,9 +112,9 @@ export const DISTORT_FILTERS: FilterDef[] = [
     margin: () => Infinity,
     run: (src, p, ctx) => {
       const amount = (readParams(sphereSpecs, p).amount as number) / 100;
-      const c = centreOf(src, { x: 0.5, y: 0.5 }, ctx);
-      const rx = src.width / 2;
-      const ry = src.height / 2;
+      const c = frameOf(src, ctx);
+      const rx = c.width / 2;
+      const ry = c.height / 2;
       return remap(
         src,
         (x, y) => {
@@ -158,11 +161,14 @@ export const DISTORT_FILTERS: FilterDef[] = [
     name: 'Ripple',
     category: 'distort',
     params: rippleSpecs,
-    margin: (p) => Math.ceil(Math.abs(readParams(rippleSpecs, p).amount as number) / 20) + 2,
+    margin: (p) => {
+      const { amount, size } = readParams(rippleSpecs, p) as { amount: number; size: string };
+      return Math.ceil(Math.abs(rippleAmplitude(amount, size))) + 2;
+    },
     run: (src, p, ctx) => {
       const { amount, size } = readParams(rippleSpecs, p) as { amount: number; size: string };
-      const wl = size === 'small' ? 8 : size === 'large' ? 32 : 16;
-      const amp = (amount / 100) * (wl / 4);
+      const wl = rippleLength(size);
+      const amp = rippleAmplitude(amount, size);
       const ox = ctx.photo?.x ?? 0;
       const oy = ctx.photo?.y ?? 0;
       return remap(
@@ -222,7 +228,8 @@ export const DISTORT_FILTERS: FilterDef[] = [
         number
       >;
       const c = centreOf(src, { x: 0.5, y: 0.5 }, ctx);
-      const norm = Math.hypot(src.width, src.height) / 2;
+      // The lens took the whole photo, so a part of it is corrected as it lies in the photo.
+      const norm = Math.hypot(ctx.photo?.width ?? src.width, ctx.photo?.height ?? src.height) / 2;
       const k = -(distortion! / 100) * 0.3;
       const out = createRaster(src.width, src.height);
       const px = new Float64Array(4);

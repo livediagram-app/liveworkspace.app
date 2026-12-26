@@ -112,7 +112,9 @@ export async function startJob(
   return { ok: true, job };
 }
 
-/** Stops the scope's export and deletes its file and every row (an account closing). */
+/** Stops the scope's export and deletes its file and every row (an account closing). The rows go before the file is
+ *  deleted once more, so a chunk finishing the zip meanwhile either finds them gone and deletes it (`finish`), or had
+ *  already written it. */
 export async function removeJob(ctx: Pick<RunContext, 'store' | 'bucket'>): Promise<void> {
   const job = ctx.store.job();
   if (!job) return;
@@ -124,9 +126,13 @@ export async function removeJob(ctx: Pick<RunContext, 'store' | 'bucket'>): Prom
   }
   await ctx.bucket.delete(objectKey(job.key, job.id));
   ctx.store.forget();
+  if (job.status === 'running') await ctx.bucket.delete(objectKey(job.key, job.id));
 }
 
 // ---------- A chunk ---------------------------------------------------------------------------------------------
+
+// The export was removed while something was awaited: its rows are gone, and this chunk writes none back.
+const STOPPED = { alarmAt: null } as const;
 
 type Pending = {
   entries: ZipEntry[];
@@ -142,16 +148,20 @@ export async function runChunk(ctx: RunContext): Promise<{ alarmAt: number | nul
   if (job.status === 'ready') return settleReady(ctx, job);
   if (job.status !== 'running')
     return { alarmAt: job.notifyPending ? await notify(ctx, job) : null };
+  // The chunk counts as failed until it commits, so one the runtime stops part way (its memory or CPU spent) counts
+  // too, and an export no chunk can get through fails rather than running for ever.
+  if (job.failures >= EXPORT_FAILURES_MAX) return fail(ctx, job);
+  job.failures += 1;
+  ctx.store.save(job);
   const started = ctx.now();
   try {
     return await work(ctx, job, started);
   } catch (err) {
     // Nothing of the chunk is kept but the failure: the next tries again from the last commit.
-    const committed = ctx.store.job()!;
-    const failed: Job = { ...committed, failures: committed.failures + 1 };
+    const failed = ctx.store.job();
+    if (failed?.id !== job.id) return STOPPED;
     ctx.log('chunk failed', { id: job.id, failures: failed.failures, error: String(err) });
     if (failed.failures >= EXPORT_FAILURES_MAX) return fail(ctx, failed);
-    ctx.store.save(failed);
     return { alarmAt: ctx.now() + exportRetryDelay(failed.failures) };
   }
 }
@@ -169,7 +179,12 @@ async function work(
   const listed = job.phase === 'listing';
   while (job.phase === 'listing') {
     await listStep(ctx, job);
-    if (job.phase === 'listing' && !inBudget()) return { alarmAt: ctx.now() };
+    if (!ctx.store.isCurrent(job)) return STOPPED;
+    if (job.phase === 'listing' && !inBudget()) {
+      job.failures = 0;
+      ctx.store.save(job);
+      return { alarmAt: ctx.now() };
+    }
   }
 
   if (!job.uploadId) {
@@ -178,6 +193,14 @@ async function work(
     });
     job.uploadId = upload.uploadId;
     ctx.store.save(job);
+    if (!ctx.store.isCurrent(job)) {
+      // Removed while the upload was being made: nothing else knows of it.
+      await ctx.bucket
+        .resumeMultipartUpload(objectKey(job.key, job.id), upload.uploadId)
+        .abort()
+        .catch(() => {});
+      return STOPPED;
+    }
   }
   const upload = ctx.bucket.resumeMultipartUpload(objectKey(job.key, job.id), job.uploadId);
   const writer = new PartWriter(
@@ -236,6 +259,7 @@ async function work(
     else job.imagesDone += 1;
   }
 
+  if (!ctx.store.isCurrent(job)) return STOPPED;
   if (job.phase === 'finishing') return finish(ctx, job, writer, upload, pending);
 
   job.bytes = writer.offset;
@@ -296,6 +320,7 @@ async function listStep(ctx: RunContext, job: Job): Promise<void> {
     }
     job.phase = 'items';
   }
+  if (!ctx.store.isCurrent(job)) return;
   ctx.transaction(() => {
     ctx.store.enqueue(rows);
     ctx.store.save(job);
@@ -357,6 +382,10 @@ async function finish(
   await writer.append([...directory, endRecord(entries.length, directorySize, directoryOffset)]);
   await writer.finish();
   await upload.complete([...ctx.store.parts(), ...writer.uploaded]);
+  if (!ctx.store.isCurrent(job)) {
+    await ctx.bucket.delete(objectKey(job.key, job.id));
+    return STOPPED;
+  }
 
   job.status = 'ready';
   job.phase = null;
@@ -395,6 +424,8 @@ async function fail(ctx: RunContext, job: Job): Promise<{ alarmAt: number | null
   job.status = 'failed';
   job.phase = null;
   job.finishedAt = ctx.now();
+  // From here it counts the tries to tell accounts.
+  job.failures = 0;
   job.notifyPending = true;
   ctx.transaction(() => {
     ctx.store.clearWork();

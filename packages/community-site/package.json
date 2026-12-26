@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@liveworkspace/community": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/ui": "workspace:*"
   },
   "devDependencies": {

@@ -1,5 +1,6 @@
 // The sheet model (docs/specs/029-sheets/sheet-store.md "What a sheet is", blueprint sheets-engine.md "Types").
 // Cells are keyed by row id and column id, never by position: a row's place is only its index in the layout.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { makeAxisIds, type Rand } from './ids';
 import { SHEET_COLS_NEW, SHEET_ROWS_NEW, SHEET_TITLE_MAX } from './limits';
 
@@ -260,10 +261,7 @@ export function nextSheetTitle(taken: readonly string[], base = 'Sheet'): string
 // A title asked for (a dropped file's name), kept unique among `taken`: as it is, else "<title> 2", "<title> 3", ...
 // Trimmed to the title limit; an empty one becomes the next "Sheet n".
 export function uniqueSheetTitle(wanted: string, taken: readonly string[]): string {
-  const base = wanted
-    .trim()
-    .slice(0, SHEET_TITLE_MAX - 4)
-    .trim();
+  const base = cutText(wanted.trim(), SHEET_TITLE_MAX - 4).trim();
   if (!base) return nextSheetTitle(taken);
   const lower = new Set(taken.map((t) => t.toLowerCase()));
   if (!lower.has(base.toLowerCase())) return base;

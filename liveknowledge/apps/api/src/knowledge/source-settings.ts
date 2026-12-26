@@ -1,6 +1,7 @@
 // What a knowledgebase reads besides its pages (docs/specs/030-knowledgebase/search-and-ask.md "Sources in AI
 // Settings"): Connected Items (on unless an Editor turned it off) and one team folder (none unless chosen). Kept as
 // rows of `knowledge_settings`, beside the key and the model; no row is the default.
+import { cutText } from '@liveknowledge/document';
 import { putSetting, readSetting, type SqlStatement } from '@liveknowledge/knowledge';
 import type { DocumentEnv } from '../types';
 import { rowsOf } from './knowledge-db';
@@ -49,7 +50,7 @@ export function sourceSettingsWrites(body: Record<string, unknown> | null): SqlS
       return null;
     const name =
       typeof body.folderName === 'string'
-        ? body.folderName.trim().slice(0, SOURCE_FOLDER_NAME_MAX)
+        ? cutText(body.folderName.trim(), SOURCE_FOLDER_NAME_MAX)
         : '';
     writes.push(
       putSetting(SETTING_SOURCES_FOLDER, body.folderId ?? ''),

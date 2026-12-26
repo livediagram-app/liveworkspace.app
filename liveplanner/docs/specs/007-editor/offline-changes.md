@@ -74,7 +74,7 @@ columns, a Dashboard's layout) are the tab autosave's and are still held in the 
 ## When the sign-in lapses
 
 A change made while the browser is online but the page has no session to send it with (the session ended, the
-accounts site can't be reached, or the server answered 401) waits exactly as one made offline does. Nobody has judged
+accounts site can't be reached, or the server answered 401, or `400 auth_required` to a token it could not verify) waits exactly as one made offline does. Nobody has judged
 the change, so it is never taken back. It used to be: each change was refused with a passing toast and undone, for as
 long as the page stayed open.
 

@@ -2,6 +2,7 @@
 // another, named "<Name> copy" ("copy 2", "copy 3"... while taken, shortened to fit), with the same colour, glyph,
 // fields, custom fields, tabs, Details name and card templates, and a fresh id. The type editor opens on it; nothing is stored
 // until it is saved.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ItemTypeDef } from './item-types';
 import { autoPrefix, prefixesOf } from './card-prefix';
 import { ITEM_TYPE_LABEL_MAX, defaultNewTitle, newItemTypeId } from './type-catalogue';
@@ -14,10 +15,7 @@ export function duplicateLabel(
   const taken = new Set(types.map((t) => t.label.trim().toLowerCase()));
   for (let n = 1; ; n += 1) {
     const suffix = n === 1 ? ' copy' : ` copy ${n}`;
-    const name = `${label
-      .trim()
-      .slice(0, ITEM_TYPE_LABEL_MAX - suffix.length)
-      .trimEnd()}${suffix}`;
+    const name = `${cutText(label.trim(), ITEM_TYPE_LABEL_MAX - suffix.length).trimEnd()}${suffix}`;
     if (!taken.has(name.toLowerCase())) return name;
   }
 }

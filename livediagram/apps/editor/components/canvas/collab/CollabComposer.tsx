@@ -5,6 +5,7 @@
 // same way; each passes its own chip (the Q&A board's Anonymous switch, the
 // Idea box's fixed Anonymous badge).
 
+import { useRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import type { CommentMention } from '@livediagram/document';
@@ -23,6 +24,7 @@ export function CollabComposer({
   meta,
   mentionScope,
   full,
+  fieldKey,
   onSubmit,
 }: {
   textColor: string;
@@ -37,6 +39,8 @@ export function CollabComposer({
   // Set when the board takes no more ("Box is full"): the field shows it in
   // place of the placeholder, and the field and send are off.
   full?: string;
+  // The thread a Comment panel writes on (commentFieldKey): a comment the server refused comes back here.
+  fieldKey?: string;
   // Returns false when the post was refused (the board filled up meanwhile),
   // so the draft stays for the person to keep; anything else clears it. A
   // promise (a post the server decides) clears the draft at once and, when it
@@ -52,6 +56,10 @@ export function CollabComposer({
     setValue: setDraft,
     scope: mentionScope ?? NO_MENTIONS,
     fieldRef,
+  });
+  useRefusedComment<CommentMention>(fieldKey, (refused) => {
+    setDraft((now) => (now.trim() ? `${refused.text} ${now}` : refused.text));
+    mention.restore(refused.mentions);
   });
 
   const submit = () => {

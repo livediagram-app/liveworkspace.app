@@ -2,6 +2,7 @@
 // Tracker 1701, 1702): open comment threads and pages waiting for approval for Needs Attention, and the pages people
 // react to and follow for Reading. Each is one bounded statement in the overview's one read, no request more; a page
 // no longer in the knowledgebase is left out. Pure SQL over the room's tables: the route names the pages and people.
+import { cutText } from '@liveknowledge/document';
 import type { DocumentEnv } from '../types';
 
 const DAY_MS = 86_400_000;
@@ -117,6 +118,6 @@ export function commentLine(text: string | null): string {
       .map((l) => l.trim())
       .find(Boolean) ?? '';
   return line.length > COMMENT_LINE_CHARS
-    ? `${line.slice(0, COMMENT_LINE_CHARS - 1).trimEnd()}…`
+    ? `${cutText(line, COMMENT_LINE_CHARS - 1).trimEnd()}…`
     : line;
 }

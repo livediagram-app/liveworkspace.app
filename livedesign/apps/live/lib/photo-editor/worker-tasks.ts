@@ -7,6 +7,7 @@ import {
   decodePng,
   encodePngStream,
   FILTERS,
+  runFilter,
   FilterCancelled,
   quickSelect,
   refineEdge,
@@ -145,7 +146,7 @@ export async function runPhotoTask(
       if (!def) throw new Error(`no filter ${task.id}`);
       return {
         kind: 'filter',
-        raster: def.run(task.raster, task.params, { ...task.ctx, signal, progress }),
+        raster: runFilter(def, task.raster, task.params, { ...task.ctx, signal, progress }),
       };
     }
     case 'subject':

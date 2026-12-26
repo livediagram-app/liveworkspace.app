@@ -6,11 +6,13 @@ import {
   descendantIds,
   duplicateLayers,
   maskBounds,
+  removeLayers,
   translate,
   type Photo,
   type PhotoLayer,
 } from '@livedesign/photo-engine';
 import { extentOf, layersFull } from '../layer-ops';
+import { pixelsLocked } from '../layer-pixels';
 import type { PhotoSession } from '../session';
 import { textBox } from '../text-raster';
 import { lift, putDown, type Lifted } from './lift';
@@ -146,7 +148,8 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
   let base: Photo | null = null;
   let ids: Set<string> | null = null;
   let floating: Lifted | null = null;
-  let copied = false;
+  // The layer an Alt drag copied and the copy, both in one checkpoint until the drag ends.
+  let copied: { of: string; made: string } | null = null;
   let delta = { x: 0, y: 0 };
   const deltaOf = (p: PhotoPoint) => {
     let dx = Math.round(p.x - start!.x);
@@ -162,7 +165,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
     base = null;
     ids = null;
     floating = null;
-    copied = false;
+    copied = null;
     delta = { x: 0, y: 0 };
   };
   return {
@@ -184,8 +187,13 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       if (!layer) return false;
       if (stuck(ctx)) return false;
       if (s.selection && layer.layerKind === 'pixel') {
+        const refused = pixelsLocked(layer);
+        if (refused) {
+          ctx.toast(refused);
+          return false;
+        }
         // Alt with a selection moves a copy of the pixels: the lift leaves them behind.
-        floating = lift(s, layer, s.selection);
+        floating = lift(s, layer, s.selection, ctx.state().background);
         if (!floating) {
           ctx.toast('Nothing selected on this layer to move.');
           return false;
@@ -211,9 +219,9 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         s.checkpoint();
         const { photo, copies } = duplicateLayers(s.photo, [layer.id]);
         s.commitStack(photo, 'Duplicate', { undoable: false });
-        s.active = copies[0] ?? layer.id;
+        copied = { of: layer.id, made: copies[0] ?? layer.id };
+        s.active = copied.made;
         layer = s.layer(s.active) ?? layer;
-        copied = true;
       }
       start = { x: p.x, y: p.y };
       base = s.photo;
@@ -272,7 +280,12 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       const layer = s.layer(s.active);
       if (!layer || stuck(ctx)) return true;
       if (s.selection && layer.layerKind === 'pixel') {
-        const lifted = lift(s, layer, s.selection);
+        const refused = pixelsLocked(layer);
+        if (refused) {
+          ctx.toast(refused);
+          return true;
+        }
+        const lifted = lift(s, layer, s.selection, ctx.state().background);
         if (lifted) putDown(s, lifted, translate(d.x, d.y), 'Nudge');
         return true;
       }
@@ -284,6 +297,11 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       if (floating) {
         ctx.setOverlay({ kind: 'none' });
         s.restorePixels(floating.layerId, 'layer', floating.before);
+      } else if (base && copied) {
+        // The copy goes with its move, and the step they shared.
+        s.active = copied.of;
+        s.commitStack(removeLayers(base, [copied.made]), 'Duplicate', { undoable: false });
+        s.cancelCheckpoint();
       } else if (base) s.preview(base);
       reset();
     },

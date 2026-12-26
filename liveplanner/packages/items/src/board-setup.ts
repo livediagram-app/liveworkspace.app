@@ -1,6 +1,7 @@
 // A Plan board set-up read from storage, and what a set-up decides on its own: its size, the card types it shows,
 // its swimlane groupings (docs/specs/026-plan/plan-board.md "The board set-up"). board.ts re-exports them.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { readBoardWidgets } from './board-widgets';
 import { readSavedFilters } from './saved-filters';
 import { readBoardFilter } from './board-filter';
@@ -136,7 +137,7 @@ export function normaliseBoardSetup(input: unknown): PlanBoardSetup | null {
     const col: PlanColumn = {
       id,
       status,
-      name: typeof name === 'string' && name.trim() ? name.slice(0, PLAN_COLUMN_NAME_MAX) : status,
+      name: typeof name === 'string' && name.trim() ? cutText(name, PLAN_COLUMN_NAME_MAX) : status,
     };
     if (
       typeof wipLimit === 'number' &&
@@ -192,7 +193,7 @@ export function normaliseBoardSetup(input: unknown): PlanBoardSetup | null {
   const layout = readBoardLayout(input['layout']);
   const rows = readBoardRows(input['rows'], input['allCards'] === true);
   return {
-    title: typeof input['title'] === 'string' ? input['title'].slice(0, PLAN_TITLE_MAX) : 'Board',
+    title: typeof input['title'] === 'string' ? cutText(input['title'], PLAN_TITLE_MAX) : 'Board',
     ...(layout ? { layout } : {}),
     ...(rows ? { rows } : {}),
     columns,

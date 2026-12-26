@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '@/lib/api/core';
+import { ApiError, SessionTokenUnavailableError } from '@/lib/api/core';
 import {
   SHEET_WRITE_RETRY_MAX_MS,
   isTransientWriteError,
@@ -11,6 +11,11 @@ describe('sheet write retries', () => {
     expect(isTransientWriteError(new TypeError('Failed to fetch'))).toBe(true);
     for (const status of [0, 408, 429, 500, 503])
       expect(isTransientWriteError(new ApiError('sheet write', status, null))).toBe(true);
+  });
+
+  it('sends again once a lapsed sign-in may be back', () => {
+    expect(isTransientWriteError(new SessionTokenUnavailableError())).toBe(true);
+    expect(isTransientWriteError(new ApiError('sheet write', 401, null))).toBe(true);
   });
 
   it('never sends a refused write again', () => {

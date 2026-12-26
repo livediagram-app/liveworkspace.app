@@ -50,12 +50,30 @@ describe('reservedNameRefusal', () => {
       ['Iivediagram', 'livediagram'],
       ['1ive Diagram', 'livediagram'],
       ['Iіveworkѕpace', 'liveworkspace'],
+      ['LIVEDIAGRAΜ', 'livediagram'],
+      ['OPEΝAI', 'openai'],
+      ['liveΗuddle', 'livehuddle'],
+      ['LIVEKNOWLEDԌE', 'liveknowledge'],
+      ['ᴄʟᴀᴜᴅᴇ', 'claude'],
+      ['ᏟᏞᎪᏌᎠᎬ', 'claude'],
+      ['ꓚꓡꓮꓴꓓꓰ', 'claude'],
+      ['cłauđe', 'claude'],
+      ['🅒🅛🅐🅤🅓🅔', 'claude'],
     ] as const)
       expect(reservedNameRefusal(name, EVIL), name).toBe(`client_name ${word} is reserved`);
   });
 
   it('reads a real name that only starts like one, or is in another script, as itself', () => {
-    for (const name of ['OpenAlex', 'OpenAlex Search', 'Клод', 'Яндекс', 'Ελλάδα', 'Café Notes'])
+    for (const name of [
+      'OpenAlex',
+      'OpenAlex Search',
+      'Клод',
+      'Яндекс',
+      'Ελλάδα',
+      'ΝΟΤΕΣ',
+      'Łódź',
+      'Café Notes',
+    ])
       expect(reservedNameRefusal(name, EVIL), name).toBeNull();
   });
 

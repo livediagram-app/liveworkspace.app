@@ -114,6 +114,15 @@ function repeatRow(header: PMNode): HTMLElement {
   return tr;
 }
 
+// A header row's cells in full (its words, their formatting, its alignment), kept against the row: a row is a new
+// object whenever anything in it changes.
+const drawnKeys = new WeakMap<PMNode, string>();
+function drawnKeyOf(header: PMNode): string {
+  let key = drawnKeys.get(header);
+  if (key === undefined) drawnKeys.set(header, (key = JSON.stringify(header.content.toJSON())));
+  return key;
+}
+
 function decorationsOf(state: EditorState, breaks: RepeatBreaks): DecorationSet {
   if (breaks.size === 0) return DecorationSet.empty;
   const decos: Decoration[] = [];
@@ -126,8 +135,8 @@ function decorationsOf(state: EditorState, breaks: RepeatBreaks): DecorationSet 
     // The whole table starts the next page: a column break before it, and no copy before its own header row.
     if (want.has(header.attrs.id as string))
       decos.push(Decoration.node(pos, pos + node.nodeSize, { class: 'article-table-keep' }));
-    // Keyed by the header's text and the row it goes before, so an unchanged copy is kept as it is.
-    const key = `${node.attrs.id as string}:${header.textContent}`;
+    // Keyed by the header as drawn and the row it goes before, so an unchanged copy is kept as it is.
+    const key = `${node.attrs.id as string}:${drawnKeyOf(header)}`;
     let at = pos + 1;
     node.forEach((row) => {
       if (row !== header && want.has(row.attrs.id as string))

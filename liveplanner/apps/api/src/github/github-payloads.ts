@@ -12,6 +12,7 @@ import {
   type PullRequestRef,
   type PullRequestState,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** A GitHub id: a positive safe integer, or undefined. */
 export const githubId = (value: unknown): number | undefined =>
@@ -77,7 +78,7 @@ const field = (value: unknown, key: string): unknown =>
 const privateOf = (repo: unknown): boolean => field(repo, 'private') !== false;
 
 const textOf = (value: unknown, max: number): string =>
-  typeof value === 'string' ? value.slice(0, max) : '';
+  typeof value === 'string' ? cutText(value, max) : '';
 
 // A commit's id: 7 to 64 hex digits (SHA-1 or SHA-256), lower-cased.
 function shaOf(value: unknown): string | undefined {

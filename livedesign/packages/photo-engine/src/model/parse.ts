@@ -1,6 +1,7 @@
 // Reading a stored photo defensively (docs/specs/031-photo/photo-layers.md "A layer", photo-store.md
 // "What is stored where"): a malformed optional field is dropped, a layer with no valid id or kind is
 // skipped, a parent naming no group is cleared, and the stack is cut to the layer cap.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isBlendMode } from './blend-modes';
 import { isBlobId, isLayerId, parseTileKey } from './ids';
 import {
@@ -224,7 +225,7 @@ function parseText(v: unknown): TextSpec | undefined {
   const tracking = finite(v.tracking, -0.2, 1);
   const boxWidth = finite(v.boxWidth, 1, PHOTO_PIXEL_CAP * 2);
   return {
-    text: v.text.slice(0, PHOTO_TEXT_MAX),
+    text: cutText(v.text, PHOTO_TEXT_MAX),
     font: v.font.slice(0, 64),
     size,
     weight,
@@ -288,7 +289,7 @@ export function parseLayer(v: unknown): PhotoLayer | undefined {
   if (!isRec(v) || !isLayerId(v.id)) return undefined;
   const name =
     typeof v.name === 'string' && v.name.trim()
-      ? v.name.trim().slice(0, PHOTO_LAYER_NAME_MAX)
+      ? cutText(v.name.trim(), PHOTO_LAYER_NAME_MAX)
       : 'Layer';
   const opacity = finite(v.opacity, 0, 1);
   const locks = parseLocks(v.locks);

@@ -173,7 +173,7 @@ describe('the Pages tools', () => {
 });
 
 describe('style_document', () => {
-  const twoTabs = (refuseSecond = false) => {
+  const twoTabs = (refuseSecond = false, failAt?: string) => {
     const sent: { path: string; body: unknown }[] = [];
     const handler = async (request: Request): Promise<Response> => {
       const path = new URL(request.url).pathname.replace(/^\/api/, '');
@@ -181,6 +181,8 @@ describe('style_document', () => {
       if (path.endsWith('/pages')) {
         const body = await request.json();
         sent.push({ path, body });
+        if (failAt && path.includes(`/${failAt}/`))
+          return Response.json({ error: 'internal' }, { status: 500 });
         if (refuseSecond && path.includes('/t2/'))
           return Response.json(
             { error: 'unknown_theme', message: '"theme": unknown' },
@@ -194,7 +196,9 @@ describe('style_document', () => {
           ...LIVE_DOC,
           tabs: [
             { id: 't1', name: 'Slides', orderIndex: 0 },
-            { id: 't2', name: 'Notes', orderIndex: 1 },
+            // A connected tab stands for another file: never restyled with the rest.
+            { id: 'tc', name: 'Plan', orderIndex: 1, connection: { id: 'c1' } },
+            { id: 't2', name: 'Notes', orderIndex: 2 },
           ],
         },
       });
@@ -231,6 +235,17 @@ describe('style_document', () => {
     const out = await call(handler, 'style_document', { theme: 'forest' });
     expect(out.isError).toBe(true);
     expect(out.content[0]!.text).toContain('("Slides" restyled first)');
+  });
+
+  it('says which tabs were restyled when the api fails part way, and fails as ever before any was', async () => {
+    const out = await call(twoTabs(false, 't2').handler, 'style_document', { theme: 'forest' });
+    expect(out.isError).toBe(true);
+    expect(out.content[0]!.text).toBe(
+      'The api failed part way: the next change may or may not have been made, and none after it was. Read what is there before going on. ("Slides" restyled first)',
+    );
+    const none = await call(twoTabs(false, 't1').handler, 'style_document', { theme: 'forest' });
+    expect(none.isError).toBe(true);
+    expect(none.content[0]!.text).not.toContain('part way');
   });
 
   // docs/specs/015-api/mcp-server.md §4.5e (Work Tracker 1767): a category's layouts on request, with no api call, and

@@ -1,5 +1,6 @@
 'use client';
 
+import { commentFieldKey } from '@liveworkspace/workbench/lib/refused-comments';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import type { CommentMention, ShapeElement } from '@livediagram/document';
@@ -106,6 +107,7 @@ export function CommentPanelFace({
       ariaLabel="Write a comment"
       sendLabel="Send comment"
       maxLength={COMMENT_MAX_TEXT}
+      fieldKey={commentFieldKey(element.id)}
       onSubmit={onAddComment}
       mentionScope={mentionScope}
     />

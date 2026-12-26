@@ -14,6 +14,7 @@ import {
   type TeamRequestResponse,
   type TeamRequests,
 } from '@liveworkspace/subscription';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The longest name kept with a request. */
 const NAME_MAX = 120;
@@ -44,7 +45,7 @@ export async function recordTeamRequest(
       request.team,
       request.account,
       day,
-      request.name?.slice(0, NAME_MAX) ?? null,
+      request.name ? cutText(request.name, NAME_MAX) : null,
       request.limit,
       request.note,
       now,

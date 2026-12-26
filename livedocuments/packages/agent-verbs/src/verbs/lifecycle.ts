@@ -33,6 +33,7 @@ import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { classifySource } from '../source-kind';
 import { submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
+import { onceMade } from '@liveworkspace/agent-verbs/part-way';
 import { AGENT_PRODUCT } from '../agent-product';
 import { apiRefusalOf } from '../api-refusal';
 import { documentOf, tabPath } from './shared';
@@ -263,52 +264,43 @@ export const documentCreate = defineVerb({
     const lines = [
       `+ document ${refOf(document.id)} ${JSON.stringify(document.name)} · ${document.tabs.length} tab${document.tabs.length === 1 ? '' : 's'} · ${ctx.host}/document/${document.id}`,
     ];
-    // What a refusal after the create says: the document is made, and what is left to do.
-    const after = (what: string, err: { code: string; message: string }, hint: string) =>
-      new VerbRefusal({
-        status: 400,
-        code: err.code,
-        message: `the document was made (${refOf(document.id)}), but ${what}: ${err.message}`,
-        hint,
-      });
+    const made = `document ${refOf(document.id)}`;
     // Elements given beside a template go onto the tab it built, as add ops (create_document's elements with a
     // template).
     for (const [i, t] of given.entries()) {
       if (t.template === undefined || !t.elements?.length) continue;
       const tabId = seeds[i]!.id as string;
-      const { tab } = await ctx.api.json<TabResponse>(tabPath(document.id, tabId));
-      try {
-        await addElements(
-          ctx,
-          { documentId: document.id, tabId, tabName: tab.name, doc: document.id },
-          t.elements,
-          tab.rev,
-        );
-      } catch (err) {
-        const refused = refusalWordsOf(err);
-        if (!refused) throw err;
-        throw after(
-          `its elements for tab ${JSON.stringify(tab.name)} were refused`,
-          refused,
-          `add them with: livedocuments edit ${document.id} --tab ${tabId} -f <file>`,
-        );
-      }
+      const elements = t.elements;
+      await onceMade(
+        {
+          made,
+          left: `its elements for tab ${JSON.stringify(seeds[i]!.name)} were not added`,
+          hint: `add them with: livedocuments edit ${document.id} --tab ${tabId} -f <file>`,
+        },
+        refusalWordsOf,
+        async () => {
+          const { tab } = await ctx.api.json<TabResponse>(tabPath(document.id, tabId));
+          const target = { documentId: document.id, tabId, tabName: tab.name, doc: document.id };
+          await addElements(ctx, target, elements, tab.rev);
+        },
+      );
     }
     // A style, font, finish or design is every new tab's, as create_document makes them: one page edit a tab.
     const changes = lookChanges(input);
     for (const seed of changes.length ? seeds : []) {
-      const done = await changePages(
-        ctx.api,
-        document.id,
-        { tabId: seed.id as string, changes },
-        'cli',
+      const restyle = `restyle it with: livedocuments tab style ${document.id}`;
+      const done = await onceMade(
+        { made, left: 'its look was not set', hint: restyle },
+        refusalWordsOf,
+        () => changePages(ctx.api, document.id, { tabId: seed.id as string, changes }, 'cli'),
       );
       if (!done.ok)
-        throw after(
-          'its look was refused',
-          done,
-          `restyle it with: livedocuments tab style ${document.id}`,
-        );
+        throw new VerbRefusal({
+          status: 400,
+          code: done.code,
+          message: `${made} was made, but its look was refused: ${done.message}`,
+          hint: restyle,
+        });
       lines.push(...done.lines.map((l) => `~ ${seed.name as string}: ${l}`));
     }
     return { id: document.id, text: lines.join('\n') };
@@ -617,11 +609,14 @@ export const tabAdd = defineVerb({
       { ...(input as WriteFlags), base: 0 },
     );
     if (source.template !== undefined && extra?.length && response.changeset)
-      response = await addElements(
-        ctx,
-        target,
-        extra as Record<string, unknown>[],
-        response.changeset.rev,
+      response = await onceMade(
+        {
+          made: `tab ${target.tabId}`,
+          left: 'its elements were not added',
+          hint: `add them with: livedocuments edit ${document.id} --tab ${target.tabId} -f <file>`,
+        },
+        refusalWordsOf,
+        () => addElements(ctx, target, extra as Record<string, unknown>[], response.changeset!.rev),
       );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
     const footer = response.text.replace(
@@ -631,7 +626,15 @@ export const tabAdd = defineVerb({
     // A tab folder files the new tab once it is made (docs/specs/006-document/tab-folders.md "Agents"); a dry run makes none.
     const folder =
       input.folder && !response.dryRun
-        ? await fileNewTab(ctx.api, AGENT_PRODUCT, document.id, target.tabId, input.folder)
+        ? await onceMade(
+            {
+              made: `tab ${target.tabId}`,
+              left: 'it is in no folder',
+              hint: `livedocuments tab folder ${document.id} --tab ${target.tabId} --folder ${JSON.stringify(input.folder)}`,
+            },
+            apiRefusalOf,
+            () => fileNewTab(ctx.api, AGENT_PRODUCT, document.id, target.tabId, input.folder!),
+          )
         : null;
     return {
       // The tab first, as `tab rename` names it: an empty tab has no element lines, so this is all that says which.

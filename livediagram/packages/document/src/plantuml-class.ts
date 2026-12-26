@@ -2,6 +2,7 @@
 // each class an Entity element with its members as rows, as an ER import's tables are, its relations arrows whose
 // decorated end (a triangle, a diamond) is the arrow's end, packages and namespaces as frames.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { EntityField } from './data-shapes';
 import type { DiagramGraph } from './graph-authoring';
 import { edgeOf, linkLabel, PlantUmlGraph, readLink } from './plantuml-links';
@@ -48,7 +49,7 @@ function fieldOf(member: string): EntityField | null {
   for (const mod of ['{static}', '{abstract}', '{classifier}', '{field}', '{method}'])
     if (text.toLowerCase().startsWith(mod)) text = text.slice(mod.length).trim();
   if (!text || SEPARATORS.some((s) => text.startsWith(s))) return null;
-  text = text.slice(0, ROW_MAX);
+  text = cutText(text, ROW_MAX);
   const colon = text.indexOf(':');
   // A method's return type (`+name() : int`) and a field's type (`id : UUID`) both sit after the colon.
   if (colon > 0 && !text.includes('::')) {

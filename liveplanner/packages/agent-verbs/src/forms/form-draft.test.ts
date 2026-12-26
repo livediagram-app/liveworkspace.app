@@ -211,6 +211,47 @@ describe('syncChoiceField', () => {
     });
   });
 
+  // Mapped, each read as broken: the answer went to the Description with nothing said.
+  it('refuses a field that cannot keep the answer as the question asks it, saying what it takes', () => {
+    const custom = [
+      { id: 'f-done', label: 'Done', kind: 'percent' as const },
+      { id: 'f-stay', label: 'Stay', kind: 'daterange' as const },
+      { id: 'f-slot', label: 'Slot', kind: 'daterange' as const, withTime: true },
+      { id: 'f-risk', label: 'Danger', kind: 'risk' as const },
+      { id: 'f-spent', label: 'Spent', kind: 'duration' as const, timeSpent: true },
+    ];
+    const type = { ...BUG, fields: [...BUG.fields, ...custom.map((f) => f.id)], custom };
+    const d = formDraft(bugForm(), { ...formWorld(), types: [type] });
+    const ask = (x: Partial<FormQuestion>): FormQuestion => ({
+      id: 'q-sum',
+      type: 'number',
+      prompt: 'It?',
+      ...x,
+    });
+    const whole = { whole: true, min: 0, max: 100 } as const;
+    for (const [asked, field, words] of [
+      [ask({}), 'Done', 'min 0 or more'],
+      [ask({ type: 'daterange', withTime: true }), 'Stay', 'withTime false'],
+      [ask({ type: 'daterange' }), 'Slot', 'withTime true'],
+      [ask({ type: 'single', options: ['A', 'B'] }), 'Danger', 'every option is a level'],
+      [ask({ type: 'duration' }), 'Spent', 'time tracking'],
+    ] as const) {
+      const refused = setGoesTo(d, asked, field);
+      expect(refused).toMatchObject({ code: 'field_does_not_fit' });
+      expect(refused!.message).toContain(words);
+    }
+    expect(setGoesTo(d, ask(whole), 'Done')).toBeNull();
+    expect(setGoesTo(d, ask({ type: 'daterange' }), 'Stay')).toBeNull();
+  });
+
+  it('refuses a new field whose name is longer than a card type keeps', () => {
+    const d = formDraft();
+    const name = 'Which parts of the app does it touch';
+    expect(setGoesTo(d, q(d.form, 'q-sum'), name)).toMatchObject({ code: 'too_long' });
+    expect(d.typesChanged).toBe(false);
+    expect(setGoesTo(d, q(d.form, 'q-sum'), name.slice(0, 32).trim())).toBeNull();
+  });
+
   it('refuses a mapped choice given Other', () => {
     const form = bugForm();
     const withOther = {

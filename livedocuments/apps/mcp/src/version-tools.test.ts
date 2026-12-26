@@ -20,6 +20,7 @@ const DOC = {
     tabs: [
       { id: 't2', name: 'Second', orderIndex: 1 },
       { id: 'tx', name: 'Hidden', orderIndex: 0, outOfScope: true },
+      { id: 'tc', name: 'Roadmap', orderIndex: 0, connection: { id: 'c1' } },
       { id: 't1', name: 'First', orderIndex: 0 },
     ],
   },
@@ -129,7 +130,7 @@ describe('restore_version', () => {
     expect(calls).toContain('POST /api/documents/d1/tabs/t1/versions/v1/restore');
     const missing = await tool('restore_version').handler({ ...args, tabId: 'nope' }, AUTHED);
     expect(text(missing)).toContain(
-      'No tab "nope" in this document. Tabs: Second (t2), First (t1).',
+      'No tab "nope" in this document. Tabs: Second (t2), Roadmap (tc), First (t1).',
     );
   });
 

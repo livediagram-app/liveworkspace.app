@@ -500,6 +500,19 @@ describe('readDocx, the edges', () => {
     expect(tally).toEqual({ symbols: 1 });
   });
 
+  it('reads text set in a symbol font as the characters it shows', async () => {
+    const set = (font: string, text: string) =>
+      `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/></w:rPr><w:t>${text}</w:t></w:r>`;
+    const { blocks, tally } = await read({
+      body: [
+        p(r('Done ') + set('Wingdings', '\uf0fc') + set('Symbol', 'a')),
+        p(r('Odd') + set('Wingdings 3', '\uf050')),
+      ].join(''),
+    });
+    expect(blocks.map((b) => textOf(b))).toEqual(['Done ✓α', 'Odd']);
+    expect(tally).toEqual({ symbols: 1 });
+  });
+
   it('takes alignment and page breaks from the paragraph’s style, its own winning', async () => {
     const style = (id: string, pPr: string, more = '') =>
       `<w:style w:type="paragraph" w:styleId="${id}"${more}><w:name w:val="${id}"/>${pPr}</w:style>`;

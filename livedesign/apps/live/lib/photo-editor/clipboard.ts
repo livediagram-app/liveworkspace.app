@@ -16,11 +16,30 @@ import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-type PhotoClip = { raster: Raster; x: number; y: number; pngBytes: number };
+type PhotoClip = {
+  raster: Raster;
+  x: number;
+  y: number;
+  pngBytes: number;
+  // Not on the system clipboard (its write still under way, or refused by the browser), so what is there is older:
+  // Paste takes this copy, until something may have been copied since.
+  unsent: boolean;
+};
 
 // This browser's last photo copy: its pixels and place, and the size of the PNG it put on the system
 // clipboard (a paste of that same PNG is this copy, so it keeps its place).
 let clip: PhotoClip | null = null;
+
+// No window where the photo code runs without a page (its unit tests).
+const page = typeof window === 'undefined' ? null : window;
+
+// Something else was copied, here or in another app: the system clipboard is the newer again.
+function newerElsewhere(): void {
+  if (clip) clip.unsent = false;
+  page?.removeEventListener('blur', newerElsewhere);
+  page?.removeEventListener('copy', newerElsewhere);
+  page?.removeEventListener('cut', newerElsewhere);
+}
 
 /** Whether this browser holds a photo copy to paste. */
 export const holdsCopy = (): boolean => clip !== null;
@@ -63,8 +82,8 @@ function copied(s: PhotoSession, merged: boolean): { raster: Raster; rect: Rect 
 }
 
 /** The PNG put on the system clipboard. The write starts at once, inside the press's gesture (Safari
- *  allows it only there), with the PNG still being encoded. Answers the PNG's size. */
-async function toSystemClipboard(raster: Raster): Promise<number> {
+ *  allows it only there), with the PNG still being encoded. Answers the PNG's size, and whether it is there. */
+async function toSystemClipboard(raster: Raster): Promise<{ bytes: number; sent: boolean }> {
   const png = photoWorkers()
     .run({
       kind: 'encode',
@@ -80,21 +99,41 @@ async function toSystemClipboard(raster: Raster): Promise<number> {
   const blob = png.then(
     (bytes) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }),
   );
+  let sent = false;
   try {
-    await navigator.clipboard?.write?.([new ClipboardItem({ 'image/png': blob })]);
+    if (navigator.clipboard?.write) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      sent = true;
+    }
   } catch (err) {
     // A browser that refuses the write still has the photo's own copy.
     debugLog('[photo] clipboard write refused', { error: String(err) });
   }
-  return (await png.catch(() => new Uint8Array())).length;
+  return { bytes: (await png.catch(() => new Uint8Array())).length, sent };
 }
 
 export async function copy(s: PhotoSession, merged = false): Promise<string | null> {
   const got = copied(s, merged);
   if (typeof got === 'string') return got;
-  clip = { raster: got.raster, x: got.rect.x, y: got.rect.y, pngBytes: 0 };
-  const mine = clip;
-  mine.pngBytes = await toSystemClipboard(got.raster);
+  newerElsewhere();
+  const mine: PhotoClip = {
+    raster: got.raster,
+    x: got.rect.x,
+    y: got.rect.y,
+    pngBytes: 0,
+    unsent: true,
+  };
+  clip = mine;
+  page?.addEventListener('blur', newerElsewhere);
+  const { bytes, sent } = await toSystemClipboard(got.raster);
+  mine.pngBytes = bytes;
+  if (clip !== mine) return null;
+  if (sent) newerElsewhere();
+  else if (mine.unsent) {
+    // Only now: the browser's own copy event for this very press has passed.
+    page?.addEventListener('copy', newerElsewhere);
+    page?.addEventListener('cut', newerElsewhere);
+  }
   return null;
 }
 
@@ -110,14 +149,17 @@ export async function cut(s: PhotoSession, background: string): Promise<string |
   return clearLayer(s, background);
 }
 
-/** Paste: the photo's own copy (in place when asked), or a picture from the system clipboard (`pic`,
- *  with its PNG's size when known). Answers the new layer's id. */
+/** Paste: the photo's own copy (in place when asked), or a picture (`pic`, `clipboard` when from the system's,
+ *  with its PNG's size when known; an older one there gives way to a copy it never took). Answers the new layer's id. */
 export function paste(
   s: PhotoSession,
   inPlace: boolean,
-  pic?: { raster: Raster; bytes?: number },
+  pic?: { raster: Raster; bytes?: number; clipboard?: boolean },
 ): string | null {
-  const own = clip && (!pic || (pic.bytes && pic.bytes === clip.pngBytes)) ? clip : null;
+  const own =
+    clip && (!pic || (pic.clipboard && clip.unsent) || (pic.bytes && pic.bytes === clip.pngBytes))
+      ? clip
+      : null;
   if (own)
     return placePicture(s, own.raster, 'Layer', inPlace ? { x: own.x, y: own.y } : undefined);
   if (pic) return placePicture(s, pic.raster, 'Pasted Picture');

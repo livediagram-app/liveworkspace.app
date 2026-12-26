@@ -18,6 +18,7 @@
 // links. `subgraph` blocks become clusters (frames), nested ones nested clusters up to GROUP_NEST_MAX deep; a
 // deeper one folds into its ancestor (mermaid-nesting.ts).
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { readFlowchartHeader } from './mermaid-scan';
 import { parseErDiagram } from './mermaid-er';
@@ -338,7 +339,7 @@ const UNREAD_LINE_CHARS = 40;
 
 // One statement quoted for a message, cut to a readable length.
 function quoteLine(line: string): string {
-  const cut = line.length > UNREAD_LINE_CHARS ? `${line.slice(0, UNREAD_LINE_CHARS - 1)}…` : line;
+  const cut = line.length > UNREAD_LINE_CHARS ? `${cutText(line, UNREAD_LINE_CHARS - 1)}…` : line;
   return `“${cut}”`;
 }
 

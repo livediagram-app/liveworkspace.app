@@ -89,7 +89,7 @@ export function beginTransform(ctx: ToolCtx): boolean {
     ctx.toast(`${layer.name} is locked.`);
     return false;
   }
-  const lifted = lift(s, layer, s.selection);
+  const lifted = lift(s, layer, s.selection, ctx.state().background);
   if (!lifted) {
     ctx.toast('Nothing to transform there.');
     return false;

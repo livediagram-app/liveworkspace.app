@@ -16,6 +16,7 @@ import {
 } from '@livediagram/api-schema';
 import { untangleGraph } from '@livediagram/diagram-lint';
 import {
+  cutText,
   elementFingerprint,
   isBoxed,
   type BoxedElement,
@@ -183,7 +184,7 @@ export async function planAiDraw(input: AiDrawPlanInput, ask: AiDrawAsker): Prom
             .map((el) => [el.id, elementFingerprint(el)]),
         ),
       },
-      summary: answer.summary || answer.reply.slice(0, 120) || 'Draw with AI',
+      summary: answer.summary || cutText(answer.reply, 120) || 'Draw with AI',
       reply: answer.reply,
       counts,
       touched: [...tried.touched],

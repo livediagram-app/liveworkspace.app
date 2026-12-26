@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createMask, setLayer, type PixelLayer, type TextLayer } from '@livedesign/photo-engine';
+import {
+  createMask,
+  createRaster,
+  setLayer,
+  type PixelLayer,
+  type TextLayer,
+} from '@livedesign/photo-engine';
 import { adjustArea, cancelApplying, commitApplying, filterArea, startApplying } from './apply-ops';
 import { copy, cut, paste } from './clipboard';
 import { addMask } from './mask-ops';
@@ -552,6 +558,66 @@ describe('filters and applied adjustments', () => {
     expect(await done).toBe(true);
     expect(pixel(h, 2, 0)).toEqual([200, 210, 220, 255]);
     expect(pixel(h, 0, 0)).toEqual([55, 45, 35, 255]);
+  });
+
+  const colours = { foreground: '#000000', background: '#ffffff' };
+  const apply = async (
+    h: ReturnType<typeof harness>,
+    id: string,
+    params: Record<string, unknown>,
+  ) => {
+    const a = startApplying(h.s);
+    if (typeof a === 'string') throw new Error(a);
+    expect(await filterArea(h.s, a, id, params, colours).done).toBe(true);
+    return h.s.raster('a');
+  };
+
+  it('previews Dehaze and Colour Halftone on the visible part as OK then makes them', async () => {
+    const hazy = createRaster(140, 100);
+    for (let y = 0; y < 100; y++)
+      for (let x = 0; x < 140; x++)
+        hazy.data.set([240 - x, 230 - x - (y % 7) * 4, 220 - x, 255], (y * 140 + x) * 4);
+    const seen = { x: 70, y: 45, width: 20, height: 20 };
+    for (const id of ['dehaze', 'colour-halftone']) {
+      const h = harness(photoOf(140, 100), { a: hazy });
+      const a = startApplying(h.s) as Exclude<ReturnType<typeof startApplying>, string>;
+      await filterArea(h.s, a, id, {}, colours, seen).done;
+      const preview = [...h.s.raster('a').read(seen).data];
+      await filterArea(h.s, a, id, {}, colours).done;
+      const applied = h.s.raster('a').read(seen).data;
+      expect(Math.max(...preview.map((v, i) => Math.abs(v - applied[i]!)))).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('keeps a solid photo solid to its edges under a blur or a sharpen', async () => {
+    for (const [id, params] of [
+      ['gaussian-blur', { radius: 5 }],
+      ['motion-blur', { distance: 9 }],
+      ['sharpen', {}],
+      ['median', { radius: 3 }],
+    ] as const) {
+      const h = harness(photoOf(20, 20), { a: solid(20, 20, [120, 130, 140, 255]) });
+      const r = await apply(h, id, params);
+      for (const [x, y] of [
+        [0, 0],
+        [19, 10],
+        [10, 19],
+      ] as const)
+        expect(
+          [0, 1, 2, 3].map((c) => r.sample(x, y, c)),
+          id,
+        ).toEqual([120, 130, 140, 255]);
+    }
+  });
+
+  it('brings no dark fringe into a soft selection', async () => {
+    const left = createRaster(20, 1);
+    for (let x = 0; x < 10; x++) left.data.set([200, 200, 200, 255], x * 4);
+    const h = harness(photoOf(20, 1), { a: left });
+    h.s.selection = createMask({ x: 0, y: 0, width: 20, height: 1 }, 128);
+    const r = await apply(h, 'gaussian-blur', { radius: 2 });
+    expect(r.sample(11, 0, 3)).toBeGreaterThan(0);
+    expect(r.sample(11, 0, 0)).toBeGreaterThanOrEqual(198);
   });
 
   it('asks to rasterize a text layer', () => {

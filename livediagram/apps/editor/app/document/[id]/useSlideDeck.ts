@@ -76,6 +76,7 @@ export function useSlideDeck({
   setMultiSelectedIds,
   isReadOnly,
   saveDeck,
+  deckSaveUnsettled,
   loadAllTabs,
   prefs,
   commitPrefs,
@@ -91,8 +92,10 @@ export function useSlideDeck({
   setSelectedId: (id: string | null) => void;
   setMultiSelectedIds: (ids: Set<string>) => void;
   isReadOnly: boolean;
-  /** Persists the serialised deck (null clears it). Absent before hydration. */
-  saveDeck?: (serialised: string | null) => void;
+  /** Persists the serialised deck (null clears it); `unload` when the page is going. Absent before hydration. */
+  saveDeck?: (serialised: string | null, opts?: { unload: true }) => void;
+  /** Whether a save of the deck is on its way, waits to go again, or went out within this many ms (deck-save.ts). */
+  deckSaveUnsettled?: (ms: number) => boolean;
   /** Pulls every not-yet-loaded tab, so a deck can reach a tab nobody visited. */
   loadAllTabs?: () => Promise<unknown>;
 }) {
@@ -125,22 +128,46 @@ export function useSlideDeck({
   // edit, or opening a document would immediately PUT the deck straight back.
   const hydratedRef = useRef(false);
   const saveTimer = useRef<number | null>(null);
+  // The deck the timer will save, until it does (or the page going takes it first).
+  const pendingRef = useRef<Deck | null>(null);
   // When this editor's last deck save went out (Date.now()), for DECK_ECHO_WINDOW_MS.
   const lastSaveAt = useRef(Number.NEGATIVE_INFINITY);
   const saveRef = useLatest(saveDeck);
+  const unsettledRef = useLatest(deckSaveUnsettled);
+  // A save of ours may yet land over what the api stores, or predate it.
+  const saveMayCross = useCallback(
+    () =>
+      saveTimer.current !== null ||
+      Date.now() - lastSaveAt.current < DECK_ECHO_WINDOW_MS ||
+      unsettledRef.current?.(DECK_ECHO_WINDOW_MS) === true,
+    [unsettledRef],
+  );
+
+  // Saves the waiting deck now, if there is one. Serialised here, never per edit.
+  const sendPending = useCallback(
+    (unload: boolean) => {
+      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      const pending = pendingRef.current;
+      if (!pending) return;
+      pendingRef.current = null;
+      lastSaveAt.current = Date.now();
+      const stored = storePresentation(pending);
+      const serialised = stored ? JSON.stringify(stored) : null;
+      if (unload) saveRef.current?.(serialised, { unload: true });
+      else saveRef.current?.(serialised);
+    },
+    [saveRef],
+  );
 
   // The one place a deck save is scheduled: debounced, the latest deck winning.
   const scheduleSave = useCallback(
     (deckToSave: Deck) => {
+      pendingRef.current = deckToSave;
       if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-      saveTimer.current = window.setTimeout(() => {
-        saveTimer.current = null;
-        lastSaveAt.current = Date.now();
-        const stored = storePresentation(deckToSave);
-        saveRef.current?.(stored ? JSON.stringify(stored) : null);
-      }, DECK_SAVE_DEBOUNCE_MS);
+      saveTimer.current = window.setTimeout(() => sendPending(false), DECK_SAVE_DEBOUNCE_MS);
     },
-    [saveRef],
+    [sendPending],
   );
 
   /** Seed from the loaded document. Never counts as an edit. */
@@ -175,13 +202,11 @@ export function useSlideDeck({
       setDeck((prev) => {
         const next = mergeSlides(prev, slides);
         if (next === prev) return prev;
-        const echoed =
-          saveTimer.current !== null || Date.now() - lastSaveAt.current < DECK_ECHO_WINDOW_MS;
-        if (!isReadOnly && echoed) scheduleSave(next);
+        if (!isReadOnly && saveMayCross()) scheduleSave(next);
         return next;
       });
     },
-    [isReadOnly, scheduleSave],
+    [isReadOnly, saveMayCross, scheduleSave],
   );
 
   /**
@@ -190,18 +215,25 @@ export function useSlideDeck({
    * waiting or went out within DECK_ECHO_WINDOW_MS: the stored deck may predate it, and a slide deleted here would
    * come back.
    */
-  const receiveStoredDeck = useCallback((presentation: string | null) => {
-    if (saveTimer.current !== null || Date.now() - lastSaveAt.current < DECK_ECHO_WINDOW_MS) return;
-    const stored = firstDeck(parseStoredPresentation(presentation)).slides;
-    setDeck((prev) => mergeSlides(prev, stored));
-  }, []);
-
-  useEffect(
-    () => () => {
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+  const receiveStoredDeck = useCallback(
+    (presentation: string | null) => {
+      if (saveMayCross()) return;
+      const stored = firstDeck(parseStoredPresentation(presentation)).slides;
+      setDeck((prev) => mergeSlides(prev, stored));
     },
-    [],
+    [saveMayCross],
   );
+
+  // The page going, or the editor left for another page of the app: the waiting deck goes at once, kept alive past
+  // the page (apiSaveDocumentMeta's `unload`).
+  useEffect(() => {
+    const leave = () => sendPending(true);
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  }, [sendPending]);
 
   // --- What the panel renders -----------------------------------------------
 

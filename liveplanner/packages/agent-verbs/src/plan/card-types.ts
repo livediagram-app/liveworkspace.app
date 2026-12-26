@@ -5,6 +5,7 @@
 // applied to it (CARD_TYPES_SAVE_ATTEMPTS), so neither change overwrites the other.
 import { readCrossPlan, withCrossPlanTypeIds } from './cross-plan-reads';
 import type { ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ItemResponse, ItemTypesRequest } from '@liveplanner/api-schema';
 import {
   applyCardTypeChanges,
@@ -115,8 +116,8 @@ async function trashDeletedTypes(
     }
   } catch (err) {
     const refusal = apiRefusalOf(err);
-    if (!refusal) throw err;
-    return { applied: result.applied, trashed, types, refusal };
+    // The types are saved by now, so a failure still says so.
+    return { applied: result.applied, trashed, types, refusal: refusal ?? PART_WAY };
   }
   return { applied: result.applied, trashed, types };
 }

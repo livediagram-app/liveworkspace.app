@@ -2,6 +2,7 @@
 // one-explorer-contracts.md "The event log", Work Tracker 1657): `setting_changed`, one event per key the app gives it,
 // so a report sent again lands on the same event. The one rule for its words, which the app applies as it writes the
 // report and the index applies again as it takes it.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ITEM_SETTING_KEY_MAX, ITEM_SETTING_TEXT_MAX } from './constants';
 import type { ItemSettingChange } from './types';
 
@@ -23,12 +24,10 @@ const SPACES = /\s+/g;
  *  ITEM_SETTING_TEXT_MAX. Null when nothing is left. Linear in the text. */
 function cleanText(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  const text = raw
-    .replace(CONTROL, ' ')
-    .replace(SPACES, ' ')
-    .trim()
-    .slice(0, ITEM_SETTING_TEXT_MAX)
-    .trim();
+  const text = cutText(
+    raw.replace(CONTROL, ' ').replace(SPACES, ' ').trim(),
+    ITEM_SETTING_TEXT_MAX,
+  ).trim();
   return text || null;
 }
 

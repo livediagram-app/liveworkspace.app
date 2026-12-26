@@ -9,6 +9,7 @@
 
 import type { App } from '@liveworkspace/index-client';
 import { platformOrigins } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ThisBrowserItem } from './this-browser';
 
 /** The fragment's key: `#lw-offline=<payload>`. */
@@ -62,7 +63,7 @@ export function encodeOfflineCarry(
     .slice(0, OFFLINE_CARRY_MAX)
     .map((i) => [
       i.id,
-      i.title.slice(0, OFFLINE_CARRY_TITLE_MAX),
+      cutText(i.title, OFFLINE_CARRY_TITLE_MAX),
       i.createdAt,
       i.updatedAt,
       i.lastOpenedAt,
@@ -84,7 +85,7 @@ function rowOf(raw: unknown): ThisBrowserItem | null {
   if (folderId !== null && !goodId(folderId)) return null;
   return {
     id,
-    title: title.slice(0, OFFLINE_CARRY_TITLE_MAX),
+    title: cutText(title, OFFLINE_CARRY_TITLE_MAX),
     createdAt,
     updatedAt,
     lastOpenedAt,

@@ -5,7 +5,20 @@
 import { useSyncExternalStore } from 'react';
 
 let failing = false;
+// The slide deck's own save (deck-save-queue.ts), beside the tabs': the banner says either's trouble, and neither's
+// success may take down the other's. Why it waits to go again, or null.
+let deck: 'failing' | 'lapsed' | null = null;
 const listeners = new Set<() => void>();
+
+/** Note why the deck's last save waits to go again, or null once it has landed. */
+export function noteDeckSave(next: 'failing' | 'lapsed' | null): void {
+  if (next === deck) return;
+  deck = next;
+  for (const l of listeners) l();
+}
+
+/** True while a deck save waits to go again. */
+export const isDeckSaveWaiting = (): boolean => deck !== null;
 
 /** Note whether the last save failed (true) or landed (false). */
 export function noteSaveFailing(next: boolean): void {
@@ -15,7 +28,7 @@ export function noteSaveFailing(next: boolean): void {
 }
 
 /** True while the last save failed and has not yet been retried successfully. */
-export const isSaveFailing = (): boolean => failing;
+export const isSaveFailing = (): boolean => failing || deck === 'failing';
 
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -50,7 +63,7 @@ export function noteSignInLapsed(next: boolean): void {
 }
 
 /** True while the last save was refused as unauthenticated. */
-export const isSignInLapsed = (): boolean => signInLapsed;
+export const isSignInLapsed = (): boolean => signInLapsed || deck === 'lapsed';
 
 /** isSignInLapsed, re-rendering when it changes. */
 export const useSignInLapsed = (): boolean =>

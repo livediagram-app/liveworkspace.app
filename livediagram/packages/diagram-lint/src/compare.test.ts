@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GraphInput } from '@livediagram/document';
 import { compareGraphLayouts, formatCompareTable, parseCompareDimensions } from './compare';
+import { lintGraph } from './lint';
 import { quiet } from './fixtures/build';
 import { shopArchitecture } from './fixtures/shop-architecture';
 
@@ -32,9 +33,18 @@ describe('compareGraphLayouts', () => {
         r.best,
       ]),
     ).toEqual([
-      ['groups', 6, 2, { width: 1555, height: 948 }, false],
-      ['no-groups', 0, 1, { width: 1569, height: 596 }, true],
+      ['groups', 4, 0, { width: 1555, height: 948 }, false],
+      ['no-groups', 1, 0, { width: 1569, height: 596 }, true],
     ]);
+  });
+
+  it("keeps an unnamed dimension as the source draws it, its style's own lines included", () => {
+    const source = shopArchitecture();
+    expect(source.lines).toBeUndefined();
+    const [asDrawn] = compareGraphLayouts(source, ['groups'], { log: quiet });
+    expect(asDrawn!.measures).toEqual(
+      lintGraph(source, { log: quiet, keepDirection: true }).report.measures,
+    );
   });
 
   it('nests the dimensions in the order named, values in their fixed order', () => {
@@ -75,8 +85,8 @@ describe('compareGraphLayouts', () => {
     );
     expect(text.split('\n')).toEqual([
       'variant    crossings  behind  overlaps  extent    ratio  verdict',
-      expect.stringMatching(/^groups {5}6 {10}2 {7}0 {9}1555×948 {2}1\.6 {4}/),
-      'no-groups  0          1       0         1569×596  2.6    1 warning  ← best',
+      expect.stringMatching(/^groups {5}4 {10}0 {7}0 {9}1555×948 {2}1\.6 {4}/),
+      'no-groups  1          0       0         1569×596  2.6    clean  ← best',
     ]);
   });
 

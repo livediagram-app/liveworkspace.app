@@ -1596,9 +1596,10 @@ describe('every branch of the engine', () => {
     const { api: trashDown } = api({
       [`/projects/${D}/items/ccc333`]: () => new Response('', { status: 500 }),
     });
-    await expect(
-      changeCardTypes(trashDown, D, [{ op: 'delete', type: 'Bug' }]),
-    ).rejects.toBeInstanceOf(ApiError);
+    // The types are saved by then, so the failure says so.
+    const partWay = await changeCardTypes(trashDown, D, [{ op: 'delete', type: 'Bug' }]);
+    expect(partWay.applied).toHaveLength(1);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 });
 

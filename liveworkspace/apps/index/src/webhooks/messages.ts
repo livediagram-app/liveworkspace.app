@@ -9,6 +9,7 @@ import {
   type WebhookDeliveryType,
   type WebhookKind,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** A delivery's copy of its event, as the outbox wrote it. */
 export type DeliveryEvent = {
@@ -29,7 +30,7 @@ export type DeliveryEvent = {
 const DETAIL_TEXT_MAX = 500;
 
 const cut = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  text.length > max ? `${cutText(text, max - 1)}…` : text;
 
 /** What a rule's send is about: a card or a tab, by its reference ("WI-48", "#48"; a tab has none), title and link. */
 export type AutomationSubject = { ref?: string; title: string; url: string | null };

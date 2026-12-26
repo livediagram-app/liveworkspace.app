@@ -3,6 +3,7 @@
 // pickerLayout the canvas uses, so an export stands where the canvas does. Shared by every product
 // that has the picker.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { inkOn } from './colour-math';
 import { pickerCountText, pickerLayout, PICKER_HEADER, PICKER_ROUND_BUTTON } from './picker-layout';
 import { r2, xmlEscape } from './svg-render-primitives';
@@ -41,7 +42,7 @@ function line(
 function fit(body: string, width: number, size: number): string {
   const fits = Math.max(1, Math.floor(width / (size * CHAR_EM)));
   const flat = body.replace(/\s+/g, ' ').trim();
-  return flat.length <= fits ? flat : `${flat.slice(0, Math.max(0, fits - 1)).trimEnd()}…`;
+  return flat.length <= fits ? flat : `${cutText(flat, Math.max(0, fits - 1)).trimEnd()}…`;
 }
 
 // The written options as the canvas reads them (trimmed, blanks out), and how many are left.

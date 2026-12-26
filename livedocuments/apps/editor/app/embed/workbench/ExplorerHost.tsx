@@ -14,6 +14,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   Explorer,
   type ExplorerView,
+  type FolderShown,
   type LensTelemetryType,
   type HomeTelemetry,
   type WelcomeManifest,
@@ -85,10 +86,13 @@ type ExplorerChrome = { prefs: UserPreferences; ownerId: string | null; signedIn
 export function ExplorerHost({
   view,
   header,
+  onFolderShown,
   children,
 }: {
   view: ExplorerView;
   header?: (search: ReactNode, chrome: ExplorerChrome) => ReactNode;
+  // The folder on screen, once its list is in (a workspace frame's place says it).
+  onFolderShown?: (shown: FolderShown) => void;
   children?: (chrome: ExplorerChrome) => ReactNode;
 }) {
   const router = useAppNavigation();
@@ -183,6 +187,7 @@ export function ExplorerHost({
         welcome={welcome}
         helpHref={explorerHelpHref}
         renderThumbnail={renderDocumentThumbnail}
+        onFolderShown={onFolderShown}
         trashedOnArrival={trashedOnArrival}
         archivedOnArrival={archivedOnArrival}
         heroHidden={prefs.homeBanner === false}

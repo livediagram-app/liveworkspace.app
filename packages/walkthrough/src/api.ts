@@ -121,6 +121,15 @@ export function walkthroughApi(
     }
   };
 
+  // A save cut off after it began, by the connection or a reload of the api: its row holds a place until the daily
+  // sweep, or, when only the answer was lost, is a whole second copy. It goes before the next save.
+  let cutOff: string | null = null;
+  const dropCutOff = async () => {
+    if (cutOff === null) return;
+    await fetch(of(cutOff), { method: 'DELETE' });
+    cutOff = null;
+  };
+
   return {
     list: () =>
       safely(async () => {
@@ -131,6 +140,7 @@ export function walkthroughApi(
     save: async (input, onStage, onProgress) => {
       try {
         onStage?.('events');
+        await dropCutOff();
         const started = await fetch(at(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -144,6 +154,7 @@ export function walkthroughApi(
         });
         if (!started.ok) return await failed(started);
         const { walkthrough } = (await started.json()) as { walkthrough: WalkthroughSummary };
+        cutOff = walkthrough.id;
         onStage?.('media');
         const put = await fetch(
           of(walkthrough.id, '/media'),
@@ -155,11 +166,13 @@ export function walkthroughApi(
           onProgress ? { uploadProgress: onProgress } : undefined,
         );
         if (!put.ok) {
+          cutOff = null;
           // The started one would wait for the daily sweep; deleting it now frees its place at once.
           void fetch(of(walkthrough.id), { method: 'DELETE' }).catch(() => undefined);
           return await failed(put);
         }
         const stored = ((await put.json()) as { walkthrough: WalkthroughSummary }).walkthrough;
+        cutOff = null;
         return { ok: true, walkthrough: await sendPoster(stored, input.poster) };
       } catch (err) {
         console.warn('[walkthroughs] save failed', err);

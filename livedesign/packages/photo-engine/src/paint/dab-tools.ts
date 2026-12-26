@@ -7,7 +7,7 @@
 import { hslToRgb, rgbToHsl } from '../colour/colour';
 import type { Point } from '../model/types';
 import type { Mask8 } from '../raster/mask';
-import { unionRects, type Rect } from '../raster/raster';
+import { unionRects, type Raster, type Rect } from '../raster/raster';
 import { floodSelect } from '../select/flood';
 import { TiledRaster } from '../raster/tiles';
 import type { BrushSettings, StrokePoint } from './stroke';
@@ -54,12 +54,15 @@ export class DabToolEngine {
   private readonly raster: TiledRaster;
   private readonly offset: Point;
   private readonly selection: Mask8 | null;
+  private readonly lockAlpha: boolean;
+  // The photo in layer px: past it an empty pixel is no pixel, so no tool takes its transparency in.
+  private readonly photo: Rect | null;
   private readonly brush: BrushSettings;
   private readonly tool: DabTool;
   private last: StrokePoint | null = null;
   private carry = 0;
   private touched: Rect | null = null;
-  // Smudge's carried colour (per tip pixel) and the Background Eraser's sampled colour.
+  // Smudge's carried colour (per tip pixel, times its alpha: a see-through pixel holds none) and the Background Eraser's sampled colour.
   private carried: Float32Array | null = null;
   private sampled: [number, number, number] | null = null;
   // Dodge and Burn: each touched square's pixels as they were before the stroke, and the strongest dab weight each
@@ -67,13 +70,24 @@ export class DabToolEngine {
   private toneTiles = new Map<number, { orig: Uint8ClampedArray; weight: Float32Array }>();
 
   constructor(
-    target: { raster: TiledRaster; offset: Point; selection?: Mask8 | null },
+    target: {
+      raster: TiledRaster;
+      offset: Point;
+      selection?: Mask8 | null;
+      // The layer's transparency is locked: colour changes, alpha stays.
+      lockAlpha?: boolean;
+      photo?: { width: number; height: number };
+    },
     brush: BrushSettings,
     tool: DabTool,
   ) {
     this.raster = target.raster;
     this.offset = target.offset;
     this.selection = target.selection ?? null;
+    this.lockAlpha = target.lockAlpha ?? false;
+    this.photo = target.photo
+      ? { ...target.photo, x: -target.offset.x, y: -target.offset.y }
+      : null;
     this.brush = brush;
     this.tool = tool;
   }
@@ -144,6 +158,12 @@ export class DabToolEngine {
     return { orig: tile.orig, oi, weight: tile.weight, wi };
   }
 
+  /** Whether a layer pixel lies past the photo's edge. */
+  private past(x: number, y: number): boolean {
+    const p = this.photo;
+    return !!p && (x < p.x || y < p.y || x >= p.x + p.width || y >= p.y + p.height);
+  }
+
   private selAt(px: number, py: number): number {
     const s = this.selection;
     if (!s) return 1;
@@ -183,15 +203,28 @@ export class DabToolEngine {
       this.carried = new Float32Array(tip.size * tip.size * 4);
       for (let y = 0; y < tip.size; y++)
         for (let x = 0; x < tip.size; x++) {
-          const si = ((y + pad) * sw + x + pad) * 4;
           const ci = (y * tip.size + x) * 4;
-          for (let c = 0; c < 4; c++)
-            this.carried[ci + c] =
-              tool.fingerColour && c < 3
-                ? tool.fingerColour[c]!
-                : c === 3 && tool.fingerColour
-                  ? 255
-                  : d[si + c]!;
+          if (tool.fingerColour) {
+            this.carried.set([...tool.fingerColour, 255], ci);
+            continue;
+          }
+          let si = ((y + pad) * sw + x + pad) * 4;
+          let edge: Raster | null = null;
+          // A press half off the photo picks up the photo's edge there.
+          if (!d[si + 3] && this.past(rect.x + x, rect.y + y)) {
+            const p = this.photo!;
+            edge = this.raster.read({
+              x: Math.min(p.x + p.width - 1, Math.max(p.x, rect.x + x)),
+              y: Math.min(p.y + p.height - 1, Math.max(p.y, rect.y + y)),
+              width: 1,
+              height: 1,
+            });
+            si = 0;
+          }
+          const from = edge?.data ?? d;
+          const a = from[si + 3]!;
+          for (let c = 0; c < 3; c++) this.carried[ci + c] = (from[si + c]! * a) / 255;
+          this.carried[ci + 3] = a;
         }
     }
     if (tool.kind === 'background-eraser' && (!this.sampled || tool.continuous)) {
@@ -216,6 +249,7 @@ export class DabToolEngine {
         const si = ((y + pad) * sw + x + pad) * 4;
         const oi = (y * tip.size + x) * 4;
         const a = d[si + 3]!;
+        if (!a && this.past(rect.x + x, rect.y + y)) continue;
         switch (tool.kind) {
           case 'blur':
           case 'sharpen': {
@@ -223,10 +257,13 @@ export class DabToolEngine {
             let g = 0;
             let b = 0;
             let al = 0;
+            let n = 0;
             for (let j = -1; j <= 1; j++)
               for (let i = -1; i <= 1; i++) {
                 const ni = si + (j * sw + i) * 4;
                 const na = d[ni + 3]!;
+                if (!na && this.past(rect.x + x + i, rect.y + y + j)) continue;
+                n++;
                 r += d[ni]! * na;
                 g += d[ni + 1]! * na;
                 b += d[ni + 2]! * na;
@@ -242,18 +279,20 @@ export class DabToolEngine {
               if (tool.kind === 'sharpen' && tool.protectDetail) next = v + (next - v) * 0.6;
               out.data[oi + c] = next;
             }
-            if (tool.kind === 'blur') out.data[oi + 3] = a + (al / 9 - a) * s;
+            if (tool.kind === 'blur') out.data[oi + 3] = a + (al / n - a) * s;
             break;
           }
           case 'smudge': {
-            const c0 = (y * tip.size + x) * 4;
             const s = tool.strength * k;
             const carried = this.carried!;
+            const alpha = a + (carried[oi + 3]! - a) * s;
             for (let c = 0; c < 4; c++) {
-              const v = d[si + c]!;
-              out.data[oi + c] = v + (carried[c0 + c]! - v) * s;
+              const v = c === 3 ? a : (d[si + c]! * a) / 255;
+              const mixed = v + (carried[oi + c]! - v) * s;
+              if (c === 3) out.data[oi + 3] = mixed;
+              else if (alpha > 0) out.data[oi + c] = (mixed * 255) / alpha;
               // The finger picks up what it passes over.
-              carried[c0 + c] = carried[c0 + c]! + (v - carried[c0 + c]!) * (1 - tool.strength) * k;
+              carried[oi + c] = carried[oi + c]! + (v - carried[oi + c]!) * (1 - tool.strength) * k;
             }
             break;
           }
@@ -314,6 +353,7 @@ export class DabToolEngine {
             break;
           }
         }
+        if (this.lockAlpha) out.data[oi + 3] = a;
       }
     this.raster.write(out, rect.x, rect.y);
     const photoRect = {

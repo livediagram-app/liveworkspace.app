@@ -33,6 +33,8 @@ import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
 import { selectionMaskRaster } from './selection-mask';
 import {
+  cutFill,
+  cutPixel,
   idsOf,
   offsetOf,
   photoRect,
@@ -215,8 +217,8 @@ export function rasterizeEffects(s: PhotoSession, id: string): string | null {
 }
 
 /** Layer Via Copy / Cut: the selection's pixels of the active layer into a new layer above (Cut
- *  leaves them transparent). */
-export function layerVia(s: PhotoSession, cut: boolean): string | null {
+ *  leaves them transparent, or the background colour where the layer's transparency is locked). */
+export function layerVia(s: PhotoSession, cut: boolean, background: string): string | null {
   const layer = s.layer(s.active);
   if (!layer || layer.layerKind !== 'pixel') return 'Choose a pixel layer to copy from.';
   if (cut) {
@@ -237,14 +239,15 @@ export function layerVia(s: PhotoSession, cut: boolean): string | null {
   const local = { x: rect.x - o.x, y: rect.y - o.y, width: rect.width, height: rect.height };
   const pic = raster.read(local);
   const left = cut ? raster.read(local) : null;
+  const fill = cutFill(layer, background);
   const sel = s.selection;
   if (sel)
     for (let i = 0; i < sel.data.length; i++) {
       const m = sel.data[i]!;
       pic.data[i * 4 + 3] = (pic.data[i * 4 + 3]! * m) / 255;
-      if (left) left.data[i * 4 + 3] = (left.data[i * 4 + 3]! * (255 - m)) / 255;
+      if (left) cutPixel(left.data, i * 4, m, fill);
     }
-  else if (left) left.data.fill(0);
+  else if (left) for (let i = 0; i < left.data.length; i += 4) cutPixel(left.data, i, 255, fill);
   if (left) raster.write(left, local.x, local.y);
   const id = newLayerId(idsOf(s.photo));
   const made = pixelLayerOf(

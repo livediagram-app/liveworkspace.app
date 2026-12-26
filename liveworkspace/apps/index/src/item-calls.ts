@@ -31,6 +31,7 @@ import {
   type Level,
   type SpaceCall,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { approvalCandidates, checkNameable } from './approval-people';
 import { callApp, callAppForJson } from './app-calls';
@@ -85,8 +86,6 @@ function account(ctx: RouteContext): Person | Response {
   return person;
 }
 
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
-
 // No live call about the item: asked inside the statement that makes one, so two presses at once make one call, not two
 // (item-calls.md "One call an item"). Its binds: the item, the start's grace.
 const NO_LIVE_CALL = `NOT EXISTS (SELECT 1 FROM item_calls l WHERE l.item_id = ? AND l.space_id IS NOT NULL
@@ -135,7 +134,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
   // The Space: a Document Room of the person's own, named for the item, the item on its wall Screen (item-calls.md
   // "Starting", Work Tracker 1427). Only a link and a name: each person in the room sees it with their own access.
   // A new Meeting (Work Tracker 1937) is the blank Space opening as a Meeting, the item its pinned tile instead.
-  const name = cut(`${item.row.title || 'Untitled'}${ITEM_CALL_NAME_SUFFIX}`, NAME_MAX);
+  const name = cutText(`${item.row.title || 'Untitled'}${ITEM_CALL_NAME_SUFFIX}`, NAME_MAX);
   const made = ask.meeting
     ? { template: ITEM_CALL_MEETING_TEMPLATE, opensAs: 'meeting' as const }
     : {
@@ -143,7 +142,7 @@ async function startCall(ctx: RouteContext, itemId: string): Promise<Response> {
         screen: {
           app: item.row.app,
           itemId: item.row.id,
-          name: cut(item.row.title || 'Untitled', SCREEN_NAME_MAX),
+          name: cutText(item.row.title || 'Untitled', SCREEN_NAME_MAX),
         },
       };
   const res = await callAppForJson(
@@ -410,7 +409,7 @@ async function sendSummary(ctx: RouteContext, spaceId: string): Promise<Response
     {
       author: person.id,
       rule: { id: 'call-summary', name: 'Meeting Summary' },
-      from: { title: cut(item.title || 'Untitled', 200), url: itemLink(env, item) },
+      from: { title: cutText(item.title || 'Untitled', 200), url: itemLink(env, item) },
       chain: { id: call.id, hops: 0, rules: [] },
       app: ITEM_CALL_APP,
       sourceId: spaceId,
@@ -462,7 +461,7 @@ async function invite(ctx: RouteContext, spaceId: string): Promise<Response> {
   if (nameable === 'unavailable') return fail(503, 'call_unavailable');
   if (nameable === 'cannot') return forbidden('cannot_invite');
   const names = await accountsPeopleNames(env)([person.id]);
-  const byName = cut(names?.get(person.id)?.trim() || 'Someone', 80);
+  const byName = cutText(names?.get(person.id)?.trim() || 'Someone', 80);
   const now = Date.now();
   const ids = await Promise.all(
     people.map((p) => sha256Hex(new TextEncoder().encode(`${call.id}\n${p}`))),

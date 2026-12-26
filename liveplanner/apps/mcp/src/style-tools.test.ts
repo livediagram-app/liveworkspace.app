@@ -13,7 +13,7 @@ import { connectTestClient } from './mcp-test-client';
 
 type Sent = { tabId: string; body: Record<string, unknown> };
 
-async function connect(refuse?: string, more: Record<string, unknown>[] = []) {
+async function connect(refuse?: string, more: Record<string, unknown>[] = [], fail?: string) {
   const sent: Sent[] = [];
   let rev = 4;
   const client = await connectTestClient(async (request) => {
@@ -32,6 +32,7 @@ async function connect(refuse?: string, more: Record<string, unknown>[] = []) {
       });
     const m = /^\/projects\/d1\/tabs\/([^/]+)\/changesets$/.exec(path);
     if (m && request.method === 'POST') {
+      if (m[1] === fail) return Response.json({ error: 'internal' }, { status: 500 });
       if (m[1] === refuse)
         return Response.json(
           { error: 'tab_busy', message: 'the tab kept changing' },
@@ -83,6 +84,7 @@ describe('style_project', () => {
     // The api blanks a tab outside the grant's scope and answers 404 for it, so it is left out.
     const { client, sent } = await connect(undefined, [
       { id: 'x1', name: '', orderIndex: 2, updatedAt: 0, outOfScope: true },
+      { id: 'c1', name: 'Roadmap', orderIndex: 3, updatedAt: 0, connection: { id: 'c1' } },
     ]);
     const r = await client.callTool({
       name: 'style_project',
@@ -132,5 +134,19 @@ describe('style_project', () => {
     expect(r.isError).toBe(true);
     expect(textOf(r)).toContain('Tab "Signup":');
     expect(textOf(r)).toContain('Restyled tab "Board": theme ocean.');
+  });
+
+  it('says which tabs were restyled when the api fails part way, and fails as ever before any was', async () => {
+    const args = { projectId: 'd1', theme: 'ocean' };
+    const { client } = await connect(undefined, [], 'f1');
+    const r = await client.callTool({ name: 'style_project', arguments: args });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toBe(
+      'Tab "Signup": The api failed part way: the next change may or may not have been made, and none after it was. Read what is there before going on. Restyled tab "Board": theme ocean.',
+    );
+    const first = await connect(undefined, [], 'b1');
+    const none = await first.client.callTool({ name: 'style_project', arguments: args });
+    expect(none.isError).toBe(true);
+    expect(textOf(none)).not.toContain('part way');
   });
 });

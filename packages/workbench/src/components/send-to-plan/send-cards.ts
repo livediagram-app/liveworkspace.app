@@ -1,5 +1,6 @@
 // The cards a send makes (liveworkspace/docs/specs/004-index/send-to-plan.md "The picker" step 3): one card each place,
 // or one card with a checklist of them, each titled from its words, assigned and due as the picker says. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   PLAN_SEND_CHECKLIST_MAX,
   PLAN_SEND_TITLE_MAX,
@@ -30,10 +31,10 @@ export function placeTitle(place: PlanSendPlace, today: Date): string {
   const text = place.text.trim();
   const line = text.indexOf('\n');
   const words = line < 0 ? text : text.slice(0, line);
-  return words.length > SEND_TITLE_MAX ? words.slice(0, SEND_TITLE_MAX) : words;
+  return cutText(words, SEND_TITLE_MAX);
 }
 
-const clip = (s: string) => (s.length > PLAN_SEND_TITLE_MAX ? s.slice(0, PLAN_SEND_TITLE_MAX) : s);
+const clip = (s: string) => cutText(s, PLAN_SEND_TITLE_MAX);
 
 /** The cards to ask for. A blank title falls back to the place's own. */
 export function sendCards(

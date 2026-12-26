@@ -8,6 +8,7 @@ import {
   svgFontFamilyAttr,
   svgRichWrappedLabel,
   svgWrappedLabel,
+  wordmarkWeight,
   type ExportLabel,
   type WordmarkAttrs,
 } from '@liveworkspace/element-model/svg-render-labels';
@@ -37,9 +38,10 @@ export function trackedMeasure(
 
 /** The label of a text element carrying wordmark type, as SVG. */
 export function svgWordmarkLabel(el: TextElement, label: ExportLabel): string {
+  const weight = wordmarkWeight(el, label);
   const attrs: WordmarkAttrs = {
     letterSpacing: el.letterSpacing,
-    weight: el.fontWeight,
+    weight,
     basePx: label.size,
   };
   if (el.textArc) return svgArcLabel(el, label);
@@ -59,7 +61,7 @@ export function svgWordmarkLabel(el: TextElement, label: ExportLabel): string {
   }
   const text = wordmarkDisplayText(label.text, el.textCase);
   const measure = trackedMeasure(
-    labelMeasure(label.size, resolvedFontWeight(el) >= 600, label.italic, label.fontFamily),
+    labelMeasure(label.size, false, label.italic, label.fontFamily, weight),
     el.letterSpacing,
     label.size,
   );

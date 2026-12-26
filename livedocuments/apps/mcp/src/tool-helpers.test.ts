@@ -34,7 +34,7 @@ describe('shareUrl', () => {
 describe('loadTab', () => {
   // An api double that answers the document and tab reads, recording the paths
   // it was asked for so each case can see which tab was fetched.
-  function apiEnv(tabs: Array<{ id: string; outOfScope?: true }>) {
+  function apiEnv(tabs: Array<{ id: string; outOfScope?: true; connection?: { id: string } }>) {
     const paths: string[] = [];
     const env = {
       API: {
@@ -60,6 +60,13 @@ describe('loadTab', () => {
 
   it('defaults to the first tab a tab-scoped grant reaches, not one out of its scope', async () => {
     const { env, paths } = apiEnv([{ id: 't1', outOfScope: true }, { id: 't2' }]);
+    const loaded = await loadTab(env, 'tok', 'd1');
+    expect(loaded?.tab.id).toBe('t2');
+    expect(paths.at(-1)).toBe('/api/documents/d1/tabs/t2');
+  });
+
+  it('reads past a connected tab, which stands for another file', async () => {
+    const { env, paths } = apiEnv([{ id: 't1', connection: { id: 'c1' } }, { id: 't2' }]);
     const loaded = await loadTab(env, 'tok', 'd1');
     expect(loaded?.tab.id).toBe('t2');
     expect(paths.at(-1)).toBe('/api/documents/d1/tabs/t2');

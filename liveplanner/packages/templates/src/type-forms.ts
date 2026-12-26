@@ -15,6 +15,7 @@ import {
   type QuestionType,
 } from '@liveplanner/forms';
 import { boardTakesType, type ItemTypeDef, type PlanBoardSetup } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { boardsOf } from './form-start';
 
 // The most For You forms Start Planning offers: a plan with many card types never floods Forms.
@@ -52,7 +53,7 @@ export function typeFormName(type: Pick<ItemTypeDef, 'id' | 'label'>): string {
     : Object.hasOwn(TYPE_FORM_NAMES, label.toLowerCase())
       ? TYPE_FORM_NAMES[label.toLowerCase()]
       : undefined;
-  return (named ?? `${label || 'Card'} Form`).slice(0, NAME_MAX);
+  return cutText(named ?? `${label || 'Card'} Form`, NAME_MAX);
 }
 
 type PlacedBoard = { tab: Tab; setup: PlanBoardSetup };
@@ -164,7 +165,7 @@ export function planTypeForm({
   if (!home) return null;
   const blank: FormDefinition = {
     v: FORM_VERSION,
-    heading: (heading?.trim() || typeFormName(type)).slice(0, NAME_MAX),
+    heading: cutText(heading?.trim() || typeFormName(type), NAME_MAX),
     sections: [{ id: newFormPartId('s', random), title: '', questions: [] }],
     destination: { tabId: home.board.tab.id, typeId: type.id, status: home.status },
   };

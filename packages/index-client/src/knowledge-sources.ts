@@ -2,6 +2,7 @@
 // other apps, on each reader's own access. The shapes every side shares: the apps' text door (@liveworkspace/index-app
 // knowledge-source-doors.ts, @liveworkspace/app-doors), the index's routes, and the knowledgebase's citations.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { App } from './constants';
 
 // The apps whose items a knowledgebase may read.
@@ -158,7 +159,7 @@ const decoded = (part: string): string | null => {
 // The citation a landing address carries, or null when it names none. Read defensively: it is a URL anyone can type.
 export function askCitationOf(hash: string): (AskCitation & { elementIds: string[] }) | null {
   const params = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
-  const question = params.get('ask')?.trim().slice(0, ASK_CITATION_QUESTION_MAX);
+  const question = cutText(params.get('ask')?.trim() ?? '', ASK_CITATION_QUESTION_MAX);
   const from = params.get('from');
   if (!question || !isId(from)) return null;
   const more = (params.get('els')?.split(',') ?? [])

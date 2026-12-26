@@ -6,6 +6,7 @@
 
 import { useCallback } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   createThisBrowserFolder,
   LOCAL_FOLDER_NAME_MAX,
@@ -136,7 +137,7 @@ export function useRenameLocalFolder(): (id: string, name: string) => void {
   return useCallback(
     (id, name) => {
       const kept = readThisBrowserStore(app).folders.find((f) => f.id === id);
-      const next = name.trim().slice(0, LOCAL_FOLDER_NAME_MAX);
+      const next = cutText(name.trim(), LOCAL_FOLDER_NAME_MAX);
       if (!kept || !next || kept.name === next) return;
       if (!renameThisBrowserFolder(app, id, name)) toast.error(THIS_BROWSER_REFUSED);
     },

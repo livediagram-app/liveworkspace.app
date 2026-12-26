@@ -4,6 +4,7 @@
 // recurses on its shape, so a long or hostile file costs no more than its length (CodeQL ReDoS) and cannot overflow
 // the call stack.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { HCL_MAX_DEPTH } from './limits';
 import { checkInfraText } from './parse';
 import type { InfraError } from './types';
@@ -239,7 +240,7 @@ export function parseHcl(
       i++;
       continue;
     }
-    if (tok.t !== 'ident') return failure(`Unexpected "${tok.v.slice(0, 20)}"`, tok.line);
+    if (tok.t !== 'ident') return failure(`Unexpected "${cutText(tok.v, 20)}"`, tok.line);
     // An attribute: `name = expression`, to the newline or the block's `}` at bracket depth 0.
     if (isPunct(tokens[i + 1], '=') && !isPunct(tokens[i + 2], '=')) {
       let k = i + 2;
@@ -267,7 +268,7 @@ export function parseHcl(
     while (tokens[k] && !tokens[k]!.inner && (tokens[k]!.t === 'str' || tokens[k]!.t === 'ident'))
       labels.push(tokens[k++]!.v);
     if (!isPunct(tokens[k], '{'))
-      return failure(`Expected "=" or "{" after "${tok.v.slice(0, 40)}"`, tok.line);
+      return failure(`Expected "=" or "{" after "${cutText(tok.v, 40)}"`, tok.line);
     if (stack.length > HCL_MAX_DEPTH) return failure('Blocks nest too deep', tok.line);
     const block: HclBlock = { type: tok.v, labels, line: tok.line, attrs: new Map(), blocks: [] };
     top.blocks.push(block);
@@ -338,7 +339,7 @@ export function exprText(tokens: readonly HclToken[] | undefined, max = 40): str
   for (const t of tokens) {
     if (t.t === 'nl') continue;
     out += t.t === 'str' ? JSON.stringify(t.v) : t.v;
-    if (out.length > max) return `${out.slice(0, max - 1)}…`;
+    if (out.length > max) return `${cutText(out, max - 1)}…`;
   }
   return out;
 }

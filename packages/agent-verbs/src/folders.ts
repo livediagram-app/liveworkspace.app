@@ -1,6 +1,6 @@
 // The person's folders as paths (docs/specs/015-api/cli.md `folder ls`, `link init --folder`, `workbench open
 // --folder`; blueprint CLI86, CLI87): the personal tree, then each joined team's in name order, each depth first,
-// siblings by name. A folder is named by its full id, an id prefix, or its name ignoring case, as a file is.
+// siblings by name. A folder is named by its full id, an id prefix, its name ignoring case, as a file is, or its path.
 
 import { VerbRefusal } from './define';
 import type { AgentProduct } from './product';
@@ -46,15 +46,17 @@ export function folderChoices(libraries: FolderLibraries): FolderChoice[] {
   ];
 }
 
-// The folders a reference names: its full id, an id prefix, or its own name (the last part of its path) ignoring
-// case.
+// The folders a reference names: its full id, an id prefix, its own name ignoring case, or the end of its path
+// (`Games/Art`, as `folder ls` prints one). A whole path names that folder, never one whose path only ends so.
 export function matchFolders(choices: readonly FolderChoice[], ref: string): FolderChoice[] {
   const lower = ref.toLowerCase();
+  const whole = lower.includes('/') ? choices.filter((c) => c.path.toLowerCase() === lower) : [];
+  if (whole.length) return whole;
   return choices.filter(
     (c) =>
       c.id === ref ||
       (ref.length >= REF_MIN_PREFIX && c.id.startsWith(ref)) ||
-      c.path.split('/').at(-1)!.toLowerCase() === lower,
+      `/${c.path.toLowerCase()}`.endsWith(`/${lower}`),
   );
 }
 

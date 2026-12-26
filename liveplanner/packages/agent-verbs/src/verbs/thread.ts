@@ -4,9 +4,11 @@
 // by its number (#12), a thread by its id, an id prefix or its title, a comment by its id or an id prefix.
 
 import { z } from 'zod';
+import type { ApiClient } from '@liveworkspace/api-client';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import {
   applyThreadChanges,
+  listedThread,
   readThreadsState,
   threadListing,
   THREAD_STATUSES,
@@ -56,6 +58,35 @@ const threadOut = z.object({
   field: z.string().optional(),
   comments: z.array(commentOut),
 });
+
+// A thread as `thread ls` prints it: its line, then a line for each comment.
+const threadLines = (t: z.infer<typeof threadOut>): string[] => [
+  ...columns([
+    [
+      t.id,
+      t.state === 'resolved' ? `resolved${t.resolvedBy ? ` by ${t.resolvedBy}` : ''}` : 'open',
+      JSON.stringify(t.title),
+      t.field ?? '',
+      t.cards.join(', '),
+    ],
+  ]),
+  ...t.comments.map(
+    (c) =>
+      `  ${c.id} ${c.author}${c.ai ? ' [AI]' : ''}${c.edited ? ' (edited)' : ''}: ${c.text.replace(/\s+/g, ' ')}${reactionsText(c.reactions)}`,
+  ),
+];
+
+/** One thread now, as `thread ls` prints it, or null once it is gone: what `wait` prints for a card's new comment. */
+export async function threadLinesNow(
+  api: ApiClient,
+  projectId: string,
+  threadId: string,
+): Promise<string[] | null> {
+  const { threads, items, types } = await readThreadsState(api, projectId);
+  const thread = threads.find((t) => t.id === threadId);
+  if (!thread) return null;
+  return threadLines(listedThread(thread, projectId, new Map(items.map((i) => [i.id, i])), types));
+}
 
 const appliedOut = z.object({ applied: z.array(z.string()) });
 
@@ -111,26 +142,7 @@ export const threadLs = defineVerb({
       });
     return { threads: listing.threads };
   },
-  text: ({ threads }) =>
-    threads.length === 0
-      ? ['No threads.']
-      : threads.flatMap((t) => [
-          ...columns([
-            [
-              t.id,
-              t.state === 'resolved'
-                ? `resolved${t.resolvedBy ? ` by ${t.resolvedBy}` : ''}`
-                : 'open',
-              JSON.stringify(t.title),
-              t.field ?? '',
-              t.cards.join(', '),
-            ],
-          ]),
-          ...t.comments.map(
-            (c) =>
-              `  ${c.id} ${c.author}${c.ai ? ' [AI]' : ''}${c.edited ? ' (edited)' : ''}: ${c.text.replace(/\s+/g, ' ')}${reactionsText(c.reactions)}`,
-          ),
-        ]),
+  text: ({ threads }) => (threads.length === 0 ? ['No threads.'] : threads.flatMap(threadLines)),
   quiet: ({ threads }) => threads.map((t) => t.id),
   cli: {
     positionals: ['project'],

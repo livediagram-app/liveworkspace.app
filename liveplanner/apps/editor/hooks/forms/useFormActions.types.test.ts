@@ -268,6 +268,14 @@ describe('newCardType', () => {
     ]);
   });
 
+  it('drops a set value whose field the new type lacks', () => {
+    const { actions, form, saveType } = actionsOn([formTab({}), board]);
+    actions.newCardType();
+    const made = saveType.mock.calls[0]![0] as ItemTypeDef;
+    expect(form().destination?.typeId).toBe(made.id);
+    expect(form().destination?.fixed ?? {}).not.toHaveProperty('f-sev');
+  });
+
   it('does nothing on a locked form', () => {
     const { actions, commits, saveType } = actionsOn([{ ...asked(), locked: true }, board]);
     actions.newCardType();
@@ -352,5 +360,38 @@ describe('newResponsesBoard', () => {
     expect(boardsOf(made)[0]!.setup.addTypes).toEqual(['work']);
     expect(form().destination).toMatchObject({ typeId: 'work', status: 'review' });
     expect(form().destination).not.toHaveProperty('fixed');
+  });
+
+  it('keeps the card type rules, less one making the type that is now the default', () => {
+    const q = { id: 'q-1', type: 'single' as const, prompt: 'Kind', options: ['Work', 'Other'] };
+    const rule = { id: 'r-1', questionId: 'q-1', anyOf: ['Work'], typeId: 'work', status: 'ready' };
+    const start = () =>
+      actionsOn([
+        formTab({
+          sections: [{ id: 's-1', title: '', questions: [q] }],
+          destination: { tabId: 'gone', typeId: 'bug', status: 'x', typeRules: [rule] },
+        }),
+        board,
+      ]);
+    const same = start();
+    same.actions.newResponsesBoard();
+    expect(same.form().destination!.typeRules).toEqual([rule]);
+    const asked = start();
+    asked.actions.newResponsesBoard('work');
+    expect(asked.form().destination).not.toHaveProperty('typeRules');
+  });
+});
+
+describe('syncFieldOptions', () => {
+  it('adds the options a field lacks and never respells one its cards hold', () => {
+    const { actions, saveType } = actionsOn([formTab({}), board]);
+    actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high', 'Urgent']);
+    expect((saveType.mock.calls[0]![0] as ItemTypeDef).custom![0]!.options).toEqual([
+      'Low',
+      'High',
+      'Urgent',
+    ]);
+    actions.syncFieldOptions(BUG, 'f-sev', ['low', 'high']);
+    expect(saveType).toHaveBeenCalledTimes(1);
   });
 });

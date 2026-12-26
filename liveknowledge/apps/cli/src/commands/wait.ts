@@ -8,7 +8,13 @@ import { threadListingLines } from '@liveknowledge/document-views';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { classifyRoomOp, onTab, type RoomEvent } from '../room/room-events';
+import {
+  classifyRoomOp,
+  isComment,
+  onTab,
+  pageCommentLine,
+  type RoomEvent,
+} from '../room/room-events';
 import { openRoomStream } from '../room/room-stream';
 import { oneLine } from '@liveworkspace/cli-kit/one-line';
 
@@ -25,16 +31,23 @@ export const trashedError = () =>
     hint: 'liveknowledge document restore <doc>',
   });
 
+type ChangeEvent = Exclude<RoomEvent, { kind: 'comment' | 'page-comment' }>;
+
 const quoted = (text: string) => JSON.stringify(text);
 
 // The thread a new comment landed in, as `comment ls` prints it; the comment alone when the thread is gone.
 async function commentLines(
   ctx: VerbContext,
-  documentId: string,
-  event: Extract<RoomEvent, { kind: 'comment' }>,
+  document: { id: string; tabs: { id: string; name: string }[] },
+  event: Extract<RoomEvent, { kind: 'comment' | 'page-comment' }>,
 ): Promise<string[]> {
+  // A page's own comment is said whole: `comment ls` lists the threads on elements.
+  if (event.kind === 'page-comment')
+    return [
+      pageCommentLine(event, document.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId),
+    ];
   const { threads } = await ctx.api.json<DocumentCommentsResponse>(
-    `/documents/${encodeURIComponent(documentId)}/comments?status=all`,
+    `/documents/${encodeURIComponent(document.id)}/comments?status=all`,
   );
   const thread = threads.find((t) => t.tabId === event.tabId && t.elementId === event.elementId);
   return thread
@@ -50,7 +63,7 @@ async function changeLines(
   ctx: VerbContext,
   input: WaitInput,
   document: { id: string; tabs: { id: string; name: string }[] },
-  event: RoomEvent,
+  event: ChangeEvent,
 ): Promise<string[]> {
   if (event.kind === 'document') return [`document ${quoted(event.name)} changed`];
   const name = document.tabs.find((t) => t.id === event.tabId)?.name ?? event.tabId;
@@ -75,7 +88,7 @@ export async function waitFor(
   const tabId =
     input.tab === undefined ? null : resolveTab(document.tabs, input.tab, input.doc, ctx.log).id;
   return new Promise<StreamResult>((resolve, reject) => {
-    let first: RoomEvent | null = null;
+    let first: ChangeEvent | null = null;
     let cancelSettle: (() => void) | null = null;
     // Set by the first ending; every timer and listener that could end it again is cancelled with it.
     let done = false;
@@ -87,6 +100,11 @@ export async function waitFor(
       stream.stop();
       Promise.resolve(result).then(resolve, reject);
     };
+    // The change it heard, printed.
+    const heard = (event: ChangeEvent) =>
+      finish(
+        changeLines(ctx, input, document, event).then((lines) => ({ lines, exit: EXIT.done })),
+      );
     const stream = openRoomStream({
       io,
       api: ctx.api,
@@ -98,22 +116,15 @@ export async function waitFor(
         for (const event of classifyRoomOp(op)) {
           if (done || !onTab(event, tabId)) continue;
           ctx.log(`room event ${event.kind}`);
-          if (input.for === 'comment' && event.kind === 'comment')
+          if (input.for === 'comment' && isComment(event))
             return finish(
-              commentLines(ctx, document.id, event).then((lines) => ({ lines, exit: EXIT.done })),
+              commentLines(ctx, document, event).then((lines) => ({ lines, exit: EXIT.done })),
             );
-          if (input.for === 'change' && event.kind !== 'comment') {
+          if (input.for === 'change' && !isComment(event)) {
             first ??= event;
             cancelSettle?.();
             const settled = first;
-            cancelSettle = io.timer(WAIT_SETTLE_MS, () =>
-              finish(
-                changeLines(ctx, input, document, settled).then((lines) => ({
-                  lines,
-                  exit: EXIT.done,
-                })),
-              ),
-            );
+            cancelSettle = io.timer(WAIT_SETTLE_MS, () => heard(settled));
           }
         }
       },
@@ -138,7 +149,10 @@ export async function waitFor(
       const seconds = input.timeout;
       cleanups.push(
         io.timer(seconds * 1000, () =>
-          finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
+          // A change still settling is one that came: it is printed, never "nothing new".
+          first
+            ? heard(first)
+            : finish({ lines: [`nothing new in ${seconds} s`], exit: EXIT.done }),
         ),
       );
     }

@@ -4,6 +4,7 @@
 // says what was applied before it. Shared by the MCP's change_items and the CLI's item verbs.
 import { crossPlanNaming } from './cross-plan-reads';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
 import {
   assignedPeople,
@@ -50,6 +51,7 @@ import {
   type ItemFields,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { apiRefusalOf, fieldNamer } from './api-refusal';
 import { withChecklistRows } from './checklist-rows';
 import {
@@ -218,7 +220,7 @@ function startValues(
 }
 
 const cut = (text: string) =>
-  text.length > SET_VALUE_MAX ? `${text.slice(0, SET_VALUE_MAX - 1)}…` : text;
+  text.length > SET_VALUE_MAX ? `${cutText(text, SET_VALUE_MAX - 1)}…` : text;
 
 function setNote(
   written: Readonly<Record<string, unknown>>,
@@ -651,10 +653,7 @@ export async function applyItemChanges(
     return {
       applied,
       touched: [...touched.values()],
-      refusal: refusal ?? {
-        code: 'api_error',
-        message: 'The api failed part way; the changes after these were not made.',
-      },
+      refusal: refusal ?? PART_WAY,
     };
   }
   return { applied, touched: [...touched.values()] };

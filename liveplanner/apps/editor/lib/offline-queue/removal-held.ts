@@ -2,6 +2,8 @@
 // offline-changes.md "Held for review"; docs/specs/012-collaboration/realtime-conflict-resolution.md "Mass card
 // removals"). Such a refusal is kept in the queue, never taken back.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 const REMOVAL_HELD_CODE = 'removal_held';
 
 /** Whether a failed write was held as a mass removal. */
@@ -41,7 +43,7 @@ export function heldWhyOfStored(raw: unknown): HeldWhy {
 
 /** The titles to keep with a held change. */
 export function heldTitles(titles: readonly string[]): string[] {
-  return titles.map((t) => (t.length > HELD_TITLE_MAX ? `${t.slice(0, HELD_TITLE_MAX - 1)}…` : t));
+  return titles.map((t) => (t.length > HELD_TITLE_MAX ? `${cutText(t, HELD_TITLE_MAX - 1)}…` : t));
 }
 
 // The held cards of one board and reason, as the banner lists them.

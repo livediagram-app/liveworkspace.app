@@ -4,7 +4,7 @@
 import { layoutIndex, posRangeOf } from './layout';
 import { displayValue } from './number-format';
 import { FONT_SIZE_DEFAULT } from './format';
-import { splitCellKey } from './sheet';
+import { cellKey, splitCellKey, type CellFormat } from './sheet';
 import type { SheetWrite } from './store';
 import type { Workbook } from './engine/workbook';
 
@@ -45,23 +45,27 @@ export function fittedWidths(
     const p = posRangeOf(layout, rule);
     if (p) for (let c = p.c1; c <= p.c2; c++) chipCols.add(c);
   }
+  const fit = (r: number, c: number, format: CellFormat | undefined) => {
+    if (!wanted.has(c) || spanning.has(`${r},${c}`) || skip?.(r, c)) return;
+    const text = displayValue(wb.value(sheetId, r, c), format, wb.locale).text;
+    if (!text) return;
+    const px = ((format?.fs ?? FONT_SIZE_DEFAULT) * 4) / 3;
+    const longest = Math.max(...text.split('\n').map((line) => line.length));
+    const width =
+      longest * px * FIT_CHAR_EM * (format?.b ? FIT_BOLD : 1) +
+      FIT_PAD_PX +
+      (chipCols.has(c) ? FIT_CHIP_PX : 0);
+    out.set(c, Math.max(out.get(c) ?? 0, width));
+  };
   for (const [key, cell] of sheet.cells) {
     if (!cell.input) continue;
     const { r: rowId, c: colId } = splitCellKey(key);
     const r = ix.rowPos.get(rowId);
     const c = ix.colPos.get(colId);
-    if (r === undefined || c === undefined || !wanted.has(c) || spanning.has(`${r},${c}`)) continue;
-    if (skip?.(r, c)) continue;
-    const text = displayValue(wb.value(sheetId, r, c), cell.format, wb.locale).text;
-    if (!text) continue;
-    const px = ((cell.format?.fs ?? FONT_SIZE_DEFAULT) * 4) / 3;
-    const longest = Math.max(...text.split('\n').map((line) => line.length));
-    const width =
-      longest * px * FIT_CHAR_EM * (cell.format?.b ? FIT_BOLD : 1) +
-      FIT_PAD_PX +
-      (chipCols.has(c) ? FIT_CHIP_PX : 0);
-    out.set(c, Math.max(out.get(c) ?? 0, width));
+    if (r !== undefined && c !== undefined) fit(r, c, cell.format);
   }
+  for (const { r, c } of wb.spilledCells(sheetId))
+    fit(r, c, sheet.cells.get(cellKey(layout.rows[r]!, layout.cols[c]!))?.format);
   for (const [c, w] of out) out.set(c, Math.round(Math.min(FIT_MAX_PX, Math.max(FIT_MIN_PX, w))));
   return out;
 }

@@ -51,7 +51,7 @@ document's body, in the order it is written. The article flows onto as many page
 | Bold, italic, underline, strikethrough, superscript, subscript, a code font                               | The same marks                                                                                                                      |
 | A hyperlink to an http, https or mailto address (relationship or field)                                   | A link (anything else keeps its text, unlinked)                                                                                     |
 | A page break (a break run, or "page break before" on a paragraph or its style)                            | A page break                                                                                                                        |
-| An inserted symbol (Insert › Symbol)                                                                      | The character it shows, Symbol's and Wingdings' drawings as the closest one; one with none is left out and named in the report      |
+| An inserted symbol (Insert › Symbol), or text set in a symbol font                                        | The character it shows, Symbol's and Wingdings' drawings as the closest one; one with none is left out and named in the report      |
 | A line break                                                                                              | A line break in the block; a tab is a space                                                                                         |
 | A footnote                                                                                                | A footnote at its reference, its text plain (paragraphs joined by a space, tracked changes and hidden text as in the body)          |
 | A picture, inline or floating                                                                             | An in-line object zone holding an image, its shape and its crop kept, at most the text's width and the page's text height           |
@@ -84,7 +84,8 @@ sits on the slide, scaled from the deck's size to the page's.
   "(iii)", "IV.", counted from the list's start, a deeper level starting again after each shallower item), indented
   two spaces a level; the text size is the first run's (or the placeholder's default: a title 44 pt, a body 28 pt, else 18 pt), as px
   on the page (past the editor's largest size, 48 px, that size scaled up, as a resized headline is); bold or
-  italic when every run is; the first paragraph's alignment, else its list style's (the shape's, its layout's,
+  italic when every run is; a symbol font's drawing as the character it shows, as Word's are (AutoCorrect's arrow is
+  Wingdings' `à`); the first paragraph's alignment, else its list style's (the shape's, its layout's,
   its master's), else the master's text style's.
   A box PowerPoint sizes to its text keeps showing all of it: one with `wrap="none"` (the shape's, else its layout's,
   its master's) stays on **one line**, its box widened to the text (kept inside the page: only where the page cannot

@@ -24,6 +24,7 @@ import {
 } from '@liveplanner/items';
 import { Select, TextArea, lucideGlyph } from '@liveplanner/ui';
 import { lucideCircleCheck, lucideTriangleAlert } from '@liveworkspace/icons/lucide';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { CalculatedPreview } from './CalculatedPreview';
 import { usePlan } from './PlanContext';
 
@@ -121,7 +122,7 @@ export function FormulaEditor({
     const el = box.current;
     const start = el?.selectionStart ?? text.length;
     const end = el?.selectionEnd ?? text.length;
-    const next = (text.slice(0, start) + piece + text.slice(end)).slice(0, FORMULA_MAX);
+    const next = cutText(text.slice(0, start) + piece + text.slice(end), FORMULA_MAX);
     caretAfter.current = Math.min(start + piece.length, next.length);
     write(next);
   };

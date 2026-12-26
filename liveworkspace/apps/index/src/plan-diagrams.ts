@@ -33,6 +33,7 @@ import {
   type SentFrom,
 } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson, eachLimited } from './app-calls';
 import type { Caller, Person } from './auth';
@@ -61,7 +62,6 @@ const REDRAW_CONCURRENCY = 3;
 const COLUMN_MAX = 120;
 
 const enc = encodeURIComponent;
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 const asPerson = (id: string): Caller => ({
   person: { id, kind: 'account', teams: [] },
   share: null,
@@ -211,10 +211,10 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
       const sentFrom: SentFrom = {
         app,
         itemId: source.row.id,
-        title: cut(source.row.title, PLAN_SEND_TITLE_MAX),
+        title: cutText(source.row.title, PLAN_SEND_TITLE_MAX),
         kind: 'element',
         label: ask.source.label,
-        text: cut(card.text, PLAN_SEND_TEXT_MAX),
+        text: cutText(card.text, PLAN_SEND_TEXT_MAX),
         link,
       };
       const cardId = cardOfRef.get(planSendRef(place));
@@ -222,7 +222,7 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
       return {
         ...rest,
         ...(cardId ? { cardId } : {}),
-        description: cut(
+        description: cutText(
           planSendDescription([place], {
             title: source.row.title,
             label: ask.source.label,
@@ -239,7 +239,7 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
   if (!res.ok) return refused(res);
   const answer = res.body;
   if (answer.ok !== true || !Array.isArray(answer.cards)) {
-    const reason = typeof answer.reason === 'string' ? answer.reason.slice(0, 200) : '';
+    const reason = typeof answer.reason === 'string' ? cutText(answer.reason, 200) : '';
     const code = typeof answer.code === 'string' ? answer.code : 'failed';
     return json({ error: 'plan_refused', code, reason }, { status: 422 });
   }
@@ -261,8 +261,8 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
       kind: 'element',
       plan_id: planId,
       card_id: c.id,
-      card_title: cut(typeof c.title === 'string' ? c.title : '', PLAN_SEND_TITLE_MAX),
-      column_name: cut(typeof c.column === 'string' ? c.column : ask.column, COLUMN_MAX),
+      card_title: cutText(typeof c.title === 'string' ? c.title : '', PLAN_SEND_TITLE_MAX),
+      column_name: cutText(typeof c.column === 'string' ? c.column : ask.column, COLUMN_MAX),
       at: now,
     });
   }

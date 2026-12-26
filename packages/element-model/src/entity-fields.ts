@@ -17,6 +17,7 @@ import {
   ENTITY_KEY_PAIR_GUTTER_PX,
   entityHeight,
 } from '@liveworkspace/model-core/entity-geometry';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 export const isEntity = <E extends Element>(el: E | undefined): el is E & ShapeElement =>
   el?.type === 'shape' && el.shape === 'entity';
@@ -92,10 +93,10 @@ export const isPrimaryKey = (field: EntityField | undefined): boolean => {
 // blank type and no key stored as absent, so a row round-trips identically however it was emptied.
 export function cleanEntityFields(fields: readonly EntityField[]): EntityField[] {
   return fields.slice(0, ENTITY_MAX_FIELDS).map((f) => {
-    const type = f.type?.trim().slice(0, ENTITY_MAX_TEXT);
+    const type = cutText(f.type?.trim() ?? '', ENTITY_MAX_TEXT);
     const key = f.key && (ENTITY_KEYS as readonly string[]).includes(f.key) ? f.key : undefined;
     return {
-      name: f.name.slice(0, ENTITY_MAX_TEXT),
+      name: cutText(f.name, ENTITY_MAX_TEXT),
       ...(type ? { type } : {}),
       ...(key ? { key } : {}),
     };

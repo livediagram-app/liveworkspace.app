@@ -18,6 +18,7 @@ import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { signingKeyOf } from '../collab/useNoteSigner';
@@ -49,7 +50,7 @@ export default function KaraokeDialog({
   const start = () => {
     if (!editor || !key || !ready) return;
     const song = own
-      ? { title: title.trim().slice(0, KARAOKE_TITLE_MAX) || 'My Song', lines: ownLines }
+      ? { title: cutText(title.trim(), KARAOKE_TITLE_MAX) || 'My Song', lines: ownLines }
       : KARAOKE_SONGS.find((s) => s.title === choice)!;
     editor.applyElementDelta(element.id, {
       kind: 'piece-play',

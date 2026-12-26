@@ -2,6 +2,7 @@
 // rules both sides apply (the api enforces them; the client checks before it sends). Pure.
 
 import {
+  cutText,
   isRecord,
   isValidElement,
   migrateIncomingElements,
@@ -64,7 +65,7 @@ export function uniqueLibraryName(name: string, taken: Iterable<string>): string
   for (let n = 2; ; n++) {
     const suffix = ` (${n})`;
     const candidate =
-      base.slice(0, MAX_SHAPE_LIBRARY_NAME_CHARS - suffix.length).trimEnd() + suffix;
+      cutText(base, MAX_SHAPE_LIBRARY_NAME_CHARS - suffix.length).trimEnd() + suffix;
     if (!used.has(key(candidate))) return candidate;
   }
 }

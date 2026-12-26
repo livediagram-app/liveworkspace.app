@@ -2,7 +2,7 @@
 // a touched element, in the person's words ("Added Square “Retry”", "Changed Arrow “yes”: label, reconnected",
 // "Removed Square “Old step”"), cut to AI_DRAW_LINES_MAX. Pure.
 import { aiDrawElementName, aiDrawLinesCut } from '@livediagram/api-schema';
-import { elementKindLabel, type Element, type ElementOp } from '@livediagram/document';
+import { cutText, elementKindLabel, type Element, type ElementOp } from '@livediagram/document';
 
 // What a changed field reads as: geometry and ends say what happened, everything else is its look.
 const FIELD_WORD: Readonly<Record<string, string>> = {
@@ -21,7 +21,7 @@ const WORD_ORDER = ['label', 'note', 'shape', 'moved', 'resized', 'reconnected',
 
 const labelOf = (el: Element): string | null => {
   const label = (el as { label?: unknown }).label;
-  return typeof label === 'string' && label.trim() ? label.trim().slice(0, 60) : null;
+  return typeof label === 'string' && label.trim() ? cutText(label.trim(), 60) : null;
 };
 
 const nameOf = (el: Element) => aiDrawElementName(elementKindLabel(el), labelOf(el));

@@ -3,6 +3,8 @@
 // scope names accounts keeps it under, and the one reader both sides run (`parseBrandKit`), which keeps what is valid
 // and drops the rest, so a kit written by an older or newer client never breaks a reader.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 export const BRAND_ROLES = ['primary', 'accent', 'highlight', 'light', 'dark', 'other'] as const;
 export type BrandRole = (typeof BRAND_ROLES)[number];
 
@@ -97,7 +99,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 const cut = (value: unknown, max: number): string =>
-  typeof value === 'string' ? value.trim().slice(0, max).trim() : '';
+  typeof value === 'string' ? cutText(value.trim(), max).trim() : '';
 
 function parseColour(value: unknown): BrandColour | null {
   if (!isRecord(value) || typeof value.hex !== 'string') return null;

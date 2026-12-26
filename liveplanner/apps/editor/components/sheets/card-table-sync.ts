@@ -161,8 +161,15 @@ export function pushPlan(before: Sheet, after: Sheet, write: SheetWrite, plan: C
     .filter((cell) => pos.has(cell.r))
     .sort((a, b) => pos.get(a.r)! - pos.get(b.r)!);
   const drafting = new Map<string, string>();
+  // A table the write set itself (a Custom Sort, its links moved with its rows) already says which card each row is.
+  const placed = new Set(
+    write.kind === 'layout'
+      ? write.changes.flatMap((ch) => (ch.k === 'cardTable' ? [ch.id] : []))
+      : [],
+  );
   for (const cell of cells) {
     const found = tableOfRow(after, cell.r, plan.items, drafting);
+    if (found && placed.has(found.table.id)) continue;
     if (!found || !found.table.cols.some((col) => col.c === cell.c)) continue;
     if (found.table.drafts?.includes(cell.r) || drafting.has(cell.r)) continue;
     drafting.set(cell.r, found.table.id);

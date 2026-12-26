@@ -19,6 +19,7 @@ import {
   type ClientCredentials,
   type TeamClaim,
 } from '@liveworkspace/auth-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // A fresh answer is reused for this long when it, too, lacks the team asked for.
 export const MISS_RECHECK_MS = 2_000;
@@ -169,11 +170,11 @@ export async function makeTeamFor(
     name?: unknown;
     organisation?: unknown;
   };
-  const name = typeof rawName === 'string' ? rawName.trim().slice(0, TEAM_NAME_MAX) : '';
+  const name = typeof rawName === 'string' ? cutText(rawName.trim(), TEAM_NAME_MAX) : '';
   if (!name) return { status: 400, body: { error: 'name_required' } };
   const organisation =
     typeof rawOrganisation === 'string'
-      ? rawOrganisation.trim().slice(0, TEAM_ORGANISATION_MAX) || null
+      ? cutText(rawOrganisation.trim(), TEAM_ORGANISATION_MAX) || null
       : null;
   try {
     const made = await createTeamFor(credentials, { accessToken, name, organisation }, fetcher);

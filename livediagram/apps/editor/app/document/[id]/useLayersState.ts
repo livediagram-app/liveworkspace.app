@@ -29,6 +29,7 @@ import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBur
 import { useUndoableAction } from '@liveworkspace/ui/undo';
 import type { RowFocus } from '@liveworkspace/workbench/lib/row-focus';
 import { revertTabStep } from '@liveworkspace/workbench/lib/revert-tab-step';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Layers domain slice (docs/specs/006-document/layers.md): the per-tab ACTIVE layer (session-scoped
 // UI state — deliberately never persisted or synced) plus every layer
@@ -322,7 +323,7 @@ export function useLayersState(opts: {
         resolveLayerId(other.layerId, layers) === layerId,
     );
     if (othersLabelled) return;
-    const name = label.split('\n')[0]!.slice(0, 40).trim();
+    const name = cutText(label.split('\n')[0]!, 40).trim();
     if (!name) return;
     tickTabs((ts) => ts.map((t) => (t.id === activeId ? renameLayer(t, layerId, name) : t)));
     // Smart naming is a distinct feature from a manual rename (docs/specs/006-document/layers.md) —

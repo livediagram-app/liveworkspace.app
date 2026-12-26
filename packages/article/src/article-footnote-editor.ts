@@ -95,6 +95,37 @@ export function touchesRefs(tr: Transaction, refs: readonly number[]): boolean {
   return refs.some((pos) => tr.mapping.mapResult(pos, 1).deleted);
 }
 
+/** The number footnote `n` has once `tr` made `after` of `before`, for the note being typed in: a footnote put in or
+ *  taken out above it renumbers it, and what is typed must never land on another's note. Null when the change took it
+ *  out. A peer's change may replace whole blocks: its reference is then the nearest one put back with the same note,
+ *  or the one still at its number when as many remain. */
+export function footnoteAfter(
+  before: EditorState,
+  tr: Transaction,
+  after: EditorState,
+  n: number,
+): number | null {
+  const was = footnoteKey.getState(before)?.refs ?? [];
+  const now = footnoteKey.getState(after)?.refs ?? [];
+  const pos = was[n - 1];
+  if (pos === undefined) return null;
+  const moved = tr.mapping.mapResult(pos, 1);
+  if (!moved.deletedAfter) {
+    const at = now.indexOf(moved.pos);
+    if (at >= 0) return at + 1;
+  }
+  const text: unknown = before.doc.nodeAt(pos)?.attrs.text;
+  // Only those the change put in: one it left alone is another footnote.
+  const written = changedRanges(tr);
+  let best: number | null = null;
+  now.forEach((p, i) => {
+    if (after.doc.nodeAt(p)?.attrs.text !== text) return;
+    if (!written.some(([from, to]) => from <= p && p < to)) return;
+    if (best === null || Math.abs(i + 1 - n) < Math.abs(best - n)) best = i + 1;
+  });
+  return best ?? (now.length === was.length ? n : null);
+}
+
 // A page's end above its notes, inside a block's lines: a block-level box that starts a new column. Hidden from a
 // screen reader and never part of the text.
 function breakBox(): HTMLElement {

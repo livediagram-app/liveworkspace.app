@@ -28,6 +28,7 @@
     "./mcp/thread-tools": "./src/mcp/thread-tools.ts",
     "./mcp/tool": "./src/mcp/tool.ts",
     "./mcp/view-tool": "./src/mcp/view-tool.ts",
+    "./part-way": "./src/part-way.ts",
     "./product": "./src/product.ts",
     "./refs": "./src/refs.ts",
     "./rules": "./src/rules/index.ts",
@@ -61,6 +62,7 @@
     "@liveworkspace/automations": "workspace:*",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

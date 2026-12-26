@@ -67,6 +67,18 @@ export function errorResult(message: string): ToolResult {
 // An input the caller can correct, thrown from deep in a handler and answered as a tool error by registerTool.
 export class ToolInputError extends Error {}
 
+// A step after a call made something (`made`: "The tab") failed: the answer says it is there, since a call that only
+// failed would be made again and make a second one. For a `.catch`.
+export function afterMade(made: string): (err: unknown) => never {
+  return (err) => {
+    console.warn('[mcp] failed after making', err);
+    throw new ToolInputError(
+      `${made} was made, but the api failed before the rest was done. Read it before going on; never make it again.`,
+    );
+  };
+}
+export const afterTabMade = afterMade('The tab');
+
 // Three behaviours cover every tool (a verb's `behaviour`). The split mirrors docs/specs/015-api/mcp-server.md §4.11's
 // read-only-token boundary: what a `read_only = 1` token can still reach is exactly what `read` annotates, so the hint
 // a client sees and the rule the api enforces can't drift apart.

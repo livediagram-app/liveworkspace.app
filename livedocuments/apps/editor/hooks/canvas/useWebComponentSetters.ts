@@ -1,4 +1,5 @@
 import {
+  cutText,
   appendWebRow,
   HERO_DEFAULT_CAPTION,
   PAGE_HEADING_MAX,
@@ -78,7 +79,7 @@ export function useWebComponentSetters({
               ...el,
               heroCaption: {
                 ...el.heroCaption,
-                [field]: value.replace(/\s+/g, ' ').trim().slice(0, PAGE_HEADING_MAX),
+                [field]: cutText(value.replace(/\s+/g, ' ').trim(), PAGE_HEADING_MAX),
               },
             }
           : el,

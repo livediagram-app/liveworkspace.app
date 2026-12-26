@@ -4,7 +4,7 @@
 // over an opened package.
 
 import type { TextAlignX, TextAlignY } from '@liveworkspace/model-core/basics';
-import { MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
+import { cutText, MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
 import type { OfficePicture } from './docx';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
@@ -29,6 +29,7 @@ import {
   masterStyleSize,
   placeholderOf,
   readTextBody,
+  runTextOf,
   spTreeOf,
   type EmuBox,
   type GroupMap,
@@ -36,15 +37,7 @@ import {
 } from '@/lib/office-import/pptx-shapes';
 import { pictureCropOf } from './picture-crop';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
-import {
-  child,
-  find,
-  intAttr,
-  kids,
-  path,
-  textOf,
-  type XmlElement,
-} from '@liveworkspace/office-files/xml';
+import { child, find, intAttr, kids, path, type XmlElement } from '@liveworkspace/office-files/xml';
 
 export type SlideTextItem = {
   kind: 'text';
@@ -104,6 +97,7 @@ function textShape(shape: XmlElement, map: GroupMap, ctx: SlideContext): void {
   const body = readTextBody(
     child(shape, 'p:txBody'),
     bulletDefault([shape, layoutShape, masterShape], ctx.inherit.master, ph?.type),
+    (count) => addSkip(ctx.tally, 'symbols', count),
   );
   if (!body) {
     // An empty placeholder shows its prompt only while editing; a text-less shape is decoration.
@@ -233,11 +227,11 @@ function notesText(notes: XmlElement | undefined): string | undefined {
     .filter((p) => p.name === 'a:p')
     .map((p) =>
       kids(p)
-        .map((r) => (r.name === 'a:br' ? '\n' : textOf(child(r, 'a:t'))))
+        .map((r) => (r.name === 'a:br' ? '\n' : runTextOf(r)))
         .join(''),
     );
   const text = lines.join('\n').trim();
-  return text ? text.slice(0, OFFICE_NOTES_MAX) : undefined;
+  return text ? cutText(text, OFFICE_NOTES_MAX) : undefined;
 }
 
 const relOfType = (rels: Map<string, OfficeRel>, type: string) =>

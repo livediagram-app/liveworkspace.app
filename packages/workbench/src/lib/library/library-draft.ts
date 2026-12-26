@@ -2,6 +2,7 @@
 // elements copied with fresh ids by the editor's own paste copy, moved so their bounds start at (0, 0), the size of
 // those bounds, and a name to suggest. Each editor binds its own element helpers.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { LibrarySaveDraft } from '../../components/library/LibraryProvider';
 
 type LibraryElement = { id: string; type: string };
@@ -28,10 +29,10 @@ export function suggestedLibraryTitle<E extends LibraryElement>(
       .split('\n')
       .find((l) => l.trim() !== '')
       ?.trim();
-    if (line) return line.slice(0, SUGGESTED_TITLE_MAX);
+    if (line) return cutText(line, SUGGESTED_TITLE_MAX);
   }
   const first = elements.find((el) => el.type !== 'arrow') ?? elements[0];
-  return first ? kindLabel(first).slice(0, SUGGESTED_TITLE_MAX) : 'Selection';
+  return first ? cutText(kindLabel(first), SUGGESTED_TITLE_MAX) : 'Selection';
 }
 
 export function libraryDraft<E extends LibraryElement>(

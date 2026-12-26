@@ -2,6 +2,7 @@
 // `<Text>` element's text, fields' shown values included, and the first character run's and first paragraph's
 // formatting as draw.io style pairs.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { VISIO_MAX_TEXT, VISIO_PX_PER_INCH } from './limits';
 import { finite, visioColour, type ShapeSheet } from './sheet';
 
@@ -25,7 +26,7 @@ export function shapeText(sheet: ShapeSheet): { text: string; truncated: boolean
   const text = chars.slice(0, end).join('');
   if (text.length <= VISIO_MAX_TEXT && raw.length === whole.length)
     return { text, truncated: false };
-  return { text: text.slice(0, VISIO_MAX_TEXT), truncated: true };
+  return { text: cutText(text, VISIO_MAX_TEXT), truncated: true };
 }
 
 const ALIGN: Record<string, string> = {

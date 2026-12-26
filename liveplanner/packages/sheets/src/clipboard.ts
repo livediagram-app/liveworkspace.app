@@ -3,8 +3,8 @@
 // text, never put in a DOM; only a few inline styles are read.
 import { formatRange, type GridRange } from './address';
 import { displayValue } from './number-format';
-import { isError, scalarOf } from './formula/values';
-import { cellKey, type Cell, type CellFormat } from './sheet';
+import { isError, scalarOf, type Scalar } from './formula/values';
+import { cellKey, type Cell, type CellFormat, type CellInput } from './sheet';
 import { parseCsv, type ParsedCsv } from './csv';
 import { SHEET_ROWS_MAX } from './limits';
 import { renderFormula } from './formula/stored';
@@ -57,7 +57,9 @@ export function clipFromRange(
       const cell = rowId && colId ? (sheet.cells.get(cellKey(rowId, colId)) ?? null) : null;
       const value = scalarOf(wb.value(sheetId, r, c));
       const shown = displayValue(value, cell?.format, wb.locale).text;
-      rowCells.push(cell);
+      rowCells.push(
+        cut || cell?.input ? cell : withSpilledValue(wb, range, r, c, cell, sheetId, value),
+      );
       rowValues.push(shown);
       const input = cell?.input;
       if (input && 'f' in input) {
@@ -84,6 +86,27 @@ export function clipFromRange(
     from: { sheetId, r: range.r1, c: range.c1, range: formatRange(range) },
     ...(cut ? { cut: true as const } : {}),
   };
+}
+
+// A copied cell that only a spill fills, its formula outside the range: it pastes as the value it shows, as in other
+// spreadsheets, never as an empty cell. With the formula in the range the pasted formula spills again, so it stays empty.
+function withSpilledValue(
+  wb: Workbook,
+  range: GridRange,
+  r: number,
+  c: number,
+  cell: Cell | null,
+  sheetId: string,
+  v: Scalar,
+): Cell | null {
+  if (v === null || v === '' || isError(v)) return cell;
+  const owner = wb.spillOwnerAt(sheetId, r, c);
+  if (!owner) return cell;
+  if (owner.r >= range.r1 && owner.r <= range.r2 && owner.c >= range.c1 && owner.c <= range.c2)
+    return cell;
+  const input: CellInput =
+    typeof v === 'number' ? { n: v } : typeof v === 'boolean' ? { b: v } : { s: v };
+  return { ...cell, input };
 }
 
 export function clipToTsv(values: readonly (readonly string[])[]): string {

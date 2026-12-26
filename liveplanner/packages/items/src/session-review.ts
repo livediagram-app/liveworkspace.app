@@ -1,6 +1,7 @@
 // A Sprint Review session's rules (docs/specs/026-plan/session-tabs.md "Sprint Review", blueprint session-tabs.md
 // "Behaviour and state"): the done range's chips as dates, the stages it starts from, and where a follow-up card goes
 // and the field it is linked through. Pure: the caller passes `now`.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { linkTypesOf, type CustomFieldDef, type ItemTypeDef } from './item-types';
 import { DAY_MS } from './plan-view-dates';
 import { typeStatusesOf } from './type-statuses';
@@ -99,5 +100,5 @@ export function followUpStatus(
 
 // A follow-up's title as kept: one line, trimmed, at most FOLLOW_UP_TITLE_MAX characters.
 export function followUpTitle(raw: string): string {
-  return raw.replace(/\s+/g, ' ').trim().slice(0, FOLLOW_UP_TITLE_MAX).trim();
+  return cutText(raw.replace(/\s+/g, ' ').trim(), FOLLOW_UP_TITLE_MAX).trim();
 }

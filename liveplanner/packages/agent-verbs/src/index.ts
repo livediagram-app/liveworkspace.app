@@ -17,6 +17,7 @@ export {
   type VerbBehaviour,
   type VerbContext,
 } from './define';
+export { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 export { REF_MIN_PREFIX, shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 export {
   folderChoices,
@@ -127,6 +128,7 @@ export {
   type SheetRead,
   type SheetRefusal,
 } from './sheets';
+export { threadLinesNow } from './verbs/thread';
 export * from './forms';
 export * from './images';
 export * from './rules';

@@ -194,12 +194,17 @@ export class JobStore {
     );
   }
 
-  /** Writes the job's changing fields back. */
+  /** Whether this is still the scope's export: not removed, and no newer one begun, while something was awaited. */
+  isCurrent(job: Job): boolean {
+    return this.job()?.id === job.id;
+  }
+
+  /** Writes the job's changing fields back; nothing once it is removed or a newer one has begun. */
   save(job: Job): void {
     this.sql.exec(
       `UPDATE export_job SET status = ?, phase = ?, cursor = ?, items_total = ?, items_done = ?, images_total = ?,
          images_done = ?, bytes = ?, upload_id = ?, next_part = ?, finished_at = ?, expires_at = ?, failures = ?,
-         left_out = ?, problems = ?, notify_pending = ? WHERE one = 1`,
+         left_out = ?, problems = ?, notify_pending = ? WHERE one = 1 AND id = ?`,
       job.status,
       job.phase,
       job.cursor,
@@ -216,6 +221,7 @@ export class JobStore {
       job.leftOut,
       job.problems,
       job.notifyPending ? 1 : 0,
+      job.id,
     );
   }
 

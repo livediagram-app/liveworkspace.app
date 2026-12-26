@@ -1,10 +1,16 @@
 // A project's tabs as the plan read names them (docs/specs/026-plan/plan-agents.md "Reading the plan": tabs): each
-// tab's id, name, kind and theme, and a Sheet tab's sheet ids in canvas order, read from the stored JSON in SQL so no tab
+// tab's id, name, kind and theme, whether it is a connected tab, and a Sheet tab's sheet ids in canvas order, read from the stored JSON in SQL so no tab
 // body leaves the database. A tab-scoped grant reads its own tab only.
 import type { PlanTabOutline } from '@liveplanner/api-schema';
 import type { PlanEnv } from '../types';
 
-type OutlineRow = { id: string; name: string; kind: string | null; theme: string | null };
+type OutlineRow = {
+  id: string;
+  name: string;
+  kind: string | null;
+  theme: string | null;
+  connected: number;
+};
 type SheetRow = { tab_id: string; sheet_id: string };
 
 export async function tabOutlines(
@@ -16,7 +22,8 @@ export async function tabOutlines(
   const binds = onlyTab === null ? [projectId] : [projectId, onlyTab];
   const [tabs, sheets] = await env.PLAN_DB.batch([
     env.PLAN_DB.prepare(
-      `SELECT t.id, t.name, json_extract(t.data, '$.kind') AS kind, json_extract(t.data, '$.theme') AS theme
+      `SELECT t.id, t.name, json_extract(t.data, '$.kind') AS kind, json_extract(t.data, '$.theme') AS theme,
+              t.connection IS NOT NULL AS connected
          FROM tabs t JOIN plan_tabs dt ON dt.tab_id = t.id
         WHERE dt.plan_id = ?${scope}
         ORDER BY dt.order_index, t.id`,
@@ -42,6 +49,7 @@ export async function tabOutlines(
     name: t.name,
     kind: t.kind ?? 'diagram',
     ...(t.theme ? { theme: t.theme } : {}),
+    ...(t.connected ? { connected: true as const } : {}),
     ...(byTab.has(t.id) ? { sheetIds: byTab.get(t.id)! } : {}),
   }));
 }

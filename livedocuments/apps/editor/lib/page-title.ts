@@ -3,7 +3,7 @@
 // those where two are as big (a title sits above its subtitle and body). Words name it, not a bare number: a text with
 // no letter in it (a Section Header's "01", a big "86%") is passed over while the page has words (Work Tracker 1660).
 // Pure: elements in, words out.
-import { labelTextScale, type Element } from '@livedocuments/document';
+import { cutText, labelTextScale, type Element } from '@livedocuments/document';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 
 // Longer is cut short with an ellipsis: a row has room for a line, and a name is not a paragraph.
@@ -48,5 +48,5 @@ function firstLine(label: string): string {
 }
 
 function clip(line: string): string {
-  return line.length > PAGE_TITLE_MAX ? `${line.slice(0, PAGE_TITLE_MAX - 1).trimEnd()}…` : line;
+  return line.length > PAGE_TITLE_MAX ? `${cutText(line, PAGE_TITLE_MAX - 1).trimEnd()}…` : line;
 }

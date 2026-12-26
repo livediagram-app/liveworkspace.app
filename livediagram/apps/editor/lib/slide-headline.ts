@@ -12,6 +12,7 @@ import {
   type Tab,
   type TextSize,
 } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Longer than a row shows; the row truncates with an ellipsis.
 export const SLIDE_HEADLINE_MAX = 80;
@@ -42,7 +43,7 @@ export function slideHeadline(slide: Slide, tab: Tab | undefined): string | null
   }
   if (!best) return null;
   return best.label.length > SLIDE_HEADLINE_MAX
-    ? `${best.label.slice(0, SLIDE_HEADLINE_MAX - 1)}…`
+    ? `${cutText(best.label, SLIDE_HEADLINE_MAX - 1)}…`
     : best.label;
 }
 

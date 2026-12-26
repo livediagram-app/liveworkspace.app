@@ -143,6 +143,18 @@ describe('which tab', () => {
     expect(await pagesTabOf(api, 'nope', ONE)).toMatchObject({ ok: false, code: 'not_found' });
   });
 
+  it('is past a connected tab, which stands for another file', async () => {
+    const doc = tabsOfA[`/documents/${DOC_A}`].document;
+    const joined = { id: 'c', name: 'Plan', orderIndex: -1, connection: { id: 'c1' } };
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`/documents/${DOC_A}`]: { document: { ...doc, tabs: [joined, ...doc.tabs] } },
+      [tabPath(ONE)]: { tab: { id: ONE } },
+    });
+    expect(await pagesTabOf(api, DOC_A, undefined)).toMatchObject({ tabId: ONE });
+  });
+
   it('asks for a tab when the document has none the caller can reach', async () => {
     const api = fakeApi({
       ...library,
@@ -708,6 +720,17 @@ describe('tab style and style_document', () => {
       message: 'Unknown theme. ("Details" restyled first)',
       hint: 'see the flags with: livedocuments tab style --help',
     });
+    // The api failing part way names them too; failing at the first is the failure itself.
+    let tries = 0;
+    const down = () => new Response('down', { status: 500 });
+    const partWay = setUp(undefined, () => (tries++ === 0 ? Response.json(STYLED) : down()));
+    expect(await styleTabs(partWay.api, DOC_A, undefined, { theme: 'x' }, 'mcp')).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('("Details" restyled first)'),
+    });
+    await expect(
+      styleTabs(setUp(undefined, down).api, DOC_A, undefined, { theme: 'x' }, 'mcp'),
+    ).rejects.toMatchObject({ status: 500 });
     const first = setUp(undefined, () =>
       Response.json({ error: 'tab_locked', message: 'Locked.' }, { status: 400 }),
     );
