@@ -90,6 +90,15 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   return fail(503, 'storage_unavailable');
 }
 
+// The item's public links (a Community post's), when it is `ownerId`'s now.
+const dropPublicLinks = (db: D1Database, itemId: string, ownerId: string): D1PreparedStatement =>
+  db
+    .prepare(
+      `DELETE FROM share_links WHERE item_id = ?1 AND public = 1
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND owner_id = ?2)`,
+    )
+    .bind(itemId, ownerId);
+
 type Placed = Pick<
   ItemRow,
   'title' | 'owner_id' | 'team_id' | 'scope' | 'folder_id' | 'updated_at' | 'archived_at'
@@ -222,6 +231,9 @@ async function tryUpdate(
       ...(!teamId && (row.team_id || archived) && moving
         ? [personalCourseStatement(db, JSON.stringify([id]))]
         : []),
+      // Now someone else's: a Community post was its author's to make, so its public link goes with them
+      // (007-community/community.md "Keeping in step"). Only once the move has landed.
+      ...(ownerId !== row.owner_id ? [dropPublicLinks(db, id, ownerId)] : []),
       // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
       ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
     ]);

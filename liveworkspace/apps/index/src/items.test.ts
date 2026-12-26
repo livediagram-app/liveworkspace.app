@@ -213,6 +213,34 @@ describe('renaming and moving', () => {
     expect(moved.item).toMatchObject({ folderId: folder.folder.id, updatedAt: 1 });
   });
 
+  it('drops a public link once the item is someone else’s, and keeps every other link', async () => {
+    const ada = await person('user_a', { teams: [{ id: 'team1' }] });
+    const bob = await person('user_b', { teams: [{ id: 'team1' }] });
+    const item = await makeItem(ada.auth);
+    const links = () =>
+      h.db.sql
+        .prepare('SELECT public FROM share_links WHERE item_id = ? ORDER BY public')
+        .all(item.id)
+        .map((l) => (l as { public: number }).public);
+    for (const isPublic of [true, false]) {
+      const made = await call(`/items/${item.id}/share`, {
+        method: 'POST',
+        auth: ada.auth,
+        body: { level: 'view', public: isPublic },
+      });
+      expect(made.status).toBe(201);
+    }
+    const move = (auth: typeof ada.auth, teamId: string | null) =>
+      call(`/items/${item.id}`, { method: 'PATCH', auth, body: { teamId } });
+    // Into a team and back out by its author: still theirs.
+    expect((await move(ada.auth, 'team1')).status).toBe(200);
+    expect((await move(ada.auth, null)).status).toBe(200);
+    expect(links()).toEqual([0, 1]);
+    expect((await move(ada.auth, 'team1')).status).toBe(200);
+    expect((await move(bob.auth, null)).status).toBe(200);
+    expect(links()).toEqual([0]);
+  });
+
   it('moves into and out of a team only for joined members', async () => {
     const ada = await person('user_a', { teams: [{ id: 'team1' }] });
     const bob = await person('user_b', { teams: [{ id: 'team1' }] });
