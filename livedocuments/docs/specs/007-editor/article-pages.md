@@ -755,7 +755,8 @@ ink").
   searches and reads aloud in reading order, its headings, paragraphs, quotes, lists and tables tagged,
   [Vector PDF](../../../../liveworkspace/docs/specs/013-export/vector-pdf.md)), with its zones'
   elements, its tables (split across pages, header rows repeated), its contents with their page
-  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome.
+  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome. A word in a
+  right-to-left paragraph stands where it does on screen, its full stop or bracket on the same side.
   A PDF's pages carry link areas over the writing: each contents entry links to its heading's page,
   each link in the text to its address. **Word** writes the article as an editable `.docx`, its
   headings as Word styles, its tables as Word tables, its contents as a Word table of contents,
