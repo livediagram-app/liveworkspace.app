@@ -9,7 +9,7 @@ const callPeople = vi.fn(async (_id: string, _push: unknown) => {});
 let client: { callPeople: typeof callPeople } | null = { callPeople };
 vi.mock('../index-service', () => ({ indexAppClient: () => client }));
 
-const { markItemCall, noteItemCall, peopleHere, clearItemCallForTests } =
+const { markItemCall, noteItemCall, peopleHere, clearItemCallForTests, ITEM_CALL_RETRIES } =
   await import('./room-item-call');
 
 type Session = { presence: { key?: string; name: string } | null; verifiedName?: string };
@@ -131,6 +131,35 @@ describe('a call Space', () => {
     noteItemCall(room);
     await settle();
     expect(callPeople).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a push the index did not take', () => {
+  it('is told again by itself, so the last person leaving still ends the call', async () => {
+    const { room, join, leave } = made('ic_5');
+    const ada = join({ presence: { key: 'a', name: 'Ada' } });
+    noteItemCall(room);
+    await settle();
+    callPeople.mockRejectedValueOnce(new Error('down')).mockRejectedValueOnce(new Error('down'));
+    leave(ada);
+    noteItemCall(room);
+    await settle();
+    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 6);
+    expect(callPeople).toHaveBeenLastCalledWith('space1', { people: 0, names: [] });
+    expect(callPeople).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 100);
+    expect(callPeople).toHaveBeenCalledTimes(4);
+  });
+
+  it('is given up after ITEM_CALL_RETRIES tries', async () => {
+    const { room, join } = made('ic_6');
+    join({ presence: { key: 'a', name: 'Ada' } });
+    callPeople.mockRejectedValue(new Error('down'));
+    noteItemCall(room);
+    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 1000);
+    expect(callPeople).toHaveBeenCalledTimes(1 + ITEM_CALL_RETRIES);
+    callPeople.mockReset();
+    callPeople.mockResolvedValue(undefined);
   });
 });
 

@@ -18,6 +18,10 @@ import type { DocumentRoom } from './document-room';
 
 const KEY = 'item-call';
 
+// A push the index did not take is told again by itself, each wait twice the last: the last person's leaving has no next
+// change to carry the count, and an item left at "1 in Call" is a call that never ends.
+export const ITEM_CALL_RETRIES = 5;
+
 type CallState = {
   // The call's id, once read: null for a Space that is no call.
   callId: string | null;
@@ -25,6 +29,9 @@ type CallState = {
   timer: ReturnType<typeof setTimeout> | null;
   // The count and names last told, so a settle that changed nothing tells nobody.
   told: string | null;
+  // Pushes failed in a row, and whether the armed push is one of their retries (a change goes sooner than it).
+  failed: number;
+  retrying: boolean;
 };
 
 const states = new WeakMap<DocumentRoom, CallState>();
@@ -32,7 +39,7 @@ const states = new WeakMap<DocumentRoom, CallState>();
 function stateOf(room: DocumentRoom): CallState {
   let state = states.get(room);
   if (!state) {
-    state = { callId: null, read: false, timer: null, told: null };
+    state = { callId: null, read: false, timer: null, told: null, failed: 0, retrying: false };
     states.set(room, state);
   }
   return state;
@@ -110,6 +117,7 @@ async function tell(room: DocumentRoom, state: CallState): Promise<void> {
   try {
     await client.callPeople(documentId, now);
     state.told = said;
+    state.failed = 0;
   } catch (err) {
     // No call here (it ended, or the index never held one): the mark goes, and the sessions read the call again.
     if (err instanceof IndexError && err.status === 404) {
@@ -118,8 +126,11 @@ async function tell(room: DocumentRoom, state: CallState): Promise<void> {
       console.info('[room] call mark dropped');
       return;
     }
-    // The next join or leave tells it again.
     console.warn('[room] call people not told', { error: String(err) });
+    // Told again by itself while the tries last, and by the next join or leave whatever happened.
+    state.failed += 1;
+    if (state.failed <= ITEM_CALL_RETRIES) armTell(room, state, 2 ** state.failed, true);
+    else state.failed = 0;
   }
 }
 
@@ -127,11 +138,17 @@ async function tell(room: DocumentRoom, state: CallState): Promise<void> {
 export function noteItemCall(room: DocumentRoom): void {
   const state = stateOf(room);
   if (state.read && !state.callId) return;
-  if (state.timer) return;
+  armTell(room, state, 1, false);
+}
+
+function armTell(room: DocumentRoom, state: CallState, settles: number, retry: boolean): void {
+  if (state.timer && (retry || !state.retrying)) return;
+  if (state.timer) clearTimeout(state.timer);
+  state.retrying = retry;
   state.timer = setTimeout(() => {
     state.timer = null;
     void tell(room, state);
-  }, ITEM_CALL_SETTLE_MS);
+  }, ITEM_CALL_SETTLE_MS * settles);
 }
 
 export function clearItemCallForTests(room: DocumentRoom): void {
