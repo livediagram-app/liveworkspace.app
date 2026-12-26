@@ -558,9 +558,11 @@ function PeopleTab({
 }) {
   useRingArrived(at ? teamMemberSelector(at) : null);
 
-  const [filter, setFilter] = useState<PeopleFilter>('everyone');
+  const [chosen, setFilter] = useState<PeopleFilter>('everyone');
   const [query, setQuery] = useState('');
   const counts = useMemo(() => peopleCounts(details.members), [details.members]);
+  // Pending's chip goes with the last invitation, and the list goes back to Everyone with it.
+  const filter = chosen === 'pending' && counts.pending === 0 ? 'everyone' : chosen;
   const { joined, waiting } = useMemo(
     () => shownPeople(details.members, filter, query, actions.isSelf),
     // oxlint-disable-next-line react/exhaustive-deps -- isSelf reads the team and the viewer, both in details; it is a new function each render

@@ -2382,7 +2382,8 @@ and a page already up (an organisation's or a team's) stays as last read when re
   action. Then one card of rows, a tile and "N members · N seats" each with its monthly cost, and a Total foot.
   Before it subscribes, the rows are the teams it would cover. Under Chosen teams, before and after subscribing, it
   lists every team with a switch to include it: this is the only place a team's Pro is turned on or off (owner,
-  2026-12-12).
+  2026-12-12). A read that fails says so with Try Again, and a change to the organisation's teams or people reads it
+  again.
 - **Join Requests**: each open request (who, which team, asking to join it or to move it in) with **Accept** and
   **Refuse**; the person who asked sees theirs as Waiting. A team's admin sees the requests to join their team.
 - **Audit Log**: the organisation's log ([team-audit-log.md](./team-audit-log.md)).
@@ -2423,7 +2424,8 @@ are as on every view.
   can read a team's kit), Trash, People (how many rows), Usage
   (with Pro on) and Audit Log (admins). A `tablist`; the arrow keys move between them.
 - **People**: Invite by Email (admins), then one card: the chips **Everyone**, **Admins**, **Members** and
-  **Pending** (shown while any invitation waits), each with its count, and **Find a person** (name or address);
+  **Pending** (shown while any invitation waits; the list goes back to Everyone when the last one goes), each with its
+  count, and **Find a person** (name or address);
   then the members as a table (Name with "you" and the address, Role, **Added**, the ⋯ menu) and Waiting to Join.
   Added is the day the person's row was made (the invitation, or the team for its maker), as accounts keeps no
   separate joined date. Beside it on a wide screen (under it on a phone): Invite Link (admins), Plan (with Pro on:
