@@ -1382,7 +1382,9 @@ with the ones there are. Question types go by their ids (`short`, `paragraph`, `
     A board form's card type is the one named (one the project lacks is the ready-made type of that name, brought in,
     else a new type of that name), or a new type named after the form (as + New Card Type), which a board confining
     its types also takes. A question's `goesTo` (`title`, `description`, or a field's name) maps its answer: a name
-    the card type lacks makes that field, of the kind the question's type makes (New Field), options included; a
+    the card type lacks makes that field, of the kind the question's type makes (New Field), options included (a name
+    over 32 characters is refused, and so is a field that cannot keep the answer as the question asks it, saying what
+    it takes); a
     choice with **Other** gets a text field (Long Text for Multiple Choice), as its Other answer is no option of a
     choice field; a new choice or rating field is drawn on the card face, as a starter's are. A first section's
     description given to `add_form` is the form's description, and a title given it is said not to show. A Close On

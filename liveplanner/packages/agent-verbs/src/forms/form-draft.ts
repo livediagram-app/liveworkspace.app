@@ -5,6 +5,7 @@
 import { newPlanSheetId, type Element, type Tab } from '@liveplanner/project';
 import {
   MAPPABLE_KINDS,
+  NEW_FIELD_LABEL_MAX,
   QUESTION_TYPE_NAMES,
   RATING_SCALE_DEFAULT,
   canGoToTitle,
@@ -266,6 +267,20 @@ function newFieldOf(q: FormQuestion, id: string, label: string): CustomFieldDef 
     : field;
 }
 
+// What a field of a kind takes, for a question whose settings do not fit it (fieldTakes).
+function misfitOf(field: CustomFieldDef): string {
+  switch (field.kind) {
+    case 'percent':
+      return 'a Percent takes a Number that is whole, with min 0 or more and max 100 or less';
+    case 'daterange':
+      return `its ends are ${field.withTime ? 'dates and times (withTime true)' : 'days (withTime false)'}`;
+    case 'risk':
+      return 'a Risk takes a Single Choice whose every option is a level (Low, Medium, High, Critical), with no Other';
+    default:
+      return 'it is kept by time tracking, never typed';
+  }
+}
+
 // Where `q`'s answer goes: Title, Description, or a field of the form's card type by name, made (New Field) when
 // the type lacks it. A choice field mapped keeps the question's options (it gains any it lacks).
 export function setGoesTo(d: FormDraft, q: FormQuestion, goesTo: string): FormRefusal | null {
@@ -338,6 +353,17 @@ export function setGoesTo(d: FormDraft, q: FormQuestion, goesTo: string): FormRe
       'field_does_not_fit',
       `"${q.prompt}" offers "Other", whose answer is no option of the choice field "${field.label}": map it to a text field (a new name makes one), or to Description.`,
     );
+  // Any other field that cannot keep the answer: the mapping would read as broken and send it to the Description.
+  if (field && !['choice', 'multichoice'].includes(field.kind) && !fieldTakes(q, field))
+    return refuse(
+      'field_does_not_fit',
+      `The ${type.label} field "${field.label}" cannot keep "${q.prompt}": ${misfitOf(field)}. Name another field, or a new name for a new one.`,
+    );
+  if (!field && where.length > NEW_FIELD_LABEL_MAX)
+    return refuse(
+      'too_long',
+      `A card field's name holds at most ${NEW_FIELD_LABEL_MAX} characters: give a shorter goesTo than "${where}".`,
+    );
   if (!field) {
     if ((type.custom?.length ?? 0) >= ITEM_TYPE_CUSTOM_MAX)
       return refuse(
@@ -345,7 +371,7 @@ export function setGoesTo(d: FormDraft, q: FormQuestion, goesTo: string): FormRe
         `${type.label} holds ${ITEM_TYPE_CUSTOM_MAX} custom fields already: map to one of them, or to Description.`,
       );
     const id = newCustomFieldId(where, [...type.fields, ...(type.custom ?? []).map((f) => f.id)]);
-    field = newFieldOf(q, id, where.slice(0, 40));
+    field = newFieldOf(q, id, where);
     saveType(d, { ...type, fields: [...type.fields, id], custom: [...(type.custom ?? []), field] });
     d.lines.push(
       `added the ${field.kind} field "${field.label}" to ${type.label}${
