@@ -2,6 +2,8 @@ import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
 import { snapToAlignment } from '@livedocuments/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 const EMPTY_ID_SET: Set<string> = new Set();
@@ -143,6 +145,8 @@ export function useCanvasPolygonGesture({
   // The handler is an effect event, so it reads the newest vertices and
   // commit handler while the listener stays attached for the whole gesture.
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // A field or a dialog opened mid-shape keeps its keys: Backspace there takes a character, never a corner.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     const vertices = polygonVertices;
     if (e.key === 'Enter' && vertices.length >= 2) {
       e.preventDefault();
