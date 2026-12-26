@@ -757,7 +757,7 @@ least 200px is left. A failed read keeps its plain line with what to do.
 **Edit Layout**, at the right of the row over the widgets, turns on arranging (on a space's Dashboard, from `lg`, it
 sits at the right end of the tab bar instead: [One set of widgets](#one-set-of-widgets)). It is there only with two columns (a
 pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
-arranging leaves it without saving, and the saved layout shows in its stacked order (main, then side). Pins are
+arranging leaves it without saving (a drag under way ends too), and the saved layout shows in its stacked order (main, then side). Pins are
 still pinned, unpinned and reordered there.
 
 - Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
@@ -2520,6 +2520,9 @@ the same), focus goes to the same control on
 the row that took its place, or on the row before when it was the last, never to the page's body. A row the list
 only scrolled out of view isn't counted; focus is never pulled back to the list from elsewhere. A rename in place
 ended with Enter or Escape leaves focus on the row it renamed.
+A pressed control that its own press replaces hands focus on the same way: "+4 more" and Show more to the first row they
+bring, a question asked in place (Cancel Request) to its first button and back, Try Again to the heading of what it read.
+A change that comes by itself never takes focus.
 
 **A folder or team that is gone.** A folder link the index answers 404 for (deleted, out of reach, a stale
 bookmark) shows a "Folder not found" card, an h2 under the pane's h1, with a button back to the person's own

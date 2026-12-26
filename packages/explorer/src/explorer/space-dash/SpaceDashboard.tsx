@@ -507,8 +507,10 @@ export function SpaceDashboard({ team }: { team: string | null }) {
   useInsertionEffect(() => {
     columnsRef.current = columns;
   });
+  const arranging = editing && !narrow;
   const over = useCallback((point: DragPoint) => spaceDropPlace(grid.current, point), []);
   const begin = usePointerDrag<{ column: number; index: number }>({
+    arranging,
     over,
     onOver: (place) => {
       const id = dragging.current;
@@ -520,7 +522,7 @@ export function SpaceDashboard({ team }: { team: string | null }) {
       const id = dragging.current;
       dragging.current = null;
       const at = id ? placeIn(columnsRef.current, id) : null;
-      if (id && at)
+      if (id && at && arranging)
         setAnnounce(
           `${nameOf(id)} moved to place ${at.index + 1} of ${at.size} in the ${(COLUMN_NAMES[at.column] ?? 'column').toLowerCase()}.`,
         );

@@ -87,4 +87,41 @@ describe('the pane’s width', () => {
     // Two columns, as before: one column has no Edit Layout.
     expect(screen.getByRole('button', { name: 'Edit Layout' })).toBeTruthy();
   });
+
+  it('ends a drag under way as it narrows to one column, and says nothing moved', async () => {
+    const observers: ((width: number) => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: (entries: { contentRect: { width: number } }[]) => void) {
+          observers.push((width) => cb([{ contentRect: { width } }]));
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex({ items: [makeItem(1, { lastOpenedAt: Date.now() })] }).client}
+        view={{ kind: 'home' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        viewerId="user_me"
+        heroHidden
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    const at = (type: string) =>
+      new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 5, clientY: 5 });
+    fireEvent(await screen.findByRole('button', { name: 'Drag Inbox' }), at('pointerdown'));
+    const piece = document.querySelector<HTMLElement>('[data-dragging]')!;
+    expect(piece).toBeTruthy();
+    act(() => observers.forEach((o) => o(800)));
+    expect(piece.dataset.dragging).toBeUndefined();
+    fireEvent(window, at('pointerup'));
+    expect(screen.queryByText(/moved to place/)).toBeNull();
+  });
 });

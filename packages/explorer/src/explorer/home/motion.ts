@@ -84,13 +84,16 @@ export type DragPoint = { x: number; y: number };
 /**
  * A pointer drag of one piece. `begin` from the grip's pointerdown: the piece (`el`) follows the pointer by a
  * transform, `over` is asked on each move for the drop place and `onOver` called only when it changes, `onDrop` on
- * release with the last place (or null after Escape). Only the transform changes per move.
+ * release with the last place (or null after Escape). Only the transform changes per move. `arranging`: whether pieces
+ * may move at all; a drag still held when that ends (the pane narrowed to one column) ends with it.
  */
 export function usePointerDrag<T>({
+  arranging,
   over,
   onOver,
   onDrop,
 }: {
+  arranging: boolean;
   over: (point: DragPoint) => T | null;
   onOver?: (place: T | null) => void;
   onDrop: (place: T | null) => void;
@@ -102,6 +105,9 @@ export function usePointerDrag<T>({
   });
 
   useEffect(() => () => live.current?.stop(false), []);
+  useLayoutEffect(() => {
+    if (!arranging) live.current?.stop(false);
+  }, [arranging]);
 
   const begin = useCallback((e: React.PointerEvent, el: HTMLElement) => {
     if (e.button !== 0 || live.current) return;

@@ -93,6 +93,7 @@ export function PinnedPanel({
   }, []);
   const dragging = useRef<string | null>(null);
   const begin = usePointerDrag<number>({
+    arranging: draft !== null,
     over,
     onOver: (index) => {
       const id = dragging.current;

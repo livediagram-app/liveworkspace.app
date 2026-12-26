@@ -161,6 +161,7 @@ export function PanelDashboard({
   });
   const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
   const begin = usePointerDrag<{ column: 'main' | 'side'; index: number }>({
+    arranging: editing,
     over,
     onOver: (place) => {
       const id = draggingRef.current;
@@ -172,7 +173,7 @@ export function PanelDashboard({
       const id = draggingRef.current;
       draggingRef.current = null;
       setDragging(null);
-      if (id) say(id, columnsRef.current);
+      if (id && editing) say(id, columnsRef.current);
     },
   });
   const [zone, setZone] = useState<{ x: number; y: number; w: number; h: number } | null>(null);

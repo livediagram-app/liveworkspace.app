@@ -342,8 +342,10 @@ export function HomeDashboard() {
   useInsertionEffect(() => {
     layoutRef.current = layout;
   });
+  const arranging = editing && !single;
   const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
   const begin = usePointerDrag<{ column: keyof HomeLayout; index: number }>({
+    arranging,
     over,
     onOver: (place) => {
       const widget = dragging.current;
@@ -354,7 +356,7 @@ export function HomeDashboard() {
     onDrop: () => {
       const widget = dragging.current;
       dragging.current = null;
-      if (widget) say(widget, layoutRef.current);
+      if (widget && arranging) say(widget, layoutRef.current);
     },
   });
 
