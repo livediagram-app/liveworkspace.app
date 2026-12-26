@@ -239,12 +239,12 @@ describe('useAutosave and a new tab deleted while its first save is on the wire'
     const { refs, useSubject } = setup();
     refs.loadedTabIdsRef.current.add('t2');
     const saved = refs.lastSavedTabsRef.current;
-    const second = { ...tab('new'), id: 't2' } as Tab;
+    const second = { ...tab('new'), id: 't2' };
     const { rerender, result } = renderHook(({ tabs }) => useSubject(tabs, 0), {
       initialProps: { tabs: [...saved, second] },
     });
     await act(async () => vi.advanceTimersByTime(600));
-    const edited = { ...tab('edited'), id: saved[0]!.id } as Tab;
+    const edited = { ...tab('edited'), id: saved[0]!.id };
     rerender({ tabs: [edited] });
     await act(async () => vi.advanceTimersByTime(600));
     // Behind the save that makes it, never ahead.
