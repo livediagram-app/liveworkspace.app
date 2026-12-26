@@ -14,6 +14,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   Explorer,
   type ExplorerView,
+  type FolderShown,
   type LensTelemetryType,
   type HomeTelemetry,
   type SidebarLink,
@@ -99,11 +100,14 @@ function useExplorerChrome(): {
 export function ExplorerHost({
   view,
   header,
+  onFolderShown,
   children,
   sidebarLinks,
 }: {
   view: ExplorerView;
   header?: (search: ReactNode, chrome: ExplorerChrome) => ReactNode;
+  // The folder on screen, once its list is in (a workspace frame's place says it).
+  onFolderShown?: (shown: FolderShown) => void;
   children?: (chrome: ExplorerChrome) => ReactNode;
   /** The host's own rows in the sidebar's More group (the /explorer pages' Offline and Image Gallery). */
   sidebarLinks?: readonly SidebarLink[];
@@ -178,6 +182,7 @@ export function ExplorerHost({
         inbox={inboxHost}
         helpHref={explorerHelpHref}
         renderThumbnail={renderDesignThumbnail}
+        onFolderShown={onFolderShown}
         trashedOnArrival={trashedOnArrival}
         archivedOnArrival={archivedOnArrival}
         heroHidden={prefs.homeBanner === false}
