@@ -35,49 +35,91 @@ const TOOL_SCHEMES: Readonly<Record<string, readonly string[]>> = {
   cursor: ['cursor'],
 };
 
-// Letters of other scripts drawn as a Latin one (Cyrillic, Greek and a few more), each as the letter it passes for: a
-// name spelt with one looks the same on the consent screen and matches nothing.
-const LOOKALIKES: ReadonlyMap<string, string> = new Map(
-  Object.entries({
-    a: 'аαɑ',
-    b: 'ЬВβ',
-    c: 'сϲᴄ',
-    d: 'ԁɗ',
-    e: 'еεҽ',
-    g: 'ցɡ',
-    h: 'һн',
-    i: 'іıιӏ',
-    j: 'јϳ',
-    k: 'кκ',
-    l: 'ⅼӀǀ',
-    m: 'мϻ',
-    n: 'ոηп',
-    o: 'оοօσ',
-    p: 'рρ',
-    r: 'гᴦ',
-    s: 'ѕꜱ',
-    t: 'тτ',
-    u: 'υսц',
-    v: 'νѵ',
-    w: 'ԝωѡ',
-    x: 'хχ',
-    y: 'уγү',
-    z: 'ᴢ',
-  }).flatMap(([latin, others]) =>
+// Letters drawn as a plain Latin one, each under the letter it passes for: a name spelt with one looks the same on the
+// consent screen and matches nothing. Cyrillic, Greek and a few more, in the lower case: their capitals follow.
+const LOOKALIKES_BY_LETTER: Readonly<Record<string, string>> = {
+  a: 'аαɑ',
+  b: 'ЬВβ',
+  c: 'сϲᴄ',
+  d: 'ԁɗđð',
+  e: 'еεҽ',
+  g: 'ցɡԍ',
+  h: 'һнħ',
+  i: 'іıιӏ',
+  j: 'јϳ',
+  k: 'кκ',
+  l: 'ⅼӀǀł',
+  m: 'мϻ',
+  n: 'ոηп',
+  o: 'оοօσø',
+  p: 'рρ',
+  r: 'гᴦ',
+  s: 'ѕꜱ',
+  t: 'тτŧ',
+  u: 'υսц',
+  v: 'νѵ',
+  w: 'ԝωѡ',
+  x: 'хχ',
+  y: 'уγү',
+  z: 'ᴢ',
+};
+
+// Letters whose own shape is a capital's: Greek capitals drawn as another letter than their lower case (Ν is an N, ν a
+// v), the small capitals, and the Cherokee and Lisu ones. Set after the ones above, so they win.
+const CAPITAL_LOOKALIKES_BY_LETTER: Readonly<Record<string, string>> = {
+  a: 'ᴀᎪꓮ',
+  b: 'ʙᏴꓐ',
+  c: 'ᏟꓚϹ',
+  d: 'ᴅᎠꓓ',
+  e: 'ᴇᎬꓰ',
+  g: 'ɢᏀꓖ',
+  h: 'ΗʜᎻꓧ',
+  i: 'ɪꓲ',
+  j: 'ᴊꓙ',
+  k: 'ᴋᏦꓗ',
+  l: 'ʟᏞꓡ',
+  m: 'ΜᴍᎷꓟ',
+  n: 'Νɴꓠ',
+  o: 'ᴏꓳ',
+  p: 'ᴘᏢꓑ',
+  r: 'ʀᎡᏒꓣ',
+  s: 'ᏚꓢЅ',
+  t: 'ᴛᎢꓔ',
+  u: 'ᴜᏌꓴ',
+  v: 'ᴠᏙꓦ',
+  w: 'ᴡᎳꓪ',
+  x: 'ꓫΧ',
+  y: 'Υʏꓬ',
+  z: 'ᏃꓜΖ',
+};
+
+// White on black A to Z, round and square: normalizing leaves them as they are.
+const ENCLOSED_A = [0x1f150, 0x1f170] as const;
+
+const LOOKALIKES: ReadonlyMap<string, string> = new Map([
+  ...Object.entries(LOOKALIKES_BY_LETTER).flatMap(([latin, others]) =>
     [...others].flatMap((c) => [
       [c, latin] as const,
       [c.toLowerCase(), latin] as const,
       [c.toUpperCase(), latin] as const,
     ]),
   ),
-);
+  ...Object.entries(CAPITAL_LOOKALIKES_BY_LETTER).flatMap(([latin, others]) =>
+    [...others].map((c) => [c, latin] as const),
+  ),
+  ...ENCLOSED_A.flatMap((from) =>
+    Array.from({ length: 26 }, (_, i) => {
+      return [String.fromCodePoint(from + i), String.fromCharCode(97 + i)] as const;
+    }),
+  ),
+]);
 
 // A capital I, a lower-case l, a 1 and a bar look alike, as an O and a 0 do. Folding them reads real words as others
 // (`OpenAlex` starts as `OpenAI`), so a match that needs it must be whole words.
 const folded = (text: string) => text.replace(/[i1|]/g, 'l').replace(/0/g, 'o');
 
 // The name as lower-case letters and digits, with the offsets its words start at: NFKD without its marks first (so
-// full-width, styled or accented letters read as plain ones), then look-alikes of other scripts, then words split on
+// full-width, styled or accented letters read as plain ones), then look-alikes, then words split on
 // anything that is not a letter, a digit or a bar and at a lower to upper case step (`MyClaude`), so a reserved word is
 // found at any word start, across spaces and punctuation (`Live Diagram`, `C.l.a.u.d.e`).
 function wordStarts(name: string): { squashed: string; starts: number[] } {
