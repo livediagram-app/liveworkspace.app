@@ -192,6 +192,7 @@ export class FootnoteNotes {
     this.host.addEventListener('keydown', this.onKey);
     this.host.addEventListener('beforeinput', this.onBeforeInput);
     this.host.addEventListener('input', this.onInput);
+    this.host.addEventListener('compositionend', this.onInput);
     this.host.addEventListener('focusout', this.onLeave);
   }
 
@@ -344,6 +345,7 @@ export class FootnoteNotes {
     this.host.removeEventListener('keydown', this.onKey);
     this.host.removeEventListener('beforeinput', this.onBeforeInput);
     this.host.removeEventListener('input', this.onInput);
+    this.host.removeEventListener('compositionend', this.onInput);
     this.host.removeEventListener('focusout', this.onLeave);
     this.host.remove();
   }
@@ -421,6 +423,12 @@ export class FootnoteNotes {
     const text = noteOf(e.target);
     if (!text) return;
     const typed = text.textContent ?? '';
+    // A word still being composed (an IME) is left whole: writing over it ends the composition. It is cut as it ends.
+    const composing = e.type === 'input' && (e as InputEvent).isComposing;
+    if (composing) {
+      this.on.resize();
+      return;
+    }
     if (typed.length > MAX_ARTICLE_FOOTNOTE_TEXT || /[\r\n]/.test(typed)) {
       text.textContent = cleanFootnoteText(typed);
       this.focus(numberOf(text));
