@@ -3,6 +3,7 @@
 // the month. Per knowledgebase, for this page. Nothing is held with Pro off: no answer carries a figure.
 import type { KnowledgeAiCredits } from '@liveknowledge/api-schema';
 import { usesAiCredits } from '@liveworkspace/subscription';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
 export type CreditsState = KnowledgeAiCredits & { usedUp: boolean };
 
@@ -52,10 +53,12 @@ export function creditsLine(state: CreditsState | null, cost = 1): string {
   return left ? `${usesAiCredits(cost)} · ${left}` : usesAiCredits(cost);
 }
 
-/** The first of next month in UTC, "1 December", when the credits start again. */
-export function creditsResetWords(now: Date = new Date()): string {
+const UTC_DAY = dateFormat({ day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** The first of next month in UTC, "1 December" as the reader's locale writes it, when the credits start again. */
+export function creditsResetWords(now: Date = new Date(), locale?: string): string {
   const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-  return `1 ${next.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })}`;
+  return UTC_DAY.format(next, locale);
 }
 
 /** The used-up notice's sentence: for someone who may act, with the ways on; for anyone else, the plain fact. */

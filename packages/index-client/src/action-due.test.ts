@@ -16,11 +16,22 @@ describe('an action’s due day', () => {
   it('says today and tomorrow, then the day, with the year only when it is another', () => {
     expect(actionDueWords('2026-11-26', NOW)).toEqual({ text: 'Due today', tone: 'soon' });
     expect(actionDueWords('2026-11-27', NOW)).toEqual({ text: 'Due tomorrow', tone: 'soon' });
-    expect(actionDueWords('2026-12-03', NOW)).toEqual({ text: 'Due Thu 3 Dec', tone: 'later' });
-    expect(actionDueWords('2027-01-05', NOW)?.text).toBe('Due Tue 5 Jan 2027');
+    expect(actionDueWords('2026-12-03', NOW, 'en-GB')).toEqual({
+      text: 'Due Thu 3 Dec',
+      tone: 'later',
+    });
+    expect(actionDueWords('2027-01-05', NOW, 'en-GB')?.text).toBe('Due Tue 5 Jan 2027');
+    expect(actionDueWords('2027-01-05', NOW, 'en-US')?.text).toBe('Due Tue Jan 5, 2027');
+    // With no locale named, the reader's own.
+    expect(actionDueWords('2026-12-03', NOW)).toEqual(
+      actionDueWords('2026-12-03', NOW, new Intl.DateTimeFormat().resolvedOptions().locale),
+    );
   });
 
   it('marks a day gone by as past', () => {
-    expect(actionDueWords('2026-11-20', NOW)).toEqual({ text: 'Due Fri 20 Nov', tone: 'past' });
+    expect(actionDueWords('2026-11-20', NOW, 'en-GB')).toEqual({
+      text: 'Due Fri 20 Nov',
+      tone: 'past',
+    });
   });
 });

@@ -15,6 +15,7 @@ import {
 } from '@liveworkspace/settings/presence';
 import type { Profile, ProfileHost } from '@liveworkspace/settings-ui';
 import { browserTimeZone, zoneOption, zoneOptions } from '@liveworkspace/settings-ui/welcome';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 import { useArtItems, useContinue, useStep } from './flow-context';
 import { initialsOf } from './flow-model';
 import { CheckIcon, ChevronDownIcon, ClockIcon } from './icons';
@@ -33,18 +34,16 @@ export function wornColour(color: string | null, name: string): PresenceColour {
   return presenceColour(color) ?? automaticPresenceColour(name || '?');
 }
 
-/** "London · 14:32" for the stage's chip, or null for a zone this browser does not know. */
-export function zoneChip(zone: string | null, now = new Date()): string | null {
+/** "London · 14:32" (or "2:32 PM", as the reader's locale writes it) for the stage's chip, or null for a zone this browser does not know. */
+export function zoneChip(zone: string | null, now = new Date(), locale?: string): string | null {
   if (!zone) return null;
   const option = zoneOption(zone);
   if (!option) return null;
   try {
-    const time = new Intl.DateTimeFormat('en-GB', {
-      timeZone: zone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(now);
+    const time = dateFormat({ timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(
+      now,
+      locale,
+    );
     return `${option.city} · ${time}`;
   } catch {
     return option.city;

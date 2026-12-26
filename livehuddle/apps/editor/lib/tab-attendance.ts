@@ -3,10 +3,10 @@
 // and each one's times and length in words. Pure, so the dialog only lays it out.
 
 import type { AttendanceVisit } from '@livehuddle/api-schema';
+import { dateFormat, TIME } from '@liveworkspace/ui/date-format';
 
-const CLOCK = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
-const DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const DAY_WITH_YEAR = new Intl.DateTimeFormat('en-GB', {
+const DAY = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' });
+const DAY_WITH_YEAR = dateFormat({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
@@ -21,15 +21,16 @@ function dayKey(ms: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** A day's heading: "Today", "Yesterday", else "Mon 9 Nov" (with the year when it is not this one). */
-export function dayLabel(ms: number, now: number): string {
+/** A day's heading: "Today", "Yesterday", else "Mon 9 Nov", as the reader's locale orders it (with the year
+ *  when it is not this one). */
+export function dayLabel(ms: number, now: number, locale?: string): string {
   const key = dayKey(ms);
   if (key === dayKey(now)) return 'Today';
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
   if (key === dayKey(yesterday.getTime())) return 'Yesterday';
   const sameYear = new Date(ms).getFullYear() === new Date(now).getFullYear();
-  return (sameYear ? DAY : DAY_WITH_YEAR).format(ms).replace(',', '');
+  return (sameYear ? DAY : DAY_WITH_YEAR).format(ms, locale).replace(',', '');
 }
 
 /** The visits by the day each started, in the order given (the route sends them newest first). */
@@ -44,9 +45,9 @@ export function groupVisitsByDay(visits: AttendanceVisit[], now: number): Attend
   return days;
 }
 
-/** A moment as the reader's clock shows it: "14:02". */
-export function clockTime(ms: number): string {
-  return CLOCK.format(ms);
+/** A moment as the reader's clock shows it: "14:02", or "2:02 PM". */
+export function clockTime(ms: number, locale?: string): string {
+  return TIME.format(ms, locale);
 }
 
 /** How long a visit lasted (or has lasted, while open): short and in words. */
@@ -69,14 +70,14 @@ export function visitLength(
 }
 
 /** The line under a visit's name: "Joined 14:02 · Left 14:47", or "Joined 14:02" while open. */
-export function visitTimes(visit: AttendanceVisit): string {
-  const joined = `Joined ${clockTime(visit.joinedAt)}`;
+export function visitTimes(visit: AttendanceVisit, locale?: string): string {
+  const joined = `Joined ${clockTime(visit.joinedAt, locale)}`;
   if (visit.leftAt === null) return joined;
   // A visit over midnight names the day it ended on.
   const sameDay = dayKey(visit.leftAt) === dayKey(visit.joinedAt);
   const left = sameDay
-    ? clockTime(visit.leftAt)
-    : `${DAY.format(visit.leftAt).replace(',', '')}, ${clockTime(visit.leftAt)}`;
+    ? clockTime(visit.leftAt, locale)
+    : `${DAY.format(visit.leftAt, locale).replace(',', '')}, ${clockTime(visit.leftAt, locale)}`;
   return `${joined} · Left ${left}`;
 }
 

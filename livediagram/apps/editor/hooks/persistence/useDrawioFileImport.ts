@@ -14,6 +14,7 @@ import type { ImportOutcome } from '@/lib/import-tab';
 import { toggled, toggledAll } from '@/lib/import-selection';
 import { track } from '@/lib/telemetry';
 import { pluralGrouped } from '@livediagram/document';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
 export const DRAWIO_UNEXPECTED = "Couldn't import that. Check the files and try again.";
 
@@ -44,7 +45,7 @@ export type DrawioImportStep =
 
 type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
 
-const DATE = new Intl.DateTimeFormat('en-GB', {
+const DATE = dateFormat({
   day: 'numeric',
   month: 'short',
   year: 'numeric',

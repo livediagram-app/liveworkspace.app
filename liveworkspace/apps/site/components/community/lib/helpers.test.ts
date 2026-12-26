@@ -74,7 +74,8 @@ describe('format', () => {
     // The compact suffix's case depends on the runtime's locale data (1.2K in browsers, 1.2k in some Node builds).
     expect(formatCommunityCount(1200).toUpperCase()).toBe('1.2K');
     expect(formatCommunityCount(34_000).toUpperCase()).toBe('34K');
-    expect(formatDate(Date.UTC(2026, 9, 5, 12))).toBe('5 October 2026');
+    expect(formatDate(Date.UTC(2026, 9, 5, 12), 'en-GB')).toBe('5 October 2026');
+    expect(formatDate(Date.UTC(2026, 9, 5, 12), 'en-US')).toBe('October 5, 2026');
   });
 
   it('splits a description into paragraphs on blank lines', () => {

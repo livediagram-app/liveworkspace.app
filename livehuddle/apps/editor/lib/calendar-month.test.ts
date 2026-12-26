@@ -86,16 +86,17 @@ describe('stepping and naming months', () => {
   });
 
   it('names months and days in words, whatever the clock’s zone', () => {
-    expect(monthTitle({ year: 2026, month: 10 })).toBe('November 2026');
-    expect(shortDay('2026-11-05')).toBe('5 Nov');
-    expect(longDay('2026-11-05')).toBe('5 November');
+    expect(monthTitle({ year: 2026, month: 10 }, 'en-GB')).toBe('November 2026');
+    expect(shortDay('2026-11-05', 'en-GB')).toBe('5 Nov');
+    expect(shortDay('2026-11-05', 'en-US')).toBe('Nov 5');
+    expect(longDay('2026-11-05', 'en-GB')).toBe('5 November');
+    expect(longDay('2026-11-05', 'en-US')).toBe('November 5');
   });
 });
 
 describe('one short date for every team piece', () => {
-  it('reads a pin time as day then month, whatever the browser locale', () => {
-    // Under LANG=en_US the browser default would read "Nov 7"; every piece shows "7 Nov".
-    expect(shortDayAt(new Date(2026, 10, 7, 23, 30).getTime())).toBe('7 Nov');
-    expect(shortDayAt(new Date(2026, 0, 1, 0, 5).getTime())).toBe('1 Jan');
+  it('reads a pin time as the calendar writes its day, in the reader’s locale', () => {
+    expect(shortDayAt(new Date(2026, 10, 7, 23, 30).getTime())).toBe(shortDay('2026-11-07'));
+    expect(shortDayAt(new Date(2026, 0, 1, 0, 5).getTime())).toBe(shortDay('2026-01-01'));
   });
 });

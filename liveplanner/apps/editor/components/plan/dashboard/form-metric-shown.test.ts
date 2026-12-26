@@ -67,6 +67,15 @@ describe('formMetricShown', () => {
     expect(shown('closes', { form: { ...form, closesAt: NOW + 3 * 86400000 } }).hero).toBe(
       '3 days',
     );
+    // The day as this machine's locale writes it.
+    const closesAt = NOW + 3 * 86400000;
+    expect(shown('closes', { form: { ...form, closesAt } }).line).toContain(
+      new Intl.DateTimeFormat(undefined, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(closesAt),
+    );
     expect(shown('closes', { form: { ...form, closesAt: NOW + 3600000 } }).hero).toBe('Today');
     expect(shown('closes', { form: { ...form, closesAt: NOW - 1 } }).hero).toBe('Closed');
   });

@@ -16,11 +16,11 @@ export function dueDayOf(due: string | undefined | null): Date | null {
 export type DueWords = { text: string; tone: 'past' | 'soon' | 'later' };
 
 // One formatter for this year's days and one for another's, made on first use: an Inbox of a few hundred dated rows
-// words each without building a formatter per call, as toLocaleDateString does.
-const formatters: Partial<Record<'this' | 'other', Intl.DateTimeFormat>> = {};
-function formatter(sameYear: boolean): Intl.DateTimeFormat {
-  const key = sameYear ? 'this' : 'other';
-  return (formatters[key] ??= new Intl.DateTimeFormat('en-GB', {
+// words each without building a formatter per call, as toLocaleDateString does. In the reader's locale (one-explorer.md "Dates").
+const formatters: Partial<Record<string, Intl.DateTimeFormat>> = {};
+function formatter(sameYear: boolean, locale: string | undefined): Intl.DateTimeFormat {
+  const key = `${sameYear ? 'this' : 'other'} ${locale ?? ''}`;
+  return (formatters[key] ??= new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -28,8 +28,12 @@ function formatter(sameYear: boolean): Intl.DateTimeFormat {
   }));
 }
 
-/** The due day in words, as of `now`; null with no day. */
-export function actionDueWords(due: string | undefined | null, now: number): DueWords | null {
+/** The due day in words, as of `now`, in `locale` (by default the reader's); null with no day. */
+export function actionDueWords(
+  due: string | undefined | null,
+  now: number,
+  locale?: string,
+): DueWords | null {
   const day = dueDayOf(due);
   if (!day) return null;
   const today = new Date(now);
@@ -38,6 +42,6 @@ export function actionDueWords(due: string | undefined | null, now: number): Due
   if (days === 0) return { text: 'Due today', tone: 'soon' };
   if (days === 1) return { text: 'Due tomorrow', tone: 'soon' };
   const sameYear = day.getFullYear() === today.getFullYear();
-  const words = formatter(sameYear).format(day);
+  const words = formatter(sameYear, locale).format(day);
   return { text: `Due ${words.replace(',', '')}`, tone: days < 0 ? 'past' : 'later' };
 }

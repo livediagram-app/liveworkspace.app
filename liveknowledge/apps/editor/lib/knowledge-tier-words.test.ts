@@ -81,6 +81,7 @@ describe('AI credits', () => {
   it('words the used-up notice for who may act and who may not', () => {
     const now = new Date(Date.UTC(2026, 10, 22));
     expect(creditsResetWords(now)).toBe('1 December');
+    expect(creditsResetWords(now, 'en-US')).toBe('December 1');
     expect(creditsResetWords(new Date(Date.UTC(2026, 11, 5)))).toBe('1 January');
     expect(creditsUsedSentence(true, 'set up', 1000, now)).toBe(
       "This month's AI credits are used. They start again on 1 December. Add your own Claude key to set up now, or Pro gives 1,000 a month.",

@@ -1,5 +1,6 @@
 // The panel's words and sums (docs/specs/012-collaboration/reader-insights.md "The tool"; blueprint RI18). Pure.
 import type { ReaderPageInsight } from '@livedocuments/api-schema';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 
 /** "8s", "1m 12s", "12m", "1h 4m": a reader's time, never "0s" for something that counted. */
 export function formatDuration(ms: number): string {
@@ -72,7 +73,7 @@ export function biggestDropIndex(rows: readonly ReaderPageInsight[]): number | n
 }
 
 /** "Just now", "5 minutes ago", "2 days ago", then a date. */
-export function relativeTime(at: number, now: number): string {
+export function relativeTime(at: number, now: number, locale?: string): string {
   const minutes = Math.floor((now - at) / 60_000);
   if (minutes < 1) return 'Just now';
   if (minutes < 60) return `${plural(minutes, 'minute', 'minutes')} ago`;
@@ -80,7 +81,7 @@ export function relativeTime(at: number, now: number): string {
   if (hours < 24) return `${plural(hours, 'hour', 'hours')} ago`;
   const days = Math.floor(hours / 24);
   if (days < 30) return `${plural(days, 'day', 'days')} ago`;
-  return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return DAY_MONTH.format(at, locale);
 }
 
 /** "Plus 9 opens not named: guests, and readers who asked not to be tracked." */

@@ -162,7 +162,8 @@ describe('the Audit Trail’s words', () => {
     expect(nextRunWords(new Date(2026, 10, 20, 17, 5).getTime(), NOW)).toBe('Today 17:05');
     expect(nextRunWords(new Date(2026, 10, 21, 9, 0).getTime(), NOW)).toBe('Tomorrow 9:00');
     expect(nextRunWords(new Date(2026, 10, 23, 9, 0).getTime(), NOW)).toBe('Mon 9:00');
-    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW)).toBe('12 Dec 9:00');
+    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-GB')).toBe('12 Dec 9:00');
+    expect(nextRunWords(new Date(2026, 11, 12, 9, 0).getTime(), NOW, 'en-US')).toBe('Dec 12 9:00');
   });
 });
 

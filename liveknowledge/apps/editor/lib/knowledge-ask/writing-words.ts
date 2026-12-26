@@ -6,6 +6,7 @@ import type {
   KnowledgeWriter,
 } from '@liveknowledge/api-schema';
 import { ACTIVITY_KEPT_DAYS, ACTIVITY_ROWS_MAX } from '@liveknowledge/api-schema';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
 const DAY = 86_400_000;
 const count = (n: number) => n.toLocaleString('en');
@@ -34,13 +35,11 @@ export function editsFigures(edits: NonNullable<KnowledgeOverviewResponse['edits
     : { days, people, agents, total, share };
 }
 
+const UTC_DAY = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' });
+
 /** A UTC day, "2026-12-04", as "4 Dec". */
 export function shortDay(day: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
+  return UTC_DAY.format(new Date(`${day}T00:00:00Z`));
 }
 
 /** The words after the figure: "edits in 14 days", "edit in 14 days", "edits since 4 Dec". */

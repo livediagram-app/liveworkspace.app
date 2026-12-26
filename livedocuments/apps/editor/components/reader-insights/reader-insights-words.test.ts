@@ -76,7 +76,8 @@ describe('Reader Insights words', () => {
     expect(relativeTime(now - 5 * 60_000, now)).toBe('5 minutes ago');
     expect(relativeTime(now - 60 * 60_000, now)).toBe('1 hour ago');
     expect(relativeTime(now - 2 * 86_400_000, now)).toBe('2 days ago');
-    expect(relativeTime(now - 40 * 86_400_000, now)).toBe('9 Nov');
+    expect(relativeTime(now - 40 * 86_400_000, now, 'en-GB')).toBe('9 Nov');
+    expect(relativeTime(now - 40 * 86_400_000, now, 'en-US')).toBe('Nov 9');
     expect(othersWords(9)).toBe(
       'Plus 9 opens not named: guests, and readers who asked not to be tracked.',
     );

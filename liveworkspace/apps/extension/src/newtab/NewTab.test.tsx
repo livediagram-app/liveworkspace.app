@@ -64,7 +64,8 @@ describe('words', () => {
   });
 
   it('says the day', () => {
-    expect(dayLine(new Date(2026, 11, 6).getTime())).toBe('Sunday 6 December');
+    expect(dayLine(new Date(2026, 11, 6).getTime(), 'en-GB')).toBe('Sunday 6 December');
+    expect(dayLine(new Date(2026, 11, 6).getTime(), 'en-US')).toBe('Sunday December 6');
   });
 
   it('reads a typed web address', () => {

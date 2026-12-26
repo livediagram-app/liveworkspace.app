@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InboxAction } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../../test/fakeClient';
+import { actionDueWords } from '@liveworkspace/index-client/action-due';
 import { Explorer } from '../Explorer';
 import { DueTag, entryFacts } from './InboxRows';
 import { inboxEntries, inboxSections } from './sections';
@@ -70,18 +71,22 @@ describe('an action’s due day in the Inbox', () => {
     );
     await screen.findByRole('listbox', { name: /^Inbox/ });
 
+    // The day as this machine's locale writes it.
+    const DUE = actionDueWords('2026-12-03', NOW)!.text;
     const due = rowOf('Order the laptops');
     const dueTag = due.querySelector<HTMLElement>('[data-inbox-due]')!;
-    expect(dueTag.textContent).toBe('Due Thu 3 Dec');
+    expect(dueTag.textContent).toBe(DUE);
     expect(dueTag.dataset.inboxDue).toBe('later');
     expect(dueTag.className).not.toMatch(/text-red/);
-    expect(due.getAttribute('aria-label')).toContain('To do. Due Thu 3 Dec.');
+    expect(due.getAttribute('aria-label')).toContain(`To do. ${DUE}.`);
 
     const overdue = rowOf('Book the trainer');
     const overdueTag = overdue.querySelector<HTMLElement>('[data-inbox-due]')!;
-    expect(overdueTag.textContent).toBe('Due Fri 20 Nov');
+    expect(overdueTag.textContent).toBe(actionDueWords('2026-11-20', NOW)!.text);
     expect(overdueTag.className).toMatch(/text-red-700/);
-    expect(overdue.getAttribute('aria-label')).toContain('Due Fri 20 Nov');
+    expect(overdue.getAttribute('aria-label')).toContain(
+      `${actionDueWords('2026-11-20', NOW)!.text}`,
+    );
 
     const undated = rowOf('Write the welcome');
     expect(undated.querySelector('[data-inbox-due]')).toBeNull();
