@@ -484,16 +484,18 @@ export function cropTo(s: PhotoSession, rect: Rect, angle = 0, deletePixels = tr
       }
       return { raster: out, x: x0, y: y0 };
     },
-    (l) =>
-      l.layerKind === 'text'
-        ? {
-            ...l,
-            text: {
-              ...l.text,
-              at: { x: l.text.at.x - Math.round(rect.x), y: l.text.at.y - Math.round(rect.y) },
-            },
-          }
-        : l,
+    angle
+      ? textFollows((p) => apply(m, p))
+      : (l) =>
+          l.layerKind === 'text'
+            ? {
+                ...l,
+                text: {
+                  ...l.text,
+                  at: { x: l.text.at.x - Math.round(rect.x), y: l.text.at.y - Math.round(rect.y) },
+                },
+              }
+            : l,
   );
   return null;
 }

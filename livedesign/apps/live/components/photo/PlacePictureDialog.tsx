@@ -6,7 +6,7 @@
 import { ImagePicker } from '@/components/panels/ImagePicker';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { apiFetchImageBlob } from '@/lib/api/images';
-import { placePicture } from '@/lib/photo-editor/layer-ops';
+import { layersFull, placePicture } from '@/lib/photo-editor/layer-ops';
 import { readPicture } from '@/lib/photo-editor/start-photo';
 import { beginTransform } from '@/lib/photo-editor/tools/transform-tool';
 import { track } from '@/lib/telemetry';
@@ -20,6 +20,8 @@ async function placeBlob(photo: PhotoEditorView, blob: Blob | null): Promise<voi
   if (read.kind === 'refused') return photo.toast(read.reason);
   if (read.kind === 'psd')
     return photo.toast('A PSD opens on a new photo page: add one and drop it there.');
+  const full = layersFull(s.photo);
+  if (full) return photo.toast(full);
   placePicture(s, read.picture.raster, 'Picture');
   track('Element', 'Changed', 'PhotoLayerPlacePicture');
   if (photo.ctx) beginTransform(photo.ctx);

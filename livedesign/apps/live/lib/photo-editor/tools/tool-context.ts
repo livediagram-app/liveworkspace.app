@@ -18,7 +18,7 @@ import {
 import type { PhotoSession } from '../session';
 import { rasterizeText } from '../text-raster';
 import type { PhotoToolState } from '../tool-state';
-import { shakeLock } from '../lock-shake';
+import { layersFull, pixelsLocked } from '../layer-pixels';
 
 /** A pointer on the photo: photo px (fractional), its pressure and keys. */
 export type PhotoPoint = {
@@ -102,11 +102,7 @@ export function pixelsRefused(
 ): string | null {
   if (!layer) return null;
   if (layer.visible === false) return `${layer.name} is hidden. Show it to paint on it.`;
-  if (target === 'layer' && (layer.locks?.pixels || layer.locks?.all)) {
-    shakeLock(layer.id);
-    return `${layer.name} is locked.`;
-  }
-  return null;
+  return target === 'layer' ? pixelsLocked(layer) : null;
 }
 
 // What a layer that holds no pixels is, for the refusal that names it.
@@ -159,9 +155,14 @@ export function paintTarget(
 }
 
 /** A new empty pixel layer above the active one, made active (one edit). The session holds it at
- *  once, so what comes next paints onto it. */
-export function newPixelLayer(ctx: ToolCtx, stem?: string): PixelLayer {
+ *  once, so what comes next paints onto it. Null, said so, when the photo takes no more. */
+export function newPixelLayer(ctx: ToolCtx, stem?: string): PixelLayer | null {
   const s = ctx.session;
+  const full = layersFull(s.photo);
+  if (full) {
+    ctx.toast(full);
+    return null;
+  }
   const made: PixelLayer = {
     id: newLayerId(s.photo.layers.map((l) => l.id)),
     name: nextLayerName(stem ?? layerNameStem({ layerKind: 'pixel' }), s.photo.layers),

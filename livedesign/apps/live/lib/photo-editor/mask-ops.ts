@@ -12,6 +12,7 @@ import {
   type Rect,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
+import { pixelsLocked } from './layer-pixels';
 import type { PhotoSession } from './session';
 import { greyOver, selectionAt } from './selection-mask';
 
@@ -76,6 +77,8 @@ export function applyMask(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer?.mask) return 'This layer has no mask.';
   if (layer.layerKind !== 'pixel') return 'Rasterize the layer to apply its mask.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const raster = s.raster(id);
   const b = raster.contentBounds();
   if (b) {

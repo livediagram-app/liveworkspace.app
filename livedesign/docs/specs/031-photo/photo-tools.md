@@ -40,6 +40,9 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 - **Locked layers**: a tool that would change a layer locked against it does nothing and shakes the lock icon,
   with a toast: "<name> is locked."
 - **Hidden layers**: painting on a hidden layer is refused with a toast: "<name> is hidden. Show it to paint on it."
+- **A photo still loading**: until its pixels have arrived, a tool (all but the Eyedropper) or a command that would
+  change or read them is refused with a toast: "The photo is still loading: try again in a moment." Views, selecting
+  layers and changes of the stack alone still work, and another person's change to a loaded layer is never waited for.
 
 ## Selecting
 
@@ -105,7 +108,7 @@ Cropped Pixels** (on: pixels outside are dropped; off: layers keep them off the 
 (draw a line that should be level). Choosing a Ratio fits the largest box of that ratio inside the photo, centred as
 near where the box was as the photo allows (1:1 on an 800 x 600 photo is 600 x 600), so a ratio never makes the page
 bigger than the photo; only dragging the box past the photo's edges does. A straightened box takes the largest box of
-the ratio inside itself, about its centre. Free leaves the box as it is. Enter crops (one edit; the page takes the new size); Escape leaves it. On a phone, Crop closes the options sheet as it crops ([Photo pages](photo-pages.md)); Show Crop Box stays one tap on Crop in the tools row away.
+the ratio inside itself, about its centre. Free leaves the box as it is. Enter crops (one edit; the page takes the new size; from a straightened box a text layer stays upright, its box moved as Rotate moves it); Escape leaves it. On a phone, Crop closes the options sheet as it crops ([Photo pages](photo-pages.md)); Show Crop Box stays one tap on Crop in the tools row away.
 
 ## Painting and erasing
 
