@@ -71,6 +71,20 @@ async function ensureRoot(
   return { rootId: root.id, fresh: true };
 }
 
+// The root is binned or gone: its rows are forgotten and the next pass makes a fresh one and brings the files in.
+function forgetRoot(state: PassState, pageToken?: string): 'root-gone' {
+  const { rt } = state;
+  rt.guard();
+  driveWarn('root-missing', { person: rt.personId, root: state.snapshot.rootFolderId });
+  rt.deps.store.clearRows();
+  rt.deps.store.updateConnection({
+    rootId: null,
+    rootName: null,
+    ...(pageToken === undefined ? {} : { pageToken }),
+  });
+  return 'root-gone';
+}
+
 // Inbound, behind the gate: the start token names the position after the latest change, so one equal to the stored
 // token means nothing new. Returns how many changes reached liveworkspace (adoptions count, so the picture is read
 // again) and whether all were applied (the page token moves on only then), or `root-gone` when the root was binned or
@@ -87,6 +101,7 @@ async function inbound(state: PassState): Promise<InboundRun | 'root-gone'> {
   const read = await readChanges(state, stored);
   if ('rejected' in read) {
     // A token Drive no longer takes: start again from now, and adopt what the lost stretch may have made.
+    if (!(await state.rootLive())) return forgetRoot(state, read.startToken);
     store.updateConnection({ pageToken: read.startToken });
     return { applied: await adoptExisting(state), complete: true };
   }
@@ -94,14 +109,11 @@ async function inbound(state: PassState): Promise<InboundRun | 'root-gone'> {
   const root = read.changes.findLast((c) => c.fileId === rootId);
   // Binned counts as gone, as a team's folder does (team.ts ensureTeamRoot): its files read as binned with it, and
   // taking them one by one would send everything the person has to the Trash.
-  if (root && (root.removed || !root.file || root.file.trashed)) {
-    driveWarn('root-missing', { person: rt.personId, root: rootId });
-    store.clearRows();
-    store.updateConnection({ rootId: null, rootName: null, pageToken: read.nextToken });
-    return 'root-gone';
-  }
+  if (root && (root.removed || !root.file || root.file.trashed))
+    return forgetRoot(state, read.nextToken);
   if (root?.file) store.updateConnection({ rootName: root.file.name });
   const run = await applyInbound(state, read.changes);
+  if (run === 'root-gone') return forgetRoot(state, read.nextToken);
   rt.guard();
   if (run.complete) store.updateConnection({ pageToken: read.nextToken });
   return run;
@@ -193,6 +205,13 @@ export async function runPass(rt: Runtime): Promise<PassOutcome> {
       flush,
       writeIntervalMs: writeIntervalMs(backoff, now),
     });
+    // A live item whose file sits in the bin: with the root there too, nothing written in it could come back out.
+    const untrash = plan.ops.some((op) => 'untrash' in op && op.untrash);
+    if (untrash && !rt.team && !(await state.rootLive())) {
+      forgetRoot(state);
+      store.updateConnection({ syncing: false, progress: null });
+      return { kind: 'done', more: true, nextDueAt: null };
+    }
     const run = await runOutbound(state, plan.ops, DRIVE_PASS_MAX_WRITES);
     rt.guard();
     const before = store.connection()?.progress ?? null;

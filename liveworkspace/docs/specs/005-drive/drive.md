@@ -101,7 +101,10 @@ The origins are `https://www.liveworkspace.app`, `https://liveworkspace.app` (fo
   `lwRoot` lets a reconnect find it again rather than make a second one.
 - **The root folder deleted or binned in Drive** never touches the person's work: nothing goes to the Trash, the
   mirror's rows are forgotten, and the next pass makes a fresh root and brings the files into it. Disconnect is how
-  someone stops the mirror.
+  someone stops the mirror. Drive bins a folder's files with it and may report them first, so a pass that would trash,
+  purge or remove anything of the person's first reads the root itself (one call a pass): in the bin or gone, nothing
+  is taken away and the root is made again; with no answer, nothing is applied and the next pass tries again. The root
+  is read the same way when Drive no longer takes the page token, and before a file is taken back out of the bin.
 - Every folder in the person's tree is a Drive folder at the same place. The tree is the index's, shared by every
   app, so a folder holding a Plan and a Canvas holds both files.
 - **Folders made in Drive** are invisible under `drive.file` until the person shows them to liveworkspace
