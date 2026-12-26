@@ -14,7 +14,13 @@ import {
   type Element,
   type Tab,
 } from '@livedesign/design';
-import { exportScale, MAX_EXPORT_CANVAS_SIDE } from '@liveworkspace/model-core/export-canvas';
+import {
+  EXPORT_RASTER_PAD_PX,
+  exportRasterArea,
+  exportScale,
+  MAX_EXPORT_CANVAS_SIDE,
+  type ExportArea,
+} from '@liveworkspace/model-core/export-canvas';
 import {
   canvasSurface,
   boxedNeedsSvgRaster,
@@ -75,7 +81,7 @@ export function renderedExportScale(canvas: HTMLCanvasElement): number {
   return renderedScale.get(canvas) ?? 1;
 }
 
-// A rasterised element's pad round its box: 2 px for stroke overflow, the rotated bounding box's sweep when it is
+// A rasterised element's pad round its box: EXPORT_RASTER_PAD_PX for ink past it, the rotated bounding box's sweep when it is
 // turned (svgBoxed bakes the rotation into the markup), and a shadow's offset + blur
 // (docs/specs/008-canvas/element-shadows.md), whose filter def the fragment inlines.
 function rasterBasePad(el: BoxedElement): number {
@@ -84,7 +90,11 @@ function rasterBasePad(el: BoxedElement): number {
   const shadowPad = shadow
     ? Math.max(Math.abs(shadow.offsetX), Math.abs(shadow.offsetY)) + shadow.blur
     : 0;
-  return (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 + 2 : 2) + shadowPad;
+  return (
+    (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 : 0) +
+    EXPORT_RASTER_PAD_PX +
+    shadowPad
+  );
 }
 
 export async function renderTabToCanvas(
@@ -176,13 +186,8 @@ export async function renderTabToCanvas(
     const basePad = rasterBasePad(el);
     const size = describeBoxedExport(el, { tabFont, surface }).label?.size ?? 0;
     const margin = basePad + inkProbeMargin(size);
-    const area = {
-      x: el.x - margin,
-      y: el.y - margin,
-      w: el.width + margin * 2,
-      h: el.height + margin * 2,
-    };
-    const ink = await measureInk(fragment(el, margin, 1), area, svgToImage, probe);
+    const area = exportRasterArea(el, contentBounds([el]), margin);
+    const ink = await measureInk(fragment(el, area, 1), area, svgToImage, probe);
     if (!ink) continue;
     inks.push(ink);
     const inkPad = inkRasterPad(el, ink, basePad);
@@ -266,11 +271,11 @@ export async function renderTabToCanvas(
   // The rasterised elements, pre-rendered async here (the draw loop below
   // stays sync) with their pad (rasterBasePad, or the measured ink's). A
   // failed rasterise falls back to drawBoxed's plain box.
-  const rasterImages = new Map<string, { image: HTMLImageElement; pad: number }>();
+  const rasterImages = new Map<string, { image: HTMLImageElement; area: ExportArea }>();
   for (const el of rastered) {
-    const pad = inkPads.get(el.id) ?? rasterBasePad(el);
+    const area = exportRasterArea(el, contentBounds([el]), inkPads.get(el.id) ?? rasterBasePad(el));
     try {
-      rasterImages.set(el.id, { image: await svgToImage(fragment(el, pad, scale)), pad });
+      rasterImages.set(el.id, { image: await svgToImage(fragment(el, area, scale)), area });
     } catch {
       // Fall through to drawBoxed's plain box below.
     }
@@ -359,14 +364,13 @@ export async function renderTabToCanvas(
   }
   return canvas;
 
-  // One element's SVG markup, the SAME the SVG export emits, over its box grown by `pad` each side, `at` pixels
+  // One element's SVG markup, the SAME the SVG export emits, over `area`, `at` pixels
   // per canvas px.
-  function fragment(el: BoxedElement, pad: number, at: number): string {
-    const w = el.width + pad * 2;
-    const h = el.height + pad * 2;
+  function fragment(el: BoxedElement, area: ExportArea, at: number): string {
+    const { x, y, w, h } = area;
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * at)}" height="${r2(h * at)}"` +
-      ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
+      ` viewBox="${r2(x)} ${r2(y)} ${r2(w)} ${r2(h)}">` +
       `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
@@ -391,13 +395,7 @@ export async function renderTabToCanvas(
       // The raster bakes the ELEMENT's opacity into its markup; the
       // band's factor applies here.
       c.globalAlpha = alpha;
-      c.drawImage(
-        raster.image,
-        el.x - raster.pad,
-        el.y - raster.pad,
-        el.width + raster.pad * 2,
-        el.height + raster.pad * 2,
-      );
+      c.drawImage(raster.image, raster.area.x, raster.area.y, raster.area.w, raster.area.h);
       c.globalAlpha = 1;
       return;
     }

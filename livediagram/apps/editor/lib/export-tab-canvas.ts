@@ -35,7 +35,13 @@ import {
 import { isoCanvasMatrix, isoProjectBounds } from './isometric';
 import { drawBoxed, drawBoxedExtrusion } from './export-tab-canvas-draw';
 import { exportChartInk } from './export-chart-ink';
-import { exportScale, MAX_EXPORT_CANVAS_SIDE } from '@liveworkspace/model-core/export-canvas';
+import {
+  EXPORT_RASTER_PAD_PX,
+  exportRasterArea,
+  exportScale,
+  MAX_EXPORT_CANVAS_SIDE,
+  type ExportArea,
+} from '@liveworkspace/model-core/export-canvas';
 import { embeddedFontFaceCss } from './export-fonts';
 import { backgroundPatternDefs, type ImageExportOpts } from './export-tab-parts';
 
@@ -174,7 +180,7 @@ export async function renderTabToCanvas(
   // to settle, rasterising mid-swap bakes the fallback face into the PNG.
   await document.fonts?.ready;
   const fontDefs = fontCss ? `<defs><style type="text/css">${fontCss}</style></defs>` : '';
-  const rasterImages = new Map<string, { image: HTMLImageElement; pad: number }>();
+  const rasterImages = new Map<string, { image: HTMLImageElement; area: ExportArea }>();
   for (const el of els) {
     if (el.type === 'arrow' || !isBoxed(el)) continue;
     if (!boxedNeedsSvgRaster(el, resolveIconArtLoaded, resolveStickerArtLoaded, tab.finish))
@@ -187,12 +193,14 @@ export async function renderTabToCanvas(
     const shadowPad = shadow
       ? Math.max(Math.abs(shadow.offsetX), Math.abs(shadow.offsetY)) + shadow.blur
       : 0;
-    const pad = (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 + 2 : 2) + shadowPad;
-    const w = el.width + pad * 2;
-    const h = el.height + pad * 2;
+    const pad =
+      (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 : 0) +
+      EXPORT_RASTER_PAD_PX +
+      shadowPad;
+    const area = exportRasterArea(el, contentBounds([el]), pad);
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
-      ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(area.w * scale)}" height="${r2(area.h * scale)}"` +
+      ` viewBox="${r2(area.x)} ${r2(area.y)} ${r2(area.w)} ${r2(area.h)}">` +
       `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
@@ -210,7 +218,7 @@ export async function renderTabToCanvas(
         tagColours,
       })}</svg>`;
     try {
-      rasterImages.set(el.id, { image: await svgToImage(svg), pad });
+      rasterImages.set(el.id, { image: await svgToImage(svg), area });
     } catch {
       // Fall through to drawBoxed's plain box below.
     }
@@ -267,13 +275,7 @@ export async function renderTabToCanvas(
       // The raster bakes the ELEMENT's opacity into its markup; the
       // band's factor applies here.
       c.globalAlpha = alpha;
-      c.drawImage(
-        raster.image,
-        el.x - raster.pad,
-        el.y - raster.pad,
-        el.width + raster.pad * 2,
-        el.height + raster.pad * 2,
-      );
+      c.drawImage(raster.image, raster.area.x, raster.area.y, raster.area.w, raster.area.h);
       c.globalAlpha = 1;
       return;
     }
