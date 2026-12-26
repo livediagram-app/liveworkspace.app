@@ -9,7 +9,7 @@ const callPeople = vi.fn(async (_id: string, _push: unknown) => {});
 let client: { callPeople: typeof callPeople } | null = { callPeople };
 vi.mock('../index-service', () => ({ indexAppClient: () => client }));
 
-const { markItemCall, noteItemCall, peopleHere, clearItemCallForTests, ITEM_CALL_RETRIES } =
+const { markItemCall, noteItemCall, peopleHere, forgetItemCall, ...call } =
   await import('./room-item-call');
 
 type Session = { presence: { key?: string; name: string } | null; verifiedName?: string };
@@ -31,6 +31,8 @@ function fakeRoom(stored: string | null = null) {
     },
     readSession: (ws: WebSocket) => sockets.find((s) => s.ws === ws)?.session ?? null,
     broadcast: vi.fn(),
+    // The room's one alarm, as room-lifecycle.ts keeps it.
+    armAlarm: vi.fn(),
   };
   const join = (session: Session, readyState = 1) => {
     const ws = { readyState } as unknown as WebSocket;
@@ -58,7 +60,7 @@ beforeEach(() => {
   client = { callPeople };
 });
 afterEach(() => {
-  for (const r of rooms) clearItemCallForTests(r);
+  for (const r of rooms) forgetItemCall(r);
   rooms = [];
   vi.useRealTimers();
 });
@@ -134,9 +136,26 @@ describe('a call Space', () => {
   });
 });
 
-describe('a push the index did not take', () => {
-  it('is told again by itself, so the last person leaving still ends the call', async () => {
-    const { room, join, leave } = made('ic_5');
+// docs/specs/012-collaboration/blueprints/calls-from-items.md: the count comes right by itself, on the room's alarm
+// and from its storage, though the room was evicted in between.
+describe('the count without a next change', () => {
+  // Runs the alarm at each time it is due until `ms` have passed.
+  const alarms = async (room: DocumentRoom, ms: number) => {
+    const end = Date.now() + ms;
+    for (
+      let due = call.itemCallDue(room);
+      due !== null && due <= end;
+      due = call.itemCallDue(room)
+    ) {
+      await vi.advanceTimersByTimeAsync(Math.max(0, due - Date.now()));
+      await call.itemCallAlarm(room, Date.now());
+    }
+    await vi.advanceTimersByTimeAsync(Math.max(0, end - Date.now()));
+  };
+  const last = { people: 0, names: [] };
+
+  it('is told again when a push fails, so the last person leaving still ends the call', async () => {
+    const { room, storage, join, leave } = made('ic_5');
     const ada = join({ presence: { key: 'a', name: 'Ada' } });
     noteItemCall(room);
     await settle();
@@ -144,22 +163,79 @@ describe('a push the index did not take', () => {
     leave(ada);
     noteItemCall(room);
     await settle();
-    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 6);
-    expect(callPeople).toHaveBeenLastCalledWith('space1', { people: 0, names: [] });
+    await alarms(room, ITEM_CALL_SETTLE_MS * 6);
+    expect(callPeople).toHaveBeenLastCalledWith('space1', last);
     expect(callPeople).toHaveBeenCalledTimes(4);
-    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 100);
-    expect(callPeople).toHaveBeenCalledTimes(4);
+    // Taken, with nobody here: nothing is due any more.
+    expect(call.itemCallDue(room)).toBeNull();
+    expect(storage.has('item-call-due')).toBe(false);
   });
 
-  it('is given up after ITEM_CALL_RETRIES tries', async () => {
-    const { room, join } = made('ic_6');
+  it('is told by the room that wakes, when the one that owed it was evicted', async () => {
+    const { room, join, leave } = made('ic_6');
+    const ada = join({ presence: { key: 'a', name: 'Ada' } });
+    noteItemCall(room);
+    await settle();
+    callPeople.mockRejectedValueOnce(new Error('down'));
+    leave(ada);
+    noteItemCall(room);
+    await settle();
+    // Evicted: its memory and timers go, its storage and alarm stay.
+    forgetItemCall(room);
+    await call.restoreItemCall(room);
+    await alarms(room, ITEM_CALL_SETTLE_MS * 2);
+    expect(callPeople).toHaveBeenCalledTimes(3);
+    expect(callPeople).toHaveBeenLastCalledWith('space1', last);
+  });
+
+  it('is checked while someone is here, so a restart that dropped them unheard ends the call', async () => {
+    const { room, join, leave } = made('ic_7');
+    const ada = join({ presence: { key: 'a', name: 'Ada' } });
+    noteItemCall(room);
+    await settle();
+    // Unchanged: looked at, not told.
+    await alarms(room, call.ITEM_CALL_CHECK_MS * 3);
+    expect(callPeople).toHaveBeenCalledTimes(1);
+    leave(ada);
+    forgetItemCall(room);
+    await call.restoreItemCall(room);
+    await alarms(room, call.ITEM_CALL_CHECK_MS);
+    expect(callPeople).toHaveBeenLastCalledWith('space1', last);
+    expect(call.itemCallDue(room)).toBeNull();
+  });
+
+  it('waits longer after each failure, at most an hour, and never gives up', async () => {
+    const { room, join } = made('ic_8');
     join({ presence: { key: 'a', name: 'Ada' } });
     callPeople.mockRejectedValue(new Error('down'));
     noteItemCall(room);
-    await vi.advanceTimersByTimeAsync(ITEM_CALL_SETTLE_MS * 1000);
-    expect(callPeople).toHaveBeenCalledTimes(1 + ITEM_CALL_RETRIES);
+    await settle();
+    await alarms(room, 48 * 60 * 60 * 1000);
+    const wait = call.itemCallDue(room)! - Date.now();
+    expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThanOrEqual(call.ITEM_CALL_RETRY_MAX_MS);
+    expect(callPeople.mock.calls.length).toBeLessThan(70);
     callPeople.mockReset();
     callPeople.mockResolvedValue(undefined);
+    await alarms(room, call.ITEM_CALL_RETRY_MAX_MS);
+    expect(callPeople).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not due in a Space whose call ended, nor with no index to tell', async () => {
+    const { room, join, storage } = made('ic_9');
+    join({ presence: { key: 'a', name: 'Ada' } });
+    noteItemCall(room);
+    await settle();
+    expect(storage.has('item-call-due')).toBe(true);
+    await markItemCall(room, 'space1', null);
+    expect(storage.has('item-call-due')).toBe(false);
+    storage.set('item-call-due', 1);
+    storage.set('item-call', 'ic_9');
+    forgetItemCall(room);
+    await call.restoreItemCall(room);
+    client = null;
+    await call.itemCallAlarm(room, Date.now());
+    expect(call.itemCallDue(room)).toBeNull();
   });
 });
 

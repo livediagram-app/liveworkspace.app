@@ -5,6 +5,7 @@ import { agentPresenceLog } from '@liveworkspace/api-kit/room-agent-presence';
 import { ORDER_STATE_KEY } from '@liveworkspace/index-app/room/sessions/order';
 import type { DocumentRoom } from './document-room';
 import { sweepStaleAttendance } from './room-attendance';
+import { restoreItemCall } from './room-item-call';
 import { MAINTENANCE_KEY, restoreContentState } from './room-content-state';
 
 export async function restoreRoom(room: DocumentRoom): Promise<void> {
@@ -29,5 +30,7 @@ export async function restoreRoom(room: DocumentRoom): Promise<void> {
   // with any a meter stored before they moved out of it.
   const legacyOrphans = await room.callMeter.restore();
   await room.callOrphans.restore(legacyOrphans);
+  // A call's headcount the index has still to hear, or to have checked (room-item-call.ts).
+  await restoreItemCall(room);
   room.armAlarm();
 }
