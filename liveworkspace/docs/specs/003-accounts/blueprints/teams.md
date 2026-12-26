@@ -126,7 +126,8 @@ same guard (the row exists).
 
 Each event is queued into `index_events_outbox` in the batch of its change (`INSERT OR IGNORE`, guarded by
 `memberGuard` where the change might not land), then sent after the response and by the frequent cron to
-`POST /internal/events`. Ids: `team_invite_sent:<member>` (a resend `team_invite_sent:<member>:<now>`, `detail.resent` `'1'`), `team_joined:<member>`, `team_declined:<member>`,
+`POST /internal/events` (`sendRows` halves a call the index refuses down to the event at fault; only that one's
+`attempts` grows). Ids: `team_invite_sent:<member>` (a resend `team_invite_sent:<member>:<now>`, `detail.resent` `'1'`), `team_joined:<member>`, `team_declined:<member>`,
 `team_role_changed:<member>:<now>`, `team_member_removed:<member>`, `team_renamed:<team>:<now>`. Detail always
 carries `teamId`, which names the audit log it goes in. A deleted team sends nothing: its audit log goes with it.
 

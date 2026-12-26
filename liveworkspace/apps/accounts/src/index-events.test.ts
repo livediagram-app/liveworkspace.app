@@ -272,12 +272,40 @@ describe('sending to the index', () => {
 
   it('keeps what the index refused, and drops it after its last try', async () => {
     await queue(1);
-    answer = () => new Response(null, { status: 503 });
+    answer = () => new Response(null, { status: 400 });
     expect(await flushEvents(db, config)).toEqual({ sent: 0, waiting: true });
     expect(queued()).toHaveLength(1);
     sql.prepare('UPDATE index_events_outbox SET attempts = ?').run(EVENTS_MAX_ATTEMPTS - 1);
     await flushEvents(db, config);
     expect(queued()).toEqual([]);
+  });
+
+  it('holds back only the event the index refuses, and never drops one with it', async () => {
+    await queue(EVENTS_BATCH + 5);
+    answer = () =>
+      new Response(null, { status: sent.at(-1)!.events.some((e) => e.title === 't7') ? 400 : 204 });
+    sql.prepare('UPDATE index_events_outbox SET attempts = ?').run(EVENTS_MAX_ATTEMPTS - 2);
+    expect(await flushEvents(db, config, 10)).toEqual({ sent: EVENTS_BATCH + 4, waiting: true });
+    expect(queued().map((e) => e.title)).toEqual(['t7']);
+    // The send after a request leaves it to the cron, which sends it alone.
+    sent = [];
+    expect(await flushEvents(db, config, 1, { fresh: true })).toEqual({ sent: 0, waiting: false });
+    expect(sent).toEqual([]);
+    expect(await flushEvents(db, config, 10)).toEqual({ sent: 0, waiting: true });
+    expect(sent.map((s) => s.events.length)).toEqual([1]);
+    expect(queued()).toEqual([]);
+  });
+
+  it('counts no try against an event while the index is down', async () => {
+    await queue(3);
+    for (const status of [503, 500, 401, 429]) {
+      answer = () => new Response(null, { status });
+      expect(await flushEvents(db, config, 10)).toEqual({ sent: 0, waiting: true });
+    }
+    expect(sent).toHaveLength(4);
+    expect(sql.prepare('SELECT max(attempts) AS n FROM index_events_outbox').get()).toEqual({
+      n: 0,
+    });
   });
 
   it('sends nothing without an index, and after a request only when it wrote an event', async () => {
