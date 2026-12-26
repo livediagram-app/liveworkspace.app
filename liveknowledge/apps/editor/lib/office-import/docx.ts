@@ -22,6 +22,7 @@ import {
 } from '@liveknowledge/document';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
+  on,
   readNumbering,
   readStyles,
   runHidden,
@@ -190,7 +191,7 @@ class DocxWalker {
     // A table of contents' own title: the contents block draws its own.
     if (this.styles.isTocHeading(child(pPr, 'w:pStyle')?.attrs['w:val']) && !find(p, 'w:fldChar'))
       return;
-    if (pPr && child(pPr, 'w:pageBreakBefore') && this.inTable === 0) this.pageBreak();
+    if (on(child(pPr, 'w:pageBreakBefore')) && this.inTable === 0) this.pageBreak();
     const sectPr = child(pPr, 'w:sectPr');
     if (sectPr) this.section(sectPr);
     this.para = this.paragraphKind(p);
@@ -512,8 +513,7 @@ class DocxWalker {
     for (const tr of tableParts(tbl, 'w:tr')) {
       const trPr = child(tr, 'w:trPr');
       if (grid.length === 0) {
-        const flag = child(trPr, 'w:tblHeader')?.attrs['w:val'];
-        header = !!child(trPr, 'w:tblHeader') && flag !== 'false' && flag !== '0';
+        header = on(child(trPr, 'w:tblHeader'));
       }
       // Grid columns the row skips at its start, and those a merged cell covers past its first, are empty cells,
       // so every cell stays in its own column (bounded: past the table's cap they are cut anyway).
