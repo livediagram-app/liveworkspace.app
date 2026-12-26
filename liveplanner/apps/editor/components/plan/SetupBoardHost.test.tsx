@@ -99,6 +99,13 @@ describe('Setup Board as a dialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('ends at Columns on a board in Rows', async () => {
+    markPlacedHere('board1');
+    render(draw({ ...UNSET, layout: 'rows' }));
+    await screen.findByRole('dialog');
+    expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+  });
+
   it('closes with a toast when someone else sets the board up while it is open', async () => {
     markPlacedHere('board1');
     const { rerender } = render(draw(UNSET));
