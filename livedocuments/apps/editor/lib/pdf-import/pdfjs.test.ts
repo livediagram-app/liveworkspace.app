@@ -22,6 +22,13 @@ class FakeWorker {
   }
 }
 
+const run = (str: string, x: number, hasEOL = false) => ({
+  str,
+  hasEOL,
+  dir: 'ltr',
+  transform: [12, 0, 0, 12, x, 700],
+});
+
 function fakePdfjs(open: (params: Record<string, unknown>) => Promise<unknown>) {
   const renders: Record<string, unknown>[] = [];
   const workerDestroyed = vi.fn();
@@ -35,9 +42,16 @@ function fakePdfjs(open: (params: Record<string, unknown>) => Promise<unknown>) 
     }),
     getTextContent: async () => ({
       items: [
-        { str: 'Hello', hasEOL: true },
+        run('Hello', 10, true),
         { type: 'beginMarkedContent' },
-        { str: 'world', hasEOL: false },
+        // As PDF.js gives a line whose fonts change: its spaces are runs of their own.
+        run('Note', 10),
+        run(':', 40),
+        run(' ', 44),
+        run('un', 48),
+        run('finished', 60),
+        // A cell drawn back to the left on the same line, no space given.
+        run('cell', 20),
       ],
     }),
     render: (params: Record<string, unknown>) => {
@@ -146,7 +160,7 @@ describe('openPdf', () => {
     });
     const page = await source.page(1);
     expect([page.widthPt, page.heightPt]).toEqual([960, 540]);
-    expect(await page.text()).toBe('Hello\nworld ');
+    expect(await page.text()).toBe('Hello\nNote: unfinished cell');
     const blob = await page.render(1920, 1080);
     expect(blob.type).toBe('image/webp');
     expect(await blob.text()).toBe('1920x1080');
