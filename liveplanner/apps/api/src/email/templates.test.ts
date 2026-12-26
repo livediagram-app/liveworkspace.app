@@ -64,25 +64,25 @@ describe('email templates', () => {
 
 // docs/specs/014-identity/profile-and-email-notifications.md: someone joined my plan.
 describe('projectJoinedEmail', () => {
-  it('names the plan + joiner and CTAs to the explorer', () => {
-    const e = projectJoinedEmail(env, 'Roadmap', 'Anna');
+  it('names the plan + joiner and opens the item itself', () => {
+    const e = projectJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.kind).toBe('ProjectJoined');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
-    expect(e.html).toContain('https://app.test/explorer');
+    expect(e.html).toContain('href="https://app.test/project/a%20b"');
   });
 
   it('says join notifications are on by default, not that the owner turned them on', () => {
-    const e = projectJoinedEmail(env, 'Roadmap', 'Anna');
+    const e = projectJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.html).not.toContain('you turned on');
     expect(e.html).toContain('on by default');
   });
 
   it('falls back to "Someone" / "your plan" when unknown, and escapes the name', () => {
-    const e = projectJoinedEmail(env, '', null);
+    const e = projectJoinedEmail(env, { id: 'a b', name: '' }, null);
     expect(e.subject).toMatch(/Someone/);
     expect(e.html).toContain('your plan');
-    const bad = projectJoinedEmail(env, '<img src=x onerror=1>', null);
+    const bad = projectJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
     expect(bad.html).not.toContain('<img src=x');
     expect(bad.html).toContain('&lt;img');
   });

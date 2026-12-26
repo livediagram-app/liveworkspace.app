@@ -15,7 +15,7 @@ describe('email templates', () => {
   // docs/specs/014-identity/transactional-email.md §6 "Branding": every email opens with the logo mark next
   // to the wordmark and closes on the branded footer, all from the one shell.
   it.each([
-    ['document joined', () => documentJoinedEmail(env, 'Roadmap', 'Anna')],
+    ['document joined', () => documentJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna')],
     ['account deleted', () => accountDeletedEmail(env)],
   ])('%s carries the logo beside the wordmark', (_label, build) => {
     const { html } = build();
@@ -40,28 +40,28 @@ describe('email templates', () => {
   it('account-deleted confirms the deletion', () =>
     expect(accountDeletedEmail(env).subject).toMatch(/deleted/i));
 
-  it('document-joined names the document + joiner and CTAs to the explorer', () => {
-    const e = documentJoinedEmail(env, 'Roadmap', 'Anna');
+  it('document-joined names the document + joiner and opens the item itself', () => {
+    const e = documentJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
     expect(e.html).toContain('Anna');
-    expect(e.html).toContain('https://app.test/explorer');
+    expect(e.html).toContain('href="https://app.test/document/a%20b"');
   });
 
   it('document-joined says join notifications are on by default, not that the owner turned them on', () => {
-    const e = documentJoinedEmail(env, 'Roadmap', 'Anna');
+    const e = documentJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.html).not.toContain('you turned on');
     expect(e.html).toContain('on by default');
   });
 
   it('document-joined falls back to "Someone" / "your document" when unknown', () => {
-    const e = documentJoinedEmail(env, '', null);
+    const e = documentJoinedEmail(env, { id: 'a b', name: '' }, null);
     expect(e.subject).toMatch(/Someone/);
     expect(e.html).toContain('your document');
   });
 
   it('document-joined escapes a malicious document name', () => {
-    const e = documentJoinedEmail(env, '<img src=x onerror=1>', null);
+    const e = documentJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
     expect(e.html).not.toContain('<img src=x');
     expect(e.html).toContain('&lt;img');
   });

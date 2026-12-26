@@ -32,9 +32,9 @@ const FIXTURES: Record<string, unknown[][]> = {
   ],
   accountDeletedEmail: [[]],
   projectJoinedEmail: [
-    ['Q3 <plan> & "x"', 'Ann'],
-    ['', null],
-    ['  ', '  '],
+    [{ id: 'a b', name: 'Q3 <plan> & "x"' }, 'Ann'],
+    [{ id: 'x', name: '' }, null],
+    [{ id: 'x', name: '  ' }, '  '],
   ],
   actionAssignedEmail: [
     ['Bo <b>', { id: 'a b', name: 'N<' }, 'Do it', 'desc & more'],
@@ -111,7 +111,7 @@ const EXPECTED: Record<string, string> = {
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
   mentionedEmail: 'c2288762e850f57e2d6b797e4acb2fd3a45465195a9add924e0ad9993361f32d',
   milestoneEmail: 'a429bdb880126e40c54f6d515ea48fe27b00647b8ce43e6a5283a909e60c7ede',
-  projectJoinedEmail: '05b0440cda152eab3f9cc8fe9fb60398d7e6f89802e8af5db52a7b87456abc0d',
+  projectJoinedEmail: '1b41a839c3b1d630ebad0e5128b6c10bf8d9bf11b433b09025f22bfcd44b6d5e',
 };
 
 function renders(): Record<string, string> {

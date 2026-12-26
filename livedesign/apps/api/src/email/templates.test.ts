@@ -46,28 +46,28 @@ describe('email templates', () => {
     expect(accountDeletedEmail(env).subject).toMatch(/deleted/i));
 
   // docs/specs/014-identity/profile-and-email-notifications.md — someone joined my design
-  it('design-joined names the design + joiner and CTAs to the explorer', () => {
-    const e = designJoinedEmail(env, 'Roadmap', 'Anna');
+  it('design-joined names the design + joiner and opens the item itself', () => {
+    const e = designJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.subject).toMatch(/Anna/);
     expect(e.html).toContain('Roadmap');
     expect(e.html).toContain('Anna');
-    expect(e.html).toContain('https://app.test/explorer');
+    expect(e.html).toContain('href="https://app.test/design/a%20b"');
   });
 
   it('design-joined says join notifications are on by default, not that the owner turned them on', () => {
-    const e = designJoinedEmail(env, 'Roadmap', 'Anna');
+    const e = designJoinedEmail(env, { id: 'a b', name: 'Roadmap' }, 'Anna');
     expect(e.html).not.toContain('you turned on');
     expect(e.html).toContain('on by default');
   });
 
   it('design-joined falls back to "Someone" / "your design" when unknown', () => {
-    const e = designJoinedEmail(env, '', null);
+    const e = designJoinedEmail(env, { id: 'a b', name: '' }, null);
     expect(e.subject).toMatch(/Someone/);
     expect(e.html).toContain('your design');
   });
 
   it('design-joined escapes a malicious design name', () => {
-    const e = designJoinedEmail(env, '<img src=x onerror=1>', null);
+    const e = designJoinedEmail(env, { id: 'a b', name: '<img src=x onerror=1>' }, null);
     expect(e.html).not.toContain('<img src=x');
     expect(e.html).toContain('&lt;img');
   });

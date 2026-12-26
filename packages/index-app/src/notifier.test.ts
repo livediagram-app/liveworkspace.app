@@ -75,7 +75,7 @@ function setup(opts: { reachable?: Record<string, string>; allow?: number; made?
     emails: {
       milestone: (_env, count) => ({ subject: `milestone ${count}`, html: '' }),
       firstShare: () => ({ subject: 'first share', html: '' }),
-      joined: (_env, item, who) => ({ subject: `joined ${item}`, html: String(who) }),
+      joined: (_env, item, who) => ({ subject: `joined ${item.name}`, html: `${item.id} ${who}` }),
       actionAssigned: (_env, who, item, action) => ({
         subject: `action ${action}`,
         html: `${who} ${item?.name ?? 'no item'}`,
@@ -114,7 +114,7 @@ describe('notifyJoin', () => {
     await notifier.notifyJoin(on, item, 'user_anna');
     await notifier.notifyJoin(on, item, 'user_anna');
     expect(deps.recipients).toHaveBeenCalledWith(on, ['user_u1'], 'notifyItemJoin');
-    expect(sent).toEqual([{ subject: 'joined Roadmap', html: 'Anna', to: 'owner@x.test' }]);
+    expect(sent).toEqual([{ subject: 'joined Roadmap', html: 'd1 Anna', to: 'owner@x.test' }]);
     expect(store.rows()).toMatchObject([{ key: 'join', sender: 'user_u1' }]);
     expect(JOIN_NOTIFY_THROTTLE_MS).toBeGreaterThan(0);
   });

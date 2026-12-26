@@ -16,7 +16,7 @@ describe('the access requested email', () => {
     const email = accessRequestedEmail(env, REQUEST);
     expect(email.kind).toBe('AccessRequested');
     expect(email.subject).toBe('Ana asked for access to Launch');
-    expect(email.html).toContain('a document you manage');
+    expect(email.html).toContain('a knowledgebase you manage');
     expect(email.html).toContain('“On the team”');
     expect(email.html).toContain('href="https://app.test/explorer/inbox?at=r%3Areq_1"');
     expect(email.html).toContain('Manage your notifications');
@@ -35,7 +35,7 @@ describe('the access granted email', () => {
     expect(email.subject).toBe('Bo shared Launch with you');
     expect(email.html).toContain('as a Participant');
     expect(email.html).toContain('href="https://app.test/document/item%201"');
-    expect(email.html).toContain('Open the document');
+    expect(email.html).toContain('Open the knowledgebase');
     expect(email.html).not.toContain('Manage your notifications');
     expect('unsubscribeUrl' in email).toBe(false);
   });
