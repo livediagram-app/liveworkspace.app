@@ -23,6 +23,7 @@ import {
   type CommunityAuthor,
   type CommunityMinePost,
 } from '@liveworkspace/community';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { MAX_BODY_BYTES } from './config';
 import { forgetCopier, mergeCopier, recordCopy } from './engagement';
 import { appKeys, type Env } from './env';
@@ -243,7 +244,7 @@ const PICTURE_MAX = 2048;
 function parseAuthor(value: unknown): CommunityAuthor | null {
   const author = value as Partial<CommunityAuthor> | null;
   if (!author || typeof author.name !== 'string' || typeof author.color !== 'string') return null;
-  const name = author.name.trim().slice(0, NAME_MAX);
+  const name = cutText(author.name.trim(), NAME_MAX);
   if (!name || !COLOR.test(author.color)) return null;
   const picture =
     typeof author.picture === 'string' &&

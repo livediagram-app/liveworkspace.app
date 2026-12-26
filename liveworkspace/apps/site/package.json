@@ -49,6 +49,7 @@
     "@liveworkspace/licences": "workspace:*",
     "@liveworkspace/marketing-site": "workspace:*",
     "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/settings-ui": "workspace:*",

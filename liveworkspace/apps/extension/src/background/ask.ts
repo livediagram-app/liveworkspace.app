@@ -14,6 +14,7 @@ import {
 } from '@liveworkspace/ask';
 import type { Item } from '@liveworkspace/index-client';
 import { isAppName, type AppName } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { appNoun, itemUrl } from '../shared/apps';
 import type {
   AskContext,
@@ -55,7 +56,7 @@ type Sources = Map<string, AskSourceChip>;
 /** The page's text as passages, cut at the route's size for one, at most PAGE_PASSAGES_MAX. */
 export function pagePassages(context: AskContext): AskPassage[] {
   const text = context.text.trim();
-  const title = (context.title || 'This page').slice(0, 200);
+  const title = cutText(context.title || 'This page', 200);
   const kind = context.selection ? 'Selection' : 'Web Page';
   const base = { tabId: PAGE_TAB, tabName: title, elementId: null, kind, title };
   if (!text) return [{ id: 'page-1', ...base, text: `${title}\n${context.url}` }];
@@ -80,10 +81,10 @@ function itemPassage(item: Item & { app: AppName }): AskPassage {
   return {
     id: `item:${item.id}`,
     tabId: item.id,
-    tabName: title.slice(0, 200),
+    tabName: cutText(title, 200),
     elementId: null,
     kind: noun,
-    title: title.slice(0, 200),
+    title: cutText(title, 200),
     text: `A ${noun.toLowerCase()} in the workspace named “${title}”, last changed ${new Date(item.updatedAt).toISOString().slice(0, 10)}.`,
   };
 }
@@ -146,7 +147,7 @@ export async function workspacePassages(
         .trim();
       if (!text) continue;
       const id = `kb:${kb.id}:${hit.tab}:${passages.length}`;
-      const title = (hit.title || 'Untitled').slice(0, 200);
+      const title = cutText(hit.title || 'Untitled', 200);
       passages.push({
         id,
         tabId: hit.tab,

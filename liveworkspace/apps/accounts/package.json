@@ -27,6 +27,7 @@
     "@liveworkspace/email": "workspace:*",
     "@liveworkspace/index-client": "workspace:^",
     "@liveworkspace/migration": "workspace:^",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",

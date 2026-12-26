@@ -17,6 +17,7 @@ import {
   type CollabCard,
   type InboxCardNotice,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { AUTOMATION_NOTICES_READ_MAX, AUTOMATION_NOTICE_DAYS } from './automation-step-notices';
 import { isId, isPartId } from './codec';
 import type { Env } from './env';
@@ -44,7 +45,7 @@ type Move = {
 };
 
 const cut = (v: unknown): string | null =>
-  typeof v === 'string' ? v.slice(0, CARD_TEXT_MAX) : null;
+  typeof v === 'string' ? cutText(v, CARD_TEXT_MAX) : null;
 
 /** A pushed move, or null for a malformed one. */
 export function cardMoveOf(value: unknown): Move | null {
@@ -56,8 +57,8 @@ export function cardMoveOf(value: unknown): Move | null {
   if (typeof at !== 'number' || !Number.isSafeInteger(at) || at < 0) return null;
   return {
     cardId: m['cardId'],
-    from: m['from'].slice(0, CARD_TEXT_MAX),
-    to: m['to'].slice(0, CARD_TEXT_MAX),
+    from: cutText(m['from'], CARD_TEXT_MAX),
+    to: cutText(m['to'], CARD_TEXT_MAX),
     fromName: cut(m['fromName']) || null,
     toName: cut(m['toName']) || null,
     actorId: cut(m['actorId']) || null,
@@ -95,7 +96,7 @@ export function cardSnapshotOf(value: unknown): CollabCard | null {
   const column: CardColumn | null =
     col && typeof col === 'object' && typeof col['name'] === 'string'
       ? {
-          name: col['name'].slice(0, CARD_TEXT_MAX),
+          name: cutText(col['name'], CARD_TEXT_MAX),
           ...(color ? { color } : {}),
           done: col['done'] === true,
         }

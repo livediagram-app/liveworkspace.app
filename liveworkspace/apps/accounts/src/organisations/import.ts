@@ -5,6 +5,7 @@
 // creation included, so a team is never half imported; a team whose batch fails is reported and the others still go.
 // Each person becomes an invited member of their team, exactly as an invitation from Invite People makes them.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   type Actor,
   BUMP,
@@ -116,7 +117,7 @@ export interface ImportOptions {
 }
 
 const text = (value: unknown): string =>
-  typeof value === 'string' ? value.trim().slice(0, FIELD_MAX) : '';
+  typeof value === 'string' ? cutText(value.trim(), FIELD_MAX) : '';
 
 /** The body's rows: an array of at most MAX_IMPORT_ROWS objects, each field a string (anything else is empty). */
 export function readImportRows(raw: unknown): Result<ImportRowInput[]> {
@@ -148,7 +149,7 @@ export function readImportOptions(body: Record<string, unknown>): ImportOptions 
       .slice(0, MAX_TEAMS_PER_ORGANISATION),
     sendEmails: body.sendEmails === true,
     check: body.check === true,
-    fileName: text(body.fileName).slice(0, 120) || null,
+    fileName: cutText(text(body.fileName), 120) || null,
   };
 }
 

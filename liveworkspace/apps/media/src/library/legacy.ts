@@ -16,6 +16,7 @@ import {
   type LibraryItemSummary,
   type MediaApp,
 } from '@liveworkspace/media';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { appDoor, indexAppOf, type Env } from '../env';
 import type { NewRow } from './store';
 
@@ -59,13 +60,13 @@ export async function readAppLegacy(
 }
 
 const titleOf = (title: unknown, i: number) =>
-  (typeof title === 'string' && title.trim() ? title.trim() : `Shape ${i + 1}`).slice(
-    0,
+  cutText(
+    typeof title === 'string' && title.trim() ? title.trim() : `Shape ${i + 1}`,
     LIBRARY_TITLE_MAX,
   );
 // The Personal folder a shape library reads as: its name, cut to a folder's length.
 export const legacyFolderOf = (name: unknown) =>
-  (typeof name === 'string' ? name.trim() : '').slice(0, LIBRARY_FOLDER_MAX);
+  cutText(typeof name === 'string' ? name.trim() : '', LIBRARY_FOLDER_MAX);
 const sideOf = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
 
 // One shape library's items as Library summaries, in its order.

@@ -34,6 +34,7 @@ import {
   type CrossAppTargetedStep,
   type Level,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson } from './app-calls';
 import type { Caller } from './auth';
@@ -154,14 +155,14 @@ function readAnswer(body: Record<string, unknown>): AutomationStepAnswer {
   if (body.ok === true && typeof body.text === 'string')
     return {
       ok: true,
-      text: body.text.slice(0, NAME_MAX * 2),
+      text: cutText(body.text, NAME_MAX * 2),
       ...(typeof body.link === 'string' && body.link.length <= URL_MAX ? { link: body.link } : {}),
     };
   if (body.ok === false && isCrossAppRefusal(body.code))
     return {
       ok: false,
       code: body.code,
-      reason: typeof body.reason === 'string' ? body.reason.slice(0, NAME_MAX * 2) : '',
+      reason: typeof body.reason === 'string' ? cutText(body.reason, NAME_MAX * 2) : '',
     };
   return { ok: false, code: 'failed', reason: '' };
 }
