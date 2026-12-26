@@ -280,11 +280,12 @@ export async function changeBoard(
         reshaped.setup,
         state.plan.statuses.map((s) => s.status),
       );
-    } catch (err) {
+    } catch {
+      // A refusal is answered already (joinBoardStatuses); this is the api failing.
       return {
         ok: false,
         code: 'board_types_failed',
-        message: `The board changed, but its card types did not take its columns: ${apiRefusalOf(err)?.message ?? 'the api failed.'} Read the plan before going on.`,
+        message: `The board changed, but its card types did not take its columns: the api failed. Read the plan before going on.`,
       };
     }
     const label = (id: string) => state.plan.types.find((t) => t.id === id)?.label ?? id;

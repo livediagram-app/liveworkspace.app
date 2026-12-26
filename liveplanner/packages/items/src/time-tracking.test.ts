@@ -10,6 +10,7 @@ import {
   elapsedClock,
   inverseTimeOp,
   MINUTE_MS,
+  readTimeAgo,
   readTimeOp,
   readTimeValue,
   runningTimerOf,
@@ -463,6 +464,12 @@ describe('write checks', () => {
 });
 
 describe('cost', () => {
+  it('reads how long ago a waiting write was made, refusing a moment that never was', () => {
+    expect(readTimeAgo(undefined, 1000)).toBe(0);
+    expect(readTimeAgo(400, 1000)).toBe(400);
+    for (const bad of [1001, -1, 'soon']) expect(readTimeAgo(bad, 1000)).toBe('time_invalid');
+  });
+
   // A field at its most, written a hundred times over: each write reads and re-sorts the whole value.
   it('stays cheap at the most entries a field holds', () => {
     let card = item({}, { type: 'work' });

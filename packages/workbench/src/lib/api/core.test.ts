@@ -502,6 +502,14 @@ describe('apiDelete', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('gives the request up when its signal says so', async () => {
+    const { core } = setup();
+    fetchMock.mockResolvedValue(json(200, null));
+    const { signal } = new AbortController();
+    await core.apiDelete('/api/x', 'guest_1', { action: 'delete', signal });
+    expect(fetchMock.mock.calls[0]![1]!.signal).toBe(signal);
+  });
+
   it('surfaces a 404 with allow404: false', async () => {
     const { core } = setup();
     fetchMock.mockResolvedValue(json(404, {}));
