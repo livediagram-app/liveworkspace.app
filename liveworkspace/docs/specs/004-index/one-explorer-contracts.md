@@ -1438,8 +1438,8 @@ logged and dropped; an email is best-effort. Types and helpers are in `@livework
 - `POST /app/community/states`, with the app's key, `{posts: [{id, code, owner}]}` (1 to `COMMUNITY_STATES_MAX`,
   100): where each Community post's item stands, for the Community's sweep
   ([community.md](../007-community/community.md#the-sweep)) → `{states: [{id, state}]}`, one per post asked, in
-  order. `gone`: no such item, another app's, archived, owned by a closed account (`deleted`), or its link `code` is
-  no longer the item's; `away`: in the Trash, or its owner is not `owner` (unless `owner` is a guest: only the
+  order. `gone`: no such item, another app's, or owned by a closed account (`deleted`); `away`: in the Trash, archived,
+  its link `code` is no longer the item's, or its owner is not `owner` (unless `owner` is a guest: only the
   migration made guests' posts, and the index re-owns a guest's items to the account it becomes); `closed`: in a team or behind a share
   password; else `public`. Two reads (`items` and `share_links` by primary key, each one `json_each` parameter),
   whatever the number asked; nothing is written. The app's `communityStates` makes the call.
