@@ -268,6 +268,14 @@ describe('newCardType', () => {
     ]);
   });
 
+  it('drops a set value whose field the new type lacks', () => {
+    const { actions, form, saveType } = actionsOn([formTab({}), board]);
+    actions.newCardType();
+    const made = saveType.mock.calls[0]![0] as ItemTypeDef;
+    expect(form().destination?.typeId).toBe(made.id);
+    expect(form().destination?.fixed ?? {}).not.toHaveProperty('f-sev');
+  });
+
   it('does nothing on a locked form', () => {
     const { actions, commits, saveType } = actionsOn([{ ...asked(), locked: true }, board]);
     actions.newCardType();
