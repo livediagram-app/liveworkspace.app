@@ -3,6 +3,7 @@
 // pure rules every move, resignation and new game is applied by, on every screen and in the room's ledger alike.
 // A LEAF module: imports only the rules.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   chessMoveString,
   chessMoves,
@@ -160,7 +161,7 @@ export function withBoardMove(
   const next: BoardGame = {
     ...game,
     moves: [...game.moves, act.move],
-    [side]: player ?? { by: act.by, name: act.name.slice(0, BOARD_NAME_MAX) },
+    [side]: player ?? { by: act.by, name: cutText(act.name, BOARD_NAME_MAX) },
     at: act.at,
   };
   const end = endAfter(after, side);

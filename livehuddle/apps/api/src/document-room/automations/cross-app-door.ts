@@ -22,6 +22,7 @@ import type {
 } from '@liveworkspace/index-client';
 import type { AutomationPerson } from '@liveworkspace/automations';
 import { crossAppAuthor, takeCrossAppStep } from '@liveworkspace/automations/room';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { readStoredTab } from '../../changesets/stored-tab';
 import { writeChangeset } from '../../changesets/write';
 import { getParticipant } from '../../liveworkspace/profiles';
@@ -51,9 +52,9 @@ export function postNote(
 ): NoticeNote {
   return {
     id,
-    title: `${POST_TITLE}${rule.trim() || 'Untitled'}`.slice(0, NOTE_TITLE_MAX),
-    text: text.trim().slice(0, NOTE_TEXT_MAX) || 'Untitled',
-    author: author.slice(0, NOTE_AUTHOR_MAX),
+    title: cutText(`${POST_TITLE}${rule.trim() || 'Untitled'}`, NOTE_TITLE_MAX),
+    text: cutText(text.trim(), NOTE_TEXT_MAX) || 'Untitled',
+    author: cutText(author, NOTE_AUTHOR_MAX),
     by: POST_SIGNER,
     at: now,
   };

@@ -4,6 +4,7 @@
 // ledger apply it with. An act that does not apply returns the same state, so concurrent acts settle in the room's
 // order and every screen lands on the same element. A LEAF module: imports only other leaves.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { GatheringKind } from './gathering-kinds';
 import {
   BOARD_NAME_MAX,
@@ -258,9 +259,9 @@ function cleanSong(song: KaraokeSong): KaraokeSong {
   )
     return known;
   return {
-    title: song.title.trim().slice(0, KARAOKE_TITLE_MAX) || 'My Song',
+    title: cutText(song.title.trim(), KARAOKE_TITLE_MAX) || 'My Song',
     lines: song.lines
-      .map((l) => l.trim().slice(0, KARAOKE_LINE_MAX))
+      .map((l) => cutText(l.trim(), KARAOKE_LINE_MAX))
       .filter((l) => l !== '')
       .slice(0, KARAOKE_LINES_MAX),
   };
@@ -287,7 +288,7 @@ export function applyPlayAct(play: PiecePlay, act: PlayAct): PiecePlay {
         return { ...play, seq: play.seq + 1, at: act.at, ids: pushId(play.ids, act.id, BURST_IDS) };
       }
       if (act.do === 'celebrate-message') {
-        const message = act.message.trim().slice(0, BALLOON_MESSAGE_MAX);
+        const message = cutText(act.message.trim(), BALLOON_MESSAGE_MAX);
         if ((play.message ?? '') === message) return play;
         const { message: _drop, ...rest } = play;
         return message ? { ...rest, message } : rest;

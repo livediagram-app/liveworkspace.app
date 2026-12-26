@@ -10,6 +10,7 @@ import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { balloonsHeroArt } from './gathering-hero-art';
@@ -32,7 +33,7 @@ export default function BalloonsMessageDialog({
     if (!editor || !isEditor) return;
     editor.applyElementDelta(element.id, {
       kind: 'piece-play',
-      act: { do: 'celebrate-message', message: message.trim().slice(0, BALLOON_MESSAGE_MAX) },
+      act: { do: 'celebrate-message', message: cutText(message.trim(), BALLOON_MESSAGE_MAX) },
     });
     track('Element', 'Changed', 'Balloons');
     onClose();
