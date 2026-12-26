@@ -63,7 +63,13 @@ export function parseItemLink(href: string): ItemLink | null {
   if (!app) return null;
   const path = APP_ITEMS[app].itemPath;
   if (!url.pathname.startsWith(path)) return null;
-  const id = decodeURIComponent(url.pathname.slice(path.length).replace(/\/+$/, ''));
+  let id: string;
+  try {
+    id = decodeURIComponent(url.pathname.slice(path.length).replace(/\/+$/, ''));
+  } catch {
+    // A stray `%` in the address ("…/document/50%off"): no item of ours has one.
+    return null;
+  }
   if (!/^[A-Za-z0-9_-]{4,64}$/.test(id) || id === 'shared') return null;
   const tab = new URLSearchParams(url.hash.slice(1)).get('t');
   return { app, id, tab };
