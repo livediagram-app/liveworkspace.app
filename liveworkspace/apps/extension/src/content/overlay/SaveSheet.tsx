@@ -86,6 +86,8 @@ export function SaveSheet({
   const settings = useLoad(() => readSettings(), []);
   const places = useLoad(() => rpc.places({ kind }), [kind]);
   const signedOut = places.error?.code === 'signed_out';
+  // The last kind's places are still held when this kind's can't be read: never offered under it.
+  const offered = (places.data ?? []).filter((p) => p.kind === kind);
 
   // The kind's starting place: the one last used for it, else the first on offer.
   const ready = !places.loading && settings.data !== undefined;
@@ -93,7 +95,7 @@ export function SaveSheet({
     chosen?.kind === kind
       ? chosen
       : ready
-        ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), places.data ?? [])
+        ? startingPlace(rememberedPlace(kind, settings.data?.lastPlaces ?? {}), offered)
         : null;
 
   const save = async () => {
@@ -202,7 +204,7 @@ export function SaveSheet({
           kind={kind}
           place={place}
           loading={!ready && !place}
-          empty={ready && !places.data?.length && !place}
+          empty={ready && !offered.length && !place}
           up={tray}
           onPick={setChosen}
         />

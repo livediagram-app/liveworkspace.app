@@ -166,6 +166,15 @@ describe('SaveSheet', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
+  it('never offers the last kind’s place when this kind’s can’t be read', async () => {
+    setup();
+    await screen.findByText('Q1 Launch Plan › To do');
+    rpc.places.mockRejectedValue(new RpcError('failed', 'down'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
+    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  });
+
   it('picks a place with the keyboard and closes the list with Escape alone', async () => {
     const { onClose } = setup();
     await screen.findByText('Q1 Launch Plan › To do');
