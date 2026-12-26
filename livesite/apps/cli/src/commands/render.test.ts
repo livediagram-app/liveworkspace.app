@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { run } from '../main';
+import { fakeIo, NOW, TOKEN, type FakeIo, type Route } from '../testing/fake-io';
+import { svgSize } from '../render/png';
+
+// `tab render` and `export --format png` (docs/specs/015-api/blueprints/cli.md "Previews", CLI30,
+// CLI31): real PNGs from the shared renderer, on a fake host.
+
+const DOC = 'aaaa1111-0000-4000-8000-000000000001';
+const HOST = 'https://livesite.app';
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" fill="#fff"/><text x="20" y="60">Web app</text></svg>';
+const PNG = [0x89, 0x50, 0x4e, 0x47];
+
+// How many times the tab's render was fetched.
+let renders = 0;
+const host: Route = (_r, url) => {
+  const path = url.pathname;
+  if (path === '/api/capabilities')
+    return Response.json({ apiBase: `${HOST}/api`, authEnabled: true, designFormat: 2 });
+  if (path === '/api/teams') return Response.json({ teams: [] });
+  if (path === '/api/designs')
+    return Response.json({ designs: [{ id: DOC, name: 'Shop', savedAt: NOW, ownerId: 'u' }] });
+  if (path === `/api/designs/${DOC}`)
+    return Response.json({
+      design: {
+        id: DOC,
+        name: 'Shop',
+        tabs: [{ id: 'main', name: 'Main', orderIndex: 0 }],
+      },
+    });
+  if (path === `/api/designs/${DOC}/tabs/main/render.svg`) {
+    renders += 1;
+    const page = url.searchParams.get('page');
+    if (page === 'Back cover') return new Response('Not found', { status: 404 });
+    if (page === '3') return Response.json({ error: 'forbidden' }, { status: 403 });
+    return new Response(page ? SVG.replace('Web app', `Page ${page}`) : SVG);
+  }
+  if (path === `/api/designs/${DOC}/tabs/main`)
+    return new Response(JSON.stringify({ tab: { id: 'main', name: 'Main', elements: [] } }), {
+      headers: { ETag: 'W/"2"' },
+    });
+  return undefined;
+};
+
+async function cli(
+  argv: string[],
+  io: FakeIo = fakeIo({ env: { LIVESITE_TOKEN: TOKEN }, routes: [host] }),
+) {
+  const code = await run(argv, io);
+  return { code, io, out: io.out(), err: io.err() };
+}
+
+describe('tab render', () => {
+  it('writes the tab as a PNG at scale 1, and as SVG as served', async () => {
+    const png = await cli(['tab', 'render', DOC, '--png', 'shop.png']);
+    expect(png.code).toBe(0);
+    expect(png.out).toMatch(/^shop\.png {2}240×120 · \d+ KB\n$/);
+    expect([...png.io.byteMap.get('shop.png')!.slice(0, 4)]).toEqual(PNG);
+    const svg = await cli(['tab', 'render', DOC, '--svg', 'shop.svg']);
+    expect(svg.out).toBe('shop.svg  240×120 · 1 KB\n');
+    expect(svg.io.fileMap.get('shop.svg')!.data).toBe(SVG);
+  });
+
+  it('draws one page with --page, and names a page the tab does not hold', async () => {
+    const svg = await cli(['tab', 'render', DOC, '--page', '2', '--svg', 'p.svg']);
+    expect(svg.code).toBe(0);
+    expect(svg.io.fileMap.get('p.svg')!.data).toContain('Page 2');
+    const missing = await cli(['tab', 'render', DOC, '--page', 'Back cover', '--svg', 'p.svg']);
+    expect(missing.code).toBe(3);
+    expect(missing.err).toBe(
+      `error: "Main" has no page "Back cover"\nhint: its pages: livesite page ls "${DOC}" --tab "Main"\n`,
+    );
+    // Any other refusal is the api's own.
+    const refused = await cli(['tab', 'render', DOC, '--page', '3', '--svg', 'p.svg']);
+    expect(refused.code).not.toBe(0);
+    expect(refused.err).not.toContain('has no page');
+  });
+
+  it('needs exactly one of --png and --svg', async () => {
+    for (const argv of [
+      ['tab', 'render', DOC],
+      ['tab', 'render', DOC, '--png', 'a.png', '--svg', 'a.svg'],
+    ]) {
+      const { code, err } = await cli(argv);
+      expect([code, err]).toEqual([
+        2,
+        expect.stringContaining('give --png <file> or --svg <file>, one of them'),
+      ]);
+    }
+  });
+
+  it('says which asset is missing beside the CLI', async () => {
+    const io = fakeIo({ env: { LIVESITE_TOKEN: TOKEN }, routes: [host] });
+    io.readAsset = async (name) => {
+      throw new Error(`ENOENT ${name}`);
+    };
+    const { code, err } = await cli(['tab', 'render', DOC, '--png', 'x.png'], io);
+    expect([code, err]).toEqual([
+      7,
+      expect.stringMatching(/(resvg\.wasm|Inter-Regular\.ttf) is missing beside the CLI/),
+    ]);
+  });
+});
+
+describe('export --format png', () => {
+  it('writes each tab as a PNG beside the other formats, from one render of the tab', async () => {
+    renders = 0;
+    const { code, out, io } = await cli(['export', '--all', '--to', 'b', '--format', 'png,svg']);
+    expect(renders).toBe(1);
+    expect(code).toBe(0);
+    expect(out.trim().split('\n')).toEqual([
+      'b/shop/main.png',
+      'b/shop/main.svg',
+      '1 site · 2 files',
+    ]);
+    expect([...io.byteMap.get('b/shop/main.png')!.slice(0, 4)]).toEqual(PNG);
+  });
+});
+
+describe('svgSize', () => {
+  it('reads the root size, and zero for what it lacks', () => {
+    expect(svgSize('<svg width="10.6" height="20">')).toEqual({ width: 11, height: 20 });
+    expect(svgSize('<g/>')).toEqual({ width: 0, height: 0 });
+  });
+});

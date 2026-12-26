@@ -1,0 +1,81 @@
+// The tools/list answer's size (docs/specs/015-api/mcp-server.md §4.18 "A byte budget"): what a client loads each
+// session, measured as the Worker sends it (compacted, output schemas shallow). Its budget holds the cut made by
+// Work Tracker 1325 (129,584 characters before, 93,104 after); a change that grows the list past it says so
+// here, with the new number and why, rather than in silence. Raised to 101,000 for 3D model pages (Work Tracker 1575:
+// change_pages' model change and its parts, 100,838 after trimming their descriptions). livedesign raised
+// its own to 101,100 when update_design's rev and find_designs' count were reworded; livesite, without model
+// pages, stays well within 101,000 after the same rewording. Raised to 104,000 for the site tools (change_site and
+// publish_site, the site view and create_design's site; docs/specs/024-agents/site-for-agents.md): 103,680 after
+// folding change_site's per-op fields into one line on its op rather than a field each. Lowered to 91,000 when a
+// site became one tab (§4.3a): add_tab and change_tabs left the list, and rename_design and delete_design their tabId,
+// 90,468 after. Raised to 91,200 for change_site's item changes (add_item, duplicate_item, remove_item and move_item:
+// a section's plans, questions and the rest as lists; docs/specs/030-site/section-library.md "Items"), 91,119 after
+// saying their fields in one short clause. Raised to 91,400 when the shared folder fields (folder.create's --in,
+// move's folder) said a folder may be named by its path too (91,299).
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('./image-result', () => ({
+  imageResult: (value: Record<string, unknown>) => ({
+    content: [{ type: 'text', text: JSON.stringify(value) }],
+    structuredContent: value,
+  }),
+}));
+import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
+import { connectTestClient } from './mcp-test-client';
+
+export const TOOL_LIST_BUDGET_BYTES = 91_400;
+const SCHEMA_RESOURCE = 'livesite://schema/elements';
+
+type Listed = {
+  name: string;
+  inputSchema: { properties?: Record<string, unknown> };
+  outputSchema?: { properties?: Record<string, unknown>; required?: string[] };
+};
+
+async function listed() {
+  const client = await connectTestClient(async () => Response.json({}));
+  const { tools } = await client.listTools();
+  const body = compactToolList({ jsonrpc: '2.0', id: 1, result: { tools } }) as {
+    result: { tools: Listed[] };
+  };
+  return { full: tools as unknown as Listed[], body, listedTools: body.result.tools };
+}
+
+describe('tools/list size', () => {
+  it('stays within its byte budget', async () => {
+    const { body } = await listed();
+    const bytes = new TextEncoder().encode(JSON.stringify(body)).length;
+    expect(bytes).toBeLessThanOrEqual(TOOL_LIST_BUDGET_BYTES);
+  });
+
+  it('carries the element format on each tool that takes elements, pointing at the resource for the rest', async () => {
+    const { listedTools } = await listed();
+    for (const name of ['create_design', 'update_design']) {
+      const tool = listedTools.find((t) => t.name === name);
+      expect(tool, name).toBeDefined();
+      const text = JSON.stringify(tool!.inputSchema);
+      // What a first call needs: every element's fields, a node, text and an arrow's ends.
+      for (const words of [
+        '\\"id\\"',
+        '\\"type\\"',
+        '\\"shape\\"',
+        '\\"width\\"',
+        'pinned',
+        '\\"elementId\\"',
+      ])
+        expect(text, `${name} names ${words}`).toContain(words);
+      expect(text, `${name} points at the resource`).toContain(SCHEMA_RESOURCE);
+    }
+  });
+
+  it('lists each output schema with its top level whole', async () => {
+    const { full, listedTools } = await listed();
+    for (const tool of full) {
+      if (!tool.outputSchema) continue;
+      const shown = listedTools.find((t) => t.name === tool.name)!.outputSchema!;
+      expect(Object.keys(shown.properties ?? {}), tool.name).toEqual(
+        Object.keys(tool.outputSchema.properties ?? {}),
+      );
+      expect(shown.required, tool.name).toEqual(tool.outputSchema.required);
+    }
+  });
+});

@@ -29,11 +29,15 @@ There are a few ways in, and they all open the same **Export Tab** dialog:
   liveplanner's copy lists no selection export: its formats depend on the kind of tab (see below).
 </AppNote>
 
+<NotFor app="livesite">
+
 To export only part of a tab, select several elements and press the **Export** button on the toolbar that appears above the selection. The dialog is then headed **Export Selection** and covers just those elements.
+
+</NotFor>
 
 ## Export formats
 
-The dialog shows a card per format. The **JSON** card is a portable <Per livediagram={<code>.livediagram-tab.json</code>} liveplanner={<code>.liveplanner-tab.json</code>} livedocuments={<code>.livedocuments-tab.json</code>} livedesign={<code>.livedesign-tab.json</code>} livehuddle={<code>.livehuddle-tab.json</code>} all={<code>-tab.json</code>} /> snapshot that [imports](/help/tabs/import-tabs/) back with full fidelity. The rest depend on the app.
+The dialog shows a card per format. The **JSON** card is a portable <Per livediagram={<code>.livediagram-tab.json</code>} liveplanner={<code>.liveplanner-tab.json</code>} livedocuments={<code>.livedocuments-tab.json</code>} livedesign={<code>.livedesign-tab.json</code>} livesite={<code>.livesite-tab.json</code>} livehuddle={<code>.livehuddle-tab.json</code>} all={<code>-tab.json</code>} /> snapshot that <NotFor app="livesite">[imports](/help/tabs/import-tabs/)</NotFor><ForApps app="livesite">imports</ForApps> back with full fidelity. The rest depend on the app.
 
 <AppNote app="livediagram">
   - **Mermaid**: the tab as [Mermaid](https://mermaid.js.org/) flowchart text (`.mmd`), which keeps every connection and its style, so it rebuilds the diagram; frames export as `subgraph` blocks.

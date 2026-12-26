@@ -1,0 +1,121 @@
+'use client';
+// Where a site's panels open (docs/specs/004-interface-design/site-editor.md "The chrome"): on a desktop the right
+// panel, one at a time (Connect Content, Style, else Design while something is selected); on a
+// phone each is a bottom sheet, Pages among them. The Pages sidebar is the chrome's (CanvasChrome). Also the Compare
+// bar while the look before a theme change is shown, and Start a Site on a tab with no site yet. The breakpoint the
+// site was left at comes back as it opens.
+import { useEffect } from 'react';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import {
+  resetSiteEditor,
+  setSiteEditor,
+  siteEditorState,
+  useSiteEditor,
+} from './site-editor-store';
+import { useSite } from './useSite';
+import { SitePagesSheet } from './pages/SitePagesSheet';
+import { StylePanel } from './style/StylePanel';
+import { frameSiteKey, openingFrame } from './site-frame';
+import { frameBreakpoint } from './devices';
+import { rightPanelContent, useSiteRightPanel } from './chrome/right-panel';
+import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+import { useOneSiteTab } from './chrome/useOneSiteTab';
+import { RemixSheet } from './RemixSheet';
+import { SiteDesignPanel } from './SiteDesignPanel';
+import { CompareBar } from './CompareBar';
+import { ConnectContentSheet } from './connected/ConnectContentSheet';
+import { StartSiteDialog } from './StartSiteDialog';
+import { useSiteKeys, useSiteViewKeys } from './useSiteKeys';
+import { siteFitRef, useSiteView } from './site-view';
+import { EditorStartPanels } from '@/components/start/EditorStartPanels';
+import { sectionOfThreadId } from '@livesite/design/site';
+import { siteThreadRoute } from './comments/site-thread-route';
+import { useSectionThreads } from './comments/useSectionThreads';
+import { useSiteCommentKeys } from './comments/useSiteCommentKeys';
+import { SectionThreadPopover } from './comments/SectionThreadPopover';
+import { SectionMenu } from './comments/SectionMenu';
+import { CommentModePill } from './comments/CommentModePill';
+import { AddSectionMenu } from './AddSectionMenu';
+
+export function SitePanels() {
+  useOneSiteTab();
+  const { site, tabId, canEdit } = useSite();
+  const panel = useSiteEditor((s) => s.panel);
+  const selection = useSiteEditor((s) => s.selection);
+  const compare = useSiteEditor((s) => s.compare);
+  const phone = useIsMobileViewport();
+  const lane = useSiteRightPanel(canEdit);
+  const { fit } = useSiteView();
+  const hasSite = site !== null;
+  const designId = useOptionalEditorContext()?.designId ?? null;
+  // A site opens with nothing selected, on the device it was left at (a phone on a phone), framed to its first page.
+  useEffect(() => {
+    resetSiteEditor();
+    frameSiteKey.current = designId ?? tabId;
+    const opening = openingFrame(frameSiteKey.current, phone);
+    setSiteEditor({ frame: opening, breakpoint: frameBreakpoint(opening) });
+    if (!hasSite) return;
+    // Twice: once the rows are laid out, and again after the canvas's own first framing of a new tab has run.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => fit()));
+    const later = window.setTimeout(() => fit(), 400);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(later);
+    };
+  }, [tabId, designId, hasSite, phone, fit]);
+  useEffect(() => {
+    if (!hasSite) return;
+    siteFitRef.current = () => fit(siteEditorState().pageId);
+    return () => {
+      siteFitRef.current = null;
+    };
+  }, [hasSite, fit]);
+  useSiteKeys(hasSite && canEdit);
+  useSiteViewKeys(hasSite);
+  // Comments on a section (docs/specs/030-site/section-comments.md): C for anyone who may comment, and a thread named
+  // by its host's id (the Comments panel, the Inbox) opens on its section.
+  const threads = useSectionThreads();
+  useSiteCommentKeys(hasSite && threads.canComment);
+  const openThread = threads.open;
+  useEffect(() => {
+    if (!hasSite) return;
+    siteThreadRoute.current = (elementId) => {
+      const sectionId = sectionOfThreadId(elementId);
+      return sectionId !== null && openThread(sectionId);
+    };
+    return () => {
+      siteThreadRoute.current = null;
+    };
+  }, [hasSite, openThread]);
+  if (!tabId) return null;
+  // A tab with no site yet: an Editor starts one; anyone else sees the empty-canvas card the start panels keep for
+  // them (first-edit.md).
+  if (!site) return canEdit ? <StartSiteDialog /> : <EditorStartPanels />;
+  // A desktop's right panel holds one thing at a time; a phone's sheets, likewise.
+  const right = rightPanelContent({ panel, selection }, canEdit);
+  const design = phone ? canEdit && selection && panel === 'design' : right === 'design';
+  return (
+    <>
+      {phone && panel === 'pages' ? <SitePagesSheet /> : null}
+      {panel === 'style' && canEdit ? <StylePanel /> : null}
+      {phone && panel === 'remix' && canEdit ? <RemixSheet /> : null}
+      {panel === 'connect' && canEdit ? <ConnectContentSheet /> : null}
+      {design ? <SiteDesignPanel /> : null}
+      {/* The right panel's lane, kept free by an Editor's Fit on a wide window, so selecting never moves the frame
+          (site-editor.md "The canvas"). Nothing drawn: Fit measures it. */}
+      {lane.lane ? (
+        <div
+          aria-hidden
+          data-site-right-lane=""
+          className="pointer-events-none absolute inset-y-0 right-0"
+          style={{ width: lane.width }}
+        />
+      ) : null}
+      {compare ? <CompareBar /> : null}
+      <SectionThreadPopover />
+      <SectionMenu />
+      <CommentModePill />
+      <AddSectionMenu />
+    </>
+  );
+}

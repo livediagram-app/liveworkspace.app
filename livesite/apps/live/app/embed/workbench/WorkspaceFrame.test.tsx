@@ -1,0 +1,249 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useSyncExternalStore } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import type { PageToWorkbenchMessage, WorkbenchToPageMessage } from '@livesite/api-schema';
+import {
+  useWorkbenchSession,
+  WorkbenchSessionContext,
+  type WorkbenchSession,
+} from '@/components/providers/workbench-session-context';
+import type { WorkbenchPort } from '@/lib/workbench/workbench-port';
+
+// The workspace frame (docs/specs/013-workspace/blueprints/workbench-embeds.md "The workspace frame", "Workspace
+// messages"): the Explorer on its place, a design's editor with Back, `ready` once, `place` on every move,
+// `open` from the workbench, and a trashed design back to the Explorer.
+
+// The App Router follows the History API; here the hooks read the address the same way.
+const subscribe = (fn: () => void) => {
+  const push = window.history.pushState.bind(window.history);
+  const replace = window.history.replaceState.bind(window.history);
+  window.history.pushState = (...args) => {
+    push(...args);
+    fn();
+  };
+  window.history.replaceState = (...args) => {
+    replace(...args);
+    fn();
+  };
+  window.addEventListener('popstate', fn);
+  return () => {
+    window.history.pushState = push;
+    window.history.replaceState = replace;
+    window.removeEventListener('popstate', fn);
+  };
+};
+const useAddress = () =>
+  useSyncExternalStore(subscribe, () => `${window.location.pathname}${window.location.search}`);
+vi.mock('next/navigation', () => ({
+  usePathname: () => useAddress().split('?')[0],
+  useSearchParams: () => new URLSearchParams(useAddress().split('?')[1] ?? ''),
+}));
+
+vi.mock('./ExplorerHost', () => ({
+  ExplorerHost: ({
+    view,
+    onFolderShown,
+  }: {
+    view: { kind: string; id?: string };
+    onFolderShown?: (shown: {
+      folderId: string;
+      name: string | null;
+      itemCount: number | null;
+    }) => void;
+  }) => (
+    <div>
+      <p>
+        explorer {view.kind} {view.id ?? ''}
+      </p>
+      <button
+        type="button"
+        onClick={() => onFolderShown?.({ folderId: view.id ?? '', name: 'Specs', itemCount: 0 })}
+      >
+        list in
+      </button>
+    </div>
+  ),
+}));
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+vi.mock('next/dynamic', () => ({
+  default: () =>
+    function FakeEditor({ surface }: { surface: string }) {
+      const session = useWorkbenchSession();
+      return (
+        <div>
+          <p>
+            editor {surface} on {session?.designId} by {session?.shareCode ?? 'owner'}
+          </p>
+          <button type="button" onClick={() => session?.frame?.back()}>
+            {session?.frame?.backTitle}
+          </button>
+          <button type="button" onClick={() => session?.end('trashed')}>
+            trash it
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              session?.frame?.reportDesignPlace({
+                designId: session.designId!,
+                designName: 'Home screen',
+                tabId: 't1',
+                tabName: 'Wireframe',
+                role: 'edit',
+              })
+            }
+          >
+            report
+          </button>
+        </div>
+      );
+    },
+}));
+
+const { WorkspaceFrame } = await import('./WorkspaceFrame');
+const { track } = await import('@/lib/telemetry');
+
+let listeners: ((m: WorkbenchToPageMessage) => void)[];
+let send: Mock<(message: PageToWorkbenchMessage) => void>;
+let port: WorkbenchPort;
+let end: Mock<WorkbenchSession['end']>;
+
+function sessionOf(): WorkbenchSession {
+  return {
+    scope: 'workspace',
+    secret: `lvw_${'a'.repeat(43)}.${'0f'.repeat(32)}`,
+    designId: null,
+    tabId: null,
+    shareCode: null,
+    origin: 'https://127.0.0.1:5175',
+    level: 'edit',
+    expiresAt: Date.now() + 60_000,
+    person: { id: 'user_1', name: 'Webber', color: '#0ea5e9' },
+    workbenchName: 'Acme Editor',
+    port,
+    ended: null,
+    end,
+    frame: null,
+  };
+}
+
+const mount = () =>
+  render(
+    <WorkbenchSessionContext.Provider value={sessionOf()}>
+      <WorkspaceFrame />
+    </WorkbenchSessionContext.Provider>,
+  );
+
+const sent = (type: string): PageToWorkbenchMessage[] =>
+  send.mock.calls.map(([m]) => m).filter((m) => m.type === type);
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/embed/workbench/explorer');
+  listeners = [];
+  send = vi.fn<(message: PageToWorkbenchMessage) => void>();
+  port = {
+    origin: 'https://127.0.0.1:5175',
+    send,
+    subscribe: (l: (m: WorkbenchToPageMessage) => void) => {
+      listeners.push(l);
+      return () => {};
+    },
+    close: () => {},
+  };
+  end = vi.fn<WorkbenchSession['end']>();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('WorkspaceFrame', () => {
+  it('shows the Explorer, says it is ready once, then where it is, and counts the mount', () => {
+    mount();
+
+    expect(screen.getByText(/explorer/)).toBeTruthy();
+    expect(send.mock.calls[0]![0]).toEqual({
+      type: 'livesite:ready',
+      v: 1,
+      scope: 'workspace',
+      role: 'edit',
+    });
+    expect(sent('livesite:place')).toEqual([
+      {
+        type: 'livesite:place',
+        v: 1,
+        view: 'home',
+        folderId: null,
+        folderName: null,
+        designCount: null,
+        designId: null,
+        designName: null,
+        tabId: null,
+        tabName: null,
+        role: 'edit',
+      },
+    ]);
+    expect(track).toHaveBeenCalledWith('Session', 'Opened', 'WorkbenchWorkspace');
+  });
+
+  it('names the folder shown and its designs once the Explorer has its list in, in one place message', () => {
+    window.history.replaceState(null, '', '/embed/workbench/explorer/folder/f1');
+    mount();
+
+    expect(screen.getByText('explorer folder f1')).toBeTruthy();
+    expect(sent('livesite:place')).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'list in' }));
+    expect(sent('livesite:place')).toMatchObject([
+      { view: 'folder', folderId: 'f1', folderName: 'Specs', designCount: 0 },
+    ]);
+  });
+
+  it('opens a design the workbench asks for in the frame, with Back to where it was', () => {
+    mount();
+
+    act(() =>
+      listeners.forEach((l) => l({ type: 'livesite:open', v: 1, to: { designId: 'doc-1' } })),
+    );
+
+    expect(window.location.pathname).toBe('/embed/workbench/design/doc-1');
+    expect(screen.getByText('editor workbench on doc-1 by owner')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();
+    expect(screen.queryByText(/explorer/)).toBeNull();
+  });
+
+  it('tells the workbench the open design, and returns to the Explorer when it is trashed', () => {
+    window.history.replaceState(null, '', '/embed/workbench/design/doc-2?s=CODE2345');
+    mount();
+    expect(screen.getByText('editor workbench on doc-2 by CODE2345')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'report' }));
+    expect(sent('livesite:place').at(-1)).toEqual({
+      type: 'livesite:place',
+      v: 1,
+      view: 'design',
+      folderId: null,
+      folderName: null,
+      designCount: null,
+      designId: 'doc-2',
+      designName: 'Home screen',
+      tabId: 't1',
+      tabName: 'Wireframe',
+      role: 'edit',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'trash it' }));
+    expect(end).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe('/embed/workbench/explorer');
+  });
+
+  it('moves to Home or a folder the workbench asks for', () => {
+    mount();
+
+    act(() => listeners.forEach((l) => l({ type: 'livesite:open', v: 1, to: { folderId: 'f1' } })));
+    expect(window.location.pathname).toBe('/embed/workbench/explorer/folder/f1');
+
+    act(() => listeners.forEach((l) => l({ type: 'livesite:open', v: 1, to: { view: 'home' } })));
+    expect(window.location.pathname).toBe('/embed/workbench/explorer');
+  });
+});

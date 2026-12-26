@@ -4,10 +4,22 @@ import {
   SharePasswordSwitch,
   ShareLifetimes,
 } from '@/editions/livediagram/components/illustrations/sharing';
-import { SharePasswordSwitch as DesignSharePasswordSwitch, ShareLifetimes as DesignShareLifetimes } from '@/editions/livedesign/components/illustrations/sharing-pass-options';
-import { SharePasswordSwitch as DocumentsSharePasswordSwitch, ShareLifetimes as DocumentsShareLifetimes } from '@/editions/livedocuments/components/illustrations/sharing-pass-options';
-import { SharePasswordSwitch as PlannerSharePasswordSwitch, ShareLifetimes as PlannerShareLifetimes } from '@/editions/liveplanner/components/illustrations/sharing-passes';
-import { SharePasswordSwitch as HuddleSharePasswordSwitch, ShareLifetimes as HuddleShareLifetimes } from '@/editions/livehuddle/components/illustrations/sharing-pass-options';
+import {
+  SharePasswordSwitch as DesignSharePasswordSwitch,
+  ShareLifetimes as DesignShareLifetimes,
+} from '@/editions/livedesign/components/illustrations/sharing-pass-options';
+import {
+  SharePasswordSwitch as DocumentsSharePasswordSwitch,
+  ShareLifetimes as DocumentsShareLifetimes,
+} from '@/editions/livedocuments/components/illustrations/sharing-pass-options';
+import {
+  SharePasswordSwitch as PlannerSharePasswordSwitch,
+  ShareLifetimes as PlannerShareLifetimes,
+} from '@/editions/liveplanner/components/illustrations/sharing-passes';
+import {
+  SharePasswordSwitch as HuddleSharePasswordSwitch,
+  ShareLifetimes as HuddleShareLifetimes,
+} from '@/editions/livehuddle/components/illustrations/sharing-pass-options';
 
 export const metadata = helpMetadata({
   title: 'Share Link Security',
@@ -52,7 +64,10 @@ The password is 6 to 256 characters (spaces at either end don't count). A <Noun 
   <SharePasswordSwitch />
 </Figure>
 
-<Figure app="livedesign" caption="With a password saved, Password Protection shows Password Set with Replace and Remove.">
+<Figure
+  app="livedesign,livesite"
+  caption="With a password saved, Password Protection shows Password Set with Replace and Remove."
+>
   <DesignSharePasswordSwitch />
 </Figure>
 
@@ -87,7 +102,10 @@ When a link expires it stops granting access everywhere at once: the share URL, 
   <ShareLifetimes />
 </Figure>
 
-<Figure app="livedesign" caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or delete it.">
+<Figure
+  app="livedesign,livesite"
+  caption="Valid sets a new pass's lifetime; an expired pass waits under Expired until you extend or delete it."
+>
   <DesignShareLifetimes />
 </Figure>
 
@@ -136,7 +154,7 @@ So if a Space's name or first tab is sensitive, set a share password before you 
 
 <NotFor app="livehuddle">
 
-Prefer a **Viewer** <Per liveplanner="link" all="pass" /> when people only need to <Per liveknowledge="read" all="look" />, or a **Participant** <Per liveplanner="link" all="pass" /> when they <Per livediagram="need to add stickies and vote without reshaping the board" livedesign="need to add stickies, text and pictures without reshaping the pages" livedocuments="only need to edit the text and comment" liveknowledge="should edit pages without changing the knowledgebase's settings" liveplanner="need to add and move cards, comment and vote without changing a board's columns or settings" all="need to add to the work without reshaping it" />.
+Prefer a **Viewer** <Per liveplanner="link" all="pass" /> when people only need to <Per liveknowledge="read" all="look" />, or a **Participant** <Per liveplanner="link" all="pass" /> when they <Per livediagram="need to add stickies and vote without reshaping the board" livedesign="need to add stickies, text and pictures without reshaping the pages" livesite="need to add stickies, text and pictures without reshaping the pages" livedocuments="only need to edit the text and comment" liveknowledge="should edit pages without changing the knowledgebase's settings" liveplanner="need to add and move cards, comment and vote without changing a board's columns or settings" all="need to add to the work without reshaping it" />.
 
 </NotFor>
 

@@ -27,7 +27,7 @@ describe("liveworkspace.app's Build with AI", () => {
       const named = apps.filter((app) => prompt.includes(app));
       expect(named.length, title).toBeGreaterThanOrEqual(2);
     }
-    // Every app the one MCP reaches is in one, but livedesign, as in the help article's Ask Across Apps.
+    // Every app the one MCP reaches is in one, but livedesign and livesite, as in the help article's Ask Across Apps.
     const named = new Set(
       apps.filter((app) => STARTER_PROMPTS.some((p) => p.prompt.includes(app))),
     );

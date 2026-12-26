@@ -1,0 +1,266 @@
+// The Section Library (docs/specs/030-site/section-library.md): the kinds a page's sections come in, each with sample
+// content in its own words, and the variants each kind's content can be laid out in. A section is built from a variant
+// and content; Swap Layout reads its content back and builds the kind's next variant from it.
+import {
+  siteId,
+  type SectionKind,
+  type SectionSource,
+  type SiteSection,
+} from '@livesite/design/site';
+import { extractContent, withSample, type SectionContent } from './section-content';
+import { keepLeftovers } from './section-keep';
+import { HERO_VARIANTS } from './variants/hero';
+import { HEADER_VARIANTS, FOOTER_VARIANTS } from './variants/chrome';
+import { FEATURES_VARIANTS } from './variants/features';
+import { WORK_VARIANTS } from './variants/work';
+import { TEXT_VARIANTS } from './variants/text';
+import { GALLERY_VARIANTS } from './variants/gallery';
+import { TESTIMONIALS_VARIANTS } from './variants/testimonials';
+import { TEAM_VARIANTS } from './variants/team';
+import { PRICING_VARIANTS } from './variants/pricing';
+import { FAQ_VARIANTS } from './variants/faq';
+import { CONTACT_VARIANTS } from './variants/contact';
+import { CTA_VARIANTS } from './variants/cta';
+import { LOGOS_VARIANTS } from './variants/logos';
+import { STATS_VARIANTS } from './variants/stats';
+import { CONNECTED_VARIANTS, connectedShowOf } from './variants/connected';
+import { SECTION_SAMPLES } from './section-samples';
+import type { SectionVariant } from './section-variant';
+
+export type { SectionVariant } from './section-variant';
+
+/** The library's kinds in their canonical order, with their labels, one-word short names for the category bar, icons
+ *  and one-line blurbs (docs/specs/030-site/section-library.md "Kinds"). Header and Footer last: a site has one of each,
+ *  so inserting one replaces the one it has. */
+export const LIBRARY_KINDS: readonly {
+  kind: SectionKind;
+  label: string;
+  short: string;
+  icon: string;
+  blurb: string;
+}[] = [
+  {
+    kind: 'hero',
+    label: 'Hero',
+    short: 'Hero',
+    icon: 'sparkles',
+    blurb: 'The first thing a page says: a headline, a line and a button.',
+  },
+  {
+    kind: 'features',
+    label: 'Features',
+    short: 'Features',
+    icon: 'layers',
+    blurb: 'What it does, point by point, each with an icon or a picture.',
+  },
+  {
+    kind: 'work',
+    label: 'Work',
+    short: 'Work',
+    icon: 'pen',
+    blurb: 'Projects to show, each with a picture and a line.',
+  },
+  {
+    kind: 'text',
+    label: 'Text',
+    short: 'Text',
+    icon: 'book',
+    blurb: 'Words to read: a story, an about, a pulled-out quote.',
+  },
+  {
+    kind: 'gallery',
+    label: 'Gallery',
+    short: 'Gallery',
+    icon: 'image',
+    blurb: 'Pictures first, with a caption each.',
+  },
+  {
+    kind: 'testimonials',
+    label: 'Testimonials',
+    short: 'Quotes',
+    icon: 'quote',
+    blurb: 'Your customers in their own words, with their names.',
+  },
+  {
+    kind: 'team',
+    label: 'Team',
+    short: 'Team',
+    icon: 'users',
+    blurb: 'The people behind it, with their roles.',
+  },
+  {
+    kind: 'pricing',
+    label: 'Pricing',
+    short: 'Pricing',
+    icon: 'ticket',
+    blurb: 'Plans side by side, with what each includes.',
+  },
+  {
+    kind: 'faq',
+    label: 'FAQ',
+    short: 'FAQ',
+    icon: 'message',
+    blurb: 'The questions people ask, answered before they ask.',
+  },
+  {
+    kind: 'contact',
+    label: 'Contact',
+    short: 'Contact',
+    icon: 'mail',
+    blurb: 'Where you are, how to reach you, and a form.',
+  },
+  {
+    kind: 'cta',
+    label: 'Call to Action',
+    short: 'Action',
+    icon: 'arrow-right',
+    blurb: 'One clear ask, with a button to act on it.',
+  },
+  {
+    kind: 'logos',
+    label: 'Logos',
+    short: 'Logos',
+    icon: 'star',
+    blurb: 'Who already trusts you, by name.',
+  },
+  {
+    kind: 'stats',
+    label: 'Stats',
+    short: 'Stats',
+    icon: 'chart',
+    blurb: 'The numbers worth knowing, set large.',
+  },
+  {
+    kind: 'header',
+    label: 'Header',
+    short: 'Header',
+    icon: 'compass',
+    blurb: 'The brand and the links on every page. A site has one.',
+  },
+  {
+    kind: 'footer',
+    label: 'Footer',
+    short: 'Footer',
+    icon: 'map',
+    blurb: 'The small print and links at every page’s foot. A site has one.',
+  },
+];
+
+/** The library's Connected group (docs/specs/050-connected-content): sections filled from the person's other apps,
+ *  each with the app it reads. Inserting one opens Connect Content. */
+export const CONNECTED_LIBRARY_KINDS: readonly {
+  kind: 'articles' | 'docs' | 'form' | 'design';
+  label: string;
+  app: 'livedocuments' | 'liveknowledge' | 'liveplanner' | 'livedesign';
+  blurb: string;
+}[] = [
+  { kind: 'articles', label: 'Articles', app: 'livedocuments', blurb: 'A blog from your articles' },
+  { kind: 'docs', label: 'Docs', app: 'liveknowledge', blurb: 'Help pages from a knowledgebase' },
+  {
+    kind: 'form',
+    label: 'Forms',
+    app: 'liveplanner',
+    blurb: 'A form whose answers land in a plan',
+  },
+  { kind: 'design', label: 'Designs', app: 'livedesign', blurb: 'A gallery of design pages' },
+];
+
+export const SECTION_VARIANTS: readonly SectionVariant[] = [
+  ...HERO_VARIANTS,
+  ...FEATURES_VARIANTS,
+  ...WORK_VARIANTS,
+  ...TEXT_VARIANTS,
+  ...GALLERY_VARIANTS,
+  ...TESTIMONIALS_VARIANTS,
+  ...TEAM_VARIANTS,
+  ...PRICING_VARIANTS,
+  ...FAQ_VARIANTS,
+  ...CONTACT_VARIANTS,
+  ...CTA_VARIANTS,
+  ...LOGOS_VARIANTS,
+  ...STATS_VARIANTS,
+  ...HEADER_VARIANTS,
+  ...FOOTER_VARIANTS,
+  ...CONNECTED_VARIANTS,
+];
+
+const BY_ID = new Map(SECTION_VARIANTS.map((v) => [v.id, v]));
+
+export function sectionVariant(id: string | undefined): SectionVariant | undefined {
+  return id ? BY_ID.get(id) : undefined;
+}
+
+export function variantsOf(kind: SectionKind): SectionVariant[] {
+  return SECTION_VARIANTS.filter((v) => v.kind === kind);
+}
+
+export function kindLabel(kind: SectionKind): string {
+  return (
+    LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
+    CONNECTED_LIBRARY_KINDS.find((k) => k.kind === kind)?.label ??
+    'Section'
+  );
+}
+
+/** A kind's sample content (the words a fresh section of it shows). */
+export function sampleContent(kind: SectionKind): SectionContent {
+  return SECTION_SAMPLES[kind] ?? {};
+}
+
+/** Content laid over its kind's sample for a section on a site. A header or footer takes the sample's words but never
+ *  its buttons: the sample's Get in Touch names /contact, a page a site may not have, so a header with no button keeps
+ *  none and a Blank Site stays publishable through any swap, shuffle or new header. */
+export function fillFromSample(kind: SectionKind, content: SectionContent): SectionContent {
+  const sample = sampleContent(kind);
+  if (kind !== 'header' && kind !== 'footer') return withSample(content, sample);
+  const { buttons: _, ...words } = sample;
+  return withSample(content, words);
+}
+
+/** A new section from a variant: the given content, or the kind's sample. With `sample: false` the content is built
+ *  as given, its gaps left empty (Describe It: site-ai.md "Describe It's site"). */
+export function buildSection(
+  variantId: string,
+  content?: SectionContent,
+  opts: { sample?: boolean } = {},
+): Omit<SiteSection, 'pageId'> {
+  const v = BY_ID.get(variantId);
+  if (!v) throw new Error(`Unknown section variant ${variantId}`);
+  const c = !content
+    ? sampleContent(v.kind)
+    : opts.sample === false
+      ? content
+      : fillFromSample(v.kind, content);
+  return { id: siteId('s'), kind: v.kind, variant: v.id, root: v.build(c) };
+}
+
+/** The section laid out as another variant of its kind (the next, or `variantId`), keeping its words and pictures.
+ *  The section keeps its id and page. Null for a section with no other variant. */
+export function swapLayout(section: SiteSection, variantId?: string): SiteSection | null {
+  const options = variantsOf(section.kind);
+  if (options.length < 2 && !variantId) return null;
+  const at = options.findIndex((v) => v.id === section.variant);
+  const next = variantId ? BY_ID.get(variantId) : options[(at + 1) % options.length];
+  if (!next || next.kind !== section.kind) return null;
+  const content = extractContent(section.root);
+  const built = next.build(fillFromSample(next.kind, content));
+  // A connected section's Look is its link's Show (connected-content.md "Layouts"): the two move together.
+  const show = connectedShowOf(next.id);
+  const source =
+    section.source && show ? ({ ...section.source, show } as SectionSource) : section.source;
+  // Whatever the new layout has no place for is kept in the section, hidden, for a later swap (./section-keep.ts).
+  return {
+    ...section,
+    ...(source ? { source } : {}),
+    variant: next.id,
+    root: keepLeftovers(built, content, extractContent(built)),
+  };
+}
+
+/** A random other variant of the section's kind, for Shuffle with Layout unkept. */
+export function shuffleLayout(section: SiteSection, rand: () => number): SiteSection {
+  const options = variantsOf(section.kind).filter((v) => v.id !== section.variant);
+  if (!options.length) return section;
+  const pick = options[Math.floor(rand() * options.length)]!;
+  return swapLayout(section, pick.id) ?? section;
+}

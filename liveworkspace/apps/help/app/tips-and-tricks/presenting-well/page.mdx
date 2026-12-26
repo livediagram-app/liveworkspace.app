@@ -19,7 +19,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tips-and-tricks/presenting-well" title="Walking People Through Your Work" description="Turn finished work into a clear story with a distraction-free view, a laser pointer, a spotlight, and follow along or a slide deck." categoryTitle="Tips and Tricks" categorySlug="tips-and-tricks">
 
-A finished <Per livediagram="canvas" livedocuments="tab of pages" livedesign="tab of pages" all="canvas" /> shows everything at once, which is great for reference but harder to narrate.
+A finished <Per livediagram="canvas" livedocuments="tab of pages" livedesign="tab of pages" livesite="tab of pages" all="canvas" /> shows everything at once, which is great for reference but harder to narrate.
 
 <AppName /> gives you a few ways to focus an audience as you walk through your work, whether you are
 on a call, a projector, or sharing your screen.
@@ -28,7 +28,7 @@ on a call, a projector, or sharing your screen.
 
 When you want the full canvas with nothing else competing for attention, [Zen mode](/help/tools/zen-mode/) hides every part of the interface, the header, tab bar, palette, and panels, leaving only the canvas and zoom controls (plus a Following banner if you are following someone). It is purely a view setting: it changes nothing on the canvas and is not shared with other people, so each viewer focuses independently (view-only visitors can use it too).
 
-Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (<Per livediagram="Viewers and Participants also get" livedocuments="view-only visitors, who have no palette, get" livedesign="view-only visitors, who have no palette, get" all="view-only visitors get" /> a **Zen mode** button on the zoom controls), and leave with `Z`, `Escape`, or the **Exit zen mode** button on the zoom controls.
+Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (<Per livediagram="Viewers and Participants also get" livedocuments="view-only visitors, who have no palette, get" livedesign="view-only visitors, who have no palette, get" livesite="view-only visitors, who have no palette, get" all="view-only visitors get" /> a **Zen mode** button on the zoom controls), and leave with `Z`, `Escape`, or the **Exit zen mode** button on the zoom controls.
 
 <Figure app="liveplanner,livehuddle,all" caption="Zen mode clears every panel, leaving just the canvas, the zoom controls and the button that exits it.">
   <ZenMode />
@@ -38,7 +38,10 @@ Turn it on with `Z` or **Zen** in the Palette's selection-mode dropdown (<Per li
   <ZenAfter />
 </Figure>
 
-<Figure app="livedesign" caption="Zen mode clears every panel, leaving just your pages and the zoom card with its Exit button.">
+<Figure
+  app="livedesign,livesite"
+  caption="Zen mode clears every panel, leaving just your pages and the zoom card with its Exit button."
+>
   <DesignZenAfter />
 </Figure>
 
@@ -54,7 +57,10 @@ For pointing things out live, switch to the **Laser** tool (`K`). Moving the poi
   <LaserPointer />
 </Figure>
 
-<Figure app="livedesign" caption="The laser leaves a bright trail in your colour that fades behind the pointer as you sweep.">
+<Figure
+  app="livedesign,livesite"
+  caption="The laser leaves a bright trail in your colour that fades behind the pointer as you sweep."
+>
   <LaserMode />
 </Figure>
 
@@ -70,7 +76,10 @@ To focus on one part of the canvas at a time, switch to the [Spotlight](/help/se
   <SpotlightTool />
 </Figure>
 
-<Figure app="livedesign" caption="Spotlight dims the canvas and keeps a bright circle around your pointer.">
+<Figure
+  app="livedesign,livesite"
+  caption="Spotlight dims the canvas and keeps a bright circle around your pointer."
+>
   <DesignSpotlightTool />
 </Figure>
 
@@ -79,7 +88,7 @@ To focus on one part of the canvas at a time, switch to the [Spotlight](/help/se
 </Figure>
 
 <AppNote app="livedesign">
-  **Follow along.** When the people you are talking to are in the design with you, rather than
+  **Follow along.** When the people you are talking to are in the <Noun /> with you, rather than
   watching your shared screen, have them follow you. [Follow Along](/help/canvas/follow-along/)
   keeps their view on yours as you pan and zoom from page to page, so nobody gets lost, and your
   laser trail shows on their screens as you point.
@@ -114,7 +123,9 @@ Two things worth knowing before a talk. **Slides you are not going to use can be
 </ForApps>
 
 <Tip>
-  Reveal a busy <Per livedesign="design" all="canvas" /> gradually by building it up <Per livedesign="page by page" all="tab by tab" />, then switch to Zen mode and use the laser to walk the room through each step.
+  Reveal a busy <Per livedesign="design" livesite="site" all="canvas" /> gradually by building it up{' '}
+  <Per livedesign="page by page" livesite="page by page" all="tab by tab" />, then switch to Zen
+  mode and use the laser to walk the room through each step.
 </Tip>
 
 </ArticleLayout>

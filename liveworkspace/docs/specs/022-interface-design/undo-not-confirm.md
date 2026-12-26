@@ -41,7 +41,7 @@ One shared helper makes it, so every app says it the same way (`useUndoableActio
 ## Where the open item's delete lands
 
 Deleting the item open in an editor (`@liveworkspace/workbench/lib/open-item-delete-undo`, every editor: livediagram,
-livedocuments, liveplanner, livedesign, liveknowledge and livehuddle) leaves for **the folder the item was in**, not
+livedocuments, liveplanner, livedesign, liveknowledge, livehuddle and livesite) leaves for **the folder the item was in**, not
 Explorer Home (owner, 2026-12-16, Work Tracker 1896: "I'm probably doing cleanup"):
 
 - **Read before the delete.** The editor asks the index where the item lives (`getItem`) before it deletes, so the
@@ -89,16 +89,16 @@ Paths are relative to the monorepo root. "Undo toast" rows no longer ask.
 
 ### Restorable: Undo toast
 
-| Action                                      | Where                                                                                                                                   | Undo puts back                                                                           |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Reset canvas (Tab menu)                     | livediagram, livedocuments, livedesign, livehuddle, liveplanner, liveknowledge `hooks/persistence/useTabActions.ts` (`clearTabContent`) | every element the reset took, on that tab                                                |
-| Delete a layer that holds elements          | livediagram `components/panels/LayerRowMenu.tsx`, `LayersPanel.tsx`                                                                     | the layer at its place in the stack, and its elements                                    |
-| Clear a layer                               | livediagram `components/panels/LayerRowMenu.tsx`                                                                                        | the layer's elements                                                                     |
-| Delete a slide that frames elements         | livediagram `components/panels/SlideDeckPanel.tsx`                                                                                      | the slide at its place in the deck                                                       |
-| Delete a page (and its subpages)            | liveknowledge `hooks/persistence/useTabActions.ts` (`deleteTab`)                                                                        | the pages in their places in the tree, and the links on other pages that pointed at them |
-| Clear Dashboard, Start Over as a layout     | liveplanner `components/plan/dashboard/DashboardSettings.tsx`                                                                           | the layout and every slot's content                                                      |
-| Delete the open item (from its editor)      | every editor, `@liveworkspace/workbench/lib/open-item-delete-undo`                                                                      | the item, from the Trash (the Explorer offers the Undo on arrival, in its folder)        |
-| Move to the Trash, Change Folder (Explorer) | `packages/explorer/src/data/useItemActions.ts`                                                                                          | already Undo toasts, no confirm                                                          |
+| Action                                      | Where                                                                                                                                             | Undo puts back                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Reset canvas (Tab menu)                     | livediagram, livedocuments, livedesign, livehuddle, liveplanner, liveknowledge, livesite `hooks/persistence/useTabActions.ts` (`clearTabContent`) | every element the reset took, on that tab                                                |
+| Delete a layer that holds elements          | livediagram `components/panels/LayerRowMenu.tsx`, `LayersPanel.tsx`                                                                               | the layer at its place in the stack, and its elements                                    |
+| Clear a layer                               | livediagram `components/panels/LayerRowMenu.tsx`                                                                                                  | the layer's elements                                                                     |
+| Delete a slide that frames elements         | livediagram `components/panels/SlideDeckPanel.tsx`                                                                                                | the slide at its place in the deck                                                       |
+| Delete a page (and its subpages)            | liveknowledge `hooks/persistence/useTabActions.ts` (`deleteTab`)                                                                                  | the pages in their places in the tree, and the links on other pages that pointed at them |
+| Clear Dashboard, Start Over as a layout     | liveplanner `components/plan/dashboard/DashboardSettings.tsx`                                                                                     | the layout and every slot's content                                                      |
+| Delete the open item (from its editor)      | every editor, `@liveworkspace/workbench/lib/open-item-delete-undo`                                                                                | the item, from the Trash (the Explorer offers the Undo on arrival, in its folder)        |
+| Move to the Trash, Change Folder (Explorer) | `packages/explorer/src/data/useItemActions.ts`                                                                                                    | already Undo toasts, no confirm                                                          |
 
 ### Permanent: the confirm stays
 

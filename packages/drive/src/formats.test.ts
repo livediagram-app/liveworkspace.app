@@ -12,7 +12,7 @@ import {
 // The file each app's item becomes in Drive (liveworkspace/docs/specs/005-drive/drive.md "The file").
 
 describe('APP_FILE_FORMATS', () => {
-  it('names the six apps with the spec table’s kind, MIME type and extension', () => {
+  it('names the seven apps with the spec table’s kind, MIME type and extension', () => {
     expect(APP_NAMES.toSorted()).toEqual([
       'livedesign',
       'livediagram',
@@ -20,6 +20,7 @@ describe('APP_FILE_FORMATS', () => {
       'livehuddle',
       'liveknowledge',
       'liveplanner',
+      'livesite',
     ]);
     expect(APP_FILE_FORMATS).toEqual({
       livediagram: {
@@ -57,6 +58,12 @@ describe('APP_FILE_FORMATS', () => {
         kind: 'liveknowledge.document',
         mimeType: 'application/vnd.liveknowledge+json',
         extension: '.liveknowledge',
+      },
+      livesite: {
+        app: 'livesite',
+        kind: 'livesite.design',
+        mimeType: 'application/vnd.livesite+json',
+        extension: '.livesite',
       },
     });
   });

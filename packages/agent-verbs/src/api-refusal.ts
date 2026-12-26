@@ -31,12 +31,13 @@ export function archiveRefusalWords(
 
 export function createApiRefusal(product: Pick<AgentProduct, 'noun' | 'collection' | 'word'>) {
   const { noun, collection } = product;
+  const word = product.word ?? noun;
   const BY_STATUS: Readonly<Record<number, string>> = {
     401: 'the token is not accepted: sign in again.',
-    403: `you may view this ${noun} but not change it (or not this part of it).`,
-    404: `no such ${noun}, or it is not shared with you. find_${collection} lists them.`,
-    410: `that ${noun} is in the Trash: restore it with restore_${noun} first.`,
-    413: `that is more than the ${noun} can hold.`,
+    403: `you may view this ${word} but not change it (or not this part of it).`,
+    404: `no such ${word}, or it is not shared with you. find_${collection} lists them.`,
+    410: `that ${word} is in the Trash: restore it with restore_${noun} first.`,
+    413: `that is more than the ${word} can hold.`,
     // A burst past the per-token limit (docs/specs/015-api/public-api-and-tokens.md §3.5): the window is a minute.
     429: 'too many calls in the last minute (the limit is per token). Wait about a minute, then make the same call again.',
   };

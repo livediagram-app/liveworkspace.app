@@ -87,8 +87,12 @@ describe('the kits and the setup', () => {
     expect(first.textContent).toContain('4 files');
     const setup = screen.getByRole('form', { name: 'Set up your project' });
     expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
-    fireEvent.click(within(group).getAllByRole('radio')[3]!);
-    expect(within(setup).getByText('3 files, 6 connections')).toBeTruthy();
+    const website = within(group).getAllByRole('radio')[3]!;
+    expect(website.textContent).toContain(
+      'Build Board in liveplanner, Wireframes in livedesign, Site in livesite, Site Brief in livedocuments',
+    );
+    fireEvent.click(website);
+    expect(within(setup).getByText('4 files, 12 connections')).toBeTruthy();
   });
 
   it('starts on Editor, saying what the role shares and what livehuddle gives instead', () => {
@@ -183,13 +187,13 @@ describe('a run', () => {
     expect(await screen.findByRole('link', { name: `Open ${software.title} Plan` })).toBeTruthy();
   });
 
-  it('lays the tiles two across, never four, names each kind and app, and spans an odd last tile', async () => {
+  it('lays the tiles two across, never four, and names each kind and app', async () => {
     const website = KITS.find((k) => k.id === 'website-build')!;
     const client = {
       startKit: vi.fn(async () => ({
         folderId: 'F2',
         parts: website.parts.map((p) => ({ slot: p.slot, app: p.app, itemId: p.slot })),
-        connections: { made: 6, failed: 0 },
+        connections: { made: 12, failed: 0 },
         complete: true,
       })),
       removeKit: vi.fn(),
@@ -204,19 +208,22 @@ describe('a run', () => {
     await create();
     await screen.findByRole('heading', { name: 'Your project is ready.' });
     const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-kit-tile]'));
-    expect(tiles).toHaveLength(3);
+    expect(tiles).toHaveLength(4);
     const grid = tiles[0]!.parentElement!;
     // One shrinkable column on a phone: an implicit track grows to the tiles' content and runs past the card.
     expect(grid.className).toContain('grid-cols-1');
     expect(grid.className).toContain('sm:grid-cols-2');
     expect(grid.className).not.toMatch(/lg:grid-cols/);
+    // An even kit fills its rows: no tile spans one.
     expect(tiles.map((t) => t.className.includes('sm:col-span-full'))).toEqual([
       false,
       false,
-      true,
+      false,
+      false,
     ]);
     expect(within(tiles[0]!).getByText('Plan in liveplanner')).toBeTruthy();
     expect(within(tiles[1]!).getByText('Design in livedesign')).toBeTruthy();
+    expect(within(tiles[2]!).getByText('Site in livesite')).toBeTruthy();
     // The part's own name leads the tile, whole, wrapping to two lines before any ellipsis; the project's name is in
     // each Open's label rather than crowding the part's.
     const name = within(tiles[0]!).getByText('Build Board');
@@ -228,7 +235,7 @@ describe('a run', () => {
       }),
     ).toBeTruthy();
     // The kind line wraps rather than cut off on a tablet; Open is narrower there.
-    const kind = within(tiles[2]!).getByText('Document in livedocuments');
+    const kind = within(tiles[3]!).getByText('Document in livedocuments');
     expect(kind.className).not.toContain('truncate');
     expect(within(tiles[0]!).getByRole('link', { name: /^Open / }).className).toContain(
       'max-lg:px-3',

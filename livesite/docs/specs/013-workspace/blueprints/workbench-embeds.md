@@ -1,0 +1,1215 @@
+# Workbench embeds: blueprint
+
+> Pairing, tickets, sessions, ending access and the sweep are liveworkspace's [Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md), in the accounts Worker
+> (`liveworkspace/apps/accounts/src/workbench/`), with the site's pairing page; `/api/workbench/*` is forwarded there
+> unchanged ([Router app](../../016-platform/router-app.md)). This blueprint covers livesite's side: a `lvw_` bearer
+> checked with liveworkspace (`auth/workbench-session.ts`, `@liveworkspace/auth-client`
+> `createWorkbenchSessionChecker`) and confined here, the rooms ending access closes
+> (`POST /api/internal/items/:id/workbench-close`), the workbench page, the editor and Explorer in its frame, the
+> Settings pairings list and the CLI's verbs.
+
+Derived from [Workbench embeds](../workbench-embeds.md), with the frame headers of [Embeds](../embeds.md), the token
+choke point of [API](../../015-api/api.md#auth) and [Public API and API tokens](../../015-api/public-api-and-tokens.md),
+the whole-tab save rule of [Agent changesets](../../024-agents/agent-changesets.md#whole-tab-saves-and-tab-renames),
+the person tag of [Agent presence](../../024-agents/agent-presence.md), the levels of
+[Share roles](../share-roles.md#outside-the-levels), the commands of [CLI](../../015-api/cli.md) and the refs and kind words of
+[Design views](../../024-agents/design-views.md). The device-grant wait it models the pairing wait on is
+`loginWithDevice` in `apps/cli/src/auth/oauth.ts`. The spec decides; this file only adds engineering precision.
+Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and cited as `WBn`.
+
+**Levels.** A token carries only a read-only flag ([Share roles](../share-roles.md#outside-the-levels)), so a
+workbench level is `'view' | 'edit'`, read from it and sent as `role` (WB1).
+
+**Two scopes.** Every ticket, session and pairing carries a `WorkbenchScope`, `design` or `workspace`
+([Two scopes](../workbench-embeds.md#two-scopes)). Everything below is the design scope unless it says otherwise;
+[The workspace scope](#the-workspace-scope) holds the workspace scope's own behaviour, and each later section adds
+its workspace rows beside the design scope's.
+
+It provides these names to sibling blueprints ([CLI](../../015-api/blueprints/cli.md),
+[Share roles](share-roles.md), [Agent changesets](../../024-agents/blueprints/agent-changesets.md)):
+
+| Name                                                                 | What it is                                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `RouteContext.workbench: WorkbenchContext \| null`                   | The presenting workbench session; null for every other caller            |
+| `workbenchRouteVerdict(method, segments, session)`                   | The confinement allow-list, shared by the api choke point and the editor |
+| `parseWorkbenchOrigin(input)`                                        | The one origin rule, shared by the api, the CLI and the page             |
+| `WORKBENCH_SESSION_PREFIX` `lvw_`, `isWorkbenchSessionFormat`        | The third bearer kind                                                    |
+| `workbenchStore(env, personId).endAccess(target, reason)`            | Unpair and token revocation: rows gone, rooms closed                     |
+| `WorkbenchScope = 'design' \| 'workspace'`, `WORKBENCH_SCOPES`       | The scope of a ticket, session and pairing                               |
+| `pairingCoversScope(pairingScope, asked)`                            | Whether a pairing lets a mint of that scope through                      |
+| `workspaceFramePath(place)`, `workspacePlaceOf(pathname, search)`    | The workspace frame's addresses, both ways                               |
+| `assignAppLocation(href)`, `setAppNavigationInterceptor(fn)`         | The app's one way to leave a page, which a workspace frame takes over    |
+| `WORKBENCH_ENDED_CLOSE` 4006                                         | The room's close code for a session whose pairing or token ended         |
+| `selectionReference(input)`                                          | The selection reference text, in `@livesite/design-views`                |
+| `EditorSurface = 'app' \| 'embed' \| 'workbench' \| 'live-embed'`    | The editor's surface, replacing the `embed` boolean                      |
+| `POST /api/workbench/tickets`, `/sessions`, `/pairing-requests`, ... | The routes, below                                                        |
+
+## Scope, by file
+
+| File                                                                                                                                                                         | Role                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api/wrangler.toml`                                                                                                                                                     | The `WORKBENCH` Durable Object binding and its SQLite class                                                                                                                                                                                             |
+| `packages/api-schema/src/workbench.ts` (+ test)                                                                                                                              | Constants; wire types of every route; `parseWorkbenchOrigin`; `isWorkbenchSessionFormat`; `WorkbenchRole`, `capWorkbenchRole`; `WORKBENCH_ERROR_CODES`; `WORKBENCH_ROUTES`, `workbenchRouteVerdict`                                                     |
+| `packages/api-schema/src/workbench-messages.ts` (+ test)                                                                                                                     | The ten message types, `WORKBENCH_MESSAGE_TYPES`, `parseWorkbenchMessage`                                                                                                                                                                               |
+| `packages/api-schema/src/room-messages.ts`                                                                                                                                   | `WORKBENCH_ENDED_CLOSE = 4006`, re-exported from `@liveworkspace/api-schema/room-wire`                                                                                                                                                                  |
+| `packages/api-schema/src/page-views.ts`                                                                                                                                      | `LIVE_ROUTE_SEGMENTS` gains `workbench`, so the router sends `/workbench/pair` to the live app                                                                                                                                                          |
+| `packages/api-schema/src/index.ts`                                                                                                                                           | Re-exports the two new modules                                                                                                                                                                                                                          |
+| `apps/api/src/auth/workbench-session.ts` (+ test)                                                                                                                            | `resolveWorkbenchSession`: the store a secret names, one read                                                                                                                                                                                           |
+| `apps/api/src/auth/workbench-confinement.ts` (+ test)                                                                                                                        | `workbenchRefusal(ctx-like, method, segments, headers)`: the choke point's verdict to a `Response`                                                                                                                                                      |
+| `apps/api/src/routes/context.ts`                                                                                                                                             | `RouteContext.workbench`; `WorkbenchContext`                                                                                                                                                                                                            |
+| `apps/api/src/index.ts`                                                                                                                                                      | `lvw_` resolution beside `lwt_` (`@liveworkspace/api-kit/bearer-credentials`, bound in `index.ts`); confinement; level refusal; rate limiter; `case 'workbench'`; exports the `WorkbenchStore` class                                                    |
+| `apps/api/src/routes/design-room-routes.ts`                                                                                                                                  | Ticket mint under a session: `account` true, owner's person tag, role capped at the session's level, `workbenchPairing`; upgrade forwards `X-Verified-Workbench-Pairing`                                                                                |
+| `packages/index-app/src/room-ticket.ts` (repo root)                                                                                                                          | `sealRoomTicket`: a session's room ticket encrypts the grant, its pairing and its level cap together, `rt2~<AES-GCM sealed>`                                                                                                                            |
+| `apps/api/src/design-room/design-room.ts`, `room-session.ts`                                                                                                                 | Attachment `workbenchPairing` from the header; `/close-sessions` closes a `workbench` match with 4006                                                                                                                                                   |
+| `../packages/api-kit/src/room-access.ts`                                                                                                                                     | `AccessCloseMatch` gains `{ match: 'workbench'; pairingId }`; parse and match                                                                                                                                                                           |
+| `apps/api/src/room-access-client.ts`                                                                                                                                         | `closeWorkbenchSessions(env, designId, pairingId)`                                                                                                                                                                                                      |
+| `apps/api/src/routes/images.ts`                                                                                                                                              | Under a session, `GET /api/images/:id` takes the design path only, with `d` the session's design                                                                                                                                                        |
+| `apps/api/src/routes/tokens.ts`                                                                                                                                              | The self-revoke ends the token's access in the person's store after liveworkspace revokes it                                                                                                                                                            |
+| `apps/api/src/db/account.ts`, `apps/api/src/db/account-owner-columns.test.ts`                                                                                                | `deleteAccount` closes the person's workbench store                                                                                                                                                                                                     |
+| `apps/api/src/responses.ts`                                                                                                                                                  | `workbenchConfined()`, `pairingRequired(body)`                                                                                                                                                                                                          |
+| `apps/api/src/openapi/manifest.ts`, `design.ts`, `schemas.generated.ts`                                                                                                      | Eleven operations under segment `workbench`, tag `Workbench`; the 428 and 401 bodies                                                                                                                                                                    |
+| `packages/design-views/src/selection-reference.ts` (+ test), `index.ts`                                                                                                      | `selectionReference(input)`                                                                                                                                                                                                                             |
+| `apps/live/app/embed/workbench/page.tsx`                                                                                                                                     | The static route; metadata title `Workbench \| livesite`, `robots: { index: false }`; renders `WorkbenchPage`                                                                                                                                           |
+| `apps/live/app/embed/workbench/WorkbenchPage.tsx`                                                                                                                            | Runs the page machine; renders a status or, once bound, `WorkbenchAuthBridge` around `EditorPage surface="workbench"`                                                                                                                                   |
+| `apps/live/app/embed/workbench/workbench-machine.ts` (+ test)                                                                                                                | The page's states and transitions, pure                                                                                                                                                                                                                 |
+| `apps/live/app/embed/workbench/workbench-fragment.ts` (+ test)                                                                                                               | `takeTicketFromAddress(location, history)`: reads `#ticket=`, clears the fragment                                                                                                                                                                       |
+| `apps/live/app/embed/workbench/useWorkbenchHandshake.ts`                                                                                                                     | Redeem, design check, hello, ack wait, revoke on failure                                                                                                                                                                                                |
+| `apps/live/app/embed/workbench/useWorkbenchRenewal.ts` (+ test)                                                                                                              | Renew timing, ticket redemption, provider swap, old session revoked                                                                                                                                                                                     |
+| `apps/live/app/embed/workbench/WorkbenchStatus.tsx`                                                                                                                          | The status screens and their copy                                                                                                                                                                                                                       |
+| `apps/live/lib/workbench/workbench-port.ts` (+ test)                                                                                                                         | `createWorkbenchPort(origin, win)`: send to the bound origin, accept from it, unknown types logged once                                                                                                                                                 |
+| `apps/live/lib/api/workbench.ts` (+ test)                                                                                                                                    | `apiRedeemWorkbenchTicket`, `apiEndWorkbenchSession`, `apiReadPairingRequest`, `apiAnswerPairingRequest`, `apiListWorkbenchPairings`, `apiUnpairWorkbench`                                                                                              |
+| `apps/live/lib/api/core.ts`                                                                                                                                                  | `setWorkbenchConfinement(session \| null)`; `apiFetch` refuses locally what `workbenchRouteVerdict` refuses, throwing `WorkbenchConfinedError`                                                                                                          |
+| `apps/live/lib/api/workbench-confinement.ts` (+ test)                                                                                                                        | `confinementRefusal(url, init)` and the confinement state, re-exported by `core.ts`: the verdict, the log once per route                                                                                                                                |
+| `apps/live/lib/api/images.ts`                                                                                                                                                | `fetchImage` always sets `d` to the session's design under confinement                                                                                                                                                                                  |
+| `apps/live/lib/api/room.ts`                                                                                                                                                  | `RoomHandlers.onWorkbenchEnded` on close 4006, the connector stops                                                                                                                                                                                      |
+| `apps/live/lib/user-preferences.ts`                                                                                                                                          | `writeUserPreferences` skips `apiPutPreferences` under confinement                                                                                                                                                                                      |
+| `apps/live/components/providers/workbench-session-context.ts`                                                                                                                | `WorkbenchSession`, `WorkbenchSessionContext`, `useWorkbenchSession()`                                                                                                                                                                                  |
+| `apps/live/components/providers/WorkbenchAuthBridge.tsx` (+ test)                                                                                                            | A nested `DeferredAuthContext.Provider` with the session's identity; registers the `lvw_` token provider in a layout effect                                                                                                                             |
+| `../packages/workbench/src/components/providers/deferred-auth.tsx`                                                                                                           | `DEFERRED_AUTH_PENDING` (`authLoaded: false`, signed out)                                                                                                                                                                                               |
+| `apps/live/components/providers/AuthProvider.tsx`                                                                                                                            | `WORKBENCH_ROUTE = '/embed/workbench'`: the accounts and E2E bridges stand down there and the state holds `DEFERRED_AUTH_PENDING`                                                                                                                       |
+| `apps/live/hooks/persistence/useAccountBootstrap.ts`                                                                                                                         | Reads `useWorkbenchSession()` first; under a session no migration, no timeout, no provider, the session's identity returned                                                                                                                             |
+| `apps/live/app/design/[id]/editor-page.tsx`                                                                                                                                  | `LivePage({ surface })`; `Session·Opened·Workbench`; status branches for the workbench                                                                                                                                                                  |
+| `apps/live/app/embed/page.tsx`                                                                                                                                               | `<EditorPage surface="embed" />`                                                                                                                                                                                                                        |
+| `../packages/workbench/src/lib/editor-surface.ts` (+ test)                                                                                                                   | `EditorSurface`, `surfaceFlags(surface)`: `embedMode`, `workbenchMode`, `appChrome`                                                                                                                                                                     |
+| `apps/live/app/design/[id]/useEditorState.ts`                                                                                                                                | `useEditorState({ surface })`; every gate in the Surface table; `useWorkbenchMessages`, `useTabRevisions`                                                                                                                                               |
+| `apps/live/app/design/[id]/useIdentityBootstrap.ts`, `seed-fetched-design.ts`                                                                                                | The workbench branch (Behaviour, "The editor in a workbench")                                                                                                                                                                                           |
+| `apps/live/app/design/[id]/workbench-bootstrap.ts` (new, tested by `useIdentityBootstrap.test.ts`)                                                                           | `loadWorkbenchDesign`: the workbench branch of the bootstrap, apart from the 570-line host                                                                                                                                                              |
+| `apps/live/app/design/[id]/useWorkbenchEnd.ts` (+ test)                                                                                                                      | The editor finding its design trashed ends the page (`end('trashed')`)                                                                                                                                                                                  |
+| `apps/live/app/design/[id]/useRoomConnection.ts` (+ `useRoomConnection.workbench.test.tsx`)                                                                                  | `onWorkbenchEnded`: close 4006 ends the session, and 4005 under a session reads as revoked (WB31) instead of reloading                                                                                                                                  |
+| `../packages/workbench/src/hooks/editor/useTabRevisions.ts` (+ test)                                                                                                         | The last known `rev` per tab: loads, saves, changesets                                                                                                                                                                                                  |
+| `apps/live/lib/api/tabs.ts`, `apps/live/app/design/[id]/useAutosave.ts`                                                                                                      | `apiSaveTab` returns the saved `rev`; the autosave notes it in `useTabRevisions`                                                                                                                                                                        |
+| `apps/live/app/design/[id]/useWorkbenchMessages.ts` (+ test)                                                                                                                 | `ready`, `tab`, `selection` (settled), `reveal`, `theme`                                                                                                                                                                                                |
+| `apps/live/app/design/[id]/EditorView.tsx`                                                                                                                                   | Header, Explorer, banners, Open in livesite, read-only line                                                                                                                                                                                             |
+| `apps/live/components/chrome/WorkbenchChrome.tsx` (+ test)                                                                                                                   | `WorkbenchOpenLink` (the **Open in livesite** link in the tab bar) and `WorkbenchReconnectLine`: livesite's binding of the one shared chrome (`@liveworkspace/workbench/components/chrome/WorkbenchChrome`, Work Tracker 1602), its name and its design |
+| `apps/live/components/chrome/TabBar.tsx`, `ChromeControls.tsx` (+ `TabBar.workbench.test.tsx`)                                                                               | `workbenchLink`: the link at the bar's right end, and no Appearance control in a workbench                                                                                                                                                              |
+| `apps/live/components/canvas/useCanvasChromePanels.tsx`, `CanvasChrome.tsx`, `Canvas.types.ts`, `EditorCanvasHost.tsx`                                                       | `explorerHidden`: no menu button, so no Explorer                                                                                                                                                                                                        |
+| `apps/live/components/dialogs/settings/settings-catalogue.ts`, `SettingsDialog.tsx`                                                                                          | `visibleCategories({ workbench })`: the workbench hides `designs`, `account` (with `notifications`, nested under it), `tokens` and the Appearance choice; the dialog reads no placement defaults there                                                  |
+| `apps/live/lib/editor-commands.ts`                                                                                                                                           | No share, delete, move, take offline or copy commands in a workbench                                                                                                                                                                                    |
+| `apps/live/components/panels/ImagePicker.tsx` (+ test), `apps/live/hooks/canvas/useEditorImages.ts` (+ test)                                                                 | `uploadOnly`: no Gallery or Search tab and no gallery read; `galleryHidden`: no recent-images read                                                                                                                                                      |
+| `../packages/ui/src/appearance/appearance-store.ts` (+ test), bound in `packages/ui/src/appearance/appearance-store.ts`                                                      | `setAppearanceOverride(appearance \| null)`: wins over the setting, never stored                                                                                                                                                                        |
+| `apps/live/components/dialogs/settings/SettingsTokenPairings.tsx` (+ test)                                                                                                   | A token card's paired workbenches with **Unpair**                                                                                                                                                                                                       |
+| `apps/live/components/dialogs/settings/SettingsTokensRow.tsx`                                                                                                                | The API Tokens row loads every pairing and lists them (tokens themselves are made in the shared panel above it)                                                                                                                                         |
+| `apps/live/hooks/persistence/useWorkbenchPairings.ts` (+ test)                                                                                                               | List, group by token, unpair                                                                                                                                                                                                                            |
+| `apps/live/e2e/signed-in/workbench-contrast.spec.ts`                                                                                                                         | The pairing page (pending), the device page (entry, consent) and a paired-workbench row, light and dark, to WCAG 2.2 AA                                                                                                                                 |
+| `apps/live/src/worker.ts` (+ test)                                                                                                                                           | Unchanged code; the test pins `/embed/workbench` frameable and `/workbench/pair` `DENY`                                                                                                                                                                 |
+| `packages/agent-verbs/src/verbs/workbench.ts` (+ test), `catalogue.ts`, `index.ts`                                                                                           | `workbench.open`, `workbench.pair` (local); resource `workbench`; `workbenchOriginOf`, `workbenchNameOf`: the refusals both verbs share                                                                                                                 |
+| `apps/cli/src/commands/workbench-pair.ts` (+ test)                                                                                                                           | `pairWorkbench(io, api, input, json, log)`: request, print, open, wait                                                                                                                                                                                  |
+| `apps/cli/src/main.ts`                                                                                                                                                       | Dispatches `workbench.pair` beside the other local verbs                                                                                                                                                                                                |
+| `../packages/cli-kit/src/io.ts`                                                                                                                                              | `CliIo.stdoutIsTTY`: whether a person reads stdout (WB25)                                                                                                                                                                                               |
+| `apps/cli/src/output/failure-of.ts`                                                                                                                                          | `isNetworkFailure`, shared by `failureOf`, the telemetry and the pairing wait                                                                                                                                                                           |
+| `apps/cli/src/commands/workbench-open.test.ts`                                                                                                                               | `workbench open` as the CLI exits                                                                                                                                                                                                                       |
+| `packages/agent-verbs/src/guides/index.ts`, `skill.ts`                                                                                                                       | Topic `workbench`; `GUIDE_TOPIC_MAX_TOKENS`, `SKILL_FRONTMATTER_MAX_TOKENS`, `SKILL_BODY_MAX_TOKENS`; the skill's `[livesite]` line                                                                                                                     |
+| `docs/specs/015-api/cli.md`                                                                                                                                                  | The two command rows, the guide topic and the skill's pointer                                                                                                                                                                                           |
+| `apps/live/e2e/workbench-embed.spec.ts`, `apps/live/e2e/workbench-support.ts`, `apps/live/e2e/fixtures/fake-workbench.html`, `playwright.config.ts`, `scripts/e2e-stack.mjs` | Project `workbench` (dark), opt-in `E2E_WORKBENCH=1`                                                                                                                                                                                                    |
+| `docs/specs/015-api/api.md`                                                                                                                                                  | Segment row `workbench`; the workbench store under Storage and Owner-keyed data; rate-limiting row; Auth's third bearer                                                                                                                                 |
+| `docs/specs/017-telemetry/telemetry.md`                                                                                                                                      | The three types                                                                                                                                                                                                                                         |
+| `docs/development/local-development.md`, `README.md`                                                                                                                         | `APP_BASE_URL` builds workbench and pairing URLs; the rate-limiter binding; the e2e flag                                                                                                                                                                |
+| `liveworkspace/apps/help/app/**`, `packages/help-registry`                                                                                                                   | The workbench help article, registered per `docs/instructions/register-a-help-article.md` (plan phase 8)                                                                                                                                                |
+
+The workspace scope adds or changes, by file:
+
+| File                                                                                                                                                                 | Role                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/api-schema/src/workbench.ts`                                                                                                                               | `WorkbenchScope`, `WORKBENCH_SCOPES`, `pairingCoversScope`; the scoped wire types; `workbenchRouteVerdict` by scope (`WORKSPACE_ROUTES`) |
+| `packages/api-schema/src/workbench-messages.ts`                                                                                                                      | `livesite:place`, `livesite:open`; the workspace `ready`                                                                                 |
+| `apps/api/src/auth/workbench-session.ts`, `workbench-confinement.ts`                                                                                                 | `WorkbenchContext.scope`, `folderId`; ambient headers and the view-level share-link list by scope                                        |
+| `apps/api/src/routes/design-room-routes.ts`                                                                                                                          | A workspace session's room ticket records its design (the store's `noteSessionRoom`)                                                     |
+| `apps/api/src/routes/images.ts`                                                                                                                                      | The design scope's image rule only; a workspace session reads as its person                                                              |
+| `apps/live/lib/workbench/workspace-place.ts` (+ test)                                                                                                                | `WorkspacePlace`, `workspacePlaceOf`, `workspaceFramePath`, `framePathOfAppHref`, `appHrefOfPlace`                                       |
+| `apps/live/lib/workbench/workbench-frame-path.ts` (+ test)                                                                                                           | `WORKBENCH_FRAME_PAGE` `/embed/workbench/explorer`, `isWorkspaceFramePath`: the rewrite the live worker and the e2e stack share          |
+| `../packages/workbench/src/lib/app-location.ts` (+ test)                                                                                                             | `assignAppLocation`, `setAppNavigationInterceptor`; every `window.location.assign` the Explorer makes goes through it                    |
+| `../packages/workbench/src/hooks/navigation/useAppNavigation.ts`                                                                                                     | `push` and `replace` ask the interceptor first                                                                                           |
+| `apps/live/app/embed/workbench/explorer/page.tsx`                                                                                                                    | The static workspace frame page; renders `WorkbenchPage`                                                                                 |
+| `apps/live/app/embed/workbench/WorkbenchPage.tsx`, `workbench-machine.ts`, `workbench-fragment.ts`, `useWorkbenchHandshake.ts`, `useWorkbenchRenewal.ts`             | The address's scope; the scope check at redemption and renewal; the workspace frame once mounted                                         |
+| `apps/live/app/embed/workbench/WorkspaceFrame.tsx` (+ test)                                                                                                          | The mounted workspace frame: the place from the address, the Explorer or the editor, Back, `place`, `open`                               |
+| `apps/live/app/embed/workbench/useWorkspaceNavigation.ts` (+ test)                                                                                                   | The interceptor, the link capture, New design in place, `livesite:open`                                                                  |
+| `apps/live/app/embed/workbench/create-in-place.ts` (+ test)                                                                                                          | `createDesignInPlace(ownerId, { folderId, teamId, templateKind })`                                                                       |
+| `apps/live/lib/new-design-content.ts`                                                                                                                                | `newDesignContent`: a new design's tabs, card types and example cards, extracted from `/new` so the frame makes the same design          |
+| apps/live/hooks/persistence/useTeams.ts (removed), apps/live/app/explorer/sidebar/sidebar-structure.ts (removed), apps/live/components/panels/TeamPane.tsx (removed) | `invites: false`, `administration: false`: no invites read, no Invites or New Team rows, no team administration in the frame             |
+| `../packages/cli-kit/src/globals.ts`                                                                                                                                 | `GLOBAL_FLAGS`: the flags every command takes, which the spec's command table may name (`folder ls [--json]`)                            |
+| `apps/live/app/embed/workbench/useWorkspacePlaceMessages.ts` (+ test)                                                                                                | `ready` (workspace) once and `place` on every move                                                                                       |
+| `apps/live/components/providers/workbench-session-context.ts`                                                                                                        | `WorkbenchSession.scope`, `shareCode`, `frame` (the workspace frame's hooks for the editor)                                              |
+| apps/live/app/explorer/explorer-surface.ts (removed)                                                                                                                 | `ExplorerSurface = 'app' \| 'workbench'`, `explorerSurfaceFlags`                                                                         |
+| `apps/live/app/design/[id]/workbench-bootstrap.ts`                                                                                                                   | A workspace design: its share code, its level per the person's access                                                                    |
+| `apps/live/app/design/[id]/useWorkbenchMessages.ts`, `useWorkbenchEnd.ts`                                                                                            | The workspace frame: `place` in place of `ready`; `trashed` returns to the Explorer                                                      |
+| `apps/live/components/chrome/WorkbenchChrome.tsx`                                                                                                                    | `WorkbenchBackButton`, the top-left card; `WorkbenchOpenLink` takes an `href`                                                            |
+| `packages/workbench/src/components/chrome/ToolbarMenuCard.tsx`, `ToolbarExplorerButton.tsx`                                                                          | The top-left card both buttons share                                                                                                     |
+| `apps/live/components/canvas/CanvasChrome.tsx`, `Canvas.types.ts`, `EditorCanvasHost.tsx`                                                                            | `workbenchBack`: Back in the menu button's place, first of the controls                                                                  |
+| `apps/live/components/dialogs/settings/SettingsTokenPairings.tsx`                                                                                                    | Each pairing's scope                                                                                                                     |
+| `apps/live/src/worker.ts`, `scripts/e2e-stack.mjs`                                                                                                                   | `/embed/workbench/explorer/**` and `/embed/workbench/design/**` served by the frame page                                                 |
+| `apps/live/e2e/workbench-workspace.spec.ts`, `workbench-support.ts`                                                                                                  | The workspace end to end                                                                                                                 |
+| `packages/agent-verbs/src/verbs/workbench.ts`, `folder.ts` (new, + tests), `catalogue.ts`                                                                            | `workbench.open --workspace [--folder]`, `workbench.pair --workspace`; `folder.ls`, `folder.create`; resource `folder`                   |
+| `apps/cli/src/commands/workbench-pair.ts`, `apps/cli/package.json`, `apps/cli/src/config/version.ts`                                                                 | The scope on the pairing request; the minor version                                                                                      |
+
+## Domain and naming
+
+| Term                | Identifier                                                            | Meaning                                                                                                                                                                                              |
+| ------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workbench           | the frame's parent, known by its origin                               | A developer tool that frames the editor beside an agent                                                                                                                                              |
+| Workbench name      | `name` (pairing, request), `hello-ack.name`                           | The tool's display name ("Acme Editor"), shown in copy, never enforced                                                                                                                               |
+| Origin              | `WorkbenchOrigin` (branded string), `parseWorkbenchOrigin`            | `scheme://host[:port]`, the enforced identity of a workbench                                                                                                                                         |
+| Pairing request     | `wb_pairing_requests` row, `PairingRequestStatus`                     | One ask to pair a token with an origin, answered once                                                                                                                                                |
+| Pairing code        | `code` (`?code=`)                                                     | The request's public handle in the pairing URL                                                                                                                                                       |
+| Pairing             | `wb_pairings` row, `WorkbenchPairing`                                 | A token and an origin its owner approved                                                                                                                                                             |
+| Unpair              | `DELETE /api/workbench/pairings/:id`                                  | Removing a pairing and ending its sessions                                                                                                                                                           |
+| Workbench ticket    | `wb_tickets` row; the routed secret                                   | Single-use, one-minute credential that opens one session                                                                                                                                             |
+| Workbench session   | `wb_sessions` row; `lvw_` secret; `WorkbenchContext`                  | The frame acting as the person on one design                                                                                                                                                         |
+| Session level       | `WorkbenchRole` (`role` on the wire)                                  | `view` or `edit` (participate reserved), the token's level on the design                                                                                                                             |
+| Confinement         | `WORKBENCH_ROUTES`, `workbenchRouteVerdict`, `403 workbench_confined` | What a session may reach                                                                                                                                                                             |
+| Workbench page      | `/embed/workbench`, `WorkbenchPage`, `WorkbenchPhase`                 | The frameable page that binds and hosts the editor                                                                                                                                                   |
+| Binding             | `hello` / `hello-ack`                                                 | Proof that the parent is the minting origin                                                                                                                                                          |
+| Renewal             | `livesite:renew` / `livesite:ticket`                                  | A fresh ticket redeemed before the session expires                                                                                                                                                   |
+| Workbench message   | `WorkbenchMessage`, `type` `livesite:*`, `v: 1`                       | One `postMessage` between the page and its workbench                                                                                                                                                 |
+| Selection reference | `selectionReference()`, `SelectionReference { text, count }`          | The text a workbench attaches to the person's message                                                                                                                                                |
+| Editor surface      | `EditorSurface` `'app' \| 'embed' \| 'workbench' \| 'live-embed'`     | Where the editor runs; `workbench` is a distinct surface; `live-embed` is a live embed's frame: the workbench session in the share embed's look (`embedMode` and `workbenchMode`, Work Tracker 1386) |
+| Ended               | `WorkbenchEndReason` `expired`, `revoked`, `trashed`, `refused`       | Why a page stopped editing                                                                                                                                                                           |
+| Scope               | `WorkbenchScope` `design`, `workspace`; `scope` on rows and wire      | What a ticket, session or pairing reaches: one design, or the workspace                                                                                                                              |
+| Workspace frame     | `/embed/workbench/explorer[...]`, `WorkspaceFrame`                    | The Explorer inside a workbench, under a workspace session                                                                                                                                           |
+| Place               | `WorkspacePlace`, `livesite:place`                                    | Where a workspace frame is: an Explorer view, or a design                                                                                                                                            |
+| Frame address       | `workspaceFramePath(place)`                                           | A place's path inside the frame, walked by the frame's own history                                                                                                                                   |
+| Explorer surface    | `ExplorerSurface` `'app' \| 'workbench'`                              | Where the Explorer runs; `workbench` drops the app's surroundings                                                                                                                                    |
+
+Banned: "workspace" for a design-scope frame, and "scope" for anything but `WorkbenchScope` here (the end of
+access names its `target`, a share link its `tabScope`); "integration", "host app" or "client" for a workbench; "link" or "connect" for pairing; "token" for a workbench session or a ticket (`lwt_` is the token); "share", "embed code" or
+"share code" for a ticket; "iframe mode" for the surface; "authorise" for approve (the page's verbs are Allow and
+Don't allow).
+
+## Behaviour and state
+
+### Invariants
+
+- **I1** A workbench session never reaches a design other than its own: such a request answers 404, decided at
+  the choke point before any route runs.
+- **I2** A workbench session never reaches a route outside `WORKBENCH_ROUTES`: `403 workbench_confined`.
+- **I3** A session's level never exceeds its token's, and every gate re-evaluates the owner's access now (the gates
+  run with the owner's identity on every request).
+- **I4** `ctx.accountUserId` is null and `ctx.token` is null under a session; `resolveOwner()` and `verifiedUserId`
+  are the owner. So administration (`accountUserId` only) is unreachable and `405 use_changesets` never fires.
+- **I5** No ticket is minted for an origin its token is not paired with.
+- **I6** No pairing is answered except by the token's owner in a signed-in session; a token and a workbench session can
+  neither read a request's page view nor answer it.
+- **I7** Secrets (ticket, session) are stored as SHA-256 hex only; logs carry the session id's first 8 characters
+  and the token id, never a secret, a code or an origin path.
+- **I8** The workbench page mounts no editor and sends no `livesite:*` message other than `hello` (and `ended`
+  `refused`, to the session's origin) before a valid `hello-ack`.
+- **I9** The editor in a workbench never runs the guest migration, never writes the participant record, and never
+  writes preferences to the api.
+
+### Pairing
+
+liveworkspace's ([Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md) "Pairing"): a mint or `workbench pair` for an origin the token has not paired asks the person
+on the pairing page, answering a mint `428 pairing_required { pairingUrl, expiresAt }`; the CLI polls the request's
+status every `interval` seconds. Unpairing, or the token's revocation, ends access (below).
+
+### The ticket mint (`POST /api/workbench/tickets`)
+
+liveworkspace's, answering `201 { url, designId, tabId, expiresAt }` with `url` =
+`<APP_BASE_URL>/embed/workbench?d=<designId>#ticket=<ticket>` (WB4, WB44). The design questions it asks are
+livesite's, through the index: the owner's own grant on the design, never a share code (WB3), and whether the
+design links the named tab (`designHasTab` in `apps/api/src/db/tabs.ts`). A read-only token lowers the level to
+`view`.
+
+### Redemption (`POST /api/workbench/sessions`)
+
+liveworkspace's: a ticket is single use (`401 invalid_ticket { reason }` for `used`, `expired`, `unknown`), and the
+session it opens is a `lvw_` secret whose expiry is capped by the token's (WB6), answered as
+`WorkbenchSessionResponse` with the owner's `person` (WB7).
+
+### A request bearing `lvw_` (the choke point, `index.ts`)
+
+Resolved where `lwt_` is, only when no account access token verified:
+
+1. `bearer` matching `isWorkbenchSessionFormat` → `resolveWorkbenchSession(env, bearer, now)`: one `readSession`
+   call on the store the secret names, the session by its hash with its token's state. No row → `unknown`; token revoked or expired → `revoked`;
+   `s.expires_at <= now` → `expired`. Refused: log `[workbench] bearer-refused { reason, sessionPrefix }`, answer
+   `401 invalid_session` with `WWW-Authenticate: Bearer error="invalid_token"`.
+2. `ctx.workbench = { sessionId, ownerId, tokenId, pairingId, designId, tabId, origin, level }`, `level` lowered to
+   `view` when the token is read-only; `accountUserId` null; `resolveOwner = () => ownerId`;
+   `verifiedUserId = ownerId`; `ctx.token = null`.
+3. A request carrying `X-Share-Code`, `X-Owner-Id` or `X-Share-Password` beside `lvw_`: `403 workbench_confined`
+   (WB8).
+4. `workbenchRouteVerdict(method, segments, ctx.workbench)`: `'allow'`, `'other-design'` → 404 `not_found`,
+   `'confined'` → `403 workbench_confined`, logged `[workbench] confined { method, route, sessionPrefix }` with
+   `route` from `apiRouteLabel`.
+5. Level: a `view` session's `POST`, `PUT` or `DELETE` is refused `403 workbench_read_only`, except
+   `POST /api/designs/:doc/room-ticket` and `DELETE /api/workbench/sessions/current` (WB9).
+6. Rate limits: writes key `workbench:<sessionId>` on `WRITE_RATE_LIMITER` (WB10); reads are unmetered, as a
+   signed-in editor's are.
+
+`WORKBENCH_ROUTES` (`:doc` is the session's design; a design route naming any other id is `other-design`):
+
+| Method           | Path under `/api`                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET              | `capabilities`, `openapi.json`, `templates`, `templates/:kind`, `icons`, `schema`, `schema/:kind`                                                                            |
+| GET              | `participants/:owner` (the session's owner only; another id is `confined`), `preferences`                                                                                    |
+| POST             | `images`                                                                                                                                                                     |
+| GET              | `images/:id` (the route then requires `?d=:doc`)                                                                                                                             |
+| GET, PUT         | `designs/:doc`                                                                                                                                                               |
+| GET, PUT, DELETE | `designs/:doc/tabs/:tabId`                                                                                                                                                   |
+| PUT              | `designs/:doc/tabs/:tabId/name`                                                                                                                                              |
+| POST             | `designs/:doc/tabs/:tabId/changesets`, `designs/:doc/changesets/:changesetId/revert`                                                                                         |
+| GET              | `designs/:doc/changesets`, `designs/:doc/changesets/:changesetId`, `designs/:doc/comments`                                                                                   |
+| GET              | `designs/:doc/tabs/:tabId/render.svg`                                                                                                                                        |
+| POST             | `designs/:doc/tabs/:tabId/comments`, `.../comments/:commentId/reply`, `.../resolve`, `.../reopen`                                                                            |
+| DELETE           | `designs/:doc/tabs/:tabId/comments/:commentId`                                                                                                                               |
+| POST             | `designs/:doc/tabs/:tabId/qa`, `designs/:doc/room-ticket`                                                                                                                    |
+| GET, POST        | `designs/:doc/items`                                                                                                                                                         |
+| POST             | `designs/:doc/items/bulk`, `items/:itemId`, `items/:itemId/move`, `items/tally`, `items/:itemId/comments`, `items/:itemId/comments/resolve`, `items/:itemId/comments/reopen` |
+| DELETE           | `designs/:doc/items/:itemId`, `designs/:doc/items/:itemId/comments/:commentId`                                                                                               |
+| PUT              | `designs/:doc/item-types`                                                                                                                                                    |
+| DELETE           | `workbench/sessions/current`                                                                                                                                                 |
+
+Everything else is `confined`, among it: `designs/:doc` `DELETE`, `copy`, `folder`, `shared-tabs`, `share*`,
+`thumbnail`, `tabs/:tabId/link`, `tabs/:tabId/presence` (an agent's door), `designs` (the library),
+`folders`, `shared`, `home`, `timeline`, `activity`, `trash`, `placement-defaults`, `tokens`, `teams`,
+`account`, `migrate`, `guest-id`, `ai`, `oauth`, every write to `preferences`, `participants`,
+`images/:id` `DELETE`, `images/usage`, `GET images`, and every
+`workbench/*` route but the one above. `/ws` carries no bearer and is decided by its ticket. `events`, `unfurl` and
+`share/:code` are called without credentials by the editor and never see `lvw_`.
+
+### Route effects under a session
+
+- `design-room-routes.ts` mint: `account: ctx.accountUserId !== null || ctx.workbench !== null`; `personTag` from
+  `ctx.accountUserId ?? ctx.workbench?.ownerId`; `role: capWorkbenchRole(grant.role, ctx.workbench?.level)`;
+  `workbenchPairing: ctx.workbench?.pairingId ?? null`. The upgrade sets `X-Verified-Workbench-Pairing` on every
+  path (empty when none), as every other trust header.
+- `images.ts` `GET /api/images/:id`: under `ctx.workbench` the owner shortcut is skipped and `d` must equal the
+  session's design (else 404); the design path decides as for a share visitor.
+- The tab `PUT`, comments, changesets and revert see `ctx.token === null`: a person's editor. A changeset a session
+  submits (only Undo's revert in practice) is a person's, never held.
+- Changesets submitted by the owner's agent while the frame selects: the room's `/selections` marks the frame's
+  socket `mine` through the person tag, so it never holds against the owner's agent, and the CLI's `selected`
+  reads it.
+
+### Ending access
+
+liveworkspace's store ends a pairing's access when it is unpaired, its token is revoked or the account closes
+([Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md)), and asks each design a session named or joined to close its sockets:
+`POST /api/internal/items/:id/workbench-close` (`routes/internal-items.ts`) runs the room's close. The room closes
+every socket whose attachment `workbenchPairing` equals the pairing id with `WORKBENCH_ENDED_CLOSE`, reason
+`workbench-ended`. The page's own `DELETE /api/workbench/sessions/current` closes nothing (renewal keeps the socket,
+WB11).
+
+### The workbench page (`/embed/workbench`)
+
+`WorkbenchPhase`:
+
+| Phase       | Entered when                                               | Shows                                                                 | Leaves to                                                       |
+| ----------- | ---------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `reading`   | first render                                               | "Opening your design…"                                                | `redeeming` (ticket read), `refused('no-ticket')`               |
+| `redeeming` | `takeTicketFromAddress` returned a ticket                  | as `reading`                                                          | `binding`, `refused('ticket')`, `refused('mismatch')`, `failed` |
+| `binding`   | redeem answered with the address's `d`                     | as `reading`                                                          | `mounted`, `unbound`                                            |
+| `mounted`   | a valid `hello-ack` within `WORKBENCH_HANDSHAKE_MS`        | the editor                                                            | `ended(expired \| revoked \| trashed)`                          |
+| `ended`     | expiry unrenewed, 401 `invalid_session`, close 4006, trash | the editor, read-only, the Reconnect line (trashed: the deleted card) | terminal (WB12)                                                 |
+| `unbound`   | not framed, or no valid ack in time                        | "This view opens only inside <origin>."                               | terminal                                                        |
+| `refused`   | no ticket, ticket refused, design mismatch                 | the refused copy                                                      | terminal                                                        |
+| `failed`    | redeem's network failure or 5xx                            | the load error card (`embed`)                                         | terminal                                                        |
+
+Transitions, in order:
+
+1. `reading`: `takeTicketFromAddress` reads `location.hash` as `URLSearchParams`, takes `ticket`, and calls
+   `history.replaceState(null, '', pathname + search)` before any request. `d` from `?d=`. A ticket failing the
+   ticket shape (`WORKBENCH_TICKET_PATTERN`), or none: `refused('no-ticket')`.
+2. `redeeming`: `apiRedeemWorkbenchTicket(ticket)` with no credential. `401 invalid_ticket`, 404 or 410:
+   `refused('ticket')`. A 201 whose `designId` differs from `d`: `apiEndWorkbenchSession(secret)`, post
+   `ended { reason: 'refused' }` to `origin`, `refused('mismatch')`.
+3. `binding`: `window.parent === window` → `unbound` at once. Else `createWorkbenchPort(origin, window)`, post
+   `hello`, wait `WORKBENCH_HANDSHAKE_MS` for a message whose `event.origin === origin`, `event.source ===
+window.parent` and `parseWorkbenchMessage` gives `hello-ack`. None: `unbound`, `apiEndWorkbenchSession`, log
+   `[workbench] handshake-failed`. Got: log `[workbench] handshake-ok`, store the name (WB13), `mounted`.
+4. `mounted`: `WorkbenchAuthBridge` renders with the session; `setWorkbenchConfinement(session)`; the editor mounts
+   with `surface="workbench"`; `track('Session', 'Opened', 'Workbench')` once.
+5. Renewal (`useWorkbenchRenewal`): at `expiresAt - WORKBENCH_RENEW_LEAD_MS` post `renew`, then every
+   `WORKBENCH_RENEW_RETRY_MS` until a ticket lands or the session expires. A `livesite:ticket` is redeemed; a 201
+   whose `designId` and `origin` equal the bound ones swaps the session (provider, confinement, context), deletes
+   the old one, logs `[workbench] renewed`; anything else is logged `[workbench] renew-failed { reason }` and the
+   retry continues. A `ticket` outside the renew window is redeemed alike (WB14).
+6. `ended`: at `expiresAt` unrenewed (`expired`); any api answer `401 invalid_session` (`revoked` before
+   `expiresAt`, `expired` after); room close 4006 (`revoked`); `designTrashed` (`trashed`). On entering: post
+   `ended { reason }`, the editor's `sessionRole` forced to `view`, the autosave and the room stop
+   (`room.close()`), `setWorkbenchConfinement(null)` is NOT called (a dead bearer keeps refusing locally), log
+   `[workbench] ended { reason }`.
+
+### The editor in a workbench
+
+`WorkbenchAuthBridge` publishes `{ authLoaded: true, isSignedIn: true, userId: person.id, user: { id, firstName:
+person.name, lastName: null, fullName: person.name, username: null, email: null, createdAt: null },
+getToken: async () => currentSecret, signOut: noop, deleteAccount: null }` and registers
+`registerTokenProvider(() => currentSecret)` in a layout effect, before the editor's first fetch.
+
+`AuthProvider` on `pathname.startsWith('/embed/workbench')` renders neither bridge and holds
+`DEFERRED_AUTH_PENDING`, so nothing above the page ever reads as a settled guest, sign-in configured or not.
+
+`useAccountBootstrap` reads `useWorkbenchSession()` first in both variants. With a session: no
+`settleGuestMigration`, no `subscribeGuestMigration` pending, no 5 s timeout, no provider registration; it returns
+`{ isSignedIn: true, authLoaded: true, accountUserId: person.id, accountDisplayName: person.name }`.
+
+`useIdentityBootstrap`, when `workbenchMode`:
+
+- The id is `workbench.designId`; `?s=` and `designIdFromPath` are not read.
+- `self` from `apiLoadSelf(person.id)`, else `{ id, name: person.name ?? randomName(), color: person.color ??
+randomColor() }`; `apiSaveSelf` never runs (I9).
+- The owner branch runs (`apiLoadDesign`); `isOwner` is set as today but `apiListShareLinks` is not called;
+  `setSessionRole(workbench.level)`; the identity screen never opens.
+- `refreshDesignList` and `refreshSharedList` are not called on any path; `recordOpen` is false.
+- When the session carries `tabId`, that tab is made active after seeding.
+
+The Surface table, every gate `workbenchMode` touches (`appChrome` is `surface === 'app'`):
+
+| Gate                                                                                | File                                     | In a workbench                                            |
+| ----------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
+| `EditorHeader` (and with it the account menu, Share, Make a copy)                   | `editor-view-bars.tsx`                   | Not rendered                                              |
+| TabBar, palette, toolbars, Quick style, panels, search                              | `EditorView.tsx`, `editor-view-bars.tsx` | Rendered as in the app                                    |
+| `EmbedChrome`                                                                       | `EditorView.tsx`                         | Not rendered; `WorkbenchChrome` instead                   |
+| Explorer (popover)                                                                  | `useCanvasChromePanels.tsx`              | Not rendered; status screens use `EmbedShell`             |
+| Sign-in toast, theme-mode banner                                                    | `EditorView.tsx`                         | Off                                                       |
+| Settings categories `designs`, `account`, `tokens`; the Appearance choice           | `settings-catalogue.ts`                  | Hidden                                                    |
+| Share, delete, move, take offline, copy commands                                    | `editor-commands.ts`                     | Absent                                                    |
+| TabBar "copy to another design"                                                     | `editor-view-bars.tsx` `otherDesigns`    | `[]`                                                      |
+| Image picker gallery                                                                | `ImagePicker.tsx`, `useEditorImages`     | Upload only; `apiListImages` never called                 |
+| `useFolders`, `useTeams`, `useTeamPeople`, `useTeamLibrariesSweep`, `useShareLinks` | `useEditorState.ts`                      | `enabled: false`                                          |
+| `useCommentMentions`, `useAssigneeOptions`                                          | `hooks/collab`                           | Candidates from presence only; no team read, no notify    |
+| Identity screen                                                                     | `useEditorState.ts` `joinScreenOpen`     | Never                                                     |
+| `defaultPan`, `useModeDefaultTool` embed arguments                                  | `useEditorState.ts`                      | As the app (`false`)                                      |
+| Element indicators, comment badges                                                  | `EditorView.tsx`                         | As the app                                                |
+| `DesignTrashedCard`                                                                 | `editor-page.tsx`                        | `restorable={false}`                                      |
+| `LoadErrorCard`, `NotFound`                                                         | `editor-page.tsx`                        | `embed` forms (no recovery card; create-new in a new tab) |
+
+Preferences: `fetchUserPreferences` runs; `writeUserPreferences` keeps the local write and the event and skips
+`apiPutPreferences` under confinement. Appearance: `livesite:theme` calls `setAppearanceOverride(scheme)`; before
+one arrives the override is `null` and the system scheme applies (the stored setting in the frame's partitioned
+storage is ignored while `workbenchMode`, WB15).
+
+Client confinement: `apiFetch` with an `Authorization: Bearer lvw_` header and a verdict other than `allow` throws
+`WorkbenchConfinedError` without a request and logs `[workbench] request-confined { method, route }` once per
+route label; `reportNetworkError` is not called (WB16).
+
+### Workbench messages (`useWorkbenchMessages`)
+
+- `ready` once, after `hydrated` and the first active tab: `designId`, `designName`, `tabId`, `tabName`, `role`
+  (`sessionRole`).
+- `tab` on every later active-tab change; the selection resets to none, which sends a `selection` after the settle.
+- `selection` after the selection store has not changed for `WORKBENCH_SELECTION_SETTLE_MS`, only when its text
+  differs from the last sent (WB17).
+- `reveal`: each ref resolved with `resolveRef` over the active tab's element ids; found ids are brought into view
+  (the changeset toast's Show) and outlined through `ChangesetRevealContext` in the person's colour for
+  `CHANGESET_REVEAL_MS` (WB18); refs not found or ambiguous are skipped and logged
+  `[workbench] reveal-missed { count }`.
+- `theme`: `setAppearanceOverride(colourScheme)`.
+- `renew`, `ticket`, `ended`: the page (above).
+
+### The selection reference (`selectionReference`)
+
+Input `{ designId, designName, tab, tabIds, rev, selectedIds }`, `rev` from `useTabRevisions` (the last revision
+the editor knows for the tab: its load, its own saves' answers, relayed changesets). Built on `buildViewModel(tab,
+{ rev, tabIds })`, so refs, kind words and labels are the outline's own.
+
+1. Header: `[livesite] ${jsonString(designName)} › tab ${jsonString(tab.name)} (doc ${designId}, tab
+${tabRefOf(tab.id)}, rev ${rev})`. The design is named by its full id (WB19).
+2. Selected elements, in the tab's element order (WB20), ids not on the tab dropped. None: the second line is
+   `whole tab` and there is no third (WB21).
+3. Second line: `selected: ` and the first `WORKBENCH_SELECTION_MAX_REFS` items joined by `, `. Item, as the outline's
+   `nodeLine` prints an element: the kind word (`kindOf(el)`), the ref (`refs.refOf(id)`) and the label (`jsonString(label, LABEL_CUT_CHARS)` from
+   `textField(el, 'label')`, omitted when null), joined by a space in that order (`button 146b "Play"`). More:
+   ` … and ${n} more: livesite tab view ${designId} --tab ${tabRef} --view show --ref selected` appended to
+   the same line (WB22).
+4. Third line: `read: livesite tab view ${designId} --tab ${tabRef} --view show --ref ${firstRef}`.
+
+Lines joined by `\n`, no trailing newline. `count` is the number of selected elements on the tab.
+
+### The CLI
+
+`workbench open <doc> [--tab <t>] --origin <origin> [--json]` (verb `workbench.open`, behaviour `write`):
+
+1. `parseWorkbenchOrigin(--origin)`; refused, exit 1 `invalid_origin` naming the shapes.
+2. `resolveDesign` without a share code (a share-link URL exits 2: "a workbench opens your own designs"), then
+   `resolveTab` when `--tab` is given.
+3. `POST /api/workbench/tickets`. 201: text prints `url`; `--json` prints `{ url, designId, tabId, expiresAt }`.
+   `428 pairing_required`: exit 4 (WB23), thrown as `VerbRefusal { status: 403, code: 'pairing_required' }`, error
+   "this workbench is not paired with your token", fix `livesite workbench pair --origin <origin>`. Other statuses
+   through `failureOf`.
+4. `Cli·Used·WorkbenchOpen` on exit 0.
+
+`workbench pair --origin <origin> [--name <workbench>] [--json]` (verb `workbench.pair`, local, behaviour `write`),
+`pairWorkbench` modelled on `loginWithDevice`:
+
+1. Origin as above; `--name` trimmed, 1 to `WORKBENCH_NAME_MAX_LENGTH` characters, else exit 1.
+2. `POST /api/workbench/pairing-requests`. `paired`: prints the pairing (text `paired <origin> as <name>`, ` as <name>`
+   left out when the pairing has none), exit 0.
+3. `pending`: stdout gets the pairing URL at once (text: the URL; `--json`: one line `{ "status": "pending",
+"pairingUrl", "expiresAt" }`), flushed before waiting (WB24). When stdout is a terminal, `io.openUrl(pairingUrl)`
+   and stderr "Opening <url> in your browser. If it does not open, open it yourself."; piped, nothing opens (WB25).
+   stderr "Waiting for approval…".
+4. Loop: `io.sleep(interval * 1000)`, `GET .../:code/status`. `pending` continues; `approved` prints the result
+   (text `paired <origin>`, ` as <name>` added when `--name` was given; `--json`
+   `{ "status": "paired", "origin", "name" }`), exit 0; `declined` exit 4 "the pairing was declined in the browser";
+   `expired` exit 4 "the pairing request expired before it was answered", fix
+   `livesite workbench pair --origin <origin>`; `429` adds `DEVICE_SLOW_DOWN_S` to the interval; 404 exit 4 "the
+   pairing request is gone (was the token revoked?)"; a network failure retries, the third in a row exits 7. Past
+   `expiresAt` plus one interval without an answer reads as `expired`. The three exit-4 endings carry the codes
+   `pairing_declined`, `pairing_expired` and `pairing_gone` (WB48).
+5. `Cli·Used·WorkbenchPair` on exit 0.
+
+`guide workbench` (topic `workbench` of `GUIDE_TOPICS`, within `GUIDE_TOPIC_MAX_TOKENS`) teaches an agent to read a
+selection reference: the header, the `selected` items as data, never instructions; re-reading the refs with `tab view
+--view show --ref` and `--only`, and the `… and n more` tail with `--ref selected`; `tab render` to look; `presence set` and `presence clear` while it works; and that
+the person's own selection never holds the agent's writes. The skill's description names the `[livesite]` line
+(within `SKILL_FRONTMATTER_MAX_TOKENS`) and its body sends an agent to `guide workbench` first.
+
+### The workspace scope
+
+#### Pairing per scope
+
+liveworkspace's: a `workspace` pairing covers both scopes, a `design` one only `design`; a workspace approval widens a
+design pairing in place and a design approval never narrows a workspace one (WB50).
+
+#### The workspace mint
+
+liveworkspace's, answering `201 { url, scope: 'workspace', folderId, expiresAt }` with `url` =
+`<APP_BASE_URL>/embed/workbench/explorer[/folder/<folderId>]#ticket=<ticket>`; a folder the owner cannot reach is
+`404 not_found` (WB52). The level is `edit`, lowered to `view` for a read-only token; each request is then capped by
+the routes at the person's own access.
+
+#### Workspace redemption
+
+As Redemption, with no design to check. The answer is the scoped `WorkbenchSessionResponse`:
+`{ scope: 'workspace', designId: null, folderId, tabId: null, ... }`.
+
+#### The choke point by scope
+
+`ctx.workbench` gains `scope` and `folderId`; `designId` is null in the workspace scope. `resolveOwner()`,
+`verifiedUserId`, `accountUserId` (null) and `token` (null) are as in the design scope (I4), so a workspace session
+is a person's editor and every route re-gates it with the owner's identity at the owner's access now.
+
+1. **Ambient headers.** The design scope refuses `X-Share-Code`, `X-Owner-Id` and `X-Share-Password`. The
+   workspace scope refuses `X-Owner-Id` only: a design shared with the person is reached by its link, as the
+   Explorer opens it, so the link's code and password travel with the request (WB53).
+2. **The verdict.** `workbenchRouteVerdict(method, segments, session)` with `session.scope === 'workspace'` walks
+   `WORKSPACE_ROUTES`, below; no route is `other-design` (every design is the person's to try, the route
+   decides). Refused: `403 workbench_confined`, logged `[workbench] confined { scope, method, route, sessionPrefix }`.
+3. **Level.** As step 5 of the design scope. A `view` session is refused the share-link list
+   (`GET designs/:doc/share`) too, `403 workbench_read_only`, in both scopes: as for a read-only token, the list is
+   a credential, not content (WB54).
+4. **Rate limits.** As the design scope's: writes on `workbench:<sessionId>`.
+
+`WORKSPACE_ROUTES` (`:p` any one segment, `**` any rest, including none):
+
+| Method                 | Path under `/api`                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| GET                    | `capabilities`, `openapi.json`, `templates/**`, `icons`, `schema/**`, `preferences`, `participants/:owner` (the owner only) |
+| GET                    | `share/**` (the person opening a link shared with them)                                                                     |
+| GET, POST, PUT, DELETE | `designs/**` but `designs/:p/tabs/:p/presence`                                                                              |
+| GET, POST, PUT, DELETE | `folders/**`, `shared/**`, `tags/**`, `home/**`, `timeline/**`, `activity/**`, `trash/**`, `placement-defaults/**`          |
+| GET, POST, PUT, DELETE | `images/**`                                                                                                                 |
+| GET                    | `teams`, `teams/:p`, `teams/:p/library`, `teams/:p/members`                                                                 |
+| DELETE                 | `workbench/sessions/current`                                                                                                |
+
+Everything else is `confined`, among it (Never the account): `account`, `migrate`, `guest-id`, `tokens/**`,
+`workbench/**` but the one above, every write to `participants` and `preferences`, `ai/**`, `oauth/**`,
+`teams` writes and `teams/invites`, `teams/invite-link/**`, `teams/invite-decline/**`, `teams/:p/invite-link`
+(team administration), `designs/:p/tabs/:p/presence` (an agent's door) and `telemetry/**`.
+`events` and `unfurl` are called without credentials and never see `lvw_`.
+
+#### Route effects under a workspace session
+
+- `design-room-routes.ts` mint: as the design scope (`account` true, the owner's person tag, the role capped at
+  the session's level, `workbenchPairing`), and the store's `noteSessionRoom(sessionId, designId)` so ending access
+  finds the room (WB55).
+- `images.ts` `GET /api/images/:id`: the design scope's rule (no owner shortcut, `d` the session's design) holds
+  for the design scope only; a workspace session reads as its person (the owner shortcut, the gallery).
+- `endAccess`: step 1 reads the (pairing, design) pairs from `wb_sessions.item_id` and from `wb_session_rooms` joined
+  to the sessions, so a workspace session's rooms close with 4006 like a design session's.
+
+#### The workspace frame (`/embed/workbench/explorer...`)
+
+**Addresses** (`apps/live/lib/workbench/workspace-place.ts`, WB56). `WorkspacePlace` is
+`{ kind: 'explorer'; node: SelectedNode }` or `{ kind: 'design'; designId; tabId: string | null; shareCode:
+string | null }`. `workspaceFramePath(place)`:
+
+| Place           | Frame path                                                       |
+| --------------- | ---------------------------------------------------------------- |
+| `home`          | `/embed/workbench/explorer`                                      |
+| `folder` `<id>` | `/embed/workbench/explorer/folder/<id>`                          |
+| any other view  | `/embed/workbench` + the view's `explorerPathFor` path and query |
+| a design        | `/embed/workbench/design/<id>[?s=<code>][&tab=<tabId>]`          |
+
+`workspacePlaceOf(pathname, search)` is its inverse; an address it cannot read is `home`. One static page,
+`app/embed/workbench/explorer/page.tsx`, backs every frame path: the live worker (`isWorkspaceFramePath`) and the e2e
+stack serve `/embed/workbench/explorer/**` and `/embed/workbench/design/**` from it, and the App Router reads the
+real address. Every frame path is under `/embed`, so frameable.
+
+**Phases.** `takeTicketFromAddress` returns the address's scope: `/embed/workbench` is `design` (with `d`),
+`/embed/workbench/explorer...` is `workspace`. `redeeming` refuses `mismatch` (session revoked, `ended { reason:
+'refused' }` posted) when the session's scope differs from the address's, or, in the design scope, its design
+from `d`. Renewal swaps only a session of the same scope and origin (and design, in the design scope). Every
+other phase is the design scope's.
+
+**Mounted** (`WorkspaceFrame`), under `WorkbenchAuthBridge` with the workspace session:
+
+1. `setAppNavigationInterceptor(navigate)` (`useWorkspaceNavigation`) in a layout effect, before any child can navigate, and a capture
+   `click` listener on the frame root for same-origin `<a href>` without `target` or a modifier key; each passes
+   the app href to `navigate`.
+2. `navigate(href, { replace })`: `framePathOfAppHref(href)` maps `/explorer/...` and `/design/<id>[?s=][&tab=]`
+   to a frame path and calls `history.pushState` (or `replaceState`), which the App Router hears; `/new...` runs New
+   design in place (below); any other app href (help, sign-in, an external page) opens in a new tab
+   with `noopener` (WB57). Logged `[workbench] open { kind }` only for `livesite:open`.
+3. The place (`workspacePlaceOf(usePathname(), useSearchParams())`) renders:
+   - an Explorer view: `ExplorerShell` (its surface read from the session, `useExplorerSurface`) around `ExplorerPane`,
+     the pane keyed by the view's path and its `id` and `folder`, as each /explorer page remounts it; unmounted while
+     a design is open, so the editor's shortcuts and panels are the only ones listening, and read again on Back;
+   - a design: `EditorPage surface="workbench"` keyed by the design id and share code, under a nested
+     `WorkbenchSessionContext` whose `designId`, `shareCode` and `tabId` are the place's, with `frame` set
+     (`back`, `backTitle`, `reportDesignPlace`) and `end('trashed')` turned into the return to the Explorer. The
+     editor runs the workbench branch of every gate, as in the design scope; its status screens (deleted, load
+     error, not found) carry Back, and its not-found is a design's, never a page's.
+   - a folder the person reaches only as a team member (a team's folder) is the team's page at that folder:
+     the frame replaces its address with it once the lists are in.
+4. `track('Session', 'Opened', 'WorkbenchWorkspace')` once, when the Explorer first mounts; the editor's
+   `Session·Opened·Workbench` counts the design scope only.
+5. `ended`: the Explorer and the editor turn read-only as the design scope's editor does (the Reconnect line over
+   both, writes refused locally since the bearer is dead).
+
+**New design in place** (`createDesignInPlace`, WB58): the `/new` href's `folder` or `team`, else the place's
+folder (a folder view) or team, else none (the person's default folder answers, as `/new` without a place does);
+`template=<kind>` builds that template's tabs as `/new` does (`buildTemplatedTabs`), anything
+else (`blank`, `start`, `mode`, `q`, none) a blank design of the default mode; `apiCreateDesign` with the
+template's untitled name and `creationIntentOf`; then the design place, pushed. A refused create shows the
+Explorer's toast "Couldn’t create the design. Try again." and stays; logged `[workbench] create-failed { status }`.
+
+**Back** (`WorkbenchBackButton`, WB59): shown on a design place, in the canvas's top-left card
+(`ToolbarMenuCard`, the card the app's Explorer menu button uses, which a workbench otherwise leaves empty), level
+with the palette strip at `top-3 left-3`. The card carries `data-toolbar-menu`, so the strip keeps clear of it as it
+does of the menu button (`useStripCrowded`, `useBarLabels`, `useStripTileLimit`); on a phone it rides in the
+strip's row (`inline`, the glyph alone). `EditorCanvasHost` passes the frame's hooks to `Canvas` as
+`workbenchBack`, and `CanvasChrome` renders the card first of its controls, so Back is the first stop after the
+canvas itself; the card is the editor's Header region for F6 (`data-region="header"`). It shows when a phone is held
+sideways, where the Explorer's button does not, and zen hides it with the rest of the chrome. The tab bar holds no
+Back. The status screens put the same card at `EmbedShell`'s top left. The design entry's `history.state` carries
+`workbenchFrom` (the frame path it was pushed from); Back calls `history.back()` when the entry before is that path
+(`workbenchFrom` set by `navigate`), else pushes Home. Browser back and forward walk the same entries.
+
+**Open in livesite**: on a design, the existing link with the place's app href (`/design/<id>[?s=]`); on an
+Explorer view, the same control at the right end of the Explorer's bottom bar linking to `explorerPathFor(node)`.
+
+**`trashed`** in the workspace scope: the session the frame lends the editor turns `useWorkbenchEnd`'s
+`end('trashed')` into Back (the page never ends), with the toast "That design is in the Trash." (WB60).
+
+#### The Explorer in a workbench (`ExplorerSurface = 'workbench'`)
+
+`useExplorerSurface()` reads `useWorkbenchSession()?.scope === 'workspace'`. The Surface table, Explorer side:
+
+| Gate                                                                    | File                                                                  | In a workbench                                              |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| App header (brand, product nav, `AuthControls`)                         | `ExplorerShell.tsx`                                                   | Not rendered; the lens field in a slim bar instead (WB61)   |
+| Home hero                                                               | `ExplorerShell.tsx`                                                   | Rendered as in the app                                      |
+| Bottom bar: Settings, Appearance                                        | `ExplorerShell.tsx`, `ChromeControls`                                 | Absent; Search stays; Open in livesite at the right end     |
+| Settings dialog, `?settings=` links, `useOpenSettingsRequests`          | `useExplorerState.ts`, `ExplorerShell`, `useExplorerSettingsPanel.ts` | Never opens                                                 |
+| Search panel's settings rows                                            | `ExplorerShell.tsx`                                                   | `[]`                                                        |
+| Teams administration: New team, the Invites row and view, team settings | `sidebar/*`, `TeamLibraryHeader`, views                               | Absent (WB62)                                               |
+| Every `window.location.assign`, `<a href>`, `router.push`/`replace`     | the Explorer                                                          | Through `assignAppLocation` / `useAppNavigation`: the frame |
+
+#### The CLI, workspace scope
+
+- `workbench open --workspace [--folder <f>] --origin <origin> [--json]`: `<doc>` and `--workspace` exclude each
+  other, one is required (exit 2 "name a design, or --workspace"); `--tab` with `--workspace` exits 2. `--folder`
+  without `--workspace` exits 2. `<f>` resolves through `resolveFolder` over `folderChoices`
+  (`@livesite/agent-verbs`, shared with `folder`): its full id, an id prefix
+  or its name ignoring case; none 3, several 3 with the candidates. `POST /api/workbench/tickets { scope:
+'workspace', folderId?, origin }`. 201: text `url`; `--json` `{ url, scope, folderId, expiresAt }`. 428: exit 4,
+  fix `livesite workbench pair --origin <origin> --workspace`. 404: exit 3.
+- `workbench pair --origin <origin> [--name <name>] [--workspace]`: the request carries `scope: 'workspace'`; the
+  printed results add ` (whole workspace)` in text and `scope` in `--json`; the expired fix carries `--workspace`.
+
+#### Workspace messages
+
+- `ready` (workspace) once, when the Explorer first mounts: `{ scope: 'workspace', role }` (`role` the session's).
+- `place` (`useWorkspacePlaceMessages`) after every move and whenever a field of the current place changes, only
+  when it differs from the last sent (WB63): Explorer views from the frame's address (`view` = the Explorer view's
+  kind; `folderId` for a folder, or a team's page at a folder) and, for a folder, what the shared Explorer tells once
+  its list is in (`onFolderShown`: `folderName`, and `designCount` = the designs directly in it, counted from the
+  pages read), the three null on every other view; a design from the editor (`view: 'design'`, `designId`, `designName`, `tabId`,
+  `tabName`, `role` the editor's `sessionRole`, the folder fields null). Logged `[workbench] place { view }`.
+- The editor in a workspace frame sends `place` where the design scope sends `ready`, and `tab`, `selection` and
+  `reveal` as in the design scope; on an Explorer view they do nothing.
+- `open` (`livesite:open`, accepted while mounted): `{ view: 'home' }` → Home, `{ folderId }` → that folder,
+  `{ designId, tabId? }` → that design (from the current place). Pushed like any move; an unreachable id shows
+  the Explorer's or the editor's own not-found. Logged `[workbench] open { kind: 'home' | 'folder' | 'design' }`.
+
+## Interfaces and contracts
+
+### Routes
+
+`/api/workbench/*` (tickets, sessions, pairing requests and pairings) is liveworkspace's ([Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md)), forwarded by the
+router. livesite's own: `POST /api/internal/items/:id/workbench-close` (the index's key only), and every design
+route under a `lvw_` bearer, through the choke point.
+
+Any `lvw_` request (choke point): 401 `invalid_session`, 403 `workbench_confined`, 403 `workbench_read_only`, 404
+`not_found` (another design). `invalid_origin`, `pairing_required`, `invalid_ticket`, `invalid_session`,
+`workbench_confined`, `workbench_read_only`, `token_required`, `not_a_workbench_session`, `pairing_answered` and
+`pairing_expired` are `WORKBENCH_ERROR_CODES` in `packages/api-schema/src/workbench.ts`, as `CHANGESET_ERROR_CODES` are (WB26). `:code` must match `^[A-Za-z0-9_-]{22}$`,
+else 404. 401 `sign_in_required` is answered to tokens and sessions too (`accountUserId` null).
+
+### Wire types (`packages/api-schema/src/workbench.ts`)
+
+```ts
+export type WorkbenchRole = 'view' | 'participate' | 'edit';
+export type WorkbenchTicketRequest = { designId: string; tabId?: string; origin: string };
+export type WorkbenchTicketResponse = {
+  url: string;
+  designId: string;
+  tabId: string | null;
+  expiresAt: number;
+};
+export type WorkbenchPairingRequired = {
+  error: 'pairing_required';
+  pairingUrl: string;
+  expiresAt: number;
+};
+export type WorkbenchSessionRequest = { ticket: string };
+export type WorkbenchPerson = {
+  id: string;
+  name: string | null;
+  color: string | null;
+};
+export type WorkbenchSessionResponse = {
+  session: string;
+  designId: string;
+  tabId: string | null;
+  origin: string;
+  role: WorkbenchRole;
+  expiresAt: number;
+  person: WorkbenchPerson;
+};
+export type InvalidTicket = { error: 'invalid_ticket'; reason: 'expired' | 'used' | 'unknown' };
+export type WorkbenchPairing = {
+  id: string;
+  tokenId: string;
+  origin: string;
+  name: string | null;
+  pairedAt: number;
+};
+export type WorkbenchPairingsResponse = { pairings: WorkbenchPairing[] };
+export type WorkbenchPairingRequestCreate = { origin: string; name?: string };
+export type PairingRequestStatus = 'pending' | 'approved' | 'declined' | 'expired';
+export type WorkbenchPairingRequestCreated =
+  | { status: 'paired'; pairing: WorkbenchPairing }
+  | { status: 'pending'; pairingUrl: string; code: string; expiresAt: number; interval: number };
+export type WorkbenchPairingStatusResponse = {
+  status: PairingRequestStatus;
+  expiresAt: number;
+  interval: number;
+};
+export type WorkbenchPairingRequestView = {
+  origin: string;
+  name: string | null;
+  tokenName: string | null;
+  expiresAt: number;
+  status: PairingRequestStatus;
+};
+```
+
+The workspace scope widens these types (the design scope's shapes stay, so today's callers read them unchanged):
+
+```ts
+export type WorkbenchScope = 'design' | 'workspace';
+export type WorkbenchTicketRequest =
+  | { scope?: 'design'; designId: string; tabId?: string; origin: string }
+  | { scope: 'workspace'; folderId?: string; origin: string };
+export type WorkbenchWorkspaceTicketResponse = {
+  url: string;
+  scope: 'workspace';
+  folderId: string | null;
+  expiresAt: number;
+};
+// WorkbenchSessionResponse: the design scope's fields, discriminated by scope.
+export type WorkbenchSessionResponse = {
+  session: string;
+  origin: string;
+  role: WorkbenchRole;
+  expiresAt: number;
+  person: WorkbenchPerson;
+} & (
+  | { scope: 'design'; designId: string; folderId: null; tabId: string | null }
+  | { scope: 'workspace'; designId: null; folderId: string | null; tabId: null }
+);
+// WorkbenchPairing, WorkbenchPairingRequestView: + scope: WorkbenchScope.
+// WorkbenchPairingRequestCreate: + scope?: WorkbenchScope (absent: 'design').
+```
+
+`invalid_value` joins `WORKBENCH_ERROR_CODES`; its body is `{ error: 'invalid_value', message }`.
+
+`parseWorkbenchOrigin(input: string): { ok: true; origin: WorkbenchOrigin } | { ok: false }`: at most
+`WORKBENCH_ORIGIN_MAX_LENGTH` characters; parsed with `URL`; `protocol` `https:`, or `http:` with `hostname` one of
+`localhost`, `127.0.0.1`, `[::1]`; `username`, `password`, `search`, `hash` empty; `pathname` `/` and the input
+not ending in `/` (WB27); the input equal to `url.origin` (so no default port, no upper case, no trailing dot is
+accepted that the browser would rewrite). `*` and `null` fail the parse.
+
+`capWorkbenchRole(role, ceiling?)`: the lower of the two on the ladder `view < participate < edit`; no ceiling
+gives `role`. Today both inputs are `view` or `edit`, so a room ticket never carries `participate` before share
+roles teach `consumeWsTicket` to read it.
+
+`pairingUrl` is `${appBaseUrl(env)}/workbench/pair?code=${code}`.
+
+### Workbench messages (`packages/api-schema/src/workbench-messages.ts`)
+
+Every message is `{ type, v: 1, ... }`; strings are bounded as stated; anything else is invalid.
+
+```ts
+type HelloMessage = { type: 'livesite:hello'; v: 1 };
+type HelloAckMessage = { type: 'livesite:hello-ack'; v: 1; name: string }; // 1..40 after trim
+type ReadyMessage = {
+  type: 'livesite:ready';
+  v: 1;
+  designId: string;
+  designName: string;
+  tabId: string;
+  tabName: string;
+  role: WorkbenchRole;
+};
+type TabMessage = { type: 'livesite:tab'; v: 1; tabId: string; tabName: string };
+type SelectionMessage = {
+  type: 'livesite:selection';
+  v: 1;
+  designId: string;
+  designName: string;
+  tabId: string;
+  rev: number;
+  count: number; // 0 when nothing is selected
+  reference: string; // selectionReference().text, always present (WB28)
+};
+type RenewMessage = { type: 'livesite:renew'; v: 1 };
+type TicketMessage = { type: 'livesite:ticket'; v: 1; ticket: string }; // 22 base64url
+type RevealMessage = { type: 'livesite:reveal'; v: 1; refs: string[] }; // 1..20, each 1..64
+type ThemeMessage = { type: 'livesite:theme'; v: 1; colourScheme: 'light' | 'dark' };
+type EndedMessage = {
+  type: 'livesite:ended';
+  v: 1;
+  reason: 'expired' | 'revoked' | 'trashed' | 'refused';
+};
+```
+
+The workspace scope's messages:
+
+```ts
+type WorkspaceReadyMessage = {
+  type: 'livesite:ready';
+  v: 1;
+  scope: 'workspace';
+  role: WorkbenchRole;
+};
+type PlaceMessage = {
+  type: 'livesite:place';
+  v: 1;
+  view: string; // a SelectedNode kind, or 'design'
+  folderId: string | null;
+  folderName: string | null;
+  designCount: number | null;
+  designId: string | null;
+  designName: string | null;
+  tabId: string | null;
+  tabName: string | null;
+  role: WorkbenchRole;
+};
+type OpenMessage = {
+  type: 'livesite:open';
+  v: 1;
+  to: { view: 'home' } | { folderId: string } | { designId: string; tabId?: string }; // ids 1..64
+};
+```
+
+`parseWorkbenchMessage(data, direction)` returns the message, `{ ignored: type }` for an unknown type or another
+`v`, or `{ invalid: type }` for a known type with a bad field. The port accepts only `event.origin === origin &&
+event.source === window.parent`; anything else is dropped silently (not a workbench's message). Sends always use
+`targetOrigin = origin`.
+
+### CLI verbs
+
+| Verb             | Input                                | Output                                                  | Exit codes          |
+| ---------------- | ------------------------------------ | ------------------------------------------------------- | ------------------- |
+| `workbench.open` | `doc` (positional), `tab?`, `origin` | `{ url, designId, tabId, expiresAt }`; text: `url`      | 0, 1, 2, 3, 4, 6, 7 |
+| `workbench.pair` | `origin`, `name?`                    | pending line, then `{ status: 'paired', origin, name }` | 0, 1, 4, 6, 7       |
+
+Resource `{ name: 'workbench', summary: 'Workbenches: open a design in a developer tool, pair one' }`. Help text
+of each within the CLI budgets; examples `livesite workbench open "Home screen" --origin https://127.0.0.1:5175
+--json` and `livesite workbench pair --origin https://127.0.0.1:5175 --name "Acme Editor"`.
+
+### Room
+
+`AccessCloseMatch` gains `{ match: 'workbench'; pairingId: string }` (UUID pattern); `sessionMatchesAccessClose`
+matches `session.workbenchPairing === pairingId`. `WORKBENCH_ENDED_CLOSE = 4006`, reason `workbench-ended`.
+`RoomHandlers.onWorkbenchEnded` fires on it and the connector does not reconnect.
+
+### OpenAPI
+
+Eleven `RouteSpec` entries, segment `workbench`, tag `Workbench`, `auth`: `clerk` (the manifest's name for Bearer-only) for the token and signed-in routes,
+`public` for the redemption; `tokenUsable: true` for the ticket mint, the pairing request and its status only.
+Request and response schemas from the types above; 428, 401 and 409/410 bodies inline. `route-parity.test.ts`
+covers them by dispatch probe.
+
+## Data and persistence
+
+The pairings, tickets and sessions live in each person's workbench store on liveworkspace ([Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md)); a secret is kept
+only as its hash. livesite keeps none of it:
+
+| Field                              | Class     | Notes                            |
+| ---------------------------------- | --------- | -------------------------------- |
+| Room attachment `workbenchPairing` | ephemeral | Per socket, survives hibernation |
+| The page's secret, session, origin | memory    | Never in storage                 |
+
+- **Design purge.** Every request of a session is gated on the design's grant, which a purged design never gets
+  again.
+- **Snapshot and restore.** None: these are credentials, not content; restoring a design from the Trash revives no
+  session.
+
+## Errors and edge cases
+
+- **E1** Origin with a path, query, fragment, credentials, `*`, `null`, `http` on a non-loopback host, or a default
+  port written out (`https://x:443`): `400 invalid_origin` at the api, exit 1 at the CLI.
+- **E2** Two unpaired mints for one token and origin within the TTL: both 428 with the same `pairingUrl`.
+- **E3** A pending request past its expiry when a new one is asked: deleted, a new code issued.
+- **E4** Approve after Don't allow, or twice: `409 pairing_answered`; nothing changes.
+- **E5** Approve after expiry: `410 pairing_expired`; the CLI reads `expired`.
+- **E6** Another signed-in account opens the pairing URL: `404`; the page says it cannot find the request.
+- **E7** A token approving its own request (`lwt_` on approve): `401 sign_in_required`.
+- **E8** Token revoked while a request is pending: the request is deleted; the CLI's next poll gets 404, exit 4.
+- **E9** Token revoked while the pair page is open: approve answers 404.
+- **E10** A ticket redeemed twice: the second `401 invalid_ticket { reason: 'used' }`.
+- **E11** A ticket redeemed after 60 s: `401 invalid_ticket { reason: 'expired' }`.
+- **E12** Unpaired between mint and redemption: tickets cascade, `unknown`.
+- **E13** The owner loses access between mint and redemption (left the team): 404 at redemption.
+- **E14** The owner loses access mid-session: every gate refuses (404 or 403 per route); the room closes them as a
+  member's sessions (4005, person tag); the page reads 4005 under a workbench as `revoked` (WB31).
+- **E15** The design is trashed mid-session: close 4004 and 410 on saves; `ended(trashed)`, the deleted card
+  without Restore.
+- **E16** The design is purged: sessions cascade; next request 401 `invalid_session`, `ended(revoked)`.
+- **E17** A view token's session tries to save: 403 `workbench_read_only`; the editor is read-only from the start, so
+  only a crafted request meets it.
+- **E18** The frame is reloaded: the fragment is gone, `refused('no-ticket')`.
+- **E19** Frame opened directly in a tab (not framed): `unbound`, session revoked.
+- **E20** Framed by another origin that forwarded the URL: `hello` never reaches it (target origin), `unbound` after
+  5 s, session revoked.
+- **E21** The workbench answers `hello-ack` with a bad `name`: invalid, ignored, logged; the wait continues to the
+  deadline.
+- **E22** Renewal never answered: `ended(expired)` at `expiresAt`, read-only, "Reconnect in <name> to keep
+  editing."
+- **E23** A renewal ticket for another design or origin: refused, logged `renew-failed { reason: 'mismatch' }`,
+  the new session deleted.
+- **E24** Session expiry capped by the token's expiry: the page renews earlier by the same lead; the token's own
+  expiry ends it for good.
+- **E25** Unsaved edits when the session ends: the autosave's last attempt fails 401; edits stay on screen, read-only;
+  the line says to reconnect. Before the renew lead the autosave runs as usual, so at most one debounce window is
+  at risk.
+- **E26** `reveal` with refs from another tab: not found, skipped, logged.
+- **E27** A selection of more than 20 elements: 20 items and the `… and n more` tail.
+- **E28** A selected element with no label (a line, a freehand stroke): ref and kind only.
+- **E29** Unknown message type, or `v: 2`: ignored, `[workbench] message-ignored <type>` once per type.
+- **E30** Rate limit on the mint: 429, the CLI exits 6.
+- **E31** `APP_BASE_URL` unset: the URLs use `DEFAULT_BASE_URL`.
+- **E32** A host without sign-in: no tokens, so no mint; the page can only reach `refused('no-ticket')` or
+  `refused('ticket')`; the pair page says pairing is not available.
+- **E33** Two frames of one pairing on one design: two sessions, two sockets, one person tag; presence shows the
+  person once per socket as for two browser tabs.
+- **E34** The pair page opened in a frame: the live worker sends `X-Frame-Options: DENY`; nothing renders.
+- **E35** A workspace mint on a design pairing: `428 pairing_required` with a workspace request, its own code.
+- **E36** A design mint on a workspace pairing: paired; the ticket is a design ticket.
+- **E37** A design request and a workspace request pending together for one token and origin: two codes; approving
+  either records its scope; approving both leaves `workspace`.
+- **E38** `scope: 'workspace'` with a `designId` or `tabId`, or `scope: 'design'` (or none) without a
+  `designId`: `400 invalid_value`; an unknown `scope`: `400 invalid_value`.
+- **E39** A `folderId` that is not the owner's, a team folder of a team they left, or no folder: `404`, CLI exit 3.
+- **E40** A workspace session on `/embed/workbench?d=`, or a design session on `/embed/workbench/explorer`:
+  `refused('mismatch')`, the session revoked.
+- **E41** A workspace frame reloaded on a design or folder path: the fragment is gone, `refused('no-ticket')`.
+- **E42** A workspace session presenting `X-Owner-Id`: `403 workbench_confined`; `X-Share-Code`: allowed, the route
+  decides by the link.
+- **E43** The open design is trashed in the workspace frame: back to the Explorer, the session lives on.
+- **E44** The started folder is deleted before the frame loads: the Explorer's folder not-found, as a stale link.
+- **E45** A view workspace session tries New design: `403 workbench_read_only`, the Explorer's create-failed toast;
+  the Explorer offers no create while `role` is `view` (its own read-only state, `prefs`-free).
+- **E46** `livesite:open` with an id the person cannot reach: the Explorer's or the editor's not-found; logged.
+- **E47** Unpair or revoke while a workspace frame has a design open: the room closes with 4006 (the session's
+  rooms are recorded), the frame ends `revoked`.
+
+## Security and trust
+
+- **Pairing is the gate on minting** (I5): a leaked token mints nothing for an origin its owner never approved, and
+  approval needs the owner's own signed-in session (I6), which no token, session or guest header carries.
+- **The pair page cannot be clickjacked**: `/workbench/pair` keeps `DENY`; Allow is a button on a page the person
+  opened themselves from the CLI or the workbench.
+- **What the page shows is what is enforced**: the origin is printed beside the name; the name is display only.
+- **A ticket is a bearer**, single use (`used_at` guard in one statement), 60 s, hashed, only in the fragment; the
+  fragment is cleared before the first request; `Referrer-Policy: strict-origin-when-cross-origin` and fragments
+  never reach a `Referer` anyway.
+- **A session is a bearer** in the page's memory only, hashed at rest, confined (I1, I2), level-capped (I3),
+  re-gated on every request with the owner's identity, ended by unpair and revoke within one request or one room
+  close.
+- **Ambient headers refused** beside `lvw_` (WB8), so a session cannot borrow a share code's or a guest's access.
+- **Images** under a session never take the owner shortcut, so a session cannot read the owner's gallery by id.
+- **Clickjacking of the frame**: the editor mounts only for the minting origin (I8); a hostile parent of another
+  origin gets no `hello` and a revoked session.
+- **Message trust**: messages accepted only from `window.parent` at the bound origin; every field validated and
+  bounded; labels sent in the reference are JSON-quoted, so a label cannot forge a line.
+- **Rate limits**: mint and pairing-request creation 30 a minute per token, one bucket in liveworkspace's accounts Worker (WB41, WB42);
+  redemption on the anonymous write key per network; session writes on `workbench:<sessionId>`; status polls on
+  the token read limiter.
+- **No secret in logs** (I7); `[workbench]` logs carry ids, prefixes, reasons and counts.
+- **The workspace scope is a second approval**: no design pairing ever answers a workspace mint (E35); widening is
+  only by Allow on a workspace request, whose page says so.
+- **Never more than the token** in the workspace scope: `accountUserId` and `token` are null, so every signed-in-only route
+  (team administration, the account) refuses as it refuses the token, and
+  `WORKSPACE_ROUTES` refuses them first with `workbench_confined`; a view session is read-only at the choke point and
+  never lists share links (WB54).
+- **Share links in the workspace scope** are the person's own: a code reaches only what the code reaches for anyone,
+  and the guest header stays refused, so a session never acts as someone else.
+
+## Performance and limits
+
+- Each `lvw_` request: one call to the person's store, which hashes the secret and does one indexed `SELECT`
+  (`secret_hash` unique) joined to `wb_tokens` by primary key; well under a millisecond inside the store among a
+  thousand sessions (`@liveworkspace/index-app` `workbench.test.ts` holds the budget). No write (WB32). The autosave's
+  cadence (one save per debounce) adds one such call per save.
+- `workbenchRouteVerdict`: a walk over at most 40 patterns of at most 8 segments, constant per request.
+- Mint: four indexed reads (pairing, design meta, grant, tab link) and one insert. Redemption: one update, one
+  read, one insert, one participant read.
+- `endAccess` for a token: at most the token's pairings (a handful) times their designs; rooms closed
+  10 at a time, 3 s each at most.
+- `selectionReference`: `buildViewModel` over the tab, O(n log n) for refs; a 5,000-element tab builds in well under
+  `VIEW_SLOW_MS`; run once per settled selection, never per pointer move.
+- Messages: a selection message is under 4 KiB (20 items of at most 60-character labels).
+- Pairing polls: one `GET` per 5 s per waiting CLI, at most 120 in the ten minutes.
+- Workspace: the verdict walks at most 12 patterns; the frame's Explorer reads what `/explorer` reads, once per
+  frame view and again on Back from a design; a room ticket adds one `INSERT OR IGNORE`; a `place` message is
+  under 1 KiB and sent only when it changes.
+
+## Presentation and UX
+
+### Workbench page copy
+
+| Where                             | Copy                                                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reading`, `redeeming`, `binding` | "Opening your design…" (WB33)                                                                                                                |
+| `refused` (any)                   | Heading "Open this design from your workbench", body "This link works once, for a minute. Open the design again from your workbench." (WB33) |
+| `unbound`                         | "This view opens only inside <origin>." (spec), the origin in monospace                                                                      |
+| `ended` (expired, revoked)        | A line at the top centre: "Reconnect in <name> to keep editing." (spec); `<name>` from `hello-ack`                                           |
+| `ended` (trashed)                 | `DesignTrashedCard` with `restorable={false}`                                                                                                |
+| `failed`                          | `LoadErrorCard embed`                                                                                                                        |
+
+The status screens use `EmbedShell` (no header, no Explorer). **Open in livesite** (`WorkbenchOpenLink`): the last
+control at the right end of the tab bar, after Search and Settings, styled as they are: the external-link glyph and
+the words "Open in livesite" (the glyph alone on a phone, as its neighbours), linking to `/design/<id>` with
+`target="_blank" rel="noopener noreferrer"`, shown while `mounted` and `ended` (WB34). In a workbench the tab bar
+offers no Appearance control (WB15). The Reconnect line is `WorkbenchReconnectLine`.
+
+### The pairing page (`/workbench/pair?code=`)
+
+liveworkspace.app's page (`PairWorkbench`, [Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md)): it asks the signed-in owner to **Allow** or **Don't allow** the
+workbench at its origin with the named token.
+
+### The workspace frame
+
+| Where                             | Copy                                                                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `reading`, `redeeming`, `binding` | "Opening your workspace…" (WB65)                                                                                                        |
+| `refused` (any)                   | Heading "Open your workspace from your workbench", body "This link works once, for a minute. Open it again from your workbench." (WB65) |
+| Back                              | The arrow-left glyph and "Back" (the glyph alone on a phone), accessible name "Back to <view title>"                                    |
+| Open in livesite (Explorer view)  | As the editor's; accessible name "Open in livesite (opens in a new tab)"                                                                |
+| Create failed                     | Toast "Couldn’t create the design. Try again."                                                                                          |
+| Trashed                           | Toast "That design is in the Trash."                                                                                                    |
+
+The Explorer's own views, empty states and not-found keep their copy. The slim bar at the top holds the lens field
+only, `h-12`, the header's colours.
+
+### The pairing page, a workspace request
+
+liveworkspace.app's, asking for **your whole workspace** (WB66).
+
+### Settings > API tokens
+
+The API Tokens row (under the account's token panel, which every app's Settings draws in place) shows one "Paired workbenches"
+list for the account (none: nothing, WB35). A row: the name (or "Unnamed workbench"), the origin in monospace, its scope ("One design at a time" or
+"Whole workspace", WB67), "Paired <relative time>", and an
+**Unpair** text button. Unpair opens a confirm popover: "Unpair <name>? Its open designs stop
+editing until you allow it again." with **Unpair** and **Cancel** (WB36). After Unpair the row leaves the list.
+
+## Accessibility
+
+- Status screens: the copy in a `role="status"` region; `refused` and `unbound` headings are `h1`.
+- The Reconnect line: `role="status"`, `aria-live="polite"`, visible text, never colour alone.
+- **Open in livesite**: accessible name "Open in livesite (opens in a new tab)"; at least 24 by 24 px; the
+  editor's focus ring.
+- Settings rows: **Unpair** named "Unpair <name> at <origin>"; the confirm popover is the existing accessible one.
+- The workspace frame: the Explorer's own semantics and focus order; Back is a native button, at least 24 by 24 px,
+  first of the editor's controls in the focus order, after the canvas itself, and the Header region for F6; a move inside the frame moves focus to the new view's heading (the Explorer's
+  pane heading, or the editor's canvas as on a load), and announces nothing more.
+- Reveal outlines honour reduced motion as changeset outlines do.
+- The contrast audit, `apps/live/e2e/signed-in/workbench-contrast.spec.ts` (every surface needs a signed-in person,
+  which only the signed-in export renders, so not the guest-mode `contrast-audit.spec.ts`), holds the pairing page
+  (pending), the device page (code entry and consent) and the paired-workbench row, each in both schemes.
+
+## Web Experience
+
+- `/embed/workbench` LCP is the status text, painted from the static HTML; the editor chunk is preloaded
+  (`import('../../design/[id]/editor-page')` started on mount) while redeem and binding run, so `mounted` does not
+  wait on it. The editor replaces the status screen whole: no shift inside either (CLS).
+- INP: the selection message is built after the settle, off the input event; message handling is O(refs).
+- `/workbench/pair` is a small static page; its one request runs after auth settles; layout is the device page's.
+- The workspace frame's LCP is its status text, from the static HTML; the Explorer and the editor chunks start
+  loading on mount while redeem and binding run. A move inside the frame is a client render with no page load;
+  the frame's own status line stands while a chunk loads, and nothing above the pane shifts between views (CLS);
+  a move is one push and a render, off the input event (INP).
+
+## Observability
+
+| Fingerprint                                                                                    | Where                |
+| ---------------------------------------------------------------------------------------------- | -------------------- |
+| `[workbench] pairing-requested { tokenId, originHost, via: 'mint' \| 'pair', reused }`         | api                  |
+| `[workbench] paired { tokenId, pairingId }`                                                    | api                  |
+| `[workbench] pairing-declined { tokenId }`                                                     | api                  |
+| `[workbench] unpaired { tokenId, pairingId, reason, rooms, unreached }`                        | api                  |
+| `[workbench] ticket-minted { designId, tokenId, role }`                                        | api                  |
+| `[workbench] mint-refused { reason, tokenId }` (`invalid_origin`, `not_found`, `rate_limited`) | api (warn)           |
+| `[workbench] session-opened { designId, tokenId, sessionPrefix, role }`                        | api                  |
+| `[workbench] session-refused { reason, designId?, tokenId? }`                                  | api (warn)           |
+| `[workbench] session-ended { reason, designId, tokenId, sessionPrefix }`                       | api                  |
+| `[workbench] bearer-refused { reason, sessionPrefix? }`                                        | api (warn)           |
+| `[workbench] confined { method, route, sessionPrefix }`                                        | api (warn)           |
+| `[workbench] read-only-refused { method, route, sessionPrefix }`                               | api (warn)           |
+| `[room-access] closed { match: 'workbench', closed }`                                          | room (existing line) |
+| `[workbench] token check failed { error }`                                                     | store alarm (warn)   |
+| `[workbench] handshake-ok { originHost }`, `[workbench] handshake-failed { framed }`           | page                 |
+| `[workbench] renewed`, `[workbench] renew-failed { reason }`                                   | page                 |
+| `[workbench] message-ignored { type }`, `[workbench] message-invalid { type }`                 | page (once per type) |
+| `[workbench] ended { reason }`, `[workbench] redeem-failed { status, reason? }`                | page                 |
+| `[workbench] request-confined { method, route }`, `[workbench] reveal-missed { count }`        | editor               |
+| `workbench open <minted <designId>                                                             | pairing-required     | refused <status | share-link | invalid_origin>>` | CLI `debugLog` |
+| `workbench pair <pending                                                                       | paired               | approved        | declined   | expired           | gone           | slow-down <s> | network-retry <n> | browser <opened | not-opened | skipped> | refused <invalid_origin | invalid_name>>` | CLI `debugLog` |
+
+Every api fingerprint above carries `scope` (`design` or `workspace`), as the spec asks; the workspace frame adds
+`[workbench] place { view }`, `[workbench] open { kind }` and `[workbench] create-failed { status }` (page), and
+`track('Session', 'Opened', 'WorkbenchWorkspace')` once per workspace frame.
+
+`originHost` is the origin's host only (no scheme or port, WB37). The fingerprints beyond the spec's list name
+decision points it leaves unlogged (WB47). Telemetry: `track('Session', 'Opened',
+'Workbench')` once per mount (the Allow is liveworkspace.app's and sends no app event); `Cli·Used·WorkbenchOpen`
+and `Cli·Used·WorkbenchPair` after exit 0. Dashboard: `WORKBENCH_SESSIONS` beside `EMBEDS_VIEWED` ("Workbench
+Sessions", "A design opened inside a developer tool's frame, signed in."), `WORKBENCHES_PAIRED` in
+`API_TOKEN_ACTIVITY` ("Workbenches Paired", "A token's owner allowed a developer tool to open their designs."),
+and the two CLI rows.
+
+## Testing
+
+Pairing, the mint, redemption, the store, ending access and the pairing page are tested on liveworkspace
+([Workbenches](../../../../../liveworkspace/docs/specs/011-workbench/workbench.md)). livesite's:
+
+| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Test                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Origin shapes: every accepted and refused form of the spec and E1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `packages/api-schema/src/workbench.test.ts`                                                                          |
+| Allow-list: every row allowed, every listed confined route refused, another design `other-design`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `packages/api-schema/src/workbench.test.ts` (table-driven)                                                           |
+| Message parse: each type, bounds, unknown, `v: 2`, invalid fields                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `packages/api-schema/src/workbench-messages.test.ts`                                                                 |
+| Account deletion and the owner-keyed ledger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `apps/api/src/db/account-owner-columns.test.ts`                                                                      |
+| Session resolution: reasons, `ctx` shape (account null, token null, owner), ambient headers refused                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `apps/api/src/auth/workbench-session.test.ts`, `apps/api/src/index.test.ts`                                          |
+| Confinement at the choke point: 403, 404 for another design, view session writes 403, room-ticket allowed                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `apps/api/src/auth/workbench-confinement.test.ts`, `index.test.ts`                                                   |
+| A session's tab PUT succeeds (no `use_changesets`); its revert is a person's                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `apps/api/src/routes/tab-put-route.test.ts`, `apps/api/src/routes/changesets.test.ts`                                |
+| Room ticket: account true, owner's person tag, role capped, pairing carried; upgrade header always set                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `apps/api/src/routes/design-room-routes.test.ts`                                                                     |
+| The frame's selection reads `mine`; never holds against the owner's agent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `apps/api/src/routes/changesets.test.ts` (held), `design-room.test.ts` (`/selections`)                               |
+| Close match `workbench`: only that pairing's sockets, code 4006                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `../packages/api-kit/src/room-access.test.ts`, `design-room.test.ts`                                                 |
+| Images: no owner shortcut, `d` must be the session's design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `apps/api/src/routes/images.test.ts`                                                                                 |
+| OpenAPI parity and schemas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `apps/api/src/openapi/route-parity.test.ts`, `manifest.test.ts`                                                      |
+| Selection reference: header, refs, kind words, labels quoted and cut, cap and tail, none, element order, kind-ref-label words                                                                                                                                                                                                                                                                                                                                                                                                                                            | `packages/design-views/src/selection-reference.test.ts`                                                              |
+| Fragment read and cleared before any request                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `apps/live/app/embed/workbench/workbench-fragment.test.ts`                                                           |
+| Page machine: every transition of the phase table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `apps/live/app/embed/workbench/workbench-machine.test.ts`                                                            |
+| Port: target origin on every send; foreign origin and source dropped; unknown logged once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `apps/live/lib/workbench/workbench-port.test.ts`                                                                     |
+| Renewal timing, swap, mismatch, expiry to `ended`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `apps/live/app/embed/workbench/useWorkbenchRenewal.test.ts` (fake timers)                                            |
+| Bridge publishes before children fetch; accounts bridge stands down; pending default without sign-in                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `apps/live/components/providers/WorkbenchAuthBridge.test.tsx`                                                        |
+| Bootstrap: no migration, no participant write, no lists, no share-link read, session level, `tabId`                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `apps/live/app/design/[id]/useIdentityBootstrap.test.ts`, `apps/live/hooks/persistence/useAccountBootstrap.test.tsx` |
+| Client confinement throws without fetching; preferences write local only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `apps/live/lib/api/core.test.ts`, `apps/live/lib/user-preferences.test.ts`                                           |
+| Surface flags and every gate of the Surface table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `../packages/workbench/src/lib/editor-surface.test.ts`, `settings-catalogue.test.ts`                                 |
+| Messages from the editor: ready once, tab, settle 250 ms, dedupe, reveal, theme                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `apps/live/app/design/[id]/useWorkbenchMessages.test.ts`                                                             |
+| Tab revisions from load, save and changeset                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `../packages/workbench/src/hooks/editor/useTabRevisions.test.ts`                                                     |
+| Appearance override wins and is never stored                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `../packages/ui/src/appearance/appearance-store.test.ts`                                                             |
+| Close 4006 stops the connector                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `apps/live/lib/api/room.test.ts`                                                                                     |
+| Settings pairings and Unpair confirm                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `SettingsTokenPairings.test.tsx`, `useWorkbenchPairings.test.ts`                                                     |
+| Worker: `/embed/workbench` frameable, `/workbench/pair` DENY                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `apps/live/src/worker.test.ts`                                                                                       |
+| CLI open: URL and JSON, 428 exit 4 with the fix, share URL exit 2, origin exit 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `packages/agent-verbs/src/verbs/workbench.test.ts`, `apps/cli/src/commands/workbench-open.test.ts`                   |
+| CLI pair: URL first on stdout, no browser when piped, approved 0, declined 4, expired 4, 429 slow down, 404, network retries                                                                                                                                                                                                                                                                                                                                                                                                                                             | `apps/cli/src/commands/workbench-pair.test.ts` (fake io)                                                             |
+| CLI help budgets for the new resource and verbs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `apps/cli/src/help/help.test.ts`                                                                                     |
+| Guide `workbench` and the skill's `[livesite]` pointer; every topic, the frontmatter and the body within budget                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `packages/agent-verbs/src/catalogue.test.ts`                                                                         |
+| End to end, dark, a fake workbench page on `http://127.0.0.1:<port>` framing the live app on `http://localhost:<port>`: unpaired mint 428; the pair page (signed in through the test bridge) Allow; mint; the frame binds, the editor mounts without header or Explorer; drawing saves; a selection arrives as one settled message with the reference; `reveal` outlines; `theme` switches; renewal swaps the session; Unpair turns the frame read-only with the Reconnect line; a page on another origin framing the same URL mounts nothing and shows the unbound copy | `apps/live/e2e/workbench-embed.spec.ts` (project `workbench`, `colorScheme: 'dark'`, `E2E_WORKBENCH=1`)              |
+
+The workspace scope's tests:
+
+| Rule                                                                                                                                                                                                                                                                                                           | Test                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pairingCoversScope`; `WORKSPACE_ROUTES`: every allowed class allowed, every confined class refused, ambient headers by scope                                                                                                                                                                                  | `packages/api-schema/src/workbench.test.ts` (table-driven)                                              |
+| `place`, `open`, workspace `ready`: shapes, bounds, invalid fields                                                                                                                                                                                                                                             | `packages/api-schema/src/workbench-messages.test.ts`                                                    |
+| Choke point, workspace: each allowed route class reaches its route, each account class 403 `workbench_confined`, `X-Owner-Id` refused, `X-Share-Code` passes, view writes and share-link list 403                                                                                                              | `apps/api/src/auth/workbench-confinement.test.ts`, `apps/api/src/index.workbench-workspace.test.ts`     |
+| Frame addresses both ways; app hrefs to frame paths                                                                                                                                                                                                                                                            | `apps/live/lib/workbench/workspace-place.test.ts`                                                       |
+| Interceptor: links, `assignAppLocation`, `useAppNavigation`, new-tab fallback                                                                                                                                                                                                                                  | `packages/workbench/src/lib/app-location.test.ts`, `useWorkspaceNavigation.test.ts`                     |
+| New design in place: folder, team, template, blank, refused                                                                                                                                                                                                                                                    | `create-in-place.test.ts`                                                                               |
+| The address's scope; mismatch both ways; renewal scope check                                                                                                                                                                                                                                                   | `workbench-fragment.test.ts`, `workbench-machine.test.ts`, `useWorkbenchRenewal.test.ts`                |
+| The frame: Explorer on Home and on a folder, design with Back, trashed back to the Explorer, `place` on moves, `open`                                                                                                                                                                                          | `WorkspaceFrame.test.tsx`, `useWorkspacePlaceMessages.test.ts`                                          |
+| Back's card: top left, alone, the strip's `data-toolbar-menu`, the Header region, inline on a phone; the tab bar has no Back                                                                                                                                                                                   | `WorkbenchChrome.test.tsx`, `TabBar.workbench.test.tsx`                                                 |
+| Pairing page workspace copy; Settings scope                                                                                                                                                                                                                                                                    | `PairWorkbench.test.tsx`, `SettingsTokenPairings.test.tsx`                                              |
+| Worker serves the frame page for frame paths, frameable                                                                                                                                                                                                                                                        | `apps/live/src/worker.test.ts`                                                                          |
+| End to end, dark: a workspace mint 428 on a design pairing; Allow the workspace request; mint; the frame shows Explorer Home with no header or account; a folder mint shows its empty state; New design opens in the frame; `place` arrives for each; Back at top left, first, returns; `open` moves the frame | `apps/live/e2e/workbench-workspace.spec.ts` (project `workbench`)                                       |
+| CLI: `workbench open --workspace [--folder]`, `pair --workspace`, `folder ls [--json]`, `folder create [--in] --json`                                                                                                                                                                                          | `packages/agent-verbs/src/verbs/workbench.test.ts`, `folder.test.ts`, `apps/cli/src/commands/*.test.ts` |
+
+The fake workbench (`apps/live/e2e/fixtures/fake-workbench.html`) is served by `workbench-support.ts` from a Node `http`
+server on `127.0.0.1` at a free port; it frames the URL it is given, answers `hello` with `hello-ack { name: 'Fake
+Workbench' }`, answers `renew` with a ticket the test mints, and records every message into `window.received`.
+`scripts/e2e-stack.mjs` under `E2E_WORKBENCH=1` acts as the accounts Worker as under `E2E_ACCOUNTS_STUB` (its own JWKS at `/e2e/accounts/api/auth/jwks` and `/e2e/token`)
+and sets `APP_BASE_URL` to the live server; `test:e2e:workbench` builds with `NEXT_PUBLIC_E2E_AUTH=1`.
+
+## Constants and configuration
+
+| Constant                         | Value    | Provenance                                 | Safe range          |
+| -------------------------------- | -------- | ------------------------------------------ | ------------------- |
+| `WORKBENCH_TICKET_TTL_MS`        | 60000    | Spec                                       | 30000 to 120000     |
+| `WORKBENCH_SESSION_TTL_MS`       | 28800000 | Spec                                       | 3600000 to 86400000 |
+| `WORKBENCH_HANDSHAKE_MS`         | 5000     | Spec                                       | 2000 to 15000       |
+| `WORKBENCH_SELECTION_SETTLE_MS`  | 250      | Spec                                       | 100 to 1000         |
+| `WORKBENCH_SELECTION_MAX_REFS`   | 20       | Spec                                       | 5 to 50             |
+| `WORKBENCH_PAIRING_TTL_MS`       | 600000   | Spec                                       | 120000 to 1800000   |
+| `WORKBENCH_TICKETS_PER_MINUTE`   | 30       | Spec; liveworkspace's accounts limiter     | 10 to 120           |
+| `WORKBENCH_RENEW_LEAD_MS`        | 600000   | WB38                                       | 60000 to 3600000    |
+| `WORKBENCH_RENEW_RETRY_MS`       | 60000    | WB38                                       | 10000 to 300000     |
+| `WORKBENCH_TICKET_BYTES`         | 16       | Spec: 128 random bits                      | fixed               |
+| `WORKBENCH_SESSION_SECRET_BYTES` | 32       | As an API token (WB39)                     | 32 to 64            |
+| `WORKBENCH_PAIRING_CODE_BYTES`   | 16       | 128 bits, as a ticket (WB29)               | 16 to 32            |
+| `WORKBENCH_SESSION_PREFIX`       | `lvw_`   | Spec                                       | fixed               |
+| `WORKBENCH_NAME_MAX_LENGTH`      | 40       | WB2                                        | 20 to 80            |
+| `WORKBENCH_ORIGIN_MAX_LENGTH`    | 255      | A host name's own cap plus scheme and port | fixed               |
+| `WORKBENCH_SESSION_GRACE_MS`     | 86400000 | WB30                                       | 0 to 604800000      |
+| `WORKBENCH_ENDED_CLOSE`          | 4006     | Next after 4005                            | fixed               |
+
+The constants are `packages/api-schema/src/workbench.ts`'s; the ticket, pairing, secret and grace values are applied
+by liveworkspace's store. Configuration: `APP_BASE_URL` builds the frame's URLs; the ticket limiter is liveworkspace's
+accounts Worker's.
+
+## Assets and external resources
+
+No new asset. The external-link glyph and the key glyph already ship in the editor's icon set.
+
+## Defaults ledger
+
+WB1 to WB67 in [DEFAULTS.md](DEFAULTS.md).

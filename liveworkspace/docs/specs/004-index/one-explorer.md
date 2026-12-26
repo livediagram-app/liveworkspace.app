@@ -193,14 +193,14 @@ padding, 8 px corners, a 12 px gap):
 
 The lines say what the option makes, or, where it matters more, where it lands:
 
-| Option                        | Its line                                                                                                                                                                                                                                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search" |
-| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                           |
-| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                               |
-| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                          |
-| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                        |
-| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                               |
+| Option                        | Its line                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An app's New                  | The app's (`APP_LINES`): livediagram "Diagrams, flows and whiteboards", liveplanner "Boards, sheets and forms", livedocuments "Decks, articles and infographics", livedesign "Graphics, photos and 3D", livehuddle "Rooms for calls and huddles", liveknowledge "Pages your team can search", livesite "Websites from your work" |
+| An app's New, in a team       | "Shared with everyone in the team"                                                                                                                                                                                                                                                                                               |
+| An app's New, without folders | "Saved to My Work" (Recent, Search, Home: what is made there lands in My Work)                                                                                                                                                                                                                                                   |
+| New Subfolder                 | "Inside this folder" (a folder, or a team's folder)                                                                                                                                                                                                                                                                              |
+| New Folder at My Work         | "Keep files together"                                                                                                                                                                                                                                                                                                            |
+| New Folder in a team          | "A folder the whole team sees"                                                                                                                                                                                                                                                                                                   |
 
 **An app with two ways to make** (`APP_CREATE_VARIANTS`, Work Tracker 1824): livehuddle's New is two rows, its app tile
 on each: **Create a Space** (its own line) and under it **Start a Meeting**, "A video call grid, no Space to build"
@@ -295,7 +295,7 @@ share):
 - **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
   edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide), and its stamps
   (livediagram's title block, livehuddle's LIVE · 5 HERE) to its bottom right corner, with the tiles. From 100rem
-  the tiles' column widens to 44rem (an app's four stand in one row, no app's six stay three over three, wider), so
+  the tiles' column widens to 44rem (an app's four stand in one row, no app's seven stay three to a row with the seventh centred, wider), so
   the band between the words and the tiles is not left empty; the tiles' names stay at their small size in every
   column.
 
@@ -432,12 +432,15 @@ in no app.
 | livedesign    | Logo (`blank-logo`), App Wireframe (`blank-wireframe-phone`) and Web Wireframe (`blank-wireframe-browser`) under Blank Pages, Photo (Photos, `photo-edit`)                           |
 | livehuddle    | Virtual Office (`virtual-office`), Team Pod (`team-pod`) and Coworking Space (`coworking-space`) under Office, All-Hands Hall (Events, `all-hands-hall`)                             |
 | liveknowledge | Knowledgebase (Company), its Company Wiki's group: one kind, so no card                                                                                                              |
+| livesite      | Website (Blank Pages, `blank-wireframe-browser`), then Landing Page (`landing`), Portfolio (`portfolio`) and Blog (`blog`): a category each, so no card                              |
 
 liveknowledge has one kind, the Knowledgebase: every knowledgebase is the same kind of work, its structures only
 differ in their first pages, so it opens the start once, on the group of its best known structure (until Work
 Tracker 1831 it showed four structures, Company Wiki, Team Handbook, Engineering Handbook and Runbooks, four tiles of
-the same article miniature). In no app the set is one
-tile per listed app, six today, laid three over three at every width.
+the same article miniature). livesite's kinds are what people most often build, a blank website first: each drawn as
+its own page (a site is a set of routes, each a wireframe page at Desktop, Tablet and Phone). In no app the set is one
+tile per listed app, seven today, on a grid of six half-columns where each tile takes two (`grid-cols-6`, each tile
+`col-span-2`): three, three, then the seventh alone and centred (`col-start-3`), at every width.
 
 **The tiles follow Which apps** (owner, 2026-12-14, Work Tracker 1831). On All Apps the set is the one above, one per
 app. With apps ticked in the header's Which apps, the tiles come only from those apps, from one ranked list of each
@@ -451,6 +454,7 @@ app's **best blank options** (`BEST_BLANKS` in `hero/work-kinds.tsx`, each an en
 | livedesign    | Logo, Web Wireframe, App Wireframe, Photo                 |
 | livehuddle    | Virtual Office, All-Hands Hall, Team Pod, Coworking Space |
 | liveknowledge | Knowledgebase (its Company Wiki start)                    |
+| livesite      | Website, Blog, Landing Page, Portfolio                    |
 
 Each list puts first what most people start with, then the option least like it, so an app's two best are two
 different kinds of work (a Flowchart and a Whiteboard, not a Flowchart and a Mind Map). liveknowledge has one: every
@@ -466,7 +470,7 @@ Which apps list's order (Canvas, Plan, Document), named by their app's kind as o
 and the heading's row says so on its right: **+3 from other apps**, quiet and on the heading's one line, so the set
 never moves. Each extra's hover card and name say which app it opens in ("New Canvas in livediagram"), as every tile
 of a mixed set does; a set from one app alone says only "New Flowchart". The tiles are worked out from the picked apps
-as the page draws, so they change the moment the list is ticked, and the grid keeps its four tiles (or All's six), so
+as the page draws, so they change the moment the list is ticked, and the grid keeps its four tiles (or All's seven), so
 nothing jumps. Start a Project stays under the tiles, unchanged.
 
 livehuddle's kinds are its four Spaces, in Popular's order: with Blank Space they are its whole catalogue
@@ -494,8 +498,9 @@ header reads too ([The start header](#the-start-header-wears-the-same-theme)).
 | livedesign    | **Shape kit**: a few bold primitives placed like a composition in progress: a circle (selected, with handles) and a square turned on its corner in the gap, a triangle beside the pills, a quarter disc in the bottom left and a ring in the bottom right.                                                                           |
 | livehuddle    | **Huddle**: a room's voice: rings every 28 px spread from the band's top right corner, fading into the paper as they go; in the gap a round table seen from above, its seats taken and the one speaking ringed, a speech bubble over them, and a pill in the bottom right ("LIVE · 5 HERE").                                         |
 | liveknowledge | **Tree**: plain paper with an index's two ruled hairlines down the left edge; in the gap a page with three pages under it, joined the way a page tree joins them. The heading keeps the page's own face. In a start header: the paper, and the page with two under it in the gap.                                                    |
+| livesite      | **Columns**: a site's layout grid, its columns a faint wash with the gutters left as paper; in the gap the same page at its three breakpoints, Desktop over Tablet over Phone, cascading down, joined down the left by a dashed cascade line, as a larger breakpoint's style cascades to the smaller ones.                           |
 
-The textures (dots, lanes, grid, baseline grid, rings) and the corner pieces run the band's full width at every size. The pieces
+The textures (dots, lanes, grid, baseline grid, rings, columns) and the corner pieces run the band's full width at every size. The pieces
 drawn in the gap between the words and the tiles show only from `xl`, where that gap is wide enough that they never
 touch the words; the title block, the triangle and the huddle's pill show from `lg`. The serif heading is the system's serif (`ui-serif`,
 Georgia, Times New Roman), so no font is fetched for it. Every backdrop is static SVG and CSS in the brand ramp, with no
@@ -2048,7 +2053,7 @@ folders, Libraries and Trash, and Offline are the full Explorer's, one link away
 - **New <Kind>.** The panel header's first control, left of Edit Widgets (owner, Work Tracker 1915: "add a New Canvas
   button to the left of Edit Widgets"), makes a new item of the app's kind without leaving for the dashboard: **New
   Canvas** in livediagram, **New Plan** in liveplanner, **New Document** in livedocuments, **New Design** in
-  livedesign and **New Knowledgebase** in liveknowledge; in livehuddle, which makes a Space or a Meeting, it is **New**
+  livedesign, **New Knowledgebase** in liveknowledge and **New Site** in livesite; in livehuddle, which makes a Space or a Meeting, it is **New**
   with a chevron opening the same choice as its dashboard's New. It is Home's New (`NewItemButton`, with no place):
   the panel is no place of its own, so the item lands where Home's New puts it, through the editor's own create path, the same `/new` flow, defaults and `Created` event, and opens.
   It looks like Edit Widgets beside it (a ghost button: the plus and its words, 14 px icon, the same height, weight

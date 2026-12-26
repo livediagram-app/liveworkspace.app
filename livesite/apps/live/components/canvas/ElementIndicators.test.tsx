@@ -1,0 +1,374 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { createShape, type BoxedElement, type ShapeKind } from '@livesite/design';
+import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
+import { ElementIndicatorStyleProvider } from '@liveworkspace/workbench/components/canvas/ElementIndicatorStyleContext';
+import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
+import { ElementIndicators, PIP_CHIP } from '@/components/canvas/ElementIndicators';
+import {
+  buildIndicatorItems,
+  type IndicatorItem,
+} from '@liveworkspace/workbench/components/canvas/indicator-items';
+import { placeCluster, useIndicatorLayout } from '@/components/canvas/useIndicatorLayout';
+import type { ElementIndicatorStyle } from '@liveworkspace/workbench/lib/element-indicator-style';
+
+// docs/specs/008-canvas/element-indicators.md: the element's link / note / action / comments drawn
+// inside it in the person's style, and the pip when the element has no room.
+
+function shape(kind: ShapeKind, width: number, height: number): BoxedElement {
+  return { ...createShape(kind, 0, 0), width, height };
+}
+
+const items = (over: Partial<Parameters<typeof buildIndicatorItems>[0]> = {}) =>
+  buildIndicatorItems({
+    note: vi.fn(),
+    action: { onOpen: vi.fn(), assigneeName: 'Sam Reed', initials: 'SR', color: '#3e7be0' },
+    comments: { count: 2, onOpen: vi.fn() },
+    ...over,
+  });
+
+function draw(
+  el: BoxedElement,
+  opts: { style?: ElementIndicatorStyle; selected?: boolean; zoom?: number } = {},
+  list = items(),
+) {
+  const wrap = ({ children }: { children: ReactNode }) => (
+    <CanvasZoomProvider zoom={opts.zoom ?? 1}>
+      <ElementIndicatorStyleProvider style={opts.style ?? 'top'}>
+        {children}
+      </ElementIndicatorStyleProvider>
+    </CanvasZoomProvider>
+  );
+  return render(<Placed el={el} list={list} selected={opts.selected ?? false} />, {
+    wrapper: wrap,
+  });
+}
+
+// Lays the cluster out as BoxedElementView does, through the shared hook.
+function Placed({
+  el,
+  list,
+  selected,
+}: {
+  el: BoxedElement;
+  list: IndicatorItem[];
+  selected: boolean;
+}) {
+  const placed = useIndicatorLayout(el, 14, list);
+  if (!placed) return null;
+  return (
+    <ElementIndicators
+      element={el}
+      items={list}
+      placed={placed}
+      cornerPx={14}
+      fill="#141a2a"
+      selected={selected}
+    />
+  );
+}
+
+describe('ElementIndicators', () => {
+  it('prints the glyphs inside a roomy element’s corner', () => {
+    const { container } = draw(shape('square', 260, 116));
+    expect(container.querySelector('[data-indicators="top"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Open 2 comments' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open note' })).toBeTruthy();
+  });
+
+  it('fades the whole cluster out while the element is selected, and back on deselect', () => {
+    const el = shape('square', 260, 116);
+    const { container, rerender } = render(<Placed el={el} list={items()} selected />, {
+      wrapper: ({ children }) => (
+        <ElementIndicatorStyleProvider style="top">{children}</ElementIndicatorStyleProvider>
+      ),
+    });
+    const cluster = container.querySelector<HTMLElement>('[data-indicators="top"]')!;
+    expect(cluster.className).toContain('opacity-0');
+    expect(cluster.hasAttribute('inert')).toBe(true);
+    rerender(<Placed el={el} list={items()} selected={false} />);
+    expect(cluster.className).not.toContain('opacity-0');
+    expect(cluster.hasAttribute('inert')).toBe(false);
+  });
+
+  it('opens what a glyph stands for', () => {
+    const onOpen = vi.fn();
+    draw(shape('square', 260, 116), {}, items({ comments: { count: 3, onOpen } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open 3 comments' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(screen.getByText('3')).toBeTruthy();
+  });
+
+  it('sits inside a circle too', () => {
+    const { container } = draw(shape('circle', 200, 200));
+    expect(container.querySelector('[data-indicators="top"]')).not.toBeNull();
+  });
+
+  it('falls back to the pip on an element with no room', () => {
+    const { container } = draw(shape('stadium', 120, 40));
+    expect(container.querySelector('[data-indicators="pip"]')).not.toBeNull();
+  });
+
+  it('writes the words in the footer, and drops them when they do not fit', () => {
+    const roomy = draw(shape('square', 300, 140), { style: 'footer' });
+    expect(roomy.container.querySelector('[data-indicators="footer"]')).not.toBeNull();
+    expect(screen.getByText('Note')).toBeTruthy();
+    expect(screen.getByText('Action')).toBeTruthy();
+    expect(screen.getByText('SR')).toBeTruthy();
+    roomy.unmount();
+
+    const narrow = draw(shape('square', 150, 100), { style: 'footer' });
+    expect(narrow.container.querySelector('[data-indicators="footer-compact"]')).not.toBeNull();
+    expect(screen.queryByText('Note')).toBeNull();
+  });
+
+  it('draws nothing when the person turned indicators off', () => {
+    const { container } = draw(shape('square', 260, 116), { style: 'off' });
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('draws nothing below the adornment zoom', () => {
+    const { container } = draw(shape('square', 260, 116), { zoom: 0.3 });
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('moves an icon and label down out of the way of the icons along the top', () => {
+    const cloud = shape('cloud', 300, 140);
+    const content = {
+      label: 'Cloud',
+      textSize: 'md',
+      padding: 14,
+      alignX: 'center',
+      alignY: 'middle',
+      fontPx: 22,
+      icon: { size: 35, position: 'above', gap: 7 },
+    } as const;
+    const layout = placeCluster(cloud, 0, items(), 'top', content);
+    expect(layout.form).toBe('top');
+    expect(layout.inset.top).toBeGreaterThan(0);
+    expect(layout.inset.bottom).toBe(0);
+  });
+
+  it('leaves content that is already clear where it is', () => {
+    const content = {
+      label: 'HTML',
+      textSize: 'md',
+      padding: 14,
+      alignX: 'center',
+      alignY: 'middle',
+    } as const;
+    const layout = placeCluster(
+      shape('square', 220, 76),
+      12,
+      items({ comments: undefined, action: undefined }),
+      'top',
+      content,
+    );
+    expect(layout.form).toBe('top');
+    expect(layout.inset).toEqual({ top: 0, bottom: 0 });
+  });
+
+  it('shrinks a scale-to-fit label evenly, and moves nothing for the pip', () => {
+    const scaled = {
+      label: 'Big',
+      textSize: 'scale',
+      padding: 8,
+      alignX: 'center',
+      alignY: 'middle',
+    } as const;
+    const layout = placeCluster(shape('square', 260, 116), 14, items(), 'top', scaled);
+    expect(layout.inset.top).toBeGreaterThan(0);
+    expect(layout.inset.top).toBe(layout.inset.bottom);
+    const pip = placeCluster(shape('stadium', 120, 40), 0, items(), 'top', scaled);
+    expect(pip.form).toBe('pip');
+    expect(pip.inset).toEqual({ top: 0, bottom: 0 });
+  });
+
+  it('pins the pip chip and its glyph together on the paper the words sit on', () => {
+    const el = { ...shape('square', 60, 30), borderRadius: 'none' } as BoxedElement;
+    const placed = { form: 'pip', box: null, pip: null, inset: { top: 0, bottom: 0 } } as const;
+    const pipOn = (surface: 'light' | 'dark') => {
+      const { container } = render(
+        <CanvasSurfaceProvider surface={surface}>
+          <ElementIndicators
+            element={el}
+            items={items()}
+            placed={placed}
+            cornerPx={0}
+            selected={false}
+          />
+        </CanvasSurfaceProvider>,
+      );
+      return container.querySelector<HTMLElement>('[data-indicators="pip"]')!.className;
+    };
+    // White paper keeps a light chip with a dark glyph, even in dark mode; a dark paper a dark chip with a light one.
+    expect(pipOn('light')).toContain(PIP_CHIP.light);
+    expect(pipOn('dark')).toContain(PIP_CHIP.dark);
+    expect(PIP_CHIP.light).toBe('bg-white text-slate-700');
+    expect(PIP_CHIP.dark).toBe('bg-slate-800 text-slate-200');
+    expect(pipOn('light')).not.toContain('dark:bg-slate-800');
+  });
+
+  it('draws a squared pip on a sharp element, on a white chip when there is no fill', () => {
+    const el = { ...shape('square', 60, 30), borderRadius: 'none' } as BoxedElement;
+    const placed = { form: 'pip', box: null, pip: null, inset: { top: 0, bottom: 0 } } as const;
+    const { container } = render(
+      <ElementIndicators
+        element={el}
+        items={items()}
+        placed={placed}
+        cornerPx={0}
+        selected={false}
+      />,
+    );
+    const pip = container.querySelector<HTMLElement>('[data-indicators="pip"]')!;
+    expect(pip.className).toContain('rounded-md');
+    expect(pip.className).toContain('bg-white');
+    expect(pip.className).toContain('text-slate-700');
+    // No outline point given: the box-corner rule places it.
+    expect(pip.style.right).toBe('0px');
+  });
+
+  it('keeps a press on the cluster from reaching the element', () => {
+    const onDown = vi.fn();
+    const { container } = render(
+      <div onPointerDown={onDown}>
+        <Placed el={shape('square', 260, 116)} list={items()} selected={false} />
+      </div>,
+      {
+        wrapper: ({ children }) => (
+          <ElementIndicatorStyleProvider style="top">{children}</ElementIndicatorStyleProvider>
+        ),
+      },
+    );
+    fireEvent.pointerDown(container.querySelector('[data-indicators]')!);
+    expect(onDown).not.toHaveBeenCalled();
+  });
+
+  it('places indicators on an element that is not a shape', () => {
+    const text = {
+      id: 't',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 120,
+      label: 'Notes',
+      textSize: 'sm',
+    } as BoxedElement;
+    const layout = placeCluster(text, 0, items(), 'top');
+    expect(layout.form).toBe('top');
+  });
+
+  it('falls back to the pip when the content cannot move against its alignment', () => {
+    const content = {
+      label: 'Bottom heavy label',
+      textSize: 'lg',
+      padding: 14,
+      alignX: 'center',
+      alignY: 'bottom',
+    } as const;
+    const layout = placeCluster(shape('square', 200, 90), 12, items(), 'top', content);
+    expect(layout.form).toBe('pip');
+  });
+
+  it('falls back to the pip when the content is too tall to move', () => {
+    const content = {
+      label: 'A long label that wraps across several lines and fills the node',
+      textSize: 'md',
+      padding: 14,
+      alignX: 'center',
+      alignY: 'middle',
+    } as const;
+    expect(placeCluster(shape('square', 200, 116), 12, items(), 'top', content).form).toBe('pip');
+  });
+
+  it('puts the pip of bare words just past their last letter, not over it', () => {
+    const text = {
+      id: 't',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 40,
+      height: 20,
+      label: 'Inbox',
+    } as BoxedElement;
+    const placed = {
+      form: 'pip',
+      box: null,
+      pip: { x: 2, y: 2 },
+      inset: { top: 0, bottom: 0 },
+    } as const;
+    const { container } = render(
+      <ElementIndicators
+        element={text}
+        items={items()}
+        placed={placed}
+        cornerPx={0}
+        selected={false}
+      />,
+    );
+    const pip = container.querySelector<HTMLElement>('[data-indicators="pip"]')!;
+    expect(pip.style.left).toBe('100%');
+    expect(pip.style.right).toBe('');
+  });
+
+  it('draws the pip on an element that is not a shape', () => {
+    const text = {
+      id: 't',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 40,
+      height: 20,
+      label: 'x',
+    } as BoxedElement;
+    const placed = {
+      form: 'pip',
+      box: null,
+      pip: { x: 2, y: 2 },
+      inset: { top: 0, bottom: 0 },
+    } as const;
+    const { container } = render(
+      <ElementIndicators
+        element={text}
+        items={items()}
+        placed={placed}
+        cornerPx={0}
+        fill="#fff"
+        selected={false}
+      />,
+    );
+    expect(container.querySelector('[data-indicators="pip"]')!.className).toContain('rounded-md');
+  });
+});
+
+// docs/specs/007-editor/wireframe-pages.md "Setting a link": a screen link's marker in its state.
+describe('ElementIndicators screen markers', () => {
+  const marker = (screen: 'linked' | 'back' | 'broken', onClick = vi.fn()) => ({
+    kind: 'link' as const,
+    screen,
+    label: screen === 'broken' ? 'Broken screen link' : 'Go to screen',
+    word: 'Screen',
+    onClick,
+    hoverCard: { title: 'Screen link', description: 'Goes to Checkout' },
+  });
+
+  it('draws a broken marker in warning red at full strength, a linked one quiet', () => {
+    const onClick = vi.fn();
+    draw(shape('square', 260, 160), {}, [marker('broken', onClick), marker('linked')]);
+    const broken = screen.getByRole('button', { name: 'Broken screen link' });
+    expect(broken.className).toContain('text-rose-600');
+    expect(broken.className).toContain('opacity-100');
+    expect(screen.getByRole('button', { name: 'Go to screen' }).className).toContain('opacity-50');
+    fireEvent.click(broken);
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('draws a back link marker', () => {
+    draw(shape('square', 260, 160), {}, [marker('back')]);
+    expect(screen.getByRole('button', { name: 'Go to screen' }).querySelector('svg')).toBeTruthy();
+  });
+});

@@ -1,0 +1,99 @@
+# Site editor chrome
+
+How [Site editor](../site-editor.md) "The canvas" and "The chrome" are built: one frame on one device
+([Device preview](../device-preview.md)), the Pages sidebar, the category bar's galleries, the right panel joined to
+the corner card, Style in the bottom-right cluster, and no tab bar.
+
+## State
+
+`components/site/site-editor-store.ts` holds the site editor's local state. What changed for the one-frame chrome:
+
+| Field            | Meaning                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`          | The device shown (`FrameDevice`: a device id from `devices.ts` or `custom`, `landscape`, and Custom's width and height)                  |
+| `breakpoint`     | The breakpoint edited: always `frameBreakpoint(frame)`, the band the frame's width falls in, written with it by `setFrame`               |
+| `panel`          | `'style'` (the right panel's Style), `'pages'` (a phone's site map sheet), `'design'` (a phone's sheet), `'remix'`, `'connect'`, or null |
+| `styleView`      | Which Fine Tune part Style shows (`'type'`, `'colours'`, `'dark'`, `'shape'`) or null for its home                                       |
+| `pagesCollapsed` | The sidebar as the rail; read from and written to `localStorage['livesite:pages-sidebar']`                                               |
+
+The device is remembered per site in `localStorage['livesite:frame:<design id>']` as JSON (`site-frame.ts`, which also
+holds `setFrame`, `switchFrame` and the labels), written on every change and read when the site opens
+(`openingFrame`); the old values `desktop`, `tablet` and `phone` read as those breakpoints' default devices. A phone
+opens on iPhone 17 unless it remembers a phone.
+
+`components/site/devices.ts` is the device list and its arithmetic: `DEVICES` (id, label, CSS width and height, kind,
+whether it turns), `DEFAULT_DEVICE` per breakpoint (Desktop, iPad Pro 11", iPhone 17: the `BREAKPOINT_WIDTHS`),
+`breakpointOfWidth` (by `BREAKPOINT_MAX_WIDTH`, the container queries' own edges), `devicesIn(band, landscape)`,
+`frameSize`, `clampCustom` (320 to 3840 wide, 320 to 4000 tall) and `parseFrame`.
+
+## Layout and Fit
+
+- `SiteCanvas` renders one `PageFrame` for the current page at `frameSize(frame).width`, with `data-site-page` on its
+  wrapper (the line over the frame inside it as `data-site-page-label`, the device's name in `data-site-frame-device`
+  unless it is the breakpoint's own) so `site-view.ts` measures it as it did a row. `FoldLine` draws the device's
+  height as a dashed line across the frame, its number at the frame's right edge at screen scale.
+- `site-view.ts` `fit()` takes the room between `siteSideInsets(canvas)`: the left is the docked sidebar's resting
+  right edge (`[data-site-pages-sidebar]`, through `restingRect`) or the rail's (`[data-site-pages-rail]`), plus 24 px;
+  the right is the right panel's lane (`SITE_RIGHT_PANEL_WIDTH` at the panels' UI scale, plus 24 px) while the panel
+  keeps a lane (an Editor on a window 1200 px and wider), else the open panel's left edge, else 24 px. The zoom is
+  `min(1, room / frame width)` and the frame is centred in the room, its line `topClearance` under the top.
+- `section()` brings a section into view in the one frame, the same insets kept.
+- A change of size (`setFrame` from the selector, `switchFrame` from 1, 2 and 3) renders the new frame, then fits
+  it (`SiteCanvas`, an effect keyed on the frame's `width x height`); it is wrapped in `performance.mark`/`measure`
+  as `livesite:switch-frame`. `switchFrame(bp)` does nothing when the device shown is already in `bp`.
+- `section()` glides the offset there (`glideOffset`, 240 ms, eased in and out, stopped by any other move of the
+  view, at once under reduced motion), so a press on a section in the Pages sidebar scrolls smoothly.
+
+## The pieces
+
+| Piece                     | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DockedSidebar`           | `packages/workbench/src/components/canvas/DockedSidebar.tsx`: the aside (left or right), its join band (`MenuJoinBand`), opaque surface, inner rounded top corner, inner-edge shadow, slide-in, resize handle. livedocuments' and livedesign's Contents sidebar (`ContentsSidebar`) and livesite's two panels all draw through it                                                                                                                       |
+| Corner card joined        | `EditorCornerActions`' `joinedWidth` (`packages/workbench/src/components/chrome/EditorCornerActions.tsx`): the card's own frame goes (`MENU_CARD_JOINED`), its width is the panel's less the insets, its frame eases (`MENU_CARD_FRAME_MOTION`)                                                                                                                                                                                                         |
+| `SiteCornerActions`       | `components/site/chrome/SiteCornerActions.tsx`: reads the store and the panel's width, hands `joinedWidth` and the presence avatars (`SitePresence`) to the card                                                                                                                                                                                                                                                                                        |
+| `SitePagesSidebar`        | `components/site/pages/SitePagesSidebar.tsx`, `SitePagesRail.tsx`, `SitePagesSheet.tsx` (the foot row and the sheet's Add Page in the workbench's `contents-foot` classes, livedocuments' `ContentsAddPage` the same), all over `SiteMapList.tsx` (rows, keys, drag, the More menu, a page's sections: `usePageActions().showSection`) and `PageSettingsForm.tsx`                                                                                       |
+| `siteMap`, `reparentPage` | `packages/design/src/site/site-map.ts`: the tree by route and a move into or out of a page with its children (the rows no longer show the nav order)                                                                                                                                                                                                                                                                                                    |
+| `SiteRightPanel`          | `components/site/chrome/SiteRightPanel.tsx`: the right `DockedSidebar` holding `SiteDesignPanel`'s body or `StylePanel`                                                                                                                                                                                                                                                                                                                                 |
+| `StylePanel`              | `components/site/style/StylePanel.tsx` (home: presets, Keep chips, Fine Tune rows), `PresetPreview.tsx`, `FineTuneRow.tsx`; the Theme Studio sections are reused as they are                                                                                                                                                                                                                                                                            |
+| `DeviceSelector`          | `components/site/DeviceSelector.tsx`: the workbench `PaletteDropdown` (the selection mode's control) at the toolbar's far left; options banded by breakpoint (`groupLabels`), names alone with no sizes (the trigger's `ariaLabel` keeps the size for a screen reader); its `footer` Portrait and Landscape (`Orientation`) or Custom's Width and Height (`CustomSize`)                                                                                 |
+| `StepSlider`              | `components/site/design/StepSlider.tsx`: a size from named steps as a range input over the steps' indexes, ticks under the track for its steps; `aria-valuetext` is the step's name and its px at the breakpoint (`spacePx`, `sectionSpacingPx`), and `stepReadout` gives the Field's label row the same                                                                                                                                                |
+| Field kit                 | `components/site/design/fields.tsx`: `Field` (label row: label, own-setting dot, Reset with the accessible name Reset to Desktop, readout; control below), `SwitchField`, `PictureChoice` (a radiogroup of picture tiles, arrows move it), `Swatches` (Auto then the palette roles in one row, ticked, named by tooltip), `MoreOptions` (closed disclosure over `AnimatedHeightBox`); `INPUT` is the 32px field; glyphs in `glyphs.tsx`                 |
+| Node controls             | `components/site/design/NodeControls.tsx` (Content, Link, Colour, Visibility), `LayoutControls.tsx` (Direction, sliders, More Layout, On Phone), `ImageControls.tsx` (Image, Frame; `IMAGE_WIDTHS`, `nearestWidth`), `LiveText.tsx` (live typed field; a growing box for text), `TextStylePicker.tsx` (a listbox in `PopoverOrSheet`, each style drawn by `styleSample`), `LinkField.tsx` (`SegmentedRadio` None, Page, Website, Email; `normaliseUrl`) |
+| `ImageField`              | `components/site/design/ImageField.tsx`: the thumbnail card (a picture through `useShownPicture`, else `BuiltInPreview`), Replace and Remove, Use a Link; opens `components/panels/ImagePicker.tsx` with its `builtIn` source (`BUILT_IN_IMAGES`); a pick is `sitePictureAddress`, an Offline pick `fitSitePicture` (at most `SITE_PICTURE_MAX`, parse.ts's `src` cap)                                                                                  |
+| Site pictures             | `components/site/pictures/site-pictures.ts`: `deferPictures` holds the canvas's `/api/images/` pictures in `data-ls-picture`, `fillPictures` (SiteFrame, after each section is built) and `useShownPicture` fetch each once with the person's token (`apiFetchImageBlobUrl`); the api counts them in `image_refs` (`apps/api/src/db/site-image-refs.ts`)                                                                                                |
+| `PageSettingsPopover`     | `components/site/pages/PageSettingsPopover.tsx`: `PageSettingsForm` in the workbench `PortalMenu` (`surface="control"`, a dialog) anchored to the row's More button; a `PhoneDrawer` on a phone                                                                                                                                                                                                                                                         |
+| Describe                  | `SiteToolbar`'s trailing group: its own icon-only button (`h-9 w-9`, Preview Dark's size; named "Describe"; registered in the bar's `buttons` map as `describe`, `data-category-bar-button`) left of Preview Dark, opening the Describe a New One category's flyout                                                                                                                                                                                     |
+| `EditingLine`             | `components/site/design/EditingLine.tsx`: the Design panel's first line, `role="status"`: the breakpoint's chip, its words, Reset to Desktop                                                                                                                                                                                                                                                                                                            |
+| Galleries                 | `components/site/bar/site-galleries.ts` (`SITE_GALLERIES`, `CONNECTED_GALLERY`, `galleryOfKind`), `site-bar-categories.tsx` (the bar's categories, each a gallery), `SectionGallery.tsx` (the workbench `createPreviewGalleryTab` over `PaletteCategoryBrowser`, kinds down the side, a card per layout), `SectionThumb.tsx`                                                                                                                            |
+| `SiteChromeControls`      | The sidebar's foot: Publish line, Learn, Tools, Settings, Feedback, the bell and Light and Dark (the tab bar's `ChromeControls`); `spread` lays every control, the pair's two included (`data-chrome-pair` as `contents`), 32 px square and evenly apart                                                                                                                                                                                                |
+
+The tab bar (`editorViewFooter`) returns null on a site item; `CanvasChrome` hands the site its sidebar in Contents'
+place (`useContentsChrome` returns the site's sidebar), so the menu join, the toast start and the corner stacks follow
+it as they follow Contents.
+
+## Telemetry
+
+| Event                                                                  | When                                     |
+| ---------------------------------------------------------------------- | ---------------------------------------- |
+| `UI / Changed / SiteFrameDesktop`, `SiteFrameTablet`, `SiteFramePhone` | The breakpoint shown changed, by any way |
+| `UI / Changed / SiteDevice`, `SiteDeviceCustom`                        | Another device in the same breakpoint    |
+| `UI / Changed / SiteDeviceLandscape`, `SiteDevicePortrait`             | The device turned                        |
+| `UI / Opened / SiteGalleryKind`, `UI / Searched / SiteGallerySearch`   | A gallery's kind chosen, or searched     |
+| `UI / Opened / SiteStyle`                                              | Style opened                             |
+| `UI / Opened / SiteStyleType` (and `Colours`, `Dark`, `Shape`)         | A Fine Tune row opened                   |
+| `UI / Changed / SitePagesCollapsed`, `SitePagesExpanded`               | The sidebar collapsed or expanded        |
+| `Element / Reordered / SitePage`                                       | A drag or Move Up and Down (kept)        |
+| `Element / Moved / SitePageInside`, `SitePageOut`                      | A page moved into another or out         |
+| `Element / Added / SitePage`, `SiteChildPage`                          | Add Page, Add Page Inside                |
+| `Theme / Changed / SitePreset`                                         | A preset applied (kept)                  |
+
+`SiteThemeStudio` (Opened) and `SiteTablet` (Changed) are retired; the livesite telemetry dashboard's charts read the
+new names (liveworkspace/apps/telemetry `dashboards`).
+
+## Performance
+
+- One frame: the old row drew every page at two or three widths (up to 3 x pages shadow roots). Now one shadow root
+  renders; a page change replaces its HTML, a breakpoint switch changes the frame's width and re-lays out the same
+  HTML. Measured in the shots run: `livesite:switch-frame` and Fit.
+- Preset previews: each draws the header and the first section of the home page through the same per-section cache
+  (`renderEditorPage` over a trimmed site), so twelve previews cost twelve style sheets, not twelve renders.

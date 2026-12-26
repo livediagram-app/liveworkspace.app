@@ -1,0 +1,278 @@
+// The site view (docs/specs/024-agents/site-for-agents.md "The site view"): what an agent reads a site as, within its
+// budget, and one page or section in detail with the node ids set_node takes.
+import { describe, expect, it } from 'vitest';
+import {
+  SITE_FOOTER,
+  SITE_HEADER,
+  sectionsOf,
+  type Site,
+  type SiteNode,
+} from '@livesite/design/site';
+import { SITE_TEMPLATES, buildSiteFromTemplate } from '@livesite/templates/site';
+import { estimateTokens } from './budget';
+import { noSiteView, siteView } from './site-view';
+
+const bakery = () => buildSiteFromTemplate(SITE_TEMPLATES.find((t) => t.id === 'bakery')!);
+
+describe('siteView', () => {
+  it('prints every page with its route and sections, the theme, the header and publishing', () => {
+    const site = bakery();
+    const answer = siteView(site, {
+      budget: 8000,
+      publish: {
+        state: 'live',
+        url: 'https://harbour.livesite.app',
+        changes: 2,
+        canPublish: true,
+        canManage: false,
+      },
+    });
+    if (!('text' in answer)) throw new Error('no text');
+    const { text } = answer;
+    expect(text).toMatch(/^site "/);
+    expect(text).toContain('page 1 ');
+    expect(text).toMatch(/ \/ ".+" \(home\)/);
+    for (const s of sectionsOf(site, site.pages[0]!.id)) expect(text).toContain(s.id);
+    expect(text).toContain('contrast: every pair passes');
+    expect(text).toContain(
+      'publishing: live at https://harbour.livesite.app, 2 changes not yet live; you may publish',
+    );
+    expect(text).toMatch(/^header \S+ header\./m);
+    expect(text).toContain('section variants');
+    // The item is a site: the view's own words never call it a design or a document (the Designs kind aside).
+    expect(text.split('\n').slice(0, 5).join('\n')).not.toMatch(/design|document/i);
+  });
+
+  it('fits a small budget, saying how to read the rest', () => {
+    const answer = siteView(bakery(), { budget: 300 });
+    if (!('text' in answer)) throw new Error('no text');
+    expect(estimateTokens(answer.text)).toBeLessThanOrEqual(340);
+    expect(answer.text).toMatch(/more lines: read one page or section with ref/);
+  });
+
+  it('prints a page or a section with its node tree, and names a ref that is not there', () => {
+    const site = bakery();
+    const first = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const page = siteView(site, { budget: 8000, ref: '/' });
+    if (!('text' in page)) throw new Error('no text');
+    expect(page.text).toContain(first.root.id);
+    const section = siteView(site, { budget: 8000, ref: first.id });
+    if (!('text' in section)) throw new Error('no text');
+    expect(section.text.split('\n')[1]).toMatch(new RegExp(`^  ${first.root.id} section`));
+    expect(siteView(site, { budget: 8000, ref: '/nowhere' })).toEqual({ unknownRef: '/nowhere' });
+  });
+
+  it('says how to start a site on a tab with none', () => {
+    expect(noSiteView([{ id: 'bakery', name: 'Harbour & Hearth' }])).toMatch(/"op": "start"/);
+  });
+});
+
+const viewText = (site: Site, options: Parameters<typeof siteView>[1] = { budget: 8000 }) => {
+  const answer = siteView(site, options);
+  if (!('text' in answer)) throw new Error('no text');
+  return answer.text;
+};
+
+const withPages = (
+  site: Site,
+  change: (p: Site['pages'][number], i: number) => Site['pages'][number],
+) => ({
+  ...site,
+  pages: site.pages.map(change),
+});
+
+describe('siteView theme and head', () => {
+  it('names a custom theme with its capitals, locks, unknown face and failing contrast', () => {
+    const site = bakery();
+    const { preset: _preset, ...theme } = site.theme;
+    const custom: Site = {
+      ...site,
+      settings: { ...site.settings, name: '', language: 'en-GB' },
+      theme: {
+        ...theme,
+        type: { ...theme.type, heading: 'no-such-face', headingUpper: true },
+        locks: ['muted'],
+        palette: { ...theme.palette, muted: theme.palette.surface },
+      },
+    };
+    const text = viewText(custom);
+    expect(text).toMatch(/^site "Untitled Site": \d+ pages, \d+ sections, language en-GB/);
+    expect(text).toContain('theme: custom; headings no-such-face');
+    expect(text).toContain(' capitals,');
+    expect(text).toContain('; locked muted');
+    expect(text).toMatch(/contrast: .*\(needs [\d.]+:1\)/);
+  });
+
+  it('says singular for one page and one section, and none for a missing header or footer', () => {
+    const site = bakery();
+    const page = site.pages[0]!;
+    const one = sectionsOf(site, page.id)[0]!;
+    const small: Site = { ...site, pages: [page], sections: [one] };
+    const text = viewText(small);
+    expect(text).toContain(': 1 page, 1 section');
+    expect(text).toContain('header: none');
+    expect(text).toContain('footer: none');
+  });
+
+  it('prints each way publishing can stand', () => {
+    const site = bakery();
+    const base = { state: 'draft', url: null, changes: null, canPublish: false, canManage: false };
+    expect(viewText(site, { budget: 8000, publish: { off: 'publishing_off' } })).toContain(
+      'publishing: not set up here',
+    );
+    expect(viewText(site, { budget: 8000, publish: { off: 'not_shown' } })).toContain(
+      'publishing: shown to the site’s Editors and Participants',
+    );
+    expect(viewText(site, { budget: 8000, publish: base })).toContain(
+      'publishing: draft; you may not publish',
+    );
+    expect(
+      viewText(site, {
+        budget: 8000,
+        publish: { ...base, changes: 1, canPublish: true, canManage: true },
+      }),
+    ).toContain('publishing: draft, 1 change not yet live; you may publish and unpublish');
+  });
+});
+
+describe('siteView pages and sections', () => {
+  it('flags a page left out of the navigation, kept from search, or with a route problem', () => {
+    const site = withPages(bakery(), (p, i) =>
+      i === 1
+        ? { ...p, nav: false, seo: { noIndex: true } }
+        : i === 2
+          ? { ...p, route: '/Bad Route' }
+          : p,
+    );
+    const text = viewText(site);
+    expect(text).toMatch(/\(nav off, noindex\)/);
+    expect(text).toMatch(/\(route problem: /);
+  });
+
+  it('names a section’s items, component, connection and overrides', () => {
+    const site = bakery();
+    const home = sectionsOf(site, site.pages[0]!.id);
+    const [a, b, c] = home as [(typeof home)[number], (typeof home)[number], (typeof home)[number]];
+    const phoneNode = (root: SiteNode): SiteNode => ({
+      ...root,
+      overrides: { phone: { textStyle: 'h3' } },
+    });
+    const edited: Site = {
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === a.id
+          ? { ...s, root: phoneNode(s.root) }
+          : s.id === b.id
+            ? { ...s, componentId: 'comp_1', variant: undefined }
+            : s.id === c.id
+              ? {
+                  ...s,
+                  source: {
+                    app: 'livedocuments',
+                    kind: 'articles',
+                    itemId: 'doc_1',
+                    name: 'Journal',
+                    show: 'latest',
+                    count: 3,
+                    pages: [],
+                  },
+                }
+              : s,
+      ) as Site['sections'],
+    };
+    const text = viewText(edited);
+    expect(text).toContain(`${a.id} ${a.variant}`);
+    expect(text).toMatch(/overrides/);
+    expect(text).toContain(`${b.id} ${b.kind}`);
+    expect(text).toContain('component comp_1');
+    expect(text).toContain('connected livedocuments "Journal" (doc_1)');
+    expect(text).toMatch(/\d+ items/);
+  });
+
+  it('takes a section’s key text from its brand, else its first words, else none', () => {
+    const site = bakery();
+    const header = site.sections.find((s) => s.pageId === SITE_HEADER)!;
+    expect(viewText(site)).toMatch(/^header \S+ header\.\S+ "/m);
+    const bare = (text: string | undefined): Site => ({
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === header.id
+          ? {
+              ...s,
+              root: {
+                ...s.root,
+                children: [{ id: 'n_x', type: 'text', props: text ? { text } : {} }],
+              },
+            }
+          : s,
+      ),
+    });
+    expect(viewText(bare('First words here'))).toMatch(/^header \S+ \S+ "First words here"/m);
+    expect(viewText(bare(undefined))).toMatch(/^header \S+ \S+$/m);
+  });
+});
+
+describe('siteView refs', () => {
+  it('reads the header, the footer, a page by place or title, and a section with every node line', () => {
+    const site = bakery();
+    const header = site.sections.find((s) => s.pageId === SITE_HEADER)!;
+    const footer = site.sections.find((s) => s.pageId === SITE_FOOTER)!;
+    expect(viewText(site, { budget: 8000, ref: 'Header' })).toContain(header.id);
+    expect(viewText(site, { budget: 8000, ref: ' footer ' })).toContain(footer.id);
+    const second = site.pages[1]!;
+    expect(viewText(site, { budget: 8000, ref: '2' })).toContain(second.route);
+    expect(viewText(site, { budget: 8000, ref: second.title.toUpperCase() })).toContain(
+      second.route,
+    );
+    expect(siteView(site, { budget: 8000, ref: '99' })).toEqual({ unknownRef: '99' });
+  });
+
+  it('prints each node’s name, props and links, and its tablet and phone overrides', () => {
+    const site = bakery();
+    const section = sectionsOf(site, site.pages[0]!.id)[0]!;
+    const link = (l: object): SiteNode => ({
+      id: `n_${Object.keys(l)[0]}`,
+      type: 'button',
+      name: 'Go',
+      props: { text: 'Go', link: l as never, hidden: true, columns: 2, variant: 'primary' },
+      overrides: { tablet: { columns: 1 }, phone: { hidden: true } },
+    });
+    const links = [
+      { kind: 'page', pageId: 'p1' },
+      { kind: 'url', url: 'https://example.com' },
+      { kind: 'email', email: 'a@b.co' },
+      { kind: 'section', sectionId: 's1' },
+    ];
+    const edited: Site = {
+      ...site,
+      sections: site.sections.map((s) =>
+        s.id === section.id ? { ...s, root: { ...s.root, children: links.map(link) } } : s,
+      ),
+    };
+    const text = viewText(edited, { budget: 8000, ref: section.id });
+    expect(text).toContain('link page p1');
+    expect(text).toContain('link https://example.com');
+    expect(text).toContain('link a@b.co');
+    expect(text).toContain('link section s1');
+    expect(text).toContain('"Go"');
+    expect(text).toContain('hidden true');
+    expect(text).toContain('tablet {"columns":1}');
+    expect(text).toContain('phone {"hidden":true}');
+  });
+
+  it('cuts a page’s node lines to the budget, saying how to read one section', () => {
+    const site = bakery();
+    const text = viewText(site, { budget: 60, ref: '/' });
+    expect(text).toMatch(/… \d+ more nodes: read one section with ref <section id>\./);
+  });
+
+  it('cuts long words in the key text and the page title', () => {
+    const site = bakery();
+    const long = 'word '.repeat(60);
+    const text = viewText(
+      withPages(site, (p, i) => (i === 0 ? { ...p, title: long } : p)),
+      { budget: 8000 },
+    );
+    expect(text).toContain('…');
+  });
+});

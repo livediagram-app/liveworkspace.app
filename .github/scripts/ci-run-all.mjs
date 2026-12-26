@@ -20,7 +20,7 @@ const RUN_ALL = [
   /^prettier\.config\.js$/,
   /^\.prettierignore$/,
   /^\.npmrc$/,
-  /^(livediagram|liveplanner|livedesign|livedocuments|livehuddle|liveknowledge)\/(package\.json|\.prettierignore)$/,
+  /^(livediagram|liveplanner|livedesign|livedocuments|livehuddle|liveknowledge|livesite)\/(package\.json|\.prettierignore)$/,
 ];
 
 // What only the e2e jobs run: every product's E2E, and nothing else for it.

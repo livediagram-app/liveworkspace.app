@@ -59,6 +59,17 @@ livedesign comment resolve "Brand kit" n3           # and comment reopen
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite comment ls "Harbour Studio"          # open threads; --status resolved or all
+livesite comment add "Harbour Studio" n3 "Is this the final colour?"
+livesite comment reply "Harbour Studio" n3 "Yes, the darker one"
+livesite comment resolve "Harbour Studio" n3  # and comment reopen
+```
+
+</AppNote>
+
 <AppNote app="liveplanner">
 
 liveplanner splits comments in two. `thread` works the comment threads on cards (`ls`, `start`, `reply`, `resolve`, `reopen`, `edit`, `delete`), and `comment` the threads on Sheet cells and other elements on a tab:
@@ -112,6 +123,14 @@ livedesign comment add "Brand kit" n3 "Darker or lighter?" --needs-response
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite comment add "Harbour Studio" n3 "Darker or lighter?" --needs-response
+```
+
+</AppNote>
+
 <Per liveplanner={<><code>thread start</code> and <code>thread reply</code> take <code>--needs-response</code>, and so do <code>comment add</code> and <code>comment reply</code></>} all={<><code>comment add</code> and <code>comment reply</code> take <code>--needs-response</code></>} />.
 
 Agents cannot be @mentioned: they read new comments as they arrive, or on their next read.
@@ -150,6 +169,15 @@ livedocuments presence clear "Launch deck"
 ```bash
 livedesign presence set "Brand kit" --status "Trying a darker palette" --focus n3
 livedesign presence clear "Brand kit"
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite presence set "Harbour Studio" --status "Trying a darker palette" --focus n3
+livesite presence clear "Harbour Studio"
 ```
 
 </AppNote>
@@ -194,6 +222,15 @@ livedesign wait "Brand kit" --for change
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livesite wait "Harbour Studio" --for comment --timeout 600
+livesite wait "Harbour Studio" --for change
+```
+
+</AppNote>
+
 `wait` blocks until someone comments or the <Noun /> changes (a burst of edits counts as one change), prints it and exits `0`, so an agent can ask you something, then read and answer your reply. `--tab` narrows it to one tab. If the timeout runs out it prints a line saying nothing came, and still exits `0`; Ctrl-C stops it with exit `1`.
 
 ## Watching
@@ -226,6 +263,14 @@ livedocuments watch "Launch deck"
 
 ```bash
 livedesign watch "Brand kit"
+```
+
+</AppNote>
+
+<AppNote app="livesite">
+
+```bash
+livesite watch "Harbour Studio"
 ```
 
 </AppNote>

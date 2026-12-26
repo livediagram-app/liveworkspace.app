@@ -39,6 +39,7 @@ describe('a run’s tile', () => {
       'Space in livehuddle',
     ]);
     expect(partLine('livedesign')).toBe('Design in livedesign');
+    expect(partLine('livesite')).toBe('Site in livesite');
   });
 });
 
@@ -46,7 +47,7 @@ describe('the cards’ and the docked bar’s words', () => {
   it('counts a kit’s files, and its connections both ways between every pair', () => {
     expect(filesLine(software)).toBe('4 files');
     expect(makesLine(software)).toBe('4 files, 12 connections');
-    expect(makesLine(website)).toBe('3 files, 6 connections');
+    expect(makesLine(website)).toBe('4 files, 12 connections');
   });
 });
 
@@ -69,7 +70,7 @@ describe('the setup’s words', () => {
 
   it('names how many files on a phone', () => {
     expect(createLabels(software)).toEqual({ wide: 'Create Project', narrow: 'Create 4 Files' });
-    expect(createLabels(website).narrow).toBe('Create 3 Files');
+    expect(createLabels(website).narrow).toBe('Create 4 Files');
   });
 });
 

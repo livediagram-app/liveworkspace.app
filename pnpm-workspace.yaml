@@ -23,3 +23,6 @@ packages:
   - 'liveknowledge'
   - 'liveknowledge/apps/*'
   - 'liveknowledge/packages/*'
+  - 'livesite'
+  - 'livesite/apps/*'
+  - 'livesite/packages/*'

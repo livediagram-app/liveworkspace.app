@@ -37,6 +37,7 @@ const EVERY_APP: readonly SiteId[] = [
   'livedesign.app',
   'livehuddle.app',
   'liveknowledge.app',
+  'livesite.app',
 ];
 
 export const TOGETHER: readonly TogetherCard[] = [
@@ -50,6 +51,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedesign.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livesite.app',
     ],
     to: ['liveplanner.app'],
     link: {
@@ -109,6 +111,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
+      'livesite.app',
     ],
     link: {
       kind: 'help',
@@ -127,6 +130,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedocuments.app',
       'livedesign.app',
       'liveknowledge.app',
+      'livesite.app',
     ],
     to: ['livehuddle.app'],
     link: {

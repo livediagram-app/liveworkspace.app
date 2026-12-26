@@ -11,7 +11,7 @@ import { BRAND_APPS, BrandMark, type BrandApp } from '@liveworkspace/brand';
 import { PLATFORM_SITE } from '@liveworkspace/sites';
 import { useOrbitFollow, type Ring } from './art/orbit';
 
-/** The six apps, in the welcome's order (the step bar's colours and the Start step's row). */
+/** The seven apps, in the welcome's order (the step bar's colours and the Start step's row). */
 export const WELCOME_APPS: readonly BrandApp[] = [
   'livediagram',
   'liveplanner',
@@ -19,6 +19,7 @@ export const WELCOME_APPS: readonly BrandApp[] = [
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ];
 
 /** An app's lit colour, light and dark: its prism's `vivid` stop. */

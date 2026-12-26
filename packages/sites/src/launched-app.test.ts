@@ -53,6 +53,7 @@ describe('a launched app (livehuddle)', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ]);
     expect(isAppName('livehuddle')).toBe(true);
     expect(siteOfApp('livehuddle').name).toBe('livehuddle');

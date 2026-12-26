@@ -36,6 +36,7 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | livedesign    | Figma                                                                      | [marketing-site.md](../../livedesign/docs/specs/019-marketing/marketing-site.md)    |
 | livehuddle    | Gather, Kumospace                                                          | [marketing-site.md](../../livehuddle/docs/specs/019-marketing/marketing-site.md)    |
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
+| livesite      | Webflow, Framer, Squarespace, Wix                                          | [marketing-site.md](../../livesite/docs/specs/019-marketing/marketing-site.md)      |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
 same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
@@ -44,8 +45,8 @@ each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.m
 `lib/alternatives.test.ts` holds its row to the app's list, same slugs and names in the same order.
 
 In the rules below, "us" is the app, and "document" is whatever that app calls the thing a person
-makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign) or a knowledgebase
-(liveknowledge).
+makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign), a knowledgebase
+(liveknowledge) or a site (livesite).
 
 ## Why they exist
 
@@ -56,7 +57,7 @@ the app it speaks for, so the page, its links and its call to action share that 
 
 ## Routes
 
-- One page per competitor at **`/alternatives/<slug>`** (e.g. `/alternatives/miro`). One page per competitor is the SEO-correct shape: each targets that competitor's "alternative" query specifically. A slug is unique across every app (each has its own tone in `COMPETITOR_LOOK`), so no two apps compete for one query.
+- One page per competitor at **`/alternatives/<slug>`** (e.g. `/alternatives/miro`). One page per competitor is the SEO-correct shape: each targets that competitor's "alternative" query specifically. A slug is unique within an app, and each tool has one tone in `COMPETITOR_LOOK`. Two apps compare the same tool only under different slugs, each naming its ground in its title and heading: liveplanner's `notion` is the planner's, liveknowledge's `notion-wiki` the wiki's.
 - A hub at **`/alternatives`**, linked from the app's footer as **Comparison**: the hero band, then a grid of `AlternativeCard`s (a tinted header panel in the competitor's tone on a dot grid carrying the `VsBadge` tiles, the page's h1, its description clamped to three lines, its three highlight chips, and "Read the comparison"), closing on the app's `TryItCard`.
 - `generateStaticParams` renders every slug (with `dynamicParams = false`, so only known slugs export under `output: 'export'`), and the sitemap derives its URLs from the same list (`comparisonSitemap`), so adding a competitor is a one-place change.
 
@@ -215,6 +216,37 @@ Miro and FigJam remain livediagram's comparisons.
 **The set**: Notion (`/alternatives/notion-wiki`), Confluence, Slite, Guru, GitBook and Outline. **Retired**: Google
 Slides, which the fork brought from livedocuments and liveknowledge never answered (it has no slides); it is
 livedocuments' page.
+
+## livesite
+
+- **Compete on their ground**: each is compared as a site builder, the job it does. Webflow as a visual site builder
+  with a CMS and hosting, Framer as a design-led site builder with a CMS and animation, Squarespace and Wix as
+  all-in-one website builders for small businesses (templates, commerce, bookings, marketing). Figma, which the fork
+  brought from livedesign, is not compared: it is livedesign's design tool, and livesite's page for it never went live.
+- **Where livesite differs** (each from its specs: [Purpose](../../livesite/docs/specs/001-project-vision/purpose.md),
+  [Scope](../../livesite/docs/specs/002-project-scope/scope.md),
+  [Site editor](../../livesite/docs/specs/004-interface-design/site-editor.md)): every page at Desktop, Tablet and
+  Phone side by side with overrides marked; Theme Studio; a Section Library previewed in the site's theme; connected
+  content (livedocuments articles, a liveknowledge knowledgebase, liveplanner forms, livedesign designs) in place of a
+  CMS of its own; real-time multiplayer for anyone with the link; a free `<name>.livesite.app` address; free and MIT.
+- **Where livesite is behind**, said on the pages it bears on: e-commerce, bookings, payments and email campaigns
+  (Squarespace, Wix), a CMS with collections of its own (Webflow, Framer, Wix), localisation, analytics and A/B
+  testing (Webflow, Framer), app markets and plugins (Wix, Framer), fine-grained interactions and code export
+  (Webflow), and years of production hosting behind them all. livesite has no shop beyond a link out, no visitor
+  accounts or members' areas and no database for a site's visitors (Scope "Out of scope").
+- **Our price, straight**: building and publishing at the free address cost nothing; Pro adds custom domains and
+  raises a few limits. The app's `lib/alternatives.test.ts` holds every Price row to that.
+- **Competitor facts are category and well-known capabilities only**: no prices, limits, plan names or numbers (the
+  test fails a digit or a currency sign in a competitor's cell or reason), and no superlatives. Squarespace's own help
+  says contributors editing at once can overwrite each other, and the page says no more than that.
+- **Migration answers are honest.** There is no importer from any of them; each FAQ says so, and that a team's
+  articles, help and forms are connected rather than copied once they live in the other apps.
+- **Words**: the item is a **Site**, never a design or a document; repeated facts live in the app's
+  `lib/alternatives-facts.ts` (`US`, `CONNECTED_SECTION`, `BREAKPOINTS_SECTION`, `FREE_FAQ`, `MOVE_FAQ`).
+- **CTA** is the app's `TryItCard`, in the words its [marketing-site spec](../../livesite/docs/specs/019-marketing/marketing-site.md) gives it.
+
+**The set**: Webflow, Framer, Squarespace and Wix. **Candidates** for later: Carrd (one-page sites), WordPress.com
+(blogs and sites) and Google Sites (team sites), each needing an honest angle first.
 
 ## Comparing several apps at once
 

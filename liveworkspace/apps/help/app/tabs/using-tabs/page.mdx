@@ -27,7 +27,17 @@ A <Noun /> is a collection of **tabs**. A new <Noun /> usually starts with one t
 
 <NotFor app="liveplanner">
 
-<ForApps app="livediagram,livehuddle">A <Noun /> is not a single page. </ForApps>Each tab has its own <Per livedocuments="pages, elements" livedesign="pages, elements" all="elements" />, layout, theme, and background.
+<ForApps app="livediagram,livehuddle">
+  A <Noun /> is not a single page.{' '}
+</ForApps>
+Each tab has its own
+<Per
+  livedocuments="pages, elements"
+  livedesign="pages, elements"
+  livesite="pages, sections"
+  all="elements"
+/>
+, layout, theme, and background.
 
 </NotFor>
 
@@ -38,7 +48,7 @@ A <Noun /> is a collection of **tabs**. A new <Noun /> usually starts with one t
 
 ## What a tab is
 
-Each tab is a self-contained <Noun /> inside the <Noun />. A tab carries its own elements, its own theme and background pattern, and an optional lock, all independent of the other tabs around it. Common ways people split work across tabs:
+Each tab is a self-contained <Noun /> inside the <Noun />. A tab carries its own <Per livesite="pages and its own theme," all="elements, its own theme and background pattern, and an optional lock," /> all independent of the other tabs around it. Common ways people split work across tabs:
 
 - An **Overview** tab with the high-level picture, and detail tabs behind it.
 - One tab per system, team, or phase of a project.
@@ -104,7 +114,7 @@ Press the **+** button at the end of the tab bar, or run **Create New Tab** from
 
 - is named `Tab 2`, `Tab 3` and so on, after the number of tabs in the <Noun />;
 - takes the theme, background and font of the tab you were on, so it matches the work around it;
-- starts on its own start<ForApps app="livedocuments,livedesign"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
+- starts on its own start<ForApps app="livedocuments,livedesign,livesite"> (**<Per livedocuments="Start Making Pages" livedesign="Start Designing" livesite="Start a Site" />**)</ForApps>, so you can begin from a template or close it to keep the tab blank.
 
 <AppNote app="livediagram">
   It opens in the same mode as the tab you were on: made from a Workshop tab it is a Workshop tab,
@@ -132,13 +142,13 @@ Tabs start with default names like `Tab 1` and `Tab 2`, and you can rename any o
 - **Double-click** the active tab's name to edit it inline. Enter or clicking away saves, Escape cancels, and an empty name keeps the old one.
 - **Rename** in the tab menu (and **Rename Tab** in the command palette) opens the same editor.
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 **Auto-rename on first edit:** while a tab still has its default name, editing the label of its first element renames the tab to match. This only happens once, so later edits leave a renamed tab alone.
 
 </NotFor>
 
-Tab names are capped at **60 characters**. Runs of spaces and line breaks collapse to one, and anything longer is cut at the last whole word with an ellipsis, so a paragraph typed into a sticky can't turn into an unreadable tab.
+Tab names are capped at **60 characters**. Runs of spaces and line breaks collapse to one, and anything longer is cut at the last whole word with an ellipsis, so <Per livesite="a long name" all="a paragraph typed into a sticky" /> can't turn into an unreadable tab.
 
 Drag a tab left or right to reorder it. A blue bar shows where it will land: drop on the left half of a tab to land before it, the right half to land after it. Reordering only moves the tab in the list, it never touches the content on any tab.
 
@@ -158,10 +168,10 @@ Right-clicking an empty spot on the <Noun /> opens the same menu, with **Paste**
 
 </NotFor>
 
-Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** (greyed out until you have copied something), **Side by Side** (on a large enough window; **Close Side by Side** while two tabs are open), **Lock Tab** and **Delete**. Below them, everything else is a full-width row, in groups split by a line:
+Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** (greyed out until you have copied something), **Side by Side** (on a large enough window; **Close Side by Side** while two tabs are open),<NotFor app="livesite"> **Lock Tab**</NotFor> and **Delete**. Below them, everything else is a full-width row, in groups split by a line:
 
 - **Organise in Tab Folder** and **Add to Another <Noun capital />**.
-- **Import**, **Export**, and **Clear**, which removes every element from the tab after a confirmation (undo brings them back; it is greyed out on an empty tab).
+- **Import**, **Export**, and **Clear**, which <Per livesite="takes away the loose elements a tab holds and leaves a site's pages, sections and theme as they are" all="removes every element from the tab after a confirmation" /> (undo brings them back; it is greyed out on a tab with nothing to clear).
 
 <AppNote app="livediagram">
   When the open tab has a shape with words on it, a **Make Plan Cards** row sits above **Clear**
@@ -190,7 +200,7 @@ Along the top sits a row of quick actions: **Rename**, **Duplicate**, **Paste** 
   ([View As Diagram](/help/collaboration/view-as-diagram/)).
 </AppNote>
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 To tidy a tab's layout, search for **Auto Layout** or **Auto-align** in the [command palette](/help/search-panel/the-search-panel/command-palette/). See [Cleaning Up a Tab](/help/tabs/tab-cleanup/).<ForApps app="livediagram"> In Diagram mode you can also press **Tidy** in the bottom-right corner.</ForApps>
 
@@ -242,7 +252,7 @@ Choose **Delete** in the tab menu. The tab goes straight away, and **Undo** brin
 
 <NotFor app="livehuddle">
 
-A [locked tab](/help/tabs/locking-tabs/) can't be deleted until you unlock it.
+<NotFor app="livesite">A [locked tab](/help/tabs/locking-tabs/) can't be deleted until you unlock it.</NotFor>
 
 </NotFor>
 
@@ -276,9 +286,9 @@ Each tab also carries its own menu of actions, covered in their own guides:
 - **[Tab Folders](/help/tabs/tab-folders/)** group related tabs under one named chip so a long tab bar stays readable.
 - **[Side by Side Tabs](/help/tabs/side-by-side/)** puts two tabs on screen at once, each live, with the toolbars following you between them.
 - **[Connected Files](/help/tabs/connected-files/)** adds a tab that opens a file from any liveworkspace app: a plan, a document, a design or another <Noun />.
-- **[Importing](/help/tabs/import-tabs/)** and **[Exporting](/help/tabs/export-tabs/)** move a tab's contents in and out as a file.
+- <NotFor app="livesite">**[Importing](/help/tabs/import-tabs/)** and </NotFor>**[Exporting](/help/tabs/export-tabs/)** move a tab's contents in and out as a file.
 
-<NotFor app="liveplanner">
+<NotFor app="liveplanner,livesite">
 
 **[Cleaning Up a Tab](/help/tabs/tab-cleanup/)** tidies a tab's layout in one click.
 
@@ -292,11 +302,11 @@ Each tab also carries its own menu of actions, covered in their own guides:
 
 <NotFor app="liveplanner">
 
-**<Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />** shares a tab into a different <Noun />: it is the same tab in both places, not a copy, so edits appear everywhere it lives.
+**<Per livedesign={<a href="/help/tabs/add-to-design/">Add a Tab to Another Design</a>} livesite={<a href="/help/tabs/add-to-design/">Add a Tab to Another Site</a>} all={<a href="/help/tabs/add-to-document/">Add a Tab to Another <Noun capital /></a>} />** shares a tab into a different <Noun />: it is the same tab in both places, not a copy, so edits appear everywhere it lives.
 
 </NotFor>
 
-<NotFor app="livehuddle">
+<NotFor app="livehuddle,livesite">
 
 **[Locking a Tab](/help/tabs/locking-tabs/)** makes a whole tab read-only.
 

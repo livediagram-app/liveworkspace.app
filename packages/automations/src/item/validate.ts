@@ -69,7 +69,11 @@ function readersOf(kinds: ItemKinds, trigger: ItemPart) {
   };
   const step = (value: unknown, path: string, top: boolean): ItemPart => {
     const o = obj(value, path);
-    const def = kinds.action(kindOf(o)) ?? refuse(`${path}.kind`, `${path}.kind is not a step`);
+    const kind = kindOf(o);
+    // A step this app no longer offers is refused in its own words, on the step, until it is removed or changed.
+    const gone = kinds.action(kind) ? undefined : kinds.unavailable(kind);
+    if (gone) unsupported('automation_step_unsupported', `${path}.kind`, gone.reason);
+    const def = kinds.action(kind) ?? refuse(`${path}.kind`, `${path}.kind is not a step`);
     if (def.top && !top)
       unsupported('automation_step_unsupported', path, `an If can't hold ${def.kind}`);
     return def.read(o, path, ctx);

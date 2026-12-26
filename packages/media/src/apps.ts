@@ -12,6 +12,7 @@ export const MEDIA_APPS = [
   // Registered before its launch (liveworkspace/docs/specs/002-architecture/integrating-an-app.md).
   'livehuddle.app',
   'liveknowledge.app',
+  'livesite.app',
 ] as const satisfies readonly Exclude<SiteId, 'liveworkspace.app'>[];
 
 export type MediaApp = (typeof MEDIA_APPS)[number];

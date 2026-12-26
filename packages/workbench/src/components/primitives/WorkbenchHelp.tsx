@@ -10,6 +10,9 @@ import type { ReactNode } from 'react';
 import { HeaderHelpLink } from '@liveworkspace/ui';
 import { appOfAnyOrigin, appOfSite, type AppName } from '@liveworkspace/sites';
 
+/** An app with help of its own: every app is a help scope (liveworkspace/docs/specs/017-help/help-centre.md). */
+export type HelpApp = AppName;
+
 export type WorkbenchHelpArticle = {
   /** The article's path under `/help`, and a heading's anchor on it where one fits. */
   path: string;
@@ -18,16 +21,17 @@ export type WorkbenchHelpArticle = {
   title: string;
   description: string;
   /** The apps whose help holds the article. */
-  apps: readonly AppName[];
+  apps: readonly HelpApp[];
 };
 
-const ALL_APPS: readonly AppName[] = [
+const ALL_APPS: readonly HelpApp[] = [
   'livediagram',
   'liveplanner',
   'livedocuments',
   'livedesign',
   'livehuddle',
   'liveknowledge',
+  'livesite',
 ];
 
 const SEND_TO: WorkbenchHelpArticle = {
@@ -37,7 +41,8 @@ const SEND_TO: WorkbenchHelpArticle = {
   apps: ['livediagram', 'livedocuments', 'livedesign', 'liveknowledge'],
 };
 
-const CANVAS_APPS: readonly AppName[] = ['livediagram', 'livedocuments', 'livedesign'];
+// livesite's help holds none of the canvas, tab or Send To articles: a site is pages and sections, one tab.
+const CANVAS_APPS: readonly HelpApp[] = ['livediagram', 'livedocuments', 'livedesign'];
 
 const DATA_ELEMENTS: WorkbenchHelpArticle = {
   path: 'palette/tools/data-elements',
@@ -125,7 +130,7 @@ export const WORKBENCH_HELP = {
       path: 'collaboration/send-to-plan',
       title: 'Learn about Send to Plan',
       description: 'Turn what you are reading into cards on a plan.',
-      apps: ALL_APPS,
+      apps: ALL_APPS.filter((app) => app !== 'livesite'),
     },
   ],
   sendToKnowledge: [

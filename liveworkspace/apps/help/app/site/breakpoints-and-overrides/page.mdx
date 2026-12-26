@@ -1,0 +1,69 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { BreakpointsScene, OverridesScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Breakpoints and Overrides',
+  description:
+    'Show a livesite page on a desktop, tablet or phone, see what changes on smaller screens without any work, and override a style at one breakpoint only.',
+  path: '/help/site/breakpoints-and-overrides/',
+});
+
+<ArticleLayout path="site/breakpoints-and-overrides" title="Breakpoints and Overrides" description="Show a page on any device, and change one breakpoint without the others." categoryTitle="Your Site" categorySlug="site">
+
+Every page of a site is laid out at three **breakpoints**: **Desktop** at 1024 pixels wide and more, **Tablet** from 640 to 1023, and **Phone** under 640. The canvas shows the page on one device at a time, as large as the room between the sidebars allows.
+
+## Choosing a Device
+
+The **device selector** at the far left of the toolbar at the top shows the device the page is drawn on, by name. Open it for a list of devices grouped by the breakpoint each falls in:
+
+- **Desktop**: Ultrawide, Widescreen, Desktop 1440, Laptop and iPad Pro 13".
+- **Tablet**: iPad Pro 11", iPad, Galaxy Z Fold7 Open, iPad mini and iPhone Duo Open.
+- **Phone**: iPhone Duo Folded, iPhone 17 Pro Max, Pixel 10, Galaxy Z Fold7 Folded, iPhone 17, iPhone 17e, iPhone SE and Galaxy S25.
+- **Custom**: type your own **Width** and **Height**.
+
+**Portrait** and **Landscape**, at the foot of the list, turn the device; turning a phone to Landscape can move it into Tablet, and the list says so. Press **1**, **2** or **3** for Desktop 1440, iPad Pro 11" or iPhone 17. A dashed line across the page marks the device's height, the fold: what a visitor sees before scrolling. Your choice is remembered for each site; on a phone the editor starts on iPhone 17.
+
+<Figure caption="The same page at Desktop, Tablet and Phone, its row of four cards becoming two across, then one column.">
+  <BreakpointsScene />
+</Figure>
+
+## Which Breakpoint You Are Editing
+
+The breakpoint the device falls in is the one you edit. Every change of device, a turn or a custom size zooms the page to fit its whole width between the sidebars, its top at the top, and never past 100%, so a phone is drawn at its own size. What you selected stays selected.
+
+The **Design** panel's first line says which breakpoint you are editing: at Desktop, "The base for every size"; at Tablet or Phone, "Changes here override Desktop", or what the breakpoint has of its own with **Reset to Desktop** to clear it. To edit another breakpoint, choose a device in it.
+
+## How Styles Cascade
+
+What you set at Desktop holds everywhere unless a smaller breakpoint changes it.
+
+- **Tablet** reads Desktop, then its own changes.
+- **Phone** reads Desktop, then Tablet's changes, then its own. So a size set at Tablet also holds at Phone until you change it there.
+
+## Responsive Without Any Work
+
+Much of what a smaller screen needs happens by itself:
+
+- A **row** of things becomes a column at Phone, and stays a row at Tablet.
+- A **grid** keeps up to three columns at Tablet (two when it has four or more), and at Phone shows two across, one column, or a row you swipe sideways, whichever the section is set to.
+- **Text** sizes scale smoothly with the page's width between their Phone and Desktop sizes.
+- **Spacing** between sections steps down at Tablet and again at Phone.
+
+## Overrides
+
+Change a style while you are editing Tablet or Phone and it becomes an **override**: it applies at that breakpoint (and, from Tablet, at Phone too) and leaves Desktop as it was. A dot beside a property in the [Design panel](/help/site/editing-a-selection/) marks an override set at this breakpoint.
+
+<Figure caption="The Design panel at Phone: dots beside Font Size and Alignment, set here, each with Reset to Desktop.">
+  <OverridesScene />
+</Figure>
+
+- **Reset**, on the property's line (its full name is Reset to Desktop), removes it, and the property follows the larger breakpoint again.
+- An override that matches what the cascade already gives is dropped, so you never keep one that changes nothing.
+- **Show at Phone** (or Tablet) is one of the properties: turn it off to hide an element at Phone only, and it stays at Desktop and Tablet.
+
+## On the Published Site
+
+A published page follows the same rules at the same widths: Tablet below 1024 pixels wide and Phone below 640, measured on the page itself. What you see in the editor's frame is what visitors get.
+
+</ArticleLayout>

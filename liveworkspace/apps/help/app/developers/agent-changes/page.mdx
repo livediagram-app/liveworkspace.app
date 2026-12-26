@@ -53,7 +53,10 @@ The change arrives on your <Per liveplanner="tab" all="canvas" /> straight away,
   <AgentChangeToast />
 </Figure>
 
-<Figure app="livedesign" caption="The change toast: who changed how many elements and why, with Show and Undo.">
+<Figure
+  app="livedesign,livesite"
+  caption="The change toast: who changed how many elements and why, with Show and Undo."
+>
   <DesignAgentChangeToast />
 </Figure>
 
@@ -123,9 +126,18 @@ livedesign changeset ls 3f9c --tab Overview --limit 5
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livedesign changeset ls "Auth flow"
+livedesign changeset ls 3f9c --tab Overview --limit 5
+```
+
+</AppNote>
+
 One changeset a line: its id, the tab revision it produced, the tab, who made it (marked `(agent)` when a token did), its summary, how many elements it added, changed and removed, and when (in UTC):
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<AppNote app="livediagram,livedocuments,livedesign,livesite">
 
 ```text
 cs_8k2m4q7d1x  rev 42  "Overview"  Webber (agent)  "add payment service"  +2 ~0 -0  2026-10-11 09:14
@@ -205,6 +217,21 @@ rev 41→42 · cs_8k2m4q7d1x · lint clean · revert: livedesign changeset rever
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livedesign changeset show "Auth flow" cs_8k2m4q7d1x
+```
+
+```text
+cs_8k2m4q7d1x  rev 42  "Overview"  Webber (agent)  "add payment service"  +2 ~0 -0  2026-10-11 09:14
++ pay  square "Payment service" @520,120 160×64
++ arrow  n2→pay
+rev 41→42 · cs_8k2m4q7d1x · lint clean · revert: livedesign changeset revert abc123 cs_8k2m4q7d1x
+```
+
+</AppNote>
+
 Every write the CLI makes ends with that same footer, so the command that takes it back is printed beside the change. To undo one:
 
 <AppNote app="livediagram">
@@ -247,6 +274,19 @@ kept pay (changed)
 </AppNote>
 
 <AppNote app="livedesign">
+
+```bash
+livedesign changeset revert "Auth flow" cs_8k2m4q7d1x
+```
+
+```text
+reverted 1 · rev 44→45 · cs_5m2q8r1t6w · lint clean
+kept pay (changed)
+```
+
+</AppNote>
+
+<AppNote app="livesite">
 
 ```bash
 livedesign changeset revert "Auth flow" cs_8k2m4q7d1x
@@ -325,21 +365,37 @@ tab 0b34 "Checkout platform" · since rev 41 · rev 47 · 6 changes
 
 </AppNote>
 
+<AppNote app="livesite">
+
+```bash
+livedesign tab diff "Auth flow" --since 41
+```
+
+```text
+tab 0b34 "Checkout platform" · since rev 41 · rev 47 · 6 changes
+- arrow 6406 → 0556 [0cee]
+~ square e4a8 label "Payments service" → "Payments"
+~ entity cb02 moved +200,+0
++ cylinder 7180 "Redis cache" in c991 "Services"
+```
+
+</AppNote>
+
 </NotFor>
 
 ## From the API
 
-Three routes read and revert changesets, with the same [authentication](/help/developers/authentication/) as the rest of the [API](/help/developers/api-overview/). Each starts with <code><Per livediagram="/api/documents/{id}" liveplanner="/api/projects/{id}" livedocuments="/api/documents/{id}" livedesign="/api/designs/{id}" livehuddle="/api/documents/{id}" /></code>:
+Three routes read and revert changesets, with the same [authentication](/help/developers/authentication/) as the rest of the [API](/help/developers/api-overview/). Each starts with <code><Per livediagram="/api/documents/{id}" liveplanner="/api/projects/{id}" livedocuments="/api/documents/{id}" livedesign="/api/designs/{id}" livesite="/api/sites/{id}" livehuddle="/api/documents/{id}" /></code>:
 
-| Route | What it does |
-| --- | --- |
-| `GET …/changesets` | The recent changesets, newest first. `?tab=` narrows it to one tab; `?limit=` from 1 to 100 (20 by default). |
-| `GET …/changesets/{changesetId}` | One changeset, with its result lines. |
-| `POST …/changesets/{changesetId}/revert` | Reverts it, as a new changeset. |
+| Route                                    | What it does                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `GET …/changesets`                       | The recent changesets, newest first. `?tab=` narrows it to one tab; `?limit=` from 1 to 100 (20 by default). |
+| `GET …/changesets/{changesetId}`         | One changeset, with its result lines.                                                                        |
+| `POST …/changesets/{changesetId}/revert` | Reverts it, as a new changeset.                                                                              |
 
 Each changeset in the list looks like this:
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
+<AppNote app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 ```json
 {
@@ -377,7 +433,7 @@ Each changeset in the list looks like this:
 
 `agent` is `true` when an API token made the change. Only the person who made it also sees the `tokenId` of the token that did. The single-changeset route answers `{ "changeset": { … }, "results": [ … ], "text": "…" }`, where `text` is <Per livehuddle="the result lines as plain text, one per element" all={<>the lines <code>changeset show</code> prints under the summary line</>} />. A revert answers:
 
-<AppNote app="livediagram,livedocuments,livedesign,livehuddle">
+<AppNote app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 ```json
 {
@@ -413,7 +469,7 @@ Each changeset in the list looks like this:
 
 </AppNote>
 
-<NotFor app="liveplanner">It also carries `lint`, <Per livehuddle={<>which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so a script that reads it keeps working</>} livedesign={<>the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert leaves</>} all={<>the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert leaves</>} />. </NotFor>`changeset` is `null` when there was nothing to revert.
+<NotFor app="liveplanner">It also carries `lint`, <Per livehuddle={<>which is always <code>null</code>: livehuddle no longer lints a tab, and the member stays so a script that reads it keeps working</>} livedesign={<>the <a href="/help/developers/working-with-designs/">lint report</a> of the tab the revert leaves</>} livesite="the lint report of the tab the revert leaves" all={<>the <a href="/help/developers/working-with-documents/">lint report</a> of the tab the revert leaves</>} />. </NotFor>`changeset` is `null` when there was nothing to revert.
 
 Reading the history needs read access to the <Noun />; reverting needs edit access to the tab. A revert made with a token is refused with `409 elements_held` when somebody has one of its elements selected, as any agent change is; one made from the editor's **Undo** never is. See [Errors and Rate Limits](/help/developers/errors-and-rate-limits/) for the other answers.
 

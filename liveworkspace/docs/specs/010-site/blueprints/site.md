@@ -162,8 +162,8 @@ own catalogue draws the row), so no second row appears beside an editor's own De
 
 ### Sorry to See You Go (`app/goodbye/page.tsx`; Work Tracker 1759)
 
-A server component with no client code: `AccountPage alone` and a narrow `AccountCard`, the six app marks
-(`AppMark`, `listedApps()`) in a row over the heading, two paragraphs, then the actions as anchors drawn with
+A server component with no client code: `AccountPage alone` and a narrow `AccountCard`, every listed app's mark
+(`AppMark`, `listedApps()`, seven since livesite) in a row over the heading, two paragraphs, then the actions as anchors drawn with
 `buttonClassName`: **Sign Up** (`/sign-up`, primary) and **Tell Us Why** (`CONTACT_DELETED_ACCOUNT_URL`, new tab,
 `rel="noopener"`), and **Go to the Home Page** as a text link. `metadata`: its own title (`Sorry to see you go ·
 liveworkspace`), `robots: { index: false, follow: false }`, no Open Graph. Not in `sitemap.ts`.

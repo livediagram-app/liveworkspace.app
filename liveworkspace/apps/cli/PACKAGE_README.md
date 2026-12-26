@@ -1,7 +1,7 @@
 # liveworkspace
 
 The command line for [liveworkspace](https://www.liveworkspace.app): read, build, edit and discuss your diagrams,
-plans, docs, designs and knowledgebases from a terminal, built first for coding agents and second for scripts.
+plans, docs, designs, knowledgebases and sites from a terminal, built first for coding agents and second for scripts.
 
 ```bash
 npx liveworkspace --help
@@ -21,6 +21,7 @@ liveworkspace --help
 | livedocuments | `livedocuments …` | `liveworkspace doc …`       |
 | livedesign    | `livedesign …`    | `liveworkspace design …`    |
 | liveknowledge | `liveknowledge …` | `liveworkspace knowledge …` |
+| livesite      | `livesite …`      | `liveworkspace site …`      |
 
 Coming from `@livediagram/cli`? Run `npm uninstall -g @livediagram/cli` first: both install a `livediagram` command.
 
@@ -39,7 +40,8 @@ help: [livediagram](https://www.livediagram.app/help/developers/cli/),
 [liveplanner](https://www.liveplanner.app/help/developers/cli/),
 [livedocuments](https://www.livedocuments.app/help/developers/cli/),
 [livedesign](https://www.livedesign.app/help/developers/cli/),
-[liveknowledge](https://www.liveknowledge.app/help/developers/liveknowledge-cli/). In a terminal, `<app> --help` and
+[liveknowledge](https://www.liveknowledge.app/help/developers/liveknowledge-cli/),
+[livesite](https://www.livesite.app/help/developers/cli/). In a terminal, `<app> --help` and
 `<app> guide <topic>` say the same.
 
 ## Privacy

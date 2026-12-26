@@ -15,7 +15,13 @@ export type AppFileFormat = {
 // livehuddle is mirrored while it is still held from every list (liveworkspace/docs/specs/005-drive/drive.md "Who and
 // what"), so this is every registered app, not `@liveworkspace/sites`' listed `APP_NAMES`.
 export type AppName =
-  'livediagram' | 'liveplanner' | 'livedocuments' | 'livedesign' | 'livehuddle' | 'liveknowledge';
+  | 'livediagram'
+  | 'liveplanner'
+  | 'livedocuments'
+  | 'livedesign'
+  | 'livehuddle'
+  | 'liveknowledge'
+  | 'livesite';
 
 export const APP_FILE_FORMATS: Record<AppName, AppFileFormat> = {
   livediagram: {
@@ -53,6 +59,12 @@ export const APP_FILE_FORMATS: Record<AppName, AppFileFormat> = {
     kind: 'liveknowledge.document',
     mimeType: 'application/vnd.liveknowledge+json',
     extension: '.liveknowledge',
+  },
+  livesite: {
+    app: 'livesite',
+    kind: 'livesite.design',
+    mimeType: 'application/vnd.livesite+json',
+    extension: '.livesite',
   },
 };
 

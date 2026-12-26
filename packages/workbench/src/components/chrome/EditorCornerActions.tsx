@@ -2,7 +2,14 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Glyph, HoverCard } from '@liveworkspace/ui';
-import { CORNER_CARD_EVENT, STRIP_NAMED_EVENT, cornerCardCompact } from '../canvas/menu-join';
+import {
+  CORNER_CARD_EVENT,
+  MENU_CARD_FRAME_MOTION,
+  MENU_CARD_JOINED,
+  STRIP_NAMED_EVENT,
+  cornerCardCompact,
+  joinedMenuCardWidth,
+} from '../canvas/menu-join';
 import { AuthControls } from './AuthControls';
 import { AskCitationBar } from '../ask/AskCitationBar';
 import { ShareVisibilityButton } from './ShareVisibilityButton';
@@ -79,11 +86,28 @@ export type EditorCornerActionsProps = {
   call?: ReactNode;
   // The open item's name, for the phone's Apps drawer (phone-apps-drawer.md), which stands in for this card there.
   itemName?: ItemName;
+  // Who is here (livesite's presence avatars), first in the card.
+  presence?: ReactNode;
+  // The screen width of a panel docked down the canvas's right beneath the card (livesite's right panel,
+  // site-editor.md "Joined to the corners"): the card heads it as its top row, its own frame giving way to the
+  // panel's surface and its buttons right aligned across the panel's width, as the menu box heads a docked Contents.
+  joinedWidth?: number;
 };
 
 // On a phone (liveworkspace/docs/specs/011-workbench/phone-apps-drawer.md) the card is not drawn: what it would show is
 // published for the menu card's Apps drawer instead, and its room goes to the palette strip (the card's unmount clears
 // `--corner-card-room` and tells the strip). From the phone breakpoint up, the card.
+/** Whether a joined card's controls, names showing, need more than the panel's width (`room`): measured at the
+ *  content's own width (max-content) for one synchronous layout, then put back, since its flex items shrink rather than
+ *  overflow. */
+export function joinedCrowded(card: HTMLElement, room: number): boolean {
+  const width = card.style.width;
+  card.style.width = 'max-content';
+  const needs = card.getBoundingClientRect().width;
+  card.style.width = width;
+  return needs > room + 1;
+}
+
 export function EditorCornerActions(props: EditorCornerActionsProps) {
   const phone = useIsMobileViewport();
   const { shareable, visibility = {} } = props;
@@ -135,7 +159,10 @@ function CornerCard({
   leadAction,
   approval,
   call,
+  presence,
+  joinedWidth,
 }: EditorCornerActionsProps) {
+  const joined = joinedWidth !== undefined;
   // Drawn at the toolbar's UI scale (docs/specs/007-editor/ui-scale.md), as the palette strip and the menu card are,
   // so the three stand the same height in one row, still 12px from the corner.
   const scale = useUiScale('toolbar');
@@ -160,6 +187,7 @@ function CornerCard({
   // so dropping them never undoes the call.
   const [compact, setCompact] = useState(false);
   const wide = useRef(0);
+  const crowded = useRef(false);
   // When each recent change of mind happened: a call that keeps changing (its own width, or the strip's, feeding back,
   // as over livehuddle's Meeting view, Work Tracker 1937) settles on compact, the form that always fits, rather than
   // flipping until React gives up ("Maximum update depth exceeded") and the header falls over.
@@ -168,8 +196,16 @@ function CornerCard({
     const el = cardRef.current;
     if (!el) return;
     const judge = () => {
-      if (!compact) wide.current = el.getBoundingClientRect().width;
-      const next = cornerCardCompact(wide.current);
+      if (!compact) {
+        wide.current = el.getBoundingClientRect().width;
+        crowded.current =
+          joinedWidth !== undefined
+            ? joinedCrowded(el, joinedMenuCardWidth(joinedWidth, scale))
+            : false;
+      }
+      // Joined, the card is the panel's width whatever it holds: its names stay unless they do not fit in it (livesite's
+      // Publish, Share and Sign In in a 300 px panel squeezed Share's glyph), judged while they show.
+      const next = joined ? crowded.current : cornerCardCompact(wide.current);
       if (next === compact) return;
       const now = Date.now();
       flips.current = flips.current.filter((at) => now - at < COMPACT_SETTLE_MS);
@@ -178,6 +214,8 @@ function CornerCard({
       setCompact(next);
     };
     judge();
+    // Joined, the panel settles its width and the card's controls their names a frame on: judge again then.
+    const settle = joined ? requestAnimationFrame(judge) : 0;
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(judge);
     observer?.observe(el);
     const menu = document.querySelector<HTMLElement>('[data-toolbar-menu]');
@@ -185,11 +223,12 @@ function CornerCard({
     window.addEventListener('resize', judge);
     window.addEventListener(STRIP_NAMED_EVENT, judge);
     return () => {
+      cancelAnimationFrame(settle);
       observer?.disconnect();
       window.removeEventListener('resize', judge);
       window.removeEventListener(STRIP_NAMED_EVENT, judge);
     };
-  }, [compact]);
+  }, [compact, joined, joinedWidth, scale]);
   // Names on or off is a new width: said in this commit, so the strip re-measures before the frame paints. Its
   // ResizeObserver alone says it a frame late, and that frame showed the strip under the card's names as they came
   // back (the top-row sweep, editor-header-fit.spec.ts).
@@ -221,13 +260,18 @@ function CornerCard({
         <div data-corner-beside="" className="pointer-events-auto flex empty:hidden" />
         <div
           data-corner-actions=""
+          data-corner-joined={joined ? '' : undefined}
           data-compact={compact ? '' : undefined}
           data-floating-panel=""
           // Fades with the panel-opacity preference as the palette strip does, so the two read as one row of chrome.
           data-panel-translucent=""
           data-region="header"
-          className="pointer-events-auto flex h-[46px] items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
+          style={joined ? { width: joinedMenuCardWidth(joinedWidth, scale) } : undefined}
+          className={`pointer-events-auto flex h-[46px] items-center justify-end gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40 ${MENU_CARD_FRAME_MOTION} ${joined ? MENU_CARD_JOINED : ''}`}
         >
+          {presence ? (
+            <span className="mr-auto flex min-w-0 items-center pl-1">{presence}</span>
+          ) : null}
           {/* Where the item's approval stands, first: the badge draws only inside an approvals door with an approval
             to show, so nothing here for anyone else. */}
           {approval ?? null}

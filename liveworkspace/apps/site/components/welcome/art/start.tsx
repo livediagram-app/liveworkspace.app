@@ -7,7 +7,11 @@ import type { BrandApp } from '@liveworkspace/brand';
 import { appGlow, At, Beams, Halo, Prism, StageLabel, WELCOME_APPS } from '../stage-parts';
 import { type ArtItems, type ArtState, W, H, CY, PW, PH, PCX, ArtButton, Frame } from './frame';
 
-const START_XS = [70, 240, 410, 590, 760, 930];
+// The apps' centres across the frame, evenly from 70 to 930.
+const START_XS = WELCOME_APPS.map((_, k) => 70 + (860 * k) / Math.max(1, WELCOME_APPS.length - 1));
+// On a phone, the row's step: 60 apart where they fit, closer where they do not, each button as wide as its step.
+const PHONE_STEP = Math.min(60, Math.floor((PW - 52) / Math.max(1, WELCOME_APPS.length - 1)));
+const PHONE_BUTTON = Math.min(52, PHONE_STEP);
 const BIG = 120;
 const SMALL = 84;
 
@@ -25,7 +29,7 @@ export function StartArt({
   const interactive = WELCOME_APPS.some((a) => items[a]);
   const label = interactive ? 'Where to start, in the picture' : undefined;
   if (phone) {
-    // A row of the six apps, the chosen one lit.
+    // A row of the apps, the chosen one lit.
     return (
       <Frame width={PW} height={PH} label={label}>
         {chosen ? (
@@ -34,12 +38,12 @@ export function StartArt({
           </div>
         ) : null}
         {WELCOME_APPS.map((app, k) => {
-          const x = PCX - 150 + k * 60;
+          const x = PCX + (k - (WELCOME_APPS.length - 1) / 2) * PHONE_STEP;
           const picked = app === chosen;
           return (
             <div key={app}>
-              <At x={x - 26} y={84} className="wl-ease">
-                <ArtButton item={items[app]} size={52}>
+              <At x={x - PHONE_BUTTON / 2} y={84} className="wl-ease">
+                <ArtButton item={items[app]} size={PHONE_BUTTON}>
                   <Prism
                     app={app}
                     size={picked ? 48 : 38}
@@ -131,6 +135,7 @@ export const START_KINDS: Record<BrandApp, { label: string; kind: string }> = {
   livedesign: { label: 'Logo Design', kind: 'logo' },
   livehuddle: { label: 'Virtual Office', kind: 'virtual-office' },
   liveknowledge: { label: 'Company Wiki', kind: 'company-knowledgebase' },
+  livesite: { label: 'Website', kind: 'website' },
 };
 
 export const startLabelFor = (app: BrandApp) => START_KINDS[app].label;

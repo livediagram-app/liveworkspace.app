@@ -1,0 +1,51 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { SpeedScene } from '@/editions/livesite/components/illustrations/publishing';
+
+export const metadata = helpMetadata({
+  title: 'Speed Checks',
+  description:
+    'How fast each published livesite page is: its weight measured, Largest Paint, Layout Shift and Response estimated, and what to fix.',
+  path: '/help/publishing/speed/',
+});
+
+<ArticleLayout path="publishing/speed" title="Speed Checks" description="How fast each page of a publish is, measured and estimated, and what to fix where one is not Good." categoryTitle="Publishing" categorySlug="publishing">
+
+Every publish is checked for speed, and the Publish panel shows the result honestly: what is **measured** from the files a publish makes, and what is **estimated** from those measurements, each named as such.
+
+<Figure caption="The home page's speed after a publish: Largest Paint, Layout Shift and Response, each Good and marked Estimated, over the page weight.">
+  <SpeedScene />
+</Figure>
+
+## Measured
+
+For each page, every publish measures:
+
+- its **weight**: the HTML, the stylesheet, any script and the fonts, and its pictures at a phone's width;
+- how many pictures it has;
+- which element is likely its **largest paint**: the hero picture, or else the main heading;
+- whether a picture near the top is missing its size, which makes the page jump as it loads.
+
+## Estimated
+
+From those measurements, three estimates for a mid-range phone on a 4G connection, each rated **Good**, **Needs Work** or **Poor** by the Core Web Vitals thresholds:
+
+| Estimate          | Good          | Poor           |
+| ----------------- | ------------- | -------------- |
+| **Largest Paint** | 2.5 s or less | over 4 s       |
+| **Layout Shift**  | 0.1 or less   | over 0.25      |
+| **Response**      | 200 ms or less | over 500 ms   |
+
+These are estimates, not a lab test. livesite adds nothing to a published site to measure real visitors, so it has no visitor numbers to show.
+
+## What to Fix
+
+Where a page is not **Good**, the panel says what to change in that page's words, for example: "The hero picture on /menu is 2.4 MB at a phone's width. Use a smaller picture or crop it."
+
+**All Pages** lists every page's weight and estimates.
+
+## Why It Starts Fast
+
+A published page is plain HTML and one stylesheet. It carries no editor code, and script only where a feature needs it (the phone menu, or reveal motion). Pictures are resized for each screen and only the first one loads straight away; fonts are served from the site's own address. A publish checks the home page's HTML and CSS stay small before any pictures.
+
+</ArticleLayout>

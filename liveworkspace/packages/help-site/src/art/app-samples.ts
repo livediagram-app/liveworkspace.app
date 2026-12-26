@@ -105,6 +105,21 @@ const SAMPLES: Record<ArtApp, AppSamples> = {
     folders: ['Engineering', 'People'],
     element: 'Heading',
   },
+  livesite: {
+    work: [
+      'Studio Site',
+      'Spring Launch',
+      'Portfolio',
+      'Café Menu',
+      'Product Docs',
+      'Wedding',
+      'Journal',
+      'Careers',
+    ],
+    tabs: ['Home', 'Menu'],
+    folders: ['Clients', 'Launches'],
+    element: 'Section',
+  },
 };
 
 /** The samples for the app the help is built for, the diagram's under All Apps. */

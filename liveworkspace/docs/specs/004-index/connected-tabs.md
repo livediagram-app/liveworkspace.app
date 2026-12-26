@@ -87,8 +87,9 @@ header leaves), under the same hero header; from the second step on the header's
 closes the dialog from any step, and closing leaves nothing behind.
 
 1. **Two doors.** Two large choices side by side (stacked on a phone), each a real button with a picture above its
-   words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design or more, made beside
-   this <host kind> and connected in one go."), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
+   words: **Create Something New**, chosen by default and focused first ("A deck, diagram, design, site or more, made beside
+   this <host kind> and connected in one go.": four of deck, diagram, design, site and plan, in that order, the host's
+   own kind left out), with a chip naming the suggested kind ("Suggested: Slide Deck"); and
    **Connect an Existing File** ("Pick from your recent files across every app, or find one by name."), its picture
    three file rows drawn with other apps' logos (no names: Recent is read only once that door is taken). The arrow keys move between them, Enter or Continue goes on, and a click on a door goes
    on at once.
@@ -112,9 +113,10 @@ closes the dialog from any step, and closing leaves nothing behind.
    name, its app and one line. Then, under **Every App**, a grid of the other kinds (three across, two on a phone),
    each its picture in its app's colours, its name, its app and a one-line hint. The kinds, and the suggestion for
    each host app, are data (`BESIDE_KINDS`, `BESIDE_SUGGESTED`, below): Slide Deck, Article and Infographic
-   (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign) and Knowledgebase (liveknowledge).
-   A plan suggests a Slide Deck, a diagram a Plan, a document a Plan, a design a Slide Deck and a knowledgebase a
-   Diagram; a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
+   (livedocuments), Diagram (livediagram), Plan (liveplanner), Design (livedesign), Knowledgebase (liveknowledge) and
+   Site (livesite, "Publish it as a website": the Blank Site, then its site templates Software Product, Studio Portfolio, Blog or Newsletter and Bakery or Cafe, each a whole website). A plan suggests a Slide Deck, a
+   diagram a Plan, a document a Plan, a design a Slide Deck, a knowledgebase a Diagram and a site an Article (its next
+   post); a host whose template offers a file beside it ([below](#a-file-made-beside-it)) suggests that kind and
    starts on its offered template. livehuddle's Spaces are not in the gallery: livehuddle has no Connect File yet.
    The arrow keys move through the kinds in reading order, Enter picks one.
 3. **Name and template.** Title New <Kind>, its line "<app> · from a template or blank". **Name**, prefilled

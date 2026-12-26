@@ -19,6 +19,7 @@
   "dependencies": {
     "@liveknowledge/document": "workspace:*",
     "@liveworkspace/ai": "workspace:*",
+    "@liveworkspace/article": "workspace:^",
     "@liveworkspace/ask": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/icons": "workspace:*",

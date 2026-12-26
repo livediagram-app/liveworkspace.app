@@ -146,3 +146,9 @@ describe('useRowReorderDrag: a drop past the list’s ends', () => {
     expect(dragTo(2, 400, 60)).not.toHaveBeenCalled();
   });
 });
+
+describe('a drop inside a row (a list that nests)', () => {
+  it('moves nothing in the order: the caller nests it', () => {
+    expect(rowDropIndex(3, { index: 1, side: 'inside' }, 5)).toBeNull();
+  });
+});

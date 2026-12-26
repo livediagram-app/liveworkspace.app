@@ -36,6 +36,7 @@ import {
   MiniInfographic,
   MiniLogo,
   MiniSlide,
+  MiniWebsite,
   fitBox,
   type WorkBox,
 } from '@liveworkspace/ui/work-art';
@@ -78,6 +79,7 @@ const DRAW: Readonly<Record<BesideKindId, (box: WorkBox) => ReactNode>> = {
   plan: (b) => <MiniBoard {...b} header={false} />,
   design: (b) => <MiniLogo {...b} />,
   knowledgebase: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
+  site: (b) => <MiniWebsite {...b} />,
 };
 
 // The app's ramp as the picture's own variables, which `.lw-work-art` maps onto `--color-brand-*` (and turns for dark).

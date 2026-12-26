@@ -14,13 +14,18 @@ import { useLatest } from './useLatest';
  *  comes far later than this, so it is never mistaken for one. */
 export const DRAG_CLICK_WINDOW_MS = 250;
 
-/** Where a dropped row lands: beside the row at `index`, in the half the pointer is over. */
-export type RowDrop = { index: number; side: 'before' | 'after' };
+/** Where a dropped row lands: beside the row at `index`, in the half the pointer is over; or, in a list that nests
+ *  (`nest`), inside it, from the row's middle (livesite's site map). */
+export type RowDrop = { index: number; side: 'before' | 'after' | 'inside' };
+
+// The share of a row's height, round its middle, that drops inside it in a list that nests.
+const NEST_BAND = 0.4;
 
 /** The index a single row moved from `from` takes when dropped at `drop` in a list of `count`, or
  *  null when it stays put. The caret sits BETWEEN rows, so 'after' is the slot below; pulling the
  *  row out first shifts everything below it up by one, which is why a downward move loses a step. */
 export function rowDropIndex(from: number, drop: RowDrop, count: number): number | null {
+  if (drop.side === 'inside') return null;
   let to = drop.side === 'before' ? drop.index : drop.index + 1;
   if (from < to) to -= 1;
   const clamped = Math.max(0, Math.min(count - 1, to));
@@ -31,12 +36,15 @@ export function useRowReorderDrag({
   slot,
   count,
   disabled = false,
+  nest = false,
   onDrop,
 }: {
   // The rows' data attribute, without `data-` ("slide-slot" for `data-slide-slot`).
   slot: string;
   count: number;
   disabled?: boolean;
+  // A drop on a row's middle lands inside it (`side: 'inside'`), for a list of things that hold each other.
+  nest?: boolean;
   onDrop: (id: string, drop: RowDrop) => void;
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -57,6 +65,8 @@ export function useRowReorderDrag({
     const raw = el?.getAttribute(`data-${slot}`);
     if (!el || raw === null || raw === undefined) return pastTheEnds(x, y);
     const rect = el.getBoundingClientRect();
+    if (nest && Math.abs(y - (rect.top + rect.height / 2)) < (rect.height * NEST_BAND) / 2)
+      return { index: Number(raw), side: 'inside' };
     // Which half the pointer is in decides the side, so the caret sits exactly where the row lands.
     return { index: Number(raw), side: y < rect.top + rect.height / 2 ? 'before' : 'after' };
   };
@@ -130,7 +140,10 @@ export function useRowReorderDrag({
   const caretBefore = (i: number) =>
     moving &&
     dropAt !== null &&
+    dropAt.side !== 'inside' &&
     (dropAt.side === 'before' ? dropAt.index === i : dropAt.index === i - 1);
+  /** Whether a drop now would land inside row `i` (a list that nests). */
+  const insideOf = (i: number) => moving && dropAt?.side === 'inside' && dropAt.index === i;
   /** Whether the caret shows past the last row, for a drop below everything. */
   const caretAfterLast = moving && dropAt?.side === 'after' && dropAt.index === count - 1;
   /** True once, for the click that follows a drag's release: the row should not act on it. Pass the click's
@@ -149,6 +162,7 @@ export function useRowReorderDrag({
     endDrag,
     caretBefore,
     caretAfterLast,
+    insideOf,
     consumeDragClick,
   };
 }

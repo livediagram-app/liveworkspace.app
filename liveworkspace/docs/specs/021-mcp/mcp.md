@@ -1,8 +1,9 @@
 # One AI connection
 
 One MCP server for every app with an MCP of its own (livediagram, liveplanner, livedocuments, livedesign,
-liveknowledge), behind one OAuth consent and one token (Work Tracker 1370). livehuddle has no MCP, so it has no
-tools here.
+liveknowledge, livesite), behind one OAuth consent and one token (Work Tracker 1370). livehuddle has no MCP, so it has
+no tools here. livesite joined at its launch, after the fold, so it never had an MCP address of its own
+([livesite's registration](../../../../livesite/docs/specs/016-platform/platform-registration.md#launch)).
 
 **The one MCP.** The server runs at `https://mcp.liveworkspace.app/mcp` and is the only MCP any page, help
 article or listing names. It is the only MCP Worker: each app's tools are a package the app owns and this Worker
@@ -25,7 +26,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
    | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
    | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                 |
    | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                         |
-   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase                          |
+   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase, site                    |
    | `share_item`           | Shares an item by link with a role                                                                                   |
    | `rename_item`          | Renames an item                                                                                                      |
    | `trash_item`           | Moves an item to the Trash                                                                                           |
@@ -55,7 +56,7 @@ server is shaped to pick better than five servers, and the eval says whether it 
    An item is named by its **ref**, `<kind>:<id>` (`diagram:Ab3…`), which `find_items` and `create_item` answer.
    The kinds and the app each belongs to: `diagram` (livediagram), `doc` (livedocuments: a deck, an article or an
    infographic; `create_item` takes those three as kinds and answers a `doc:` ref), `plan` (liveplanner), `design`
-   (livedesign), `knowledgebase` (liveknowledge).
+   (livedesign), `knowledgebase` (liveknowledge), `site` (livesite).
 
 2. **Editing tools, on demand.** Each app's other tools (diagram elements, board cards, sheet cells, article
    writing, knowledgebase pages) come back from `list_app_tools(kind)`, each marked `readOnly` or not, and run through
@@ -73,6 +74,10 @@ server is shaped to pick better than five servers, and the eval says whether it 
    - a name with no subject of its own gets its kind after the verb: `add_tab` is `add_diagram_tab`,
      `add_plan_tab`, `add_doc_tab`; `upload_image`, `list_templates`, `change_threads` the same;
    - liveknowledge's page tools say whose pages they are: `create_knowledge_page`, `search_knowledge_pages`;
+   - livesite's tools are livedesign's fork and keep its `design` word, which becomes `site`: `create_design` is
+     `create_site`, `change_pages` is `change_site_pages`, beside livedesign's `create_design` and
+     `change_design_pages`; its site tools already say `site` and keep their names (`change_site`, `publish_site`),
+     and its site view is `read_site`'s view `site`;
    - a handful read better by hand: liveplanner's `change_items` and `list_items` are `change_cards` and
      `list_cards`; liveknowledge's `get_context`, `report_gap`, `suggest_edit` and `request_approval` are
      `get_knowledge_context`, `report_knowledge_gap`, `suggest_knowledge_edit`, `request_knowledge_approval`.
@@ -141,7 +146,7 @@ challenge, and ends the connection's sign-in, so its refresh token stops too.
 
 The core verbs map to each app's existing tools: `find_items` to `find_documents`, `find_projects` or
 `find_designs` (or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
-holds every word of `query`, case aside, at most `limit` of them), across every allowed app at once, five at most,
+holds every word of `query`, case aside, at most `limit` of them), across every allowed app at once, six at most,
 each app's matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
 to its create tool, a deck, article or infographic starting from livedocuments' blank slide deck, blank article or
 blank infographic template, and a doc's or a diagram's `style` (a recipe from livedocuments' style guide, or a look
@@ -215,18 +220,22 @@ Everything each app's own MCP serves reaches the person through the one MCP, for
   names rewritten, read once per isolate and kept 10 minutes.
 - **Prompts.** Every allowed app's prompts are listed (`prompts/list`) and run (`prompts/get`) through the app, the
   app's item word in a name made its noun (`show_my_document` is `show_my_diagram`, `show_my_doc` and
-  `show_my_knowledgebase`; `show_my_project` is `show_my_plan`), and old tool names in their texts rewritten.
+  `show_my_knowledgebase`; `show_my_project` is `show_my_plan`; livesite's `show_my_design` is `show_my_site`), and old tool names in their texts rewritten.
 - **Resources.** Every allowed app's resources (the element schemas, the views' `ui://` pages) are listed and read
   through the app that owns the URI (`<app>://…` or `ui://<app>/…`), old tool names in their texts rewritten, so a
   view calls its tools by their names here.
 - **Interactive views.** A tool that links an app's view keeps its `_meta`, so with `?tools=all` a host with MCP
   Apps shows the view beside the result. Through the core verbs, which serve every app, the result's picture shows
   instead, as in a host without MCP Apps.
+- **A tool an app retired is refused in the app's words.** When an app removes a tool (livesite's tab tools, since a
+  site is one tab), a call to it, by its own name or through the core verbs, gets an error result with the app's own
+  refusal, old tool names rewritten (`liveworkspace/apps/mcp/src/retired-tools.ts`), before the app is reached. A name
+  no app ever had still gets "No tool named".
 
 ## Sign-in and per-app consent
 
 OAuth 2.1 with PKCE, dynamic registration and Client ID Metadata Documents (`@liveworkspace/mcp-kit`). The consent
-page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists the five apps,
+page is liveworkspace.app's `/oauth/consent` (signed in, never indexed, linked from nowhere). It lists the seven apps,
 each ticked; clearing one keeps that app's tools away from this connection. Approving makes an ordinary account
 token named after the client (the Settings panel's API Tokens list it, and revoke it), hands it to the server, which
 keeps it and hands the client tokens of its own ([Tokens](#tokens)), and the server keeps which apps it may reach, by
@@ -268,7 +277,7 @@ Worker runs every app's MCP, so there is one deploy, one KV namespace and one pl
   routing, the old addresses and the wiring of each package.
 
 **The CLIs sign in here.** Each app's API reports this server as its `oauthIssuer`, so every CLI version signs in
-through it with no new release: its built-in clients are the five CLIs (`<app>-cli`), each verified. Browser
+through it with no new release: its built-in clients are the one CLI and each app's own (`<app>-cli`), each verified. Browser
 sign-in uses the same consent page without the app list (a CLI calls the app's API, not this server); device
 sign-in uses liveworkspace.app's `/oauth/device`.
 
@@ -405,5 +414,5 @@ picking.
 
 - Requests are as each app's MCP allows: the router adds no limit of its own beyond mcp-kit's registration limits.
 - `view_image` reads at most 25 MB (the largest picture any tier uploads) and sends at most 3.5 MB.
-- One `find_items` call is at most five app calls; any other call is one app call (two for the first call in an
+- One `find_items` call is at most six app calls; any other call is one app call (two for the first call in an
   isolate, which also reads that app's tool list).

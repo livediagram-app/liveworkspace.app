@@ -16,7 +16,10 @@ export function describeBrandIcon(f: {
   editorApp: string;
   brandMarkSvg: (options: { variant: 'compact' | 'full'; scheme: 'auto' | Scheme }) => string;
   brandLogoSvg: (scheme: Scheme) => string;
+  /** Whether the one help centre has an edition of this app yet (livesite does not: help-centre.md "livesite"). */
+  helpEdition?: boolean;
 }): void {
+  const helpEdition = f.helpEdition ?? true;
   // The one help centre's edition of this app (liveworkspace/apps/help), whose build serves its icon under /help.
   const HELP_ICON = `../liveworkspace/apps/help/editions/${f.product}/icon`;
   const read = (path: string) => readFileSync(fileURLToPath(new URL(path, f.repo)), 'utf8').trim();
@@ -27,7 +30,7 @@ export function describeBrandIcon(f: {
       const favicon = f.brandMarkSvg({ variant: 'compact', scheme: 'auto' });
       for (const app of ['marketing', f.editorApp])
         expect(read(`apps/${app}/app/icon.svg`), `${app} ${REGENERATE}`).toBe(favicon);
-      expect(read(`${HELP_ICON}.svg`), `help ${REGENERATE}`).toBe(favicon);
+      if (helpEdition) expect(read(`${HELP_ICON}.svg`), `help ${REGENERATE}`).toBe(favicon);
     });
 
     it('ships the full mark and the lockup, light and dark, in marketing/media/logo/', () => {
@@ -44,7 +47,7 @@ export function describeBrandIcon(f: {
     // The app that serves its own icon under a basePath (help) pairs the SVG with a PNG fallback through Next's icon
     // file convention (both app/icon.svg and app/icon.png), the 256px white tile the other three name in BRAND_ICONS
     // (docs/specs/016-platform/nextjs.md "Features used and declined").
-    it('gives help the PNG fallback, the same tile marketing serves', () => {
+    it.runIf(helpEdition)('gives help the PNG fallback, the same tile marketing serves', () => {
       const tile = readFileSync(
         fileURLToPath(new URL(`apps/marketing/public/${f.product}-icon-256.png`, f.repo)),
       );

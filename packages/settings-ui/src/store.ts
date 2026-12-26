@@ -23,7 +23,8 @@ export type SettingsAppId =
   | 'livedocuments.app'
   | 'livedesign.app'
   | 'livehuddle.app'
-  | 'liveknowledge.app';
+  | 'liveknowledge.app'
+  | 'livesite.app';
 
 // Each app's catalogue, as its own chunk: fetched only when that app's settings are first shown here.
 const CATALOGUES: Record<SettingsAppId, () => Promise<{ CATALOGUE: AppCatalogue }>> = {
@@ -33,6 +34,7 @@ const CATALOGUES: Record<SettingsAppId, () => Promise<{ CATALOGUE: AppCatalogue 
   'livedesign.app': () => import('@liveworkspace/settings/catalogues/livedesign'),
   'livehuddle.app': () => import('@liveworkspace/settings/catalogues/livehuddle'),
   'liveknowledge.app': () => import('@liveworkspace/settings/catalogues/liveknowledge'),
+  'livesite.app': () => import('@liveworkspace/settings/catalogues/livesite'),
 };
 
 const hasCatalogue = (id: string): id is SettingsAppId => Object.hasOwn(CATALOGUES, id);

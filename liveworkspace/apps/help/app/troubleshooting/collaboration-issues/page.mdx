@@ -1,6 +1,7 @@
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
 import { LiveCursors } from '@liveworkspace/help-site/art/illustrations/collaboration';
+import { SiteLiveCursors } from '@/editions/livesite/components/illustrations/editor';
 import { LiveCursors as DesignLiveCursors } from '@/editions/livedesign/components/illustrations/collaboration';
 import { DocumentPresence } from '@/editions/livedocuments/components/illustrations/presence';
 import { LiveCursors as PlannerLiveCursors } from '@/editions/liveplanner/components/illustrations/presence';
@@ -25,7 +26,17 @@ Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyo
   <DesignLiveCursors />
 </Figure>
 
-<Figure app="livedocuments" caption="When collaboration works, you see each other's cursors and selections live.">
+<Figure
+  app="livesite"
+  caption="When the room is connected, everyone in the site sees each other's cursors on its pages live."
+>
+  <SiteLiveCursors />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="When collaboration works, you see each other's cursors and selections live."
+>
   <DocumentPresence />
 </Figure>
 
@@ -48,19 +59,46 @@ Real-time collaboration in <AppName /> works through a per-<Noun /> room: everyo
 
 1. **Give it a moment, then reload.** After a short drop, the editor reconnects on its own and catches up on what it missed, without reloading the page. If the connection was out for longer (more than about half a minute, for example after sleep or a long Wi-Fi outage), it pauses, then tries again by itself as soon as your browser is back online or you return to the tab. If it still seems stuck, reload the page.
 2. **Remember not every link can edit.** A Viewer link only looks. If someone's changes are not landing, check whether they need an Editor link.
-3. **Avoid editing the exact same thing at once.** Edits to different elements, even on the same <TabWord />, merge cleanly. Two people changing the same thing is the one case where the last change to arrive wins, which is why something someone else has selected (an Editor or a Participant) shows as locked for you until they let go and their change is saved, which takes a moment (everything in a multi-selection locks; a Viewer's selection never locks anything).
-4. **If something stays locked,** the person holding it has probably left it selected and walked away (what someone has just let go of also stays locked until their change is saved, about 10 seconds at most when the save keeps failing). Ask them to click away.
+3. **Avoid editing the exact same thing at once.** Edits to different elements, even on the same <TabWord />, merge cleanly. Two people changing the same thing is the one case where the last change to arrive wins<NotFor app="livesite">, which is why something someone else has selected (an Editor or a Participant) shows as locked for you until they let go and their change is saved, which takes a moment (everything in a multi-selection locks; a Viewer's selection never locks anything)</NotFor>.
+4. <NotFor app="livesite">**If something stays locked,** the person holding it has probably left it selected and walked away (what someone has just let go of also stays locked until their change is saved, about 10 seconds at most when the save keeps failing). Ask them to click away.</NotFor><ForApps app="livesite">**Check Hide Participant Cursors.** If you can see people on the tabs but no cursors, open Collaborators or **Settings**, under **Collaborate**: the switch stops everyone else's cursor and name showing on your screen, and it is remembered in this browser only.</ForApps>
 5. **Watch for a dropped link mid-session.** If a share link is revoked, or the password changes, visitors using it are disconnected (or sent back to the password prompt). If the <Noun /> is moved to the [Trash](/help/account-and-data/trash/), everyone in it is told it was deleted. An expired link lets people already inside carry on until their next load, save or reconnect. Ask the owner for a fresh link.
 
 <NotFor app="liveknowledge">
 
-<ForApps app="livehuddle">A legacy Viewer link (livehuddle no longer makes new ones) only looks. </ForApps>A Participant link can <Per livediagram="add stickies, text and pictures, write on elements, move and recolour stickies, comment and vote" livedesign="comment, add stickies, text and pictures, write on any element and move stickies and pictures" livedocuments="edit text and comment" liveplanner="add and move cards, edit their fields, write in Sheet cells, comment and vote" livehuddle="walk, talk and react" all="take part" />, but cannot <Per livediagram="move or restyle anything else, or delete what someone else added" livedesign="move or restyle anything else, or delete what someone else added" livedocuments="add, move, restyle or delete anything" liveplanner="change a board's columns or settings, format a Sheet, or add or delete tabs" livehuddle="add, write or move anything" all="do everything an Editor link can" />.<ForApps app="livedesign"> A change it may not make is put back as soon as it is sent.</ForApps>
+<ForApps app="livehuddle">
+  A legacy Viewer link (livehuddle no longer makes new ones) only looks.{' '}
+</ForApps>
+A Participant link can
+<Per
+  livediagram="add stickies, text and pictures, write on elements, move and recolour stickies, comment and vote"
+  livedesign="comment, add stickies, text and pictures, write on any element and move stickies and pictures"
+  livesite="look at every page and breakpoint, select to read and comment"
+  livedocuments="edit text and comment"
+  liveplanner="add and move cards, edit their fields, write in Sheet cells, comment and vote"
+  livehuddle="walk, talk and react"
+  all="take part"
+/>
+, but cannot
+<Per
+  livediagram="move or restyle anything else, or delete what someone else added"
+  livedesign="move or restyle anything else, or delete what someone else added"
+  livesite="change the site"
+  livedocuments="add, move, restyle or delete anything"
+  liveplanner="change a board's columns or settings, format a Sheet, or add or delete tabs"
+  livehuddle="add, write or move anything"
+  all="do everything an Editor link can"
+/>
+.
+<ForApps app="livedesign,livesite">
+  {' '}
+  A change it may not make is put back as soon as it is sent.
+</ForApps>
 
 </NotFor>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
-To free a lock yourself, right-click the element and choose their Release row in the **In use** menu (see [freeing an element someone left selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). <Per livediagram="The facilitator can do this, or any Editor while nobody is facilitating" livehuddle="The facilitator can do this, or any Editor while nobody is facilitating" livedesign="Any Editor can do this" livedocuments="Any Editor can do this" all="Any Editor can do this, or, while someone is facilitating, the facilitator" />.
+To free a lock yourself, right-click the element and choose their Release row in the **In use** menu (see [freeing an element someone left selected](/help/collaboration/live-presence/#freeing-an-element-someone-left-selected)). <Per livediagram="The facilitator can do this, or any Editor while nobody is facilitating" livehuddle="The facilitator can do this, or any Editor while nobody is facilitating" livedesign="Any Editor can do this" livesite="Any Editor can do this" livedocuments="Any Editor can do this" all="Any Editor can do this, or, while someone is facilitating, the facilitator" />.
 
 </NotFor>
 
@@ -74,7 +112,7 @@ To free a lock yourself, right-click the element and choose their Release row in
 
 1. **Try a different browser or device** to separate a local issue from a <Noun /> one. See [browser compatibility](/help/troubleshooting/browser-compatibility/).
 2. **Disable extensions** that might interfere with live connections, then retry in an incognito window.
-3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.<NotFor app="liveknowledge"> See <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
+3. **Confirm the <Noun /> loads at all.** If it will not even open, start with the "will not load" article for your app.<NotFor app="liveknowledge"> See <Per livediagram={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedocuments={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livehuddle={<a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>} livedesign={<a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a>} livesite={<a href="/help/troubleshooting/design-not-loading/">A Site Will Not Load</a>} liveplanner={<a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a>} all={<><a href="/help/troubleshooting/document-not-loading/">A File Will Not Load</a>, <a href="/help/troubleshooting/design-not-loading/">A Design Will Not Load</a> or <a href="/help/troubleshooting/project-not-loading/">A Plan Will Not Load</a></>} />.</NotFor>
 
 Your changes are saved independently of the live room, so a presence hiccup does not lose work. If a save does fail, a message at the bottom of the screen says so; see [My Changes Are Missing](/help/troubleshooting/missing-changes/). If collaboration still will not come through, [contact us](/help/contact/) with the <Noun /> URL and what each person sees.
 

@@ -28,4 +28,5 @@ export const DEVICE_PREFERENCES = {
   // Registered before its launch: no settings panel lists it yet, but its editor keeps its settings here.
   'livehuddle.app': keysFor('livehuddle'),
   'liveknowledge.app': keysFor('liveknowledge'),
+  'livesite.app': keysFor('livesite'),
 } as const satisfies Record<string, DevicePreferenceKeys>;

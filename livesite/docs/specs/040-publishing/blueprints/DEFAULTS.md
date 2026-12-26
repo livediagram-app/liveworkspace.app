@@ -1,0 +1,20 @@
+# Publishing blueprint defaults
+
+One row per default applied where a spec is silent or qualitative.
+
+| #   | Blueprint      | Spec silence                              | Default applied                                                                                          |
+| --- | -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| P1  | publish-api    | Where a site's publish state lives        | The design's own Durable Object (history) and one `SiteRegistry` Durable Object (names, pointers); no D1 |
+| P2  | publish-api    | How the host learns of a publish          | KV, written only by the registry, read by the host behind a 30 s cache                                   |
+| P3  | publish-api    | How progress reaches the panel            | NDJSON events on the publish request itself, no second channel                                           |
+| P4  | site-build     | Picture widths                            | 480, 768, 1080, 1440, 1920, never wider than the original                                                |
+| P5  | site-build     | The `src` of a picture with a `srcset`    | Its 1080 variant, else its largest                                                                       |
+| P6  | site-build     | The section class name                    | `.s-` and six hex characters of the section id's hash                                                    |
+| P7  | site-build     | The speed model                           | 4G: 150 ms RTT, 1.6 Mbps, 100 ms edge TTFB, CPU slowdown 4                                               |
+| P8  | host           | Picture quality and formats               | Quality 80; AVIF, else WebP, else the original's format, by `Accept`                                     |
+| P9  | host           | In-memory cache of KV reads               | 30 s per isolate, misses included                                                                        |
+| P10 | host           | Local port                                | 3820 (agents' block), inspector 9839                                                                     |
+| P11 | custom-domains | Certificate validation method             | HTTP DCV, `min_tls_version` 1.2                                                                          |
+| P12 | custom-domains | How often an open panel rechecks a domain | Every 30 s while not Live, Check Again at most every 10 s                                                |
+| P13 | abuse          | Report rate per network                   | 5 an hour                                                                                                |
+| P14 | publish-panel  | When the changes count refreshes          | On open, after a publish, and 3 s after the editor's last save                                           |

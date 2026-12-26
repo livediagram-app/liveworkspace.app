@@ -1,8 +1,8 @@
 import { communityPostFixture } from '@liveworkspace/community/testing';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COMMUNITY_APP_WORDS } from '../share/words';
-import { CommunityShowcase } from './CommunityShowcase';
+import { CommunityShowcase, FEATURED_WAIT_MS } from './CommunityShowcase';
 
 // The landing page's Community section, as every app binds it (liveworkspace/docs/specs/007-community/community.md
 // "Every app's Community"): the app's own featured six, its words, its card images and its help link.
@@ -69,6 +69,30 @@ describe('CommunityShowcase', () => {
     featured = () => Response.json({ posts: six().slice(0, 5) });
     const { container } = render(showcase());
     await waitFor(() => expect(container.firstChild).toBeNull());
+  });
+
+  it('goes, rather than keeping blank cards, when the service does not answer in time', async () => {
+    vi.useFakeTimers();
+    try {
+      // A service that never answers, but lets go when the request is abandoned, as a real fetch does.
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (_url: string, init?: RequestInit) =>
+            new Promise<Response>((_resolve, reject) =>
+              init?.signal?.addEventListener('abort', () =>
+                reject(new DOMException('aborted', 'AbortError')),
+              ),
+            ),
+        ),
+      );
+      const { container } = render(showcase());
+      expect(container.querySelectorAll('li')).toHaveLength(6);
+      await act(() => vi.advanceTimersByTimeAsync(FEATURED_WAIT_MS + 10));
+      expect(container.firstChild).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is not there when nothing is featured', async () => {

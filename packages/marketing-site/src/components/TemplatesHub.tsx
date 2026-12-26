@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { categoryAnchor, type TemplateGroup } from '../lib/template-pages';
+import { categoryAnchor, type TemplateGroup, type TemplatePictureOf } from '../lib/template-pages';
 import { PageHero } from './PageHero';
 import { TemplateTile } from './TemplateTile';
 
@@ -16,11 +16,14 @@ export function TemplatesHub({
   groups,
   title,
   lede,
+  pictureOf,
 }: {
   groups: readonly TemplateGroup[];
   /** The h1: how many templates, in the product's own word ("91 free diagram templates"). */
   title: string;
   lede: ReactNode;
+  /** The templates' photographs, for a product whose templates are pictured rather than drawn. */
+  pictureOf?: TemplatePictureOf;
 }) {
   return (
     <>
@@ -63,7 +66,7 @@ export function TemplatesHub({
               <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                 {g.templates.map((t) => (
                   <li key={t.kind}>
-                    <TemplateTile page={t} />
+                    <TemplateTile page={t} picture={pictureOf?.(t.kind)} />
                   </li>
                 ))}
               </ul>

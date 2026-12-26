@@ -16,12 +16,12 @@ import { CLOSING_SECTIONS } from './sections-closing';
 export const metadata: Metadata = {
   title: 'Privacy Policy · liveworkspace',
   description:
-    'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge) do, and do not do, with your data.',
+    'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite) do, and do not do, with your data.',
   alternates: { canonical: '/privacy' },
   openGraph: {
     title: 'Privacy Policy · liveworkspace',
     description:
-      'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge) do, and do not do, with your data.',
+      'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite) do, and do not do, with your data.',
     url: '/privacy',
     siteName: 'liveworkspace',
     type: 'website',
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Privacy Policy · liveworkspace',
     description:
-      'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge) do, and do not do, with your data.',
+      'What liveworkspace and its apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite) do, and do not do, with your data.',
   },
 };
 

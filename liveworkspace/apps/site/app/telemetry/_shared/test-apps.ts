@@ -6,6 +6,7 @@ import { TELEMETRY_CATEGORIES as LIVEDOCUMENTS_CATEGORIES } from '@livedocuments
 import { TELEMETRY_CATEGORIES as LIVEHUDDLE_CATEGORIES } from '@livehuddle/api-schema';
 import { TELEMETRY_CATEGORIES as LIVEKNOWLEDGE_CATEGORIES } from '@liveknowledge/api-schema';
 import { TELEMETRY_CATEGORIES as LIVEPLANNER_CATEGORIES } from '@liveplanner/api-schema';
+import { TELEMETRY_CATEGORIES as LIVESITE_CATEGORIES } from '@livesite/api-schema';
 import { LIVEDESIGN } from '../livedesign/config';
 import * as LIVEDESIGN_CATALOGUE from '../livedesign/metric-catalogue';
 import { LIVEDIAGRAM } from '../livediagram/config';
@@ -18,6 +19,8 @@ import { LIVEKNOWLEDGE } from '../liveknowledge/config';
 import * as LIVEKNOWLEDGE_CATALOGUE from '../liveknowledge/metric-catalogue';
 import { LIVEPLANNER } from '../liveplanner/config';
 import * as LIVEPLANNER_CATALOGUE from '../liveplanner/metric-catalogue';
+import { LIVESITE } from '../livesite/config';
+import * as LIVESITE_CATALOGUE from '../livesite/metric-catalogue';
 import type { TelemetryAppConfig } from './app';
 import { RETIRED_CATEGORIES } from './retired-explorer';
 
@@ -68,6 +71,12 @@ export const TEST_APPS: TestApp[] = [
     config: LIVEKNOWLEDGE,
     categories: charted(LIVEKNOWLEDGE_CATEGORIES),
     catalogue: LIVEKNOWLEDGE_CATALOGUE,
+  },
+  {
+    name: 'livesite',
+    config: LIVESITE,
+    categories: charted(LIVESITE_CATEGORIES),
+    catalogue: LIVESITE_CATALOGUE,
   },
 ];
 

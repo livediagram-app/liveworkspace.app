@@ -89,4 +89,9 @@ export const HELP_TELEMETRY_OVERRIDES: Readonly<Record<AppId, Readonly<Record<st
   },
   // liveknowledge shows neither Tips copy, so no two of its articles share a slug.
   liveknowledge: {},
+  // livesite shows neither Tips copy. Your Site's Components keeps the token it launched with, from when the palette's
+  // Components article stood beside it.
+  livesite: {
+    'site/components': 'site-components',
+  },
 };

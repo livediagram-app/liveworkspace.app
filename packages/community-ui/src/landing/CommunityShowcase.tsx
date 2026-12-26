@@ -26,6 +26,9 @@ import { CommunityPostTileSkeleton } from '../tile/CommunityPostTileSkeleton';
 // (a young one, the service unreachable) is not shown yet, and nor is one switched off: a half-empty showcase sells it
 // short.
 
+/** How long the placeholders wait for the service: past it the section goes, never left as blank cards. */
+export const FEATURED_WAIT_MS = 6_000;
+
 type State =
   | { status: 'loading' }
   | { status: 'ready'; posts: CommunityPost[] }
@@ -37,18 +40,28 @@ function useFeatured(url: string, near: boolean): State {
   useEffect(() => {
     if (!near) return;
     const controller = new AbortController();
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      controller.abort();
+    }, FEATURED_WAIT_MS);
     fetch(url, { signal: controller.signal })
       .then(async (res) => {
         if (res.status === 404) return setState({ status: 'off' });
         const body = (res.ok ? await res.json() : {}) as Partial<CommunityFeaturedResponse>;
         setState({ status: 'ready', posts: body.posts ?? [] });
       })
+      .finally(() => clearTimeout(timer))
       .catch((err: unknown) => {
-        if (isAbortError(err)) return;
+        // Not answering in time is as unreachable: the section goes rather than keeping blank cards.
+        if (isAbortError(err) && !late) return;
         console.warn('[community] featured load failed', err);
         setState({ status: 'ready', posts: [] });
       });
-    return () => controller.abort();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [url, near]);
   return state;
 }

@@ -27,6 +27,19 @@ export type TemplatePage = {
   copy: TemplatePageCopy;
 };
 
+/** A template's picture as a photograph rather than a drawing (livesite's site templates, each its home page as a
+ *  screenshot): shown as it is, filling its frame from the top, never re-lit in dark the way drawn art is. */
+export type TemplatePicture = {
+  src: string;
+  /** Wider copies for sharper screens, as an <img srcSet>. */
+  srcSet?: string;
+  width: number;
+  height: number;
+};
+
+/** Where a product's photographs are, by template; a product with drawn previews has none. */
+export type TemplatePictureOf = (kind: string) => TemplatePicture;
+
 export const TEMPLATES_PATH = '/templates';
 
 /** A template's page. */

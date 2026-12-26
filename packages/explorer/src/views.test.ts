@@ -218,6 +218,7 @@ describe('words', () => {
       'Design',
       'Space',
       'Knowledgebase',
+      'Site',
     ]);
     expect(kindWords('livediagram').many).toBe('Canvases');
     expect(FILE_WORDS.lowerMany).toBe('files');

@@ -21,6 +21,7 @@ SUBSCRIPTION_KEY_LIVEDOCUMENTS=dev-livedocuments-subscription-key
 SUBSCRIPTION_KEY_LIVEDESIGN=dev-livedesign-subscription-key
 SUBSCRIPTION_KEY_LIVEHUDDLE=dev-livehuddle-subscription-key
 SUBSCRIPTION_KEY_LIVEKNOWLEDGE=dev-liveknowledge-subscription-key
+SUBSCRIPTION_KEY_LIVESITE=dev-livesite-subscription-key
 SUBSCRIPTION_KEY_LIVEWORKSPACE=dev-liveworkspace-subscription-key
 # The account check: access tokens checked against the local site's accounts, addressed to the local apps' API
 # resource (API_RESOURCE in each api's .dev.vars), as the Community's and the Drive service's .dev.vars have them.

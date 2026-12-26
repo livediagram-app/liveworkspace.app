@@ -21,7 +21,10 @@ A core principle of <AppName /> is that **it always works without signing in**. 
   guest.
 </AppNote>
 
-<Figure app="livediagram,livedesign,all" caption="As a guest your library lives in one browser; an account syncs the same work across every device.">
+<Figure
+  app="livediagram,livedesign,all,livesite"
+  caption="As a guest your library lives in one browser; an account syncs the same work across every device."
+>
   <GuestVsAccount />
 </Figure>
 
@@ -48,11 +51,11 @@ As a guest you have the full editing experience. Your new <Noun plural /> start 
 
 <NotFor app="liveknowledge">
 
-**<Per livediagram="The full canvas" livehuddle="The full canvas" livedocuments="The full editor" livedesign="The full editor" liveplanner="Everything in the editor" all="The full editor" />:** <Per livediagram="every shape, arrow, drawing tool, theme, and template" livedocuments="every kind of page, every element, theme and template" livedesign="every kind of page, every element, theme and template" livehuddle="every piece and every template" liveplanner="boards, sheets, forms, visualisations and dashboards, every template and every theme (the account tools below aside)" all="every tool, theme and template" />.
+**<Per livediagram="The full canvas" livehuddle="The full canvas" livedocuments="The full editor" livedesign="The full editor" livesite="The full editor" liveplanner="Everything in the editor" all="The full editor" />:** <Per livediagram="every shape, arrow, drawing tool, theme, and template" livedocuments="every kind of page, every element, theme and template" livedesign="every kind of page, every element, theme and template" livesite="every kind of page, every element, theme and template" livehuddle="every piece and every template" liveplanner="boards, sheets, forms, visualisations and dashboards, every template and every theme (the account tools below aside)" all="every tool, theme and template" />.
 
 </NotFor>
 
-<AppNote app="livediagram,livedesign,livehuddle">
+<AppNote app="livediagram,livedesign,livehuddle,livesite">
   **Your settings** are saved against the same per-browser id. See [Guest
   Identity](/help/account-and-data/guest-identity/).
 </AppNote>
@@ -77,7 +80,7 @@ Creating a free account (at `/get-started`, with your liveworkspace account, con
 
 <NotFor app="liveknowledge">
 
-**Email notifications** arrive when someone <Per livediagram="joins or comments on your canvases, mentions you, assigns you an action, or answers a team invite" livedesign="joins or comments on your designs, mentions you, assigns you an action, or answers a team invite" livedocuments="joins or comments on your documents, mentions you, assigns you an action, or answers a team invite" livehuddle="joins your Spaces or answers a team invite" liveplanner="comments on your plans, mentions you, assigns you an action, joins your plan, answers a team invite or fills in one of your forms" all="joins or comments on your work, mentions you, assigns you an action, or answers a team invite" />. **API tokens** <Per livehuddle="are for your own scripts" all="also serve AI tools connected over MCP" />.<ForApps app="livehuddle"> **Teams** give you a shared Space with teammates.</ForApps><ForApps app="liveplanner"> Browsing and copying from the Community need no account.</ForApps>
+**Email notifications** arrive when someone <Per livediagram="joins or comments on your canvases, mentions you, assigns you an action, or answers a team invite" livedesign="joins or comments on your designs, mentions you, assigns you an action, or answers a team invite" livesite="joins or comments on your sites, mentions you, assigns you an action, or answers a team invite" livedocuments="joins or comments on your documents, mentions you, assigns you an action, or answers a team invite" livehuddle="joins your Spaces or answers a team invite" liveplanner="comments on your plans, mentions you, assigns you an action, joins your plan, answers a team invite or fills in one of your forms" all="joins or comments on your work, mentions you, assigns you an action, or answers a team invite" />. **API tokens** <Per livehuddle="are for your own scripts" all="also serve AI tools connected over MCP" />.<ForApps app="livehuddle"> **Teams** give you a shared Space with teammates.</ForApps><ForApps app="liveplanner"> Browsing and copying from the Community need no account.</ForApps>
 
 </NotFor>
 
@@ -126,7 +129,7 @@ leaves them in this browser and asks nothing. To bring one across, choose **Sync
 on it, under **Offline** in the Explorer or in its Share dialog. See [Offline
 Mode](/help/privacy-and-security/offline-mode/).
 
-<ForApps app="livedesign,livehuddle">
+<ForApps app="livedesign,livehuddle,livesite">
 
 Anything you already put on the server as a guest (a <Noun /> you shared or synced) moves into your account automatically, with your folders<ForApps app="livehuddle">, shape libraries</ForApps> and images.
 
@@ -136,7 +139,7 @@ The two paths also coexist forever: a signed-in user can hand a share link to a 
 
 <NotFor app="liveknowledge">
 
-See <Per livediagram={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedocuments={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livehuddle={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedesign={<a href="/help/getting-started/sharing-your-design/">Sharing Your Design</a>} liveplanner={<a href="/help/getting-started/sharing-your-project/">Sharing Your Plan</a>} all={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} />.
+See <Per livediagram={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedocuments={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livehuddle={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} livedesign={<a href="/help/getting-started/sharing-your-design/">Sharing Your Design</a>} livesite={<a href="/help/getting-started/sharing-your-design/">Sharing Your Site</a>} liveplanner={<a href="/help/getting-started/sharing-your-project/">Sharing Your Plan</a>} all={<a href="/help/getting-started/sharing-your-document/">Sharing Your Work</a>} />.
 
 </NotFor>
 

@@ -1,0 +1,38 @@
+{
+  "name": "livesite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build --filter=@livesite/*",
+    "dev": "turbo run dev --filter=@livesite/*",
+    "lint": "turbo run lint --filter=@livesite/*",
+    "test": "turbo run test --filter=@livesite/*",
+    "test:coverage": "turbo run test:coverage --filter=@livesite/*",
+    "typecheck": "turbo run typecheck --filter=@livesite/*",
+    "staging:check": "turbo run staging:check --filter=@livesite/*",
+    "licences": "pnpm --filter @livesite/marketing licences",
+    "bench:stroke-points": "node --expose-gc --import ../scripts/ts-source-hooks.mjs ../packages/element-model/scripts/stroke-points-bench.ts packages/design/src/index.ts",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "clean": "turbo run clean --filter=@livesite/* && rm -rf node_modules",
+    "icons:vendor": "pnpm --filter @liveworkspace/icons vendor:lucide",
+    "icons:sheet": "pnpm --filter @livesite/live icons:sheet",
+    "icons:brand": "pnpm --filter @livesite/live icons:brand"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/prettier-config": "workspace:*",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  }
+}

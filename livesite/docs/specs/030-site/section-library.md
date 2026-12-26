@@ -1,0 +1,260 @@
+# The Section Library
+
+Where a page's sections come from: the **kinds** of section, gathered into five galleries on the editor's category
+bar, and each kind's **variants**, cards in its gallery, each always showing a live preview in the site's own theme
+([Site editor](../004-interface-design/site-editor.md) "The category bar"). One press inserts one; a drag drops it
+where the pointer lets go. Code: `packages/templates/src/site/`.
+
+## Kinds
+
+Hero, Features, Work, Text, Gallery, Testimonials, Team, Pricing, FAQ, Contact, Call to Action, Logos and Stats, then
+Header and Footer (`LIBRARY_KINDS`). Each has a one-word **short name** for the bar (`short`: Testimonials is
+**Quotes**, Call to Action is **Action**, the rest their own name) and a one-line **blurb** saying what it is for
+("What it does, point by point, each with an icon or a picture."), its flyout's line. A site has one header and one footer, shown on every page
+([The site model](site-model.md) "Sections"): choosing a Header or Footer variant replaces the site's own, its words
+kept. Then the **Connected** group, Articles, Docs, Forms and Designs (`CONNECTED_LIBRARY_KINDS`): each tile is drawn
+with sample content, and inserting one opens Connect Content for it
+([Connected content](../050-connected-content/connected-content.md)).
+
+## Variants
+
+Every kind has **at least six** genuinely distinct layouts (`SECTION_VARIANTS`, 90 or more across the fifteen
+kinds; Thomas, 2026-12-20: "Each sub category or category in the palette should have at LEAST 6 impressive options, no
+less"). Distinct means a different structure (a split, a bento, stacked cards, a ruled list, an editorial run, an
+asymmetric lead), never the same structure in other colours. Each kind's, in its gallery's order (the ones added for
+the floor described):
+
+- **Hero**: Split, Centred, Statement, Panel, **Editorial** (the headline across the page, a rule, then the words
+  beside a wide picture) and **Cover** (a wide picture first, the headline and the words in a row under it).
+- **Header**: Classic, Centred, Bar, **Centred Links** (the brand at the left, the links at the page's true centre, a
+  button at the right; from Tablet the links fold into their menu at the right and the button steps out, its page
+  being in the menu), **Floating Pill** (brand, links and button on a rounded bar in the surface colour, the brand inset clear of its
+  rounded end) and **Two
+  Rows** (the brand and a button over a full row of links under a rule; the links keep their line until a phone,
+  where the bar folds back into the brand and the menu).
+- **Features**: Icon Grid (four across takes the wide width), Side List, Alternating, Cards, **Bento** (tiles of
+  mixed widths in pairs, the wide one changing sides row by row and holding a picture, the narrow one beside it drawn
+  in the accent; each tile's icon at its head, its words at its foot) and **Steps**
+  (numbered accent discs joined by a rule, left to right; one under another on a phone).
+- **Text**: Prose, Split, With Image, Pull Quote, **Statement** (a small heading beside the words set at Heading 3,
+  a small round portrait beside the buttons) and **Letter** (the words on a sheet of the page's colour laid on a
+  tinted band, signed with a small round portrait).
+- **Gallery**: Grid, Mosaic, **Filmstrip** (the intro in the page's gutter, then tall pictures edge to edge on an
+  accent strip that runs the window's full width, captions in the accent's ink; three across from Tablet, a row to
+  swipe on a phone), **Lead Picture** (one square picture beside four small, two by two; the rest in rows of three
+  under them, one alone running the full width), **Story** (ruled rows read top to bottom, each a large number and
+  caption in a narrow column at the left of a wide picture, always on the same side) and **Framed** (each picture in a
+  mount of the surface colour, three across, two on a phone).
+- **Work**: Grid, Index Rows, Feature, Swipe Row (up to four across, more wrapping to a new row; two at Tablet; a row
+  to swipe on a phone), **Case Studies** (each project one tinted panel, its picture flush
+  to one edge and its meta, title and story padded beside it, sides turning) and **Showcase** (projects one under another, each picture the full width, its
+  title beside its line).
+- **Team**: Portraits, List, Cards, **Circles** (round portraits, the names centred under them), **Side Intro** (the
+  intro at the left, portraits two across beside it) and **Lead and List** (one person large, the rest as ruled rows
+  with small round portraits, level with the lead's name).
+- **FAQ**: Side Intro, Two Columns, Centred, **Numbered** (each question numbered large on its own ruled line),
+  **Tiles** (the questions in tiles with a speech mark, two or three across) and **Accent Panel** (the intro on an
+  accent panel as tall as the answers beside it).
+- **Testimonials**: Cards, Big Quote, Columns, **Spotlight** (the first quote large on an accent card, the rest on
+  cards beside it), **Centred** (one quote centred and large, its portrait and name under it) and **Rows** (each
+  quote on a ruled line, its author to the left).
+- **Logos**: Row (an even grid of up to six across, three at Tablet, two on a phone, so no name is left alone on a
+  line), Grid, Band, **Badges** (the names in outlined pills, centred), **Ruled List** (a heading beside the
+  names in two ruled columns) and **Big Names** (the names set large in a centred run, every other one quieter; a
+  long name in a big type scale wraps at its space rather than running off the page).
+- **Stats**: Big Numbers, Cards (Heading 2 from four cards a row), With Intro, **Accent Band** (the numbers in the
+  display style on an accent band, Heading 1 from four, words in its ink), **Ledger** (each number on its own ruled line with its label beside it, stacked under it on a
+  phone) and **Spotlight** (the first number leading on a tall card of its own in the display style, its words at
+  the foot; the rest running down beside it, each on its rule, the number left and its words right).
+- **Pricing**: Cards, Rows, Split, **Highlighted** (the plans as outlined rows, the one most choose opened up on an
+  accent card, its points beside its price), **Ruled Columns** (open columns, each under a bar of one weight so the
+  names and prices share a line, the chosen plan's bar in the accent and the others in the surface colour, each price
+  in Heading 1) and **Price List** (a menu: each plan's name and price on a rule, its
+  points ticked under it; one column, two from four plans).
+- **Call to Action**: Accent Band, Centred, With Image, **Big Type** (the ask in the display style, a rule, then the
+  words and the buttons), **Inset Card** (a card in the text colour held inside the page, centred) and **Slim Bar** (a
+  sparkle disc, a short line and the buttons in one slim tinted strip).
+- **Contact**: Details and Form, Form, Details, **Accent Panel** (the intro and the details on an accent panel joined
+  to the form), **With Picture** (a tall picture beside the intro, the form and the details; the picture steps out
+  from Tablet) and **Directory** (each way to reach you on its own ruled line, its value set large; no form).
+- **Footer**: Simple, Columns, Big Name, **Centred** (the brand, its line, the columns and the small print all
+  centred), **Statement** (the site's line set large beside the columns, the name and the small print under a rule)
+  and **Accent Card** (the footer on an accent card inset from the page's edges; its columns wrap beside the brand,
+  however many there are).
+
+A layout's numbers (a step's, a story picture's, a question's) and its marks are drawn by the layout, not content: a
+swap carries the words, never them. Each layout has its own glyph on its card (`kind-icons.tsx`) and a one-line
+**blurb** saying how it
+lays its content out ("Three to six points in a grid, each with an icon."), shown on its card; a blurb is one
+sentence of at most 60 characters. A variant is a builder: content in, a section
+tree out (`SectionVariant.build`), an auto-layout tree whose colours are theme tokens and whose sizes are text styles
+and space tokens, so it takes any theme and reflows at Tablet and Phone with no work
+([The site model](site-model.md) "Responsive with no work"). Its id, `<kind>.<name>` (`hero.split`), is stored on
+the section.
+
+**Headers fit every breakpoint.** At each of Desktop, Tablet and Phone a header's brand stays on one line, its
+navigation's links on one line, and its button's words on one line, with room between them, for every site
+template's words (`apps/live/e2e/site-header-fit.spec.ts`). The Classic and Bar headers put the brand, the
+navigation and a button in one row: their navigation folds into its menu from Tablet ([The site model](site-model.md)
+"Responsive with no work"), and their button is hidden at Phone (an override the Design panel shows), since its page
+is in the menu and the brand needs the row. Floating Pill does the same on its rounded bar. Centred Links folds its
+navigation into the menu from Tablet too, and hides its button from Tablet, since the brand takes the row's room
+there. Centred and Two Rows put the navigation on a line of its own, so they keep their links at Tablet; on a phone
+Two Rows folds back into one row, the brand and the menu.
+
+## Content
+
+A section's words and pictures (`SectionContent`: eyebrow, heading, body, note, image, buttons, items, brand,
+fields) live in its nodes, each named by its **slot** (Heading, Body, Item, Item Title, ...: `SLOTS`).
+`extractContent` reads them back. So:
+
+- **Swap Layout** (the section toolbar) rebuilds the section as its kind's next variant from its own content. The
+  section keeps its id, page and place; one undo step.
+- **Swap Layout keeps everything.** Content moves across by its role (eyebrow, heading, body, note, picture,
+  buttons, items, fields), and nothing is ever dropped. What the new layout has no place for (a Big Quote shows one
+  quote, a Pull Quote no picture) stays in the section as hidden nodes named by their slots
+  (`section-keep.ts`): the section's own in a hidden group, **Kept From Another Layout**, at its end, and an item's
+  own (a portrait a layout leaves out) hidden inside that item. A node hidden at every breakpoint is not drawn or
+  published ([The site model](site-model.md) "Rendering"), but `extractContent` reads it back, so the next swap to a
+  layout with room shows it again. The swap's toast says what is kept ("Big Quote keeps 2 quotes hidden. Swap again
+  to show them."), and each kept node can be shown from the Design panel's Visibility too.
+- **Shuffle** with Layout unkept ([Theme Studio](theme-studio.md)) swaps each section to a random other variant the
+  same way.
+- A fresh section shows its kind's **sample** (`SECTION_SAMPLES`): real sentences for one believable studio, never
+  lorem ipsum. Prices are the exception: a pricing sample's plans (Starter, Standard, Complete) read **Price**,
+  a placeholder in no currency and short enough for a price's display size in a third of Desktop, so neither a library tile nor an inserted section puts a figure on a site. On a site the sample only fills what a section lacks (`fillFromSample`), and a header or footer never
+  takes the sample's buttons: the sample header's Get in Touch names `/contact`, a page a site may not have. So a
+  header with no button keeps none through Swap Layout, Shuffle and agents' fills, and a new header on a site with none
+  takes the site's name and no button (`chromeContent`). Every start (the Blank Site, every template, Describe It's
+  fallback) publishes as made with no route problem, and a Blank Site stays publishable through every header and
+  footer layout (`packages/site-build/src/templates.test.ts`).
+
+## Items
+
+A section's repeating group is its **Items**: the nodes named `Item` (a feature, a project, a picture, a quote, a
+person, a plan, a question, a contact line, a logo, a figure, a footer column), in the order the page shows them,
+leaving out the hidden ones Swap Layout keeps. A contact form's **Fields** (the nodes named `Field`) are a second
+group. Both are lists a person and an agent change (`section-items.ts`: `addSectionItem`, `duplicateSectionItem`,
+`removeSectionItem`, `moveSectionItem`; the editor's side is [Site editor](../004-interface-design/site-editor.md#items-in-a-section),
+an agent's [Sites for agents](../024-agents/site-for-agents.md) `add_item` and the rest). Every one is a pure edit of
+the site, so the editor's commit makes it one undo step that reaches the room, and a section showing a component
+changes the component's tree, on every page.
+
+- **Each layout's fewest and most** (`itemLimits`; a variant's own where it differs from its kind's):
+
+  | Kind         | Items           | Fewest to most                                    |
+  | ------------ | --------------- | ------------------------------------------------- |
+  | Features     | features        | 1 to 9 (Steps 1 to 6)                             |
+  | Work         | projects        | 1 to 12                                           |
+  | Gallery      | pictures        | 1 to 24 (Strip 1 to 12)                           |
+  | Testimonials | quotes          | 1 to 9 (Big Quote and Centred show one: 1 to 1)   |
+  | Team         | people          | 1 to 16                                           |
+  | Pricing      | plans           | 1 to 4 (Rows, Split and Price List 1 to 8)        |
+  | FAQ          | questions       | 1 to 20                                           |
+  | Contact      | details, fields | 1 to 6 details (Directory 1 to 12), 1 to 8 fields |
+  | Logos        | names           | 1 to 18                                           |
+  | Stats        | figures         | 1 to 8                                            |
+  | Footer       | columns         | 1 to 4 (Columns 1 to 3, beside the brand)         |
+
+  Hero, Text and Call to Action have no items; a connected section's are its source's.
+
+- **Add** puts a new item after the one named (or at the end), built like its sibling (the same parts, styles and
+  overrides, fresh ids) with **placeholder words** for its kind, never a copy of the sibling's: "New Plan", "Price",
+  "What this plan includes.", "Choose Plan"; "New Question" and "The answer, in a sentence or two."; a picture keeps
+  its sibling's built-in art with no address of its own; links are dropped. A new field is "New Field", a line of
+  text.
+- **Duplicate** puts an exact copy after the item.
+- **Remove** takes the item away, never below the layout's fewest.
+- **Move** places the item at another place among the group's.
+- **Rules between items** stay right: a layout that sets a rule between its items (a ruled list) gets one with a new
+  item and loses one with a removed item, so the list still reads rule, item, rule.
+- **A grid that shows every item in one row** (Pricing's Cards: as many columns as plans, up to four) keeps doing so:
+  when its columns match the count, they follow it, up to four.
+- **Spotlight layouts** (Bento, Feature, Mosaic, Spotlight: the ones that set items in more than one group, the first
+  large and the rest small, or pairs mirrored row by row) are built from the count, so an item change there rebuilds
+  the section in its own layout from its content (as Swap Layout does to the same layout, its look and kept content
+  kept). The large place stays the first place: moving a project into it gives it the large picture.
+- Every other layout changes only the nodes moved, added or removed, so a person's own styling of an item (a card
+  coloured by hand) goes with it.
+
+## In the category bar
+
+The library has no panel of its own: the category bar is the library ([Site editor](../004-interface-design/site-editor.md)
+"The category bar"). The Section Library panel the toolbar's Add Section used to open is retired; everything it did
+is in the bar, so nothing keeps it reachable.
+
+- **The galleries**: Heroes (Hero, Header), Content (Features, Text, Gallery, Work, Team, FAQ), Proof (Testimonials,
+  Logos, Stats), Conversion (Pricing, Call to Action, Contact) and Footers (Footer) on the bar, and Connected
+  (Articles, Docs, Forms, Designs) in More (`SITE_GALLERIES`, `apps/live/components/site/bar/site-galleries.ts`).
+  Every kind is in exactly one gallery.
+- **A gallery's flyout**: its kinds down the side, the open kind's variants as cards two across. Each card always
+  shows its preview over its name, **In Use** when the current page shows it, and its blurb: a live render of the
+  variant at Desktop width in the site's theme (`previewRender`, cached per variant and theme), drawn only for the
+  open kind, so opening a gallery renders its first kind's few variants and no more. The preview's code loads with the
+  first gallery opened.
+- **Press** a card: the section goes at the aimed place (an Add Section line's), else after the selected section on
+  the current page, else at the end of the current page (before the footer) (`placementFor`); it is selected and the
+  flyout closes. **Drag** a card onto the page's frame: it lands before the section whose middle is below the
+  pointer, else at the end, and while it is over the frame a line there reads **Drops Before &lt;Kind&gt;** or **Drops
+  at the End**.
+- Each page's **Add Section** line opens a menu of the kinds at its pill, aimed at that place; choosing a kind opens
+  its gallery with that kind open.
+- **Saved**, in More with its count: the site's saved components as preview cards, grouped down the side by kind,
+  inserted the same way (not draggable).
+- **Connected**, in More: a gallery of Articles, Docs, Forms and Designs, six layouts or more each, every card
+  one **Show** with a glyph of its own; a card's preview draws sample content in that Show, and inserting one opens
+  Connect Content with that Show chosen ([Connected content](../050-connected-content/connected-content.md)
+  "Layouts"). A connected section's Look chips are its kind's Shows: choosing one changes the link's Show with it.
+- **Describe a New One**, from the bar's Describe button where AI can be reached: its flyout holds the line of words ("a menu with prices in
+  two columns") sent through AI with the kinds and variants as context ([Describing with AI](site-ai.md)); the answer
+  names a kind, a variant and content, and is inserted like a card. Only an Editor sees it.
+
+## Site templates
+
+Start a Site's **From a Template** (`SITE_TEMPLATES`, `buildSiteFromTemplate`): at least six whole websites, each a
+theme preset, a header, a footer and pages of library sections with their own words (a bakery, a software product,
+an architecture studio, an event, a writer's journal and a personal site). Building one gives every page, section and
+node a fresh id; links between its pages are written by page key and pointed at the built ids.
+
+They are the only templates livesite offers anywhere: the marketing site's gallery, hero, template pages and feature
+pages list exactly these, by the same ids ([Marketing site](../019-marketing/marketing-site.md) "Template pages"),
+and `/new?template=<id>` builds one straight into a new site, skipping Start a Site
+([New design route](../007-editor/new-design-route.md)). `siteTemplateCreateHref(id)` spells that link.
+
+### The fork's template kinds
+
+livedesign's template kinds (`wireframe-website`, `blank-wireframe-browser`, the retired `browser-wireframe`, ...)
+still arrive from outside: old links, agents' `create_design`, the CLI's `--template`, kits and Connect File. None of them makes a wireframe tab in livesite. Each names the
+closest site template, or the Blank Site, and makes that site (`siteStartOf`, `siteOfStart`,
+`@livesite/templates/site`):
+
+| Kind                                                                   | Makes                                              |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `wireframe-website`, `wireframe-launch-site`, `wireframe-company-site` | `saas` (Shiftwell)                                 |
+| `wireframe-online-store`                                               | `bakery` (Harbour & Hearth: orders for collection) |
+| `wireframe-portfolio`                                                  | `architect` (Quarry & Lane)                        |
+| `wireframe-event-site`                                                 | `event` (Offcut 2027)                              |
+| `wireframe-blog`                                                       | `journal` (Weather Permitting)                     |
+| `blank`, `blank-wireframe-browser`, `-laptop`, `-tablet`, `-phone`     | the Blank Site, named as the tab or site is        |
+
+A site template's own id answers itself, and an id that is neither is still refused (or ignored by `/new`). The kinds
+stay valid input, so no link or agent breaks; the table is a `Record` over every kind, so a new kind can't be added
+without its site.
+
+## Share roles
+
+| Role        | May                                 |
+| ----------- | ----------------------------------- |
+| Editor      | Everything here                     |
+| Participant | Browse the library; inserts nothing |
+| Viewer      | Not shown (no category bar)         |
+
+## Quality bar
+
+Every variant is checked by eye at 1440, 834 and 402 in at least two themes, light and dark, with its sample's items
+and with one and with many items (a contact sheet of each kind's layouts side by side), and no two layouts of any
+kind are near-duplicates: a picture-and-words zigzag, a row of pictures or a ruled list appears once in a kind, and a
+second kind using one gives it a structure of its own (Case Studies' joined panels, Story's single numbered column,
+Filmstrip's full-width strip). And by tests: each builds from
+its sample, uses only theme tokens for colour, round-trips its content through `extractContent`, and swaps to every
+other variant of its kind keeping its heading.

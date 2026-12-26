@@ -165,6 +165,7 @@
 @source inline("dark:stroke-brand-800");
 @source inline("dark:stroke-brand-800/80");
 @source inline("dark:stroke-slate-800");
+@source inline("dark:stroke-slate-950");
 @source inline("dark:text-amber-950");
 @source inline("dark:text-blue-200");
 @source inline("dark:text-blue-950");
@@ -181,6 +182,7 @@
 @source inline("dark:text-teal-200");
 @source inline("dark:text-violet-950");
 @source inline("dark:to-cyan-500/5");
+@source inline("dark:to-slate-800");
 @source inline("dark:to-slate-950/50");
 @source inline("dark:to-white/[0.02]");
 @source inline("dark:via-slate-800");

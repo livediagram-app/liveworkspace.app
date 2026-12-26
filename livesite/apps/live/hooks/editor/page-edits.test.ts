@@ -1,0 +1,519 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  pagesOf,
+  layOutPages,
+  MAX_PAGES,
+  newWireframePage,
+  type Element,
+  type Tab,
+} from '@livesite/design';
+import { pageEdits } from './page-edits';
+
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+
+// docs/specs/007-editor/pages-mode.md "Page actions": each edit is one tab commit.
+const box = (id: string, cx: number) =>
+  ({ id, type: 'shape', shape: 'square', x: cx - 10, y: -10, width: 20, height: 20 }) as Element;
+
+function harness(tab: Tab, currentPage: () => string | null = () => null) {
+  let tabs = [tab];
+  const onGoTo = vi.fn();
+  const onLayoutPlaced = vi.fn();
+  const toastInfo = vi.fn();
+  const commitTabs = vi.fn((map: (ts: Tab[]) => Tab[]) => {
+    tabs = map(tabs);
+  });
+  const edits = () =>
+    pageEdits({
+      tabId: tab.id,
+      tab: tabs[0]!,
+      current: pagesOf(tabs[0]),
+      elements: tabs[0]!.elements,
+      commitTabs,
+      onGoTo,
+      onLayoutPlaced,
+      toastInfo,
+      currentPage,
+    });
+  return { edits, tab: () => tabs[0]!, commitTabs, onGoTo, onLayoutPlaced, toastInfo };
+}
+
+// Two phone screens, a box at each one's centre: a page whose kind is chosen takes layouts.
+const twoScreens = (): Tab => {
+  const pages = [newWireframePage('page-1', 'iphone'), newWireframePage('page-2', 'iphone')];
+  const [one, two] = layOutPages(pages);
+  const at = (id: string, r: { x: number; width: number }) => box(id, r.x + r.width / 2);
+  return {
+    id: 't',
+    name: 'T',
+    elements: [
+      { ...at('a', one!.rect), y: one!.rect.y + one!.rect.height / 2 - 10 },
+      { ...at('b', two!.rect), y: two!.rect.y + two!.rect.height / 2 - 10 },
+    ],
+    pages,
+  } as unknown as Tab;
+};
+
+const twoPages = (): Tab =>
+  ({
+    id: 't',
+    name: 'T',
+    elements: [box('a', 0), box('b', 794 + 96)],
+    pages: [
+      { id: 'page-1', orientation: 'portrait' },
+      { id: 'page-2', orientation: 'portrait' },
+    ],
+  }) as unknown as Tab;
+
+describe('Page edits', () => {
+  // pages-mode.md "Adding a page": right after the page someone is on, or after the page whose + was pressed.
+  it('adds right after the page someone is on, and after the page whose + was pressed', () => {
+    const on = harness(twoScreens(), () => 'page-1');
+    on.edits().addPage!('wireframe');
+    const ids = pagesOf(on.tab()).map((p) => p.id);
+    expect([ids[0], ids[2]]).toEqual(['page-1', 'page-2']);
+    expect(on.onGoTo).toHaveBeenLastCalledWith(ids[1]);
+    const beside = harness(twoScreens(), () => 'page-2');
+    beside.edits().addPageLike!('page-1');
+    const besideIds = pagesOf(beside.tab()).map((p) => p.id);
+    expect([besideIds[0], besideIds[2]]).toEqual(['page-1', 'page-2']);
+    const none = harness(twoScreens());
+    none.edits().addPage!('wireframe');
+    const noneIds = pagesOf(none.tab()).map((p) => p.id);
+    expect(noneIds.slice(0, 2)).toEqual(['page-1', 'page-2']);
+  });
+
+  it('renames, trimming, and clears an empty name', () => {
+    const h = harness(twoPages());
+    h.edits().rename('page-1', '  Intro  ');
+    expect(pagesOf(h.tab())[0]!.name).toBe('Intro');
+    h.edits().rename('page-1', '');
+    expect(pagesOf(h.tab())[0]!.name).toBeUndefined();
+  });
+
+  it('stores A4 as no size, and skips a no-op', () => {
+    const h = harness(twoPages());
+    h.edits().setSize('page-1', 'a4');
+    // A page whose kind is not chosen yet is A4 alone.
+    h.edits().setSize('page-1', 'device');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+    expect('size' in pagesOf(h.tab())[0]!).toBe(false);
+  });
+
+  it('moves a page with its content', () => {
+    const h = harness(twoPages());
+    h.edits().movePage('page-1', 1);
+    expect(pagesOf(h.tab()).map((p) => p.id)).toEqual(['page-2', 'page-1']);
+    const a = h.tab().elements.find((e) => e.id === 'a') as Element & { x: number };
+    expect(a.x + 10).toBe(794 + 96);
+  });
+
+  // docs/specs/007-editor/pages-mode.md "Page actions": a delete never leaves nothing in view.
+  it('goes to the page after a deleted one, or the one before when the last goes', () => {
+    const last = harness(twoPages());
+    last.edits().removePage!('page-2');
+    expect(last.onGoTo).toHaveBeenLastCalledWith('page-1');
+    const first = harness(twoPages());
+    first.edits().removePage!('page-1');
+    expect(first.onGoTo).toHaveBeenLastCalledWith('page-2');
+  });
+
+  // docs/specs/007-editor/start-diagramming.md "Start Designing": the last page can go too.
+  it('deletes the last page with everything on the tab, and brings Start Designing back', async () => {
+    const { dismissEmptyCard, emptyCardDismissed } =
+      await import('@liveworkspace/workbench/components/canvas/empty-card-dismissed');
+    dismissEmptyCard('t:pages');
+    const h = harness({
+      id: 't',
+      name: 'T',
+      elements: [box('a', 0)],
+      pages: [{ id: 'page-1', orientation: 'portrait', kind: 'wireframe' }],
+    } as unknown as Tab);
+    h.edits().removePage!('page-1');
+    expect(h.tab().elements).toEqual([]);
+    expect(pagesOf(h.tab())).toHaveLength(1);
+    expect(pagesOf(h.tab())[0]!.kind).toBeUndefined();
+    expect(emptyCardDismissed('t:pages')).toBe(false);
+  });
+
+  // start-diagramming.md "Start Designing": the tab is read again as the last page's delete lands.
+  it("deleting the last page keeps a peer's page, lock or delete that landed since", () => {
+    const one = (): Tab =>
+      ({
+        id: 't',
+        name: 'T',
+        elements: [box('a', 0)],
+        pages: [{ id: 'page-1', orientation: 'portrait' }],
+      }) as unknown as Tab;
+    const run = (peer: Tab) => {
+      let tabs = [one()];
+      const edits = pageEdits({
+        tabId: 't',
+        tab: tabs[0]!,
+        current: pagesOf(tabs[0]),
+        elements: tabs[0]!.elements,
+        commitTabs: (map) => {
+          tabs = map([peer]);
+        },
+        onGoTo: vi.fn(),
+        onLayoutPlaced: vi.fn(),
+        toastInfo: vi.fn(),
+        currentPage: () => null,
+      });
+      edits.removePage!('page-1');
+      return tabs[0]!;
+    };
+    const added = run(twoPages());
+    expect(pagesOf(added).map((p) => p.id)).toEqual(['page-2']);
+    expect(added.elements.map((e) => e.id)).toEqual(['b']);
+    const locked = {
+      ...one(),
+      pages: [{ id: 'page-1', orientation: 'portrait', locked: true }],
+    } as unknown as Tab;
+    expect(run(locked)).toBe(locked);
+    const replaced = {
+      ...one(),
+      pages: [{ id: 'page-9', orientation: 'portrait' }],
+    } as unknown as Tab;
+    expect(run(replaced)).toBe(replaced);
+  });
+
+  it('deletes a page with its content, and the next page closes the gap', () => {
+    const h = harness(twoPages());
+    h.edits().removePage!('page-1');
+    expect(h.tab().elements.map((e) => e.id)).toEqual(['b']);
+    const b = h.tab().elements[0] as Element & { x: number };
+    expect(b.x + 10).toBe(0);
+  });
+
+  it('duplicates a page, announcing the copy', () => {
+    const h = harness(twoPages());
+    h.edits().duplicatePage!('page-1');
+    const ids = pagesOf(h.tab()).map((p) => p.id);
+    expect(ids).toHaveLength(3);
+    expect([ids[0], ids[2]]).toEqual(['page-1', 'page-2']);
+    expect(h.tab().elements).toHaveLength(3);
+    expect(h.onGoTo).toHaveBeenCalledWith(ids[1]);
+  });
+
+  it('paints and clears a background', () => {
+    const h = harness(twoPages());
+    h.edits().setBackground('page-2', {
+      fill: { kind: 'solid', color: '#0f172a' },
+      pattern: 'dots',
+    });
+    expect(pagesOf(h.tab())[1]!.background?.pattern).toBe('dots');
+    const commits = h.commitTabs.mock.calls.length;
+    // The same again is no edit.
+    h.edits().setBackground('page-2', { pattern: 'dots' });
+    expect(h.commitTabs.mock.calls.length).toBe(commits);
+    h.edits().setBackground('page-2', { fill: undefined, pattern: undefined });
+    expect(pagesOf(h.tab())[1]!.background).toBeUndefined();
+  });
+
+  it('replaces a page with a layout inside its margins, leaving other pages alone', async () => {
+    const h = harness(twoScreens());
+    expect(h.edits().contentCount('page-1')).toBe(1);
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
+    const els = h.tab().elements;
+    expect(els.some((e) => e.id === 'a')).toBe(false);
+    expect(els.some((e) => e.id === 'b')).toBe(true);
+    expect(h.edits().contentCount('page-1')).toBe(els.length - 1);
+    expect(h.onLayoutPlaced).toHaveBeenCalled();
+  });
+
+  it('carries what was written on the page into the new layout', async () => {
+    const h = harness(twoScreens());
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
+    const written = h
+      .tab()
+      .elements.map((e) =>
+        e.type === 'text' && e.label === 'Welcome Back' ? { ...e, label: 'Hello Again' } : e,
+      );
+    h.commitTabs((ts) => [{ ...ts[0]!, elements: written }]);
+    await h.edits().applyLayout('page-1', 'wf-onboarding');
+    const labels = h.tab().elements.flatMap((e) => (e.type === 'text' ? [e.label] : []));
+    expect(labels).toContain('Hello Again');
+    // The other page's content stays where it is.
+    expect(h.tab().elements.some((e) => e.id === 'b')).toBe(true);
+  });
+
+  it('frames a turned page again, as the view frames the page itself', () => {
+    const h = harness(twoPages());
+    h.edits().setOrientation('page-1', 'landscape');
+    expect(h.onGoTo).toHaveBeenLastCalledWith('page-1');
+  });
+
+  it('re-fits a full screen into the page when it turns, text scaling with it', async () => {
+    const h = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [newWireframePage('page-1')],
+    });
+    await h.edits().applyLayout('page-1', 'wf-onboarding');
+    h.edits().setDevice('page-1', { orientation: 'landscape' });
+    const [page] = layOutPages(pagesOf(h.tab()));
+    const r = page!.rect;
+    const onPage = h.tab().elements.filter((e) => e.id !== 'b' && e.type !== 'arrow');
+    for (const e of onPage as (Element & {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    })[]) {
+      expect(e.x).toBeGreaterThanOrEqual(r.x - 1);
+      expect(e.y).toBeGreaterThanOrEqual(r.y - 1);
+      expect(e.x + e.width).toBeLessThanOrEqual(r.x + r.width + 1);
+      expect(e.y + e.height).toBeLessThanOrEqual(r.y + r.height + 1);
+    }
+    const title = onPage.find((e) => e.type === 'text') as { textScale?: number };
+    expect(title.textScale).toBeLessThan(2);
+    // A button's words shrink with the button (pages-mode.md "Sizes"), as the title's do.
+    const button = onPage.find((e) => e.type === 'shape' && e.label) as { textScale?: number };
+    expect(button.textScale).toBeLessThan(1);
+    expect(button.textScale).toBe(title.textScale);
+  });
+});
+
+// docs/specs/007-editor/pages-mode.md "One kind a tab": a wireframe tab adds wireframe pages, on the last one's device.
+describe('wireframe page edits', () => {
+  const screens = (): Tab =>
+    ({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [
+        {
+          id: 'page-1',
+          orientation: 'landscape',
+          size: 'device',
+          kind: 'wireframe',
+          device: 'ipad',
+        },
+      ],
+    }) as unknown as Tab;
+
+  it('adds a wireframe page on the last one’s device', async () => {
+    const { track } = await import('@/lib/telemetry');
+    const h = harness(screens());
+    h.edits().addPage!('wireframe');
+    expect(track).toHaveBeenLastCalledWith('Tab', 'Changed', 'WireframePageAdded');
+    const pages = pagesOf(h.tab());
+    expect(pages).toHaveLength(2);
+    expect(pages[1]).toMatchObject({ kind: 'wireframe', device: 'ipad' });
+  });
+
+  it('chooses Wireframe for the only, empty page', async () => {
+    const { track } = await import('@/lib/telemetry');
+    const h = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [{ id: 'page-1', orientation: 'portrait' }],
+    } as unknown as Tab);
+    h.edits().choosePageKind('page-1', 'wireframe', 'iphone');
+    expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'PageKindWireframe');
+    expect(pagesOf(h.tab())[0]).toMatchObject({ kind: 'wireframe', size: 'device' });
+  });
+});
+
+describe('locking a page (docs/specs/007-editor/pages-mode.md "Locking a page")', () => {
+  it('locks and unlocks a page, one edit each', () => {
+    const h = harness(twoPages());
+    h.edits().setLocked('page-1', true);
+    expect(pagesOf(h.tab())[0]!.locked).toBe(true);
+    expect(h.edits().isLocked('page-1')).toBe(true);
+    h.edits().setLocked('page-1', false);
+    expect(pagesOf(h.tab())[0]!.locked).toBeUndefined();
+  });
+
+  it('refuses every edit of a locked page, and duplicates it unlocked', async () => {
+    const h = harness(twoPages());
+    h.edits().setLocked('page-1', true);
+    const before = h.tab();
+    h.edits().rename('page-1', 'New');
+    h.edits().setOrientation('page-1', 'landscape');
+    h.edits().setSize('page-1', 'device');
+    h.edits().setBackground('page-1', { fill: { kind: 'solid', color: '#000000' } });
+    await h.edits().applyLayout('page-1', 'wf-sign-in');
+    h.edits().removePage?.('page-1');
+    expect(h.tab()).toBe(before);
+    h.edits().duplicatePage?.('page-1');
+    const copy = pagesOf(h.tab())[1]!;
+    expect(copy.id).not.toBe('page-1');
+    expect(copy.locked).toBeUndefined();
+  });
+
+  it('starts a page blank once, never on a locked page', () => {
+    const h = harness(twoPages());
+    h.edits().startBlank('page-1');
+    expect(pagesOf(h.tab())[0]!.startedBlank).toBe(true);
+    const after = h.tab();
+    h.edits().startBlank('page-1');
+    expect(h.tab()).toBe(after);
+    h.edits().setLocked('page-2', true);
+    h.edits().startBlank('page-2');
+    expect(pagesOf(h.tab())[1]!.startedBlank).toBeUndefined();
+  });
+
+  it("renames an unlocked page beside a locked one: a name is a page's own", () => {
+    const h = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [
+        { id: 'd1', orientation: 'portrait', locked: true },
+        { id: 'd2', orientation: 'portrait' },
+      ],
+    } as unknown as Tab);
+    h.edits().rename('d2', 'Part two');
+    expect(pagesOf(h.tab())[1]!.name).toBe('Part two');
+    h.edits().rename('d1', 'Part one');
+    expect(pagesOf(h.tab())[0]!.name).toBeUndefined();
+  });
+
+  it('gives a page only the sizes its kind offers', () => {
+    const h = harness({
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [{ id: 'd1', orientation: 'portrait' }],
+    } as unknown as Tab);
+    h.edits().setSize('d1', 'device');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/007-editor/pages-mode.md "Sizes", "Split Into Pages".
+describe('Fit to Content page edits', () => {
+  const fitTab = (elements: Element[]): Tab =>
+    ({
+      id: 't',
+      name: 'T',
+      elements,
+      pages: [
+        {
+          id: 'f',
+          orientation: 'landscape',
+          size: 'fit',
+          fit: { width: 3000, height: 1000 },
+        },
+      ],
+    }) as unknown as Tab;
+
+  it('never gives a page Fit to Content, and leaves its sides behind when sized away', () => {
+    const plain = harness(twoPages());
+    plain.edits().setSize('page-1', 'fit');
+    expect(plain.commitTabs).not.toHaveBeenCalled();
+    const h = harness(fitTab([box('a', 0)]));
+    h.edits().setSize('f', 'a4');
+    const page = pagesOf(h.tab())[0]!;
+    expect(page.size).toBeUndefined();
+    expect('fit' in page).toBe(false);
+  });
+
+  it('splits a page into a page per group, says so and goes to the first', () => {
+    const h = harness(fitTab([box('a', -1200), box('b', 1200)]));
+    h.edits().splitPage('f');
+    const pages = pagesOf(h.tab());
+    expect(pages).toHaveLength(2);
+    expect(h.toastInfo).toHaveBeenCalledWith('Split Page 1 into 2 pages. Undo puts it back.');
+    expect(h.onGoTo).toHaveBeenLastCalledWith(pages[0]!.id);
+  });
+
+  it('says what a split did and goes to its first page even when the commit runs later', () => {
+    const tab = fitTab([box('a', -1200), box('b', 1200)]);
+    const later: ((ts: Tab[]) => Tab[])[] = [];
+    const toastInfo = vi.fn();
+    const onGoTo = vi.fn();
+    const edits = pageEdits({
+      tabId: tab.id,
+      tab,
+      current: pagesOf(tab),
+      elements: tab.elements,
+      commitTabs: (map) => void later.push(map),
+      onGoTo,
+      onLayoutPlaced: vi.fn(),
+      toastInfo,
+    });
+    edits.splitPage('f');
+    expect(toastInfo).toHaveBeenCalledWith('Split Page 1 into 2 pages. Undo puts it back.');
+    const [after] = later[0]!([tab]);
+    expect(onGoTo).toHaveBeenLastCalledWith(pagesOf(after)[0]!.id);
+  });
+
+  // docs/specs/003-system-architecture/react-state-and-effects.md "A handler decides before it commits": an edit that
+  // cannot land (no longer editing, or the tab locked) says nothing and goes nowhere.
+  it('neither tells nor glides for a split or duplicate that cannot land', () => {
+    for (const blocked of [
+      { tab: fitTab([box('a', -1200), box('b', 1200)]), mayEdit: () => false },
+      {
+        tab: { ...fitTab([box('a', -1200), box('b', 1200)]), locked: true } as Tab,
+        mayEdit: () => true,
+      },
+    ]) {
+      const toastInfo = vi.fn();
+      const onGoTo = vi.fn();
+      const commitTabs = vi.fn();
+      const edits = pageEdits({
+        tabId: blocked.tab.id,
+        tab: blocked.tab,
+        current: pagesOf(blocked.tab),
+        elements: blocked.tab.elements,
+        commitTabs,
+        onGoTo,
+        onLayoutPlaced: vi.fn(),
+        toastInfo,
+        mayEdit: blocked.mayEdit,
+      });
+      edits.splitPage('f');
+      edits.duplicatePage?.('f');
+      edits.addPage?.('wireframe');
+      expect(toastInfo).not.toHaveBeenCalled();
+      expect(onGoTo).not.toHaveBeenCalled();
+      expect(commitTabs).not.toHaveBeenCalled();
+    }
+  });
+
+  it('says there is nothing to split on a page that is one group', () => {
+    const h = harness(fitTab([box('a', 0), box('b', 40)]));
+    h.edits().splitPage('f');
+    expect(pagesOf(h.tab())).toHaveLength(1);
+    expect(h.toastInfo).toHaveBeenCalledWith('Page 1 is one group: nothing to split.');
+    expect(h.onGoTo).not.toHaveBeenCalled();
+  });
+
+  it('adds nothing after a Fit to Content page, a blank page with no kind (one kind a tab)', () => {
+    const h = harness(fitTab([box('a', 0)]));
+    h.edits().addPage!('wireframe');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+    expect(pagesOf(h.tab())).toHaveLength(1);
+  });
+
+  it('says so at the page limit rather than splitting into one page', () => {
+    const tab = fitTab([box('a', -1200), box('b', 1200)]);
+    const rest = Array.from({ length: MAX_PAGES - 1 }, (_, i) => ({
+      id: `p${i}`,
+      orientation: 'portrait',
+    }));
+    const h = harness({ ...tab, pages: [...tab.pages!, ...rest] } as unknown as Tab);
+    h.edits().splitPage('f');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+    expect(h.toastInfo).toHaveBeenCalledWith(
+      `A tab holds at most ${MAX_PAGES} pages: delete one to split this page.`,
+    );
+  });
+
+  it('refuses to split a locked page', () => {
+    const tab = fitTab([box('a', -1200), box('b', 1200)]);
+    const locked = {
+      ...tab,
+      pages: [{ ...(tab.pages![0] as object), locked: true }],
+    } as unknown as Tab;
+    const h = harness(locked);
+    h.edits().splitPage('f');
+    expect(h.commitTabs).not.toHaveBeenCalled();
+    expect(h.toastInfo).not.toHaveBeenCalled();
+  });
+});

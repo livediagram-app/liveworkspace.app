@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { HELP_SEARCH_ITEMS } from './help-search';
+
+describe("a site's own articles are searchable from the editor", () => {
+  const find = (q: string) =>
+    HELP_SEARCH_ITEMS.filter((i) =>
+      `${i.title} ${i.keywords}`.toLowerCase().includes(q.toLowerCase()),
+    ).map((i) => i.title);
+  it('finds them by the words a user would type', () => {
+    for (const [q, want] of [
+      ['subdomain', 'Publishing Your Site'],
+      ['cname', 'Custom Domains'],
+      ['pricing', 'Sections and the Section Library'],
+      ['typography', 'Style'],
+      ['blog', 'Connected Content'],
+    ] as const) {
+      expect(find(q), q).toContain(want);
+    }
+  });
+});

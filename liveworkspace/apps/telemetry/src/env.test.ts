@@ -21,6 +21,8 @@ describe('appKeys', () => {
             TELEMETRY_KEY_LIVEDOCUMENTS: 'docs',
             TELEMETRY_KEY_LIVEDESIGN: 'design',
             TELEMETRY_KEY_LIVEHUDDLE: 'huddle',
+            TELEMETRY_KEY_LIVEKNOWLEDGE: 'knowledge',
+            TELEMETRY_KEY_LIVESITE: 'site',
           },
           app,
         )[0],

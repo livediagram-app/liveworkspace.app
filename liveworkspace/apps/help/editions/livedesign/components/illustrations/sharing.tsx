@@ -4,7 +4,14 @@
 // composer's fine print holds Opens / Valid / Create Pass, and the password is one switch beneath the
 // passes. Labels are the real UI strings.
 
-import { Button, Label, Scene, Shape, TextBar } from '@liveworkspace/help-site/art/primitives';
+import {
+  artApp,
+  Button,
+  Label,
+  Scene,
+  Shape,
+  TextBar,
+} from '@liveworkspace/help-site/art/primitives';
 import { ActivePass, LifetimeControl, SectionLabel, ShareCard } from './sharing-parts';
 
 export {
@@ -34,7 +41,10 @@ export function SharePassesDialog() {
     },
     {
       title: 'Participant',
-      blurb: "Adds stickies, text and pictures. Can't reshape it.",
+      blurb:
+        artApp() === 'livesite'
+          ? "Looks at every page and comments. Can't change it."
+          : "Adds stickies, text and pictures. Can't reshape it.",
       tile: 'fill-teal-600',
       text: 'fill-teal-800 dark:fill-teal-300',
       on: false,

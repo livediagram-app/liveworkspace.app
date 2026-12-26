@@ -14,14 +14,14 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="getting-started/the-canvas-basics" title="Canvas Basics" description="Panning, zooming, and finding your way around the surface where you build everything." categoryTitle="Getting Started" categorySlug="getting-started">
 
-The [canvas](/help/canvas/the-canvas/) is <Per livediagram="the surface where you build diagrams" livedesign="the surface your pages sit on, in a row" livedocuments="the surface your pages sit on, in a row" livehuddle="the floor each tab of a Space is laid out on" all="the surface where you build" />. It fills most of the editor, with the palette and a few panels on top for adding elements and navigating your library. This article covers moving around it so the rest of <AppName /> feels natural.
+The [canvas](/help/canvas/the-canvas/) is <Per livediagram="the surface where you build diagrams" livedesign="the surface your pages sit on, in a row" livesite="the surface your pages sit on, in a row" livedocuments="the surface your pages sit on, in a row" livehuddle="the floor each tab of a Space is laid out on" all="the surface where you build" />. It fills most of the editor, with the palette and a few panels on top for adding elements and navigating your library. This article covers moving around it so the rest of <AppName /> feels natural.
 
 ## Moving Around
 
 You will pan and zoom constantly. There are a few ways to do each:
 
 - **Pan** by holding the **Space** bar and dragging, or by **middle-click dragging**. On a trackpad, a two-finger drag pans too.
-- **Zoom** with the zoom buttons in the bottom-right of the canvas, `Ctrl`/`Cmd` + scroll, `Ctrl`/`Cmd` + `+` and `-`, or pinch-zoom on a trackpad or touch screen. `Shift+1` <Per livedesign="fits the page nearest the middle of the view" all="zooms to fit everything on the tab" />.
+- **Zoom** with the zoom buttons in the bottom-right of the canvas, `Ctrl`/`Cmd` + scroll, `Ctrl`/`Cmd` + `+` and `-`, or pinch-zoom on a trackpad or touch screen. `Shift+1` <Per livedesign="fits the page nearest the middle of the view" livesite="fits the page nearest the middle of the view" all="zooms to fit everything on the tab" />.
 
 <NotFor app="livehuddle">
 
@@ -35,7 +35,7 @@ Space and middle-click panning work from anywhere, and on a phone or tablet a on
 
 </ForApps>
 
-<ForApps app="livedesign,livedocuments">
+<ForApps app="livedesign,livedocuments,livesite">
 
 When you let go, the view glides onto the page you are on, so you are never left between pages (see [Working with Pages](/help/pages/working-with-pages/#pages)).
 
@@ -57,7 +57,7 @@ See [Pan and Zoom](/help/canvas/the-canvas/pan-and-zoom/) and [Zoom Controls](/h
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="Pan with a grabbing hand and zoom from the controls in the bottom-right of the canvas."
 >
   <DesignPanAndZoom />
@@ -110,7 +110,7 @@ A few things sit over the canvas (see [Panel Layout](/help/user-interface/panel-
 
 </NotFor>
 
-The palette adds <Per livediagram="shapes, arrows, icons, and tools" livedesign="text, shapes, icons, pictures, charts and more" livedocuments="text, shapes, icons, pictures, charts and more" livehuddle="rooms, furniture, the Space's other pieces and stickers" all="the elements of your work" />.<ForApps app="livediagram"> A **mode switch**, right of the menu button (and at the top of an empty tab's start), chooses whether the tab works in Diagram, Draw or Workshop, whatever is on it. See [Editor Modes](/help/canvas/editor-modes/). The tool panels are corner panels too.</ForApps>
+The palette adds <Per livediagram="shapes, arrows, icons, and tools" livedesign="text, shapes, icons, pictures, charts and more" livesite="text, shapes, icons, pictures, charts and more" livedocuments="text, shapes, icons, pictures, charts and more" livehuddle="rooms, furniture, the Space's other pieces and stickers" all="the elements of your work" />.<ForApps app="livediagram"> A **mode switch**, right of the menu button (and at the top of an empty tab's start), chooses whether the tab works in Diagram, Draw or Workshop, whatever is on it. See [Editor Modes](/help/canvas/editor-modes/). The tool panels are corner panels too.</ForApps>
 
 Around them sit the fixed controls: the **tab bar** along the bottom, with **Tools** (Search and the tools that work on the whole <Noun />), **Settings** and the light/dark switch at its right-hand end, and a cluster in the bottom-right corner with Undo and Redo and the zoom controls. **Right-click menus** carry per-element formatting, and the tab menu carries tab-wide tools.
 

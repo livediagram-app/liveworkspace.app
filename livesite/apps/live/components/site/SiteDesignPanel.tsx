@@ -1,0 +1,185 @@
+'use client';
+// The Design panel (docs/specs/004-interface-design/site-editor.md "Design panel"): the selected section's or node's
+// settings, on the canvas's right (a bottom sheet on a phone). It edits the breakpoint the device shown falls in
+// (device-preview.md): no tabs of its own, only a quiet line at its top saying which and what an edit there does,
+// Desktop the base, Tablet and Phone overrides that cascade down, with Reset to Desktop where there are some. A
+// setting overridden at the shown breakpoint has a dot and its own Reset to Desktop.
+import {
+  addPage,
+  overriddenKeys,
+  resetNodeProp,
+  resolveProps,
+  setNodeProps,
+  type Breakpoint,
+  type NodeProps,
+  type Site,
+  type SiteNode,
+  type SiteSection,
+} from '@livesite/design/site';
+import { findNode, sectionRoot } from '@livesite/design/site';
+import { kindLabel } from '@livesite/templates/site';
+import { setSiteEditor, useSiteEditor } from './site-editor-store';
+import { SitePanel } from './site-ui';
+import { useSite } from './useSite';
+import { useLiveSiteEdit } from './useLiveSiteEdit';
+import { EditingLine } from './design/EditingLine';
+import { NodeControls } from './design/NodeControls';
+import { SectionLooks } from './design/SectionLooks';
+import { ConnectedFrom } from './connected/ConnectedFrom';
+import { SectionItemsGroups } from './items/ItemsGroup';
+import { selectedItem } from './items/selected-item';
+
+const NODE_LABEL: Record<SiteNode['type'], string> = {
+  section: 'Section',
+  stack: 'Group',
+  text: 'Text',
+  button: 'Button',
+  link: 'Link',
+  image: 'Image',
+  icon: 'Icon',
+  divider: 'Rule',
+  nav: 'Navigation',
+  field: 'Form Field',
+};
+
+export type PropEditor = {
+  node: SiteNode;
+  props: NodeProps;
+  bp: Breakpoint;
+  overridden: Set<keyof NodeProps>;
+  set: (patch: NodeProps) => void;
+  reset: (key: keyof NodeProps) => void;
+  site: Site;
+  /** A new page named `title`, and the node's link pointed at it, in one undo step (Link's New Page). */
+  linkToNewPage?: (title: string) => void;
+  /** A typed field's edit, live on the canvas and one undo step (useLiveSiteEdit). `base` writes Desktop's value
+   *  whatever breakpoint is shown (words are the page's at every size). */
+  live: {
+    set: (field: keyof NodeProps, patch: NodeProps, base?: boolean) => void;
+    end: (field: keyof NodeProps, unchanged: boolean) => void;
+    cancel: (field: keyof NodeProps) => void;
+  };
+};
+
+export function SiteDesignPanel() {
+  const { site, commit } = useSite();
+  const live = useLiveSiteEdit();
+  const selection = useSiteEditor((s) => s.selection);
+  const bp = useSiteEditor((s) => s.breakpoint);
+  if (!site || !selection) return null;
+  const section = site.sections.find((s) => s.id === selection.sectionId);
+  if (!section) return null;
+  const root = sectionRoot(site, section);
+  const node = selection.nodeId ? findNode(root, selection.nodeId) : root;
+  if (!node) return null;
+  const editorFor = (target: SiteNode): PropEditor => ({
+    node: target,
+    props: resolveProps(target, bp),
+    bp,
+    overridden: overriddenKeys(target, bp),
+    set: (patch) => commit((s) => setNodeProps(s, section.id, target.id, bp, patch)),
+    reset: (key) =>
+      bp === 'desktop'
+        ? undefined
+        : commit((s) => resetNodeProp(s, section.id, target.id, bp, key)),
+    site,
+    linkToNewPage: (title) =>
+      commit((s) => {
+        const added = addPage(s, title);
+        return added.pageId
+          ? setNodeProps(added.site, section.id, target.id, bp, {
+              link: { kind: 'page', pageId: added.pageId },
+            })
+          : s;
+      }),
+    live: {
+      set: (field, patch, base) =>
+        live.change(`${target.id}:${field}:${base ? 'desktop' : bp}`, (s) =>
+          setNodeProps(s, section.id, target.id, base ? 'desktop' : bp, patch),
+        ),
+      end: (field, unchanged) => {
+        live.end(`${target.id}:${field}:desktop`, unchanged);
+        live.end(`${target.id}:${field}:${bp}`, unchanged);
+      },
+      cancel: (field) => {
+        live.cancel(`${target.id}:${field}:desktop`);
+        live.cancel(`${target.id}:${field}:${bp}`);
+      },
+    },
+  });
+  const editor = editorFor(node);
+  // The item the selection is, or is inside: its list shows with it marked (site-editor.md "Items in a section").
+  const item = selectedItem(site, selection);
+  // A whole section on a phone offers On Phone for its main row or grid (its cards, people, plans), as o1-phone draws.
+  const main = node === root ? mainRowOf(root) : null;
+  const title =
+    node === root
+      ? `${kindLabel(section.kind)} Section`
+      : `${node.name ?? NODE_LABEL[node.type]} in ${kindLabel(section.kind)}`;
+  return (
+    <SitePanel
+      name="Design"
+      title={title}
+      help="editingASelection"
+      side="right"
+      width={300}
+      onClose={() => setSiteEditor({ selection: null, panel: null })}
+    >
+      <EditingLine
+        bp={bp}
+        own={[...editor.overridden].map(propWord)}
+        onResetAll={() => resetAll(commit, section, node, bp)}
+      />
+      {node === root ? (
+        <ConnectedFrom key={`${section.id}:${section.source?.itemId ?? ''}`} section={section} />
+      ) : null}
+      {node === root ? <SectionLooks section={section} /> : null}
+      {node === root || item || node.type === 'nav' ? (
+        <SectionItemsGroups site={site} section={section} selectedId={item?.id ?? null} />
+      ) : null}
+      <NodeControls editor={editor} main={main ? editorFor(main) : null} />
+    </SitePanel>
+  );
+}
+
+/** A section's main row or grid: its Items when it has them, else the first row or grid of two or more, searched
+ *  breadth first so the outermost wins. Null when it has none (a hero of words alone). */
+export function mainRowOf(root: SiteNode): SiteNode | null {
+  const queue = [...(root.children ?? [])];
+  let first: SiteNode | null = null;
+  while (queue.length) {
+    const n = queue.shift()!;
+    const many =
+      n.type === 'stack' && n.props.direction !== 'column' && (n.children?.length ?? 0) >= 2;
+    if (many && n.name === 'Items') return n;
+    if (many && !n.props.hidden) first ??= n;
+    queue.push(...(n.children ?? []));
+  }
+  return first;
+}
+
+const WORDS: Partial<Record<keyof NodeProps, string>> = {
+  textStyle: 'size',
+  textAlign: 'alignment',
+  phoneLayout: 'phone layout',
+  hidden: 'visibility',
+  fit: 'picture size',
+  imageWidth: 'width',
+  aspect: 'shape',
+  reverse: 'order',
+  equalHeight: 'heights',
+};
+export function propWord(key: keyof NodeProps): string {
+  return WORDS[key] ?? String(key).replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);
+}
+
+function resetAll(
+  commit: (fn: (s: Site) => Site) => void,
+  section: SiteSection,
+  node: SiteNode,
+  bp: Breakpoint,
+): void {
+  if (bp === 'desktop') return;
+  const keys = [...overriddenKeys(node, bp)];
+  commit((s) => keys.reduce((acc, k) => resetNodeProp(acc, section.id, node.id, bp, k), s));
+}

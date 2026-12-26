@@ -34,6 +34,7 @@ import {
 } from './core';
 import type { Env } from './env';
 import { LISTING } from './listing';
+import { retiredToolRefusal } from './retired-tools';
 
 // What the entry hands each request's server: who is asking, what they may reach, how the tools are listed, and
 // where a refused token is noted so the whole request answers 401.
@@ -49,8 +50,8 @@ export type RequestEnv = Env & { REQUEST?: RequestState };
 
 export const INSTRUCTIONS =
   'One connection to the person’s liveworkspace apps: diagrams (livediagram), docs (livedocuments: slide ' +
-  'decks, articles, infographics), plans (liveplanner: boards of cards, sheets, forms), designs (livedesign) and ' +
-  'knowledgebases (liveknowledge). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
+  'decks, articles, infographics), plans (liveplanner: boards of cards, sheets, forms), designs (livedesign), ' +
+  'knowledgebases (liveknowledge) and sites (livesite: websites). Every item is named by a ref, "<kind>:<id>". Start with find_items to find ' +
   'something, or create_item to make something; read_item reads it. To change what is inside an item (boxes and ' +
   'arrows, slides, article text, cards, sheet cells, knowledgebase pages), list_app_tools names that kind’s ' +
   'editing tools; read_with_app_tool runs one that only reads, change_with_app_tool one that changes something. Asked what a team’s knowledgebase says, search its pages ' +
@@ -240,7 +241,11 @@ async function called(
 ): Promise<ToolResult> {
   if (CORE_NAMES.has(name)) return (await runCore(ctx, name, args))!;
   const found = await appOfTool(ctx, name);
-  if (!found) throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`);
+  if (!found) {
+    const retired = await retiredToolRefusal(ctx.allowed, ctx.catalogue, name);
+    if (retired) return retired;
+    throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`);
+  }
   return ctx.call(found.spec, found.appTool, args);
 }
 

@@ -577,6 +577,33 @@ const teamDriveSyncArt = (
   </Art>
 );
 
+/** Custom Domains: a site answering at an address of its own, with its padlock. */
+const customDomainsArt = (
+  <Art label="A site answering at a domain of its own">
+    <Window x={34} y={14} w={196} h={94}>
+      <rect x="44" y="36" width="176" height="14" rx="7" className={SOFT} />
+      <g className={STROKE_BRAND} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+        <rect x="51" y="41.5" width="7" height="5.5" rx="1" />
+        <path d="M52.5 41.5 V39.5 a2 2 0 0 1 4 0 V41.5" />
+      </g>
+      <rect x="64" y="41" width="70" height="4" rx="2" className={BRAND} />
+      <rect
+        x="44"
+        y="60"
+        width="92"
+        height="8"
+        rx="4"
+        className="fill-slate-700 dark:fill-slate-200"
+      />
+      {[74, 84].map((y, i) => (
+        <rect key={y} x="44" y={y} width={i ? 70 : 104} height="4" rx="2" className={LINE} />
+      ))}
+      <rect x="150" y="60" width="66" height="38" rx="6" className={SOFT} />
+    </Window>
+    <Globe cx={232} cy={22} />
+  </Art>
+);
+
 const LIMIT_ART: Record<LimitKey, ReactNode> = {
   automationRunsPerMonth: runsArt,
   automationRules: rulesArt,
@@ -585,6 +612,7 @@ const LIMIT_ART: Record<LimitKey, ReactNode> = {
   publicRoadmaps: publicRoadmapsArt,
   publicKnowledgebases: publicKnowledgebasesArt,
   calendarFeeds: calendarFeedArt,
+  customDomains: customDomainsArt,
   teamDriveSync: teamDriveSyncArt,
   readerInsights: readerInsightsArt,
   aiCreditsPerMonth: aiCreditsArt,

@@ -1,0 +1,42 @@
+# Local values only, for `corepack pnpm dev`: its dev script copies this to .dev.vars when there is none (never over
+# one), once the checkout's liveworkspace accounts Worker has its own .dev.vars, that is once `corepack pnpm dev:workspace`
+# has run (liveworkspace/docs/specs/003-accounts/sign-in.md "Local clients"). Every value is a local one: the client is
+# the fixed local client the accounts Worker's dev script writes into its local database
+# (liveworkspace/apps/accounts/scripts/local-clients.ts), and the index key is the index's dev key. .env.example lists
+# every other variable this worker reads.
+#
+# Sign-in and guests through the local accounts Worker, behind the liveworkspace site on 3000.
+ACCOUNTS_URL=http://localhost:3000
+API_RESOURCE=http://localhost/api
+ACCOUNTS_CLIENT_ID=local-livesite
+ACCOUNTS_CLIENT_SECRET=local-livesite-client-secret
+# The router, where the browser comes back to after signing in.
+AUTH_ORIGIN=http://localhost:3700
+# The local index (liveworkspace/apps/index, its dev key for livesite).
+INDEX_ORIGIN=http://127.0.0.1:8793
+INDEX_KEY=dev-livesite-index-key
+# Images, through the local media Worker (liveworkspace/apps/media): its MEDIA_KEY_LIVESITE.
+MEDIA_URL=http://localhost:8792/api/media
+MEDIA_KEY=dev-livesite-media-key
+# Pro, through the local subscription Worker (liveworkspace/apps/subscription, in `corepack pnpm dev:workspace`): its
+# SUBSCRIPTION_KEY_LIVESITE. PRO_ENABLED=false (or no line) turns Pro off, as a deployment that sets nothing has it.
+PRO_ENABLED=true
+SUBSCRIPTION_URL=http://localhost:8794/api/subscription
+SUBSCRIPTION_KEY=dev-livesite-subscription-key
+
+# Publishing (docs/specs/040-publishing/hosting.md "Local development"): a published site opens at the host Worker
+# (`corepack pnpm --filter @livesite/host dev`, port 3820), which shares this api's local bucket and namespace when
+# both run with `--persist-to ../../.wrangler-sites`.
+SITES_DEV_ORIGIN=http://localhost:3820/?site={name}
+# The moderation door, locally.
+# MODERATION_TOKEN=dev-livesite-moderation
+# Custom domains call Cloudflare for real: leave them off locally.
+# CLOUDFLARE_SAAS_TOKEN=
+
+# Connected content (docs/specs/050-connected-content): each source app's api origin when its Worker isn't bound
+# locally, and CONNECTED_FIXTURES=true to answer every connected read from fixed sources instead (never deployed).
+# LIVEDOCUMENTS_API_ORIGIN=http://localhost:8987
+# LIVEKNOWLEDGE_API_ORIGIN=http://localhost:9287
+# LIVEPLANNER_API_ORIGIN=http://localhost:8887
+# LIVEDESIGN_API_ORIGIN=http://localhost:8989
+# CONNECTED_FIXTURES=true

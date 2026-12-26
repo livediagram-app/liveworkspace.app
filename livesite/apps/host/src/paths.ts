@@ -1,0 +1,47 @@
+// A request's path to the file it names (docs/specs/040-publishing/hosting.md "Finding a site" step 3). Pure.
+
+export type Resolved =
+  | { kind: 'file'; path: string }
+  | { kind: 'media'; sha: string; width: number | null }
+  | { kind: 'font'; sha: string }
+  | { kind: 'report' }
+  | { kind: 'host-css' }
+  | { kind: 'form'; code: string }
+  | { kind: 'hidden' }
+  | { kind: 'redirect'; to: string }
+  | { kind: 'bad' };
+
+const SHA = /^[0-9a-f]{64}$/;
+
+export function resolvePath(pathname: string): Resolved {
+  // Refuse anything that could climb out of a build: encoded slashes and dots, backslashes, NULs.
+  if (/%2f|%5c|%00|\\|\0/i.test(pathname)) return { kind: 'bad' };
+  let path: string;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return { kind: 'bad' };
+  }
+  const segments = path.split('/');
+  if (segments.some((s) => s === '..' || s === '.')) return { kind: 'bad' };
+  if (path === '/.well-known/report') return { kind: 'report' };
+  if (path === '/_host/host.css') return { kind: 'host-css' };
+  // The host's own files in a build (the forms it may pass on) are never served.
+  if (path.startsWith('/_host/')) return { kind: 'hidden' };
+  const form = /^\/_form\/([A-Za-z0-9]{1,64})$/.exec(path);
+  if (form) return { kind: 'form', code: form[1]! };
+  const media = /^\/_media\/([0-9a-f]{64})(?:\/(\d{1,4}))?$/.exec(path);
+  if (media) return { kind: 'media', sha: media[1]!, width: media[2] ? Number(media[2]) : null };
+  const font = /^\/_fonts\/([0-9a-f]{64})\.woff2$/.exec(path);
+  if (font && SHA.test(font[1]!)) return { kind: 'font', sha: font[1]! };
+  if (path === '/index.html') return { kind: 'redirect', to: '/' };
+  if (path.endsWith('/index.html'))
+    return { kind: 'redirect', to: path.slice(0, -'/index.html'.length) };
+  if (path.length > 1 && path.endsWith('/'))
+    return { kind: 'redirect', to: path.replace(/\/+$/, '') || '/' };
+  if (path === '/') return { kind: 'file', path: 'index.html' };
+  const last = segments[segments.length - 1]!;
+  // A last segment with an extension is a file; anything else is a page.
+  if (/\.[a-z0-9]{1,8}$/i.test(last)) return { kind: 'file', path: path.slice(1) };
+  return { kind: 'file', path: `${path.slice(1)}/index.html` };
+}

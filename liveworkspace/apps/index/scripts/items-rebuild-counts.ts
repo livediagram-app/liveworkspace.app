@@ -1,6 +1,7 @@
-// The items rebuild's rehearsal (the newest rebuild, migrations/0026_items_liveknowledge.sql; the first was
-// 0009_items_livehuddle.sql, Work Tracker #286): proves on a copy of the index's data that the migration keeps every
-// row of every table, every index, foreign key and cascade, and that liveknowledge's Knowledgebases then go in. Reads local files only; it never reaches Cloudflare.
+// The items rebuild's rehearsal (the newest rebuild, migrations/0045_items_livesite.sql; before it
+// 0026_items_liveknowledge.sql, and the first 0009_items_livehuddle.sql, Work Tracker #286): proves on a copy of the
+// index's data that the migration keeps every row of every table, every index, foreign key and cascade, and that
+// livesite's Sites then go in. Reads local files only; it never reaches Cloudflare.
 //
 //   # One step, on an export (wrangler d1 export liveworkspace-index --remote --output prod.sql, which only reads):
 //   node scripts/items-rebuild-counts.ts rehearse prod.sql
@@ -63,7 +64,7 @@ function rehearse(exportFile: string): number {
       { sql: string } | undefined
   )?.sql;
   if (!itemsSql) throw new Error('The export has no items table.');
-  if (itemsSql.includes("'liveknowledge'"))
+  if (itemsSql.includes("'livesite'"))
     throw new Error(`The export already has ${REBUILD_MIGRATION} applied.`);
 
   const before = snapshot(db);
@@ -75,22 +76,20 @@ function rehearse(exportFile: string): number {
   const after = snapshot(db);
   const status = report(before, after, db);
 
-  // A Knowledgebase goes in, and an unknown app is still refused; neither is kept.
+  // A Site goes in, and an unknown app is still refused; neither is kept.
   db.exec('SAVEPOINT probe');
   db.exec(`INSERT INTO items (id, app, kind, owner_id, scope, title, created_at, updated_at)
-           VALUES ('rehearsal-knowledgebase', 'liveknowledge', 'knowledgebase', 'rehearsal', 'p:rehearsal', 'Knowledgebase', 0, 0)`);
+           VALUES ('rehearsal-site', 'livesite', 'site', 'rehearsal', 'p:rehearsal', 'Site', 0, 0)`);
   let refused = false;
   try {
     db.exec(`INSERT INTO items (id, app, kind, owner_id, scope, title, created_at, updated_at)
-             VALUES ('rehearsal-nope', 'livenope', 'knowledgebase', 'rehearsal', 'p:rehearsal', 'Nope', 0, 0)`);
+             VALUES ('rehearsal-nope', 'livenope', 'site', 'rehearsal', 'p:rehearsal', 'Nope', 0, 0)`);
   } catch {
     refused = true;
   }
   db.exec('ROLLBACK TO probe');
   db.exec('RELEASE probe');
-  console.log(
-    `A liveknowledge Knowledgebase goes in; an unknown app is ${refused ? 'refused' : 'NOT refused'}.`,
-  );
+  console.log(`A livesite Site goes in; an unknown app is ${refused ? 'refused' : 'NOT refused'}.`);
   return refused ? status : 1;
 }
 

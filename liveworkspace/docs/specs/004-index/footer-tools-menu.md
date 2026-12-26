@@ -457,7 +457,8 @@ and comes back with the tool open; Sync syncs in place and goes on to the tool. 
 owner has, a Viewer for an Editor's tool, an embed) the row stays out. In liveplanner: Automations, Subscribe to Calendar and Email to Board; everywhere: History (Sign In,
 then Sync), and in the four canvas apps Walkthroughs (owner, 2026-11-17), when it has none to play: it needs what the
 item rows need and opens their gate through the Tools door (`usePublishToolGate` / `useToolGate`, blueprint FM10), and once
-synced Tools opens at its own row.
+synced Tools opens at its own row. livesite's Publish pill asks through the same gate while the site is Offline (its
+real pill takes over once synced).
 
 Every gate is one of the two shared screens, Sync and Sign In
 ([sync-and-sign-in-screens.md](../011-workbench/sync-and-sign-in-screens.md); Thomas, 2026-12-18: one Sync screen and

@@ -1,0 +1,406 @@
+// The MCP tools (docs/specs/015-api/mcp-server.md §4). Each is a thin wrapper over the api worker
+// plus the shared design helpers (validate / auto-layout / renderElementsToSvg):
+// no business logic the editor doesn't already own. The calling LLM produces
+// the elements; these tools validate, lay out, persist, and render. The
+// shared result / auth / tab-building plumbing lives in tool-helpers.ts.
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { DesignResponse, ShareLinkResponse } from '@livesite/api-schema';
+import { buildTab, isValidTab, normaliseElements, type Tab } from '@livesite/design';
+import { buildTemplateTabs } from '@livesite/templates';
+import {
+  siteOfStart,
+  siteStartName,
+  siteStartOf,
+  siteTemplateCatalogue,
+  unknownSiteTemplateText,
+} from '@livesite/templates/site';
+import {
+  DEFAULT_MCP_SHARE_LEVEL,
+  restorableDaysOf,
+  creationIntentOf,
+  type LiveDoc,
+  type TrashedDesign,
+} from '@livesite/api-schema';
+import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
+import { createdTabRev } from '@liveworkspace/mcp-kit/app-view-step';
+import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
+import { readDesign } from './read-design';
+import type { Env } from '@liveworkspace/mcp-kit/env';
+import { deleteRefusal, namedDeleteRefusal, searchDesigns } from '@livesite/agent-verbs';
+import {
+  deepLink,
+  errorResult,
+  requireToken,
+  shareUrl,
+  textResult,
+  type Extra,
+} from './tool-helpers';
+import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
+import { idsOf, resolveArrowEnds } from './arrow-ends';
+import { elementsIssue, tabElementsIssue } from './element-values';
+import { packFreehandPoints } from './freehand-points';
+import { searchIcons } from '@liveworkspace/icons/search';
+import { imageResult } from './image-result';
+import { imageIdIssue, registerImageTools } from './image-tools';
+import { registerTool } from './tool-annotations';
+import { registerArchiveTools } from './archive-tools';
+import { registerThreadTools } from './thread-tools';
+import { registerRuleTools } from './rule-tools';
+import { registerPagesTools } from './pages-tools';
+import { registerComponentsTools } from './components-tools';
+import {
+  createDesignTab,
+  mcpCreateDesign,
+  mcpDeleteDesign,
+  mcpFindDesigns,
+  mcpListTemplates,
+  mcpListTrash,
+  mcpReadDesign,
+  mcpRenameDesign,
+  mcpRestoreDesign,
+  mcpSearchIcons,
+  mcpShareDesign,
+} from '@livesite/agent-verbs/mcp';
+import { registerTabTools } from './tab-tools';
+import { registerSiteTools, siteRefusalText } from './site-tools';
+import { changeSiteTab } from '@livesite/agent-verbs';
+import { registerStyleTools } from './style-tools';
+import { registerViewTool, VIEW_TOOL_META } from './view-tab';
+import { getTab } from './get-tab';
+
+export function registerTools(server: McpServer, env: Env): void {
+  registerPagesTools(server, env);
+  // The design's component library (docs/specs/015-api/mcp-server.md §4.9e).
+  registerComponentsTools(server, env);
+  // A site's model, its pages, sections, theme and publishing (docs/specs/015-api/mcp-server.md §4.9h).
+  registerSiteTools(server, env);
+  // The user's image gallery, for image elements (docs/specs/015-api/mcp-server.md §4.5b).
+  registerImageTools(server, env);
+  registerTool(server, env, mcpFindDesigns, async (args, extra) => {
+    const token = requireToken(extra);
+    // Personal + team shared libraries (docs/specs/013-workspace/team-shared-designs.md): a design filed into a
+    // team leaves the personal list, so both are searched, at the index in one
+    // request (@liveworkspace/agent-verbs/find `searchFiles`).
+    const found = await searchDesigns(clientFor(env, token), args.query, args.limit ?? 20, {
+      archived: args.archived,
+    });
+    const matched = found.map((d) => ({ ...d, url: deepLink(env, d.id) }));
+    return textResult({ count: matched.length, designs: matched });
+  });
+
+  registerTool(
+    server,
+    env,
+    mcpReadDesign,
+    async (args, extra) => readDesign(env, requireToken(extra as Extra), args),
+    VIEW_TOOL_META,
+  );
+
+  registerTool(server, env, mcpListTemplates, async (_args, extra) => {
+    requireToken(extra);
+    return textResult(siteTemplateCatalogue());
+  });
+
+  // The icon catalogue is bundled, so a search needs no api call (docs/specs/015-api/mcp-server.md §4.5a).
+  registerTool(server, env, mcpSearchIcons, async (args, extra) => {
+    requireToken(extra);
+    return textResult(searchIcons(args.query, args.limit ?? 20));
+  });
+
+  registerTool(
+    server,
+    env,
+    mcpCreateDesign,
+    async (args, extra) => {
+      const token = requireToken(extra);
+      // A website (docs/specs/024-agents/site-for-agents.md "Make"): one tab, its site started as Start a Site does.
+      if (args.site) return createSite(env, token, args.name, args.site, args.markUsed);
+      // An imageId names a picture in the caller's gallery (docs/specs/009-elements/images.md "Agents").
+      const imageIssue = await imageIdIssue(env, token, args);
+      if (imageIssue) return errorResult(imageIssue);
+      // Accept either `tabs` (preferred) or a single `tab` alias, checked here against the tab shape.
+      const single =
+        args.tabs || args.tab === undefined ? null : createDesignTab.safeParse(args.tab);
+      if (single && !single.success)
+        return errorResult(
+          `"tab": ${single.error.issues.map((i) => `${i.path.join('.') || 'tab'}: ${i.message}`).join('; ')}. ` +
+            'Pass "tabs": [{ name, elements | template }].',
+        );
+      const inputTabs = args.tabs ?? (single ? [single.data] : undefined);
+      if (!inputTabs || inputTabs.length === 0) {
+        return errorResult('Provide "tabs": an array of { name, elements } (or a single "tab").');
+      }
+      const tabs: Tab[] = [];
+      for (const [index, given] of inputTabs.entries()) {
+        const tabId = crypto.randomUUID();
+        // A template makes a site (docs/specs/030-site/section-library.md "The fork's template kinds"): a site
+        // template's id its site, one of the fork's kinds the site it maps to or the Blank Site, never a wireframe tab.
+        const start = given.template ? siteStartOf(given.template) : null;
+        // A template tab is named after its site unless named; any other unnamed tab is "Tab n".
+        const t = {
+          ...given,
+          name:
+            given.name?.trim() ||
+            (start ? siteStartName(start, args.name) : (given.name ?? `Tab ${index + 1}`)),
+        };
+        if (t.template) {
+          if (!start) {
+            return errorResult(`Tab "${t.name}": ${unknownSiteTemplateText(t.template)}`);
+          }
+          if (t.elements?.length)
+            return errorResult(
+              `Tab "${t.name}": a template makes a site, which takes no elements beside it. ` +
+                'Change its pages and sections with change_site once it is made.',
+            );
+          const [base] = buildTemplateTabs(
+            { id: tabId, name: t.name },
+            'blank',
+            () => crypto.randomUUID(),
+            t.theme ?? args.theme,
+          );
+          tabs.push({ ...base!, site: siteOfStart(start, t.name) });
+          continue;
+        }
+        const drawn = packFreehandPoints(t.elements ?? []);
+        if ('error' in drawn) return errorResult(`Tab "${t.name}": ${drawn.error}`);
+        const valueIssue = elementsIssue(drawn.elements);
+        if (valueIssue) return errorResult(`Tab "${t.name}": ${valueIssue}`);
+        const ended = resolveArrowEnds(drawn.elements, idsOf(drawn.elements));
+        if ('error' in ended) return errorResult(`Tab "${t.name}": ${ended.error}`);
+        const finished = normaliseElements(ended.elements);
+        const candidate: unknown = { id: tabId, name: t.name, elements: finished };
+        // What is wrong, named, before the general shape of an element.
+        const shapeIssue = t.elements ? tabElementsIssue(finished) : null;
+        if (shapeIssue) return errorResult(`Tab "${t.name}": ${shapeIssue}`);
+        if (!t.elements || !isValidTab(candidate)) {
+          return errorResult(
+            `Invalid elements in tab "${t.name}". Provide "elements" (or a "template" ` +
+              'from list_templates). Check the livesite://schema/elements resource: every ' +
+              'element needs id/type/x/y/width/height (arrows need from/to), and arrays must ' +
+              'be well-formed.',
+          );
+        }
+        tabs.push(buildTab(tabId, t.name, candidate.elements, args.layout, t.theme ?? args.theme));
+      }
+      // The finish asked for (docs/specs/008-canvas/finish.md) is every new tab's.
+      if (args.finish) for (const t of tabs) t.finish = args.finish;
+      const id = crypto.randomUUID();
+      // Tag the design as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
+      // filter and badge read source != null, wherever the design is filed.
+      // The creation intent (docs/specs/013-workspace/default-folders.md): with no folder named, the
+      // server files the design in the user's default folder for it, when they have one.
+      const intent = creationIntentOf(tabs[0]);
+      const { design: created } = await apiJson<{ design?: LiveDoc }>(env, token, '/designs', {
+        method: 'POST',
+        // markUsed only when the model gave one: absent, the making counts (the api's default).
+        body: JSON.stringify({
+          id,
+          name: args.name,
+          tabs,
+          source: 'mcp',
+          intent,
+          ...(args.markUsed !== undefined ? { markUsed: args.markUsed } : {}),
+        }),
+      });
+      const shown: Tab = tabs[0]!;
+      const tabIds = tabs.map((t) => t.id);
+      const reports = await lintReportsOf(env, token, id, tabIds);
+      const lint = reports.map(lintLineOf);
+      return imageResult(
+        {
+          id,
+          designId: id,
+          name: args.name,
+          tabCount: tabs.length,
+          tabIds,
+          ...(await createdTabRev(shown, () => getTab(env, token, id, shown.id))),
+          folder: await createdFolderLabel(clientFor(env, token), created, 'create_design'),
+          url: deepLink(env, id),
+          lint,
+        },
+        shown,
+        { env, token },
+        reports.map(lintTextOf),
+      );
+    },
+    VIEW_TOOL_META,
+  );
+
+  registerTabTools(server, env);
+  registerStyleTools(server, env);
+
+  registerTool(server, env, mcpShareDesign, async (args, extra) => {
+    const token = requireToken(extra);
+    // Default to Participant (docs/specs/013-workspace/share-roles.md): people take part without reshaping the
+    // design, and an automated share never silently grants edit. The api's own default is edit, so the role is
+    // always sent.
+    const role = args.role ?? DEFAULT_MCP_SHARE_LEVEL;
+    const { link, signIn } = await apiJson<
+      ShareLinkResponse & { signIn?: { requireAccount: boolean; domains: string[] } }
+    >(env, token, `/designs/${encodeURIComponent(args.designId)}/share`, {
+      method: 'POST',
+      body: JSON.stringify({
+        role,
+        expiry: args.expiry ?? 'never',
+        // The item's sign-in rule, set before the link (only when asked: omitted leaves it as it is).
+        ...(args.requireSignIn !== undefined ? { requireSignIn: args.requireSignIn } : {}),
+        ...(args.domains !== undefined ? { domains: args.domains } : {}),
+      }),
+    });
+    return textResult({
+      url: shareUrl(env, link.code),
+      role: link.role,
+      expiresAt: link.expiresAt,
+      ...(signIn ? { signIn } : {}),
+      designUrl: deepLink(env, args.designId),
+    });
+  });
+
+  registerTool(server, env, mcpRenameDesign, async (args, extra) => {
+    const token = requireToken(extra);
+    const { design: liveDoc } = await apiJson<DesignResponse>(
+      env,
+      token,
+      `/designs/${encodeURIComponent(args.designId)}`,
+      { method: 'PUT', body: JSON.stringify({ name: args.name }) },
+    );
+    return textResult({
+      renamed: 'design',
+      id: liveDoc.id,
+      name: liveDoc.name,
+      url: deepLink(env, liveDoc.id),
+    });
+  });
+
+  registerTool(server, env, mcpDeleteDesign, async (args, extra) => {
+    const token = requireToken(extra);
+    // A whole design only ever goes to the Trash (docs/specs/013-workspace/trash.md):
+    // a permanent delete is the REST API's, never an AI tool's. A site's one tab goes only with it (§4.3a).
+    const path = `/designs/${encodeURIComponent(args.designId)}`;
+    // DELETE returns 204 with no body, so use apiFetch (apiJson would choke
+    // parsing an empty response) and surface a clear message on failure.
+    const res = await apiFetch(env, token, path, { method: 'DELETE' });
+    if (!res.ok) {
+      // A 5xx is a real failure worth surfacing on the Exceptions dashboard;
+      // a 4xx (bad id) is model-correctable and not reported.
+      if (res.status >= 500) reportApiFailure(env, `Http${res.status}`);
+      // A refusal the api names (an archived livesite item, a read-only token) is worded as every other tool words it,
+      // never as the last tab's 409 or a plain 403.
+      const named = await namedDeleteRefusal(res);
+      if (named) throw named;
+      return errorResult(`Could not delete (${res.status}). ${deleteRefusal(res.status, false)}`);
+    }
+    return textResult({
+      deleted: 'design',
+      designId: args.designId,
+      trashed: true,
+      // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+      restorableForDays: restorableDaysOf(res.headers),
+    });
+  });
+
+  // The Trash (docs/specs/013-workspace/trash.md, docs/specs/015-api/mcp-server.md §4.9):
+  // what delete_design put there, and the way back. Same authorisation as
+  // GET /api/trash and POST /api/trash/<id>/restore: the user's personal Trash
+  // and every team Trash they have joined.
+  registerTool(server, env, mcpListTrash, async (_args, extra) => {
+    const token = requireToken(extra);
+    const { trash } = await apiJson<{ trash?: TrashedDesign[] }>(env, token, '/trash');
+    return textResult({
+      trash: (trash ?? []).map((t) => ({
+        id: t.id,
+        name: t.name,
+        library: t.teamName ?? (t.teamId ? 'team' : 'personal'),
+        reason: t.reason,
+        deletedAt: new Date(t.trashedAt).toISOString(),
+        purgeAt: new Date(t.purgeAt).toISOString(),
+      })),
+    });
+  });
+
+  // Archived (docs/specs/015-api/mcp-server.md "Archived"): archive_design and unarchive_design.
+  registerArchiveTools(server, env);
+
+  registerTool(server, env, mcpRestoreDesign, async (args, extra) => {
+    const token = requireToken(extra);
+    try {
+      const { design: liveDoc } = await apiJson<{
+        design?: { id: string; name: string } | null;
+      }>(env, token, `/trash/${encodeURIComponent(args.designId)}/restore`, { method: 'POST' });
+      return textResult({
+        restored: 'design',
+        id: liveDoc?.id ?? args.designId,
+        name: liveDoc?.name ?? null,
+        url: deepLink(env, liveDoc?.id ?? args.designId),
+      });
+    } catch (err) {
+      // Live, not in the Trash: nothing was restored, and the model hears so rather than "restored".
+      if (err instanceof ApiError && err.status === 409) {
+        return errorResult(
+          'That site is not in the Trash, so nothing was restored: it is already live.',
+        );
+      }
+      // Not in the Trash, or not the user's to restore: model-correctable.
+      if (err instanceof ApiError && err.status === 404) {
+        return errorResult(
+          'That site is not in the Trash, or is not yours to restore. Check the id with list_trash.',
+        );
+      }
+      throw err;
+    }
+  });
+
+  // Comment threads (docs/specs/015-api/mcp-server.md "Comment threads"): list_threads and change_threads.
+  registerThreadTools(server, env);
+
+  // Automations rules (docs/specs/013-workspace/automations.md "Agents"): list_rules and change_rules.
+  registerRuleTools(server, env);
+
+  // The interactive view's own call (docs/specs/015-api/mcp-server.md "Interactive view (MCP Apps)").
+  registerViewTool(server, env);
+}
+
+// create_design with `site`: a new item of one tab, then change_site's start on it (a template, blank, or described),
+// so a site is made the one way the editor's Start a Site makes it.
+async function createSite(
+  env: Env,
+  token: string,
+  name: string,
+  site: { template?: string; blank?: true; describe?: string },
+  markUsed: boolean | undefined,
+) {
+  const ways = [site.template !== undefined, site.blank === true, site.describe !== undefined];
+  if (ways.filter(Boolean).length !== 1)
+    return errorResult('site takes one of template, blank or describe.');
+  const id = crypto.randomUUID();
+  const tab = buildTab(crypto.randomUUID(), 'Site', [], undefined, undefined);
+  const { design: created } = await apiJson<{ design?: LiveDoc }>(env, token, '/designs', {
+    method: 'POST',
+    body: JSON.stringify({
+      id,
+      name,
+      tabs: [tab],
+      source: 'mcp',
+      intent: creationIntentOf(tab),
+      ...(markUsed !== undefined ? { markUsed } : {}),
+    }),
+  });
+  const api = clientFor(env, token);
+  const done = await changeSiteTab(api, id, tab.id, [{ op: 'start', ...site, name }], 'mcp');
+  if (!done.ok)
+    return errorResult(
+      `The site was made (${id}), but starting it was refused: ${siteRefusalText(done)} Start it with change_site.`,
+    );
+  return textResult({
+    id,
+    designId: id,
+    name,
+    tabCount: 1,
+    tabIds: [tab.id],
+    folder: await createdFolderLabel(api, created, 'create_design'),
+    rev: done.tab.rev,
+    url: deepLink(env, id),
+    lint: [],
+    site: { lines: [...done.lines, ...done.checks], pages: done.pages },
+  });
+}

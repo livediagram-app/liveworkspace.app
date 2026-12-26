@@ -38,6 +38,7 @@ export interface Env {
   SUBSCRIPTION_KEY_LIVEDESIGN?: string;
   SUBSCRIPTION_KEY_LIVEHUDDLE?: string;
   SUBSCRIPTION_KEY_LIVEKNOWLEDGE?: string;
+  SUBSCRIPTION_KEY_LIVESITE?: string;
   SUBSCRIPTION_KEY_LIVEWORKSPACE?: string;
   // The browser routes' account check: access tokens are checked offline against `${ACCOUNTS_URL}/api/auth`'s keys,
   // addressed to any app API in INDEX_AUDIENCES (comma separated), as the index, Drive and the Forum check them.
@@ -71,6 +72,7 @@ const APP_KEY = {
   'livedesign.app': 'SUBSCRIPTION_KEY_LIVEDESIGN',
   'livehuddle.app': 'SUBSCRIPTION_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'SUBSCRIPTION_KEY_LIVEKNOWLEDGE',
+  'livesite.app': 'SUBSCRIPTION_KEY_LIVESITE',
   'liveworkspace.app': 'SUBSCRIPTION_KEY_LIVEWORKSPACE',
 } as const satisfies Record<SubscriptionApp, keyof Env>;
 

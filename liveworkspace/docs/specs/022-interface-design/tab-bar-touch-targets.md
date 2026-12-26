@@ -2,7 +2,7 @@
 
 Status: shipped (Work Tracker 1815)
 
-Every editor's footer tab bar (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge) is drawn
+Every editor's footer tab bar (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesite) is drawn
 by the same shared parts: the tab (`TabFrame`), the avatars on it (`TabPresenceStack`), Add tab and Connect a File
 (`TabStrip`), and the controls on its right (`CHROME_BTN`, Tools, Settings, Learn). On a touch screen each of
 them is a tap area of at least **44 x 44 px** (on a phone's bar, Add tab, Connect a File and the right-hand controls

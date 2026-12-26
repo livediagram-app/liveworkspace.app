@@ -1,0 +1,75 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'livesite CLI Commands',
+  description:
+    "Read and change a site's pages, sections and theme from the livesite CLI, publish it, lay out wireframe pages, make components, and lint a page.",
+  path: '/help/developers/cli/livesite-commands/',
+});
+
+<ArticleLayout
+  path="developers/cli/livesite-commands"
+  title="livesite CLI Commands"
+  description="A site's pages, sections, theme and publishing, its wireframe pages, components and the page lint, from a terminal."
+  categoryTitle="Developers"
+  categorySlug="developers"
+>
+
+`livesite` (or `liveworkspace site`) has the commands every app's CLI shares ([The livesite CLI](/help/developers/cli/)), with a site's resource called `site` (`livesite site ls`; the older `design` and `doc` still work), and these of its own.
+
+## Sites
+
+```bash
+livesite site start "New Site" --template bakery                          # Start a Site: --template, --blank or --describe "<words>"
+livesite site outline "Harbour & Hearth"                                  # pages and addresses, sections, header, footer, theme, publishing
+livesite site outline "Harbour & Hearth" --ref /menu                      # one page (or a section, header, footer) with its part ids
+livesite site change "Harbour & Hearth" --changes site.json               # up to 50 changes as one edit
+livesite site change "Harbour & Hearth" --preset night                    # a Style preset
+livesite site publish "Harbour & Hearth" --name harbour                   # publish to harbour.livesite.app; --unpublish takes it down
+```
+
+`site outline` prints the site as the editor holds it: each page with its address and its sections (their layout and headline), the header and footer, the theme with any colour pairs that fail the contrast check, connected content, and whether the site is live and at what address. `--ref` prints one page or section in full, with the id of each part.
+
+`site change` takes a JSON list (or `-` for stdin), such as `[{"op":"add_page","title":"Menu","sections":[{"variant":"hero.split"}]},{"op":"theme","preset":"night"}]`. Its changes are the editor's: `add_page`, `set_page` (title, address, home, menu, search description), `move_page`, `duplicate_page` and `remove_page`; `add_section` from the Section Library, `move_section`, `duplicate_section`, `remove_section`, `swap_section` (another layout of its kind) and `fill_section` (its words, buttons and pictures); `add_item`, `duplicate_item`, `remove_item` and `move_item` (a section's plans, questions, pictures, people and the rest, each named by its place or node id, within its layout's fewest and most); `set_node` (a part's Design settings, for Desktop or `"at": "tablet"` or `"phone"`) and `reset_node` (back to Desktop); `theme`, `settings`, `connect` and `disconnect`. The header and footer are the sections `header` and `footer`. Everyone with the site open sees the change at once; a change that can't be made is refused, naming it, and nothing is written.
+
+`site publish` publishes as the **Publish** panel does, and needs you to be able to edit the site. A site with connected content is published from the editor.
+
+## Wireframe pages
+
+```bash
+livesite page ls "Harbour Studio"                                          # each page, its refs and layouts
+livesite page set "Harbour Studio" --add wireframe --device iphone          # a page at Phone; ipad is Tablet, browser Desktop
+livesite page set "Harbour Studio" --add wireframe --layout wf-landing-page  # add, lay out, move, copy or delete pages
+livesite page set "Harbour Studio" --page 2 --background paper --locked     # its background, and lock it (--no-locked unlocks)
+livesite page set "Harbour Studio" --changes pages.json                     # up to 50 changes from a JSON list
+livesite page set "Harbour Studio" --page 3 --delete                        # a page and everything on it, for good
+livesite tab render "Harbour Studio" --page 2 --png home.png                # one page on its own, at its own size
+```
+
+`page set` makes one change from its flags, or up to 50 from a JSON list with `--changes` (or `-` for stdin), such as `[{"op":"set","page":1,"locked":true}]`, checked before anything is sent. Every page of a site is a wireframe page, so `--add` takes `wireframe`, and `--device` puts it at a breakpoint: `browser` for Desktop, `ipad` for Tablet, `iphone` for Phone (another device goes in a `--changes` list). `--page` names a page by id, place or name, and `--name`, `--size`, `--orientation`, `--layout`, `--move`, `--duplicate`, `--background` (a hex colour or `paper`), `--locked` or `--no-locked`, `--background-to-all` and `--delete` change it. Flags that would make two changes at once, or flags with `--changes`, are refused rather than one of them dropped. A page you delete goes with what is on it, and the CLI cannot bring it back. `tab view --view pages` shows a tab's pages too.
+
+`tab render --page` draws one page on its own, at its own size, named by its place, id or name. Without it, `tab render` draws the whole tab.
+
+## Components
+
+A site's components (a main, and instances of it that redraw when it changes) have commands of their own:
+
+```bash
+livesite component ls "Shop"                                  # each main and the elements an instance overrides
+livesite component make "Shop" brand menu cart --name "Nav bar" # these elements become a main, and one instance takes their place
+livesite component set "Shop" "Nav bar" --name "Top bar"      # rename, --archived, --restore, or --patch a JSON file
+livesite element detach "Shop" nav-bar                        # an instance back into plain elements
+```
+
+`component make` takes up to 200 elements, but no image, video, link card, tab window or locked element, and is one changeset. `component set` changes a main, and every instance follows; `--archived` takes it out of the palette and `--restore` puts it back. An instance is placed with an ordinary `element add instance componentId=<main>`.
+
+## Lint
+
+`tab lint` checks a page: a label or text that needs more room than its box, or text printed over other text. Each finding ends with the edit that fixes it, and the command exits `1` when a finding is an error.
+
+Domains, the Publish panel's history and Roll Back are the editor's; the CLI reads and changes a site's pages, sections, theme and connected content, publishes it, and changes its wireframe pages, elements, components, each tab's theme (`tab style`) and comments.
+
+The image gallery your sites draw from is in [Making Changes with the CLI](/help/developers/cli/making-changes/#pictures).
+
+</ArticleLayout>

@@ -7,7 +7,6 @@ import {
   compare,
   foreignKeyProblems,
   itemsDescendants,
-  LATEST_REBUILD_MIGRATION,
   rowCounts,
   snapshot,
 } from '../scripts/items-rebuild-check';
@@ -22,7 +21,9 @@ const MIGRATIONS = fileURLToPath(new URL('../migrations/', import.meta.url).href
 const FILES = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
-const REBUILD = readFileSync(MIGRATIONS + LATEST_REBUILD_MIGRATION, 'utf8');
+// Pinned to its own file: livesite's 0045_items_livesite.sql is the newest rebuild since (livesite-migration.test.ts).
+const LIVEKNOWLEDGE_REBUILD = '0026_items_liveknowledge.sql';
+const REBUILD = readFileSync(MIGRATIONS + LIVEKNOWLEDGE_REBUILD, 'utf8');
 
 function migrated(upTo: (file: string) => boolean): DatabaseSync {
   const sql = new DatabaseSync(':memory:');
@@ -108,16 +109,16 @@ function seed(sql: DatabaseSync): void {
   `);
 }
 
-describe(LATEST_REBUILD_MIGRATION, () => {
+describe(LIVEKNOWLEDGE_REBUILD, () => {
   it('rebuilds every table that references items, and no other', () => {
-    const before = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const before = migrated((f) => f < LIVEKNOWLEDGE_REBUILD);
     const carried = [...REBUILD.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]!).sort();
     // A table that later comes to reference items must be carried by the next rebuild too.
     expect(carried).toEqual(['items_next', ...itemsDescendants(before)].sort());
   });
 
   it('keeps every row, column, foreign key, CHECK and index', () => {
-    const sql = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const sql = migrated((f) => f < LIVEKNOWLEDGE_REBUILD);
     seed(sql);
     const before = snapshot(sql);
     // Every table the rebuild touches has rows in it.
@@ -142,7 +143,7 @@ describe(LATEST_REBUILD_MIGRATION, () => {
   });
 
   it('still cascades from items, approvals, webhooks, share links and folders', () => {
-    const sql = migrated((f) => f < LATEST_REBUILD_MIGRATION);
+    const sql = migrated((f) => f < LIVEKNOWLEDGE_REBUILD);
     seed(sql);
     rebuild(sql);
     sql.exec(`DELETE FROM share_links WHERE code = 'c1'`);

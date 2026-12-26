@@ -104,7 +104,7 @@ sweep keeps any picture something still retained can restore, freed once that th
   snapshot goes, and goes with it.
 - **Counted, never granted.** A snapshot's pictures keep their bytes; they earn the item no right to serve them. A
   revert puts them back on the item's tabs, and the item's own placement rules apply from there.
-- **Every app.** livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge each report their
+- **Every app.** livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge and livesite each report their
   snapshots' pictures beside their own, through `@liveworkspace/api-kit` `snapshot-image-refs.ts` (blueprint SN41). An
   element app counts the ids its file names under `imageId`; liveplanner counts the ids its file names that it holds
   a grant for or last reported (its `docs/specs/026-plan/items.md` "Images in use").

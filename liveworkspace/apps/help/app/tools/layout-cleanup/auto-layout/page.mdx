@@ -22,7 +22,10 @@ Auto Layout is the structural tidier (the command palette calls it "Auto Layout 
   <AutoLayoutTidy />
 </Figure>
 
-<Figure app="livedesign" caption="Auto Layout reads the arrows between screens and lays them out into a clean, ordered row.">
+<Figure
+  app="livedesign,livesite"
+  caption="Auto Layout reads the arrows between screens and lays them out into a clean, ordered row."
+>
   <DesignAutoLayoutTidy />
 </Figure>
 
@@ -57,8 +60,8 @@ One arrangement doesn't fit every set of shapes, so alongside the smart default 
 
 - **Auto Layout (tidy up)** (the smart default): a layered arrangement with the direction inferred from where your shapes roughly sit now.
 - **Auto Layout: Tree**: an org-chart arrangement. Roots sit at the top and every parent is centred over its own children, so hierarchies read cleanly level by level.
-- **Auto Layout: <Per livediagram="Flowchart" livedesign="Flowchart" livedocuments="Layered" /> (down)** and **Auto Layout: <Per livediagram="Flowchart" livedesign="Flowchart" livedocuments="Layered" /> (right)**: the same layered arrangement, but with the direction forced top-to-bottom or left-to-right, whatever your current positions suggest.
-- **Auto Layout: <Per livediagram="Mindmap" livedesign="Mindmap" livedocuments="Radial" />**: a radial arrangement. The most-connected shape becomes the hub in the centre and its branches fan out around it, with each level on a wider ring.
+- **Auto Layout: <Per livediagram="Flowchart" livedesign="Flowchart" livesite="Flowchart" livedocuments="Layered" /> (down)** and **Auto Layout: <Per livediagram="Flowchart" livedesign="Flowchart" livesite="Flowchart" livedocuments="Layered" /> (right)**: the same layered arrangement, but with the direction forced top-to-bottom or left-to-right, whatever your current positions suggest.
+- **Auto Layout: <Per livediagram="Mindmap" livedesign="Mindmap" livesite="Mindmap" livedocuments="Radial" />**: a radial arrangement. The most-connected shape becomes the hub in the centre and its branches fan out around it, with each level on a wider ring.
 
 <ForApps app="livediagram">
 
@@ -106,7 +109,10 @@ Run a style that isn't offered from the command palette and nothing moves; a sho
   want.
 </AppNote>
 
-<Figure app="livediagram,livedesign,liveplanner,livehuddle,all" caption="Typing layout in the command palette lists Auto Layout and its styles under Actions.">
+<Figure
+  app="livediagram,livedesign,liveplanner,livehuddle,all,livesite"
+  caption="Typing layout in the command palette lists Auto Layout and its styles under Actions."
+>
   <SearchCommandPalette />
 </Figure>
 

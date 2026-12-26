@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { articlesFor } from '@liveworkspace/help-registry/catalogue';
 import { forScope, scopedArticleFiles, scopedLandingFiles, scopeWords } from './scoped-articles';
@@ -57,6 +58,24 @@ describe('scopeWords', () => {
     expect(scopeWords('<Per livediagram="canvases" liveplanner="plans" join="and" />', 'all')).toBe(
       'canvases and plans',
     );
+  });
+
+  it('drops every tag in a JSX value, an unclosed one to its end, and keeps an empty <>', () => {
+    const per = (value: string) => scopeWords(`<Per livediagram={${value}} />`, 'livediagram');
+    expect(per('<><em>Hi</em> <b>there</b></>')).toBe('Hi there');
+    expect(per('a <> b')).toBe('a <> b');
+    expect(per('safe <script')).toBe('safe ');
+    expect(per('<<b>script>x')).toBe('script>x');
+  });
+
+  it('reads a long JSX value of tag openings in linear time', () => {
+    const src = `<Per livediagram={${'<b'.repeat(25_000)}} />`;
+    const ends = `<Per livediagram={${'<b>'.repeat(20_000)}} />`;
+    let words = '';
+    expect(cpuMsOf(() => (words = scopeWords(src, 'livediagram')))).toBeLessThan(cpuBudgetMs(50));
+    expect(words).toBe('');
+    expect(cpuMsOf(() => (words = scopeWords(ends, 'livediagram')))).toBeLessThan(cpuBudgetMs(50));
+    expect(words).toBe('');
   });
 
   it("drops other apps' inline text", () => {

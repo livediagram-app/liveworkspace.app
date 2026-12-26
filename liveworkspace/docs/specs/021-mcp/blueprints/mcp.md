@@ -7,7 +7,7 @@ Derived from [mcp.md](../mcp.md). The spec decides; this file adds engineering p
 | File                                    | Role                                                                                                                                                                                           |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/mcp/src/index.ts`                 | The Worker entry: per request, the token's allowed apps and `?tools=all`, then mcp-kit's app; a refused token becomes the 401 challenge                                                        |
-| `apps/mcp/src/apps.ts`                  | The five apps: kind, binding, item word and noun, id argument, the tools the core verbs map to, hand-made names                                                                                |
+| `apps/mcp/src/apps.ts`                  | The six apps: kind, binding, item word and noun, id argument, the tools the core verbs map to, hand-made names                                                                                 |
 | `apps/mcp/src/catalogue.ts`             | Renaming (`renameTool`), the rewrite of old names in texts (`nameRewriter`, `rewriteJson`, `rewriteGuidance`), `namingProblems`                                                                |
 | `apps/mcp/src/core.ts`                  | The twelve core verbs: their schemas (`CORE_TOOLS`) and `runCore`                                                                                                                              |
 | `apps/mcp/src/view-image.ts`            | `view_image`: its schema, the picture read through the app's api (`ctx.picture`), the size rules, the answer                                                                                   |
@@ -19,7 +19,7 @@ Derived from [mcp.md](../mcp.md). The spec decides; this file adds engineering p
 | `apps/mcp/src/server.ts`                | The per-request `McpServer`: low-level `tools/list` and `tools/call` handlers, the instructions                                                                                                |
 | `apps/mcp/src/bearer.ts`                | The Bearer a request carries, resolved to the account token behind it: this server's `lwm_` (audience, chain), an account token in the move-over window, liveworkspace's check; `refusedToken` |
 | `apps/mcp/src/grants.ts`                | Per-app consent: `keepGrant` on `/oauth/complete`, `allowedApps` per request (a failed read throws; the entry answers 503)                                                                     |
-| `apps/mcp/src/oauth.ts`, `listing.ts`   | The authorization server's configuration (consent on liveworkspace.app, the five CLIs as built-in clients); serverInfo                                                                         |
+| `apps/mcp/src/oauth.ts`, `listing.ts`   | The authorization server's configuration (consent on liveworkspace.app, the one CLI and each app's as built-in clients); serverInfo                                                            |
 | `<app>/apps/mcp/src/index.ts`           | Each app's MCP package: `createMcpApp` with no authorization server of its own, imported by `apps/mcp/src/app-workers.ts`                                                                      |
 | `apps/mcp/eval/`                        | The tool-pick eval: `requests.ts`, `score.ts`, `run.ts`, `snapshot.mjs`, the recorded `tools/`                                                                                                 |
 | `apps/site/app/oauth/consent/page.tsx`  | The consent page (`components/account/McpConsent.tsx`, `lib/mcp-connect.ts`)                                                                                                                   |
@@ -37,6 +37,7 @@ Derived from [mcp.md](../mcp.md). The spec decides; this file adds engineering p
 | `LIVEPLANNER_API`     | `liveplanner-api`                                                  | `liveplanner-api-staging`   |
 | `LIVEDESIGN_API`      | `livedesign-api`                                                   | `livedesign-api-staging`    |
 | `LIVEKNOWLEDGE_API`   | `liveknowledge-api`                                                | `liveknowledge-api-staging` |
+| `LIVESITE_API`        | `livesite-api`                                                     | `livesite-api-staging`      |
 | `OAUTH_KV`            | provisioned by the first deploy (no `id` in `wrangler.toml`)       | the same, its own           |
 | `<APP>_TELEMETRY_KEY` | a secret per app, the same value as that app's api `TELEMETRY_KEY` | the staging values          |
 
@@ -44,7 +45,7 @@ Vars: `CONSENT_BASE_URL` (`https://www.liveworkspace.app`, staging `https://stag
 `http://localhost:3000`); `<APP>_BASE_URL`, each app's editor origin (`https://www.<app>.app`, staging
 `https://staging.<app>.app`, local its product block's first port); staging also `TELEMETRY_URL`. The font files
 the picture tools draw with load as `Data` modules (`[[rules]]`). Hosts: `mcp.liveworkspace.app` and the five
-`mcp.<app>.app`, staging `mcp-staging.liveworkspace.app` and `mcp-staging.<app>.app` (custom domains, no
+`mcp.<app>.app` from before the fold (livesite, which came after, has none), staging `mcp-staging.liveworkspace.app` and `mcp-staging.<app>.app` (custom domains, no
 `workers.dev`). Local: `wrangler dev` on 3013 (inspector 9139), which serves every app's tools in one process.
 Deploys in tier 1 (`TIER_OF` in `.github/scripts/ci-plan.mjs`), after the apis it binds.
 
@@ -121,13 +122,13 @@ Such a client is never renewed in KV and never built in; `/oauth/token` binds it
 | Grant record             | `apps:<sha256 hex of the token>` → app ids, `expirationTtl` = `CLIENT_TTL` (200 days); none kept when every app is ticked |
 
 Renaming, in order: a hand-made name (`overrides`); in liveknowledge, `page(s)` → `knowledge_page(s)`; the app's item
-word (`document`, `project`, `design`) → its noun (`diagram`, `doc`, `plan`, `design`, `knowledgebase`); a name still
+word (`document`, `project`, `design`) → its noun (`diagram`, `doc`, `plan`, `design`, `knowledgebase`, `site`); a name still
 without a subject word gets the insert noun after its verb. An answer's old names are rewritten in its refusal text
 (`isError`) and in the `next`, `note`, `notes` and `hint` strings of its JSON (`rewriteGuidance`, on the
 `structuredContent` and on a text part that is that JSON), never inside double quotes, where an app quotes a name a
 person gave; a plain text part of a success (a tab's view) and every other string are left as the app sent them, since
-they hold what a person wrote. Subject words: diagram, doc, plan, design, knowledge, knowledgebase, card, sheet,
-board, form, article, item (and plurals). A tool whose title ends "(deprecated)" or whose description starts
+they hold what a person wrote. Subject words: diagram, doc, plan, design, knowledge, knowledgebase, site, card,
+sheet, board, form, article, item (and plurals). A tool whose title ends "(deprecated)" or whose description starts
 "Deprecated:" is left out. Descriptions open `For <noun phrase> (<app>).`
 
 Default listing: `coreToolsWith(catalogues)`, the core verbs with each reachable app's tool names in

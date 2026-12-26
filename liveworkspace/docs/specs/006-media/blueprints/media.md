@@ -467,25 +467,28 @@ thrown.
 | `GALLERY_USAGE_LOOKUP_IDS`                   | `200`                                                | `packages/media/src/usage.ts`          | the apps' gallery             |
 | `GALLERY_USAGE_LOOKUPS_AT_ONCE`              | `4`                                                  | `packages/media/src/usage.ts`          | the apps' gallery             |
 
-| Setting                     | Production                                                                                | Staging                                                  |
-| --------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Name                        | `liveworkspace-media`                                                                     | `liveworkspace-media-staging`                            |
-| Routes                      | `www.liveworkspace.app/api/media*`, `/api/previews*`, and the same on `liveworkspace.app` | `staging.liveworkspace.app/api/media*`, `/api/previews*` |
-| D1 `MEDIA_DB`               | `liveworkspace-media`                                                                     | `liveworkspace-media-staging`                            |
-| R2 `MEDIA`                  | `liveworkspace-media`                                                                     | `liveworkspace-media-staging`                            |
-| Service `INDEX`             | `liveworkspace-index`                                                                     | `liveworkspace-index-staging`                            |
-| Cron                        | `41 3 * * *`                                                                              | `41 3 * * *`                                             |
-| `IMAGE_MAX_BYTES_PER_OWNER` | `1073741824`                                                                              | `1073741824`                                             |
-| `INDEX_URL`                 | `https://www.liveworkspace.app/api/index`                                                 | `https://staging.liveworkspace.app/api/index`            |
-| `APP_ORIGIN_LIVEDIAGRAM`    | `https://www.livediagram.app`                                                             | `https://staging.livediagram.app`                        |
-| `APP_ORIGIN_LIVEPLANNER`    | `https://www.liveplanner.app`                                                             | `https://staging.liveplanner.app`                        |
-| `APP_ORIGIN_LIVEDOCUMENTS`  | `https://www.livedocuments.app`                                                           | `https://staging.livedocuments.app`                      |
-| `APP_ORIGIN_LIVEDESIGN`     | `https://www.livedesign.app`                                                              | `https://staging.livedesign.app`                         |
-| `APP_ORIGIN_LIVEHUDDLE`     | `https://www.livehuddle.app`                                                              | `https://staging.livehuddle.app`                         |
-| Secrets                     | `MEDIA_KEY_LIVEDIAGRAM`, `_LIVEPLANNER`, `_LIVEDOCUMENTS`, `_LIVEDESIGN`, `_LIVEHUDDLE`   | the same                                                 |
+| Setting                     | Production                                                                                                             | Staging                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Name                        | `liveworkspace-media`                                                                                                  | `liveworkspace-media-staging`                            |
+| Routes                      | `www.liveworkspace.app/api/media*`, `/api/previews*`, and the same on `liveworkspace.app`                              | `staging.liveworkspace.app/api/media*`, `/api/previews*` |
+| D1 `MEDIA_DB`               | `liveworkspace-media`                                                                                                  | `liveworkspace-media-staging`                            |
+| R2 `MEDIA`                  | `liveworkspace-media`                                                                                                  | `liveworkspace-media-staging`                            |
+| Service `INDEX`             | `liveworkspace-index`                                                                                                  | `liveworkspace-index-staging`                            |
+| Cron                        | `41 3 * * *`                                                                                                           | `41 3 * * *`                                             |
+| `IMAGE_MAX_BYTES_PER_OWNER` | `1073741824`                                                                                                           | `1073741824`                                             |
+| `INDEX_URL`                 | `https://www.liveworkspace.app/api/index`                                                                              | `https://staging.liveworkspace.app/api/index`            |
+| `APP_ORIGIN_LIVEDIAGRAM`    | `https://www.livediagram.app`                                                                                          | `https://staging.livediagram.app`                        |
+| `APP_ORIGIN_LIVEPLANNER`    | `https://www.liveplanner.app`                                                                                          | `https://staging.liveplanner.app`                        |
+| `APP_ORIGIN_LIVEDOCUMENTS`  | `https://www.livedocuments.app`                                                                                        | `https://staging.livedocuments.app`                      |
+| `APP_ORIGIN_LIVEDESIGN`     | `https://www.livedesign.app`                                                                                           | `https://staging.livedesign.app`                         |
+| `APP_ORIGIN_LIVEHUDDLE`     | `https://www.livehuddle.app`                                                                                           | `https://staging.livehuddle.app`                         |
+| `APP_ORIGIN_LIVEKNOWLEDGE`  | `https://www.liveknowledge.app`                                                                                        | `https://staging.liveknowledge.app`                      |
+| `APP_ORIGIN_LIVESITE`       | `https://www.livesite.app`                                                                                             | `https://staging.livesite.app`                           |
+| Secrets                     | `MEDIA_KEY_LIVEDIAGRAM`, `_LIVEPLANNER`, `_LIVEDOCUMENTS`, `_LIVEDESIGN`, `_LIVEHUDDLE`, `_LIVEKNOWLEDGE`, `_LIVESITE` | the same                                                 |
 
 `[[rules]]` bundles `.ttf` and `.otf` as data (the card renderer's fonts). Locally (`.dev.vars.example`):
-`dev-<app>-media-key`, `INDEX_URL=http://localhost:8793/api/index`, the four app routers on 3100, 3200, 3300, 3400;
+`dev-<app>-media-key`, `INDEX_URL=http://localhost:8793/api/index`, each app's router at the first port of its block
+(3100, 3200, 3300, 3400, 3500, 3600, and livesite's 3700);
 `wrangler dev --port 8792`. `MEDIA_ENABLED` is unset (on) everywhere.
 
 ## Assets and external resources

@@ -1,0 +1,22 @@
+// A status to start each panel test from: a live site with three changes, for an owner with Pro.
+import type { PublishStatus } from '@livesite/api-schema/publish';
+
+export const liveStatus = (over: Partial<PublishStatus> = {}): PublishStatus => ({
+  state: 'live',
+  address: {
+    name: 'harbour-and-hearth',
+    host: 'harbour-and-hearth.livesite.app',
+    url: 'https://harbour-and-hearth.livesite.app',
+  },
+  liveBuild: null,
+  changes: 3,
+  history: [],
+  domain: null,
+  customDomains: { available: true, included: true },
+  can: { publish: true, manage: true, signedIn: true },
+  badge: { shown: true, canHide: true },
+  suggestion: 'harbour-and-hearth',
+  sitesDomain: 'livesite.app',
+  skipped: [],
+  ...over,
+});

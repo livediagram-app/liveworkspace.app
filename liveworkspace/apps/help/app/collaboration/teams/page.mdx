@@ -28,13 +28,13 @@ A team is not tied to a single owner, so it carries on even if its creator later
 Teams need a signed-in account because they are keyed to your account identity and invites are matched by email. <AppName /> itself always works without an account, and a share link can still be handed to a guest who edits without signing in.
 
 In the Explorer sidebar, every team you have joined is a space under its organisation's name, below **Spaces** (which keeps My Work and Offline). Open a team to see its page: the team's name and plan at the top, then the tabs **Dashboard** (a summary of the team's work, people and activity, where the page opens), **Files** (the shared library),
- **Assets** (the team's pictures, shapes and walkthroughs, and its **Brand** kit), **Trash**, **People** (its members and their roles, and invitations) and, for Admins, **Audit Log**.
+**Assets** (the team's pictures<Per livesite="" all=", shapes" /> and walkthroughs, and its **Brand** kit), **Trash**, **People** (its members and their roles, and invitations) and, for Admins, **Audit Log**.
 
 A team you join shows up here once your sign-in next refreshes, within 15 minutes (the Explorer reads your teams from it). Signing out and back in brings it at once.
 
 ## The Team's Logo
 
-A team can have a square logo, so you tell your teams apart at a glance. It shows at the top of the team's page, where the team's initials are, and as the team's icon in the Explorer sidebar, the editor's Explorer panel and the phone's Menu. With no logo, the page shows the initials, and the sidebar shows the team's [brand kit](/help/canvas/themes/brand-kits/) logo if it has one, else the team icon.
+A team can have a square logo, so you tell your teams apart at a glance. It shows at the top of the team's page, where the team's initials are, and as the team's icon in the Explorer sidebar, the editor's Explorer panel and the phone's Menu. With no logo, the page shows the initials, and the sidebar shows the team's <NotFor app="livesite">[brand kit](/help/canvas/themes/brand-kits/) logo if it has one, else the </NotFor>team icon.
 
 Admins set it (a team's own, or its organisation's): choose the team's badge at the top of its page, or **Team Logo** in its **⋯** menu (**Change Logo** once it has one). Upload a PNG, JPEG, WebP or SVG picture up to 5 MB, then drag it to move it and zoom it to fit the square, watching how it looks on the page and in the sidebar as you go, and choose **Save Logo**. If the logo sits too close to the edges, choose a **Padding** (**Small**, **Medium** or **Large**) or zoom out past the edges, down to half the square. **Background** sets what is behind it: **Transparent** (where a transparent picture starts, so the page shows through in light and dark mode), **White**, or a **Colour** taken from the picture's edge or picked. If a transparent logo would be hard to see in light or dark mode, the dialog says so and offers a background that fixes it. It is kept as a 256 by 256 picture, so a very detailed photo may need zooming in on part of it. **Adjust** opens the logo you have, to add padding or change its background without uploading it again; **Replace** and **Remove Logo** are in the same place. Members see the logo but can't change it. Every change is in the team's [Audit Log](/help/collaboration/teams/audit-log/).
 
@@ -66,6 +66,12 @@ Every team has its own folder tree. Every joined member can open and edit everyt
   </Figure>
 </AppNote>
 
+<AppNote app="livesite">
+  <Figure caption="The team's library holds its shared folders and sites, which every member can manage.">
+    <TeamSharedTree noun="site" />
+  </Figure>
+</AppNote>
+
 <AppNote app="livedocuments">
   <Figure caption="The team's library holds its shared folders and documents, which every member can manage.">
     <TeamSharedTree noun="document" />
@@ -80,7 +86,7 @@ Every team has its own folder tree. Every joined member can open and edit everyt
 
 <NotFor app="liveplanner,liveknowledge">
 
-Any joined member can create, rename, duplicate, move, and delete <Noun plural /> there, so the work belongs to the whole team rather than to one person. Team <Noun plural /> also turn up in your Recent list, marked **Team**. See <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} all={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} /> for how placement and ownership work.
+Any joined member can create, rename, duplicate, move, and delete <Noun plural /> there, so the work belongs to the whole team rather than to one person. Team <Noun plural /> also turn up in your Recent list, marked **Team**. See <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} livesite={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Sites</a>} all={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} /> for how placement and ownership work.
 
 </NotFor>
 
@@ -90,7 +96,7 @@ The library holds items from every liveworkspace app. See [Team Shared Projects]
 
 </AppNote>
 
-<ForApps app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign,livesite">
 
 Inside a team <Noun />, members can [mention](/help/collaboration/comments/#mentioning-a-teammate) each other in comments and [assign actions](/help/collaboration/assigned-actions/) to each other. The library is the team page's **Files** tab.
 

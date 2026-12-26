@@ -10,7 +10,7 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="tabs/connected-files" title="Connected Files" description="Add a tab that opens a file from any liveworkspace app, so every part of a project is one tap away." categoryTitle="Tabs" categorySlug="tabs">
 
-A project rarely lives in one file<ForApps app="livehuddle">, and a meeting rarely needs only its Space</ForApps>. The architecture may be a canvas in livediagram, the delivery plan in liveplanner, the brief in livedocuments and the screens in livedesign. A **connected file** is a tab in your <Noun />'s tab bar that stands for one of those files. It shows the file's app logo and its name, and pressing it shows a preview of the file with a button to open it.<ForApps app="livedesign"> In livedesign, connected files read as "a diagram, a plan, a document or another design".</ForApps>
+A project rarely lives in one file<ForApps app="livehuddle">, and a meeting rarely needs only its Space</ForApps>. The architecture may be a canvas in livediagram, the delivery plan in liveplanner, the brief in livedocuments and the screens in livedesign. A **connected file** is a tab in your <Noun />'s tab bar that stands for one of those files. It shows the file's app logo and its name, and pressing it shows a preview of the file with a button to open it.<ForApps app="livedesign"> In livedesign, connected files read as "a diagram, a plan, a document or another design".</ForApps><ForApps app="livesite"> In livesite, connected files read as "a diagram, a plan, a document or another site".</ForApps>
 
 ## Connecting a file
 
@@ -98,7 +98,7 @@ Turn on **Connect both files** before you press a file, and that file gains a ta
 
 ### From a Send to
 
-Every picker that sends (Send to Plan, Send to Diagram, Send to Knowledge Base, Make Plan Cards, View As Diagram, and [Send To](/help/collaboration/send-to/)'s Slide Deck and Infographic) has **Add as a connected tab**, on by default, with **Both ways** under it. Leave it on, and once the send is done this <Noun /> gets a tab that opens the file you sent to; with **Both ways** on too, that file gets a tab back. Each picker remembers how you left both switches for next time. Files already connected show **Connected as tabs** instead, and never get a second tab.
+Every picker that sends (Send to Plan, Send to Diagram, Send to Knowledge Base, Make Plan Cards, View As Diagram, and <NotFor app="livesite">[Send To](/help/collaboration/send-to/)'s Slide Deck and Infographic</NotFor><ForApps app="livesite">Send To's Slide Deck and Infographic</ForApps>) has **Add as a connected tab**, on by default, with **Both ways** under it. Leave it on, and once the send is done this <Noun /> gets a tab that opens the file you sent to; with **Both ways** on too, that file gets a tab back. Each picker remembers how you left both switches for next time. Files already connected show **Connected as tabs** instead, and never get a second tab.
 
 These tabs share nothing: each opens only for people who can already open the other file. Anyone else sees **You don't have access** and the file's name, with **Request Access**. Each side needs you to be able to change that file's tabs; if you can change only one, only that one gets its tab, and the picker says so before you send.
 
@@ -116,7 +116,7 @@ Press the connected tab to see its page: a preview of the file, its name, and a 
 
 Nothing opens by itself. Pressing the tab, opening the <Noun /> on a connected tab, or connecting one only shows its page; the file opens when you press the button under the preview.
 
-The tab's name follows the file's: when the file is renamed, the tab takes the new name the next time an editor opens it. A connected tab holds no <Per livediagram="drawing" liveplanner="boards, sheets or cards" livedocuments="pages" livedesign="pages" livehuddle="room" all="content" /> of its own.<ForApps app="livehuddle"> Nothing is placed on it, and no one walks into it.</ForApps>
+The tab's name follows the file's: when the file is renamed, the tab takes the new name the next time an editor opens it. A connected tab holds no <Per livediagram="drawing" liveplanner="boards, sheets or cards" livedocuments="pages" livedesign="pages" livesite="pages" livehuddle="room" all="content" /> of its own.<ForApps app="livehuddle"> Nothing is placed on it, and no one walks into it.</ForApps>
 
 <NotFor app="livehuddle">
 
@@ -165,6 +165,6 @@ Connected tabs are made from the editor. <Per livehuddle="API scripts (not agent
 
 When your <Noun /> is connected to a liveknowledge Knowledgebase, the Knowledgebase's [Ask](/help/knowledgebase/ask-across-apps/) can answer from it too, citing the exact place. Opening that citation brings you here with the cited part selected and a **Cited by Ask** bar across the top showing the question; **Back to the Answer** returns to Ask, and the close button hides the bar. Ask only ever cites your <Noun /> to people who can open it themselves.
 
-Ask reads <Per livediagram="each tab's shape labels, notes and text" liveplanner="each card's title, status, fields and comments, and a citation opens the card" livedocuments="the text of each slide and article" livedesign="each page's text layers" livehuddle="the names and labels on each Space's canvas" all="the text of each file" />.
+Ask reads <Per livediagram="each tab's shape labels, notes and text" liveplanner="each card's title, status, fields and comments, and a citation opens the card" livedocuments="the text of each slide and article" livedesign="each page's text layers" livesite="each page's text layers" livehuddle="the names and labels on each Space's canvas" all="the text of each file" />.
 
 </ArticleLayout>

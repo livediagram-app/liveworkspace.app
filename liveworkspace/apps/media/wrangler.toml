@@ -27,6 +27,7 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   MEDIA_KEY_LIVEDIAGRAM, MEDIA_KEY_LIVEPLANNER, MEDIA_KEY_LIVEDOCUMENTS, MEDIA_KEY_LIVEDESIGN,
 #   MEDIA_KEY_LIVEHUDDLE (livehuddle)
 #   MEDIA_KEY_LIVEKNOWLEDGE (liveknowledge)
+#   MEDIA_KEY_LIVESITE (livesite)
 #   shared with that app's api Worker as MEDIA_KEY. An app without one can't use the service, and the
 #   unused-image sweep doesn't wait for it. Previews call that app's export door with the same key.
 #   MEDIA_KEY_EXPORT the data export service's MEDIA_KEY_EXPORT: with X-Media-App: export it reads an owner's
@@ -34,7 +35,7 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   ACCOUNTS_KEY_MEDIA accounts' ACCOUNTS_KEY_MEDIA: the daily run asks which teams are deleted, so their Libraries
 #   and galleries go (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle").
 #   TELEMETRY_KEY_LIVEDIAGRAM, TELEMETRY_KEY_LIVEPLANNER, TELEMETRY_KEY_LIVEDOCUMENTS, TELEMETRY_KEY_LIVEDESIGN,
-#   TELEMETRY_KEY_LIVEHUDDLE, TELEMETRY_KEY_LIVEKNOWLEDGE: each app's key on the telemetry service, the same value
+#   TELEMETRY_KEY_LIVEHUDDLE, TELEMETRY_KEY_LIVEKNOWLEDGE, TELEMETRY_KEY_LIVESITE: each app's key on the telemetry service, the same value
 #   as that app's api TELEMETRY_KEY. The service counts its own crashes and storage outages under the app that
 #   called it (liveworkspace/docs/specs/006-media/media.md "Telemetry"). An app without its key isn't counted.
 #   INDEX_KEY_MEDIA the index's INDEX_KEY_MEDIA: the one-off team gallery move asks which team each item placing a
@@ -63,6 +64,7 @@ APP_ORIGIN_LIVEDOCUMENTS = "https://www.livedocuments.app"
 APP_ORIGIN_LIVEDESIGN = "https://www.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://www.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
+APP_ORIGIN_LIVESITE = "https://www.livesite.app"
 
 [[services]]
 binding = "INDEX"
@@ -128,6 +130,7 @@ APP_ORIGIN_LIVEDOCUMENTS = "https://staging.livedocuments.app"
 APP_ORIGIN_LIVEDESIGN = "https://staging.livedesign.app"
 APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
+APP_ORIGIN_LIVESITE = "https://staging.livesite.app"
 
 [[env.staging.services]]
 binding = "INDEX"

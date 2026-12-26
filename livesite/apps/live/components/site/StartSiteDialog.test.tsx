@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+// Start a Site (docs/specs/004-interface-design/site-editor.md "The chrome"; docs/specs/030-site/site-ai.md): Cancel
+// makes the Blank Site rather than leaving the fork's wireframe page, and Describe It tells a guest that describing
+// needs an account, with a Sign In link that comes back here.
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SITE_AI_WORDS } from '@livesite/api-schema';
+import type { Site } from '@livesite/design/site';
+
+const host = vi.hoisted(() => ({
+  made: [] as Site[],
+  closed: [] as string[],
+  send: null as null | ((words: string, signal: AbortSignal) => Promise<string>),
+}));
+vi.mock('./useSite', () => ({
+  useSite: () => ({ replace: (s: Site) => host.made.push(s), tabId: 'tab-1', canEdit: true }),
+}));
+vi.mock('@/app/design/[id]/EditorContext', () => ({
+  useOptionalEditorContext: () => ({
+    designName: 'Corner Shop',
+    nameDesign: () => {},
+    designId: 'design-1',
+    selfParticipant: { id: 'user-1' },
+  }),
+}));
+vi.mock('./library/describe-client', () => ({ useDescribeSender: () => host.send }));
+vi.mock('@/components/chrome/auth-shared', () => ({
+  useAuthHrefs: () => ({ signInHref: '/sign-in?next=%2Fdesign%2Fdesign-1' }),
+}));
+vi.mock('@/components/start/close-start-for-blank', () => ({
+  closeStartForBlank: (tabId: string) => host.closed.push(tabId),
+}));
+vi.mock('@/components/primitives/HelpArticleLink', () => ({ HelpArticleLink: () => null }));
+vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
+vi.mock('@/lib/api/connected', () => ({
+  connectedApi: { wireframe: () => new Promise(() => {}) },
+}));
+vi.mock('./connected/useConnectedReads', () => ({ useConnectedOwner: () => 'user-1' }));
+vi.mock('./start/WireframeStart', () => ({ WireframeStart: () => null }));
+vi.mock('./start/template-preview', () => ({ SiteTemplatePreview: () => null }));
+
+import { StartSiteDialog } from './StartSiteDialog';
+
+beforeEach(() => {
+  host.made = [];
+  host.closed = [];
+  host.send = null;
+  window.matchMedia ??= ((q: string) => ({
+    matches: false,
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    onchange: null,
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+});
+afterEach(cleanup);
+
+describe('Start a Site', () => {
+  it('makes the Blank Site on Cancel, closing the fork start for the tab', () => {
+    render(<StartSiteDialog />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(host.closed).toEqual(['tab-1']);
+    expect(host.made).toHaveLength(1);
+    const site = host.made[0]!;
+    expect(site.settings.name).toBe('Corner Shop');
+    expect(site.pages.map((p) => p.route)).toEqual(['/']);
+  });
+
+  it("shows a guest Describe It's refusal with a Sign In link that comes back here", async () => {
+    host.send = () => Promise.reject(new Error(SITE_AI_WORDS.needsAccount));
+    render(<StartSiteDialog />);
+    fireEvent.click(screen.getByText('Describe It'));
+    fireEvent.change(screen.getByLabelText('What Is the Site For?'), {
+      target: { value: 'A bike repair shop in Leeds' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Make the Site/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Describing with AI needs an account.');
+    const signIn = screen.getByRole('link', { name: 'Sign In' });
+    expect(signIn.getAttribute('href')).toBe('/sign-in?next=%2Fdesign%2Fdesign-1');
+    await waitFor(() => expect(host.made).toEqual([]));
+  });
+});

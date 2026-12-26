@@ -3,6 +3,7 @@ import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import { RedoStep } from '@liveworkspace/help-site/art/illustrations/undo-redo';
 import { RedoStep as DiagramRedoStep } from '@/editions/livediagram/components/illustrations/undo-redo';
+import { SiteRedoStep } from '@/editions/livesite/components/illustrations/editor';
 import { RedoStep as DesignRedoStep } from '@/editions/livedesign/components/illustrations/undo-redo';
 import { RedoStep as DocumentsRedoStep } from '@/editions/livedocuments/components/illustrations/history';
 import { RedoStep as HuddleRedoStep } from '@/editions/livehuddle/components/illustrations/floor-edits';
@@ -40,7 +41,17 @@ Redo re-applies something you just undid. You can:
   <DiagramRedoStep />
 </Figure>
 
-<Figure app="livedesign" caption="Redo (Cmd or Ctrl plus Shift plus Z) puts back the change you just undid.">
+<Figure
+  app="livesite"
+  caption="Redo (Cmd or Ctrl plus Shift plus Z) puts back the change you just undid, here the Pricing section."
+>
+  <SiteRedoStep />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="Redo (Cmd or Ctrl plus Shift plus Z) puts back the change you just undid."
+>
   <DesignRedoStep />
 </Figure>
 

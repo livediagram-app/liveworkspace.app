@@ -2,6 +2,7 @@
 // The Export Tab dialog's shared frame, format grid and preview load (export-tab-dialog.tsx). The editors' own
 // dialog tests drive them with their formats; these keep every branch covered here.
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exportTabDialogFrame, useExportPreviewImages } from './export-tab-dialog';
 
@@ -72,6 +73,30 @@ describe('exportTabDialogFrame', () => {
       }),
     );
     expect(screen.getByRole('dialog', { name: 'Export' })).toBeTruthy();
+  });
+});
+
+describe('exportTabDialogFrame footnote', () => {
+  const frame = (panel: ReactElement | null) =>
+    exportTabDialogFrame<Kind>({
+      isSelection: false,
+      titleId: 't',
+      subtitle: 'Pick a format.',
+      help: null,
+      onClose: () => {},
+      panel,
+      cards: CARDS,
+      onPick: () => {},
+      FormatIcon: Icon,
+      footnote: 'No SVG: a site is not a drawing.',
+    });
+
+  it('says what the grid leaves out under the grid, and not under an open format', () => {
+    render(frame(null));
+    expect(screen.getByText('No SVG: a site is not a drawing.')).toBeTruthy();
+    cleanup();
+    render(frame(<p>The PNG panel</p>));
+    expect(screen.queryByText('No SVG: a site is not a drawing.')).toBeNull();
   });
 });
 

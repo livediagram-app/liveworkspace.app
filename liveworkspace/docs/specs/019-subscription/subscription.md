@@ -119,6 +119,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 | Subscribe to Calendar              | included           | not included | included     | included               |
 | Reader Insights                    | 180 days           | last 7 days  | 180 days     | 180 days               |
 | Team Google Drive Sync             | included           | not included | not included | included               |
+| Custom Domains                     | included           | not included | included     | included               |
 | AI Credits, a month                | not counted        | 50           | 500          | 500 a member, pooled   |
 | Image Storage                      | 1 GiB              | 500 MB       | 25 GB        | 25 GB a member, pooled |
 | Largest Image                      | 10 MB              | 25 MB        | 25 MB        | 25 MB                  |
@@ -188,8 +189,15 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   connecting is refused on Free, and a mirror connected before is **paused** while its team is on Free: nothing more
   is written to Drive, nothing in the folder is deleted or binned, the connection and folder are kept, and it catches
   up as soon as the team has Pro for Teams again. A person's own Cloud Sync is free on every tier and never gated.
+- **Custom Domains are Pro's** (livesite, build plan step 10): a published site served at the owner's own domain
+  (Cloudflare for SaaS custom hostnames) is `customDomains` in the limits, a yes or no as Subscribe to Calendar is:
+  Free has none, Pro and Pro for Teams have them. It follows the site's owner (the team's tier for a team's site),
+  decided on the server from the entitlement: adding a domain is refused on Free. A domain added while the owner had
+  Pro keeps serving when they move to Free (nothing is deleted because a tier changed); only adding one is refused.
+  The free `<name>.livesite.app` address is every tier's. With Pro off a deployment that has custom domains set up has
+  them for every site ([custom-domains.md](../../../../livesite/docs/specs/040-publishing/custom-domains.md)).
 - **Pro's features**, the ones Free has none of: Public Roadmaps, Public Knowledgebases (Publish to the Web),
-  Subscribe to Calendar and, for a team, Team Google Drive Sync. Everything else works on every tier, with the limits
+  Subscribe to Calendar, Custom Domains and, for a team, Team Google Drive Sync. Everything else works on every tier, with the limits
   above (Reader Insights with its last 7 days).
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a

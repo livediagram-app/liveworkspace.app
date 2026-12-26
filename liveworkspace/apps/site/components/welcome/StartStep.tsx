@@ -217,7 +217,7 @@ export function StartStep({
           aria-labelledby={groupId}
           aria-busy={tiles === null || undefined}
           // One app: five larger tiles a row, two rows (owner, 2026-12-12). Every app: a column each, Blank over Popular.
-          className={`animate-fade-in grid grid-cols-2 gap-2 sm:grid-cols-3 ${filter === null ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}
+          className={`animate-fade-in grid grid-cols-2 gap-2 sm:grid-cols-3 ${filter === null ? 'lg:grid-cols-7' : 'lg:grid-cols-5'}`}
         >
           {tiles === null
             ? Array.from({ length: shownCount }, (_, i) => (

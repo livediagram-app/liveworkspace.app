@@ -153,9 +153,12 @@ interface ValueKind {
 }
 ```
 
-`defineItemKinds({ itemWord, collab, tabTemplates, triggers?, conditions?, actions?, values? })` answers `ItemKinds`:
-the shared kinds below and the app's own, as lists (`triggers`, `conditions`, `actions`, `values`) and lookups
-(`trigger(kind)`, `condition(kind)`, `action(kind)`, `value(name)`). A kind registered twice throws. An app writes each
+`defineItemKinds({ itemWord, collab, tabTemplates, triggers?, conditions?, actions?, values?, unavailableSteps? })`
+answers `ItemKinds`: the shared kinds below and the app's own, as lists (`triggers`, `conditions`, `actions`,
+`values`) and lookups (`trigger(kind)`, `condition(kind)`, `action(kind)`, `value(name)`, `unavailable(kind)`). A kind
+registered twice throws. `unavailableSteps` lists the steps the app no longer offers, each `{ kind, name, reason }`
+(automations.md "A step an app no longer offers"): `unavailable(kind)` answers one only when no action of that kind
+is registered, and a kind both offered and listed throws. An app writes each
 definition through `defineTrigger`, `defineCondition` or `defineAction`, which type its functions over its own part.
 
 ### The shared kinds
@@ -216,7 +219,8 @@ line (`ownNeedLine`) for each it lacks. An app with none declares none and pays 
 (`automation_invalid`); more than 10 conditions, 20 actions, 5 messages, 3 AI steps, 3 Waits; a value no kind offers
 at that place (`automation_value_unknown`: unknown, a trigger's own under another trigger, `{{summary}}` before a
 Summarise step); a `personal` condition or an email to "whoever started it" under a `personless` trigger
-(`automation_condition_unsupported`); a `last` step anywhere but the rule's end, or inside an If / Else that is not
+(`automation_condition_unsupported`); a step the app no longer offers (`automation_step_unsupported`, the message its
+`reason`); a `last` step anywhere but the rule's end, or inside an If / Else that is not
 the rule's last step, or not last in its list (`automation_step_unsupported`); a `top` step inside an If / Else.
 
 `ruleNeedsPerson(rule, kinds)`; `ruleSnapshotIds(rules)` (the ids rules name, on or off) and `snapshotsFull(rules)`
@@ -238,7 +242,8 @@ empty one "a tab"), `itemTriggerLine(rule, event, kinds, names)` (the run's firs
 run going on), `itemRuleFormat(kinds)` (`{ trigger, conditions, steps }` for MCP `.describe()` and the draft prompt),
 `undescribedKinds(kinds)` (kinds whose `format` does not show their own `"kind"`; a test holds it empty),
 `ruleNeeds(rule, have)` and `needLine(need)`, and `itemRuleSummary(rule, kinds, names)` on stage 1's `ruleSummary`:
-no address, connection name or AI ask.
+no address, connection name or AI ask. A step the app no longer offers reads as its `name` in each of them; one the
+app never knew reads as its kind.
 
 ### Collab diff (collab.ts)
 
@@ -395,8 +400,9 @@ starts nothing; five deep); the conditions; then, with Pro on, one of the owner'
 the rule's one `month:` line for the UTC day as the budget line is written, and sets `state.monthUsed`, so the rest of
 the wake asks the service nothing more; a refusal the service made of the request lets the run go. Then each step in order: an action through the shared runner or
 `kit.run[kind]`, If / Else, a message (`sendMessages`, one more run spent for it first, `deliveriesFor`), Summarise (the day's 100; past it the step is skipped and
-the run ends Skipped), Wait (`holdRun`; the run goes on later from the next step, Skipped if the rule changed). A
-failed step stops the run. A `last` step that is done ends the run. Ten failures in a row pause the rule. A dry run
+the run ends Skipped), Wait (`holdRun`; the run goes on later from the next step, Skipped if the rule changed). A step the app no longer
+offers (`kinds.unavailable`) is never run: its line is its `reason` (not ok), the run goes on, and it ends Skipped
+with that reason, as a step a limit held back does; a dry run says the same. A failed step stops the run. A `last` step that is done ends the run. Ten failures in a row pause the rule. A dry run
 changes nothing and says "Would …".
 
 ### Routes (routes.ts)

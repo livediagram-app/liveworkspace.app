@@ -11,6 +11,11 @@ import { pageKindOf, pageLimitWords } from '@livedocuments/document';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip } from '@livedocuments/ui';
 import type { ReactNode } from 'react';
+import {
+  CONTENTS_FOOT_BUTTON,
+  CONTENTS_FOOT_IDLE,
+  CONTENTS_FOOT_ROW,
+} from '@liveworkspace/workbench/components/canvas/contents-foot';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { PageContents } from '@/hooks/ui/usePageContents';
 import { addAnotherLabel, addPageLabel } from '@/lib/add-page-labels';
@@ -19,10 +24,9 @@ import { DescribePageButton } from './describe-page/DescribePageButton';
 
 const AddIcon = lucideGlyph(lucidePlus, 16);
 
-const BUTTON =
-  'flex items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40';
-const IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100';
+// The foot's outline, shared with every docked contents sidebar (workbench contents-foot).
+const BUTTON = CONTENTS_FOOT_BUTTON;
+const IDLE = CONTENTS_FOOT_IDLE;
 
 export function ContentsAddPage({
   contents,
@@ -56,7 +60,7 @@ export function ContentsAddPage({
   // A deck's Add Slide has a menu: Add Slide laid out, or Add Blank Slide (pages-mode.md "A new slide's layout").
   const slideMenu = addLike && lastPage && pageKindOf(lastPage) === 'slide';
   return (
-    <div className="flex items-center gap-1.5 border-t border-slate-100 p-3 dark:border-slate-800">
+    <div className={CONTENTS_FOOT_ROW}>
       <Tooltip label={full ? limit : another}>
         {/* Reads Add Page (Add Slide, Add Card: what it adds), with the add icon; what it adds (another page
             like the last) is its tooltip. */}

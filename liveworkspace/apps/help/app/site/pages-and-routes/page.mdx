@@ -1,0 +1,58 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PagesAndRoutesScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Pages and Routes',
+  description:
+    'Every livesite page is a route: add pages, name their routes, choose the home page, reorder the navigation, and publish a page per article.',
+  path: '/help/site/pages-and-routes/',
+});
+
+<ArticleLayout path="site/pages-and-routes" title="Pages and Routes" description="Every page of a site is a route, shown as the site map in the Pages sidebar: add, name, nest, reorder and connect pages." categoryTitle="Your Site" categorySlug="site">
+
+A site holds its pages, and each page has a **route**: the path it is served at on the published site. `/` is the home page, `/menu` the menu, `/our-story` the story.
+
+The canvas shows one page at a time, the one you pick in the **Pages** sidebar, on the device you choose (see [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/)).
+
+<Figure caption="The Pages sidebar: the site map by route, a page inside another under it, and Add Page pinned at the bottom.">
+  <PagesAndRoutesScene />
+</Figure>
+
+## The Pages Sidebar
+
+The **Pages** sidebar down the left of the editor is your site's map. **Home** is at the top, and a page sits inside the page its route starts with: `/services/repairs` under `/services`. Each row is one line: the page's icon, its title and the last part of its route in a quieter tone (`/repairs`), with the full route when you point at it. The header's navigation lists the pages in this order; a page left out of it shows a struck-through eye in place of its route. Press a page to show it. The sidebar's head reads **Pages** with how many there are, then **Add Page** and **Collapse Pages**.
+
+- **Add Page**, pinned at the bottom of the sidebar under the list, asks for a title and suggests a route from it: **Our Story** becomes `/our-story`, and `-2`, `-3` are added when that route is taken. **Add Page Inside**, in a page's **More** menu, adds one inside it.
+- **Reorder** by dragging a page up or down among the pages beside it, or with **Move Up** and **Move Down** (Alt and the arrow keys). The order is the navigation's order.
+- **Nest** by dropping a page on the middle of another, or with **Move Into Page Above** and **Move Out** (Alt and the right or left arrow). Its route, and those of the pages inside it, change to match.
+- Press a section listed under a page to select it: the canvas shows that page if it is another, then glides the section into view (at once if your device asks for reduced motion).
+- **More** also holds **Page Settings** (title, route and search description, in a small window beside the page's row; Escape closes it), **Rename** (F2), **Set as Home Page**, **Duplicate**, **Hide from Navigation** and **Delete**, which you can undo from the message that follows.
+- Making a page the **home page** gives it the `/` route, and the page that had it gets a route made from its title.
+- A page can be left out of the header's navigation and still be published, for a thank-you page or a landing page you link to directly.
+- **Collapse Pages**, beside Add Page, folds the sidebar to a slim rail of page icons, for more room; your browser remembers it. At the rail's foot, **+** adds a page and **Expand Pages** opens the sidebar again. On a phone, **Pages** in the toolbar opens the same list as a sheet.
+- People you share the site with to view or comment see the same map and can move round it; only editors change it.
+
+## The Rules a Route Follows
+
+Each rule that is broken says which one, in its own words:
+
+- It starts with `/`. `/` on its own is the home page, and a site has exactly one.
+- It uses lower-case letters, digits and single hyphens, with no hyphen at the start or end of a part: `/our-story`, not `/Our_Story`.
+- It has at most three parts and 80 characters, and no slash at the end.
+- No two pages share a route.
+- Some paths are kept for the site itself: anything starting `/_`, `/api`, `/sitemap.xml`, `/robots.txt`, `/favicon.ico` and `/404`.
+
+## A Page per Article
+
+A route whose last part is `[slug]`, such as `/journal/[slug]`, is a **collection route**: one published page for each item a [connected section](/help/site/connected-content/) brings in, such as each article of a journal. Until content is connected, the page is drawn with sample content and is left out of a publish. The Pages sidebar marks a connected route with its source app.
+
+## Titles and Search
+
+Each page has its own title, and optionally a description and a picture for search results and shared links. See [Search and Social Sharing](/help/publishing/seo/).
+
+## Limits
+
+A site can have up to 60 pages. Routes and page titles are at most 80 characters.
+
+</ArticleLayout>

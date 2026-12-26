@@ -53,7 +53,7 @@ Because the marquee starts on empty canvas, it never conflicts with dragging an 
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="A marquee drag across a page selects every element it fully encloses."
 >
   <DesignMultiSelect />
@@ -96,6 +96,7 @@ To take everything on the tab at once, press `Cmd` / `Ctrl` + `A`.
   Shift + drag on an element drops a duplicate of it
   <Per
     livedesign=", rather than adding to the selection"
+    livesite=", rather than adding to the selection"
     livedocuments=", rather than adding to the selection"
     livehuddle=", rather than drawing a marquee"
     all=""
@@ -138,7 +139,7 @@ However you gathered it, a multi-selection behaves as one. Press any part of it 
 </Figure>
 
 <Figure
-  app="livedesign"
+  app="livedesign,livesite"
   caption="The multi-selection toolbar: More, the kind filter, Align, Duplicate, Export, Lock and Delete."
 >
   <DesignCanvasBasics.MultiSelectionBar />
@@ -164,7 +165,7 @@ You can also copy and paste the selection, delete it with Delete or Backspace, n
 
 <NotFor app="livehuddle">
 
-A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livediagram="on the diagram" all="working with you" /> sees it at once.
+A rotated element lines up by the box round it as you see it. A locked element (or one on a locked layer<ForApps app="livedesign,livedocuments,livesite"> or page</ForApps>) stays where it is while the rest line up on the selection around it, so lock one to align the others to it. A frame brings what it holds.<ForApps app="livedesign,livesite"> Elements a stack lays out keep their places, so align the stack itself.</ForApps><ForApps app="livedesign,livedocuments,livesite"> With **one** element on a page selected, its right-click menu's **Align to Page** lines it up on the page (<Per livedesign="a wireframe's screen" livesite="a wireframe's screen" livedocuments="the slide or infographic" />), and the command palette has **Align Centre to Page** and the rest.</ForApps> Each is one step: `⌘Z` puts everything back, and everyone <Per livedesign="on the design" livesite="on the site" livediagram="on the diagram" all="working with you" /> sees it at once.
 
 </NotFor>
 

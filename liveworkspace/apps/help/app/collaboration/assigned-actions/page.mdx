@@ -11,9 +11,15 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="collaboration/assigned-actions" title="Assigned Actions" description="Turn any element into a piece of work: assign it to a teammate, describe what needs doing, and track it until it is done." categoryTitle="Collaboration" categorySlug="collaboration" subArticles={getSubArticles("assigned-actions")}>
 
+<AppNote app="livesite">
+  A site is made of pages and sections, and a section has no Assign Action: its toolbar offers Move Up, Move Down, Duplicate, Swap Layout, Save as Component and Delete. Actions belong to the loose elements of a canvas, which a site tab does not have. To hand someone work on a section, [comment](/help/collaboration/comments/) on it and @mention them: the thread lands on their Inbox and opens at the section.
+</AppNote>
+
+<NotFor app="livesite">
+
 An action attaches a named piece of work to an element and hands it to a teammate. Where a comment starts a conversation, an action assigns an outcome: it has a name, an optional description, an assignee, and a done state. Use them to turn a review into a to-do list that lives right on the <Noun />.
 
-Anyone who can edit the <Noun /> can assign an action to **themselves**, signed in or not, so actions also work as personal to-dos on a <Noun />. Assigning to other people is built on teams. For a <Noun /> in a team's shared library, the picker offers that team's members: joined ones, and invited ones who haven't accepted yet. Those are marked with an **Invited** badge; they get access to the <Noun /> when they join, and the optional email goes to their invite address. Read more about shared libraries in <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} all={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} />.
+Anyone who can edit the <Noun /> can assign an action to **themselves**, signed in or not, so actions also work as personal to-dos on a <Noun />. Assigning to other people is built on teams. For a <Noun /> in a team's shared library, the picker offers that team's members: joined ones, and invited ones who haven't accepted yet. Those are marked with an **Invited** badge; they get access to the <Noun /> when they join, and the optional email goes to their invite address. Read more about shared libraries in <Per livedesign={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Designs</a>} livesite={<a href="/help/collaboration/teams/team-shared-designs/">Team Shared Sites</a>} all={<a href="/help/collaboration/teams/team-shared-documents/">Team Shared Library</a>} />.
 
 A personal <Noun /> is self-assign only, but the dialog offers the fix inline: under "Move this <Noun /> into a team library to assign teammates", pick one of your teams and the <Noun /> moves into its shared library on the spot, so its members become assignable without leaving the editor. As a guest, the dialog suggests signing in and joining a team instead.
 
@@ -73,7 +79,7 @@ Click an action's badge to open its popover:
 - The pencil reopens the dialog to change the name, description, status or assignee, then **Save action**. Handing the action to a new person offers the email switch again, for the new assignee.
 - The bin removes the action from the element entirely: press it, then **Confirm**.
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
 <ForApps app="livediagram">The pencil opens **Edit Action**, where **Status** is **Open**, **Done** or **Won’t Do**. </ForApps>**Delete Action** in the edit dialog removes the action too, with **Confirm Delete**.
 
@@ -91,5 +97,8 @@ When an action is assigned to you (and your deployment has email enabled), you g
   Keep action names short and outcome-shaped ("Confirm the retry budget", "Redraw the auth flow").
   The description is the place for detail; the name is what teammates scan in the panel.
 </Tip>
+
+
+</NotFor>
 
 </ArticleLayout>

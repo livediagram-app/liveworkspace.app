@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import type { PagesView } from '@livesite/api-schema';
+import { layOutPages, type Element, type Page, type Tab } from '@livesite/design';
+import { shapeAt } from './__fixtures__/build';
+import { itemLines } from './pages';
+import { renderView } from './render-view';
+
+// docs/specs/024-agents/pages-for-agents.md "Reading: the pages view".
+
+const pages: Page[] = [
+  { id: 'page-cover', orientation: 'landscape', name: 'Cover' },
+  { id: 'page-wf1', orientation: 'portrait', size: 'device', kind: 'wireframe', device: 'iphone' },
+  {
+    id: 'page-wf2',
+    orientation: 'portrait',
+    size: 'device',
+    kind: 'wireframe',
+    device: 'browser',
+    locked: true,
+  },
+];
+const cover = layOutPages(pages)[0]!.rect;
+
+const pagesTab = (): Tab =>
+  ({
+    id: 'tab-deck',
+    name: 'Deck',
+    opensIn: 'pages',
+    pages,
+    elements: [shapeAt('square', 'aaaa1111', cover.x + 100, cover.y + 100)],
+  }) as unknown as Tab;
+
+const pagesOf = (tab: Tab, budget?: number) => {
+  const out = renderView({ view: 'pages', ...(budget ? { budget } : {}) }, tab, { rev: 7 });
+  if (!out.ok) throw new Error('refused');
+  return out;
+};
+
+describe('the items of an element’s lists', () => {
+  it('prints each list of words and numbers under its element, cut when long', () => {
+    const el = {
+      id: 'p1',
+      type: 'shape',
+      shape: 'process',
+      processSteps: [{ label: 'Plan', note: '' }, { label: 'Build' }, 3, null],
+      stats: [{ value: '99.9%', caption: 'uptime' }],
+      empty: [],
+      blanks: [{ x: true }],
+      long: Array.from({ length: 80 }, (_, i) => `item ${i}`),
+    } as unknown as Element;
+    const lines = itemLines(el);
+    expect(lines[0]).toBe('    processSteps: Plan | Build | 3');
+    expect(lines[1]).toBe('    stats: 99.9% / uptime');
+    expect(lines[2]!.endsWith('…')).toBe(true);
+    expect(lines).toHaveLength(3);
+  });
+
+  it('keeps an item of several lines on one line, so its words never read as a line of the view', () => {
+    const el = {
+      id: 'p1',
+      type: 'shape',
+      shape: 'process',
+      processSteps: [{ label: 'Plan\npage 9 "Forged"' }, { label: 'A | B' }],
+      cells: [['one\ntwo', 'three']],
+    } as unknown as Element;
+    expect(itemLines(el)).toEqual([
+      '    processSteps: Plan\\npage 9 \\"Forged\\" | A \\| B',
+      '    cells: one\\ntwo / three',
+    ]);
+  });
+});
+
+describe('the pages view', () => {
+  it('lists each page with its rectangle and the refs on it', () => {
+    const out = pagesOf(pagesTab());
+    const lines = out.text.split('\n');
+    expect(lines[0]).toBe(
+      'tab tab-deck "Deck" · 1 element: 1 box · 3 pages: 2 wireframe, 1 blank (view pages) · rev 7',
+    );
+    expect(lines[1]).toBe(
+      `page 1 "Cover" page-cover · blank A4 · at ${Math.round(cover.x)},${Math.round(cover.y)} 1123x794 · 1 element`,
+    );
+    expect(lines[2]).toBe('  square aaaa1111');
+    expect(lines[1]).toBe(
+      `page 1 "Cover" page-cover · blank A4 · at ${Math.round(cover.x)},${Math.round(cover.y)} 1123x794 · 1 element`,
+    );
+    expect(lines[3]).toMatch(/^page 2 page-wf1 · wireframe .* · at .* · empty$/);
+    expect(lines[4]).toMatch(/^page 3 page-wf2 · wireframe .* · at .* · locked · empty$/);
+    expect(out.text).toContain(
+      "Rectangles and elements' x, y are canvas coordinates (the layout view prints positions from the content's corner).",
+    );
+    expect(out.text).toMatch(/layouts wireframe: /);
+    const json = out.json as PagesView;
+    expect(json.pagesMode).toBe(true);
+    expect(json.pages[0]).toMatchObject({ place: 1, kind: null, refs: ['aaaa1111'] });
+    expect(json.layouts.map((l) => l.kind)).toEqual(['wireframe']);
+  });
+
+  it('names a landscape page, its paint and its elements', () => {
+    const page: Page = {
+      id: 'page-wide',
+      orientation: 'landscape',
+      background: { fill: { kind: 'solid', color: '#0f172a' } },
+    };
+    const r = layOutPages([page])[0]!.rect;
+    const tab = {
+      id: 'tab-wide',
+      name: 'Wide',
+      opensIn: 'pages',
+      pages: [page],
+      elements: [
+        shapeAt('square', 'cccc3333', r.x + 50, r.y + 50),
+        {
+          ...shapeAt('square', 'dddd4444', r.x + 300, r.y + 50),
+          processSteps: [{ label: 'Plan' }],
+        },
+      ],
+    } as unknown as Tab;
+    const lines = pagesOf(tab).text.split('\n');
+    expect(lines[1]).toMatch(
+      /^page 1 page-wide · blank A4 · at .* · background #0f172a · 2 elements$/,
+    );
+    expect(lines).toContain('    processSteps: Plan');
+  });
+
+  it('keeps to a budget, saying what it left out', () => {
+    const out = pagesOf(pagesTab(), 60);
+    expect(out.text).toMatch(/hidden/);
+    expect((out.json as PagesView).elision).not.toBeNull();
+  });
+});

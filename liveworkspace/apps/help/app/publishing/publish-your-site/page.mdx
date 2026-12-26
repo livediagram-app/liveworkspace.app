@@ -1,0 +1,80 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { PublishPanelScene } from '@/editions/livesite/components/illustrations/publishing';
+
+export const metadata = helpMetadata({
+  title: 'Publishing Your Site',
+  description:
+    'Publish a livesite site to its free livesite.app address: choose the address, follow each step, publish changes, roll back or unpublish.',
+  path: '/help/publishing/publish-your-site/',
+});
+
+<ArticleLayout path="publishing/publish-your-site" title="Publishing Your Site" description="Publish a site to its free livesite.app address, see each step, publish changes, and unpublish." categoryTitle="Publishing" categorySlug="publishing">
+
+**Publish** builds your site into a fast, plain website and puts it online at its addresses. A publish uses what was last saved, is checked before anything goes live, and switches every address to the new version in one step, so a visitor never sees half of one version and half of another.
+
+<Figure caption="The Publish panel mid-publish: the progress bar, three steps ticked and Going Live next, and the free address Live.">
+  <PublishPanelScene />
+</Figure>
+
+## Your First Publish
+
+<Step n={1}>
+  Press **Publish**, the button in the brand colour at the top right of the editor. Publishing at a
+  lasting address asks for an account; as a guest the panel shows **Sign In to Publish**. A site
+  kept only in this browser (Offline) asks you to sign in, or to sync it to your account, first,
+  then Publish opens as usual.
+</Step>
+
+<Step n={2}>
+  Choose the site's free address, `<name>.livesite.app`. The panel suggests one from the site's
+  name (**Harbour & Hearth** suggests `harbour-and-hearth`) and the next free one when it is taken.
+</Step>
+
+<Step n={3}>
+  Press **Publish**. The panel ticks off each step as it finishes, then shows your site's address
+  with **Copy** and **Open**.
+</Step>
+
+An address is 3 to 63 lower-case letters, digits and hyphens, starting and ending with a letter or digit. Some names are kept for livesite itself, and a name that looks like another company's sign-in page is refused. See [Reporting a Site](/help/publishing/reporting-a-site/).
+
+## What the Panel Shows
+
+1. **Progress** while a publish runs: pages built, pictures resized, links checked, going live. A failed check lists what to change, each with **Show Me**, which selects the element on the canvas. Nothing goes live until every check passes.
+2. **Addresses**: the free address, and a [custom domain](/help/publishing/custom-domains/) with Pro.
+3. **Speed** of the last publish, with **All Pages** for every page. See [Speed Checks](/help/publishing/speed/).
+4. **History**: the recent publishes, each with when, who and its page weight.
+5. **Unpublish**, at the foot.
+
+## Publishing Changes
+
+<Per livesite="The foot of the Pages sidebar" all="The bar along the bottom of the editor" /> says where the site is live and how many changes are waiting: "Live at harbour-and-hearth.livesite.app · 3 changes to publish". A change is a page added, removed or edited, the header or footer, the theme, or the site's settings. Click that line, or **Publish**, to publish them.
+
+## Roll Back
+
+The last 10 publishes are kept whole. **Roll Back** on any of them puts it live again at once, without building anything, and is noted in the history.
+
+## Change Address
+
+**Change Address** moves the site to a new name. The old address forwards to the new one for 30 days, and nobody else can take it meanwhile; change back within the 30 days and the old name is yours again.
+
+## Unpublish
+
+**Unpublish** takes the site off every address at once. The address then says the site isn't published, and search engines are told it has gone. The address is kept for your site for 30 days, so publishing again brings it straight back; after that it is released.
+
+## Who Can Publish
+
+| Action                                 | Owner | Editor through a link | Participant | Viewer |
+| -------------------------------------- | ----- | --------------------- | ----------- | ------ |
+| See the panel, the address and history | Yes   | Yes                   | Yes         | No     |
+| Publish and Roll Back                  | Yes   | Yes                   | No          | No     |
+| Change Address and Unpublish           | Yes   | No                    | No          | No     |
+| Add or remove a custom domain (Pro)    | Yes   | No                    | No          | No     |
+
+For a team's site, the team's members count as its owner.
+
+## Limits
+
+A site can publish up to 60 times an hour, and a page is checked against size budgets so it stays fast. When a limit is reached, the panel says when you can try again.
+
+</ArticleLayout>

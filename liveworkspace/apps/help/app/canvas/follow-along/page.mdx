@@ -2,6 +2,7 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import { FollowingScene } from '@liveworkspace/help-site/art/illustrations/canvas-links-notes';
+import { SiteFollowing } from '@/editions/livesite/components/illustrations/editor';
 import { FollowingScene as DesignFollowingScene } from '@/editions/livedesign/components/illustrations/collaboration';
 import { FollowAlong } from '@/editions/livedocuments/components/illustrations/presence';
 import { FollowAlong as HuddleFollowAlong } from '@/editions/livehuddle/components/illustrations/presence';
@@ -26,7 +27,7 @@ export const metadata = helpMetadata({
 
 ## Starting
 
-Click any avatar in the **presence stack** on the tab bar (the little circle of initials beside the tab name) to open **Collaborators**, then press **Follow** beside the person you want to follow. The window closes so you can watch.
+Click any avatar in the **presence stack** <Per livesite="at the top right, beside **Share** (the little circles of initials)" all="on the tab bar (the little circle of initials beside the tab name)" /> to open **Collaborators**, then press **Follow** beside the person you want to follow. The window closes so you can watch.
 
 Your canvas immediately matches theirs:
 
@@ -40,7 +41,17 @@ A pill appears at the top of the canvas reading **Following** followed by their 
   <FollowingScene />
 </Figure>
 
-<Figure app="livedesign" caption="Following Sam: the pill at the top of the canvas with its Stop, and Sam's initials ringed on the tab.">
+<Figure
+  app="livesite"
+  caption="Following Sam: the pill at the top of the canvas with its Stop, and Sam's initials ringed on the tab, your view on the same page."
+>
+  <SiteFollowing />
+</Figure>
+
+<Figure
+  app="livedesign"
+  caption="Following Sam: the pill at the top of the canvas with its Stop, and Sam's initials ringed on the tab."
+>
   <DesignFollowingScene />
 </Figure>
 
@@ -56,7 +67,7 @@ A pill appears at the top of the canvas reading **Following** followed by their 
 
 Three ways, and you'll mostly use the first:
 
-- **Move the canvas.** Pan, zoom, pinch, arrow keys, fit-to-screen<NotFor app="livehuddle">, the Map</NotFor>: any of them ends the follow instantly and silently. Grabbing the canvas is how you say you want your own view back.
+- **Move the canvas.** Pan, zoom, pinch, arrow keys, fit-to-screen<NotFor app="livehuddle,livesite">, the Map</NotFor>: any of them ends the follow instantly and silently. Grabbing the canvas is how you say you want your own view back.
 - Press **Stop** on the pill.
 - Open **Collaborators** again and press **Stop Following** beside their name.
 
@@ -76,6 +87,20 @@ A follow also ends by itself if the person you're following leaves, with a line 
 | --------------------------------------- | ---------------------- |
 | Bring the room to where you are looking | Ask them to follow you |
 
-<NotFor app="livehuddle">You want to point at something on a view you both share: use the [laser pointer](/help/selection-modes/laser/). You want to focus attention on one area: use [Spotlight](/help/selection-modes/spotlight/). </NotFor><ForApps app="livediagram,livedocuments">You want to talk through it in a fixed running order: use a [slide deck](/help/selection-modes/slide-deck/presenting/). </ForApps><ForApps app="livedesign">You want to clear the screen you are sharing: use [Zen mode](/help/tools/zen-mode/). </ForApps><ForApps app="livehuddle">You want to walk the canvas as a character: use [Avatar mode](/help/selection-modes/avatar-mode/).</ForApps>
+<NotFor app="livehuddle,livesite">
+  You want to point at something on a view you both share: use the [laser
+  pointer](/help/selection-modes/laser/). You want to focus attention on one area: use
+  [Spotlight](/help/selection-modes/spotlight/).{' '}
+</NotFor>
+<ForApps app="livediagram,livedocuments">
+  You want to talk through it in a fixed running order: use a [slide
+  deck](/help/selection-modes/slide-deck/presenting/).{' '}
+</ForApps>
+<ForApps app="livedesign,livesite">
+  You want to clear the screen you are sharing: use [Zen mode](/help/tools/zen-mode/).{' '}
+</ForApps>
+<ForApps app="livehuddle">
+  You want to walk the canvas as a character: use [Avatar mode](/help/selection-modes/avatar-mode/).
+</ForApps>
 
 </ArticleLayout>

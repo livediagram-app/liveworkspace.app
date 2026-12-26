@@ -1,0 +1,404 @@
+'use client';
+// One page drawn at one breakpoint (docs/specs/004-interface-design/site-editor.md "The canvas"): the site's own HTML
+// and CSS in a shadow root, so the editor's styles never reach the site and the site's never reach the editor, at the
+// breakpoint's width, its height the page's own. Sections are patched one by one: an edit replaces only the section
+// it changed. The selection and the hover are outlines drawn by a rule of their own, so moving them renders nothing.
+import { isComposingKey } from '@liveworkspace/ui';
+import { useLongPress } from '@liveworkspace/workbench/hooks/ui/useLongPress';
+import { memo, useEffect, useLayoutEffect, useRef } from 'react';
+import { builtMarkup, setHtml, useAppearance } from '@livesite/ui';
+import type { Breakpoint } from '@livesite/design/site';
+import type { EditorPageRender } from './site-render-cache';
+import { liveBadgeCss, updatedBadgeCss, type UpdatedSection } from './connected/live-badge';
+import { deferPictures, fillPictures } from './pictures/site-pictures';
+import { useOptionalEditorContext } from '@/app/design/[id]/EditorContext';
+
+export type FramePick = {
+  sectionId: string;
+  nodeId: string | null;
+  breakpoint: Breakpoint;
+  /** The picked element's box in the frame, in frame pixels. */
+  box: { top: number; left: number; width: number; height: number };
+  detail: number;
+  shift: boolean;
+};
+
+type Props = {
+  render: EditorPageRender;
+  breakpoint: Breakpoint;
+  width: number;
+  selectedSection: string | null;
+  selectedNode: string | null;
+  editingNode: string | null;
+  interactive: boolean;
+  onPick: (pick: FramePick) => void;
+  onHoverSection?: (sectionId: string | null, box: FramePick['box'] | null) => void;
+  /** The words typed into a node, when its editing ends. */
+  onTextEdited?: (sectionId: string, nodeId: string, text: string) => void;
+  /** Connected sections whose source changed since the last publish: each says so under its Live badge. */
+  updated?: readonly UpdatedSection[];
+  /** The frame's name for a screen reader; a frame without one is hidden from it (a second drawing of the page). */
+  label?: string;
+  /** Comment mode is on (docs/specs/030-site/section-comments.md): a press opens a thread, under a comment cursor. */
+  commenting?: boolean;
+  /** A right-click on a section, or a long press on a touch screen: the section menu, at a screen point. */
+  onMenu?: (pick: FramePick, at: { x: number; y: number }) => void;
+};
+
+/** A drawn page's links, buttons and fields take no Tab stop: Tab moves through the editor, not through every link
+ *  of every frame of every page (the canvas is picked with the pointer, and the Design panel by keyboard). */
+function quietFocus(el: Element): void {
+  for (const f of el.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'))
+    f.setAttribute('tabindex', '-1');
+}
+
+const SELECTION = '#0891b2';
+const NO_UPDATES: readonly UpdatedSection[] = [];
+
+// Comment mode's pointer: a speech bubble with its tip at the pointer's point.
+const COMMENT_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M2 22V11a9 9 0 1 1 9 9H2z" fill="#0e7490" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+)}") 2 22, crosshair`;
+
+function chromeCss(
+  section: string | null,
+  node: string | null,
+  hover: string | null,
+  commenting = false,
+): string {
+  const out = [
+    ':host{display:block;contain:content}',
+    '.ls-site a,.ls-site button,.ls-site summary{cursor:default}',
+    '[contenteditable]{outline:2px solid #0891b2!important;outline-offset:2px;cursor:text}',
+  ];
+  if (commenting) out.push(`.ls-site,.ls-site *{cursor:${COMMENT_CURSOR}!important}`);
+  if (hover && hover !== node)
+    out.push(
+      `[data-node="${CSS.escape(hover)}"]{outline:1px solid ${SELECTION}88;outline-offset:-1px}`,
+    );
+  if (section && !node)
+    out.push(
+      `[data-section="${CSS.escape(section)}"]{outline:2px solid ${SELECTION};outline-offset:-2px}`,
+    );
+  if (node)
+    out.push(
+      `[data-node="${CSS.escape(node)}"]{outline:2px solid ${SELECTION};outline-offset:1px}`,
+    );
+  return out.join('\n');
+}
+
+const loadedFonts = new Set<string>();
+/** The theme's faces, once per set (the same Google Fonts path the editor's own fonts take). */
+export function loadSiteFonts(href: string): void {
+  if (!href || loadedFonts.has(href) || typeof document === 'undefined') return;
+  loadedFonts.add(href);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  link.dataset.siteFonts = '';
+  document.head.appendChild(link);
+}
+
+function boxOf(el: Element, host: HTMLElement, scale: number): FramePick['box'] {
+  const r = el.getBoundingClientRect();
+  const h = host.getBoundingClientRect();
+  return {
+    top: (r.top - h.top) / scale,
+    left: (r.left - h.left) / scale,
+    width: r.width / scale,
+    height: r.height / scale,
+  };
+}
+
+function SiteFrameImpl(props: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const parts = useRef<{
+    shadow: ShadowRoot;
+    shared: HTMLStyleElement;
+    sections: HTMLStyleElement;
+    chrome: HTMLStyleElement;
+    badge: HTMLStyleElement;
+    mount: HTMLDivElement;
+    open: string;
+    drawn: Map<string, { html: string; el: Element }>;
+    hover: string | null;
+  } | null>(null);
+  const latest = useRef(props);
+  useLayoutEffect(() => {
+    latest.current = props;
+  });
+  // A long press on a touch screen opens the section menu, as a right-click does (useLongPress).
+  const pressed = useRef<FramePick | null>(null);
+  const longPress = useLongPress((x, y) => {
+    const pick = pressed.current;
+    if (pick) latest.current.onMenu?.(pick, { x, y });
+  });
+
+  // The shadow root and its three style sheets, once.
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host || parts.current) return;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    const style = () => shadow.appendChild(document.createElement('style'));
+    const shared = style();
+    const sections = style();
+    const chrome = style();
+    // A connected section's Live badge, the editor's alone, drawn for the editor's appearance.
+    const badge = style();
+    const mount = shadow.appendChild(document.createElement('div'));
+    parts.current = {
+      shadow,
+      shared,
+      sections,
+      chrome,
+      badge,
+      mount,
+      open: '',
+      drawn: new Map(),
+      hover: null,
+    };
+  }, []);
+
+  // The page: the root again when the theme's variables changed, else only the sections that changed. The site's own
+  // pictures are fetched with the person's token (site-pictures.ts), never asked for bare.
+  const { render } = props;
+  const ownerId = useOptionalEditorContext()?.selfParticipant?.id ?? null;
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (!p) return;
+    if (p.shared.textContent !== render.shared) p.shared.textContent = render.shared;
+    const css = render.sections.map((s) => s.css).join('\n');
+    if (p.sections.textContent !== css) p.sections.textContent = css;
+    if (p.open !== render.open) {
+      setHtml(p.mount, builtMarkup(`${render.open}</div>`));
+      p.open = render.open;
+      p.drawn.clear();
+    }
+    const root = p.mount.firstElementChild;
+    if (!root) return;
+    const next = new Map<string, { html: string; el: Element }>();
+    const els: Element[] = [];
+    for (const s of render.sections) {
+      const had = p.drawn.get(s.id);
+      let el: Element;
+      if (had && had.html === s.html) el = had.el;
+      else {
+        const tmp = document.createElement('div');
+        setHtml(tmp, builtMarkup(deferPictures(s.html)));
+        el = tmp.firstElementChild ?? tmp;
+        fillPictures(el, ownerId);
+        if (had) had.el.replaceWith(el);
+      }
+      els.push(el);
+      next.set(s.id, { html: s.html, el });
+    }
+    // In order, moving only what moved; what is left after the last is gone from the page.
+    els.forEach((el, i) => {
+      if (root.children[i] !== el) root.insertBefore(el, root.children[i] ?? null);
+    });
+    while (root.children.length > els.length) root.lastElementChild!.remove();
+    for (const [id, d] of next) if (p.drawn.get(id)?.el !== d.el) quietFocus(d.el);
+    p.drawn = next;
+  }, [render, ownerId]);
+
+  const { appearance } = useAppearance();
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (p)
+      p.badge.textContent = `${liveBadgeCss(appearance)}\n${updatedBadgeCss(appearance, props.updated ?? NO_UPDATES)}`;
+  }, [appearance, props.updated]);
+
+  // The selection outline.
+  useLayoutEffect(() => {
+    const p = parts.current;
+    if (!p) return;
+    p.chrome.textContent = chromeCss(
+      props.selectedSection,
+      props.selectedNode,
+      p.hover,
+      props.commenting,
+    );
+  }, [props.selectedSection, props.selectedNode, props.commenting]);
+
+  // Typing into a node: its element becomes editable until it loses focus; its words are then committed.
+  useEffect(() => {
+    const p = parts.current;
+    const id = props.editingNode;
+    if (!p || !id) return;
+    const el = p.shadow.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
+    if (!el) return;
+    const section = el.closest('[data-section]')?.getAttribute('data-section');
+    const before = el.innerText;
+    el.contentEditable = 'plaintext-only';
+    el.focus();
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.contentEditable = 'false';
+      el.removeAttribute('contenteditable');
+      const text = el.innerText.replace(/\n{3,}/g, '\n\n').trim();
+      if (section && text !== before) latest.current.onTextEdited?.(section, id, text);
+      else latest.current.onTextEdited?.(section ?? '', '', '');
+    };
+    const onKey = (e: KeyboardEvent) => {
+      e.stopPropagation();
+      if (isComposingKey(e)) return;
+      if (e.key === 'Escape') {
+        el.innerText = before;
+        finish();
+      } else if (e.key === 'Enter' && !e.shiftKey && el.tagName !== 'P') {
+        e.preventDefault();
+        finish();
+      }
+    };
+    el.addEventListener('blur', finish);
+    el.addEventListener('keydown', onKey);
+    return () => {
+      el.removeEventListener('blur', finish);
+      el.removeEventListener('keydown', onKey);
+      finish();
+    };
+  }, [props.editingNode]);
+
+  const scaleOf = () => {
+    const host = hostRef.current;
+    if (!host) return 1;
+    return host.getBoundingClientRect().width / host.offsetWidth || 1;
+  };
+
+  const targetOf = (e: { composedPath: () => EventTarget[] }) => {
+    let nodeId: string | null = null;
+    let sectionEl: Element | null = null;
+    let nodeEl: Element | null = null;
+    for (const t of e.composedPath()) {
+      if (!(t instanceof Element)) continue;
+      if (!nodeId && t.hasAttribute('data-node') && !t.hasAttribute('data-section')) {
+        nodeId = t.getAttribute('data-node');
+        nodeEl = t;
+      }
+      if (t.hasAttribute('data-section')) {
+        sectionEl = t;
+        break;
+      }
+    }
+    return { nodeId, nodeEl, sectionEl };
+  };
+
+  /** What a press at `e` picks: its section, its node and its box. */
+  const pickOf = (
+    e: { composedPath: () => EventTarget[]; shiftKey?: boolean },
+    detail: number,
+  ): FramePick | null => {
+    const { nodeId, nodeEl, sectionEl } = targetOf(e);
+    const sectionId = sectionEl?.getAttribute('data-section');
+    if (!sectionId || !hostRef.current) return null;
+    return {
+      sectionId,
+      nodeId,
+      breakpoint: props.breakpoint,
+      box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+      detail,
+      shift: e.shiftKey === true,
+    };
+  };
+
+  return (
+    <div
+      ref={hostRef}
+      data-site-frame={props.breakpoint}
+      role={props.label ? 'region' : undefined}
+      aria-label={props.label}
+      aria-hidden={props.label ? undefined : true}
+      style={{ width: props.width }}
+      className="bg-white"
+      onContextMenu={(e) => {
+        if (!props.interactive || !props.onMenu) return;
+        const pick = pickOf(e.nativeEvent, 1);
+        if (!pick) return;
+        e.preventDefault();
+        e.stopPropagation();
+        props.onMenu(pick, { x: e.clientX, y: e.clientY });
+      }}
+      onPointerDown={(e) => {
+        if (!props.interactive) return;
+        // The frame's own presses: never a canvas pan or marquee.
+        e.stopPropagation();
+        if (props.editingNode) return;
+        if (props.onMenu) {
+          pressed.current = pickOf(e.nativeEvent, 1);
+          longPress.onPointerDown(e);
+        }
+        const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
+        const sectionId = sectionEl?.getAttribute('data-section');
+        if (!sectionId || !hostRef.current) return;
+        e.preventDefault();
+        props.onPick({
+          sectionId,
+          nodeId,
+          breakpoint: props.breakpoint,
+          box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+          detail: e.detail,
+          shift: e.shiftKey,
+        });
+      }}
+      onDoubleClick={(e) => {
+        if (!props.interactive) return;
+        e.stopPropagation();
+        const { nodeId, nodeEl, sectionEl } = targetOf(e.nativeEvent);
+        const sectionId = sectionEl?.getAttribute('data-section');
+        if (!sectionId || !hostRef.current) return;
+        props.onPick({
+          sectionId,
+          nodeId,
+          breakpoint: props.breakpoint,
+          box: boxOf(nodeEl ?? sectionEl!, hostRef.current, scaleOf()),
+          detail: 2,
+          shift: false,
+        });
+      }}
+      onClick={(e) => {
+        // Links and buttons in the site never navigate the editor.
+        e.preventDefault();
+      }}
+      onPointerOver={(e) => {
+        const p = parts.current;
+        if (!p || !props.interactive) return;
+        const { nodeId, sectionEl } = targetOf(e.nativeEvent);
+        if (nodeId !== p.hover) {
+          p.hover = nodeId;
+          p.chrome.textContent = chromeCss(
+            props.selectedSection,
+            props.selectedNode,
+            nodeId,
+            props.commenting,
+          );
+        }
+        if (props.onHoverSection && hostRef.current) {
+          const id = sectionEl?.getAttribute('data-section') ?? null;
+          props.onHoverSection(id, sectionEl ? boxOf(sectionEl, hostRef.current, scaleOf()) : null);
+        }
+      }}
+      onPointerLeave={() => {
+        const p = parts.current;
+        if (!p) return;
+        p.hover = null;
+        p.chrome.textContent = chromeCss(
+          props.selectedSection,
+          props.selectedNode,
+          null,
+          props.commenting,
+        );
+      }}
+    />
+  );
+}
+
+export const SiteFrame = memo(SiteFrameImpl);

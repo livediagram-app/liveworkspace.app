@@ -20,6 +20,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { group: 'Your Account', title: 'Phone Notifications and Installing the App' },
@@ -41,6 +42,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -59,6 +61,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -78,6 +81,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
@@ -96,6 +100,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -108,7 +113,7 @@ export const articles: Article[] = [
       'claude chatgpt cursor model context protocol ai integration assistant llm connector trash restore read-only document plan items project pages slides article logo wireframe photo',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
     byApp: { livediagram: { group: 'AI and Developers' } },
   },
   {
@@ -121,7 +126,7 @@ export const articles: Article[] = [
     category: 'Account and Data',
     categorySlug: 'account-and-data/connect-ai-mcp',
     parentSlug: 'connect-ai-mcp',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'download-all-my-data',
@@ -149,6 +154,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -168,6 +174,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -187,6 +194,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -206,6 +214,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Account' } },
   },
@@ -225,6 +234,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Your Data' } },
   },
@@ -238,7 +248,14 @@ export const articles: Article[] = [
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Activity',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'explorer-page',
@@ -257,6 +274,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -282,6 +300,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -301,6 +320,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: { title: 'Search and Filter Knowledgebases' },
@@ -308,6 +328,7 @@ export const articles: Article[] = [
       liveplanner: { title: 'Search and Filter Plans' },
       livedocuments: { title: 'Search and Filter Documents' },
       livedesign: { title: 'Search and Filter Designs' },
+      livesite: { title: 'Search and Filter Sites' },
       livehuddle: { title: 'Search and Filter Spaces' },
     },
   },
@@ -327,6 +348,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -345,6 +367,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -364,6 +387,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -374,7 +398,7 @@ export const articles: Article[] = [
     category: 'Explorer',
     categorySlug: 'explorer',
     group: 'Assets and Imports',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle', 'liveknowledge', 'livesite'],
     byApp: {
       livehuddle: { group: 'Assets' },
     },
@@ -396,6 +420,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -414,6 +439,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -439,6 +465,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -458,6 +485,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { title: 'Recent Canvases' },
@@ -480,6 +508,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: {
@@ -504,6 +533,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {

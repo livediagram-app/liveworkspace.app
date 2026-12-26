@@ -2,13 +2,13 @@
 // the tools the core verbs map to and how its tools are renamed. livehuddle has no MCP, so it is not here.
 
 export type AppId =
-  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge';
+  'livediagram' | 'livedocuments' | 'liveplanner' | 'livedesign' | 'liveknowledge' | 'livesite';
 
 /** What `<kind>:<id>` refs name, one per app. */
-export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase';
+export type Kind = 'diagram' | 'doc' | 'plan' | 'design' | 'knowledgebase' | 'site';
 
 export type Binding =
-  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE';
+  'LIVEDIAGRAM' | 'LIVEDOCUMENTS' | 'LIVEPLANNER' | 'LIVEDESIGN' | 'LIVEKNOWLEDGE' | 'LIVESITE';
 
 export type AppSpec = {
   app: AppId;
@@ -140,6 +140,30 @@ export const APPS: readonly AppSpec[] = [
       request_approval: 'request_knowledge_approval',
     },
   },
+  {
+    // A fork of livedesign's (livesite/docs/specs/016-platform/platform-registration.md): its tools keep the fork's
+    // `design` word and `designId`, so a site's are named for a site (`create_design` is `create_site`).
+    app: 'livesite',
+    kind: 'site',
+    binding: 'LIVESITE',
+    nounPhrase: 'a site: a website of pages, one per route',
+    itemWord: 'design',
+    itemNoun: 'site',
+    insertNoun: 'site',
+    idParam: 'designId',
+    core: {
+      find: 'find_designs',
+      read: 'read_design',
+      create: 'create_design',
+      share: 'share_design',
+      rename: 'rename_design',
+      trash: 'delete_design',
+      restore: 'restore_design',
+      listTrash: 'list_trash',
+      style: 'style_design',
+    },
+    overrides: {},
+  },
 ];
 
 export const KINDS: readonly Kind[] = APPS.map((a) => a.kind);
@@ -161,6 +185,7 @@ export const CREATE_KINDS: Readonly<Record<string, { kind: Kind; template?: stri
   plan: { kind: 'plan', template: 'kanban' },
   design: { kind: 'design' },
   knowledgebase: { kind: 'knowledgebase' },
+  site: { kind: 'site' },
 };
 
 /** `<kind>:<id>` into its app and id, or null when it is not one. */

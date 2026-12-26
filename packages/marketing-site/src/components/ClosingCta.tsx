@@ -43,6 +43,13 @@ const TONES = {
     primary: 'shadow-[0_10px_30px_-10px_rgb(251_113_133/0.6)] hover:bg-rose-100',
     art: 'shadow-[0_30px_80px_-30px_rgb(251_113_133/0.6)]',
   },
+  // livesite: its brand is cyan.
+  cyan: {
+    glow: 'bg-[radial-gradient(circle,rgb(8_145_178/0.35),transparent_65%)]',
+    eyebrow: 'text-cyan-300',
+    primary: 'shadow-[0_10px_30px_-10px_rgb(34_211_238/0.6)] hover:bg-cyan-100',
+    art: 'shadow-[0_30px_80px_-30px_rgb(34_211_238/0.6)]',
+  },
   // livehuddle.
   emerald: {
     glow: 'bg-[radial-gradient(circle,rgb(16_185_129/0.3),transparent_65%)]',

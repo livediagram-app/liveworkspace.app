@@ -14,7 +14,8 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ attribution              where sign-ups come from (liveworkspace/docs/specs/008-telemetry/telemetry.md "Where sign-ups come from"): the first-touch cookie, its boot script for the marketing sites, editors and the site, and the closed list of sign-up channels
 │  ├─ api-kit                  the api Workers' plumbing and the protocol helpers their MCPs and CLIs share: responses and CORS, a write body's byte cap, rate-limit keys, link unfurls, refusal logs, the realtime room's element-op gate, a Durable Object alarm's one-second floor, the server renders' image embedder (`embedImages`), the answer to a request that threw (a storage outage 503, else a 500) for every Worker that owns storage, bearer and loopback reads, base64, the API-token shape, OAuth device codes and PKCE, and D1's compound-SELECT limit (`unionAll`, and the test databases' guard)
 │  ├─ api-schema               the wire shapes every product's api, MCP and CLI agree on: access levels, presence, API tokens, build ids, what a product whose item is a document shares (its page path, its Trash's noun), and livedocuments' and liveknowledge's article caret, calls to action, Jump back in's use window and their lint codes (`pages-lint`)
-│  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export), the readability check and a paragraph hold's wire shape
+│  ├─ article                  an article's writing, for livedocuments and liveknowledge: blocks and runs, footnotes (and the editors' ProseMirror footnotes, `article-footnote-editor`), tables, headers and footers, the table of contents, and Markdown read (paste) and written (agents, the Markdown export), the readability check, a paragraph hold's wire shape, and the safe HTML an article publishes as (`article-html`: liveknowledge's Publish to the Web and livesite's posts)
+│  ├─ connected-content        another app's item read for display, as the person (their grant from the index, the app's own reads): articles, a knowledgebase's pages, a form's questions and a design's pages, shaped for drawing; livesite's connected sections
 │  ├─ auth-client              sign-in redirect, code swap, refresh, token check, the one return-path check
 │  ├─ automations              the rules engine every app's items run (liveworkspace/docs/specs/018-automations): the rule and run shapes, the check, values, the schedule's sums; and, under `/room`, the Durable Object's half: the tables, the store, the queue's wake, the Audit Trail, Waits, Incoming Webhook secrets, sends, typed-in addresses, AI asks
 │  ├─ automations-ui           the Automations screen and builder every app mounts (liveworkspace/docs/specs/018-automations): Rules, Templates, Audit Trail and Connections, the pickers, Insert a Value, Describe a Rule and Test Rule, drawn from an app's kit (its kinds, panels, pictures and words)
@@ -110,9 +111,13 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/                    livediagram's set without mcp and cli: editor, api, marketing, router
 │  ├─ packages/                @livehuddle/*, with avatar of its own (Avatar mode, the walk, the furniture and its turning, the wire shapes)
 │  └─ docs/specs               its specs, folded back to the code (build plan step 9)
-└─ liveknowledge/              forked from livedocuments in-tree (a team knowledgebase, for people and for AI)
-   ├─ apps/                    the same set as livedocuments': editor, api, mcp, cli, marketing, router
-   ├─ packages/                @liveknowledge/*
+├─ liveknowledge/              forked from livedocuments in-tree (a team knowledgebase, for people and for AI)
+│  ├─ apps/                    the same set as livedocuments': editor, api, mcp, cli, marketing, router
+│  ├─ packages/                @liveknowledge/*
+│  └─ docs/specs               its specs (005-project-roadmap/build-plan.md has the steps)
+└─ livesite/                   forked from livedesign in-tree (a website builder: sites built from wireframe pages, published)
+   ├─ apps/                    the same set as livedesign's: live (its editor), api, mcp (a package), cli, marketing, router
+   ├─ packages/                @livesite/*, wireframe pages only (no photo-engine or model-engine)
    └─ docs/specs               its specs (005-project-roadmap/build-plan.md has the steps)
 ```
 
@@ -123,6 +128,11 @@ then its Workers deploy, the platform's lists name it, and CI runs its suites li
 Workshop mode is in both products: a fix to a shared Workshop feature lands in both in the same PR or moves to
 `packages/` first (both AGENTS.md list the features), and CI's drift report (docs/ci.md "Drift report") counts
 the files the two copies share, change and hold alone.
+
+livesite was forked from livedesign at monorepo `main` `528fc4101d` on 2026-12-19 (livesite/.forked-from), with every
+name renamed and its ports moved to the 37xx block, and cut down to wireframe pages: a site is a set of routes, each a
+wireframe page drawn at Desktop, Tablet and Phone (livesite/docs/specs/005-project-roadmap/build-plan.md). Logo, photo
+and 3D model pages stay in livedesign (livesite/docs/specs/002-project-scope/not-in-livesite.md).
 
 livedocuments (first called livepages) was forked from livediagram `main` at `82e6ed79a` on 2026-10-22
 and cut down to Pages mode (livedocuments/plans/0001-livedocuments-fork.md); Phase 8 took Pages out of livediagram.

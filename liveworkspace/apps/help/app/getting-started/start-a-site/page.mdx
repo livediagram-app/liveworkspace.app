@@ -1,0 +1,77 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import {
+  StartASiteScene,
+  PagesAndRoutesScene,
+} from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Start a Site',
+  description:
+    'Start a livesite site from a template, a livedesign wireframe or a blank page, name its pages, set its look, and share it, all without signing in.',
+  path: '/help/getting-started/start-a-site/',
+});
+
+<ArticleLayout path="getting-started/start-a-site" title="Start a Site" description="From a template, a livedesign wireframe or a blank page to a first site you can share, in a few minutes." categoryTitle="Getting Started" categorySlug="getting-started">
+
+The quickest way to learn livesite is to make a site. You do not need to sign in: the [editor always works as a guest](/help/getting-started/guest-vs-account/), and your site waits for you in this browser until you do.
+
+<Figure caption="Three ways to start, a template, a livedesign wireframe or a blank site, each opening a site at its home page.">
+  <StartASiteScene />
+</Figure>
+
+## Pick a Starting Point
+
+<Step n={1}>
+  Open the [Explorer](/help/explorer/explorer-page/). On livesite, **What you can make** offers a
+  **Website**, a **Landing Page**, a **Portfolio** and a **Blog**: click one to see its templates,
+  or press **New Site**. On liveworkspace, where every app's work is listed, pick **Site** under
+  **What you can make**, or **New Site** in the **New** menu.
+</Step>
+
+<Step n={2}>
+  A new site opens on **Start a Site**. Choose **From a Template** to begin from a whole site,
+  **Describe It** to have AI write a first version from your words, **From a livedesign Wireframe**,
+  or **Blank Site** for one empty page. Then press **Make the Site**.
+</Step>
+
+<Step n={3}>
+  **From a livedesign Wireframe** lists your livedesign designs. Pick one, then the wireframe page
+  to start from: its boxes become sections on the site's home page, with their words, and its
+  pictures come over as placeholders to replace. You need to be signed in, and you see only designs
+  you can open. The site keeps a link to the design under **Started From** in the left panel, with
+  **Open in livedesign**, so you can check the original while you build.
+</Step>
+
+## The Templates
+
+Each template is a whole site, with its pages, words and pictures ready to make your own:
+
+- **Business**: **Harbour & Hearth**, a bakery or cafe.
+- **Products**: **Shiftwell**, a software product.
+- **Portfolios**: **Quarry & Lane**, an architecture studio.
+- **Events**: **Offcut 2027**, a conference or festival.
+- **Blogs**: **Weather Permitting**, a blog or newsletter.
+- **Personal**: **Rowan Hale**, a personal site or CV.
+
+## Name the Pages
+
+Every page has a route, its address on the site. The home page is `/`; a new page's route is suggested from its title, so **Our Story** becomes `/our-story`. The **Pages** sidebar lists them by route, in the order your site's navigation shows them.
+
+<Figure caption="The Pages sidebar listing the site map by route, the chosen page drawn on the canvas, and Add Page pinned at the sidebar's foot.">
+  <PagesAndRoutesScene />
+</Figure>
+
+See [Pages and Routes](/help/site/pages-and-routes/) for the rules a route follows.
+
+## Build and Style
+
+- Add sections from the galleries on the bar at the top, **Heroes**, **Content**, **Proof**, **Conversion** and **Footers**, each layout previewed in your site's look. See [Sections and the Section Library](/help/site/section-library/).
+- Give the whole site its look in [Style](/help/site/style/).
+- Check each page on a desktop, a tablet and a phone with the device selector at the far left of the toolbar. See [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
+
+## Share and Publish
+
+**Share** invites people to build the site with you, live. When it is ready, **Publish** puts it online at a free `livesite.app` address; publishing asks you to sign in. See [Sharing Your Site](/help/getting-started/sharing-your-design/) and [Publishing Your Site](/help/publishing/publish-your-site/).
+
+</ArticleLayout>

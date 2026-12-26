@@ -1,0 +1,20 @@
+# Retired template pages (docs/specs/019-marketing/marketing-site.md "Template pages"). The site once listed
+# livedesign's wireframe kits as its templates; its templates are now the site templates Start a Site offers, so each
+# old /templates/<kind> moves permanently to the closest site template's page, so search results and old links keep
+# landing. Workers Static Assets reads this file from out/ (Next copies public/). lib/retired-templates.test.ts pins
+# every target to a live page.
+
+/templates/wireframe-website /templates/saas 301
+/templates/wireframe-website/ /templates/saas 301
+/templates/wireframe-launch-site /templates/saas 301
+/templates/wireframe-launch-site/ /templates/saas 301
+/templates/wireframe-company-site /templates/saas 301
+/templates/wireframe-company-site/ /templates/saas 301
+/templates/wireframe-online-store /templates/bakery 301
+/templates/wireframe-online-store/ /templates/bakery 301
+/templates/wireframe-portfolio /templates/architect 301
+/templates/wireframe-portfolio/ /templates/architect 301
+/templates/wireframe-event-site /templates/event 301
+/templates/wireframe-event-site/ /templates/event 301
+/templates/wireframe-blog /templates/journal 301
+/templates/wireframe-blog/ /templates/journal 301

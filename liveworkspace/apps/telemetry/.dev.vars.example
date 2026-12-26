@@ -6,3 +6,4 @@ TELEMETRY_KEY_LIVEDOCUMENTS=dev-livedocuments-key
 TELEMETRY_KEY_LIVEDESIGN=dev-livedesign-key
 TELEMETRY_KEY_LIVEHUDDLE=dev-livehuddle-key
 TELEMETRY_KEY_LIVEKNOWLEDGE=dev-liveknowledge-key
+TELEMETRY_KEY_LIVESITE=dev-livesite-key

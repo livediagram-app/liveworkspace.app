@@ -20,11 +20,30 @@ export const metadata = helpMetadata({
   categorySlug="user-interface"
 >
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 Everything around the canvas is a <Per livehuddle="card" all="toolbar" />, a **panel** or a fixed control. The canvas itself fills the screen, and the rest sits on top of it at the edges rather than taking fixed slots in a rigid layout, so what is on the canvas always has room to breathe.<ForApps app="livehuddle"> There is no title bar across the top.</ForApps> The layout is much the same on a computer, a tablet and a phone.
 
 </NotFor>
+
+<AppNote app="livesite">
+
+The canvas shows one page on one device, as large as the room between the two sidebars allows, and the editor's controls sit around it.
+
+- **Top-left**: the livesite mark, your site's name (press it to rename the site) and the **menu button**, which opens the [Explorer](/help/explorer/explorer-panel/) (your sites and folders). They head the Pages sidebar.
+- **Left**: the **Pages** sidebar, your site's map. See [Pages and Routes](/help/site/pages-and-routes/). At its foot: where the site is live, then Learn (while a tour is on offer), Tools, Settings, Send Feedback, the notification bell, and Light and Dark, spread evenly. **Collapse Pages** folds it to a slim rail.
+- **Top centre**: the site toolbar: the **device selector** at its far left, which picks the device and so the breakpoint you edit, then the galleries of sections (**Heroes**, **Content**, **Proof**, **Conversion**, **Footers** and **More**; see [Sections and the Section Library](/help/site/section-library/)) and, while the theme has [Dark Mode for Visitors](/help/site/style/#dark-mode-for-visitors) set to follow the system, **Preview Dark**. See [Breakpoints and Overrides](/help/site/breakpoints-and-overrides/).
+- **Top-right**: who else is here, **Publish**, **Share** and your account. They head the right panel while it is open, and stand alone while it is not.
+- **Right**: the **Design** panel while something is selected, titled with what it is ("Heading in Hero"), or [Style](/help/site/style/) while you have it open. Settings that pick a size, such as **Spacing**, **Gap**, **Padding**, **Width**, **Columns** and **Corners**, are sliders that snap to their steps and show the step's name and size beside them ("Roomy 144px").
+- **Beside a selected section**: its own toolbar, with **Move Up**, **Move Down**, **Duplicate**, **Swap Layout**, **Save as Component**, **Delete** and, last, **Comment**. It sits just above the section and moves inside it or below it rather than cover your words. On a Participant link the toolbar holds **Comment** alone. See [Comments](/help/collaboration/comments/).
+- **On the right edge of a section**: a pin for each open comment thread.
+- **Bottom-right**: Undo and Redo, **Collaborate** (while the site has a comment thread), **Style** and the zoom controls.
+
+There is no tab bar: a site has one tab, and its pages are its structure.
+
+On a phone, **Pages** in the toolbar opens the site map as a sheet, and Style and Design open as sheets too. The zoom, pan and Fit work as on any canvas. Want even less on screen? [Zen mode](/help/tools/zen-mode/) (`Z`) hides every panel and leaves just the canvas and the zoom controls.
+
+</AppNote>
 
 <AppNote app="liveplanner">
   The editor gives most of the screen to the tab you are working on: a Board, a Sheet, a Dashboard
@@ -95,13 +114,13 @@ Whether the tree is open or folded and whether the rail is shown are remembered 
 
 </AppNote>
 
-<NotFor app="liveplanner,livehuddle,liveknowledge">
+<NotFor app="liveplanner,livehuddle,liveknowledge,livesite">
 
 - **Top-left**: the <AppName /> logo, then the **menu button**, which opens the [Explorer](/help/explorer/explorer-panel/) (your <Noun plural /> and folders) under it<ForApps app="livediagram">, with the [editor mode](/help/canvas/editor-modes/) switch beside it for an Editor</ForApps>.
 - **Top centre**: the [palette strip](/help/palette/toolbar-layout/), for picking a selection mode and adding things to the canvas.<ForApps app="livediagram"> In [Draw mode](/help/canvas/draw-mode/) its dock takes the strip's place.</ForApps>
-- **Top-right**: a card with <Per livediagram={<><strong>Call</strong>, <strong>Share</strong> (or <strong>Copy</strong>), <strong>Present</strong></>} livedocuments={<><strong>Call</strong>, then <strong>Copy</strong>, <strong>Present</strong> and <strong>Share</strong> when they apply,</>} livedesign={<><strong>Call</strong>, <strong>Prototype</strong> on a wireframe tab, <strong>Share</strong> (or <strong>Copy</strong> on someone else's design)</>} all={<><strong>Call</strong>, <strong>Share</strong> (or <strong>Copy</strong>)</>} /> and your account (see [The Top Corners](/help/user-interface/title-bar/)<ForApps app="livedocuments">: there is no bar across the top</ForApps>). The tool panels, when they are in use, sit below it.
-- **Bottom-right**: a cluster of buttons<ForApps app="livediagram">, left to right</ForApps>: <Per livediagram={<>Undo and Redo, the <a href="/help/collaboration/session-tools/">session tools</a> (<strong>Timer</strong>, <strong>Vote</strong> and <strong>Poll</strong>, in Workshop mode), <strong>Collaborate</strong> (while the tab has a comment or an action), <strong>Tidy</strong> (in Diagram mode, for Editors; see <a href="/help/tools/layout-cleanup/">Layout Cleanup</a>), <strong>Layers</strong>, the <strong>Theme &amp; Canvas</strong> button (named <strong>Style</strong> on a wide screen; none in Draw mode), and last</>} livedocuments={<>Undo and Redo, the page navigator (on a computer, while the tab has two pages or more), <strong>Contents</strong> (unless it is docked as a sidebar down the left), <strong>Collaborate</strong> (while the tab has a comment or an action), and</>} livedesign={<>Undo and Redo, the page navigator (on a computer, while the tab has two pages or more and Contents is not docked), <strong>Contents</strong> (unless it is docked as a sidebar), <strong>Photo</strong> while a photo page is in focus, <strong>Inspect</strong> and <strong>Flow View</strong> on a wireframe tab, <strong>Collaborate</strong> (while the tab has a comment or an action), the <strong>Theme &amp; Canvas</strong> button, and</>} all={<>Undo and Redo, <strong>Collaborate</strong> (while the tab has a comment or an action), and</>} /> the [zoom controls](/help/user-interface/zoom-controls/). Their panels open as popovers over their buttons, and close when you press the button again. <NotFor app="liveknowledge,livehuddle">Every button but Undo, Redo, Style and the zoom controls is a tool you can [unpin in Tools](/help/user-interface/quick-controls/#pinning-a-tool), so it waits there instead.</NotFor> On a phone the whole cluster shares one row.
-- **Along the bottom**: the [tab bar](/help/user-interface/tab-bar/), with the [quick controls](/help/user-interface/quick-controls/) (<Per livediagram="Learn when a tour is on offer, Tools with Search, Settings and appearance" livedocuments="Tools, Settings, appearance" livedesign="Tools, Settings and the appearance switch" all="Tools, Settings and appearance" />) at its right-hand end.
+- **Top-right**: a card with <Per livediagram={<><strong>Call</strong>, <strong>Share</strong> (or <strong>Copy</strong>), <strong>Present</strong></>} livedocuments={<><strong>Call</strong>, then <strong>Copy</strong>, <strong>Present</strong> and <strong>Share</strong> when they apply,</>} livedesign={<><strong>Call</strong>, <strong>Prototype</strong> on a wireframe tab, <strong>Share</strong> (or <strong>Copy</strong> on someone else's design)</>} livesite={<><strong>Call</strong>, <strong>Prototype</strong> on a wireframe tab, <strong>Share</strong> (or <strong>Copy</strong> on someone else's site)</>} all={<><strong>Call</strong>, <strong>Share</strong> (or <strong>Copy</strong>)</>} /> and your account (see [The Top Corners](/help/user-interface/title-bar/)<ForApps app="livedocuments">: there is no bar across the top</ForApps>). The tool panels, when they are in use, sit below it.
+- **Bottom-right**: a cluster of buttons<ForApps app="livediagram">, left to right</ForApps>: <Per livediagram={<>Undo and Redo, the <a href="/help/collaboration/session-tools/">session tools</a> (<strong>Timer</strong>, <strong>Vote</strong> and <strong>Poll</strong>, in Workshop mode), <strong>Collaborate</strong> (while the tab has a comment or an action), <strong>Tidy</strong> (in Diagram mode, for Editors; see <a href="/help/tools/layout-cleanup/">Layout Cleanup</a>), <strong>Layers</strong>, the <strong>Theme &amp; Canvas</strong> button (named <strong>Style</strong> on a wide screen; none in Draw mode), and last</>} livedocuments={<>Undo and Redo, the page navigator (on a computer, while the tab has two pages or more), <strong>Contents</strong> (unless it is docked as a sidebar down the left), <strong>Collaborate</strong> (while the tab has a comment or an action), and</>} livedesign={<>Undo and Redo, the page navigator (on a computer, while the tab has two pages or more and Contents is not docked), <strong>Contents</strong> (unless it is docked as a sidebar), <strong>Photo</strong> while a photo page is in focus, <strong>Inspect</strong> and <strong>Flow View</strong> on a wireframe tab, <strong>Collaborate</strong> (while the tab has a comment or an action), the <strong>Theme &amp; Canvas</strong> button, and</>} livesite={<>Undo and Redo, the page navigator (on a computer, while the tab has two pages or more and Contents is not docked), <strong>Contents</strong> (unless it is docked as a sidebar), <strong>Photo</strong> while a photo page is in focus, <strong>Inspect</strong> and <strong>Flow View</strong> on a wireframe tab, <strong>Collaborate</strong> (while the tab has a comment or an action), the <strong>Theme &amp; Canvas</strong> button, and</>} all={<>Undo and Redo, <strong>Collaborate</strong> (while the tab has a comment or an action), and</>} /> the [zoom controls](/help/user-interface/zoom-controls/). Their panels open as popovers over their buttons, and close when you press the button again. <NotFor app="liveknowledge,livehuddle">Every button but Undo, Redo, Style and the zoom controls is a tool you can [unpin in Tools](/help/user-interface/quick-controls/#pinning-a-tool), so it waits there instead.</NotFor> On a phone the whole cluster shares one row.
+- **Along the bottom**: the [tab bar](/help/user-interface/tab-bar/), with the [quick controls](/help/user-interface/quick-controls/) (<Per livediagram="Learn when a tour is on offer, Tools with Search, Settings and appearance" livedocuments="Tools, Settings, appearance" livedesign="Tools, Settings and the appearance switch" livesite="Tools, Settings and the appearance switch" all="Tools, Settings and appearance" />) at its right-hand end.
 - **<Per livedocuments="Over a multi-selection" all="Next to a selection" />**: the [toolbar](/help/user-interface/toolbar/)<ForApps app="livediagram">, and the [Quick Style panel](/help/canvas/quick-style-panel/) for a shape or arrow</ForApps>.<ForApps app="livedocuments"> A single selected element has none; right-click it for its menu.</ForApps>
 
 </NotFor>
@@ -126,9 +145,9 @@ Whether the tree is open or folded and whether the rail is shown are remembered 
 
 </AppNote>
 
-<NotFor app="liveplanner,livehuddle,liveknowledge">
+<NotFor app="liveplanner,livehuddle,liveknowledge,livesite">
 
-The tool panels (<Per livediagram="Laser, Spotlight, Eraser and Format" livedocuments="Laser, Spotlight and Format" livedesign="Laser, Spotlight, Eraser and Format, and Inspect on a wireframe tab" all="such as Laser, Spotlight and Format" />) appear while their [selection mode](/help/selection-modes/) is in use.<ForApps app="livediagram"> The Slide Deck is not a panel: it opens inside **Tools** in the bottom bar.</ForApps>
+The tool panels (<Per livediagram="Laser, Spotlight, Eraser and Format" livedocuments="Laser, Spotlight and Format" livedesign="Laser, Spotlight, Eraser and Format, and Inspect on a wireframe tab" livesite="Laser, Spotlight, Eraser and Format, and Inspect on a wireframe tab" all="such as Laser, Spotlight and Format" />) appear while their [selection mode](/help/selection-modes/) is in use.<ForApps app="livediagram"> The Slide Deck is not a panel: it opens inside **Tools** in the bottom bar.</ForApps>
 
 </NotFor>
 
@@ -139,7 +158,7 @@ Participants and Viewers on a shared link see fewer of these buttons: no **Trash
 
 </AppNote>
 
-<NotFor app="liveplanner,livehuddle,liveknowledge">
+<NotFor app="liveplanner,livehuddle,liveknowledge,livesite">
 
 **Put panels in the corner you want.** With a mouse or trackpad, the <Per livediagram="corner panels" all="tool panels" /> can be dragged by their header to any corner of the screen<ForApps app="livediagram">: the Map and the tool panels</ForApps>. On a touch screen, tapping a panel's header collapses or expands it instead. Snap guides appear in the four corners while you drag, and the nearest one highlights to show where the panel will land; drop it away from every corner and it stays right where you left it. Panels sharing a corner stack neatly and reflow when one of them is hidden.
 
@@ -147,13 +166,30 @@ Your arrangement is remembered on this device, so a reload restores it. Once a p
 
 </NotFor>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
-<Per livehuddle="Nothing here is dragged to another corner: the" all="The" /> palette strip, <Per livediagram="the top corner cards" livedocuments="the menu button, the top-right card" livedesign="the menu button, the top-right card" livehuddle="the cards at the top corners" all="the top corner cards" />, the bottom-right buttons and the bottom bar stay where they are.
+<Per livehuddle="Nothing here is dragged to another corner: the" all="The" /> palette strip,
+<Per
+  livediagram="the top corner cards"
+  livedocuments="the menu button, the top-right card"
+  livedesign="the menu button, the top-right card"
+  livesite="the menu button, the top-right card"
+  livehuddle="the cards at the top corners"
+  all="the top corner cards"
+/>
+, the bottom-right buttons and the bottom bar stay where they are.
 
 </NotFor>
 
 ## On a phone
+
+<AppNote app="livesite">
+
+On a phone the canvas draws one frame of the current page, on iPhone 17 to begin with, and the toolbar's device selector, shown as its icon, picks another device. **Pages** opens the site map as a sheet from the bottom, the galleries of sections swipe sideways along the toolbar, and **Design** opens the selection's settings the same way, with its Look, Words and Layout. Editing words, swapping layouts, adding sections and changing the theme all work on a phone.
+
+**UI Scale** under **Appearance** makes the panels bigger or smaller on a computer.
+
+</AppNote>
 
 <AppNote app="liveknowledge">
   On a phone the page tree is a sheet: press **Pages** in the top bar to open it over the page. The
@@ -162,9 +198,9 @@ Your arrangement is remembered on this device, so a reload restores it. Once a p
   writing, a writing bar takes the top row until it leaves.
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
-On a phone the menu button<ForApps app="livediagram"> (and the mode switch, as an icon)</ForApps> sits in a card of its own at the left of the strip,<ForApps app="livediagram"> the top-right card shows icons alone,</ForApps><ForApps app="livehuddle"> the Share card meets the right edge of the screen with its buttons as icons,</ForApps> and the strip's tiles swipe sideways.<ForApps app="livediagram,livedocuments,livedesign"> Tap a panel's header to collapse or expand it.</ForApps> See [Toolbar Layout](/help/palette/toolbar-layout/#on-a-phone).
+On a phone the menu button<ForApps app="livediagram"> (and the mode switch, as an icon)</ForApps> sits in a card of its own at the left of the strip,<ForApps app="livediagram"> the top-right card shows icons alone,</ForApps><ForApps app="livehuddle"> the Share card meets the right edge of the screen with its buttons as icons,</ForApps> and the strip's tiles swipe sideways.<ForApps app="livediagram,livedocuments,livedesign,livesite"> Tap a panel's header to collapse or expand it.</ForApps> See [Toolbar Layout](/help/palette/toolbar-layout/#on-a-phone).
 
 </NotFor>
 
@@ -177,7 +213,7 @@ On a phone the menu button<ForApps app="livediagram"> (and the mode switch, as a
   to bring it back.
 </AppNote>
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 [Panel Opacity](/help/palette/panel-opacity/) fades every panel so the canvas shows through, and **UI Scale** under **Appearance** makes them bigger or smaller (on a computer).
 
@@ -189,10 +225,10 @@ On a phone the menu button<ForApps app="livediagram"> (and the mode switch, as a
   what is behind a panel show through.
 </AppNote>
 
-<NotFor app="livehuddle,liveknowledge">
+<NotFor app="livehuddle,liveknowledge,livesite">
 
 <Tip>
-  Want even less on screen? [Zen mode](/help/tools/zen-mode/) (`Z`) <Per livediagram="hides every panel and leaves just the canvas, the zoom controls and, in Workshop mode, the session tools" livedocuments="hides every panel and leaves just the canvas and the zoom controls" livedesign="hides every panel and leaves just the canvas and the zoom controls" liveplanner="hides the corner cards, the tab bar and the bottom-right buttons, and leaves just your work" all="hides every panel and leaves just your work" />.
+  Want even less on screen? [Zen mode](/help/tools/zen-mode/) (`Z`) <Per livediagram="hides every panel and leaves just the canvas, the zoom controls and, in Workshop mode, the session tools" livedocuments="hides every panel and leaves just the canvas and the zoom controls" livedesign="hides every panel and leaves just the canvas and the zoom controls" livesite="hides every panel and leaves just the canvas and the zoom controls" liveplanner="hides the corner cards, the tab bar and the bottom-right buttons, and leaves just your work" all="hides every panel and leaves just your work" />.
 </Tip>
 
 </NotFor>

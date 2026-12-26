@@ -72,12 +72,14 @@ export function sidePlacement<T>(tile: HTMLElement, def: T): SideOpen<T> | null 
   const top = Math.max(0, box.top - root.top - 4);
   // Beside the tile's own column, never across the flyout from it: a right-column tile opens to the flyout's right,
   // a left-column one to its left, where the window has room; without it, against the tile itself, over the
-  // flyout's other column, as a submenu does.
+  // flyout's other column, as a submenu does. A tile across the whole flyout (a one-column card list) has no other
+  // column to cover: it opens to whichever side has room, the right first.
   const SIDE_ROOM = SIDE_PX + SIDE_GAP_PX + 8;
-  const leftColumn = box.left + box.width / 2 < flyout.left + flyout.width / 2;
+  const roomRight = window.innerWidth - flyout.right >= SIDE_ROOM;
+  const whole = box.width > flyout.width * 0.6;
+  const leftColumn = whole ? !roomRight : box.left + box.width / 2 < flyout.left + flyout.width / 2;
   let left: number;
-  if (!leftColumn && window.innerWidth - flyout.right >= SIDE_ROOM)
-    left = flyout.right + SIDE_GAP_PX;
+  if (!leftColumn && roomRight) left = flyout.right + SIDE_GAP_PX;
   else if (leftColumn && flyout.left >= SIDE_ROOM) left = flyout.left - SIDE_GAP_PX - SIDE_PX;
   else if (leftColumn) left = box.right + SIDE_GAP_PX;
   else left = box.left - SIDE_GAP_PX - SIDE_PX;

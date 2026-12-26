@@ -20,6 +20,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -38,6 +39,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -107,6 +109,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -224,7 +227,7 @@ export const articles: Article[] = [
       'changeset changesets undo revert agent ai mcp cli history review rollback toast kept diff script',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'agent-comments-presence',
@@ -235,7 +238,7 @@ export const articles: Article[] = [
       'agent comments reply resolve reopen threads presence status focus ring card api cli bot read list script gone 410',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'api-overview',
@@ -252,12 +255,14 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { title: 'The livediagram API' },
       liveplanner: { title: 'The liveplanner API' },
       livedocuments: { title: 'The livedocuments API' },
       livedesign: { title: 'The livedesign API' },
+      livesite: { title: 'The livesite API' },
       livehuddle: { title: 'The livehuddle API' },
     },
   },
@@ -275,6 +280,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -286,7 +292,14 @@ export const articles: Article[] = [
       'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token getting started first five minutes overview find ref refs every app',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
     byApp: {
       livediagram: { title: 'The livediagram CLI' },
       liveplanner: { title: 'The liveplanner CLI' },
@@ -303,7 +316,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'making-changes',
@@ -315,7 +328,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'comments-and-waiting',
@@ -327,7 +340,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'local-files',
@@ -339,7 +352,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'scripting',
@@ -351,7 +364,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'sign-in-profiles-and-privacy',
@@ -363,7 +383,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'coding-agents',
@@ -375,7 +402,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'troubleshooting',
@@ -387,7 +421,14 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/cli',
     parentSlug: 'cli',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'errors-and-rate-limits',
@@ -403,6 +444,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -413,7 +455,7 @@ export const articles: Article[] = [
       'workbench spinner vs code vscode ide editor embed frame iframe pair pairing selection select agent coding live view developer tool workspace explorer folder whole document project',
     category: 'Developers',
     categorySlug: 'developers',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
     byApp: {
       livediagram: { title: 'Diagrams in Your Developer Tools' },
       liveplanner: { title: 'liveplanner in Your Developer Tools' },
@@ -430,7 +472,7 @@ export const articles: Article[] = [
     category: 'Developers',
     categorySlug: 'developers/workbenches',
     parentSlug: 'workbenches',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livesite'],
   },
   {
     slug: 'working-with-documents',
@@ -507,7 +549,7 @@ export const articles: Article[] = [
     keywords: 'zoom in out magnify fit screen percentage scale reset view dock sheet cells',
     category: 'User Interface',
     categorySlug: 'user-interface',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'tab-bar',
@@ -535,10 +577,12 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livedocuments: { title: 'The Title Bar' },
       livedesign: { title: 'Share, Copy and Your Account' },
+      livesite: { title: 'Share, Copy and Your Account' },
       livehuddle: { title: 'Share, Copy and Your Account' },
     },
   },
@@ -558,7 +602,14 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
+    byApp: {
+      livesite: {
+        description:
+          'The always-available Tools (with Search), Settings, Send Feedback, notifications and appearance controls at the foot of the Pages sidebar.',
+      },
+    },
   },
   {
     slug: 'panel-layout',
@@ -575,6 +626,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -592,6 +644,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {

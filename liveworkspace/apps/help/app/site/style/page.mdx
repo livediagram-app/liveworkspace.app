@@ -1,0 +1,75 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { StyleScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Style',
+  description:
+    'Give a livesite site its look in Style: twelve one-click presets, then fine tune its type, colours, corners, motion and dark mode, or Shuffle and Remix.',
+  path: '/help/site/style/',
+});
+
+<ArticleLayout path="site/style" title="Style" description="Give the whole site its type, colour, corners and motion, with one-click presets, fine tuning, locks, Shuffle and Remix." categoryTitle="Your Site" categorySlug="site">
+
+**Style** is one place for your site's whole look: its type, its colours, its corners and how it moves. Change it and every page follows at once, because sections use the theme's colours and text styles rather than fixed values. Open it with **Style** at the bottom right, beside Undo and the zoom. It opens on the right: one-click **presets** first, then **Fine Tune** for each part. On a phone it opens as a sheet from the bottom, with [Remix the Look](#shuffle-and-remix). Only editors see Style.
+
+<Figure caption="Style, opened from the bottom right: the presets with the one in use ringed, Shuffle, Keep While Shuffling and the Fine Tune rows, beside the site in its look.">
+  <StyleScene />
+</Figure>
+
+## Presets
+
+Twelve **presets**, each shown as a small live picture of your own site in that look: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**, **Botanical**, **Coastal**, **Playful** and **Terminal**.
+
+- Press one to apply its type, palette, corners and motion together, as one undo step. A message says what changed, such as "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**.
+- Hold **Compare** to see the site as it was before the change; let go to return.
+- The preset in use has a ring. Change the theme after applying it and the ring goes.
+- Colours you have locked stay as they are.
+
+## Fine Tune
+
+Under the presets, **Fine Tune** lists each part of the look with a small picture of it as it is now: **Type**, **Colours**, **Dark Mode for Visitors** and **Shape and Motion**. Press one to open it, and **Back** (or Escape) to return. Each change is one undo step.
+
+## Type
+
+- **Heading** and **Body**: each shows its font's name in that font. Press one to choose a face: headings from Serif, Sans, Display and Mono faces, body text from the Serif and Sans faces made for reading paragraphs.
+- **Weight** and **Capitals** for headings.
+- **Contrast Between Sizes**: how far each text style steps up from the body, from 1.125 (Gentle) to 1.75 (Dramatic).
+- **Body Size**: 16 to 20 px.
+
+Beneath them, the text styles (Display, Heading 1 to 3, Lead, Body, Small and Eyebrow) show at their Desktop sizes, each with how many places use it.
+
+Every look stays easy to read, whichever preset, pairing or shuffle you land on: body text is at least 16 px with room between lines, small text such as card text and captions is at least 15 px, and big headings are kept to a size that fits a phone without breaking every word onto its own line. A site made before this with a display face for its body shows its body in a reading face of the same kind.
+
+## Palette
+
+Six colours, each with a role: **Background**, **Surface**, **Text**, **Muted**, **Accent** and **Accent Ink** (the text on the accent). Press a swatch to change it.
+
+- **Lock** a colour to keep it while you try others. Presets, Shuffle and From a Photo leave locked colours alone.
+- **From a Photo** proposes a palette from a picture, from your device or the site, keeping your locks and passing the contrast check. Applying it is one undo step.
+- The **contrast check** sits under the swatches. When every pair of text and background passes WCAG AA it says **All Text Passes Contrast**. Otherwise it lists each pair that fails with its ratio and a **Fix**, which moves the unlocked colour to the nearest one that passes. **Fix All** fixes them in one step.
+
+## Dark Mode for Visitors
+
+Under the palette, **Dark Mode for Visitors** says whether the published site has a dark side:
+
+- **Off** (the default): the site stays in its light palette.
+- **Follow System**: the site turns dark when the visitor's device is set to dark, with no script and no flash.
+- **Always**: the site is dark for everyone.
+
+The dark palette is the theme's own dark pair where it has one (Warm Craft, Clean SaaS, Botanical and Coastal do), otherwise one derived from your light colours. Either way every pair passes the contrast check, and the panel shows the dark palette with its own **All Text Passes Contrast** line. A theme that is already dark needs no dark pair, and the panel says so. Presets and Shuffle keep your choice; changing a palette colour by hand makes the dark palette follow it.
+
+With **Follow System**, **Preview Dark** in the toolbar draws the page in the dark palette, as a visitor whose device is set to dark sees it. It changes nothing on the site. With **Always** the frames are dark already, and with **Off** there is nothing to preview.
+
+## Corners and Motion
+
+- **Corners**: **Square**, **Soft** or **Round**, for every button, card and picture the theme governs.
+- **Motion**: **None**, **Calm**, **Lively** or **Snappy**, for how the published site moves, and in Preview. The editor's frames stay still so editing never waits. A visitor who has asked their device for reduced motion sees nothing move.
+
+## Shuffle and Remix
+
+- **Shuffle** (the button at the top of Style, or **Shift+S** in the editor) draws a new random look on every press, never the one you have: new colours around your locks, a type pairing in a fresh rhythm, and new corners and motion, every pair passing the contrast check. Each press is one undo step, so **Undo** walks back through earlier looks.
+- **Keep While Shuffling**: press **Type**, **Colours**, **Shape** or **Layout** to keep that part as it is. Layout is kept to begin with; let it go and Shuffle also moves each section to another layout of its kind, its words and pictures kept.
+- **Remix** (on a phone, **Remix the Look**) shows six fresh takes on your home page side by side. Swipe between them, press **Keep** for the one you want, or **Shuffle** for six more.
+
+</ArticleLayout>

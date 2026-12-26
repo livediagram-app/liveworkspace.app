@@ -79,6 +79,15 @@ describe('renameTool', () => {
     ['liveknowledge', 'list_page_comments', 'list_knowledge_page_comments'],
     ['liveknowledge', 'get_context', 'get_knowledge_context'],
     ['liveknowledge', 'upload_image', 'upload_knowledge_image'],
+    ['livesite', 'find_designs', 'find_sites'],
+    ['livesite', 'create_design', 'create_site'],
+    ['livesite', 'change_pages', 'change_site_pages'],
+    ['livesite', 'view_live', 'view_site_live'],
+    ['livesite', 'list_trash', 'list_site_trash'],
+    // Already named for their subject (livesite/docs/specs/024-agents/site-for-agents.md).
+    ['livesite', 'change_site', 'change_site'],
+    ['livesite', 'publish_site', 'publish_site'],
+    ['livesite', 'read_design', 'read_site'],
   ])('%s %s is %s', (app, from, to) => {
     expect(renameTool(by(app), from)).toBe(to);
   });

@@ -70,6 +70,31 @@ An **automation rule** does the small step that always follows the same thing: e
 </Figure>
 
 <Figure
+  app="livesite"
+  caption="The Automations screen: three rules, each with its switch, what it does in a sentence and when it last ran."
+>
+  <AutomationsScreen
+    rules={[
+      {
+        name: 'Feedback to Slack',
+        sentence: 'When Comment Added then Post to Slack',
+        last: '2h ago',
+      },
+      {
+        name: 'Tell Slack When This Changes',
+        sentence: 'When Edited, Then Quiet then Post to Slack',
+        last: 'Yesterday',
+      },
+      {
+        name: 'Snapshot Every Friday',
+        sentence: 'When Weekly on Friday at 17:00 then Take Snapshot',
+        last: 'Friday',
+      },
+    ]}
+  />
+</Figure>
+
+<Figure
   app="livedesign"
   caption="The Automations screen: three rules, each with its switch, what it does in a sentence and when it last ran."
 >
@@ -191,12 +216,11 @@ The **Templates** tab, and the empty Rules list, show ready-made rules in groups
   Requests to Slack**, **Weekly Summary by Email** and **Snapshot Every Month**.
 </AppNote>
 
-<AppNote app="livedesign">
-  The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **Library and
-  Agents**: **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
-  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the design's link),
-  **Tell Slack When This Changes**, **Library Updated** (a Slack post when a main component
-  changes), **Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an Agent Edits**,
+<AppNote app="livedesign,livesite">
+  The groups are **Feedback and Handoff**, **Stay in the Loop**, **Keep It Safe** and **<Per livedesign="Library and Agents" all="Agents" />**:
+  **Feedback to Slack**, **Feedback Addressed** (an email once every thread is resolved),
+  **Ready for Build** (run by hand: a handoff snapshot and a Slack post with the <Noun />'s link),
+  **Tell Slack When This Changes**, <Per livedesign={<>**Library Updated** (a Slack post when a main component changes), </>} all="" />**Snapshot Every Friday**, **Weekly Summary by Email**, **Tell Me When an Agent Edits**,
   **Is This Still Current?** and **Access Requests to Slack**.
 </AppNote>
 
@@ -273,8 +297,15 @@ Verifying a page, changing its owner and Always in Context are never edits, so t
 
 <AppNote app="livedesign">
 
-- **Component Changed**: a main component of the design's library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
+- **Component Changed**: a main component of the <Noun />'s library is changed, on any component or one you pick. It runs once after a burst of changes settles (2 minutes of quiet), with the component's name.
 - **Agent Made Changes**: an AI agent or a script changes the canvas, its pages or a component.
+
+</AppNote>
+
+<AppNote app="livesite">
+
+- **Agent Made Changes**: an AI agent or a script changes the <Noun />: its pages, sections or theme.
+- There is no **Component Changed** for a site. A section you save as a component is part of the site itself, so changing it is an edit to the site, which **Edited, Then Quiet** hears (and **Agent Made Changes**, when an agent makes it).
 
 </AppNote>
 
@@ -306,7 +337,7 @@ A tab picked on Someone Arrived or Everyone Left means that tab; with none, each
 - **Wait**: holds the rest of the rule for 1 hour to 30 days. The run shows as **Waiting** in the Audit Trail until then.
 - **If / Else**: runs one list of steps when its conditions hold, another when they don't.
 
-**Add a <TabWord capital /> from a Template** adds a <TabWord /> made from a template you pick, named by the rule, last in order, as **New <TabWord capital />** makes it. Everyone with the <Noun /> open sees it arrive.
+**Add a <TabWord capital /> from a Template** adds a <TabWord /> made from a template you pick, named by the rule, last in order, as **New <TabWord capital />** makes it.<ForApps app="livesite"> The templates are the site templates of [Start a Site](/help/getting-started/start-a-site/), and the Blank Site, so the new tab holds a site.</ForApps> Everyone with the <Noun /> open sees it arrive.
 
 <AppNote app="livediagram">
   A canvas that already holds 200 tabs fails that step, so a rule on a schedule never adds tabs for
@@ -498,7 +529,7 @@ A copy of the <Noun /> (**Duplicate** in the Explorer), and the <Noun />'s expor
 
 <NotFor app="livehuddle,liveknowledge">
 
-An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: `list_plan_rules` reads them and their recent runs, and `change_plan_rules` adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
+An AI tool connected through the [MCP server](/help/account-and-data/connect-ai-mcp/), or a script with the [command line](/help/developers/cli/making-changes/#automations-rules), works your rules as you would: <Per livesite={<code>list_rules</code>} all={<code>list_plan_rules</code>} /> reads them and their recent runs, and <Per livesite={<code>change_rules</code>} all={<code>change_plan_rules</code>} /> adds, changes, turns on and off, duplicates, deletes, tests and runs them; on the command line, the `rule` command does the same. It never makes or reads an Incoming Webhook secret, picks a connection, or saves a rule that reverts to a snapshot.
 
 </NotFor>
 

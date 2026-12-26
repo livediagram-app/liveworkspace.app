@@ -15,7 +15,8 @@
     "livedesign/tsconfig.base.json",
     "livedocuments/tsconfig.base.json",
     "livehuddle/tsconfig.base.json",
-    "liveknowledge/tsconfig.base.json"
+    "liveknowledge/tsconfig.base.json",
+    "livesite/tsconfig.base.json"
   ],
   "tasks": {
     "build": {
@@ -41,6 +42,7 @@
         "$TURBO_ROOT$/livedocuments/packages/**",
         "$TURBO_ROOT$/livedesign/packages/**",
         "$TURBO_ROOT$/liveknowledge/packages/**",
+        "$TURBO_ROOT$/livesite/packages/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",
@@ -126,6 +128,8 @@
         "$TURBO_ROOT$/livedesign/packages/**",
         "$TURBO_ROOT$/liveknowledge/apps/**",
         "$TURBO_ROOT$/liveknowledge/packages/**",
+        "$TURBO_ROOT$/livesite/apps/**",
+        "$TURBO_ROOT$/livesite/packages/**",
         "$TURBO_ROOT$/liveworkspace/apps/accounts/src/**",
         // Its style guards (dark-pair, hover-tie) read the classes of every shared package the site draws from.
         "$TURBO_ROOT$/packages/**",
@@ -150,6 +154,7 @@
         "$TURBO_ROOT$/liveplanner/apps/**/*.tsx",
         "$TURBO_ROOT$/livedocuments/apps/**/*.tsx",
         "$TURBO_ROOT$/livedesign/apps/**/*.tsx",
+        "$TURBO_ROOT$/livesite/apps/**/*.tsx",
         "$TURBO_ROOT$/livehuddle/apps/**/*.tsx",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
@@ -191,6 +196,7 @@
         "$TURBO_ROOT$/livedocuments/apps/marketing/**",
         "$TURBO_ROOT$/livedesign/apps/marketing/**",
         "$TURBO_ROOT$/liveknowledge/apps/marketing/**",
+        "$TURBO_ROOT$/livesite/apps/marketing/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",
@@ -335,6 +341,74 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/livedesign/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    // livesite: the same per-package rules as livedesign above (its fork), on its own paths.
+    "@livesite/marketing#build": {
+      "dependsOn": [
+        "^build",
+        "@livesite/live#build",
+        "@livesite/api#build",
+        "@livesite/mcp#build",
+        "@livesite/router#build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/pnpm-lock.yaml",
+        "$TURBO_ROOT$/livesite/apps/**",
+        "$TURBO_ROOT$/livesite/packages/**",
+        // The shared @liveworkspace/* packages ship in these bundles too.
+        "$TURBO_ROOT$/packages/**",
+        // Explicit root globs ignore .gitignore: keep build output out.
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results/**",
+        "!$TURBO_ROOT$/**/playwright-report/**",
+        "!$TURBO_ROOT$/**/next-env.d.ts",
+        "!$TURBO_ROOT$/livesite/apps/marketing/generated/**",
+        "!$TURBO_ROOT$/livesite/apps/marketing/public/licences/**"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "out/**", "generated/**", "public/licences/**"]
+    },
+    // The naming guard (src/design-naming.test.ts) reads every tracked file under livesite/, the apps
+    // that depend on this package included, so they are inputs: a word in apps/live must run it.
+    "@livesite/design#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livesite/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@livesite/design#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livesite/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",

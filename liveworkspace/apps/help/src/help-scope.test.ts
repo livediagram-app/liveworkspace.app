@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { answer, helpPath, scopeOf, withHelpHeaders, type HelpManifest } from './help-scope';
+import { articlesFor, HELP_REDIRECTS } from '@liveworkspace/help-registry/catalogue';
+import {
+  answer,
+  helpPath,
+  scopeOf,
+  withHelpHeaders,
+  type App,
+  type HelpManifest,
+} from './help-scope';
 
 // liveworkspace/docs/specs/017-help/help-centre.md "Addresses, canonicals and the old paths".
 
@@ -23,6 +31,7 @@ const manifest: HelpManifest = {
     livedesign: 'https://www.livedesign.app',
     livehuddle: 'https://www.livehuddle.app',
     liveknowledge: 'https://www.liveknowledge.app',
+    livesite: 'https://www.livesite.app',
     all: 'https://www.liveworkspace.app',
   },
 };
@@ -88,6 +97,70 @@ describe('the help Worker', () => {
     expect(answer(manifest, 'all', '/help/self-hosting/docker/', '')).toEqual({
       kind: 'redirect',
       location: '/help/',
+    });
+  });
+
+  it("moves an article livesite dropped on livesite's address, from the real catalogue", () => {
+    // A livesite site has one tab and no tab bar (livesite docs/specs/004-interface-design/site-editor.md "One site, one
+    // tab"), so Locking a Tab left its help, and HELP_REDIRECTS sends the old address to Pages and Routes there (the
+    // Worker answers a redirect with a 308).
+    const real: HelpManifest = {
+      ...manifest,
+      articles: Object.fromEntries(
+        articlesFor('all').map((a) => [`${a.categorySlug}/${a.slug}`, a.apps as App[]]),
+      ),
+      redirects: HELP_REDIRECTS.map((r) => ({
+        from: r.from,
+        to: r.to,
+        ...(r.apps ? { apps: [...r.apps] as App[] } : {}),
+      })),
+    };
+    expect(real.articles['tabs/locking-tabs']).not.toContain('livesite');
+    expect(answer(real, 'livesite', '/tabs/locking-tabs/', '?q=lock')).toEqual({
+      kind: 'redirect',
+      location: '/site/pages-and-routes/?q=lock',
+    });
+    // The apps that keep the article still get its page.
+    expect(answer(real, 'livedesign', '/tabs/locking-tabs/', '')).toEqual({
+      kind: 'asset',
+      path: '/livedesign/tabs/locking-tabs/',
+    });
+  });
+
+  it("sends the livedesign guides livesite cut to the site guide that is true of a site, on livesite's address only", () => {
+    // A site tab holds no loose elements and its pages are routes (livesite docs/specs/002-project-scope/not-in-livesite.md),
+    // so the layer, shape, Quick Style, multi-select, template and Pages guides left livesite's help for good.
+    const real: HelpManifest = {
+      ...manifest,
+      articles: Object.fromEntries(
+        articlesFor('all').map((a) => [`${a.categorySlug}/${a.slug}`, a.apps as App[]]),
+      ),
+      redirects: HELP_REDIRECTS.map((r) => ({
+        from: r.from,
+        to: r.to,
+        ...(r.apps ? { apps: [...r.apps] as App[] } : {}),
+      })),
+    };
+    for (const [from, to] of [
+      ['/canvas/layers/', '/site/section-library/'],
+      ['/canvas/layer-order/', '/site/section-library/'],
+      ['/canvas/multi-select/', '/site/section-library/'],
+      ['/getting-started/adding-shapes-and-arrows/', '/site/section-library/'],
+      ['/canvas/quick-style-panel/', '/site/style/'],
+      ['/canvas/templates/', '/getting-started/start-a-site/'],
+      ['/pages/working-with-pages/', '/site/pages-and-routes/'],
+      ['/pages/wireframe-pages/inspect/', '/site/pages-and-routes/'],
+      ['/pages/exporting-pages/', '/publishing/publish-your-site/'],
+    ] as const)
+      expect(answer(real, 'livesite', from, ''), from).toEqual({ kind: 'redirect', location: to });
+    // livedesign keeps every one of them.
+    expect(answer(real, 'livedesign', '/canvas/layers/', '')).toEqual({
+      kind: 'asset',
+      path: '/livedesign/canvas/layers/',
+    });
+    expect(answer(real, 'livedesign', '/pages/working-with-pages/', '')).toEqual({
+      kind: 'asset',
+      path: '/livedesign/pages/working-with-pages/',
     });
   });
 

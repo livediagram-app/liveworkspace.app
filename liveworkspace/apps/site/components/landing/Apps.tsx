@@ -1,8 +1,11 @@
 import { lucideGlyph } from '@livediagram/ui';
 import { lucideCheck } from '@liveworkspace/icons/lucide';
+import { TOURS } from '@liveworkspace/marketing-site/lib/tours';
+import type { ReactNode } from 'react';
 import { listedApps } from '@/lib/apps';
 import { AppLogo } from './AppLogo';
 import { AppTour, type AppTourSite } from './AppTour';
+import { SiteScene } from './SiteScene';
 
 const CheckIcon = lucideGlyph(lucideCheck, 16);
 
@@ -21,6 +24,13 @@ const LABELS: Record<AppTourSite, string> = {
   liveknowledge:
     'The liveknowledge tour: a team handbook set up in a sentence and brought in from Notion, pages written together, page health, required reading, and answers from the pages for people and AI tools',
 };
+
+// An app whose tour is not cut yet shows a drawing of its work in the tour's place, until it is.
+export const SCENES: Partial<Record<string, ReactNode>> = {
+  livesite: <SiteScene />,
+};
+
+const hasTour = (name: string): name is AppTourSite => name in TOURS;
 
 // The apps (liveworkspace/docs/specs/010-site/site.md "The front door"): one section each, in the shared order,
 // with its own logo, what it is for, three things it does, its tour, and the way in.
@@ -42,7 +52,8 @@ export function Apps() {
 
         <div className="mt-14 flex flex-col gap-8 sm:gap-10">
           {listedApps().map((app, i) => {
-            const site = app.name as AppTourSite;
+            const site = app.name;
+            const mirrored = i % 2 === 1;
             return (
               <article
                 key={app.id}
@@ -105,12 +116,20 @@ export function Apps() {
                     </div>
                   </div>
                   <div className="order-2 mt-8 lg:contents">
-                    <AppTour
-                      site={site}
-                      label={LABELS[site]}
-                      accent={app.deep}
-                      mirrored={i % 2 === 1}
-                    />
+                    {hasTour(site) ? (
+                      <AppTour
+                        site={site}
+                        label={LABELS[site]}
+                        accent={app.deep}
+                        mirrored={mirrored}
+                      />
+                    ) : (
+                      <figure
+                        className={`lg:row-span-2 lg:row-start-1 lg:self-center ${mirrored ? 'lg:col-start-1' : 'lg:col-start-2'}`}
+                      >
+                        {SCENES[site]}
+                      </figure>
+                    )}
                   </div>
                 </div>
               </article>

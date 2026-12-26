@@ -224,7 +224,7 @@ scrolling when long:
 A tile with presets (Card, Badge: [Card presets](../009-elements/card.md)) or an opener opens a **side panel**: a
 second popover beside the flyout, lined up with the tile, so the flyout stays open behind it as a submenu's parent
 does. It opens on the side of the tile's own column (a right-column tile to the flyout's right, a left-column one
-to its left), against the tile itself over the other column where the window has no room, and rises so its foot
+to its left; a tile across a one-column flyout to whichever side has room, the right first), against the tile itself over the other column where the window has no room, and rises so its foot
 stays no lower than the flyout's (and inside the window), measured at its full height, not the smaller box of its
 opening animation. Resting on the tile for 150 ms opens it, a press opens it at once, a second press closes it (closing the flyout closes it too, so the first press after the flyout opens again opens it, QA 2026-11-29), and
 resting on another tile closes it. On a phone it lies over the flyout. Its header names the tile and says what can

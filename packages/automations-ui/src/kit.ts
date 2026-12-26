@@ -220,6 +220,9 @@ export interface AutomationsKinds<
   actionGroups: readonly KindGroup[];
   actionHint: string;
   actions: Readonly<Record<string, ActionKind<Step, Outline>>>;
+  /** The steps the app no longer offers, by kind: a saved rule's card names one and says why, it is never a tile
+   *  (liveworkspace/docs/specs/018-automations/automations.md "A step an app no longer offers"). */
+  unavailable?: Readonly<Record<string, { name: string; reason: string }>>;
   branch?: BranchKind<Step, Outline>;
   /** A hook, called by each picker (`open`: while it shows, so a read behind it waits for the press). */
   useOffer?: (picker: { open: boolean }) => AutomationsOffer;

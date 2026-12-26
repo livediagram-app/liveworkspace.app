@@ -1,0 +1,12 @@
+# Site
+
+Follow the references below only as needed; never upfront.
+
+What a Site is as data and how its look is chosen: pages and routes, sections and nodes, breakpoint overrides, the
+Theme, and the libraries a site is built from.
+
+- ./site-model.md - when reading or writing a site's data: pages, routes, sections, nodes, overrides, theme tokens, settings, the renderer
+- ./theme-studio.md - when working on Theme Studio: presets, type, palette (locks, From a Photo, the contrast check), shape, motion, Shuffle and Remix
+- ./section-library.md - when working on the Section Library: kinds, variants, content slots, Swap Layout, Describe a New One, and the site templates
+- ./section-comments.md - when working on comments on a site: section threads, their hosts, pins, the section menu, C and comment mode, detached threads, the Inbox link
+- ./site-ai.md - when working on describing with AI: Describe a New One and Start a Site's Describe It, `POST /api/site-ai`

@@ -52,6 +52,9 @@ const SIDE_HEAD =
   'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 const SUB = 'text-[12px] text-slate-600 dark:text-slate-300';
 const QUIET = 'text-[12px] text-slate-500 dark:text-slate-400';
+// A step the app no longer offers: the amber mark a step left to pick wears, saying it won't run.
+const UNAVAILABLE =
+  'inline-flex items-center gap-1.5 self-start rounded-md bg-amber-50 px-2 py-px text-[12px] font-medium leading-[18px] text-amber-800 dark:bg-amber-500/15 dark:text-amber-200';
 
 type CardProps = Omit<
   Parameters<typeof StepCard>[0],
@@ -96,6 +99,19 @@ export function RuleSteps({
   };
   // What a step does: its chip, and under it the text it writes (a comment, a message, an email's subject).
   const stepBody = (a: AutomationKind) => {
+    // A step the app no longer offers (a saved rule's): its name, Not Available, and why.
+    const gone = kinds.unavailable?.[a.kind];
+    if (gone && !kinds.actions[stepKey(a)])
+      return (
+        <>
+          <span className={`${CHIP} self-start`}>{gone.name}</span>
+          <span data-unavailable="" className={UNAVAILABLE}>
+            <span aria-hidden className="size-1.5 rounded-full bg-current" />
+            Not Available
+          </span>
+          <span className={SUB}>{gone.reason}</span>
+        </>
+      );
     if (isWait(a))
       return (
         <>

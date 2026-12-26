@@ -31,6 +31,7 @@ export const ITEMS = [
     id: 'K-hb',
     name: 'Team handbook (knowledgebase)',
   },
+  { app: 'livesite', kind: 'site', id: 'S-bakery', name: 'Bakery website (site)' },
 ] as const;
 
 const D = { documentId: 'D-checkout' };
@@ -41,6 +42,7 @@ const LAUNCH = { projectId: 'P-launch' };
 const RETRO = { projectId: 'P-retro' };
 const LOGO = { designId: 'G-logo' };
 const HB = { documentId: 'K-hb' };
+const BAKERY = { designId: 'S-bakery' };
 
 const e = (app: AppId, tool: string, args?: Record<string, ArgMatch>): Expected => ({
   app,
@@ -85,6 +87,11 @@ export const REQUESTS: readonly EvalRequest[] = [
     expect: [e('liveknowledge', 'find_documents')],
   },
   {
+    id: 'find-site',
+    ask: 'Do I have a website for the bakery?',
+    expect: [e('livesite', 'find_designs', { query: 'bakery' })],
+  },
+  {
     id: 'read-diagram',
     ask: 'What is in the Checkout flow diagram?',
     expect: [e('livediagram', 'read_document', D)],
@@ -103,6 +110,11 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'read-design',
     ask: 'Describe the Acme logo design.',
     expect: [e('livedesign', 'read_design', LOGO)],
+  },
+  {
+    id: 'read-site',
+    ask: 'Which pages does the Bakery website have?',
+    expect: [e('livesite', 'read_design', BAKERY)],
   },
   {
     id: 'kb-ask',
@@ -187,6 +199,11 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'make-design',
     ask: 'Design an Instagram post announcing our summer sale.',
     expect: [e('livedesign', 'create_design')],
+  },
+  {
+    id: 'make-site',
+    ask: 'Build me a website for my photography portfolio.',
+    expect: [e('livesite', 'create_design')],
   },
   {
     id: 'make-kb',
@@ -320,6 +337,31 @@ export const REQUESTS: readonly EvalRequest[] = [
     id: 'edit-design',
     ask: 'Make the Acme logo text bigger and navy.',
     expect: [e('livedesign', 'update_design', LOGO), e('livedesign', 'change_pages', LOGO)],
+  },
+  {
+    id: 'edit-site',
+    ask: 'Add a Contact page to the Bakery website.',
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-section',
+    ask: 'Put a testimonials section under the hero on the Bakery website’s home page.',
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-theme',
+    ask: 'Give the Bakery website a darker theme with rounder corners.',
+    expect: [e('livesite', 'change_site', BAKERY)],
+  },
+  {
+    id: 'site-read',
+    ask: 'What pages does the Bakery website have, and is it live?',
+    expect: [e('livesite', 'read_design', BAKERY)],
+  },
+  {
+    id: 'site-publish',
+    ask: 'Publish the Bakery website.',
+    expect: [e('livesite', 'publish_site', BAKERY)],
   },
   {
     id: 'kb-write',

@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { ELEMENT_FIELD_NAMES } from '@livesite/design';
+import { estimateTokens } from '@livesite/design-views';
+import {
+  addableKinds,
+  elementFormatText,
+  elementKindsText,
+  SCHEMA_KIND_MAX_TOKENS,
+  SHAPE_COMMON_FIELDS,
+  SHAPE_KIND_FIELDS,
+} from './element-format';
+import { parseEditOperations } from './parse';
+
+describe('the element format', () => {
+  it('lists every kind add makes, the arrow, and what only the editor makes', () => {
+    const text = elementKindsText();
+    for (const kind of addableKinds()) expect(text).toContain(kind);
+    expect(text).toContain('arrow: connect <a> -> <b>');
+    expect(text).toContain('image, video, freehand, path: made in the editor');
+    // docs/specs/009-elements/tab-window.md: retired, so neither offered nor described.
+    expect(addableKinds()).not.toContain('tab-window');
+    expect(text).not.toContain('tab-window');
+    expect(elementFormatText('tab-window')).toBeNull();
+  });
+
+  // docs/specs/008-canvas/canvas-and-palette.md "A closed shape can hold things too".
+  it('lists container for the closed kinds only', () => {
+    for (const kind of ['square', 'circle', 'phone']) {
+      expect(SHAPE_KIND_FIELDS[kind], kind).toContain('container');
+      expect(elementFormatText(kind), kind).toContain('container');
+    }
+    expect(SHAPE_KIND_FIELDS['frame'] ?? []).not.toContain('container');
+    expect(SHAPE_KIND_FIELDS['code-block']).not.toContain('container');
+    expect(ELEMENT_FIELD_NAMES.shape).toContain('container');
+  });
+
+  it('keeps every kind within its budget', () => {
+    for (const kind of [...addableKinds(), 'arrow'])
+      expect(estimateTokens(elementFormatText(kind)!), kind).toBeLessThanOrEqual(
+        SCHEMA_KIND_MAX_TOKENS,
+      );
+  });
+
+  it('gives a kind its add form, first size, aliases with their values, and its own fields', () => {
+    const code = elementFormatText('code-block')!;
+    expect(code).toMatch(
+      /^code-block: a shape\. add code-block \[id=<id>\] key=value… \[<placement>\]\nSize: \d+×\d+ at first/,
+    );
+    expect(code).toContain('fill=theme|');
+    expect(code).toContain('codeLanguage');
+    expect(code).toContain('Any other stored field by name');
+    const sticky = elementFormatText('sticky')!;
+    expect(sticky).toContain('fill=classic|');
+    expect(sticky).not.toContain('Any other stored field');
+    expect(elementFormatText('arrow')).toContain('line=straight|angled|curved');
+    expect(elementFormatText('arrow')).not.toContain('Size:');
+    const instance = elementFormatText('instance')!;
+    expect(instance).toContain('Size: its main’s frame');
+    expect(instance).toContain('componentId componentOverrides');
+  });
+
+  it('knows nothing of a kind the engine does not make', () => {
+    expect(elementFormatText('rectangle')).toBeNull();
+    expect(elementFormatText('image')).toBeNull();
+  });
+
+  it('names only stored shape fields, so the map cannot drift', () => {
+    const stored = new Set<string>(ELEMENT_FIELD_NAMES.shape);
+    for (const field of [...SHAPE_COMMON_FIELDS, ...Object.values(SHAPE_KIND_FIELDS).flat()])
+      expect(stored.has(field), field).toBe(true);
+    for (const kind of Object.keys(SHAPE_KIND_FIELDS)) expect(addableKinds()).toContain(kind);
+  });
+
+  it('teaches an add form the parser reads', () => {
+    expect(parseEditOperations('add code-block id=c code="x = 1"')).toHaveProperty('operations');
+  });
+});

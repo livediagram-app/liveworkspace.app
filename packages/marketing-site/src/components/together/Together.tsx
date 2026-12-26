@@ -33,6 +33,7 @@ const CHIP: Record<string, string> = {
   'livedesign.app': 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
   'livehuddle.app': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
   'liveknowledge.app': 'bg-lime-100 text-lime-900 dark:bg-lime-950 dark:text-lime-300',
+  'livesite.app': 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950 dark:text-cyan-300',
 };
 const NEUTRAL_CHIP = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
 

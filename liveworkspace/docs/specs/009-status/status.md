@@ -163,10 +163,13 @@ public MCP host. No app group has an MCP row. The per-app hosts (`mcp.<app>`) ar
 five rows for them always moved together and none named the real endpoint; they are no longer probed. The old
 `<app>:mcp` services are retired: they are off the list, their open incidents are closed on the next run, and their history
 is left out of the page (the retired-service path in "Behaviour and state"). Every listed app is on the page, in `APP_SITES`'
-order, and a held app
+order, so livesite's group is last
+([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)). A held app
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) is not on the page
-until it launches; none is held today. One round probes 27 services in production (26 on staging, which has no
-public MCP host), under a Worker's 50 subrequests.
+until it launches; none is held today (livesite's row went into `APP_SITES` at its registration, so its group showed,
+down, until its Workers first deployed at its launch). One round probes 30 services in production (29 on
+staging, which has no public MCP host; 27 and 26 before livesite) and stores 44 checks, under a Worker's 50
+subrequests.
 
 ## The database
 
@@ -175,8 +178,8 @@ public MCP host), under a Worker's 50 subrequests.
 
 | Table       | Rows                                    | Kept                  |
 | ----------- | --------------------------------------- | --------------------- |
-| `checks`    | one per service per hour (35 an hour)   | 90 days, about 75,600 |
-| `daily`     | one per service per UTC day             | 90 days, about 3,150  |
+| `checks`    | one per service per hour (44 an hour)   | 90 days, about 95,000 |
+| `daily`     | one per service per UTC day             | 90 days, about 3,960  |
 | `incidents` | one per outage (a spell of down checks) | 90 days after closing |
 | `snapshots` | two: `latest` and `history`             | replaced every run    |
 
@@ -212,7 +215,7 @@ Measured locally (`wrangler dev`, D1's own `rows_read` and `rows_written`, Octob
   most of the reads are the 3,115 `daily` rows the snapshot is built from. In production each run also prunes the
   hour's 35 checks from 90 days before, and once a day 35 days, so about 110 rows written a run. That is about
   93,000 rows read and 2,600 written a day per environment, well inside D1's free allowance.
-- **Rows**: 35 checks an hour, 840 a day, about 75,600 kept; 35 `daily` rows a day, 3,150 kept.
+- **Rows**: 44 checks an hour, 1,056 a day, about 95,000 kept; 44 `daily` rows a day, 3,960 kept (35 when measured).
 - **Speed**: the `daily` read adds its `p50` column, from the same rows: no extra query or row read. About 25
   bytes a service in the stored answer (under 1 KB for every service). The page works out the levels and roll-ups
   from those numbers (fewer than 40 services, no sums over days), with no request of its own.

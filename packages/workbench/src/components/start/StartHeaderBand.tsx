@@ -17,6 +17,8 @@ import {
   BLUEPRINT_MAJOR_PX,
   BLUEPRINT_MINOR_PX,
   DOTS_PX,
+  COLUMN_PX,
+  GUTTER_PX,
   HUDDLE_RING_PX,
   type HeroBackdropKind,
 } from '@liveworkspace/explorer/hero-theme';
@@ -68,6 +70,12 @@ function texture(kind: HeroBackdropKind, band: StartBandColours): CSSProperties 
         `radial-gradient(${at}, transparent 0 4rem, ${band.paper} 13rem)`,
         `repeating-radial-gradient(${at}, ${band.line} 0 1px, transparent 1px ${gap}px)`,
       ].join(', '),
+    };
+  }
+  if (kind === 'columns') {
+    // A site's layout grid: each column a faint wash, the gutters left as paper.
+    return {
+      backgroundImage: `repeating-linear-gradient(90deg, ${band.soft} 0 ${COLUMN_PX}px, transparent ${COLUMN_PX}px ${COLUMN_PX + GUTTER_PX}px)`,
     };
   }
   if (kind === 'dots') {
@@ -123,6 +131,7 @@ function pieces(kind: HeroBackdropKind, band: StartBandColours, closes: boolean)
   if (kind === 'shapes') return <Shapes band={band} />;
   if (kind === 'huddle') return <Huddle band={band} />;
   if (kind === 'tree') return <Tree band={band} />;
+  if (kind === 'columns') return <Columns band={band} />;
   return null;
 }
 
@@ -252,6 +261,42 @@ function Tree({ band }: { band: StartBandColours }) {
         stroke={band.line}
         strokeWidth="1.5"
       />
+    </svg>
+  );
+}
+
+// A site at its breakpoints: in the gap, the same page at Desktop, Tablet and Phone, side by side, smallest last.
+function Columns({ band }: { band: StartBandColours }) {
+  const frames: readonly [number, number, number, number][] = [
+    [1, 14, 32, 26],
+    [38, 9, 20, 36],
+    [63, 15, 12, 24],
+  ];
+  return (
+    <svg viewBox="0 0 76 56" className={`${GAP} h-14 w-[76px]`} fill="none">
+      {frames.map(([x, y, w, h], i) => (
+        <g key={x}>
+          <rect
+            x={x}
+            y={y}
+            width={w}
+            height={h}
+            rx={i === 0 ? 3 : 4}
+            fill={band.paper}
+            stroke={i === 0 ? band.mark : band.line}
+            strokeWidth="1.5"
+          />
+          <rect
+            x={x + 3}
+            y={y + 4}
+            width={Math.max(3, w * 0.3)}
+            height="2.5"
+            rx="1.25"
+            fill={band.accent}
+          />
+          <rect x={x + 3} y={y + 10} width={w - 6} height="2" rx="1" fill={band.line} />
+        </g>
+      ))}
     </svg>
   );
 }

@@ -20,7 +20,8 @@ function lineOf(kinds: ItemKinds, step: ItemPart, names: ItemNames): AutomationS
   return {
     kind: step.kind,
     ...(step.kind === 'notify' ? { via: (step as unknown as AutomationOutgoing).via } : {}),
-    words: def?.summary?.(step, names) ?? def?.name ?? step.kind,
+    words:
+      def?.summary?.(step, names) ?? def?.name ?? kinds.unavailable(step.kind)?.name ?? step.kind,
   };
 }
 

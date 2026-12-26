@@ -1,0 +1,200 @@
+// The site editor's own state (docs/specs/004-interface-design/site-editor.md): what is selected, which breakpoint an
+// edit writes to, which panel is open and where a new section goes. Local to this browser and this tab, never saved;
+// the site itself lives on the tab (docs/specs/030-site/site-model.md). One small store, so the canvas frames, the
+// toolbar and the panels read it without passing it down, and a hover redraws only what reads it.
+import { useSyncExternalStore } from 'react';
+import type { Breakpoint, Site } from '@livesite/design/site';
+import type { ShuffleKeep } from '@livesite/design/site';
+import { DEFAULT_FRAME, type FrameDevice } from './devices';
+
+// `style`: the right panel's Style (a bottom sheet on a phone); `pages`: a phone's site map sheet (a desktop has the
+// sidebar always); `design`: a phone's settings sheet (a desktop shows Design whenever something is selected). Sections
+// are added from the category bar, which has no panel.
+export type SitePanel = 'pages' | 'style' | 'design' | 'remix' | 'connect' | null;
+
+/** The part of the look Style shows past its home (theme-studio.md "Fine Tune"). */
+export type StyleView = 'type' | 'colours' | 'dark' | 'shape';
+
+/** A category bar flyout asked for from outside the bar (an Add Section line's menu, the command palette): the
+ *  category's id, opened as from the keyboard when `keyboard`. `n` makes each ask new. */
+export type BarRequest = { id: string; keyboard: boolean; n: number };
+
+export type SiteSelection = {
+  sectionId: string;
+  /** A node inside the section; absent, the section itself. */
+  nodeId?: string;
+};
+
+export type SiteEditorState = {
+  selection: SiteSelection | null;
+  /** The frame the canvas draws and the breakpoint edits write to (one setting): Desktop the base, Tablet and Phone
+   *  overrides. */
+  breakpoint: Breakpoint;
+  /** The device the frame is drawn on (device-preview.md); `breakpoint` is the one its width falls in, set with it
+   *  (switchFrame, setFrame). */
+  frame: FrameDevice;
+  panel: SitePanel;
+  /** Style's Fine Tune part, or null for its home. */
+  styleView: StyleView | null;
+  /** The Pages sidebar folded to its rail, remembered in this browser; null until the person chooses, when the window
+   *  decides (a rail under 1200 px). */
+  pagesCollapsed: boolean | null;
+  /** Add Page's name field is open: at the top level (parentId null) or inside a page. */
+  addingPage: { parentId: string | null } | null;
+  /** The page the Pages panel and a new section aim at. */
+  pageId: string | null;
+  /** Where the category bar's next section goes (an Add Section line's place): a page and an index among its
+   *  sections. */
+  insertAt: { pageId: string; index: number } | null;
+  /** The node whose words are being typed into on a frame. */
+  editing: { sectionId: string; nodeId: string } | null;
+  /** The site before the last theme change, drawn while Compare is held. */
+  compare: Site | null;
+  keep: ShuffleKeep;
+  /** The section Connect Content links (panel `connect`). */
+  connectFor: string | null;
+  /** Which palette the frames draw while the theme has Dark Mode for Visitors: the preview's Light and Dark switch.
+   *  It changes nothing on the site. */
+  scheme: 'light' | 'dark';
+  /** The section whose comment thread is open, the page it is open on and the frame it opened beside
+   *  (docs/specs/030-site/section-comments.md "On the canvas"). */
+  thread: SiteThreadOpen | null;
+  /** Comment mode: the next press on a section opens its thread. */
+  commenting: boolean;
+  /** The section menu a right-click or a long press opened, at a screen point. */
+  menu: { sectionId: string; pageId: string; frame: Breakpoint; x: number; y: number } | null;
+  /** A flyout for the category bar to open. */
+  barRequest: BarRequest | null;
+  /** The Add Section line's menu of kinds, open at a screen point (its pill's foot). */
+  addMenu: { x: number; y: number } | null;
+};
+
+export type SiteThreadOpen = { sectionId: string; pageId: string; frame: Breakpoint };
+
+const KEEP_KEY = 'livesite:shuffle-keep';
+const PAGES_KEY = 'livesite:pages-sidebar';
+
+/** Whether this browser keeps the Pages sidebar as the rail; null when the person never chose (the window decides). */
+export function readPagesCollapsed(): boolean | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(PAGES_KEY);
+    return raw === 'rail' ? true : raw === 'sidebar' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function readKeep(): ShuffleKeep {
+  const fallback: ShuffleKeep = { type: false, colours: false, shape: false, layout: true };
+  if (typeof localStorage === 'undefined') return fallback;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEEP_KEY) ?? 'null') as Partial<ShuffleKeep> | null;
+    if (!raw || typeof raw !== 'object') return fallback;
+    return {
+      type: raw.type === true,
+      colours: raw.colours === true,
+      shape: raw.shape === true,
+      layout: raw.layout !== false,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+const initial = (): SiteEditorState => ({
+  selection: null,
+  breakpoint: 'desktop',
+  frame: DEFAULT_FRAME,
+  panel: null,
+  styleView: null,
+  pagesCollapsed: readPagesCollapsed(),
+  addingPage: null,
+  pageId: null,
+  insertAt: null,
+  editing: null,
+  compare: null,
+  keep: readKeep(),
+  connectFor: null,
+  scheme: 'light',
+  thread: null,
+  commenting: false,
+  menu: null,
+  barRequest: null,
+  addMenu: null,
+});
+
+let state: SiteEditorState = initial();
+const listeners = new Set<() => void>();
+
+export function siteEditorState(): SiteEditorState {
+  return state;
+}
+
+export function setSiteEditor(patch: Partial<SiteEditorState>): void {
+  let changed = false;
+  for (const [k, v] of Object.entries(patch)) {
+    if (state[k as keyof SiteEditorState] !== v) changed = true;
+  }
+  if (!changed) return;
+  state = { ...state, ...patch };
+  if (typeof patch.pagesCollapsed === 'boolean' && typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(PAGES_KEY, patch.pagesCollapsed ? 'rail' : 'sidebar');
+    } catch {
+      // Private browsing: the sidebar's state lasts the page load.
+    }
+  }
+  if (patch.keep && typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(KEEP_KEY, JSON.stringify(patch.keep));
+    } catch {
+      // Private browsing: the chips last the page load.
+    }
+  }
+  for (const l of listeners) l();
+}
+
+/** Back to nothing selected and no panel aimed: a tab switch, a new site. */
+export function resetSiteEditor(): void {
+  setSiteEditor({
+    selection: null,
+    insertAt: null,
+    editing: null,
+    compare: null,
+    pageId: null,
+    thread: null,
+    commenting: false,
+    menu: null,
+    addingPage: null,
+    styleView: null,
+    barRequest: null,
+    addMenu: null,
+  });
+}
+
+/** Asks the category bar to open a category's flyout (docs/specs/004-interface-design/site-editor.md "The category
+ *  bar"). */
+export function requestBarFlyout(id: string, keyboard = false): void {
+  setSiteEditor({ barRequest: { id, keyboard, n: (state.barRequest?.n ?? 0) + 1 } });
+}
+
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+/** One slice of the store; the component redraws only when that slice changes. */
+export function useSiteEditor<T>(pick: (s: SiteEditorState) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => pick(state),
+    () => pick(state),
+  );
+}
+
+/** Test seam. */
+export function resetSiteEditorForTests(): void {
+  state = initial();
+  for (const l of listeners) l();
+}

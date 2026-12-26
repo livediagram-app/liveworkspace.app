@@ -29,7 +29,10 @@ The action surfaces when your query matches its name or keywords, for example ty
 
 **Create New Tab** is an ordinary editor command, listed in the **Actions** group of the results. That group sits below the navigation matches, so an actual match still wins the default `Enter`, and you arrow down to the command to choose it deliberately. When nothing else matches, the action is the first result and `Enter` runs it straight away.
 
-<Figure app="livediagram,livedesign,liveplanner,livehuddle,all" caption="A real match keeps the first slot, with Create New Tab offered below as a deliberate action.">
+<Figure
+  app="livediagram,livedesign,liveplanner,livehuddle,all,livesite"
+  caption="A real match keeps the first slot, with Create New Tab offered below as a deliberate action."
+>
   <SearchCreateTab />
 </Figure>
 
@@ -42,8 +45,8 @@ The action surfaces when your query matches its name or keywords, for example ty
 Picking **Create New Tab** does exactly what the `+` button at the end of the tab bar does:
 
 - It adds a new tab named "Tab" plus one more than the number of tabs (Tab 3, Tab 4, ...) at the end of the tab bar, and switches to it.
-- The new tab takes the current tab's <Per livediagram="theme, canvas background and font" livedesign="theme, canvas background and font" livedocuments="theme, canvas background and font" all="look" />, so it matches the rest of the <Noun />.<ForApps app="livediagram"> It opens in the current tab's mode too (a Draw tab makes a Draw tab, a Workshop tab a Workshop tab).</ForApps>
-- It opens on <Per livediagram="that mode's own start" livedesign={<strong>Start Making Pages</strong>} livedocuments={<strong>Start Making Pages</strong>} liveplanner={<strong>Start Planning</strong>} livehuddle="its start" all="a start screen" />, <Per liveplanner="where you pick a Board, Sheet, Dashboard or Form for it, from a template or blank" livedesign="so you can begin from a template or close it for one empty page" livedocuments="so you can begin from a template or close it for one empty page" livediagram="so you can begin from a template or close it for a blank canvas" livehuddle="so you can begin from a template or close it for a blank canvas" all="so you can begin from a template or close it for a blank start" />.<Per livedesign={<> See <a href="/help/pages/working-with-pages/">Working with Pages</a>.</>} livedocuments={<> See <a href="/help/pages/working-with-pages/">Working with Pages</a>.</>} liveplanner={<> See <a href="/help/plan/planning-basics/">Planning Basics</a>.</>} all="" />
+- The new tab takes the current tab's <Per livediagram="theme, canvas background and font" livedesign="theme, canvas background and font" livesite="theme, canvas background and font" livedocuments="theme, canvas background and font" all="look" />, so it matches the rest of the <Noun />.<ForApps app="livediagram"> It opens in the current tab's mode too (a Draw tab makes a Draw tab, a Workshop tab a Workshop tab).</ForApps>
+- It opens on <Per livediagram="that mode's own start" livedesign={<strong>Start Making Pages</strong>} livesite={<strong>Start a Site</strong>} livedocuments={<strong>Start Making Pages</strong>} liveplanner={<strong>Start Planning</strong>} livehuddle="its start" all="a start screen" />, <Per liveplanner="where you pick a Board, Sheet, Dashboard or Form for it, from a template or blank" livedesign="so you can begin from a template or close it for one empty page" livesite="so you can begin from a template, describe the site you want, or start from a blank site" livedocuments="so you can begin from a template or close it for one empty page" livediagram="so you can begin from a template or close it for a blank canvas" livehuddle="so you can begin from a template or close it for a blank canvas" all="so you can begin from a template or close it for a blank start" />.<Per livedesign={<> See <a href="/help/pages/working-with-pages/">Working with Pages</a>.</>} livesite="" livedocuments={<> See <a href="/help/pages/working-with-pages/">Working with Pages</a>.</>} liveplanner={<> See <a href="/help/plan/planning-basics/">Planning Basics</a>.</>} all="" />
 
 From there it is an ordinary tab: rename it, fold it into a [folder](/help/tabs/tab-folders/), or start working in it. Changed your mind? Delete the tab from its tab menu.
 

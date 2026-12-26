@@ -4,8 +4,9 @@ Every liveworkspace app keeps the images people upload in one service, whose API
 **liveworkspace.app/api/media**. The images are indexed in its own D1 database and stored in its own R2
 bucket. Because a signed-in person is the same liveworkspace account in every app, their gallery
 follows them: a picture uploaded in livediagram can be placed in livedocuments or livedesign without
-uploading it again. liveknowledge is one of the apps it serves (`MEDIA_APPS`, its key `MEDIA_KEY_LIVEKNOWLEDGE`), and
-so is livehuddle, as it was while registered before its launch
+uploading it again. liveknowledge is one of the apps it serves (`MEDIA_APPS`, its key `MEDIA_KEY_LIVEKNOWLEDGE`), so is
+livesite (`MEDIA_KEY_LIVESITE`, `APP_ORIGIN_LIVESITE`, since its registration and until the owner sets its key
+refused as any app without one), and so is livehuddle, as it was while registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)).
 
 ```
@@ -35,7 +36,7 @@ serve it (its owner owns the image, or it holds a placement grant). Only then do
 bytes from the service and send them on, with its own `Cache-Control: private`.
 
 **The picture read is one contract in every app**, and agents use it as a browser does: `GET /api/images/<id>?<item>=<itemId>`,
-the item named by `d` (livediagram, livedocuments, livedesign, liveknowledge) or `p` (liveplanner), the caller's
+the item named by `d` (livediagram, livedocuments, livedesign, liveknowledge, livesite) or `p` (liveplanner), the caller's
 Bearer token its authority. It answers the bytes with their type, or 404 for anything the caller may not read (an id
 reveals nothing), 401 for a token liveworkspace no longer knows, 503 when the service is unset. The one MCP's
 `view_image` ([One AI connection](../021-mcp/mcp.md#seeing-a-picture)) and every CLI's `image get`

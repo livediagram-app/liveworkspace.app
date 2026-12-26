@@ -6,10 +6,22 @@ import {
   PresenceSelection,
 } from '@liveworkspace/help-site/art/illustrations/collaboration';
 import { ReleaseHold } from '@liveworkspace/help-site/art/illustrations/release-hold';
-import { LiveCursors as DesignLiveCursors, PresenceSelection as DesignPresenceSelection } from '@/editions/livedesign/components/illustrations/collaboration';
-import { DocumentPresence, PresenceSelection as DocumentsPresenceSelection, ReleaseHold as DocumentsReleaseHold } from '@/editions/livedocuments/components/illustrations/presence';
+import { SiteLiveCursors } from '@/editions/livesite/components/illustrations/editor';
+import {
+  LiveCursors as DesignLiveCursors,
+  PresenceSelection as DesignPresenceSelection,
+} from '@/editions/livedesign/components/illustrations/collaboration';
+import {
+  DocumentPresence,
+  PresenceSelection as DocumentsPresenceSelection,
+  ReleaseHold as DocumentsReleaseHold,
+} from '@/editions/livedocuments/components/illustrations/presence';
 import { LiveCursors as PlannerLiveCursors } from '@/editions/liveplanner/components/illustrations/presence';
-import { SpacePresence, ReleaseHold as HuddleReleaseHold, PresenceSelection as HuddlePresenceSelection } from '@/editions/livehuddle/components/illustrations/presence';
+import {
+  SpacePresence,
+  ReleaseHold as HuddleReleaseHold,
+  PresenceSelection as HuddlePresenceSelection,
+} from '@/editions/livehuddle/components/illustrations/presence';
 
 export const metadata = helpMetadata({
   title: 'Live Presence',
@@ -27,7 +39,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("live-presence")}
 >
 
-Open a <Noun /> with other people and it comes alive. Everyone sees each other's changes as they happen, and can tell at a glance who is around and what they are working on. Nothing needs setting up: as soon as two or more people are in a shared <Noun />, presence just appears.<ForApps app="livediagram,livedocuments,livedesign,livehuddle"> Everyone sees each other move, select, and edit in real time, so it feels like working at the same <Per livediagram="whiteboard" livedocuments="whiteboard" livedesign="desk" livehuddle="whiteboard" />.</ForApps>
+Open a <Noun /> with other people and it comes alive. Everyone sees each other's changes as they happen, and can tell at a glance who is around and what they are working on. Nothing needs setting up: as soon as two or more people are in a shared <Noun />, presence just appears.<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite"> Everyone sees each other move, select, and edit in real time, so it feels like working at the same <Per livediagram="whiteboard" livedocuments="whiteboard" livedesign="desk" livesite="desk" livehuddle="whiteboard" />.</ForApps>
 
 <AppNote app="liveknowledge">
   In liveknowledge, the tabs here are a Knowledgebase's pages. The initials of who is on a page sit on its row in the page tree, and **Go to Tab** in Collaborators opens that person's page.
@@ -57,7 +69,17 @@ If a cursor or its name is in the way of what you want to see, move your pointer
   <DesignLiveCursors />
 </Figure>
 
-<Figure app="livedocuments" caption="Live cursors, selections and the presence stack on the tab show who is in the document.">
+<Figure
+  app="livesite"
+  caption="Everyone in a site sees each other's live cursors on its pages, and each tab shows the initials of who is on it."
+>
+  <SiteLiveCursors />
+</Figure>
+
+<Figure
+  app="livedocuments"
+  caption="Live cursors, selections and the presence stack on the tab show who is in the document."
+>
   <DocumentPresence />
 </Figure>
 
@@ -71,10 +93,21 @@ If a cursor or its name is in the way of what you want to see, move your pointer
 
 ## Moving Things Together
 
-When someone moves something, you see it move as they do, and it settles where they let go.<NotFor app="liveplanner"> The same goes for dragging, resizing or reshaping<NotFor app="livehuddle">, with any arrows attached to it following along</NotFor>. If they press Escape halfway, it simply goes back.</NotFor><ForApps app="liveplanner"> Cards they move and fields they change update on your screen as they go.</ForApps>
+<NotFor app="livesite">When someone moves something, you see it move as they do, and it settles where they let go.</NotFor><ForApps app="livesite">When someone changes the site, you see it as they do: the words they type, a section they add, move or swap and a theme change show at once, in every frame of every page.</ForApps><NotFor app="liveplanner,livesite"> The same goes for dragging, resizing or reshaping<NotFor app="livehuddle">, with any arrows attached to it following along</NotFor>. If they press Escape halfway, it simply goes back.</NotFor><ForApps app="liveplanner"> Cards they move and fields they change update on your screen as they go.</ForApps>
 
 <AppNote app="livediagram,livedesign">
-  Editors can move anything, Participants any <Per livediagram="sticky note, image or mind-map node" livedesign="sticky or image" all="sticky note, image or mind-map node" /> plus what they added themselves, and Viewers nothing.
+  Editors can move anything, Participants any{' '}
+  <Per
+    livediagram="sticky note, image or mind-map node"
+    livedesign="sticky or image"
+    all="sticky note, image or mind-map node"
+  />{' '}
+  plus what they added themselves, and Viewers nothing.
+</AppNote>
+
+<AppNote app="livesite">
+  Only Editors change a site: Participants and Viewers look at every page and breakpoint, and
+  Participants can comment.
 </AppNote>
 
 <AppNote app="livedocuments,livehuddle">
@@ -98,7 +131,7 @@ Click any avatar on a tab, or the **+N** badge when a tab is busy, to open **Col
 - Each person shows their name, their role when it is known, whether they are online, away or offline, and how long ago they were last active.
 - **Hide Participant Cursors**, at the foot of Collaborators, stops showing everyone else's cursor and name on your screen, for when a busy session gets distracting. Avatars and Follow stay, and others still see your cursor. It is the same switch as in **Settings**, under **Collaborate**, and it is remembered in this browser only.
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 **Follow** beside someone makes your view follow theirs (it changes to **Stop Following** while you do). See [Following someone](/help/canvas/follow-along/) for how it works.<ForApps app="livediagram,livehuddle"> The buttons to hand out the [facilitator](/help/collaboration/facilitator/) role live here too, on each person's row.</ForApps>
 
@@ -132,13 +165,15 @@ When someone nudges you:
 Desktop notifications need your browser's permission, which is only ever asked when you press something: the **Desktop Notifications** switch in **Settings** (beside **Join and Leave Sounds**), or the one-time offer the first time you nudge or are nudged. If your browser blocks notifications, Settings says so, and the sound and the note still work. On **Do Not Disturb** a nudge still shows its note, silently and with no desktop notification.
 </AppNote>
 
+<NotFor app="livesite">
+
 ## Seeing What Others Are Working On
 
 When someone selects something, you can tell, and it is gently locked for everyone else, so two people can't fight over the same thing at once.
 
 <NotFor app="liveplanner,liveknowledge">
 
-A small disc with their initials appears on the element's top-left corner, so you always know what a teammate is working on. While an <Per livediagram="Editor or Participant" livedocuments="Editor or Participant" livedesign="Editor or Participant" livehuddle="Editor" all="Editor or Participant" /> has it selected, that element is locked for everyone else.<NotFor app="livehuddle"> A Viewer's selection only shows the disc.</NotFor> If they select several elements, every one of them is locked, not just the one they clicked. Letting go does not free an element quite at once: while the change they just made is still being saved (a moment, and never more than about 10 seconds if the save keeps failing) it stays locked, so nobody's edit is lost. Otherwise it frees up again as soon as they click away. When you zoom far out, the discs hide until you zoom back in.
+A small disc with their initials appears on the element's top-left corner, so you always know what a teammate is working on. While an <Per livediagram="Editor or Participant" livedocuments="Editor or Participant" livedesign="Editor or Participant" livesite="Editor or Participant" livehuddle="Editor" all="Editor or Participant" /> has it selected, that element is locked for everyone else.<NotFor app="livehuddle"> A Viewer's selection only shows the disc.</NotFor> If they select several elements, every one of them is locked, not just the one they clicked. Letting go does not free an element quite at once: while the change they just made is still being saved (a moment, and never more than about 10 seconds if the save keeps failing) it stays locked, so nobody's edit is lost. Otherwise it frees up again as soon as they click away. When you zoom far out, the discs hide until you zoom back in.
 
 <Figure app="livediagram,all" caption="A teammate's selection is badged with their initials and gently locked to them while they edit.">
   <PresenceSelection />
@@ -220,11 +255,21 @@ When that happens, it can be freed:
   holder's notification reads "The facilitator freed an element you were holding".
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign,livedocuments,livesite">
   **Who can do it.** Any Editor can. Participants and Viewers can't free a hold: for them,
   right-clicking a locked element opens their usual short menu, without **Edit Text** while someone
   else holds it.
 </AppNote>
+
+</NotFor>
+
+<ForApps app="livesite">
+
+## Selecting Together
+
+A teammate's selection isn't shown on a site and nothing is locked while someone edits: two people can work on the same page at once, and each change shows at once, in every frame of every page. If two of you change the very same words, the later change wins, so look the page over after a busy session.
+
+</ForApps>
 
 ## Agents at Work
 
@@ -235,15 +280,21 @@ An AI agent or a script working on a <Noun /> with an [API token](/help/account-
 
 Agents are listed in Collaborators, but they are not counted as people.
 
-<NotFor app="liveplanner,liveknowledge">
+<NotFor app="liveplanner,liveknowledge,livesite">
 
 **What it is looking at** is outlined with a thin ring in its owner's colour. The ring never locks anything: you can keep working on those elements. Agents can't be followed<ForApps app="livediagram,livehuddle">, and never hold the facilitator role</ForApps>.
 
 </NotFor>
 
+<ForApps app="livesite">
+
+Agents can't be followed.
+
+</ForApps>
+
 <ForApps app="livediagram,livedocuments,livedesign">
 
-**Shared Laser Pointer.** The [Laser Pointer](/help/selection-modes/laser/) is built for <Per livediagram="presenting together" livedocuments="presenting together" livedesign="walking people through a design together" all="presenting together" />: when you draw with it, everyone on the same tab sees your glowing trail in real time<ForApps app="livedocuments">, drawn with the width, colour and effect you set in its **Laser** panel</ForApps>, then it fades away. It is perfect for "look over here" without changing anything on the canvas.
+**Shared Laser Pointer.** The [Laser Pointer](/help/selection-modes/laser/) is built for <Per livediagram="presenting together" livedocuments="presenting together" livedesign="walking people through a design together" livesite="walking people through a site together" all="presenting together" />: when you draw with it, everyone on the same tab sees your glowing trail in real time<ForApps app="livedocuments">, drawn with the width, colour and effect you set in its **Laser** panel</ForApps>, then it fades away. It is perfect for "look over here" without changing anything on the canvas.
 
 </ForApps>
 

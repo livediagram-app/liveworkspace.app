@@ -8,15 +8,18 @@ import { APP_NAMES } from '@liveworkspace/sites';
 import {
   MiniAllHands,
   MiniArticle,
+  MiniBlog,
   MiniBoard,
   MiniCoworking,
   MiniDashboard,
   MiniFlowchart,
   MiniForm,
   MiniInfographic,
+  MiniLandingPage,
   MiniLogo,
   MiniMindMap,
   MiniPhoto,
+  MiniPortfolio,
   MiniPoster,
   MiniSheet,
   MiniSlide,
@@ -225,6 +228,36 @@ export const WORK_KINDS: Record<App, readonly WorkKind[]> = {
       draw: (b) => <MiniArticle {...fitBox(b, 0.78)} />,
     },
   ],
+  // A site is a set of routes, each a wireframe page at Desktop, Tablet and Phone (livesite/docs/specs/016-platform/
+  // platform-registration.md "Explorer"): a blank website first, then what people most often build.
+  livesite: [
+    {
+      id: 'website',
+      card: 'blank-wireframe-browser',
+      label: 'Website',
+      category: 'blank-pages',
+      makes: { template: 'blank-wireframe-browser' },
+      draw: (b) => <MiniWebsite {...b} />,
+    },
+    {
+      id: 'landing-page',
+      label: 'Landing Page',
+      category: 'landing',
+      draw: (b) => <MiniLandingPage {...b} />,
+    },
+    {
+      id: 'portfolio',
+      label: 'Portfolio',
+      category: 'portfolio',
+      draw: (b) => <MiniPortfolio {...b} />,
+    },
+    {
+      id: 'blog',
+      label: 'Blog',
+      category: 'blog',
+      draw: (b) => <MiniBlog {...b} />,
+    },
+  ],
 };
 
 /** An app's best blank options, best first (one-explorer.md "What you can make, on Home's hero", Work Tracker 1831):
@@ -244,6 +277,7 @@ export const BEST_BLANKS: Record<App, readonly { id: string; label?: string }[]>
     { id: 'coworking-space' },
   ],
   liveknowledge: [{ id: 'company-knowledgebase', label: kindWords('liveknowledge').one }],
+  livesite: [{ id: 'website' }, { id: 'blog' }, { id: 'landing-page' }, { id: 'portfolio' }],
 };
 
 /** One tile of the hero's set: an app's kind of work. `extra` marks one from an app the person did not tick, there

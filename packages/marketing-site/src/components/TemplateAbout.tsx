@@ -7,7 +7,7 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { EYEBROW } from '../lib/eyebrow';
-import type { TemplatePage } from '../lib/template-pages';
+import type { TemplatePage, TemplatePicture } from '../lib/template-pages';
 import { Avatars, STEP_SCENES, TemplatePreviewPlate } from './TemplateAboutArt';
 
 // About the template, on one template's page (each product's docs/specs/019-marketing/marketing-site.md "Template
@@ -32,11 +32,14 @@ export function TemplateAbout({
   product,
   steps,
   comparison,
+  picture,
 }: {
   page: TemplatePage;
   product: string;
   steps: readonly [string, string, string];
   comparison?: { href: string; name: string } | null;
+  /** The template's photograph, where the product's templates are pictured rather than drawn. */
+  picture?: TemplatePicture;
 }) {
   const category = page.categories[0];
   const useFor = page.copy.useFor.trim();
@@ -81,7 +84,7 @@ export function TemplateAbout({
               aria-hidden
               className="mt-auto block w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-2 md:max-lg:col-start-2 md:max-lg:row-span-2 md:max-lg:row-start-1 md:max-lg:mt-0 md:max-lg:self-center lg:absolute lg:-right-6 lg:-bottom-9 lg:mt-0 lg:w-[17rem] lg:max-w-none lg:-rotate-4 dark:border-slate-700 dark:bg-slate-800"
             >
-              <TemplatePreviewPlate kind={page.kind} className="sm:p-3" />
+              <TemplatePreviewPlate kind={page.kind} picture={picture} className="sm:p-3" />
             </span>
           </div>
         ) : null}

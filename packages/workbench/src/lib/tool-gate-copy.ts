@@ -47,6 +47,10 @@ const AI_BENEFIT: Record<AppName, { title: string; body: (item: string) => strin
     title: 'Ask AI',
     body: (item) => `Ask AI and the AI tools on every ${item}.`,
   },
+  livesite: {
+    title: 'AI That Builds with You',
+    body: (item) => `Describe a section or a page, and Ask AI on every ${item}.`,
+  },
 };
 
 const SYNC_BENEFITS: readonly GateBenefit[] = [

@@ -95,7 +95,7 @@ function Tile({
   tile: WorkTile;
   /** The set holds more than one app's tiles: the name says which app each opens in. */
   mixed: boolean;
-  /** All's grid of six: narrower tiles, smaller names on a phone. */
+  /** All's grid, three to a row: narrower tiles, smaller names on a phone. */
   small: boolean;
   href: string | null;
 }) {
@@ -146,14 +146,19 @@ function Tile({
 }
 
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
-// included; All's six three over three at every width, so every tile keeps one size and spacing and a long name
-// ("Knowledgebase") has room on a phone.
-// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's six stay three over three with
+// included; All's tiles three to a row at every width, so every tile keeps one size and spacing and a long name
+// ("Knowledgebase") has room on a phone. The rows are six half-columns, each tile two of them, so a last row of one
+// (All's seven, one per app since livesite) stands centred under the rows above (LAST_ALONE).
+// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's stay three to a row with
 // room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {
   app: 'grid-cols-4 gap-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
-  all: 'grid-cols-3 gap-1',
+  all: 'grid-cols-6 gap-1',
 } as const;
+/** All's tile: two of the row's six half-columns. */
+const ALL_TILE = 'col-span-2';
+/** The one tile of a last row that holds only it, centred: the third and fourth half-columns. */
+const LAST_ALONE = 'col-start-3';
 // Beside the hero's words (a wide pane, the sidebar beside it) the six tiles are narrow again, so the names set small.
 // The column keeps its 21rem however wide the hero runs (the pane's whole width on a wide monitor, Work Tracker 1568),
 // so the names stay small there too: at 13px "Knowledgebase" broke mid-word.
@@ -222,8 +227,13 @@ export function WorkKinds({
         )}
       </div>
       <ul className={`grid ${small ? GRID.all : GRID.app} sm:gap-3`}>
-        {tiles.map((tile) => (
-          <li key={`${tile.app}:${tile.kind.id}`} className="min-w-0">
+        {tiles.map((tile, i) => (
+          <li
+            key={`${tile.app}:${tile.kind.id}`}
+            className={`min-w-0 ${small ? ALL_TILE : ''} ${
+              small && tiles.length % 3 === 1 && i === tiles.length - 1 ? LAST_ALONE : ''
+            }`}
+          >
             <Tile
               tile={tile}
               mixed={mixed}

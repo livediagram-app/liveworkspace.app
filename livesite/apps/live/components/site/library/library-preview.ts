@@ -1,0 +1,70 @@
+// A library tile's picture (docs/specs/030-site/section-library.md "The panel"): the variant built from its kind's
+// sample, or a saved component, alone on a page of a stand-in site that has the site's own theme, drawn by the editor's
+// own render. Memoised per variant and theme, so reopening the panel or scrolling back draws nothing again, and a theme
+// change redraws each tile once.
+import {
+  isConnectedKind,
+  type Site,
+  type SiteSection,
+  type SiteTheme,
+} from '@livesite/design/site';
+import { buildSection, connectedShowOf } from '@livesite/templates/site';
+import { renderEditorPage, type EditorPageRender } from '../site-render-cache';
+import { sampleContent, sampleSource } from '../connected/connected-samples';
+
+const PREVIEW_PAGE = 'preview';
+const builtSections = new Map<string, SiteSection>();
+const renders = new WeakMap<SiteTheme, Map<string, EditorPageRender>>();
+
+function previewSection(site: Site, key: string): SiteSection | null {
+  if (key.startsWith('component:')) {
+    const c = site.components?.find((x) => `component:${x.id}` === key);
+    // A component's tree is read from the site's components (`sectionRoot`).
+    return c
+      ? {
+          id: `preview-${c.id}`,
+          pageId: PREVIEW_PAGE,
+          kind: c.kind,
+          root: c.root,
+          componentId: c.id,
+        }
+      : null;
+  }
+  let s = builtSections.get(key);
+  if (!s) {
+    s = { ...buildSection(key), pageId: PREVIEW_PAGE };
+    // A Connected kind's tile draws a stand-in source in its card's Show (connected-samples.ts).
+    if (isConnectedKind(s.kind)) s = { ...s, source: sampleSource(s.kind, connectedShowOf(key)) };
+    builtSections.set(key, s);
+  }
+  return s;
+}
+
+/** The tile's key for a variant id or a saved component. */
+export const componentKey = (componentId: string) => `component:${componentId}`;
+
+/** The render of one variant (or `componentKey`) in the site's theme, or null for one the site does not have. */
+export function previewRender(site: Site, key: string): EditorPageRender | null {
+  let byKey = renders.get(site.theme);
+  if (!byKey) {
+    byKey = new Map();
+    renders.set(site.theme, byKey);
+  }
+  const hit = byKey.get(key);
+  // A component's tree changes when it is edited; a variant's sample never does.
+  if (hit && !key.startsWith('component:')) return hit;
+  const section = previewSection(site, key);
+  if (!section) return null;
+  const out = renderEditorPage(
+    {
+      ...site,
+      pages: [{ id: PREVIEW_PAGE, route: '/', title: 'Preview' }],
+      sections: [section],
+    },
+    PREVIEW_PAGE,
+    isConnectedKind(section.kind) ? { [section.id]: sampleContent(section.kind) } : undefined,
+  );
+  if (hit && hit.sections[0]?.html === out.sections[0]?.html) return hit;
+  byKey.set(key, out);
+  return out;
+}

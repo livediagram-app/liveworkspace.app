@@ -22,7 +22,7 @@ export const metadata = helpMetadata({
 
 Every element starts in your tab's [theme](/help/canvas/themes/) colours, so a new <Noun /> already looks coherent. When one element needs to stand apart (a warning in red, a dashed outline for something planned, a faded background note), its colours, border and opacity are all in its right-click menu. Open the menu by right-clicking the element (a long press on a touch screen). Colours and Border live under **Appearance**, which opens beside the menu; Opacity lives in the menu's first section.
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
 You can also open the menu with the **⋯** button on the element's selection toolbar.
 
@@ -34,7 +34,29 @@ corner radius gives you.
 
 These controls are for Editors. Viewers and Participants can see your colours but can't change them.
 
-<Per livediagram="A Viewer's or a Participant's element menu is a short one with no Appearance or Layer" livedocuments="Their element menu has no style controls" all="Their element menu is a shorter one without them" />. <Per livediagram={<>In <a href="/help/canvas/draw-mode/">Draw mode</a> and for</>} all="For" /> quick one-click changes, the [Quick Style <Per livediagram="Panel" all="bar" />](/help/canvas/quick-style-panel/)<Per livedesign=" beside the page" livedocuments=", beside the page while something is selected," all="" /> offers the most common colours and strokes without opening a menu.
+<Per
+  livediagram="A Viewer's or a Participant's element menu is a short one with no Appearance or Layer"
+  livedocuments="Their element menu has no style controls"
+  all="Their element menu is a shorter one without them"
+/>
+.
+<Per
+  livediagram={
+    <>
+      In <a href="/help/canvas/draw-mode/">Draw mode</a> and for
+    </>
+  }
+  all="For"
+/>
+quick one-click changes, the [Quick Style <Per livediagram="Panel" all="bar" />
+](/help/canvas/quick-style-panel/)
+<Per
+  livedesign=" beside the page"
+  livesite=" beside the page"
+  livedocuments=", beside the page while something is selected,"
+  all=""
+/>
+offers the most common colours and strokes without opening a menu.
 
 ## Colours
 
@@ -93,7 +115,7 @@ on a long box and a circle on a square.
 
 
 <Figure
-  app="livediagram,livedesign,livedocuments"
+  app="livediagram,livedesign,livedocuments,livesite"
   caption="The Border category's Strength, Pattern and Radius grids, with a thick dashed border and large corners on the selected shape."
 >
   <BorderSection />

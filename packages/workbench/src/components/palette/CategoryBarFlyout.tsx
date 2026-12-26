@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCoarsePointer } from '../../hooks/ui/useCoarsePointer';
 import { StripPopover } from './ToolbarStripPopover';
 import { HOVER_CLOSE_MS, flyoutWidthClass, type CategoryBarState } from './CategoryBar';
 import { CategoryFlyout } from './CategoryFlyout';
@@ -20,7 +21,10 @@ import {
 // The open category's flyout under the category bar (each editor's docs/specs/007-editor/toolbar-layout.md "The
 // flyout" and "A tile's side panel"), every editor's one copy: hung under its button and gliding to the next one, and
 // the side panel a tile opens beside it, with the hover intent and the keyboard that move between the two. The tiles
-// are the editor's (its kit), and so is what a side panel holds for a tile without presets (`sideExtra`).
+// are the editor's (its kit), and so is what a side panel holds for a tile without presets (`sideExtra`). An editor may
+// also have a tile that places show a preview beside the flyout while it is pointed at or focused (`preview`,
+// livesite's section cards): the same side panel, opened by the rest alone, never by a press, which still places.
+// A touch screen has no pointing, so no preview.
 
 // Resting on a side-panel tile this long opens its panel; a click opens it at once.
 const SIDE_OPEN_MS = 150;
@@ -40,6 +44,7 @@ export function CategoryBarFlyout<
   scale,
   sideExtra,
   pressSide,
+  preview,
 }: {
   bar: CategoryBarState<C>;
   categories: readonly C[];
@@ -52,12 +57,16 @@ export function CategoryBarFlyout<
   sideExtra?: ((def: T) => SideExtra | null) | undefined;
   // A press on a side-panel tile the editor handles itself (the Fill tool picks up on a desktop): true when it did.
   pressSide?: ((def: T) => boolean) | undefined;
+  // What the side panel shows for a tile that places while it is pointed at or focused (a live preview).
+  preview?: ((def: T) => SideExtra | null) | undefined;
 }) {
   // The side panel (CategoryFlyoutSide) and the category it belongs to: a switch of category drops it.
   // `focus` counts the keyboard's entries into it (ArrowRight on its tile), each moving the focus to its first card.
-  const [side, setSide] = useState<(SideOpen<T> & { category: string; focus: number }) | null>(
-    null,
-  );
+  // `preview`: opened by pointing at a tile that places (`preview`), not by a press on one with a side panel.
+  const [side, setSide] = useState<
+    (SideOpen<T> & { category: string; focus: number; preview: boolean }) | null
+  >(null);
+  const coarse = useCoarsePointer();
   // The tile it opened from, which ArrowLeft and Escape in the panel hand the focus back to.
   const sideTile = useRef<HTMLElement | null>(null);
   // Its own hover intent: resting on a side-panel tile opens its panel, resting on another tile closes it.
@@ -75,12 +84,12 @@ export function CategoryBarFlyout<
     return null;
   }
   const openSide = side && side.category === category.id ? side : null;
-  const showSide = (def: T, el: HTMLElement, focus = 0) => {
+  const showSide = (def: T, el: HTMLElement, focus = 0, asPreview = false) => {
     clearSideTimer();
     const placed = sidePlacement(el, def);
     if (!placed) return;
     sideTile.current = el;
-    setSide({ ...placed, category: category.id, focus });
+    setSide({ ...placed, category: category.id, focus, preview: asPreview });
   };
   // ArrowRight on a side-panel tile: into its panel, opening it first if a rest has not yet.
   const enterSide = (def: T, el: HTMLElement) => {
@@ -98,6 +107,9 @@ export function CategoryBarFlyout<
     if (def && el && kit.opensSide(def)) {
       if (openSide?.def.id !== def.id)
         sideTimer.current = window.setTimeout(() => showSide(def, el), SIDE_OPEN_MS);
+    } else if (def && el && preview && !coarse) {
+      if (openSide?.def.id !== def.id)
+        sideTimer.current = window.setTimeout(() => showSide(def, el, 0, true), SIDE_OPEN_MS);
     } else if (openSide) {
       sideTimer.current = window.setTimeout(() => setSide(null), HOVER_CLOSE_MS);
     }
@@ -162,7 +174,13 @@ export function CategoryBarFlyout<
           scale={scale}
           actions={actions}
           pendingDraw={pendingDraw}
-          extra={openSide.def.variants?.length ? null : (sideExtra?.(openSide.def) ?? null)}
+          extra={
+            openSide.preview
+              ? (preview?.(openSide.def) ?? null)
+              : openSide.def.variants?.length
+                ? null
+                : (sideExtra?.(openSide.def) ?? null)
+          }
           seeThrough={bar.dragActive}
           hoverHandlers={{
             ...surface,

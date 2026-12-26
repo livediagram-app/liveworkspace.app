@@ -4,7 +4,7 @@ Status: shipped (Work Tracker 1434)
 
 ## What
 
-The seven apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, and the Explorer on
+The eight apps (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesite, and the Explorer on
 liveworkspace.app) share most of what a person does to a whole item: share it, rename it, duplicate it, move it to the
 Trash, restore it, export it, search, open something recent and copy its link. Someone moving between two apps meets
 each of these in the same place, under the same name, on the same key, and is told it worked in the same way. The
@@ -34,10 +34,10 @@ them feel like strangers.
 
 ## The matrix
 
-What a person meets for each action today. "Every editor" is the six product editors; "Explorer" is liveworkspace.app's
+What a person meets for each action today. "Every editor" is the seven product editors; "Explorer" is liveworkspace.app's
 `/explorer`, each app's `/explorer` and the Explorer panel inside each editor, which are one component
 (`@liveworkspace/explorer`), so they never differ. `<Noun>` is the app's word for its item (Canvas, Plan, Document,
-Design, Space, Knowledgebase).
+Design, Space, Knowledgebase, Site).
 
 | Action        | Where (Explorer)            | Where (every editor)                                                                         | Label                  | Shortcut                                | Feedback                                                                                                                 |
 | ------------- | --------------------------- | -------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |

@@ -13,6 +13,7 @@ export const MCP_APPS = [
   { site: 'liveplanner.app', app: 'liveplanner', makes: 'Plans, boards, sheets, forms' },
   { site: 'livedesign.app', app: 'livedesign', makes: 'Designs' },
   { site: 'liveknowledge.app', app: 'liveknowledge', makes: 'Knowledgebases' },
+  { site: 'livesite.app', app: 'livesite', makes: 'Websites' },
 ] as const;
 
 export type McpApp = (typeof MCP_APPS)[number]['app'];

@@ -1,0 +1,215 @@
+// Pages mode's pages (docs/specs/007-editor/pages-mode.md): the shared hook
+// (@liveworkspace/workbench/hooks/editor/usePagesMode: the row, framing a page, the rest snap, the page you were last
+// on, a page just added coming into view) bound to this editor's pages through its kit, with what is its own added to
+// the view: the theme's backgrounds and accent, and the edits to the pages (page-edits).
+import type { RefObject } from 'react';
+import {
+  pageFitBox,
+  pagesOf,
+  layOutPages,
+  pageKindOf,
+  withContentOnAPage,
+  tabWireframeFrameTheme,
+  type WireframeFrameTheme,
+  type LaidOutPage,
+  type Page,
+  type Tab,
+} from '@livesite/design';
+import {
+  besideSideInsets,
+  computeFitBelow,
+  fitBandPadding,
+  FIT_TO_SCREEN_PADDING,
+} from '@liveworkspace/workbench/lib/viewport';
+import {
+  clearOfQuickStyleLane,
+  QUICK_STYLE_LANE_GAP,
+  quickStyleLaneEdge,
+  sideChromeInsets,
+} from '@/lib/side-chrome-insets';
+import { bottomClusterInset, topStripInset } from '@/lib/top-strip-inset';
+import { toastName } from '@liveworkspace/workbench/lib/toast-name';
+import { track } from '@/lib/telemetry';
+import { getTheme } from '@/lib/themes';
+import { themeAccent, themeBackgroundPresets, type ThemeBackgroundPreset } from '@/lib/page-paint';
+import { pageEdits, type PageEdits } from './page-edits';
+import type { ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
+import type { View } from '@liveworkspace/workbench/lib/viewport-store';
+import {
+  usePagesMode as useSharedPagesMode,
+  type PagesModeKit,
+} from '@liveworkspace/workbench/hooks/editor/usePagesMode';
+import { lastPageKey } from '@liveworkspace/workbench/lib/last-page';
+import { currentPageIdNow, setCurrentPageKind } from '@/lib/current-page-kind';
+import { useLastPage } from '@liveworkspace/workbench/hooks/editor/useLastPage';
+import { textHasCaretIn, usePageSnap } from '@liveworkspace/workbench/hooks/editor/usePageSnap';
+import { useAppearance } from '@/hooks/ui/useAppearance';
+
+// How long a landing frame follows the chrome loading in around it, and how often it looks, ms.
+export {
+  LANDING_CHECK_MS,
+  LANDING_SETTLE_MS,
+} from '@liveworkspace/workbench/hooks/editor/usePagesMode';
+
+// The most a wireframe page's fit zooms in (a watch's face fills the screen at about this).
+const WIREFRAME_FIT_MAX_ZOOM = 2.5;
+
+// The room a page keeps above it for its title bar (the 34 px card and its gap, PageTitleBar), px.
+const TITLE_BAR_ROOM = 44;
+
+// The margins a framed page keeps (docs/specs/007-editor/pages-mode.md "A page's label zooms to it"): the full
+// margin all round, but a short band (a phone on its side) keeps a tenth of its height below the page and only the
+// title bar's room above it, so the page is drawn as large as the band allows.
+function bandPadding(band: number) {
+  const margin = fitBandPadding(band, FIT_TO_SCREEN_PADDING);
+  return { x: FIT_TO_SCREEN_PADDING, top: Math.max(margin, TITLE_BAR_ROOM), bottom: margin };
+}
+
+// What shows of the canvas: below the Toolbar strip, beside the Contents panel wherever it sits
+// (docs/specs/007-editor/pages-mode.md "Contents"), above the bottom cluster, and the Quick Style lane's edge.
+// `settling`: the snap's measure as the view rests, which keeps the tray's room a page was framed with (the tray
+// going never moves the page); an explicit frame measures afresh.
+function measure(canvas: HTMLElement, settling: boolean) {
+  return {
+    width: canvas.offsetWidth,
+    height: canvas.offsetHeight,
+    inset: topStripInset(canvas, settling),
+    sides: { ...sideChromeInsets(canvas), bottom: bottomClusterInset(canvas) },
+    lane: quickStyleLaneEdge(canvas),
+  };
+}
+
+// What this editor hands the shared pages (@liveworkspace/workbench/hooks/editor/usePagesMode): its page model, how it
+// measures the canvas and frames a page (a wireframe at its device's size, clear of the Quick Style lane), its snap and
+// last-page hooks, and a landing that follows the chrome as it loads in.
+const KIT: PagesModeKit<Tab, Page, LaidOutPage, ReturnType<typeof measure>> = {
+  pagesOf,
+  layOutPages,
+  setCurrentPage: (page) => setCurrentPageKind(pageKindOf(page), page.id),
+  measure,
+  // A page (the first by default) below a top strip, seen whole, whatever its kind: the page itself, so turning or
+  // resizing one frames it again (page-edits).
+  frameFor: (m, page) => {
+    const { inset, sides } = m;
+    const box = pageFitBox(page);
+    const maxZoom = page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined;
+    // Fitted below the strip and beside `left` and `right` screen px at the sides.
+    const fitBeside = (left: number, right: number) => {
+      const size = { width: m.width - left - right, height: m.height - sides.bottom };
+      return besideSideInsets(
+        computeFitBelow(
+          size,
+          box,
+          inset,
+          // A wireframe page is a device at its real size (a watch is 198 px wide): its fit may
+          // zoom in past 100% to fill the screen; paper stays at most at its own size.
+          maxZoom,
+          bandPadding(size.height - inset),
+        ),
+        { left, right, bottom: sides.bottom },
+      );
+    };
+    // Centred as ever, then moved right only as far as the Quick Style lane needs (quick-style-panel.md "It never
+    // moves the canvas").
+    const moved = clearOfQuickStyleLane(fitBeside(sides.left, sides.right), box.x, m.width, m.lane);
+    // A page too wide to move clear of the lane and still end on screen, the lane's gap short of the right side (a
+    // wide page beside Contents), is fitted to the room right of the lane instead, so its far side and title bar
+    // stay on screen.
+    const right = (f: typeof moved) =>
+      m.width / 2 + f.zoom * (box.x + box.width + f.offset.x - m.width / 2);
+    if (m.lane <= 0 || right(moved) <= m.width - sides.right - QUICK_STYLE_LANE_GAP) return moved;
+    const left = Math.max(sides.left, m.lane + QUICK_STYLE_LANE_GAP - FIT_TO_SCREEN_PADDING);
+    return fitBeside(left, sides.right);
+  },
+  sideInsets: sideChromeInsets,
+  // The chrome a frame keeps clear (the Toolbar strip, Contents, the Quick Style lane) loads after the landing frame.
+  landingKey: (m) =>
+    [m.width, m.height, m.inset, m.sides.left, m.sides.right, m.sides.bottom, m.lane].join(' '),
+  // The caret is in text on the canvas: a label, cell or line being written on, which a phone's keyboard pans into
+  // sight (useKeyboardAvoidance).
+  writing: (canvas) => textHasCaretIn(canvas, document.activeElement),
+  usePageSnap,
+  useLastPage,
+  lastPageKey,
+  withContentOnAPage,
+  putOnAPageSaid: (tab) =>
+    `Put ${toastName(tab.name) ?? 'the tab'} onto a page that fits it. Undo takes the page away.`,
+  trackPutOnAPage: () => track('Tab', 'Changed', 'PageFitToContent'),
+};
+
+export type { PageEdits };
+
+export type PagesModeView = {
+  pages: LaidOutPage[];
+  // Frames one page in the view (its label's press).
+  focusPage: (pageId: string) => void;
+  // Fit (the zoom cluster's, Shift+1) in Pages: frames the page nearest the middle of what shows
+  // beside the Contents sidebar, not the whole tab (docs/specs/007-editor/pages-mode.md
+  // "Contents" "Framing beside it").
+  fitPageInView: () => string | undefined;
+  // Backgrounds drawn from the tab's theme, offered first in the page panel.
+  themeBackgrounds: ThemeBackgroundPreset[];
+  // The tab theme's accent: a design's accent unless it picked one of its own.
+  themeAccent: string;
+  // The tab theme's colours a wireframe page's frame is drawn in (docs/specs/007-editor/
+  // wireframe-pages.md "Choosing the device").
+  frameTheme: WireframeFrameTheme;
+  // Absent where the viewer may not change the pages (a view role, a locked tab).
+  edit?: PageEdits;
+};
+
+export function usePagesMode(deps: {
+  activeTab: Tab;
+  canEdit: boolean;
+  tabLoaded: boolean;
+  commitTabs: (map: (ts: Tab[]) => Tab[]) => void;
+  canvasMainRef: RefObject<HTMLElement | null>;
+  setViewportZoom: (zoom: number) => void;
+  setViewportOffset: (offset: { x: number; y: number }) => void;
+  // The view now, for a page framed with a glide from wherever the view is.
+  getViewport: () => ViewPose;
+  clearSelection: () => void;
+  toastInfo: (message: string) => void;
+  // Given the landing framing, so the fit on landing
+  // on a tab (useTabEntryEffects) frames the page you were last on (else the first), not the
+  // whole row of pages.
+  frameFirstPageRef?: RefObject<(() => void) | null>;
+  // The design's id and the view's store, so the page you were last on is remembered per tab
+  // in this browser (useLastPage); without either, landing frames the first page.
+  designId?: string;
+  viewport?: { get: () => View; subscribe: (listener: () => void) => () => void };
+  // The view is not this person's to snap onto a page: following someone.
+  snapSuspended?: () => boolean;
+}): PagesModeView {
+  const { appearance } = useAppearance();
+  const { activeTab, canEdit, commitTabs } = deps;
+  const tabId = activeTab.id;
+  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
+  const theme = getTheme(activeTab.theme, appearance);
+  const shared = {
+    pages: core.pages,
+    focusPage: core.focusPage,
+    fitPageInView: core.fitPageInView,
+    themeBackgrounds: themeBackgroundPresets(theme),
+    themeAccent: themeAccent(theme),
+    frameTheme: tabWireframeFrameTheme(activeTab),
+  };
+  if (!canEdit || activeTab.locked === true) return shared;
+  return {
+    ...shared,
+    edit: pageEdits({
+      tabId,
+      tab: activeTab,
+      current: core.current,
+      elements: activeTab.elements,
+      layers: activeTab.layers,
+      commitTabs,
+      onGoTo: core.goToPage,
+      onLayoutPlaced: deps.clearSelection,
+      mayEdit: core.mayEdit,
+      toastInfo: deps.toastInfo,
+      // A new page goes right after the page someone is on (pages-mode.md "Adding a page").
+      currentPage: currentPageIdNow,
+    }),
+  };
+}

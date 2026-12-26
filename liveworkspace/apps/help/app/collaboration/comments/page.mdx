@@ -24,6 +24,38 @@ Comments let you have a conversation about the work without changing it. Leave a
 
 A comment is attached to the thing it is about, so the reader sees exactly what you are talking about.
 
+<ForApps app="livesite">
+
+On a site, a thread lives on a **section** of a page: the hero, the pricing table, the header. It sits beside the site rather than inside it, so a reviewer can leave feedback without changing the page, and it never appears on the published site. Editors and Participants can comment; someone on a **Viewer** link can read the threads but not add to them.
+
+<Step n={1}>
+  Select a section and press the **Comment** button at the end of its toolbar (on a Participant
+  link it is the toolbar's only button). Or right-click the section (long-press it on a touch
+  screen) and choose **Add Comment**, which reads **View Comments** once the section has a thread.
+  You can also press **C**: with a section selected it opens that section's thread; with nothing
+  selected it starts comment mode, where the next section you click opens its thread. **C** again or
+  **Esc** ends comment mode.
+</Step>
+
+<Step n={2}>
+  Type your note in the **Comments** popover and press **Comment** (or **Ctrl+Enter**, **Cmd+Enter**
+  on a Mac). A pin in the colour of the latest comment's author appears on the right edge of the
+  section, on every device you show the page on, with a count once there is more than
+  one comment. On a phone it sits just inside the frame's edge.
+</Step>
+
+<Step n={3}>
+  Press the pin any time to reopen the thread and read or reply. **Esc** or the close button shuts
+  the popover.
+</Step>
+
+If a section is deleted, its thread stays. The Collaborate panel lists it as, say, **Hero on Home
+(Section Deleted)**, and it opens beside its page's title, so it can still be read, answered and
+resolved. Undo never takes a conversation away: undoing the change that added a section keeps any
+thread already on it.
+
+</ForApps>
+
 <ForApps app="livediagram,livedocuments,livedesign">
 
 Because a thread lives on the element rather than inside its content, you can leave feedback on a draft without nudging anyone's shapes or arrows out of place.
@@ -118,7 +150,7 @@ Each comment shows its author's name, colour and how long ago it was posted. You
   those. **Open the Comment** opens the page at the thread.
 </AppNote>
 
-<AppNote app="livediagram,livedocuments,livedesign">
+<AppNote app="livediagram,livedocuments,livedesign,livesite">
   While a thread is open, the bin that appears when you hover a comment deletes it.
 </AppNote>
 
@@ -134,9 +166,9 @@ Sometimes a reply is too much: you agree, you love it, or you just want to say y
 
 Reactions appear for everyone on the <Noun /> as they are left, and stay with the comment. A resolved thread keeps its reactions but takes no new ones until it is reopened. Editors and Participants can react: someone on a **Viewer** link sees the reactions and who left them, but can't add any.
 
-<ForApps app="livediagram,livedesign">
+<ForApps app="livediagram,livedesign,livesite">
 
-The six open in a small tray<ForApps app="livedesign"> under the comment</ForApps>, and the arrow keys move along it; **Esc** closes it.<ForApps app="livedesign"> Pick one and the tray closes.</ForApps><ForApps app="livediagram"> A [comment panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions under it too.</ForApps>
+The six open in a small tray<ForApps app="livedesign,livesite"> under the comment</ForApps>, and the arrow keys move along it; **Esc** closes it.<ForApps app="livedesign,livesite"> Pick one and the tray closes.</ForApps><ForApps app="livediagram"> A [comment panel](/help/palette/collaborate/comment-panels/) on the canvas shows each comment's reactions under it too.</ForApps>
 
 </ForApps>
 
@@ -156,7 +188,14 @@ A mention does two things for the person you tag:
 - The thread appears on their [Inbox](/help/explorer/activity/), even if they never commented.
 - They get an email quoting your comment, unless they have turned off **Someone Mentions Me in a Comment** in their [email notifications](/help/account-and-data/email-notifications/).
 
-<AppNote app="livediagram,livedesign">The thread on their Inbox is marked **Mentioned you**.</AppNote>
+<AppNote app="livediagram,livedesign,livesite">
+  The thread on their Inbox is marked **Mentioned you**.
+</AppNote>
+
+<AppNote app="livesite">
+  On their Inbox the thread is named by its section and page, and opening it scrolls the site to that
+  section with its thread open, as the mention email's **Open the Comment** button and a phone notification about it do.
+</AppNote>
 
 <AppNote app="liveplanner">For a card, the email's button opens that card.</AppNote>
 
@@ -166,11 +205,11 @@ You can mention the members of the team whose library holds the <Noun />, as lon
 
 Once a comment has been actioned, resolve its thread to clear it from the working view while keeping the record. A resolved thread has no reply box, and **Reopen** brings it back.
 
-<ForApps app="livediagram,livedocuments,livedesign">
+<ForApps app="livediagram,livedocuments,livedesign,livesite">
 
-Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open. Its **Resolved** view holds the threads you have resolved.
+Every open thread on a tab is also listed in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel), the **Collaborate** button in the bottom-right corner with a count of what is still open.<ForApps app="livesite"> Each row is named by its section and page, such as **Pricing on Home**; press it to scroll to the section and open its thread.</ForApps> Its **Resolved** view holds the threads you have resolved.
 
-Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the element's comment icon goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the <Noun /> focused on what still needs attention rather than on questions that are already settled.
+Press **Resolve** at the top of the thread. It becomes a green **Resolved** badge, the reply box is hidden, and the <Per livesite="section's pin" all="element's comment icon" /> goes away. To reopen the thread, find it under **Resolved** in the [Collaborate panel](/help/collaboration/assigned-actions/#the-collaborate-panel) and press **Reopen** beside the badge. Resolving keeps the <Noun /> focused on what still needs attention rather than on questions that are already settled.
 
 </ForApps>
 

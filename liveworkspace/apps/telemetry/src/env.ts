@@ -19,6 +19,7 @@ export interface Env {
   TELEMETRY_KEY_LIVEDESIGN?: string;
   TELEMETRY_KEY_LIVEHUDDLE?: string;
   TELEMETRY_KEY_LIVEKNOWLEDGE?: string;
+  TELEMETRY_KEY_LIVESITE?: string;
 }
 
 // Each app's own secret, named per app so no app can ever be handed another's.
@@ -29,6 +30,7 @@ const KEYS: Record<TelemetryApp, keyof Env> = {
   'livedesign.app': 'TELEMETRY_KEY_LIVEDESIGN',
   'livehuddle.app': 'TELEMETRY_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'TELEMETRY_KEY_LIVEKNOWLEDGE',
+  'livesite.app': 'TELEMETRY_KEY_LIVESITE',
 };
 
 /** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */

@@ -431,7 +431,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | Var `APP_ORIGIN_LIVEDESIGN`              | `https://staging.livedesign.app`                       |
 | Var `APP_ORIGIN_LIVEHUDDLE`              | `https://staging.livehuddle.app`                       |
 
-Env fields (`env.ts`): `ACCOUNTS_URL`, `APP_ORIGIN_LIVEDESIGN`, `APP_ORIGIN_LIVEDIAGRAM`, `APP_ORIGIN_LIVEDOCUMENTS`, `APP_ORIGIN_LIVEHUDDLE`, `APP_ORIGIN_LIVEPLANNER`, `DRIVE_KEY_INDEX`, `ENVIRONMENT`, `GRANT_SIGNING_KEY`, `INDEX_AUDIENCES`, `INDEX_ENABLED`, `INDEX_KEY_DRIVE`, `INDEX_KEY_LIVEDESIGN`, `INDEX_KEY_LIVEDIAGRAM`, `INDEX_KEY_LIVEDOCUMENTS`, `INDEX_KEY_LIVEHUDDLE`, `INDEX_KEY_LIVEPLANNER`, `MERGE_KEY`.
+Env fields (`env.ts`): `ACCOUNTS_URL`, `APP_ORIGIN_LIVEDESIGN`, `APP_ORIGIN_LIVEDIAGRAM`, `APP_ORIGIN_LIVEDOCUMENTS`, `APP_ORIGIN_LIVEHUDDLE`, `APP_ORIGIN_LIVEKNOWLEDGE`, `APP_ORIGIN_LIVEPLANNER`, `APP_ORIGIN_LIVESITE`, `DRIVE_KEY_INDEX`, `ENVIRONMENT`, `GRANT_SIGNING_KEY`, `INDEX_AUDIENCES`, `INDEX_ENABLED`, `INDEX_KEY_DRIVE`, `INDEX_KEY_LIVEDESIGN`, `INDEX_KEY_LIVEDIAGRAM`, `INDEX_KEY_LIVEDOCUMENTS`, `INDEX_KEY_LIVEHUDDLE`, `INDEX_KEY_LIVEKNOWLEDGE`, `INDEX_KEY_LIVEPLANNER`, `INDEX_KEY_LIVESITE`, `MERGE_KEY`.
 
 ## Data and persistence
 
@@ -484,6 +484,7 @@ Migrations, in order:
 - `0038_action_due.sql`
 - `0039_home_dashboard.sql` (Home's pins and layout; only adds tables)
 - `0044_drive_teams.sql` (a team's Google Drive mirror flag, Work Tracker 1781; only adds a table)
+- `0045_items_livesite.sql` (the third items rebuild, which lets in livesite's Sites: [items.md](items.md#rebuilding-items))
 
 | Table                  | Columns                                                                                                                                                                                                                                                                 | Created in                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |

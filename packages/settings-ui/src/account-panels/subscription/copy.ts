@@ -191,6 +191,19 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
           },
         ]
       : []),
+    // livesite's custom domains stay live: only adding a new one waits (livesite/docs/specs/040-publishing/
+    // custom-domains.md "Pro"). Left out where the tier still has them.
+    ...(summary.limits.customDomains === false
+      ? [
+          {
+            key: 'custom-domains',
+            name: 'Custom Domains',
+            what: `Sites keep the domains they have. Adding a new domain waits until ${back}.`,
+            state: 'Paused' as const,
+            waiting: false,
+          },
+        ]
+      : []),
     // Work Tracker 1973: a team that had Pro for Teams keeps its Drive connection and folder; copying waits.
     ...(had === 'team' && summary.limits.teamDriveSync === false
       ? [

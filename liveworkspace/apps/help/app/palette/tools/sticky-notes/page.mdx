@@ -26,7 +26,7 @@ export const metadata = helpMetadata({
 A sticky note is a small coloured card for a short piece of text: an idea, a question, a label, a brainstorm item. It is the digital version of the paper sticky, and it behaves like any other canvas element once placed.
 
 <Figure
-  app="livedesign,livedocuments,liveplanner,all"
+  app="livedesign,livedocuments,liveplanner,all,livesite"
   caption="A scatter of coloured sticky notes, the way a brainstorm wall looks on the canvas."
 >
   <StickyNotes />
@@ -58,7 +58,7 @@ A sticky note is a small coloured card for a short piece of text: an idea, a que
 </Figure>
 
 <Figure
-  app="livedesign,livedocuments,livehuddle"
+  app="livedesign,livedocuments,livehuddle,livesite"
   caption="The Write category with Note armed: the sticky note's row, with its N key on the right."
 >
   <PaletteRows category="Write" active="Note" />
@@ -85,7 +85,7 @@ Its **Presets** are a pad of twelve note colours, each with a readable ink for i
 
 ## Working with them
 
-Stickies move, resize and lock like everything else. Scatter a wall of them for a brainstorm, select several at once to restyle or move them together, or group them so the cluster travels as one.<NotFor app="livehuddle"> <Per livediagram={<>Stickies also layer like everything else, and a <a href="/help/palette/build/frames/">frame</a></>} livedesign={<>A <a href="/help/palette/frames/">frame</a></>} livedocuments={<>A <a href="/help/palette/stacks/">stack</a></>} all="A frame" /> makes the cluster travel as one.</NotFor>
+Stickies move, resize and lock like everything else. Scatter a wall of them for a brainstorm, select several at once to restyle or move them together, or group them so the cluster travels as one.<NotFor app="livehuddle"> <Per livediagram={<>Stickies also layer like everything else, and a <a href="/help/palette/build/frames/">frame</a></>} livedesign={<>A <a href="/help/palette/frames/">frame</a></>} livesite={<>A <a href="/help/palette/frames/">frame</a></>} livedocuments={<>A <a href="/help/palette/stacks/">stack</a></>} all="A frame" /> makes the cluster travel as one.</NotFor>
 
 <AppNote app="livehuddle">
   livehuddle has no sticky notes: it has no Write category, and a note already on a Space is gone

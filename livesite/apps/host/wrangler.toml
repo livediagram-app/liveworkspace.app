@@ -1,0 +1,88 @@
+name = "livesite-host"
+# The liveworkspace Cloudflare account, which also hosts livesite.app, so a deploy can never land on another one.
+account_id = "851be7d244b76a6557bcbe6c4ded80f5"
+main = "src/index.ts"
+compatibility_date = "2026-05-29"
+# Published sites (docs/specs/040-publishing/hosting.md): every free address, and every custom domain Cloudflare for
+# SaaS sends through the zone. The platform's own hostnames (www, staging, mcp) are Worker custom domains, which
+# Cloudflare answers before any route, so these never see them. `*/*` catches the custom hostnames
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"); it does nothing until Cloudflare for SaaS is on.
+routes = [
+  { pattern = "*.livesite.app/*", zone_name = "livesite.app" },
+  { pattern = "*/*", zone_name = "livesite.app" },
+]
+# No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and rate-limit rules.
+workers_dev = false
+preview_urls = false
+
+# Local dev: 3820 (the agents' block, docs/specs/040-publishing/blueprints/DEFAULTS.md P10), sharing the api's local
+# bucket and namespace through `--persist-to ../../.wrangler-sites` (package.json `dev`).
+[dev]
+port = 3820
+
+[vars]
+# The domain free addresses are under (`<name>.livesite.app`). A fork sets its own.
+SITES_DOMAIN = "livesite.app"
+
+# The built files, pictures and fonts (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"),
+# written by the api, only read here. The owner creates the bucket (platform-registration.md "Publishing storage").
+[[r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites"
+
+# host:<hostname> and site:<siteId>, written only by the api's SiteRegistry. The owner creates the namespace and puts
+# its id here and in apps/api/wrangler.toml; until then this placeholder only serves local dev.
+[[kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000000"
+
+# Cloudflare Images (hosting.md "Pictures"): resizes a site's pictures to the widths its pages ask for. Without it the
+# original is served for every width.
+[images]
+binding = "IMAGES"
+
+# The api, for the Report This Site form (hosting.md "The Report path"); API_ORIGIN (a var, unset here) is the
+# fallback when the binding is absent.
+[[services]]
+binding = "API"
+service = "livesite-api"
+
+# liveplanner's api, where a Form section's answers go (hosting.md "Form answers"). FORMS_API_ORIGIN (a var, unset
+# here, set only in a local .dev.vars) wins over the binding when set.
+[[services]]
+binding = "PLANNER_API"
+service = "liveplanner-api"
+
+# ---------------------------------------------------------------------------
+# Staging (docs/specs/016-platform/staging-environment.md). Bindings are not inherited: everything is restated.
+# Its free addresses are <name>.staging.livesite.app, which needs an Advanced Certificate (an owner step).
+# ---------------------------------------------------------------------------
+[env.staging]
+name = "livesite-host-staging"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "*.staging.livesite.app/*", zone_name = "livesite.app" },
+]
+
+[env.staging.vars]
+SITES_DOMAIN = "staging.livesite.app"
+
+[[env.staging.r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000001"
+
+[env.staging.images]
+binding = "IMAGES"
+
+[[env.staging.services]]
+binding = "API"
+service = "livesite-api-staging"
+
+[[env.staging.services]]
+binding = "PLANNER_API"
+service = "liveplanner-api-staging"

@@ -1,0 +1,363 @@
+import { describe, expect, it } from 'vitest';
+import {
+  pageAdded,
+  pageAddedLike,
+  pageBackgroundSet,
+  pageDuplicated,
+  pageLaidOut,
+  pageLockRefuses,
+  pageLockSet,
+  pageMovedTo,
+  pageRemoved,
+  pageRenamed,
+  pageResized,
+  pageTurned,
+  type PageEdit,
+} from './pages-edits';
+import { pagesSharing } from './page-units';
+import {
+  lastPageOfTabKind,
+  layOutPages,
+  MAX_PAGES,
+  newWireframePage,
+  pagesOf,
+  tabPageKind,
+  type Page,
+} from './page';
+import type { Element, Tab } from './index';
+
+// docs/specs/007-editor/pages-mode.md "The page panel", "Page actions"; the same edits the
+// agents make (docs/specs/024-agents/pages-for-agents.md "change_pages").
+
+const box = (id: string, x: number, y: number): Element => ({
+  id,
+  type: 'shape',
+  shape: 'square',
+  x,
+  y,
+  width: 40,
+  height: 40,
+});
+
+const tabOf = (pages: Page[], elements: Element[] = [], extra: Partial<Tab> = {}): Tab => ({
+  id: 't',
+  name: 'T',
+  elements,
+  pages,
+  ...extra,
+});
+
+const ok = <T>(out: PageEdit<T>): T => {
+  if (!('tab' in out)) throw new Error(`refused ${out.refused}`);
+  return out.tab;
+};
+const pagesAfter = (out: PageEdit<Tab>) => pagesOf(ok(out));
+
+const a4 = (id: string, extra: Partial<Page> = {}): Page => ({
+  id,
+  orientation: 'portrait',
+  ...extra,
+});
+
+// A box in the middle of the n-th page of a row.
+const onPage = (pages: Page[], index: number, id: string): Element => {
+  const r = layOutPages(pages)[index]!.rect;
+  return box(id, r.x + r.width / 2 - 20, r.y + r.height / 2 - 20);
+};
+
+describe('which pages an edit reaches', () => {
+  const pages = [a4('p1'), a4('p2', { locked: true })];
+
+  it('reaches the page alone', () => {
+    expect([...pagesSharing(pages, 'p1')]).toEqual(['p1']);
+    expect(pagesSharing(pages, 'nope').size).toBe(0);
+  });
+
+  it('is held by the page’s own lock', () => {
+    expect(pageLockRefuses(pages, 'p2')).toBe(true);
+    expect(pageLockRefuses(pages, 'p1')).toBe(false);
+    expect(pageLockRefuses(pages, 'nope')).toBe(false);
+  });
+});
+
+describe('locking and naming', () => {
+  it('locks and unlocks a page, and is no edit when already so', () => {
+    const tab = tabOf([a4('p1')]);
+    const locked = ok(pageLockSet(tab, 'p1', true));
+    expect(pagesOf(locked)[0]!.locked).toBe(true);
+    expect(ok(pageLockSet(locked, 'p1', true))).toBe(locked);
+    expect(pagesOf(ok(pageLockSet(locked, 'p1', false)))[0]!.locked).toBeUndefined();
+    expect(pageLockSet(tab, 'nope', true)).toEqual({ refused: 'unknown_page' });
+  });
+
+  it('names a page trimmed and capped, clears it when empty, refuses a locked page', () => {
+    const tab = tabOf([a4('p1')]);
+    const named = ok(pageRenamed(tab, 'p1', '  Cover  '));
+    expect(pagesOf(named)[0]!.name).toBe('Cover');
+    expect(ok(pageRenamed(named, 'p1', 'Cover'))).toBe(named);
+    expect(pagesOf(ok(pageRenamed(named, 'p1', '')))[0]!.name).toBeUndefined();
+    expect(pagesOf(ok(pageRenamed(tab, 'p1', 'x'.repeat(90))))[0]!.name).toHaveLength(60);
+    expect(pageRenamed(tabOf([a4('p1', { locked: true })]), 'p1', 'A')).toEqual({
+      refused: 'locked',
+    });
+    expect(pageRenamed(tab, 'nope', 'A')).toEqual({ refused: 'unknown_page' });
+  });
+});
+
+describe('turning and resizing', () => {
+  it('turns a page and keeps its content on it', () => {
+    const pages = [a4('p1')];
+    const tab = tabOf(pages, [onPage(pages, 0, 'b')]);
+    const turned = ok(pageTurned(tab, 'p1', 'landscape'));
+    const rect = layOutPages(pagesOf(turned))[0]!.rect;
+    const b = turned.elements[0] as Element & { x: number; y: number };
+    expect(b.x).toBeGreaterThanOrEqual(rect.x);
+    expect(b.x).toBeLessThanOrEqual(rect.x + rect.width);
+    expect(ok(pageTurned(turned, 'p1', 'landscape'))).toBe(turned);
+  });
+
+  it('scales what a table, a pointer note and a step measure in pixels, and leaves a badge its size', () => {
+    const tab = tabOf([{ id: 'a', orientation: 'portrait' }], [
+      { id: 'tall', type: 'shape', shape: 'square', x: -330, y: -500, width: 660, height: 1000 },
+      {
+        id: 'table',
+        type: 'table',
+        x: -300,
+        y: -400,
+        width: 400,
+        height: 200,
+        cells: [['a', 'b']],
+        colWidths: [300, null],
+        rowHeights: [200],
+      },
+      {
+        id: 'note',
+        type: 'shape',
+        shape: 'pointer-note',
+        x: 100,
+        y: 0,
+        width: 100,
+        height: 60,
+        pointerTip: { x: 200, y: 160 },
+      },
+      {
+        id: 'step',
+        type: 'shape',
+        shape: 'step',
+        x: 100,
+        y: 300,
+        width: 40,
+        height: 40,
+        textSize: 20,
+      },
+      {
+        id: 'badge',
+        type: 'shape',
+        shape: 'badge',
+        label: 'New',
+        x: 300,
+        y: 300,
+        width: 60,
+        height: 24,
+      },
+    ] as Element[]);
+    const out = pageTurned(tab, 'a', 'landscape');
+    if ('refused' in out) throw new Error(out.refused);
+    const by = Object.fromEntries(out.tab.elements.map((e) => [e.id, e])) as Record<
+      string,
+      unknown
+    >;
+    const s = (by.tall as { height: number }).height / 1000;
+    expect(s).toBeLessThan(0.8);
+    const table = by.table as { colWidths: number[]; rowHeights: number[] };
+    expect(table.colWidths[0]).toBeCloseTo(300 * s, 1);
+    expect(table.colWidths[1]).toBeNull();
+    expect(table.rowHeights[0]).toBeCloseTo(200 * s, 1);
+    expect((by.note as { pointerTip: { x: number } }).pointerTip.x).toBeCloseTo(200 * s, 1);
+    expect(by.step).toMatchObject({ textSize: Math.round(20 * s) });
+    expect(by.step).not.toHaveProperty('textScale');
+    expect(by.badge).toMatchObject({ width: 60, height: 24 });
+    expect(by.badge).not.toHaveProperty('textScale');
+  });
+
+  it('refuses to turn a Fit to Content page, or a locked page', () => {
+    const tab = tabOf([a4('s', { size: 'fit', fit: { width: 300, height: 200 } })]);
+    expect(pageTurned(tab, 's', 'landscape')).toEqual({ refused: 'no_orientation' });
+    expect(pageTurned(tabOf([a4('p', { locked: true })]), 'p', 'landscape')).toEqual({
+      refused: 'locked',
+    });
+    expect(pageTurned(tab, 'nope', 'portrait')).toEqual({ refused: 'unknown_page' });
+  });
+
+  it('resizes to a size the kind offers, and refuses any other and Fit to Content', () => {
+    const tab = tabOf([a4('p1', { size: 'fit', fit: { width: 300, height: 200 } })]);
+    const back = pagesAfter(pageResized(tab, 'p1', 'a4'))[0]!;
+    expect(back.size).toBeUndefined();
+    expect(back.fit).toBeUndefined();
+    expect(ok(pageResized(tabOf([a4('p1')]), 'p1', 'a4')).pages).toEqual([a4('p1')]);
+    expect(pageResized(tabOf([a4('p1')]), 'p1', 'fit')).toEqual({ refused: 'size_not_offered' });
+    expect(pageResized(tabOf([a4('p1')]), 'p1', 'device')).toEqual({
+      refused: 'size_not_offered',
+    });
+    expect(pageResized(tabOf([a4('p1', { locked: true })]), 'p1', 'a4')).toEqual({
+      refused: 'locked',
+    });
+    expect(pageResized(tab, 'nope', 'a4')).toEqual({ refused: 'unknown_page' });
+  });
+});
+
+describe('painting', () => {
+  const solid = { kind: 'solid', color: '#0f172a' } as const;
+
+  it('paints a page', () => {
+    expect(
+      pagesAfter(pageBackgroundSet(tabOf([a4('p')]), 'p', { fill: solid }))[0]!.background,
+    ).toEqual({
+      fill: solid,
+    });
+  });
+
+  it('is no edit when the page already wears it, and back to paper clears it', () => {
+    const tab = tabOf([a4('p', { background: { fill: solid } })]);
+    expect(ok(pageBackgroundSet(tab, 'p', { fill: { ...solid } }))).toBe(tab);
+    expect(
+      pagesAfter(pageBackgroundSet(tab, 'p', { fill: undefined }))[0]!.background,
+    ).toBeUndefined();
+  });
+
+  it('refuses a locked page and an unknown one', () => {
+    expect(pageBackgroundSet(tabOf([a4('p', { locked: true })]), 'p', { fill: solid })).toEqual({
+      refused: 'locked',
+    });
+    expect(pageBackgroundSet(tabOf([a4('p')]), 'nope', { fill: solid })).toEqual({
+      refused: 'unknown_page',
+    });
+  });
+});
+
+describe('adding', () => {
+  const screen = (id: string, extra: Partial<Page> = {}): Page => ({
+    ...newWireframePage(id),
+    ...extra,
+  });
+
+  // pages-mode.md "Adding a page": right after the person's current page, else after the last.
+  it('adds right after the page named, its neighbours’ content staying on them', () => {
+    const pages = [screen('l1'), screen('l2'), screen('l3')];
+    const on3 = onPage(pages, 2, 'on3');
+    const out = ok(pageAdded(tabOf(pages, [on3]), 'wireframe', 'n', undefined, 'l1'));
+    expect(pagesOf(out).map((p) => p.id)).toEqual(['l1', 'n', 'l2', 'l3']);
+    expect(out.elements[0]).toEqual(onPage(pagesOf(out), 3, 'on3'));
+    // Unknown or none: after the last.
+    const tab = tabOf([screen('l1'), screen('l2')]);
+    expect(
+      pagesAfter(pageAdded(tab, 'wireframe', 'n', undefined, 'gone')).map((p) => p.id),
+    ).toEqual(['l1', 'l2', 'n']);
+  });
+
+  it('adds a screen like another right after it, wearing that page’s background', () => {
+    const fill = { kind: 'solid' as const, color: '#fde68a' };
+    const tab = tabOf([screen('s1', { background: { fill } }), screen('s2'), screen('s3')]);
+    const out = pagesAfter(pageAddedLike(tab, 's1', 'n', 's1'));
+    expect(out.map((p) => p.id)).toEqual(['s1', 'n', 's2', 's3']);
+    expect(out[1]!.background).toEqual({ fill });
+  });
+
+  it('adds a wireframe page on the last page’s device, after the last', () => {
+    const out = pagesAfter(pageAdded(tabOf([screen('p', { device: 'ipad' })]), 'wireframe', 'n'));
+    expect(out.map((p) => p.id)).toEqual(['p', 'n']);
+    expect(out[1]).toMatchObject({ id: 'n', size: 'device', kind: 'wireframe', device: 'ipad' });
+  });
+
+  it('carries the last page’s background onto a new page', () => {
+    const fill = { kind: 'gradient' as const, from: '#fde68a', to: '#fca5a5', angle: 160 };
+    const wireframes = tabOf([screen('p', { background: { fill, pattern: 'dots' } })]);
+    expect(pagesOf(ok(pageAdded(wireframes, 'wireframe', 'n')))[1]!.background).toEqual({
+      fill,
+      pattern: 'dots',
+    });
+    // The paper carries nothing over.
+    expect(pagesAfter(pageAdded(tabOf([screen('p')]), 'wireframe', 'n'))[1]!.background).toBe(
+      undefined,
+    );
+  });
+
+  it('refuses past the page limit or on an id already there', () => {
+    const full = tabOf(Array.from({ length: MAX_PAGES }, (_, i) => screen(`p${i}`)));
+    expect(pageAdded(full, 'wireframe', 'n')).toEqual({ refused: 'page_limit' });
+    expect(pageAdded(tabOf([screen('p')]), 'wireframe', 'p')).toEqual({ refused: 'page_limit' });
+  });
+
+  // docs/specs/007-editor/pages-mode.md "One kind a tab".
+  it('adds only pages of the tab’s kind, its first page’s', () => {
+    const screens = tabOf([screen('s')]);
+    // A screen of another device is still a wireframe page.
+    expect(pagesAfter(pageAdded(screens, 'wireframe', 'n', 'ipad'))[1]).toMatchObject({
+      kind: 'wireframe',
+      device: 'ipad',
+    });
+    // A tab whose first page is blank has no kind yet: nothing is added to it.
+    expect(pageAdded(tabOf([a4('p')]), 'wireframe', 'n')).toEqual({ refused: 'kind_not_offered' });
+    // A tab stored mixing kinds (a blank sheet after a screen) takes its first page's.
+    const mixed = tabOf([screen('s'), a4('l')]);
+    expect(pagesAfter(pageAdded(mixed, 'wireframe', 'n'))[2]).toMatchObject({ kind: 'wireframe' });
+    expect(pageAddedLike(mixed, 'l', 'n')).toEqual({ refused: 'unknown_page' });
+  });
+
+  it('reads the tab’s kind from its first page, and what the + adds another of', () => {
+    expect(tabPageKind([screen('s'), a4('p')])).toBe('wireframe');
+    expect(tabPageKind([a4('p'), screen('l')])).toBeNull();
+    expect(tabPageKind([])).toBeNull();
+    expect(lastPageOfTabKind([screen('a'), screen('b')])?.id).toBe('b');
+    expect(lastPageOfTabKind([screen('a'), a4('s')])?.id).toBe('a');
+    expect(lastPageOfTabKind([a4('p'), screen('l')])).toBeUndefined();
+  });
+});
+
+describe('duplicating, moving and deleting', () => {
+  it('duplicates a page with its content after it', () => {
+    const pages = [a4('p1'), a4('p2')];
+    const tab = tabOf(pages, [onPage(pages, 0, 'b')]);
+    const out = ok(pageDuplicated(tab, 'p1', 'c'));
+    expect(pagesOf(out).map((p) => p.id)).toEqual(['p1', 'c', 'p2']);
+    expect(out.elements).toHaveLength(2);
+    expect(pageDuplicated(tab, 'nope', 'c')).toEqual({ refused: 'unknown_page' });
+    const full = tabOf(Array.from({ length: MAX_PAGES }, (_, i) => a4(`p${i}`)));
+    expect(pageDuplicated(full, 'p0', 'c')).toEqual({ refused: 'page_limit' });
+  });
+
+  it('moves a page, clamped to the row, and is no edit in place', () => {
+    const tab = tabOf([a4('p1'), a4('p2'), a4('p3')]);
+    expect(pagesAfter(pageMovedTo(tab, 'p3', 0)).map((p) => p.id)).toEqual(['p3', 'p1', 'p2']);
+    expect(pagesAfter(pageMovedTo(tab, 'p1', 99)).map((p) => p.id)).toEqual(['p2', 'p3', 'p1']);
+    expect(ok(pageMovedTo(tab, 'p2', 1))).toBe(tab);
+    expect(pageMovedTo(tab, 'nope', 0)).toEqual({ refused: 'unknown_page' });
+  });
+
+  it('deletes a page and what is on it, the rest closing the gap', () => {
+    const pages = [a4('p1'), a4('p2')];
+    const tab = tabOf(pages, [onPage(pages, 0, 'gone'), onPage(pages, 1, 'kept')]);
+    const out = ok(pageRemoved(tab, 'p1'));
+    expect(pagesOf(out).map((p) => p.id)).toEqual(['p2']);
+    expect(out.elements.map((e) => e.id)).toEqual(['kept']);
+  });
+
+  it('never deletes the last page, nor a locked one', () => {
+    expect(pageRemoved(tabOf([a4('p')]), 'p')).toEqual({ refused: 'last_page' });
+    expect(pageRemoved(tabOf([a4('p', { locked: true }), a4('q')]), 'p')).toEqual({
+      refused: 'locked',
+    });
+    expect(pageRemoved(tabOf([a4('p')]), 'nope')).toEqual({ refused: 'unknown_page' });
+  });
+});
+
+describe('laying out', () => {
+  it('replaces what is on the page with the layout', () => {
+    const pages = [a4('p1'), a4('p2')];
+    const tab = tabOf(pages, [onPage(pages, 0, 'old'), onPage(pages, 1, 'other')]);
+    const out = ok(pageLaidOut(tab, 'p1', [onPage(pages, 0, 'new')]));
+    expect(out.elements.map((e) => e.id).sort()).toEqual(['new', 'other']);
+    expect(pageLaidOut(tab, 'nope', [])).toEqual({ refused: 'unknown_page' });
+    expect(pageLaidOut(tabOf([a4('p', { locked: true })]), 'p', [])).toEqual({ refused: 'locked' });
+  });
+});

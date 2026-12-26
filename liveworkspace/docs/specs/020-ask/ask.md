@@ -65,7 +65,7 @@ drawer from the bottom on a phone).
 ## Sending an answer on
 
 Owner, 2026-11-25 (Work Tracker 1433): an answer is often the start of work or of a page, so it can be sent on in a
-press rather than copied by hand. Every finished answer, in all six apps (liveknowledge's own Ask included, "What an
+press rather than copied by hand. Every finished answer, in all seven apps (liveknowledge's own Ask included, "What an
 answer shows" in its [search-and-ask.md](../../../../liveknowledge/docs/specs/030-knowledgebase/search-and-ask.md)),
 ends with a row of two buttons under its footer, above the question box: **Send to Plan** (liveplanner's logo) and
 **Send to Knowledge Base** (liveknowledge's logo), each with a hover card saying what it does. The row is the shared

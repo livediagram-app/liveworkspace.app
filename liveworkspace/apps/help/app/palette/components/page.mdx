@@ -33,7 +33,7 @@ Several of them are on the Diagram and Workshop palettes too: the **Containers**
 
 <NotFor app="livediagram">
 
-Rest on **Components** on the palette strip, or click it, to see its groups.<ForApps app="livedesign"> For an Editor, **In This Design** comes first, with your own components (below).</ForApps> **Layout** holds the **Hero**, **Header** and **Banner** a page is laid out with, the **Stack** that lines blocks up, and the [Devices](/help/palette/devices/) row of <Per livedesign="device frames" livedocuments="screen frames" />. **Page Blocks** holds the **Card**, **Badge** and **Step Number** ([Cards and Callouts](/help/palette/cards-and-callouts/), [Badges and Step Numbers](/help/palette/badges-and-step-numbers/)), the **Callout**, the **Stat Row**<ForApps app="livedocuments">, the **Big Number**, the **Quote**</ForApps> and **Process**. **Code** holds the **Code** card (syntax-highlighted), and **Lists** the **Checklist** (tickable to-do rows). Tap one to add it, or drag it to where you want it.
+Rest on **Components** on the palette strip, or click it, to see its groups.<ForApps app="livedesign"> For an Editor, **In This Design** comes first, with your own components (below).</ForApps><ForApps app="livesite"> For an Editor, **In This Site** comes first, with your own components (below).</ForApps> **Layout** holds the **Hero**, **Header** and **Banner** a page is laid out with, the **Stack** that lines blocks up, and the [Devices](/help/palette/devices/) row of <Per livedesign="device frames" livesite="device frames" livedocuments="screen frames" />. **Page Blocks** holds the **Card**, **Badge** and **Step Number** ([Cards and Callouts](/help/palette/cards-and-callouts/), [Badges and Step Numbers](/help/palette/badges-and-step-numbers/)), the **Callout**, the **Stat Row**<ForApps app="livedocuments">, the **Big Number**, the **Quote**</ForApps> and **Process**. **Code** holds the **Code** card (syntax-highlighted), and **Lists** the **Checklist** (tickable to-do rows). Tap one to add it, or drag it to where you want it.
 
 </NotFor>
 
@@ -45,7 +45,10 @@ Rest on **Components** on the palette strip, or click it, to see its groups.<For
 
 <AppNote app="livedocuments">A slide's Components leaves out the Header.</AppNote>
 
-<Figure app="livedesign" caption="The Components category: Layout, Page Blocks, Code and Lists.">
+<Figure
+  app="livedesign,livesite"
+  caption="The Components category: Layout, Page Blocks, Code and Lists."
+>
   <DesignComponentsCategory />
 </Figure>
 
@@ -138,12 +141,12 @@ Drop an icon on a header to make it the logo, or on a callout to replace its bad
 
 **Your own components.**
 
-Make a nav bar, a tab bar or a footer once and use it on every screen. Select the elements and choose **Make Component** from the right-click menu (`⌥⌘K`, or `Ctrl+Alt+K` on Windows and Linux). The selection becomes one **instance** of the new component, and the component joins **In This Design** at the top of this category, on every tab of the design. Press its tile to place another copy.
+Make a nav bar, a tab bar or a footer once and use it on every screen. Select the elements and choose **Make Component** from the right-click menu (`⌥⌘K`, or `Ctrl+Alt+K` on Windows and Linux). The selection becomes one **instance** of the new component, and the component joins **In This <Noun capital />** at the top of this category, on every tab of the <Noun />. Press its tile to place another copy.
 
-- **Change it once, change it everywhere.** Double-click an instance, or pick **Edit Component** in its menu, to lay its parts out on the canvas and edit them with the usual tools. A bar reads "Editing" with the component's name; every copy redraws as you go, for everyone on the design. Press **Done**, or Escape with nothing selected, to finish.
+- **Change it once, change it everywhere.** Double-click an instance, or pick **Edit Component** in its menu, to lay its parts out on the canvas and edit them with the usual tools. A bar reads "Editing" with the component's name; every copy redraws as you go, for everyone on the <Noun />. Press **Done**, or Escape with nothing selected, to finish.
 - **Change one copy only.** The instance's menu section, named after the component, lists **Overrides**: a copy's text, colours and icon, each with a reset arrow back to the component's own. **Reset Overrides** clears them all. An override survives later changes to the component.
 - **Links to screens keep working.** On a wireframe page, buttons linked to other screens keep their links when you make them a component: in **Prototype** each copy's buttons go where they went before, the **Flow** view draws their arrows, and the copy's link marker says where they go. To change a link, edit the component. Detach gives each button its link back.
-- **Detach** (`⌥⌘B`) turns a copy back into plain elements, leaving the component alone. **Rename** it in the same section, and **Remove from Library** takes it out of In This Design while placed copies keep drawing.
+- **Detach** (`⌥⌘B`) turns a copy back into plain elements, leaving the component alone. **Rename** it in the same section, and **Remove from Library** takes it out of In This <Noun capital /> while placed copies keep drawing.
 
 Images, videos, embeds, link cards and tab windows can't go in a component yet. A component holds up to 200 elements. Only an Editor makes, places, edits or overrides components; a Participant or a Viewer sees the copies.
 

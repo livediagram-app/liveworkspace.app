@@ -6,20 +6,20 @@ side imports, so a change here is a change there.
 
 ## Names
 
-| Term   | Meaning                                                                                      |
-| ------ | -------------------------------------------------------------------------------------------- |
-| item   | One Canvas, Plan, Document, Design, Space or Knowledgebase. Its id is a UUID the index gives |
-|        | it when it is made.                                                                          |
-| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle` or `liveknowledge` |
-|        | (below).                                                                                     |
-| kind   | `canvas`, `plan`, `document`, `design`, `space` or `knowledgebase`: one per app, the word    |
-|        | people see.                                                                                  |
-| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.       |
-| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything |
-|        | about an item except its content.                                                            |
-| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an    |
-|        | item at a level.                                                                             |
-| level  | `view` < `participate` < `edit`, as every app uses.                                          |
+| Term   | Meaning                                                                                       |
+| ------ | --------------------------------------------------------------------------------------------- |
+| item   | One Canvas, Plan, Document, Design, Space, Knowledgebase or Site. Its id is a UUID the index  |
+|        | gives it when it is made.                                                                     |
+| app    | `livediagram`, `liveplanner`, `livedocuments`, `livedesign`, `livehuddle`, `liveknowledge` or |
+|        | `livesite` (below).                                                                           |
+| kind   | `canvas`, `plan`, `document`, `design`, `space`, `knowledgebase` or `site`: one per app, the  |
+|        | word people see.                                                                              |
+| person | Who is asking: an account (`user_…`) or a guest (`guest_…`). The same id in every app.        |
+| index  | The service at `liveworkspace.app/api/index` and its database. The only record of everything  |
+|        | about an item except its content.                                                             |
+| grant  | A short-lived token, signed by the index, saying a person (or a link visitor) may open an     |
+|        | item at a level.                                                                              |
+| level  | `view` < `participate` < `edit`, as every app uses.                                           |
 
 liveknowledge (its kind `knowledgebase`, a person's "Knowledgebase") is an app since its registration
 ([liveknowledge's platform registration](../../../../liveknowledge/docs/specs/016-platform/platform-registration.md)): every link level
@@ -27,6 +27,13 @@ liveknowledge (its kind `knowledgebase`, a person's "Knowledgebase") is an app s
 its second rebuild (`0026_items_liveknowledge.sql`, rehearsed like the first:
 [blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVEKNOWLEDGE` is
 set.
+
+livesite (its kind `site`, a person's "Site") is an app since its registration
+([livesite's platform registration](../../../../livesite/docs/specs/016-platform/platform-registration.md)): every link
+level (Editor, Participant, Viewer), Editor the default, as livedesign, which it was forked from. Its code keeps
+livedesign's apiNoun (`design`) and editor route (`/design/<id>`). The `items` table takes `livesite` and `site` since
+the third rebuild (`0045_items_livesite.sql`, rehearsed on a production export before it deploys:
+[blueprints/items.md](blueprints/items.md#rebuilding-items)), and nothing pushes one until `INDEX_KEY_LIVESITE` is set.
 
 livehuddle (its kind `space`, a person's "Space") was registered before its launch
 ([Registered before launch](../002-architecture/integrating-an-app.md#registered-before-launch)) and is listed since
@@ -284,6 +291,14 @@ item through `createOrResumeItem` (`@liveworkspace/index-client`): on that one a
 title the create asked for, so the content's create carries on. Any other refusal, a grant below `edit` or no grant
 at all, throws the index's error as before. The index itself changes nothing: an id taken by someone else still
 never gives its taker a way in.
+
+**A grant asked by another app's api, for its person.** An app's api may ask `POST /items/:id/grant` with the
+person's own token, as it arrived from their browser (its audience is one of `INDEX_AUDIENCES`), to read another
+app's item for them: livesite's connected content does, to show an article, a knowledgebase, a form or a design on a
+site ([livesite's Connected content](../../../../livesite/docs/specs/050-connected-content/connected-content.md)). The
+answer is the person's own grant, at their own level, for that item's app alone, for its usual ten minutes; it opens
+only that app's reads that take a grant. An API token, a delegate and a link visitor get no more than they would
+from the browser. The index changes nothing for it.
 
 **The Trash's doors.** The Explorer's and the editors' restore is idempotent: a second click, or the Drive mirror
 restoring what is already back, answers `{item}` unchanged. Each app's REST Trash doors (`POST /api/trash/:id/restore`,
@@ -817,6 +832,13 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   nothing." ([livehuddle Share roles](../../../../livehuddle/docs/specs/013-workspace/share-roles.md#a-participant-walks)),
   and liveknowledge's "Writes and verifies pages. Can't change the style or review period." (an Editor less three
   things, [liveknowledge Share roles](../../../../liveknowledge/docs/specs/013-workspace/share-roles.md)).
+- **What a pass opens, in the Share dialog** (`packages/explorer` `ShareComposer`, `ActivePass`): the tabs are the
+  host's (`tabs`, or `loadTabs` read as the dialog opens). Only an item with two or more tabs offers a choice: the
+  composer's **Opens** row ("Tabs this link opens", or "Pages this link opens" on a knowledgebase: All tabs, then
+  each tab by name in order), each pass's **Opens** select ("Tabs this pass opens"), the Live image's tab picker and
+  Show Me's scope step. An item with one tab (or none, or tabs that failed to load) shows none of them: every pass
+  opens the whole item, and Create Pass sends no `tabId`. A host whose items show one tab whatever they store (livesite: a
+  site is one tab) hands over no tabs, from its editor and its Explorer alike.
 - `GET /share/:code`: public: `{item, level, tabId, public}` (`public`: a Community post's link); records the item under Shared for a person who
   opens it, except through a public link (no Shared entry, no "joined" notice, no visit in its History); 401
   `password_required`, 403 `password_invalid` (a public link: 404), and 401 `sign_in_required` or 403

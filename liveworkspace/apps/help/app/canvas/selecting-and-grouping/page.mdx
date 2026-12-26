@@ -2,8 +2,14 @@ import { ArticleLayout } from '@/components/ArticleLayout';
 import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import * as DiagramCanvas from '@/editions/livediagram/components/illustrations/canvas';
-import { MultiSelect as DesignMultiSelect, FormatPainter as DesignFormatPainter } from '@/editions/livedesign/components/illustrations/canvas';
-import { MultiSelect as DocumentsMultiSelect, FormatPainter as DocumentsFormatPainter } from '@/editions/livedocuments/components/illustrations/canvas';
+import {
+  MultiSelect as DesignMultiSelect,
+  FormatPainter as DesignFormatPainter,
+} from '@/editions/livedesign/components/illustrations/canvas';
+import {
+  MultiSelect as DocumentsMultiSelect,
+  FormatPainter as DocumentsFormatPainter,
+} from '@/editions/livedocuments/components/illustrations/canvas';
 import { MultiSelect as HuddleMultiSelect } from '@/editions/livehuddle/components/illustrations/canvas';
 
 export const metadata = helpMetadata({
@@ -26,7 +32,7 @@ Elements rarely come together one at a time. Once a few elements are on the canv
 
 <NotFor app="livehuddle">
 
-You will also want to keep related pieces together, so <Per livediagram="livediagram adds frames" livedesign="it adds components" livedocuments="it adds components" all="the apps add frames or components" />.
+You will also want to keep related pieces together, so <Per livediagram="livediagram adds frames" livedesign="it adds components" livesite="it adds components" livedocuments="it adds components" all="the apps add frames or components" />.
 
 </NotFor>
 
@@ -40,7 +46,10 @@ The quickest way to grab several elements is the marquee: drag across an empty p
   <DiagramCanvas.MultiSelect />
 </Figure>
 
-<Figure app="livedesign" caption="Drag a marquee across a page to gather every fully enclosed element into one selection.">
+<Figure
+  app="livedesign,livesite"
+  caption="Drag a marquee across a page to gather every fully enclosed element into one selection."
+>
   <DesignMultiSelect />
 </Figure>
 
@@ -70,7 +79,10 @@ Once you have styled one element just right, the [format painter](/help/selectio
   <DiagramCanvas.FormatPainter />
 </Figure>
 
-<Figure app="livedesign" caption="The format painter picks up one button's look and brushes it onto another.">
+<Figure
+  app="livedesign,livesite"
+  caption="The format painter picks up one button's look and brushes it onto another."
+>
   <DesignFormatPainter />
 </Figure>
 

@@ -1,0 +1,143 @@
+/* The site editor scenes' motion (components/site-scene/SiteScene.tsx; docs/specs/019-marketing/marketing-site.md
+   "Scenes"). Every piece plays once at its own delay (--d) and holds its last frame. ScenePlayer pauses them at their
+   first frame until the scene is in view (.ss-armed), then runs them (.ss-play). A piece's resting style is its
+   finished frame, so under reduced motion, where nothing animates, the scene is drawn settled. */
+
+.ss-a {
+  animation-delay: var(--d, 0s);
+  animation-fill-mode: both;
+}
+.ss-armed .ss-a {
+  animation-play-state: paused;
+}
+.ss-armed.ss-play .ss-a {
+  animation-play-state: running;
+}
+
+/* A section of a page rises into place. */
+.ss-rise {
+  animation-name: ss-rise;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A piece lands with a small overshoot. */
+.ss-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: ss-pop;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes ss-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ss-fade {
+  animation-name: ss-fade;
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+}
+@keyframes ss-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A button pressed: it dips and comes back. */
+.ss-press {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: ss-press;
+  animation-duration: 0.4s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: none;
+}
+@keyframes ss-press {
+  50% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+}
+
+/* A teammate's cursor glides in to where it rests. */
+.ss-glide {
+  animation-name: ss-glide;
+  animation-duration: 1.2s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes ss-glide {
+  from {
+    opacity: 0;
+    transform: translate(-60px, 40px);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* The old Theme fades off the new one beneath it, so its resting frame is the new look. */
+.ss-xout {
+  opacity: 0;
+  animation-name: ss-xout;
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+}
+@keyframes ss-xout {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* A sheet slides in from the right edge (Publish). */
+.ss-slide {
+  animation-name: ss-slide;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ss-slide {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+/* A progress bar fills from its left end; the scene sets how long it takes. */
+.ss-grow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation-name: ss-grow;
+  animation-duration: 2s;
+  animation-timing-function: linear;
+}
+@keyframes ss-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-a {
+    animation: none !important;
+  }
+}

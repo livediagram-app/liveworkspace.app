@@ -284,7 +284,7 @@ describe('Start', () => {
         importHref={(s) => (s.id === 'confluence' ? null : `/import/${s.id}`)}
       />,
     );
-    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(12));
+    await waitFor(() => expect(screen.getAllByRole('radio')).toHaveLength(14));
     const radios = screen.getAllByRole('radio');
     expect(radios.some((r) => r.getAttribute('aria-checked') === 'true')).toBe(false);
     fireEvent.click(radios[1]!);
@@ -332,6 +332,7 @@ describe('Start', () => {
     expect(startQuery('livedesign')).toBe('template=logo-design');
     expect(startQuery('livehuddle')).toBe('template=virtual-office');
     expect(startQuery('liveknowledge')).toBe('structure=company-knowledgebase');
+    expect(startQuery('livesite')).toBe('template=blank-wireframe-browser');
   });
 
   it('offers each app in the picture, none chosen at first; the chosen one again shows every app', async () => {

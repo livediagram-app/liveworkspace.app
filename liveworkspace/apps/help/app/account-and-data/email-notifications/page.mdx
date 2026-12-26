@@ -13,9 +13,9 @@ export const metadata = helpMetadata({
 
 Email is an optional capability of <AppName />. It only does anything when the deployment has been set up to send mail. Almost everything goes to signed-in users, because email needs an address and a [guest identity](/help/account-and-data/guest-identity/) has none. The editor itself never needs an account or an email, so this is purely additive.
 
-<AppNote app="livediagram,livedesign,livehuddle">
+<AppNote app="livediagram,livedesign,livehuddle,livesite">
 
-The <Per livehuddle="exception is a team invite, which is" all="exceptions are mail" /> addressed to someone by email before they have an account<ForApps app="livediagram,livedesign">: a team invite, and an action assigned to or a mention of a team member who has not signed up yet</ForApps>.
+The <Per livehuddle="exception is a team invite, which is" all="exceptions are mail" /> addressed to someone by email before they have an account<ForApps app="livediagram,livedesign,livesite">: a team invite, and an action assigned to or a mention of a team member who has not signed up yet</ForApps>.
 
 </AppNote>
 
@@ -38,7 +38,7 @@ Tips and check-ins come from liveworkspace, your account across its apps, so you
 
 <NotFor app="livehuddle">
 
-Notifications about your work also cover someone else commenting on a <Noun /> you own (at most one email per <Noun /> every 15 minutes, however busy the thread), and a teammate who assigns you an action on an element or [@mentions you in a comment](/help/collaboration/comments/#mentioning-a-teammate). Someone asking you to approve a <Noun /> emails you too, under the **Someone Assigns Me an Action** switch.<ForApps app="livedocuments,liveplanner"> An @mention or assignment emails you once, and only people in the <Noun />'s team can reach you this way.</ForApps>
+Notifications about your work also cover someone else commenting on a <Noun /> you own (at most one email per <Noun /> every 15 minutes, however busy the thread), and a teammate who <Per livesite="" all="assigns you an action on an element or " />[@mentions you in a comment](/help/collaboration/comments/#mentioning-a-teammate). Someone asking you to approve a <Noun /> emails you too, under the **Someone Assigns Me an Action** switch.<ForApps app="livedocuments,liveplanner"> An @mention or assignment emails you once, and only people in the <Noun />'s team can reach you this way.</ForApps>
 
 </NotFor>
 
@@ -90,12 +90,17 @@ A comment notification tells you who commented and on which <Noun />, with a lin
 
 </NotFor>
 
-<AppNote app="livediagram,livedesign,liveknowledge">
+<AppNote app="livediagram,livedesign,liveknowledge,livesite">
   Two carry a little more, because the words are addressed to you: a **mention** email quotes the
   comment you were mentioned in (cut to about 280 characters), and an **assigned action** email
   names the action and includes the start of its description (up to 200 characters). Both link to
   the <Noun />. An assigned-action email sent to someone who can't open the <Noun /> yet leaves the{' '}
   <Noun /> out and links to <AppName /> instead.
+</AppNote>
+
+<AppNote app="livesite">
+  A mention email's button, **Open the Comment**, opens the site at the section the comment is on,
+  with its thread open.
 </AppNote>
 
 <AppNote app="livedocuments,liveplanner">
@@ -160,6 +165,17 @@ In liveplanner the switches also include **Someone Fills In My Form**.
   width="narrow"
 >
   <NotificationSettings noun="design" />
+</Figure>
+
+</AppNote>
+
+<AppNote app="livesite">
+
+<Figure
+  caption="Settings, Account, Notifications: one switch per kind of optional email, under the in-editor notifications switch."
+  width="narrow"
+>
+  <NotificationSettings noun="site" />
 </Figure>
 
 </AppNote>

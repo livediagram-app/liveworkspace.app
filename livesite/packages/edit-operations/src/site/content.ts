@@ -1,0 +1,272 @@
+// A section's words and pictures, and a node's props, as an agent gives them (docs/specs/024-agents/site-for-agents.md
+// "Content", "Props"): read into the Section Library's `SectionContent` and the model's `NodeProps`, every value
+// checked by the model's own reader. A link names a page by its ref; words past the model's limits are refused, never
+// cut silently.
+import {
+  BUILT_IN_IMAGES,
+  SITE_LIMITS,
+  parseProps,
+  safeSrc,
+  type NodeProps,
+  type Site,
+  type SiteLink,
+} from '@livesite/design/site';
+import type {
+  ButtonContent,
+  ImageContent,
+  ItemContent,
+  SectionContent,
+} from '@livesite/templates/site';
+import type { SiteButtonInput } from '@livesite/api-schema';
+import { pageOf, sectionOf, type Added } from './refs';
+import { SiteRefused } from './refused';
+
+const ITEMS_MAX = 24;
+const POINTS_MAX = 12;
+const BUTTONS_MAX = 4;
+/** A link's address: http(s), a path on the site, or a place on the page. */
+const URL_START = /^(https?:\/\/|\/|#)/i;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function words(
+  v: unknown,
+  field: string,
+  max: number = SITE_LIMITS.textLength,
+): string | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== 'string')
+    throw new SiteRefused('invalid_change', `${field} is words (a string).`);
+  if (v.length > max)
+    throw new SiteRefused('too_long', `${field} is ${v.length} characters; it holds ${max}.`);
+  return v;
+}
+
+function picture(v: unknown, field: string): ImageContent | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!isRecord(v)) throw new SiteRefused('invalid_change', `${field} is { src, alt, art }.`);
+  const src = words(v.src, `${field}.src`, 2000);
+  if (src !== undefined && src !== '' && !safeSrc(src))
+    throw new SiteRefused('invalid_change', `${field}.src is an https address of a picture.`);
+  const alt = words(v.alt, `${field}.alt`, 300);
+  // A built-in picture by its id (site-model.md "Sections and nodes"), shown while there is no src.
+  const art =
+    v.art === undefined || v.art === null
+      ? undefined
+      : BUILT_IN_IMAGES.find((b) => b.id === v.art)?.id;
+  if (v.art !== undefined && v.art !== null && !art)
+    throw new SiteRefused(
+      'invalid_change',
+      `${field}.art is a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}.`,
+    );
+  return { ...(src ? { src } : {}), ...(alt ? { alt } : {}), ...(art ? { art } : {}) };
+}
+
+/** A link as an agent names it: `{ page }`, `{ url }`, `{ email }` or `{ section }`, or the model's own shape. */
+export function linkOf(site: Site, v: unknown, field: string, added: Added): SiteLink {
+  if (!isRecord(v))
+    throw new SiteRefused(
+      'invalid_change',
+      `${field} is { page }, { url }, { email } or { section }.`,
+    );
+  if (v.page !== undefined || (v.kind === 'page' && typeof v.pageId === 'string')) {
+    const ref = (v.page ?? v.pageId) as string | number;
+    return { kind: 'page', pageId: pageOf(site, ref, added).id };
+  }
+  const url = v.url;
+  if (typeof url === 'string') {
+    if (url.length > 2000 || !URL_START.test(url.trim()))
+      throw new SiteRefused(
+        'invalid_change',
+        `${field}.url is an http(s) address or a path such as /menu.`,
+      );
+    return { kind: 'url', url: url.trim() };
+  }
+  if (typeof v.email === 'string') {
+    if (!EMAIL.test(v.email.trim()))
+      throw new SiteRefused('invalid_change', `${field}.email is an email address.`);
+    return { kind: 'email', email: v.email.trim() };
+  }
+  const section = v.section ?? v.sectionId;
+  if (typeof section === 'string')
+    return { kind: 'section', sectionId: sectionOf(site, section, added).id };
+  throw new SiteRefused(
+    'invalid_change',
+    `${field} is { page }, { url }, { email } or { section }.`,
+  );
+}
+
+function buttonOf(site: Site, v: unknown, field: string, added: Added): ButtonContent {
+  if (!isRecord(v))
+    throw new SiteRefused('invalid_change', `${field} is { text, page | url | email }.`);
+  const b = v as SiteButtonInput;
+  const text = words(b.text, `${field}.text`, 80) ?? '';
+  const hasLink = b.page !== undefined || b.url !== undefined || b.email !== undefined;
+  return { text, ...(hasLink ? { link: linkOf(site, v, field, added) } : {}) };
+}
+
+function list<T>(
+  v: unknown,
+  field: string,
+  max: number,
+  each: (x: unknown, at: string) => T,
+): T[] | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v)) throw new SiteRefused('invalid_change', `${field} is a list.`);
+  if (v.length > max) throw new SiteRefused('limit', `${field} holds at most ${max}.`);
+  return v.map((x, i) => each(x, `${field}[${i}]`));
+}
+
+/** An agent's item (add_item's content) as the Section Library's. */
+export function itemOf(site: Site, v: unknown, field: string, added: Added): ItemContent {
+  if (!isRecord(v))
+    throw new SiteRefused(
+      'invalid_change',
+      `${field} is { title, text, meta, image, icon, points, button }.`,
+    );
+  const out: ItemContent = {};
+  const title = words(v.title, `${field}.title`, 300);
+  const text = words(v.text, `${field}.text`);
+  const meta = words(v.meta, `${field}.meta`, 300);
+  const image = picture(v.image, `${field}.image`);
+  const icon = words(v.icon, `${field}.icon`, 40);
+  const points = list(v.points, `${field}.points`, POINTS_MAX, (x, at) => words(x, at, 300) ?? '');
+  if (title !== undefined) out.title = title;
+  if (text !== undefined) out.text = text;
+  if (meta !== undefined) out.meta = meta;
+  if (image) out.image = image as ItemContent['image'];
+  if (icon) out.icon = icon;
+  if (points) out.points = points;
+  if (v.button !== undefined && v.button !== null)
+    out.button = buttonOf(site, v.button, `${field}.button`, added);
+  return out;
+}
+
+const CONTENT_KEYS = new Set([
+  'eyebrow',
+  'heading',
+  'body',
+  'note',
+  'brand',
+  'image',
+  'buttons',
+  'items',
+  'fields',
+]);
+
+/** An agent's content as the Section Library's. */
+export function contentOf(site: Site, v: unknown, added: Added): SectionContent {
+  if (!isRecord(v))
+    throw new SiteRefused(
+      'invalid_change',
+      'content is { eyebrow, heading, body, note, brand, image, buttons, items, fields }.',
+    );
+  const unknown = Object.keys(v).filter((k) => !CONTENT_KEYS.has(k));
+  if (unknown.length)
+    throw new SiteRefused(
+      'invalid_change',
+      `content takes eyebrow, heading, body, note, brand, image, buttons, items and fields, not ${unknown.join(', ')}.`,
+    );
+  const out: SectionContent = {};
+  for (const k of ['eyebrow', 'heading', 'body', 'note', 'brand'] as const) {
+    const w = words(
+      v[k],
+      `content.${k}`,
+      k === 'body' || k === 'note' ? SITE_LIMITS.textLength : 300,
+    );
+    if (w !== undefined) out[k] = w;
+  }
+  const image = picture(v.image, 'content.image');
+  if (image) out.image = image;
+  const buttons = list(v.buttons, 'content.buttons', BUTTONS_MAX, (x, at) =>
+    buttonOf(site, x, at, added),
+  );
+  if (buttons) out.buttons = buttons;
+  const items = list(v.items, 'content.items', ITEMS_MAX, (x, at) => itemOf(site, x, at, added));
+  if (items) out.items = items;
+  const fields = list(v.fields, 'content.fields', ITEMS_MAX, (x, at) => {
+    if (!isRecord(x)) throw new SiteRefused('invalid_change', `${at} is { title, meta }.`);
+    const title = words(x.title, `${at}.title`, 120);
+    const meta = words(x.meta, `${at}.meta`, 40);
+    return { ...(title ? { title } : {}), ...(meta ? { meta } : {}) };
+  });
+  if (fields) out.fields = fields;
+  return out;
+}
+
+// What each prop takes, for a refusal (the model's NodeProps, docs/specs/030-site/site-model.md "Sections and nodes").
+const PROP_TAKES: Readonly<Record<keyof NodeProps, string>> = {
+  direction: 'row, column or grid',
+  columns: 'a whole number 1 to 6',
+  gap: 'a space token: none, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl',
+  padding: 'a space token: none, 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl',
+  align: 'start, center, end or stretch',
+  justify: 'start, center, end or between',
+  wrap: 'true or false',
+  phoneLayout: 'stack, swipe or two-up',
+  grow: 'a number 0 to 6',
+  reverse: 'true or false',
+  equalHeight: 'true or false',
+  spacing: 'none, tight, compact, normal or roomy',
+  width: 'narrow, normal, wide or full',
+  tall: 'true or false',
+  background: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
+  color: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
+  border: '{ "token": <palette role> } or { "hex": "#rrggbb" }',
+  radius: 'none, theme or pill',
+  hidden: 'true or false',
+  text: `words, at most ${SITE_LIMITS.textLength} characters`,
+  textStyle: 'display, h1, h2, h3, lead, body, small or eyebrow',
+  textAlign: 'start, center or end',
+  measure: 'a number of characters 10 to 120',
+  nowrap: 'true or false',
+  variant: 'primary, secondary or ghost',
+  link: '{ "page": <page ref> }, { "url" }, { "email" } or { "section": <id> }',
+  src: 'an https address of a picture, or a gallery picture /api/images/<id>?d=<site>',
+  alt: 'words describing the picture',
+  art: `a built-in picture: ${BUILT_IN_IMAGES.map((b) => b.id).join(', ')}`,
+  aspect: '"16/9", "4/3", "1/1", "3/4", "21/9" (any w/h) or "auto"',
+  fit: 'cover or contain',
+  imageWidth: 'px, 24 to 1280',
+  icon: 'an icon id',
+  fieldKind: 'text, email, textarea or select',
+  placeholder: 'words',
+  reveal: 'theme or none',
+};
+
+/** The props an agent gives for `set_node`, as a patch for the model's setPropsAt: `null` clears a prop. */
+export function propsOf(site: Site, v: unknown, added: Added): NodeProps {
+  if (!isRecord(v) || !Object.keys(v).length)
+    throw new SiteRefused(
+      'invalid_change',
+      'props is an object of node props, e.g. { "text": "Hello" }.',
+    );
+  const patch: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(v)) {
+    if (!Object.hasOwn(PROP_TAKES, key))
+      throw new SiteRefused(
+        'prop_invalid',
+        `A node has no prop "${key}". Props: ${Object.keys(PROP_TAKES).join(', ')}.`,
+      );
+    const takes = PROP_TAKES[key as keyof NodeProps];
+    if (value === null) {
+      patch[key] = undefined;
+      continue;
+    }
+    if (key === 'text' && typeof value === 'string' && value.length > SITE_LIMITS.textLength)
+      throw new SiteRefused(
+        'too_long',
+        `text is ${value.length} characters; it holds ${SITE_LIMITS.textLength}.`,
+      );
+    if (key === 'src' && (typeof value !== 'string' || (value !== '' && !safeSrc(value))))
+      throw new SiteRefused('prop_invalid', `src takes ${takes}.`);
+    const raw = key === 'link' ? linkOf(site, value, 'link', added) : value;
+    const read = parseProps({ [key]: raw }) as Record<string, unknown>;
+    if (!(key in read) || (typeof raw !== 'object' && read[key] !== raw))
+      throw new SiteRefused('prop_invalid', `${key} takes ${takes}.`);
+    patch[key] = read[key];
+  }
+  return patch;
+}

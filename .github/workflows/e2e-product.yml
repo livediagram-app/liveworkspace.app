@@ -21,7 +21,7 @@ on:
         type: boolean
         default: true
       product:
-        description: The product's folder (livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge).
+        description: The product's folder (livediagram, liveplanner, livedesign, livedocuments, livehuddle, liveknowledge, livesite).
         type: string
         required: true
       editor:

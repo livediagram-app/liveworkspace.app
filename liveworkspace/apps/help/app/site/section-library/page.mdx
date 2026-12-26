@@ -1,0 +1,56 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { SectionLibraryScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Sections and the Section Library',
+  description:
+    'Build a livesite page from sections drawn in your own theme: Hero, Features, Work, Gallery, Pricing, FAQ, Contact and more, plus connected content.',
+  path: '/help/site/section-library/',
+});
+
+<ArticleLayout path="site/section-library" title="Sections and the Section Library" description="Build a page from sections, each drawn in your site’s own theme: Hero, Features, Work, Gallery and more." categoryTitle="Your Site" categorySlug="site">
+
+A page is a run of **sections**: full-width bands from top to bottom, such as a hero, a gallery or a pricing table. Inside a section, its contents are laid out with auto layout in rows, columns and grids, so a section stays tidy at every [breakpoint](/help/site/breakpoints-and-overrides/).
+
+<Figure caption="A gallery of sections, each layout previewed in the site's theme, and a Pricing section being added under the hero.">
+  <SectionLibraryScene />
+</Figure>
+
+## The Section Library
+
+The sections you can add are gathered into five **galleries** on the bar at the top of the editor, beside the device selector:
+
+| Gallery        | Its kinds                                                        |
+| -------------- | ---------------------------------------------------------------- |
+| **Heroes**     | Hero and Header                                                  |
+| **Content**    | Features, Text, Gallery, Work, Team and FAQ                      |
+| **Proof**      | Testimonials, Logos and Stats                                    |
+| **Conversion** | Pricing, Call to Action and Contact                              |
+| **Footers**    | Footer                                                           |
+
+Open a gallery and its kinds run down the side, each with how many layouts it has (on a phone they are a row of chips across the top). Choose a kind and its layouts show beside them as cards two across, each always drawn live in your site's own theme, never as a grey placeholder. A layout already on the page says **In Use**. **Search sections…** at the top looks through every kind in the gallery. A new section starts with real sentences for you to replace, never lorem ipsum.
+
+**More**, at the end of the bar, holds **Connected**, a gallery of **Articles**, **Docs**, **Forms** and **Designs** filled from your other apps; a connected kind asks what to connect first (see [Connected Content](/help/site/connected-content/)). It also holds **Saved**, the site's own saved [components](/help/site/components/). When the bar is short of room, a gallery that does not fit moves into More too.
+
+## Adding a Section
+
+- **Press** a card to add it after the selected section, or at the end of the page (above the footer) when nothing is selected. It is selected and scrolled to, and the gallery closes.
+- **Drag** a card onto the page: a line across it shows where it will land, such as **Drops Before Features**.
+- Between sections on the canvas, **Add Section** opens a menu of kinds aimed at that place; choosing one opens its gallery with that kind showing.
+- **Describe**, the wand always on the bar just left of Preview Dark: write a line, such as "a menu with prices in two columns", and Ask AI picks a kind and a layout and writes its words. It shows only when you have AI access.
+- People you share the site with to comment can browse the galleries but not add from them.
+
+## Swap Layout
+
+Each kind comes in at least six layouts, each a different arrangement rather than a recolour: a hero, say, with its picture beside the words, under them, or above them as a wide cover; features as an icon grid, a bento of tiles or numbered steps; pricing as cards, open ruled columns or a price list. **Swap Layout**, on the section's toolbar, rebuilds the section as the kind's next layout and keeps its words and pictures, as one undo step. [Style](/help/site/style/)'s Shuffle can do the same for every section at once.
+
+## The Header and Footer
+
+A site has one **header** and one **footer**, shown on every page: edit them once and every page shows the change. Choosing a Header or Footer layout from its gallery replaces the site's own and keeps its words.
+
+## Making Your Own
+
+A section you build and want to reuse can become a [component](/help/site/components/), placed on any page and changed in one place.
+
+</ArticleLayout>

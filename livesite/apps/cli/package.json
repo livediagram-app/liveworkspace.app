@@ -1,0 +1,36 @@
+{
+  "name": "@livesite/cli",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf node_modules .turbo coverage"
+  },
+  "dependencies": {
+    "@livesite/agent-verbs": "workspace:*",
+    "@livesite/api-schema": "workspace:*",
+    "@livesite/design": "workspace:*",
+    "@livesite/design-views": "workspace:*",
+    "@liveworkspace/api-client": "workspace:*",
+    "@liveworkspace/api-schema": "workspace:*",
+    "@liveworkspace/cli-kit": "workspace:*",
+    "@liveworkspace/render-png": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@liveworkspace/oxlint-config": "workspace:*",
+    "@liveworkspace/vitest-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    "./entry": "./src/entry.ts"
+  }
+}

@@ -1,0 +1,35 @@
+// Publishing's numbers (docs/specs/040-publishing/blueprints/publish-api.md "Constants").
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Builds whose files are kept for Roll Back. */
+export const KEEP_BUILDS = 10;
+/** Publishes (and Roll Backs) one site may make in an hour. */
+export const PUBLISH_PER_HOUR = 60;
+/** How long a name given up by Change Address redirects, and stays the site's. */
+export const NAME_HOLD_MS = 30 * DAY;
+/** How long an unpublished site keeps its name. */
+export const UNPUBLISHED_RELEASE_MS = 30 * DAY;
+/** Check Again asks Cloudflare at most this often. */
+export const DOMAIN_CHECK_FLOOR_MS = 10_000;
+/** Reports are kept this long. */
+export const REPORT_KEEP_MS = 90 * DAY;
+/** The automatic hold: this many networks reporting one free site within the window, one of them seriously. */
+export const HOLD_NETWORKS = 3;
+export const HOLD_WINDOW_MS = DAY;
+/** Reports one network may send in an hour. */
+export const REPORTS_PER_NETWORK_HOUR = 5;
+/** Files uploaded at once. */
+export const UPLOAD_BATCH = 8;
+/** History rows the panel shows. */
+export const HISTORY_SHOWN = 20;
+/** A picture the build fetches may be this big, and no bigger. */
+export const PICTURE_MAX_BYTES = 25 * 1024 * 1024;
+/** Pictures one site may publish. */
+export const PICTURES_MAX = 300;
+/** How long the build waits for a picture or a font from elsewhere. */
+export const FETCH_TIMEOUT_MS = 15_000;
+
+export const HOUR_MS = HOUR;

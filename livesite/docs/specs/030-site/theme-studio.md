@@ -1,0 +1,131 @@
+# Theme Studio
+
+One place for a site's whole look, opened as **Style** from the bottom-right Style button: in the right panel on a
+desktop, a bottom sheet on a phone ([Site editor](../004-interface-design/site-editor.md) "Style"). People read
+"Style"; "Theme Studio" names the controls in these specs and the code. It edits the site's
+**Theme** ([The site model](site-model.md) "The Theme"). Every change restyles every page at once, because sections
+name the theme's tokens rather than colours and sizes of their own.
+
+## Presets
+
+- A grid of preset tiles (`THEME_PRESETS`, `packages/design/src/site/presets.ts`), first in Style, each a **live
+  mini preview of this site**: its header and first section drawn by the site renderer in that preset's type,
+  palette and shape (`PresetPreview`), the preset's name under it and, in its hover card, a line on what it suits.
+  Twelve: **Warm Craft**, **Brutal**, **Gallery**, **Broadsheet**, **Soft**, **Studio**, **Night**, **Clean SaaS**,
+  **Botanical**, **Coastal**, **Playful** and **Terminal**. Every preset passes the contrast check
+  (`presets.test.ts`).
+- Pressing a tile applies it: type, palette, shape and motion together, as **one undo step**, and the toast says
+  what changed: "Brutal theme on 7 pages and 31 sections", with **Compare** and **Undo**. Locked palette roles are
+  kept.
+- **Compare** shows the site as it was before the last theme change for as long as it is held (a press and hold on a phone),
+  then returns.
+- The tile of the theme in use is ringed; a theme changed since it was applied shows no ring.
+
+## Fine Tune
+
+Under the presets, Style lists the parts of the look as rows, as livedocuments' Style does: **Type**, **Colours**,
+**Dark Mode for Visitors** and **Shape and Motion**, each with a small picture of the site's own setting (its heading
+face, its palette's swatches, light beside dark, a card in its corners) and a line naming it now ("Fraunces and
+Inter", "Warm Craft colours, 2 locked", "Follow System", "Soft corners, Calm motion"). A row opens that part's
+controls (below) in the same panel with **Back** to Style at the top; Escape goes back, then closes.
+
+## Type
+
+- **Heading** and **Body**: each a row showing the face's name in that face, opening a picker of faces by category,
+  each face's name set in it. Heading offers every face in `SITE_FONTS` (Serif, Sans, Display, Mono); **Body offers
+  the text faces alone** (`BODY_FONTS`, Serif and Sans), see "Readable type".
+- **Weight** for headings, from the face's weights; **Capitals** for headings.
+- **Contrast Between Sizes**: a slider from 1.125 to 1.75, the ratio each text style steps up from the body. Its
+  value shows as a word as well (Gentle, Balanced, Bold, Dramatic).
+- **Body Size**: 16 to 20 px.
+- The text styles (Display, Heading 1 to 3, Lead, Body, Small, Eyebrow) show beneath as a ladder of samples at
+  their Desktop sizes, each with how many places use it.
+
+### Readable type
+
+Every look the editor hands out stays easy to read (Thomas, 2026-12-20: "a lot of the fonts seem to be producing hard
+to read results, investigate and fix"). The rules live in the type system, not in single presets
+(`READABLE_TYPE`, `textStyleSpec`; `readable-type.test.ts` holds every preset, every pairing Shuffle draws from and
+120 shuffled themes to them, with AA contrast in light and dark):
+
+- **Paragraphs are set in text faces only.** A face is a text face (`SiteFont.text`) when it stays readable for
+  paragraphs at 16 px: Newsreader, Source Serif 4, Lora, Libre Caslon Text, Inter, DM Sans, Manrope, Archivo, IBM
+  Plex Sans, Work Sans, Outfit and Plus Jakarta Sans. Display faces (Anton, Bebas Neue, Syne, Unbounded, Bricolage
+  Grotesque), the hairline display serifs (Fraunces, Playfair Display, DM Serif Display, Instrument Serif, Cormorant
+  Garamond, EB Garamond), Space Grotesk and the monospaced faces set headings only. A body in any of them (an older
+  document, an agent's change, a pasted theme) is drawn, parsed and edited as the text face of its character
+  (`bodyFontId`: Source Serif 4 for a serif, Inter otherwise); an agent asking for one is refused, naming the list.
+- **Body** at 16 px or more, weight 400, line height 1.6; **Lead** 1.5; **Small** (card text, captions, meta) never
+  under 15 px at line height 1.55; an **Eyebrow**'s capitals never under 13 px. A steep scale no longer shrinks them.
+- **Headings are capped where a steep scale made them unreadable**: Heading 3 (a card's title) at most 1.9 times the
+  body at Desktop, and at Phone Display 56, Heading 1 48, Heading 2 38 and Heading 3 28 px, so a heading never breaks
+  a word or two to a line on a phone. At Tablet (834 wide, where a Split layout gives a heading half the width)
+  Display is at most 72, Heading 1 58, Heading 2 46 and Heading 3 32 px, never under its Phone size, so a desktop's
+  big headline scales down with the page and keeps its shape in half the width. Capitals at Heading 3 are never tracked tighter than 0.01 em.
+- **Shuffle draws only from the vetted pairings** (`TYPE_PAIRINGS`), each held to these rules.
+
+## Palette
+
+- The six roles as swatches with their names (Background, Surface, Text, Muted, Accent, Accent Ink), each opening the
+  one colour picker (004-interface-design/colour-picker.md) and each with a **lock**.
+- **From a Photo** asks for a picture (from the device or the site's own), draws it small and proposes a palette
+  from its colours (`paletteFromPixels`), locked roles kept, passing the contrast check; applying it is one undo
+  step.
+- **The contrast check** under the swatches: "All Text Passes Contrast" with a tick when every pair passes; else a
+  line per failing pair with its ratio and **Fix**, which moves the unlocked colour in lightness to the nearest pass
+  (`fixContrast`). **Fix All** fixes them in one step.
+
+## Dark Mode for Visitors
+
+- Under the palette: **Dark Mode for Visitors**, three choices: **Off** (the default), **Follow System** (the
+  published site turns dark when the visitor's device is set to dark) and **Always** (it is dark for everyone).
+- The dark palette is the theme's own **dark pair** where it has one (Warm Craft, Clean SaaS, Botanical and Coastal
+  carry one), else it is **derived** from the light palette ([The site model](site-model.md) "The Theme"); either
+  way every pair passes the contrast check, and the panel shows the dark palette's six swatches with the same
+  "All Text Passes Contrast" line. A theme already dark needs no dark pair: the panel says so.
+- Applying a preset keeps the choice and takes the preset's dark pair; Shuffle keeps the choice too, and a palette
+  colour changed by hand drops a dark pair made for the old palette, so it is derived afresh.
+- **Preview**: with Off or Follow System the site toolbar (on a phone, where it has no room, Style's Dark Mode for Visitors itself)
+  shows **Preview Dark**, a pressed-or-not switch that draws every frame in the dark palette, as a visitor whose
+  device is set to dark sees it; choosing Follow System turns it on, so the dark palette is seen straight away. It
+  changes nothing on the site: with Off it shows what Follow System or Always would give, and the panel says
+  visitors see the light palette until one of them is chosen. With **Always** the frames are dark and the switch is
+  not shown.
+- Published, it is plain CSS: `prefers-color-scheme` for Follow System, no script and no flash.
+
+## Shape and Motion
+
+- **Corners**: Square, Soft, Round, as three tiles each drawing a card and a button in that shape.
+- **Motion**: None, Calm, Lively, Snappy. Motion is drawn on the published site and in Preview; the editor's frames
+  stay still so editing never waits on a reveal. Under `prefers-reduced-motion` the site does not move.
+
+## Shuffle and Remix
+
+- **Shuffle** (Style's header button, and `Shift+S` in the editor) draws a fresh theme (`shuffleTheme`): a type
+  pairing from the curated pairings with its scale nudged within 1.25 to 1.7, a palette (mostly one made around a
+  random hue, a preset's about one time in seven, the locked roles kept and the rest built around them), and a shape
+  and motion, all passing the contrast check. **Every press is a new random look, never a fixed sequence** (Thomas,
+  2026-12-20: "shuffle is meant to randomise the presets, not fixed all the time"): each press takes a fresh seed from
+  the browser's crypto source (`shuffleSeedSource`, which tests replace), the seed is hashed before the generator
+  starts so neighbouring seeds land far apart, and a draw equal to the look shown is drawn again. A given seed still
+  gives one look, so the commit, an undo and a peer agree. Each press is one undo step; Undo walks back through
+  earlier looks.
+- **Keep While Shuffling**: four chips, **Type**, **Colours**, **Shape** and **Layout**, pressed to keep that part
+  as it is. Layout is kept by default; unpressed, Shuffle also moves each section to another of its kind's variants
+  (its words and pictures kept, [Section Library](section-library.md) "Swap Layout"). The chips are remembered in
+  this browser.
+- **Remix** (on a phone, Style's **Remix** button beside Shuffle, and the command palette's **Remix the Look**): a carousel of six fresh takes (`remixCandidates`), each
+  drawn as the site's home page at Phone width in that theme with its name; swiping moves between them, **Keep**
+  applies the one in view, **Shuffle** draws six more. The chips sit under the carousel.
+
+## Share roles
+
+| Role        | May                         |
+| ----------- | --------------------------- |
+| Editor      | Everything here             |
+| Participant | Not shown (no Style button) |
+| Viewer      | Not shown                   |
+
+## Copy
+
+Title Case labels; the toast names the theme and counts pages and sections ("Night theme on 1 page and 6 sections").

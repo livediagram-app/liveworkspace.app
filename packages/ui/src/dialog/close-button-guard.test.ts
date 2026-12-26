@@ -18,6 +18,7 @@ const SCANNED = [
     'livedesign',
     'livehuddle',
     'liveknowledge',
+    'livesite',
   ].map((p) => `${p}/apps`),
 ];
 const SKIP_DIR = new Set(['node_modules', '.next', '.next-dev', 'out', 'dist', '.wrangler', 'e2e']);
@@ -35,6 +36,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'livediagram/apps/editor/components/panels/SearchPanel.tsx':
     'the search field’s Esc key, inside the field’s row, not a header',
   'livedesign/apps/live/components/panels/SearchPanel.tsx':
+    'the search field’s Esc key, inside the field’s row, not a header',
+  'livesite/apps/live/components/panels/SearchPanel.tsx':
     'the search field’s Esc key, inside the field’s row, not a header',
   'livedocuments/apps/editor/components/panels/SearchPanel.tsx':
     'the search field’s Esc key, inside the field’s row, not a header',

@@ -1,0 +1,522 @@
+name = "livesite-api"
+# The liveworkspace Cloudflare account, which also hosts livesite.app, so a deploy can never land on another one.
+account_id = "851be7d244b76a6557bcbe6c4ded80f5"
+main = "src/index.ts"
+compatibility_date = "2026-05-29"
+# No public *.workers.dev address or preview URLs: a copy there would skip the zone's WAF and
+# rate-limit rules. The Worker is reached only at its custom domain or over a service binding
+# (docs/specs/016-platform/deployment.md "Custom domain").
+workers_dev = false
+preview_urls = false
+
+# Local dev port, off wrangler's 8787 default so a livesite stack runs beside
+# livediagram's and liveplanner's (the router's API_ORIGIN and the docs name the same port).
+[dev]
+port = 9387
+
+# Plain (non-secret) vars. Everything here is every fork's default too, so
+# what only livesite.app runs with is NOT here: TELEMETRY_ENABLED and the
+# image gallery caps live in `hosted-vars.json`, which the deploy workflow adds
+# with `wrangler deploy --var` on livesite.app's own repository only, and
+# then verifies on the live worker (docs/specs/016-platform/deployment.md
+# "Hosted profile"). A fork is therefore telemetry-off and uncapped until it
+# opts in, by declaring the var here. TELEMETRY_ENABLED gates this worker's
+# anonymous, first-party product events, sent to liveworkspace's central
+# telemetry service (docs/specs/017-telemetry/telemetry.md, liveworkspace/docs/specs/008-telemetry/telemetry.md):
+# "true" turns it on; anything else, or absent, keeps it fully off. The
+# service's URL is TELEMETRY_URL, also from the hosted profile (per
+# environment, mirrored into the frontends as NEXT_PUBLIC_TELEMETRY_URL);
+# unset means production's (https://www.liveworkspace.app/api/telemetry). Locally,
+# `TELEMETRY_URL=http://localhost:8790/api/telemetry` in .dev.vars.
+[vars]
+# Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
+# nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
+PRO_ENABLED = "false"
+# Publishing (docs/specs/040-publishing): free addresses are <name>.SITES_DOMAIN; custom domains point a CNAME at
+# SITES_CNAME_TARGET. Custom domains stay off until the owner sets Cloudflare for SaaS up
+# (docs/specs/040-publishing/custom-domains.md "Setting it up"): CUSTOM_DOMAINS "true", SAAS_ZONE_ID the
+# livesite.app zone's id, and `wrangler secret put CLOUDFLARE_SAAS_TOKEN`. `wrangler secret put MODERATION_TOKEN`
+# opens the moderation door; ABUSE_EMAIL (unset here) is where reports are mailed.
+SITES_DOMAIN = "livesite.app"
+SITES_CNAME_TARGET = "sites.livesite.app"
+CUSTOM_DOMAINS = "false"
+
+# The central index (liveworkspace/docs/specs/004-index/one-explorer.md): where every design is filed and who may open it. The
+# grants this api checks are signed by `${INDEX_ORIGIN}/api/index/jwks`, and the design rooms push their summaries
+# there with INDEX_KEY (a secret, below). Local dev: `INDEX_ORIGIN=http://127.0.0.1:8793` in `.dev.vars`.
+INDEX_ORIGIN = "https://www.liveworkspace.app"
+
+# The CLI signs in at liveworkspace's one MCP, whose OAuth server serves every app
+# (liveworkspace/docs/specs/021-mcp/mcp.md#the-app-mcps-fold-in, docs/specs/015-api/cli.md "Authentication"); the
+# api names it in /api/capabilities. CLI_MIN_VERSION (unset until a release needs a floor) refuses writes
+# from an older CLI.
+OAUTH_ISSUER = "https://mcp.liveworkspace.app"
+
+# The sender for livesite's email (docs/specs/014-identity/transactional-email.md, liveworkspace/docs/specs/003-accounts/email.md).
+# Its domain must be onboarded to Cloudflare Email Service on this account.
+EMAIL_FROM = "livesite <hello@livesite.app>"
+
+# Cloudflare Email Service (liveworkspace/docs/specs/003-accounts/email.md): livesite's notifications, milestones and
+# account-deleted email go out through this binding, with EMAIL_FROM above as the sender. No API key: the binding
+# is the credential. Without it the whole email feature is inert (no sends, `emailEnabled: false`), so a
+# deployment with email off does zero extra work. `wrangler dev` simulates it, printing each email.
+[[send_email]]
+name = "EMAIL"
+
+# Per-owner rate limiter (Cloudflare Workers Rate Limiting API).
+# Caps writes at 300 / 60s per owner: a generous ceiling for normal
+# editing (autosave + comment posts + log appends) but well below
+# what a malicious bot would push through. The api worker calls
+# `env.WRITE_RATE_LIMITER.limit({ key })` at the top of every write
+# endpoint; over-limit requests get a 429. Namespace ids are
+# arbitrary local identifiers (Cloudflare scopes by binding name +
+# script). When this binding is absent the rate-limit
+# helper falls through to "allow" so deployments without the
+# feature still work.
+[[unsafe.bindings]]
+name = "WRITE_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
+# Per-IP limiter for the CLI's telemetry relay (POST /api/events,
+# docs/specs/017-telemetry/telemetry.md "The relay"). Separate namespace from the write limiter so abuse of
+# the public relay can never eat into a user's design-write budget. Keyed on
+# CF-Connecting-IP in src/routes/events.ts. Absent binding → the helper allows.
+[[unsafe.bindings]]
+name = "EVENTS_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+# The design's Durable Object (docs/specs/015-api/api.md "Storage"): one SQLite-backed instance per design id,
+# holding the design's content (tabs, pages, comments, changesets) in its own SQLite and running its realtime
+# room (presence + ordered ops over hibernating WebSockets).
+[[durable_objects.bindings]]
+name = "DESIGN_ROOM"
+class_name = "DesignRoom"
+
+# livesite has never been deployed, so the classes start SQLite-backed with no rename history.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DesignRoom", "WorkbenchStore"]
+
+# Workbench pairings, tickets and sessions moved to liveworkspace's accounts Worker (liveworkspace/docs/specs/011-workbench/workbench.md),
+# so this Worker's per-person WorkbenchStore goes, with whatever it held.
+[[migrations]]
+tag = "v2"
+deleted_classes = ["WorkbenchStore"]
+
+# Publishing (docs/specs/040-publishing/blueprints/publish-api.md "Where things live"): the one registry of published
+# sites, every free name, custom domain, live pointer, report and takedown, and the only writer of SITES_KV.
+[[durable_objects.bindings]]
+name = "SITE_REGISTRY"
+class_name = "SiteRegistry"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["SiteRegistry"]
+
+# The published sites' files, pictures and fonts, served by livesite-host (apps/host), which binds the same bucket.
+# The owner creates `livesite-sites` (docs/specs/016-platform/platform-registration.md "Publishing storage").
+[[r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites"
+
+# What the host looks each request up in: `host:<hostname>` and `site:<siteId>`, written only by SITE_REGISTRY. The
+# owner creates the namespace and puts its id here and in apps/host/wrangler.toml; the placeholder serves local dev.
+[[kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000000"
+
+# Publishes per account (10 a minute), and site reports per network (5 a minute; the hourly count is the registry's).
+[[unsafe.bindings]]
+name = "PUBLISH_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1007"
+simple = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name = "REPORT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1008"
+simple = { limit = 5, period = 60 }
+
+# `0 3 * * *`: daily at 03:00 UTC, tell liveworkspace's media service that livesite's set of image references is
+# complete (src/media.ts announceMediaRefs), so a quiet day never holds its sweep up. Each design sends its own
+# references from its outbox as they change; the workbench and each design keep themselves tidy on their own alarms.
+[triggers]
+crons = ["0 3 * * *"]
+
+# Per-IP limiter for share-code resolution (GET /api/share/<code>). That
+# read carries the optional share password and is otherwise unauthed +
+# exempt from the write limiter, so without this an attacker holding a
+# code could brute-force the password unbounded. 30 resolves / 60s per IP
+# is ample for legit visitors. Separate namespace. Absent binding → the
+# index.ts check is skipped, so the worker still works.
+[[unsafe.bindings]]
+name = "SHARE_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1004"
+simple = { limit = 30, period = 60 }
+
+# Per-IP throttle for GET /api/unfurl (docs/specs/009-elements/link-cards.md): an unauthenticated outbound
+# page fetch for link-card previews. 60/60s is plenty for a user dropping
+# bookmark cards. Separate namespace. Absent binding → check skipped (when unbound).
+[[unsafe.bindings]]
+name = "UNFURL_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1005"
+simple = { limit = 60, period = 60 }
+
+# Per-token read throttle for token-authed GETs (docs/specs/015-api/public-api-and-tokens.md §3.5): an external
+# integration's reads, keyed on the token id, so one runaway script can't hammer
+# reads independently of the owner's app use. Token WRITES ride
+# WRITE_RATE_LIMITER (also keyed on the token id). Absent binding → allow.
+[[unsafe.bindings]]
+name = "API_TOKEN_READ_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1006"
+simple = { limit = 120, period = 60 }
+
+# The image gallery's cap (1 GB per person across every app, however many images) is the media service's
+# (liveworkspace/docs/specs/006-media/media.md "Uploads"), not this worker's.
+
+# APP_BASE_URL (optional, from hosted-vars.json) is the public origin for links in emails. Defaults to
+# "https://www.livesite.app".
+
+# Workers AI for Automations' Summarise with AI and Describe a Rule (docs/specs/013-workspace/automations.md;
+# liveworkspace/docs/specs/018-automations/automations.md "AI"): no key, no secret, the binding is the credential,
+# billed in Neurons on this account (10,000 a day free). Optional: without it both answer "AI isn't set up here" and
+# nothing else changes. It sets no `remote`, so `wrangler dev` needs no login: it warns, and a step run locally fails
+# "The AI couldn't answer". AI_GATEWAY (a var, unset here) routes the calls through an AI Gateway of that id, where
+# the account's spend limit caps every design together.
+[ai]
+binding = "AI"
+
+# Sign-in (docs/specs/014-identity/auth-and-guest-access.md) goes through the
+# liveworkspace accounts Worker. Four values, provisioned out-of-band so none
+# lands in the public repo (docs/specs/002-project-scope/secrets-policy.md):
+#
+#   ACCOUNTS_URL            the accounts Worker's origin
+#                           (https://www.liveworkspace.app)
+#   API_RESOURCE            this API's registered resource, the access
+#                           token's audience (https://livesite.app/api)
+#   ACCOUNTS_CLIENT_ID      this app's OAuth client id
+#   ACCOUNTS_CLIENT_SECRET  its client secret (the only real secret)
+#
+#   - Local dev: put them in `apps/api/.dev.vars` (gitignored), plus
+#     AUTH_ORIGIN=http://localhost:3700 so the callback comes back
+#     through the router. Wrangler reads it on the next `wrangler dev`.
+#   - Production: Cloudflare Worker secrets, set once with `wrangler secret put <NAME>` (docs/ci.md). No
+#     workflow sets them: the deploy only carries CLOUDFLARE_API_TOKEN, so a value rotates by putting it again.
+#     Secrets persist across deploys independently of this file.
+#
+# ACCOUNTS_URL, ACCOUNTS_CLIENT_ID, ACCOUNTS_CLIENT_SECRET and API_RESOURCE name livesite's client at the
+# liveworkspace accounts Worker (liveworkspace/docs/specs/002-architecture/integrating-an-app.md): every caller, a guest included, is a
+# token it minted (docs/specs/014-identity/auth-and-guest-access.md). Unset, nobody is signed in or a guest, and
+# only share links open designs.
+#
+# INDEX_KEY is livesite's key at the central index (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Reaching the index"):
+# what the design rooms push their summaries with, what the api asks for an API token's grants with, and what the
+# index calls this api's internal doors with. Secret material: `INDEX_KEY=dev-livesite-index-key` in
+# `.dev.vars` locally, `wrangler secret put INDEX_KEY` in production, the same value as the index's key for
+# livesite. Unset, no design opens.
+
+# TELEMETRY_KEY is livesite's Worker key for liveworkspace's central
+# telemetry service (docs/specs/017-telemetry/telemetry.md, liveworkspace/docs/specs/008-telemetry/telemetry.md), sent as
+# X-Telemetry-Key: a Worker sends no Origin, so the key is what lets its posts
+# speak for livesite.app. Secret material, provisioned out-of-band like the
+# two above; never in [vars]:
+#
+#   - Local dev: `TELEMETRY_KEY=dev-livesite-key` in `apps/api/.dev.vars`
+#     (gitignored), matching the service's .dev.vars.
+#   - Production: `wrangler secret put TELEMETRY_KEY` here and on the mcp
+#     worker, the SAME value as the service's TELEMETRY_KEY_LIVESITE.
+#     Generate with `openssl rand -hex 32`.
+#
+# Unset = this worker sends no telemetry, so a deployment can ignore it.
+
+# MEDIA_KEY is livesite's secret on liveworkspace's media service (liveworkspace/docs/specs/006-media/media.md,
+# src/media.ts), which keeps every app's uploaded images. The service holds the same value as
+# MEDIA_KEY_LIVESITE. Never in [vars]:
+#
+#   - Local dev: `MEDIA_KEY=dev-livesite-media-key` and
+#     `MEDIA_URL=http://localhost:8792/api/media` in `apps/api/.dev.vars`.
+#   - Production and staging: `wrangler secret put MEDIA_KEY` (and `--env staging`). MEDIA_URL comes from hosted-vars.json.
+#
+# Unset = no images: the image endpoints answer 503 and the editor hides the Image entry.
+
+# COMMUNITY_KEY is livesite's secret on the liveworkspace Community service
+# (liveworkspace/docs/specs/007-community/community.md), sent as a bearer token on its app routes, where it proves a
+# publish, a check or a copy is livesite's. The service holds the same value as COMMUNITY_KEY_LIVESITE.
+# Never in [vars]:
+#
+#   - Local dev: `COMMUNITY_KEY=dev-livesite-community-key` and
+#     `COMMUNITY_URL=http://localhost:8791/api/community` in `apps/api/.dev.vars`.
+#   - Production and staging: set once on each Worker with `wrangler secret put COMMUNITY_KEY` (and `--env
+#     staging`); a deploy keeps it. COMMUNITY_URL comes from hosted-vars.json.
+#
+# Unset = no Community: the capabilities report it off, publishing answers 404, and the checks do nothing.
+# COMMUNITY_ENABLED=false (a secret or dashboard variable) is the off switch that keeps the key.
+
+# DRIVE_KEY is livesite's secret on liveworkspace's Drive mirror (liveworkspace/docs/specs/005-drive/drive.md
+# "Contracts > The apps"); the service holds the same value as DRIVE_KEY_LIVESITE. It opens the
+# internal export door's `file` format and the import door, nothing else. Never in [vars]:
+#
+#   - Local dev: `DRIVE_KEY=dev-livesite-drive-key` in `apps/api/.dev.vars`.
+#   - Production and staging: `wrangler secret put DRIVE_KEY` (and `--env staging`).
+#
+# Unset = the mirror cannot export or import designs (the two doors take only the index's key).
+
+# DATA_EXPORT_KEY is livesite's secret on liveworkspace's data export (liveworkspace/docs/specs/003-accounts/data-export.md
+# "The apps' doors"); the service holds the same value as DATA_EXPORT_KEY_LIVESITE. It opens the internal export
+# door alone, in every format (its `comments` format is the data export's own), nothing else. Never in [vars]:
+#
+#   - Local dev: `DATA_EXPORT_KEY=dev-livesite-data-export-key` in `apps/api/.dev.vars`.
+#   - Production and staging: `wrangler secret put DATA_EXPORT_KEY` (and `--env staging`).
+#
+# Unset = the data export cannot read designs (the export door's `comments` format takes only the index's key).
+
+# Accounts and the index, which this Worker fetches its keys through: accounts' for access and guest tokens
+# (src/auth/accounts.ts), the index's for grants (@liveworkspace/index-app service.ts), in the Worker and its
+# rooms' Durable Objects. A Worker's fetch to another Worker's public route can stall (2026-11-13). Without them,
+# or when they throw (a local run without accounts or the index), the public routes are used.
+[[services]]
+binding = "ACCOUNTS"
+service = "liveworkspace-accounts"
+
+[[services]]
+binding = "INDEX"
+service = "liveworkspace-index"
+
+# The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), for entitlements and spends.
+# On, now `liveworkspace-subscription` is deployed. Pro itself is switched on for our own deploys by the deploy
+# (PRO_ON in .github/scripts/deploy-group.mjs), not here.
+[[services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription"
+
+# The media service (liveworkspace/docs/specs/006-media/media.md "Over the binding"): a request that reaches this api
+# through the one MCP fetches from liveworkspace.app's zone, where a fetch to the public MEDIA_URL is never routed to
+# the media Worker (liveplanner Work Tracker 1718). MEDIA_URL stays the fallback and names the path.
+[[services]]
+binding = "MEDIA"
+service = "liveworkspace-media"
+
+# The Community and telemetry Workers, for the same reason as MEDIA (Work Tracker 1718): COMMUNITY_URL and
+# TELEMETRY_URL stay the fallback and name the paths.
+[[services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community"
+
+[[services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry"
+
+# Connected content's source apps (docs/specs/050-connected-content/blueprints/reads-and-publish.md): their existing
+# reads, asked with the person's own grant from the index (X-Index-Grant), never a key of theirs. The public origins
+# (LIVEDOCUMENTS_API_ORIGIN and the rest, .dev.vars locally) are the fallback.
+[[services]]
+binding = "LIVEDOCUMENTS_API"
+service = "livedocuments-api"
+
+[[services]]
+binding = "LIVEKNOWLEDGE_API"
+service = "liveknowledge-api"
+
+[[services]]
+binding = "LIVEPLANNER_API"
+service = "liveplanner-api"
+
+[[services]]
+binding = "LIVEDESIGN_API"
+service = "livedesign-api"
+
+# ---------------------------------------------------------------------------
+# Staging (docs/specs/016-platform/staging-environment.md). Deploys as `livesite-api-staging` via
+# `wrangler deploy --env staging`.
+#
+# Everything below is restated ON PURPOSE. Wrangler does NOT inherit
+# bindings into a named environment: `vars`, `r2_buckets`,
+# `durable_objects`, `migrations` and `unsafe` are all non-inheritable, so a
+# block omitted here is a binding MISSING from the deployed staging worker,
+# with no warning. Only `main`, `compatibility_date`, `rules` and `triggers`
+# carry over from the production config above.
+#
+# The values that genuinely differ from production are the R2 buckets, the
+# index origin, and APP_BASE_URL, the public origin email links name. Everything
+# else agreeing with production is the point: staging is a rehearsal.
+# ---------------------------------------------------------------------------
+
+# Named explicitly: wrangler would append "-staging" to the top-level
+# name on its own, but nothing in `--dry-run` prints the name it resolved,
+# and the router's service bindings depend on this exact string.
+[env.staging]
+name = "livesite-api-staging"
+workers_dev = false
+preview_urls = false
+
+# TELEMETRY_ENABLED and the image caps come from `hosted-vars.json`, exactly as
+# for production (see the top of this file), and so does TELEMETRY_URL: staging's
+# events go to staging's telemetry service, never into production's published numbers.
+[env.staging.vars]
+# Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
+# nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
+PRO_ENABLED = "false"
+# Publishing: staging's free addresses are <name>.staging.livesite.app (an Advanced Certificate, an owner step).
+SITES_DOMAIN = "staging.livesite.app"
+SITES_CNAME_TARGET = "sites-staging.livesite.app"
+CUSTOM_DOMAINS = "false"
+# Staging's own subscription service, for when Pro is on.
+SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
+# APP_BASE_URL comes from `hosted-vars.json` per environment, so staging's email and workbench links point
+# back at staging (docs/specs/014-identity/transactional-email.md, docs/specs/013-workspace/workbench-embeds.md).
+EMAIL_FROM = "livesite <hello@livesite.app>"
+
+# Staging's own index (see the top-level [vars]).
+INDEX_ORIGIN = "https://staging.liveworkspace.app"
+
+# The staging one MCP's OAuth server, for the CLI against staging.
+OAUTH_ISSUER = "https://mcp-staging.liveworkspace.app"
+
+# Email Service, restated because bindings don't inherit (see the top-level [[send_email]]).
+[[env.staging.send_email]]
+name = "EMAIL"
+
+# Rate limiters. Namespace ids deliberately MATCH production's: Cloudflare
+# scopes a namespace per script, and `livesite-api-staging` is a different
+# script, so these are already separate counters. Renumbering them would
+# imply the number carries meaning across workers, which it doesn't.
+[[env.staging.unsafe.bindings]]
+name = "WRITE_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "EVENTS_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "SHARE_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1004"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "UNFURL_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1005"
+simple = { limit = 60, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "API_TOKEN_READ_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1006"
+simple = { limit = 120, period = 60 }
+
+# And the Workers AI binding (above).
+[env.staging.ai]
+binding = "AI"
+
+# A different script is a different Durable Object namespace, so staging's
+# DESIGN_ROOM instances are separate from production's for free. The class
+# still needs its own migration tag in this environment.
+[[env.staging.durable_objects.bindings]]
+name = "DESIGN_ROOM"
+class_name = "DesignRoom"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["DesignRoom", "WorkbenchStore"]
+
+[[env.staging.migrations]]
+tag = "v2"
+deleted_classes = ["WorkbenchStore"]
+
+# Publishing, restated (see the top-level blocks).
+[[env.staging.durable_objects.bindings]]
+name = "SITE_REGISTRY"
+class_name = "SiteRegistry"
+
+[[env.staging.migrations]]
+tag = "v3"
+new_sqlite_classes = ["SiteRegistry"]
+
+[[env.staging.r2_buckets]]
+binding = "SITES_BUCKET"
+bucket_name = "livesite-sites-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "SITES_KV"
+id = "00000000000000000000000000000001"
+
+[[env.staging.unsafe.bindings]]
+name = "PUBLISH_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1007"
+simple = { limit = 10, period = 60 }
+
+[[env.staging.unsafe.bindings]]
+name = "REPORT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1008"
+simple = { limit = 5, period = 60 }
+
+# The four ACCOUNTS_* / API_RESOURCE values, INDEX_KEY and
+# TELEMETRY_KEY are set once on the staging Worker with
+# `wrangler secret put <NAME> --env staging` (docs/ci.md), not by CI. Worker secrets are
+# per-environment, so staging's never collide with production's.
+
+# The daily announce runs on staging too, against staging's media service. Restated rather than inherited so
+# that reading this block tells you what the staging worker actually does.
+[env.staging.triggers]
+crons = ["0 3 * * *"]
+
+# Accounts and the index for the keys, restated because bindings don't inherit (see the top-level [[services]]).
+[[env.staging.services]]
+binding = "ACCOUNTS"
+service = "liveworkspace-accounts-staging"
+
+[[env.staging.services]]
+binding = "INDEX"
+service = "liveworkspace-index-staging"
+
+# The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), for entitlements and spends.
+# On for staging, where `liveworkspace-subscription-staging` is deployed. Pro itself is switched on for our own
+# staging deploys by the deploy (PRO_ON in .github/scripts/deploy-group.mjs), not here.
+[[env.staging.services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription-staging"
+
+[[env.staging.services]]
+binding = "MEDIA"
+service = "liveworkspace-media-staging"
+
+[[env.staging.services]]
+binding = "COMMUNITY"
+service = "liveworkspace-community-staging"
+
+[[env.staging.services]]
+binding = "TELEMETRY"
+service = "liveworkspace-telemetry-staging"
+
+# Connected content's source apps, restated because bindings don't inherit.
+[[env.staging.services]]
+binding = "LIVEDOCUMENTS_API"
+service = "livedocuments-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEKNOWLEDGE_API"
+service = "liveknowledge-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEPLANNER_API"
+service = "liveplanner-api-staging"
+
+[[env.staging.services]]
+binding = "LIVEDESIGN_API"
+service = "livedesign-api-staging"

@@ -25,6 +25,7 @@ export interface Env {
   MEDIA_KEY_LIVEDESIGN?: string;
   MEDIA_KEY_LIVEHUDDLE?: string;
   MEDIA_KEY_LIVEKNOWLEDGE?: string;
+  MEDIA_KEY_LIVESITE?: string;
   // The data export's service (liveworkspace/docs/specs/003-accounts/data-export.md): with X-Media-App: export, it
   // reads an owner's gallery and an image's bytes, nothing else.
   MEDIA_KEY_EXPORT?: string;
@@ -64,6 +65,7 @@ export interface Env {
   TELEMETRY_KEY_LIVEDESIGN?: string;
   TELEMETRY_KEY_LIVEHUDDLE?: string;
   TELEMETRY_KEY_LIVEKNOWLEDGE?: string;
+  TELEMETRY_KEY_LIVESITE?: string;
   // Where each app answers its export door (`<origin>/api/internal/items/:id/export`), called with that app's
   // media key. Unset, that app's items have no previews.
   APP_ORIGIN_LIVEDIAGRAM?: string;
@@ -72,6 +74,7 @@ export interface Env {
   APP_ORIGIN_LIVEDESIGN?: string;
   APP_ORIGIN_LIVEHUDDLE?: string;
   APP_ORIGIN_LIVEKNOWLEDGE?: string;
+  APP_ORIGIN_LIVESITE?: string;
 }
 
 const KEY_OF: Record<MediaApp, keyof Env> = {
@@ -81,6 +84,7 @@ const KEY_OF: Record<MediaApp, keyof Env> = {
   'livedesign.app': 'MEDIA_KEY_LIVEDESIGN',
   'livehuddle.app': 'MEDIA_KEY_LIVEHUDDLE',
   'liveknowledge.app': 'MEDIA_KEY_LIVEKNOWLEDGE',
+  'livesite.app': 'MEDIA_KEY_LIVESITE',
 };
 
 export function appKey(env: Env, app: MediaApp): string | undefined {
@@ -120,6 +124,7 @@ const MEDIA_APP_OF: Record<App, MediaApp> = {
   livedesign: 'livedesign.app',
   livehuddle: 'livehuddle.app',
   liveknowledge: 'liveknowledge.app',
+  livesite: 'livesite.app',
 };
 
 const ORIGIN_OF: Record<App, keyof Env> = {
@@ -129,6 +134,7 @@ const ORIGIN_OF: Record<App, keyof Env> = {
   livedesign: 'APP_ORIGIN_LIVEDESIGN',
   livehuddle: 'APP_ORIGIN_LIVEHUDDLE',
   liveknowledge: 'APP_ORIGIN_LIVEKNOWLEDGE',
+  livesite: 'APP_ORIGIN_LIVESITE',
 };
 
 // Where an app's export door is, with the key it takes, or null when either is not configured.

@@ -26,6 +26,7 @@ const KIND_WORDS: Record<Kind, { one: string; many: string }> = {
   design: { one: 'Design', many: 'Designs' },
   space: { one: 'Space', many: 'Spaces' },
   knowledgebase: { one: 'Knowledgebase', many: 'Knowledgebases' },
+  site: { one: 'Site', many: 'Sites' },
 };
 
 function words(one: string, many: string): Words {
@@ -79,6 +80,7 @@ const HERO_WORDS: Record<Kind, HeroWords> = {
   design: { question: 'what are you designing today?', lead: LEAD },
   space: { question: 'who are you meeting today?', lead: LEAD },
   knowledgebase: { question: 'what are you writing down today?', lead: LEAD },
+  site: { question: 'what are you building today?', lead: LEAD },
 };
 
 // The hero in no app: no one kind's verb.
@@ -138,6 +140,7 @@ export const APP_LINES: Record<App, string> = {
   livedesign: 'Graphics, photos and 3D',
   livehuddle: 'Rooms for calls and huddles',
   liveknowledge: 'Pages your team can search',
+  livesite: 'Websites from your work',
 };
 
 /** Where a New menu files what it makes: a team's (shared with it), inside a folder, and whether the view holds

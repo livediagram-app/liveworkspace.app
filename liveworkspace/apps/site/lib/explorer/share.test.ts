@@ -200,6 +200,7 @@ describe('the Community tab on liveworkspace.app', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ]);
     expect(communityShareAppsHere(null)).toEqual([
       'livediagram',
@@ -208,6 +209,7 @@ describe('the Community tab on liveworkspace.app', () => {
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ]);
     expect(communityShareAppsHere('livehuddle')).toEqual(['livehuddle']);
     expect(communityShareAppsHere('livedocuments')).toEqual(['livedocuments']);

@@ -1,0 +1,64 @@
+// The pages the host answers itself (docs/specs/040-publishing/hosting.md "The pages the host itself answers",
+// abuse.md "Reporting a site"): small, in livesite's neutral style, never the site's theme, no script, noindex. Their
+// one stylesheet is served at /_host/host.css so the strict CSP holds for them too.
+
+import { REPORT_NOTE_MAX, REPORT_REASONS } from '@livesite/api-schema/publish';
+
+export const HOST_CSS_PATH = '/_host/host.css';
+
+export const HOST_CSS = `*{box-sizing:border-box}html{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8fafc;color:#0f172a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:100%;max-width:520px}h1{margin:0 0 12px;font-size:28px;line-height:1.2;letter-spacing:-.01em}p{margin:0 0 12px;color:#475569}a{color:#0e7490;font-weight:600}.mark{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;color:#0f172a;text-decoration:none;font-weight:700}.mark svg{width:22px;height:22px}form{display:grid;gap:16px;margin-top:20px}fieldset{margin:0;padding:0;border:0;display:grid;gap:8px}legend{font-weight:600;margin-bottom:8px}label{display:flex;gap:10px;align-items:center}.field{display:grid;gap:6px;font-weight:600}input[type=email],textarea{width:100%;font:inherit;font-weight:400;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:inherit}textarea{min-height:110px;resize:vertical}input[type=radio]{width:18px;height:18px;accent-color:#0e7490}button{justify-self:start;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#0e7490;color:#fff;font:inherit;font-weight:600;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}.small{font-size:14px}@media (prefers-color-scheme:dark){body{background:#0b1220;color:#e2e8f0}p{color:#94a3b8}.mark{color:#e2e8f0}a{color:#22d3ee}input[type=email],textarea{background:#0f172a;border-color:#334155}}`;
+
+const MARK =
+  '<svg viewBox="-135 -160 270 270" aria-hidden="true"><path d="M-130 -75L0 -150L130 -75L0 0Z" fill="#a5f3fc"/><path d="M130 -75L130 25L0 100L0 0Z" fill="#0e7490"/><path d="M-130 -75L-130 25L0 100L0 0Z" fill="#06b6d4"/></svg>';
+
+const ESC: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
+
+function page(title: string, body: string): string {
+  return `<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${esc(title)}</title>\n<link rel="stylesheet" href="${HOST_CSS_PATH}">\n</head>\n<body>\n<main>\n<a class="mark" href="https://www.livesite.app/">${MARK}livesite</a>\n${body}\n</main>\n</body>\n</html>\n`;
+}
+
+export const noSitePage = () =>
+  page(
+    'No Site Here',
+    `<h1>There's no site at this address.</h1><p>Check the address for a typo. If it's yours, publish it from livesite.</p><p><a href="https://www.livesite.app/">Go to livesite</a></p>`,
+  );
+
+export const unpublishedPage = () =>
+  page(
+    "This Site Isn't Published",
+    `<h1>This site isn't published at the moment.</h1><p>Its owner has taken it offline. It may be back soon.</p>`,
+  );
+
+export const unavailablePage = () =>
+  page("This Site Isn't Available", `<h1>This site isn't available.</h1>`);
+
+export function reportPage(host: string, sent: boolean): string {
+  if (sent)
+    return page(
+      'Thanks for Telling Us',
+      `<h1>Thanks for telling us.</h1><p>We look at every report. If you left an email address and we need more, we'll be in touch.</p><p class="small"><a href="/">Back to the site</a></p>`,
+    );
+  const reasons = REPORT_REASONS.map(
+    (r, i) =>
+      `<label><input type="radio" name="reason" value="${r.id}"${i === 0 ? ' required' : ''}>${esc(r.label)}</label>`,
+  ).join('');
+  return page(
+    'Report This Site',
+    `<h1>Report this site</h1><p>Tell us what's wrong with <strong>${esc(host)}</strong>. Its owner isn't told who reported it.</p>
+<form method="post" action="/.well-known/report">
+<input type="hidden" name="host" value="${esc(host)}">
+<fieldset><legend>What's wrong?</legend>${reasons}</fieldset>
+<label class="field" for="note">More detail (optional)<textarea id="note" name="note" maxlength="${REPORT_NOTE_MAX}"></textarea></label>
+<label class="field" for="email">Your email, if you'd like a reply (optional)<input id="email" type="email" name="email" autocomplete="email"></label>
+<button type="submit">Send Report</button>
+</form>
+<p class="small">Reports are handled under livesite's <a href="https://www.liveworkspace.app/terms">terms</a>.</p>`,
+  );
+}

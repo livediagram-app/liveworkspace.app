@@ -32,42 +32,9 @@ const EXEMPT: Record<string, { why: Why; reason: string }> = {
     why: 'not-applicable',
     reason: 'A page of writing has no zoom; the canvas does.',
   },
-  'user-interface/tab-bar': {
-    why: 'not-applicable',
-    reason: 'A Knowledgebase has pages in a tree, never a bar of tabs.',
-  },
-  'tabs/using-tabs': {
-    why: 'not-applicable',
-    reason: 'Pages are a tree (the page tree), not tabs.',
-  },
-  'tabs/tab-folders': {
-    why: 'not-applicable',
-    reason: 'Pages are a tree (the page tree), not tabs.',
-  },
-  'tabs/connected-files': {
-    why: 'not-applicable',
-    reason: 'A Knowledgebase embeds other apps instead (Embedding From Other Apps).',
-  },
-  'tabs/side-by-side': { why: 'not-applicable', reason: 'Tabs side by side are a canvas feature.' },
-  'tabs/import-tabs': {
-    why: 'not-applicable',
-    reason: 'Import is a Markdown folder, Notion or Confluence (the Import articles).',
-  },
-  'tabs/export-tabs': {
-    why: 'not-applicable',
-    reason: 'Export is a page or a Knowledgebase (Exporting a Knowledgebase).',
-  },
   'collaboration/sharing/live-image': {
     why: 'not-applicable',
     reason: 'A live image draws a canvas tab; a page of writing has none.',
-  },
-  'search-panel/the-search-panel/search-tabs-and-elements': {
-    why: 'not-applicable',
-    reason: 'Finds a canvas tab or element; Search finds pages instead (Search).',
-  },
-  'search-panel/the-search-panel/search-create-tab': {
-    why: 'not-applicable',
-    reason: 'Creates a tab; Create New Page is listed with the commands in The Search Panel.',
   },
   'developers/agent-changes': {
     why: 'not-applicable',
@@ -83,15 +50,6 @@ const EXEMPT: Record<string, { why: Why; reason: string }> = {
     why: 'not-applicable',
     reason:
       'A page is written in a draft until Save, so liveknowledge has its own, My Page Changes Are Missing.',
-  },
-  'tips-and-tricks/keyboard-shortcuts': {
-    why: 'not-applicable',
-    reason:
-      'A canvas shortcut list; liveknowledge Settings opens Writing on a Page for its shortcuts.',
-  },
-  'tips-and-tricks/command-palette': {
-    why: 'not-applicable',
-    reason: 'The Search Panel article names the commands a Knowledgebase has.',
   },
 };
 

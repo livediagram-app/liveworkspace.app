@@ -10,6 +10,7 @@ import { lucideLayers, lucidePanelLeftClose, lucideSettings } from '@liveworkspa
 import { lucideGlyph, Switch, Tooltip } from '@liveworkspace/ui';
 import { MenuActionRow, MenuGroupSeparator, PortalMenu } from '../primitives/PortalMenu';
 import { useMenuItemProps } from '../primitives/menu-item-props';
+import { CONTENTS_FOOT_SQUARE, CONTENTS_FOOT_SQUARE_REST } from './contents-foot';
 
 const CogIcon = lucideGlyph(lucideSettings, 16);
 const CollapseIcon = lucideGlyph(lucidePanelLeftClose, 16);
@@ -22,11 +23,9 @@ export type ContentsStackOption = {
   label?: string;
 };
 
-// Square, the height of the foot's Add Page, in its outline; tinted while its menu is open.
-const COG_BUTTON =
-  'flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border transition focus-visible:outline-2 focus-visible:outline-brand-600';
-const COG_REST =
-  'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/20 dark:hover:text-brand-100';
+// Square, the height of the foot's Add Page, in its outline (contents-foot); tinted while its menu is open.
+const COG_BUTTON = CONTENTS_FOOT_SQUARE;
+const COG_REST = CONTENTS_FOOT_SQUARE_REST;
 const COG_OPEN =
   'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/60 dark:bg-brand-500/20 dark:text-brand-100';
 

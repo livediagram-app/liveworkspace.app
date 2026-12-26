@@ -13,7 +13,45 @@ export const metadata = helpMetadata({
 
 <NotFor app="liveknowledge">
 
-<AppName /> is for <Per livediagram="teams who think visually and need to do that thinking" liveplanner="people who plan work" livedocuments="teams who make things to share and need to make them" livedesign="teams who design things and need to make them" livehuddle="people who want to be in the room" all="teams who think, plan and make things and need to do it" /> **together**<ForApps app="livehuddle">, even when they are not</ForApps>.<ForApps app="livediagram"> A single-player diagramming tool is not the point.</ForApps> It shines when <Per livediagram="several people are on the same canvas at once, building one shared diagram" liveplanner="a team shares one plan and everyone sees the same boards and sheets change" livedocuments="several people are on the same document at once, building one set of pages" livedesign="several people are on the same design at once, building one set of pages" livehuddle="several people are in the same Space at once, walking round it as their characters and seeing each other" all="several people are on the same file at once" /> in <Per liveplanner={<a href="/help/collaboration/live-presence/">real time</a>} all={<a href="/help/collaboration/sharing/">real time</a>} />. It works just as well for one person <Per livediagram="sketching something out" liveplanner="keeping track of their own work" livedocuments="writing something up" livedesign="sketching a mark on their own" livehuddle="setting up a Space before the meeting" all="working on their own" />, and <Per livediagram="the canvas" liveplanner="it" livehuddle="the Space" all="the editor" /> [always works without signing in](/help/getting-started/guest-vs-account/).
+<AppName /> is for
+<Per
+  livediagram="teams who think visually and need to do that thinking"
+  liveplanner="people who plan work"
+  livedocuments="teams who make things to share and need to make them"
+  livedesign="teams who design things and need to make them"
+  livesite="teams who build websites and need to make them"
+  livehuddle="people who want to be in the room"
+  all="teams who think, plan and make things and need to do it"
+/>
+**together**<ForApps app="livehuddle">, even when they are not</ForApps>.
+<ForApps app="livediagram"> A single-player diagramming tool is not the point.</ForApps> It shines
+when
+<Per
+  livediagram="several people are on the same canvas at once, building one shared diagram"
+  liveplanner="a team shares one plan and everyone sees the same boards and sheets change"
+  livedocuments="several people are on the same document at once, building one set of pages"
+  livedesign="several people are on the same design at once, building one set of pages"
+  livesite="several people are on the same site at once, building its pages and sections"
+  livehuddle="several people are in the same Space at once, walking round it as their characters and seeing each other"
+  all="several people are on the same file at once"
+/>
+in
+<Per
+  liveplanner={<a href="/help/collaboration/live-presence/">real time</a>}
+  all={<a href="/help/collaboration/sharing/">real time</a>}
+/>
+. It works just as well for one person
+<Per
+  livediagram="sketching something out"
+  liveplanner="keeping track of their own work"
+  livedocuments="writing something up"
+  livedesign="sketching a mark on their own"
+  livesite="building a first site on their own"
+  livehuddle="setting up a Space before the meeting"
+  all="working on their own"
+/>
+, and <Per livediagram="the canvas" liveplanner="it" livehuddle="the Space" all="the editor" />
+[always works without signing in](/help/getting-started/guest-vs-account/).
 
 </NotFor>
 
@@ -73,6 +111,15 @@ A few groups feel right at home:
 
 </AppNote>
 
+<AppNote app="livesite">
+
+- **Founders and small businesses** putting a first site on the web: start from a [template](/help/getting-started/start-a-site/), set the look once in [Style](/help/site/style/), and [publish](/help/publishing/publish-your-site/) at a free address or your own [domain](/help/publishing/custom-domains/).
+- **Designers and marketing teams** laying out [pages and routes](/help/site/pages-and-routes/) from the [Section Library](/help/site/section-library/), checking each on desktops, tablets and phones with [breakpoints and overrides](/help/site/breakpoints-and-overrides/).
+- **Teams with content in other apps**: show articles from livedocuments as a blog, knowledgebase pages as docs, forms and designs, through [connected content](/help/site/connected-content/).
+- **Reviewers and clients** who open a share link to look at every page and [comment](/help/collaboration/comments/) before the site goes live.
+
+</AppNote>
+
 <AppNote app="livehuddle">
 
 - **Remote and hybrid teams** who want a place to bump into each other. A [Virtual Office or a Coworking Space](/help/canvas/templates/) gives everyone a desk to sit at, a [status](/help/selection-modes/avatar-mode/) to show whether they are free, and a meeting table to gather round.
@@ -83,7 +130,7 @@ A few groups feel right at home:
 
 ## Ways People Use It
 
-<ForApps app="livediagram,livedocuments,livedesign,livehuddle">
+<ForApps app="livediagram,livedocuments,livedesign,livehuddle,livesite">
 
 The same <Per livediagram="canvas" livehuddle="Space" all="editor" /> covers a wide range of <Per livehuddle="get-togethers" all="work" />:
 
@@ -201,6 +248,26 @@ The same <Per livediagram="canvas" livehuddle="Space" all="editor" /> covers a w
   </FeatureGrid>
 </AppNote>
 
+<AppNote app="livesite">
+  <FeatureGrid>
+    <Feature slug="section-library" title="Landing pages and portfolios">
+      Build a page from sections, each drawn in your site's own theme.
+    </Feature>
+    <Feature slug="connected-content" title="Blogs and docs">
+      Fill a section from articles, knowledgebase pages, forms and designs in your other apps.
+    </Feature>
+    <Feature slug="breakpoints-and-overrides" title="Sites that fit every screen">
+      Lay a page out at Desktop, Tablet and Phone at once.
+    </Feature>
+    <Feature slug="style" title="A look of your own">
+      Presets, type, colour, corners and motion for the whole site, with a contrast check.
+    </Feature>
+    <Feature slug="publish-your-site" title="Publishing">
+      Go live at a free address, or at your own domain with Pro.
+    </Feature>
+  </FeatureGrid>
+</AppNote>
+
 <AppNote app="livehuddle">
 
   <FeatureGrid>
@@ -226,6 +293,6 @@ The same <Per livediagram="canvas" livehuddle="Space" all="editor" /> covers a w
 devices and join [teams](/help/collaboration/teams/). A signed-in user can still hand a share link
 to a guest, who joins without any account at all.
 
-Not sure where to begin? Start with <Per livediagram={<a href="/help/getting-started/your-first-diagram/">Your First Diagram</a>} liveplanner={<a href="/help/getting-started/your-first-project/">Your First Plan</a>} livedocuments={<a href="/help/getting-started/your-first-document/">Your First <Noun capital /></a>} livedesign={<a href="/help/getting-started/your-first-design/">Your First Design</a>} livehuddle={<a href="/help/getting-started/your-first-space/">Your First Space</a>} liveknowledge={<a href="/help/getting-started/your-first-knowledgebase/">Your First Knowledgebase</a>} all={<a href="/help/getting-started/">Getting Started</a>} />: it walks you through <Per livediagram="creating" liveplanner="starting" livehuddle="opening" all="making" /> one in a couple of minutes.
+Not sure where to begin? Start with <Per livediagram={<a href="/help/getting-started/your-first-diagram/">Your First Diagram</a>} liveplanner={<a href="/help/getting-started/your-first-project/">Your First Plan</a>} livedocuments={<a href="/help/getting-started/your-first-document/">Your First <Noun capital /></a>} livedesign={<a href="/help/getting-started/your-first-design/">Your First Design</a>} livesite={<a href="/help/getting-started/start-a-site/">Start a Site</a>} livehuddle={<a href="/help/getting-started/your-first-space/">Your First Space</a>} liveknowledge={<a href="/help/getting-started/your-first-knowledgebase/">Your First Knowledgebase</a>} all={<a href="/help/getting-started/">Getting Started</a>} />: it walks you through <Per livediagram="creating" liveplanner="starting" livehuddle="opening" all="making" /> one in a couple of minutes.
 
 </ArticleLayout>

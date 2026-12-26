@@ -1,0 +1,303 @@
+# Explorer Home
+
+**Home** is the Explorer's landing view and the first row of the sidebar's Overview group
+([Explorer structure](explorer-structure.md)). It answers the question a returning person
+brings, in one screen: "what was I working on?". Home's What Happened section and the Timeline it linked to are
+retired (November 2026, [History](history.md)): what happened to one design is its History.
+
+## Route
+
+- Home lives at `/explorer/home`. `/explorer`, and any Explorer URL that names no view, lands on it.
+- The retired `/explorer/timeline` opens Home.
+
+## Layout
+
+Home reads as the front page of the person's work, in the marketing site's visual language: the dotted
+backdrop, a heavy display heading, pills with a coloured dot, the glowing search field and the pictures of what it makes
+([Design principles](../004-interface-design/design-principles.md)).
+
+- **The hero** opens the page ([The hero](#the-hero)): a full-width band under the Explorer header, above the
+  sidebar and the sections. It is Home's page header; Home has no other.
+- **The dashboard** under it, beside the sidebar, at every width ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue**
+  (the design last opened or made) and **Pinned** (up to six pinned designs) side by side, then four movable widgets,
+  **Recent**, **Inbox**, **Live Now** and **Most Used**, in a main and a side column the person arranges with **Edit
+  Layout** (where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge**, none shown until added), saved to their account (a guest's, to this browser). It scrolls with the page.
+- **Display headings** set the panels apart. Each opens with its heading row: the title (about 24 px, extra bold,
+  tight tracking) and its quiet link at the right end (Recent's **See All**). No rule runs under the row. Generous
+  space (about 40 px) separates one panel from the next.
+- Recent's designs are large **cards**, Continue's one a larger one ([The dashboard](#the-dashboard)).
+- Home has no import, no folder and no view switch.
+- The person's own history (what they created, updated or opened) is not on Home as a timeline: what they made
+  feeds Continue and Recent, what they reach for Most Used, and a design's own record is its History. Home has no New
+  section, no Spaces panel and no Shared With You Recently.
+
+## The hero
+
+A band the page's full width, under the Explorer header and above the sidebar and Home's sections, on Home only. Its
+ground is the marketing hero's: a soft rose wash under a dotted grid, a hairline under it. In dark mode it is the
+[Midnight](../004-interface-design/color-scheme.md#explorer-midnight) ground with a soft rose glow from the top.
+Its content sits in the Explorer's content width.
+
+Top to bottom, left column:
+
+- **Status pills**, two, each a link with a coloured dot, on the hero's top line: level with Help and the close
+  (the same top, centred on them), so the greeting starts right under them. On a narrow phone the pills wrap or
+  shrink beside the corner, never under it:
+  - the person's designs: "1 design" / "N designs" (every space the person is in: My Work and each of their
+    teams, each design counted once; not what was shared with them through a link, nor this browser's designs in
+    Offline), opening **My Work**, or for someone in a team, Search results narrowed to those spaces
+    (`space:mine,team:…`); a green dot;
+  - the Inbox: "Inbox is clear" when no open action is assigned to the person, else "N open in your Inbox", the
+    sidebar's Inbox count ([Inbox](inbox.md)), opening the **Inbox**; a sky dot.
+  - A pill is drawn once its count is known: never "0 designs" while the lists load or after the list failed to, nor "Inbox is clear" for an
+    Inbox that has not loaded or failed to.
+- **The greeting**, the page's `h1`: "Good morning.", "Good afternoon." or "Good evening." by the reader's local
+  hour (5 to 11 morning, 12 to 17 afternoon, else evening), then "What are we picking up?". Large display type
+  (about 56 px on a desktop, 36 px on a phone), extra bold, tight tracking. The tab's title stays **Home**.
+- **The lead**: "Jump back into what you use most, or start something new."
+- **The search field**: the Explorer's search box drawn large
+  (60 px high, a 2 px rose edge and a soft rose glow), with **New Design** as a solid button inside its right end.
+  On Home it is the only search box: the header's is not drawn, so the page never shows two. It is a launcher: a
+  click, a tap, Enter or typing opens the Search panel with what was typed in its field, the caret after it (Work
+  Tracker 1574).
+
+Beside the field (from `lg` up) or under it, the hero shows **what livesite makes**: a **Logo**, an **App
+Wireframe**, a **Web Wireframe** and a **Photo**, each a small picture in livesite's rose with its name, laid out
+as every app's are ([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "What you can make, on Home's hero"). Each opens the start on the category holding it, with nothing made until a pick
+(`/new?category=blank-pages` for the first three, `?category=photos` for the Photo; [New design
+route](../007-editor/new-design-route.md) "Start first", Work Tracker 1617). **Nothing is fetched** to draw them.
+
+**It comes and goes with Home.** Leaving Home for another Explorer page folds the hero away (its height to nothing as
+it fades), and the page under it slides up; returning to Home unfolds it again. Each runs over the `long` motion token
+(250 ms), driven by the reader's own navigation ([Motion](../004-interface-design/motion.md) "Layout stability").
+Landing on Home from outside the Explorer shows it at once, with no animation. Under reduced motion it appears and
+goes at once. While folding away it takes no focus.
+
+The hero's top right holds Home's **Help** link ([Contextual help links](../018-help/contextual-help-links.md)). On a
+phone (below `sm`) the sections bar above the hero opens the [mobile drawer](explorer-structure.md#mobile-drawer), and
+the hero has no menu button of its own.
+
+## Hiding the banner
+
+Next to Help, wherever the hero puts it (the right end of the pills' row below `lg`, the wide top right from `lg`, level with the pills either way), sits a **close** (an ×
+button the size of Help, named and tooltipped "Hide Home Banner"). Pressing it hides the hero for good, as the
+synced `homeBanner` preference set to `false`
+([User preferences](../007-editor/user-preferences.md)), on every device the person signs in on. It folds away as it
+does on leaving Home. **Settings > Explorer > Show Home Banner** turns it back on. Either flip reports
+`UI / Toggled / HomeBannerOff` or `HomeBannerOn` before the preference is written.
+
+With the banner hidden, Home is drawn like every other Explorer page:
+
+- the **header's search field** is drawn on Home too ([Explorer filters](explorer-filters.md#the-field)), so the page
+  still has exactly one lens field;
+- Home takes the ordinary **page header** (the title "Home", its Help link and New Design), so it keeps its `h1`;
+- The dashboard, or a first run's sections, follows as before.
+
+One reading, the `homeBanner` preference, which the editor's Explorer host hands the shared Explorer as
+`heroHidden` (`apps/live/app/embed/workbench/ExplorerHost.tsx`), decides all three, so Home never shows two fields or
+none. The banner's first-run words and template search go with it; the first run's sections under it stay.
+
+## First run
+
+A person with **nothing yet** gets a Home that starts them off instead of one that waits for history. "Nothing yet"
+means, once the Explorer's lists have loaded: no design of their own, none shared with them, none in any team
+they belong to, and none stored only in this browser. Until the lists load, Home's body is the ordinary Home (its
+skeletons); it never guesses. A list that failed to load says nothing about them, so it is never "nothing yet": Home
+stays the ordinary Home, and the browser's remembered answer is left as it was. The moment they have a design, Home
+is the ordinary Home again.
+
+The hero's words can't wait on the lists without a flash, so the hero draws the answer this browser last saw: it
+remembers, per person, whether they had anything, and until the lists land it greets them by that. A person this
+browser has never seen is greeted as new, which a newcomer is; before a guest's identity resolves, the browser's
+last answer stands for whoever is here. Only a first run fetches the welcome's template previews.
+
+The hero speaks to a beginning:
+
+- **Pills** say what is true of every start and are not links: "Free and open source" (green dot) and, for a guest,
+  "No sign-up to start" (sky dot); for someone signed in, "Saved to your account".
+- **The greeting** is "Welcome to livesite. What are you making first?".
+- **The lead** is "Pick a starting point, or search the templates. Whatever you make lands here, ready to pick up
+  again."
+- **The field searches templates**, not designs (there are none): its placeholder is "Search templates", and
+  Enter opens `/new` with the words handed to the new design's template search (`/new?q=`). Inside its right end,
+  **Start Blank** makes a blank Pages design with its start closed (`/new?start=blank`).
+- **What it makes**: the same four pictures as the ordinary hero, so a first run shows what can be made.
+
+Under it, beside the sidebar, Home holds three sections in place of the dashboard:
+
+- **Start Blank**: the Pages blanks (Blank Logo, the blank wireframes, Photo Edit and the rest), each a card with its preview,
+  title and one-line description. Activating one makes
+  that blank at once (`/new?template=<kind>`).
+- **Popular Templates**: the first eight non-blank templates of the shared Popular list, as large cards with their
+  previews, titles and descriptions; activating one makes it at once. A quiet **Browse All Templates** link in the
+  heading row opens `/new`, whose new design opens on its template start.
+- Every start card shows its **whole title and description**, wrapped onto as many lines as they need and never
+  cut short with an ellipsis, at every width; the cards in a row stand as tall as the tallest of them.
+- **Already Have Work?**, for a guest on a deployment with sign-in only: **Nothing here yet? Sign in**: "If you have
+  used livesite before, sign in and your designs come back with you." with a **Sign In** button. A signed-out
+  person who expected their work finds the way back first.
+
+The welcome's previews are loaded only for a person with nothing yet, so everyone else's Home pays nothing for
+them. It follows the share-role rule trivially: it is the person's own Home, with no shared design in reach.
+
+## The dashboard
+
+What each panel holds, and the rule that each design shows once (in the first panel that claims it: Continue, Pinned,
+then Live Now wherever it sits, so a design edited in the past hour shows there even when the person opened it lately,
+then the other widgets in the person's order), is [One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard). What livesite adds is what a
+design is on it.
+
+- **Continue** is the design the person last opened or made. **Pinned** holds up to six designs they chose (Pin to Home
+  in every design's ⋯ menu). **Recent**, **Live Now** and **Most Used** list the rest by the platform's rules: Most Used
+  is the designs opened in the **last 14 days**, the most opened first (every open counts, at most one a minute,
+  so a design used a lot over a few days ranks by how much it was used; a day on which they only edited or made it
+  counts as one open; equal counts go to the one opened most recently).
+- **Making a design is a use** ([Making a design](#making-a-design)): what the person just made counts towards Most
+  Used and Recent, opened or not, and is Continue's design until something is opened or made after it.
+- Only designs the person can open now: never one in the Trash, nor one whose share link has lapsed or whose
+  team they have left.
+- A design stored only in this browser ([Offline Mode](../006-design/offline-mode.md)) takes part with this
+  browser's own record of its opens and edits ([Opens](#opens)), and carries the **Offline** pill on its
+  thumbnail, as every other row and card of one does. It cannot be pinned.
+- Each design is a **card** (a row in a narrow widget): its snapshot thumbnail, its name, and one quiet line that says
+  why it is there. A design an AI tool made carries the **Made by AI** badge on its thumbnail's corner. The full name
+  is its accessible name, and no tooltip repeats the name written under the picture; the quiet line is its
+  description. Activating a card opens the design.
+  - A most used design's line counts its opens in the window: "Opened once", "Opened N times" ("Used on N days"
+    from an index that counts only days).
+  - A recent design's line says when the person last opened it: "Opened 2 hours ago", "Opened yesterday" (the
+    Explorer's relative time), or "Changed 2 hours ago" for one made and never opened
+    (`jumpBackInLine` in `@liveworkspace/explorer`).
+- **Each card has the design's ⋯ menu**, the same menu its row and card carry everywhere else in the Explorer
+  (Rename, Duplicate, Move, History, Delete and the rest; a design shared with you gets the
+  shared-with-you menu; an offline design gets Offline's), so it can be changed from Home without opening
+  it. A ⋯ button on the card opens it, and a right-click anywhere on the card opens it too. Under a mouse the button
+  shows while the card is hovered or has keyboard focus; on touch it always shows. It is a button beside the card's
+  link, never inside it.
+  - The menu opens as every Explorer ⋯ menu does: below its trigger, or above it when there is no room below,
+    always inside the window
+    ([One Explorer](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#4-the-explorer-is-built-once-by-liveworkspaceapp-and-shown-at-every-apps-address)).
+- **A card can be dragged** as an Explorer row can.
+  - **Rename** edits the name in place on the card, as on an Explorer card; while renaming, the card does not open.
+  - What changes shows at once: a renamed design shows its new name, and a design moved to the Trash or taken
+    off Shared With Me leaves Most Used and Recent (and comes back if the move is undone).
+  - The menu is the Explorer's own, so it offers each design what the Explorer does and nothing more
+    ([Share roles](share-roles.md)): your own and your team's designs get the full menu, and one
+    shared with you gets the shared-with-you menu.
+  - A design the Explorer has not loaded (a team library the sidebar has not read yet) has no ⋯: a menu that
+    guesses is worse than none, and the card still opens on click.
+- **See All** opens the **Recent** page: a quiet link at the end of Recent's heading row. It shows only once Recent has
+  a design. The Recent page is `/explorer/recent`: every design the person can open, most recently saved first (a
+  save by anyone), not by the person's own use as Home's Recent is, with the shared filter chips
+  ([Explorer filters](explorer-filters.md)). Its breadcrumb leads back to Home (**Home › Recent**).
+- A panel with nothing in it is left out of the layout, heading and all. Wide and narrow looks, Edit Layout and the
+  phone's single column are the platform's ([One Explorer "The movable widgets"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)). A card lifts a little on hover
+  (a rose edge and a soft rose shadow), within the motion budget.
+
+### Fewer designs
+
+- Only the designs that exist are drawn: no empty boxes. A short section leaves the rest of its row blank; a
+  section with no design at all is not drawn, heading included.
+- While it loads, each section's heading stands over its own skeleton, two rows of cards (the phone's, one strip),
+  the height of a full section; a section the read finds empty then leaves.
+- With **no design at all** (nothing made, opened, in a space or shared) no section is drawn: Home shows one
+  empty state for the whole view, "No designs yet", "The designs you make, open or have shared with you gather
+  here.", with **New Design** (the platform's [Nothing on Home](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#nothing-on-home)).
+  The same on a phone.
+
+### Making a design
+
+- **Making a design is a use.** The day a person makes a design is a use day of it, and the moment they make
+  it a use, however they make it: `/new`, a duplicate, a copy of a
+  design shared with them, or one an AI tool or an API client makes for them. So a design made without being
+  opened is in Most Used and Recent at once.
+- **Once a day, as ever.** `/new` opens what it makes: the making counts only on a day with no open yet, so a
+  design made and opened counts its opens, not one more.
+- **The create says so.** Creating a design says whether it counts as a use: `markUsed`, true unless the caller
+  sends `false` ([API](../015-api/api.md), `POST /api/designs`). The editor never sends it; any API
+  client may, and an AI tool's create may too ([MCP server](../015-api/mcp-server.md), `create_design`).
+- Moving a design is not making it: saving an [Offline Mode](../006-design/offline-mode.md) design to the
+  cloud, or taking a cloud one offline, is no use of it.
+- Only makings from when a making began to count are counted: a design made before that joins at its next open
+  or edit, as before.
+- A design stored only in this browser counts its making in this browser's record ([Opens](#opens)), by the same
+  rule.
+
+## Opens
+
+An **open** is the editor loading a design for a person to look at.
+
+- It counts for whoever opens it: the owner, a teammate, or a visitor through a share link. A visitor always has an
+  identity (their guest id, or their account), so their open is theirs.
+- It is **counted** on the person's row for the design and the UTC day (the day boundary every coalesced event
+  uses), at most once a minute, for Most Used; days older than 14 are dropped. Every open moves the person's
+  **last open** of the design, which is what Recent reads.
+- These are **not** opens: a snapshot or thumbnail, an embed ([Read-only embeds](embeds.md)), a duplicate, Take
+  Offline, and any read through the public API or an AI tool.
+- Opens are **private**. Only the person who opened a design ever sees that they did: in their Most Used and Recent, never in a design's
+  History ([History](history.md)).
+- Offline Mode designs never reach the server, so the server records none of their opens. **Offline counts
+  them instead**: the editor opening a design stored only here adds the day to that design's own record in
+  this browser, by the same once-per-UTC-day rule, keeping the days of the last 90, and moves its last open. Its
+  last edit is the record's own save time. Making a design here starts that record with the day and the moment
+  it was made, as an open would ([Making a design](#making-a-design)). So
+  Most Used and Recent places it among the rest by the same rule. The record lives and dies with the design's local
+  record and never leaves the browser.
+
+### Guests, sign-up and deletion
+
+- Guests have Home in full, keyed to their guest id.
+- Signing up moves a guest's opens to the account with the rest of their data ([Auth + guest access](../014-identity/auth-and-guest-access.md)).
+  A design opened under both identities keeps both histories: its opens on each day are the two counted together,
+  and its last open the later of the two.
+- Deleting the account deletes its opens. Deleting a design for good deletes everyone's opens of it; a design in
+  the Trash only leaves Home until it is restored.
+- An open older than a year is forgotten.
+
+## States
+
+Every state keeps the layout it lands in: headings are in place from the first paint, and each section's skeleton
+has the size of what replaces it, so nothing shifts (CLS 0). The one exception is a person with no design at all:
+Home's one empty state is shorter than the skeletons, on a page with nothing else on it.
+
+| State          | What shows                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Loading        | Each panel's heading over its skeleton (Continue, Pinned's six places, the widgets)                        |
+| Partial        | What exists, no empty boxes; a section with none left out ([Fewer designs](#fewer-designs))                |
+| Nothing at all | No sections; one empty state, "No designs yet", with **New Design** ([Fewer designs](#fewer-designs))      |
+| Read failed    | Recent's heading over one "Couldn’t load Home." with **Try again**; Pinned says "Couldn’t load your pins." |
+
+Under reduced motion nothing animates: no skeleton pulse, no smooth scrolling.
+
+## Telemetry
+
+One-liners on the closed vocabulary ([Telemetry](../017-telemetry/telemetry.md)), never a name or an id:
+
+- `Home·Selected·MostUsed` / `Recent`: a design opened from Most Used or Recent, by the section it belongs to.
+- `Home·Selected·SeeMore`: See All followed to the Recent page.
+- These are sent from the Explorer that was clicked: the one on liveworkspace.app, or the one in the editor's workbench
+  frame (`app/embed/workbench/ExplorerHost.tsx`, through `onHome`), never both for one pick.
+- Before November 2026 these were `Home·Selected·JumpBackIn.MostUsed` / `.Recent` / `.SeeMore`; the dashboard's
+  Opened from Home chart reads both names as one series, so stored rows still chart.
+- `Home·Loaded·Retry`: a failed read retried.
+- Retired with What Happened: `Home·Selected·WhatHappened`, `Home·Selected·SeeTimeline` and `Home·Opened·Group`.
+- Retired when the Explorer moved to liveworkspace.app: `Home·Opened·Landing` / `Nav`, Home shown as the page the
+  Explorer opened on or after starting elsewhere. Nothing sends them, and the dashboard drops their stored rows.
+- `Home·Opened·Welcome`: the first-run Home shown.
+- `Home·Selected·Welcome.Blank` / `Welcome.Template` / `Welcome.AllTemplates` / `Welcome.Search` /
+  `Welcome.StartBlank` / `Welcome.SignIn`: a start taken from it (a blank card, a template card, Browse All
+  Templates, a template search, the field's Start Blank, Sign In).
+
+## Help
+
+The help centre's Home article (Home's Help link) describes Home: Continue, Pinned and the four widgets.
+
+## Accessibility
+
+- Each panel is a landmark (`section`) named by its heading (**Continue**, **Pinned**, **Recent**, **Inbox**, **Live
+  Now**, **Most Used**); pin buttons, Edit Layout's moves and their announcements are the platform's ([One Explorer
+  "Screen readers and keys"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)).
+- Each design is one link named by its design's name (plus **Offline** for a design stored only here). No row or group
+  carries a label of its own.
+- Keyboard order follows the reading order: Continue, Pinned, then the widgets in the person's order.
+- WCAG 2.2 AA: contrast, visible focus, and targets of at least 24 by 24 px.

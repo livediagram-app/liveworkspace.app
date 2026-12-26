@@ -4,6 +4,7 @@
 // the house style holds. The overlay frame is the shared figure's, and every article fills it with
 // different result rows.
 
+import { artApp } from '@liveworkspace/help-site/art/primitives';
 import {
   AddIcon,
   CommandIcon,
@@ -43,6 +44,28 @@ function DesignIcon() {
 
 /** Mixed results across designs, tabs, elements, actions and help: search at a glance. */
 export function SearchOverview() {
+  // A site tab holds no loose elements (livesite docs/specs/002-project-scope/not-in-livesite.md), so its results are
+  // sites, tabs and help.
+  if (artApp() === 'livesite')
+    return (
+      <SearchOverlay
+        query="theme"
+        groups={[
+          {
+            title: 'Sites',
+            rows: [{ icon: <DesignIcon />, label: 'Harbour Theme Trial', active: true }],
+          },
+          {
+            title: 'Tabs',
+            rows: [{ icon: <TabIcon />, label: 'Theme Ideas', meta: 'current' }],
+          },
+          {
+            title: 'Help',
+            rows: [{ icon: <HelpIcon />, label: 'Theme Studio' }],
+          },
+        ]}
+      />
+    );
   return (
     <SearchOverlay
       query="check"
@@ -73,6 +96,22 @@ export function SearchOverview() {
 
 /** The editor's results: your designs, then a shared design under Every App. */
 export function SearchDesigns() {
+  if (artApp() === 'livesite')
+    return (
+      <SearchOverlay
+        query="harbour"
+        groups={[
+          {
+            title: 'Sites',
+            rows: [{ icon: <DesignIcon />, label: 'Harbour and Hearth', active: true }],
+          },
+          {
+            title: 'Every App',
+            rows: [{ icon: <SharedIcon />, label: 'Harbour Brand Board', meta: 'livedesign' }],
+          },
+        ]}
+      />
+    );
   return (
     <SearchOverlay
       query="onboarding"
@@ -92,6 +131,22 @@ export function SearchDesigns() {
 
 /** The editor's results: a team by name, and one of its designs among your designs. */
 export function SearchTeams() {
+  if (artApp() === 'livesite')
+    return (
+      <SearchOverlay
+        query="studio"
+        groups={[
+          {
+            title: 'Sites',
+            rows: [{ icon: <DesignIcon />, label: 'Studio Portfolio' }],
+          },
+          {
+            title: 'Teams',
+            rows: [{ icon: <TeamIcon />, label: 'Studio team', active: true }],
+          },
+        ]}
+      />
+    );
   return (
     <SearchOverlay
       query="platform"

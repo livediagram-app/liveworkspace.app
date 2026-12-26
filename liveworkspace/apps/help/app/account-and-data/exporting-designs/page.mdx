@@ -11,7 +11,26 @@ export const metadata = helpMetadata({
 
 <ArticleLayout path="account-and-data/exporting-designs" title="Exporting Designs" description="Take your pages with you as a PDF, images or a portable file, or drop a live view into another site." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-Your designs are not locked inside livedesign. When you want a copy to print, attach, or drop into a chat, you can export a tab's pages as a PDF or as images, or keep the tab as a file you can import back. And when you want the design to stay live wherever you put it, you can embed it instead.
+<ForApps app="livesite">
+
+Your <Noun plural /> are not locked inside <AppName />. You can keep a tab as a file you can import back, and when you want the <Noun /> to stay live wherever you put it, you can embed it.
+
+## Exporting a site tab
+
+Export works on one tab at a time, so switch to the tab you want first. Then either:
+
+- open the tab's **⋯** menu and choose **Export**; or
+- open the Explorer panel's menu and choose **Export**, which exports the tab you are on.
+
+Choose **JSON** for a <code>.livesite-tab.json</code> file that imports back into <AppName /> with everything intact: the site's pages, sections and theme. This is the one to keep as a backup.
+
+Choose **PDF** or **PNG** for a copy of the site's pages to print, attach or drop into a chat, drawn as they publish: every page in one PDF (one PDF page per route), or one page as a PNG (or every page, as a .zip of PNGs), at **Desktop**, **Tablet** or **Phone** width. There is no SVG for a site. To share the live site itself, [publish it](/help/publishing/publish-your-site/) or embed it (below). [Exporting a Tab](/help/tabs/export-tabs/) covers the dialog.
+
+</ForApps>
+
+<NotFor app="livesite">
+
+Your <Noun plural /> are not locked inside <AppName />. When you want a copy to print, attach, or drop into a chat, you can export a tab's pages as a PDF or as images, or keep the tab as a file you can import back. And when you want the <Noun /> to stay live wherever you put it, you can embed it instead.
 
 ## Exporting a tab
 
@@ -28,11 +47,19 @@ Pick a format, then **All pages** or **One page**:
 
 - **PDF** to print or attach: every page in one PDF, in order, each at its own size, so an A4 page comes out a true A4 page. Or just the page you pick.
 - **PNG** or **SVG** for a picture: PNG to paste into docs and chat, SVG to stay sharp at any size. One page gives you that page's image; all pages give you a **.zip** with one image per page.
-- **JSON** for a `.livedesign-tab.json` file that [imports](/help/tabs/import-tabs/) back into livedesign with everything intact. This is the one to keep as a backup.
+- **JSON** for a <Per livedesign={<code>.livedesign-tab.json</code>} all={<code>-tab.json</code>} /> file that [imports](/help/tabs/import-tabs/) back into <AppName /> with everything intact. This is the one to keep as a backup.
+
+<AppNote app="livedesign">
 
 A tab with a [logo page](/help/pages/logo-pages/) also offers **Logo Kit**: the logo as an SVG, PNGs from 16 to 1024 pixels, and a favicon, in one .zip.
 
+</AppNote>
+
+<AppNote app="livedesign">
+
 A tab with a [photo page](/help/pages/photo-pages/) also offers **Photo**: the photo as a **PNG**, **JPEG** or **WebP**, a layered **PSD** to open in another editor, or **Layers as Files**, a .zip with each visible layer as a PNG. With two photo pages or more, **All Sizes** puts every photo page in one .zip, named by its size.
+
+</AppNote>
 
 To export only part of a page, select two or more elements and press **Export** on the toolbar above them: it offers the same JSON, PNG, SVG and PDF, of just those elements.
 
@@ -40,16 +67,18 @@ Each page exports exactly its sheet: its size, its background and what is on it,
 
 An export is the right choice when you need a fixed snapshot: a handout, a report, an attachment, or a printout.
 
+</NotFor>
+
 ## Embedding a live view
 
-When you want the design to keep updating wherever it lives, [embed it](/help/collaboration/sharing/embeds/) instead. An embed is an iframe of a shared design that you can drop into Notion, a wiki, or any page that accepts an iframe.
+When you want the <Noun /> to keep updating wherever it lives, [embed it](/help/collaboration/sharing/embeds/) instead. An embed is an iframe of a shared <Noun /> that you can drop into Notion, a wiki, or any page that accepts an iframe.
 
-An embed follows the role of the pass it was made from: a **Viewer** or **Participant** pass embeds a read-only view, an **Editor** pass an editable one. It hides the editor's controls, leaving your pages with pan and zoom, and it stays live: as the design is edited, the embed updates in place rather than showing a stale snapshot.
+An embed follows the role of the pass it was made from: a **Viewer** or **Participant** pass embeds a read-only view, an **Editor** pass an editable one. It hides the editor's controls, leaving your pages with pan and zoom, and it stays live: as the <Noun /> is edited, the embed updates in place rather than showing a stale snapshot.
 
-To grab one, open the **Share** dialog, find the pass you want, open its **Embed** menu and choose **Copy iframe** for a ready-made snippet you can paste straight into your page, or **Copy embed URL** for the address alone. A design kept Offline has no passes, so [sync it](/help/privacy-and-security/offline-mode/) first.
+To grab one, open the **Share** dialog, find the pass you want, open its **Embed** menu and choose **Copy iframe** for a ready-made snippet you can paste straight into your page, or **Copy embed URL** for the address alone. A <Noun /> kept Offline has no passes, so [sync it](/help/privacy-and-security/offline-mode/) first.
 
 <Tip>
-  Reach for an image when you need a fixed snapshot, and an embed when you want the design to keep
+  Reach for an image when you need a fixed snapshot, and an embed when you want the <Noun /> to keep
   updating in place wherever you have put it. For a picture that updates itself, see [Live
   Image](/help/collaboration/sharing/live-image/).
 </Tip>

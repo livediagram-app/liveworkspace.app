@@ -11,7 +11,7 @@ export const articles: Article[] = [
     keywords: 'task assign todo work teammate track tickets delegate owner',
     category: 'Collaboration',
     categorySlug: 'collaboration',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livesite'],
     byApp: { livediagram: { group: 'Working Together' } },
   },
   {
@@ -23,7 +23,14 @@ export const articles: Article[] = [
       'thread feedback reply resolve discussion note annotate mention reaction reactions react emoji thumbs up like heart hooray eyes laugh threads comment and',
     category: 'Collaboration',
     categorySlug: 'collaboration',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
     byApp: { livediagram: { group: 'Working Together' } },
   },
   {
@@ -104,6 +111,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Other Apps' } },
   },
@@ -134,6 +142,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       livediagram: { group: 'Working Together' },
@@ -237,6 +246,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Working Together' } },
   },
@@ -256,6 +266,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -274,6 +285,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -293,6 +305,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: {
       liveknowledge: { title: 'Finding Knowledgebases in the Community' },
@@ -300,6 +313,7 @@ export const articles: Article[] = [
       liveplanner: { title: 'Finding Plans in the Community' },
       livedocuments: { title: 'Finding Documents in the Community' },
       livedesign: { title: 'Finding Designs in the Community' },
+      livesite: { title: 'Finding Sites in the Community' },
       livehuddle: { title: 'Finding Spaces in the Community' },
     },
   },
@@ -311,7 +325,7 @@ export const articles: Article[] = [
     category: 'Collaboration',
     categorySlug: 'collaboration/sharing',
     parentSlug: 'sharing',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'livehuddle', 'livesite'],
   },
   {
     slug: 'one-tab',
@@ -345,7 +359,14 @@ export const articles: Article[] = [
     category: 'Collaboration',
     categorySlug: 'collaboration/sharing',
     parentSlug: 'sharing',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
   },
   {
     slug: 'share-link-expiry',
@@ -363,6 +384,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -380,6 +402,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -397,6 +420,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Working Together' } },
   },
@@ -415,6 +439,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
     byApp: { livediagram: { group: 'Working Together' } },
   },
@@ -435,6 +460,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -454,6 +480,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -473,6 +500,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -491,6 +519,7 @@ export const articles: Article[] = [
       'livedesign',
       'livehuddle',
       'liveknowledge',
+      'livesite',
     ],
   },
   {
@@ -518,7 +547,14 @@ export const articles: Article[] = [
       'walkthrough record recording narrate narration voice video screen share tab camera webcam loom talktrack async tour explain play playback public link rename',
     category: 'Collaboration',
     categorySlug: 'collaboration',
-    apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign', 'liveknowledge'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'liveknowledge',
+      'livesite',
+    ],
     byApp: { livediagram: { group: 'Running Sessions' } },
   },
 ];

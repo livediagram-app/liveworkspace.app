@@ -9,7 +9,7 @@ were glyphs alone, and the palette strip scrolled after three tools. Owner, 2026
 ## The rule
 
 On a phone (`PHONE_MEDIA_QUERY`: narrower than 640 px, or a touch screen under 500 px tall; the `phone:` variant), in
-every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge):
+every editor (livediagram, liveplanner, livedocuments, livedesign, livehuddle, liveknowledge, livesite):
 
 1. **The menu card holds the app's logo and an Apps button.** The logo (the app's prism, `BrandMark`) takes the
    hamburger's place and does what it did: it opens the Explorer panel (the menu card), and its accessible name stays

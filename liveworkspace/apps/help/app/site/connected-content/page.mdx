@@ -1,0 +1,92 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ConnectedContentScene } from '@/editions/livesite/components/illustrations/site';
+
+export const metadata = helpMetadata({
+  title: 'Connected Content',
+  description:
+    'Fill livesite sections from your other apps: livedocuments articles as a blog, liveknowledge docs, liveplanner forms and livedesign designs.',
+  path: '/help/site/connected-content/',
+});
+
+<ArticleLayout path="site/connected-content" title="Connected Content" description="Fill a section from your other apps: articles as a blog, knowledgebase pages as docs, forms and designs." categoryTitle="Your Site" categorySlug="site">
+
+A **connected section** shows work from another liveworkspace app. The site never keeps a second copy: change the article and the post on the site changes with it the next time you publish.
+
+| Section      | Comes from    | Shows                                                                       |
+| ------------ | ------------- | --------------------------------------------------------------------------- |
+| **Articles** | livedocuments | An article, or a folder of articles, as a blog, each post on its own page   |
+| **Docs**     | liveknowledge | A knowledgebase as help pages with side navigation, search and Next/Previous |
+| **Forms**    | liveplanner   | A published form; its answers land in the plan's sheet, as they always do    |
+| **Designs**  | livedesign    | A design's pages as pictures, as a gallery or a showcase                    |
+
+<Figure caption="Connect Content's three steps, the app, the item and how it shows, filling an Articles section on the page.">
+  <ConnectedContentScene />
+</Figure>
+
+## Connecting a Section
+
+<Step n={1}>
+  Add **Articles**, **Docs**, **Forms** or **Designs** from the **Connected** group of **More**, at the
+  end of the [bar along the top](/help/site/section-library/). **Connect Content** opens beside the canvas, or
+  from the bottom of the screen on a phone.
+</Step>
+
+<Step n={2}>
+  Pick the item from the list: your own articles, folders of articles, knowledgebases, plans with a
+  published form, or designs, each with its app's logo. Type to search. Only what you can open is
+  listed.
+</Step>
+
+<Step n={3}>
+  Choose how it shows. **Articles**: Latest 3, Grid, List, Featured and List, Index, Carousel or
+  Magazine, how many, and **A Page per Article** under a route such as `/journal`. **Docs**:
+  Sidebar, Right Rail, Focus, Cards, Help Centre or Contents. **Forms**: which form, the button's
+  words, and Stacked, Two Columns, Card, Split, Inline or Underlined. **Designs**: which pages, as a
+  Gallery, Showcase, Filmstrip, Browser Frames, Stack or Mosaic. The preview draws it in your theme.
+  Each layout is also its own card under **More**, **Connected**; picking one opens this sheet on it.
+  Another Look for the section later changes how it shows.
+</Step>
+
+<Step n={4}>
+  Read the line under the preview, then press **Connect**. With A Page per Article on, the post
+  page (`/journal/[slug]`) is added too, left out of the navigation.
+</Step>
+
+## On the Canvas
+
+A connected section draws its real content with a **Live** badge. Its heading is yours to edit;
+what it reads is changed in its own app. Select it for **Edit in** the app, **Refresh**,
+**Change Source** and **Disconnect**, and the Design panel shows **From**: the source, whether it
+was read, and how it shows.
+
+## When You Publish
+
+Publishing reads every connected source again, so the site gets the current article, pages, form
+and designs. **Changes to Publish** counts a connected section whose source has changed since the
+last publish. If a source can't be read (it was deleted, or you lost access), the publish stops and
+says which section, so you can open it or disconnect the section.
+
+- **Articles** publish a page per post with its title, date, author, cover, reading time and
+  writing, an RSS feed at `/journal/feed.xml`, and each post in the sitemap.
+- **Docs** publish a page per knowledgebase page under the section's route, such as
+  `/docs/ordering`, with the page tree beside it, a search box that works on the site itself, and
+  Next and Previous.
+- **Forms** draw their questions on the site. Answers go to the form in liveplanner and land in its
+  sheet. The site checks required answers before sending, and quietly turns away automated
+  sign-ups.
+- **Designs** publish each page as a picture.
+
+## Who Sees What
+
+A connected section reads through your access to the item, as Connect File does. Publishing makes
+what the section shows public on the site: Connect Content says so plainly before you connect, so
+connect only what you mean to publish.
+
+## A Page per Article
+
+With **Articles**, each article can have its own page at a
+[collection route](/help/site/pages-and-routes/#a-page-per-article), so a journal of twelve posts
+publishes twelve pages.
+
+</ArticleLayout>

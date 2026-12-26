@@ -1,0 +1,24 @@
+# Collaboration
+
+Follow the references below only as needed; never upfront.
+
+- ./blueprints/README.md - when implementing a collaboration spec from its blueprint
+- ./canvas-suggestions.md - retired: why livesite has no canvas suggestions, and what was removed
+- ./presentation-mode.md - when asking about slide decks and presenting: livesite has none, and a design holding a stored deck opens with it ignored
+- ./assigned-actions.md - when working on Assigned actions: Implemented: Assign Action tile attaches a named/described action on an element to a teammate (any joined team), optional opt-out email notification, on-element badge + popover (complete/edit/delete), a merged Collaborate Panel listing open/resolved actions + comment threads, and the menu's collaboration band split into Collaborate (actions/comments) + Resources (link/note)
+- ./realtime-conflict-resolution.md - when working on Realtime conflict resolution: Robust simultaneous editing: element-level ops derived from each commit's before/after diff, applied by id, so same-tab/different-element edits stop clobbering; plus an ordered Durable Object (per-epoch seq + bounded op log) for convergence + clean reconnect catch-up. D1 stays the system of record. A full field-level CRDT for same-element concurrent edits was scoped and deliberately dropped; such edits stay last-writer-wins, made rare by the advisory selection lock ([Live app](../007-editor/live-app.md))
+- ./resync-without-reload.md - when working on Resync without reloading the page: A shared design never reloads itself: the realtime room persists its epoch/seq so a hibernation wake forces no spurious resync, and a genuine resync re-fetches tab content in place (preserving viewport, selection, and undo) instead of calling window.location.reload()
+- ./follow-me-viewport.md - when working on Follow-me viewport: Pin your pan / zoom / tab to a peer's over a new ephemeral `viewport` room op. Start from their avatar in the presence stack; any canvas gesture of your own breaks it instantly and silently. Unilateral by design, mutual follows refused, zoom mirrored exactly rather than re-fitted
+- ./comment-mentions.md - when working on Comment mentions: `@handle` a teammate from the design's team in a comment; stored as structured `mentions` on the comment, drawn as chips, put on the mentioned person's Inbox, and emailed via the server-verified notify-mention endpoint behind the `notifyMentions` setting
+- ./comment-reactions.md - when working on Comment reactions: six fixed emoji (👍 👎 😄 🎉 ❤️ 👀) on any comment, one each per person, toggled from chips or an in-place tray; who reacted on hover or long press; a `comment-react` delta stamped and ledgered by the room, written by the room for a Participant; shared component and core across all four products
+- ./collaborator-enhancements.md - when working on Collaborator enhancements: Clicking any avatar in a tab's presence stack opens a Collaborators modal: everyone in the design grouped by the tab they are on, with Go to Tab per group and Follow per person (Follow moved here from the avatar click, [Follow-me viewport](follow-me-viewport.md)). Replaces the "+N" overflow popover. Built from the same per-tab presence map as the tab bar so the two cannot disagree
+- ./collab-race-hardening.md - when working on Collaboration race hardening: Presses several people make on one element (checklist ticks, comments) must not be lost, duplicated or retracted when many people act at once: collaborative presses leave undo alone and survive it, the save baseline follows remote ops, per-element deltas, a ledger the api merges into a save, and the remaining transport gaps
+- ./walkthroughs.md - when working on Walkthroughs: a narrated recording of the canvas you choose to make (voice, a round camera bubble, the camera path, tab steps and the pointer), played back over the live canvas with pause, pan and resume; Hide From Recording; edited since recording; built once in @liveworkspace/walkthrough
+
+## From the platform
+
+What a person sees of the others while they work (a peer's edit revealed where it lands, cursors that glide and rest,
+an avatar's pulse on arriving and its fade on leaving, and the Highlight Others' Changes setting, which livesite's Settings do not offer since a site tab has no elements
+to mark) is the platform's,
+the same in every editor: [peer-activity.md](../../../../liveworkspace/docs/specs/011-workbench/peer-activity.md). This
+product binds its own participant avatar to the shared presence stack and roster.

@@ -1,0 +1,113 @@
+# Blueprint: reading sources, and publishing them
+
+Derived from [Connected content](../connected-content.md) "Reading a source" and "Publishing".
+
+## The reader (`@liveworkspace/connected-content`)
+
+`packages/connected-content`, pure TypeScript over an injected `fetch`, no product's code.
+
+| File          | Exports                                                                                         |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| `types.ts`    | `ConnectedContent` and its parts, `SourceRef`, `ListedSource`, `ReadFailure`                    |
+| `reader.ts`   | `connectedReader(deps)`: `list`, `forms`, `designPages`, `read`, `pictureIds`                   |
+| `figures.ts`  | A writing's zones of pictures as figures (`zoneFiguresOf`, `figureHtml`)                        |
+| `grant.ts`    | `grantFor(deps, itemId)`: the person's grant from the index, by item                            |
+| `articles.ts` | A document tab to `ConnectedArticle` (first article page's writing, `articleHtml`, cover, slug) |
+| `docs.ts`     | A knowledgebase's tree and tabs to `ConnectedDocsPage[]`                                        |
+| `forms.ts`    | liveplanner's `PublicForm` to fields, with the types the site can't draw in `skipped`           |
+| `design.ts`   | A design's pages to pictures (the SVG export, stored by the caller)                             |
+| `slug.ts`     | `slugOf(title, taken)`                                                                          |
+| `version.ts`  | `contentVersion(content)`                                                                       |
+| `fixtures.ts` | `fixtureReader()`: the same answers from fixed sources, for tests and local runs only           |
+
+`deps`: `{ index: (path, init) => Promise<Response> /* the index, with the person's token */, app: (app, path,
+init) => Promise<Response> /* an app's api */, names: (ownerIds) => Promise<Record<string, string>> }`.
+
+### The calls
+
+| Read                        | Calls                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(kind, { q, folder })` | `GET /api/index/items?app=<app>&view=all&limit=50[&q=][&folder=]`, kept to the kind (items whose `summary.pageKind` is `article`, and folders) |
+| `forms(planId)`             | grant; `GET /api/projects/:id/tabs`, the Form tabs; for each, `GET .../tabs/:tabId/form-link` (an Editor sees the code)                        |
+| `designPages(designId)`     | grant; `GET /api/designs/:id/tabs/:tabId` (the first tab's pages: id, name, size)                                                              |
+| `read(source)` articles     | `POST /api/index/items/lookup` (one article) or the folder's list; per article: grant, `GET /api/<items>/:id/tabs`, `GET .../tabs/:first`      |
+| `read(source)` docs         | grant; `GET /api/<items>/:id/pages` (the tree); `GET /api/<items>/:id/tabs/:tab` per page, six at a time                                       |
+| `read(source)` form         | `GET /api/forms/:code` (public, no grant)                                                                                                      |
+| `read(source)` design       | grant; `GET /api/designs/:id/tabs/:tabId/render.svg?page=<id>` per chosen page                                                                 |
+
+A grant is asked once per item a read, kept for its lifetime less a minute. A refusal maps to `ReadFailure`:
+`signed_out` (401), `no_access` (the index's 403 or 404), `gone` (the item in the Trash or deleted), `not_published`
+(a form with no live link), `unavailable` (the app did not answer, a 5xx, or 15 s passed), each with its sentence.
+
+## The api's doors (`apps/api/src/connected/`)
+
+Answered in the Worker before any design's Durable Object, with the person's own bearer (`ctx.bearer`); an API
+token, a workbench session, a guest and a link visitor are `401 signed_out` ("Sign in to connect content.").
+
+| Method and path                                   | Answers                                                                                                                                      |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET  /api/connected/items?kind=&q=&folder=`      | `{ items: ListedSource[] }`                                                                                                                  |
+| `GET  /api/connected/forms?planId=`               | `{ forms: { tabId, name, code, open }[] }`                                                                                                   |
+| `GET  /api/connected/design-pages?designId=`      | `{ tabId, pages: { id, name, kind }[] }`                                                                                                     |
+| `GET  /api/connected/wireframe?designId=&pageId=` | `{ elements }`: Start a Site's wireframe page (030-site/site-ai.md)                                                                          |
+| `GET  /api/connected/picture?item=&image=[&tab=]` | A picture's bytes for the editor: only one the article (or the knowledgebase's page `tab`) places, its cover or its writing's (`pictureIds`) |
+| `POST /api/connected/read` `{ source }`           | `{ content: ConnectedContent }`, or `{ error, message }` with its status                                                                     |
+
+- The index is reached through the `INDEX` binding, the apps through their bindings when present
+  (`LIVEDOCUMENTS_API`, `LIVEKNOWLEDGE_API`, `LIVEPLANNER_API`, `LIVEDESIGN_API`), else their public origins
+  (`*_API_ORIGIN` vars, production's by default).
+- `CONNECTED_FIXTURES = "true"` (local only, never in a deployed toml) answers every door from `fixtureReader()`
+  without a bearer, so the editor's sheet and canvas can be driven with no other app running.
+- Limited by `WRITE_RATE_LIMITER`: `POST read` on the person's write key, the GETs on `connected:<person>` (each
+  fans out to another app).
+
+## Publishing
+
+`publishSite` gains one step after the snapshot, **Reading connected content** (`connected` in `PublishEvent`'s
+steps): for each connected section, `read(source)` with the publisher's bearer (the publish door runs in the
+Worker's request, so the bearer is passed into the Durable Object as `X-Publish-Bearer`, never stored).
+
+- A failure stops the publish: `422 checks_failed` with one `connected_unreadable` problem per section, naming its
+  page and source; nothing is uploaded.
+- Covers, the pictures in an article's or docs page's writing (`pictures`) and design pages become the build's
+  pictures: a cover or a writing's picture is `/api/images/<id>` with its id added to the publish's `placed` set (the
+  read proved the publisher may see it), fetched through the media service and rewritten as every site picture is; a design page's SVG is stored once by its hash
+  (`sites/<siteId>/media/<sha>`) and named `connected:design/<itemId>/<pageId>`.
+- `BuildInput.connected` carries the content by section id; the build never reads.
+- The live build's manifest records `connected: Record<sectionId, version>`; `publishStatus` counts a source whose
+  current version differs as one change. The current versions are read the same way, as the person asking, at most
+  once a minute per design (kept in memory), and a source that can't be read is not counted.
+
+## The build (`@livesite/site-build`)
+
+- `publishablePages` fills collection routes: an Articles section's `postPageId` page becomes one page per article at
+  `<route>/<slug>`; a Docs section's page adds one page per docs page at `docsBase/<slug>` (its first page is the
+  section's own page). A generated route that clashes with a page of the site is left out with a warning
+  (`route_clash`).
+- `SiteRenderer` becomes `(site, pageId, options?: { connected, item })`.
+- Extra files: `<route>/feed.xml` per Articles section with posts, `<docs base>/search.json` per Docs section, and
+  `/_assets/docs-search.<hash>.js` and `/_assets/form.<hash>.js` (from `scripts.ts`), linked with `defer` only on
+  the pages that need them. `/_host/forms.json` lists the form codes the build posts to (the host reads it; it is
+  never served).
+- Checks: `form_password` and `form_card` read connected form fields' labels as they read the site's own fields.
+- Budgets: `connected-budget.test.ts` holds a post of a 3,000-word article and a docs page of a 64-page
+  knowledgebase under 60 KB of HTML and CSS; `scripts.test.ts` holds each script under 2 KB gzipped.
+
+## The host
+
+- `POST /_form/<code>` (`apps/host/src/forms.ts`): the code must be in the live build's `/_host/forms.json`, else
+  `404`. Reads the form post (`application/x-www-form-urlencoded`, 64 KB at most), refuses a filled honeypot with a
+  success answer (as liveplanner does), refuses a stamp under 3 s, maps fields to `{ answers, website }` and posts to
+  `/api/forms/<code>/responses` through the `PLANNER_API` binding (or `FORMS_API_ORIGIN`, which wins when set and is set only locally) with the visitor's
+  `CF-Connecting-IP` as `X-Forwarded-For`.
+- With `Accept: application/json` (the script) it answers liveplanner's status and body; else `303` to
+  `<referring page>#form-sent-<sectionId>` or `#form-error-<sectionId>`.
+- `resolvePath` refuses every `/_host/` path but `host.css`.
+
+## Tests
+
+`packages/connected-content`: `reader.test.ts` (every call over a fake fetch: grants, refusals, bounds, timeouts),
+`articles.test.ts`, `docs.test.ts`, `forms.test.ts`, `slug.test.ts`. `apps/api`: `connected-routes.test.ts` (who may,
+fixtures mode), `publish-connected.test.ts` (read failures stop a publish, content reaches the build, the changes
+count). `site-build`: `connected-build.test.ts` (posts, feed, docs pages, search index, scripts only where used,
+`forms.json`, clash warnings, snapshot), `connected-budget.test.ts`. `apps/host`: `forms.test.ts`.

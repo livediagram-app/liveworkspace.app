@@ -1,0 +1,20 @@
+Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livesite sites. A site is one website: its pages laid out at three breakpoints, Desktop, Tablet and Phone, in a theme. An archived site is its owner's alone: it can't be read or changed until unarchive_design moves it out, and find_designs lists archived sites only with archived true.
+A website is the site model on a tab: its pages (routes), each a stack of sections from the Section Library, a header
+and a footer, a Theme Studio theme, connected content and publishing. create_design with site {template, blank or
+describe} makes one; read_design reads it as its site view (the default on such a tab; ref one page or section for its
+node ids); change_site changes it as the editor does, many changes as one edit; publish_site publishes or unpublishes it.
+A tab's "template" on create_design makes a site too: a site template's id as list_templates lists them
+(blank the Blank Site), or one of the older wireframe template kinds as an alias for the site template closest to it
+(wireframe-website makes saas, wireframe-blog journal, wireframe-portfolio architect, a blank kind the Blank Site); no
+template makes wireframe pages, and elements beside a template are refused. An older tab may still hold wireframe pages, each framed as a breakpoint's device; change_pages
+changes those and answers each page's rectangle on the canvas, where update_design puts elements. style_design changes a tab's theme; change_components makes the parts every page shares (a
+header, a footer, a card) into components changed in one place.
+The calling model produces the elements on a page AND decides their layout; this server validates, persists, and
+renders them, and only auto-arranges elements when you ask it to (or leave them unplaced). Each tool's element argument
+carries the element format in brief; every field and value of it is in the schema resource livesite://schema/elements.
+Each element has a unique "id"; a box with words is a "shape" element and "text" is a heading, a caption or running
+copy; and the theme owns colours (a sticky keeps its own). Tables, code blocks and charts carry content fields,
+documented on each tool's element argument. search_icons finds icon ids for "iconId"; list_images lists the user's
+pictures for an image element's "imageId".
+A site's routes, its sections from the Section Library, its Theme Studio theme, the content connected from other apps
+and Publish are set in the livesite editor, at the site's link: these tools do not read or change them.

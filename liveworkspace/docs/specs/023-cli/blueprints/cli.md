@@ -8,7 +8,7 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
 | File                                          | Role                                                                                                                                                                                                 |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/cli/package.json`                       | The workspace package `@liveworkspace/cli`; its `version` is the source version (CLI-S1)                                                                                                             |
-| `apps/cli/src/apps.ts`                        | The five apps: id, accepted words, own command, one-line summary, and a lazy `import()` of the app's `apps/cli/src/entry.ts`                                                                         |
+| `apps/cli/src/apps.ts`                        | The seven apps: id, accepted words, own command, one-line summary, and a lazy `import()` of the app's `apps/cli/src/entry.ts`                                                                        |
 | `apps/cli/src/main.ts`                        | `runSuite(argv, deps)`: top help, `--version`, `auth` and `telemetry` through the first app, `skill` through every app, an app's words to that app; anything else is exit 2 with a hint              |
 | `apps/cli/src/bin/<command>.ts`               | One entry per command; `run.ts` wires `runSuite` to `runBin` (`apps/cli/src/bin-runner.ts`), each app's own `nodeIo`, and the one update check                                                       |
 | `apps/cli/scripts/build.mjs`                  | The package (CLI-S2)                                                                                                                                                                                 |
@@ -31,7 +31,7 @@ app's commands are that app's (`<app>/docs/specs/015-api/blueprints/cli.md`).
   source version `0.4.0` written in `suite.ts`; `apps/cli/src/main.test.ts` keeps that equal to `apps/cli/package.json`.
   Every app's `CLI_VERSION` and `NPM_PACKAGE` are the suite's.
 - **CLI-S2, the build.** esbuild, one entry per command (`liveworkspace`, `livediagram`, `liveplanner`,
-  `livedocuments`, `livedesign`, `liveknowledge`), `splitting: true` with `chunk-[hash].mjs` beside the entries, so a
+  `livedocuments`, `livedesign`, `liveknowledge`, `livesite`), `splitting: true` with `chunk-[hash].mjs` beside the entries, so a
   command loads only the app it runs. `CLI_RELEASE_VERSION` (x.y.z) overrides the version built in and written. The
   resvg wasm and the Inter fonts sit beside the chunks, where `nodeIo().readAsset` looks. `THIRD_PARTY_LICENSES` comes
   from the metafile and every app's embedded-works table, each work once. `dist/package.json` is named `liveworkspace`,

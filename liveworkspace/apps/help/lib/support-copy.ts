@@ -332,6 +332,60 @@ const APP_COPY: Record<Exclude<HelpScope, 'all'>, AppCopy> = {
       lede: 'Something not working? Start here.',
     },
   },
+  livesite: {
+    about: {
+      title: 'About livesite',
+      description: 'What livesite is, who it is for, and why it is free and open source.',
+      lede: 'What livesite is, who it is for, and why a site can be built from the work a team already does.',
+    },
+    'account-and-data': {
+      title: 'Account and Data',
+      description: 'Guest access, signing in, syncing, exporting, and deleting your data.',
+      lede: 'How identity works, what an account adds, and how to manage your data.',
+    },
+    developers: {
+      title: 'Developers',
+      description:
+        'Call the livesite REST API from your own scripts: authentication, worked examples, developer tools, errors and limits.',
+      lede: 'Drive livesite from your own scripts and integrations, with the same REST API the editor uses and an API token.',
+    },
+    'getting-started': {
+      title: 'Getting Started',
+      description:
+        'New to livesite? Start a site, find your way around its pages, and share it with your team.',
+      lede: 'New here? These guides take you from a first site to a shared one.',
+    },
+    policies: {
+      title: 'Policies',
+      description:
+        "How to report a vulnerability. The terms and privacy policy are liveworkspace's, on liveworkspace.app.",
+      lede: "How to report a security issue privately. The terms and privacy policy for livesite.app are liveworkspace's, at liveworkspace.app/terms and liveworkspace.app/privacy.",
+    },
+    'privacy-and-security': {
+      title: 'Privacy and Security',
+      description:
+        'How your data is handled, what livesite collects, and how share links are protected.',
+      lede: 'How your data is handled and how to keep your sites safe.',
+    },
+    'supported-devices': {
+      title: 'Supported Devices',
+      description:
+        'How livesite works on a computer, a tablet, and a phone, and what to expect on each.',
+      lede: 'livesite runs in the browser on any device. Pick yours to see what works and what to expect.',
+    },
+    'tips-and-tricks': {
+      title: 'Tips and Tricks',
+      description:
+        'Shortcuts and lesser-known features that make building a site in livesite faster.',
+      lede: 'Work faster with these shortcuts and hidden features.',
+    },
+    troubleshooting: {
+      title: 'Troubleshooting',
+      description:
+        'Solutions to common problems with the livesite editor and real-time collaboration.',
+      lede: 'Something not working? Start here.',
+    },
+  },
 };
 
 /** A support landing's copy in `scope`, or undefined when the scope has no such landing. */

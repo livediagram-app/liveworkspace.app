@@ -1,0 +1,416 @@
+'use client';
+// The site on the canvas (docs/specs/004-interface-design/site-editor.md "The canvas"): the current page in ONE frame,
+// at the width of the device the toolbar's selector shows (device-preview.md), its height marked as the fold, a live
+// render in the canvas's world so pan, zoom and Fit work as on every tab. A press selects; a double press types into
+// words. The selected section's toolbar and the Add Section line sit over the frame, drawn at screen size whatever
+// the zoom. A change of device keeps the selected section in view, or frames the page afresh.
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  SITE_FOOTER,
+  SITE_HEADER,
+  googleFontsHref,
+  pageSections,
+  sectionsOf,
+  setNodeProps,
+  themeFonts,
+  type Breakpoint,
+  type Site,
+} from '@livesite/design/site';
+import { renderEditorPage, type ConnectedReads } from './site-render-cache';
+import { useConnectedReads } from './connected/useConnectedReads';
+import type { UpdatedSection } from './connected/live-badge';
+import { useChangedSourcesToPublish } from '../publish/usePublishStatus';
+import { SiteFrame, loadSiteFonts, type FramePick } from './SiteFrame';
+import { setSiteEditor, siteEditorState, useSiteEditor } from './site-editor-store';
+import { useSite } from './useSite';
+import { SectionToolbar } from './SectionToolbar';
+import { ItemControls } from './items/ItemControls';
+import { AddSectionLine } from './AddSectionLine';
+import { DropMarker, dropPlace, dropWords, type DropPlace } from './DropMarker';
+import { addLineFits } from './add-line';
+import { useSectionActions } from './useSectionActions';
+import { VARIANT_DRAG_TYPE } from './library/library-model';
+import { SectionThreadPins } from './comments/SectionThreadPins';
+import { useSectionThreads } from './comments/useSectionThreads';
+import type { SectionThreadHost } from '@livesite/design/site';
+import { FRAME_LABEL } from './site-frame';
+import { frameDeviceLabel, frameSize } from './devices';
+import { useSiteView } from './site-view';
+
+/** World layout: a label band above the frame, room under it to scroll past the page's end. */
+export const LABEL_BAND = 40;
+export const PAGE_FOOT = 160;
+
+const TEXT_NODES = new Set(['text', 'button', 'link']);
+
+type Hover = { frame: Breakpoint; pageId: string; sectionId: string; box: FramePick['box'] } | null;
+
+export function SiteCanvas({ zoom }: { zoom: number }) {
+  const { site, canEdit, commit } = useSite();
+  const compare = useSiteEditor((s) => s.compare);
+  const shown = compare ?? site;
+  if (!shown) return null;
+  return <SitePageCanvas site={shown} zoom={zoom} canEdit={canEdit && !compare} commit={commit} />;
+}
+
+function SitePageCanvas({
+  site,
+  zoom,
+  canEdit,
+  commit,
+}: {
+  site: Site;
+  zoom: number;
+  canEdit: boolean;
+  commit: (fn: (s: Site) => Site) => void;
+}) {
+  const breakpoint = useSiteEditor((s) => s.breakpoint);
+  const device = useSiteEditor((s) => s.frame);
+  const size = frameSize(device);
+  const deviceName = frameDeviceLabel(device);
+  const selection = useSiteEditor((s) => s.selection);
+  const editing = useSiteEditor((s) => s.editing);
+  const currentPage = useSiteEditor((s) => s.pageId);
+  const [hover, setHover] = useState<Hover>(null);
+  // The hovered section's box was measured before a change (a swapped layout, a moved section, another breakpoint): it
+  // no longer says where the section ends, so the Add Section line goes until the pointer moves again.
+  const [hoverKey, setHoverKey] = useState({ sections: site.sections, breakpoint });
+  if (hoverKey.sections !== site.sections || hoverKey.breakpoint !== breakpoint) {
+    setHoverKey({ sections: site.sections, breakpoint });
+    if (hover) setHover(null);
+  }
+  const actions = useSectionActions();
+  const connected = useConnectedReads(site);
+  const threads = useSectionThreads();
+  const commenting = useSiteEditor((s) => s.commenting);
+  const canComment = threads.canComment;
+  const view = useSiteView();
+
+  loadSiteFonts(googleFontsHref(themeFonts(site.theme)));
+  const page = site.pages.find((p) => p.id === currentPage) ?? site.pages[0];
+  const pageId = page?.id ?? null;
+
+  // A change of device (site-frame.ts), by any way (a device picked, a turn, Custom's size, 1, 2 or 3): the frame is
+  // zoomed to fit its width in the room between the sidebars, never past 100% (a small phone is centred instead), its
+  // top at the canvas's top (Thomas, 2026-12-20: "when I change the screen size ... always zoom to width"). Read once
+  // the new frame has laid out, so its height is the new width's.
+  const sizeKey = `${size.width}x${size.height}`;
+  const switched = useRef(sizeKey);
+  useLayoutEffect(() => {
+    if (switched.current === sizeKey) return;
+    switched.current = sizeKey;
+    const frame = requestAnimationFrame(() => {
+      view.fit(pageId);
+      if (typeof performance !== 'undefined') {
+        try {
+          performance.measure('livesite:switch-frame', 'livesite:switch-frame:start');
+        } catch {
+          // No start mark (a switch from another tab's store): nothing to measure.
+        }
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [sizeKey, pageId, view]);
+
+  const openThread = threads.open;
+  const onPick = useCallback(
+    (pageId: string, pick: FramePick) => {
+      const section = site.sections.find((s) => s.id === pick.sectionId);
+      if (!section) return;
+      // Comment mode: the press opens the section's thread (section-comments.md "On the canvas").
+      if (siteEditorState().commenting) {
+        openThread(pick.sectionId, { pageId, frame: pick.breakpoint });
+        return;
+      }
+      const node = pick.nodeId;
+      setSiteEditor({
+        selection: { sectionId: pick.sectionId, ...(node ? { nodeId: node } : {}) },
+        pageId,
+      });
+      if (pick.detail >= 2 && node && canEdit) {
+        // Words only: a double press on a box selects it.
+        const el = findNodeType(site, pick.sectionId, node);
+        if (el && TEXT_NODES.has(el))
+          setSiteEditor({ editing: { sectionId: pick.sectionId, nodeId: node } });
+      }
+    },
+    [site, canEdit, openThread],
+  );
+
+  const onMenu = useCallback(
+    (pageId: string, pick: FramePick, at: { x: number; y: number }) => {
+      if (!site.sections.some((s) => s.id === pick.sectionId)) return;
+      setSiteEditor({
+        selection: { sectionId: pick.sectionId },
+        pageId,
+        editing: null,
+        menu: { sectionId: pick.sectionId, pageId, frame: pick.breakpoint, ...at },
+      });
+    },
+    [site],
+  );
+
+  const onTextEdited = useCallback(
+    (sectionId: string, nodeId: string, text: string) => {
+      setSiteEditor({ editing: null });
+      if (!nodeId) return;
+      // Words are the page's at every size: they go to the base, never to an override.
+      commit((s) => setNodeProps(s, sectionId, nodeId, 'desktop', { text }));
+    },
+    [commit],
+  );
+
+  if (!page) return null;
+  return (
+    <div data-site-canvas="" className="absolute left-0 top-0" style={{ width: size.width }}>
+      <PageFrame
+        site={site}
+        connected={connected}
+        pageId={page.id}
+        frame={breakpoint}
+        width={size.width}
+        fold={size.height}
+        device={deviceName}
+        zoom={zoom}
+        canEdit={canEdit}
+        canComment={canComment}
+        canRead={threads.canRead}
+        hosts={threads.hosts}
+        commenting={commenting}
+        onToggleThread={threads.toggle}
+        onMenu={onMenu}
+        selection={selection}
+        editing={editing?.nodeId ?? null}
+        hover={hover && hover.pageId === page.id ? hover : null}
+        onHover={setHover}
+        onPick={onPick}
+        onTextEdited={onTextEdited}
+        onDropVariant={(pageId, variantId, index) => actions.insert(variantId, pageId, index)}
+      />
+    </div>
+  );
+}
+
+function findNodeType(site: Site, sectionId: string, nodeId: string): string | null {
+  const s = site.sections.find((x) => x.id === sectionId);
+  if (!s) return null;
+  const stack = [s.root];
+  while (stack.length) {
+    const n = stack.pop()!;
+    if (n.id === nodeId) return n.type;
+    stack.push(...(n.children ?? []));
+  }
+  return null;
+}
+
+function PageFrame(props: {
+  site: Site;
+  connected: ConnectedReads;
+  pageId: string;
+  frame: Breakpoint;
+  /** The device's CSS size: the frame's width, and the fold's height. */
+  width: number;
+  fold: number;
+  /** The device's name, for the line over the frame. */
+  device: string;
+  zoom: number;
+  canEdit: boolean;
+  canComment: boolean;
+  canRead: boolean;
+  hosts: ReadonlyMap<string, SectionThreadHost>;
+  commenting: boolean;
+  onToggleThread: (sectionId: string, at: { pageId: string; frame: Breakpoint }) => void;
+  onMenu: (pageId: string, pick: FramePick, at: { x: number; y: number }) => void;
+  selection: { sectionId: string; nodeId?: string } | null;
+  editing: string | null;
+  hover: Hover;
+  onHover: (h: Hover) => void;
+  onPick: (pageId: string, pick: FramePick) => void;
+  onTextEdited: (sectionId: string, nodeId: string, text: string) => void;
+  onDropVariant: (pageId: string, variantId: string, index: number) => void;
+}) {
+  const { site, pageId, frame: bp, zoom, connected } = props;
+  const page = site.pages.find((p) => p.id === pageId)!;
+  const scheme = useSiteEditor((s) => s.scheme);
+  // Sections whose source changed since the last publish say so on the canvas (connected-content.md "Publishing").
+  const changed = useChangedSourcesToPublish();
+  const updated = useMemo<UpdatedSection[]>(
+    () =>
+      changed.flatMap((c) => c.sectionIds.map((sectionId) => ({ sectionId, kind: c.source.kind }))),
+    [changed],
+  );
+  const render = useMemo(
+    () => renderEditorPage(site, pageId, connected, scheme),
+    [site, pageId, connected, scheme],
+  );
+  const own = pageSections(site, pageId);
+  // A drop lands among the page's own sections, never around its header or footer (insertSection's index).
+  const ownBody = useMemo(() => sectionsOf(site, pageId), [site, pageId]);
+  const selectedHere = props.selection
+    ? own.some((s) => s.id === props.selection!.sectionId) ||
+      isChromeSelected(site, props.selection.sectionId)
+    : false;
+  // The line over the frame is drawn at screen size whatever the zoom (at most 6x).
+  const label = Math.min(1 / zoom, 6);
+  const title = page.title || 'Untitled Page';
+  const width = props.width;
+  // A card dragged from the category bar over the frame: where it would land.
+  const [drop, setDrop] = useState<DropPlace | null>(null);
+  return (
+    <div data-site-page={pageId} data-site-frame-shown={bp} style={{ paddingBottom: PAGE_FOOT }}>
+      <div className="relative" style={{ height: LABEL_BAND }}>
+        <div
+          data-site-page-label={pageId}
+          className="absolute bottom-0 left-0 flex origin-bottom-left items-baseline gap-2 whitespace-nowrap pb-2.5 text-slate-500 dark:text-slate-400"
+          style={{ transform: `scale(${label})` }}
+        >
+          <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+            {title}
+          </span>
+          <span aria-hidden>·</span>
+          {/* The device's name alone, no size (Thomas, 2026-12-20: "Home · iPhone SE"). */}
+          <span
+            data-site-frame-label={bp}
+            data-site-frame-device=""
+            className="text-xs font-medium"
+          >
+            {props.device}
+          </span>
+        </div>
+      </div>
+      <div
+        className="relative"
+        data-site-frame-wrap={bp}
+        // Leaving the frame and its Add Section line puts the line away; inside, the pill stays reachable.
+        onPointerLeave={() => {
+          if (props.hover) props.onHover(null);
+        }}
+        onDragOver={(e) => {
+          if (!props.canEdit || !e.dataTransfer.types.includes(VARIANT_DRAG_TYPE)) return;
+          e.preventDefault();
+          const at = dropPlace(
+            e.currentTarget,
+            ownBody.map((s) => s.id),
+            e.clientY,
+            zoom,
+          );
+          if (!drop || drop.index !== at.index || drop.y !== at.y) setDrop(at);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrop(null);
+        }}
+        onDrop={(e) => {
+          setDrop(null);
+          const variant = e.dataTransfer.getData(VARIANT_DRAG_TYPE);
+          if (!props.canEdit || !variant) return;
+          e.preventDefault();
+          props.onDropVariant(
+            pageId,
+            variant,
+            dropPlace(
+              e.currentTarget,
+              ownBody.map((s) => s.id),
+              e.clientY,
+              zoom,
+            ).index,
+          );
+        }}
+      >
+        <div className="overflow-hidden rounded-[3px] shadow-[0_1px_3px_rgb(15_23_42/0.12),0_12px_32px_rgb(15_23_42/0.10)] ring-1 ring-slate-900/5 dark:shadow-[0_1px_3px_rgb(0_0_0/0.4),0_12px_32px_rgb(0_0_0/0.35)] dark:ring-white/10">
+          <SiteFrame
+            render={render}
+            breakpoint={bp}
+            width={width}
+            updated={updated}
+            selectedSection={props.selection?.sectionId ?? null}
+            selectedNode={props.selection?.nodeId ?? null}
+            editingNode={props.editing}
+            interactive
+            label={`${title} at ${FRAME_LABEL[bp]} Width${props.device === FRAME_LABEL[bp] ? '' : `, on ${props.device}`}`}
+            commenting={props.commenting && props.canComment}
+            onPick={(pick) => props.onPick(pageId, pick)}
+            onMenu={(pick, at) => props.onMenu(pageId, pick, at)}
+            onHoverSection={(sectionId, box) =>
+              props.onHover(sectionId && box ? { frame: bp, pageId, sectionId, box } : null)
+            }
+            onTextEdited={props.onTextEdited}
+          />
+        </div>
+        <FoldLine height={props.fold} zoom={zoom} />
+        {props.canRead ? (
+          <SectionThreadPins
+            site={site}
+            pageId={pageId}
+            frame={bp}
+            frameWidth={width}
+            zoom={zoom}
+            hosts={props.hosts}
+            onToggle={(sectionId) => props.onToggleThread(sectionId, { pageId, frame: bp })}
+          />
+        ) : null}
+        {/* The item's controls before the section's toolbar: placed first, so the toolbar steps round them. */}
+        {props.canEdit && !props.commenting && props.selection?.nodeId && selectedHere ? (
+          <ItemControls pageId={pageId} frame={bp} zoom={zoom} />
+        ) : null}
+        {(props.canEdit || props.canComment) &&
+        !props.commenting &&
+        props.selection &&
+        selectedHere ? (
+          <SectionToolbar
+            sectionId={props.selection.sectionId}
+            pageId={pageId}
+            zoom={zoom}
+            frame={bp}
+          />
+        ) : null}
+        {drop ? <DropMarker y={drop.y} words={dropWords(ownBody, drop.index)} zoom={zoom} /> : null}
+        {props.canEdit && !drop && props.hover && addLineFits(width, zoom) ? (
+          <AddSectionLine
+            site={site}
+            pageId={pageId}
+            sectionId={props.hover.sectionId}
+            box={props.hover.box}
+            zoom={zoom}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** The device's height on the frame (device-preview.md "The frame"): what a visitor sees before scrolling. A quiet
+ *  dashed line, its number at the frame's right edge at screen size; clipped away on a page shorter than the device. */
+function FoldLine({ height, zoom }: { height: number; zoom: number }) {
+  // Screen px are `screen` world px; the number's room beside the frame is 56 screen px.
+  const screen = Math.min(1 / zoom, 6);
+  const room = 56 * screen;
+  return (
+    <div
+      aria-hidden
+      data-site-fold={height}
+      className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
+      style={{ right: -room }}
+    >
+      <div
+        className="absolute left-0 border-dashed border-brand-500/60 dark:border-brand-300/50"
+        style={{ top: height, right: room, borderTopWidth: screen }}
+      />
+      <span
+        className="absolute rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums leading-4 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+        style={{
+          top: height,
+          left: `calc(100% - ${room}px)`,
+          transform: `translateX(${6 * screen}px) translateY(-50%) scale(${screen})`,
+          transformOrigin: 'left center',
+        }}
+      >
+        {height}
+      </span>
+    </div>
+  );
+}
+
+function isChromeSelected(site: Site, sectionId: string): boolean {
+  const s = site.sections.find((x) => x.id === sectionId);
+  return !!s && (s.pageId === SITE_HEADER || s.pageId === SITE_FOOTER);
+}

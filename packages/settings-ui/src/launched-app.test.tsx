@@ -26,6 +26,7 @@ describe('a launched app in the Settings panel', () => {
       'livedesign.app',
       'livehuddle.app',
       'liveknowledge.app',
+      'livesite.app',
     ]);
     expect(isSettingsAppId('livehuddle.app')).toBe(true);
     expect(panelAppIds(null)).toBe(SETTINGS_APP_IDS);
