@@ -4,6 +4,7 @@
 import {
   addLayer,
   descendantIds,
+  hexToBytes,
   maskOver,
   PHOTO_MAX_LAYERS,
   siblingsOf,
@@ -166,6 +167,22 @@ export function mixPixels(
   s.changed();
   return true;
 }
+
+/** One pixel (its red at `i`) cut by a share `m` (0 to 255): see-through by it, or, where the layer's transparency is
+ *  locked, the background colour `fill` by it. */
+export function cutPixel(
+  data: Uint8ClampedArray,
+  i: number,
+  m: number,
+  fill: ArrayLike<number> | null,
+): void {
+  if (!fill) data[i + 3] = (data[i + 3]! * (255 - m)) / 255;
+  else for (let c = 0; c < 3; c++) data[i + c] = (data[i + c]! * (255 - m) + fill[c]! * m) / 255;
+}
+
+/** The colour a cut leaves on a layer: none (see-through), or the background's where its transparency is locked. */
+export const cutFill = (layer: PhotoLayer, background: string) =>
+  layer.locks?.transparency ? hexToBytes(background) : null;
 
 /** How much of each pixel of `rect` (photo px) is selected, 0 to 255: all of it with no selection. */
 export function selectedShare(s: PhotoSession, rect: Rect): Uint8Array {

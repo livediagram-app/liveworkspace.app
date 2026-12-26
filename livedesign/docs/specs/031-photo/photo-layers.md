@@ -169,7 +169,7 @@ Each is one edit (one undo step), named in History by its name:
   its place, the group gone.
 - **Rasterize**: a text or fill layer, or a layer's effects (**Rasterize Effects**), into its pixels.
 - **Layer Via Copy / Cut**: the selection's pixels of the active layer into a new layer above (Cut leaves them
-  transparent).
+  transparent, or the background colour where the layer's transparency is locked).
 - **Masks**: Add (reveal all, hide all, from the selection, or from the layer's own transparency), Apply (into the
   pixels), Delete, Disable/Enable, Invert, and **Select Mask** (the mask as the selection).
 - **Clipping**: Create (the active layer clipped to the one under it) and Release.

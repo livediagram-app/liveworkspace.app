@@ -346,7 +346,7 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       return layerOp('NewGroup', newGroup(s, []));
     case 'duplicate':
       // With a selection, Ctrl/Cmd+J is Layer Via Copy.
-      if (s.selection) return layerOp('ViaCopy', layerVia(s, false));
+      if (s.selection) return layerOp('ViaCopy', layerVia(s, false, colours.background));
       {
         const refused = duplicate(s, hand);
         if (!refused) letGo();
@@ -419,9 +419,9 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
     case 'rasterize-effects':
       return active ? layerOp('RasterizeEffects', rasterizeEffects(s, active)) : undefined;
     case 'layer-via-copy':
-      return layerOp('ViaCopy', layerVia(s, false));
+      return layerOp('ViaCopy', layerVia(s, false, colours.background));
     case 'layer-via-cut':
-      return layerOp('ViaCut', layerVia(s, true));
+      return layerOp('ViaCut', layerVia(s, true, colours.background));
     case 'select-pixels':
       return active ? say(selectPixels(s, active)) : undefined;
     case 'fill':

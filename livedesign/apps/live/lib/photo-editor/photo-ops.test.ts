@@ -461,21 +461,21 @@ describe('layer operations', () => {
     const locked = harness(photoOf(2, 1, [pixelLayer('a', { locks: { all: true } })]), {
       a: solid(2, 1, [7, 7, 7, 255]),
     });
-    expect(layerVia(locked.s, true)).toMatch(/locked/);
+    expect(layerVia(locked.s, true, '#0000ff')).toMatch(/locked/);
     expect(locked.s.raster('a').sample(0, 0, 3)).toBe(255);
     expect(locked.s.photo.layers).toHaveLength(1);
     const hidden = harness(photoOf(2, 1, [pixelLayer('a', { visible: false })]), {
       a: solid(2, 1, [7, 7, 7, 255]),
     });
-    expect(layerVia(hidden.s, true)).toMatch(/hidden/);
+    expect(layerVia(hidden.s, true, '#0000ff')).toMatch(/hidden/);
     // Copy changes nothing on the layer, so a locked one may still be copied from.
-    expect(layerVia(locked.s, false)).toBeNull();
+    expect(layerVia(locked.s, false, '#0000ff')).toBeNull();
   });
 
   it('copies and cuts the selection into a new layer', async () => {
     const h = halves();
     h.s.selection = createMask({ x: 0, y: 0, width: 2, height: 2 }, 255);
-    expect(layerVia(h.s, true)).toBeNull();
+    expect(layerVia(h.s, true, '#0000ff')).toBeNull();
     await h.s.settled();
     expect(h.s.photo.layers).toHaveLength(2);
     const made = h.s.photo.layers[1] as PixelLayer;
@@ -558,7 +558,7 @@ describe('what an operation may not change', () => {
     expect(newGroup(h.s, ['l0'])).toBe(full);
     expect(duplicate(h.s, ['l0'])).toBe(full);
     h.s.choose('l0');
-    expect(layerVia(h.s, false)).toBe(full);
+    expect(layerVia(h.s, false, '#0000ff')).toBe(full);
     expect(layersFull(h.s.photo)).toBe(full);
     expect(h.commits).toHaveLength(0);
     // A group's copy counts what it holds.

@@ -8,6 +8,7 @@ import {
   type TiledRaster,
 } from '@livedesign/photo-engine';
 import { adjustArea, startApplying } from '../apply-ops';
+import { layerVia } from '../layer-ops';
 import { addMask } from '../mask-ops';
 import { at, harness, photoOf, pixelLayer, solid, type Harness } from '../photo-test-utils';
 import { grow } from '../selection-ops';
@@ -64,7 +65,7 @@ describe('locked transparency', () => {
     expect(alphas(h.s.raster('a'))).toEqual(was);
   });
 
-  it('stays as it was when selected pixels are moved, nudged or transformed', () => {
+  it('stays as it was when selected pixels are moved, nudged, transformed or cut to a layer', () => {
     const move = (h: Harness) => {
       const { t } = draw(h, 'move', [9, 6], [14, 6]);
       t.up!(at(14, 6));
@@ -76,7 +77,10 @@ describe('locked transparency', () => {
       setTransformReadout(h.ctx, { x: 11 });
       commitTransform(h.ctx);
     };
-    for (const how of [move, nudge, turn]) {
+    const cut = (h: Harness) => {
+      layerVia(h.s, true, '#0000ff');
+    };
+    for (const how of [move, nudge, turn, cut]) {
       const h = half({ transparency: true });
       h.state.options.move = { ...h.state.options.move, autoSelect: false };
       h.s.selection = createMask({ x: 6, y: 2, width: 6, height: 8 }, 255);
@@ -85,7 +89,7 @@ describe('locked transparency', () => {
       expect(alphas(h.s.raster('a'))).toEqual(was);
       // The background colour where they were, as Clear leaves it.
       expect([0, 1, 2].map((c) => h.s.raster('a').sample(7, 6, c))).toEqual([0, 0, 255]);
-      expect(h.s.selection!.x).toBeGreaterThan(6);
+      if (how !== cut) expect(h.s.selection!.x).toBeGreaterThan(6);
     }
   });
 

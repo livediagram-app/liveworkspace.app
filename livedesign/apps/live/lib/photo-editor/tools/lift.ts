@@ -6,7 +6,6 @@ import {
   blendOnto,
   chain,
   createMask,
-  hexToBytes,
   maskBounds,
   transformRaster,
   translate,
@@ -18,6 +17,7 @@ import {
   type TiledRaster,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from '../session';
+import { cutFill, cutPixel } from '../layer-pixels';
 import { offsetOf } from './tool-context';
 
 export type Lifted = {
@@ -63,7 +63,7 @@ export function lift(
   let any = false;
   if (selection) {
     const left = raster.read(local);
-    const fill = layer.locks?.transparency ? hexToBytes(background) : null;
+    const fill = cutFill(layer, background);
     for (let y = 0; y < rect.height; y++)
       for (let x = 0; x < rect.width; x++) {
         const mx = rect.x + x - selection.x;
@@ -75,10 +75,7 @@ export function lift(
         const i = (y * rect.width + x) * 4 + 3;
         const a = pic.data[i]!;
         pic.data[i] = (a * m) / 255;
-        if (fill)
-          for (let c = 0; c < 3; c++)
-            left.data[i - 3 + c] = (left.data[i - 3 + c]! * (255 - m) + fill[c]! * m) / 255;
-        else left.data[i] = (a * (255 - m)) / 255;
+        cutPixel(left.data, i - 3, m, fill);
         if (pic.data[i]) any = true;
       }
     if (!any) return null;
