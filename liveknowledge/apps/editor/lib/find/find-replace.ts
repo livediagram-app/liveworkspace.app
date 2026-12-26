@@ -2,13 +2,16 @@
 // words, written back where each text lives, the formatting kept. Pure: one tab in, one tab out, so a Replace All is
 // a single edit (one undo step) whatever it touches. Held matches (a role or a lock) are passed over.
 import {
+  MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_CELL_RUNS,
   MAX_ARTICLE_CELL_TEXT,
+  MAX_ARTICLE_TABLE_CHARS,
   normaliseRuns,
   normalizeRuns,
   runsPlainText,
   type ArticleBlock,
   type ArticleFlow,
+  type ArticleRun,
   type Element,
   type Tab,
   type TextRun,
@@ -31,33 +34,69 @@ type BlockEdit = { whole?: readonly Range[]; cells?: Map<string, readonly Range[
 
 const cellKey = (cell: FindCell) => `${cell.row}\u0000${cell.col}`;
 
-function replaceInBlock(block: ArticleBlock, edit: BlockEdit, by: string): ArticleBlock {
+const textLength = (runs: readonly ArticleRun[]) => runs.reduce((n, r) => n + r.text.length, 0);
+
+// Runs with their ranges swapped, or null when the caps would cut words off their end (the text stays as it is).
+function swapped(
+  runs: readonly ArticleRun[],
+  ranges: readonly Range[],
+  by: string,
+  limit?: number,
+  maxRuns?: number,
+): ArticleRun[] | null {
+  const raw = replaceInRuns(runs, ranges, by);
+  const next = normaliseRuns(raw, limit, maxRuns);
+  return textLength(next) < textLength(raw) ? null : next;
+}
+
+/** A block with its matches swapped. A text that would pass the most it holds keeps its words, its matches told to
+ *  `onFull`: Replace never cuts writing (docs/specs/007-editor/article-pages.md "How much an article holds"). */
+function replaceInBlock(
+  block: ArticleBlock,
+  edit: BlockEdit,
+  by: string,
+  onFull: (matches: number) => void,
+): ArticleBlock {
   const ranges = edit.whole;
   if (block.type === 'table') {
     const cells = edit.cells;
     if (!cells) return block;
     // Only the rows holding a match are new, each cell's words swapped in its runs, its formatting kept.
+    let swaps = 0;
     const rows = block.rows.map((row) => {
       let changed = false;
       const next = row.cells.map((runs, c) => {
         const col = block.cols[c];
         const at = col && cells.get(cellKey({ row: row.id, col: col.id }));
         if (!at) return runs;
+        const next = swapped(runs, at, by, MAX_ARTICLE_CELL_TEXT, MAX_ARTICLE_CELL_RUNS);
+        if (!next) {
+          onFull(at.length);
+          return runs;
+        }
         changed = true;
-        return normaliseRuns(
-          replaceInRuns(runs, at, by),
-          MAX_ARTICLE_CELL_TEXT,
-          MAX_ARTICLE_CELL_RUNS,
-        );
+        swaps += at.length;
+        return next;
       });
       return changed ? { ...row, cells: next } : row;
     });
-    return { ...block, rows };
+    const next = { ...block, rows };
+    const grown = by.length > 0 ? JSON.stringify(next).length : 0;
+    if (grown <= MAX_ARTICLE_TABLE_CHARS || grown <= JSON.stringify(block).length) return next;
+    onFull(swaps);
+    return block;
   }
   if (!ranges) return block;
-  if (block.type === 'paragraph' || block.type === 'list')
-    return { ...block, runs: normaliseRuns(replaceInRuns(block.runs, ranges, by)) };
-  if (block.type === 'code') return { ...block, text: replaceInString(block.text, ranges, by) };
+  if (block.type === 'paragraph' || block.type === 'list') {
+    const runs = swapped(block.runs, ranges, by);
+    if (runs) return { ...block, runs };
+    onFull(ranges.length);
+  } else if (block.type === 'code') {
+    const text = replaceInString(block.text, ranges, by);
+    if (text.length <= MAX_ARTICLE_BLOCK_TEXT || text.length <= block.text.length)
+      return { ...block, text };
+    onFull(ranges.length);
+  }
   return block;
 }
 
@@ -101,7 +140,8 @@ function replaceInElement(
   return el;
 }
 
-type ReplaceOutcome = { tab: Tab; count: number; held: number };
+// `full`: the matches left as they are because their text would pass the most it holds.
+type ReplaceOutcome = { tab: Tab; count: number; held: number; full: number };
 
 /** The tab with `matches` (of `targets`, found on this tab) swapped for `by`, held ones left as they are. `refit` is
  *  given every changed element (a text box that sizes to its words fits its new ones). The same tab when nothing
@@ -125,8 +165,10 @@ export function replaceInTab(
     if (!list) byTarget.set(m.target, (list = []));
     list.push([m.start, m.end]);
   }
-  if (byTarget.size === 0) return { tab, count: 0, held };
+  if (byTarget.size === 0) return { tab, count: 0, held, full: 0 };
   let count = 0;
+  let full = 0;
+  const onFull = (matches: number) => (full += matches);
   const blockEdits = new Map<string, Map<string, BlockEdit>>();
   const elementEdits = new Map<string, { target: FindTarget; ranges: readonly Range[] }[]>();
   for (const [t, ranges] of byTarget) {
@@ -165,11 +207,17 @@ export function replaceInTab(
         ...doc,
         blocks: doc.blocks.map((b) => {
           const edit = edits.get(b.id);
-          return edit ? replaceInBlock(b, edit, by) : b;
+          return edit ? replaceInBlock(b, edit, by, onFull) : b;
         }),
       };
     }
     articles = nextArticles;
   }
-  return { tab: { ...tab, elements, ...(articles ? { articles } : {}) }, count, held };
+  if (full === count) return { tab, count: 0, held, full };
+  return {
+    tab: { ...tab, elements, ...(articles ? { articles } : {}) },
+    count: count - full,
+    held,
+    full,
+  };
 }
