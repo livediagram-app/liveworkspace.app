@@ -130,6 +130,8 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
   **Size** (R: a handle on each axis; Shift keeps proportions; the selection grows no wider or deeper than the
   plate, which the Part panel's sizes and the agents' keep to as well, as it would not print). Each drag is one edit (one undo step).
+- **One finger holds a drag.** A second finger or a resting palm changes nothing until the first lifts, and a drag the browser
+  takes away (a call, a system gesture) puts the part back.
 - **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
   the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no
@@ -288,6 +290,7 @@ camera, the bar shows only Duplicate and **Unlock**, and the Part panel shows it
 under a "Locked. Unlock it to move or change it." note with an **Unlock** button. Every edit passes `keepLocked`
 (the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Edit with AI change,
 a nudge, a delete), so no path changes it; only its own `locked` may change, and then nothing else of it in that edit.
+Dragging a selection with a locked part in it moves the rest and leaves the locked part standing.
 `locked: true` is kept in the model (absent is free), so a lock holds for everyone and through reloads.
 
 ### Importing a file
