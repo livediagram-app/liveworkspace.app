@@ -3,9 +3,10 @@ import { createText } from './factories';
 import { describeBoxedExport } from './svg-render-describe';
 import { renderElementsToSvg } from './svg-render';
 
-// A rich run's own weight (ExportRun.weight, livedocuments' canvas weights, Work Tracker 1769) is livedocuments'
-// alone: livediagram sets none, so its exports are as they were, bold staying 600 (export-fidelity.md).
-describe("livediagram's rich label export is unchanged", () => {
+// A rich label's runs (export-fidelity.md "The label is also set at the canvas's weight"): one that is not bold carries
+// the label's 500, as the canvas draws it; a bold one carries none, so livediagram's bold stays 600 where livedocuments'
+// is 700.
+describe("livediagram's rich label export", () => {
   const el = {
     ...createText(0, 0),
     width: 300,
@@ -14,11 +15,11 @@ describe("livediagram's rich label export is unchanged", () => {
     richText: [{ text: 'Plain ' }, { text: 'bold', bold: true }],
   };
 
-  it('carries no run weight and paints 400 and 600', () => {
+  it('paints a plain run at 500, as the label is, and keeps bold at 600', () => {
     const runs = describeBoxedExport(el).label!.runs!;
-    expect(runs.every((r) => !('weight' in r))).toBe(true);
+    expect(runs.map((r) => r.weight)).toEqual([500, undefined]);
     const svg = renderElementsToSvg({ elements: [el] } as never, {});
-    expect(svg).toContain('font-weight="400">Plain</tspan>');
+    expect(svg).toContain('font-weight="500">Plain</tspan>');
     expect(svg).toContain('font-weight="600"> bold</tspan>');
   });
 });
