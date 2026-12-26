@@ -11,13 +11,12 @@ import {
   fileState,
   type DriveTeamConnectionAnswer,
 } from '@liveworkspace/drive';
-import { DriveApiError } from '@liveworkspace/drive/server';
 import { driveLog, driveWarn, errorKind } from '../log';
 import { connectionAnswer } from './answers';
 import { stopChannel } from './channel';
 import type { Runtime } from './context';
 import { readChanges } from './inbound';
-import type { PassState } from './pass-state';
+import { folderLive, type PassState } from './pass-state';
 import type { Connection, MirrorStore } from './store';
 import { NeedsReconnect } from './tokens';
 
@@ -88,15 +87,7 @@ export async function ensureTeamRoot(
   const { deps, drive } = rt;
   const { store } = deps;
   if (connection.rootId) {
-    let live = true;
-    try {
-      const file = await drive.getFile(connection.rootId);
-      live = !file.trashed;
-    } catch (err) {
-      if (!(err instanceof DriveApiError && err.isNotFound)) throw err;
-      live = false;
-    }
-    if (live) return { rootId: connection.rootId, fresh: false };
+    if (await folderLive(rt, connection.rootId)) return { rootId: connection.rootId, fresh: false };
     driveWarn('root-missing', { person: rt.personId, root: connection.rootId });
     store.clearRows();
     store.updateConnection({ rootId: null, rootName: null });
