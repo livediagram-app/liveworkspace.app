@@ -219,6 +219,29 @@ describe('drag and drop on the Explorer page', () => {
     await waitFor(() => expect(trash.hidden).toBe(true));
   });
 
+  it('ends a drag whose row left the page, once the pointer moves again', async () => {
+    const index = createFakeIndex({ items: [makeItem(1)] });
+    renderPage(index);
+    const dt = transfer();
+    const row = await itemRow('item-1');
+    fireEvent.dragStart(row, { dataTransfer: dt });
+    const trash = trashTab();
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    // Its row is still here: a stray move ends nothing.
+    fireEvent.mouseMove(document.body);
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    // The list scrolled it out mid-drag, so its dragend never reaches the page.
+    row.remove();
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    fireEvent.mouseMove(document.body);
+    expect(trash.getAttribute('data-trash-bin')).not.toBe('waiting');
+    // A drag of the same kind from another tab finds nothing of ours to act on.
+    fireEvent.dragEnter(trash, { dataTransfer: dt });
+    fireEvent.dragOver(trash, { dataTransfer: dt });
+    fireEvent.drop(trash, { dataTransfer: dt });
+    expect(index.count('deleteItem')).toBe(0);
+  });
+
   it('wakes a team’s Trash tab for the team’s item alone, and trashes it into the team’s', async () => {
     const index = createFakeIndex({
       items: [makeItem(2, { teamId: 't1', ownerId: 'user_other' })],
