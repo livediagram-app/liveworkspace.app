@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 
 // How long typing pauses before it is saved. Safe range 250..1000 ms.
 const DRAFT_SAVE_MS = 500;
@@ -83,6 +84,10 @@ export const DraftText = forwardRef<
   // A pending save is not lost when the field goes (a question deselected mid-word).
   const flushRef = useLatest(flush);
   useEffect(() => () => flushRef.current(), [flushRef]);
+  // Nor when the page goes, or is hidden.
+  useSaveOnLeave(() => {
+    if (timer.current !== null) flush();
+  });
   useImperativeHandle(ref, () => ({
     focus: () => input.current?.focus(),
     flush: () => flushRef.current(),

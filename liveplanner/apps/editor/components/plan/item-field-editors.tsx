@@ -5,8 +5,9 @@
 // the field's new value, or `undefined` to clear it.
 import { isComposingKey } from '@liveworkspace/ui';
 import { DateInput, Select, TextInput, TextArea } from '@liveplanner/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import {
   ESTIMATE_POINTS,
@@ -49,7 +50,8 @@ export function DebouncedText({
   // the save is refused, so the field (gone back to what is saved) stays to be fixed.
   onEnter?: () => void;
   placeholder?: string;
-  required?: boolean;
+  // A field that is never empty, and what it says once it has put its last value back.
+  required?: string;
   disabled: boolean;
   onSave: Save;
   // Replaces the field look (the item panel's large title).
@@ -72,6 +74,8 @@ export function DebouncedText({
     }
   }, [value]);
   // Saves what is typed; resolves whether it landed (true when there was nothing to save).
+  // Set once a required field emptied and left has its last value back, until it is typed in again.
+  const [putBack, setPutBack] = useState(false);
   const flush = (text: string): Promise<boolean> => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -89,16 +93,24 @@ export function DebouncedText({
   // Typing still waiting on the debounce is saved when the field goes, not dropped: Escape closes the card
   // panel with focus still here, so no blur runs. The latest flush, so it saves with the newest onSave.
   const pending = useRef<string | null>(null);
+  // Leaving it: a required field left empty shows its last value again and says why, never a blank nothing holds.
+  const leave = (text: string): Promise<boolean> => {
+    if (!required || text.trim()) return flush(text);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    savedRef.current = valueRef.current;
+    setDraft(valueRef.current);
+    setPutBack(true);
+    return Promise.resolve(false);
+  };
   const flushLatest = useLatest(flush);
-  useEffect(
-    () => () => {
-      if (timer.current === null) return;
-      clearTimeout(timer.current);
-      timer.current = null;
-      if (pending.current !== null) void flushLatest.current(pending.current);
-    },
-    [flushLatest],
-  );
+  const flushWaiting = useCallback(() => {
+    if (timer.current !== null && pending.current !== null)
+      void flushLatest.current(pending.current);
+  }, [flushLatest]);
+  useEffect(() => flushWaiting, [flushWaiting]);
+  // And when the page goes or is hidden, where no blur runs either and the timer may never fire.
+  useSaveOnLeave(flushWaiting);
   const common = {
     id,
     value: draft,
@@ -110,11 +122,12 @@ export function DebouncedText({
       // A wrapping one-line field never holds a line break (a paste brings them).
       const text = wrapLines ? e.target.value.replace(/\r?\n/g, ' ') : e.target.value;
       setDraft(text);
+      setPutBack(false);
       pending.current = text;
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(text), ITEM_EDIT_DEBOUNCE_MS);
     },
-    onBlur: () => void flush(draft),
+    onBlur: () => void leave(draft),
     onKeyDown:
       onEnter && !multiline
         ? (e: {
@@ -124,7 +137,7 @@ export function DebouncedText({
           }) => {
             if (e.key !== 'Enter' || isComposingKey(e)) return;
             e.preventDefault();
-            void flush(draft).then((ok) => ok && onEnter());
+            void leave(draft).then((ok) => ok && onEnter());
           }
         : undefined,
   };
@@ -155,13 +168,18 @@ export function DebouncedText({
   ) : (
     <TextInput {...common} compact />
   );
-  return count ? (
-    <div>
+  const reason = putBack ? (
+    <span role="status" className="mt-1 block text-[12px] text-amber-700 dark:text-amber-300">
+      {required}
+    </span>
+  ) : null;
+  // Always the same shape: a wrapper that came and went with the count would make the field again under the caret.
+  return (
+    <>
       {field}
+      {reason}
       {count}
-    </div>
-  ) : (
-    field
+    </>
   );
 }
 

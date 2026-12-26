@@ -143,6 +143,11 @@ renders immediately rather than showing a spinner over real content.
   what goes. It commits on blur, and a reload or a closed tab fires none, so on `beforeunload` and `pagehide` the
   flush first commits the open edit (`../packages/workbench/src/lib/open-edit.ts`, `useCommitOnLeave`); a label typed and left open used to
   come back as its first letter.
+- **A field that saves on a pause in typing holds nothing back.** What it still waits to save goes when the page goes
+  (`beforeunload`, `pagehide`), when the page is hidden, and when the field itself goes (another item or tab opened),
+  through the same save as the pause would have used (`../packages/workbench/src/lib/page-leave.ts`,
+  `useSaveOnLeave`). The page's name following its Title is among them. A field that saves when it is left is left as the page goes, and has the caret
+  again if the page stays.
 - A tab's writes land in the order made: a save or delete of a tab waits for that tab's previous one to settle
   ([Collaboration race hardening](../012-collaboration/collab-race-hardening.md#saves)); other tabs never wait.
   The name and tab order are queued the same way in a lane of their own, so a slow older name never lands over a
