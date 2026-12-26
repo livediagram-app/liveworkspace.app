@@ -527,12 +527,13 @@ export async function refreshPublished(
   statements.push(db.prepare('DELETE FROM published_empty'));
   for (const tab of empty)
     statements.push(db.prepare('INSERT OR IGNORE INTO published_empty (tab) VALUES (?)').bind(tab));
-  // A page changed meanwhile: every mark stays, and the next read draws them again.
+  // A page changed meanwhile: every mark stays, and the next read draws them again. So is each page drawn here marked:
+  // a later refresh may have drawn it as it now stands and cleared its mark, and this older drawing lands over it.
   const settled = after.pages === basis.pages;
   if (settled)
     for (const tab of dirty)
       statements.push(db.prepare('DELETE FROM published_dirty WHERE tab = ?').bind(tab));
-  for (const tab of retry)
+  for (const tab of settled ? retry : drawn.keys())
     if (keep.has(tab))
       statements.push(
         db.prepare('INSERT OR IGNORE INTO published_dirty (tab) VALUES (?)').bind(tab),
