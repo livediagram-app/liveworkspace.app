@@ -4,6 +4,7 @@
 import { cellKey, type Cell } from '@liveplanner/sheets';
 import { durationText, type ItemFields, type ItemTypeDef } from '@liveplanner/items';
 import { OTHER_ANSWER } from './answers';
+import { shownQuestions } from './branching';
 import { RATING_SCALE_DEFAULT } from './limits';
 import { effectiveTarget } from './mapping';
 import {
@@ -28,16 +29,17 @@ const PREVIEW_TITLE = /^Preview: /;
 
 // The answers a card's Description holds, by prompt: responseCard writes each as its prompt on a line of its own,
 // the answer under it, a blank line between answers. A block starts at a line that is one of `prompts` with a blank
-// line (or nothing) above it, so an answer of several paragraphs stays whole.
-function descriptionBlocks(text: string, prompts: ReadonlySet<string>): Map<string, string> {
-  const out = new Map<string, string>();
+// line (or nothing) above it, so an answer of several paragraphs stays whole. Each prompt's answers in the order they
+// stand: two questions may be worded the same.
+function descriptionBlocks(text: string, prompts: ReadonlySet<string>): Map<string, string[]> {
+  const out = new Map<string, string[]>();
   const lines = text.split('\n');
   let prompt: string | null = null;
   let body: string[] = [];
   const close = () => {
     if (prompt === null) return;
     const answer = body.join('\n').trim();
-    if (answer && !out.has(prompt)) out.set(prompt, answer);
+    if (answer) out.set(prompt, [...(out.get(prompt) ?? []), answer]);
   };
   lines.forEach((line, i) => {
     if (prompts.has(line) && (i === 0 || lines[i - 1] === '')) {
@@ -101,12 +103,61 @@ export function cardAnswers(
     } else if (target.to === 'field' && target.field) {
       const answer = fieldAnswer(q, target.field.kind, fields[target.field.id]);
       if (answer !== undefined) out.set(q.id, answer);
-    } else {
-      const answer = blocks?.get(promptOf(q));
-      if (answer) out.set(q.id, answer);
     }
   }
+  const asked = described.map((t) => t.q);
+  if (blocks?.size) readBlocks(form, asked, blocks, out);
+  else if (blocks) {
+    // A Paragraph answer alone there is written as it is, under no prompt (responseCard).
+    const [alone] = likeliest(
+      form,
+      asked.filter((q) => q.type === 'paragraph'),
+      1,
+      out,
+    );
+    if (alone && description.trim()) out.set(alone.id, description.trim());
+  }
   return out;
+}
+
+// The `count` of `asked` a response most likely answered, in form order, by the answers already read (`out`): those in
+// a section they show before those in one they do not, required ones before the ones a respondent may leave empty,
+// then form order.
+function likeliest(
+  form: FormDefinition,
+  asked: readonly FormQuestion[],
+  count: number,
+  out: ReadonlyMap<string, ReadBack>,
+): FormQuestion[] {
+  if (asked.length <= count) return [...asked];
+  // A rule reads a tick, and a Description holds it as Yes or No.
+  const raw = Object.fromEntries(
+    questionsOf(form).map((q) => {
+      const a = out.get(q.id);
+      return [q.id, q.type === 'checkbox' && a !== undefined ? tick(a) === true : a];
+    }),
+  );
+  const shown = new Set(shownQuestions(form, raw).map((q) => q.id));
+  const rank = (q: FormQuestion) => (shown.has(q.id) ? 0 : 2) + (q.required ? 0 : 1);
+  const given = new Set([...asked].sort((a, b) => rank(a) - rank(b)).slice(0, count));
+  return asked.filter((q) => given.has(q));
+}
+
+// Each described question's answer, from the blocks under its prompt. Blocks were written in form order, so questions
+// worded the same take them in that order; with fewer blocks than questions, the likeliest ones do, once every prompt
+// that is sure has been read.
+function readBlocks(
+  form: FormDefinition,
+  described: readonly FormQuestion[],
+  blocks: ReadonlyMap<string, readonly string[]>,
+  out: Map<string, ReadBack>,
+): void {
+  const alike = new Map<string, FormQuestion[]>();
+  for (const q of described) alike.set(promptOf(q), [...(alike.get(promptOf(q)) ?? []), q]);
+  const groups = [...blocks].map(([prompt, answers]) => ({ asked: alike.get(prompt)!, answers }));
+  const sure = (g: (typeof groups)[number]) => g.asked.length <= g.answers.length;
+  for (const { asked, answers } of [...groups.filter(sure), ...groups.filter((g) => !sure(g))])
+    likeliest(form, asked, answers.length, out).forEach((q, i) => out.set(q.id, answers[i]!));
 }
 
 // A sheet form's responses read back from its sheet, in row order: every row holding a response number in the #
