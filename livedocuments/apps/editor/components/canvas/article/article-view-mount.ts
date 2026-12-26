@@ -282,8 +282,8 @@ export function mountArticleView({
     clipboardSerializer: articleClipboardSerializer,
     // A card holds text only: a pasted table comes as a list, a page break or a zone not at all
     // (docs/specs/007-editor/flashcards.md "Text only").
-    transformPasted: (slice) => {
-      if (!latest.current.card) return slice;
+    transformPasted: (slice, view, plain) => {
+      if (!latest.current.card) return pasteProps.transformPasted!(slice, view, plain);
       const onCard = cardPasteSlice(slice);
       if (onCard.cut) announceTextOnly();
       return onCard.slice;

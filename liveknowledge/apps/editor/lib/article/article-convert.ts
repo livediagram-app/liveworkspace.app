@@ -23,6 +23,7 @@ import {
   type ArticleRun,
   type ArticleTableBlock,
   type ArticleTableColumn,
+  type ArticleTableRow,
   type ArticleZoneAlign,
   type ArticleZoneAt,
   type ArticleZoneKind,
@@ -180,19 +181,26 @@ function runsOf(node: PMNode, limit?: number, maxRuns?: number): ArticleRun[] {
   return normaliseRuns(runs, limit, maxRuns);
 }
 
+/** An editor table's row as stored: its id and its cells' runs. */
+export const rowToStored = (row: PMNode): ArticleTableRow => {
+  const cells: ArticleRun[][] = [];
+  row.forEach((cell) => {
+    cells.push(runsOf(cell, MAX_ARTICLE_CELL_TEXT, MAX_ARTICLE_CELL_RUNS));
+  });
+  return { id: row.attrs.id as string, cells };
+};
+
 /** An editor table as its block, read through the same caps as a stored one (parseArticleTable), so
  *  what is committed is what every reader keeps. */
 function tableToBlock(node: PMNode, id: string): ArticleTableBlock | undefined {
   const cols = (Array.isArray(node.attrs.cols) ? node.attrs.cols : []) as ArticleTableColumn[];
   let header = node.childCount > 0;
-  const rows: { id: string; cells: ArticleRun[][] }[] = [];
-  node.forEach((row, _o, r) => {
-    const cells: ArticleRun[][] = [];
-    row.forEach((cell) => {
-      if (r === 0 && cell.type !== S.nodes.table_header) header = false;
-      cells.push(runsOf(cell, MAX_ARTICLE_CELL_TEXT, MAX_ARTICLE_CELL_RUNS));
-    });
-    rows.push({ id: row.attrs.id as string, cells });
+  node.firstChild?.forEach((cell) => {
+    if (cell.type !== S.nodes.table_header) header = false;
+  });
+  const rows: ArticleTableRow[] = [];
+  node.forEach((row) => {
+    rows.push(rowToStored(row));
   });
   return parseArticleTable({ header, cols, rows }, id);
 }

@@ -106,6 +106,29 @@ describe('capPassed / articleCapsPlugin', () => {
     expect(capPassed(s.tr.insertText('b'.repeat(MAX_ARTICLE_CELL_TEXT), inCell))).toBe('cell');
   });
 
+  it('refuses a table past its stored size, and lets one past it be shortened', () => {
+    const cell = 'x'.repeat(MAX_ARTICLE_CELL_TEXT);
+    const full = (rows: number) => {
+      const t = newArticleTable('t', rows, 5, false);
+      return {
+        ...t,
+        rows: t.rows.map((r) => ({ ...r, cells: r.cells.map(() => [{ text: cell }]) })),
+      };
+    };
+    // 14 rows of 5 full cells fit in 150,000 characters; a 15th does not.
+    const onRefused = vi.fn();
+    const s = stateOf([full(14)], onRefused);
+    const table = s.doc.child(0);
+    const grow = s.tr.insert(table.nodeSize - 1, table.child(13));
+    expect(capPassed(grow)).toBe('table');
+    expect(s.apply(grow).doc).toBe(s.doc);
+    expect(onRefused).toHaveBeenCalledWith('table', expect.anything());
+    const over = grow.doc;
+    const past = EditorState.create({ doc: over });
+    expect(capPassed(past.tr.delete(3, 8))).toBeNull();
+    expect(capPassed(s.tr.delete(3, 8))).toBeNull();
+  });
+
   it("never refuses a peer's writing or the stored form's replacing", () => {
     const onRefused = vi.fn();
     const s = at(stateOf([para('p', 'a'.repeat(MAX_ARTICLE_BLOCK_TEXT))], onRefused), 1);

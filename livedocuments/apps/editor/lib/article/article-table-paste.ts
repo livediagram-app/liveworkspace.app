@@ -2,9 +2,18 @@
 // from a spreadsheet, a web page, Word or Google Docs, and tab-separated text, become a table block; and
 // what is pasted into a cell. Composed with the writing's own paste (article-paste.ts) by
 // articleTablePasteProps, so neither knows the other.
-import { Fragment, Slice } from 'prosemirror-model';
+import { Fragment, Slice, type Node as PMNode } from 'prosemirror-model';
+import type { Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { __pastedCells, isInTable } from 'prosemirror-tables';
+import {
+  __clipCells,
+  __insertCells,
+  __pastedCells,
+  CellSelection,
+  isInTable,
+  selectionCell,
+  TableMap,
+} from 'prosemirror-tables';
 import { parseInert } from '@livedocuments/ui/trusted-types';
 import {
   MAX_ARTICLE_TABLE_COLS,
@@ -14,6 +23,7 @@ import {
 } from '@livedocuments/document';
 import { track } from '@/lib/telemetry';
 import { blocksToDoc } from './article-convert';
+import { articleSchema as S } from './article-schema';
 import { inlineForCell } from './article-table-commands';
 
 // The elements whose content a cell keeps as lines (a cell holds one stretch of text).
@@ -190,11 +200,51 @@ const hasTable = (slice: Slice): boolean => {
   return found;
 };
 
-/** Paste into a cell: cells (copied from a table, or a pasted grid) are prosemirror-tables' to fill from the
- *  caret's cell; anything else is flattened to the cell's text. False outside a table. */
+// Cells pasted over a table's own: into the selected cells (repeated or cut to fill them), else from the caret's
+// cell, the table growing up to its most rows and columns. Each takes the kind of the row it lands in, so the
+// header row stays on or off whatever was copied.
+function pasteCells(view: EditorView, cells: NonNullable<ReturnType<typeof __pastedCells>>): void {
+  const { state } = view;
+  const { selection } = state;
+  const $cell = selectionCell(state);
+  const table = $cell.node(-1);
+  const start = $cell.start(-1);
+  const map = TableMap.get(table);
+  const rect =
+    selection instanceof CellSelection
+      ? map.rectBetween(selection.$anchorCell.pos - start, selection.$headCell.pos - start)
+      : map.findCell($cell.pos - start);
+  const fit =
+    selection instanceof CellSelection
+      ? __clipCells(cells, rect.right - rect.left, rect.bottom - rect.top)
+      : __clipCells(
+          cells,
+          Math.min(cells.width, MAX_ARTICLE_TABLE_COLS - rect.left),
+          Math.min(cells.height, MAX_ARTICLE_TABLE_ROWS - rect.top),
+        );
+  const header = table.firstChild?.firstChild?.type === S.nodes.table_header;
+  const rows = fit.rows.map((row, i) => {
+    const type = header && rect.top + i === 0 ? S.nodes.table_header : S.nodes.table_cell;
+    const out: PMNode[] = [];
+    row.forEach((cell) => {
+      out.push(cell.type === type ? cell : type.create(cell.attrs, cell.content, cell.marks));
+    });
+    return Fragment.from(out);
+  });
+  const dispatch = (tr: Transaction) =>
+    view.dispatch(tr.scrollIntoView().setMeta('uiEvent', 'paste'));
+  __insertCells(state, dispatch, start, rect, { ...fit, rows });
+}
+
+/** Paste into a cell: cells (copied from a table, or a pasted grid) fill the table from the caret's cell;
+ *  anything else is flattened to the cell's text. False outside a table. */
 export function pasteIntoCell(view: EditorView, slice: Slice): boolean {
   if (!isInTable(view.state)) return false;
-  if (__pastedCells(slice)) return false;
+  const cells = __pastedCells(slice);
+  if (cells) {
+    pasteCells(view, cells);
+    return true;
+  }
   const inline = inlineForCell(slice.content);
   const tr = view.state.tr.replaceSelection(new Slice(inline, 0, 0));
   view.dispatch(tr.scrollIntoView().setMeta('uiEvent', 'paste'));

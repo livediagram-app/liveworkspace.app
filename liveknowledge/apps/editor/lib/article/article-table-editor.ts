@@ -9,6 +9,7 @@ import { tableColsPlugin, tableKeymap } from './article-table-plugins';
 import { repeatHeaderPlugin } from './article-table-repeat';
 import { ArticleTableView } from './article-table-view';
 import { TocView, tocPlugin } from './article-toc-view';
+import { trimPastedTables } from './article-table-size';
 import {
   normalisePastedTables,
   pasteIntoCell,
@@ -82,15 +83,17 @@ export function tableNodeViews(
 
 type PasteProps = Pick<
   DirectEditorProps,
-  'transformPastedHTML' | 'clipboardTextParser' | 'handlePaste'
+  'transformPastedHTML' | 'transformPasted' | 'clipboardTextParser' | 'handlePaste'
 >;
 
 /** The writing's paste (`base`) with tables composed over it: pasted HTML tables made plain, tab-separated
- *  text made a table, and a paste into a cell kept to the cell (or prosemirror-tables' to fill cells). */
+ *  text made a table, a table past its size trimmed, and a paste into a cell kept to the table's cells. */
 export function articleTablePasteProps(base: PasteProps): PasteProps {
   return {
     transformPastedHTML: (html, view) =>
       normalisePastedTables(base.transformPastedHTML ? base.transformPastedHTML(html, view) : html),
+    transformPasted: (slice, view, plain) =>
+      trimPastedTables(base.transformPasted ? base.transformPasted(slice, view, plain) : slice),
     clipboardTextParser: (text, $context, plain, view) => {
       if (!$context.parent.type.spec.code) {
         const table = tsvSlice(text);

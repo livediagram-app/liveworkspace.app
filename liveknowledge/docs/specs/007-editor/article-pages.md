@@ -135,14 +135,16 @@ liveknowledge file that holds tabs ([Document](../006-document/document.md)). Th
   them and is never cut afterwards: a paste that would is refused whole, and typing, Enter or a join that would
   adds nothing; either way a notice says which limit it met ("An article holds at most 5,000 blocks", "A
   paragraph holds at most 20,000 characters", "A table cell holds at most 2,000 characters"), at most once
-  every few seconds. A block already past a limit (written before it) can still be shortened.
+  every few seconds. A block already past a limit (written before it) can still be shortened. A block's
+  formatting is kept for its first 400 stretches (64 in a table cell); words past them are kept plain.
 
 ### Text formatting (runs)
 
 Bold, italic, underline, strikethrough, inline code, superscript, subscript, a **link** (an
 http, https or mailto address), a **text colour** and a **highlight** (each a hex colour from the
 [colour picker](../004-interface-design/colour-picker.md)), a line break inside a block (Shift+Enter), and a
-footnote's reference (see "Footnotes"). Code blocks keep plain text.
+footnote's reference (see "Footnotes"). Code blocks keep plain text; a block turned into Code,
+or Code into text, keeps its line breaks.
 
 ## Writing
 
@@ -438,11 +440,13 @@ of runs (every text format, links and line breaks), never another block.
   paragraphs in one cell joined by line breaks. A first row of header cells (`th`, a `thead`, a
   Markdown header line) turns the header row on. A merged cell is read as one cell, the rows padded
   so every row has as many cells as the widest. Rows past 500 and columns past 20 are left out.
-  Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's; anything
-  else goes into the caret's cell as its text, several blocks joined by line breaks.
+  Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's, the table growing
+  up to its most rows and columns and its header row staying on or off as it was; anything else goes into the caret's cell as its text, several blocks joined by line breaks.
 - **Big tables stay bounded**: a table's stored size is at most 150,000 characters
   (`MAX_ARTICLE_TABLE_CHARS`, so one table always fits in one sync frame), a cell's text at most
-  2,000 characters (`MAX_ARTICLE_CELL_TEXT`); rows past the size are not kept.
+  2,000 characters (`MAX_ARTICLE_CELL_TEXT`). A pasted table's rows past the size are left out; writing in a
+  full table, adding a row or a column to it or pasting into its cells adds nothing, and a notice says so
+  ("This table is full: it holds as much as a table can.").
 - **The table element is unchanged**: the palette's table (a table element, its cells plain text) still
   places a table freely, loose on any page or as an object zone in the writing, and a table already in
   a document stays as it is. Only the slash menu's and Insert's **Table** make a table block.
