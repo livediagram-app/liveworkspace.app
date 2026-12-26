@@ -246,6 +246,10 @@ the server, which the rest of this spec covers.
   the canvas stack shows "Couldn’t save your changes. Retrying, so keep this tab open." in the offline banner's
   place, so the gaps between the failure toasts are not silent. It goes as soon as a save lands. Offline, the
   offline banner says it instead. Viewers never see it (they save nothing).
+- **A refused save stays on screen.** A save the server refuses for good is not retried, and its toast goes after a few
+  seconds, so a red banner in the same place says it until a save lands: a tab too big to save, a person who may no
+  longer edit (shown though the page is now view only, with Export a copy as the way out), and slides or speaker notes
+  too big to save or refused. Leaving the page asks first meanwhile.
 - **Signed out under an open page.** A signed-in page whose session has ended shows a red banner in the same place,
   "You’re signed out, so nothing is saving. Sign in again and keep this tab open.", from the first request that had no
   session to send with until the session is back. **Sign In Again** opens another tab, so this one keeps what it

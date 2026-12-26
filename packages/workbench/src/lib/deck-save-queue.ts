@@ -26,6 +26,12 @@ function worthRetrying(err: unknown): boolean {
   return err.status === 0 || err.status === 408 || err.status === 429 || err.status >= 500;
 }
 
+function refusalOf(err: unknown): 'forbidden' | 'tooLarge' | 'refused' {
+  if (!(err instanceof ApiError)) return 'refused';
+  if (err.status === 403) return 'forbidden';
+  return err.status === 413 ? 'tooLarge' : 'refused';
+}
+
 /**
  * Deck saves one at a time. `baseRef` holds the deck last **stored**: a save is built on it and moves it on only once
  * it lands, so a failed save leaves it where it was, and the next save sends the failed one's changes again as this
@@ -99,7 +105,8 @@ export function deckSaveQueue(
           return;
         }
         attempt = 0;
-        noteDeckSave(null);
+        // Refused: unsaved until a later deck lands, and said for as long. One in the Trash is said by the autosave.
+        noteDeckSave(worthKeeping(err) ? refusalOf(err) : null);
         if (retried) onFailed(err);
       })
       .finally(() => {

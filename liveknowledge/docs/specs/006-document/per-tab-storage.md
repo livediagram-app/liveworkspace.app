@@ -256,7 +256,8 @@ So it gets its own `tooLarge` save status (`saveFailureStatus` in `save-failure.
   is back under the cap, clearing the status).
 - The last-chance flush on the way out still runs; it is refused the same way and changes nothing.
 - Leaving the page asks first, as while saves fail ([Load recovery](../007-editor/load-recovery.md) "Leaving with
-  unsaved changes asks first"): the changes are unsaved. The "Retrying" banner does not show, since nothing is retried.
+  unsaved changes asks first"): the changes are unsaved. The "Retrying" banner does not show, since nothing is
+  retried: a red one says the tab is too big until a save lands.
 
 ### Autosave guard: never persist an unloaded tab
 

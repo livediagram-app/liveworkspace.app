@@ -2,12 +2,13 @@
 
 import { useSyncExternalStore } from 'react';
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
-import { useSaveFailing } from '@liveworkspace/workbench/lib/save-health';
+import { useSaveFailing, useSaveRefusal } from '@liveworkspace/workbench/lib/save-health';
 import { subscribeWaitingChanges, waitingChangeCount } from '@/lib/offline-queue/plan-queue';
 import {
   SessionBanner,
   useSessionTrouble,
 } from '@liveworkspace/workbench/components/chrome/SessionBanner';
+import { SaveRefusedBanner } from '@liveworkspace/workbench/components/chrome/SaveRefusedBanner';
 import {
   TopCenterBanner,
   TopCenterRow,
@@ -32,10 +33,13 @@ export function waitingCopy(online: boolean, count: number): string {
 export function OfflineBanner({ readOnly }: { readOnly: boolean }) {
   const online = useOnline();
   const saveFailing = useSaveFailing();
+  const refusal = useSaveRefusal();
   const waiting = useSyncExternalStore(subscribeWaitingChanges, waitingChangeCount, noneWaiting);
   const trouble = useSessionTrouble(waiting);
   if (online && trouble && (!readOnly || waiting > 0))
     return <SessionBanner trouble={trouble} waiting={waiting} />;
+  // A viewer too: only someone whose edit was refused has one, and losing the right to edit is why.
+  if (online && refusal) return <SaveRefusedBanner refusal={refusal} />;
   if (online && waiting === 0 && (readOnly || !saveFailing)) return null;
   const copy =
     online && saveFailing && !readOnly

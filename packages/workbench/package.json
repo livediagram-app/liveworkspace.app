@@ -176,6 +176,7 @@
     "./components/chrome/ToolbarMenuCard": "./src/components/chrome/ToolbarMenuCard.tsx",
     "./components/chrome/TopCenter": "./src/components/chrome/TopCenter.tsx",
     "./components/chrome/ModeBanner": "./src/components/chrome/ModeBanner.tsx",
+    "./components/chrome/SaveRefusedBanner": "./src/components/chrome/SaveRefusedBanner.tsx",
     "./components/chrome/SessionBanner": "./src/components/chrome/SessionBanner.tsx",
     "./components/chrome/OfflineBanner": "./src/components/chrome/OfflineBanner.tsx",
     "./components/chrome/auth-routes": "./src/components/chrome/auth-routes.ts",
