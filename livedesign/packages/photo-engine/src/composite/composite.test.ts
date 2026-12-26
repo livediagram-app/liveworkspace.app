@@ -321,6 +321,20 @@ describe('effects', () => {
     expect(pixelAt(out, 15, 15)).toEqual([255, 255, 255, 255]);
   });
 
+  // Spread pushes a shadow's or glow's edge out before the blur: more of it, more solid colour round the shape.
+  it('spreads a glow by its share of the size', () => {
+    const alpha = (spread: number, x: number) =>
+      pixelAt(
+        withEffects(square(), { glow: { colour: '#ffff00', opacity: 1, size: 6, spread } }),
+        x,
+        15,
+      )[3];
+    expect(alpha(0.5, 7)).toBeGreaterThan(alpha(0, 7));
+    expect(alpha(1, 7)).toBeGreaterThan(alpha(0.5, 7));
+    // All of it: solid to the size, and nothing past it.
+    expect([alpha(1, 4), alpha(1, 3)]).toEqual([255, 0]);
+  });
+
   it('glows, strokes inside and centre, overlays colour', () => {
     const glow = withEffects(square(), {
       glow: { colour: '#ffff00', opacity: 1, size: 6, spread: 0.5 },
