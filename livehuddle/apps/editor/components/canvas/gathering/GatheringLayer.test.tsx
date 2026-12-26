@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createShape, type Element, type ElementDelta } from '@livehuddle/document';
+import {
+  createShape,
+  setRoomClockOffset,
+  type Element,
+  type ElementDelta,
+} from '@livehuddle/document';
 
 // docs/specs/009-elements/gathering-pieces.md: a crowd sets the Balloons off once, a burst seen arriving shows the
 // banner, the garden counts this screen's minutes ten at a time, the lyrics show on the nearest Screen while the mic
@@ -56,6 +61,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  setRoomClockOffset(0);
   setTimerPieceControls(null);
 });
 
@@ -86,6 +92,55 @@ describe('the gathering layer', () => {
     rerender(layer({ elements: [burst(4)] }));
     expect(screen.getByText('Happy Birthday Sam!')).toBeTruthy();
     expect(moments.played).toEqual(['balloons']);
+  });
+
+  // docs/specs/009-elements/gathering-pieces.md "Whose clock".
+  it("shows a song's line by the room's clock, whatever this device's says", () => {
+    vi.useFakeTimers();
+    const song = { title: 'Mine', lines: ['one', 'two', 'three'] };
+    const startedAt = Date.now() - 4000;
+    const mic = at('karaoke-mic', 100, 100, {
+      piecePlay: { piece: 'karaoke', song, startedAt, by: 'them' },
+    });
+    const card = () => document.querySelector('[data-lyrics-card]');
+    // This device two minutes fast, then two minutes slow: the second line both times, once the room has spoken.
+    for (const wrong of [120_000, -120_000]) {
+      vi.setSystemTime(startedAt + 4000 + wrong);
+      render(layer({ elements: [mic], peers: [walker(0, 'karaoke-mic')] }));
+      act(() => setRoomClockOffset(-wrong));
+      expect(card()?.textContent).toContain('two');
+      cleanup();
+      setRoomClockOffset(0);
+    }
+    // A start no clock could have yet is a song long over.
+    vi.setSystemTime(startedAt - 60_000);
+    render(layer({ elements: [mic], peers: [walker(0, 'karaoke-mic')] }));
+    expect(card()).toBeNull();
+  });
+
+  it('sets the balloons off by the room time, and past a burst stamped far ahead', () => {
+    setRoomClockOffset(-3_600_000);
+    const peers = [walker(0), walker(10), walker(20)];
+    const far = at('balloons', 0, 0, {
+      piecePlay: { piece: 'balloons', seq: 1, at: Date.now() + 86_400_000, ids: ['a'] },
+    });
+    render(layer({ elements: [far], peers }));
+    const sentAt = (sent[0]!.delta as { act: { at: number } }).act.at;
+    expect(Math.abs(sentAt - (Date.now() - 3_600_000))).toBeLessThan(5000);
+  });
+
+  it('plays the drops for a watering after one stamped far ahead', () => {
+    const bed = (lastWater: number) =>
+      at('garden-bed', 0, 0, {
+        piecePlay: { piece: 'garden', minutes: 60, lastVisit: lastWater, lastWater, ids: [] },
+      });
+    const now = Date.now();
+    const { rerender } = render(layer({ elements: [bed(now + 86_400_000)] }));
+    rerender(layer({ elements: [bed(now)] }));
+    expect(moments.played).toEqual(['garden-bed']);
+    // An undo back to an earlier watering plays nothing.
+    rerender(layer({ elements: [bed(now - 60_000)] }));
+    expect(moments.played).toEqual(['garden-bed']);
   });
 
   it('counts the garden ten minutes at a time while the tab is visible', () => {

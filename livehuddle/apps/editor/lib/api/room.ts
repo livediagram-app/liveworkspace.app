@@ -22,7 +22,7 @@ import {
 import { ITEM_ARCHIVED_CLOSE } from '@liveworkspace/api-schema/room-wire';
 import { reloadAfterRevert } from '@liveworkspace/snapshots/client';
 import { isCollabKey } from '@liveworkspace/api-schema/collab-key';
-import { opForTheWire } from '@livehuddle/document';
+import { noteRoomTime, opForTheWire } from '@livehuddle/document';
 import { splitPresenceFrame } from '../agent-presence-rows';
 import { ensureCollabSecret } from '../local-identity';
 import { noteServerBuild, noteServerDocumentFormat } from '../server-release';
@@ -276,6 +276,7 @@ export function connectRoom(
         else if (msg.kind === 'format') {
           noteServerDocumentFormat(msg.format);
           noteServerBuild(msg.build);
+          noteRoomTime(msg.now);
           leanAvatars = msg.leanAvatars === true;
         } else if (msg.kind === 'op') applyOp(msg.from, msg.op, msg.seq, msg.epoch);
         else if (msg.kind === 'grant-renew') {

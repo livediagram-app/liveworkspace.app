@@ -30,13 +30,14 @@ import {
   WATER_BONUS_MINUTES,
   wateredRecently,
 } from './team-garden';
+import { boundedStamp, isAheadOfRoom, roomNow } from './room-clock';
 
 export type BoardPlay = { piece: 'board'; game: BoardGame };
 export type BalloonsPlay = {
   piece: 'balloons';
   /** How many bursts there have been: a screen plays one when it rises. */
   seq: number;
-  /** The last burst's time, on its sender's clock. */
+  /** The last burst's time, by the room's clock (room-clock.ts). */
   at: number;
   message?: string;
   /** The last few bursts' ids, so a replayed burst lands once. */
@@ -83,6 +84,8 @@ export const BALLOON_MESSAGE_MAX = 60;
 export const BURST_GAP_MS = 10_000;
 const BURST_IDS = 8;
 const GARDEN_IDS = 16;
+/** How many acts' ids each piece keeps. */
+export const PLAY_IDS_MAX = { balloons: BURST_IDS, garden: GARDEN_IDS } as const;
 const ID_MAX = 64;
 const KEY_MAX = 200;
 
@@ -267,8 +270,29 @@ function cleanSong(song: KaraokeSong): KaraokeSong {
   };
 }
 
-/** The state after `act`, or `play` itself when it does not apply. */
-export function applyPlayAct(play: PiecePlay, act: PlayAct): PiecePlay {
+/** `act` with a time too far ahead of `now` brought back to it: what the room keeps and passes on. */
+export function boundedPlayAct(act: PlayAct, now: number): PlayAct {
+  if (act.do === 'karaoke-sing') {
+    const startedAt = boundedStamp(act.startedAt, now);
+    return startedAt === act.startedAt ? act : { ...act, startedAt };
+  }
+  if (!('at' in act)) return act;
+  const at = boundedStamp(act.at, now);
+  return at === act.at ? act : { ...act, at };
+}
+
+/** An op as the room takes it: a `piece-play` act's time bounded by the room's clock, anything else as it came. */
+export function boundPlayOp(op: unknown, now: number): unknown {
+  const o = op as { kind?: unknown; delta?: { kind?: unknown; act?: unknown } | null } | null;
+  if (o?.kind !== 'el-delta' || o.delta?.kind !== 'piece-play' || !isPlayAct(o.delta.act))
+    return op;
+  const act = boundedPlayAct(o.delta.act, now);
+  return act === o.delta.act ? op : { ...o, delta: { ...o.delta, act } };
+}
+
+/** The state after `sent`, or `play` itself when it does not apply. `now` is the room's time, which bounds the stamps. */
+export function applyPlayAct(play: PiecePlay, sent: PlayAct, now = roomNow()): PiecePlay {
+  const act = boundedPlayAct(sent, now);
   switch (play.piece) {
     case 'board': {
       const game =
@@ -277,14 +301,15 @@ export function applyPlayAct(play: PiecePlay, act: PlayAct): PiecePlay {
           : act.do === 'board-resign'
             ? withBoardResign(play.game, act)
             : act.do === 'board-new'
-              ? withNewBoard(play.game, act)
+              ? withNewBoard(play.game, act, now)
               : null;
       return game ? { piece: 'board', game } : play;
     }
     case 'balloons': {
       if (act.do === 'celebrate') {
         if (play.ids.includes(act.id)) return play;
-        if (play.seq > 0 && act.at - play.at < BURST_GAP_MS) return play;
+        const tooSoon = !isAheadOfRoom(play.at, now) && act.at - play.at < BURST_GAP_MS;
+        if (play.seq > 0 && tooSoon) return play;
         return { ...play, seq: play.seq + 1, at: act.at, ids: pushId(play.ids, act.id, BURST_IDS) };
       }
       if (act.do === 'celebrate-message') {
@@ -307,7 +332,7 @@ export function applyPlayAct(play: PiecePlay, act: PlayAct): PiecePlay {
     case 'garden': {
       if (act.do !== 'garden-visit' && act.do !== 'garden-water') return play;
       if (play.ids.includes(act.id)) return play;
-      if (act.do === 'garden-water' && wateredRecently(play.lastWater, act.at)) return play;
+      if (act.do === 'garden-water' && wateredRecently(play.lastWater, act.at, now)) return play;
       const add =
         act.do === 'garden-water'
           ? WATER_BONUS_MINUTES
@@ -315,7 +340,7 @@ export function applyPlayAct(play: PiecePlay, act: PlayAct): PiecePlay {
       return {
         piece: 'garden',
         minutes: Math.min(GARDEN_MINUTES_MAX, play.minutes + add),
-        lastVisit: Math.max(play.lastVisit, act.at),
+        lastVisit: isAheadOfRoom(play.lastVisit, now) ? act.at : Math.max(play.lastVisit, act.at),
         lastWater: act.do === 'garden-water' ? act.at : play.lastWater,
         ids: pushId(play.ids, act.id, GARDEN_IDS),
       };
