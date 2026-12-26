@@ -67,7 +67,9 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
     () => (tab.kind === 'item' ? rpc.item({ id: tab.id }) : Promise.resolve(null)),
     [tab.kind === 'item' ? tab.id : null],
   );
-  const inTab = !picked && tab.kind === 'item' ? (tabItem.data ?? null) : null;
+  // Only the item of the tab beside the panel now: while another tab's is read, or when it can't be, the last one's
+  // is still held, and a drop would land on it.
+  const inTab = !picked && tab.kind === 'item' && tabItem.data?.id === tab.id ? tabItem.data : null;
   const selected = picked ?? inTab;
   const [switcher, setSwitcher] = useState<'open' | 'pin' | null>(null);
   const [recent, setRecent] = useState<ItemView[]>([]);
