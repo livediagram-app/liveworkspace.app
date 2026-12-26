@@ -56,6 +56,32 @@ describe('a chart from a range', () => {
     });
   });
 
+  it('leaves out the empty rows and columns at its end, as when a whole column is picked by its header', () => {
+    const { b, link, apply } = setup({
+      A1: 'Item',
+      B1: 'Cost',
+      A2: 'Rent',
+      B2: '5',
+      A4: 'Food',
+      B4: '7',
+      F9: 'x',
+    });
+    // A gap between filled rows stays.
+    const read = {
+      categories: ['Rent', '', 'Food'],
+      series: [{ name: 'Cost', values: [5, 0, 7] }],
+    };
+    expect(sheetChartTable(b.wb, link(0, 0, 9, 1), 'en-GB')).toEqual(read);
+    expect(sheetChartTable(b.wb, link(0, 0, 9, 4), 'en-GB')).toEqual(read);
+    const { rows, cols } = b.sheets[0]!.layout;
+    apply({ kind: 'cells', cells: [{ r: rows[4]!, c: cols[0]!, i: { s: 'Fuel' } }] });
+    expect(sheetChartTable(b.wb, link(0, 0, 9, 1), 'en-GB')!.categories).toHaveLength(4);
+    expect(sheetChartTable(b.wb, link(6, 7, 9, 8), 'en-GB')).toEqual({
+      categories: [],
+      series: [],
+    });
+  });
+
   // sheet.md "Charts": several ranges picked together read only their columns.
   it('reads only the columns a link names', () => {
     const { b, link } = setup({

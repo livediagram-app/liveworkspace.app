@@ -94,8 +94,12 @@ export function sheetChartTable(
     const id = layout.cols[c]!;
     if (!ix.hiddenCols.has(id) && (!picked || picked.has(id))) cols.push(c);
   }
-  if (!rows.length || !cols.length) return { categories: [], series: [] };
   const value = (r: number, c: number) => wb.value(link.sheetId, r, c);
+  // Rows and columns past the last with anything in them are no data: a whole column picked by its header reads its
+  // filled cells, not five hundred empty categories.
+  while (rows.length && cols.every((c) => isBlank(value(rows[rows.length - 1]!, c)))) rows.pop();
+  while (cols.length && rows.every((r) => isBlank(value(r, cols[cols.length - 1]!)))) cols.pop();
+  if (!rows.length || !cols.length) return { categories: [], series: [] };
   const text = (r: number, c: number) =>
     displayValue(
       value(r, c),
