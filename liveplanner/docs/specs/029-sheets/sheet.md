@@ -787,6 +787,9 @@ whole Sheet.
   put back to the card's values, and a notice says so ("Card #3 changed elsewhere, so its row's edits were put back").
   Only the person whose edit made the draft (in the session they made it in) puts it back and sees the notice;
   everyone else leaves another person's draft alone.
+- **Custom Sort** over a card table's rows moves each row's card with its cells, so no row becomes a draft. A selection
+  over only some of the table's columns is refused ("Select every column of the card table to sort it, so each row
+  stays with its card."; an agent's as `card_table_split`): it would put one card's values on another's row.
 - **Dropdowns**: in a column whose field has set values (Type, State, Priority, Assignee, a choice field), the active
   cell of a table row shows a dropdown arrow inside its right edge, in the room such a column keeps at its cells'
   right so the arrow never covers a value ("Choose State", with a tooltip), opening an option list of those values,

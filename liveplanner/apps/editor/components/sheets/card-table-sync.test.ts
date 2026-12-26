@@ -160,6 +160,21 @@ describe('rows to cards', () => {
     ).toEqual([]);
   });
 
+  it('leaves a table a Custom Sort moved with its links as it is, no row a draft', () => {
+    const before = sheetOf({ '1,1': 'Write', '2,1': 'Ship' });
+    const sorted = { ...table, rows: { [R[1]!]: 'i2', [R[2]!]: 'i1' } };
+    const cells = [
+      { r: R[1]!, c: C[1]!, i: { s: 'Ship' } },
+      { r: R[2]!, c: C[1]!, i: { s: 'Write' } },
+    ];
+    const write: SheetWrite = {
+      kind: 'layout',
+      changes: [{ k: 'cardTable', id: 'tbl1', table: sorted }],
+      cells,
+    };
+    expect(pushPlan(before, edit(before, write).after, write, items()).drafts).toEqual([]);
+  });
+
   it('takes rows pasted under a draft row, or under each other, into the table', () => {
     const before = sheetOf();
     // A block pasted below the table, its cells in any order: each row joins under the one above it.

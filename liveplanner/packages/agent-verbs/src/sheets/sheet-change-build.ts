@@ -381,7 +381,7 @@ export function buildSheetChange(
           `Column ${change.by.toUpperCase()} is outside ${formatRange(range)}.`,
         );
       const write = sortRange(wb, sheetId, range, [{ col, ascending }], change.header ?? false);
-      if (write && 'refused' in write) return refuse('merge_split', write.refused);
+      if (write && 'refused' in write) return refuse(write.code ?? 'merge_split', write.refused);
       return {
         ok: true,
         writes: write ? [write] : [],

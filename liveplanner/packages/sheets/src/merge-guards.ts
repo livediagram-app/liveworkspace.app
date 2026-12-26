@@ -4,11 +4,14 @@
 import { posRangeOf } from './layout';
 import type { SheetLayout } from './sheet';
 
-/** A sort or move a merge refused: the line to show (a toast in the editor, a refusal for an agent). */
-export type MergeRefusal = { refused: string };
+/** A sort or move a merge (or a card table, `code`) refused: the line to show (a toast in the editor, a refusal for an
+ *  agent). */
+export type MergeRefusal = { refused: string; code?: 'card_table_split' };
 
 export const MERGE_SORT_REFUSAL = 'Unmerge the cells that span rows before sorting.';
 export const MERGE_RANGE_SORT_REFUSAL = 'Unmerge the cells in the range before sorting.';
+export const CARD_TABLE_SORT_REFUSAL =
+  'Select every column of the card table to sort it, so each row stays with its card.';
 export const mergeMoveRefusal = (axis: 'r' | 'c') =>
   `Unmerge the cells first: moving these ${axis === 'r' ? 'rows' : 'columns'} would split merged cells.`;
 
