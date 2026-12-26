@@ -355,6 +355,9 @@ export const articleSchema = new Schema({
       inline: true,
       group: 'inline',
       selectable: false,
+      // A block made Code keeps its breaks as newlines, and Code made text its newlines as breaks (either way
+      // ProseMirror otherwise dropped them and ran the lines together).
+      linebreakReplacement: true,
       parseDOM: [{ tag: 'br' }],
       toDOM: () => ['br'],
     },
