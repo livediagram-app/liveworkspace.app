@@ -50,7 +50,7 @@ function elementIssue(el: Rec, where: string): string | null {
     );
   }
   for (const [key, value] of Object.entries(el)) {
-    const issue = fieldValueIssue(key, value, el.type as string);
+    const issue = fieldValueIssue(key, value, el.type);
     if (issue) return `${where}: ${issue}.`;
   }
   if (typeof el.iconId === 'string' && !isIconId(el.iconId)) {

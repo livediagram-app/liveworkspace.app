@@ -13,7 +13,7 @@ type Room = ReturnType<typeof connectRoom>;
 const apiSaveTab = vi.fn((): Promise<number | null> => Promise.resolve(null));
 const apiSaveDocumentMeta = vi.fn((): Promise<void> => Promise.resolve());
 const apiDeleteTab = vi.fn((): Promise<void> => Promise.resolve());
-const flushBeacon = vi.fn();
+const flushBeacon = vi.fn((): void => undefined);
 vi.mock('@/lib/api-client', () => ({
   apiSaveTab: (...a: unknown[]) => apiSaveTab(...(a as [])),
   apiDeleteTab: (...a: unknown[]) => apiDeleteTab(...(a as [])),
@@ -190,7 +190,7 @@ describe('useAutosave and the Trash', () => {
 
 // docs/specs/006-document/per-tab-storage.md "Retrying a failed save": the failed save may have made the tab.
 describe('useAutosave and a new tab whose first save looked failed', () => {
-  const second = { ...tab('new'), id: 't2' } as Tab;
+  const second = { ...tab('new'), id: 't2' };
   const failFirstSave = async () => {
     apiSaveTab.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
     const { refs, useSubject } = setup();
