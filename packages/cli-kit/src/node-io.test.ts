@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { backgroundArgs, nodeIo, openerFor } from './node-io';
 
@@ -104,5 +105,24 @@ describe('reading a file', () => {
     } finally {
       await rm(dir, { recursive: true });
     }
+  });
+});
+
+describe('reading the input', () => {
+  it('leaves out the byte order mark PowerShell puts first when it pipes', async () => {
+    const real = Object.getOwnPropertyDescriptor(process, 'stdin')!;
+    const pipe = async (...chunks: Buffer[]) => {
+      Object.defineProperty(process, 'stdin', { ...real, get: () => Readable.from(chunks) });
+      try {
+        return await nodeIo().readStdin();
+      } finally {
+        Object.defineProperty(process, 'stdin', real);
+      }
+    };
+    const mark = Buffer.from('\uFEFF');
+    expect(await pipe(mark, Buffer.from('{"nodes":[]}'))).toBe('{"nodes":[]}');
+    // The mark itself may arrive in two pieces.
+    expect(await pipe(mark.subarray(0, 1), mark.subarray(1), Buffer.from('é'))).toBe('é');
+    expect(await pipe(Buffer.from('plain'))).toBe('plain');
   });
 });
