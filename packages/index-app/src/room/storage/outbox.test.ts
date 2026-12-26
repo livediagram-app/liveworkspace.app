@@ -290,11 +290,25 @@ const media = (ok = true) => {
 };
 
 describe('the images', () => {
-  it('sends the whole set, capped with a log line, and throws when the service refuses', async () => {
+  it('says complete only for a set one list carries, sends the rest in more, and never sends part of a set', async () => {
     const m = media();
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const many = Array.from({ length: 1001 }, (_, i) => `img-${i}`);
-    await syncRoomImageRefs(m, 'doc', many);
+    const many = (n: number) => Array.from({ length: n }, (_, i) => `img-${i}`);
+    await syncRoomImageRefs(m, 'doc', many(1000));
+    expect(m.syncRefs).toHaveBeenLastCalledWith({
+      documents: [{ document: 'doc', images: many(1000) }],
+      complete: true,
+    });
+    await syncRoomImageRefs(m, 'doc', many(1001));
+    expect(m.syncRefs).toHaveBeenLastCalledWith({
+      documents: [{ document: 'doc', images: many(1000), more: ['img-1000'] }],
+    });
+    await syncRoomImageRefs(m, 'doc', many(10_000));
+    expect(m.syncRefs).toHaveBeenCalledTimes(3);
+    expect(error).not.toHaveBeenCalled();
+    // Past what one sync carries, nothing goes: the service keeps what it last had.
+    await syncRoomImageRefs(m, 'doc', many(10_001));
+    expect(m.syncRefs).toHaveBeenCalledTimes(3);
     expect(error).toHaveBeenCalledOnce();
     error.mockRestore();
     await expect(syncRoomImageRefs(media(false), 'doc', [])).rejects.toThrow(

@@ -23,6 +23,7 @@ export * from './oembed';
 export * from './orientation';
 export * from './share-page';
 export { fetchShareCard, type ShareCardAnswer, type ShareCardOptions } from './share-card';
+export * from './refs-sync';
 export * from './sniff';
 export * from './tier-limits';
 export * from './wire';

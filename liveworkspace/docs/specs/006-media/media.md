@@ -370,6 +370,11 @@ to the images, so a reference to a deleted image is harmless.
 a key has said so, the sweep deletes nothing that app could be placing: an app that hasn't reported reads
 as placing nothing.
 
+**A document with more than 1000 images** sends the rest of its set in its entry's `more` (at most 9000), and the
+service takes the two as one set. Such a sync never says `complete`. Past 10,000 the app sends nothing for the document
+and logs an error: part of a set would drop the references of the rest, so the service keeps what it last had for it.
+(liveplanner's own reports send nothing past 500.)
+
 An app whose documents report one by one, as they wake, never says `complete` (liveplanner: a plan that has
 not woken since reporting began has sent nothing). It claims its pictures instead, at upload (above): a
 claimed picture keeps its reference until its own document reports a set without it, so a document that
