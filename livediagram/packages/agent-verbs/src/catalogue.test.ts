@@ -144,6 +144,16 @@ describe('the guides and the skill', () => {
     expect(parseEditOperations(lines.map((l) => l.trim()).join('\n'))).toHaveProperty('operations');
   });
 
+  // The guide sent people to the editor for what these commands have long done.
+  it('teach answering a comment thread with the commands that do it', () => {
+    const taught = [...GUIDE_TOPICS.comments.text.matchAll(/^ {2}\S+ comment (\w+)/gm)].map(
+      (m) => `comment.${m[1]}`,
+    );
+    expect(taught).toEqual(['comment.ls', 'comment.add', 'comment.reply', 'comment.resolve']);
+    const ids = VERBS.map((v) => v.id);
+    for (const id of taught) expect(ids).toContain(id);
+  });
+
   it('tells a topic from a stranger', () => {
     expect(isGuideTopic('edit')).toBe(true);
     expect(isGuideTopic('nope')).toBe(false);
