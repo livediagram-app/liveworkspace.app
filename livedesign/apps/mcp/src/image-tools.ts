@@ -47,14 +47,17 @@ async function readGallery(env: Env, token: string): Promise<ImageSummary[] | nu
   }
 }
 
-// Why a tool's input cannot be written for the pictures it places, or null. Reads the gallery only when the input
-// places a picture, once for the whole call.
+// Why a tool's input cannot be written for the pictures it places, or null. `onTab`: the elements of the tab it
+// changes, whose pictures it may send back whoever uploaded them (images.md "Agents"). Reads the gallery only when the
+// input places any other picture, once for the whole call.
 export async function imageIdIssue(
   env: Env,
   token: string,
   input: unknown,
+  onTab: readonly unknown[] = [],
 ): Promise<string | null> {
-  const placed = imagesPlacedIn(input);
+  const held = new Set(imagesPlacedIn(onTab).map((p) => p.imageId));
+  const placed = imagesPlacedIn(input).filter((p) => !held.has(p.imageId));
   if (placed.length === 0) return null;
   const gallery = await readGallery(env, token);
   if (!gallery) return IMAGES_UNAVAILABLE;

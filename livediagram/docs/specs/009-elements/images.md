@@ -363,7 +363,9 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
   refuses one that is not there, naming the element and `list_images` (`imageId "…" on element "hero" is not in
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement
   grant](#placement-grants) rule honest: an id read from someone else's document would only draw a placeholder for
-  everyone, so it is refused where it was typed rather than discovered later as a dashed box.
+  everyone, so it is refused where it was typed rather than discovered later as a dashed box. `update_document` also
+  takes back any picture the tab it changes already holds, whoever uploaded it (a teammate's, or the team's gallery):
+  a rebuild sends the tab's own elements again, and the document serves those pictures.
 - **A placeholder on purpose.** An `image` element without `imageId` is the empty "pick an image" placeholder, which
   the user fills in the editor. An assistant laying out a page before the user has uploaded anything places
   captioned placeholders and says so.
