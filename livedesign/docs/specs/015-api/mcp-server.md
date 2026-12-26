@@ -834,7 +834,7 @@ this is how a tab's theme changes later (`update_design` keeps the tab's theme).
   [Pages for agents](../024-agents/pages-for-agents.md#tab_style)): its elements through the changeset write, its
   style fields as a `tab-meta` patch, so everyone with the design open sees it at once. A locked tab is refused.
 - Answers `{ designId, tabs: [{ tabId, name, rev }], lines, url }`, a line a tab (`Restyled tab "Logos": theme forest,
-finish sketch.`). A tab refused stops the call, naming it; the tabs before it stay restyled and are listed.
+finish sketch.`). A tab refused, or the api failing part way, stops the call, naming it; the tabs before it stay restyled and are listed.
 
 ### 4.10 Prompts (discoverability)
 

@@ -144,6 +144,14 @@ describe('unarchive', () => {
     expect(unarchive.text!(out)[0]).toContain('in crew');
   });
 
+  it('never says it is in no such team when the teams could not be read', async () => {
+    const down = () => Response.json({ error: 'internal' }, { status: 500 });
+    const api = fakeApi({ ...libraries, [ARCHIVED]: archived, '/teams': down });
+    await expect(
+      unarchive.run!(contextOf(api), { doc: 'aaaa1', team: 'Crew' }),
+    ).rejects.toMatchObject({ status: 500 });
+  });
+
   it('refuses a team it is not in, or a My Work folder named with a team', async () => {
     const api = fakeApi({ ...libraries, [ARCHIVED]: archived });
     await expect(

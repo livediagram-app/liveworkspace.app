@@ -1,6 +1,7 @@
 // Restyling tabs (docs/specs/024-agents/pages-for-agents.md "Restyling a tab"): style_document on the MCP and
 // `tab style` on the CLI. tab_style on the tab named, or on every tab the caller may reach, one edit each, so a
 // theme can change at any time. A refusal names the tabs restyled before it.
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { DocumentResponse } from '@livedocuments/api-schema';
 import { changePages, type PagesRefused } from './pages-calls';
@@ -43,7 +44,11 @@ export async function styleTabs(
       documentId,
       { tabId: id, changes: [{ op: 'tab_style', ...given }] },
       door,
-    );
+    ).catch((err: unknown) => {
+      // The api failing part way: the tabs restyled before it are named, as for a refusal.
+      if (tabs.length === 0) throw err;
+      return { ok: false as const, ...PART_WAY };
+    });
     if (!done.ok) {
       const before = tabs.length
         ? ` (${tabs.map((t) => `"${t.name}"`).join(', ')} restyled first)`

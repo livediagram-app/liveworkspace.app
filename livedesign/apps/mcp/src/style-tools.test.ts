@@ -127,4 +127,19 @@ describe('style_design', () => {
       'Tab "Icons": That tab is locked: unlock it in the editor first. Restyled before it: "Logos".',
     );
   });
+
+  it('names the tabs restyled when the api fails part way, and fails as ever before any was', async () => {
+    const failing = (at: string) =>
+      api((tabId) =>
+        tabId === at ? Response.json({ error: 'internal' }, { status: 500 }) : done(tabId),
+      ).handler;
+    const out = await call(failing('t2'), { theme: 'forest' });
+    expect(out.isError).toBe(true);
+    expect(out.content[0]!.text).toBe(
+      'Tab "Icons": The api failed part way: the next change may or may not have been made, and none after it was. Read what is there before going on. Restyled before it: "Logos".',
+    );
+    const none = await call(failing('t1'), { theme: 'forest' });
+    expect(none.isError).toBe(true);
+    expect(none.content[0]!.text).not.toContain('part way');
+  });
 });

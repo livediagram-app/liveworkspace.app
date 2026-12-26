@@ -1303,7 +1303,8 @@ document is restyled. At least one of the four is required, and an unknown theme
 the valid ones, before anything is written. Each tab is one `style` [changeset](../024-agents/agent-changesets.md),
 so it is versioned, relayed to anyone with the tab open and undone like any other agent change. Answers
 `{ documentId, tabs[] of { tabId, name, rev }, lines[] }`, one line a tab (`Restyled tab "Flow": theme forest, finish
-sketch.`). `create_document` and `add_tab` set a new tab's theme and finish; `update_document` never changes them, and
+sketch.`). A tab refused, or the api failing part way, stops the call, the error naming the tabs restyled before it.
+`create_document` and `add_tab` set a new tab's theme and finish; `update_document` never changes them, and
 its description points here.
 
 ### 4.9g Export, history and import

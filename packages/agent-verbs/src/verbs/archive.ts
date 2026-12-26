@@ -92,8 +92,8 @@ export function createArchiveVerbs({
   ): Promise<{ folderId: string | null; teamId: string | null; where: string }> {
     if (input.folder === undefined && input.team === undefined)
       return { folderId: null, teamId: null, where: 'My Work' };
-    const libraries = await readLibraries(api);
     if (input.folder !== undefined) {
+      const libraries = await readLibraries(api);
       const folder = resolveFolderRef(folderChoices(libraries), input.folder, '--folder');
       if (input.team !== undefined && folder.teamId === null)
         throw new VerbRefusal({
@@ -105,10 +105,11 @@ export function createArchiveVerbs({
       return { folderId: folder.id, teamId: folder.teamId, where: folder.path };
     }
     const lower = input.team!.toLowerCase();
-    const byId = libraries.teams.filter((t) => t.id === input.team);
-    const teams = byId.length
-      ? byId
-      : libraries.teams.filter((t) => t.name.toLowerCase() === lower);
+    // Read here, not from the libraries: those leave the teams out when their list cannot be read, and a failed read
+    // must never say the caller is in no such team.
+    const { teams: joined } = await api.json<{ teams: { id: string; name: string }[] }>('/teams');
+    const byId = joined.filter((t) => t.id === input.team);
+    const teams = byId.length ? byId : joined.filter((t) => t.name.toLowerCase() === lower);
     // Two teams of one name: never a guess at whose library a file goes to.
     if (teams.length > 1)
       throw new VerbRefusal({
@@ -124,7 +125,7 @@ export function createArchiveVerbs({
         status: 404,
         code: 'not_found',
         message: `you are in no team "${input.team}"`,
-        lines: libraries.teams.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
+        lines: joined.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
         hint: `${cli} folder ls`,
       });
     return { folderId: null, teamId: team.id, where: team.name };

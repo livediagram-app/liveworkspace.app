@@ -262,7 +262,7 @@ of `theme` (a theme id, Board themes included), `finish` (`flexible`, `professio
 refuses one. Each tab is one `style` [changeset](../024-agents/agent-changesets.md#style), so the api recolours it as
 the editor's pick does, records it and relays it to anyone with the tab open. Behaviour `write`. Answers
 `{ projectId, tabs: [{ tabId, name, rev }], lines }`, one line a tab (`Restyled tab "Board": theme forest, finish
-sketch.`); `rev` is null for a tab that already had that style. A refused tab stops the run, the error naming the tabs
+sketch.`); `rev` is null for a tab that already had that style. A refused tab, or the api failing part way, stops the run, the error naming the tabs
 restyled before it. `update_project` does not change a tab's look; its description points here.
 
 ### 4.5 `list_templates`
