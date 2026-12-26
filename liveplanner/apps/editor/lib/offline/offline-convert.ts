@@ -14,6 +14,7 @@ import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-la
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
 import { fetchAllSheets } from '../api/sheets';
+import { planChangesWait } from '../offline-queue/plan-queue';
 import {
   OfflineSyncIncompleteError,
   syncOfflineProject,
@@ -72,6 +73,9 @@ async function downloadAndRemoveCloudCopy(
   ownerId: string,
   shareCode: string | null,
 ): Promise<void> {
+  // A card or sheet change still waiting to be sent (offline-changes.md) is in no copy the server could give, and has
+  // nowhere to land once the server's is gone.
+  if (planChangesWait(projectId, ownerId)) throw new SyncStillSavingError();
   const liveDoc = await apiLoadProject(ownerId, projectId);
   if (!liveDoc) throw new Error('project not found');
   const fetchedTabs = (
@@ -151,7 +155,7 @@ async function downloadAndRemoveCloudCopy(
 // hard per-tab size cap (usually a large embedded image whose gallery
 // upload failed, leaving the data URI in the tab JSON): retrying won't
 // help, so it must not read as a connection problem.
-// A sync from inside the editor that found this browser's last save still going after
+// A sync or a Take Offline that found this browser's last save, or a waiting change, still going after
 // SYNC_SAVE_WAIT_MS (app/project/[id]/useSyncInPlace.ts): refused rather than racing it.
 export class SyncStillSavingError extends Error {
   constructor() {

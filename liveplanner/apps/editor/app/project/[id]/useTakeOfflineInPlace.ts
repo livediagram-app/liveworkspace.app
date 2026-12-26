@@ -1,5 +1,6 @@
 import { handTemplatePick, readTemplatePick } from '@liveworkspace/explorer';
 import { SyncStillSavingError, takeCloudOffline } from '@/lib/offline/offline-convert';
+import { planChangesWait } from '@/lib/offline-queue/plan-queue';
 import { track } from '@/lib/telemetry';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -9,7 +10,7 @@ const SAVE_POLL_MS = 100;
 
 // Take Offline from inside the editor, with no reload (docs/specs/006-project/offline-mode.md "Taking offline in
 // place"), for the start screen's Sync Plan to Server switch, which shows only on a fresh plan nobody else
-// has, so it asks nothing. Waits for the pending save, closes the room so the server delete never reaches this
+// has, so it asks nothing. Waits for the pending save and any waiting card or sheet change, closes the room so the server delete never reaches this
 // editor as a deletion, then takes the plan offline. The offline index announces the move, which the badge and
 // every later save follow on their own; a failure reopens the room and the plan stays on the server.
 export function useTakeOfflineInPlace(deps: {
@@ -24,7 +25,7 @@ export function useTakeOfflineInPlace(deps: {
     const { projectId, ownerId, hasUnsavedChanges } = latest.current;
     if (!projectId || ownerId === 'self') return;
     const deadline = Date.now() + SYNC_SAVE_WAIT_MS;
-    while (hasUnsavedChanges()) {
+    while (hasUnsavedChanges() || planChangesWait(projectId, ownerId)) {
       if (Date.now() > deadline) throw new SyncStillSavingError();
       await new Promise((r) => setTimeout(r, SAVE_POLL_MS));
     }

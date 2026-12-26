@@ -337,6 +337,12 @@ export function planQueue(projectId: string, ownerId: string): PlanQueue {
   return q;
 }
 
+/** Whether changes to a plan by this person still wait in this browser, in this tab's queue or another's. */
+export function planChangesWait(projectId: string, ownerId: string): boolean {
+  const key = planQueueKey(projectId, ownerId);
+  return (queues.get(key)?.count() ?? 0) > 0 || readStoredChanges(storageOrNull(), key).length > 0;
+}
+
 /** How many cards the changes held for review in this page's queues would remove (the Needs Review banner's count). */
 export function heldCardCount(): number {
   return heldTotal;

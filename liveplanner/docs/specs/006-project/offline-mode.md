@@ -428,8 +428,8 @@ Share dialog gate and Share Form's).
   keeps its ids.
 - **What went up is what is removed.** The upload takes seconds and the project
   stays editable meanwhile (here or in another tab). The local copy is removed only if
-  it still matches what was uploaded (its save time, card store revision and each
-  sheet's revision), checked and deleted in one transaction. If it changed, the cloud
+  it still matches what was uploaded (its save time, card store revision, and each
+  sheet's and comment thread's revision), checked and deleted in one transaction. If it changed, the cloud
   copy is taken back (a raw delete declared as a move into this browser, so it skips
   the Trash) and the newer record is uploaded again, logged
   `[offline-sync] changed-during-upload attempt=<n>`; after three uploads that each
@@ -467,6 +467,10 @@ and gated by a confirmation:
 - **Confirmation** warns clearly: _"This removes it from your account and every
   other device. It will exist only in this browser, with no backup."_ When the
   plan has shared tabs, the shared-tab notice follows (see below).
+- **Nothing may still be waiting.** While a card or sheet change waits in this browser to be sent
+  ([Offline changes](../007-editor/offline-changes.md)), Take Offline waits up to 5 seconds for it, then stops with
+  "Still saving this plan. Try again in a moment.": the change is in no copy the server could give, and would have
+  nowhere to go once the server's is deleted.
 - On confirm: download the project's tabs + meta into IndexedDB, register it in
   the local index, then **delete the server record** (via a raw delete so the
   now-offline id isn't re-routed to the local store) and any share links. The
