@@ -1738,7 +1738,8 @@ liveworkspace.app.
   same dialog), **Rename**, **Change Folder**, and **Delete <Kind>** (to the Trash, from where a restore puts it back
   in Archived); never Duplicate, Share, Hide from Recent, History, an app's own verbs or Move
   to Archived. An editor address reached directly shows the editor's archived card (the contract's "Grants") with
-  Change Folder, which comes back here as `/explorer/archived?move=<id>` and opens Change Folder on it.
+  Change Folder, which comes back here as `/explorer/archived?move=<id>` and opens Change Folder on it. For one archived in this browser
+  alone it goes to the app's own `/explorer/offline?move=<id>`, which reads the app's store and opens it there.
 - **Moving one out.** Change Folder, or a drag onto My Work, a folder or a team in the sidebar: it lands there,
   open again. A drag onto the Trash deletes it as any document.
 - **Offline.** A document kept only in this browser archives in this browser alone: its record in Offline's

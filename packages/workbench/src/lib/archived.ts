@@ -2,7 +2,7 @@
 // Archived never opens. The index refuses its grant as `archived` (only its owner hears that; anyone else hears it is
 // missing), and one kept only in this browser carries the mark in Offline's list. Either way the editor shows
 // its archived card in place of the file, and the card's Change Folder goes back to the Explorer's Archived view,
-// which opens Change Folder on it.
+// which opens Change Folder on it (the app's Offline view for one kept only in this browser).
 import type { App } from '@liveworkspace/index-client';
 import { isThisBrowserArchived } from '@liveworkspace/explorer/this-browser';
 import { explorerHref } from './explorer-href';
@@ -11,9 +11,11 @@ import { carryToExplorer } from './offline-carry';
 /** The index's refusal for an archived item, as the held grants remember it. */
 export const ARCHIVED_REFUSAL = 'archived';
 
-/** Where the archived card's Change Folder goes: the Explorer's Archived view, opening Change Folder on `id`. */
-export function archivedChangeFolderHref(id: string, origin = ''): string {
-  return `${origin}/explorer/archived?move=${encodeURIComponent(id)}`;
+/** Where the archived card's Change Folder goes: the Explorer's Archived view, opening Change Folder on `id`. One
+ *  archived in this browser alone (`offline`) goes to the app's own Offline view, which opens it there: Archived is on
+ *  liveworkspace.app, which can't read what this browser keeps for the app. */
+export function archivedChangeFolderHref(id: string, origin = '', offline = false): string {
+  return `${origin}/explorer/${offline ? 'offline' : 'archived'}?move=${encodeURIComponent(id)}`;
 }
 
 /** Whether this browser holds `id` archived: asked before the editor opens it, so it never does. */

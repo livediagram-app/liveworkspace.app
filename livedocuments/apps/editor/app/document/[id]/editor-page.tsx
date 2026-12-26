@@ -144,7 +144,7 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
             ? {
                 onChangeFolder: () =>
                   window.location.assign(
-                    archivedChangeFolderHref(archivedId, window.location.origin),
+                    archivedChangeFolderHref(archivedId, window.location.origin, archivedHere),
                   ),
               }
             : {}
