@@ -98,10 +98,11 @@ liveknowledge file that holds tabs ([Document](../006-document/document.md)). Th
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
 - `align`: left (default), centre, right, justify; on paragraphs and list items.
-- **Direction**: each paragraph and list item reads its direction from its own first strong letter (`dir="auto"`),
+- **Direction**: each paragraph, list item, table cell, footnote and contents line reads its direction from its own first strong letter (`dir="auto"`),
   so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
   default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
-  and a quote's bar move to its right. Centre, right and justify stay as chosen. Code blocks stay left to right.
+  and a quote's bar, a footnote's number and a contents line's heading move to its right (a table's columns stay in
+  their order). Centre, right and justify stay as chosen. Code blocks stay left to right.
   A page's name in the page tree reads the same way, so a long Arabic or Hebrew name keeps its start and is cut at
   its end.
 - A run of list items sits a quarter line apart, and its last item keeps a paragraph's space after it, so the

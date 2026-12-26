@@ -50,7 +50,8 @@ export const articleTableNodes = {
     isolating: true,
     attrs: cellAttrs,
     parseDOM: [{ tag: 'td', priority: PRIORITY, getAttrs: cellParse }],
-    toDOM: (): DOMOutputSpec => ['td', 0],
+    // Its direction from its own first strong letter, as a paragraph's (article-pages.md "Direction").
+    toDOM: (): DOMOutputSpec => ['td', { dir: 'auto' }, 0],
   },
   table_header: {
     content: 'inline*',
@@ -58,7 +59,7 @@ export const articleTableNodes = {
     isolating: true,
     attrs: cellAttrs,
     parseDOM: [{ tag: 'th', priority: PRIORITY, getAttrs: cellParse }],
-    toDOM: (): DOMOutputSpec => ['th', { scope: 'col' }, 0],
+    toDOM: (): DOMOutputSpec => ['th', { scope: 'col', dir: 'auto' }, 0],
   },
   toc: {
     group: 'block',

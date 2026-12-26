@@ -99,9 +99,9 @@ article's margins.
 | A line break inside a block                                    | A line break                                                                                                                                                                              |
 | An object or drawing zone                                      | An image of the zone as the page shows it, its size, inline or wrapped                                                                                                                    |
 
-- **Direction**: a paragraph or list item that starts with Arabic or Hebrew is a right-to-left paragraph in the file, on
+- **Direction**: a paragraph, list item, table cell, footnote or contents line that starts with Arabic or Hebrew is a right-to-left paragraph in the file, on
   the right as the article shows it, a quote's bar with it ([Article pages](../007-editor/article-pages.md)
-  "Direction").
+  "Direction"). A slide's text and each of its speaker notes the same.
 - **Fonts are named, never embedded, and carry a safe fallback.** Every face the file names is one of the editor's
   curated Google fonts, which most machines lack. So each is written with what an app needs to pick a close
   stand-in: Word gets a `word/fontTable.xml` entry per face with its family (swiss, roman, modern, script), pitch

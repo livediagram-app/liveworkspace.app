@@ -35,7 +35,7 @@
   padding: 6px 10px;
   border-right: 1px solid var(--article-table-rule);
   border-bottom: 1px solid var(--article-table-rule);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   font-weight: inherit;
   overflow-wrap: anywhere;
@@ -141,7 +141,7 @@
   gap: 6px;
   width: 100%;
   box-sizing: border-box;
-  padding-left: calc(var(--toc-level, 0) * 20px);
+  padding-inline-start: calc(var(--toc-level, 0) * 20px);
   font: inherit;
   line-height: var(--article-leading);
   color: inherit;
@@ -170,7 +170,7 @@
 }
 .article-flow .article-toc-page {
   min-width: 1.5em;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
   color: var(--article-muted);
 }

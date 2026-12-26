@@ -218,6 +218,8 @@ export class TocView implements NodeView {
         const b = el('button', 'article-toc-entry');
         b.type = 'button';
         b.dataset.tocTarget = line.id;
+        // Its direction from its heading's first strong letter (article-pages.md "Direction").
+        b.dir = 'auto';
         b.style.setProperty('--toc-level', String(line.level - 1));
         b.setAttribute(
           'aria-label',
