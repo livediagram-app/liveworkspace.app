@@ -150,8 +150,9 @@ export class SheetStoreBase {
     // No plan id yet (a warm open, before its load): nothing to read; the tab is read once the store for the plan is.
     if (!this.deps.scope.projectId) return;
     try {
+      const asked = this.confirmedNow();
       const sheets = await this.api.fetchSheets(this.deps.scope, { tabId });
-      for (const json of sheets) this.adopt(json);
+      for (const json of sheets) this.adoptRead(json, asked);
       const answered = new Set(sheets.map((s) => s.id));
       for (const id of [...this.warmIds]) {
         if (this.entries.get(id)?.view.tabId !== tabId) continue;
@@ -177,11 +178,26 @@ export class SheetStoreBase {
     this.workbookUpdate(confirmed.tabId, json.id);
   }
 
+  private confirmedNow(): Map<string, Sheet> {
+    return new Map([...this.entries].map(([id, e]) => [id, e.confirmed]));
+  }
+
+  // A sheet read again. What landed while the read was on its way (a collaborator's write, this person's own) may be
+  // newer than the answer: then the sheet keeps it, and only what is pending is laid over it again.
+  private adoptRead(json: SheetJson, asked: ReadonlyMap<string, Sheet>): void {
+    const entry = this.entries.get(json.id);
+    if (entry && asked.get(json.id) !== entry.confirmed && json.rev < entry.confirmed.rev) {
+      entry.view = this.rebase(entry.confirmed, entry.pending);
+      this.workbookUpdate(entry.view.tabId, json.id);
+    } else this.adopt(json);
+  }
+
   protected async refetchSheet(sheetId: string): Promise<void> {
     const entry = this.entries.get(sheetId);
+    const asked = this.confirmedNow();
     try {
       const [json] = await this.api.fetchSheets(this.deps.scope, { ids: [sheetId] });
-      if (json) this.adopt(json);
+      if (json) this.adoptRead(json, asked);
       else if (entry) this.drop(sheetId);
       this.notify();
     } catch {
@@ -273,7 +289,14 @@ export class SheetStoreBase {
       return;
     }
     if (rev <= entry.confirmed.rev) {
-      if (wid) entry.pending = entry.pending.filter((p) => p.wid !== wid);
+      const held = wid ? entry.pending.find((p) => p.wid === wid) : undefined;
+      if (!held) return;
+      // The confirmed state came with this write in it (a read of the sheet), and maybe someone's change after it:
+      // no longer laid over that.
+      entry.pending = entry.pending.filter((p) => p !== held);
+      entry.view = this.rebase(entry.confirmed, entry.pending);
+      this.workbookUpdate(entry.view.tabId, sheetId);
+      this.notify();
       return;
     }
     const merged = mergeSheetChange(entry.confirmed, {
