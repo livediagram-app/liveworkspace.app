@@ -22,6 +22,10 @@ export async function paintBadge(count: number | null, inCall: boolean) {
   await chrome.action.setBadgeText({ text: face.text });
 }
 
+/** A row as it was notified: its key at its time, so a thread's next comment is news again (inbox-notices.md "What
+ *  notifies"). */
+const seenAs = (row: Pick<InboxRowView, 'key' | 'at'>) => `${row.key}@${row.at}`;
+
 /** Notifies the unread rows not notified before, a few at a time. The first look after the browser starts only
  *  learns what is there, so no burst of old rows. */
 export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]> {
@@ -30,10 +34,10 @@ export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]>
   const stored = (await chrome.storage.session.get(NOTIFY_KEY))[NOTIFY_KEY] as string[] | undefined;
   const seen = new Set(stored ?? []);
   await chrome.storage.session.set({
-    [NOTIFY_KEY]: [...new Set([...seen, ...unread.map((r) => r.key)])].slice(-NOTIFIED_KEPT),
+    [NOTIFY_KEY]: [...new Set([...seen, ...unread.map(seenAs)])].slice(-NOTIFIED_KEPT),
   });
   if (!stored) return [];
-  const fresh = unread.filter((r) => !seen.has(r.key)).slice(0, NOTIFY_AT_ONCE);
+  const fresh = unread.filter((r) => !seen.has(seenAs(r))).slice(0, NOTIFY_AT_ONCE);
   for (const row of fresh) {
     void chrome.notifications.create(`open:${row.url}`, {
       type: 'basic',
