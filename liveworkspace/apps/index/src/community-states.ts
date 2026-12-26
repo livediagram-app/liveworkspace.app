@@ -34,8 +34,9 @@ function communityStateOf(
   linked: boolean,
 ): ItemCommunityState {
   if (!row || row.app !== app) return 'gone';
-  if (row.owner_id === ANONYMISED_PERSON || row.archived_at !== null || !linked) return 'gone';
-  if (row.trashed_at !== null) return 'away';
+  if (row.owner_id === ANONYMISED_PERSON) return 'gone';
+  // The item is still here, so a post hidden after reports has to stay with it: put away, never gone.
+  if (row.trashed_at !== null || row.archived_at !== null || !linked) return 'away';
   // A guest's post (only the migration made those) follows its guest into the account it became, which the index
   // re-owns the item to, so only an account's post is away once its item is someone else's.
   if (row.owner_id !== ask.owner && !ask.owner.startsWith('guest_')) return 'away';

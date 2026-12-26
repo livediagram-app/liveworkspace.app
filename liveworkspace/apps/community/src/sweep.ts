@@ -106,7 +106,7 @@ async function applySweep(
     else sync.documents.push({ document: row.document, state });
   }
   await env.COMMUNITY_DB.batch([
-    ...syncStatements(env, app, sync),
+    ...syncStatements(env, app, sync, rows),
     env.COMMUNITY_DB.prepare(
       'UPDATE posts SET checked_at = ? WHERE app = ? AND id IN (SELECT value FROM json_each(?))',
     ).bind(now, app, JSON.stringify(rows.map((r) => r.id))),

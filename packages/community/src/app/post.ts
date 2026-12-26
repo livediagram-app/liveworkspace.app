@@ -189,9 +189,10 @@ export async function updateCommunityPost(
     .run();
 }
 
-// Remove From Community: the post goes (its index share link is removed by the caller).
-export async function deleteCommunityPost(db: CommunityPostDb): Promise<void> {
-  await db.prepare('DELETE FROM community_post').run();
+// The post `shareCode` opens leaves the document (its index share link is removed by the caller). Never one published
+// in its place meanwhile.
+async function deleteCommunityPost(db: CommunityPostDb, shareCode: string): Promise<void> {
+  await db.prepare('DELETE FROM community_post WHERE share_code = ?').bind(shareCode).run();
 }
 
 // When the document next asks where its post stands, or null for a document with no post.
@@ -199,15 +200,17 @@ export function communityCheckDueAt(post: Pick<CommunityPost, 'checkedAt'> | nul
   return post ? post.checkedAt + COMMUNITY_CHECK_MS : null;
 }
 
-// The index's refusal for an item or link that is not there (or no longer the asker's): the post's document is gone.
-function isGone(err: unknown): boolean {
+// The index's refusal for an item that is not there, or no longer the asker's.
+function isRefused(err: unknown): boolean {
   const status = (err as { status?: unknown } | null)?.status;
   return err instanceof Error && err.name === 'IndexError' && (status === 404 || status === 403);
 }
 
-// Where the post's document stands, as the listing knows it ("document_state"): 'gone' once the document or its link
-// is gone, or its owner's account closed (the index's ANONYMISED_PERSON: a team keeps the document, and the post, which
-// no one could list again, goes with the author's id on it); 'away' in the Trash or no longer the author's; 'closed' in
+// Where the post's document stands, as the listing knows it ("document_state"): 'gone' once the document is gone, or
+// its owner's account closed (the index's ANONYMISED_PERSON: a team keeps the document, and the post, which no one
+// could list again, goes with the author's id on it); 'away' in the Trash, no longer the author's (which the index may
+// know before this document does, and then answers its author nothing) or without the post's link: the document is
+// still here, so the service keeps a post hidden after reports; 'closed' in
 // a team, or behind a share password or the links' sign-in rule (a public post asks for neither); else 'public'. `index` is the index as the post's author, null when there is none.
 export async function communityStateOf(
   index: CommunityIndex | null,
@@ -223,13 +226,13 @@ export async function communityStateOf(
       index.getItem(documentId),
       index.listShareLinks(documentId),
     ]);
-    if (!share.links.some((l) => l.code === post.shareCode)) return 'gone';
     if (item.ownerId === ANONYMISED_PERSON) return 'gone';
     if (item.trashedAt !== null || item.ownerId !== post.authorId) return 'away';
+    if (!share.links.some((l) => l.code === post.shareCode)) return 'away';
     if (item.teamId !== null || share.passwordSet || share.signIn?.requireAccount) return 'closed';
     return 'public';
   } catch (err) {
-    if (isGone(err)) return 'gone';
+    if (isRefused(err)) return 'away';
     throw err;
   }
 }
@@ -261,6 +264,9 @@ export async function checkCommunityPost(check: CommunityCheck): Promise<Communi
   // Withdrawn already: only its link is left to remove.
   if (post.sentState === 'withdrawn' && meta) return withdrawCommunityPost(db, owner(), post, now);
   const state = await communityStateOf(index, documentId, post, meta);
+  // Removed, or published again, while the index was asked: the answer is about a post that is no longer the document's.
+  const current = await readCommunityPost(db);
+  if (current?.postId !== post.postId || current.sentState !== post.sentState) return current;
   if (state !== post.sentState) {
     const sync =
       state === 'gone'
@@ -274,7 +280,7 @@ export async function checkCommunityPost(check: CommunityCheck): Promise<Communi
     // A document that is still here (its account closed and a team keeps it, say) may still have the link: it is
     // withdrawn, so the row goes only once the link has.
     if (meta) return withdrawCommunityPost(db, owner(), post, now);
-    await deleteCommunityPost(db);
+    await deleteCommunityPost(db, post.shareCode);
     return null;
   }
   let hiddenAt = post.hiddenAt;
@@ -286,8 +292,10 @@ export async function checkCommunityPost(check: CommunityCheck): Promise<Communi
     if (found.state === 'hidden') hiddenAt = now;
   }
   await db
-    .prepare('UPDATE community_post SET sent_state = ?, hidden_at = ?, checked_at = ?')
-    .bind(state, hiddenAt, now)
+    .prepare(
+      'UPDATE community_post SET sent_state = ?, hidden_at = ?, checked_at = ? WHERE share_code = ?',
+    )
+    .bind(state, hiddenAt, now, post.shareCode)
     .run();
   return { ...post, sentState: state, hiddenAt, checkedAt: now };
 }
@@ -303,8 +311,10 @@ export async function withdrawCommunityPost(
   now: number,
 ): Promise<CommunityPost | null> {
   await db
-    .prepare("UPDATE community_post SET sent_state = 'withdrawn', checked_at = ?")
-    .bind(now)
+    .prepare(
+      "UPDATE community_post SET sent_state = 'withdrawn', checked_at = ? WHERE share_code = ?",
+    )
+    .bind(now, post.shareCode)
     .run();
   const kept: CommunityPost = { ...post, sentState: 'withdrawn', checkedAt: now };
   if (!index) return kept;
@@ -317,7 +327,7 @@ export async function withdrawCommunityPost(
       return kept;
     }
   }
-  await deleteCommunityPost(db);
+  await deleteCommunityPost(db, post.shareCode);
   console.info('[community] withdrawn');
   return null;
 }
