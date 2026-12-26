@@ -207,7 +207,8 @@ none), **Stroke** (the background colour, none) and its **Width** (1 to 200 px),
 
 - **Copy** (Ctrl/Cmd+C): the selection's pixels of the active layer (the whole layer with no selection); **Copy
   Merged** (Ctrl/Cmd+Shift+C): of the composite; **Cut** (Ctrl/Cmd+X): copy, then the pixels made transparent. The
-  copy goes to the system clipboard as a PNG too, so it pastes into other apps.
+  copy goes to the system clipboard as a PNG too, so it pastes into other apps. Where the browser refuses that, Paste
+  still takes this copy, until something else is copied.
 - **Paste** (Ctrl/Cmd+V): photo pixels, or a picture from the system clipboard, as a new layer, centred on the view
   or, from this photo, **in place** (Ctrl/Cmd+Shift+V) where it was copied.
 - With a photo tool in hand these act on the photo; with the select pointer they keep acting on elements, as

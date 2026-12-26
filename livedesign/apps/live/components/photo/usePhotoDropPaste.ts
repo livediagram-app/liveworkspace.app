@@ -37,7 +37,11 @@ function photoPageAt(x: number, y: number): string | null {
 }
 
 /** A picture into the photo in focus: it starts an unstarted photo, else becomes a layer. */
-async function takePicture(photo: PhotoEditorView, file: File, inPlace = false): Promise<void> {
+async function takePicture(
+  photo: PhotoEditorView,
+  file: File,
+  from: { clipboard: boolean; inPlace: boolean } = { clipboard: false, inPlace: false },
+): Promise<void> {
   const s = photo.session;
   const ctx = photo.ctx;
   if (!s || !ctx) return;
@@ -48,7 +52,8 @@ async function takePicture(photo: PhotoEditorView, file: File, inPlace = false):
     return photo.toast('A PSD opens on a new photo page: add one and drop it there.');
   const full = layersFull(s.photo);
   if (full) return photo.toast(full);
-  if (paste(s, inPlace, { raster: read.picture.raster, bytes: file.size })) {
+  const pic = { raster: read.picture.raster, bytes: file.size, clipboard: from.clipboard };
+  if (paste(s, from.inPlace, pic)) {
     track('Element', 'Changed', 'PhotoLayerPlacePicture');
     beginTransform(ctx);
   }
@@ -75,7 +80,7 @@ export function usePhotoDropPaste(live: PhotoEditorView | null): void {
       if (file) {
         e.preventDefault();
         e.stopPropagation();
-        void takePicture(photo, file, inPlace);
+        void takePicture(photo, file, { clipboard: true, inPlace });
       } else if (inHand && holdsCopy()) {
         e.preventDefault();
         e.stopPropagation();
