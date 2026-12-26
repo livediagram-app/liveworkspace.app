@@ -4,6 +4,7 @@
 // person accepting an agent's suggestion, whose words are the agent's. The stamp's `by` is always a person: the
 // token's maker, or the Editor who accepted. Kept beside each stamp of `page_authors` (page-authors.ts, schema step
 // V18).
+import { cutText } from '@liveknowledge/document';
 import { isAccountIdShape } from '@liveknowledge/api-schema';
 import { guestVerifier, isGuestVerifier } from '@liveknowledge/knowledge';
 import type { PageAuthorKind, PageAuthorStamp, PageAuthorVia } from '@liveknowledge/api-schema';
@@ -58,7 +59,7 @@ const VIA: Record<ReturnType<typeof frontDoorOf>, PageAuthorVia> = {
 };
 
 const agentName = (name: string | null | undefined): string | null =>
-  name?.trim().slice(0, AGENT_NAME_MAX) || null;
+  cutText((name ?? '').trim(), AGENT_NAME_MAX) || null;
 
 /** A person's write. */
 export const personWriter = (by: string): PageWriter => ({ by, kind: 'human' });

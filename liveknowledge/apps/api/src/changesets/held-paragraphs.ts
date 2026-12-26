@@ -3,7 +3,13 @@
 // (the ops an editor's own edit sends) against the room's live holds. A room that could not answer (`null`) holds
 // nothing.
 import type { ArticleHoldRow, HeldParagraph, RoomOp } from '@liveknowledge/api-schema';
-import { articleRunsText, articlesOf, articleTableText, type Tab } from '@liveknowledge/document';
+import {
+  cutText,
+  articleRunsText,
+  articlesOf,
+  articleTableText,
+  type Tab,
+} from '@liveknowledge/document';
 
 // How much of a held paragraph the refusal quotes, and how many holders it names.
 const OPENING_CHARS = 40;
@@ -63,7 +69,7 @@ export function heldMessage(tab: Tab, held: readonly HeldParagraph[]): string {
     const words = text.replace(/\s+/g, ' ').trim();
     if (!words) return `${h.by.name} is writing in a paragraph`;
     const opening =
-      words.length > OPENING_CHARS ? `${words.slice(0, OPENING_CHARS).trimEnd()}…` : words;
+      words.length > OPENING_CHARS ? `${cutText(words, OPENING_CHARS).trimEnd()}…` : words;
     return `${h.by.name} is writing in "${opening}"`;
   });
   const more = held.length > NAMED_MAX ? ` (and ${held.length - NAMED_MAX} more)` : '';

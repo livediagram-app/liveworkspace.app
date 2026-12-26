@@ -7,6 +7,7 @@
 // the month's AI credits used, the platform's limit notice stands in the summary's place, Add Without Summary beside
 // its upgrade. An Ask AI answer's words come as written (`words`): no picture, no Focus and no AI, Preview straight to
 // the preview, and never into the knowledgebase they came from. Loaded on its first open (SendToPlanHost).
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useAiEnabled } from '@liveworkspace/settings-ui/ai-enabled';
 import {
@@ -125,7 +126,7 @@ export function SendToKnowledgeDialog({
     enabled: !!capture,
     remember: 'knowledge',
   });
-  const [heading, setHeading] = useState((words ?? capture).heading.slice(0, HEADING_MAX));
+  const [heading, setHeading] = useState(cutText((words ?? capture).heading, HEADING_MAX));
   const [focus, setFocus] = useState('');
   const [picture, setPicture] = useState<Picture>(words ? { state: 'none' } : { state: 'drawing' });
   const [step, setStep] = useState<Step>({ at: 'form' });

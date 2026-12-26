@@ -3,6 +3,7 @@
 // defensively, and the state worked out from them and the clock. Nothing is written when a review comes due, and
 // nothing a page stores changes when the period does.
 
+import { cutText } from '@liveknowledge/document';
 import type { ReviewEvery } from '@liveknowledge/document';
 import { parseApproval, type PageApproval } from './approval-field';
 
@@ -143,7 +144,7 @@ const GUEST_NAME_MAX = 80;
 
 /** A guest's name as recorded: their name with "(Guest)" after it, or "Guest" with none. Idempotent. */
 export function guestName(name: string | null | undefined): string {
-  const bare = (name ?? '').trim().slice(0, GUEST_NAME_MAX);
+  const bare = cutText((name ?? '').trim(), GUEST_NAME_MAX);
   if (!bare || bare === 'Guest') return 'Guest';
   return bare.endsWith(GUEST_MARK) ? bare : `${bare}${GUEST_MARK}`;
 }

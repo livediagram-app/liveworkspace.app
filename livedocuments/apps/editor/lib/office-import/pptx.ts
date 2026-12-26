@@ -4,7 +4,7 @@
 // over an opened package.
 
 import type { TextAlignX, TextAlignY } from '@liveworkspace/model-core/basics';
-import { MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
+import { cutText, MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
 import type { OfficePicture } from './docx';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
@@ -37,15 +37,7 @@ import {
 } from '@/lib/office-import/pptx-shapes';
 import { pictureCropOf } from './picture-crop';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
-import {
-  child,
-  find,
-  intAttr,
-  kids,
-  path,
-  textOf,
-  type XmlElement,
-} from '@liveworkspace/office-files/xml';
+import { child, find, intAttr, kids, path, type XmlElement } from '@liveworkspace/office-files/xml';
 
 export type SlideTextItem = {
   kind: 'text';
@@ -239,7 +231,7 @@ function notesText(notes: XmlElement | undefined): string | undefined {
         .join(''),
     );
   const text = lines.join('\n').trim();
-  return text ? text.slice(0, OFFICE_NOTES_MAX) : undefined;
+  return text ? cutText(text, OFFICE_NOTES_MAX) : undefined;
 }
 
 const relOfType = (rels: Map<string, OfficeRel>, type: string) =>

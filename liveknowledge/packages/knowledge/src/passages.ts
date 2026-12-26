@@ -2,6 +2,7 @@
 // blocks under it, at most MAX_PASSAGE_CHARS characters. A long section is split between blocks, and a block longer
 // than a passage at the end of a sentence. One pass over the writing: every character is read a bounded number of
 // times, so indexing a save is linear in the page's length.
+import { cutText } from '@liveknowledge/document';
 import type { ArticleBlock, ArticleFlow } from '@liveknowledge/document';
 import { stableHash } from './hash';
 import { blockText } from './writing-text';
@@ -116,7 +117,7 @@ export function pagePassages(tab: string, flow: Pick<ArticleFlow, 'blocks'>): Pa
     if (level !== undefined) {
       // A heading opens a passage, and an empty one still ends the section above it.
       flush();
-      path[level] = text.slice(0, MAX_HEADING_PATH_CHARS).trim();
+      path[level] = cutText(text, MAX_HEADING_PATH_CHARS).trim();
       for (let deeper = level + 1; deeper < path.length; deeper++) path[deeper] = '';
     }
     if (!text) continue;

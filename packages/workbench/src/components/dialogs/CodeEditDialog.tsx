@@ -1,3 +1,4 @@
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { workbenchHelp } from '../primitives/WorkbenchHelp';
@@ -39,7 +40,7 @@ export function CodeEditDialog({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const save = () => {
-    onCommit(draft.slice(0, CODE_MAX_LENGTH), lang);
+    onCommit(cutText(draft, CODE_MAX_LENGTH), lang);
     if (onSetWrap && wrapLines !== wrap) onSetWrap(wrapLines);
     onClose();
   };

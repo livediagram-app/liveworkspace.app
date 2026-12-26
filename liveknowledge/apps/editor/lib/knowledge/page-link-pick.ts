@@ -3,6 +3,7 @@
 // each), then Create Page at the foot for someone who may add pages. Pure, in the slash menu's own entry shape, so
 // the same popover draws it. Also: the page a pasted address names, and a page's first lines for its hover card.
 import {
+  cutText,
   articleRunsText,
   isConnectedRow,
   pageAncestors,
@@ -99,5 +100,5 @@ export function firstLines(blocks: readonly ArticleBlock[]): string {
     text = text ? `${text} ${words}` : words;
     if (text.length >= FIRST_LINES_CHARS) break;
   }
-  return text.length > FIRST_LINES_CHARS ? `${text.slice(0, FIRST_LINES_CHARS).trimEnd()}…` : text;
+  return text.length > FIRST_LINES_CHARS ? `${cutText(text, FIRST_LINES_CHARS).trimEnd()}…` : text;
 }

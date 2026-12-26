@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { noteAnchorTexts, noteQuoteLabel, withNoteQuotes } from './article-note-quotes';
+import {
+  NOTE_ANCHOR_MAX,
+  noteAnchorTexts,
+  noteQuoteLabel,
+  withNoteQuotes,
+} from './article-note-quotes';
 
 // A margin note's rows are titled by the words it is on, never "Untitled" (livedocuments' and liveknowledge's
 // docs/specs/007-editor/article-pages.md "Its name").
@@ -54,4 +59,13 @@ describe('noteAnchorTexts and noteQuoteLabel', () => {
     expect(noteQuoteLabel('   ')).toBeUndefined();
     expect(noteQuoteLabel(undefined)).toBeUndefined();
   });
+});
+
+it('cuts a note’s words before an emoji it cannot hold whole, and takes none after it', () => {
+  const words = 'x'.repeat(NOTE_ANCHOR_MAX - 1);
+  const runs = [
+    { text: `${words}🚀`, note: 'n' },
+    { text: 'later', note: 'n' },
+  ];
+  expect(noteAnchorTexts({ a: { blocks: [{ runs }] } }).get('n')).toBe(words);
 });

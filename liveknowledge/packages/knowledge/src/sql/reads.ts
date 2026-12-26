@@ -1,6 +1,7 @@
 // Page reads (docs/specs/030-knowledgebase/insights.md "Reads"): counted by day, by reader kind and by agent,
 // kept READS_KEPT_DAYS days. A read is one open of a page in the editor, or one `read_page` or search result
 // served to an agent. No reader's identity is kept beyond an agent's name.
+import { cutText } from '@liveknowledge/document';
 import { dayOf, daysBefore } from '../days';
 import type { SqlStatement } from './statement';
 
@@ -15,7 +16,7 @@ export type Reader = { kind: 'person' } | { kind: 'agent'; name: string };
 
 /** An agent's name as it is stored: trimmed, one line, at most MAX_AGENT_NAME_CHARS; "Agent" when it has none. */
 export const agentName = (name: string): string =>
-  name.replace(/\s+/g, ' ').trim().slice(0, MAX_AGENT_NAME_CHARS) || 'Agent';
+  cutText(name.replace(/\s+/g, ' ').trim(), MAX_AGENT_NAME_CHARS) || 'Agent';
 
 /** Counts one read of a page at `now`. */
 export function recordRead(tab: string, reader: Reader, now: number): SqlStatement {

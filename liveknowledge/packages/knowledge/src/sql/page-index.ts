@@ -2,6 +2,7 @@
 // (docs/specs/030-knowledgebase/search-and-ask.md "Search", links-and-embeds.md "Backlinks"): the page's passages,
 // their words in the search index, its links and its trust row, replaced together. The room runs the statements in
 // order inside one transaction (`ctx.storage.transactionSync`), so search never sees half a page.
+import { cutText } from '@liveknowledge/document';
 import type { Passage } from '../passages';
 import { MAX_PAGE_LINKS } from '../page-links';
 import { stableHash } from '../hash';
@@ -62,7 +63,7 @@ export const closeChangedConflicts = (tab: string): SqlStatement => ({
 export const putPageTrust = (tab: string, title: string, trust: PageTrustRow): SqlStatement => ({
   sql: `INSERT INTO page_trust (tab, title, verified_at) VALUES (?, ?, ?)
     ON CONFLICT (tab) DO UPDATE SET title = excluded.title, verified_at = excluded.verified_at`,
-  params: [tab, title.slice(0, MAX_INDEXED_TITLE_CHARS), trust.verifiedAt ?? null],
+  params: [tab, cutText(title, MAX_INDEXED_TITLE_CHARS), trust.verifiedAt ?? null],
 });
 
 /**
@@ -78,7 +79,7 @@ export const countReviewDue = (days: number, now: number): SqlStatement => ({
 /** Replaces everything the index holds of one page. Run in order, in one transaction. */
 export function replacePageIndex(page: PageIndex): SqlStatement[] {
   const { tab } = page;
-  const title = page.title.slice(0, MAX_INDEXED_TITLE_CHARS);
+  const title = cutText(page.title, MAX_INDEXED_TITLE_CHARS);
   const rows: SqlValue[][] = [
     [stableHash(tab, 'title'), tab, TITLE_ORDINAL, '[]', title, '', '', '', ''],
     ...page.passages.map((p) => [

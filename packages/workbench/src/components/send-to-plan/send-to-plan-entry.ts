@@ -2,6 +2,7 @@
 // an element menu, a selection's menu, a text toolbar, a thread's header or a tab menu asks for the picker with the
 // places it sends, and the editor's one SendToPlanHost opens it. A module-level relay: the menus and the host sit far
 // apart in the tree, and one editor runs per page.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   PLAN_SEND_CARDS_MAX,
   PLAN_SEND_LABEL_MAX,
@@ -69,7 +70,7 @@ export function canSendToPlan(session: {
   return session.signedIn && !session.offline && !session.embed && !session.community;
 }
 
-const clip = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
+const clip = (s: string, max: number) => cutText(s, max);
 
 /** One place, its words as the person sees them; picked words carry their own key (`part`). */
 export function sendPlace(input: {

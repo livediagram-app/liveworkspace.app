@@ -2,6 +2,7 @@
 // order and its style, stored once per article on the tab (`Tab.articles[flow]`), shared by every
 // page of the article (`Page.flow`). Pure data and its reading: whatever is stored is
 // read defensively, so a malformed block, run or field is dropped rather than trusted.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { parseArticleBand, type ArticleBand } from './article-bands';
 import { cleanFootnoteText } from './article-footnotes';
 import { parseArticleTable, type ArticleTableBlock } from './article-table';
@@ -359,7 +360,7 @@ export function parseArticleBlock(v: unknown): ArticleBlock | undefined {
       return {
         id,
         type: 'code',
-        text: typeof b.text === 'string' ? b.text.slice(0, MAX_ARTICLE_BLOCK_TEXT) : '',
+        text: typeof b.text === 'string' ? cutText(b.text, MAX_ARTICLE_BLOCK_TEXT) : '',
         ...(isArticleCodeLang(b.lang) ? { lang: b.lang } : {}),
       };
     case 'divider':

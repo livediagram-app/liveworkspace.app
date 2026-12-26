@@ -2,6 +2,7 @@
 // 013-workspace/send-to-diagram.md): a text toolbar, a page toolbar or a reader's pill asks for the picker with the
 // words, and the editor's one SendToPlanHost opens it when the app gave it a drafter. A module-level relay, as Send to
 // Plan's: the entries and the host sit far apart in the tree, and one editor runs per page.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   DIAGRAM_SEND_LABEL_MAX,
   DIAGRAM_SEND_WORDS_MAX,
@@ -53,13 +54,13 @@ export function sendWordsToDiagram(input: {
   onSent?: OnSent;
 }): void {
   const here = sendHere();
-  const words = input.text.trim().slice(0, DIAGRAM_SEND_WORDS_MAX);
+  const words = cutText(input.text.trim(), DIAGRAM_SEND_WORDS_MAX);
   if (!here || !sendSourceId() || !drafter || !words) return;
   const request: DiagramSendRequest = {
     words,
     tabId: input.onTab ?? here.tabId,
     elementId: input.elementId,
-    label: (input.label ?? '').trim().slice(0, DIAGRAM_SEND_LABEL_MAX),
+    label: cutText((input.label ?? '').trim(), DIAGRAM_SEND_LABEL_MAX),
     ...(input.onSent ? { onSent: input.onSent } : {}),
   };
   for (const l of [...listeners]) l(request);

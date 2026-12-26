@@ -183,3 +183,8 @@ describe('a page slide’s name', () => {
     expect(presentedSlideName(pageSlide('gone'), { ...t, name: ' ' }, 2)).toBe('Slide 3');
   });
 });
+
+it('cuts a long headline before an emoji it cannot hold whole', () => {
+  const words = 'x'.repeat(SLIDE_HEADLINE_MAX - 2);
+  expect(slideHeadline(slide(['a']), tab([text('a', 0, `${words}🚀 and on`)]))).toBe(`${words}…`);
+});

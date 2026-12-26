@@ -5,6 +5,7 @@
 // Viewer makes on a page, and it reaches this table alone. A guest with no account and an agent's token are refused.
 // Reacting tells nobody: no email, inbox, outbox, automation or History; only the people on the page hear it, as one
 // `page-reaction` op.
+import { cutText } from '@liveknowledge/document';
 import {
   isReactionEmoji,
   PAGE_REACTIONS_PER_MINUTE,
@@ -54,7 +55,7 @@ export function parseReactionChange(body: unknown): PageReactionChange | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
   if (typeof b.emoji !== 'string' || typeof b.on !== 'boolean') return null;
-  const name = typeof b.name === 'string' ? b.name.trim().slice(0, NAME_MAX) : '';
+  const name = typeof b.name === 'string' ? cutText(b.name.trim(), NAME_MAX) : '';
   return { emoji: b.emoji, on: b.on, ...(name ? { name } : {}) };
 }
 
