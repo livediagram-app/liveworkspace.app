@@ -154,7 +154,7 @@ const HOST = String.raw`
   function why(err) {
     var text = err && err.message ? String(err.message) : '';
     if (err && typeof err.code === 'number') text = 'host ' + err.code + (text ? ': ' + text : '');
-    return text ? ' (' + text.slice(0, 160) + ')' : '';
+    return text ? ' (' + Array.from(text).slice(0, 160).join('') + ')' : '';
   }
   function theme(ctx) {
     if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.dataset.theme = ctx.theme;

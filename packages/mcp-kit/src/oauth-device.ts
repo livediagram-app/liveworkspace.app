@@ -16,6 +16,7 @@ import {
 } from '@liveworkspace/api-kit/oauth';
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { objectOrEmpty } from '@liveworkspace/api-kit/request-body';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { randomBase64Url } from '@liveworkspace/api-kit/bytes';
 import type { Context, Hono } from 'hono';
 import { builtInClient, type OauthEnv } from './oauth-clients';
@@ -47,7 +48,7 @@ function startedInOf(req: Request): StartedIn | undefined {
   if (typeof cf !== 'object' || cf === null) return undefined;
   const text = (key: string) => {
     const v: unknown = Reflect.get(cf, key);
-    return typeof v === 'string' && v ? v.slice(0, 80) : undefined;
+    return typeof v === 'string' && v ? cutText(v, 80) : undefined;
   };
   const place: StartedIn = {};
   const city = text('city');

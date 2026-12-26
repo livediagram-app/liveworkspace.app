@@ -4,6 +4,7 @@
 import { APPS, CREATE_KINDS, KINDS, appOfKind, parseRef, refOf, type AppSpec } from './apps';
 import { nameRewriter, rewriteUnquoted, type AppCatalogue, type ListedTool } from './catalogue';
 import { TokenRefused, type ToolResult } from './app-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { unknownKeyRefusal } from '@liveworkspace/mcp-kit/unknown-keys';
 import { toolArguments } from './tool-arguments';
 import { VIEW_IMAGE_TOOL, viewImage, type PictureReader } from './view-image';
@@ -582,7 +583,7 @@ function firstSentence(description: string): string {
   const body = description.replace(/^For [^.]*\(\w+\)\.\s*/, '');
   const end = body.search(/[.!?](\s|$)/);
   const sentence = end === -1 ? body : body.slice(0, end + 1);
-  return sentence.length > 200 ? `${sentence.slice(0, 199)}…` : sentence;
+  return sentence.length > 200 ? `${cutText(sentence, 199)}…` : sentence;
 }
 
 /** Which app an editing tool's name belongs to, among the allowed apps. */

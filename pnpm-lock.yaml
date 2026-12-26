@@ -7779,6 +7779,9 @@ importers:
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../../../packages/media
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../../../packages/model-core
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../../../packages/render-png
@@ -9999,6 +10002,9 @@ importers:
       '@liveworkspace/api-kit':
         specifier: workspace:*
         version: link:../api-kit
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/render-png':
         specifier: workspace:*
         version: link:../render-png
