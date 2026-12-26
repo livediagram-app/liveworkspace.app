@@ -113,7 +113,7 @@ describe('useExportPreviewImages', () => {
           load,
           skipLoad: isGif,
         }),
-      { initialProps: { active: 'gif' as Kind | null } },
+      { initialProps: { active: 'gif' } },
     );
     expect(load).not.toHaveBeenCalled();
     rerender({ active: 'png' });

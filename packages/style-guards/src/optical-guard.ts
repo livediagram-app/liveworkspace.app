@@ -33,7 +33,7 @@ import {
   type Node,
   type NodeArray,
   type SourceFile,
-} from 'typescript/unstable/ast';
+} from 'typescript/ast';
 
 type OpticalViolation = { file: string; line: number; snippet: string };
 

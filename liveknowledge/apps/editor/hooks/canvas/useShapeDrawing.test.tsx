@@ -32,7 +32,7 @@ function setup(commit = vi.fn<Commit>(), setCanvasTool = vi.fn()) {
       const { selectedId, multiSelectedIds: multi } = selection.get();
       return { drawing, selectedId, multi, editingId };
     },
-    { initialProps: { tool: 'select' as CanvasTool } },
+    { initialProps: { tool: 'select' } },
   );
 }
 

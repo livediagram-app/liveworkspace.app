@@ -20,6 +20,7 @@ type Props = {
 function setup(onCommitRoomWalls: NonNullable<CanvasProps['onCommitRoomWalls']> = vi.fn()) {
   const wrapper = document.createElement('div');
   wrapper.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 1000 }) as DOMRect;
+  const initialProps: Props = { pendingDraw: ROOM, onCommitRoomWalls };
   const hook = renderHook(
     (p: Props) =>
       useCanvasPolygonGesture({
@@ -28,7 +29,7 @@ function setup(onCommitRoomWalls: NonNullable<CanvasProps['onCommitRoomWalls']> 
         viewportZoom: 1,
         onCommitRoomWalls: p.onCommitRoomWalls,
       }),
-    { initialProps: { pendingDraw: ROOM as PendingDraw | null, onCommitRoomWalls } },
+    { initialProps },
   );
   return { ...hook, onCommitRoomWalls };
 }
