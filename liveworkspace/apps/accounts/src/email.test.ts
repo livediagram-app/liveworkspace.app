@@ -4,6 +4,7 @@ import {
   deletionCodeEmail,
   sendDeletionCodeEmail,
   inviteResponseEmail,
+  sendInviteResponseEmails,
   sendCodeEmail,
   teamInviteEmail,
   tokenExpiringEmail,
@@ -180,6 +181,34 @@ function expectWorkspaceFrame(html: string) {
   expect(html).toContain('<img src="https://liveworkspace.app/email/liveworkspace-mark-64.png"');
   expect(html).toContain('>live</span>workspace<');
 }
+
+describe('sendInviteResponseEmails', () => {
+  it('sends to every admin though the first one’s send fails, and only then says how many failed', async () => {
+    const sent: string[] = [];
+    const env = {
+      BASE_URL: 'https://liveworkspace.app',
+      EMAIL_FROM: 'accounts@liveworkspace.app',
+      EMAIL: {
+        send: async ({ to }: { to: string }) => {
+          if (to === 'ada@example.com') throw new Error('E_RECIPIENT_SUPPRESSED');
+          // A slower send than the failure: work after the answer ends with the promise it was given.
+          await new Promise((done) => setTimeout(done, 5));
+          sent.push(to);
+          return { messageId: to };
+        },
+      },
+    } as unknown as Env;
+    await expect(
+      sendInviteResponseEmails(env, [{ email: 'ada@example.com' }, { email: 'bea@example.com' }], {
+        teamName: 'Garden',
+        responder: 'Cy',
+        accepted: true,
+        app: null,
+      }),
+    ).rejects.toThrow('1 of 2 emails not sent');
+    expect(sent).toEqual(['bea@example.com']);
+  });
+});
 
 describe('teamInviteEmail', () => {
   const base = 'https://liveworkspace.app/';
