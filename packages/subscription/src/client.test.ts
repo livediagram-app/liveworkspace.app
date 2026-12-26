@@ -199,6 +199,20 @@ describe('an entitlement', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('is still the last answer after forget when the service cannot be reached', async () => {
+    let up = true;
+    const { client, clock } = setup(() => {
+      if (!up) throw new Error('network');
+      return Response.json(pro());
+    });
+    await client.entitlement(ADA);
+    up = false;
+    client.forget(ADA);
+    expect((await client.entitlement(ADA))?.tier).toBe('pro');
+    clock.now += ENTITLEMENT_STALE_MS;
+    expect(await client.entitlement(ADA)).toEqual(freeEntitlement(ADA));
+  });
+
   it('is the last answer for up to a day when the service cannot be reached, then Free', async () => {
     let up = true;
     const { client, clock } = setup(() => {
