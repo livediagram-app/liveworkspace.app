@@ -310,7 +310,8 @@ All on the active photo, each one edit:
 
 - **Image Size…** (dialog): width and height, **Keep Proportions** (a switch, on by default), **Units**
   (**Pixels** or **Percent**), and **Resample**: **Bicubic** (the default, best for photos), **Bilinear**, **Nearest Neighbour** (hard edges, for
-  pixel art). Every layer and mask is resampled; text layers keep their text and scale their size. The page's
+  pixel art). Every layer and mask is resampled; text layers keep their text and scale their size, and a
+  layer's shadow, glow and stroke scale their sizes and distance with it. The page's
   sheet takes the new shape.
 - **Canvas Size…** (dialog): new width and height, an **Anchor** grid of nine (where the existing pixels sit), and
   the colour new pixels on the bottom layer take (**Transparent**, **White**, **Background Colour**). Layers keep
@@ -318,7 +319,8 @@ All on the active photo, each one edit:
 - **Rotate** (90° steps, 180°, or **Rotate…** any angle, with a **Direction** of **Clockwise** or
   **Anticlockwise** and the canvas growing to fit) and **Flip** turn every
   layer together. A text layer stays upright and editable: its box moves so its centre stays on the same part of
-  the picture.
+  the picture. A gradient fill layer's gradient turns and flips with the photo, its stops over the same parts of the
+  picture. A shadow's angle is the light's, and stays.
 - **Crop to Selection** crops to the selection's bounds; **Trim Transparent** crops to the composite's
   non-transparent bounds. The **Crop** tool ([Photo tools](photo-tools.md) "Crop") is the hands-on way.
 - A size past the pixel cap is refused, with a toast: "Photos can be up to 8192 px on a side." (4096 on a phone).
@@ -380,7 +382,8 @@ has no Make Sizes ([Pages](../007-editor/pages-mode.md) "One kind a tab").
   then **Canvas Size** ([Changing the size](#changing-the-size)) in one step: every pixel layer and mask resampled
   (Bicubic) by the larger of the two scales (format width over photo width, format height over photo height), so
   the picture fills the format, then the photo's edges set about the centre (the Centre anchor). Layers keep the
-  pixels past the edges. Text layers keep their text, their size scaled and their box moved; adjustment, fill and
+  pixels past the edges. Text layers keep their text, their size scaled and their box moved; shadows, glows and strokes
+  scale with the picture; adjustment, fill and
   group layers are kept as they are. Layer names, order, visibility, opacity, blend modes, masks and effects come
   along.
 - **Elements on top** stay on the page they are on: they are not part of the photo. Text a size needs to carry is
