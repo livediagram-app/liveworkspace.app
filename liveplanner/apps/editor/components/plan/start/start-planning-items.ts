@@ -155,7 +155,10 @@ const INSPIRATION_ORDER: readonly PlanTemplateKind[] = [
   'meeting-agenda',
   'personal-goals',
   'trip-planner',
+  'reminders',
   'weekly-planner',
+  'bucket-list',
+  'shopping-list',
   'study-planner',
   'kanban',
 ];

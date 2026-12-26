@@ -9,8 +9,9 @@ import { pv } from '@liveworkspace/template-previews/motion';
 // The Kanban board keeps its own preview in group 2. Static SVG preview tiles; TemplatePreview chains
 // the groups with ??.
 
-const BOARD = 'rgb(248 250 252)';
-const BOARD_EDGE = 'rgb(203 213 225)';
+// The board's fill and edge, and the tab strip, shared with the Rows pictures (template-preview-25.tsx).
+export const BOARD = 'rgb(248 250 252)';
+export const BOARD_EDGE = 'rgb(203 213 225)';
 const COLUMN = 'rgb(241 245 249)';
 const HEAD = 'rgb(100 116 139)';
 const CARD_EDGE = 'rgb(203 213 225)';
@@ -56,7 +57,7 @@ function CardFace({ x, y, w, card }: { x: number; y: number; w: number; card: Ca
 }
 
 // The template's tabs across the top, the first one open, in place of the board's title bar.
-function TabStrip({ count }: { count: number }) {
+export function TabStrip({ count }: { count: number }) {
   return (
     <g>
       {Array.from({ length: count }, (_, i) => (
