@@ -52,7 +52,10 @@ Scope, by file:
   `EXPORT_MAX_ITEMS`, stops the item phase; the rest are counted as left out (`capped`).
 - **A failed step** is tried again on the next alarm after `min(5 s * 2^n, 5 min)`; `EXPORT_FAILURES_MAX` in a row
   fails the export. A door's `404` skips the item (gone since the list); another refusal names it in the README
-  (`problems`) and goes on.
+  (`problems`) and goes on. A chunk counts as failed until it commits, and its alarm is set two minutes ahead before it
+  starts, so one the runtime stops (memory, CPU) is tried again and counted.
+- **Removed, or begun again, while a chunk waits**: the chunk checks after each wait that the job is still its own, and
+  otherwise writes nothing back and sets no alarm; one that had just completed the zip deletes it.
 - **An app not reachable** (`Sources.reachable`: its `APP_ORIGIN_<APP>` or `DATA_EXPORT_KEY_<APP>` unset): its items
   are never asked for. Each is a problem, `its app is not part of downloads yet`, with no request spent, and the export
   finishes as any other.
