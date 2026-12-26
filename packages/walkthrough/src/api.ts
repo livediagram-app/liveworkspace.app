@@ -126,8 +126,8 @@ export function walkthroughApi(
   let cutOff: string | null = null;
   const dropCutOff = async () => {
     if (cutOff === null) return;
-    const res = await fetch(of(cutOff), { method: 'DELETE' });
-    if (res.ok || res.status === 404) cutOff = null;
+    await fetch(of(cutOff), { method: 'DELETE' });
+    cutOff = null;
   };
 
   return {
