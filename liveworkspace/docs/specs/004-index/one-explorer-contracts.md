@@ -1219,7 +1219,10 @@ askedAt}`, ids 1 to 128 characters, `learnerId` and `signerId` accounts and neve
   204; 400 `invalid_courses` naming the first fault; 403 `wrong_app`; 404 for an item the index does not hold. One
   batch replaces the item's `item_courses`, `item_course_learners` and `item_course_sign_offs` rows. Moved into another team, the item's `everyone` and `organisation`
   courses are asked of that team, and of its organisation's other teams, at once and no longer of the ones before
-  (while accounts can't name the organisation's teams, only of the new team, until the next push). Read by the Inbox (below) and a team's and an
+  (while accounts can't name the organisation's teams, only of the new team, until the next push). Moved out of a team to
+  My Work, or handed back from a [deleted team](#a-deleted-team), they are asked of no team. When a team itself is made in, joins or
+  leaves an organisation, or two organisations merge, accounts' event of it has every `organisation` course in them asked of the
+  teams each has now, within moments (while accounts can't name them, from the item's next push). Read by the Inbox (below) and a team's and an
   organisation's Courses tab ([Courses in a space](#courses-in-a-space)). A push asks nothing of the event
   log. An item trashed or deleted takes its rows with it; an account closed leaves every `learners` and `people`, and
   every sign-off it asked or was asked.
