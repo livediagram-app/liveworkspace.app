@@ -132,6 +132,14 @@ never), and the item's own refusals as any manager's route does: `404` for an it
 archived` for an Archived item, `404` for one in the Trash. Granting past the item's share link cap is `409
 share_link_limit`, the request left open.
 
+An item whose sign-in rule keeps its links to some **email domains** ([Sharing and
+access](one-explorer-contracts.md#sharing-and-access)) keeps the pass a grant makes to them too, so granting a
+requester at another domain would tell them they are in and open nothing. It is `409 requester_outside_domains` (with
+the rule's `domains`), the request left open: the manager adds the requester's domain in Share, or declines. The index
+asks accounts whether the requester's verified address is at one of the domains (`POST /api/account/index/people`
+with `atDomains`, which answers yes or no, never the address); when accounts can't say, the grant goes on, the rule
+still guarding the item.
+
 An item behind a share password still asks the requester for it, as every link does: the manager tells them the
 password, or removes it.
 
@@ -166,7 +174,8 @@ Done, the row leaves at once (the badge drops with it) and the pane moves to the
 does; the live region says "Shared Launch Plan with Ana as Viewer" or "Declined Ana's request". A request another
 manager answered first (`404 access_request_not_found`) leaves the same way, saying "Already answered". The cap
 (`409 share_link_limit`) keeps the row with "Launch Plan has as many passes as it can hold. Delete one in Share,
-then try again."; an Archived item's (`409 archived`) "Move Launch Plan out of Archived to share it."; any other
+then try again."; a requester the item's email domains keep out (`409 requester_outside_domains`) "Launch Plan is
+kept to some email domains, and theirs isn’t one. Add it in Share, then try again."; an Archived item's (`409 archived`) "Move Launch Plan out of Archived to share it."; any other
 failure "Couldn't share it. Try again." or "Couldn't decline it. Try again." `Activity·Selected` (`AccessRequest`)
 opens it in the app; `Activity·Resolved` (`AccessGranted`, `AccessDeclined`) answers it.
 

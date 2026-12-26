@@ -28,12 +28,14 @@ import { firstName, type InboxAccessEntry, type InboxEntry } from './sections';
 export const grantLevel = (app: App): Level =>
   linkLevelOffered(app, 'view') ? 'view' : APP_DEFAULT_LINK_LEVEL[app];
 
-type Failure = 'limit' | 'archived' | 'share' | 'decline';
+type Failure = 'limit' | 'domain' | 'archived' | 'share' | 'decline';
 
 const FAILURE_TEXT = (f: Failure, item: string): string => {
   switch (f) {
     case 'limit':
       return `${item} has as many passes as it can hold. Delete one in Share, then try again.`;
+    case 'domain':
+      return `${item} is kept to some email domains, and theirs isn’t one. Add it in Share, then try again.`;
     case 'archived':
       return `Move ${item} out of Archived to share it.`;
     case 'share':
@@ -101,11 +103,13 @@ export function useAccessAnswer({
           const failed: Failure =
             code === 'share_link_limit'
               ? 'limit'
-              : code === 'archived'
-                ? 'archived'
-                : verb === 'share'
-                  ? 'share'
-                  : 'decline';
+              : code === 'requester_outside_domains'
+                ? 'domain'
+                : code === 'archived'
+                  ? 'archived'
+                  : verb === 'share'
+                    ? 'share'
+                    : 'decline';
           end(failed);
         }
       }
