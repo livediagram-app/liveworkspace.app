@@ -66,4 +66,18 @@ describe('spreadsheet parity', () => {
   ])('a text section shows a number as text: %s is %s', (f, v) => {
     expect(calc(f)).toBe(v);
   });
+
+  it.each([
+    ['=INT(LOG(1000))', 3],
+    ['=INT(LOG(1000000, 10))', 6],
+    ['=INT(LOG(8, 2))', 3],
+    ['=INT(LOG(125, 5))', 3],
+  ])('a logarithm of a whole power is whole: %s is %s', (f, v) => {
+    expect(calc(f)).toBe(v);
+  });
+
+  it('joins text up to what a cell holds', () => {
+    expect(calc('=LEN(REPT("x",5000)&REPT("y",5000))')).toBe(10_000);
+    expect(calc('=REPT("x",9999)&"yz"')).toMatchObject({ e: '#VALUE!' });
+  });
 });
