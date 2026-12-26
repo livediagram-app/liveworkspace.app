@@ -399,8 +399,8 @@ in this call`); an arrow to nowhere is never stored.
 **Values checked.** A whole element the model sends (on `create_design`, `add_tab`, `replace` and an ops `add`)
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
 like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
-(`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
-and radii, and the content kinds' looks, media, attach points and pyramid variants: the
+(`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles,
+weights and radii, padding, and the content kinds' looks, media, attach points and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
 and an `iconId` that names no icon is refused with the icons like it and a
 pointer to `search_icons`. The check passes every element
@@ -1197,7 +1197,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,100 since update_design's `rev` and find_designs' `count` say what they really do); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,400 since the style fields name a border's weights and the paddings); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design`, the tools that load a tab the same way,

@@ -316,7 +316,7 @@ export * from './tab-builders';
 // Headless SVG renderer (docs/specs/015-api/mcp-server.md §5): per-element drawers + renderElementsToSvg,
 // shared by the in-app export and the MCP's inline image render.
 export * from './svg-render';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-field-values';
 export {
   inlineIconGap,
   inlineIconMetrics,

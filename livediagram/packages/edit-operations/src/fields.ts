@@ -13,6 +13,7 @@ import {
   ELEMENT_FIELD_VALUES,
   LIVE_ELEMENT_FIELDS,
   coerceShapeKind,
+  fieldTakes,
   fieldValueIssue,
   fieldValueMeant,
   isElementFieldName,
@@ -157,7 +158,7 @@ export function writeFieldsOnto<T extends Element>(
     if (!isElementFieldName(el.type, key) && !(FORMER_FIELDS[el.type]?.includes(key) ?? false))
       return unknownField(operation, kindOf(el), key, stored, aliases);
     // A closed vocabulary's value off its list is refused with the list (element-field-values.ts).
-    if (fieldValueIssue(key, value)) {
+    if (fieldValueIssue(key, value, el.type)) {
       // A value written another way is named as written (a gateway's "exclusive" is gateway-exclusive, run b07).
       const meant = fieldValueMeant(key, value);
       return invalidValue(
@@ -165,7 +166,7 @@ export function writeFieldsOnto<T extends Element>(
         key,
         value,
         'is not a value it takes',
-        `${key} takes ${ELEMENT_FIELD_VALUES[key]!.join(', ')}.` +
+        fieldTakes(key, ELEMENT_FIELD_VALUES[key]!, el.type) +
           (meant ? ` ${JSON.stringify(value)} is written ${meant}.` : ''),
       );
     }
