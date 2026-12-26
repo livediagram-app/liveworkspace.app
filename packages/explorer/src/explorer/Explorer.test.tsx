@@ -626,10 +626,15 @@ describe('<Explorer>', () => {
     });
     renderExplorer(index, { kind: 'trash' });
     const more = await screen.findByRole('button', { name: 'Show more' });
+    more.focus();
     index.fail.set('listTrash', new IndexError(500, 'unknown'));
     fireEvent.click(more);
     await screen.findByText('Couldn’t load the rest of this list.');
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    // The button went with the keyboard on it: it is on the last row now, never the page's body.
+    expect(document.activeElement?.closest('[data-trash-row]')).toBe(
+      [...document.querySelectorAll('[data-trash-row]')].at(-1),
+    );
     const shown = document.querySelectorAll('[data-trash-row]').length;
     expect(document.querySelector('[data-trash-intro]')!.textContent).toContain(`${shown}+ `);
     expect(

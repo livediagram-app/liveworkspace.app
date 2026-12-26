@@ -6,13 +6,14 @@
 // place) and New Request, which opens the form again saying it replaces the open one.
 
 import { Callout } from '@liveworkspace/ui/callout';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Approval } from '@liveworkspace/index-client';
 import { Button, Chip, PictureDisc } from '@liveworkspace/ui';
 import { dateFormat } from '@liveworkspace/ui/date-format';
 import { HelpLink } from '../dialogs/share/HelpLink';
 import { SECTION_LABEL } from '../dialogs/share/parts';
 import { initials } from '../library/person-name';
+import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import { ApprovalPill } from './ApprovalBadge';
 import { ApprovalForm, PlaceholderRows } from './ApprovalForm';
 import { DECISION_WORDS, dueWords, isOverdue, personName, statusWords } from './approval-words';
@@ -43,6 +44,14 @@ export function ApprovalPanel({ helpHref }: { helpHref?: string }) {
 function ApprovalBody() {
   const ctx = useApprovalDoor();
   const [asking, setAsking] = useState(false);
+  const status = ctx?.approval?.status ? ctx.approval : null;
+  // One view in another's place (the form, where it stands): a press that changed it goes on to the new one's heading.
+  const view = !ctx?.loaded ? 'loading' : ctx.failed && !ctx.approval ? 'failed' : null;
+  const box = useRef<HTMLDivElement>(null);
+  const handOver = useFocusHandOver(
+    view ?? (status && !asking ? 'status' : 'form'),
+    () => box.current?.querySelector<HTMLElement>('[data-approval-heading]') ?? null,
+  );
   if (!ctx) return null;
   const { approval, loaded, failed } = ctx;
   if (!loaded) return <PlaceholderRows />;
@@ -50,40 +59,82 @@ function ApprovalBody() {
     return (
       <div className="flex items-center justify-between gap-3 text-sm text-rose-700 dark:text-rose-300">
         <p>Couldn’t load the approval.</p>
-        <Button variant="secondary" size="xs" onClick={ctx.refresh}>
+        <Button
+          variant="secondary"
+          size="xs"
+          onClick={() => {
+            handOver();
+            ctx.refresh();
+          }}
+        >
           Try Again
         </Button>
       </div>
     );
   }
-  const current = approval && approval.status ? approval : null;
+  const current = status;
   if (!current || asking) {
     return (
-      <ApprovalForm
-        ctx={ctx}
-        replacing={current?.state === 'open'}
-        onBack={current ? () => setAsking(false) : null}
-        onDone={(next) => {
-          ctx.setApproval(next);
-          setAsking(false);
-        }}
-      />
+      <div ref={box} className="contents">
+        <ApprovalForm
+          ctx={ctx}
+          replacing={current?.state === 'open'}
+          onBack={
+            current
+              ? () => {
+                  handOver();
+                  setAsking(false);
+                }
+              : null
+          }
+          onDone={(next) => {
+            handOver();
+            ctx.setApproval(next);
+            setAsking(false);
+          }}
+        />
+      </div>
     );
   }
-  return <ApprovalStatusView ctx={ctx} approval={current} onNew={() => setAsking(true)} />;
+  return (
+    <div ref={box} className="contents">
+      <ApprovalStatusView
+        ctx={ctx}
+        approval={current}
+        onNew={() => {
+          handOver();
+          setAsking(true);
+        }}
+        onCancelled={() => {
+          handOver();
+          ctx.setApproval(null);
+        }}
+      />
+    </div>
+  );
 }
 
 function ApprovalStatusView({
   ctx,
   approval,
   onNew,
+  onCancelled,
 }: {
   ctx: ApprovalContext;
   approval: Approval;
   onNew: () => void;
+  onCancelled: () => void;
 }) {
   const { door } = ctx;
   const [confirming, setConfirming] = useState(false);
+  // The question stands in its button's place: focus goes to Keep It, and back to Cancel Request.
+  // Each set is keyed, so the button pressed is never kept as another of the next set's.
+  const foot = useRef<HTMLDivElement>(null);
+  const handOver = useFocusHandOver(confirming, () => firstControl(foot.current));
+  const confirm = (on: boolean) => {
+    handOver();
+    setConfirming(on);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const words = statusWords(approval);
@@ -96,13 +147,13 @@ function ApprovalStatusView({
     setError(null);
     try {
       await door.client.cancelApproval(door.itemId, door.share);
-      ctx.setApproval(null);
+      onCancelled();
     } catch {
       setError('Couldn’t cancel the request. Try again.');
       ctx.refresh();
     } finally {
       setBusy(false);
-      setConfirming(false);
+      confirm(false);
     }
   };
 
@@ -140,7 +191,9 @@ function ApprovalStatusView({
       </div>
 
       <section aria-label="Approvers" className="flex flex-col gap-2">
-        <h3 className={SECTION_LABEL}>Approvers</h3>
+        <h3 tabIndex={-1} data-approval-heading="" className={SECTION_LABEL}>
+          Approvers
+        </h3>
         <ul className="flex flex-col gap-2">
           {approval.approvers.map((a) => {
             const name = a.id === door.viewerId ? 'You' : personName(a);
@@ -181,36 +234,41 @@ function ApprovalStatusView({
           {error}
         </Callout>
       ) : null}
-      {confirming ? (
-        <div className="flex flex-wrap items-center justify-end gap-2 rounded-lg bg-rose-50 px-3 py-2 dark:bg-rose-500/10">
-          <p className="mr-auto text-sm text-rose-900 dark:text-rose-100">
-            Cancel this request? Its answers stay in History.
-          </p>
-          <Button variant="ghost" size="xs" onClick={() => setConfirming(false)}>
-            Keep It
-          </Button>
-          <Button
-            variant="solid"
-            size="xs"
-            busy={busy}
-            onClick={() => void cancel()}
-            className="bg-rose-600 text-white hover:bg-rose-700"
+      <div ref={foot}>
+        {confirming ? (
+          <div
+            key="ask"
+            className="flex flex-wrap items-center justify-end gap-2 rounded-lg bg-rose-50 px-3 py-2 dark:bg-rose-500/10"
           >
-            Cancel Request
-          </Button>
-        </div>
-      ) : (
-        <div className="flex items-center justify-end gap-2">
-          {open ? (
-            <Button variant="secondary" size="sm" onClick={() => setConfirming(true)}>
+            <p className="mr-auto text-sm text-rose-900 dark:text-rose-100">
+              Cancel this request? Its answers stay in History.
+            </p>
+            <Button variant="ghost" size="xs" onClick={() => confirm(false)}>
+              Keep It
+            </Button>
+            <Button
+              variant="solid"
+              size="xs"
+              busy={busy}
+              onClick={() => void cancel()}
+              className="bg-rose-600 text-white hover:bg-rose-700"
+            >
               Cancel Request
             </Button>
-          ) : null}
-          <Button variant="primary" size="sm" onClick={onNew}>
-            New Request
-          </Button>
-        </div>
-      )}
+          </div>
+        ) : (
+          <div key="actions" className="flex items-center justify-end gap-2">
+            {open ? (
+              <Button variant="secondary" size="sm" onClick={() => confirm(true)}>
+                Cancel Request
+              </Button>
+            ) : null}
+            <Button variant="primary" size="sm" onClick={onNew}>
+              New Request
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

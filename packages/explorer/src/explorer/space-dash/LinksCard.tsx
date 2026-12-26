@@ -6,10 +6,11 @@
 // link, or one expiring within the week), then the last changed, each with its level. A row opens the item, whose
 // Share holds its links; "+4 more" unfolds the rest the read holds, in place.
 
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { CompactEmptyState } from '@liveworkspace/ui';
 import type { SpaceDashLinkLevel } from '@liveworkspace/index-client';
 import { FOCUS_RING, FOCUS_ROW } from '../../ui/classes';
+import { firstControl, useFocusHandOver } from '../../ui/useFocusHandOver';
 import { GlobeIcon, LinkIcon, ShieldIcon } from '../../ui/icons';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
@@ -133,6 +134,9 @@ function LinksBody({
   onAll: () => void;
   now: number | null;
 }) {
+  // The keyboard goes on to the first row unfolded, as "+4 more" goes with them.
+  const list = useRef<HTMLUListElement>(null);
+  const handOver = useFocusHandOver(all, () => firstControl(list.current?.children[LINKS_SHOWN]));
   const parts = PARTS.flatMap((part) => (links[part] > 0 ? [{ part, n: links[part] }] : []));
   const rows = all ? links.items : links.items.slice(0, LINKS_SHOWN);
   const folded = links.items.length - rows.length;
@@ -167,7 +171,7 @@ function LinksBody({
           </li>
         ))}
       </ul>
-      <ul className="m-0 flex list-none flex-col p-0" data-space-dash-links="">
+      <ul ref={list} className="m-0 flex list-none flex-col p-0" data-space-dash-links="">
         {rows.map((row) => (
           <li key={row.item.id} className="min-w-0">
             <LinkRow row={row} now={now} />
@@ -177,7 +181,10 @@ function LinksBody({
       {folded > 0 ? (
         <button
           type="button"
-          onClick={onAll}
+          onClick={() => {
+            handOver();
+            onAll();
+          }}
           className={`mt-1 flex h-9 cursor-pointer items-center rounded-[10px] px-1.5 text-left text-[13px] font-medium text-brand-700 transition duration-micro hover:bg-slate-50 dark:text-brand-300 dark:hover:bg-slate-700/50 ${FOCUS_RING}`}
         >
           {`+${folded.toLocaleString()} more`}

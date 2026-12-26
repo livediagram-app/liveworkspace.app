@@ -612,8 +612,12 @@ describe('Shared by Link on a space’s Dashboard (Work Tracker 1687)', () => {
     );
     expect(rows[0]!.getAttribute('href')).toBe('/p/item-2');
     // The rest the read holds unfold in place.
-    fireEvent.click(within(card).getByRole('button', { name: '+1 more' }));
-    expect(await within(card).findByRole('link', { name: 'Doc 6, Viewer link' })).toBeTruthy();
+    const more = within(card).getByRole('button', { name: '+1 more' });
+    more.focus();
+    fireEvent.click(more);
+    const sixth = await within(card).findByRole('link', { name: 'Doc 6, Viewer link' });
+    // The keyboard goes on to the first row it unfolded.
+    expect(document.activeElement).toBe(sixth);
     expect(within(card).queryByRole('button', { name: /more/ })).toBeNull();
     fireEvent.click(rows[0]!);
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Links');

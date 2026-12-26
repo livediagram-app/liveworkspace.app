@@ -141,7 +141,12 @@ export function ApprovalForm({
         </Callout>
       ) : null}
       <section aria-labelledby={ids.list} className="flex flex-col gap-2">
-        <h3 id={ids.list} className={`${SECTION_LABEL} flex items-center justify-between`}>
+        <h3
+          id={ids.list}
+          tabIndex={-1}
+          data-approval-heading=""
+          className={`${SECTION_LABEL} flex items-center justify-between`}
+        >
           Approvers
           {ticked.length > 0 ? (
             <span className="normal-case tracking-normal text-slate-500 dark:text-slate-400">

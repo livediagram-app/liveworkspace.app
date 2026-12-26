@@ -7,6 +7,7 @@
 // previews, not 2,000.
 
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
+import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
@@ -59,7 +60,16 @@ export function CardView({
     if (hasItems) ensurePins();
   }, [hasItems, ensurePins]);
 
+  // The last batch takes Show more with it: the keyboard goes on to the first card that batch brought.
+  const from = useRef(0);
+  const handOver = useFocusHandOver(more, () => {
+    const id = items[from.current - folders.length]?.id;
+    return id
+      ? firstControl(grid.current?.querySelector(`[data-item-card="${CSS.escape(id)}"]`))
+      : null;
+  });
   const showMore = () => {
+    from.current = Math.min(limit, count);
     if (count > limit) setShown({ key: resetKey, count: limit + CARD_BATCH });
     else if (hasMore && !loadingMore) onLoadMore();
   };
@@ -181,7 +191,15 @@ export function CardView({
       </div>
       {more ? (
         <div ref={sentinel} className="mt-4 flex justify-center">
-          <Button variant="secondary" size="sm" onClick={showMore} busy={loadingMore}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              handOver();
+              showMore();
+            }}
+            busy={loadingMore}
+          >
             {loadingMore ? 'Loading…' : 'Show more'}
           </Button>
         </div>

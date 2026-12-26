@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { APPROVAL_NOTE_MAX, type ApprovalDecisionInput } from '@liveworkspace/index-client';
 import { Button, Chip, TextArea, isComposingKey } from '@liveworkspace/ui';
 import { ApprovalGlyph, DOCUMENT_CHECK } from './glyphs';
+import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import { decidedWords, dueWords, isOverdue, personName } from './approval-words';
 import { useApprovalDoor } from './door';
 
@@ -34,6 +35,20 @@ export function ApprovalBanner() {
   }, [writing]);
 
   const approval = ctx?.approval ?? null;
+  const decision = approval?.approvers.find((a) => a.id === ctx?.door.viewerId)?.decision;
+  // Each set of buttons stands in the last one's place: the keyboard goes on to its first.
+  const banner = useRef<HTMLElement>(null);
+  const handOver = useFocusHandOver(`${decision}:${changing}:${writing}`, () =>
+    firstControl(banner.current),
+  );
+  const write = (on: boolean) => {
+    handOver();
+    setWriting(on);
+  };
+  const change = (on: boolean) => {
+    handOver();
+    setChanging(on);
+  };
   if (!ctx || !approval) return null;
   const open = approval.state === 'open';
   if (!open && !(approval.state === 'approved' && closedByMe === approval.id)) return null;
@@ -53,6 +68,7 @@ export function ApprovalBanner() {
         input,
         ctx.door.share,
       );
+      handOver();
       ctx.setApproval(next);
       if (next.state === 'approved') setClosedByMe(next.id);
       setWriting(false);
@@ -70,6 +86,7 @@ export function ApprovalBanner() {
   const overdue = isOverdue(approval.due);
   return (
     <section
+      ref={banner}
       aria-label="Approval"
       data-approval-banner={decided ? 'decided' : 'asked'}
       className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-[13px] text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
@@ -87,12 +104,7 @@ export function ApprovalBanner() {
           </p>
           <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
             {open ? (
-              <Button
-                variant="secondary"
-                size="xs"
-                className={ACTION}
-                onClick={() => setChanging(true)}
-              >
+              <Button variant="secondary" size="xs" className={ACTION} onClick={() => change(true)}>
                 Change Decision
               </Button>
             ) : null}
@@ -129,12 +141,7 @@ export function ApprovalBanner() {
           {writing ? null : (
             <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
               {changing ? (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className={ACTION}
-                  onClick={() => setChanging(false)}
-                >
+                <Button variant="ghost" size="xs" className={ACTION} onClick={() => change(false)}>
                   Keep My Answer
                 </Button>
               ) : null}
@@ -143,7 +150,7 @@ export function ApprovalBanner() {
                 size="xs"
                 className={ACTION}
                 disabled={busy !== null}
-                onClick={() => setWriting(true)}
+                onClick={() => write(true)}
               >
                 Request Changes
               </Button>
@@ -186,17 +193,12 @@ export function ApprovalBanner() {
                   }
                   if (e.key === 'Escape') {
                     e.stopPropagation();
-                    setWriting(false);
+                    write(false);
                   }
                 }}
               />
               <div className="flex shrink-0 items-center justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className={ACTION}
-                  onClick={() => setWriting(false)}
-                >
+                <Button variant="ghost" size="xs" className={ACTION} onClick={() => write(false)}>
                   Cancel
                 </Button>
                 <Button
