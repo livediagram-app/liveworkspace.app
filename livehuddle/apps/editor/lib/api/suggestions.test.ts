@@ -45,4 +45,12 @@ describe('the Suggestion Box client', () => {
     expect(url).toBe('/api/documents/d/tabs/t/suggestions/s1');
     expect(init.method).toBe('DELETE');
   });
+
+  it('takes a note another Editor already removed as removed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ error: 'not_found' }, { status: 404 })),
+    );
+    await expect(apiRemoveSuggestion('guest_1', 'd', 't', 's1')).resolves.toBeUndefined();
+  });
 });

@@ -320,6 +320,19 @@ describe('the Suggestion Box', () => {
     expect(track).toHaveBeenCalledWith('Element', 'Changed', 'Suggestion-box');
   });
 
+  it('keeps what is typed while a note is on its way', async () => {
+    let land = () => {};
+    api.apiDropSuggestion.mockReturnValue(new Promise<void>((resolve) => (land = resolve)));
+    render(<SuggestionBoxPanel element={box()} size="popover" />);
+    const field = screen.getByLabelText('Suggestion');
+    fireEvent.change(field, { target: { value: 'More plants' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Drop It In' }));
+    fireEvent.change(field, { target: { value: 'A quieter fan' } });
+    land();
+    await screen.findByText('Dropped in. Only Editors read these, and never who wrote them.');
+    expect(field).toHaveProperty('value', 'A quieter fan');
+  });
+
   it.each([
     ['box_full', 'The box is full. An Editor can empty it.'],
     ['other', "Couldn't drop it. Try again."],

@@ -188,7 +188,8 @@ function DropForm({
     setStatus({ kind: 'sending' });
     onDrop(cutText(body, SUGGESTION_TEXT_MAX)).then(
       () => {
-        setText('');
+        // What was typed while it was on its way stays: the next note.
+        setText((now) => (now === text ? '' : now));
         setStatus({ kind: 'sent' });
       },
       (err: unknown) => setStatus({ kind: 'failed', message: refusalOf(err) }),
