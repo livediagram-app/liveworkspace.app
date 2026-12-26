@@ -50,6 +50,15 @@ const written = (rev: number) =>
   });
 
 describe('tab style', () => {
+  it('says a plan with no tab it can reach has none, never an empty answer', async () => {
+    const tabs = TABS[`/projects/${DOC_A}`]!.project.tabs.filter((t) => t.orderIndex > 1);
+    const project = { ...TABS[`/projects/${DOC_A}`]!.project, tabs };
+    const ctx = contextOf(fakeApi({ ...library, [`/projects/${DOC_A}`]: { project } }));
+    await expect(tabStyle.run!(ctx, { project: 'Auth flow', theme: 'forest' })).rejects.toThrow(
+      'This plan has no tab you can reach.',
+    );
+  });
+
   it('restyles every tab the caller reaches, in order, one changeset each', async () => {
     const { ctx, seen } = styling((tabId) =>
       tabId === 'tab-one-0000'

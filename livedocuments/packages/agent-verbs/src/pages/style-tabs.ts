@@ -39,6 +39,8 @@ export async function styleTabs(
   const ids = tabId
     ? [tabId]
     : document.tabs.filter((t) => !t.outOfScope && !t.connection).map((t) => t.id);
+  if (ids.length === 0)
+    return { ok: false, code: 'tab_needed', message: 'This document has no tab you can reach.' };
   const tabs: TabsRestyled['tabs'] = [];
   const lines: string[] = [];
   for (const id of ids) {
