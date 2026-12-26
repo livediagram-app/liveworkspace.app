@@ -195,7 +195,9 @@ Stored on the element, shared by everyone, undone like any element edit:
   An Editor or a Participant changes it; a Viewer sees it applied, read-only; a guest (opening someone else's plan without an account; never the plan's owner) narrows their own
   screen alone, kept on their browser, never the board's ([Board widgets](board-widgets.md#the-boards-filter)).
 - **Hide writing**: off, or on: each person's cards on this board are face-down to everyone else until the board
-  is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary.
+  is revealed. It hides the face, not the data; it is a facilitation aid, not a privacy boundary. Every picture of
+  the board (PNG, SVG, PDF, a thumbnail) is face-down the same way for the person making it, and an api or MCP image,
+  made for nobody in particular, shows every card face-down.
 
 ### Column names
 

@@ -196,6 +196,7 @@ export function ExportTabDialog({
   const planCatalogue = plan?.itemTypes.catalogue ?? null;
   // The plan-wide done columns, for the blocked badge (docs/specs/026-plan/item-types.md "Blocked By").
   const planPhases = plan?.statusPhases;
+  const planSelf = plan?.self?.id;
   const planOpts = useMemo(
     () =>
       planItems
@@ -203,9 +204,11 @@ export function ExportTabDialog({
             items: planItems,
             itemTypes: planTypes,
             ...(planPhases ? { itemsDone: donePhase(planPhases) } : {}),
+            // Their own cards show on a board that hides writing, as on their canvas.
+            viewerId: planSelf,
           }
         : {},
-    [planItems, planTypes, planPhases],
+    [planItems, planTypes, planPhases, planSelf],
   );
   // The text formats' view of the same (docs/specs/026-plan/items.md "Copies and exports").
   const planData = useMemo<TabPlanData | undefined>(

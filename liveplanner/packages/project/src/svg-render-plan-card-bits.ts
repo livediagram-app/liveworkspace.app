@@ -139,6 +139,8 @@ export type CardFaceContext = {
   now?: number;
   // The plan's Blocked By lookup (blockingIndexOf), made once per board: a blocked card wears the badge.
   blocking?: BlockingIndex;
+  // Cards drawn face-down: a board that hides writing, as its canvas shows it (plan-board.md "Hide writing").
+  faceDown?: (item: Item) => boolean;
 };
 
 // One field's bit, or null when the card has nothing for it. `header`: a Detailed header's, where the priority names
