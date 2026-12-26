@@ -38,6 +38,8 @@ import { readPlanOutline } from './plan-content';
 // Rows of each kind (changed rules, copies due) one wake handles; the rest wait REPEAT_MORE_MS for the next.
 export const REPEAT_COPIES_PER_WAKE = 25;
 export const REPEAT_MORE_MS = 1000;
+// How long a row whose turn failed waits before it is tried again. Safe range: 10 minutes to 6 hours.
+export const REPEAT_ROW_RETRY_MS = 60 * 60_000;
 
 type Sql = Pick<SqlStorage, 'exec'>;
 type Row = { item_id: string; last_made: string | null };
@@ -163,7 +165,7 @@ export class RepeatSchedule {
         this.settle(row.item_id, settled, make === null ? nextAt : now);
         out.settled += 1;
       } catch (error) {
-        this.fail(planId, row, error);
+        this.fail(planId, row, now, error);
       }
     }
     const due = this.rows(
@@ -177,7 +179,7 @@ export class RepeatSchedule {
         reads ??= await this.read(env, planId);
         if (await this.copy(env, planId, now, row, reads, relay)) out.made += 1;
       } catch (error) {
-        this.fail(planId, row, error);
+        this.fail(planId, row, now, error);
       }
     }
     const more = changed.length > REPEAT_COPIES_PER_WAKE || due.length > REPEAT_COPIES_PER_WAKE;
@@ -185,11 +187,11 @@ export class RepeatSchedule {
     return out;
   }
 
-  // A row that threw is parked (no wake asks for it again) rather than retried on every wake; a change to its card
-  // dirties it again.
-  private fail(planId: string, row: Row, error: unknown): void {
+  // A row that threw waits an hour rather than being retried on every wake, and is never dropped: the day it owes
+  // comes late, as any missed day's copy does. A change to its card dirties it sooner.
+  private fail(planId: string, row: Row, now: number, error: unknown): void {
     console.warn('[repeats] failed', { planId, error: String(error) });
-    this.settle(row.item_id, row.last_made, null);
+    this.settle(row.item_id, row.last_made, now + REPEAT_ROW_RETRY_MS);
   }
 
   private async read(env: PlanEnv, planId: string): Promise<WakeReads> {
@@ -270,7 +272,7 @@ export class RepeatSchedule {
         console.info('[repeats] made', { planId });
         return true;
       } catch (error) {
-        // A key or the id taken since the store was read: read it again. Past the retries the row is parked.
+        // A key or the id taken since the store was read: read it again. Past the retries the row waits (fail).
         if (attempt >= ITEM_WRITE_RETRIES) throw error;
         Object.assign(reads, storeReads(await listItems(env, planId)));
       }

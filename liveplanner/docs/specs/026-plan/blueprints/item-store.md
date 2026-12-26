@@ -1243,6 +1243,8 @@ WHERE dirty = 0` and the presence of a dirty row (then now). `noteWrite()` (afte
      column, `REPEAT_PERSON` as maker), and `UPDATE item_repeats SET last_made = ?, next_at = ? WHERE item_id = ?`.
      A primary-key collision (the copy is already there) settles the day without a copy. A full store
      (`ITEMS_MAX`) settles the day without a copy and logs `[repeats] items_full`.
+     A row whose turn throws keeps its settled day and is tried again after `REPEAT_ROW_RETRY_MS` (1 hour), so a
+     failed read never stops a repeat for good.
   3. Each copy is relayed as an ordered `items` op and appended to history tagged `repeat`.
   4. `at`: now + `REPEAT_MORE_MS` while rows of either kind remain past the bound, else the earliest `next_at`.
 - A purge drops the table with the rest of the storage (`deleteAll`).
