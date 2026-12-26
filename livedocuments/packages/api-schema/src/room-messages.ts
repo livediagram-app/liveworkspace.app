@@ -4,7 +4,13 @@ import type { AgentPresence } from '@liveworkspace/api-schema/agent-presence';
 import type { OpRefusedMessage } from '@liveworkspace/api-schema/room-refusal';
 import type { CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
 import type { IdListStep } from '@liveworkspace/model-core/id-list-steps';
-import type { ArticleOp, ElementDelta, RoomElementOp, Tab } from '@livedocuments/document';
+import type {
+  ArticleOp,
+  ElementDelta,
+  PageCopy,
+  RoomElementOp,
+  Tab,
+} from '@livedocuments/document';
 import type { ParticipantPresence } from './index';
 import type { DragPreviewPatch } from './drag-preview';
 import type { ChangesetRoomOp } from './changesets';
@@ -303,6 +309,10 @@ export type RoomOp =
       patch: Partial<Omit<Tab, 'elements'>>;
       clear?: string[];
       pageSteps?: IdListStep[];
+      // Slide pages an agent duplicated, relayed by the api (set by the server alone): each open editor's deck gives
+      // the copy its source's notes and Hide in Slides, as the stored deck has them (docs/specs/007-editor/
+      // pages-mode.md "Slides").
+      copiedPages?: PageCopy[];
     }
   // ONE change to a field many people write at once: a checklist tick, a comment
   // (docs/specs/012-collaboration/collab-race-hardening.md). It carries the CHANGE rather than the state: a

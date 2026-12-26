@@ -92,3 +92,22 @@ describe('deleting a tab', () => {
     expect(tabsLeft(db)).toBe(1);
   });
 });
+
+// docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides go with it".
+describe("a deleted tab's slides", () => {
+  it('leave the deck with it, notes and all', async () => {
+    const db = await twoTabs();
+    const slide = (id: string, tabId: string) => ({ id, tabId, elementIds: [], notes: 'Say this' });
+    const deck = () =>
+      db.sql.prepare("SELECT presentation FROM document WHERE id = 'P'").get() as {
+        presentation: string | null;
+      };
+    db.sql
+      .prepare("UPDATE document SET presentation = ? WHERE id = 'P'")
+      .run(JSON.stringify({ decks: [{ slides: [slide('a', 't1'), slide('b', 't2')] }] }));
+    expect((await call(db, 'DELETE', '/api/documents/P/tabs/t1')).status).toBe(204);
+    expect(JSON.parse(deck().presentation!)).toEqual({ decks: [{ slides: [slide('b', 't2')] }] });
+    expect((await call(db, 'DELETE', '/api/documents/P/tabs/t2')).status).toBe(204);
+    expect(deck().presentation).toBeNull();
+  });
+});

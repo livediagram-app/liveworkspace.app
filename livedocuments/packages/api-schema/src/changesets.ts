@@ -4,7 +4,7 @@
 // rejections of the edit-operations engine travel inside a changeset's answer, so their wire
 // shapes live here too and the engine re-exports them.
 
-import type { Element, ElementOp, Finish, Tab } from '@livedocuments/document';
+import type { Element, ElementOp, Finish, PageCopy, Tab } from '@livedocuments/document';
 import type { LintReport } from '@liveworkspace/api-schema/pages-lint';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
 import { TRASH_DAYS_MAX } from './trash';
@@ -300,5 +300,8 @@ export type ChangesetRoomOp = {
   touched?: string[];
   refetch?: true;
   tab?: Omit<Tab, 'elements'>;
+  // A created tab that is a copy (a version's Make a Copy): which pages its pages were copied from, whose slides'
+  // notes and Hide in Slides each open editor's deck gives them (docs/specs/006-document/version-history.md).
+  copiedPages?: PageCopy[];
   revertOf?: string;
 };

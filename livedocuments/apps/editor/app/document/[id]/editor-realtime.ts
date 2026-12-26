@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { PageCopy } from '@livedocuments/document';
 
 import {
   isMutationOpKind,
@@ -46,6 +47,9 @@ export function useEditorRealtime() {
   // The changeset revision each loaded tab holds (useChangesetSeen): set by every tab load, raised
   // by every changeset applied, sent with every save.
   const changesetSeen = useChangesetSeen();
+  // The deck's answer to slide pages the api copied (useSlideDeck's copyPageSlides), set by the viewport slice,
+  // which owns the deck and is composed after the room connection that calls it.
+  const copiedPagesRef = useRef<((copies: readonly PageCopy[]) => void) | null>(null);
   // Sharing state for the current document. Mirrors the API row's
   // `shareable` + `shareCode` columns; refreshed on hydration, and
   // after share / unshare. Drives whether realtime (WS room) is
@@ -126,6 +130,7 @@ export function useEditorRealtime() {
     documentServerStored,
     setDocumentServerStored,
     changesetSeen,
+    copiedPagesRef,
     documentShareable,
     setDocumentShareable,
     documentTeamId,

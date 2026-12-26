@@ -5,6 +5,7 @@ import { sentJson } from '@liveworkspace/vitest-config/sent-request';
 import { VERSION_NAMED_MAX } from '@livedocuments/api-schema';
 import type { Element } from '@livedocuments/document';
 import { deleteSnapshot, listSnapshots } from '@liveworkspace/snapshots/server';
+import { MAX_DECK_LEN } from '../limits';
 import { sqliteD1, testShareLink, type SqliteD1 } from '../test-sqlite-d1';
 import { captureTelemetry, TELEMETRY_ON } from '@liveworkspace/telemetry/testing';
 import type { Env } from '../types';
@@ -551,6 +552,48 @@ describe('making a copy', () => {
     expect((await named2.json<{ tab: { name: string } }>()).tab.name).toBe('Pitch');
     await settled();
     expect(sent.filter((e) => e.category === 'Version' && e.action === 'Copied')).toHaveLength(2);
+  });
+});
+
+// docs/specs/006-document/version-history.md "Make a Copy": a deck's slides keep their notes and Hide in Slides.
+describe('making a copy of a deck', () => {
+  const SLIDE = { id: 's', kind: 'slide', size: 'slide', orientation: 'landscape', x: 0, y: 0 };
+  const source = {
+    ...{ id: 'page:t1:s', tabId: 't1', elementIds: [], pageId: 's' },
+    ...{ notes: 'Say this', hidden: true },
+  };
+  const made = async (notes: string) => {
+    quiet();
+    const { db, room: r } = await setUp();
+    db.sql
+      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't1'")
+      .run(JSON.stringify({ elements: [box('a')], pages: [SLIDE] }));
+    const deck = { decks: [{ slides: [{ ...source, notes }] }] };
+    db.sql.prepare("UPDATE document SET presentation = ? WHERE id = 'D'").run(JSON.stringify(deck));
+    const named = await call(db, 'POST', base, { name: 'Kept' });
+    const { version } = await named.json<{ version: { id: string } }>();
+    r.calls.length = 0;
+    const res = await call(db, 'POST', `${base}/${version.id}/copy`, {});
+    expect(res.status).toBe(201);
+    const { tab } = await res.json<{ tab: { id: string } }>();
+    const row = db.sql.prepare("SELECT presentation FROM document WHERE id = 'D'").get()!;
+    const { slides } = (JSON.parse(row.presentation as string) as typeof deck).decks[0]!;
+    const op = r.calls.map((c) => c.body as { op?: { copiedPages?: unknown } } | null);
+    return { tab, slides, copiedPages: op.find((b) => b?.op?.copiedPages)?.op?.copiedPages };
+  };
+
+  it("carries its slides' speaker notes and Hide in Slides, and tells open editors", async () => {
+    const { tab, slides, copiedPages } = await made('Say this');
+    expect(slides).toEqual([source, { ...source, id: `page:${tab.id}:s`, tabId: tab.id }]);
+    expect(copiedPages).toEqual([
+      { from: { tabId: 't1', pageId: 's' }, to: { tabId: tab.id, pageId: 's' } },
+    ]);
+  });
+
+  it('is still made past the deck cap, without them', async () => {
+    const { slides, copiedPages } = await made('x'.repeat(MAX_DECK_LEN / 2));
+    expect(slides).toHaveLength(1);
+    expect(copiedPages).toBeUndefined();
   });
 });
 

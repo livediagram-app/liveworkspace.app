@@ -76,6 +76,7 @@ export function useEditorViewport({
     documentId,
     hydrated,
     isReadOnly,
+    realtime: { copiedPagesRef },
   } = sessionSlice;
   const { tabsRef } = persistenceSlice;
   const { revealChangesetRef, activeTab, broadcastViewport } = collaborationSlice;
@@ -141,6 +142,12 @@ export function useEditorViewport({
       );
     },
   });
+  // Slide pages the api copied, relayed by the room (editor-realtime.ts): the copies' slides, as the stored deck has
+  // them.
+  const { copyPageSlides } = slideDeck;
+  useEffect(() => {
+    copiedPagesRef.current = copyPageSlides;
+  }, [copiedPagesRef, copyPageSlides]);
   // Seed the deck once the document's stored blob arrives. Triggered only when a stored deck appears or
   // the document changes: hydrating on every deck edit would fight the editing verbs, so the blob itself
   // is read at that moment (an effect event), not depended on.

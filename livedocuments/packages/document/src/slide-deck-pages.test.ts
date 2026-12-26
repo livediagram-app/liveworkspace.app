@@ -148,6 +148,9 @@ describe('deckPagesKey', () => {
     expect(deckPagesKey([deckTab('t', [slidePage('a'), infoPage('b')])])).toBe(one);
     expect(deckPagesKey([deckTab('t', [infoPage('b'), slidePage('a')])])).not.toBe(one);
     expect(deckPagesKey([deckTab('t', [slidePage('a'), slidePage('b')])])).not.toBe(one);
+    // A tab not loaded yet counts, so its deletion is followed.
+    const unloaded = { id: 'u', name: 'U', elements: [] } as unknown as Tab;
+    expect(deckPagesKey([deckTab('t', [slidePage('a'), infoPage('b')]), unloaded])).not.toBe(one);
   });
 });
 
@@ -196,9 +199,39 @@ describe('GoneSlides', () => {
     expect(later.slides.map((s) => s.pageId)).toEqual(['b', 'c']);
   });
 
+  // docs/specs/012-collaboration/presentation-mode.md "A deleted tab's slides go with it".
+  it("takes a deleted tab's slides out, page slides and stored ones, and brings them back with the tab", () => {
+    const gone = new GoneSlides();
+    const other: Slide = { id: 'other', tabId: 'u', elementIds: ['e'] };
+    const picked: Slide = { id: 'picked', tabId: 't', elementIds: ['x'], notes: 'Say this' };
+    const start: Deck = { slides: [pageSlide('t', 'a', { hidden: true }), other, picked] };
+    const u = deckTab('u', [infoPage('q')]);
+    const deleted = deckFollowingPages(start, [u], gone, new Set(['t']));
+    expect(deleted.slides).toEqual([other]);
+    const back = () => deckFollowingPages(deleted, [u, tabWith([slidePage('a')])], gone, new Set());
+    const once = back();
+    expect(once.slides).toEqual([other, start.slides[0], picked]);
+    // An update may run twice over the same deck.
+    expect(back().slides).toEqual(once.slides);
+  });
+
+  it('brings them back before the returned tab has loaded', () => {
+    const gone = new GoneSlides();
+    const start: Deck = { slides: [pageSlide('t', 'a', { notes: 'Say this' })] };
+    const unloaded = { id: 't', name: 'T', elements: [] } as unknown as Tab;
+    const deleted = deckFollowingPages(start, [], gone, new Set(['t']));
+    expect(deleted.slides).toEqual([]);
+    expect(deckFollowingPages(deleted, [unloaded], gone, new Set()).slides).toEqual(start.slides);
+  });
+
+  it('keeps the slides of a tab merely missing from the list', () => {
+    const start: Deck = { slides: [pageSlide('t', 'a')] };
+    expect(deckFollowingPages(start, [], new GoneSlides(), new Set())).toBe(start);
+  });
+
   it(`forgets the oldest past ${GONE_SLIDES_MAX} slides`, () => {
     const gone = new GoneSlides();
-    for (let i = 0; i <= GONE_SLIDES_MAX; i++) gone.remember(pageSlide('t', `p${i}`));
+    for (let i = 0; i <= GONE_SLIDES_MAX; i++) gone.remember(pageSlide('t', `p${i}`), `p${i}`);
     expect(gone.take('t', 'p0', [], [])).toEqual([]);
     expect(gone.take('t', `p${GONE_SLIDES_MAX}`, [], [])).toHaveLength(1);
   });

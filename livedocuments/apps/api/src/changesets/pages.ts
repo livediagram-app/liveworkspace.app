@@ -9,8 +9,9 @@ import {
   type PagesAnswer,
   type PagesRefusal,
   type PagesRequest,
+  type RoomOp,
 } from '@livedocuments/api-schema';
-import { diffToElementOps, newPictureIds, plural } from '@livedocuments/document';
+import { diffToElementOps, newPictureIds, plural, type PageCopy } from '@livedocuments/document';
 import {
   applyArticleWrite,
   applyPageChanges,
@@ -113,8 +114,14 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     }
     // A duplicated slide keeps its notes and Hide in Slides (docs/specs/007-editor/pages-mode.md "Slides"), in the
     // batch that writes the pages. Past the deck cap the pages are still written, and the answer says so.
-    const deck =
-      'copied' in out ? await copiedPageSlidesStatement(env, document.id, tabId, out.copied) : null;
+    const copies: PageCopy[] =
+      'copied' in out
+        ? [...out.copied].map(([to, from]) => ({
+            from: { tabId, pageId: from },
+            to: { tabId, pageId: to },
+          }))
+        : [];
+    const deck = await copiedPageSlidesStatement(env, document.id, copies);
     if (deck === 'too_large') {
       console.warn('[pages-agent] copied notes past the deck cap', where);
       out.lines.push(DECK_FULL);
@@ -168,9 +175,15 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
       }
       rev = w.rev;
     }
+    // Open editors copy the slides too, so a hidden slide's copy is not shown as in the show until a reload.
+    const relayed = withTab.length > 0 ? withCopiedPages(ops, copies) : ops;
     // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
     // fails the write.
-    await relayPages(env, document.id, args.tokenId ? withArticleWriter(ops, args.author) : ops);
+    await relayPages(
+      env,
+      document.id,
+      args.tokenId ? withArticleWriter(relayed, args.author) : relayed,
+    );
     console.info('[pages-agent] applied', {
       ...where,
       kind: 'pages' in request ? 'pages' : 'article',
@@ -208,6 +221,10 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
     body: { error: 'tab_busy', message: 'The tab kept changing; read it again and resubmit.' },
   };
 }
+
+// The pages' op with which page each copy came from, for the open editors' decks.
+const withCopiedPages = (ops: RoomOp[], copiedPages: PageCopy[]): RoomOp[] =>
+  ops.map((op) => (op.kind === 'tab-meta' ? { ...op, copiedPages } : op));
 
 const DECK_FULL =
   "The copy was made without its speaker notes and Hide in Slides: the document's speaker notes are as long as they can be.";
