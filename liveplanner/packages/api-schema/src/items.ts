@@ -170,7 +170,11 @@ export type ItemSessionRequest = {
   undone?: true;
 };
 
-export type ItemTimeRequest = { field: string } & (
+export type ItemTimeRequest = {
+  field: string;
+  /** How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment. */
+  ago?: number;
+} & (
   | { op: 'start'; timer: string }
   | { op: 'stop'; timer: string; entry: string }
   | { op: 'add'; entry: string; minutes: number }

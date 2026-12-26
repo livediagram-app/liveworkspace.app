@@ -794,7 +794,7 @@ withTime, { local? })` (a list of two, or text split at `/` or " to ", each end 
     `carriedTimeValue` (strict, a restore's create), `timeTotal`, `timePerson`, `runningTimerOf`, `elapsedClock`,
     `readTimeOp` (`start`, `stop`, `add`, `remove`, `put`), `timeOpOwner`, `applyTimeOp` (rev + 1, Last Edited
     untouched, a stop under 30 seconds recording nothing, `time_full`) and `inverseTimeOp` (only `add` and an
-    entry's `remove` undo). `store.ts` `ItemWrite` `{ kind: 'time', id, field, op }`; `write-checks.ts`
+    entry's `remove` undo). `store.ts` `ItemWrite` `{ kind: 'time', id, field, op, at? }`; `write-checks.ts`
     `timeWriteRefusal` and `field_time_tracked` for any other write naming the field (create carries it only on a
     restore). Duplicate (`duplicate-item.ts`) drops it.
   - Api: `item-time-route.ts` (`POST /items/:id/time`, participate access, `writeItemsWithRetry`, 403

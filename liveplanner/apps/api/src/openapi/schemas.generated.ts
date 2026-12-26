@@ -9352,6 +9352,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "field": {
             "type": "string"
           },
@@ -9373,6 +9377,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9398,6 +9406,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9423,6 +9435,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9444,6 +9460,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "additionalProperties": false,
             "properties": {

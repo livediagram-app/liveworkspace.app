@@ -139,6 +139,26 @@ describe('tracking time', () => {
     expect(again.body.rev).toBe(-1);
   });
 
+  it('records a write that waited to be sent at the moment it was made', async () => {
+    const card = await make();
+    const start = clock;
+    // A timer started and stopped offline, both sent sixteen hours later.
+    later(16 * 60 * 60_000);
+    const ago = clock - start;
+    await time(card.id, { op: 'start', timer: 'timer001', ago });
+    const stopped = await time(card.id, {
+      op: 'stop',
+      timer: 'timer001',
+      entry: 'entry001',
+      ago: ago - 90 * 60_000,
+    });
+    expect(valueOf(stopped.body.item).entries).toMatchObject([
+      { id: 'entry001', minutes: 90, at: start + 90 * 60_000 },
+    ]);
+    for (const bad of [-1, 1.5, 'x', clock + 1])
+      expect((await time(card.id, { op: 'start', timer: 'timer002', ago: bad })).status).toBe(400);
+  });
+
   it('counts two people’s concurrent timers both', async () => {
     const card = await make();
     await time(card.id, { op: 'start', timer: 'timer001' }, PART);

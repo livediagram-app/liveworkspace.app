@@ -4,12 +4,14 @@
 // (item-write-loop.ts), so two people's timers and entries never overwrite each other. Participate access: a
 // Participant starts and stops their own timer and adds and removes their own entries; touching another person's
 // timer or entry needs an Editor (403 `time_not_yours`). A Viewer is refused by the gate. No history entry: tracking
-// time is no edit of the card, as a vote's tally is not.
+// time is no edit of the card, as a vote's tally is not. `ago` says how long the write waited to be sent (a timer
+// stopped offline): it is recorded at the moment it was made.
 import type { ItemResponse } from '@liveplanner/api-schema';
 import {
   CUSTOM_FIELD_ID_PATTERN,
   applyTimeOp,
   fieldsWithinBounds,
+  readTimeAgo,
   readTimeOp,
   readTimeValue,
   timeOpOwner,
@@ -46,7 +48,13 @@ export async function trackTime(
   if (body instanceof Response) return body;
   const field = body.field;
   const op = readTimeOp(body);
-  if (typeof field !== 'string' || !CUSTOM_FIELD_ID_PATTERN.test(field) || typeof op === 'string')
+  const ago = readTimeAgo(body.ago, Date.now());
+  if (
+    typeof field !== 'string' ||
+    !CUSTOM_FIELD_ID_PATTERN.test(field) ||
+    typeof op === 'string' ||
+    typeof ago === 'string'
+  )
     return rejected('time_invalid', 'field');
   const types = typesOf(caller.doc?.itemTypes);
   const by = await writer(ctx, caller.owner);
@@ -70,7 +78,7 @@ export async function trackTime(
       const owner = timeOpOwner(readTimeValue(item.fields[field]), op, by.id);
       if (owner !== null && owner !== by.id && !(await isItemEditor(ctx, caller)))
         return notYours();
-      const timed = applyTimeOp(item, field, op, { now: Date.now(), by });
+      const timed = applyTimeOp(item, field, op, { now: Date.now() - ago, by });
       if (!timed.ok) return rejected(timed.error, field);
       if (timed.item === item) return asItIs(item);
       const bound = fieldsWithinBounds(timed.item.fields);

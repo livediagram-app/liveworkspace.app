@@ -472,6 +472,9 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       - **add**: a manual entry by the caller, typed as a Duration ("1h 15m"), recorded now; at least 1 minute.
       - **remove**: an entry, or a running timer (its **Discard**: the time is not recorded).
       - **put**: an entry put back as it was (the undo of a remove).
+      - One that waited to be sent ([Changes made offline](../007-editor/offline-changes.md)) is recorded at the
+        moment it was made (it carries how long ago that was, `ago`): a timer stopped offline stops then, not when the
+        browser is back.
     - **Limits**: a field holds up to **100** entries and running timers together on a card (`TIME_ENTRIES_MAX`), so
       a card stays well within its 64 KB of fields. Full, Start and Add Time are disabled ("This card holds the most
       time entries it can"); a running timer can always stop, since it already counts.
