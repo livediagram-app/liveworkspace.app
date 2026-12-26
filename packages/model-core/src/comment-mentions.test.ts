@@ -10,6 +10,9 @@ import {
   sanitizeMentions,
   textMentions,
   type CommentMention,
+  handlesWithoutIds,
+  jsonWithMentionsByName,
+  withMentionsByName,
 } from './comment-mentions';
 
 // docs/specs/012-collaboration/comment-mentions.md
@@ -182,5 +185,37 @@ describe('scrubMentions (Work Tracker 1947)', () => {
     const started = cpuNowMs();
     expect(scrubMentions(text, long)).toBe(text);
     expect(cpuNowMs() - started).toBeLessThan(cpuBudgetMs(500));
+  });
+});
+
+// docs/specs/012-collaboration/comment-mentions.md "Reading a mention": who cannot edit reads a mention by name.
+describe('mentions by name', () => {
+  const robin = { userId: 'u1', memberId: 'm1', name: 'Robin', handle: 'robin' };
+  const named = { userId: null, name: 'Robin', handle: 'robin' };
+
+  it('takes the ids and keeps what the chip is drawn from', () => {
+    expect(withMentionsByName({ text: '@robin', mentions: [robin] })).toEqual({
+      text: '@robin',
+      mentions: [named],
+    });
+    expect(mentionSegments('@robin', [named])).toEqual([{ text: '@robin', mention: named }]);
+    const none = { text: 'x', mentions: [named] };
+    expect(withMentionsByName(none)).toBe(none);
+  });
+
+  it('reaches every mention in a payload however deep, and leaves the rest and a payload with none alone', () => {
+    const payload = { op: [{ el: { cells: { a: { comments: [{ mentions: [robin] }] } } } }] };
+    const out = jsonWithMentionsByName(JSON.stringify({ ...payload, mentions: ['x', robin] }));
+    expect(JSON.parse(out)).toEqual({
+      op: [{ el: { cells: { a: { comments: [{ mentions: [named] }] } } } }],
+      mentions: ['x', named],
+    });
+    const words = JSON.stringify({ text: '"mentions":[{"userId":"u1"}]' });
+    expect(jsonWithMentionsByName(words)).toBe(words);
+  });
+
+  it('names the handles sent without an id', () => {
+    expect(handlesWithoutIds([robin, named, null, { name: 'x' }, 'y'])).toEqual(['robin']);
+    expect(handlesWithoutIds('robin')).toEqual([]);
   });
 });

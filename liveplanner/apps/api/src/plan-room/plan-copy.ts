@@ -15,7 +15,7 @@ import {
 } from '../community-redact';
 import { listItems } from '../db/items';
 import { insertLinkStatement, insertThreadStatement, listHomeThreads } from '../db/card-threads';
-import { threadForViewer, type CardThread } from '@liveplanner/project';
+import { threadForViewer, threadWithMentionsByName, type CardThread } from '@liveplanner/project';
 import { sheetRefIds } from '../db/sheet-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { storedTabConnection, tabConnectionStatement } from '@liveworkspace/index-app';
@@ -85,7 +85,10 @@ export async function copiedThreads(
       .filter((c) => c.projectId === planId && (itemIds === null || itemIds.has(c.itemId)))
       .map((c) => ({ projectId: COPY_PLAN, itemId: c.itemId, key: c.key }));
     if (cards.length === 0) continue;
-    const seen = redactAuthorsFor === null ? t : threadForViewer(t, redactAuthorsFor);
+    const seen =
+      redactAuthorsFor === null
+        ? t
+        : threadWithMentionsByName(threadForViewer(t, redactAuthorsFor));
     out.push({ ...seen, home: COPY_PLAN, cards });
   }
   return out;

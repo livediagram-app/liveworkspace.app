@@ -40,6 +40,7 @@ import {
   gateGrant,
   grantCallerOf,
   missingProject,
+  readsAsEditor,
   requireOwner,
   type PlanRouteContext,
 } from './context';
@@ -161,7 +162,10 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
         ? { ...redactPlanTabForCommunity(tab), connection: undefined }
         : caller === existing.ownerId
           ? tab
-          : { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) };
+          : {
+              ...tab,
+              elements: redactCommentAuthorIds(tab.elements, caller, readsAsEditor(ctx, id)),
+            };
       // A view may read the caller's own selection, so it needs a caller.
       if (view) {
         return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);

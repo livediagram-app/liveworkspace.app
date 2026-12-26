@@ -105,6 +105,45 @@ export function sanitizeMentions(value: unknown): CommentMention[] | undefined {
   return out.length ? out : undefined;
 }
 
+/** A mention as someone who cannot edit reads it: the name and handle its chip is drawn from, and no id. */
+export function mentionByName(m: CommentMention): CommentMention {
+  return { userId: null, name: m.name, handle: m.handle };
+}
+
+/** A comment as someone who cannot edit reads it. The same object when it mentions nobody by id. */
+export function withMentionsByName<C extends { mentions?: CommentMention[] }>(comment: C): C {
+  return comment.mentions?.some((m) => m.userId || m.memberId)
+    ? { ...comment, mentions: comment.mentions.map(mentionByName) }
+    : comment;
+}
+
+// A payload that holds a comment's `mentions`, whatever it nests in. A quote inside a string is escaped in JSON, so
+// words that say this are never it.
+export const holdsMentions = (json: string): boolean => json.includes('"mentions":[');
+
+/** Any JSON payload with every comment's mentions by name, wherever they sit in it: what a live frame carries to a
+ *  session that cannot edit. The same text, unparsed, when it holds none. */
+export function jsonWithMentionsByName(json: string): string {
+  if (!holdsMentions(json)) return json;
+  return JSON.stringify(JSON.parse(json), (key, value: unknown) =>
+    key === 'mentions' && Array.isArray(value)
+      ? value.map((m: unknown) =>
+          m && typeof m === 'object' && 'handle' in m ? mentionByName(m as CommentMention) : m,
+        )
+      : value,
+  );
+}
+
+/** The handles a sent list names without an id: a reader's copy of a comment's own mentions (`mentionByName`), which
+ *  the server matches to the ids it holds. */
+export function handlesWithoutIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MENTIONS_MAX).flatMap((raw: unknown) => {
+    const m = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return !m.userId && !m.memberId && typeof m.handle === 'string' ? [m.handle] : [];
+  });
+}
+
 // Split a comment's text into plain runs and the `@handle` runs that match
 // one of its mentions, for the chip rendering. Unmatched `@words` stay plain.
 type MentionSegment = { text: string; mention?: CommentMention };

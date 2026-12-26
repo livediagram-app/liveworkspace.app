@@ -246,6 +246,32 @@ describe('reading', () => {
     expect(await threads('p1', { owner: 'visitor', code: 'LOOK' })).toHaveLength(2);
   });
 
+  // docs/specs/012-collaboration/comment-mentions.md "Reading a mention".
+  it('names a mentioned person by name alone to anyone who cannot edit, whose edit keeps the ids', async () => {
+    const whole = { userId: 'acct-robin', memberId: 'mem-1', name: 'Robin', handle: 'robin' };
+    const named = { userId: null, name: 'Robin', handle: 'robin' };
+    const part = { owner: 'visitor', code: 'PART' };
+    const made = await start('p1', a.id, 'Hi @robin', part, { mentions: [whole] });
+    expect(made.body.thread!.comments[0]!.mentions).toEqual([named]);
+    for (const who of [part, { owner: 'other', code: 'LOOK' }, { owner: null, code: 'LOOK' }]) {
+      const seen = await threads('p1', who);
+      expect(seen[0]!.comments[0]!.mentions).toEqual([named]);
+      expect(JSON.stringify(seen)).not.toMatch(/acct-robin|mem-1/);
+    }
+    expect((await threads('p1'))[0]!.comments[0]!.mentions).toEqual([whole]);
+
+    const { id, comments } = made.body.thread!;
+    const edited = await call<CardThreadWriteResponse>(
+      'p1',
+      'PUT',
+      `/threads/${id}/comments/${comments[0]!.id}`,
+      { text: 'Hello @robin and @sam', mentions: [named, { ...named, handle: 'sam' }] },
+      part,
+    );
+    expect(edited.body.thread!.comments[0]!.mentions).toEqual([named]);
+    expect((await threads('p1'))[0]!.comments[0]!.mentions).toEqual([whole]);
+  });
+
   it('refuses a caller with no access', async () => {
     const res = await call('p1', 'GET', '/threads', undefined, { owner: 'stranger' });
     expect(res.status).toBe(403);
