@@ -163,7 +163,7 @@ describe('the lassos', () => {
       [16, 16],
     ])
       expect(t.down(at(x!, y!))).toBe(false);
-    t.move!(at(8, 18));
+    t.hover!(at(8, 18));
     expect(h.overlays.at(-1)).toMatchObject({ kind: 'path', live: { x: 8, y: 18 } });
     t.down(at(2.5, 2.5));
     expect(selected(h, 12, 6)).toBe(255);
@@ -206,11 +206,11 @@ describe('the lassos', () => {
     const t = toolHandler('magnetic-lasso', h.ctx);
     expect(t.key!('Enter', k)).toBe(false);
     t.down(at(6, 6));
-    t.move!(at(17, 6));
+    t.hover!(at(17, 6));
     t.down(at(17, 6));
-    t.move!(at(17, 17));
+    t.hover!(at(17, 17));
     t.down(at(17, 17));
-    t.move!(at(6, 17));
+    t.hover!(at(6, 17));
     expect(h.overlays.at(-1)?.kind).toBe('path');
     expect(t.key!('Enter', k)).toBe(true);
     expect(selected(h, 12, 12)).toBeGreaterThan(0);
@@ -219,6 +219,50 @@ describe('the lassos', () => {
     expect(t.key!('Escape', k)).toBe(true);
     expect(t.key!('x', k)).toBe(false);
     t.cancel!();
+  });
+});
+
+describe('a lasso laid press by press', () => {
+  it('the Magnetic Lasso follows the edges there are now, not those of the last lasso', () => {
+    const h = harness(photoOf(24, 24), { a: solid(24, 24, [255, 255, 255, 255]) });
+    const k = { shift: false, alt: false, mod: false };
+    const t = toolHandler('magnetic-lasso', h.ctx);
+    t.down(at(2, 12));
+    t.key!('Escape', k);
+    // A dark bar whose top edge sits two rows above the straight line between the presses.
+    const dark = solid(24, 14, [0, 0, 0, 255]);
+    h.s.raster('a').write(dark, 0, 10);
+    t.down(at(2, 12));
+    t.hover!(at(21, 12));
+    const path = h.overlays.at(-1) as { points: { x: number; y: number }[] };
+    expect(Math.min(...path.points.map((p) => p.y))).toBeLessThan(11);
+  });
+
+  // docs/specs/031-photo/photo-tools.md "Magnetic Lasso": every 64 px at the default Frequency, however far one move went.
+  it('the Magnetic Lasso lays its own anchors 64 px apart, each stretch kept as it was traced', () => {
+    const h = harness(photoOf(300, 12), { a: solid(300, 12, [255, 255, 255, 255]) });
+    const t = toolHandler('magnetic-lasso', h.ctx);
+    t.down(at(2, 6));
+    // 288 px in one move: anchors at 64, 128 and 192, the rest still following the pointer.
+    t.hover!(at(290, 6));
+    t.hover!(at(100, 6));
+    const { points } = h.overlays.at(-1) as { points: { x: number; y: number }[] };
+    // Back at 100, what is laid stays laid: the last anchor is 192 px along.
+    const furthest = Math.max(...points.map((p) => p.x));
+    expect(Math.abs(furthest - 194)).toBeLessThan(4);
+  });
+
+  it('put down half laid, nothing of it stays', () => {
+    const h = harness(photoOf(24, 24), { a: solid(24, 24, [255, 255, 255, 255]) });
+    for (const tool of ['lasso', 'polygon-lasso', 'magnetic-lasso'] as const) {
+      const t = toolHandler(tool, h.ctx);
+      t.down(at(2, 2));
+      t.move?.(at(20, 2));
+      t.hover!(at(20, 2));
+      expect(h.overlays.at(-1)?.kind).toBe('path');
+      t.cancel!();
+      expect(h.overlays.at(-1)).toEqual({ kind: 'none' });
+    }
   });
 });
 

@@ -19,6 +19,7 @@ import {
   type AutomationSendResult,
   type WebhookPauseReason,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { appOrigin, type Env } from '../env';
 import { badRequest, json, readObject } from '../http';
 import type { AutomationDetail, AutomationSubject } from './messages';
@@ -54,8 +55,6 @@ type Parsed = { key: string; webhookId: string; at: number; detail: AutomationDe
 const isTime = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
-const cut = (text: string, max: number) => (text.length > max ? text.slice(0, max) : text);
-
 const idText = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= KEY_MAX;
 
@@ -90,11 +89,11 @@ function parseSubject(
     if (!Number.isInteger(raw.key)) return undefined;
     ref = cardRefFor(raw.ref, raw.key as number) ?? `#${raw.key as number}`;
   } else if (typeof raw.ref === 'string') {
-    ref = cut(raw.ref.trim(), SUBJECT_REF_MAX) || undefined;
+    ref = cutText(raw.ref.trim(), SUBJECT_REF_MAX) || undefined;
   }
   return {
     ...(ref ? { ref } : {}),
-    title: cut(raw.title.trim(), SUBJECT_TITLE_MAX) || 'Untitled',
+    title: cutText(raw.title.trim(), SUBJECT_TITLE_MAX) || 'Untitled',
     url: subjectUrl(env, app, raw.url),
   };
 }
@@ -122,10 +121,10 @@ function parseSend(env: Env, app: App, value: unknown, now: number): Parsed | nu
     webhookId: s.webhookId,
     at: Math.min(Math.floor(s.at), now),
     detail: {
-      rule: cut(s.rule.trim(), AUTOMATION_RULE_MAX) || 'Untitled',
+      rule: cutText(s.rule.trim(), AUTOMATION_RULE_MAX) || 'Untitled',
       subject,
       ...(card ? { card } : {}),
-      text: cut(s.text, AUTOMATION_TEXT_MAX),
+      text: cutText(s.text, AUTOMATION_TEXT_MAX),
     },
   };
 }

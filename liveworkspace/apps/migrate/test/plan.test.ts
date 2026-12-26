@@ -87,6 +87,19 @@ describe('plan, old accounts merged into one', () => {
   });
 });
 
+describe('plan, long names', () => {
+  it('cuts a profile name to its cap, never inside an emoji', async () => {
+    const snapshot = scenario();
+    snapshot
+      .prepare('UPDATE participants SET name = ? WHERE id = ?')
+      .run(`${'a'.repeat(119)}😀 more`, GUEST_A);
+    const { outDir, manifest } = await planScenario(snapshot);
+    const dbs = seedNewSide();
+    runSql(outDir, manifest, dbs);
+    expect(all(dbs.accounts, 'SELECT name FROM profile')).toEqual([{ name: 'a'.repeat(119) }]);
+  });
+});
+
 describe('plan, first run', async () => {
   const { manifest, outDir } = await planScenario(scenario());
   const dbs = seedNewSide();

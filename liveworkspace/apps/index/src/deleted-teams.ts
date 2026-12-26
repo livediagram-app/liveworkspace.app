@@ -19,6 +19,7 @@ import { budgetOf, type Budget } from './account-purge';
 import { NAMES_PER_CALL, TIMEOUT_MS } from './accounts-access';
 import { isMergeCaller, teamScope } from './auth';
 import { isId } from './codec';
+import { personalCourseStatement } from './courses';
 import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import { accountsUrl, type Env } from './env';
 import { eventId } from './events';
@@ -189,7 +190,8 @@ async function ownersOf(
 const RECIPIENT = `json_extract(?2, '$."' || owner_id || '"')`;
 
 // Moves the team's items to the people `to` names, a chunk a batch, as items/item-routes.ts moves one to My Work: a
-// `moved` event with nobody's name on it, a Space made by Call kept, then the row. Answers how many moved, and whether
+// `moved` event with nobody's name on it, a Space made by Call kept, then the row, its courses asked of no
+// team. Answers how many moved, and whether
 // every one did.
 async function moveItems(
   env: Env,
@@ -243,6 +245,7 @@ async function moveItems(
            RETURNING id, owner_id, trashed_at`,
         )
         .bind(scope, people, ids),
+      personalCourseStatement(db, ids),
     ]);
     const moved = written[2]!.results;
     items += moved.length;

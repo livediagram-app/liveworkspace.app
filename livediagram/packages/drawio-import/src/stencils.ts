@@ -3,11 +3,13 @@
 // shapes"). Pure data plus the lookups over it; the names are draw.io's
 // identifiers, taken from its shape libraries.
 
+import { ownNames } from './own-names';
+
 export type IconMatch = { iconId: string; tech: boolean; caption?: string };
 
 // ---- AWS (mxgraph.aws4.*) ----------------------------------------------------
 
-const AWS: Record<string, string> = {
+const AWS: Record<string, string> = ownNames({
   s3: 'aws-s3',
   bucket: 'aws-s3',
   bucket_with_objects: 'aws-s3',
@@ -47,7 +49,7 @@ const AWS: Record<string, string> = {
   data_lake: 'aws-lake-formation',
   managed_streaming_for_kafka: 'aws-msk',
   msk: 'aws-msk',
-};
+});
 
 function awsIcon(name: string): string | undefined {
   if (AWS[name]) return AWS[name];
@@ -59,7 +61,7 @@ function awsIcon(name: string): string | undefined {
 
 // ---- Azure (draw.io's img/lib/azure2/<area>/<Name>.svg images) ---------------
 
-const AZURE: Record<string, string> = {
+const AZURE: Record<string, string> = ownNames({
   virtual_machine: 'azure-vm',
   virtual_machines_classic: 'azure-vm',
   storage_accounts: 'azure-blob',
@@ -77,7 +79,7 @@ const AZURE: Record<string, string> = {
   service_bus: 'azure-servicebus',
   key_vaults: 'azure-keyvault',
   monitor: 'azure-monitor',
-};
+});
 
 /** An Azure library image path to its icon. */
 export function azureImageIcon(image: string): IconMatch | null {
@@ -88,7 +90,7 @@ export function azureImageIcon(image: string): IconMatch | null {
 
 // ---- Kubernetes (mxgraph.kubernetes.*) -----------------------------------------
 
-const K8S_KINDS: Record<string, string> = {
+const K8S_KINDS: Record<string, string> = ownNames({
   pod: 'Pod',
   deploy: 'Deployment',
   svc: 'Service',
@@ -109,11 +111,11 @@ const K8S_KINDS: Record<string, string> = {
   role: 'Role',
   api: 'API Server',
   etcd: 'etcd',
-};
+});
 
 // ---- Network (mxgraph.networks.*), line-art icons --------------------------------
 
-const NETWORK: Record<string, string> = {
+const NETWORK: Record<string, string> = ownNames({
   server: 'server',
   web_server: 'server',
   mail_server: 'server',
@@ -144,15 +146,15 @@ const NETWORK: Record<string, string> = {
   unsecure: 'unlock',
   security_camera: 'camera',
   wireless_hub: 'wifi',
-};
+});
 
 // ---- Marks (mxgraph.basic.*, UML's destroy cross), line-art icons -------------------------
 
-const MARKS: Record<string, string> = {
+const MARKS: Record<string, string> = ownNames({
   'mxgraph.basic.x': 'x',
   'mxgraph.basic.tick': 'check',
   umlDestroy: 'x',
-};
+});
 
 /** A stencil (the resolved shape name plus the style's icon keys) to its icon. */
 export function stencilIcon(

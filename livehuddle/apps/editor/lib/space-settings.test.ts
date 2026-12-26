@@ -30,14 +30,16 @@ describe('the weather choices', () => {
 });
 
 describe('the Time of Day readout', () => {
-  it('reads the time on the 24 hour clock and the look it falls in', () => {
-    expect(clockTime(0)).toBe('00:00');
-    expect(clockTime(6.75)).toBe('06:45');
-    expect(timeOfDayReadout(13)).toBe('13:00, Day');
-    expect(timeOfDayReadout(18.5)).toBe('18:30, Golden Evening');
-    expect(timeOfDayReadout(23)).toBe('23:00, Night');
-    expect(timeOfDayReadout(6.5)).toBe('06:30, Morning');
-    expect(timeOfDayReadout(20)).toBe('20:00, Dusk');
+  it("reads the time in the reader's clock and the look it falls in", () => {
+    expect(clockTime(0, 'en-GB')).toBe('00:00');
+    expect(clockTime(6.75, 'en-GB')).toBe('06:45');
+    expect(timeOfDayReadout(13, 'en-GB')).toBe('13:00, Day');
+    expect(timeOfDayReadout(18.5, 'en-GB')).toBe('18:30, Golden Evening');
+    expect(timeOfDayReadout(23, 'en-GB')).toBe('23:00, Night');
+    expect(timeOfDayReadout(6.5, 'en-GB')).toBe('06:30, Morning');
+    expect(timeOfDayReadout(20, 'en-GB')).toBe('20:00, Dusk');
+    expect(clockTime(0, 'en-US')).toMatch(/^12:00\sAM$/);
+    expect(timeOfDayReadout(18.5, 'en-US')).toMatch(/^6:30\sPM, Golden Evening$/);
   });
 
   it('paints the track with a colour for every hour round the clock', () => {
@@ -71,7 +73,7 @@ describe('the Night & Day moments', () => {
       'Night',
     ]);
     expect(TIME_CHOICES[0]!.hour).toBeNull();
-    expect(TIME_CHOICES.slice(1).map((c) => timeOfDayReadout(c.hour!))).toEqual([
+    expect(TIME_CHOICES.slice(1).map((c) => timeOfDayReadout(c.hour!, 'en-GB'))).toEqual([
       '06:30, Morning',
       '12:00, Day',
       '18:30, Golden Evening',

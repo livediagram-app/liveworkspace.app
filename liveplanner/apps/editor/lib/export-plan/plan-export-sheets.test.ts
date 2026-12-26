@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Workbook, sheetFromJson, type Sheet } from '@liveplanner/sheets';
+import { Workbook, sheetFromJson, sheetToJson, type Sheet } from '@liveplanner/sheets';
 import type { DashboardLayout, Tab } from '@liveplanner/project';
 import {
   sheetContentsFor,
@@ -63,6 +63,18 @@ const metricLayout = (sheetId: string): DashboardLayout => ({
 });
 
 describe('the Sheets an image reads', () => {
+  it('measures the cells a formula spills into too', () => {
+    const spilling = sheetFromJson({
+      ...sheetToJson(budget),
+      layout: { rows: Array.from({ length: 12 }, (_, i) => `row${i}`), cols: ['col0', 'col1'] },
+      cells: [{ r: 'row0', c: 'col0', i: { f: { t: '=SEQUENCE(9)', r: [] } } }],
+    });
+    const wb = new Workbook({ sheets: [spilling], locale: 'en-GB' });
+    const contents = sheetContentsFor([sheetEl], { sheet: () => spilling, workbook: () => wb });
+    // Nine rows and the one after them.
+    expect(contents.get('sheet-one')!.height).toBe(10 * 28);
+  });
+
   it('measures the grid each framed Sheet’s cells fill, leaving out one it has not loaded', () => {
     const missing = shape('m', 'plan-sheet', { planSheet: { sheetId: 'not-loaded' } });
     const contents = sheetContentsFor([sheetEl, missing], store);

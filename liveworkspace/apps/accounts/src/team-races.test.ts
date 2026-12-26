@@ -15,6 +15,7 @@ import {
   listMyTeams,
   makeInviteLink,
   removeMember,
+  setMemberRole,
   type Actor,
 } from './teams.ts';
 import { addUser, testD1 } from './test-d1.ts';
@@ -63,6 +64,34 @@ const events = () =>
   (sql.prepare('SELECT * FROM index_events_outbox').all() as Record<string, unknown>[]).map((row) =>
     JSON.stringify(row),
   );
+
+describe('a role changed as its member goes', () => {
+  it('changes nothing on a member removed, or an invitation declined, since the read', async () => {
+    const token = await linkToken();
+    await joinByInviteLink(db, BEA, token);
+    const bea = await rowOf(BEA);
+    const role = (other: () => Promise<unknown>, id: string) =>
+      setMemberRole(beforeWriting(other), ADA, teamId, id, 'admin');
+    const stored = (id: string) =>
+      sql.prepare('SELECT role, status FROM team_member WHERE id = ?').get(id);
+    const before = events().length;
+    expect(await role(() => removeMember(db, ADA, teamId, bea.id), bea.id)).toMatchObject({
+      ok: false,
+      status: 404,
+    });
+    expect(stored(bea.id)).toEqual({ role: 'member', status: 'removed' });
+    // The removal's own event alone: no role change is written to the audit log.
+    expect(events().slice(before).join()).not.toContain('team_role_changed');
+    const invited = await inviteMember(db, ADA, teamId, BEA.email, 'member');
+    if (!invited.ok) throw new Error(invited.error);
+    const { id } = invited.value.member;
+    expect(await role(() => answerInvitation(db, BEA, id, false), id)).toMatchObject({
+      ok: false,
+      status: 404,
+    });
+    expect(stored(id)).toEqual({ role: 'member', status: 'declined' });
+  });
+});
 
 describe('the last member leaving as somebody joins', () => {
   it('keeps the team, and its only admin in it', async () => {

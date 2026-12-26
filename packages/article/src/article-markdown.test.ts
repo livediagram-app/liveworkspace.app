@@ -292,6 +292,12 @@ describe('list levels', () => {
     expect(levels('1. a\n   1. b\n      1. c')).toEqual([0, 1, 2]);
     expect(levels('- a\n\n    - b\n\n- c')).toEqual([0, 1, 0]);
   });
+  it('nests an item one level under the item holding it, however far in it is written', () => {
+    expect(levels('- a\n  - b\n      - c\n  - d')).toEqual([0, 1, 2, 1]);
+    expect(levels('1. a\n   - b\n     - c')).toEqual([0, 1, 2]);
+    expect(levels('- a\n    - b\n  - c')).toEqual([0, 1, 1]);
+    expect(levels('- a\n - b')).toEqual([0, 0]);
+  });
   it('reads the writer’s 2 spaces a level as before, each list on its own', () => {
     expect(levels('- a\n  - b\n    - c')).toEqual([0, 1, 2]);
     expect(levels('  - lone')).toEqual([1]);
@@ -465,4 +471,13 @@ describe('marks round code and links', () => {
       expect(took).toBeLessThan(cpuBudgetMs(1_000));
     },
   );
+});
+
+describe('a code fence stepped in under a list item', () => {
+  it('reads its code without the step', () => {
+    const blocks = parseMarkdownBlocks(
+      ['1. Run it:', '', '   ```sh', '   if ok; then', '     go', ' fi', '   ```'].join('\n'),
+    );
+    expect(blocks[1]).toMatchObject({ type: 'code', lang: 'sh', text: 'if ok; then\n  go\nfi' });
+  });
 });

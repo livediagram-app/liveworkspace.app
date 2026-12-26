@@ -71,7 +71,7 @@ plates, surfaces, canChange, turns?, instruction, previous? })`, `previous` the 
   5. Otherwise `model` must be an object of `parts`, `plate` and `surface` only, setting at least one; read by
      `readModelFields` (pages/model-parts.ts, shared with `parsePagesRequest`'s `model` op): unknown fields, shapes,
      sizes, ids and the 300-part cap as an agent's. A drawing kept by id with no `path` (the sent model held that id
-     as a drawing) is read with a stand-in path and answered without its outline, for the editor to keep its own.
+     as a drawing) is answered without its outline, for the editor to keep its own.
   6. Then `applyModelChange` (shared with `applyPageChanges`) against the sent model: a `mesh` it does not hold, a
      surface the plate does not take. Any refusal refuses the reply with its words.
 
@@ -129,8 +129,8 @@ slow model is given up as Plan AI's is. The route logs `[model-ai] asked` with `
 - `model-ai-client.ts`: `askModelAi(ownerId, body, signal)`: `POST /api/model-ai`, a refusal the api names thrown as
   the shared `AiRefusal` (`aiRefusalOf`: its words, and whose key failed).
 - `model-ai-apply.ts`: `madeModel(current, change)`: the change on the model as it is now: each part kept by id keeps
-  its drawing (`outline`, when the answer has none and the shape is the same) and its `flip`, and a text part whose
-  words, face and mirror are unchanged keeps its letters; a drawing with no outline to keep is left out (a line says
+  what it was not shown (`keepUnshown` of the model engine, shared with the agents' `model` op: its drawing, `flip`,
+  `finishes`, `locked`, and a text part whose words and face are unchanged its letters) and a locked part stays as it is; a drawing with no outline to keep is left out (a line says
   so). Then `withLetters(model, draw)` draws every text part still without letters (`textPartOutline`) before the one
   edit, so the turn stays one undo step (the overlay's `needsOutline` drawing stays for a face that failed to load).
 - `useModelAiRun`: one turn at a time. It reads the model (`modelAiModel`), refuses a model past the bound or still

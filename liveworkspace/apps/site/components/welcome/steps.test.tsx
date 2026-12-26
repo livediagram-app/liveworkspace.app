@@ -914,7 +914,9 @@ describe('You', () => {
     fireEvent.change(screen.getByLabelText('Display Name'), { target: { value: 'Sam R' } });
     expect(await press()).toBe(true);
     expect(host.save).toHaveBeenLastCalledWith({ name: 'Sam R' });
-    expect(zoneChip('Asia/Tokyo', new Date(Date.UTC(2026, 0, 1, 0, 5)))).toBe('Tokyo · 09:05');
+    const at = new Date(Date.UTC(2026, 0, 1, 0, 5));
+    expect(zoneChip('Asia/Tokyo', at, 'en-GB')).toBe('Tokyo · 09:05');
+    expect(zoneChip('Asia/Tokyo', at, 'en-US')).toMatch(/^Tokyo · 9:05\sAM$/);
     expect(zoneChip(null)).toBeNull();
   });
 

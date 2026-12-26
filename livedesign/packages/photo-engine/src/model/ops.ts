@@ -2,7 +2,7 @@
 // photo to the next, layer by layer, and applying them by layer id so two people changing different
 // layers both keep their changes, and the later commit wins on the same layer.
 import { isBlobId } from './ids';
-import { PHOTO_PIXEL_CAP } from './limits';
+import { PHOTO_MAX_AREA, PHOTO_PIXEL_CAP } from './limits';
 import { parseLayer } from './parse';
 import { normaliseStack } from './stack';
 import type { Photo, PhotoLayer, PhotoOp } from './types';
@@ -132,7 +132,9 @@ export function parsePhotoOps(v: unknown): PhotoOp[] | undefined {
           w < 1 ||
           h < 1 ||
           w > PHOTO_PIXEL_CAP ||
-          h > PHOTO_PIXEL_CAP
+          h > PHOTO_PIXEL_CAP ||
+          // A stored photo past it reads as none (parsePhoto).
+          w * h > PHOTO_MAX_AREA
         )
           return undefined;
         out.push({ op: 'size', width: w, height: h });

@@ -31,3 +31,16 @@ export async function readTrash(api: ApiClient, now: number): Promise<TrashedRow
     }))
     .sort((a, b) => b.trashedAt - a.trashedAt);
 }
+
+/** The rows a query keeps: those whose name holds each of its words, as the live lists match. */
+export function namesMatching<T extends { name: string }>(
+  rows: readonly T[],
+  query: string | undefined,
+): readonly T[] {
+  const words = (query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return rows;
+  return rows.filter(({ name }) => {
+    const lower = name.toLowerCase();
+    return words.every((word) => lower.includes(word));
+  });
+}

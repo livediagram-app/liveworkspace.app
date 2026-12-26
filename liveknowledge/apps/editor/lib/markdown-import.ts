@@ -18,6 +18,7 @@ import {
   type ArticleBlock,
   type Tab,
 } from '@liveknowledge/document';
+import { closesFence, fenceOpening } from '@liveworkspace/article/article-markdown';
 
 type MarkdownImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
@@ -71,10 +72,16 @@ export function buildTabFromMarkdown(
 
 // An image (`![alt](address)`) read as a link named by its alt text, the address when it has none
 // (docs/specs/020-import-export/markdown-import.md "What it reads"): the reader takes `!` as text, which left a
-// stray `!` before a link. Code (a fence, or an inline span) is left as written. Only the import reads it so.
-// Its address may hold parentheses balanced one deep (`…/Mercury_(planet).jpg`), as a link's may. Linear: the alt text
-// stops at a `[` and the address at its first unbalanced `(`, so no start rescans what a later one will.
-const IMAGE = /!\[([^[\]\n]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/y;
+// stray `!` before a link. Code (a fence of backticks or tildes, or an inline span) is left as written. Only the import reads it so.
+// Its address may hold parentheses balanced one deep (`…/Mercury_(planet).jpg`), as a link's may, and a title after
+// it (`"title"` or `'title'`) is dropped. An image that is itself a link (a README badge, `[![alt](image)](address)`)
+// is one link to the outer address. Linear: the alt text stops at a `[`, the address at its first unbalanced `(` and a
+// title is at most TITLE_MAX long, so no start rescans more than a bounded stretch of what a later one will.
+const TITLE_MAX = 200;
+const ADDRESS_AND_TITLE = `((?:[^()\\s]|\\([^()\\s]*\\))+)(?:[ \\t]+(?:"[^"\\n]{0,${TITLE_MAX}}"|'[^'\\n]{0,${TITLE_MAX}}'))?[ \\t]*\\)`;
+const IMAGE = new RegExp(`!\\[([^[\\]\\n]*)\\]\\(${ADDRESS_AND_TITLE}`, 'y');
+// The rest of a link wrapped around an image: `](address)` straight after it.
+const LINK_TAIL = new RegExp(`\\]\\(${ADDRESS_AND_TITLE}`, 'y');
 
 export function imagesAsLinks(markdown: string): string {
   if (!markdown.includes('![')) return markdown;
@@ -82,16 +89,14 @@ export function imagesAsLinks(markdown: string): string {
   return markdown
     .split('\n')
     .map((line) => {
-      // A line whose backticks are followed by another holds inline code, never a fence (CommonMark).
-      const open = /^\s*(`{3,})(?!`)(?!.*`)/.exec(line);
+      // A fence of backticks or tildes, read as the article reader reads it: a line whose backticks are followed by
+      // another holds inline code, never a fence (CommonMark), and only a run of the fence's own character closes it.
       if (fence) {
-        if (open && open[1]!.length >= fence && line.trim() === open[1]) fence = 0;
+        if (closesFence(line, fence)) fence = 0;
         return line;
       }
-      if (open) {
-        fence = open[1]!.length;
-        return line;
-      }
+      fence = fenceOpening(line);
+      if (fence) return line;
       return lineImagesAsLinks(line);
     })
     .join('\n');
@@ -131,13 +136,25 @@ function lineImagesAsLinks(line: string): string {
     if (line.startsWith('![', i)) {
       IMAGE.lastIndex = i;
       const image = IMAGE.exec(line);
-      const end = image ? i + image[0].length : i;
+      let end = image ? i + image[0].length : i;
+      // A badge: the image is the whole text of a link, so the link it sits in is the one read.
+      let outer: string | undefined;
+      if (image && i > from && line[i - 1] === '[') {
+        LINK_TAIL.lastIndex = end;
+        const tail = LINK_TAIL.exec(line);
+        if (tail) {
+          outer = tail[1]!;
+          end += tail[0].length;
+        }
+      }
       // A code span opening inside the image wins over it, as CommonMark's code spans bind tighter than links.
       let inner = run;
       while (inner < runs.length && runs[inner]!.at < end && closer[inner] === -1) inner++;
       if (image && !(inner < runs.length && runs[inner]!.at < end)) {
-        const [, alt, href] = image as unknown as [string, string, string];
-        out += `${line.slice(from, i)}[${alt.trim() || href}](${href})`;
+        const [, alt, src] = image as unknown as [string, string, string];
+        const href = outer ?? src;
+        const start = outer === undefined ? i : i - 1;
+        out += `${line.slice(from, start)}[${alt.trim() || href}](${href})`;
         from = end;
         run = inner;
         i = from;

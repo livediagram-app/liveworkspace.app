@@ -2,6 +2,7 @@
 // Tracker 1281; "The Connect File wizard", Work Tracker 1814): the offers a template may make and the kinds the wizard
 // may make, read by the editors (to show them) and by the index (to make the file), so both always agree; and the
 // request's reader. The index makes only these.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isLevel, TITLE_MAX, type App, type Level } from './constants';
 
 export const BESIDE_OFFER_IDS = ['plan'] as const;
@@ -206,10 +207,7 @@ export const isBesideKindId = (value: unknown): value is BesideKindId =>
 /** A new file's name: "<host> <noun>", the host's part cut so the whole stays within a title's length. */
 export function besideName(host: string, noun: string): string {
   const tail = ` ${noun}`;
-  const head = host
-    .trim()
-    .slice(0, TITLE_MAX - tail.length)
-    .trimEnd();
+  const head = cutText(host.trim(), TITLE_MAX - tail.length).trimEnd();
   return head ? `${head}${tail}` : noun;
 }
 

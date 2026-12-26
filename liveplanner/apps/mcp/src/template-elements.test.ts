@@ -25,7 +25,7 @@ const view = {
   planView: { view: 'gantt' },
 };
 
-function harness(refuseAt = 0) {
+function harness(refuseAt = 0, status = 409) {
   const changesets: { path: string; body: Record<string, unknown> }[] = [];
   const handlers: Record<string, (args: unknown, extra: unknown) => Promise<unknown>> = {};
   const server = {
@@ -43,7 +43,7 @@ function harness(refuseAt = 0) {
         if (request.method === 'POST' && path.endsWith('/changesets')) {
           changesets.push({ path, body: await request.json<Record<string, unknown>>() });
           return changesets.length === refuseAt
-            ? Response.json({ error: 'nope' }, { status: 409 })
+            ? Response.json({ error: 'nope' }, { status })
             : Response.json({ changeset: { id: 'c1' }, text: 'ok' });
         }
         if (/\/projects\/[^/]+$/.test(path))
@@ -110,6 +110,16 @@ describe('create_project with a template and elements', () => {
     expect(result.content![0]!.text).toContain('The plan was made');
   });
 
+  it('names the made plan when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(1, 503);
+    const result = await call('create_project', {
+      name: 'Plan',
+      tabs: [{ name: 'T', template: 'kanban', elements: [view] }],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The plan \(.+\) was made, but the api failed/);
+  });
+
   it('refuses a dashboard given with a template or elements, naming the tab', async () => {
     const { call } = harness();
     for (const extra of [{ template: 'kanban' }, { elements: [view] }]) {
@@ -146,6 +156,13 @@ describe('add_tab with a template and elements', () => {
     const result = await call('add_tab', { projectId: 'p', template: 'kanban', elements: [view] });
     expect(result.isError).toBe(true);
     expect(result.content![0]!.text).toContain('The tab was made');
+  });
+
+  it('names the made tab when the api fails after it, never saying to try again', async () => {
+    const { call } = harness(2, 503);
+    const result = await call('add_tab', { projectId: 'p', template: 'kanban', elements: [view] });
+    expect(result.isError).toBe(true);
+    expect(result.content![0]!.text).toMatch(/^The tab was made, but the api failed/);
   });
 
   it('refuses a dashboard given with a template or elements before anything is written', async () => {

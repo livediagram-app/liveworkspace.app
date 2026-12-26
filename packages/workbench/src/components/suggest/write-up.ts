@@ -2,6 +2,7 @@
 // taking one does"; the index's write-up.md): where a write-up from the item goes, asked once per item a page load and
 // only after the cheap part of a trigger found something, and the page written as the person, a toast saying where.
 import { IndexError, writeUpBody } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { indexClient } from '../../lib/index-client';
 
 type Kb = { id: string; title: string };
@@ -47,7 +48,7 @@ export async function writeUpToKnowledgebase(
   try {
     const { page: made } = await indexClient.writeUp(itemId, {
       knowledgebase: kb.id,
-      title: page.title.trim().slice(0, 200) || 'Untitled',
+      title: cutText(page.title.trim(), 200) || 'Untitled',
       body: writeUpBody(page.body),
     });
     toast.success(`Written up in ${kb.title || 'the knowledgebase'}`, {

@@ -14,6 +14,7 @@ import {
 } from '@liveworkspace/workbench/lib/remote-op-log';
 import { keepHeldWriting, type HeldIn } from '@/lib/article/article-hold-undo';
 import { peerHeldBlocks } from '@liveworkspace/workbench/lib/article/article-holds-store';
+import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
 
 // Bounded undo/redo over the tabs array. See docs/specs/008-canvas/canvas-and-palette.md ("Undo / Redo").
 //
@@ -250,6 +251,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
 
   // A step taken back never writes over a paragraph someone else is writing in (historyKeepingHeld).
   const undo = () => {
+    endUndoBursts();
     setHistory((h) => historyKeepingHeld(h, historyUndo(h), peerHeldBlocks));
   };
 
@@ -259,6 +261,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
   };
 
   const redo = () => {
+    endUndoBursts();
     setHistory((h) => historyKeepingHeld(h, historyRedo(h), peerHeldBlocks));
   };
 
@@ -271,6 +274,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
   // every render once made that effect refetch a failed tab on every
   // re-render (docs/specs/017-telemetry/telemetry.md).
   const reset = useCallback((tabs: Tab[] | ((prev: Tab[]) => Tab[])) => {
+    endUndoBursts();
     setHistory((h) => historyReset(h, tabs));
   }, []);
 

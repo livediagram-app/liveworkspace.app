@@ -132,6 +132,12 @@ describe('a line break in a paragraph', () => {
     expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
   });
 
+  it('keeps a line of equals signs as words, never the line above it as a heading', () => {
+    const block: ArticleBlock = { id: 'p', type: 'paragraph', runs: [{ text: 'Totals\n=====' }] };
+    expect(articleToMarkdown({ blocks: [block] })).toBe('Totals\\\n\\=====\n');
+    expect(roundTrip(block)).toEqual([{ type: 'paragraph', runs: block.runs }]);
+  });
+
   // A break at the edge of a bold run was written inside its marks (`**Note:\\` then `**more`): the marks read back
   // as literal asterisks, and one opening a line after the break (`*  x`) read back as a list item.
   it('keeps a break at the edge of a marked run outside its marks', () => {
@@ -200,6 +206,26 @@ describe('a line break in a quote or a list item', () => {
       '> Roses are red,\\\n> *violets* are blue\\\n> \\\n> \\- Anon\n',
     );
     expect(roundTrip([quote])).toEqual([{ type: 'paragraph', style: 'quote', runs: quote.runs }]);
+  });
+
+  it('writes a list that skips levels as it nests, and reads back what it wrote', () => {
+    const item = (id: string, level: number): ArticleBlock => ({
+      id,
+      type: 'list',
+      list: 'bullet',
+      ...(level ? { level } : {}),
+      runs: [{ text: id }],
+    });
+    const written = articleToMarkdown({
+      blocks: [item('a', 0), item('b', 3), item('c', 4), item('d', 1), item('e', 0)],
+    });
+    expect(written).toBe('- a\n  - b\n    - c\n  - d\n- e\n');
+    const levels = parseMarkdownBlocks(written).map((b) =>
+      b.type === 'list' ? (b.level ?? 0) : -1,
+    );
+    expect(levels).toEqual([0, 1, 2, 1, 0]);
+    // A first item deeper than one level in would be a code block.
+    expect(articleToMarkdown({ blocks: [item('a', 3), item('b', 4)] })).toBe('  - a\n    - b\n');
   });
 
   it('writes a list item on lines indented under its text, at any level and marker', () => {

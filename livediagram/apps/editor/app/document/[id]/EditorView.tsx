@@ -20,6 +20,7 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { readDrawPattern } from '@/lib/whiteboard-dock-prefs';
 import { CanvasSurfaceProvider } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { CanvasFinishProvider } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { TagColoursProvider } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { SketchFilterDefs } from '@liveworkspace/workbench/components/canvas/SketchFilterDefs';
 import {
   ChangesetRevealContext,
@@ -694,7 +695,9 @@ export function EditorView() {
                                   </AreaErrorBoundary>
                                   <AreaErrorBoundary area="ContextMenu">
                                     <ReplayScope>
-                                      <EditorContextMenuHost />
+                                      <TagColoursProvider tab={activeTab}>
+                                        <EditorContextMenuHost />
+                                      </TagColoursProvider>
                                     </ReplayScope>
                                   </AreaErrorBoundary>
                                   <AreaErrorBoundary area="ElementDialogs">

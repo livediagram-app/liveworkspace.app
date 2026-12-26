@@ -8,7 +8,8 @@
 import { useEffect } from 'react';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { paste } from '@/lib/photo-editor/clipboard';
+import { layersFull } from '@/lib/photo-editor/layer-ops';
+import { holdsCopy, paste } from '@/lib/photo-editor/clipboard';
 import { photoStarted, readPicture } from '@/lib/photo-editor/start-photo';
 import { photoTools } from '@/lib/photo-editor/tool-state';
 import { beginTransform } from '@/lib/photo-editor/tools/transform-tool';
@@ -36,7 +37,11 @@ function photoPageAt(x: number, y: number): string | null {
 }
 
 /** A picture into the photo in focus: it starts an unstarted photo, else becomes a layer. */
-async function takePicture(photo: PhotoEditorView, file: File, inPlace = false): Promise<void> {
+async function takePicture(
+  photo: PhotoEditorView,
+  file: File,
+  from: { clipboard: boolean; inPlace: boolean } = { clipboard: false, inPlace: false },
+): Promise<void> {
   const s = photo.session;
   const ctx = photo.ctx;
   if (!s || !ctx) return;
@@ -45,7 +50,10 @@ async function takePicture(photo: PhotoEditorView, file: File, inPlace = false):
   if (read.kind === 'refused') return photo.toast(read.reason);
   if (read.kind === 'psd')
     return photo.toast('A PSD opens on a new photo page: add one and drop it there.');
-  if (paste(s, inPlace, { raster: read.picture.raster, bytes: file.size })) {
+  const full = layersFull(s.photo);
+  if (full) return photo.toast(full);
+  const pic = { raster: read.picture.raster, bytes: file.size, clipboard: from.clipboard };
+  if (paste(s, from.inPlace, pic)) {
     track('Element', 'Changed', 'PhotoLayerPlacePicture');
     beginTransform(ctx);
   }
@@ -72,10 +80,13 @@ export function usePhotoDropPaste(live: PhotoEditorView | null): void {
       if (file) {
         e.preventDefault();
         e.stopPropagation();
-        void takePicture(photo, file, inPlace);
-      } else if (inHand && paste(photo.session, inPlace)) {
+        void takePicture(photo, file, { clipboard: true, inPlace });
+      } else if (inHand && holdsCopy()) {
         e.preventDefault();
         e.stopPropagation();
+        const full = layersFull(photo.session.photo);
+        if (full) photo.toast(full);
+        else paste(photo.session, inPlace);
       }
       inPlace = false;
     };

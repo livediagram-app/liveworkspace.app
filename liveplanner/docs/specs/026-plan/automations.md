@@ -226,7 +226,10 @@ work. A rule does it every time, at once, and says that it did.
   and `{{person}}` reads "Automation". Its runs show "Automation · Every Weekday at 9:00" as their trigger line.
   The builder leaves those choices out on a time rule, and an Assign added to one starts on the plan's first person.
 - **Test on a Card** runs a time trigger's rule on the chosen card as if its moment had come.
-- A rule whose trigger is a time is listed with its next moment ("Next: Mon 9:00") under **Last Run**.
+- A rule whose trigger is a time is listed with its next moment ("Next: Mon 09:00") under **Last Run**, in the reader's
+  own clock ("Next: Mon 9:00 AM" in the US). The sentence and the time picker read their times in it too ("Every
+  Weekday at 9:00 AM"); Midnight and Noon stay words. What a run writes down (its trigger line, a value) and what the
+  api, the CLI and the MCP answer read the same for everyone, in the 24-hour clock.
 
 ### Incoming Webhook
 
@@ -505,7 +508,8 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | **Move to Column**              | sets the card's status to a column its type uses (as the Status picker offers)                             |
 | **Set Field**                   | sets a field to a value: a literal, a value from the card, or a date (Today ± days); a field of            |
-|                                 | fixed values to one of them, picked: Priority and a Choice field to a value, the Assignee and a            |
+|                                 | fixed values to one of them, picked: Priority, a Choice and a Multiple Choice field to a value             |
+|                                 | (any case, kept as the field spells it; text that is none of them fails the step), the Assignee and a      |
 |                                 | Person field to one of the plan's people (kept by id, shown by name, as Assign's), a Checkbox to           |
 |                                 | Yes or No (a Checkbox given other text, a number, a day or a list is refused on save and by Test           |
 |                                 | on a Card); Flagged and the Checklist are set by Flag, Unflag and Add a Checklist instead                  |
@@ -540,7 +544,8 @@ waits for ("Set a field Today", "to a column"), beside the step's "Pick a field"
 |                                 | name matching and overwriting the target's value                                                           |
 | **Set Colour**                  | sets the card's Colour to one of the standard colours, or none                                             |
 | **Restore From Archive**        | brings an archived card back                                                                               |
-| **Copy Card**                   | adds a copy of the card (its type, title and fields), in its column or a chosen one                        |
+| **Copy Card**                   | adds a copy of the card (its type, title and fields, less what a **Duplicate** leaves behind: its repeat   |
+|                                 | rule, votes, tracked time and link), in its column or a chosen one                                         |
 | **Add a Checklist**             | adds 1 to 20 unticked items (values allowed) to the card's checklist; an item already on it, by            |
 |                                 | its text, is not added twice; an item is cut to 200 characters once its values are filled in, as           |
 |                                 | a person's checklist item is                                                                               |
@@ -1188,6 +1193,8 @@ hands focus back to the field, the caret after the value:
   with its name (`automation_value_unknown`).
 - Days and times are in the time zone of the person who last saved the rule (kept on the rule, as a Repeat keeps its
   setter's).
+- An action's **Preview** fills them as a run does (`fillValues`, the run's own code), in the zone the rule is saved in:
+  `{{now}}` reads "11 Nov 2026, 09:05" whoever builds the rule.
 - Values are text: what a card holds is never run, and a value is never read as a value again.
 - Text whose values fill it past its limit (a comment's or a message's 2,000 characters, an email subject's 200, a
   card title's 500, a checklist item's 200) is cut to that limit, never through an emoji: a cut that would split one
@@ -1718,8 +1725,9 @@ Every step of the platform's [Steps in other apps](../../../../liveworkspace/doc
 Card in a Plan, Write a Page in a Knowledgebase, Post in a Space, Add a Tab (to a livedocuments or livediagram item) and Notify. Each acts as the
 rule's author, with their rights alone, through the target app's own door; lost access pauses the rule, and a chain
 stops after 3 hops or on a rule it already ran. Their values are the card's (`{{card.title}}`, `{{card.url}}`,
-`{{card.assignee}}`), as every card step's. They run after the card's own writes, beside the messages, and never
-inside For Related Cards or an If / Else.
+`{{card.assignee}}`), as every card step's: after an AI action, the card's as that left it. They run after the
+card's own writes and the messages, and never inside For Related Cards or an If / Else. A step before the one that
+failed still goes; one the run stopped before reads "Not done: a step before it failed".
 
 **As a target**, a plan takes **Create a Card in a Plan**: a card on the chosen board (one that files cards by column:
 an All Cards or Archive board is never offered, and a step naming one fails), in the chosen column (by name), its

@@ -29,7 +29,9 @@
 
 import { useState } from 'react';
 import { createComment, type CommentMention, type CommentThread } from '@livedocuments/document';
+import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
+import { commentFieldKey, keepRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
 import type { ApplyElementDelta } from '@/hooks/collab/useElementDeltas';
 
 type EditorCommentsDeps = {
@@ -101,6 +103,7 @@ type EditorCommentsApi = {
 };
 
 export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
+  const toast = useToast();
   // One state, so the element and its cell always change together.
   const [open, setOpen] = useState<{ id: string; cell: string | null } | null>(null);
   const commentThreadOpenId = open?.id ?? null;
@@ -169,6 +172,9 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
             { kind: 'comment-remove', commentId: comment.id },
             tabId,
           );
+          // Its words exist nowhere else: back into the thread's field, and said.
+          keepRefusedComment(commentFieldKey(elementId, cell), { text, mentions: mentions ?? [] });
+          toast.error('Couldn’t post your comment. It’s back in the box to send again.');
         });
     } else {
       // Owners / editors persist through the tab autosave, the same path

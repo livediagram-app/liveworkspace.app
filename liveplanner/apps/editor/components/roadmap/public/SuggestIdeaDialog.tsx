@@ -14,6 +14,7 @@ import {
 } from '@liveplanner/api-schema';
 import type { FormLook } from '@liveplanner/project';
 import { Callout } from '@liveworkspace/ui/callout';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { sendRoadmapIdea, type IdeaResult } from '@/lib/api/roadmaps-public';
 import { RoadmapDialogHeader, RoadmapDialogShell } from './RoadmapDialogShell';
 import { similarCards } from './roadmap-view-state';
@@ -191,7 +192,7 @@ export function SuggestIdeaDialog({
                 value={title}
                 onChange={(e) => {
                   setTitle(
-                    e.target.value.replace(/[\r\n]+/g, ' ').slice(0, ROADMAP_IDEA_TITLE_MAX),
+                    cutText(e.target.value.replace(/[\r\n]+/g, ' '), ROADMAP_IDEA_TITLE_MAX),
                   );
                   setRefusal(null);
                 }}
@@ -250,7 +251,7 @@ export function SuggestIdeaDialog({
               <textarea
                 id={detailsId}
                 value={details}
-                onChange={(e) => setDetails(e.target.value.slice(0, ROADMAP_IDEA_DETAILS_MAX))}
+                onChange={(e) => setDetails(cutText(e.target.value, ROADMAP_IDEA_DETAILS_MAX))}
                 placeholder="Tell us more: what you’re trying to do and why it matters."
                 rows={5}
                 maxLength={ROADMAP_IDEA_DETAILS_MAX}

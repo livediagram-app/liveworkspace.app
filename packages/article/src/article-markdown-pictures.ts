@@ -99,7 +99,7 @@ export function pictureMarkdown({ alt, src }: MarkdownPicture): string {
 /**
  * The lines with each picture `takes` accepts inside other writing moved to a line of its own after that block (the
  * next blank line, code fence or the end), as an import places one: a picture is a block of its own. A line that is
- * a picture alone, and code, stay as they are.
+ * a picture alone, and code, stay as they are. A picture that is a link's whole words leaves its description as them.
  */
 export function withPicturesOnOwnLines(
   lines: readonly string[],
@@ -127,6 +127,9 @@ export function withPicturesOnOwnLines(
     for (const p of found) {
       rest += line.slice(from, p.start);
       from = p.end;
+      // The whole words of a link (a README badge): its description stays as them, or the link would have none.
+      if (line[p.start - 1] === '[' && line.startsWith('](', p.end))
+        rest += line.slice(p.start + 2, p.end - p.src.length - 3).trim() || p.src;
       waiting.push(pictureMarkdown(p));
     }
     rest += line.slice(from);

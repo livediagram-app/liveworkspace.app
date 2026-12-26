@@ -7,6 +7,7 @@
 import { isComposingKey } from '@liveworkspace/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
+  cutText,
   ARTICLE_BAND_FIELDS,
   ARTICLE_BAND_MAX,
   parseArticleBand,
@@ -75,7 +76,7 @@ export function ArticleBandsSection({
   const setPart = (band: Band, part: Part, value: string) => {
     const next = {
       ...drafts,
-      [band]: { ...drafts[band], [part]: value.slice(0, ARTICLE_BAND_MAX) },
+      [band]: { ...drafts[band], [part]: cutText(value, ARTICLE_BAND_MAX) },
     };
     setDrafts(next);
     previewWith(next);

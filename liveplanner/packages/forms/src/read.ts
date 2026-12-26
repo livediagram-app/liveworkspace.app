@@ -4,6 +4,7 @@
 import { CUSTOM_FIELD_ID_PATTERN, ITEM_TYPE_PATTERN } from '@liveplanner/items';
 import { parsePageCover } from '@liveworkspace/page-background/cover';
 import { AXIS_ID_PATTERN, SHEET_ID_PATTERN } from '@liveplanner/sheets';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   FORM_DESCRIPTION_MAX,
   FORM_HEADING_MAX,
@@ -87,7 +88,7 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
 function text(v: unknown, max: number): string | undefined {
   if (typeof v !== 'string') return undefined;
   const t = v.trim();
-  return t ? t.slice(0, max) : undefined;
+  return t ? cutText(t, max) : undefined;
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);

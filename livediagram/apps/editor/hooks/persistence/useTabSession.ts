@@ -161,7 +161,7 @@ export function useTabSession(deps: TabSessionDeps) {
   // countdown grows its frozen remainder the same way. A stopwatch has no
   // length to extend, so it is left alone.
   const extendTimer = (deltaMs: number) => {
-    if (editsBlocked) return;
+    if (runBlocked) return;
     const current = deps.activeTab.timer;
     if (!current || current.mode !== 'countdown' || deltaMs <= 0) return;
     patchActive((t) => {

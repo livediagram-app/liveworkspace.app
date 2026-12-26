@@ -11,6 +11,7 @@ import {
   type ItemCreate,
 } from '@liveplanner/items';
 import { readAgentSentFrom, type AgentSentFrom } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { indexAppClient } from '../index-service';
 import { forbidden } from '../responses';
 import type { PlanRouteContext } from './context';
@@ -53,8 +54,8 @@ export async function withAgentSentFrom(
     const title = typeof create.fields['title'] === 'string' ? create.fields['title'] : '';
     return {
       id: create.id,
-      title: title.slice(0, 200),
-      column: (status ? (names.get(status) ?? '') : '').slice(0, 120),
+      title: cutText(title, 200),
+      column: cutText(status ? (names.get(status) ?? '') : '', 120),
       done: false,
       sentFrom: from,
     };

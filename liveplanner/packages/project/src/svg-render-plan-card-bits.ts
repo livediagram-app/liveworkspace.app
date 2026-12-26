@@ -54,6 +54,7 @@ import {
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { personDisc, text as faceText, wrapLines } from './svg-render-face-kit';
 import { initialsOf } from '@liveworkspace/model-core/names';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // Age past its thresholds: the board's amber and red (docs/specs/026-plan/item-types.md "Card display").
 const AGE_INK = { warn: '#d97706', alert: '#dc2626' } as const;
@@ -139,6 +140,8 @@ export type CardFaceContext = {
   now?: number;
   // The plan's Blocked By lookup (blockingIndexOf), made once per board: a blocked card wears the badge.
   blocking?: BlockingIndex;
+  // Cards drawn face-down: a board that hides writing, as its canvas shows it (plan-board.md "Hide writing").
+  faceDown?: (item: Item) => boolean;
 };
 
 // One field's bit, or null when the card has nothing for it. `header`: a Detailed header's, where the priority names
@@ -335,7 +338,7 @@ function calculatedOf(
 function fitChars(s: string, room: number): string {
   const fits = Math.floor((room + 1) / (BIT_PX * CHAR_EM));
   if (s.length <= fits) return s;
-  return fits < 2 ? '' : `${s.slice(0, fits - 1).trimEnd()}…`;
+  return fits < 2 ? '' : `${cutText(s, fits - 1).trimEnd()}…`;
 }
 
 export function drawBit(

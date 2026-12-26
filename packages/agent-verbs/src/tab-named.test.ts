@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tabIdNamed } from './tab-named';
+import { defaultTabOf, tabIdNamed } from './tab-named';
 
 const TABS = [
   { id: 't1', name: 'Overview' },
@@ -7,6 +7,17 @@ const TABS = [
   { id: 't3', name: 'Notes' },
   { id: 't4', name: 'notes ' },
 ];
+
+describe('defaultTabOf', () => {
+  it('is the first tab reached, past a connected one, which is the default only with no other', () => {
+    type Listed = { id: string; outOfScope?: boolean; connection?: unknown };
+    const hidden: Listed = { id: 'a', outOfScope: true };
+    const connected: Listed = { id: 'b', connection: { id: 'c1' } };
+    expect(defaultTabOf([hidden, connected, { id: 'c' } as Listed])?.id).toBe('c');
+    expect(defaultTabOf([hidden, connected])?.id).toBe('b');
+    expect(defaultTabOf([hidden])).toBeUndefined();
+  });
+});
 
 describe('tabIdNamed', () => {
   it('reads an id as itself, even when a tab is named like it', () => {

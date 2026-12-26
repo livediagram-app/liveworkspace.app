@@ -18,7 +18,7 @@
     "e2e:local": "tsx scripts/e2e-local.ts"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.16",
+    "@better-auth/oauth-provider": "1.7.31",
     "@liveworkspace/ai": "workspace:^",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
@@ -27,6 +27,7 @@
     "@liveworkspace/email": "workspace:*",
     "@liveworkspace/index-client": "workspace:^",
     "@liveworkspace/migration": "workspace:^",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",

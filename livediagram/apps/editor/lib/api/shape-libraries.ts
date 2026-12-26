@@ -41,7 +41,7 @@ export async function apiCreateShapeLibrary(
 export async function apiUpdateShapeLibrary(
   ownerId: string,
   id: string,
-  patch: { name?: string; items?: ShapeLibraryItem[] },
+  patch: { name?: string; removeItems?: string[] },
 ): Promise<ShapeLibrary> {
   const res = await apiFetch(`${API_BASE}/shape-libraries/${encodeURIComponent(id)}`, {
     method: 'PUT',

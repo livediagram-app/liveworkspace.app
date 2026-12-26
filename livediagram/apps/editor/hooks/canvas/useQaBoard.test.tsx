@@ -5,7 +5,7 @@
 
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { QA_MAX_NOTES, type QaNote, type ShapeElement } from '@livediagram/document';
+import { QA_MAX_NOTES, type QaNote, type ShapeElement, type Tab } from '@livediagram/document';
 import { apiQaAction } from '@/lib/api-client';
 import { QA_BOARD_FULL_MESSAGE, useQaBoard } from './useQaBoard';
 
@@ -26,7 +26,14 @@ const board = (n: number): ShapeElement => ({
   ),
 });
 
-const hook = (documentId: string | null, onError = vi.fn(), commitTabs = vi.fn()) =>
+const stored = (): Tab[] => [{ id: 't', name: 'Tab', elements: [board(0)] }];
+
+const hook = (
+  documentId: string | null,
+  onError = vi.fn(),
+  commitTabs = vi.fn(),
+  lastSavedTabsRef: { current: Tab[] } = { current: stored() },
+) =>
   renderHook(() =>
     useQaBoard({
       documentId,
@@ -35,7 +42,7 @@ const hook = (documentId: string | null, onError = vi.fn(), commitTabs = vi.fn()
       sessionShareCode: null,
       applyRemoteTabs: vi.fn(),
       commitTabs,
-      lastSavedTabsRef: { current: [] },
+      lastSavedTabsRef,
       onError,
     }),
   );
@@ -52,6 +59,58 @@ describe('useQaBoard addQaNote', () => {
     expect(sent).toBeInstanceOf(Promise);
     expect(await sent).toBe(false);
     expect(onError).toHaveBeenCalledWith(QA_BOARD_FULL_MESSAGE);
+  });
+
+  it('answers false when the request fails, so the composer keeps the words', async () => {
+    vi.mocked(apiQaAction).mockRejectedValueOnce(new Error('offline'));
+    const onError = vi.fn();
+    const { result } = hook('d1', onError);
+    expect(await result.current.addQaNote(board(0), 'Why?', false)).toBe(false);
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a board just added to be saved, then posts', async () => {
+    vi.useFakeTimers();
+    vi.mocked(apiQaAction).mockClear();
+    vi.mocked(apiQaAction).mockImplementationOnce(async (_o, _d, _t, _e, action) => ({
+      notes: [{ id: (action as { id: string }).id, text: 'Why?', at: 1, voters: [] }],
+      rev: 0,
+      voterId: 'v',
+    }));
+    const onError = vi.fn();
+    const saved: { current: Tab[] } = { current: [{ id: 't', name: 'Tab', elements: [] }] };
+    const { result } = hook('d1', onError, vi.fn(), saved);
+    const sent = result.current.addQaNote(board(0), 'Why?', false);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(apiQaAction).not.toHaveBeenCalled();
+    saved.current = stored();
+    await vi.advanceTimersByTimeAsync(200);
+    vi.useRealTimers();
+    expect(await sent).toBe(true);
+    // The first save may have carried the note: the server's answer at the same rev is still its word.
+    const shown = saved.current[0]!.elements[0] as ShapeElement;
+    expect(shown.qaNotes).toHaveLength(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('asks again when a new board of somebody else’s is not saved yet', async () => {
+    vi.useFakeTimers();
+    vi.mocked(apiQaAction).mockClear();
+    vi.mocked(apiQaAction)
+      .mockRejectedValueOnce(Object.assign(new Error('missing'), { status: 404 }))
+      .mockImplementationOnce(async (_o, _d, _t, _e, action) => ({
+        notes: [{ id: (action as { id: string }).id, text: 'Why?', at: 1, voters: [] }],
+        rev: 1,
+        voterId: 'v',
+      }));
+    const onError = vi.fn();
+    const { result } = hook('d1', onError);
+    const sent = result.current.addQaNote(board(0), 'Why?', false);
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+    expect(await sent).toBe(true);
+    expect(apiQaAction).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it('confirms a post the server took', async () => {

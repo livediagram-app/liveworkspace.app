@@ -18,6 +18,7 @@ import {
   type OwnKey,
 } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
+import { cutText } from '@livediagram/document';
 import { accountCredentials } from '../auth/accounts';
 import { aiError, CORS_HEADERS, json } from '../responses';
 import { chatCompletions, providerOf } from '../ai-client';
@@ -244,7 +245,7 @@ function collate(payload: unknown, ids: number[]): ReadNotesResponse {
     for (const item of raw) {
       const t = item as Partial<NoteText>;
       if (!Number.isInteger(t?.id) || !ids.includes(t.id as number)) continue;
-      const text = typeof t.text === 'string' ? t.text.trim().slice(0, MAX_TEXT_CHARS) : '';
+      const text = typeof t.text === 'string' ? cutText(t.text.trim(), MAX_TEXT_CHARS) : '';
       byId.set(t.id as number, {
         id: t.id as number,
         text,

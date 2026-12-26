@@ -5,6 +5,7 @@
 
 import type { ArticleAlign, ArticleRun, ArticleTableBlock } from '@liveknowledge/document';
 import { REL, XML_DECL, xmlText, type OoxmlRel } from '@liveworkspace/office-files/ooxml';
+import { readsRightToLeft, runReadsRightToLeft } from '@liveworkspace/office-files/text-direction';
 import {
   BULLET_NUM_ID,
   CODE_CHAR_STYLE_ID,
@@ -15,6 +16,7 @@ import {
   LIST_LEVELS,
   LIST_STYLE_ID,
   PARAGRAPH_STYLE_ID,
+  quoteBar,
   ruleUnder,
   TOC_HEADING_STYLE_ID,
   tocStyleId,
@@ -69,10 +71,14 @@ type DocxBodyOut = {
 export function docxFootnotesXml(notes: readonly string[]): string {
   const separator = (type: string, id: number, mark: string) =>
     `<w:footnote w:type="${type}" w:id="${id}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:${mark}/></w:r></w:p></w:footnote>`;
-  const note = (text: string, i: number) =>
-    `<w:footnote w:id="${i + 1}"><w:p><w:pPr><w:pStyle w:val="${FOOTNOTE_TEXT_STYLE_ID}"/></w:pPr>` +
-    `<w:r><w:rPr><w:rStyle w:val="${FOOTNOTE_REFERENCE_STYLE_ID}"/></w:rPr><w:footnoteRef/></w:r>` +
-    `<w:r><w:t xml:space="preserve"> ${xmlText(text)}</w:t></w:r></w:p></w:footnote>`;
+  const note = (text: string, i: number) => {
+    const rtl = readsRightToLeft(text);
+    return (
+      `<w:footnote w:id="${i + 1}"><w:p><w:pPr><w:pStyle w:val="${FOOTNOTE_TEXT_STYLE_ID}"/>${rtl ? '<w:bidi/>' : ''}</w:pPr>` +
+      `<w:r><w:rPr><w:rStyle w:val="${FOOTNOTE_REFERENCE_STYLE_ID}"/></w:rPr><w:footnoteRef/></w:r>` +
+      `<w:r>${rtl ? '<w:rPr><w:rtl/></w:rPr>' : ''}<w:t xml:space="preserve"> ${xmlText(text)}</w:t></w:r></w:p></w:footnote>`
+    );
+  };
   return (
     `${XML_DECL}<w:footnotes ${WML_NS}>` +
     separator('separator', -1, 'separator') +
@@ -88,6 +94,16 @@ const JC: Readonly<Record<ArticleAlign, string>> = {
   right: 'right',
   justify: 'both',
 };
+
+/** A block's alignment. A right-to-left one starts at the right, so right is its default; what Word calls right there
+ *  is the end of the line. */
+const jcOf = (align: ArticleAlign | undefined, rtl: boolean): string =>
+  !align || align === 'left' || (rtl && align === 'right') ? '' : `<w:jc w:val="${JC[align]}"/>`;
+
+const textOf = (runs: readonly ArticleRun[]): string => runs.map((r) => r.text).join('');
+
+/** How a block's runs are written: a done to-do's strike and colour, and a right-to-left block's runs. */
+type RunExtra = { strike?: boolean; colour?: string; rtl?: boolean };
 
 const hex = (c: string | undefined): string | undefined => {
   const m = c && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
@@ -142,8 +158,11 @@ class BodyWriter {
         const cells = row.cells
           .map((runs, c) => {
             const tcPr = `<w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/>${head ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}</w:tcPr>`;
-            const content = this.runs(head ? runs.map((x) => ({ ...x, b: true as const })) : runs);
-            return `<w:tc>${tcPr}<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${content}</w:p></w:tc>`;
+            const rtl = readsRightToLeft(textOf(runs));
+            const content = this.runs(head ? runs.map((x) => ({ ...x, b: true as const })) : runs, {
+              rtl,
+            });
+            return `<w:tc>${tcPr}<w:p><w:pPr>${rtl ? '<w:bidi/>' : ''}<w:spacing w:after="0"/></w:pPr>${content}</w:p></w:tc>`;
           })
           .join('');
         return `<w:tr>${head ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${cells}</w:tr>`;
@@ -169,9 +188,10 @@ class BodyWriter {
     if (t.entries.length === 0) return out + this.paragraph('', begin + end);
     t.entries.forEach((e, i) => {
       const page = e.page === undefined ? '' : `<w:r><w:tab/></w:r><w:r><w:t>${e.page}</w:t></w:r>`;
-      const link = `<w:hyperlink w:anchor="${tocBookmark(e.id)}" w:history="1">${this.run({ text: e.text })}${page}</w:hyperlink>`;
+      const rtl = readsRightToLeft(e.text);
+      const link = `<w:hyperlink w:anchor="${tocBookmark(e.id)}" w:history="1">${this.run({ text: e.text }, { rtl })}${page}</w:hyperlink>`;
       out += this.paragraph(
-        `<w:pStyle w:val="${tocStyleId(e.level)}"/>${tab}`,
+        `<w:pStyle w:val="${tocStyleId(e.level)}"/>${tab}${rtl ? '<w:bidi/>' : ''}`,
         (i === 0 ? begin : '') + link + (i === t.entries.length - 1 ? end : ''),
       );
     });
@@ -192,7 +212,7 @@ class BodyWriter {
   }
 
   /** One run's XML: its formatting in the schema's order, its text with line breaks. */
-  run(r: ArticleRun, extra: { strike?: boolean; colour?: string } = {}): string {
+  run(r: ArticleRun, extra: RunExtra = {}): string {
     // A footnote's reference: Word's own, numbered by Word, the note in footnotes.xml under the next id.
     const fn = r.fn;
     if (fn !== undefined)
@@ -219,7 +239,8 @@ class BodyWriter {
         ? '<w:vertAlign w:val="superscript"/>'
         : r.sub
           ? '<w:vertAlign w:val="subscript"/>'
-          : '');
+          : '') +
+      (extra.rtl && runReadsRightToLeft(r.text) ? '<w:rtl/>' : '');
     const pieces = r.text
       .split('\n')
       .map((t) => (t ? `<w:t xml:space="preserve">${xmlText(t)}</w:t>` : ''));
@@ -227,7 +248,7 @@ class BodyWriter {
   }
 
   /** Runs, a run of one link's text wrapped in its hyperlink. */
-  runs(runs: readonly ArticleRun[], extra: { strike?: boolean; colour?: string } = {}): string {
+  runs(runs: readonly ArticleRun[], extra: RunExtra = {}): string {
     let out = '';
     for (let i = 0; i < runs.length;) {
       const href = runs[i]!.href;
@@ -312,11 +333,14 @@ class BodyWriter {
           const style = b.style ?? 'body';
           // An empty title or heading is only a placeholder on the canvas; an empty body paragraph is spacing.
           if (style !== 'body' && b.runs.every((r) => !r.text.trim())) break;
+          const rtl = readsRightToLeft(textOf(b.runs));
           const pPr =
             (style !== 'body' ? `<w:pStyle w:val="${PARAGRAPH_STYLE_ID[style]}"/>` : '') +
-            (b.align && b.align !== 'left' ? `<w:jc w:val="${JC[b.align]}"/>` : '');
+            (rtl && style === 'quote' ? quoteBar(this.look.accent, 'right') : '') +
+            (rtl ? '<w:bidi/>' : '') +
+            jcOf(b.align, rtl);
           // A heading carries a bookmark, so a contents entry in Word can link to it.
-          let content = this.runs(b.runs);
+          let content = this.runs(b.runs, { rtl });
           if (LINKED_HEADINGS.has(style)) {
             const id = this.bookmarkId++;
             content =
@@ -329,7 +353,9 @@ class BodyWriter {
         }
         case 'list': {
           const level = Math.min(LIST_LEVELS - 1, Math.max(0, b.level ?? 0));
-          const jc = b.align && b.align !== 'left' ? `<w:jc w:val="${JC[b.align]}"/>` : '';
+          const rtl = readsRightToLeft(textOf(b.runs));
+          const bidi = rtl ? '<w:bidi/>' : '';
+          const jc = jcOf(b.align, rtl);
           // The last item of a run keeps a paragraph's space after it, as the canvas does, so the writing after a list
           // stands as clear of it as the writing before it.
           const after =
@@ -339,11 +365,11 @@ class BodyWriter {
           if (b.list === 'todo') {
             // A to-do is a list item with its box written in, ticked and struck through when done.
             const box = { text: b.checked ? TODO_DONE : TODO_OPEN };
-            const done = b.checked ? { strike: true, colour: this.look.muted } : {};
+            const done = { rtl, ...(b.checked ? { strike: true, colour: this.look.muted } : {}) };
             const indent = `<w:ind w:left="${Math.round((20 + 28 * level) * TWIPS_PER_PX)}"/>`;
             out += this.paragraph(
-              `<w:pStyle w:val="${LIST_STYLE_ID}"/>${after}${indent}${jc}`,
-              this.run(box) + this.runs(b.runs, done),
+              `<w:pStyle w:val="${LIST_STYLE_ID}"/>${bidi}${after}${indent}${jc}`,
+              this.run(box, { rtl }) + this.runs(b.runs, done),
             );
             break;
           }
@@ -356,8 +382,8 @@ class BodyWriter {
             numId = numbered;
           }
           out += this.paragraph(
-            `<w:pStyle w:val="${LIST_STYLE_ID}"/><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="${numId}"/></w:numPr>${after}${jc}`,
-            this.runs(b.runs),
+            `<w:pStyle w:val="${LIST_STYLE_ID}"/><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="${numId}"/></w:numPr>${bidi}${after}${jc}`,
+            this.runs(b.runs, { rtl }),
           );
           break;
         }
@@ -378,8 +404,11 @@ class BodyWriter {
           break;
         case 'table':
           // Word runs two tables straight after each other together, and a body ends on a paragraph: an empty
-          // paragraph follows each table.
-          out += this.table(b) + '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>';
+          // paragraph follows each table. A picture waiting to float goes before the table, not after it.
+          out +=
+            this.flushAnchors() +
+            this.table(b) +
+            '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>';
           break;
         case 'docxToc':
           out += this.toc(b);

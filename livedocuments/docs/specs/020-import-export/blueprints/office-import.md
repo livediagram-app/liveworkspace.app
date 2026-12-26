@@ -19,6 +19,7 @@ Scope, by file (under `apps/editor/lib/office-import/` unless marked; the `../pa
 | `docx.ts`                                       | `readDocx`: the body walked into `DocxBlock`s and the pictures they name                   |
 | `docx-parts.ts`                                 | The walker's pure parts: a to-do's box, alignment, field links, table parts, a VML size    |
 | `docx-footnotes.ts`                             | `readFootnotes`: each footnote's plain text by id                                          |
+| `picture-crop.ts`                               | `pictureCropOf`: the crop a picture's `a:srcRect` leaves, in Word and PowerPoint           |
 | `apps/editor/lib/office-import/pptx-shapes.ts`  | Placeholders, transforms, a text body and its fit (`bodyFitOf`) into a slide's items       |
 | `apps/editor/lib/office-import/text-fit.ts`     | `fitTextBox`: a no-wrap box widened, an autofit box grown to its text (estimated, linear)  |
 | `pptx.ts`                                       | `readPptx`: slides, their items, notes and hidden flags, the deck size                     |
@@ -46,7 +47,7 @@ Node under Vitest (`DecompressionStream`, `Blob` and `TextDecoder` are Node glob
 | Package       | `OfficePackage`       | An opened file: `format`, `mainPath`, `readXml(path)`, `readBytes(path, max)`, `rels(path)`                                            |
 | Part          | (a zip entry path)    | One file inside the package, named by its normalised path (`word/document.xml`)                                                        |
 | Relationship  | `OfficeRel`           | `{ id, type, target, external }`, `target` resolved against the part's folder                                                          |
-| Picture       | `OfficePicture`       | `{ path, widthPx, heightPx, alt?, cropped? }`: a picture part an item shows                                                            |
+| Picture       | `OfficePicture`       | `{ path, widthPx, heightPx, alt?, cropped?, crop? }`: a picture part an item shows                                                     |
 | Docx block    | `DocxBlock`           | An `ArticleBlock` without its zone, or `{ type: 'picture', picture }`                                                                  |
 | Slide item    | `SlideItem`           | `{ kind: 'text', box, label, sizePt, alignX, alignY, bold, italic }` or `{ kind: 'picture', box, picture }`                            |
 | Box           | `EmuBox`              | `{ x, y, cx, cy }` in EMU on the deck's slide                                                                                          |
@@ -55,7 +56,7 @@ Node under Vitest (`DecompressionStream`, `Blob` and `TextDecoder` are Node glob
 | Failure       | `OfficeImportFailure` | `too-large`, `legacy`, `not-a-package`, `wrong-format`, `unpacks-too-large`, `too-many-slides`, `too-many-blocks`, `too-large-for-tab` |
 
 `SkipKind`, in report order: `tables`, `footnotes`, `comments`, `headersFooters`, `textBoxes`, `charts`,
-`diagrams`, `equations`, `media`, `embedded`, `linkedImages`, `shapes`, `crowded`, `longText`.
+`diagrams`, `equations`, `symbols`, `media`, `embedded`, `linkedImages`, `shapes`, `crowded`, `longText`.
 
 ## Constants and configuration
 
@@ -161,8 +162,11 @@ Follows the spec's table. Precisely:
   `TOC Heading` style (by name, else id) holding no field character is left out: the block draws its own
   "Contents".
 - Breaks: `w:br` `type="page"` ends the paragraph and adds a page break (the rest continues as a new paragraph of
-  the same style); `w:pageBreakBefore` adds one before the paragraph; other `w:br` and `w:cr` are `\n`; `w:tab`
-  and `w:ptab` a space; `w:noBreakHyphen` `-`.
+  the same style); `w:pageBreakBefore` (the paragraph's, else its style's) adds one before the paragraph; other `w:br` and `w:cr` are `\n`; `w:tab`
+  and `w:ptab` a space; `w:noBreakHyphen` `-`; `w:sym` its character (`symbolText`, office-files `symbol-fonts.ts`), else
+  `symbols`; a `w:t` whose run names a symbol font (`fontOf`) the same (`symbolRunText`).
+- A style's `w:jc` and `w:pageBreakBefore` (`paragraphProp`): along its `basedOn` chain (the default paragraph style's
+  when none is named), else `w:docDefaults`'.
 - Pictures: `w:drawing` → `wp:inline` or `wp:anchor`, `wp:extent` (EMU) is its size, `wp:docPr` `descr` (else
   `title`) its alt text; `pic:pic` with `a:blip r:embed` is a picture (the paragraph splits round it), `r:link`
   is `linkedImages`; a chart `charts`, a diagram `diagrams`, a `wps`/`wpg` shape `textBoxes`. `w:pict`'s
@@ -218,7 +222,8 @@ Follows the spec's table. Precisely:
   `a:bodyPr anchor` (`ctr` middle, `b` bottom, else top), inherited like the box.
 - Bold or italic when every run with text has `b="1"` / `i="1"`.
 - `p:pic`: a picture item, its box its own `a:xfrm`, else (a picture in a placeholder) its placeholder's on the
-  layout, else on the master, matched as a text placeholder is (`a:srcRect` with any edge set: `cropped`); a
+  layout, else on the master, matched as a text placeholder is (`a:srcRect` with any edge set: `cropped`, and the
+  `crop` it leaves, as in Word: `pictureCropOf`); a
   picture carrying `a:videoFile` /
   `a:audioFile` / a media extension is `media`, not a picture; `r:link` `linkedImages`.
 - `p:grpSp`: its children mapped through `a:off`, `a:ext`, `a:chOff`, `a:chExt`.
@@ -267,7 +272,7 @@ IMPORT_IMAGE_MAX_SOURCE_BYTES)`, an over-cap read is `too-large`, any other read
   4:3, else `slide-classic`. Pages laid out by `layOutPages`.
 - Scale `min(pageW / cx, pageH / cy)`, the deck centred on the page. A text item becomes a text element
   (`textSize` px, `textAlignX`, `textAlignY`, `textBold`, `textItalic`, `label`); a picture an image element as
-  above, `objectFit: 'cover'` when cropped. Elements in the slide's paint order.
+  above, its `crop`, else `objectFit: 'cover'` when cropped. Elements in the slide's paint order.
 - The tab: `{ elements, pages, articles: {}, templateChosen: true }`.
 
 ### `deckWithPageSlideDetails(deck, tabId, details)` (document package)

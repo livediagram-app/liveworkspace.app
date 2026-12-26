@@ -126,3 +126,66 @@ export const mergeTicks: SharedFieldRule<unknown> = (theirs, mine, base) => {
       : row;
   });
 };
+
+/** What the merge of a tab's dot vote reads: its round, whether casting is open, and each element's dots, one voter id
+ *  per dot. */
+type SharedVote = {
+  round?: string;
+  active: boolean;
+  votes: Record<string, string[]>;
+};
+
+/** A tab's vote changed on both sides of a gap, merged by voter: everyone's dots are everyone's, so neither side's map
+ *  replaces the other's. For each element and voter, the side that changed the count since the save baseline decides;
+ *  when both did, the one that changed it more (a dot both have seen is one dot, not two). Everything else about the
+ *  vote takes the side that changed it. A round that ended there takes no late dot from here; two rounds are never
+ *  mixed: a round started on either side stands, and one cleared there stays cleared. Undefined is no vote. */
+export function mergeVote<V extends SharedVote>(
+  theirs: V | undefined,
+  mine: V | undefined,
+  base: V | undefined,
+): V | undefined {
+  if (same(mine, base)) return theirs;
+  if (same(theirs, base)) return mine;
+  // Whether what changed here is of the round the baseline had, rather than one started here.
+  const ofBase = !!base && (!mine || mine.round === base.round);
+  if (!mine) return theirs && theirs.round !== base?.round ? theirs : undefined;
+  if (!theirs || theirs.round !== mine.round) return ofBase ? theirs : mine;
+  const [t, m, b] = [theirs as Bag, mine as Bag, (base?.round === mine.round ? base : {}) as Bag];
+  const out: Bag = { ...t };
+  for (const field of new Set([...Object.keys(m), ...Object.keys(b)])) {
+    if (field === 'votes' || same(m[field], b[field])) continue;
+    if (m[field] === undefined) delete out[field];
+    else out[field] = m[field];
+  }
+  const votes = theirs.active
+    ? mergeDots(theirs.votes, mine.votes, (b.votes ?? {}) as SharedVote['votes'])
+    : theirs.votes;
+  return { ...out, votes } as V;
+}
+
+function mergeDots(
+  theirs: SharedVote['votes'],
+  mine: SharedVote['votes'],
+  base: SharedVote['votes'],
+): SharedVote['votes'] {
+  // An element id is any text, so a key is read only when the map holds it itself (vote-rules.ts `dotsOn`).
+  const dots = (votes: SharedVote['votes'], key: string): string[] =>
+    Object.hasOwn(votes, key) && Array.isArray(votes[key]) ? votes[key] : [];
+  const out = new Map(Object.entries(theirs));
+  for (const key of new Set([...Object.keys(mine), ...Object.keys(base)])) {
+    const [there, here, was] = [dots(theirs, key), dots(mine, key), dots(base, key)];
+    if (same(here, was)) continue;
+    const list = [...there];
+    for (const voter of new Set([...here, ...was])) {
+      const count = (ids: string[]) => ids.filter((id) => id === voter).length;
+      const [t, m, b] = [count(there), count(here), count(was)];
+      if (Math.abs(m - b) <= Math.abs(t - b)) continue;
+      for (let n = t; n < m; n += 1) list.push(voter);
+      // The dots that come off are the last put on, as a retraction takes them.
+      for (let n = t; n > m; n -= 1) list.splice(list.lastIndexOf(voter), 1);
+    }
+    out.set(key, list);
+  }
+  return Object.fromEntries(out);
+}

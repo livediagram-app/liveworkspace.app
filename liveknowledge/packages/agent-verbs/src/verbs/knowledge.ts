@@ -173,8 +173,15 @@ export const pages = defineVerb({
     };
     const rows = listed.pages.map(treeRowOf);
     if (input.under === undefined) return part(rows);
+    // A label-scoped list leaves out the pages between, so the subtree is read off the whole tree and the labelled
+    // rows kept from it (the page named need not carry the labels itself), as list_pages does.
+    const tree = input.labels
+      ? (await ctx.api.json<KnowledgePagesResponse>(knowledgePath(id, 'pages'))).pages.map(
+          treeRowOf,
+        )
+      : rows;
     const key = input.under.toLowerCase().replace(/\s+/g, ' ').trim();
-    const tops = rows.filter(
+    const tops = tree.filter(
       (r) => r.page === input.under || r.title.toLowerCase().replace(/\s+/g, ' ').trim() === key,
     );
     if (tops.length !== 1)
@@ -188,9 +195,10 @@ export const pages = defineVerb({
         lines: tops.map(named),
         hint: `liveknowledge pages ${JSON.stringify(input.doc)}`,
       });
-    const at = rows.indexOf(tops[0]!);
-    const end = rows.findIndex((r, i) => i > at && r.depth <= tops[0]!.depth);
-    return part(rows.slice(at, end < 0 ? rows.length : end));
+    const at = tree.indexOf(tops[0]!);
+    const end = tree.findIndex((r, i) => i > at && r.depth <= tops[0]!.depth);
+    const subtree = new Set(tree.slice(at, end < 0 ? tree.length : end).map((r) => r.page));
+    return part(rows.filter((r) => subtree.has(r.page)));
   },
   text: (o) =>
     o.pages.length === 0

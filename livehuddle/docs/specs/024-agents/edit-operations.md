@@ -85,10 +85,10 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   [view](document-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
-  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `borderRadius`, `iconWeight`, `font` (the editor's
+  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and `accentEdge`;
   `ELEMENT_FIELD_VALUES` in `@livehuddle/document`) refuses a value off it as `invalid_value`, naming the values it
-  takes (a `textSize` may also be a pixel number, as a Step number stores one), as the MCP's whole-element check does, so a `textSize=xl` is never stored and drawn as tiny overlapping text.
+  takes (a `textSize` may also be a pixel number, as a Step number stores one; an arrow's `strokeWidth` is a number of px, and only an arrow's: a box's is `none` to `extra-thick`), as the MCP's whole-element check does, so a `textSize=xl` is never stored and drawn as tiny overlapping text.
 
 ## Two forms, one model
 

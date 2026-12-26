@@ -2,6 +2,7 @@
 // `tab style`. A tab's theme, finish or font changes, one tab or every tab of the design, each as one tab_style change
 // on the pages route, so the api applies the theme as the editor's pick does and everyone with the design open sees it
 // at once. Both doors answer and refuse in these words.
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { DesignResponse, PageChange } from '@livedesign/api-schema';
 import type { Finish } from '@livedesign/design';
@@ -35,7 +36,8 @@ export async function styleTabs(
     return { ok: false, code: 'usage', message: 'Give at least one of theme, finish or font.' };
   const { design } = await api.json<DesignResponse>(`/designs/${encodeURIComponent(designId)}`);
   const tabs = design.tabs.filter((t) => !t.outOfScope).sort((a, b) => a.orderIndex - b.orderIndex);
-  const targets = tabId ? tabs.filter((t) => t.id === tabId) : tabs;
+  // Every tab is every tab of the design's own: a connected tab stands for another file.
+  const targets = tabs.filter((t) => (tabId ? t.id === tabId : !t.connection));
   if (targets.length === 0)
     return {
       ok: false,
@@ -44,10 +46,15 @@ export async function styleTabs(
         ? `No tab "${tabId}" in this design. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`
         : 'This design has no tab you can reach.',
     };
-  // One tab after another: a refusal stops the run, and the tabs before it stay restyled and are named.
+  // One tab after another: a refusal, or the api failing part way, stops the run, and the tabs before it stay restyled and are named.
   const styled: Styled[] = [];
   for (const tab of targets) {
-    const done = await sendPageChanges(api, designId, tab.id, { pages: [change] }, door);
+    const done = await sendPageChanges(api, designId, tab.id, { pages: [change] }, door).catch(
+      (err: unknown) => {
+        if (styled.length === 0) throw err;
+        return { ok: false as const, ...PART_WAY };
+      },
+    );
     if (!done.ok) {
       const before = styled.length
         ? ` Restyled before it: ${styled.map((s) => `"${s.name}"`).join(', ')}.`

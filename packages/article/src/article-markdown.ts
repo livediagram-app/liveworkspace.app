@@ -4,6 +4,7 @@
 // line. Pure: text in, blocks out (ids fresh).
 import { tableFromGrid } from './article-table';
 import { readInlineRuns, type InlineReading } from './article-inline-reader';
+import { listNesting } from './article-list-nesting';
 import { ARTICLE_FOOTNOTE_REF, cleanFootnoteText } from './article-footnotes';
 import {
   isArticleCodeLang,
@@ -406,6 +407,13 @@ function opensBlock(line: string, next: string): boolean {
   );
 }
 
+/** `line` less its leading white space, at most `most` characters of it (CommonMark's reading of a stepped-in fence). */
+function withoutIndent(line: string, most: number): string {
+  let at = 0;
+  while (at < most && (line[at] === ' ' || line[at] === '\t')) at++;
+  return line.slice(at);
+}
+
 /** A fence's lines as the code blocks that hold them: one, or for code longer than a block holds, several, each cut at
  *  a line end (a line longer than a block alone is cut within it), so every line is kept and none is cut when the
  *  article is stored. */
@@ -448,8 +456,10 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     blocks.push({ id: id(), type: 'paragraph', ...(style ? { style } : {}), runs });
     para = [];
   };
-  // The current list's step a level (listStep), found at its first item; 0 outside a list.
+  // The current list's step a level (listStep), found at its first item; 0 outside a list. Past its first item each
+  // nests under the one it is written in from, two columns or more (as deep as `- ` puts an item's text).
   let step = 0;
+  const nesting = listNesting(2);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (line.trim() && listItemIndent(line) === null) step = 0;
@@ -457,7 +467,10 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (fence) {
       flush();
       const body: string[] = [];
-      for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++) body.push(lines[i]!);
+      // A fence stepped in (under a list's item) steps its code in with it: that much is no part of the code.
+      const indent = /^\s*/.exec(line)![0].length;
+      for (i++; i < lines.length && !closesFence(lines[i]!, fence); i++)
+        body.push(withoutIndent(lines[i]!, indent));
       const lang = fenceLanguage(line);
       for (const text of codeChunks(body))
         blocks.push({ id: id(), type: 'code', text, ...(lang ? { lang } : {}) });
@@ -525,8 +538,9 @@ export function parseMarkdownBlocks(text: string, given?: FootnoteNotes): Articl
     if (item) {
       flush();
       const list: ArticleListKind = todo ? 'todo' : bullet ? 'bullet' : 'numbered';
+      if (!step) nesting.reset();
       step ||= listStep(lines, i);
-      const level = levelOf(item[1]!, step);
+      const level = nesting.level(indentWidth(item[1]!), levelOf(item[1]!, step));
       // A hard break at the line's end carries the item on to the next line (indented under it, as the writer puts
       // it), unless that line opens a block of its own; so does a line indented past the item's marker without one
       // (a wrapped README item), joined by a space. Read as a paragraph of its own, it broke the list in two.

@@ -32,11 +32,13 @@ import {
 import { RequestIcon } from './approval/feedback-icons';
 import type { PageStamp } from '@/lib/knowledge/page-makers';
 import { AiWriterMark } from '@liveworkspace/ui/ai-writer-mark';
+import { MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
 import { AN_AGENT, agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { ReadByAgentsButton } from './ReadByAgents';
 import { ownerOptionsOf } from './owner-options';
 import { Collapse } from './Collapse';
 import type { PageAgentReads } from '@liveknowledge/api-schema';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import type { KnowledgePerson } from './usePageKnowledge';
 
 const NO_OWNER = '';
@@ -230,7 +232,7 @@ export function HealthRow({
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return (
-    (parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')
+    firstCharacter(parts[0]!) + (parts.length > 1 ? firstCharacter(parts.at(-1)!) : '')
   ).toUpperCase();
 }
 
@@ -296,7 +298,7 @@ function StampRow({ what, stamp, now }: { what: string; stamp: PageStamp; now: n
         </span>
         <span className="block text-[11px] text-slate-500 dark:text-slate-400">
           {what}{' '}
-          <Tooltip label={new Date(stamp.at).toLocaleString('en-GB')}>
+          <Tooltip label={MEDIUM_DATE_TIME.format(stamp.at)}>
             <time dateTime={new Date(stamp.at).toISOString()} className="tabular-nums">
               {relativeSince(stamp.at, now)}
             </time>

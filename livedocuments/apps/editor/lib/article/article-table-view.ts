@@ -17,6 +17,9 @@ const GRIP_REACH = 5;
 const sharesOf = (node: PMNode): number[] =>
   (Array.isArray(node.attrs.cols) ? (node.attrs.cols as ArticleTableColumn[]) : []).map((c) => c.w);
 
+const columnIds = (node: PMNode): string =>
+  ((node.attrs.cols as ArticleTableColumn[] | null) ?? []).map((c) => c.id).join(' ');
+
 /** The grid template for a table's columns: their shares as fractions. */
 export function columnTemplate(shares: readonly number[]): string {
   return shares.length ? shares.map((w) => `${Math.max(0.0001, w)}fr`).join(' ') : '1fr';
@@ -96,6 +99,12 @@ export class ArticleTableView implements NodeView {
 
   update(node: PMNode): boolean {
     if (node.type !== this.node.type) return false;
+    // Another person's column added or taken away under a drag: the widths dragged are not these columns', so the
+    // drag ends and writes nothing.
+    if (this.drag && columnIds(node) !== columnIds(this.node)) {
+      this.end();
+      this.showGrip(0, []);
+    }
     this.node = node;
     this.render();
     return true;

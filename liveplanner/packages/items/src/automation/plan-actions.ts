@@ -32,6 +32,7 @@ import {
 } from '../item';
 import { withDefaultStatuses } from '../type-catalogue';
 import {
+  FIELD_VALUES_MAX,
   ITEM_CHECKLIST_MAX,
   ITEM_CHECKLIST_TEXT_MAX,
   ITEM_DESCRIPTION_MAX,
@@ -40,6 +41,7 @@ import {
 } from '../limits';
 import { colourFieldOf } from '../item-colour';
 import { isTrashed } from '../board-model';
+import { copiedCardFields } from '../card-copy';
 import { blockingCycleOf, isBlocksField } from '../blocked-by';
 import { crossPlanRuleRefusal, isCrossPlanField } from '../cross-plan-links';
 import { cardRefOrKey } from '../card-prefix';
@@ -171,6 +173,7 @@ function setField(a: Extract<AutomationAction, { kind: 'set_field' | 'clear_fiel
           field: a.field,
           name,
           kind: fieldKind(a.field, def),
+          options: def?.options,
           card: plan.card,
           outline: ctx.outline,
           now: ctx.now,
@@ -454,7 +457,8 @@ const noCardField = (field: string, label: string, w: Walk): never =>
     ? fail(`A ${label} card has no Card field ${fieldName(w.ctx.outline, field)}`)
     : failGone({ kind: 'field', id: field });
 
-// Copy Card: a new card of the card's type, its title and fields, in its column or the one chosen.
+// Copy Card: a new card of the card's type, its title and fields (what a copy carries: card-copy.ts), in its column or
+// the one chosen.
 function copyCard(a: Extract<AutomationAction, { kind: 'copy_card' }>, w: Walk) {
   const { plan, ctx } = w;
   const o = ctx.outline;
@@ -465,8 +469,9 @@ function copyCard(a: Extract<AutomationAction, { kind: 'copy_card' }>, w: Walk) 
   const status = a.status ?? itemStatus(plan.card);
   if (status && !typeAllowsStatus(w.type, status))
     fail(`A ${w.type.label} card can't go in ${statusName(o, status)}`);
-  const { status: _status, archived: _archived, ...fields } = plan.card.fields;
-  plan.created.push({ type: plan.card.type, ...(status ? { status } : {}), fields: { ...fields } });
+  const copied = copiedCardFields(plan.card.fields, w.type);
+  const { status: _status, archived: _archived, ...fields } = copied;
+  plan.created.push({ type: plan.card.type, ...(status ? { status } : {}), fields });
   plan.line(`Copy Card "${itemTitle(plan.card)}"`);
 }
 
@@ -514,6 +519,8 @@ function linkCard(a: Extract<AutomationAction, { kind: 'link_card' }>, w: Walk) 
   if (!id) return fail('No card to link');
   if (id === plan.card.id) return fail("A card can't link to itself");
   const has = linkedCardIds(plan.card, def);
+  if (def.multiple && !has.includes(id) && has.length >= FIELD_VALUES_MAX)
+    fail(`${def.label} holds up to ${FIELD_VALUES_MAX} cards`);
   const next = def.multiple ? (has.includes(id) ? has : [...has, id]) : id;
   const changed = plan.write(def.id, next);
   if (changed && isBlocksField(def) && ctx.items) {

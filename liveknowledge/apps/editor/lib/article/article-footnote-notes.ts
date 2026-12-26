@@ -89,6 +89,8 @@ function boxOf(): HTMLElement {
 function itemOf(): HTMLLIElement {
   const li = document.createElement('li');
   li.className = 'article-footnote';
+  // Its direction from the note's first strong letter, its number with it (article-pages.md "Direction").
+  li.dir = 'auto';
   const n = document.createElement('span');
   n.className = 'article-footnote-n';
   const text = document.createElement('span');
@@ -137,6 +139,34 @@ function selectWhole(text: HTMLElement, sel: Selection): void {
   sel.addRange(range);
 }
 
+/** Where the selection stands in `text`, as offsets into its text; null when it is elsewhere. */
+function caretIn(text: HTMLElement): [number, number] | null {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return null;
+  const range = sel.getRangeAt(0);
+  if (!text.contains(range.startContainer) || !text.contains(range.endContainer)) return null;
+  const before = document.createRange();
+  before.selectNodeContents(text);
+  before.setEnd(range.startContainer, range.startOffset);
+  const from = before.toString().length;
+  return [from, from + range.toString().length];
+}
+
+/** Puts the selection back at `at` in `text`, whose text is one stretch. */
+function selectIn(text: HTMLElement, at: [number, number] | null): void {
+  const node = text.firstChild;
+  const sel = window.getSelection();
+  if (!at || !sel || !(node instanceof Text)) return;
+  const range = document.createRange();
+  range.setStart(node, Math.min(at[0], node.length));
+  range.setEnd(node, Math.min(at[1], node.length));
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+// The number of a note whose footnote someone took out while it was typed in: no footnote's.
+const GONE = 0;
+
 export class FootnoteNotes {
   readonly host: HTMLDivElement;
   private boxes: HTMLElement[] = [];
@@ -146,7 +176,7 @@ export class FootnoteNotes {
   private sig = '';
   private vars = '';
   private readonly on: NotesHost;
-  // A note being removed: the focus leaving it commits nothing.
+  // A note being removed, or its caret moving with it to another row: the focus leaving it commits nothing.
   private removing = false;
 
   constructor(parent: HTMLElement, on: NotesHost) {
@@ -162,6 +192,7 @@ export class FootnoteNotes {
     this.host.addEventListener('keydown', this.onKey);
     this.host.addEventListener('beforeinput', this.onBeforeInput);
     this.host.addEventListener('input', this.onInput);
+    this.host.addEventListener('compositionend', this.onInput);
     this.host.addEventListener('focusout', this.onLeave);
   }
 
@@ -213,8 +244,37 @@ export class FootnoteNotes {
     return { n: numberOf(active), text: active.textContent ?? '' };
   }
 
-  /** Draws the pages' notes, reusing the boxes there. */
+  /** The writing changed: the note being typed in takes the number its footnote has now (`to`; null, it is gone). */
+  follow(to: (n: number) => number | null): void {
+    const note = this.editing();
+    if (!note) return;
+    const n = to(note.n) ?? GONE;
+    if (n !== note.n)
+      (document.activeElement as HTMLElement).closest<HTMLElement>('li')!.dataset.n = String(n);
+  }
+
+  /** Draws the pages' notes, reusing the boxes there. A note being typed in keeps its text and its caret, in whichever
+   *  row now draws it. */
   render(pages: readonly NotePage[]): void {
+    const held = this.editing();
+    const field = held ? (document.activeElement as HTMLElement) : null;
+    const caret = field ? caretIn(field) : null;
+    this.draw(pages, field);
+    if (!held || !field || (field.isConnected && numberOf(field) === held.n)) return;
+    // Its row draws another note now, or is gone: the caret goes with the note, never leaving its words behind.
+    this.removing = true;
+    try {
+      if (field.isConnected) field.blur();
+      const row = this.host.querySelector(`li.article-footnote[data-n="${held.n}"] .${TEXT}`);
+      if (row) row.textContent = held.text;
+      if (this.focus(held.n)) selectIn(row as HTMLElement, caret);
+      else if (held.n !== GONE) this.on.commit(held.n, cleanFootnoteText(held.text));
+    } finally {
+      this.removing = false;
+    }
+  }
+
+  private draw(pages: readonly NotePage[], field: HTMLElement | null): void {
     const editable = this.on.editable();
     while (this.boxes.length > pages.length) this.boxes.pop()!.remove();
     while (this.boxes.length < pages.length) {
@@ -237,7 +297,7 @@ export class FootnoteNotes {
         const li = list.children[k] as HTMLLIElement;
         const label = li.firstElementChild!;
         const text = li.querySelector<HTMLElement>(`.${TEXT}`)!;
-        const typing = document.activeElement === text;
+        const typing = field === text && numberOf(text) === note.n;
         if (li.dataset.n !== String(note.n)) li.dataset.n = String(note.n);
         if (label.textContent !== String(note.n)) label.textContent = String(note.n);
         if (!typing && text.textContent !== note.text) text.textContent = note.text;
@@ -285,6 +345,7 @@ export class FootnoteNotes {
     this.host.removeEventListener('keydown', this.onKey);
     this.host.removeEventListener('beforeinput', this.onBeforeInput);
     this.host.removeEventListener('input', this.onInput);
+    this.host.removeEventListener('compositionend', this.onInput);
     this.host.removeEventListener('focusout', this.onLeave);
     this.host.remove();
   }
@@ -362,6 +423,12 @@ export class FootnoteNotes {
     const text = noteOf(e.target);
     if (!text) return;
     const typed = text.textContent ?? '';
+    // A word still being composed (an IME) is left whole: writing over it ends the composition. It is cut as it ends.
+    const composing = e.type === 'input' && (e as InputEvent).isComposing;
+    if (composing) {
+      this.on.resize();
+      return;
+    }
     if (typed.length > MAX_ARTICLE_FOOTNOTE_TEXT || /[\r\n]/.test(typed)) {
       text.textContent = cleanFootnoteText(typed);
       this.focus(numberOf(text));

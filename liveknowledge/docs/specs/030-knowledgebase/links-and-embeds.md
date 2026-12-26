@@ -16,7 +16,9 @@ embed, placed from the slash menu, which is not the card described below: the bl
   page's current title. Pressing it opens the page; hovering with a mouse or pen shows a card with the title, its
   verified state and its first lines. A finger never shows the card (a tap just opens the page), and the card goes
   on any press, a scroll or a change of page, so it never outlives the link it describes. A copy of the knowledgebase (Make a Copy, a Community post's copy, a file's import) keeps its links:
-  each points at its page's copy.
+  each points at its page's copy. Every export of a page (PDF, PNG, SVG, Print, Word, Markdown) writes the link as
+  it reads on screen, broken over its lines the same way, never the words stored with it (a link to a page in the
+  Trash "In the Trash" or "Deleted Page", never the page's title: the Trash is in no export); JSON is the page as stored.
 - A link to a deleted page stays in the writing, struck through, labelled "Deleted Page", and goes nowhere. A link
   to a page in the knowledgebase's Trash ([The page Trash](knowledgebases-and-pages.md#the-page-trash)) reads "In the
   Trash", struck through; pressing it opens the Trash at that page for a person who may restore it, and for anyone

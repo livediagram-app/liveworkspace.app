@@ -43,10 +43,11 @@ export async function readMeshFile(bytes: Uint8Array, format: MeshFormat): Promi
 
 export function readStl(bytes: Uint8Array): RawMesh {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  // Binary: an 80-byte header, a count, then 50 bytes a triangle. A text STL starts "solid" and never fits that.
+  // Binary: an 80-byte header, a count, then 50 bytes a triangle, and whatever some apps write after them. A
+  // text STL never fits that: read as a count, any four of its characters are more triangles than it could hold.
   if (bytes.length >= 84) {
     const n = view.getUint32(80, true);
-    if (84 + n * 50 === bytes.length) {
+    if (84 + n * 50 <= bytes.length) {
       if (n > MESH_MAX_TRIANGLES) throw tooMany();
       const positions = new Float32Array(n * 9);
       for (let t = 0; t < n; t++) {
@@ -202,6 +203,13 @@ function chain(a: Mat, b: Mat): Mat {
   return out;
 }
 
+// Whether a transform turns what it moves into its mirror image (a negative determinant).
+const mirrors = (m: Mat): boolean =>
+  m[0]! * (m[4]! * m[8]! - m[5]! * m[7]!) -
+    m[1]! * (m[3]! * m[8]! - m[5]! * m[6]!) +
+    m[2]! * (m[3]! * m[7]! - m[4]! * m[6]!) <
+  0;
+
 type ObjectDef =
   | { kind: 'mesh'; positions: number[]; triangles: number[]; name?: string }
   | { kind: 'components'; parts: { id: string; path?: string; mat: Mat }[]; name?: string };
@@ -326,7 +334,14 @@ export async function read3mf(bytes: Uint8Array): Promise<RawMesh[]> {
           x * mat[2]! + y * mat[5]! + z * mat[8]! + mat[11]! * top.unit,
         );
       }
-      for (const t of def.triangles) out.t.push(base + t);
+      // A mirroring transform (a slicer's Mirror) turns the triangles inside out: wound the other way, they face out.
+      const [a, b] = mirrors(mat) ? [2, 1] : [1, 2];
+      for (let t = 0; t < def.triangles.length; t += 3)
+        out.t.push(
+          base + def.triangles[t]!,
+          base + def.triangles[t + a]!,
+          base + def.triangles[t + b]!,
+        );
       total += def.triangles.length / 3;
       if (total > MESH_MAX_TRIANGLES) throw tooMany();
       return def.name;

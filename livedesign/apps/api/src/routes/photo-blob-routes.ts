@@ -20,8 +20,11 @@ import {
   heldBlobs,
   photoBlobKey,
   recordBlobs,
+  storeBlobs,
   tabHoldsBlobs,
+  tabKeepsBlobs,
   tabPhotoBytes,
+  whileTaking,
   type PhotoBlobMeta,
 } from '../db/photo-blobs';
 import { indexService } from '../index-service';
@@ -106,7 +109,7 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
     if (body instanceof Response) return body;
     const ids = idList(body.ids, PHOTO_HAS_MAX_IDS);
     if (!ids) return refuse('too_many', 400, where);
-    return json({ has: [...(await tabHoldsBlobs(env, tabId, ids))] });
+    return json({ has: [...(await tabKeepsBlobs(env, tabId, ids))] });
   }
 
   if (adopt) {
@@ -118,7 +121,11 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
     if (!ids || !fromDesign || !fromTab) return refuse('too_many', 400, where);
     const found = await sourceBlobs(ctx, fromDesign, fromTab, ids);
     if (found === null) return forbidden();
-    await recordBlobs(env, designId, tabId, found);
+    await whileTaking(
+      designId,
+      found.map((b) => b.id),
+      () => recordBlobs(env, designId, tabId, found),
+    );
     return json({ adopted: found.map((b) => b.id) });
   }
 
@@ -145,18 +152,15 @@ export async function handlePhotoBlobRoutes(ctx: DesignRouteContext): Promise<Re
     const incoming = entries.filter((e) => !held.has(e.id)).reduce((n, e) => n + e.bytes.length, 0);
     if (current + incoming > cap) return refuse('photo_full', 403, where, { limit: cap, current });
   }
-  // Markers, then bytes, then refs (db/photo-blobs.ts): a failure part-way leaves bytes no ref names, never a
-  // ref with nothing behind it. The bytes are written every time, even when another design stored them first:
-  // they are in hand, and a write is what keeps a blob another design is releasing right now.
-  const blobs = entries.map((e) => ({ id: e.id, type: e.type, size: e.bytes.length }));
-  await Promise.all(
-    entries.map((e) =>
-      env.PHOTO_BLOBS!.put(photoBlobKey(e.id), e.bytes, { httpMetadata: { contentType: e.type } }),
-    ),
-  );
   // The cap again, in the one statement that writes the refs: two batches checked at once both passed above, and the
   // second to write is refused here rather than taking the tab past its cap.
-  if (!(await recordBlobs(env, designId, tabId, blobs, Date.now(), cap)))
+  const blobs = entries.map((e) => ({
+    id: e.id,
+    type: e.type,
+    size: e.bytes.length,
+    bytes: e.bytes,
+  }));
+  if (!(await storeBlobs(env, designId, tabId, blobs, cap)))
     return refuse('photo_full', 403, where, {
       limit: cap,
       current: await tabPhotoBytes(env, tabId),

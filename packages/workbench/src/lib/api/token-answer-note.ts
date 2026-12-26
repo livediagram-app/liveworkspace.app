@@ -16,8 +16,44 @@ let last: NotedTokenAnswer | null = null;
 let heldSince: number | null = null;
 let listening = false;
 
+// A request of a signed-in page had no token to send, and none has come since (core.ts `apiHeaders`).
+let missing = false;
+const troubleListeners = new Set<() => void>();
+const backListeners = new Set<() => void>();
+
+function tell(listeners: ReadonlySet<() => void>): void {
+  for (const l of [...listeners]) l();
+}
+
 function release(): void {
+  const held = heldSince !== null;
   heldSince = null;
+  if (held) tell(backListeners);
+}
+
+/** Calls `listener` when a session that was gone may be back: the api has answered signed in again, or the page's hold
+ *  on asking has just lifted, so a save that waits is worth sending now rather than on its retry timer. */
+export function onSessionMayBeBack(listener: () => void): () => void {
+  backListeners.add(listener);
+  return () => void backListeners.delete(listener);
+}
+
+/** Note whether a signed-in page's last request had no token to send (true) or had one (false). */
+export function noteTokenMissing(next: boolean): void {
+  if (next === missing) return;
+  missing = next;
+  tell(troubleListeners);
+}
+
+/** Why this signed-in page has no token to send: its session has ended, or the ask for one gets no answer. Null while
+ *  it has one. */
+export type TokenTrouble = 'signed-out' | 'unreachable';
+export const tokenTrouble = (): TokenTrouble | null =>
+  !missing ? null : last === 'signed-out' ? 'signed-out' : 'unreachable';
+
+export function subscribeTokenTrouble(listener: () => void): () => void {
+  troubleListeners.add(listener);
+  return () => void troubleListeners.delete(listener);
 }
 
 function listenForRelease(): void {
@@ -31,9 +67,14 @@ function listenForRelease(): void {
 }
 
 export function noteTokenAnswer(kind: NotedTokenAnswer, now: number = Date.now()): void {
+  const before = last;
   last = kind;
   heldSince = kind === 'signed-out' ? now : null;
   if (kind === 'signed-out') listenForRelease();
+  if (kind === before) return;
+  if (kind === 'signed-in') missing = false;
+  tell(troubleListeners);
+  if (kind === 'signed-in' && before !== null) tell(backListeners);
 }
 
 export function lastTokenAnswer(): NotedTokenAnswer | null {
@@ -49,4 +90,5 @@ export function signedOutHeld(now: number = Date.now()): boolean {
 export function resetTokenAnswerForTests(): void {
   last = null;
   heldSince = null;
+  missing = false;
 }

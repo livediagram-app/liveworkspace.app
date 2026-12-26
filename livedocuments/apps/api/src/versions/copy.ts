@@ -6,11 +6,14 @@ import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import {
   LIVE_ELEMENT_FIELDS,
   migrateIncomingTab,
+  pagesOf,
   type Element,
+  type PageCopy,
   type Tab,
 } from '@livedocuments/document';
 import { COPY_SUMMARY, type VersionCopyResponse } from '@livedocuments/api-schema';
 import { lastChangesetRev, type StoredVersion } from '../db';
+import { copiedPageSlidesStatement } from '../document-room/document-content';
 import { capStoredName } from '../names';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { writeChangeset, type Author } from '../changesets/write';
@@ -25,6 +28,8 @@ type CopyResult =
 export async function copyVersion(args: {
   env: DocumentEnv;
   document: DocumentDTO;
+  // The tab the version is of.
+  tabId: string;
   version: StoredVersion;
   // The name the editor sends ("Pitch (14 Nov)"); absent, "<tab name> (copy)".
   name: string | null;
@@ -55,6 +60,18 @@ export async function copyVersion(args: {
     return copy as Element;
   });
   const next = migrateIncomingTab({ ...content, elements, id, name }) as Tab;
+  // Its slides keep their speaker notes and Hide in Slides, as a duplicated tab's do: the deck's own slides of the
+  // pages the version holds (its pages keep their ids). Past the deck cap the copy is made without them.
+  const copiedPages: PageCopy[] = Array.isArray(next.pages)
+    ? pagesOf(next).map(({ id: pageId }) => ({
+        from: { tabId: args.tabId, pageId },
+        to: { tabId: id, pageId },
+      }))
+    : [];
+  const deck = await copiedPageSlidesStatement(env, document.id, copiedPages);
+  if (deck === 'too_large')
+    console.warn('[versions] copied notes past the deck cap', { documentId: document.id });
+  const carried = deck !== null && deck !== 'too_large';
   const outcome = await writeChangeset(env, {
     documentId: document.id,
     tabId: id,
@@ -71,6 +88,7 @@ export async function copyVersion(args: {
     results: [],
     textFor: () => COPY_SUMMARY,
     revertOf: null,
+    ...(carried ? { preStatements: [deck], copiedPages } : {}),
   });
   if (outcome.kind === 'too_large') {
     return {

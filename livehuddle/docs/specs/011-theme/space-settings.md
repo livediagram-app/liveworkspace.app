@@ -59,7 +59,7 @@ title is **Space Settings**, its line "For <tab name> only. Copy them to every t
   **Day** (12:00), **Sunset** (18:30), **Dusk** (20:00) and **Night** (23:00), each on its look's key in the sky's day
   (the owner, 2026-11-30: "on day night cycle let me also lock in either day OR night", "and maybe others like
   sunset etc"). With a moment held, an **Exact Time** slider fine-tunes it, from 00:00 to 23:45 in quarter hours, its
-  readout the time and the look it falls in (`18:30, Golden Evening`); the track is painted with the sky's colour
+  readout the time and the look it falls in (`18:30, Golden Evening`), in the reader's own clock (`6:30 PM` in the US); the track is painted with the sky's colour
   through the day. A tile is marked while the tab's hour is exactly its own.
   A viewer with **Always Daylight** on (Settings > Appearance) still sees Day: that is their own preference, and the
   section says so to an editor who has it on.

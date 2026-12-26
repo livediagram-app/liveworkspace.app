@@ -5,8 +5,9 @@ import { MAX_TAB_BYTES } from '@livedesign/api-schema';
 import { createShape, parseDesignEnvelope, type ShapeElement, type Tab } from '@livedesign/design';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
-const { made } = vi.hoisted(() => ({
+const { made, requestGrant } = vi.hoisted(() => ({
   made: [] as Record<string, unknown>[],
+  requestGrant: vi.fn(),
 }));
 vi.mock('../index-service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../index-service')>()),
@@ -17,9 +18,11 @@ vi.mock('../index-service', async (importOriginal) => ({
     },
     deleteItem: async () => {},
   }),
+  indexService: { requestGrant },
 }));
 
 import { upsertTab } from '../db/tabs';
+import { recordBlobs } from '../db/photo-blobs';
 import { putComponent } from '../db/components';
 import { readDesignFile } from '../design-room/design-file';
 import { sqliteD1 } from '../test-sqlite-d1';
@@ -171,6 +174,56 @@ describe('POST /api/internal/items/import', () => {
     return { ...world, file };
   }
   const body = (file: string) => ({ owner: OWNER, folderId: 'F1', name: 'Logo copy', file });
+
+  // docs/specs/031-photo/photo-store.md "Copies, duplicates and links": the file names its photos' blobs.
+  describe('a design with a photo page', () => {
+    const BLOB = 'A'.repeat(22);
+    const GONE = 'B'.repeat(22);
+    async function photoFile() {
+      const { db, send } = await arrange();
+      const photo = { width: 10, height: 10, layers: [], preview: BLOB };
+      const other = { width: 10, height: 10, layers: [], preview: GONE };
+      const pages = ['p1', 'p2'].map((id) => ({ id, orientation: 'portrait', kind: 'photo' }));
+      const tab = { id: 't1', name: 'One', elements: [], pages, photos: { p1: photo, p2: other } };
+      await upsertTab(db.env, 'A', tab as unknown as Tab, 0);
+      await recordBlobs(db.env, 'A', 't1', [{ id: BLOB, type: 'image/webp', size: 9 }], 5);
+      const file = await (await send('GET', 'A/export?format=file')).text();
+      const refsOf = async () => {
+        const res = await send('POST', 'import', { body: body(file) });
+        expect(res.status).toBe(201);
+        const { id } = await res.json<{ id: string }>();
+        return db.sql
+          .prepare(
+            `SELECT r.blob_id, r.content_type, r.byte_size FROM photo_blob_refs r
+               JOIN design_tabs d ON d.tab_id = r.tab_id WHERE d.design_id = ?`,
+          )
+          .all(id)
+          .map((row) => ({ ...(row as object) }));
+      };
+      return { refsOf };
+    }
+
+    it('brings the files its owner may still read, and only those the design holds', async () => {
+      const { refsOf } = await photoFile();
+      requestGrant.mockResolvedValue({ ok: true, grant: { level: 'edit', tabId: null } });
+      expect(await refsOf()).toEqual([{ blob_id: BLOB, content_type: 'image/webp', byte_size: 9 }]);
+      const caller = { kind: 'delegate', personId: OWNER, teams: [] };
+      expect(requestGrant).toHaveBeenLastCalledWith(expect.anything(), caller, 'A', null);
+    });
+
+    it('lands without them when its owner may not, or the index cannot say', async () => {
+      const { refsOf } = await photoFile();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      requestGrant.mockResolvedValue({ ok: false, status: 404, error: 'not_found' });
+      expect(await refsOf()).toEqual([]);
+      requestGrant.mockResolvedValue({ ok: true, grant: { level: 'view', tabId: 'another' } });
+      expect(await refsOf()).toEqual([]);
+      requestGrant.mockRejectedValue(new Error('down'));
+      expect(await refsOf()).toEqual([]);
+      expect(warn).toHaveBeenCalledWith('[photo-blobs] import without files', { missing: 2 });
+    });
+  });
 
   it('makes a new design for the owner from an exported file, with fresh ids and links re-pointed', async () => {
     const { db, send, file } = await exported();

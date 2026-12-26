@@ -93,7 +93,8 @@ where it stopped.
   `EXPORT_PART_BYTES` (8 MiB). The object holds at most one part and one item's files at a time; what is left between
   chunks is kept in its storage. The zip's directory is kept in storage and written last.
 - **Failures.** A door, the index or R2 failing is tried again with back-off; after `EXPORT_FAILURES_MAX` failures in
-  a row the export fails, its upload is aborted and accounts emails to say so.
+  a row the export fails, its upload is aborted and accounts emails to say so. A chunk the runtime stops part way
+  counts as a failure too, so no export is left running for ever.
 
 ## The link
 

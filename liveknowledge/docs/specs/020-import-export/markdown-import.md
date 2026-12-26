@@ -14,7 +14,8 @@ The import reads Markdown the way pasting it into an article page does, so a fil
 - **ATX headings** (`#`..`######`): `#` the largest heading, `##` the next, `###` and deeper the smallest; a
   **setext** heading (a paragraph underlined with `===` or `---`) the largest or the next.
 - **Lists** (`-`, `*`, `+` bulleted; `1.` numbered; `- [ ]` / `- [x]` a to-do, ticked or not), nested by indentation,
-  one level a step of the list's own indent (2 spaces, 3 under a number, or 4 as Notion and Confluence write). A line
+  one level a step of the list's own indent (2 spaces, 3 under a number, or 4 as Notion and Confluence write), an item
+  at most one level deeper than the item it sits under. A line
   indented under an item (a wrapped README line) carries the item on.
 - **Quotes** (`>`), **fenced code** (a ` ``` ` or a `~~~` fence, closed only by a run of its own character; kept exactly as written, with the language its opening fence names, so ` ```js ` exports as ` ```js ` again; code longer than a block holds, 20,000 characters, becomes several code blocks one after another, each cut at a line end, so no line is lost) and **dividers** (`---`, `***`, `___`).
 - **Inline marks**: bold, italic, strikethrough, inline code and links (a link's quoted title dropped); emphasis nests
@@ -23,9 +24,12 @@ The import reads Markdown the way pasting it into an article page does, so a fil
 - **Pipe tables** (a header line, a `|---|` line, then rows): a table block, the header line its header row.
 - **`[TOC]`** alone on a line: a table of contents.
 - **Images** (`![alt](address)`): a link named by its alt text (the address when there is none), so nothing is
-  lost and no stray `!` is left; its address may hold parentheses balanced one deep, as a link's may. An
+  lost and no stray `!` is left; its address may hold parentheses balanced one deep, as a link's may, and a
+  title after it (`![alt](address "title")`, in double or single quotes) is dropped. An image that is itself
+  a link (a README badge, `[![alt](image)](address)`) is one link, named by the image's alt text (the outer
+  address when there is none), to the outer address, so no stray brackets or address are left. An
   article holds no picture from an address; add the picture from Media. Only the import reads it so: an agent's
-  Markdown and an article's paste read as before. An image inside code (a fence, or a code span, which CommonMark
+  Markdown and an article's paste read as before. An image inside code (a fence of backticks or tildes, or a code span, which CommonMark
   closes only on a backtick run as long as the one it opened with) stays as written.
 
 Every other line is a paragraph. The article flows onto as many pages as the writing needs, in the tab's theme.

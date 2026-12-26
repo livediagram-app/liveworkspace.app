@@ -27,6 +27,7 @@ import { avatarPadCore } from '@livehuddle/avatar/pad-art';
 import { avatarScale } from '@livehuddle/avatar/config';
 import { AVATAR_SPAWN_GAP, avatarPortraitBox, avatarSpawnBelow } from '@livehuddle/avatar/walk';
 import { facingView, type SeatFacing } from '@livehuddle/avatar/facing';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 export { type WayPerson, peopleKey, whoIsWhere } from './wayfinding-people';
 
 export type WayPoint = { x: number; y: number };
@@ -372,7 +373,7 @@ const SIGNPOST_NAME_MAX = 13;
 /** A place's name as a Signpost's board shows it (team-pieces.md "Signpost"): a long one cut with an ellipsis. */
 export function signpostBoardName(name: string): string {
   return name.length > SIGNPOST_NAME_MAX
-    ? `${name.slice(0, SIGNPOST_NAME_MAX - 1).trimEnd()}…`
+    ? `${cutText(name, SIGNPOST_NAME_MAX - 1).trimEnd()}…`
     : name;
 }
 

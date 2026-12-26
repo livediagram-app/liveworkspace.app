@@ -112,7 +112,7 @@ describe('a duplicated slide', () => {
     ['a slide with something on it', [box]],
   ])('keeps its speaker notes and Hide in Slides: %s', async (_what, elements) => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
-    const { db } = await withDeck([source], elements);
+    const { db, room } = await withDeck([source], elements);
     const res = await duplicate(db);
     const body = await res.json<PagesAnswer>();
     expect([res.status, body.changesetId !== null]).toEqual([200, elements.length > 0]);
@@ -120,6 +120,10 @@ describe('a duplicated slide', () => {
     expect(deckOf(db)).toEqual([
       source,
       { id: `page:t1:${copy}`, tabId: 't1', elementIds: [], pageId: copy, ...SAID },
+    ]);
+    // Said to the open editors, whose own decks take the copy's slide from its source's.
+    expect(room.bodies.find((b) => b.op.kind === 'tab-meta')!.op.copiedPages).toEqual([
+      { from: { tabId: 't1', pageId: 's' }, to: { tabId: 't1', pageId: copy } },
     ]);
   });
 

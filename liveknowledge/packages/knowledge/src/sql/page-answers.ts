@@ -1,6 +1,7 @@
 // The questions Ask answered from a page (docs/specs/030-knowledgebase/insights.md "AI Context on a page"): a row
 // a page, question key (questions.ts `questionKey`) and UTC day, with the asker's words and how many times it was
 // asked that day. Kept PAGE_ANSWERS_KEPT_DAYS days and MAX_PAGE_ANSWER_ROWS rows; no asker's identity is kept.
+import { cutText } from '@liveknowledge/document';
 import { dayOf, daysBefore } from '../days';
 import type { SqlStatement } from './statement';
 
@@ -27,7 +28,7 @@ export const PAGE_ANSWERS_SCHEMA: readonly string[] = [
 
 /** A question's words as kept: trimmed, each run of space one, at most PAGE_ANSWER_QUESTION_CHARS. */
 export const pageAnswerWords = (question: string): string =>
-  question.replace(/\s+/g, ' ').trim().slice(0, PAGE_ANSWER_QUESTION_CHARS);
+  cutText(question.replace(/\s+/g, ' ').trim(), PAGE_ANSWER_QUESTION_CHARS);
 
 /**
  * Counts one answer for every page it cited, in one statement: a row for each distinct tab (an answer cites at

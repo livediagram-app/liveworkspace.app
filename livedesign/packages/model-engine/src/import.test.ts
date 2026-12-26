@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadKernel, meshIsSolid, ModelBuilder, type Kernel } from './build/index';
+import { loadKernel, meshIsSolid, meshManifold, ModelBuilder, type Kernel } from './build/index';
 import {
   decodeMesh,
   encodeMesh,
@@ -137,6 +137,17 @@ beforeAll(async () => {
 });
 
 describe('reading mesh files', () => {
+  it('reads a binary STL with bytes after its last triangle, and refuses one cut short', () => {
+    const file = binaryStl(BOX);
+    const longer = new Uint8Array(file.length + 7);
+    longer.set(file);
+    expect(readStl(longer)).toEqual(readStl(file));
+    // A header that starts as a text one does.
+    longer.set(new TextEncoder().encode('solid box'));
+    expect(readStl(longer)).toEqual(readStl(file));
+    expect(() => readStl(file.slice(0, -1))).toThrow('could not be read');
+  });
+
   it('knows the formats by name', () => {
     expect(meshFormatOf('Benchy.STL')).toBe('stl');
     expect(meshFormatOf('a.obj')).toBe('obj');
@@ -172,6 +183,19 @@ describe('reading mesh files', () => {
       '3mf',
     );
     expect(span(cm[0]!).hi).toEqual([100, 200, 300]);
+  });
+
+  it('reads a part a slicer mirrored the right way out', async () => {
+    const mirrored = '<item objectid="1" transform="-1 0 0 0 1 0 0 0 1 0 0 0"/>';
+    for (const build of ['<item objectid="1"/>', mirrored]) {
+      const [m] = await readMeshFile(
+        zip({ '3D/3dmodel.model': boxModelXml('millimeter', build) }),
+        '3mf',
+      );
+      const solid = meshManifold(k, fitMesh(weld(m!)).data);
+      expect(solid.volume()).toBeCloseTo(1);
+      solid.delete();
+    }
   });
 
   it('follows a 3MF object made of components in another of its files', async () => {

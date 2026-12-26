@@ -4,18 +4,22 @@
 // that title, first match in tree order, and a title no page has stays plain text. A Markdown export to files
 // writes `[Title](relative/path.md)` instead. Pure: the caller hands in the knowledgebase's pages.
 import {
+  articlesOf,
   pageOfRun,
   type ArticleBlock,
   type ArticleFlow,
   type ArticlePageLinkRun,
   type ArticleRun,
 } from '@liveworkspace/article/article-flow';
+import type { Tab } from './tab-type';
 import { isConnectedRow, pageParents, pageTreeRows, type TreePage } from './page-tree';
 
 /** The run field that holds a page link's target. `@liveknowledge/knowledge` reads the same key (PAGE_LINK_KEY). */
 export const ARTICLE_PAGE_LINK_KEY = 'page';
 /** What a link to a page that no longer exists reads as. */
 export const DELETED_PAGE_LABEL = 'Deleted Page';
+/** What a link to a page in the Trash reads as, for a session that may see the Trash. */
+export const TRASHED_PAGE_LABEL = 'In the Trash';
 /** A title between `[[` and `]]` is read up to here: as long as a tab's name may be. */
 export const MAX_PAGE_LINK_TITLE = 200;
 
@@ -87,6 +91,24 @@ export function withPageLinkTitles<F extends Pick<ArticleFlow, 'blocks'>>(
     return title === run.text ? run : { ...run, text: title };
   });
   return { ...flow, blocks };
+}
+
+/** The tab with every page link in its articles showing its page's current title, for an export of it. The same tab
+ *  back when each already does. */
+export function withTabPageLinkTitles<T extends Pick<Tab, 'articles'>>(
+  tab: T,
+  titleOf: (tab: string) => string | undefined,
+): T {
+  let changed = false;
+  const articles = Object.fromEntries(
+    Object.entries(articlesOf(tab)).map(([id, flow]) => {
+      const next = withPageLinkTitles(flow, titleOf);
+      if (next.blocks.every((block, i) => block === flow.blocks[i])) return [id, flow];
+      changed = true;
+      return [id, next];
+    }),
+  );
+  return changed ? { ...tab, articles } : tab;
 }
 
 /** The writing with every page link re-pointed at its page's copy (old id to new in `tabIdMap`), for a knowledgebase

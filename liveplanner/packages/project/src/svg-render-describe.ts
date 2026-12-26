@@ -50,7 +50,7 @@ import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
-import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
+import { LABEL_MEDIUM_WEIGHT, plainRunWeight } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
@@ -103,6 +103,9 @@ export type BoxedExportOptions = {
   // The statuses the plan's boards count as done, for the blocked badge (docs/specs/026-plan/item-types.md
   // "Blocked By").
   itemsDone?: IsDoneStatus;
+  // The person the picture is made for, whose own cards show on a board that hides writing (docs/specs/026-plan/
+  // plan-board.md "Hide writing"); without one, every card there is face-down.
+  viewerId?: string;
   // Sheet windows by sheet id (docs/specs/029-sheets/sheet.md "Exports and images").
   sheets?: ReadonlyMap<string, SheetRenderModel>;
   // A plan view's picture at its box (docs/specs/026-plan/plan-tabs.md "Export"), from a caller that has the charts'
@@ -310,6 +313,8 @@ export function describeBoxedExport(
         italic: run.italic ?? !!el.textItalic,
         // Underlined and struck through as the canvas sets the run: its own, else the label's.
         ...exportRunDecoration(run, el),
+        // One word coloured never thins the rest: a run keeps the label's weight (export-fidelity.md).
+        ...plainRunWeight(run.bold ?? !!el.textBold, el, weight),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;

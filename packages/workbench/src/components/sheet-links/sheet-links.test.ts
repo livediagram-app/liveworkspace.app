@@ -300,9 +300,20 @@ describe('boards, metrics and tables (live-data.md)', () => {
     expect(sheetLinkLine({ ...board, frozen: true, readAt }, { kind: 'frozen' }, now)).toEqual({
       lead: 'From',
       name: 'Launch',
-      detail: 'frozen 12 Nov',
+      detail: `frozen ${frozenDay(readAt, now)}`,
       tone: 'quiet',
     });
-    expect(frozenDay(new Date(2025, 0, 3, 12).getTime(), now)).toBe('3 Jan 2025');
+    const lastYear = new Date(2025, 0, 3, 12).getTime();
+    expect(frozenDay(readAt, now, 'en-GB')).toBe('12 Nov');
+    expect(frozenDay(readAt, now, 'en-US')).toBe('Nov 12');
+    expect(frozenDay(lastYear, now, 'en-GB')).toBe('3 Jan 2025');
+    // In the reader's own locale unless one is named, never a fixed one.
+    expect(frozenDay(lastYear, now)).toBe(
+      new Date(lastYear).toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+    );
   });
 });

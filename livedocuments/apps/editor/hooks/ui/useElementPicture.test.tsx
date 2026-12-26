@@ -54,6 +54,12 @@ describe('useElementPicture', () => {
     expect(diamond.markup).not.toBe(ellipse.markup);
   });
 
+  it('draws a tagged card in its colour', () => {
+    view.tab = { ...BLANK, tagColours: [{ tag: 'urgent', color: '#e11d48' }] };
+    const card = picture(shape({ shape: 'card', label: 'Pay', tags: ['Urgent'] }));
+    expect(card.markup).toContain('#e11d48');
+  });
+
   it('frames the element where it sits, at its proportions', () => {
     const p = picture(shape({ shape: 'square', x: 300, y: 200, width: 200, height: 100 }));
     expect(p.viewBox).toBe('292 192 216 116');

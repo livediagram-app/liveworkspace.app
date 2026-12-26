@@ -38,6 +38,7 @@ import {
   type CardPhotoAsk,
 } from '@liveplanner/items';
 import type { CardPhotoError, CardPhotoResponse } from '@liveplanner/api-schema';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { accountCredentials } from '../auth/accounts';
 import { planRoom } from '../plan-client';
 import { aiClient, type AutomationsAi } from '../plan-room/automations/automation-ai';
@@ -170,7 +171,7 @@ async function readPhoto(ctx: RouteContext): Promise<Response> {
   const withLabels = offersLabels(type);
   const ask: CardPhotoAsk = {
     typeName: type.label,
-    column: column.slice(0, CARD_PHOTO_COLUMN_MAX),
+    column: cutText(column, CARD_PHOTO_COLUMN_MAX),
     fields,
     withLabels,
     labels: withLabels ? (await room.labels()).slice(0, CARD_PHOTO_BOARD_LABELS_MAX) : [],

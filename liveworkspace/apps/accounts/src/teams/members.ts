@@ -313,7 +313,8 @@ export async function setMemberRole(
     db.prepare(BUMP),
     db
       .prepare(
-        `UPDATE team_member SET role = ?2, updatedAt = ?3, rev = ${REV} WHERE id = ?4
+        `UPDATE team_member SET role = ?2, updatedAt = ?3, rev = ${REV}
+         WHERE id = ?4 AND teamId = ?1 AND status IN ('invited', 'joined')
          ${rawRole === 'member' ? KEEPS_AN_ADMIN : ''}`,
       )
       .bind(teamId, rawRole, now, memberId),
@@ -334,7 +335,11 @@ export async function setMemberRole(
       },
     ),
   ]);
-  if ((updated?.meta?.changes ?? 0) === 0) return fail(409, 'last_admin');
+  if ((updated?.meta?.changes ?? 0) === 0) {
+    // Removed, or their invitation declined, since the read: a row no longer in the team keeps the role it had.
+    if (!(await openMember(db, teamId, memberId))) return fail(404, 'not_found');
+    return fail(409, 'last_admin');
+  }
   return ok({ id: memberId, role: rawRole });
 }
 

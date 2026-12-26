@@ -104,6 +104,10 @@ describe('readModelAi', () => {
   it('cuts long words to the reply’s cap', () => {
     const read = readModelAi(reply({ reply: 'w'.repeat(3000), model: null }), ask());
     expect('answer' in read && read.answer.reply).toHaveLength(MODEL_AI_REPLY_MAX);
+    // One short where the cap falls inside an emoji.
+    const w = 'w'.repeat(MODEL_AI_REPLY_MAX - 1);
+    const emoji = readModelAi(reply({ reply: `${w}😀 more`, model: null }), ask());
+    expect('answer' in emoji && emoji.answer.reply).toBe(w);
   });
 
   it('refuses a reply that is not one JSON object, has no words, or says nothing', () => {

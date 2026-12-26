@@ -17,6 +17,7 @@ import {
   type PlanSend,
   type PlanSendAsk,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** One shape as the app read it: its words, the lane it sits in, its dates, the shapes it waits on. */
 export type MakeShape = {
@@ -164,7 +165,7 @@ export function makePreview({
       s.lane && laneMode === 'columns'
         ? { kind: 'column', name: s.lane, matched: columns.some((c) => same(c, s.lane!)) }
         : s.lane && laneMode === 'labels'
-          ? { kind: 'label', name: s.lane.slice(0, PLAN_MAKE_LABEL_MAX).trim() }
+          ? { kind: 'label', name: cutText(s.lane, PLAN_MAKE_LABEL_MAX).trim() }
           : { kind: 'picked' };
     return {
       element: s.element,
@@ -217,12 +218,12 @@ export function makeAsk({
       const column =
         lane && laneMode === 'columns' ? columns.find((c) => same(c, lane)) : undefined;
       const label =
-        lane && laneMode === 'labels' ? lane.slice(0, PLAN_MAKE_LABEL_MAX).trim() : undefined;
+        lane && laneMode === 'labels' ? cutText(lane, PLAN_MAKE_LABEL_MAX).trim() : undefined;
       const blockedBy = waitsOn.get(s.element) ?? [];
       return {
         element: s.element,
-        title: s.title.slice(0, PLAN_MAKE_TITLE_MAX),
-        text: s.text.slice(0, PLAN_MAKE_TEXT_MAX),
+        title: cutText(s.title, PLAN_MAKE_TITLE_MAX),
+        text: cutText(s.text, PLAN_MAKE_TEXT_MAX),
         ...(column ? { column } : {}),
         ...(label ? { labels: [label] } : {}),
         ...(s.start ? { start: s.start } : {}),
@@ -239,8 +240,6 @@ export type CardsMode = 'each' | 'checklist';
 
 /** Rows one card's checklist holds: Send to Plan's cap on a checklist and on a card's places. */
 export const CHECKLIST_ROWS_MAX = PLAN_SEND_CHECKLIST_MAX;
-
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 
 /**
  * One Card with a Checklist (make-plan-cards.md "The preview" step 2): the ticked shapes, in the list's order, as one
@@ -266,14 +265,14 @@ export function checklistAsk({
   const rows = shapes.filter((s) => ticked.has(s.element));
   const first = rows[0];
   if (!first || rows.length > CHECKLIST_ROWS_MAX) return null;
-  const label = cut(source.label.trim(), PLAN_SEND_LABEL_MAX);
+  const label = cutText(source.label.trim(), PLAN_SEND_LABEL_MAX);
   return {
     board,
     column,
     cards: [
       {
-        title: cut(first.title, PLAN_SEND_TITLE_MAX),
-        checklist: rows.map((s) => cut(s.title, PLAN_SEND_TITLE_MAX)),
+        title: cutText(first.title, PLAN_SEND_TITLE_MAX),
+        checklist: rows.map((s) => cutText(s.title, PLAN_SEND_TITLE_MAX)),
         places: rows.map((s) => ({
           app: 'livediagram',
           itemId: source.itemId,
@@ -282,7 +281,7 @@ export function checklistAsk({
           elementId: s.element,
           part: null,
           label,
-          text: cut(s.text.trim(), PLAN_SEND_TEXT_MAX),
+          text: cutText(s.text.trim(), PLAN_SEND_TEXT_MAX),
         })),
       },
     ],

@@ -70,7 +70,7 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
     people who wrote it, as Page Health does).
   - **What Goes Public**: how many pages the site will hold, each named, and the pages left out with why: Pending
     Approval, Rejected, or Empty (a page with no saved writing). It reads the knowledgebase as it stands and changes
-    as the section is picked. Under it, the line "Only saved writing goes public: never drafts, comments, Page
+    as the section is picked; one it cannot read says so with **Try Again**, and Publish waits for it. Under it, the line "Only saved writing goes public: never drafts, comments, Page
     Health or pages waiting for approval. A page's pictures, drawings and cover go public with it."
   - **Unpublish** (only while published), then **Publish** (or **Update Site** while published) as the primary.
 - **Publish** writes the published snapshot and answers with the site as it now stands; the link is live at once.

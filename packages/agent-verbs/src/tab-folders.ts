@@ -6,6 +6,7 @@
 
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import { normalizeFolderOrder, tabFolderName } from '@liveworkspace/element-model/tab-folders';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { AgentProduct } from './product';
 
 // A folder name is the same text the editor's dialogs write; a long one is refused rather than cut.
@@ -62,7 +63,7 @@ function folderNamed(given: string, what: string): string {
   if (!name) throw new TabFolderStop(`${what} is empty: name the folder.`);
   if (name.length > TAB_FOLDER_NAME_MAX)
     throw new TabFolderStop(
-      `${what} "${name.slice(0, 20)}…" is longer than ${TAB_FOLDER_NAME_MAX} characters.`,
+      `${what} "${cutText(name, 20)}…" is longer than ${TAB_FOLDER_NAME_MAX} characters.`,
     );
   return name;
 }

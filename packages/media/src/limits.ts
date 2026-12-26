@@ -49,3 +49,6 @@ export const MEDIA_ID_MAX = 200;
 // The most documents one reference sync carries, and the most images one document may name in it.
 export const MEDIA_REFS_SYNC_MAX = 500;
 export const MEDIA_REFS_PER_DOCUMENT_MAX = 1000;
+// How many more images one document may name past that, in its entry's `more` (./refs-sync.ts). Ten thousand in all is
+// about 400 KB of ids, under the service's request cap.
+export const MEDIA_REFS_MORE_MAX = 9_000;

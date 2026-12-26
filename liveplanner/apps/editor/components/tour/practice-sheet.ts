@@ -58,6 +58,8 @@ let sinks: Sinks = { undo: () => {}, toast: () => {} };
 let store: SheetStore | null = null;
 let runs = 0;
 const seeds = new Map<string, SheetJson>();
+// Each practice sheet's writes so far: the store takes an answer as new only when its rev has moved on.
+const revs = new Map<string, number>();
 
 function practiceStore(locale: string): SheetStore {
   store ??= new SheetStore({
@@ -71,10 +73,11 @@ function practiceStore(locale: string): SheetStore {
       fetchSheets: async (_scope: unknown, which: { tabId?: string }) =>
         [...seeds.values()].filter((s) => s.tabId === which.tabId),
       createSheet: async () => ({ rev: 0 }),
-      writeSheet: async (_scope: unknown, _id: string, req: { write: SheetWrite }) => ({
-        rev: 0,
-        applied: req.write,
-      }),
+      writeSheet: async (_scope: unknown, id: string, req: { write: SheetWrite }) => {
+        const rev = (revs.get(id) ?? 0) + 1;
+        revs.set(id, rev);
+        return { rev, applied: req.write };
+      },
       deleteSheet: async () => ({ rev: 0 }),
     } as never,
   });

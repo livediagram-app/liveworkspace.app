@@ -4,7 +4,8 @@
 // each tab's image) and the copy apply these same rules, so what a stranger sees and what they take are one thing.
 //
 // - A tab: comment threads, cell comments, assigned actions and votes go as every app's do
-//   (@liveworkspace/community/app redactTabForCommunity), a Participant's adder key (`addedBy`) with them.
+//   (@liveworkspace/community/app redactTabForCommunity), a Participant's adder key (`addedBy`) with them. A Session tab keeps its set-up, its place
+//   and its outcomes, and names nobody: no facilitator, no presenters, no people marked Done, no one who decided.
 // - A card: who it is assigned to, every People field (any value that is a person or a list of people), its votes
 //   (built-in and a type's own Votes fields), its comment thread and comment count, and who made and last changed it
 //   (one neutral person). A Time Spent field keeps its entries' minutes and loses who tracked them.
@@ -189,11 +190,37 @@ export function redactItemRowForCommunity(
 type TabLike = {
   elements?: object[];
   vote?: { votes?: Record<string, string[]>; startedBy?: string };
+  session?: unknown;
 };
 
-// A tab as a stranger sees it: every app's rule (a Participant's adder key goes with it).
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+// A session's decision without who made it, and so for each step it keeps for Undo.
+function redactDecision(decision: unknown): unknown {
+  if (!isRecord(decision)) return decision;
+  const out: Record<string, unknown> = { ...decision, by: '' };
+  if (decision['prior'] !== undefined) out['prior'] = redactDecision(decision['prior']);
+  return out;
+}
+
+// A Session tab's session (docs/specs/026-plan/session-tabs.md) without its people. Stand-up's `peopleDone` is keyed
+// by person, so it goes whole.
+function redactSession(session: unknown): unknown {
+  if (!isRecord(session)) return session;
+  const { facilitator: _facilitator, presenters: _presenters, peopleDone: _done, ...out } = session;
+  if (isRecord(session['decided'])) {
+    out['decided'] = Object.fromEntries(
+      Object.entries(session['decided']).map(([id, d]) => [id, redactDecision(d)]),
+    );
+  }
+  return out;
+}
+
+// A tab as a stranger sees it: every app's rule (a Participant's adder key goes with it), and a session's people.
 export function redactPlanTabForCommunity<T extends TabLike>(tab: T): T {
-  return redactTabForCommunity(tab);
+  const out = redactTabForCommunity(tab);
+  return tab.session === undefined ? out : { ...out, session: redactSession(tab.session) };
 }
 
 // The same over a tab's stored `data` JSON, for the copy. Data that does not parse, or has no elements, is copied

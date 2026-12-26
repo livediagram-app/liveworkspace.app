@@ -56,7 +56,8 @@ type Deck = { slides: Slide[] };
 type StoredPresentation = { decks: Deck[] };
 ```
 
-- **Dangling ids resolve at read time.** An element deleted after being added to a slide is skipped, exactly as [Layers](../006-document/layers.md) resolves an unknown `layerId` rather than rewriting element data on delete. No cleanup pass, no delete-path coupling, and undo restores the element back onto its slides for free. A slide whose whole TAB is deleted is skipped the same way.
+- **Dangling ids resolve at read time.** An element deleted after being added to a slide is skipped, exactly as [Layers](../006-document/layers.md) resolves an unknown `layerId` rather than rewriting element data on delete. No cleanup pass, no delete-path coupling, and undo restores the element back onto its slides for free.
+- **A deleted tab's slides** are skipped the same way while anyone has the document open, so an undo that brings the tab back brings its slides back. The document's daily upkeep then drops them, speaker notes and all, once nobody has it open: left behind they would be shown nowhere, yet still travel with the document.
 - A slide whose ids all dangle renders empty rather than being auto-removed: silently deleting someone's slide because they deleted its contents is worse than an empty slide they can see and fix.
 - **Arrows come along.** An arrow whose endpoints are both on the slide is included automatically even when it was not added explicitly, so building a slide from a selection of boxes does not need the connectors hand-picked. An arrow added explicitly always shows.
 
@@ -67,6 +68,11 @@ This is the one part of the feature that is not free. Tab bodies live in their o
 - A `presentation TEXT NULL` column on the document's own `document` row, holding the serialised `Deck`.
 - The api's document DTO in `@livediagram/api-schema` carries it through, and the read / save routes round-trip it.
 - Null / absent = no deck, which is every existing document.
+- **A deck save is kept until it lands.** The deck saves a moment after the last change, at once as the page goes, one
+  save at a time. A save that failed for want of a connection or a session goes again on its own, as a tab's does
+  ([Per-tab storage](../006-document/per-tab-storage.md) "Retrying a failed save"), with the same banner up and the same
+  question before leaving. The first failure says "Couldn’t save your slides. Check your connection.", or, for a lapsed
+  sign-in or a canvas no longer editable, what a tab's save says.
 - **A copy keeps the deck.** Make a Copy (and every copy the index asks for: Duplicate, a copy through a share
   link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
   copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with
@@ -407,4 +413,3 @@ The three questions this draft opened with are answered, and the answers are in 
 ## Open questions
 
 1. **Duplicating a slide across tabs.** Duplicate copies a slide within its tab. Should there be a "copy this slide to another tab" that maps to equivalent elements, or is that a fantasy given elements are not equivalent across tabs?
-2. **A deleted tab's slides.** They are skipped at read time (above), so a deck can carry invisible slides that come back if the tab is restored by undo. Is silent-skip right, or should the panel show them struck through so you know they are there?

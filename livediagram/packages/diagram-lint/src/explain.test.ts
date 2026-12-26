@@ -397,6 +397,13 @@ describe('explainFindings: every code in plain words', () => {
     const out = one(EVERY['text-overflow']);
     expect(out.text).toBe('"Orders" is printed over "Payments".');
     expect(out.fix).toMatchObject({ action: 'MoveApart' });
+    // Lines running far past the first text's box carry their own gap.
+    const far = one({ ...EVERY['text-overflow'], fix: 'move pay below:orders gap:216' });
+    expect(far.fix).toMatchObject({
+      action: 'MoveApart',
+      line: 'move pay below:orders gap:216',
+      elementId: 'pay',
+    });
   });
 });
 

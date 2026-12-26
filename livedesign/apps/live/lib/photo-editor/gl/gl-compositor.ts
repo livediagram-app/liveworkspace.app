@@ -49,7 +49,7 @@ export class GlCompositor {
   // Tile textures by raster key and tile key, with what they were uploaded from.
   private readonly tiles = new Map<
     string,
-    Map<string, { tex: WebGLTexture; from: Uint8ClampedArray; used: number }>
+    Map<string, { tex: WebGLTexture; from: Uint8ClampedArray; used: number; bytes: number }>
   >();
   private tileBytes = 0;
   private readonly tileBudget: number;
@@ -151,8 +151,9 @@ export class GlCompositor {
     }
     const tex = had?.tex ?? gl.createTexture();
     uploadTile(gl, tex, data, channels);
-    if (!had) this.tileBytes += PHOTO_TILE * PHOTO_TILE * channels * 1.34;
-    map.set(tileKey, { tex, from: data, used: this.frame });
+    const bytes = PHOTO_TILE * PHOTO_TILE * channels * 1.34;
+    if (!had) this.tileBytes += bytes;
+    map.set(tileKey, { tex, from: data, used: this.frame, bytes });
     return tex;
   }
 
@@ -167,9 +168,10 @@ export class GlCompositor {
       if (this.tileBytes <= this.tileBudget * 0.8) break;
       if (e.used === this.frame) break;
       const map = this.tiles.get(e.key)!;
-      this.gl.deleteTexture(map.get(e.tile)!.tex);
+      const gone = map.get(e.tile)!;
+      this.gl.deleteTexture(gone.tex);
       map.delete(e.tile);
-      this.tileBytes -= PHOTO_TILE * PHOTO_TILE * 4 * 1.34;
+      this.tileBytes -= gone.bytes;
     }
   }
 
@@ -187,7 +189,10 @@ export class GlCompositor {
   forget(key: string): void {
     const map = this.tiles.get(key);
     if (!map) return;
-    for (const e of map.values()) this.gl.deleteTexture(e.tex);
+    for (const e of map.values()) {
+      this.gl.deleteTexture(e.tex);
+      this.tileBytes -= e.bytes;
+    }
     this.tiles.delete(key);
   }
 

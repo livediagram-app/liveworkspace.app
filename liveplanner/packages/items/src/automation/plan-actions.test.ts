@@ -103,6 +103,40 @@ describe('Set Field', () => {
     ),
   };
 
+  it('keeps a Choice as the field spells its option, and refuses text that is none', () => {
+    const outline = {
+      ...OUTLINE,
+      types: OUTLINE.types.map((t) =>
+        t.id === 'bug'
+          ? {
+              ...t,
+              fields: [...t.fields, 'f-apps'],
+              custom: [
+                ...(t.custom ?? []),
+                {
+                  id: 'f-apps',
+                  label: 'Apps',
+                  kind: 'multichoice' as const,
+                  options: ['Editor', 'API'],
+                },
+              ],
+            }
+          : t,
+      ),
+    };
+    const set = (field: string, value: { text: string } | { list: string[] }) =>
+      run([{ kind: 'set_field', field, value }], bug(), { outline });
+    expect(done(set('f-severity', { text: ' low ' })).patch.set).toEqual({ 'f-severity': 'Low' });
+    expect(done(set('f-apps', { text: 'api' })).patch.set).toEqual({ 'f-apps': ['API'] });
+    expect(done(set('f-apps', { list: ['editor', 'API'] })).patch.set).toEqual({
+      'f-apps': ['Editor', 'API'],
+    });
+    expect(set('f-severity', { text: '{{card.title}}' })).toMatchObject({
+      failed: 'Severity has no "Login fails"',
+    });
+    expect(set('f-apps', { list: ['Web'] })).toMatchObject({ failed: 'Apps has no "Web"' });
+  });
+
   it('fills values and reads them as the field takes them', () => {
     const r = done(
       run(

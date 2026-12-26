@@ -16,6 +16,7 @@
 // The places are the person's items of each app from the index, and the parts inside them each app's api lists.
 import type { Item } from '@liveworkspace/index-client';
 import { APP_ITEMS } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { itemUrl } from '../shared/apps';
 import {
   PLACE_APPS,
@@ -72,7 +73,7 @@ export function bytesOf(dataUrl: string): { bytes: Uint8Array; type: string } {
 }
 
 const fileName = (title: string, type: string) =>
-  `${(title.trim() || 'Capture').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80)}.${type.split('/')[1] ?? 'png'}`;
+  `${cutText((title.trim() || 'Capture').replace(/[\\/:*?"<>|]+/g, ' '), 80)}.${type.split('/')[1] ?? 'png'}`;
 
 /** The picture into the person's gallery through one app's upload route, its bytes judged there. */
 async function upload(
@@ -214,7 +215,7 @@ async function sendCard(api: Api, place: Place, payload: SendPayload): Promise<S
   const [tabId = '', status = '', type = ''] = splitPart(place.part);
   if (!tabId || !status || !type) throw new RpcError('failed', 'Pick a column for the card');
   const fields: Record<string, unknown> = {
-    title: (payload.title.trim() || payload.url).slice(0, TITLE_MAX),
+    title: cutText(payload.title.trim() || payload.url, TITLE_MAX),
     description: plainOf({ ...payload, title: payload.title }),
   };
   if (payload.image) {
@@ -258,10 +259,10 @@ async function sendKnowledge(api: Api, place: Place, payload: SendPayload): Prom
         imageId: image.id,
         width: image.width,
         height: image.height,
-        alt: payload.title.trim().slice(0, TITLE_MAX) || 'A capture',
+        alt: cutText(payload.title.trim(), TITLE_MAX) || 'A capture',
       }))
     : null;
-  const heading = `## ${(payload.title.trim() || payload.url).replaceAll('\n', ' ').slice(0, TITLE_MAX)}`;
+  const heading = `## ${cutText((payload.title.trim() || payload.url).replaceAll('\n', ' '), TITLE_MAX)}`;
   // `[picture]` alone on its line is where the section's picture goes (send-to-knowledge.md "The door").
   const markdown = [heading, ...(picture ? ['[picture]'] : []), ...markdownOf(payload)].join(
     '\n\n',
@@ -319,7 +320,7 @@ async function sendCanvas(
         imageId: image.id,
         naturalWidth: image.width,
         naturalHeight: image.height,
-        alt: payload.title.trim().slice(0, TITLE_MAX) || 'A capture',
+        alt: cutText(payload.title.trim(), TITLE_MAX) || 'A capture',
         aspectLocked: true,
       },
     });

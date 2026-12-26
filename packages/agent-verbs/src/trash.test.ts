@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from '@liveworkspace/api-client';
-import { readTrash } from './trash';
+import { readTrash, namesMatching } from './trash';
 
 // The Trash as `<noun> ls --trash` reads it: GET /trash, newest deleted first, each named by its library.
 
@@ -50,5 +50,15 @@ describe('readTrash', () => {
 
   it('answers an empty list when the host sends no trash', async () => {
     expect(await readTrash(apiAnswering({}), NOW)).toEqual([]);
+  });
+});
+
+describe('namesMatching', () => {
+  it('keeps a name holding each word of the query, in any order, as the live lists do', () => {
+    const rows = [{ name: 'Flow of the Auth service' }, { name: 'Auth' }, { name: 'Roadmap' }];
+    expect(namesMatching(rows, 'auth  flow')).toEqual([rows[0]]);
+    expect(namesMatching(rows, 'AUTH')).toEqual([rows[0], rows[1]]);
+    expect(namesMatching(rows, '  ')).toBe(rows);
+    expect(namesMatching(rows, undefined)).toBe(rows);
   });
 });

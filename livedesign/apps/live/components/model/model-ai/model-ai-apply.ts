@@ -1,9 +1,11 @@
 // How Model AI's change is made (docs/specs/032-model/model-ai.md "What it may change"; blueprint model-ai.md "The
-// editor"): on the model as it is now, each part the AI kept by its id keeps what it was not shown (a drawing's
-// outline, a text part's mirror, and a text part's letters while its words, face and mirror stand), and a drawing with
-// no outline to keep is left out. Every text part still without letters is drawn before the one edit, so the turn is
+// editor"): on the model as it is now, each part the AI kept by its id keeps what it was not shown (keepUnshown: a
+// drawing's outline, a mirror, textures, a lock, and a text part's letters while its words and face stand), a locked
+// part stays as it is, and a drawing with no outline to keep is left out. Every text part still without letters is drawn before the one edit, so the turn is
 // one undo step. Pure but for the letters' drawing, which is handed in; linear in the parts.
 import {
+  keepLocked,
+  keepUnshown,
   setPlate,
   setSurface,
   type Model,
@@ -20,25 +22,11 @@ export function madeModel(current: Model, change: ModelAiChange): { model: Model
     const held = new Map(current.parts.map((p) => [p.id, p]));
     const parts: Part[] = [];
     for (const p of change.parts) {
-      const was = held.get(p.id);
-      if (p.shape === 'outline') {
-        if (p.outline) parts.push(p);
-        else if (was?.shape === 'outline' && was.outline)
-          parts.push({ ...p, outline: was.outline });
-        else lost += 1;
-        continue;
-      }
-      if (p.shape === 'text' && was?.shape === 'text') {
-        const next: Part = { ...p, ...(was.flip ? { flip: true as const } : {}) };
-        // Its letters stand while its words and face do (the mirror is kept, so it stands too).
-        if (was.outline && !p.outline && was.text === p.text && was.font === p.font)
-          next.outline = was.outline;
-        parts.push(next);
-        continue;
-      }
-      parts.push(p);
+      const next = keepUnshown(held.get(p.id), p);
+      if (next.shape === 'outline' && !next.outline) lost += 1;
+      else parts.push(next);
     }
-    model = { ...current, parts };
+    model = keepLocked(current, { ...current, parts });
   }
   if (change.plate) model = setPlate(model, change.plate);
   if (change.surface) model = setSurface(model, change.surface);

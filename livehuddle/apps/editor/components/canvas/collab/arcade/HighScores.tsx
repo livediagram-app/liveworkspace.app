@@ -6,13 +6,13 @@
 
 import { useId } from 'react';
 import { lucideTrophy } from '@liveworkspace/icons/lucide';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { Chip, CompactEmptyState, lucideGlyph } from '@livehuddle/ui';
 import type { ArcadeScore } from '@livehuddle/document';
 import { formatArcadeScore } from '@/lib/arcade/arcade-format';
 
 const TrophyIcon = lucideGlyph(lucideTrophy, 18);
 // "5 Nov", in the reader's own time zone.
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 
 export function HighScores({
   scores,
@@ -77,7 +77,7 @@ export function HighScores({
                   {formatArcadeScore(s.score)}
                 </span>
                 <span className="w-12 shrink-0 text-right text-[12px] text-slate-500 dark:text-slate-400">
-                  {DAY.format(s.at)}
+                  {DAY_MONTH.format(s.at)}
                 </span>
               </li>
             );

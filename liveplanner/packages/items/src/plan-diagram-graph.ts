@@ -2,6 +2,7 @@
 // diagrams-and-plans.md "The graph"): a board's cards as boxes in their columns' lanes, its Blocked By links as arrows,
 // and the critical path, worked out once from the board's projection. Pure, and linear in cards plus links but for
 // the projection's own sort, so a 500-card board draws in a few milliseconds (plan-diagram-graph.perf.test.ts).
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item } from './item';
 import { itemTitle } from './item';
 import { projectBoard } from './board';
@@ -36,7 +37,7 @@ export type PlanGraph = {
 };
 
 const cutLabel = (s: string) =>
-  s.length > PLAN_GRAPH_LABEL_MAX ? `${s.slice(0, PLAN_GRAPH_LABEL_MAX - 1).trimEnd()}…` : s;
+  s.length > PLAN_GRAPH_LABEL_MAX ? `${cutText(s, PLAN_GRAPH_LABEL_MAX - 1).trimEnd()}…` : s;
 
 // A card's weight on the critical path: its days from Start to Due, one when it has neither or they run backwards.
 function daysOf(item: Item): number {

@@ -9,6 +9,7 @@
 // read and upload, and its telemetry. Offered where the picker opens (an Editor, outside an embed; a locked image too,
 // since a lock holds its place, not its picture): the caller passes `allowed`, and without it neither handler exists.
 import { useMemo } from 'react';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { debugLog } from '../../lib/debug-log';
 import { useLatest } from '../ui/useLatest';
 import {
@@ -68,12 +69,14 @@ const PICTURE_EXTENSION = /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|tiff?|heic|heif)
  *  " (no background)". */
 export function cutoutName(alt: string | undefined): string {
   const base =
-    (alt ?? '')
-      .trim()
-      .replace(PICTURE_EXTENSION, '')
-      .replace(/[\\/:*?"<>|]+/g, ' ')
-      .trim()
-      .slice(0, 80) || 'Picture';
+    cutText(
+      (alt ?? '')
+        .trim()
+        .replace(PICTURE_EXTENSION, '')
+        .replace(/[\\/:*?"<>|]+/g, ' ')
+        .trim(),
+      80,
+    ) || 'Picture';
   return `${base} (no background).png`;
 }
 

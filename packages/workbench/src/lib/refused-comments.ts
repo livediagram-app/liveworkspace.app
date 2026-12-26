@@ -1,0 +1,57 @@
+// A comment the server did not take (a lapsed sign-in, no connection, a refusal) exists nowhere else, so its words go
+// back to the thread they were written on (each product's "Comments" spec): into its field at once when that is open,
+// else when it next is. Held for this page only.
+import { useEffect, useEffectEvent } from 'react';
+
+export type RefusedComment<Mention = unknown> = { text: string; mentions: Mention[] };
+
+const held = new Map<string, RefusedComment>();
+const listeners = new Set<() => void>();
+
+/** One thread's key: its element, and its cell on a Sheet. */
+export const commentFieldKey = (elementId: string, cell?: string | null): string =>
+  `${elementId}|${cell ?? ''}`;
+
+/** Keep a refused comment's words for its thread's field, after any already kept. */
+export function keepRefusedComment(key: string, refused: RefusedComment): void {
+  const before = held.get(key);
+  held.set(
+    key,
+    before
+      ? {
+          text: `${before.text}\n${refused.text}`,
+          mentions: [...before.mentions, ...refused.mentions],
+        }
+      : refused,
+  );
+  for (const l of [...listeners]) l();
+}
+
+/** What a thread's field shows once its refused words are back: ahead of anything typed since. */
+export const withRefusedWords = (refused: string, now: string): string =>
+  now.trim() ? `${refused}\n${now}` : refused;
+
+/** Hands a thread's refused comment to its open field, once. `key` undefined: a field that never takes one. */
+export function useRefusedComment<Mention>(
+  key: string | undefined,
+  onBack: (refused: RefusedComment<Mention>) => void,
+): void {
+  const back = useEffectEvent(onBack);
+  useEffect(() => {
+    if (key === undefined) return;
+    const take = () => {
+      const refused = held.get(key);
+      if (!refused) return;
+      held.delete(key);
+      back(refused as RefusedComment<Mention>);
+    };
+    take();
+    listeners.add(take);
+    return () => void listeners.delete(take);
+  }, [key]);
+}
+
+/** Test seam. */
+export function resetRefusedCommentsForTests(): void {
+  held.clear();
+}

@@ -31,8 +31,9 @@ describe('wordmark type in an export', () => {
     expect(svg).toContain('>BRAND CO<');
   });
 
-  it('keeps bold at the export weight when no weight is set', () => {
-    expect(svgBoxed(text({ textBold: true, letterSpacing: 0.1 }))).toContain('font-weight="600"');
+  it('keeps the canvas’s weights when tracking alone is set: bold 700, else medium', () => {
+    expect(svgBoxed(text({ textBold: true, letterSpacing: 0.1 }))).toContain('font-weight="700"');
+    expect(svgBoxed(text({ letterSpacing: 0.1 }))).toContain('font-weight="500"');
   });
 
   it('applies the case and tracking to rich runs, a non-bold run in the element weight', () => {

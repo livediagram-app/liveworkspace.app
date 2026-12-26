@@ -1743,7 +1743,8 @@ liveworkspace.app.
   same dialog), **Rename**, **Change Folder**, and **Delete <Kind>** (to the Trash, from where a restore puts it back
   in Archived); never Duplicate, Share, Hide from Recent, History, an app's own verbs or Move
   to Archived. An editor address reached directly shows the editor's archived card (the contract's "Grants") with
-  Change Folder, which comes back here as `/explorer/archived?move=<id>` and opens Change Folder on it.
+  Change Folder, which comes back here as `/explorer/archived?move=<id>` and opens Change Folder on it. For one archived in this browser
+  alone it goes to the app's own `/explorer/offline?move=<id>`, which reads the app's store and opens it there.
 - **Moving one out.** Change Folder, or a drag onto My Work, a folder or a team in the sidebar: it lands there,
   open again. A drag onto the Trash deletes it as any document.
 - **Offline.** A document kept only in this browser archives in this browser alone: its record in Offline's
@@ -2481,12 +2482,14 @@ its team's Members dialog opens. A change is shown at once: a team made, joined,
 over the token's list for the rest of the page's life (in the panel too), and the host renews its token so the
 next one names it.
 
-**Dates.** Every date the Explorer, the Settings panel and liveworkspace.app's own pages show is written in the
+**Dates.** Every date the Explorer, the Settings panel, liveworkspace.app's own pages, the editors and the browser
+extension's new tab show is written in the
 browser's locale (its language and region order: "3 Nov 2026" in the UK, "Nov 3, 2026" in the US), never a fixed
 one, through one shared formatter (`@liveworkspace/ui/date-format`). A time is written as the locale's clock writes it: "09:05" on a 24-hour clock, "9:05 AM" on a
 12-hour one, never a padded "09:05 AM". It keeps one `Intl.DateTimeFormat` per set of
 options and locale, made the first time it is asked for, so a list of thousands of rows makes none per row. A date
-that has to be a given zone's day keeps its zone (the status page's days are UTC). Text a prerender would write
+that has to be a given zone's day keeps its zone (the status page's days are UTC). Emails, agent text, exported files and what a rule or an
+import writes into an item keep one fixed format, since they have many readers. Text a prerender would write
 can't know the reader's locale, so dates are written only in the browser: the lists that carry them read their data
 in the browser (the Explorer's items, Offline's list, the status history, the Settings rows), and a prerender
 shows none.

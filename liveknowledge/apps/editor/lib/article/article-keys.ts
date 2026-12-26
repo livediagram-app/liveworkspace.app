@@ -60,17 +60,27 @@ const style = (s: ArticleParagraphStyle): Command => setBlockStyle(s);
 
 // A closing mark typed after its text (`**bold**`, `*italic*`, `~~struck~~`, `` `code` ``): the
 // markers go and the text takes the mark. The pattern's group 1 is the text; the match ends with
-// the closing marker, whose last character is being typed (not yet in the article).
+// the closing marker, whose last character is being typed (not yet in the article). A phone's
+// correction may arrive in the same input, replacing words before it, so what is typed goes in first
+// and the markers are taken out of the writing as it then reads. Inside inline code a marker is a character.
 function markRule(pattern: RegExp, type: MarkType, markerLen: number): InputRule {
-  return new InputRule(pattern, (state, match, start, end) => {
+  return new InputRule(pattern, (state, match, start, end, text) => {
     const whole = match[0];
     const inner = match[1];
     if (!inner) return null;
     if (state.doc.resolve(start).parent.type === S.nodes.code_block) return null;
-    const openStart = start + whole.length - 2 * markerLen - inner.length;
+    const close = start + whole.length;
+    const openStart = close - 2 * markerLen - inner.length;
     const innerStart = openStart + markerLen;
     const tr = state.tr;
-    tr.delete(innerStart + inner.length, end);
+    if (text) tr.insertText(text, close - text.length, end);
+    const code = S.marks.code;
+    if (
+      tr.doc.rangeHasMark(openStart, innerStart, code) ||
+      tr.doc.rangeHasMark(close - markerLen, close, code)
+    )
+      return null;
+    tr.delete(close - markerLen, close);
     tr.delete(openStart, innerStart);
     tr.addMark(openStart, openStart + inner.length, type.create());
     tr.removeStoredMark(type);

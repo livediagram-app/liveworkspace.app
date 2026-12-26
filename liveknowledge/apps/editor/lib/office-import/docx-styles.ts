@@ -12,7 +12,7 @@ type StyleEntry = {
   name: string;
   basedOn?: string;
   outline?: number;
-  numPr?: XmlElement;
+  pPr?: XmlElement;
   rPr?: XmlElement;
 };
 
@@ -21,6 +21,9 @@ export type DocxStyles = {
   roleOf(styleId: string | undefined, outline?: number): ParagraphRole;
   /** The numbering a paragraph style carries, when the paragraph has none of its own. */
   numPrOf(styleId: string | undefined): XmlElement | undefined;
+  /** A property (`w:jc`) a paragraph's style gives it: the style's own, else what it is based on, else the document's
+   *  default. A paragraph naming no style is in the default one. */
+  paragraphProp(styleId: string | undefined, name: string): XmlElement | undefined;
   /** The run properties of a character style (its own, then what it is based on). */
   runStyle(styleId: string | undefined): XmlElement[];
   /** Whether a paragraph style is a table of contents' title ("TOC Heading"). */
@@ -73,7 +76,8 @@ function headingRole(outline: number): ParagraphRole {
 }
 
 const FONT_KEYS = ['w:ascii', 'w:hAnsi', 'w:cs'];
-function fontOf(rPr: XmlElement | undefined): string | undefined {
+/** The font a run's properties name themselves. */
+export function fontOf(rPr: XmlElement | undefined): string | undefined {
   const fonts = child(rPr, 'w:rFonts');
   if (!fonts) return undefined;
   for (const k of FONT_KEYS) if (fonts.attrs[k]) return fonts.attrs[k];
@@ -82,16 +86,23 @@ function fontOf(rPr: XmlElement | undefined): string | undefined {
 
 export function readStyles(root: XmlElement | undefined): DocxStyles {
   const byId = new Map<string, StyleEntry>();
+  let defaultStyle: string | undefined;
+  const defaults = child(child(child(root, 'w:docDefaults'), 'w:pPrDefault'), 'w:pPr');
   for (const s of kids(root)) {
     if (s.name !== 'w:style') continue;
     const id = s.attrs['w:styleId'];
     if (!id) continue;
     const pPr = child(s, 'w:pPr');
+    if (
+      s.attrs['w:type'] === 'paragraph' &&
+      ['1', 'true', 'on'].includes(s.attrs['w:default'] ?? '')
+    )
+      defaultStyle = id;
     byId.set(id, {
       name: child(s, 'w:name')?.attrs['w:val'] ?? id,
       basedOn: child(s, 'w:basedOn')?.attrs['w:val'],
       outline: intAttr(child(pPr, 'w:outlineLvl'), 'w:val'),
-      numPr: child(pPr, 'w:numPr'),
+      pPr,
       rPr: child(s, 'w:rPr'),
     });
   }
@@ -125,8 +136,18 @@ export function readStyles(root: XmlElement | undefined): DocxStyles {
       return {};
     },
     numPrOf(styleId) {
-      for (const s of chain(styleId)) if (s.numPr) return s.numPr;
+      for (const s of chain(styleId)) {
+        const numPr = child(s.pPr, 'w:numPr');
+        if (numPr) return numPr;
+      }
       return undefined;
+    },
+    paragraphProp(styleId, name) {
+      for (const s of chain(styleId ?? defaultStyle)) {
+        const prop = child(s.pPr, name);
+        if (prop) return prop;
+      }
+      return child(defaults, name);
     },
     isTocHeading(styleId) {
       const name = styleId === undefined ? undefined : (byId.get(styleId)?.name ?? styleId);
@@ -211,8 +232,9 @@ export function readNumbering(
   };
 }
 
-// A toggle property is on unless its value says off.
-function on(el: XmlElement | undefined): boolean {
+/** Whether a toggle property is there and on: it is unless its value says off (Google Docs writes every one it knows,
+ *  most of them off). */
+export function on(el: XmlElement | undefined): boolean {
   if (!el) return false;
   const v = el.attrs['w:val'];
   return v === undefined || !['0', 'false', 'off', 'none'].includes(v.toLowerCase());

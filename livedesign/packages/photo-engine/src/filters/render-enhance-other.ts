@@ -36,6 +36,49 @@ const flareSpecs = [
 ];
 const claritySpecs = [num('amount', 'Amount', -100, 100, 30, 1)];
 const dehazeSpecs = [num('amount', 'Amount', -100, 100, 40, 1)];
+// The patch the dark channel is taken over, px each way.
+const HAZE_PATCH = 7;
+// The most pixels the haze's colour is measured from: a larger picture is read every few px.
+const HAZE_SAMPLE_PX = 1 << 20;
+
+/** The dark channel (He et al., 2009): the minimum channel over a patch, a guess at the haze. */
+function darkChannel(src: Raster, patch: number): Raster {
+  const d = src.data;
+  const minc = new Uint8ClampedArray(d.length);
+  for (let i = 0; i < d.length; i += 4) {
+    minc[i] = minc[i + 1] = minc[i + 2] = Math.min(d[i]!, d[i + 1]!, d[i + 2]!);
+    minc[i + 3] = 255;
+  }
+  return minMaxFilter({ width: src.width, height: src.height, data: minc }, patch, false);
+}
+
+/** The haze's colour in a picture: the brightest of the dark channel's brightest thousandth. Dehaze run on part of a
+ *  picture is given the whole's (FilterContext.haze), so the part comes out as it does in the whole. */
+export function hazeColour(src: Raster): [number, number, number] {
+  const step = Math.max(1, Math.ceil(Math.sqrt((src.width * src.height) / HAZE_SAMPLE_PX)));
+  let pic = src;
+  if (step > 1) {
+    pic = createRaster(Math.ceil(src.width / step), Math.ceil(src.height / step));
+    for (let y = 0; y < pic.height; y++)
+      for (let x = 0; x < pic.width; x++) {
+        const from = (y * step * src.width + x * step) * 4;
+        const to = (y * pic.width + x) * 4;
+        for (let c = 0; c < 4; c++) pic.data[to + c] = src.data[from + c]!;
+      }
+  }
+  const dark = darkChannel(pic, Math.max(1, Math.round(HAZE_PATCH / step))).data;
+  const n = pic.width * pic.height;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[dark[i * 4]!]!++;
+  let cut = 255;
+  for (let seen = 0; cut > 0 && seen + hist[cut]! < Math.max(1, n / 1000); cut--)
+    seen += hist[cut]!;
+  const haze: [number, number, number] = [1, 1, 1];
+  for (let i = 0; i < n; i++)
+    if (dark[i * 4]! >= cut)
+      for (let c = 0; c < 3; c++) haze[c] = Math.max(haze[c]!, pic.data[i * 4 + c]!);
+  return haze;
+}
 const grainSpecs = [
   num('amount', 'Amount', 0, 100, 25, 1),
   num('size', 'Size', 0, 100, 25, 1),
@@ -254,28 +297,9 @@ export const RENDER_ENHANCE_OTHER_FILTERS: FilterDef[] = [
       const w = src.width;
       const h = src.height;
       const d = src.data;
-      // The dark channel (He et al., 2009): the minimum channel over a patch, a guess at the haze.
-      const minc = new Uint8ClampedArray(w * h * 4);
-      for (let i = 0; i < w * h; i++) {
-        const m = Math.min(d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!);
-        minc[i * 4] = m;
-        minc[i * 4 + 1] = m;
-        minc[i * 4 + 2] = m;
-        minc[i * 4 + 3] = 255;
-      }
-      const dark = minMaxFilter({ width: w, height: h, data: minc }, 7, false);
+      const A = ctx.haze ?? hazeColour(src);
+      const dark = darkChannel(src, HAZE_PATCH);
       checkpoint(ctx, 0.3);
-      // The haze's colour: the brightest of the darkest-channel's brightest thousandth.
-      const hist = new Uint32Array(256);
-      for (let i = 0; i < w * h; i++) hist[dark.data[i * 4]!]!++;
-      let cut = 255;
-      for (let seen = 0; cut > 0 && seen + hist[cut]! < Math.max(1, (w * h) / 1000); cut--)
-        seen += hist[cut]!;
-      const A = [1, 1, 1];
-      for (let i = 0; i < w * h; i++) {
-        if (dark.data[i * 4]! < cut) continue;
-        for (let c = 0; c < 3; c++) A[c] = Math.max(A[c]!, d[i * 4 + c]!);
-      }
       const tPlane = planeFrom(w, h);
       for (let i = 0; i < w * h; i++)
         tPlane.data[i] = 1 - 0.95 * Math.abs(amount) * (dark.data[i * 4]! / Math.max(...A));

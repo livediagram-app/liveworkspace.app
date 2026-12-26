@@ -19,6 +19,7 @@ import {
   type ItemTypeDef,
   type Priority,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { PRIORITY_COLOURS, labelColour } from './plan-palette';
 
 /** At most this many of the card's custom fields. */
@@ -56,7 +57,7 @@ const SKIPPED: ReadonlySet<CustomFieldKind> = new Set<CustomFieldKind>([
 ]);
 
 const cut = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+  text.length > max ? `${cutText(text, max - 1).trimEnd()}…` : text;
 
 /** A description's opening as one quiet run: links and images to their words, markdown marks dropped, whitespace
  *  run together. */

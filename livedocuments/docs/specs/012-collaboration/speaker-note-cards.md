@@ -126,7 +126,8 @@ The deck is saved whole, so the server merges the slide's cards **card by card**
 - **A slide another person added** since that deck stays, with its cards: an editor holds no slides of a tab that
   arrived while it was open and that it has not opened, so written as it has them, its next save would take the other
   person's notes away. A slide the deck it was built on had, and this editor's no longer has, is one it took out, and
-  goes. A page this editor already has a slide of takes no second one.
+  goes. A page this editor already has a slide of takes no second one. An editor whose last slide went saves no deck
+  at all, and that save is merged the same way: only the slides it had go, and the deck is cleared when none is left.
 - **The same card** written by both at once is last-write-wins: the later save's text stands.
 - A slide still holds at most 20 cards after a merge: past that, the stored list's extras are read off by the usual
   parse.
@@ -171,6 +172,10 @@ lands only if the page lives long enough.
 - Too big to save (past the deck cap, alone or merged): "Speaker notes are too long to save. Shorten some cards."
 - Any other failure (the connection, the server): "Couldn’t save your speaker notes. Check your connection."
 - No longer allowed to edit, or the sign-in lapsed: the same messages as a tab's save.
+
+A save that failed for the connection, the server or a lapsed sign-in **goes again on its own**, as a tab's does
+([Per-tab storage](../006-document/per-tab-storage.md) "Retrying a failed save"): it says so once, the banner stays up
+until it lands, and leaving asks first.
 
 The next save is still built on the deck that was last **stored**, not on the one that failed, so the cards in a failed
 save are sent again as this editor's changes rather than read as someone else's removals. For that, an editor's deck

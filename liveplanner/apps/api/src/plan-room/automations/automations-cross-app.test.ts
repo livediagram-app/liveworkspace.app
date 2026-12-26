@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AutomationRun } from '@liveplanner/items';
+import { STEP_NOT_DONE, defaultCatalogue, type AutomationRun } from '@liveplanner/items';
 import type {
   AutomationStepAnswer,
   AutomationStepDoorCall,
@@ -109,6 +109,62 @@ describe('a plan rule’s step in another app', () => {
     await move(card.id, 'done');
     await room().alarm();
     expect((await runs())[0]).toMatchObject({ result: 'failed', reason: 'Too big' });
+  });
+
+  // Spec "Steps in other apps": a step before the one that failed still goes, and one after it is never said done.
+  it('goes when a later step fails, and reads Not done when an earlier one in another app did', async () => {
+    const gone = { kind: 'move', status: 'nowhere' } as const;
+    await w.rule({ steps: [kb as never, gone] });
+    const card = await w.make('A', { title: 'Search' });
+    await move(card.id, 'done');
+    await room().alarm();
+    const [run] = await runs();
+    expect(run!.result).toBe('failed');
+    expect(pushed).toHaveLength(1);
+    expect(run!.steps.find((l) => l.text === 'Wrote “Release” in “Docs”')).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('reads Not done after a step in another app that failed', async () => {
+    answer = { ok: false, code: 'failed', reason: 'Too big' };
+    await w.rule({ steps: [kb, kb, { kind: 'take_snapshot', name: 'After' }] as never });
+    const card = await w.make('A', { title: 'Search' });
+    await move(card.id, 'done');
+    await room().alarm();
+    expect(pushed).toHaveLength(1);
+    expect((await runs())[0]!.steps.slice(-3)).toMatchObject([
+      { ok: false, text: 'Too big' },
+      { ok: false, text: STEP_NOT_DONE },
+      { ok: false, text: STEP_NOT_DONE },
+    ]);
+  });
+
+  it('after an AI step, reads the card as that left it', async () => {
+    Reflect.set(w.env, 'AI', {
+      run: () => Promise.resolve({ response: { summary: 'Faster search.' } }),
+    });
+    w.plans.get('A')!.restart();
+    const task = {
+      id: 'task',
+      label: 'Task',
+      newTitle: 'New task',
+      glyph: 'task',
+      color: '#2563eb',
+      fields: ['title', 'status', 'description', 'f-notes'],
+      custom: [{ id: 'f-notes', label: 'Notes', kind: 'longtext' }],
+    };
+    const itemTypes = { version: defaultCatalogue().version, types: [task] };
+    await w.send('PUT', '/api/projects/A/item-types', { itemTypes });
+    const step = { ...kb, body: 'About: {{card.field.Notes}}' };
+    await w.rule({
+      steps: [{ kind: 'ai', task: 'summarise', field: 'f-notes' }, step] as never,
+    });
+    const card = await w.make('A', { title: 'Search' });
+    await move(card.id, 'done');
+    await room().alarm();
+    expect((await runs())[0]).toMatchObject({ result: 'done' });
+    expect(pushed[0]!.push.step).toMatchObject({ body: 'About: Faster search.' });
   });
 
   it('is refused inside an If or a branch, and past five a rule', async () => {

@@ -2,6 +2,7 @@
 // order and its style, stored once per article on the tab (`Tab.articles[flow]`), shared by every
 // page of the article (`Page.flow`). Pure data and its reading: whatever is stored is
 // read defensively, so a malformed block, run or field is dropped rather than trusted.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { parseArticleBand, type ArticleBand } from './article-bands';
 import { cleanFootnoteText } from './article-footnotes';
 import { parseArticleTable, type ArticleTableBlock } from './article-table';
@@ -276,8 +277,8 @@ const sameFormat = (a: ArticleRun, b: ArticleRun): boolean =>
   a.fn === b.fn;
 
 /** Runs read defensively, neighbours of one format merged, empty ones dropped, the text capped at
- *  `limit` characters (MAX_ARTICLE_BLOCK_TEXT) over at most `maxRuns` runs (MAX_ARTICLE_RUNS); a table's
- *  cell has smaller caps. */
+ *  `limit` characters (MAX_ARTICLE_BLOCK_TEXT) over at most `maxRuns` runs (MAX_ARTICLE_RUNS) and one plain
+ *  run for the words past them; a table's cell has smaller caps. */
 export function normaliseRuns(
   v: unknown,
   limit = MAX_ARTICLE_BLOCK_TEXT,
@@ -301,7 +302,12 @@ export function normaliseRuns(
     const last = out[out.length - 1];
     if (last && sameFormat(last, run)) last.text += run.text;
     else if (out.length < maxRuns) out.push(run);
-    else break;
+    // Past the most runs the words stay and only their formatting goes: they share one plain run after the last. A
+    // reference past them has no run to be, so its note goes.
+    else if (run.fn === undefined) {
+      if (out.length === maxRuns) out.push({ text: run.text });
+      else last!.text += run.text;
+    }
   }
   return out;
 }
@@ -354,7 +360,7 @@ export function parseArticleBlock(v: unknown): ArticleBlock | undefined {
       return {
         id,
         type: 'code',
-        text: typeof b.text === 'string' ? b.text.slice(0, MAX_ARTICLE_BLOCK_TEXT) : '',
+        text: typeof b.text === 'string' ? cutText(b.text, MAX_ARTICLE_BLOCK_TEXT) : '',
         ...(isArticleCodeLang(b.lang) ? { lang: b.lang } : {}),
       };
     case 'divider':

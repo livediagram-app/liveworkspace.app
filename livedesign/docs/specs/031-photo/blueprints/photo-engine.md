@@ -177,7 +177,7 @@ type Photo = {
 - Stack order is array order, bottom first; a group's children are contiguous **below** it in the array (the group
   entry sits directly above its last child), so a stack walk is one pass with a group stack.
   `normaliseStack(layers)` restores the invariant after any edit (children moved under their group, in their
-  relative order; a cycle or a depth past 5 clears the offending `parent`).
+  relative order; a cycle clears the offending `parent`, a depth past 5 makes it the fifth group).
 - Ids: `ly-` and 8 hex digits (`newLayerId(taken)`).
 - `rev` rises by 1 on every commit; the preview remake is keyed by it.
 
@@ -323,7 +323,9 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
 - R2 (`PHOTO_BLOBS`): the bytes at `photo/<blob id>`, metadata `{ contentType }`, shared between designs by content;
   and an empty marker `photo-refs/<blob id>/<design id>` for each design that holds a ref to it. A design writes its
   marker before its first ref (`markBlobsHeld`, `recordBlobs`), and removes it once its last ref goes;
-  `releaseBlobs` deletes the bytes when no marker is left.
+  `releaseBlobs` deletes the bytes when no marker is left. Whoever writes refs does it inside `whileTaking` (uploads
+  through `storeBlobs`), which a release in the same design and this keep apart; `heldBlobs`, `blobRefsOfTabs` and
+  `tabKeepsBlobs` (the `photo-blobs-held` route) renew the refs they answer once half their grace is gone.
 - **Retention.** The design's daily upkeep (`design-room.ts`) runs `sweepDesignPhotoBlobs`: for up to
   `PHOTO_SWEEP_TABS` tabs with refs older than `PHOTO_SWEEP_GRACE_MS`, the refs neither its saved body nor a kept
   snapshot names go (a tab no longer linked keeps only what a snapshot names); a body that will not parse keeps every
@@ -343,21 +345,21 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
 
 ## Errors and edge cases
 
-| Case                                             | Handling                                                                                     |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| A tile blob 404s (not uploaded yet)              | Retried after 1, 2, 4, 8 s; meanwhile the tile draws transparent with no error shown         |
-| A tile blob fails for good                       | The tile draws the checkerboard; `[photo] tile-missing` logged once per blob                 |
-| WebGL context lost                               | CPU view until `webglcontextrestored`; textures re-uploaded                                  |
-| Photo larger than the pixel cap (opened, PSD)    | Scaled down to fit (pictures) or refused (PSD) with the spec's toasts                        |
-| Painting on a hidden or locked layer             | Refused with the spec's toasts                                                               |
-| A remote change to the layer being painted       | Queued, applied after the commit                                                             |
-| The photo's page deleted while a session is open | The session ends, its pending commit dropped                                                 |
-| Upload fails four times                          | Save indicator "Couldn't save the photo" with Retry; other edits wait                        |
-| Tab cap reached                                  | Toast "This photo has reached its storage limit." The commit stays local until removed       |
-| Memory budget exceeded by pins                   | Oldest history steps beyond 50 fall off first; a toast if the photo alone exceeds the budget |
-| A filter on an empty selection                   | No edit, toast "Nothing is selected."                                                        |
-| Undo during `stroking` / `transforming`          | Ignored until the state ends (the stroke commits first)                                      |
-| Text layer with a font not loaded                | Drawn when the font loads; until then in the app's sans                                      |
+| Case                                                   | Handling                                                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| A tile blob 404s (not uploaded yet) or its fetch fails | Retried after 1, 2, 4, 8 s; meanwhile the tile draws transparent with no error shown         |
+| A tile blob fails for good                             | The tile draws the checkerboard; `[photo] tile-missing` logged; a 404 is said once a tab     |
+| WebGL context lost                                     | CPU view until `webglcontextrestored`; textures re-uploaded                                  |
+| Photo larger than the pixel cap (opened, PSD)          | Scaled down to fit (pictures) or refused (PSD) with the spec's toasts                        |
+| Painting on a hidden or locked layer                   | Refused with the spec's toasts                                                               |
+| A remote change to the layer being painted             | Queued, applied after the commit                                                             |
+| The photo's page deleted while a session is open       | The session ends, its pending commit dropped                                                 |
+| Upload fails four times                                | Save indicator "Couldn't save the photo" with Retry; other edits wait                        |
+| Tab cap reached                                        | Toast "This photo has reached its storage limit." The commit stays local until removed       |
+| Memory budget exceeded by pins                         | Oldest history steps beyond 50 fall off first; a toast if the photo alone exceeds the budget |
+| A filter on an empty selection                         | No edit, toast "Nothing is selected."                                                        |
+| Undo during `stroking` / `transforming`                | Ignored until the state ends (the stroke commits first)                                      |
+| Text layer with a font not loaded                      | Drawn when the font loads; until then in the app's sans                                      |
 
 ## Security and trust
 

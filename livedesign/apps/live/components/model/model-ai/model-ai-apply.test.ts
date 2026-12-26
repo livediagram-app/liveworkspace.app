@@ -48,6 +48,23 @@ describe('madeModel', () => {
     expect(model.parts[2]).toMatchObject({ flip: true, outline: LETTERS });
   });
 
+  it('keeps a part’s textures, and a locked part as it is, left out or changed', () => {
+    const finishes: Part['finishes'] = [{ kind: 'ribbed', on: 'sides' }];
+    const current: Model = {
+      parts: [
+        part('cup', { finishes }),
+        part('base', { locked: true }),
+        part('pin', { locked: true }),
+      ],
+    };
+    const { model } = madeModel(current, {
+      parts: [part('cup', { size: [20, 20, 20] }), part('base', { size: [50, 50, 50] })],
+    });
+    expect(model.parts.map((p) => p.id)).toEqual(['cup', 'base', 'pin']);
+    expect(model.parts[0]).toMatchObject({ size: [20, 20, 20], finishes });
+    expect(model.parts[1]).toBe(current.parts[1]);
+  });
+
   it('drops the letters when the words or the face change, keeping the mirror', () => {
     const { model } = madeModel(CURRENT, {
       parts: [part('tm', { shape: 'text', text: 'AB', font: 'anton' })],

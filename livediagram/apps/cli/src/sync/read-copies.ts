@@ -91,7 +91,7 @@ export function fileReadCopies(io: CliIo, profile: string, log: DebugLog): ReadC
         key,
         where: `${documentId}/${tabId}`,
         rev: copy.rev,
-        bytes: data.length,
+        bytes: new TextEncoder().encode(data).length,
         usedAt: io.now(),
       };
       await io.files.mkdir(`${root}/${key}`, 0o700);

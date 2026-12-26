@@ -155,6 +155,25 @@ describe('readPptx, the edges', () => {
     expect(deck.tally).toEqual({ charts: 1, diagrams: 1, embedded: 1, shapes: 2, linkedImages: 2 });
   });
 
+  it('reads symbol fonts as the characters they show, and names a drawing none stands for', async () => {
+    const run = (text: string, faces = '') =>
+      `<a:r><a:rPr lang="en-GB">${faces}</a:rPr><a:t>${text}</a:t></a:r>`;
+    const sym = '<a:sym typeface="Wingdings" pitchFamily="2" charset="2"/>';
+    const latin = (face: string) => `<a:latin typeface="${face}"/>`;
+    const box = xfrm(0, 0, 100, 100);
+    const paras = [
+      // AutoCorrect's arrow and smile; words that kept the face after it are the words they are.
+      `<a:p>${run('Plan ')}${run('à', sym)}${run(' voilà déjà', sym)}${run('J', sym)}</a:p>`,
+      `<a:p>${run('ü', latin('Wingdings'))}${run(' 5\u00a0')}${run('\uf0b1', latin('Symbol'))}</a:p>`,
+      `<a:p>${run('Odd')}${run('\uf050', latin('Wingdings 3'))}</a:p>`,
+    ].join('');
+    const deck = await read({ slides: [{ tree: sp({ box, paras }) }] });
+    expect((deck.slides[0]!.items[0] as SlideTextItem).label).toBe(
+      'Plan → voilà déjà☺\n✓ 5\u00a0±\nOdd',
+    );
+    expect(deck.tally).toEqual({ symbols: 1 });
+  });
+
   it('stops at the items a slide takes, and reads a line break, a field and auto-fit', async () => {
     const many = Array.from({ length: 302 }, (_, i) =>
       sp({ id: i + 2, box: xfrm(i, 0, 10, 10), paras: ap(`t${i}`) }),

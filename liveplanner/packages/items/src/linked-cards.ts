@@ -2,6 +2,7 @@
 // assigned action), how the two map onto each other, and the heal that puts them back together. Pure, and structural
 // about the record, so this package never imports the project model: the editor hands records in this shape.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   TRASHED_FROM_FIELD,
   TRASH_STATUS,
@@ -145,7 +146,7 @@ function statusAgrees(setup: PlanBoardSetup, card: Item, record: LinkedRecordSta
   return cardStatusFor(setup, record, current) === current;
 }
 
-const clip = (text: string, max: number) => text.slice(0, max);
+const clip = (text: string, max: number) => cutText(text, max);
 
 // The card a record starts with.
 export function linkedCardCreate(

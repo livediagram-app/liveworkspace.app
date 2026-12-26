@@ -310,7 +310,8 @@ All on the active photo, each one edit:
 
 - **Image Size…** (dialog): width and height, **Keep Proportions** (a switch, on by default), **Units**
   (**Pixels** or **Percent**), and **Resample**: **Bicubic** (the default, best for photos), **Bilinear**, **Nearest Neighbour** (hard edges, for
-  pixel art). Every layer and mask is resampled; text layers keep their text and scale their size. The page's
+  pixel art). Every layer and mask is resampled; text layers keep their text and scale their size, and a
+  layer's shadow, glow and stroke scale their sizes and distance with it. The page's
   sheet takes the new shape.
 - **Canvas Size…** (dialog): new width and height, an **Anchor** grid of nine (where the existing pixels sit), and
   the colour new pixels on the bottom layer take (**Transparent**, **White**, **Background Colour**). Layers keep
@@ -318,7 +319,8 @@ All on the active photo, each one edit:
 - **Rotate** (90° steps, 180°, or **Rotate…** any angle, with a **Direction** of **Clockwise** or
   **Anticlockwise** and the canvas growing to fit) and **Flip** turn every
   layer together. A text layer stays upright and editable: its box moves so its centre stays on the same part of
-  the picture.
+  the picture. A gradient fill layer's gradient turns and flips with the photo, its stops over the same parts of the
+  picture. A shadow's angle is the light's, and stays.
 - **Crop to Selection** crops to the selection's bounds; **Trim Transparent** crops to the composite's
   non-transparent bounds. The **Crop** tool ([Photo tools](photo-tools.md) "Crop") is the hands-on way.
 - A size past the pixel cap is refused, with a toast: "Photos can be up to 8192 px on a side." (4096 on a phone).
@@ -380,7 +382,8 @@ has no Make Sizes ([Pages](../007-editor/pages-mode.md) "One kind a tab").
   then **Canvas Size** ([Changing the size](#changing-the-size)) in one step: every pixel layer and mask resampled
   (Bicubic) by the larger of the two scales (format width over photo width, format height over photo height), so
   the picture fills the format, then the photo's edges set about the centre (the Centre anchor). Layers keep the
-  pixels past the edges. Text layers keep their text, their size scaled and their box moved; adjustment, fill and
+  pixels past the edges. Text layers keep their text, their size scaled and their box moved; shadows, glows and strokes
+  scale with the picture; adjustment, fill and
   group layers are kept as they are. Layer names, order, visibility, opacity, blend modes, masks and effects come
   along.
 - **Elements on top** stay on the page they are on: they are not part of the photo. Text a size needs to carry is
@@ -432,7 +435,8 @@ a Participant or a Viewer.
   names, opacity, blend modes, visibility and masks; adjustment, fill and text layers as pixel layers named after
   them, an adjustment's blend mode and any layer's effects drawn into its pixels, so the file looks the same in
   another editor). **Layers as Files** downloads a .zip of each visible layer as a
-  PNG the photo's size.
+  PNG the photo's size: the layer alone as it draws, with its opacity, mask and effects and those masks and opacities
+  of the groups it is in; a clipped layer is whole.
 - **All Sizes** (the Photo card's format, while the tab has two photo pages or more): one .zip of every photo page
   in the tab, each a file at its pixel size named by its page's name (a made size is named for its format) and
   its size, `Instagram Post 1080x1350.png` (a page without a name takes "Page <n>"; a name already taken gains
@@ -444,7 +448,8 @@ a Participant or a Viewer.
   full-size composite (never over the photo's preview, or its checkerboard while it has none).
 - **Opening a PSD**: a .psd file is accepted wherever a picture starts a photo (Open a Picture's Upload, a drop, a
   paste). Its layers come in as pixel layers with their names, opacity, blend modes, visibility, masks, clipping and
-  groups; text and effects as their pixels. A PSD in 16 or 32 bits per channel, CMYK, or past the pixel cap is
+  groups; text and effects as their pixels. A mask that hides everything outside its own box hides what the layer (or
+  the group's layers) holds past the photo's edges too, so moving it never uncovers any. A PSD in 16 or 32 bits per channel, CMYK, or past the pixel cap is
   refused with a toast naming why.
 - **Server-made views** (the Explorer thumbnail, a share link's live image, an agent's preview) draw the photo's
   **preview**: a flattened copy no larger than 2048 px, kept beside its pixels ([Photo store](photo-store.md)
@@ -465,7 +470,8 @@ a Participant or a Viewer.
 
 - **Pixel cap**: 8192 px a side on a desktop, 4096 on a phone or tablet, and at most 40 million pixels in all. A
   picture opened past it is scaled down to fit, with a toast saying so.
-- **Layers**: at most 100 a photo; **Photo pages**: at most 10 a tab (photos are heavy).
+- **Layers**: at most 100 a photo (a group is one); an operation that would make more is refused with a toast: "A
+  photo holds up to 100 layers."; **Photo pages**: at most 10 a tab (photos are heavy).
 - **Memory**: only the photo page in focus holds its layers' pixels; every other photo page shows its preview. A
   phone holds at most one photo's pixels at a time.
 - **Undo** covers the last 50 photo edits of this session ([Photo store](photo-store.md) "Undo").

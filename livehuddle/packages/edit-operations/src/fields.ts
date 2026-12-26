@@ -13,6 +13,7 @@ import {
   ELEMENT_FIELD_VALUES,
   LIVE_ELEMENT_FIELDS,
   SHAPE_KINDS,
+  fieldTakes,
   fieldValueIssue,
   isElementFieldName,
   mergeElementUpdate,
@@ -160,13 +161,13 @@ export function writeFieldsOnto<T extends Element>(
     if (!isElementFieldName(el.type, key))
       return unknownField(operation, kindOf(el), key, stored, aliases);
     // A closed vocabulary's value off its list is refused with the list (element-field-values.ts).
-    if (fieldValueIssue(key, value))
+    if (fieldValueIssue(key, value, el.type))
       return invalidValue(
         operation,
         key,
         value,
         'is not a value it takes',
-        `${key} takes ${ELEMENT_FIELD_VALUES[key]!.join(', ')}.`,
+        fieldTakes(key, ELEMENT_FIELD_VALUES[key]!, el.type),
       );
     if (RAW_COLOURS.has(key) && el.type !== 'sticky' && isHexColour(value))
       warnings.push(overridesTheme(ref, key, value));

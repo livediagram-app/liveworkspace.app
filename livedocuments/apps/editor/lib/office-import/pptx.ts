@@ -3,9 +3,8 @@
 // pictures, groups opened, each slide's notes and hidden flag. Everything left out is counted for the report. Pure
 // over an opened package.
 
-import { cleanImageCrop } from '@livedocuments/document';
 import type { TextAlignX, TextAlignY } from '@liveworkspace/model-core/basics';
-import { MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
+import { cutText, MAX_ELEMENTS_PER_TAB, MAX_PAGES } from '@livedocuments/document';
 import type { OfficePicture } from './docx';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
@@ -30,21 +29,15 @@ import {
   masterStyleSize,
   placeholderOf,
   readTextBody,
+  runTextOf,
   spTreeOf,
   type EmuBox,
   type GroupMap,
   type Inheritance,
 } from '@/lib/office-import/pptx-shapes';
+import { pictureCropOf } from './picture-crop';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
-import {
-  child,
-  find,
-  intAttr,
-  kids,
-  path,
-  textOf,
-  type XmlElement,
-} from '@liveworkspace/office-files/xml';
+import { child, find, intAttr, kids, path, type XmlElement } from '@liveworkspace/office-files/xml';
 
 export type SlideTextItem = {
   kind: 'text';
@@ -104,6 +97,7 @@ function textShape(shape: XmlElement, map: GroupMap, ctx: SlideContext): void {
   const body = readTextBody(
     child(shape, 'p:txBody'),
     bulletDefault([shape, layoutShape, masterShape], ctx.inherit.master, ph?.type),
+    (count) => addSkip(ctx.tally, 'symbols', count),
   );
   if (!body) {
     // An empty placeholder shows its prompt only while editing; a text-less shape is decoration.
@@ -166,19 +160,6 @@ function pictureShape(pic: XmlElement, map: GroupMap, ctx: SlideContext): void {
     addSkip(ctx.tally, 'linkedImages');
     return;
   }
-  const crop = child(blipFill, 'a:srcRect');
-  const cropped = !!crop && ['l', 't', 'r', 'b'].some((k) => (intAttr(crop, k) ?? 0) !== 0);
-  // Its edges are thousandths of a percent of the picture, cut off each side (a negative one pads, which a crop
-  // cannot hold, so it is read as none).
-  const cut = (k: string) => Math.max(0, intAttr(crop, k) ?? 0) / 100000;
-  const imageCrop = cropped
-    ? cleanImageCrop({
-        x: cut('l'),
-        y: cut('t'),
-        width: 1 - cut('l') - cut('r'),
-        height: 1 - cut('t') - cut('b'),
-      })
-    : undefined;
   const cNvPr = path(pic, 'p:nvPicPr', 'p:cNvPr');
   const alt = (cNvPr?.attrs.descr || '').trim();
   add(ctx, {
@@ -189,8 +170,7 @@ function pictureShape(pic: XmlElement, map: GroupMap, ctx: SlideContext): void {
       widthPx: Math.round(box.cx / EMU_PER_PX),
       heightPx: Math.round(box.cy / EMU_PER_PX),
       ...(alt ? { alt } : {}),
-      ...(cropped ? { cropped: true as const } : {}),
-      ...(imageCrop ? { crop: imageCrop } : {}),
+      ...pictureCropOf(blipFill),
     },
   });
 }
@@ -247,11 +227,11 @@ function notesText(notes: XmlElement | undefined): string | undefined {
     .filter((p) => p.name === 'a:p')
     .map((p) =>
       kids(p)
-        .map((r) => (r.name === 'a:br' ? '\n' : textOf(child(r, 'a:t'))))
+        .map((r) => (r.name === 'a:br' ? '\n' : runTextOf(r)))
         .join(''),
     );
   const text = lines.join('\n').trim();
-  return text ? text.slice(0, OFFICE_NOTES_MAX) : undefined;
+  return text ? cutText(text, OFFICE_NOTES_MAX) : undefined;
 }
 
 const relOfType = (rels: Map<string, OfficeRel>, type: string) =>

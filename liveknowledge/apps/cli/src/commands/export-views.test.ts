@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   DOCUMENT_ENVELOPE_KIND,
+  articleFromMarkdown,
+  pagesOf,
+  withArticleFlow,
+  withPageKindChosen,
   type ArrowElement,
   type ShapeElement,
   type Tab,
@@ -136,6 +140,29 @@ describe('export --all', () => {
       '1 knowledgebase · 4 files',
     ]);
     expect(io.fileMap.get('out/shop/flow-flow-0001.md')!.data).toContain('Web app');
+  });
+
+  // A page's .md is its writing, as the editor's Export writes it, never the element outline, which holds no words.
+  it('writes a page as its writing, its links by the titles their pages have now', async () => {
+    const blank: Tab = { id: 'brief-0001', name: 'Brief', elements: [], templateChosen: true };
+    const chosen = withPageKindChosen(blank, pagesOf(blank)[0]!.id, 'article', 'flow-a')!;
+    const read = articleFromMarkdown('# Launch plan\n\nShip on **Friday**.');
+    if (!('blocks' in read)) throw new Error('unread');
+    const link = {
+      id: 'l',
+      type: 'paragraph' as const,
+      runs: [{ text: 'Old Name', page: 'other-0002' }],
+    };
+    const page = withArticleFlow(chosen, 'flow-a', { blocks: [...read.blocks, link] });
+    const other: Tab = { id: 'other-0002', name: 'Rollbacks', elements: [] };
+    const { io } = await cli(
+      ['export', '--all', '--to', 'out', '--format', 'md'],
+      host({ 'dddd0004-doc': { name: 'Plans', tabs: [page, other] } }),
+    );
+    const md = io.fileMap.get('out/plans/brief.md')!.data;
+    expect(md).toContain('# Launch plan');
+    expect(md).toContain('Ship on **Friday**.');
+    expect(md).toContain('[[Rollbacks]]');
   });
 
   it('waits out the rate limit, the host client first, and gives up after three more tries', async () => {

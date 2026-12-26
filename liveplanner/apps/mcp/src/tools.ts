@@ -28,6 +28,7 @@ import { createdFolderLabel } from '@liveworkspace/mcp-kit/created-folder';
 import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api';
 import { readProject } from './read-project';
 import type { Env } from '@liveworkspace/mcp-kit/env';
+import { afterMade } from '@liveworkspace/mcp-kit/tool-result';
 import { callOnTabNamed } from '@liveworkspace/mcp-kit/tab-named';
 import {
   deleteRefusal,
@@ -249,8 +250,9 @@ export function registerTools(server: McpServer, env: Env): void {
     // The elements given beside a template go onto its first tab as update_project's add ops would
     // (docs/specs/015-api/mcp-server.md §4.3), so a Board or Sheet template holds them rather than dropping them.
     let shown: Tab = tabs[0]!;
+    const notDone = afterMade(`The plan (${id})`);
     for (const { tab, operations } of withTemplate) {
-      const stored = await getTab(env, token, id, tab.id);
+      const stored = await getTab(env, token, id, tab.id).catch(notDone);
       try {
         await addToTemplateTab(env, token, id, tab.id, stored, operations);
       } catch (err) {
@@ -258,9 +260,9 @@ export function registerTools(server: McpServer, env: Env): void {
           return errorResult(
             `The plan was made (${id}), but its elements for tab "${tab.name}" were refused: ${changesetErrorText(err)}`,
           );
-        throw err;
+        return notDone(err);
       }
-      if (tab.id === shown.id) shown = await getTab(env, token, id, tab.id);
+      if (tab.id === shown.id) shown = await getTab(env, token, id, tab.id).catch(notDone);
     }
     const tabIds = tabs.map((t) => t.id);
     return imageResult(

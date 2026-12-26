@@ -10,6 +10,7 @@ import {
   type WriteUpAnswer,
   type WriteUpTarget,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import type { Person } from './auth';
 import { takeTargetedStep } from './automation-steps';
@@ -20,8 +21,6 @@ import { itemLink } from './item-call-reads';
 import { defaultKnowledgebase } from './knowledgebase-default';
 import { overRunLimit } from './kits';
 import { getItemRow } from './rows';
-
-const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
 
 // An account in person, never an app, the Drive mirror or an export acting for them.
 function account(ctx: RouteContext): Person | Response {
@@ -63,7 +62,7 @@ async function writeUp(ctx: RouteContext, itemId: string): Promise<Response> {
     {
       author: person.id,
       rule: { id: 'write-up', name: 'Write It Up' },
-      from: { title: cut(item.row.title || 'Untitled', 200), url: itemLink(env, item.row) },
+      from: { title: cutText(item.row.title || 'Untitled', 200), url: itemLink(env, item.row) },
       chain: {
         id: `wu_${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`,
         hops: 0,

@@ -133,7 +133,7 @@ const HEADS: Record<string, SceneHead> = {
 /** An arrowhead; one with no counterpart (an unknown one) is a plain arrow, noted. */
 export function headOf(value: string | null | undefined, notes: SceneNotes): SceneHead | undefined {
   if (value === null || value === undefined) return undefined;
-  const head = HEADS[value];
+  const head = Object.hasOwn(HEADS, value) ? HEADS[value] : undefined;
   if (head) return head;
   notes.add(EXCALIDRAW_NOTE.unmatchedHeads);
   return 'arrow';

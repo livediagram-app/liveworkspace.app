@@ -152,7 +152,7 @@ export function drawBoxed(
       // styles (shared wrapExportRuns, so PNG breaks lines exactly where the
       // SVG does), then lay each line's spans from its anchor-derived start.
       const fontFor = (r: ExportRun) =>
-        `${r.bold ? '600' : '400'} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
+        `${r.weight ?? (r.bold ? 600 : 400)} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
       const lines = wrapExportRuns(label.runs, label.maxWidth, label.fontFamily);
       const lineH = LABEL_LINE_HEIGHT * Math.max(...label.runs.map((r) => r.size));
       let ly = firstY(lines.length, lineH);

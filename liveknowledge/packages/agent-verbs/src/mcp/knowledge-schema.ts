@@ -321,10 +321,11 @@ export const readPageShape = {
   heading: z
     .string()
     .min(1)
-    .max(200)
+    // Three headings of a passage's path, 120 characters each, and the " > " between them.
+    .max(400)
     .optional()
     .describe(
-      'Only this heading’s section (its text as the page has it), through to the next heading of its level.',
+      'Only this heading’s section (its text as the page has it, or a search_pages result’s heading), through to the next heading of its level.',
     ),
   max_chars: z
     .number()

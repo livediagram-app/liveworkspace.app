@@ -18,6 +18,8 @@ import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
+import { onceMade } from '@liveworkspace/agent-verbs/part-way';
+import { apiRefusalOf } from '../api-refusal';
 import { AGENT_PRODUCT } from '../agent-product';
 import { documentOf } from './shared';
 import { askedLook, dressed, drawFlags, elementsTab, laidOut, lookFlags, lookOf } from './new-tab';
@@ -397,7 +399,15 @@ export const tabAdd = defineVerb({
     // A tab folder files the new tab once it is made (docs/specs/006-document/tab-folders.md "Agents"); a dry run makes none.
     const folder =
       input.folder && !response.dryRun
-        ? await fileNewTab(ctx.api, AGENT_PRODUCT, document.id, target.tabId, input.folder)
+        ? await onceMade(
+            {
+              made: `tab ${target.tabId}`,
+              left: 'it is in no folder',
+              hint: `livediagram tab folder ${document.id} --tab ${target.tabId} --folder ${JSON.stringify(input.folder)}`,
+            },
+            apiRefusalOf,
+            () => fileNewTab(ctx.api, AGENT_PRODUCT, document.id, target.tabId, input.folder!),
+          )
         : null;
     return {
       // The tab first, as `tab rename` names it: an empty tab has no element lines, so this is all that says which.

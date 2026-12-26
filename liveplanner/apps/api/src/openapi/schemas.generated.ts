@@ -12156,6 +12156,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "PlanTabOutline": {
     "additionalProperties": false,
     "properties": {
+      "connected": {
+        "const": true,
+        "type": "boolean"
+      },
       "id": {
         "type": "string"
       },

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createMask, setLayer, type PixelLayer, type TextLayer } from '@livedesign/photo-engine';
+import {
+  createMask,
+  createRaster,
+  setLayer,
+  type PixelLayer,
+  type TextLayer,
+} from '@livedesign/photo-engine';
 import { adjustArea, cancelApplying, commitApplying, filterArea, startApplying } from './apply-ops';
 import { copy, cut, paste } from './clipboard';
 import { addMask } from './mask-ops';
@@ -45,6 +51,27 @@ const drag = (
 };
 
 const blank = (w = 8, h = 8) => harness(photoOf(w, h), { a: solid(w, h, [255, 255, 255, 255]) });
+
+describe('a photo still loading', () => {
+  // A stroke on a tile not fetched yet painted a blank one, and its commit saved that over the stored pixels.
+  it('waits for the pixels before a tool changes them', async () => {
+    const h = blank();
+    let arrive = (_: Uint8ClampedArray | null) => {};
+    h.store.tile = () => new Promise((r) => (arrive = r));
+    const stored = { ...pixelLayer('n'), pixels: { tiles: { '0.0': 'stored' } } };
+    h.s.setPhoto({ ...h.s.photo, layers: [...h.s.photo.layers, stored] });
+    h.s.choose('n');
+    drag(h, 'brush', [2, 2], [6, 2]);
+    expect(h.toasts).toEqual(['The photo is still loading: try again in a moment.']);
+    arrive(new Uint8ClampedArray(512 * 512 * 4).fill(255));
+    await h.s.whenLoaded();
+    drag(h, 'brush', [2, 2], [6, 2]);
+    await h.s.settled();
+    expect(h.commits.map((c) => c.label)).toEqual(['Brush']);
+    // Far from the stroke, the stored pixels are still there.
+    expect(h.s.raster('n').sample(300, 300, 3)).toBe(255);
+  });
+});
 
 describe('painting', () => {
   it('brushes the foreground colour along a drag, one edit', async () => {
@@ -315,6 +342,30 @@ describe('moving', () => {
     expect(movedLayers(p, new Set(['a']), 0, 0)).toBe(p);
   });
 
+  // photo-layers.md "The Layers tab": with several chosen, the Move tool moves them together.
+  it('nudges every chosen layer, and none when one is locked in place', () => {
+    const h = harness(photoOf(8, 8, [pixelLayer('a'), pixelLayer('b')]), {
+      a: solid(2, 2, [255, 0, 0, 255]),
+      b: solid(2, 2, [0, 255, 0, 255]),
+    });
+    h.s.setChosen(new Set(['a', 'b']));
+    const t = toolHandler('move', h.ctx);
+    const offsets = () => h.s.photo.layers.map((l) => (l as PixelLayer).offset);
+    t.key!('ArrowRight', { shift: false, alt: false, mod: false });
+    expect(offsets()).toEqual([
+      { x: 1, y: 0 },
+      { x: 1, y: 0 },
+    ]);
+    h.s.commitStack(setLayer(h.s.photo, 'a', { locks: { position: true } }), 'Lock Position');
+    h.s.choose('b');
+    t.key!('ArrowRight', { shift: false, alt: false, mod: false });
+    expect(offsets()).toEqual([
+      { x: 1, y: 0 },
+      { x: 1, y: 0 },
+    ]);
+    expect(h.toasts).toEqual(['a is locked.']);
+  });
+
   it('drags the layer, one edit, and nudges with the arrows', async () => {
     const h = harness(photoOf(4, 1), { a: solid(1, 1, [9, 9, 9, 255]) });
     drag(h, 'move', [0, 0], [2, 0]);
@@ -507,6 +558,66 @@ describe('filters and applied adjustments', () => {
     expect(await done).toBe(true);
     expect(pixel(h, 2, 0)).toEqual([200, 210, 220, 255]);
     expect(pixel(h, 0, 0)).toEqual([55, 45, 35, 255]);
+  });
+
+  const colours = { foreground: '#000000', background: '#ffffff' };
+  const apply = async (
+    h: ReturnType<typeof harness>,
+    id: string,
+    params: Record<string, unknown>,
+  ) => {
+    const a = startApplying(h.s);
+    if (typeof a === 'string') throw new Error(a);
+    expect(await filterArea(h.s, a, id, params, colours).done).toBe(true);
+    return h.s.raster('a');
+  };
+
+  it('previews Dehaze and Colour Halftone on the visible part as OK then makes them', async () => {
+    const hazy = createRaster(140, 100);
+    for (let y = 0; y < 100; y++)
+      for (let x = 0; x < 140; x++)
+        hazy.data.set([240 - x, 230 - x - (y % 7) * 4, 220 - x, 255], (y * 140 + x) * 4);
+    const seen = { x: 70, y: 45, width: 20, height: 20 };
+    for (const id of ['dehaze', 'colour-halftone']) {
+      const h = harness(photoOf(140, 100), { a: hazy });
+      const a = startApplying(h.s) as Exclude<ReturnType<typeof startApplying>, string>;
+      await filterArea(h.s, a, id, {}, colours, seen).done;
+      const preview = [...h.s.raster('a').read(seen).data];
+      await filterArea(h.s, a, id, {}, colours).done;
+      const applied = h.s.raster('a').read(seen).data;
+      expect(Math.max(...preview.map((v, i) => Math.abs(v - applied[i]!)))).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('keeps a solid photo solid to its edges under a blur or a sharpen', async () => {
+    for (const [id, params] of [
+      ['gaussian-blur', { radius: 5 }],
+      ['motion-blur', { distance: 9 }],
+      ['sharpen', {}],
+      ['median', { radius: 3 }],
+    ] as const) {
+      const h = harness(photoOf(20, 20), { a: solid(20, 20, [120, 130, 140, 255]) });
+      const r = await apply(h, id, params);
+      for (const [x, y] of [
+        [0, 0],
+        [19, 10],
+        [10, 19],
+      ] as const)
+        expect(
+          [0, 1, 2, 3].map((c) => r.sample(x, y, c)),
+          id,
+        ).toEqual([120, 130, 140, 255]);
+    }
+  });
+
+  it('brings no dark fringe into a soft selection', async () => {
+    const left = createRaster(20, 1);
+    for (let x = 0; x < 10; x++) left.data.set([200, 200, 200, 255], x * 4);
+    const h = harness(photoOf(20, 1), { a: left });
+    h.s.selection = createMask({ x: 0, y: 0, width: 20, height: 1 }, 128);
+    const r = await apply(h, 'gaussian-blur', { radius: 2 });
+    expect(r.sample(11, 0, 3)).toBeGreaterThan(0);
+    expect(r.sample(11, 0, 0)).toBeGreaterThanOrEqual(198);
   });
 
   it('asks to rasterize a text layer', () => {

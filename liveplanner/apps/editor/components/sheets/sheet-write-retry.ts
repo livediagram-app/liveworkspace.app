@@ -1,5 +1,6 @@
 // Sending a sheet write again (docs/specs/029-sheets/sheet-store.md "Changing a sheet"): which failures are worth
 // another try, and how long the store client waits before it.
+import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
 import { ApiError } from '@/lib/api/core';
 
 // A write the server could not take for now (sheet-store.md "Changing a sheet") is sent again after
@@ -13,9 +14,13 @@ export function sheetWriteRetryMs(attempt: number): number {
 
 export const errorStatus = (e: unknown): number => (e instanceof ApiError ? e.status : 0);
 
-// Worth sending again: no answer at all (offline, a dropped connection), a timeout, a rate limit or a server error.
+// Worth sending again: no answer at all (offline, a dropped connection), a timeout, a rate limit, a server error
+// or a lapsed sign-in (the session can come back).
 // Any other answer is the server refusing the write, which a second send would not change.
 export function isTransientWriteError(e: unknown): boolean {
   if (!(e instanceof ApiError)) return true;
-  return e.status === 0 || e.status === 408 || e.status === 429 || e.status >= 500;
+  if (isSignInLapsedError(e)) return true;
+  return (
+    e.status === 0 || e.status === 401 || e.status === 408 || e.status === 429 || e.status >= 500
+  );
 }

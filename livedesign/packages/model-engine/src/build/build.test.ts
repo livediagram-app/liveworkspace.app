@@ -147,6 +147,45 @@ describe('ModelBuilder', () => {
     expect(Math.max(...m.indices)).toBe(m.positions.length / 3 - 1);
   });
 
+  it('builds a mirrored imported model as its mirror image, the right way out', () => {
+    // A ramp, higher at the front (-Y): its middle of mass is off centre.
+    const positions = new Float32Array(
+      [
+        [-1, -1, -1],
+        [1, -1, -1],
+        [1, 1, -1],
+        [-1, 1, -1],
+        [-1, -1, 1],
+        [1, -1, 1],
+      ].flatMap((p) => p.map((v) => v / 2)),
+    );
+    const triangles = new Uint32Array(
+      [
+        [0, 2, 1],
+        [0, 3, 2],
+        [0, 1, 5],
+        [0, 5, 4],
+        [4, 5, 2],
+        [4, 2, 3],
+        [0, 4, 3],
+        [1, 2, 5],
+      ].flat(),
+    );
+    const at = (flip?: true) =>
+      shapeSolid(
+        k,
+        { id: 'm', shape: 'mesh', size: [10, 10, 10], at: [0, 0, 0], colour: '#3b82f6', flip },
+        { positions, triangles },
+      );
+    const [one, two] = [at(), at(true)];
+    expect(one.volume()).toBeCloseTo(500);
+    expect(two.volume()).toBeCloseTo(500);
+    // The slab under the top edge stands at the front, then at the back.
+    const topY = (m: typeof one) => m.splitByPlane([0, 0, 1], 4)[0].boundingBox();
+    expect(topY(one).min[1]).toBeCloseTo(-5);
+    expect(topY(two).max[1]).toBeCloseTo(5);
+  });
+
   it("drops an imported mesh's sliver triangles", () => {
     // A unit cube with one edge split at its middle by a zero-area triangle: still closed, one face a sliver.
     const cube = k.Manifold.cube([1, 1, 1], true);

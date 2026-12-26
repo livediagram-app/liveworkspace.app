@@ -111,7 +111,9 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       return elementEvent(op.op, tabId);
     case 'el-delta':
       return deltaEvent(op, tabId);
-    case 'vote': {
+    // One dot, or the notes of a Q&A board as the api stored them.
+    case 'vote':
+    case 'qa': {
       const elementId = str(op, 'elementId');
       return elementId === null ? [] : [{ kind: 'element', tabId, elementId, change: 'changed' }];
     }

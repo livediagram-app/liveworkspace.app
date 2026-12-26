@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '@/lib/api/core';
+import {
+  ApiError,
+  SessionTokenUnavailableError,
+  apiHeaders,
+  setTokenProvider,
+} from '@/lib/api/core';
 import {
   RETRY_MAX_MS,
   isConnectionFailure,
@@ -15,14 +20,30 @@ import {
 describe('isConnectionFailure', () => {
   it('is a request that got no answer, or a gateway that did not reach the server', () => {
     expect(isConnectionFailure(new TypeError('Failed to fetch'))).toBe(true);
-    for (const status of [0, 408, 429, 502, 503, 504])
+    for (const status of [0, 401, 408, 429, 502, 503, 504])
       expect(isConnectionFailure(new ApiError('test', status, null)), String(status)).toBe(true);
   });
 
+  it('is no session token to send, or a request that ran out of time', () => {
+    expect(isConnectionFailure(new SessionTokenUnavailableError())).toBe(true);
+    expect(isConnectionFailure(new DOMException('gone', 'AbortError'))).toBe(true);
+    expect(isConnectionFailure(new DOMException('late', 'TimeoutError'))).toBe(true);
+  });
+
+  // liveworkspace/docs/specs/003-accounts/accounts.md "A token the API won't take".
+  it('is a session the server would not take, once the request named its caller', async () => {
+    const refused = new ApiError('test', 400, 'auth_required');
+    expect(isConnectionFailure(refused)).toBe(false);
+    setTokenProvider(async () => 'jwt');
+    await apiHeaders('user_1');
+    setTokenProvider(null);
+    expect(isConnectionFailure(refused)).toBe(true);
+  });
+
   it('is never a refusal or a server failing the write', () => {
-    for (const status of [400, 401, 403, 404, 409, 413, 500])
+    for (const status of [400, 403, 404, 409, 413, 500])
       expect(isConnectionFailure(new ApiError('test', status, 'x')), String(status)).toBe(false);
-    expect(isConnectionFailure(new Error('no session token'))).toBe(false);
+    expect(isConnectionFailure(new Error('some other failure'))).toBe(false);
     expect(isConnectionFailure(null)).toBe(false);
   });
 });

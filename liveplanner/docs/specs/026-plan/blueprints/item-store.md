@@ -538,7 +538,7 @@ Comment[], createdAt, createdBy: ThreadPerson, updatedAt, home, cards: CardRef[]
   `THREAD_OPENING_MAX` with `…`, the whole cut to `THREAD_TITLE_MAX`); `threadTitle(thread)` (the stored title, or
   the automatic one from `createdBy.name` and the first comment when it is `''`, as a migrated thread is).
 - **Ids**: `newThreadId(random)`; `isThreadId(s)` (`^th-[a-z0-9]{16}$`, or a migrated `c-<item id>`).
-- **Writes**: `ThreadChange = add { comment } | edit { commentId, text, mentions, now } | remove { commentId } |
+- **Writes**: `ThreadChange = add { comment } | edit { commentId, text, mentions, keepHandles?, now } | remove { commentId } |
 resolve { resolved, by } | rename { title } | react { commentId, emoji, by, name, on } | addCard { card } |
 removeCard { projectId, itemId }`;
   `applyThreadChange(thread, change, now)` answers `{ ok, thread }` (rev + 1, `updatedAt` now except for card
@@ -1302,7 +1302,8 @@ WHERE dirty = 0` and the presence of a dirty row (then now). `noteWrite()` (afte
 - Field values are validated and bounded; text is drawn as text, never HTML.
 - Vote budget is a facilitation aid enforced in the editor only (stated, not a trust boundary).
 - People on items (authors, voters) are keyed by `itemPersonId`, a one-way hash: a guest's owner id is their
-  credential and never reaches an item.
+  credential and never reaches an item. One a client sends, or an old row holds, is made that hash by
+  `publicPersonId` ([Share roles blueprint](../../013-workspace/blueprints/share-roles.md) "Ids a Viewer sees").
 - An AI assistant Assignee names its tool by the token's name and its person by that hash: no token id, secret or
   expiry is ever stored on a card. Anyone who may edit a card may hand it to any well-formed assistant, as they may
   assign any person; that gives the assistant nothing it can reach, since a token only reads plans its own account

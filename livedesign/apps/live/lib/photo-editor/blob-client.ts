@@ -116,3 +116,6 @@ export async function cloudFetchBlob(
   if (!res.ok) throw await failed(res);
   return res.blob();
 }
+
+/** What the editor says when the store holds no file a page names (photo-store.md "Missing files"). */
+export const FILES_MISSING = 'Some of these pages’ files are missing, so parts of them are blank';

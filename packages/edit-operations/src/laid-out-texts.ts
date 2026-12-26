@@ -2,6 +2,7 @@
 // "A laid-out page's texts"): each text's ref, slot and words in the answer, so the sample text left to replace and
 // its ref come back with the layout instead of from a read. Bounded so a call of fifty laid-out pages still answers
 // well inside the 150,000-character tool result.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   partPath,
   partsOf,
@@ -27,7 +28,7 @@ export type PageText = {
 };
 
 const sample = (label: string) =>
-  label.length > PAGE_TEXT_SAMPLE_MAX ? `${label.slice(0, PAGE_TEXT_SAMPLE_MAX - 1)}…` : label;
+  label.length > PAGE_TEXT_SAMPLE_MAX ? `${cutText(label, PAGE_TEXT_SAMPLE_MAX - 1)}…` : label;
 
 /**
  * The pages, each one `laid` names given its `texts` while they fit the budget, in row order. A slot whose element is

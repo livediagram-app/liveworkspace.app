@@ -13,6 +13,9 @@ import { JobStore, viewOf, type Sql } from './store';
 const log = (event: string, fields: Record<string, unknown>) =>
   console.info(`[export] ${event}`, JSON.stringify(fields));
 
+// When a chunk that never came back is tried again. Alarms never overlap, so a slow one is left to finish.
+const STOPPED_CHUNK_RETRY_MS = 2 * 60_000;
+
 const newExportId = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   return `ex_${[...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
@@ -68,7 +71,14 @@ export class DataExport extends DurableObject<Env> {
       transaction: (fn) => this.ctx.storage.transactionSync(fn),
       log,
     };
+    const id = this.store.job()?.id;
+    if (id === undefined) return;
+    // A chunk the runtime stops part way sets no next alarm: this one tries it again, and counts it (steps.ts).
+    await this.ctx.storage.setAlarm(Date.now() + STOPPED_CHUNK_RETRY_MS);
     const { alarmAt } = await runChunk(context);
+    // An export begun meanwhile set its own alarm; one removed has none.
+    if (this.store.job()?.id !== id) return;
     if (alarmAt !== null) await this.ctx.storage.setAlarm(alarmAt);
+    else await this.ctx.storage.deleteAlarm();
   }
 }

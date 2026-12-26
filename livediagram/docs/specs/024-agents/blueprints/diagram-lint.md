@@ -177,7 +177,8 @@ each in its fixed value order (LN26):
 | `groups`    | `groups`, `no-groups`          | `no-groups` drops `input.groups` and every node's `group` |
 | `lines`     | `straight`, `angled`, `curved` | `input.lines`                                             |
 
-A source without groups collapses `groups` to `no-groups` alone. Each variant is `lintGraph`'d. The best row is the
+A source without groups collapses `groups` to `no-groups` alone. A dimension not named stays as creating the source
+draws it: no `lines` in the source means its style's own (`angled` for a flow). Each variant is `lintGraph`'d. The best row is the
 lowest by: errors; crossings plus behind (crossings counted as 0 when skipped in every row); warnings; `|ln(w/h)|`;
 area; enumeration index (LN27). At most 2 × 2 × 3 = 12 variants. `tab lint --compare` is refused: a stored tab is
 not a graph source (LN37).
@@ -435,6 +436,10 @@ box), `{label}` a `quoteLabel`:
 | `aspect-extreme`    | `drawing: {w}×{h}, {r} times {wider than tall \| taller than wide}`                                                          |
 | `colour-on-themed`  | `{a} sets its {fill \| stroke \| fill and stroke} on a themed tab`                                                           |
 | `text-overflow`     | `{a} needs {n} lines, holds {m}`, or `{a} prints over {b}`; fix `set {a} height={h}`, or `move {b} below:{a}`                |
+
+The move for two texts over each other carries `gap:<px>` when the first one's lines run further past its box than the
+gap a placement leaves by itself would clear, so following it always parts the two (`templates.test.ts` follows it on
+templates with longer text).
 
 Fixes (LN29), tab source first, graph source second. A tab fix is edit operations in line form: `; ` runs them in
 order, `, or ` separates alternatives, and `<ref>` and `<text>` are placeholders an agent fills in. A graph fix is a

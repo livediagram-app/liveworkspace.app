@@ -7,6 +7,7 @@
 // connected first, one way at the role (the embed's tab); then the row holds busy while the snapshot is drawn, and the
 // chooser hands the choice back. The embed itself is read-only whatever the role. The rows are the Connect list's
 // (ConnectRow), in its ink. LiveEmbedPicker wears it in its dialog; livehuddle's Screen wears it in its own.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   linkLevelOffered,
@@ -479,7 +480,7 @@ function bareChoiceOf(item: Pick<Item, 'id' | 'app' | 'title'>): LiveEmbedChoice
   if (!isLiveEmbedApp(item.app)) throw new Error('not a live embed app');
   return {
     liveItem: { app: item.app, itemId: item.id },
-    liveName: item.title.slice(0, LIVE_NAME_MAX),
+    liveName: cutText(item.title, LIVE_NAME_MAX),
   };
 }
 

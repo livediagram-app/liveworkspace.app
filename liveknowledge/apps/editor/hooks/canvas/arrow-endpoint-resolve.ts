@@ -174,13 +174,16 @@ export function resolveArrowEndpointDrag({
   // Angle snap: lock the arrow to 45-degree increments from its
   // other endpoint when the cursor is within ~5 degrees of one.
   // Keeps right-angle connectors easy to draw without fighting the
-  // cursor at oblique angles.
+  // cursor at oblique angles. Cmd / Ctrl skips it with every other snap, so the end follows the pointer exactly
+  // (docs/specs/008-canvas/snap-override.md).
   let resolved = cursor;
   let angleLocked = false;
   let other: { x: number; y: number } | null = null;
   if (arrow) {
     const otherKey = end === 'from' ? 'to' : 'from';
     other = endpointPosition(arrow[otherKey], elements);
+  }
+  if (other && !noSnap) {
     const ax = cursor.x - other.x;
     const ay = cursor.y - other.y;
     const len = Math.hypot(ax, ay);

@@ -12,6 +12,7 @@ import type {
 } from '@livedesign/api-schema';
 import {
   elementIdsOnPage,
+  endBrokenSessions,
   pagesOf,
   layOutPages,
   nextPageId,
@@ -403,12 +404,15 @@ export function applyPageChanges(
               `Page ${placeOf(page.id)} is a ${kindWord(pageKindOf(page))} page: "model" sets a model page's parts. Add one with {"op": "add", "kind": "model"} in a tab of its own.`,
             );
           if (page.locked) stop('page_locked', messageFor('locked', current, page));
-          const made = applyModelChange(modelOfPage(current, page.id), change);
+          const before = modelOfPage(current, page.id);
+          const locked = change.parts ? before.parts.filter((p) => p.locked).length : 0;
+          const made = applyModelChange(before, change);
           if ('refused' in made) stop('invalid_value', made.refused);
           const model = (made as { model: Model }).model;
           current = withModel(current, page.id, model);
           const said = [
             ...(change.parts ? [plural(change.parts.length, 'part')] : []),
+            ...(locked ? [`${plural(locked, 'locked part')} kept`] : []),
             ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
             ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
           ];
@@ -448,5 +452,8 @@ export function applyPageChanges(
   // A page laid out and then deleted in the same call lists no texts.
   const kept = new Set(pagesOf(current).map((p) => p.id));
   const laid = new Map([...laidOut].filter(([id]) => kept.has(id)));
+  // A page taken with a component being edited on it takes the session's parts, wherever they were drawn.
+  const elements = endBrokenSessions(tab.elements, current.elements);
+  if (elements !== current.elements) current = { ...current, elements };
   return { tab: current, lines, laid };
 }

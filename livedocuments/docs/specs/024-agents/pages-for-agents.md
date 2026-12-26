@@ -210,7 +210,8 @@ body[0] "Presenter name · October 2026"`), so a page is not shared still readin
 `tab_style {style, theme, font, finish}` changes the whole tab's look in one change, as the
 [style guide](../011-theme/style-guide.md) "Agents" says: a recipe id or `"auto"`, or a theme, typeface or finish alone.
 Unknown ids are refused naming the valid ones. `style_document {documentId, tabId?, style, theme, font, finish}` runs it on one tab, or on every tab the caller
-reaches when none is named, so a document's look changes at any time in one call; `update_document` points to it. The
+reaches when none is named, so a document's look changes at any time in one call; `update_document` points to it. A tab refused, or the api failing part way, stops the call, the
+error naming the tabs restyled before it. The
 one liveworkspace MCP's `style_item` calls it for a doc. The answer says what it set (`Restyled the tab as editorial: theme
 cream, font lora, finish professional, page design Paper Grain`); a page with its own background or design keeps it.
 
@@ -250,7 +251,7 @@ Writes an article's text from **Markdown**.
   is written as CommonMark has it: a fence of any number of backticks, escapes literal inside it, one edge space
   stripped, so code holding a backtick survives the round trip; it keeps its link, bold, italic and strikethrough
   around it. A code block’s fence is three or more backticks (or tildes) opening a line, and only a line of that character alone, at
-  least as many, closes it; a line whose backticks are followed by more text holding a backtick is no fence (as
+  least as many, closes it; a fence stepped in under a list item takes that step off its code; a line whose backticks are followed by more text holding a backtick is no fence (as
   CommonMark has it), so a paragraph opening with inline code fenced by three or more backticks reads back as written; code is written with one backtick more than its own longest fence-like line, so code holding a
   ` ``` ` line stays one block. A link's parentheses and backslashes are escaped in its address, so an address
   such as `…/Mercury_(planet)` reads back whole, and a space or other white space in it is percent-encoded
@@ -308,7 +309,8 @@ read and written by the shared `@liveworkspace/article` (`article-markdown-pictu
   own, an object zone holding one image element whose `alt` is the alt text, sized to the picture (scaled down to the
   text's width, never grown). It is parked beside the article's first page, as an import's pictures are, and the
   editor's first layout settles it in place. A picture inside other writing (a sentence, a list item) follows its
-  block; one in a code fence is code; any other source stays the words it was written as.
+  block, and one that is a link's whole words (`[![alt](src)](address)`) leaves its alt text as the link's; one in a
+  code fence is code; any other source stays the words it was written as.
 - **A URL is fetched first** by the MCP or the CLI, into the caller's gallery, through `upload_image`'s own SSRF-safe
   fetch and upload ([images](../009-elements/images.md#agents)): PNG, JPEG, WebP or GIF up to 10 MB. Each URL is
   fetched once a call, one at a time, at most 20 a call (`PICTURE_URLS_MAX`). A URL that fails refuses the whole call,

@@ -519,4 +519,31 @@ describe('the ⋯ menu', () => {
     expect(live.acts).toHaveLength(1);
     expect(screen.getByRole('list', { name: 'Open threads' })).toBeTruthy();
   });
+
+  // items.md "Where it shows": a refused comment's words exist nowhere else.
+  it('puts a refused reply, edit and new thread back to send again', async () => {
+    const mine = comment('c-mine', { text: 'Before', authorId: ME });
+    renderLive([thread('th-a', { comments: [mine] })], {}, { refuse: true });
+    openThread('Title of th-a');
+    const field = screen.getByRole('textbox', { name: 'Reply to “Title of th-a”' });
+    fireEvent.change(field, { target: { value: 'My reply' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    await flush();
+    expect((field as HTMLTextAreaElement).value).toBe('My reply');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }));
+    const edit = screen.getByDisplayValue('Before');
+    fireEvent.change(edit, { target: { value: 'My edit' } });
+    fireEvent.keyDown(edit, { key: 'Enter', ctrlKey: true });
+    await flush();
+    expect(screen.getByDisplayValue('My edit')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Thread' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Start a thread' }), {
+      target: { value: 'My thread' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Thread' }));
+    await flush();
+    expect(screen.getByDisplayValue('My thread')).toBeTruthy();
+  });
 });

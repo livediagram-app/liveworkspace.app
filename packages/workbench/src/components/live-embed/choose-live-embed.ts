@@ -2,6 +2,7 @@
 // pasted share link names, checked as one a live embed can show, with a fresh snapshot (its name and a small picture,
 // drawn in the person's appearance). A pasted link is resolved through the index as opening it would be, and its code
 // is dropped as soon as the file is known: nothing of it reaches the element.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 import { IndexError } from '@liveworkspace/index-client';
 import {
@@ -54,7 +55,7 @@ export async function choiceOf(
   const livePoster = await capture(item.id, appearance);
   return {
     liveItem: { app: item.app, itemId: item.id },
-    liveName: item.title.slice(0, LIVE_NAME_MAX),
+    liveName: cutText(item.title, LIVE_NAME_MAX),
     ...(livePoster ? { livePoster } : {}),
   };
 }

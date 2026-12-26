@@ -5,6 +5,7 @@
 // React and of any app: each panel hands its own lists, its index and how a find opens.
 import { APP_ITEMS, isAppName, siteOfApp } from '@liveworkspace/sites';
 import type { App, IndexClient, Item } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ASK_MAX_LABEL_CHARS } from '../limits';
 import { contentWords, type AskPassage } from '../passages';
 import type { AskOutcome, AskSend } from '../ui/ask-client';
@@ -71,7 +72,7 @@ export function findWords(question: string): string[] {
   ].slice(0, FIND_WORDS_MAX);
 }
 
-const cut = (text: string) => text.slice(0, ASK_MAX_LABEL_CHARS);
+const cut = (text: string) => cutText(text, ASK_MAX_LABEL_CHARS);
 
 /** The passages a question from Search sends: one a thing, saying what it is, its name and where it is. */
 export function findPassages(candidates: readonly SearchAskCandidate[]): AskPassage[] {

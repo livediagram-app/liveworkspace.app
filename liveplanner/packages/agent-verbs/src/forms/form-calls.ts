@@ -282,7 +282,7 @@ export async function addForm(
       // A theme asked for must be one; the plan's own is taken as stored.
       const unknown = input.theme === undefined ? null : unknownThemeText(input.theme);
       if (unknown) return refuse('invalid_value', unknown);
-      const theme = input.theme ?? world.tabs[0]?.theme;
+      const theme = input.theme ?? world.tabs.find((t) => !t.connected)?.theme;
       const formTab = { id: tabId, name: input.name ?? '', ...(theme ? { theme } : {}) };
       const d = input.starter
         ? startFromStarter(world, input, formTab)

@@ -68,7 +68,7 @@ import type { AutomationSchedule } from './automation-queue';
 import type { AutomationStore, Sql } from './automation-store';
 import { applyPlannedRun, type WriteDeps } from './automation-writes';
 import { heldSends, sendMessages, sendsClient } from './automation-sends';
-import { runPlanCrossSteps } from './automation-cross';
+import { notDone, runPlanCrossSteps } from './automation-cross';
 import { runPlanSnapshotSteps } from './automation-snapshots';
 import { aiClient, heldCardSteps, runAiSteps } from './automation-ai';
 import { cardCommentsValue } from './automation-comments';
@@ -344,6 +344,8 @@ export async function runRule(
       offset,
       ai: [...(writes.ai ?? [])],
       sends: writes.sends,
+      cross: writes.cross ?? [],
+      snapshots: writes.snapshots ?? [],
       wait: 'wait' in writes ? writes.wait : undefined,
       failed: 'failed' in planned ? planned.failed : null,
       gone: 'failed' in planned ? planned.gone : undefined,
@@ -454,8 +456,8 @@ export async function runRule(
     if (opts.dry) {
       await ai(true);
       await sendMessages(messages, live.sends, lines, offset);
-      await runPlanCrossSteps(crossRun, writes.cross ?? [], lines, offset);
-      await runPlanSnapshotSteps(snapshotRun, writes.snapshots ?? [], lines, offset);
+      await runPlanCrossSteps(crossRun, live.cross, lines, offset);
+      await runPlanSnapshotSteps(snapshotRun, live.snapshots, lines, offset);
       const related = writes.related.filter((r) => r.failed);
       const reason = live.failed ?? (related.length ? relatedFailure(related, plan.types) : null);
       return end(
@@ -518,7 +520,12 @@ export async function runRule(
       return null;
     };
     const first = await writeSegment(writes, item);
-    if (first !== null) return end('failed', first);
+    if (first !== null) {
+      // The card refused the write: no message, step in another app or snapshot goes, and their lines say so.
+      heldSends(live.sends, 0, lines, offset);
+      notDone([...live.cross, ...live.snapshots], lines, offset);
+      return end('failed', first);
+    }
     // The AI steps, each in its place: one call, counted against the plan's day, then the steps after it planned
     // again from the card it left and written. One that fails stops the run there: the card steps and messages after
     // it are not written or sent (spec "How a step runs").
@@ -562,6 +569,7 @@ export async function runRule(
       // lines already say "Not asked").
       heldCardSteps(lines, offset, stoppedAt + 1, lines.length - offset, asideLines());
       heldSends(live.sends, 0, lines, offset);
+      notDone([...live.cross, ...live.snapshots], lines, offset);
       return end('failed', stoppedBy);
     }
     if (asked.failedLine !== undefined) {
@@ -578,19 +586,34 @@ export async function runRule(
       failed = sent.failed;
       webhook = sent.webhook;
     }
-    if (failed === null) {
-      const crossed = await runPlanCrossSteps(crossRun, writes.cross ?? [], lines, offset);
+    // As the messages: the steps in other apps before the step that failed still go (spec "Steps in other apps").
+    const refusedSend = sends.find((s) => {
+      const line = lines[offset + s.line]!;
+      return sent.failed !== undefined && line.kind === 'action' && line.text === sent.failed;
+    });
+    const stopAt = asked.failedStep ?? refusedSend?.step ?? Infinity;
+    notDone(
+      live.cross.filter((c) => c.step > stopAt),
+      lines,
+      offset,
+    );
+    const cross = live.cross.filter((c) => c.step < stopAt);
+    if (cross.length) {
+      const crossed = await runPlanCrossSteps(crossRun, cross, lines, offset);
       // The author lost access: the rule stops now, whatever its failures so far (spec "Who a step acts as").
       if (crossed.pause) {
+        notDone(live.snapshots, lines, offset);
         if (deps.store.pauseNow(rule.id, crossed.pause, Date.now()))
           state.tally?.track('Plan', 'Ran', 'AutomationPaused');
         return end('failed', crossed.pause);
       }
-      failed = crossed.failed ?? null;
+      failed ??= crossed.failed ?? null;
       capped ??= crossed.skipped;
     }
-    if (failed === null && writes.snapshots?.length) {
-      const snapped = await runPlanSnapshotSteps(snapshotRun, writes.snapshots, lines, offset);
+    // A snapshot is taken or put back only once every step before it is done.
+    if (failed !== null) notDone(live.snapshots, lines, offset);
+    else {
+      const snapped = await runPlanSnapshotSteps(snapshotRun, live.snapshots, lines, offset);
       // The plan was put back: what this wake read of it (its types, columns, cards) is read again.
       if (snapped.reverted) {
         state.plan = null;

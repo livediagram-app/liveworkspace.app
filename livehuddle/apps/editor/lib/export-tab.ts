@@ -16,7 +16,13 @@ import {
   type BoxedElement,
   type Tab,
 } from '@livehuddle/document';
-import { exportScale, MAX_EXPORT_CANVAS_SIDE } from '@liveworkspace/model-core/export-canvas';
+import {
+  EXPORT_RASTER_PAD_PX,
+  exportRasterArea,
+  exportScale,
+  MAX_EXPORT_CANVAS_SIDE,
+  type ExportArea,
+} from '@liveworkspace/model-core/export-canvas';
 // Shared SVG render helpers: in the document package so the api's
 // tab render reuses the same element drawing. The canvas / backdrop
 // orchestration below stays here and imports the per-element drawers + helpers.
@@ -34,6 +40,7 @@ import {
   svgBoxed,
   svgFontDefs,
   svgShadowDefs,
+  svgSketchArtDefs,
   xmlEscape,
 } from '@livehuddle/document';
 import { backgroundPatternTile } from './canvas-backgrounds';
@@ -212,7 +219,7 @@ export async function renderTabToCanvas(
   // to settle — rasterising mid-swap bakes the fallback face into the PNG.
   await document.fonts?.ready;
   const fontDefs = fontCss ? `<defs><style type="text/css">${fontCss}</style></defs>` : '';
-  const rasterImages = new Map<string, { image: HTMLImageElement; pad: number }>();
+  const rasterImages = new Map<string, { image: HTMLImageElement; area: ExportArea }>();
   for (const el of els) {
     if (el.type === 'arrow' || !isBoxed(el)) continue;
     if (!boxedNeedsSvgRaster(el, resolveIconArtLoaded, resolveStickerArtLoaded, tab.finish))
@@ -229,13 +236,15 @@ export async function renderTabToCanvas(
     const overhang =
       el.type === 'shape' && el.shape === 'door' ? doorOverhang(el.width, el.height) : 0;
     const pad =
-      (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 + 2 : 2) + shadowPad + overhang;
-    const w = el.width + pad * 2;
-    const h = el.height + pad * 2;
+      (el.rotation ? (diag - Math.min(el.width, el.height)) / 2 : 0) +
+      EXPORT_RASTER_PAD_PX +
+      shadowPad +
+      overhang;
+    const area = exportRasterArea(el, contentBounds([el]), pad);
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(w * scale)}" height="${r2(h * scale)}"` +
-      ` viewBox="${r2(el.x - pad)} ${r2(el.y - pad)} ${r2(w)} ${r2(h)}">` +
-      `${fontDefs}${svgShadowDefs([el])}${svgBoxed(el, {
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(area.w * scale)}" height="${r2(area.h * scale)}"` +
+      ` viewBox="${r2(area.x)} ${r2(area.y)} ${r2(area.w)} ${r2(area.h)}">` +
+      `${fontDefs}${svgShadowDefs([el])}${svgSketchArtDefs([el], tab.finish)}${svgBoxed(el, {
         resolveIconArt: resolveIconArtLoaded,
         resolveStickerArt: resolveStickerArtLoaded,
         // An image drawn this way (a shadow, a turn, an accent edge, a finish) embeds its bytes
@@ -249,7 +258,7 @@ export async function renderTabToCanvas(
         backWall,
       })}</svg>`;
     try {
-      rasterImages.set(el.id, { image: await svgToImage(svg), pad });
+      rasterImages.set(el.id, { image: await svgToImage(svg), area });
     } catch {
       // Fall through to drawBoxed's plain box below.
     }
@@ -296,13 +305,7 @@ export async function renderTabToCanvas(
     if (raster) {
       // The raster bakes the element's opacity into its markup.
       c.globalAlpha = 1;
-      c.drawImage(
-        raster.image,
-        el.x - raster.pad,
-        el.y - raster.pad,
-        el.width + raster.pad * 2,
-        el.height + raster.pad * 2,
-      );
+      c.drawImage(raster.image, raster.area.x, raster.area.y, raster.area.w, raster.area.h);
       c.globalAlpha = 1;
       return;
     }
@@ -358,6 +361,9 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
   // Element-shadow filter defs (docs/specs/008-canvas/element-shadows.md); empty string when none.
   const shadowDefs = svgShadowDefs(els);
   if (shadowDefs) parts.push(shadowDefs);
+  // The wobbles Sketch draws icons and faces through (docs/specs/008-canvas/finish.md); empty when nothing does.
+  const sketchDefs = svgSketchArtDefs(els, tab.finish);
+  if (sketchDefs) parts.push(sketchDefs);
   // Backdrop pattern (livediagram/docs/specs/010-palette/style-presets.md) over the colour.
   const bg = backgroundPatternDefs(tab, opts);
   if (bg) {

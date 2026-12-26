@@ -35,6 +35,7 @@ import {
   useCanvasSurface,
 } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useTabFinish } from '@liveworkspace/workbench/components/canvas/CanvasFinishContext';
+import { useTagColours } from '@liveworkspace/workbench/components/canvas/TagColoursContext';
 import { selectionBoxColors } from '@/lib/selection-box';
 import { useSettledElements } from '@liveworkspace/workbench/hooks/canvas/useSettledElements';
 
@@ -116,12 +117,14 @@ export function minimapBuild(
     iconsLoaded,
     surface,
     chartPalette,
+    tagColours,
   }: {
     tabFont: string | undefined;
     tabFinish: NonNullable<Parameters<typeof svgBoxed>[1]>['tabFinish'];
     iconsLoaded: boolean;
     surface: NonNullable<NonNullable<Parameters<typeof svgBoxed>[1]>['surface']>;
     chartPalette: NonNullable<Parameters<typeof svgBoxed>[1]>['chartPalette'];
+    tagColours?: NonNullable<Parameters<typeof svgBoxed>[1]>['tagColours'];
   },
 ) {
   const drawn = elements.map((el) => {
@@ -130,7 +133,7 @@ export function minimapBuild(
     return plain;
   });
   // What every part reads beyond its element: a part drawn under another is drawn again.
-  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify(chartPalette ?? null)}`;
+  const key = `${tabFont}|${tabFinish}|${iconsLoaded}|${surface}|${JSON.stringify([chartPalette, tagColours])}`;
   const corners: Point[] = [];
   const markup: string[] = [];
   // The resolvers find nothing until the catalogue chunk lands, which
@@ -163,6 +166,7 @@ export function minimapBuild(
           sketchBackdrop: backdrops.has(el.id),
           surface,
           chartPalette,
+          tagColours,
         }),
       };
       parts.boxed.set(el, box);
@@ -237,6 +241,8 @@ export function Minimap({
   const surface = useCanvasSurface();
   const tabFinish = useTabFinish();
   const chartPalette = useCanvasChartPalette();
+  // A tagged card in its colour, as on the canvas (docs/specs/009-elements/tag-colours.md).
+  const tagColours = useTagColours();
   const viewColors = selectionBoxColors(accentColor, surface);
   // Re-render once the async icon catalogues land so Technology marks pop in.
   const iconsLoaded = useIconCatalogs();
@@ -251,8 +257,16 @@ export function Minimap({
   // Map's size they are a pixel or two tall, and laying them out was half the picture's cost.
   const [parts] = useState(minimapParts);
   const { picture, bounds } = useMemo(
-    () => minimapBuild(parts, elements, { tabFont, tabFinish, iconsLoaded, surface, chartPalette }),
-    [elements, tabFont, tabFinish, iconsLoaded, surface, chartPalette, parts],
+    () =>
+      minimapBuild(parts, elements, {
+        tabFont,
+        tabFinish,
+        iconsLoaded,
+        surface,
+        chartPalette,
+        tagColours,
+      }),
+    [elements, tabFont, tabFinish, iconsLoaded, surface, chartPalette, tagColours, parts],
   );
 
   if (!bounds) return null; // Nothing to map.

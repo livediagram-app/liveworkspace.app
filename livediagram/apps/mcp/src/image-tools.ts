@@ -14,7 +14,7 @@ import {
   type GalleryImage,
 } from '@livediagram/agent-verbs';
 import { mcpDeleteImage, mcpListImages, mcpUploadImage } from '@livediagram/agent-verbs/mcp';
-import type { Element, Tab } from '@livediagram/document';
+import { cutText, type Element, type Tab } from '@livediagram/document';
 import { ApiError, apiJson, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { imageResult } from './image-result';
@@ -47,14 +47,17 @@ async function readGallery(env: Env, token: string): Promise<ImageSummary[] | nu
   }
 }
 
-// Why a tool's input cannot be written for the pictures it places, or null. Reads the gallery only when the input
-// places a picture, once for the whole call.
+// Why a tool's input cannot be written for the pictures it places, or null. `onTab`: the elements of the tab it
+// changes, whose pictures it may send back whoever uploaded them (images.md "Agents"). Reads the gallery only when the
+// input places any other picture, once for the whole call.
 export async function imageIdIssue(
   env: Env,
   token: string,
   input: unknown,
+  onTab: readonly unknown[] = [],
 ): Promise<string | null> {
-  const placed = imagesPlacedIn(input);
+  const held = new Set(imagesPlacedIn(onTab).map((p) => p.imageId));
+  const placed = imagesPlacedIn(input).filter((p) => !held.has(p.imageId));
   if (placed.length === 0) return null;
   const gallery = await readGallery(env, token);
   if (!gallery) return IMAGES_UNAVAILABLE;
@@ -63,7 +66,7 @@ export async function imageIdIssue(
 
 const caption = (n: number, name: string, drawn: boolean) => {
   const text = `${n}. ${name}`;
-  const cut = text.length > CAPTION_MAX ? `${text.slice(0, CAPTION_MAX - 1)}…` : text;
+  const cut = text.length > CAPTION_MAX ? `${cutText(text, CAPTION_MAX - 1)}…` : text;
   return drawn ? cut : `${cut}\n(too large to draw here)`;
 };
 

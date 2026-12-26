@@ -1,6 +1,8 @@
 // The file each app's item becomes in Google Drive (liveworkspace/docs/specs/005-drive/drive.md "The file"): one place for the
 // envelope kind, the MIME type and the extension, so the service and every app's export and import doors agree.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 export type AppFileFormat = {
   // The app's name, as `@liveworkspace/sites` names it.
   app: AppName;
@@ -97,5 +99,5 @@ export function stripDriveName(driveName: string, max = Number.POSITIVE_INFINITY
     }
   }
   name = name.trim();
-  return name.length === 0 ? null : name.slice(0, max);
+  return name.length === 0 ? null : cutText(name, max);
 }

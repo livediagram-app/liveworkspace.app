@@ -2,6 +2,7 @@
 // in a new browser tab. The shapes every side shares: the index's routes, livehuddle's room push and door, and the
 // editors' button, pill and Meetings.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { App } from './constants';
 
 /** How often a Space's room tells the index who is in its call: one push per settle of changes. */
@@ -120,7 +121,7 @@ export function callNames(raw: readonly unknown[]): string[] {
   const out: string[] = [];
   for (const v of raw) {
     if (typeof v !== 'string') continue;
-    const name = v.trim().slice(0, ITEM_CALL_NAME_MAX);
+    const name = cutText(v.trim(), ITEM_CALL_NAME_MAX);
     if (!name || out.includes(name)) continue;
     out.push(name);
     if (out.length === ITEM_CALL_NAMES_MAX) break;

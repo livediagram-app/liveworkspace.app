@@ -7,7 +7,7 @@ import { createRaster, pixelAt, setPixel, solidRaster } from '../raster/raster';
 import { TiledRaster } from '../raster/tiles';
 import { blendFromKey, BLEND_KEYS } from './blend-keys';
 import { photoFromPsd, psdFromPhoto } from './convert';
-import { PsdError, type PsdDesign } from './model';
+import { PsdError, type PsdDesign, type PsdPixelLayer, type PsdNode } from './model';
 import { readPsd } from './read';
 import { packBits, unpackBits } from './rle';
 import { writePsd } from './write';
@@ -131,6 +131,27 @@ describe('PSD write and read', () => {
     expect(pixelAt(none.composite!, 0, 0)).toEqual([255, 255, 255, 0]);
   });
 
+  // Photoshop writes no layer section for a flattened file: a fourth channel there is a selection saved with it.
+  it('reads a flattened file with a saved selection as opaque', () => {
+    const colours = Array.from({ length: 4 * 2 }, (_, i) => [200, 100, 50, 0][Math.floor(i / 2)]!);
+    const flat = readPsd(
+      // prettier-ignore
+      new Uint8Array([
+        0x38, 0x42, 0x50, 0x53, 0, 1, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 2, 0, 8, 0, 3,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...colours,
+      ]),
+    );
+    expect(pixelAt(flat.composite!, 0, 0)).toEqual([200, 100, 50, 255]);
+  });
+
+  // Photoshop's record of a group that passes through says Normal; its own mode is in the section divider.
+  it('reads a group’s blend mode from its section divider', () => {
+    const bytes = writePsd(doc());
+    const at = new TextDecoder('latin1').decode(bytes).indexOf('8BIMpass');
+    bytes.set(new TextEncoder().encode('norm'), at + 4);
+    expect(readPsd(bytes).children[1]).toMatchObject({ kind: 'group', blend: 'pass-through' });
+  });
+
   it('refuses what it cannot open, saying why', () => {
     const reason = (b: Uint8Array) => {
       try {
@@ -190,6 +211,54 @@ describe('PSD and photos', () => {
     expect(mask.sample(-2, 0)).toBe(0);
   });
 
+  // docs/specs/031-photo/photo-pages.md "Opening a PSD": hidden outside its rect means everywhere.
+  it('keeps what a mask hides past the edges of the photo hidden', () => {
+    const mask = {
+      data: new Uint8Array([255]),
+      x: 0,
+      y: 0,
+      width: 1,
+      height: 1,
+      outside: 0 as const,
+      enabled: true,
+    };
+    const wide = {
+      kind: 'layer' as const,
+      name: 'Wide',
+      raster: solidRaster(900, 4, [200, 0, 0, 255]),
+      x: -600,
+      y: 0,
+      opacity: 1,
+      blend: 'normal' as const,
+      visible: true,
+      clip: false,
+      lockAlpha: false,
+    };
+    const { photo, pixels } = photoFromPsd({
+      width: 8,
+      height: 6,
+      children: [
+        { ...wide, mask },
+        {
+          kind: 'group',
+          name: 'G',
+          opacity: 1,
+          blend: 'pass-through',
+          visible: true,
+          collapsed: false,
+          mask,
+          children: [wide],
+        },
+      ],
+    });
+    const [layer, , group] = photo.layers;
+    const own = pixels.masks.get(layer!.id)!;
+    // In the layer's coordinates: its far left and far right, both outside the photo.
+    expect([own.sample(0, 0), own.sample(899, 3), own.sample(600, 0)]).toEqual([0, 0, 255]);
+    const of = pixels.masks.get(group!.id)!;
+    expect([of.sample(-600, 0), of.sample(299, 3), of.sample(0, 0)]).toEqual([0, 0, 255]);
+  });
+
   it('saves a photo as a PSD that looks the same', () => {
     const base = TiledRaster.fromRaster(solidRaster(4, 4, [100, 100, 100, 255]));
     const store = new Map([['ly-00000001', base]]);
@@ -245,6 +314,90 @@ describe('PSD and photos', () => {
           layerKind: 'adjustment',
           blend: 'multiply',
           adjustment: { id: 'invert', params: {} },
+        },
+      ],
+    };
+    const again = photoFromPsd(readPsd(writePsd(psdFromPhoto(photo, lookup))));
+    const want = compositeAll(photo, lookup);
+    const got = compositeAll(again.photo, {
+      layer: (id) => again.pixels.layers.get(id),
+      mask: (id) => again.pixels.masks.get(id),
+    });
+    for (let i = 0; i < want.data.length; i++)
+      expect(Math.abs(want.data[i]! - got.data[i]!)).toBeLessThanOrEqual(2);
+  });
+
+  // A hidden layer is written hidden, with what it holds: showing it in the other editor shows it.
+  it('saves a hidden fill and a hidden adjustment with their pixels', () => {
+    const base = TiledRaster.fromRaster(solidRaster(2, 2, [200, 60, 30, 255]));
+    const photo: Photo = {
+      width: 2,
+      height: 2,
+      layers: [
+        { id: 'ly-00000041', name: 'Base', layerKind: 'pixel', pixels: { tiles: {} } },
+        {
+          id: 'ly-00000042',
+          name: 'Invert',
+          layerKind: 'adjustment',
+          visible: false,
+          adjustment: { id: 'invert', params: {} },
+        },
+        {
+          id: 'ly-00000043',
+          name: 'Tint',
+          layerKind: 'fill',
+          visible: false,
+          fill: { kind: 'solid', colour: '#ff0000' },
+        },
+      ],
+    };
+    const [, invert, tint] = psdFromPhoto(photo, { layer: () => base, mask: () => undefined })
+      .children as [PsdNode, PsdPixelLayer, PsdPixelLayer];
+    expect([invert.visible, tint.visible]).toEqual([false, false]);
+    expect(pixelAt(invert.raster, 0, 0)).toEqual([55, 195, 225, 255]);
+    expect(pixelAt(tint.raster, 0, 0)).toEqual([255, 0, 0, 255]);
+  });
+
+  // Groups pass through by default, so an adjustment in one changes what is under the group; a clipped one
+  // changes its base alone, whatever the base's own opacity and mode do under it.
+  it('saves grouped and clipped adjustments as they look', () => {
+    const base = TiledRaster.fromRaster(solidRaster(2, 1, [200, 60, 30, 255]));
+    const soft = createRaster(2, 1);
+    setPixel(soft, 0, 0, [10, 200, 90, 255]);
+    setPixel(soft, 1, 0, [10, 200, 90, 128]);
+    const top = TiledRaster.fromRaster(soft);
+    const lookup: PixelsLookup = {
+      layer: (id) => (id === 'ly-00000051' ? base : id === 'ly-00000054' ? top : undefined),
+      mask: () => undefined,
+    };
+    const invert = { id: 'invert' as const, params: {} };
+    const photo: Photo = {
+      width: 2,
+      height: 1,
+      layers: [
+        { id: 'ly-00000051', name: 'Base', layerKind: 'pixel', pixels: { tiles: {} } },
+        {
+          id: 'ly-00000052',
+          name: 'Invert',
+          layerKind: 'adjustment',
+          parent: 'ly-00000053',
+          adjustment: invert,
+        },
+        { id: 'ly-00000053', name: 'Adjustments', layerKind: 'group' },
+        {
+          id: 'ly-00000054',
+          name: 'Soft',
+          layerKind: 'pixel',
+          pixels: { tiles: {} },
+          opacity: 0.5,
+          blend: 'multiply',
+        },
+        {
+          id: 'ly-00000055',
+          name: 'Clipped',
+          layerKind: 'adjustment',
+          clip: true,
+          adjustment: invert,
         },
       ],
     };

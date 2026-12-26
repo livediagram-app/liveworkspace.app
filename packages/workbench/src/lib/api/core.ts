@@ -8,7 +8,13 @@ import { isAccountIdShape } from '@liveworkspace/api-kit/request-auth';
 import { readErrorCode } from '@liveworkspace/api-schema/http-errors';
 import { readLocalStorageSafe, writeLocalStorageSafe } from '../local-storage-safe';
 import { ApiError } from './api-error';
-import { lastTokenAnswer, signedOutHeld } from './token-answer-note';
+import {
+  lastTokenAnswer,
+  noteTokenMissing,
+  onSessionMayBeBack,
+  signedOutHeld,
+  tokenTrouble,
+} from './token-answer-note';
 import { API_BASE } from './base';
 import { xhrFetch, type UploadProgress } from './xhr-fetch';
 import { reportUnlessLeaving, watchPageLeaving } from './page-leaving';
@@ -58,6 +64,14 @@ export class SessionTokenUnavailableError extends Error {
     this.name = 'SessionTokenUnavailableError';
   }
 }
+
+// Whether this page's last request named a caller (a Bearer): an Embed's visitor never does (sign-in-lapsed.ts).
+let callerSent = false;
+export const sentCaller = (): boolean => callerSent;
+
+// A Bearer the api refused is asked for afresh, at most this often: with the server unable to verify any, every request
+// would otherwise ask for a new one first. Safe range 10 s to 5 min.
+const REFUSED_TOKEN_REFRESH_MS = 30_000;
 
 // How long one token request may take (docs/specs/007-editor/load-recovery.md "The load always ends"). A session
 // that never hands out a token used to hold every request, and so the load, open forever; giving up answers null,
@@ -216,6 +230,17 @@ export function createApiCore(config: ApiCoreConfig) {
   // needs it. Cleared with the provider on sign-out/unmount so a signed-out tab can't flush with a dead identity.
   let lastKnownToken: string | null = null;
 
+  // The Bearer the api last answered as no caller's (failedResponse), and when a fresh one was last asked for over it.
+  // The page holds a token until its own clock says it lapses, which a slow clock puts minutes after the server's.
+  let refusedToken: string | null = null;
+  let refusedAskedAt = -Infinity;
+
+  // The page is back in view (or online) after its session ended: ask once whether it is back, so the banner goes and
+  // what waits is sent even when nothing else asks. The hold (token-answer-note.ts) bounds how often.
+  onSessionMayBeBack(() => {
+    if (tokenTrouble() === 'signed-out') void currentTokenProvider?.().catch(() => null);
+  });
+
   // Every mounted useAccountBootstrap registers the same provider; the newest registration is the one in force, and
   // it stays in force until the LAST registration goes. A single slot cleared on unmount let one component leaving
   // (a Settings row, a dialog) take the Bearer away from the page still mounted around it, and its next save failed
@@ -316,7 +341,12 @@ export function createApiCore(config: ApiCoreConfig) {
     const provider = currentTokenProvider;
     if (!provider || signedOutHeld()) return null;
     const token = await withTokenTimeout(provider());
-    if (token !== null || signedOutHeld()) return token;
+    const refused =
+      token !== null &&
+      token === refusedToken &&
+      Date.now() - refusedAskedAt >= REFUSED_TOKEN_REFRESH_MS;
+    if (refused) refusedAskedAt = Date.now();
+    if ((token !== null && !refused) || signedOutHeld()) return token;
     return withTokenTimeout(provider({ skipCache: true }));
   }
 
@@ -338,10 +368,13 @@ export function createApiCore(config: ApiCoreConfig) {
       // The session's ask answered nothing it could read (token-answer-note.ts): say so beside the refusal, so a
       // spike reads as unreachable rather than as sessions ending.
       if (lastTokenAnswer() === 'unknown') report.apiWarning('SessionToken.Unreachable');
+      noteTokenMissing(true);
       report.noSessionToken();
       report.markReported(err);
       throw err;
     }
+    if (token) noteTokenMissing(false);
+    callerSent = 'Authorization' in h;
     if (opts.body) h['Content-Type'] = 'application/json';
     if (opts.share) h['X-Share-Code'] = opts.share;
     // Share password (share-password.md) rides on every request once the visitor has passed the gate; the api
@@ -364,6 +397,8 @@ export function createApiCore(config: ApiCoreConfig) {
       .json()
       .catch(() => null);
     const code = await readErrorCode(res);
+    if (code === 'auth_required' || (res.status === 401 && !isPasswordRefusal(code)))
+      refusedToken = lastKnownToken;
     if (!expected?.(code)) report.apiError(res.status, action, code);
     const err = new ApiError(action, res.status, code, body);
     report.markReported(err);

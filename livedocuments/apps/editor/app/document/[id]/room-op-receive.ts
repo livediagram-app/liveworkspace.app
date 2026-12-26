@@ -55,6 +55,10 @@ export function receiveRoomOp(
   // derivation. Cursor packets are the most frequent so this
   // doubles as a perfectly fine activity heartbeat.
   markSeen(from);
+  // Pages the api copied, before they land, so the deck's follow pass finds the copies' slides there
+  // (docs/specs/007-editor/pages-mode.md "Slides"). System-only: a client's op never says it.
+  if (from === 'system' && 'copiedPages' in op && Array.isArray(op.copiedPages))
+    opts.receiveCopiedPages?.(op.copiedPages);
   if (
     op.kind === 'tab' ||
     op.kind === 'el' ||

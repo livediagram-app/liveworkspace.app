@@ -1,5 +1,6 @@
 'use client';
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 import { useCommitOnLeave } from '../../hooks/ui/useCommitOnLeave';
@@ -91,7 +92,7 @@ export function InlineTextLine({
 
   const commit = () => {
     setEditing(false);
-    const next = (ref.current?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+    const next = cutText((ref.current?.textContent ?? '').replace(/\s+/g, ' ').trim(), maxLength);
     if (next !== value) onCommit(next);
     if (ref.current) ref.current.textContent = next;
   };

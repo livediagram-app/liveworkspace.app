@@ -35,6 +35,7 @@
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/media": "workspace:*",
     "@liveworkspace/migration": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/snapshots": "workspace:*",

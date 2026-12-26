@@ -140,6 +140,13 @@ describe('listThreads', () => {
 });
 
 describe('applyThreadChanges', () => {
+  it('starts on the first tab of the file’s own when none is named, past a connected one', async () => {
+    const joined = { id: 'c', name: 'Roadmap', connection: { id: 'c1' } };
+    const a = api({ [BASE]: { sketch: { tabs: [joined, ...TABS] } } });
+    await applyThreadChanges(a, ID, [{ op: 'start', ref: 'ship', text: 'Which?' }], noRefusal);
+    expect(a.sent.map((c) => c.path)).toEqual([`${BASE}/tabs/t1/comments`]);
+  });
+
   it('starts, replies, resolves, reopens, edits and deletes, each by its element’s ref', async () => {
     const a = api();
     const changes: ThreadChange[] = [
@@ -241,6 +248,12 @@ describe('applyThreadChanges', () => {
     });
   });
 
+  it('takes an empty ref for no thread, never the only one there is', async () => {
+    expect(await stopped({ op: 'resolve', ref: ' ', tabId: 't1' })).toMatchObject({
+      code: 'no_thread',
+    });
+  });
+
   it('changes only an agent’s comment, named by its id or a long enough prefix', async () => {
     const own = (comment: string) => stopped({ op: 'delete', ref: 'pay', tabId: 't1', comment });
     expect(await own('c1aaaa')).toEqual({
@@ -272,6 +285,12 @@ describe('applyThreadChanges', () => {
     expect(worded.refusal).toEqual({ code: 'forbidden', message: 'view only' });
     const bare = api({ [at]: refusing(403, 'nope') });
     await expect(applyThreadChanges(bare, ID, [reply], noRefusal)).rejects.toBeInstanceOf(ApiError);
+    // After a change that landed, the same failure says which: the list sent again would post it twice.
+    const resolve: ThreadChange = { op: 'resolve', ref: 'pay', tabId: 't1' };
+    expect(await applyThreadChanges(bare, ID, [resolve, reply], noRefusal)).toEqual({
+      applied: ['~ thread pay resolved'],
+      refusal: { code: 'api_error', message: expect.stringContaining('failed part way') },
+    });
   });
 
   it('stops at the first refusal, keeping what was applied before it', async () => {

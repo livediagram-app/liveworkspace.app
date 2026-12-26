@@ -4,6 +4,7 @@
 
 import type { BoxedElement } from './index';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 export type Face = BoxedElement & { type: 'shape' };
 
@@ -50,7 +51,7 @@ const CHAR_EM = 0.52;
 export function fitLine(body: string, width: number, size: number, em = CHAR_EM): string {
   const fits = Math.max(1, Math.floor(width / (size * em)));
   const flat = body.replace(/\s+/g, ' ').trim();
-  return flat.length <= fits ? flat : `${flat.slice(0, Math.max(0, fits - 1)).trimEnd()}…`;
+  return flat.length <= fits ? flat : `${cutText(flat, Math.max(0, fits - 1)).trimEnd()}…`;
 }
 
 /** Break `body` into at most `max` lines that fit `width` at `size`px (an
@@ -76,11 +77,11 @@ export function wrapLines(body: string, width: number, size: number, max: number
   // text that ran on, and a card that fitted ended in a false ellipsis.
   const used = lines.join(' ').length;
   if (lines.length === max && used < words.join(' ').length) {
-    lines[max - 1] = `${lines[max - 1]!.slice(0, perLine - 1).trimEnd()}…`;
+    lines[max - 1] = `${cutText(lines[max - 1]!, perLine - 1).trimEnd()}…`;
   }
   // A single word longer than a line (a URL, a long name) is cut too, rather
   // than running out of the card.
-  return lines.map((l) => (l.length > perLine ? `${l.slice(0, perLine - 1).trimEnd()}…` : l));
+  return lines.map((l) => (l.length > perLine ? `${cutText(l, perLine - 1).trimEnd()}…` : l));
 }
 
 // mixHex lives in color-wash.ts, a leaf, so leaf modules can ramp colours at load; re-exported here for its callers.

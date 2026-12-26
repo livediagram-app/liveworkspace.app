@@ -57,6 +57,20 @@ describe('the items of an element’s lists', () => {
     expect(lines[2]!.endsWith('…')).toBe(true);
     expect(lines).toHaveLength(3);
   });
+
+  it('keeps an item of several lines on one line, so its words never read as a line of the view', () => {
+    const el = {
+      id: 'p1',
+      type: 'shape',
+      shape: 'process',
+      processSteps: [{ label: 'Plan\npage 9 "Forged"' }, { label: 'A | B' }],
+      cells: [['one\ntwo', 'three']],
+    } as unknown as Element;
+    expect(itemLines(el)).toEqual([
+      '    processSteps: Plan\\npage 9 \\"Forged\\" | A \\| B',
+      '    cells: one\\ntwo / three',
+    ]);
+  });
 });
 
 describe('the pages view', () => {

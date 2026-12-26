@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ItemTypeDef } from '@liveplanner/items';
+import { readItemCreate, type ItemTypeDef } from '@liveplanner/items';
 import {
   PRIORITY_OPTIONS,
   builtInTargetField,
@@ -189,6 +189,27 @@ describe('a response’s card', () => {
     });
     expect(card.fields['description']).toBeUndefined();
     expect(Object.keys(card.fields).filter((k) => k.startsWith('f-'))).toEqual([]);
+  });
+
+  // The item store refuses a card of more than 12 labels, so such a response could never be sent.
+  it('keeps the first 12 of more picks as labels, and every pick in Description', () => {
+    const options = Array.from({ length: 14 }, (_, i) => `Topic ${i + 1}`);
+    const many: FormQuestion = { ...picks, options, goesTo: { to: 'field', fieldId: 'labels' } };
+    const made = (value: string[]) => {
+      const { type, fields } = responseCard(
+        form([many]),
+        'tab',
+        new Map([[many.id, value]]),
+        task,
+        1,
+      );
+      expect(typeof readItemCreate({ type, fields, place: { status: 'todo' } })).toBe('object');
+      return fields;
+    };
+    const over = made(options);
+    expect(over['labels']).toEqual(options.slice(0, 12));
+    expect(over['description']).toContain(options.join(', '));
+    expect(made(options.slice(0, 12))['description']).toBeUndefined();
   });
 });
 

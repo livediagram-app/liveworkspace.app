@@ -82,6 +82,25 @@ describe('Markdown Folder', () => {
     expect(plan.summary).toMatchObject({ pictures: 2, ignoredFiles: 0 });
   });
 
+  it('keeps the front matter’s subtitle, and a title ending in a number sign', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '---\ntitle: "Using C #"\nsubtitle: "The basics"\n---\n\n# Using C \\#\n\nHi.',
+        // An export from before the heading's `#` was escaped.
+        'b.md': '---\ntitle: "Using F #"\n---\n\n# Using F #\n\nHi.',
+        'c.md': '# Using G \\#\n\nHi.',
+        'd.md': '# Closed #\n\nHi.',
+      }),
+    );
+    expect(plan.pages.map((page) => [page.title, page.subtitle, page.markdown])).toEqual([
+      ['Using C #', 'The basics', 'Hi.'],
+      ['Using F #', undefined, 'Hi.'],
+      ['Using G #', undefined, 'Hi.'],
+      ['Closed', undefined, 'Hi.'],
+    ]);
+  });
+
   it('reads a front matter title unquoted only when its quotes close', () => {
     expect(frontMatterTitle("title: 'open")).toBe("'open");
     expect(frontMatterTitle("title: '")).toBe("'");
@@ -177,7 +196,7 @@ describe('Markdown Folder', () => {
       [
         'Back to [home](knowledgebase-page:p1). Spec Shot',
         '[ext](https://example.com) js [the start](knowledgebase-page:p1) [[Nowhere]]',
-        '![far](https://example.com/a.png) doc [up](../../../etc/passwd)',
+        '[far](https://example.com/a.png) doc [up](../../../etc/passwd)',
         '',
         '**Attachments**',
         '',
@@ -189,6 +208,32 @@ describe('Markdown Folder', () => {
       { kind: 'missing-picture', detail: '../img/missing.png' },
       { kind: 'unsafe-link', detail: 'js' },
     ]);
+  });
+
+  it('reads a picture that is a link as the picture and its link, and one on the web as a link', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': [
+          '[![Build](https://img.example.com/x.svg)](https://ci.example.com)',
+          '[![Shot](p.png)](b.md) [![](p.png)](https://example.com)',
+          '[![Shot](p.png)](p.png) [![Gone](gone.png)](https://example.com)',
+          '![](https://example.com/a.png)',
+          '[![](https://img.example.com/)](https://example.com)',
+        ].join('\n'),
+        'b.md': '# B',
+        'p.png': 4,
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toBe(
+      [
+        '[Build](https://ci.example.com)',
+        '[![Shot](knowledgebase-picture:0)](knowledgebase-page:p2) [![p](knowledgebase-picture:0)](https://example.com)',
+        '![Shot](knowledgebase-picture:0) [Gone](https://example.com)',
+        '[https://example.com/a.png](https://example.com/a.png)',
+        '[https://img.example.com/](https://example.com)',
+      ].join('\n'),
+    );
   });
 
   it('collects pictures without reading them, until the plan’s reader asks', async () => {

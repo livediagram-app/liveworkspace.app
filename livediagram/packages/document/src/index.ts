@@ -15,6 +15,7 @@ export {
   isImageCredit,
   type ImageCredit,
 } from '@liveworkspace/model-core/image-credit';
+export { cutText } from '@liveworkspace/model-core/text-cut';
 export type {
   ChartLegendPosition,
   ShapeElement,
@@ -351,7 +352,12 @@ export {
   SEQUENCE_MAX_PARTICIPANTS,
   type SequenceDiagram,
 } from './mermaid-sequence';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue, fieldValueMeant } from './element-field-values';
+export {
+  ELEMENT_FIELD_VALUES,
+  fieldTakes,
+  fieldValueIssue,
+  fieldValueMeant,
+} from './element-field-values';
 export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './mind-template';
 export {
   inlineIconGap,

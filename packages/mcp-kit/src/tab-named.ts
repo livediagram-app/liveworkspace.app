@@ -3,10 +3,10 @@
 // already refused with every tab's name beside its id, a call spent to learn what the name said. The name is read by
 // @liveworkspace/agent-verbs/tab-named, which the verbs both doors run share.
 
-import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
+import { defaultTabOf, tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import { ToolInputError } from './tool-result';
 
-export { tabIdNamed };
+export { defaultTabOf, tabIdNamed };
 
 type NamedTab = { readonly id: string; readonly name: string };
 

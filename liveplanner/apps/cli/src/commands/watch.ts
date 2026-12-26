@@ -6,7 +6,15 @@ import { projectOf, resolveTab, tabPath, type VerbContext } from '@liveplanner/a
 import { computeRefs, type Tab } from '@liveplanner/project';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
-import { classifyRoomOp, onTab, watchLines, type Names, type RoomEvent } from '../room/room-events';
+import { cardCommentsSeen } from '../room/card-comments';
+import {
+  classifyRoomOp,
+  newCardComments,
+  onTab,
+  watchLines,
+  type Names,
+  type RoomEvent,
+} from '../room/room-events';
 import { openRoomStream } from '../room/room-stream';
 import { trashedError, type StreamResult } from './wait';
 
@@ -50,7 +58,7 @@ export async function watch(
   });
 
   const print = async (event: RoomEvent) => {
-    const known = event.kind === 'project' ? [] : await idsOf(event.tabId);
+    const known = 'tabId' in event ? await idsOf(event.tabId) : [];
     const lines = json ? [JSON.stringify(event)] : watchLines(event, names(known));
     for (const line of lines) io.stdout(`${line}\n`);
     if (event.kind === 'element' && event.change === 'added' && !known.includes(event.elementId))
@@ -66,6 +74,7 @@ export async function watch(
     }
   };
 
+  const seen = await cardCommentsSeen(ctx, project.id);
   return new Promise<StreamResult>((resolve, reject) => {
     // Lines go out in the order the room sent them, though a tab's first event waits for its ids.
     let queue: Promise<void> = Promise.resolve();
@@ -77,7 +86,7 @@ export async function watch(
       log: ctx.log,
       notice: ctx.notice,
       onOp: (op) => {
-        for (const event of classifyRoomOp(op)) {
+        for (const event of [...classifyRoomOp(op), ...newCardComments(op, seen)]) {
           if (!onTab(event, tabId)) continue;
           queue = queue.then(() => print(event));
         }

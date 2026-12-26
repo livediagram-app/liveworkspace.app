@@ -38,7 +38,9 @@ export function catchUpLine(input: {
         ? 'Since 30 days ago'
         : `Since ${catchUpStartWords(since, now)}`;
   if (catchUp.cards === 0 && !counts)
-    return first || week ? `${start}: nothing new.` : `Nothing new ${start.toLowerCase()}.`;
+    return first || week
+      ? `${start}: nothing new.`
+      : `Nothing new ${start.charAt(0).toLowerCase()}${start.slice(1)}.`;
   // Cards changed but none finished, new, back or overdue: Other Changes and Discussed alone.
   const said = counts || `${catchUp.cards} ${catchUp.cards === 1 ? 'card' : 'cards'} changed`;
   return `${start}: ${said}`;

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { noteSaveFailing } from '@liveworkspace/workbench/lib/save-health';
+import {
+  noteTokenAnswer,
+  noteTokenMissing,
+  resetTokenAnswerForTests,
+} from '@liveworkspace/workbench/lib/api/token-answer-note';
+import { noteSaveFailing, noteSignInLapsed } from '@liveworkspace/workbench/lib/save-health';
 import { OfflineBanner } from './OfflineBanner';
 
 // docs/specs/007-editor/load-recovery.md "Offline".
@@ -14,6 +19,8 @@ function setOnline(online: boolean) {
 afterEach(() => {
   setOnline(true);
   noteSaveFailing(false);
+  noteSignInLapsed(false);
+  resetTokenAnswerForTests();
 });
 
 describe('OfflineBanner', () => {
@@ -76,5 +83,48 @@ describe('OfflineBanner', () => {
     const banner = screen.getByRole('status').closest('[data-floating-panel]');
     expect(banner?.className).toContain('rounded-2xl');
     expect(banner?.className).not.toContain('rounded-full');
+  });
+});
+
+// load-recovery.md "Signed out under an open page".
+describe('OfflineBanner with no session to save with', () => {
+  it('stays up for a session that ended, with a way back that keeps this tab, and goes once it is back', () => {
+    render(<OfflineBanner readOnly={false} />);
+    act(() => {
+      noteTokenAnswer('signed-out');
+      noteTokenMissing(true);
+    });
+    expect(screen.getByRole('status').textContent).toBe(
+      'You’re signed out, so nothing is saving. Sign in again and keep this tab open.',
+    );
+    expect(screen.getByRole('link', { name: 'Sign In Again' }).getAttribute('target')).toBe(
+      '_blank',
+    );
+    act(() => noteTokenAnswer('signed-in'));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says so for a save the server refused as signed out', () => {
+    render(<OfflineBanner readOnly={false} />);
+    act(() => noteSignInLapsed(true));
+    expect(screen.getByRole('status').textContent).toContain('You’re signed out');
+    act(() => noteSignInLapsed(false));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says an account it can’t reach only while a save waits on it, and never to a viewer', () => {
+    const { rerender } = render(<OfflineBanner readOnly={false} />);
+    act(() => {
+      noteTokenAnswer('unknown');
+      noteTokenMissing(true);
+    });
+    expect(screen.queryByRole('status')).toBeNull();
+    act(() => noteSignInLapsed(true));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Can’t reach your account, so nothing is saving yet. Retrying, so keep this tab open.',
+    );
+    expect(screen.queryByRole('link')).toBeNull();
+    rerender(<OfflineBanner readOnly />);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

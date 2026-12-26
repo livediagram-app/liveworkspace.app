@@ -4,7 +4,7 @@
 // may not change the model has its change dropped unread. A reply that does not read is refused with the reader's
 // words, for one more ask. Pure and linear in the reply.
 import { dropForeignLinks, readAiReply } from '@liveworkspace/automations';
-import { isRecord } from '@livedesign/design';
+import { cutText, isRecord } from '@livedesign/design';
 import type { Model } from '@livedesign/model-engine';
 import { MODEL_AI_REPLY_MAX, type ModelAiChange } from '@livedesign/api-schema';
 import { applyModelChange, readModelFields } from '../pages/model-parts';
@@ -18,8 +18,6 @@ export type ModelAiRead =
 
 // The most of a reply read: an 8,000-token reply is about 32,000 characters.
 const REPLY_READ_MAX = 64_000;
-// The path a drawing kept by its id is read with: its own outline stays the editor's.
-const STAND_IN_PATH = 'M0 0H1V1H0Z';
 const MODEL_KEYS = ['parts', 'plate', 'surface'];
 
 const bad = (message: string): never => {
@@ -30,7 +28,7 @@ const bad = (message: string): never => {
 function wordsOf(v: unknown, own: string): string | null {
   if (typeof v !== 'string') return null;
   const plain = v.replace(/[^\P{Cc}\n]/gu, ' ');
-  return dropForeignLinks(plain, own).trim().slice(0, MODEL_AI_REPLY_MAX);
+  return cutText(dropForeignLinks(plain, own).trim(), MODEL_AI_REPLY_MAX);
 }
 
 /** The reply's `model`, read as an agent's `model` change is, then made on the model as sent (for its refusals). */
@@ -41,24 +39,8 @@ function changeOf(raw: unknown, ask: ModelAiAsk): ModelAiChange {
       bad(`"model" takes no "${key}" (it takes ${MODEL_KEYS.join(', ')}).`);
   if (raw.parts === undefined && raw.plate === undefined && raw.surface === undefined)
     bad('"model" sets "parts" (the whole list), "plate", "surface", or more than one.');
-  // A drawing kept by its id with no path keeps its own outline: read with a stand-in, answered without one.
-  const drawings = new Set(ask.model.parts.filter((p) => p.shape === 'outline').map((p) => p.id));
-  const kept = new Set<number>();
-  const parts = Array.isArray(raw.parts)
-    ? raw.parts.map((p: unknown, i) => {
-        if (
-          !isRecord(p) ||
-          p.shape !== 'outline' ||
-          p.path !== undefined ||
-          typeof p.id !== 'string' ||
-          !drawings.has(p.id)
-        )
-          return p;
-        kept.add(i);
-        return { ...p, path: STAND_IN_PATH };
-      })
-    : raw.parts;
-  const fields = readModelFields({ ...raw, parts }, bad);
+  // A drawing kept by its id with no path comes back without its outline, for the editor to keep its own.
+  const fields = readModelFields(raw, bad);
   // The model as sent, for the mesh rule and the plate's surfaces (only shapes, meshes and the plate are read).
   const sent: Model = {
     parts: ask.model.parts,
@@ -67,19 +49,7 @@ function changeOf(raw: unknown, ask: ModelAiAsk): ModelAiChange {
   };
   const made = applyModelChange(sent, fields);
   if ('refused' in made) bad(made.refused);
-  return {
-    ...(fields.parts
-      ? {
-          parts: fields.parts.map((p, i) => {
-            if (!kept.has(i)) return p;
-            const { outline: _standIn, ...own } = p;
-            return own;
-          }),
-        }
-      : {}),
-    ...(fields.plate ? { plate: fields.plate } : {}),
-    ...(fields.surface ? { surface: fields.surface } : {}),
-  };
+  return fields;
 }
 
 /** A reply read against its ask. */

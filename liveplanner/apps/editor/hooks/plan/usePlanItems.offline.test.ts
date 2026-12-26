@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccessLevel } from '@liveplanner/api-schema';
 import type { Item, ItemWrite } from '@liveplanner/items';
-import { ApiError } from '@/lib/api/core';
+import { ApiError, SessionTokenUnavailableError } from '@/lib/api/core';
 import {
   PLAN_QUEUE_FULL_MESSAGE,
   PLAN_QUEUE_MAX_CHANGES,
@@ -17,6 +17,10 @@ import {
   keepHeldCards,
 } from '@/lib/offline-queue/plan-queue';
 import { signalReconnect } from '@/lib/offline-queue/reconnect';
+import {
+  noteTokenAnswer,
+  resetTokenAnswerForTests,
+} from '@liveworkspace/workbench/lib/api/token-answer-note';
 
 // docs/specs/007-editor/offline-changes.md: card changes made without a connection wait in the plan's queue, shown,
 // kept across a reload, and are sent (and refused) when it comes back.
@@ -91,6 +95,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setOnline(true);
+  resetTokenAnswerForTests();
   vi.useRealTimers();
 });
 
@@ -348,4 +353,38 @@ describe('usePlanItems offline, by role', () => {
     await act(async () => keepHeldCards());
     await waitFor(() => expect(result.current.items.get('item-one')?.fields.status).toBe('todo'));
   });
+});
+
+// offline-changes.md "When the sign-in lapses": the browser is online, but there is no session to send with.
+describe('usePlanItems with no session to send with', () => {
+  for (const [what, failure] of [
+    ['no token to send', () => new SessionTokenUnavailableError()],
+    ['a 401', () => new ApiError('write item', 401, 'unauthorized')],
+  ] as const) {
+    it(`keeps every change through ${what}, and sends them once the session is back`, async () => {
+      const { result, onError } = mount();
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      noteTokenAnswer('signed-out');
+      api.writeItem.mockImplementation(() => Promise.reject(failure()));
+      for (const t of ['First', 'Second', 'Third'])
+        await act(async () => {
+          expect(await result.current.write(retitle(t))).toBe(true);
+        });
+      expect(onError).not.toHaveBeenCalled();
+      expect(title(result)).toBe('Third');
+      expect(waitingChangeCount()).toBe(3);
+      expect(localStorage.getItem(planQueueKey('doc', 'owner-me'))).toContain('Third');
+
+      api.writeItem.mockReset();
+      api.writeItem.mockResolvedValue({ upserts: [card('Third')], removed: [], rev: 2 });
+      api.fetchItems.mockResolvedValue({ items: [card('Third')], rev: 2, nextKey: 2 });
+      // Signed in again in another tab: no reload, and no wait for the retry timer.
+      await act(async () => {
+        noteTokenAnswer('signed-in');
+      });
+      await waitFor(() => expect(waitingChangeCount()).toBe(0));
+      expect(api.writeItem).toHaveBeenCalled();
+      expect(title(result)).toBe('Third');
+    });
+  }
 });

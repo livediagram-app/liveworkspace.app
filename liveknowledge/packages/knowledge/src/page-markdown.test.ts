@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { articleToMarkdown } from '@liveknowledge/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   appendTableRows,
@@ -8,6 +9,7 @@ import {
   markdownSection,
   replacePassage,
 } from './page-markdown';
+import { pagePassages } from './passages';
 
 const PAGE = [
   '# Deploys',
@@ -46,7 +48,7 @@ describe('markdownHeadings', () => {
   it('lists headings with their level, leaving out lines inside a code fence', () => {
     expect(markdownHeadings(PAGE).map((h) => `${h.level} ${h.text}`)).toEqual([
       '1 Deploys',
-      '2 When **we** deploy',
+      '2 When we deploy',
       '3 Fridays',
       '2 Rollbacks',
     ]);
@@ -93,6 +95,40 @@ describe('markdownSection', () => {
 
   it('takes the heading with its marks, and runs to the end for the last one', () => {
     expect(markdownSection(PAGE, '## Rollbacks')).toBe('## Rollbacks ##\n\nOne command.');
+  });
+
+  it.each(['1. Set Up', 'Using C#', 'The snake_case rule', 'Plan [draft]', '2 * 3', 'A\\B'])(
+    'finds a heading by its words, however its Markdown escapes them: %s',
+    (text) => {
+      const markdown = articleToMarkdown({
+        blocks: [
+          { id: 'a', type: 'paragraph', style: 'h1', runs: [{ text }] },
+          { id: 'b', type: 'paragraph', runs: [{ text: 'Body.' }] },
+        ],
+      }).trim();
+      expect(markdownHeadings(markdown).map((h) => h.text)).toEqual([text]);
+      expect(markdownSection(markdown, text)).toBe(markdown);
+      expect(markdownSection(markdown, markdown.split('\n')[0]!)).toBe(markdown);
+    },
+  );
+
+  it('finds the headings a search answer names, outermost first, and the right one of two alike', () => {
+    const twice = '# Deploys\n\n### Steps\n\nPush.\n\n# Hiring\n\n### Steps\n\nMeet.';
+    expect(markdownSection(twice, 'Hiring > Steps')).toBe('### Steps\n\nMeet.');
+    expect(markdownSection(twice, 'Deploys > Steps')).toBe('### Steps\n\nPush.');
+    expect(markdownSection(twice, 'Deploys > Hiring')).toBeUndefined();
+    expect(markdownSection('# A > B\n\nx', 'A > B')).toBe('# A > B\n\nx');
+    const long = 'word '.repeat(40).trim();
+    const [passage] = pagePassages('t', {
+      blocks: [
+        { id: 'a', type: 'paragraph', style: 'h1', runs: [{ text: 'Top' }] },
+        { id: 'b', type: 'paragraph', style: 'h2', runs: [{ text: long }] },
+        { id: 'c', type: 'paragraph', runs: [{ text: 'Body.' }] },
+      ],
+    }).slice(-1);
+    expect(markdownSection(`# Top\n\n## ${long}\n\nBody.`, passage!.headings.join(' > '))).toBe(
+      `## ${long}\n\nBody.`,
+    );
   });
 
   it('answers undefined for a heading the page lacks, or an empty one', () => {

@@ -352,6 +352,10 @@ you coming?"):
 - **A broken rule** (its question deleted, moved after the section, changed to a type that does not fit, or none of
   its answers still offered) shows the section always, and the badge says "Always shown: its question was removed or
   changed" (amber) until a rule is chosen again.
+- **Renaming a choice is not removing it**: a section rule, a [card type rule](#choosing-the-card-type-by-an-answer)
+  and the question's own default answer that name it take the new name in the same step (and Undo gives back the old
+  one), whether the builder or an agent renames it. Only one choice changed where it stood is a rename; choices
+  replaced several at once are new ones.
 - **Filling in**: which sections show is worked out from the answers so far, section by section, and a rule reads
   only answers from sections that show, so a hidden section's answers never decide another's. **Next** and **Back**
   step over a hidden section, the progress counts only the sections that show ("Section 2 of 3"), and the last
@@ -756,6 +760,8 @@ and **Calculated** (worked out from other fields, never typed), with **Time Spen
   filter. Mapped, it keeps the field's
   options in step: an option added or renamed on the question is added to the field. The field never loses an
   option this way (a card may hold it): one removed or renamed on the question stays on the field.
+- A card holds 12 labels: a response with more picks for Labels keeps its first 12 as labels and is written whole in
+  Description under its prompt too, so it is taken and no pick is lost.
 - A mapping whose field is later deleted, hidden from the type, or no longer fits (its kind or options changed)
   falls back to Description: the question's chip turns amber reading "Description (its field was removed)", an
   unselected question says "Goes to Description", and Answer Goes To explains, until changed.
@@ -1221,7 +1227,10 @@ Dashboard.
   went: the Title, its card field, or its block of the Description (a card made by a card type rule, where the rule
   mapped it). A sheet form reads every row holding a response number, each answer from the column the form remembers
   for it. So a card retitled or a cell retyped changes the Summary, a deleted card or row leaves it, and a Preview
-  counted as a response is in it. Its head says so: "14 Responses", "Read from the cards on Bugs as they are now:
+  counted as a response is in it. Questions **worded the same** each read their own answer: the blocks of a
+  Description under one prompt are theirs in form order. A card holding fewer blocks than there are such questions
+  gives them to the ones its answers show, required ones first; a Paragraph written alone, under no prompt, is read
+  the same way. Its head says so: "14 Responses", "Read from the cards on Bugs as they are now:
   changing or deleting a card changes this.", and **Open Bugs**.
 - **Each question** is a card: its wording, "12 of 14 answered", then by type:
   - **Single Choice, Multiple Choice**: a row an option, in the form's order: its name, how many picked it and their
@@ -1277,7 +1286,8 @@ session can add content elsewhere, never to a form.
   everyone. Past them `429 rate_limited` / `form_busy`, and the page says so (above).
 - **A hidden field** respondents never see: a response that fills it is dropped (answered as a success, so a bot
   learns nothing), counted in telemetry.
-- **Size**: a response body is at most 64 KB; a form holds at most 10 sections and 100 questions.
+- **Size**: a response body is at most 64 KB (65,536 characters, whatever the script), and no more than that many
+  characters can take is ever read; its `answers` is an object by question id, and anything else is refused. A form holds at most 10 sections and 100 questions.
 - **A form link** reads the form as it stands, never from a cache (`Cache-Control: no-store`): an edit, a close or a
   delete shows at once. A read is three small rows (the link, the project, the tab), cheap at any rate the limiter
   lets through.
@@ -1372,7 +1382,9 @@ with the ones there are. Question types go by their ids (`short`, `paragraph`, `
     A board form's card type is the one named (one the project lacks is the ready-made type of that name, brought in,
     else a new type of that name), or a new type named after the form (as + New Card Type), which a board confining
     its types also takes. A question's `goesTo` (`title`, `description`, or a field's name) maps its answer: a name
-    the card type lacks makes that field, of the kind the question's type makes (New Field), options included; a
+    the card type lacks makes that field, of the kind the question's type makes (New Field), options included (a name
+    over 32 characters is refused, and so is a field that cannot keep the answer as the question asks it, saying what
+    it takes); a
     choice with **Other** gets a text field (Long Text for Multiple Choice), as its Other answer is no option of a
     choice field; a new choice or rating field is drawn on the card face, as a starter's are. A first section's
     description given to `add_form` is the form's description, and a title given it is said not to show. A Close On

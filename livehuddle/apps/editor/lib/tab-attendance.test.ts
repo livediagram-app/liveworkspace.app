@@ -38,8 +38,9 @@ describe('days', () => {
   it('names today, yesterday, then the date, with the year when it is another', () => {
     expect(dayLabel(at(11, 9), NOW)).toBe('Today');
     expect(dayLabel(at(10, 23, 59), NOW)).toBe('Yesterday');
-    expect(dayLabel(at(9, 12), NOW)).toBe('Mon 9 Nov');
-    expect(dayLabel(at(31, 12, 0, 11, 2025), NOW)).toBe('Wed 31 Dec 2025');
+    expect(dayLabel(at(9, 12), NOW, 'en-GB')).toBe('Mon 9 Nov');
+    expect(dayLabel(at(9, 12), NOW, 'en-US')).toBe('Mon Nov 9');
+    expect(dayLabel(at(31, 12, 0, 11, 2025), NOW, 'en-GB')).toBe('Wed 31 Dec 2025');
   });
 
   it('groups visits by the day each started, keeping their order', () => {
@@ -85,10 +86,13 @@ describe('a visit', () => {
   });
 
   it('says when it began and ended, naming the day when it ran past midnight', () => {
-    expect(clockTime(at(11, 14, 2))).toBe('14:02');
-    expect(visitTimes(visit(1, at(11, 14, 2), at(11, 14, 47)))).toBe('Joined 14:02 · Left 14:47');
-    expect(visitTimes(visit(1, at(11, 14, 2), null))).toBe('Joined 14:02');
-    expect(visitTimes(visit(1, at(10, 23, 30), at(11, 0, 15)))).toBe(
+    expect(clockTime(at(11, 14, 2), 'en-GB')).toBe('14:02');
+    expect(clockTime(at(11, 14, 2), 'en-US')).toMatch(/^2:02\sPM$/);
+    expect(visitTimes(visit(1, at(11, 14, 2), at(11, 14, 47)), 'en-GB')).toBe(
+      'Joined 14:02 · Left 14:47',
+    );
+    expect(visitTimes(visit(1, at(11, 14, 2), null), 'en-GB')).toBe('Joined 14:02');
+    expect(visitTimes(visit(1, at(10, 23, 30), at(11, 0, 15)), 'en-GB')).toBe(
       'Joined 23:30 · Left Wed 11 Nov, 00:15',
     );
   });

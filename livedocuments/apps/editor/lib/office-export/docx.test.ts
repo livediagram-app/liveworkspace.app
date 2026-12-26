@@ -5,7 +5,7 @@ import { openOfficePackage } from '@liveworkspace/office-files/package';
 import { openZip } from '@liveworkspace/office-files/zip';
 import { parseXml } from '@liveworkspace/office-files/xml';
 import { articleFlowsInOrder, buildDocx, docxLook, zoneCount } from './docx-build';
-import { docxBody } from './docx-body';
+import { docxBody, docxFootnotesXml } from './docx-body';
 import type { DocxBlock } from './docx-types';
 import { writeDocx } from './docx-write';
 import { everyBlockArticle, fakeDrawer } from './test-tabs';
@@ -50,6 +50,86 @@ async function everyBlockFile(pageNumbers = true) {
 }
 
 describe('Word export', () => {
+  it('floats a picture before the table it comes before', () => {
+    const png = Uint8Array.from([1]);
+    const { xml } = docxBody(
+      [
+        { type: 'image', png, widthPx: 40, heightPx: 40, wrap: 'left', align: 'left' },
+        {
+          id: 't',
+          type: 'table',
+          cols: [{ id: 'c', w: 1 }],
+          rows: [{ id: 'r', cells: [[{ text: 'Cell' }]] }],
+        },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    expect(xml.indexOf('<wp:anchor')).toBeGreaterThan(-1);
+    expect(xml.indexOf('<wp:anchor')).toBeLessThan(xml.indexOf('<w:tbl>'));
+  });
+
+  it('writes a paragraph that starts right to left as one, its alignment the side the page shows', () => {
+    const { xml } = docxBody(
+      [
+        { id: 'a', type: 'paragraph', runs: [{ text: 'שלום ' }, { text: 'Word', b: true }] },
+        { id: 'b', type: 'paragraph', align: 'right', runs: [{ text: 'مرحبا' }] },
+        { id: 'c', type: 'list', list: 'bullet', align: 'center', runs: [{ text: 'שלום' }] },
+        { id: 'd', type: 'paragraph', align: 'right', runs: [{ text: 'Hello שלום' }] },
+        { id: 'e', type: 'paragraph', style: 'quote', runs: [{ text: 'שלום' }] },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    const [a, b, c, d, e] = xml.split('</w:p>');
+    expect(a).toContain('<w:pPr><w:bidi/></w:pPr><w:r><w:rPr><w:rtl/></w:rPr>');
+    expect(a).toContain('<w:rPr><w:b/><w:bCs/></w:rPr>');
+    // Word reads "right" in a right-to-left paragraph as its end, the left side.
+    expect(b).toContain('<w:pPr><w:bidi/></w:pPr>');
+    expect(c).toMatch(/<\/w:numPr><w:bidi\/>.*<w:jc w:val="center"\/><\/w:pPr>/);
+    expect(d).toContain('<w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t');
+    // A quote's bar moves to the side its text starts from.
+    expect(e).toMatch(/<w:left w:val="nil"\/><w:right w:val="single"[^>]*\/><\/w:pBdr><w:bidi\/>/);
+  });
+
+  it('writes a right-to-left table cell, contents line and footnote as one', () => {
+    const { xml, footnotes } = docxBody(
+      [
+        {
+          id: 't',
+          type: 'table',
+          cols: [
+            { id: 'c', w: 0.5 },
+            { id: 'd', w: 0.5 },
+          ],
+          rows: [{ id: 'r', cells: [[{ text: 'שלום' }], [{ text: 'Hello' }]] }],
+        },
+        {
+          type: 'docxToc',
+          id: 'toc',
+          depth: 3,
+          entries: [
+            { id: 'h', level: 1, text: 'מבוא', page: 1 },
+            { id: 'i', level: 1, text: 'Intro', page: 2 },
+          ],
+        },
+        { id: 'p', type: 'paragraph', runs: [{ text: 'Text' }, { text: '*', fn: 'הערה' }] },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    const paragraph = (text: string) => xml.split('</w:p>').find((p) => p.includes(text))!;
+    expect(paragraph('שלום')).toContain('<w:pPr><w:bidi/><w:spacing w:after="0"/></w:pPr>');
+    expect(paragraph('שלום')).toContain('<w:rtl/>');
+    expect(paragraph('מבוא')).toMatch(/<\/w:tabs><w:bidi\/><\/w:pPr>.*<w:rtl\/>/);
+    for (const text of ['Hello', 'Intro']) expect(paragraph(text)).not.toMatch(/w:bidi|w:rtl/);
+    const [note, english] = docxFootnotesXml([...footnotes, 'A note'])
+      .split('</w:footnote>')
+      .slice(2);
+    expect(note).toMatch(/<w:bidi\/><\/w:pPr>.*<w:rtl\/>.*הערה/);
+    expect(english).not.toMatch(/w:bidi|w:rtl/);
+  });
+
   it('writes every block kind as a document the import reads back, with Word’s own styles', async () => {
     const { bytes, drawer, progress } = await everyBlockFile();
     const parts = await partsOf(bytes);

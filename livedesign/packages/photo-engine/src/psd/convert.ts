@@ -1,31 +1,42 @@
 // A PSD to a photo and back (docs/specs/031-photo/photo-pages.md "Exports and other views"). Opening
 // one brings its layers in as pixel layers and groups with their settings; saving one writes each
 // pixel layer as it is, a fill or text layer as its pixels, and an adjustment layer as the picture it
-// makes of what is under it in its group, so the file looks the same in another editor.
+// makes of what it changes (the layers under it, past the edge of a group that passes through, or the
+// layer it is clipped to), so the file looks the same in another editor.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { compositePhoto, type PixelsLookup, type TextRasterizer } from '../composite/composite';
 import { hasEffects } from '../composite/effects';
 import { newLayerId } from '../model/ids';
 import { maskOffsetOf, normaliseStack } from '../model/stack';
 import type { GroupLayer, Photo, PhotoLayer, PixelLayer } from '../model/types';
-import { alphaBounds, cropRaster, type Raster } from '../raster/raster';
+import { alphaBounds, cropRaster, type Raster, type Rect } from '../raster/raster';
 import { TiledRaster } from '../raster/tiles';
 import type { PsdDesign, PsdMask, PsdNode } from './model';
 
 export type PhotoPixels = { layers: Map<string, TiledRaster>; masks: Map<string, TiledRaster> };
 
-/** A mask's pixels in its layer's coordinates (the layer at `at`). */
+/** Everything a node draws, in photo coordinates: a layer's picture, or each of a group's layers'. */
+function drawnRects(n: PsdNode): Rect[] {
+  if (n.kind === 'group') return n.children.flatMap(drawnRects);
+  return [{ x: n.x, y: n.y, width: n.raster.width, height: n.raster.height }];
+}
+
+/** A mask's pixels in its layer's coordinates (the layer at `at`). `drawn` is what it masks (photo coordinates). */
 function maskRaster(
   m: PsdMask,
   at: { x: number; y: number },
   photo: { width: number; height: number },
+  drawn: readonly Rect[],
 ): TiledRaster {
   const t = new TiledRaster(1, 255);
   const rx = m.x - at.x;
   const ry = m.y - at.y;
   if (m.outside === 0) {
-    // Hidden outside its rect: every tile over the photo starts black.
-    const area = { x: -at.x, y: -at.y, width: photo.width, height: photo.height };
-    for (const [c, r] of TiledRaster.tilesIn(area)) t.markCleared(`${c}.${r}`);
+    // Hidden outside its rect: every tile over the photo starts black, and every one over what it masks past the
+    // photo's edges, which a move brings into view.
+    for (const area of [{ x: 0, y: 0, ...photo }, ...drawn])
+      for (const [c, r] of TiledRaster.tilesIn({ ...area, x: area.x - at.x, y: area.y - at.y }))
+        t.markCleared(`${c}.${r}`);
   }
   if (m.width > 0 && m.height > 0)
     t.writeChannel({ x: rx, y: ry, width: m.width, height: m.height }, m.data);
@@ -48,14 +59,17 @@ export function photoFromPsd(doc: PsdDesign): { photo: Photo; pixels: PhotoPixel
       const lid = id();
       const common = {
         id: lid,
-        name: n.name.trim().slice(0, 60) || (n.kind === 'group' ? 'Group' : 'Layer'),
+        name: cutText(n.name.trim(), 60) || (n.kind === 'group' ? 'Group' : 'Layer'),
         ...(n.visible ? {} : { visible: false as const }),
         ...(n.opacity < 1 ? { opacity: Math.round(n.opacity * 100) / 100 } : {}),
         ...(parent ? { parent } : {}),
       };
       const at = n.kind === 'layer' ? { x: n.x, y: n.y } : { x: 0, y: 0 };
       if (n.mask) {
-        pixels.masks.set(lid, maskRaster(n.mask, at, doc));
+        pixels.masks.set(
+          lid,
+          maskRaster(n.mask, at, { width: doc.width, height: doc.height }, drawnRects(n)),
+        );
       }
       const mask = n.mask
         ? {
@@ -148,6 +162,28 @@ function psdMask(
   };
 }
 
+/** A layer drawn alone at full strength: shown, with no opacity, mask, clip, blend mode or group. */
+function full(l: PhotoLayer): PhotoLayer {
+  const {
+    parent: _p,
+    opacity: _o,
+    mask: _m,
+    clip: _c,
+    blend: _b,
+    visible: _v,
+    ...rest
+  } = l as PhotoLayer & Record<string, unknown>;
+  void [_p, _o, _m, _c, _b, _v];
+  return rest;
+}
+
+/** A layer out of its group, its settings kept, with its id. */
+function atRoot(l: PhotoLayer): [string, PhotoLayer] {
+  const { parent: _p, ...rest } = l;
+  void _p;
+  return [l.id, rest];
+}
+
 /** The PSD of a photo. `pixels` reads its layers' and masks' pixels; `text` draws text layers. */
 export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRasterizer): PsdDesign {
   const all = { x: 0, y: 0, width: photo.width, height: photo.height };
@@ -157,10 +193,26 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
     list.push(l);
     byParent.set(l.parent, list);
   }
+  const byId = new Map(photo.layers.map((l) => [l.id, l]));
+  // What an adjustment changes, as the compositor has it: the layers that stand at the root of the picture
+  // drawn for it, by id. Clipped, its base alone at full strength and the clipped layers between; else its
+  // siblings below, and what is under its group too when the group passes through.
+  const changedBy = (l: PhotoLayer): Map<string, PhotoLayer> => {
+    const siblings = byParent.get(l.parent) ?? [];
+    const i = siblings.indexOf(l);
+    let b = i;
+    while (b > 0 && siblings[b]!.clip) b--;
+    const base = siblings[b]!;
+    if (b < i && base.layerKind !== 'adjustment')
+      return new Map([[base.id, full(base)], ...siblings.slice(b + 1, i).map(atRoot)]);
+    const group = l.parent ? byId.get(l.parent) : undefined;
+    const through = group && (group.blend ?? 'pass-through') === 'pass-through';
+    return new Map([...(through ? changedBy(group) : []), ...siblings.slice(0, i).map(atRoot)]);
+  };
   const nodes = (parent: string | undefined): PsdNode[] => {
     const out: PsdNode[] = [];
     const siblings = byParent.get(parent) ?? [];
-    siblings.forEach((l, i) => {
+    siblings.forEach((l) => {
       const visible = l.visible !== false;
       const opacity = l.opacity ?? 1;
       if (l.layerKind === 'group') {
@@ -185,34 +237,13 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
         // A fill or text layer, or a pixel layer with effects, drawn alone (its effects in its picture); an
         // adjustment as what it makes of its siblings under it, at full strength (its opacity and mask go on the
         // layer written).
-        const full = (x: PhotoLayer): PhotoLayer => {
-          const {
-            parent: _p,
-            opacity: _o,
-            mask: _m,
-            clip: _c,
-            blend: _b,
-            ...rest
-          } = x as PhotoLayer & Record<string, unknown>;
-          void _p;
-          void _o;
-          void _m;
-          void _c;
-          void _b;
-          return rest;
-        };
         let lone: PhotoLayer[];
         if (l.layerKind !== 'adjustment') lone = [full(l)];
         else {
-          const below = new Set(siblings.slice(0, i).map((s) => s.id));
-          lone = photo.layers
-            .filter((x) => below.has(x.id) || isUnder(photo.layers, x, below))
-            .map((x) => {
-              if (!below.has(x.id)) return x;
-              const { parent: _p, ...rest } = x;
-              void _p;
-              return rest;
-            });
+          const roots = changedBy(l);
+          lone = photo.layers.flatMap(
+            (x) => roots.get(x.id) ?? (isUnder(photo.layers, x, roots) ? [x] : []),
+          );
           // Its blend mode is part of what it makes of them, so it stays in the picture (written as Normal below).
           lone.push(l.blend ? { ...full(l), blend: l.blend } : full(l));
         }
@@ -222,6 +253,9 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
           all,
           { text },
         );
+        // Clipped, the base's own alpha shapes it: a soft edge kept here would count twice.
+        if (l.layerKind === 'adjustment' && l.clip)
+          for (let k = 3; k < r.data.length; k += 4) if (r.data[k]) r.data[k] = 255;
         picture = { raster: r, x: 0, y: 0 };
       }
       // An unlinked mask sits at its own offset, as it draws.
@@ -252,7 +286,11 @@ export function psdFromPhoto(photo: Photo, pixels: PixelsLookup, text?: TextRast
   };
 }
 
-function isUnder(layers: readonly PhotoLayer[], l: PhotoLayer, groups: Set<string>): boolean {
+function isUnder(
+  layers: readonly PhotoLayer[],
+  l: PhotoLayer,
+  groups: ReadonlyMap<string, unknown>,
+): boolean {
   const byId = new Map(layers.map((x) => [x.id, x]));
   for (let at = l.parent; at; at = byId.get(at)?.parent) if (groups.has(at)) return true;
   return false;

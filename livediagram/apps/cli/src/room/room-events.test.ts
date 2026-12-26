@@ -45,6 +45,13 @@ describe('classifyRoomOp', () => {
     expect(classifyRoomOp({ kind: 'changeset', tabId: 't1' })).toEqual([]);
   });
 
+  it('reads a dot and a Q&A board’s notes as their element changing', () => {
+    for (const kind of ['vote', 'qa'])
+      expect(classifyRoomOp({ kind, tabId: 't1', elementId: 'a' })).toEqual([
+        { kind: 'element', tabId: 't1', elementId: 'a', change: 'changed' },
+      ]);
+  });
+
   it('reads element ops as added, changed or removed, and a reorder as the tab changing', () => {
     const el = (op: unknown) => classifyRoomOp({ kind: 'el', tabId: 't1', op });
     expect(el({ kind: 'add', element: { id: 'a' }, at: 0 })).toEqual([

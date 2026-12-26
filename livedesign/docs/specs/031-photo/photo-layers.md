@@ -35,7 +35,10 @@ with the fields of its kind:
 - `locks`: any of `transparency` (painting keeps each pixel's alpha), `pixels` (no tool or operation changes its
   pixels), `position` (no move or transform); `all` is all three plus no setting change but visibility.
 - `clip`: `true` clips it to the nearest unclipped layer under it in the same group (its **base**).
-- `parent`: the id of the group it is in; absent is the photo's top level. Groups nest up to five deep.
+- `parent`: the id of the group it is in; absent is the photo's top level. Groups nest up to five deep: grouping, or
+  dragging into a group, past that is refused with a toast ("Groups nest up to 5 deep.") and moves nothing. A stack that
+  arrives deeper (a PSD's, two people's groupings meeting) keeps every layer's place, a layer past the fifth group
+  sitting in the fifth.
 - `mask`: `{ pixels, enabled?, linked? }`: the mask's pixels (a grey layer the photo's size,
   [Photo store](photo-store.md) "Tiles"), `enabled: false` turns it off without removing it, `linked: false` keeps
   it still while the layer moves, at its own `offset`: it is drawn, exported (PNG and PSD) and reworked by a
@@ -158,7 +161,7 @@ Each is one edit (one undo step), named in History by its name:
 - **Duplicate**: a copy above, named "<name> Copy", its pixels shared until either changes.
 - **Delete**: the layer (a group with its layers). The last layer may be deleted.
 - **Merge Down**: the active layer drawn into the layer under it (which must be a visible pixel layer, or it is
-  rasterized first), by its blend mode, mask, opacity and effects, keeping the lower layer's name and settings.
+  rasterized first), by its blend mode, mask, opacity and effects, keeping the lower layer's name and settings. A hidden active layer is refused, as a hidden or locked lower one is.
 - **Merge Visible**: every visible layer into one pixel layer at the bottom-most visible one's place; hidden ones
   stay. **Flatten Image**: the composite as the one layer, **Background**, hidden layers discarded (a confirmation
   when any are hidden: "Flatten discards hidden layers.").
@@ -166,7 +169,7 @@ Each is one edit (one undo step), named in History by its name:
   its place, the group gone.
 - **Rasterize**: a text or fill layer, or a layer's effects (**Rasterize Effects**), into its pixels.
 - **Layer Via Copy / Cut**: the selection's pixels of the active layer into a new layer above (Cut leaves them
-  transparent).
+  transparent, or the background colour where the layer's transparency is locked).
 - **Masks**: Add (reveal all, hide all, from the selection, or from the layer's own transparency), Apply (into the
   pixels), Delete, Disable/Enable, Invert, and **Select Mask** (the mask as the selection).
 - **Clipping**: Create (the active layer clipped to the one under it) and Release.

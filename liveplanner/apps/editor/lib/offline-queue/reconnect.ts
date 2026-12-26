@@ -1,6 +1,8 @@
 // When waiting changes are sent (docs/specs/007-editor/offline-changes.md "Sending them"): the browser's `online`
 // event and the room's connection opening again both say "try now", and between them a wait that doubles. Which
 // failures mean "no connection" (the change waits) rather than a refusal (it is taken back) is decided here too.
+import { onSessionMayBeBack } from '@liveworkspace/workbench/lib/api/token-answer-note';
+import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
 import { ApiError } from '@/lib/api/core';
 
 const listeners = new Set<() => void>();
@@ -15,6 +17,8 @@ export function onReconnect(listener: () => void): () => void {
   if (!windowListening && typeof window !== 'undefined') {
     windowListening = true;
     window.addEventListener('online', fire);
+    // The sign-in is back (spec "When the sign-in lapses").
+    onSessionMayBeBack(fire);
   }
   listeners.add(listener);
   return () => {
@@ -49,9 +53,14 @@ export function retryDelayMs(attempt: number): number {
 
 // No answer from the server, or its gateway's "not reached" (spec "What waits"): the request did not get through, so
 // sending it again later can still land it. A 500 is the server failing this write, which is a refusal.
-const UNREACHED = new Set([0, 408, 429, 502, 503, 504]);
+// A caller the server could not tell (sign-in-lapsed.ts) waits too (spec "When the sign-in lapses"): nobody judged the change, and the
+// session can come back. So does any other 401 (a link's password changed meanwhile, asked for on the next open).
+const UNREACHED = new Set([0, 401, 408, 429, 502, 503, 504]);
+const GAVE_UP = new Set(['AbortError', 'TimeoutError']);
 
 export function isConnectionFailure(e: unknown): boolean {
+  if (isSignInLapsedError(e)) return true;
   if (e instanceof ApiError) return UNREACHED.has(e.status);
-  return e instanceof TypeError;
+  if (e instanceof TypeError) return true;
+  return GAVE_UP.has((e as { name?: string } | null)?.name ?? '');
 }

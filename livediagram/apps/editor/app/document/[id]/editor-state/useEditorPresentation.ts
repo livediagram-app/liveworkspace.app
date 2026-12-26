@@ -4,10 +4,12 @@ import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 import { resolveSlide, slideFrame } from '@livediagram/document';
 import { commitUserPreferences } from '@/lib/user-preferences';
+import { deckSaveQueue, type DeckSaveQueue } from '../deck-save';
 import { useSlideDeck } from '../useSlideDeck';
 import { slideFitOptions } from '@/lib/presentation-config';
 import { apiSaveDocumentMeta } from '@/lib/api-client';
-import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useToast } from '@/hooks/ui/useToast';
+import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -57,6 +59,9 @@ export function useEditorPresentation({
   // Slide deck (docs/specs/012-collaboration/presentation-mode.md). Owns the deck, the panel's editing verbs, and the
   // presentation Start runs. Placed after the viewport because presenting
   // frames each slide through it.
+  // Its saves go one at a time, and one that failed goes again (deck-save.ts).
+  const toastRef = useLatest(useToast());
+  const deckSavesRef = useRef<DeckSaveQueue | null>(null);
   const slideDeck = useSlideDeck({
     prefs: userPreferences,
     // Built on this render's preferences: moved onto the freshest before the whole blob is written.
@@ -69,18 +74,23 @@ export function useEditorPresentation({
     setSelectedId,
     setMultiSelectedIds,
     isReadOnly,
-    saveDeck: (serialised) => {
+    saveDeck: (serialised, opts) => {
       if (!hydrated || !documentId) return;
       setDocumentPresentation(serialised);
-      void apiSaveDocumentMeta(
-        selfParticipant.id,
-        { id: documentId, presentation: serialised },
-        sessionShareCode,
-      ).catch(() => {
-        // Best-effort, like every other metadata write: the deck is in
-        // state either way and the next edit retries.
-      });
+      deckSavesRef.current ??= deckSaveQueue((message) => toastRef.current.error(message));
+      deckSavesRef.current.save(
+        serialised,
+        (_base, unload) =>
+          apiSaveDocumentMeta(
+            selfParticipant.id,
+            { id: documentId, presentation: serialised },
+            sessionShareCode,
+            { unload },
+          ),
+        opts,
+      );
     },
+    deckSaveUnsettled: (ms) => deckSavesRef.current?.unsettled(ms) ?? false,
     loadAllTabs,
   });
   // Slides an agent appended reach the deck through the room (presentation-mode.md "Slides an agent appends").

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { LivePoll, RoomOutgoing } from '@livediagram/api-schema';
+import { pollSupersedes, type LivePoll, type RoomOutgoing } from '@livediagram/api-schema';
 import { createPreRoomOutbox } from '@liveworkspace/workbench/lib/pre-room-outbox';
 
 const trackMock = vi.fn<typeof import('@/lib/telemetry').track>();
@@ -57,6 +57,23 @@ describe('useLivePoll answer telemetry (docs/specs/017-telemetry/telemetry.md)',
     act(() => result.current.receivePoll(poll('p2')));
     act(() => result.current.answerPoll('pizza'));
     expect(answered()).toHaveLength(2);
+  });
+});
+
+describe('starting a poll over a running one (docs/specs/012-collaboration/live-poll.md)', () => {
+  it("is dated after it, though the running poll's starter has a fast clock", () => {
+    const send = vi.fn<(msg: RoomOutgoing) => void>();
+    const { result } = renderHook(() =>
+      useLivePoll({
+        roomRef: { current: { send } },
+        preRoomOutbox: createPreRoomOutbox(() => true),
+      }),
+    );
+    const running = { ...poll('p1'), startedAt: Date.now() + 120_000 };
+    act(() => result.current.receivePoll(running));
+    act(() => result.current.startPoll({ question: 'Next?', style: 'yesNo', options: [] }));
+    const [op] = sentOps(send);
+    expect(op?.kind === 'poll-start' && pollSupersedes(op.poll, running)).toBe(true);
   });
 });
 

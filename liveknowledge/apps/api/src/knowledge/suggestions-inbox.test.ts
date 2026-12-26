@@ -28,6 +28,11 @@ describe('a suggestion for the Inbox', () => {
     expect(suggestionPushOf(stored, null).ownerId).toBeNull();
   });
 
+  it('never cuts an emoji in half', () => {
+    const long = `${'x'.repeat(INBOX_SUGGESTION_TEXT_MAX - 1)}😀`;
+    expect(suggestionPushOf({ ...stored, after: long }, null).after).toBe(long.slice(0, -2));
+  });
+
   it('cuts its texts, never the whole suggestion', () => {
     const long = 'x'.repeat(INBOX_SUGGESTION_TEXT_MAX + 50);
     const push = suggestionPushOf(

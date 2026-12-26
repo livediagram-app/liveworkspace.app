@@ -323,6 +323,29 @@ describe('POST /api/auth/token when the accounts site is slow or bound (accounts
     expect((await call(routes(), '/api/auth/token', post)).status).toBe(401);
   });
 
+  // accounts.md "Two tabs refreshing at once".
+  it('asks once more when a refresh lost a race, and keeps the session', async () => {
+    const lost = () =>
+      Response.json(
+        { error: 'invalid_grant', error_description: 'invalid refresh token' },
+        { status: 400 },
+      );
+    fetchMock
+      .mockResolvedValueOnce(lost())
+      .mockResolvedValueOnce(
+        Response.json({ access_token: 'a.b.c', refresh_token: 'r2', expires_in: 900 }),
+      );
+    const res = await call(routes(), '/api/auth/token', post);
+    expect(res.status).toBe(200);
+    expect(setCookies(res)).toContain('x_refresh=r2');
+    // A session that has ended is refused again, and signs out.
+    fetchMock.mockClear();
+    fetchMock.mockImplementation(async () => lost());
+    const ended = await call(routes(), '/api/auth/token', post);
+    expect(ended.status).toBe(401);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   // Work Tracker 1007: a refresh token whose session ended (a global sign-out from another app) is no sign-out of this
   // app alone, so the signed-out mark stays unset and the silent sign-in that follows still asks the accounts site.
   it('leaves the signed-out mark alone on a refused refresh, so the silent sign-in still asks', async () => {

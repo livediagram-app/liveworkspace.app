@@ -74,7 +74,7 @@ export const linkInit = defineVerb({
   behaviour: 'write',
   local: true,
   input: z.object({
-    folder: z.string().optional().describe('A folder: its id, id prefix or name'),
+    folder: z.string().optional().describe('A folder: its id, id prefix, name or path'),
     doc: z.array(z.string()).optional().describe('A document to link; repeat for more'),
     level: z.enum(MIRROR_LEVELS).optional().describe('What a sync writes; index by default'),
   }),

@@ -2,6 +2,7 @@
 // asked, as the signer sees them on the step, and as the courses push carries them to the signer's Inbox. An ask is
 // named to the signer by `ask`, a digest of the question and the learner, never the learner's account id (a signer
 // may read the knowledgebase as a Viewer, who is given no account ids).
+import { cutText } from '@liveknowledge/document';
 import { isAccountId } from '@liveworkspace/auth-client';
 import {
   COURSE_LEARNER_NAME_MAX,
@@ -118,12 +119,12 @@ export async function signOffPushesOf(
       questionId: q.id,
       stepId: q.step,
       learnerId: a.person,
-      learnerName: (people.get(a.person)?.name?.trim() || 'Someone').slice(
-        0,
+      learnerName: cutText(
+        people.get(a.person)?.name?.trim() || 'Someone',
         COURSE_LEARNER_NAME_MAX,
       ),
       signerId: body.signer,
-      what: (body.what.trim() || q.prompt).slice(0, COURSE_SIGN_OFF_WHAT_MAX),
+      what: cutText(body.what.trim() || q.prompt, COURSE_SIGN_OFF_WHAT_MAX),
       askedAt: a.at,
     };
   });

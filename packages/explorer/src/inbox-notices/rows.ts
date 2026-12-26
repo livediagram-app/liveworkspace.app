@@ -11,7 +11,8 @@ import {
   type InboxThread,
 } from '@liveworkspace/index-client';
 import { mentionHandle } from '@liveworkspace/model-core/comment-mentions';
-import { APP_ITEMS, PLATFORM_SITE, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
+import { APP_ITEMS, siteOfApp, siteUrlHere, workspaceOriginFor } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { appHasInbox } from '../inbox-apps';
 import {
   actionKey,
@@ -69,7 +70,7 @@ const firstLine = (text: string): string | null => {
       .find((l) => l.trim())
       ?.trim() ?? '';
   if (!line) return null;
-  return line.length > QUOTE_MAX ? `${line.slice(0, QUOTE_MAX - 1).trimEnd()}…` : line;
+  return line.length > QUOTE_MAX ? `${cutText(line, QUOTE_MAX - 1).trimEnd()}…` : line;
 };
 
 // An `@handle` as a whole token, the rule the comment's own chips use (model-core's mentionSegments).
@@ -102,7 +103,8 @@ export function inboxRowHref(rowApp: App, key: string, here: App): string {
  *  (livehuddle), whose Explorer lists every app's. */
 export function requestRowHref(rowApp: App, key: string, here: App): string {
   if (appHasInbox(rowApp)) return inboxRowHref(rowApp, key, here);
-  return `${PLATFORM_SITE.url}/explorer/inbox?at=${encodeURIComponent(key)}`;
+  const host = typeof window === 'undefined' ? '' : window.location.host;
+  return `${workspaceOriginFor(host)}/explorer/inbox?at=${encodeURIComponent(key)}`;
 }
 
 /** An item in its own app (this app's on this address). */

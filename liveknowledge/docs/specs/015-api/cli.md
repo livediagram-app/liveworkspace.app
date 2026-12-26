@@ -68,7 +68,8 @@ Resource, then verb. `doc` and `el` are accepted for `document` and `element`.
 
 **Addressing.** `<doc>` is a document name, an id prefix, or a pasted liveknowledge URL; an ambiguous one is refused
 with the candidates. A share-link URL acts through that link: each request of the command carries its code. A
-pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab.
+pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab. A folder
+(`--folder`, `--in`) is its id, an id prefix, its name or its path as `folder ls` prints it.
 Elements are [refs and selectors](../024-agents/edit-operations.md#selectors); the comment verbs take the ref of the
 element whose thread they act on.
 
@@ -84,7 +85,7 @@ every element, so the api can tell whether what the changeset targets changed si
 **Ending.** Ctrl-C and SIGTERM (what a process manager sends) end a long command (`watch`) the same way: the work under way finishes, then the process exits within `EXIT_GRACE_MS` (250 ms), whatever a closing socket still waits for.
 
 **Waiting.** `wait --for change` treats a burst of edits as one change. When `--timeout` passes, `wait` prints that
-nothing new happened and exits 0. A timeout is at most 2,147,483 seconds (about 24 days, the longest a timer runs); a
+nothing new happened and exits 0; a change still settling then is printed instead. A timeout is at most 2,147,483 seconds (about 24 days, the longest a timer runs); a
 longer one is a usage error (exit 2), never a wait that ends at once.
 
 **Provenance.** A document the CLI creates records `source: 'cli'`. Made by AI does not count it: a person directing
@@ -174,7 +175,9 @@ In order of precedence:
   since is refused as a conflict, naming it; the person pulls again. Nothing is overwritten blindly. Only elements
   are pushed: a changed tab name, theme or background, and a tab gone from the file, are named as not pushed, and
   nothing on the server is deleted.
-- `export --all` writes every document, read-only, for backups and docs.
+- `export --all` writes every document, read-only, for backups and docs. A page's `md` is what the editor's Markdown
+  export writes ([Markdown import](../020-import-export/markdown-import.md) "Markdown export"): its writing, never an
+  outline of what is drawn on it.
 - A developer tool frames the editor through `workbench open`
   ([Workbench embeds](../013-workspace/workbench-embeds.md)).
 

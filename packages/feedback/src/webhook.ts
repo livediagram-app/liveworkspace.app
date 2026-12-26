@@ -1,6 +1,7 @@
 // What the route forwards to the Feedback board's Incoming Webhook (liveworkspace/docs/specs/007-community/
 // feedback.md "Sending"; liveplanner automations.md "Incoming Webhook"): the body, every value a string, cut to fit
 // under the webhook's 16 KB, and its signature, HMAC-SHA256 over "<timestamp>.<body>" keyed with the rule's secret.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { FEEDBACK_TITLE_MAX, FEEDBACK_WEBHOOK_BYTES_MAX } from './limits';
 import type { Feedback } from './report';
 
@@ -21,7 +22,7 @@ const ELLIPSIS = '…';
 export function cutAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
   const room = Math.max(0, max - ELLIPSIS.length);
-  const head = text.slice(0, room);
+  const head = cutText(text, room);
   const space = head.lastIndexOf(' ');
   // A space too near the start would leave almost nothing: cut mid-word instead.
   const kept = space > room / 2 ? head.slice(0, space) : head;

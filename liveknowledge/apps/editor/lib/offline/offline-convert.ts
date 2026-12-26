@@ -9,7 +9,8 @@
 import { apiLoadDocument, apiLoadTab } from '@/lib/api-client';
 import { DOCUMENT_CONVERSION_HEADER } from '@liveknowledge/api-schema';
 import { carriedKnowledgeStyle, storedKnowledgeSettings } from '@liveknowledge/document';
-import { API_BASE, ApiError, SessionTokenUnavailableError, apiDelete } from '@/lib/api/core';
+import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
   offlineDeleteDocument,
@@ -173,7 +174,7 @@ export function syncFailureMessage(e: unknown): string {
     return 'Too large to sync, usually a big image on a page. Shrink it and try again.';
   // The network is fine: the server couldn't tie the sync to anyone (a lapsed sign-in, or a guest token gone), as
   // the autosave's 'unauthenticated' status (@liveworkspace/workbench/lib/api/save-failure).
-  if ((e instanceof ApiError && e.status === 401) || e instanceof SessionTokenUnavailableError)
+  if (isSignInLapsedError(e))
     return 'Your sign-in has lapsed, so this knowledgebase can’t sync. Sign in and try again.';
   return 'Could not sync this knowledgebase. Check your connection and try again.';
 }

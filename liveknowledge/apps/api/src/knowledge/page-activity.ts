@@ -7,6 +7,7 @@
 // id and, where the writer already knew it, their name; a person's name is otherwise read when the log is, so a save
 // never waits on a profile. Kept ACTIVITY_KEPT_DAYS and ACTIVITY_ROWS_MAX rows at most; a page deleted for good takes
 // its rows with it.
+import { cutText } from '@liveknowledge/document';
 import {
   ACTIVITY_KEPT_DAYS,
   ACTIVITY_PAGE,
@@ -67,8 +68,8 @@ export async function noteActivity(env: DocumentEnv, note: ActivityNote): Promis
   try {
     const now = note.now ?? Date.now();
     const count = Math.max(1, Math.floor(note.count ?? 1));
-    const agent = (note.who.agent ?? '').trim().slice(0, NAME_MAX);
-    const name = (note.who.name ?? '').trim().slice(0, NAME_MAX);
+    const agent = cutText((note.who.agent ?? '').trim(), NAME_MAX);
+    const name = cutText((note.who.name ?? '').trim(), NAME_MAX);
     const folds = FOLDS.has(note.kind);
     const since = folds ? now - ACTIVITY_FOLD_MS : now + 1;
     const db = knowledgeDb(env);

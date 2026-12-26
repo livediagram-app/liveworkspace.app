@@ -242,6 +242,43 @@ describe('a tab', () => {
     expect(tab.elements[0]).toHaveProperty('addedBy');
   });
 
+  it('keeps a session tab running from the same place, naming nobody', () => {
+    const session = {
+      v: 1,
+      sessionKind: 'stand-up',
+      setup: { typeIds: ['task'], statuses: ['todo'] },
+      facilitator: { id: 'user_jane', name: 'Jane Doe', color: '#111111' },
+      currentId: 'c2',
+      decided: {
+        c1: {
+          outcome: 'moved',
+          at: 5,
+          by: 'Jane Doe',
+          prior: { outcome: 'blocked', at: 4, by: 'Sam Roe' },
+        },
+      },
+      presenters: { c1: { id: 'user_sam', name: 'Sam Roe', color: '#222222' } },
+      peopleDone: { user_sam: { at: 6, by: 'Jane Doe' } },
+    };
+    const seen = redactPlanTabForCommunity({ id: 't3', elements: [], session });
+    expect(seen.session).toEqual({
+      v: 1,
+      sessionKind: 'stand-up',
+      setup: session.setup,
+      currentId: 'c2',
+      decided: {
+        c1: {
+          outcome: 'moved',
+          at: 5,
+          by: '',
+          prior: { outcome: 'blocked', at: 4, by: '' },
+        },
+      },
+    });
+    const copied = redactPlanTabDataForCommunity(JSON.stringify({ elements: [], session }));
+    for (const person of ['Jane', 'Sam', 'user_']) expect(copied).not.toContain(person);
+  });
+
   it('passes a tab with no elements through', () => {
     expect(redactPlanTabForCommunity({ id: 't2' } as never)).toEqual({ id: 't2' });
   });

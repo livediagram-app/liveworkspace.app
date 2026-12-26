@@ -67,10 +67,13 @@ as what it means, never as the text typed, so everyone reads it the same whateve
   its format. `=TODAY()` drew as `46314` before this.
 - A cell already formatted as **Plain Text** keeps whatever is typed as text.
 - Separators are read in the typist's locale (`1.234,5` is a number to someone whose locale writes it so; `12,34,567`
-  in one that groups so, en-IN), and a minus sign `−` (as sv shows negatives) reads as `-`. A date's time may follow a
+  in one that groups so, en-IN), and a minus sign `−` (as sv shows negatives) reads as `-` wherever a number is
+  typed, after a currency symbol, in an exponent, a filter or a rule's bounds included. A date's time may follow a
   comma (`08/10/2026, 14:30`, as a Date Time cell shows it). So whatever a cell shows reads back as its value.
 - The formula bar shows a stored number unformatted (`0.12`, or the date in the locale's short form), with the
   locale's decimal mark (`0,12` in de), so an edit saved unchanged keeps the number; Replace reads a number so too.
+  Text that would read as something else (`00123`, `=1+1` or `TRUE` kept as text) shows its leading `'` there and in
+  the cell's editor, so an edit saved unchanged keeps it text; the cell itself never shows it.
 
 ## References
 
@@ -158,9 +161,12 @@ In order of precedence, highest first; same as Google Sheets:
   as values with no input of their own; selecting one shows the formula greyed in the bar.
 - A spill blocked by a cell with an input shows `#SPILL!` in the formula's cell ("The result would overwrite
   B3"); emptying the blocker lets it spill.
-- A reference to a spilling cell followed by `#` (`=SUM(B2#)`) reads its whole spilled range.
+- A reference to a spilling cell reads the value shown in it, its first; followed by `#` (`=SUM(B2#)`) it reads the
+  whole spilled range. A named range of several cells spills as its range does.
+- Spilled cells count as filled: whole columns and rows and open ends (`A:A`, `A2:A`) read to the last of them, and so
+  do the status bar, Find, Ctrl/⌘ + End, Autofit, a Sheet's image and what an agent reads.
 - Spilled cells are worked out, never stored: a CSV export and an agent read their values; an import or paste
-  writes inputs only into cells it covers.
+  writes inputs only into cells it covers. Copied without their formula, they paste as the values they show.
 
 ## Functions
 

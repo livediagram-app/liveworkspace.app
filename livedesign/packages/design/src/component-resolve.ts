@@ -11,6 +11,7 @@ import {
   type DesignComponent,
   type InstanceElement,
 } from './components';
+import { cutText } from './text-cut';
 
 /** How a resolve places the main: `rotate` turns it with the instance (exports; the canvas's wrapper turns it
  *  itself), `overrides: false` draws the main as it is (an edit session), `ids` names each element. */
@@ -276,7 +277,7 @@ export function componentOverrideTargets(main: DesignComponent): OverrideTarget[
     if (typeof anyEl.iconId === 'string') fields.push('iconId');
     if (fields.length === 0) continue;
     const label = typeof anyEl.label === 'string' ? anyEl.label.replace(/\s+/g, ' ').trim() : '';
-    out.push({ elementId: el.id, name: label.slice(0, 40) || kindName(el), fields, main: el });
+    out.push({ elementId: el.id, name: cutText(label, 40) || kindName(el), fields, main: el });
   }
   return out;
 }

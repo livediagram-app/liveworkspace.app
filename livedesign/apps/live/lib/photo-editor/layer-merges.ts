@@ -25,6 +25,7 @@ import {
   pixelLayerOf,
   once,
   layerBelow,
+  pixelsLocked,
   plainKeepSettings,
 } from './layer-pixels';
 
@@ -57,6 +58,9 @@ async function mergeDownNow(s: PhotoSession): Promise<string | null> {
   if (!lower || lower.layerKind === 'group' || lower.layerKind === 'adjustment')
     return 'Merge Down needs a pixel layer under this one.';
   if (lower.visible === false) return `${lower.name} is hidden. Show it to merge into it.`;
+  if (upper.visible === false) return `${upper.name} is hidden. Show it to merge it.`;
+  const locked = pixelsLocked(lower);
+  if (locked) return locked;
   const upperIds =
     upper.layerKind === 'group'
       ? [upper.id, ...descendantIds(s.photo.layers, upper.id)]

@@ -684,7 +684,8 @@ export async function joinEnteredTeam(
 
 /**
  * Absorbs `fromId` into `intoId` (an admin of both): its teams move, its admins become the receiving one's, its open
- * requests move, and it closes, naming where it went. Under the receiving one's team cap.
+ * requests move, and it closes, naming where it went. Under the receiving one's team cap, and only into an organisation
+ * still live, both checked inside the write that closes it, which everything after waits on.
  */
 export async function mergeOrganisations(
   db: D1Database,
@@ -707,10 +708,12 @@ export async function mergeOrganisations(
   const [closed] = await db.batch([
     db
       .prepare(
-        `UPDATE organisation SET deletedAt = ?, updatedAt = ?, mergedInto = ?
-         WHERE id = ? AND deletedAt IS NULL`,
+        `UPDATE organisation SET deletedAt = ?1, updatedAt = ?1, mergedInto = ?2
+         WHERE id = ?3 AND deletedAt IS NULL
+           AND EXISTS (SELECT 1 FROM organisation r WHERE r.id = ?2 AND r.deletedAt IS NULL)
+           AND (SELECT COUNT(*) FROM team t WHERE t.organisationId IN (?2, ?3) AND t.deletedAt IS NULL) <= ?4`,
       )
-      .bind(now, now, intoId, fromId),
+      .bind(now, intoId, fromId, MAX_TEAMS_PER_ORGANISATION),
     db.prepare(BUMP),
     db
       .prepare(
@@ -727,7 +730,9 @@ export async function mergeOrganisations(
       .bind(intoId, now, fromId),
     db
       .prepare(
-        `UPDATE OR IGNORE organisation_request SET organisationId = ?1 WHERE organisationId = ?2 AND status = 'open'`,
+        `UPDATE OR IGNORE organisation_request SET organisationId = ?1
+         WHERE organisationId = ?2 AND status = 'open'
+           AND EXISTS (SELECT 1 FROM organisation WHERE id = ?2 AND mergedInto = ?1)`,
       )
       .bind(intoId, fromId),
     organisationEvent(
@@ -746,7 +751,13 @@ export async function mergeOrganisations(
       },
     ),
   ]);
-  if (!closed?.meta.changes) return fail(404, 'not_found');
+  if (!closed?.meta.changes) {
+    // Either one closed since the read (two admins merging each into the other, say), or teams took it past the cap.
+    const both =
+      (await organisationStanding(db, intoId, actor.id)) &&
+      (await organisationStanding(db, fromId, actor.id));
+    return both ? fail(409, 'organisation_team_limit') : fail(404, 'not_found');
+  }
   // The absorbed organisation's logo goes; the receiving one keeps its own.
   await deleteOrganisationLogoStatement(db, fromId).run();
   return ok({ id: intoId, merged: fromId });

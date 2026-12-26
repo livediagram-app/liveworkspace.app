@@ -130,6 +130,9 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
   **Size** (R: a handle on each axis; Shift keeps proportions; the selection grows no wider or deeper than the
   plate, which the Part panel's sizes and the agents' keep to as well, as it would not print). Each drag is one edit (one undo step).
+- **One finger holds a drag.** A second finger or a resting palm changes nothing until the first lifts, and a drag the browser
+  takes away (a call, a system gesture) puts the part back. While the view is being moved, a second finger pinches
+  it, whatever it lands on.
 - **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
   the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no
@@ -288,6 +291,7 @@ camera, the bar shows only Duplicate and **Unlock**, and the Part panel shows it
 under a "Locked. Unlock it to move or change it." note with an **Unlock** button. Every edit passes `keepLocked`
 (the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Edit with AI change,
 a nudge, a delete), so no path changes it; only its own `locked` may change, and then nothing else of it in that edit.
+Dragging a selection with a locked part in it moves the rest and leaves the locked part standing.
 `locked: true` is kept in the model (absent is free), so a lock holds for everyone and through reloads.
 
 ### Importing a file
@@ -297,7 +301,7 @@ view, a model or a drawing, imports where it lands on the plate. A picture is ad
 Images band): the image picker every app has (Gallery, Upload, Search), the picture chosen traced as a drawing is,
 below. Each file:
 
-- **A model** (STL, binary or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
+- **A model** (STL, binary, with or without bytes after its triangles, or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
   where they meet, and checked to close round a solid (a model that does not is refused: "… is not a closed solid, so
   it cannot be printed or cut. Repair it in your slicer (Bambu Studio and PrusaSlicer both offer Fix Model), then import
   it again."). It comes in at its own size in millimetres (a 3MF's stated unit honoured; a model under 2 mm across read
@@ -416,7 +420,8 @@ sets each):
     under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
     first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
     the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
-    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, and a side finish stacked with another keeps
+    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, a round part's grooves are spaced wider where
+    they would be too fine for its mesh to show (1 mm rings on a cylinder over about 130 mm tall), and a side finish stacked with another keeps
     at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
@@ -467,8 +472,8 @@ Undo takes back (`optimiseModel`, then `view.edit`):
 
 - **Lay flat**: a free-standing unit (a group or a part alone, with no other unit over, under or touching it: text floating over a
   plaque is part of it) is turned by a quarter or half turn onto the side that prints lowest, when that is plainly lower
-  (by two fifths at least) and leaves no more of it hanging over air (faces steeper than 45° below level, off the
-  plate). A unit that touches another is part of an assembly and keeps its turn and place. A unit a hole stands in or
+  (by two fifths at least), leaves no more of it hanging over air (faces steeper than 45° below level, off the
+  plate), and lays it on no other unit and not over the plate's edge. A unit that touches another is part of an assembly and keeps its turn and place. A unit a hole stands in or
   against (a hole not grouped with it) keeps its way up: laid down, the hole would be left behind, buried in it.
 - **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it, with any hole in it.
 - **Never the shapes**: a part's size, shape and height are the design's; Optimise does not slim or even them.
@@ -521,6 +526,8 @@ the real 3D chrome while a person watches.
   shows as a hole and prints as nothing. The dialog says so ("A hole will not cut", or how many) with **Group and
   Cut** for an Editor on the page in view: each such hole joins the group of the solids its box overlaps, one undo
   step, and the export then cuts it.
+- **Still loading**: an imported model whose triangles have not arrived, or text whose letters are not drawn yet, would
+  be missing from the file: the dialog says so ("Part of the model is still loading") until it is there.
 - An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
 - **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
   rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off
@@ -528,7 +535,7 @@ the real 3D chrome while a person watches.
 - **The sketch**: where there is no still (a page not yet rendered, and every view made without a browser: the
   Explorer thumbnail, a share link's preview, Community cards, an agent's preview) the sheet draws an isometric sketch
   of the model from the Home side: the plate, then its solids back to front (blocks for boxes and wedges, upright
-  cylinders for round shapes, a ball for a sphere, an outline lifted to its height for text, icons and drawings),
+  cylinders for round shapes, a ball for a sphere, an outline lifted to its height, turned as its part is, for text, icons and drawings),
   framed to the parts with the plate clipped to the page; holes are left out. A model page with parts counts as
   something to show for a Community card.
 
@@ -554,15 +561,17 @@ The room refuses a `model` op from a Participant or a Viewer, as the api refuses
 ## Agents
 
 - `read_design`'s pages view names a model page's kind, plate and parts: a line `model on 256 x 256 mm plate (Bambu
-Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · <W>x<D>x<H> mm ·
-at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
+Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · font <font> ·
+mesh <mesh> · <W>x<D>x<H> mm · at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
 - An agent may add a model page (`change_pages` `{ "op": "add", "kind": "model" }`), rename one, delete one, and set
   its parts: `change_pages` `{ "op": "model", "page": "<id>", "parts": [...], "plate": "a1" }`, the whole part list,
   each part read as the editor reads one (unknown fields dropped, sizes clamped), and the plate's surface
   (`"surface": "cool"`; one the printer does not take is refused, naming those it does). `read_design` names the
   surface beside the plate. An imported model reads as shape `mesh` with its `mesh` id: an agent keeps one by sending
   it back unchanged, and a `mesh` the page does not already hold is refused (`invalid_value`): imports come from the
-  editor. Every other agent write keeps the tab's models as they are.
+  editor. A part sent back by its id keeps what the agent is not shown, while its shape stands: a drawing's outline (with
+  no `path`), its textures, its mirror and a text part's face and letters. A locked part stays as it is, changed or left
+  out, and the answer says how many did. Every other agent write keeps the tab's models as they are.
 
 ## Model AI
 

@@ -102,6 +102,11 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
   if (!isRecord(op)) return [];
   const kind = str(op, 'kind');
   if (kind === 'design-meta') return designEvent(op);
+  // A main of the component library: every tab showing it changed.
+  if (kind === 'component')
+    return (Array.isArray(op.tabIds) ? op.tabIds : []).flatMap((id: unknown) =>
+      typeof id === 'string' ? [{ kind: 'tab' as const, tabId: id }] : [],
+    );
   const tabId = str(op, 'tabId');
   if (tabId === null) return [];
   switch (kind) {
@@ -111,8 +116,11 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       return elementEvent(op.op, tabId);
     case 'el-delta':
       return deltaEvent(op, tabId);
+    // A photo page's layers or a model page's parts: its tab changed.
     case 'tab':
     case 'tab-meta':
+    case 'photo':
+    case 'model':
       return [{ kind: 'tab', tabId }];
     default:
       return [];

@@ -4,6 +4,7 @@
 import {
   blendOnto,
   colourRaster,
+  hasFillSource,
   hexToBytes,
   lumaByte,
   maskBounds,
@@ -15,6 +16,7 @@ import {
 import { photoWorkers } from './photo-worker-client';
 import type { PhotoSession } from './session';
 import { shakeLock } from './lock-shake';
+import { mixPixels } from './layer-pixels';
 
 export type FillContents =
   'foreground' | 'background' | 'colour' | 'black' | 'grey' | 'white' | 'content-aware';
@@ -178,6 +180,9 @@ export function clearLayer(s: PhotoSession, background: string): string | null {
 const CONTENT_AWARE_REACH = 1;
 const CONTENT_AWARE_MIN_REACH = 32;
 
+/** What Content-Aware Fill and Spot Heal say when all around is see-through. */
+export const NOTHING_TO_FILL_FROM = 'There is nothing around it on this layer to fill it from.';
+
 /** Content-Aware Fill: the selection filled from the rest of the layer, in the worker. */
 export async function contentAwareFill(s: PhotoSession): Promise<string | null> {
   const t = target(s);
@@ -199,9 +204,8 @@ export async function contentAwareFill(s: PhotoSession): Promise<string | null> 
   rect.width = Math.min(s.photo.width, b.x + b.width + reach) - rect.x;
   rect.height = Math.min(s.photo.height, b.y + b.height + reach) - rect.y;
   const o = offsetOf(t.layer, 'layer');
-  const raster = s.raster(t.layer.id);
   const local = { x: rect.x - o.x, y: rect.y - o.y, width: rect.width, height: rect.height };
-  const pic = raster.read(local);
+  const pic = s.raster(t.layer.id).read(local);
   const hole = new Uint8Array(rect.width * rect.height);
   for (let y = 0; y < rect.height; y++)
     for (let x = 0; x < rect.width; x++) {
@@ -216,10 +220,11 @@ export async function contentAwareFill(s: PhotoSession): Promise<string | null> 
       )
         hole[y * rect.width + x] = 1;
     }
+  if (!hasFillSource(pic, hole)) return NOTHING_TO_FILL_FROM;
   const res = await photoWorkers().run({ kind: 'fill', raster: pic, hole, seed: 11 }).result;
   if (res.kind !== 'fill') return 'Content-Aware Fill failed.';
-  raster.write(res.raster, local.x, local.y);
-  s.changed();
+  const share = hole.map((v) => (v ? 255 : 0));
+  if (!mixPixels(s, t.layer.id, local, res.raster, share)) return 'Content-Aware Fill failed.';
   s.commitPixels('Content-Aware Fill', [{ layerId: t.layer.id, target: 'layer' }]);
   return null;
 }

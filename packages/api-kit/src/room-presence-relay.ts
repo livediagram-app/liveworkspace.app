@@ -166,7 +166,8 @@ export class PresenceRelay<S extends object, Sess extends RelaySession = RelaySe
     this.flushDue = false;
     const held = [...this.held];
     this.held.clear();
-    for (const [socket, frames] of held) this.host.send(socket, batchFrame([...frames.values()]));
+    for (const [socket, frames] of held)
+      if (frames.size > 0) this.host.send(socket, batchFrame([...frames.values()]));
   }
 
   /** Show a socket that just switched tab what each track keeps for its tab, other than itself (`selfId`). */
@@ -180,11 +181,14 @@ export class PresenceRelay<S extends object, Sess extends RelaySession = RelaySe
     }
   }
 
-  /** A socket closed: drop what is held for it, and what each track keeps for its presence. */
+  /** A socket closed: drop what is held for it, its own samples held for others (the roster without it goes out at
+   *  once, and one flushed after would put it back on their screens), and what each track keeps for its presence. */
   forget(socket: S, presenceId: string | undefined): void {
     this.held.delete(socket);
     this.sessions.delete(socket);
     if (!presenceId) return;
+    for (const frames of this.held.values())
+      for (const kind of this.sampleKinds) frames.delete(`${kind}:${presenceId}`);
     for (const track of this.tracks.values()) track.forget(presenceId);
   }
 }

@@ -4,6 +4,7 @@
 // Heal fills what was painted from what is around it, in the worker.
 import {
   DabToolEngine,
+  hasFillSource,
   removeRedEye,
   lumaByte,
   poissonBlend,
@@ -26,6 +27,9 @@ import {
   type PhotoPoint,
   type ToolCtx,
 } from './tool-context';
+import { NOTHING_TO_FILL_FROM } from '../edit-ops';
+import { shakeLock } from '../lock-shake';
+import { mixPixels, selectedShare } from '../layer-pixels';
 import type { ToolHandler } from './tool-handler';
 
 function brushOf(o: BrushOptions, extra: Partial<BrushSettings> = {}): BrushSettings {
@@ -74,6 +78,8 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
   let smoother: Smoother | null = null;
   let target: { layerId: string; target: 'layer' | 'mask' } | null = null;
   let last: { x: number; y: number } | null = null;
+  // The target's pixels as the stroke began, for a cancel.
+  let before: TiledRaster | null = null;
   let healBefore: TiledRaster | null = null;
   // What Heal copies from and by how much, for the blend: the source patch's own texture, edge included.
   let healCopy: { source: TiledRaster; offset: { x: number; y: number } } | null = null;
@@ -101,6 +107,11 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       if (!t) return false;
       target = { layerId: t.layer.id, target: t.target };
       const raster = s.raster(t.layer.id, t.target);
+      if (tool === 'background-eraser' && t.target === 'layer' && alphaLocked(t.layer)) {
+        shakeLock(t.layer.id);
+        ctx.toast(`${t.layer.name} is locked.`);
+        return false;
+      }
       const offset = targetOffset(t.layer, t.target);
       const selection = s.selection;
       const fg = rgbOf(st.foreground);
@@ -216,26 +227,30 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
             : tool === 'dodge' || tool === 'burn' || tool === 'sponge'
               ? tn
               : f;
-        engine = new DabToolEngine({ raster, offset, selection }, brushOf(o), dab);
+        engine = new DabToolEngine(
+          { raster, offset, selection, lockAlpha: alphaLocked(t.layer), photo: s.photo },
+          brushOf(o),
+          dab,
+        );
         smoother = new Smoother(o.smoothing, 40 / Math.max(0.05, p.scale));
       };
       make();
       if (!engine) return false;
+      before = raster.clone();
       smoother?.push(from);
       engine.begin(from);
       if (from !== point) engine.to(point);
       touched();
       return true;
     },
+    hover(p: PhotoPoint) {
+      if (tool !== 'clone' && tool !== 'heal') return;
+      const src = sources.get(ctx.session.pageId);
+      if (src?.offset)
+        ctx.setOverlay({ kind: 'source', x: p.x + src.offset.x, y: p.y + src.offset.y });
+    },
     move(p: PhotoPoint) {
-      if (!engine) {
-        if (tool === 'clone' || tool === 'heal') {
-          const src = sources.get(ctx.session.pageId);
-          if (src?.offset)
-            ctx.setOverlay({ kind: 'source', x: p.x + src.offset.x, y: p.y + src.offset.y });
-        }
-        return;
-      }
+      if (!engine) return;
       const next = smoother?.push({ x: p.x, y: p.y, pressure: p.pressure }) ?? {
         x: p.x,
         y: p.y,
@@ -290,14 +305,26 @@ export function strokeTool(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       s.commitPixels(TOOL_LABEL[tool] ?? 'Paint', [target]);
       engine = null;
       stroke = null;
+      before = null;
       healBefore = null;
       healCopy = null;
     },
     cancel() {
+      // A stroke cut short (a second finger, the tool put away) leaves the pixels as they were: kept, they would
+      // show here alone until the next edit happened to send them.
+      if (engine && before && target)
+        ctx.session.restorePixels(target.layerId, target.target, before);
       engine = null;
+      stroke = null;
+      before = null;
+      healBefore = null;
+      healCopy = null;
     },
   };
 }
+
+// The least ring Proximity Match takes its texture from, px: room for whole patches.
+const PROXIMITY_MIN_REACH = 12;
 
 /** Spot Heal: paint over a blemish; on release, it is filled from what is around it. */
 export function spotHealTool(ctx: ToolCtx): ToolHandler {
@@ -306,7 +333,12 @@ export function spotHealTool(ctx: ToolCtx): ToolHandler {
   return {
     cursor: 'brush',
     down(p) {
-      if (!paintTarget(ctx)) return false;
+      const t = paintTarget(ctx);
+      if (!t) return false;
+      if (t.target === 'mask') {
+        ctx.toast('Spot Heal works on a layer’s pixels, not its mask.');
+        return false;
+      }
       size = ctx.state().options.spotHeal.size;
       painted = [{ x: p.x, y: p.y }];
       ctx.setOverlay({ kind: 'path', points: painted, closed: false });
@@ -329,18 +361,25 @@ export function spotHealTool(ctx: ToolCtx): ToolHandler {
       const r = size / 2;
       const xs = painted.map((q) => q.x);
       const ys = painted.map((q) => q.y);
-      // The region searched for patches: three times the painted area.
+      // The region searched for patches: three times the painted area, or with Proximity Match only the ring
+      // round it. It stays on the photo: past its edge there is nothing to match.
       const spanX = Math.max(...xs) - Math.min(...xs) + size;
       const spanY = Math.max(...ys) - Math.min(...ys) + size;
-      const reach = Math.max(spanX, spanY);
-      const rect = {
-        x: Math.floor(Math.min(...xs) - r - reach) - o.x,
-        y: Math.floor(Math.min(...ys) - r - reach) - o.y,
-        width: Math.ceil(spanX + reach * 2),
-        height: Math.ceil(spanY + reach * 2),
-      };
-      const raster = s.raster(layer.id);
-      const pic = raster.read(rect);
+      const reach = ctx.state().options.spotHeal.proximity
+        ? Math.max(PROXIMITY_MIN_REACH, r)
+        : Math.max(spanX, spanY);
+      const x0 = Math.max(0, Math.floor(Math.min(...xs) - r - reach));
+      const y0 = Math.max(0, Math.floor(Math.min(...ys) - r - reach));
+      const x1 = Math.min(s.photo.width, Math.ceil(Math.max(...xs) + r + reach));
+      const y1 = Math.min(s.photo.height, Math.ceil(Math.max(...ys) + r + reach));
+      if (x1 <= x0 || y1 <= y0) {
+        painted = [];
+        ctx.setOverlay({ kind: 'none' });
+        return;
+      }
+      const area = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+      const rect = { ...area, x: x0 - o.x, y: y0 - o.y };
+      const pic = s.raster(layer.id).read(rect);
       const hole = new Uint8Array(rect.width * rect.height);
       for (const q of painted)
         for (let y = Math.floor(q.y - r); y <= Math.ceil(q.y + r); y++)
@@ -353,23 +392,20 @@ export function spotHealTool(ctx: ToolCtx): ToolHandler {
           }
       painted = [];
       ctx.setOverlay({ kind: 'none' });
-      const proximity = ctx.state().options.spotHeal.proximity;
+      const share = selectedShare(s, area);
+      for (let i = 0; i < hole.length; i++) if (!hole[i]) share[i] = 0;
+      if (!share.some((v) => v > 0)) return;
+      if (!hasFillSource(pic, hole)) return void ctx.toast(NOTHING_TO_FILL_FROM);
       void photoWorkers()
         .run({ kind: 'fill', raster: pic, hole, seed: 7 })
         .result.then((res) => {
-          if (res.kind !== 'fill') return;
-          // Proximity Match keeps only the nearest ring's texture: a softer blend of the fill.
-          const filled = res.raster;
-          if (proximity) {
-            for (let i = 0; i < hole.length; i++)
-              if (hole[i])
-                for (let c = 0; c < 3; c++)
-                  filled.data[i * 4 + c] = (filled.data[i * 4 + c]! + pic.data[i * 4 + c]!) / 2;
-          }
-          raster.write(filled, rect.x, rect.y);
-          s.changed();
+          if (res.kind !== 'fill' || !mixPixels(s, layer.id, rect, res.raster, share)) return;
           s.commitPixels('Spot Heal', [{ layerId: layer.id, target: 'layer' }]);
         });
+    },
+    cancel() {
+      if (painted.length) ctx.setOverlay({ kind: 'none' });
+      painted = [];
     },
   };
 }
@@ -383,14 +419,14 @@ export function redEyeTool(ctx: ToolCtx): ToolHandler {
       if (!t || t.target === 'mask') return false;
       const o = offsetOf(t.layer);
       const reach = Math.max(20, 60 / p.scale);
-      const rect = {
-        x: Math.floor(p.x - reach) - o.x,
-        y: Math.floor(p.y - reach) - o.y,
+      const area = {
+        x: Math.floor(p.x - reach),
+        y: Math.floor(p.y - reach),
         width: Math.ceil(reach * 2),
         height: Math.ceil(reach * 2),
       };
-      const raster = ctx.session.raster(t.layer.id);
-      const pic = raster.read(rect);
+      const rect = { ...area, x: area.x - o.x, y: area.y - o.y };
+      const pic = ctx.session.raster(t.layer.id).read(rect);
       const opts = ctx.state().options.redEye;
       const n = removeRedEye(pic, p.x - o.x - rect.x, p.y - o.y - rect.y, {
         pupil: opts.pupil,
@@ -401,8 +437,7 @@ export function redEyeTool(ctx: ToolCtx): ToolHandler {
         ctx.toast('No red pupil there.');
         return false;
       }
-      raster.write(pic, rect.x, rect.y);
-      ctx.session.changed();
+      mixPixels(ctx.session, t.layer.id, rect, pic, selectedShare(ctx.session, area));
       ctx.session.commitPixels('Red Eye', [{ layerId: t.layer.id, target: 'layer' }]);
       return false;
     },

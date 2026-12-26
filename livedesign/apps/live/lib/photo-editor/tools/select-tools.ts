@@ -153,6 +153,15 @@ function marquee(ellipse: boolean, ctx: ToolCtx): ToolHandler {
         mode,
       );
     },
+    cancel() {
+      if (moving) {
+        ctx.session.selection = moving.sel;
+        ctx.session.changed();
+        moving = null;
+      }
+      if (start) ctx.setOverlay({ kind: 'none' });
+      start = null;
+    },
     key(key, e) {
       const s = ctx.session;
       if (!s.selection || !key.startsWith('Arrow')) return false;
@@ -190,6 +199,10 @@ function lasso(ctx: ToolCtx): ToolHandler {
         applySelection(ctx, polygonMask(pts, ctx.state().options.select.antiAlias), mode);
       pts = [];
     },
+    cancel() {
+      if (pts.length) ctx.setOverlay({ kind: 'none' });
+      pts = [];
+    },
   };
 }
 
@@ -216,7 +229,7 @@ function polygonLasso(ctx: ToolCtx): ToolHandler {
       ctx.setOverlay({ kind: 'path', points: [...pts], closed: false });
       return false;
     },
-    move(p) {
+    hover(p) {
       if (pts.length)
         ctx.setOverlay({ kind: 'path', points: [...pts], closed: false, live: { x: p.x, y: p.y } });
     },
@@ -233,8 +246,16 @@ function polygonLasso(ctx: ToolCtx): ToolHandler {
       } else return false;
       return true;
     },
+    cancel() {
+      if (pts.length) ctx.setOverlay({ kind: 'none' });
+      pts = [];
+    },
   };
 }
+
+// Where on the line's free end the next anchor of its own goes, once that end is long enough: short of the pointer, so
+// the last stretch still follows it. 64 px apart at the default Frequency.
+const ANCHOR_SHARE = 0.6;
 
 function magneticLasso(ctx: ToolCtx): ToolHandler {
   let anchors: { x: number; y: number }[] = [];
@@ -250,12 +271,27 @@ function magneticLasso(ctx: ToolCtx): ToolHandler {
     fixed = [];
     live = [];
   };
+  const drop = () => {
+    if (anchors.length) ctx.setOverlay({ kind: 'none' });
+    anchors = [];
+    fixed = [];
+    live = [];
+  };
+  // The path along the edges from the last anchor to `p`.
+  const trace = (p: PhotoPoint) => {
+    const from = anchors[anchors.length - 1]!;
+    const width = ctx.state().options.magnetic.width;
+    live = livewirePath(cost!, from, { x: p.x, y: p.y }, width).map((q) => ({
+      x: q.x + 0.5,
+      y: q.y + 0.5,
+    }));
+  };
   return {
     cursor: 'crosshair',
     down(p) {
-      const o = ctx.state().options.magnetic;
-      if (!cost) cost = edgeCost(samplePicture(ctx, false), o.contrast);
       if (!anchors.length) {
+        // The edges as they are now: the last lasso's may be of another layer, or from before an edit.
+        cost = edgeCost(samplePicture(ctx, false), ctx.state().options.magnetic.contrast);
         mode = selectMode(p, ctx.state().options.select.mode);
         anchors = [{ x: p.x, y: p.y }];
         fixed = [{ x: p.x, y: p.y }];
@@ -266,27 +302,24 @@ function magneticLasso(ctx: ToolCtx): ToolHandler {
         close();
         return false;
       }
-      // A press lays an anchor where the live path reaches.
+      // A press lays an anchor, joined along the edges.
+      trace(p);
       fixed = [...fixed, ...live];
       anchors.push({ x: p.x, y: p.y });
       live = [];
       return false;
     },
-    move(p) {
-      if (!anchors.length || !cost) return;
+    hover(p) {
+      if (!anchors.length) return;
       const o = ctx.state().options.magnetic;
-      const from = anchors[anchors.length - 1]!;
-      live = livewirePath(cost, from, { x: p.x, y: p.y }, o.width).map((q) => ({
-        x: q.x + 0.5,
-        y: q.y + 0.5,
-      }));
+      trace(p);
       // Anchors laid on their own every so often (Frequency).
       const every = Math.max(16, 220 - o.frequency * 2);
-      if (live.length > every) {
-        const at = live[Math.floor(live.length * 0.6)]!;
-        fixed = [...fixed, ...live.slice(0, Math.floor(live.length * 0.6))];
-        anchors.push(at);
-        live = live.slice(Math.floor(live.length * 0.6));
+      const gap = Math.round(every * ANCHOR_SHARE);
+      while (live.length > every) {
+        anchors.push(live[gap]!);
+        fixed = [...fixed, ...live.slice(0, gap)];
+        live = live.slice(gap);
       }
       ctx.setOverlay({ kind: 'path', points: [...fixed, ...live], closed: false });
     },
@@ -294,17 +327,11 @@ function magneticLasso(ctx: ToolCtx): ToolHandler {
     key(key) {
       if (!anchors.length) return false;
       if (key === 'Enter') close();
-      else if (key === 'Escape') {
-        anchors = [];
-        fixed = [];
-        live = [];
-        ctx.setOverlay({ kind: 'none' });
-      } else return false;
+      else if (key === 'Escape') drop();
+      else return false;
       return true;
     },
-    cancel() {
-      cost = null;
-    },
+    cancel: drop,
   };
 }
 

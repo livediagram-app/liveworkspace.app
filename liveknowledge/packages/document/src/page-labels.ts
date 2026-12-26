@@ -8,6 +8,7 @@ import {
   isHexColour,
   type StandardColourName,
 } from '@liveworkspace/element-model/standard-colours';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** A label's colour: a standard colour's name (`StandardColourName`, drawn in its version for the appearance) or a
  *  custom `#rrggbb`; `isLabelColour` says which strings are either. */
@@ -60,8 +61,10 @@ export function labelName(raw: unknown): string | undefined {
   return name.length > 0 && name.length <= LABEL_NAME_MAX ? name : undefined;
 }
 
-/** What two names are compared by: the same label whatever their case. */
-export const labelKey = (name: string): string => name.normalize('NFKC').toLowerCase();
+/** What two names are compared by: the same label whatever their case, and however many spaces were typed between
+ *  its words (`labelName` keeps one). */
+export const labelKey = (name: string): string =>
+  name.normalize('NFKC').replace(SPACES, ' ').trim().toLowerCase();
 
 /** A new label's id: `lbl_` and ten random base-36 characters. */
 export function newLabelId(random: () => number = Math.random): string {
@@ -308,7 +311,7 @@ export function applyPageLabelEdit(
     if (!label) {
       const name = labelName(raw);
       if (!name)
-        return { refusal: 'invalid_label_name', name: raw.trim().slice(0, LABEL_NAME_MAX) };
+        return { refusal: 'invalid_label_name', name: cutText(raw.trim(), LABEL_NAME_MAX) };
       const result = applyLabelChange(list, {
         kind: 'add',
         id: newId(),

@@ -1,6 +1,7 @@
 // /api/projects/<id>/... inside the plan's Durable Object: per-tab content, comments, cards, sheets, the type
 // catalogue, forms, agent presence and changesets.
 
+import { peopleForReader } from '@liveworkspace/api-kit/hidden-people';
 import { redactCommentAuthorIds } from '../comments';
 import { redactPlanTabForCommunity } from '../community-redact';
 import { deleteFormLinksForTab, deleteTabRow, getProject, getProjectForSave, getTab } from '../db';
@@ -156,12 +157,17 @@ export async function handleProjectSubresources(ctx: PlanRouteContext): Promise<
       // id (so they can delete-own), never another participant's owner
       // id. The project owner sees everything (viewerId === ownerId is a
       // no-op). Same anti-claim posture as redactOwner on the project.
+      // A Viewer reads nobody else's ids at all (share-roles.md "Ids a Viewer sees").
       // A Community visitor gets the tab without its conversation, its people or the connection it came from.
       const safe = grant.community
         ? { ...redactPlanTabForCommunity(tab), connection: undefined }
         : caller === existing.ownerId
           ? tab
-          : { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) };
+          : peopleForReader(
+              { ...tab, elements: redactCommentAuthorIds(tab.elements, caller) },
+              grant.role,
+              caller,
+            );
       // A view may read the caller's own selection, so it needs a caller.
       if (view) {
         return caller === null ? missingAuth() : answerTabView(ctx, view, existing, safe, caller);

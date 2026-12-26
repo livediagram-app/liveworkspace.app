@@ -2,6 +2,7 @@
 // (`participant API`, `actor Customer`) and messages (`From -> To: words`; `~>` async, `-->` reply), read back into
 // rows. Linear: each line is scanned once for its arrow, no backtracking pattern, since the text is typed or pasted.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   SEQ_MESSAGES_MAX,
   SEQ_MESSAGE_LABEL_MAX,
@@ -16,7 +17,7 @@ const WRITE: Record<SequenceMessageKindName, string> = { call: '->', async: '~>'
 // A line longer than this is not read (named, not lost), so a pasted wall of text costs nothing.
 const SEQ_TEXT_LINE_MAX = 400;
 
-const tidy = (s: string, max: number) => s.replace(/\s+/g, ' ').trim().slice(0, max);
+const tidy = (s: string, max: number) => cutText(s.replace(/\s+/g, ' ').trim(), max);
 const keyOf = (name: string) => name.toLowerCase();
 
 /** Each participant's name in the text, by id: its label (its id when blank), or with the first free ` <n>` from 2

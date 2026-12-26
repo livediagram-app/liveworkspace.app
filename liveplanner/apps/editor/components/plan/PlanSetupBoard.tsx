@@ -22,6 +22,8 @@ const STEPS: { id: Step; label: string }[] = [
   { id: 'columns', label: 'Columns' },
   { id: 'layout', label: 'Layout' },
 ];
+// A board in Rows draws no swimlanes and no card size, all the Layout step sets, so its setup ends at Columns.
+const ROWS_STEPS = STEPS.filter((s) => s.id !== 'layout');
 
 // What a new board's dialog keeps when closed before it finishes.
 type BoardDraft = { step: Step; typeIds: string[]; columns: SetupColumn[]; layout: SetupLayout };
@@ -37,6 +39,7 @@ export function PlanSetupBoard({
   onCreateType,
   initial,
   layout: startLayout,
+  rows = false,
 }: {
   // The board's element id: its title id, and its draft's key.
   boardId: string;
@@ -51,6 +54,8 @@ export function PlanSetupBoard({
   onSetUp: (columns: SetupColumn[], typeIds: string[], layout: SetupLayout) => void;
   // The board's layout as it is (setupLayoutOf): what step 3 starts from, and what skipping it keeps.
   layout: SetupLayout;
+  // The board shows Rows (docs/specs/026-plan/board-layouts.md): no Layout step.
+  rows?: boolean;
   // Add Card Type, under the card types (absent while the catalogue is full).
   onCreateType?: (() => void) | undefined;
   // Run again on a board that has columns: what it starts from (the board as it is), always at step 1 and never from
@@ -60,7 +65,10 @@ export function PlanSetupBoard({
   const palette = useSetupPalette();
   // A new board's draft, its card types still in the catalogue.
   const [draft] = useState(() => (initial ? undefined : readSetupDraft<BoardDraft>(boardId)));
-  const [step, setStep] = useState<Step>(draft?.step ?? 'types');
+  const [picked, setStep] = useState<Step>(draft?.step ?? 'types');
+  // A draft left at Layout, on a board that shows Rows since, opens at its last step.
+  const step = rows && picked === 'layout' ? 'columns' : picked;
+  const steps = rows ? ROWS_STEPS : STEPS;
   const [typeIds, setTypeIds] = useState<string[]>(
     () => initial?.typeIds ?? draft?.typeIds.filter((id) => types.some((t) => t.id === id)) ?? [],
   );
@@ -85,7 +93,8 @@ export function PlanSetupBoard({
     dropSetupDraft(boardId);
     onSetUp(columns, typeIds, layout);
   };
-  const at = STEPS.findIndex((s) => s.id === step);
+  const at = steps.findIndex((s) => s.id === step);
+  const last = at === steps.length - 1;
   // The step's primary action, for its button and for Enter; undefined while it waits for a pick.
   const primary =
     step === 'types'
@@ -94,9 +103,9 @@ export function PlanSetupBoard({
         : undefined
       : columns.length === 0
         ? undefined
-        : step === 'columns'
-          ? () => setStep('layout')
-          : create;
+        : last
+          ? create
+          : () => setStep('layout');
   return (
     <SetupDialog
       open={open}
@@ -105,13 +114,17 @@ export function PlanSetupBoard({
       returnFocus={returnFocus}
       titleId={`setup-board-${boardId}`}
       title="Set Up Your Board"
-      line="Pick its cards, columns and layout. Change them any time."
+      line={
+        rows
+          ? 'Pick its cards and columns. Change them any time.'
+          : 'Pick its cards, columns and layout. Change them any time.'
+      }
       art={setupBoardHeroArt}
       help="planBoards"
       palette={palette}
-      steps={STEPS}
+      steps={steps}
       at={at}
-      onStep={(i) => setStep(STEPS[i]!.id)}
+      onStep={(i) => setStep(steps[i]!.id)}
       onPrimary={primary}
       footer={
         <>
@@ -134,12 +147,12 @@ export function PlanSetupBoard({
                 Cancel
               </Button>
             ) : null}
-            {/* Create Board (or Save Board) is the Layout step's alone; Columns leads on to it. The step starts from
-                the board's layout, so pressing straight through keeps it. */}
+            {/* Create Board (or Save Board) is the last step's alone: Layout, which Columns leads on to and which starts
+                from the board's layout, so pressing straight through keeps it; Columns on a board in Rows. */}
             <Button variant="primary" size="sm" disabled={!primary} onClick={primary}>
               {step === 'types' ? (
                 'Next: Columns'
-              ) : step === 'columns' ? (
+              ) : !last ? (
                 'Next: Layout'
               ) : (
                 <>

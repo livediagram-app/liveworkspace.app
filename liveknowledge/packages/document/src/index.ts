@@ -16,6 +16,7 @@ export {
   isImageCredit,
   type ImageCredit,
 } from '@liveworkspace/model-core/image-credit';
+export { cutText } from '@liveworkspace/model-core/text-cut';
 export * from '@liveworkspace/element-model/image-frame';
 export * from './logo-strip';
 export {
@@ -344,6 +345,7 @@ export * from './svg-render';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
 export {
   ELEMENT_FIELD_VALUES,
+  fieldTakes,
   fieldValueIssue,
 } from '@liveworkspace/element-model/element-field-values';
 export {

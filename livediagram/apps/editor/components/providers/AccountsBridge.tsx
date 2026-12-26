@@ -17,6 +17,10 @@ import { askToken, type TokenAnswer } from '@liveworkspace/auth-client/token-ans
 import { retrySilentSignIn } from '@liveworkspace/auth-client/silent';
 import { useEffect } from 'react';
 import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
+import {
+  keepToPageAccount,
+  resetPageAccountForTests,
+} from '@liveworkspace/workbench/lib/api/page-account';
 import { noteTokenAnswer } from '@liveworkspace/workbench/lib/api/token-answer-note';
 import { askFirstSession } from '@liveworkspace/workbench/lib/api/first-session-ask';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
@@ -58,7 +62,9 @@ let lastAnswer: TokenAnswer<Session> = { kind: 'signed-out' };
 async function requestSession(): Promise<Session | null> {
   // The first ask may already be under way: the boot script sent it as the page started (lib/early-token-ask.ts).
   const early = takeEarlyTokenAsk();
-  const answer = await askToken<SessionUser>(API_BASE, early ? { fetch: early } : {});
+  const answer = keepToPageAccount(
+    await askToken<SessionUser>(API_BASE, early ? { fetch: early } : {}),
+  );
   lastAnswer = answer;
   // For the api client, when it has no token to send (token-answer-note.ts).
   noteTokenAnswer(answer.kind);
@@ -187,4 +193,5 @@ export function AccountsBridge({ onState }: { onState: (state: DeferredAuthState
 export function resetAccountsSessionForTests(): void {
   current = null;
   inflight = null;
+  resetPageAccountForTests();
 }

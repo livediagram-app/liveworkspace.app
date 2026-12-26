@@ -2,6 +2,7 @@
 // the row's twelfths holding one thing or nothing. Pure: every change returns a new layout (the same one when nothing
 // changes), always within the limits, so a stored or forged layout is normalised on read and never trusted as is.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { readDashboardCard } from './dashboard-cards';
 import { readDashboardEmbed } from './dashboard-embed';
 import { isDashboardStyledType, readDashboardCardStyle } from './dashboard-card-style';
@@ -96,8 +97,8 @@ function readBareContent(v: unknown): DashboardContent | undefined {
   if (c['type'] === 'note' || c['type'] === 'title')
     return {
       type: c['type'],
-      title: typeof c['title'] === 'string' ? c['title'].slice(0, DASHBOARD_NOTE_TITLE_MAX) : '',
-      text: typeof c['text'] === 'string' ? c['text'].slice(0, DASHBOARD_NOTE_MAX) : '',
+      title: typeof c['title'] === 'string' ? cutText(c['title'], DASHBOARD_NOTE_TITLE_MAX) : '',
+      text: typeof c['text'] === 'string' ? cutText(c['text'], DASHBOARD_NOTE_MAX) : '',
     };
   return readDashboardEmbed(c) ?? readDashboardCard(c);
 }

@@ -9,6 +9,11 @@ import { layOutPages, pagesOf, type Tab } from '@liveknowledge/document';
 import { ExportTabDialog } from './ExportTabDialog';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const trash = vi.hoisted(() => ({ pages: [] as unknown[] }));
+vi.mock('@/lib/knowledge/page-trash-store', async (orig) => ({
+  ...(await orig<typeof import('@/lib/knowledge/page-trash-store')>()),
+  usePageTrashState: () => trash,
+}));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', async (orig) => ({
   ...(await orig<typeof import('@liveworkspace/workbench/lib/icon-registry')>()),
   ensureIconCatalogs: vi.fn(async () => {}),
@@ -88,6 +93,61 @@ describe('ExportTabDialog, article Markdown', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Download .md' }));
     expect(track).toHaveBeenCalledWith('Document', 'Exported', 'Markdown');
+  });
+
+  it("writes a page link as its page's title now, and JSON as stored", () => {
+    const tab = articleTab([]);
+    const linked = {
+      ...tab,
+      articles: {
+        f: {
+          blocks: [
+            { id: 'b1', type: 'paragraph', runs: [{ text: 'Old Name', page: 'p2' }] },
+            { id: 'b2', type: 'paragraph', runs: [{ text: 'Was Here', page: 'gone' }] },
+          ],
+        },
+      },
+    } as unknown as Tab;
+    render(
+      <ExportTabDialog
+        tab={linked}
+        documentName="Q4"
+        onClose={vi.fn()}
+        pages={layOutPages(pagesOf(linked))}
+        documentTabs={[linked, { id: 'p2', name: 'Handbook', elements: [] }]}
+      />,
+    );
+    fireEvent.click(card()!);
+    expect(box().value).toContain('Handbook');
+    expect(box().value).toContain('Deleted Page');
+    expect(box().value).not.toMatch(/Old Name|Was Here/);
+  });
+
+  it('writes a link to a page in the Trash as the screen says it, never by its title', () => {
+    const linked = {
+      ...articleTab([]),
+      articles: {
+        f: {
+          blocks: [{ id: 'b1', type: 'paragraph', runs: [{ text: 'Secret Plan', page: 'sub' }] }],
+        },
+      },
+    } as unknown as Tab;
+    trash.pages = [
+      { id: 'top', name: 'Old Plans', subpages: [{ id: 'sub', name: 'Secret Plan' }] },
+    ];
+    render(
+      <ExportTabDialog
+        tab={linked}
+        documentName="Q4"
+        onClose={vi.fn()}
+        pages={layOutPages(pagesOf(linked))}
+        documentTabs={[linked]}
+      />,
+    );
+    fireEvent.click(card()!);
+    expect(box().value).toContain('In the Trash');
+    expect(box().value).not.toMatch(/Secret Plan|Deleted Page/);
+    trash.pages = [];
   });
 
   it('shows no note when nothing is left out', () => {

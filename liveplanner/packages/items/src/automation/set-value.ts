@@ -17,7 +17,6 @@ import { dayFrom, fillValues, type ValueContext } from './values';
 
 const DATE_FIELDS = new Set(['start', 'due']);
 const NUMBER_KINDS = new Set(['number', 'currency', 'percent', 'duration', 'rating']);
-const LIST_KINDS = new Set(['labels', 'multichoice']);
 
 // The words a Checkbox field's Set Field takes: Yes or No as the card shows it, true or false as the builder keeps
 // it, On or Off, any case.
@@ -78,6 +77,8 @@ export interface SetValueInput {
   // The field's name and kind, for the refusal and the reading.
   name: string;
   kind: string;
+  // A Choice or Multiple Choice field's options.
+  options?: readonly string[] | undefined;
   // The card as the steps so far left it.
   card: Item;
   outline: AutomationOutline;
@@ -86,13 +87,23 @@ export interface SetValueInput {
   values: ValueContext;
 }
 
+// An option as the field spells it, any case (as Create Card reads one: create-fields.ts), so the card sits in its row
+// and matches its filter; text that is no option is refused, as Priority's and a Risk's is.
+function optionOf(text: string, { name, options }: SetValueInput): string {
+  const key = text.trim().toLowerCase();
+  return (
+    options?.find((o) => o.trim().toLowerCase() === key) ?? fail(`${name} has no "${text.trim()}"`)
+  );
+}
+
 // A Set Field's value, as the field takes it (undefined clears it); a refusal names why.
 export function setValueOf(input: SetValueInput): ItemFieldValue | undefined {
   const { value, field, name, kind } = input;
   if ('from' in value) return input.card.fields[value.from];
   if ('date' in value) return dayFrom(value.date, input.now, input.timeZone);
   if ('number' in value) return value.number;
-  if ('list' in value) return value.list;
+  if ('list' in value)
+    return kind === 'multichoice' ? value.list.map((v) => optionOf(v, input)) : value.list;
   const text = fillValues(
     value.text,
     { ...input.values, card: input.card },
@@ -104,7 +115,9 @@ export function setValueOf(input: SetValueInput): ItemFieldValue | undefined {
     const n = Number(text);
     return Number.isFinite(n) ? n : fail(`${name} needs a number, not "${text}"`);
   }
-  if (LIST_KINDS.has(kind)) return [text];
+  if (kind === 'choice') return optionOf(text, input);
+  if (kind === 'multichoice') return [optionOf(text, input)];
+  if (kind === 'labels') return [text];
   if (kind === 'checkbox') {
     const on = checkboxOf(text);
     return on ?? fail(`${name} is Yes or No, not "${text}"`);

@@ -4,7 +4,9 @@
 // become tables. Entity rows and table rows / cells are consumed: the caller
 // forwards their connections to the container.
 
+import { ownNames } from './own-names';
 import {
+  cutText,
   ENTITY_MAX_FIELDS,
   ENTITY_MAX_TEXT,
   type EntityField,
@@ -61,7 +63,7 @@ export function buildLane(
 const cut = (text: string, ctx: PageContext) => {
   if (text.length <= ENTITY_MAX_TEXT) return text;
   ctx.tally.add('text-truncated');
-  return text.slice(0, ENTITY_MAX_TEXT);
+  return cutText(text, ENTITY_MAX_TEXT);
 };
 
 function fieldOf(row: DrawioCell, ctx: PageContext): EntityField {
@@ -96,7 +98,11 @@ export function buildEntity(
   };
 }
 
-const ALIGN_X: Record<string, TextAlignX> = { left: 'left', center: 'center', right: 'right' };
+const ALIGN_X: Record<string, TextAlignX> = ownNames({
+  left: 'left',
+  center: 'center',
+  right: 'right',
+});
 
 function cellStyleOf(c: DrawioCell): TableCellStyle | null {
   const s = c.style;

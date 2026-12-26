@@ -70,6 +70,20 @@ export function inputAsText(input: CellInput | undefined, ctx: SheetsCtx, locale
     return decimal === '.' ? t : t.replace('.', decimal);
   }
   if ('b' in input) return input.b ? 'TRUE' : 'FALSE';
-  // Text that would read as something else keeps a leading ' so editing it keeps it text.
   return input.s;
+}
+
+// The text an edit of a cell starts from: its input as text, led by a ' when it is text that would read back as
+// something else (`00123` a number, `=1+1` a formula, `1/2` a date), so saving it unchanged keeps the text. A Plain
+// Text cell (`asText`) reads whatever is typed as text already.
+export function inputToEdit(
+  input: CellInput | undefined,
+  ctx: SheetsCtx,
+  locale: string,
+  asText = false,
+): string {
+  const text = inputAsText(input, ctx, locale);
+  if (!input || !('s' in input) || asText) return text;
+  const back = readTypedInput(text, locale, ctx);
+  return back.kind === 'value' && 's' in back.input && back.input.s === text ? text : `'${text}`;
 }

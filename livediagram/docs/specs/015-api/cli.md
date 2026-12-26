@@ -69,7 +69,8 @@ Resource, then verb. `doc` and `el` are accepted for `document` and `element`.
 
 **Addressing.** `<doc>` is a document name, an id prefix, or a pasted livediagram URL; an ambiguous one is refused
 with the candidates. A share-link URL acts through that link: each request of the command carries its code. A
-pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab.
+pulled file's path reads its views offline. `--tab` takes a tab name or id prefix and defaults to the first tab. A folder
+(`--folder`, `--in`) is its id, an id prefix, its name or its path as `folder ls` prints it.
 Elements are [refs and selectors](../024-agents/edit-operations.md#selectors); the comment verbs take the ref of the
 element whose thread they act on.
 
@@ -94,7 +95,7 @@ every element, so the api can tell whether what the changeset targets changed si
 **Ending.** Ctrl-C and SIGTERM (what a process manager sends) end a long command (`watch`, `sync --watch`) the same way: the work under way finishes, then the process exits within `EXIT_GRACE_MS` (250 ms), whatever a closing socket still waits for.
 
 **Waiting.** `wait --for change` treats a burst of edits as one change. When `--timeout` passes, `wait` prints that
-nothing new happened and exits 0. A timeout is at most 2,147,483 seconds (about 24 days, the longest a timer runs); a
+nothing new happened and exits 0; a change still settling then is printed instead. A timeout is at most 2,147,483 seconds (about 24 days, the longest a timer runs); a
 longer one is a usage error (exit 2), never a wait that ends at once.
 
 **Provenance.** A document the CLI creates records `source: 'cli'`. Made by AI does not count it: a person directing
@@ -122,6 +123,8 @@ an agent through the CLI is designing their own diagram.
 - Every write prints its result lines ([Edit operations](../024-agents/edit-operations.md#results)): what changed,
   the revision, the changeset, the lint summary and the revert command.
 - Lists end with one line saying what was left out and how to see it, never silently cut.
+- A command that made something and then failed at a later step (the tab's folder, elements beside a template) says what
+  stands and the command that finishes it, so it is not run again whole.
 - Errors name what was wrong, the valid values or candidates, and one runnable fix.
 
 ## Exit codes

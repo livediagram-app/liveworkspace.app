@@ -80,8 +80,8 @@ VERSION_AUTO_MAX_DAYS`, and unnamed rows whose running byte total from the newes
   without `"imageId"` text (a CASE asks the scan row before `instr`); then batches of `VERSION_SCAN_BATCH` (8)
   bodies through `imageRefIdsFromData`; then named versions, eight at a time with all their chunks in one read
   (short chunks fall back to `imageRefIdsFromText`). Each scan row is written only while its version exists. The
-  set sent is the tabs' `documentImageIds` then `keptVersionImageIds`, deduplicated, capped at
-  `MEDIA_REFS_PER_DOCUMENT_MAX`; grants are written for the tabs' ids alone. `maintain` sets the drain due when it
+  set sent is the tabs' `documentImageIds` then `keptVersionImageIds`, deduplicated, sent
+  whole (`documentRefsSync`); grants are written for the tabs' ids alone. `maintain` sets the drain due when it
   pruned a version, so the push that frees its pictures does not wait for the next write.
 - **VH25 the agent column, schema step 43.** `versionAgentSchemaStep` (`versions/version-schema.ts`) adds
   `author_agent TEXT NULL` to `tab_versions` when `PRAGMA table_info(tab_versions)` lacks it (as V18 asks before its

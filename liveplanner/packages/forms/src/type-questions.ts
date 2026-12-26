@@ -11,6 +11,7 @@ import {
   type CustomFieldKind,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { PROMPT_MAX, QUESTIONS_MAX, RATING_SCALE_MAX, RATING_SCALE_MIN } from './limits';
 import { effectiveTarget, titleTakenBy } from './mapping';
 import { builtInTargetField } from './built-in-targets';
@@ -98,7 +99,7 @@ export function questionFromField(
   const q: FormQuestion = {
     id,
     type: qType,
-    prompt: field.label.trim().slice(0, PROMPT_MAX),
+    prompt: cutText(field.label.trim(), PROMPT_MAX),
     goesTo: { to: 'field', fieldId: field.id },
   };
   if (field.required) q.required = true;

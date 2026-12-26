@@ -8,6 +8,7 @@ import {
   type CustomFieldDef,
   type ItemTypeDef,
 } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { effectiveTarget, fieldTakes, newFieldFor } from './mapping';
 import { builtInTargetNamed, fieldLabelsOf } from './built-in-targets';
 import { questionsOf, type FormDefinition, type FormQuestion } from './model';
@@ -20,10 +21,10 @@ const LABEL_BASE_MAX = 28;
 // A field label from `prompt`, unique among `taken` (case aside): "Answer" for a blank prompt, " 2", " 3" on a clash.
 export function newFieldLabel(prompt: string, taken: Iterable<string>): string {
   const used = new Set([...taken].map((l) => l.toLowerCase()));
-  const base = (prompt.trim() || 'Answer').slice(0, LABEL_MAX);
+  const base = cutText(prompt.trim() || 'Answer', LABEL_MAX);
   let label = base;
   for (let n = 2; used.has(label.toLowerCase()); n += 1)
-    label = `${base.slice(0, LABEL_BASE_MAX)} ${n}`;
+    label = `${cutText(base, LABEL_BASE_MAX)} ${n}`;
   return label;
 }
 

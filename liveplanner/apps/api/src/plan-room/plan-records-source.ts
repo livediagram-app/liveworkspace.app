@@ -63,7 +63,7 @@ export async function readPlanRows(
   const { wb, sheet } = found;
   const { layout } = sheet;
   const ix = layoutIndex(layout);
-  const extent = wb.extent(sheet.id);
+  const extent = wb.filled(sheet.id);
   // The shown columns of the filled extent, from the first.
   const cols: number[] = [];
   for (let c = 0; c < extent.cols && cols.length < PLAN_RECORD_FIELDS_MAX; c++) {

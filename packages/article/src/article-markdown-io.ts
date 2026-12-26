@@ -14,6 +14,7 @@ import {
   type ArticleRun,
   type ArticleZoneBlock,
 } from './article-flow';
+import { listNesting } from './article-list-nesting';
 import {
   closesFence,
   escapeClosingHashes,
@@ -470,7 +471,13 @@ function brokenMarkdown(runs: readonly ArticleRun[], notes: NoteList, lead = '')
   const lines = held.split(LINE_BREAK);
   // A break at the block's end has no line after it to break to (it would read back as a literal backslash).
   while (lines.length > 1 && !lines[lines.length - 1]!.trim()) lines.pop();
-  return lines.map((line) => escapeLineStart(keepEdgeSpaces(line))).join(`\\\n${lead}`);
+  return lines
+    .map((line, i) => {
+      const written = escapeLineStart(keepEdgeSpaces(line));
+      // A line of `=` under another would read back as a heading's underline, its words and the line's lost into it.
+      return i > 0 && /^=+$/.test(written) ? `\\${written}` : written;
+    })
+    .join(`\\\n${lead}`);
 }
 
 // A line's leading and trailing spaces written `&#32;`: reading a line trims its edges (and two trailing spaces are a
@@ -551,12 +558,18 @@ export function articleMarkdownFrom(
   // and everything up to the next divider was taken for it and lost.
   let opening = !front.length;
   let numbers: number[] = [];
+  // A list starting deeper than one level in, or stepping in twice at once, is written as it nests: more spaces than
+  // that is the item before carried on, or code, to anything that reads Markdown.
+  const nesting = listNesting();
   let prevList = false;
   for (const b of blocks) {
     const isList = b.type === 'list';
     // A list's items sit together; anything else is a paragraph of its own.
     if (prevList && !isList) lines.push('');
-    if (!isList) numbers = [];
+    if (!isList) {
+      numbers = [];
+      nesting.reset();
+    }
     switch (b.type) {
       case 'paragraph': {
         // A heading is one line (CommonMark's are); a quote keeps its line breaks, each line its own `> `.
@@ -573,7 +586,7 @@ export function articleMarkdownFrom(
         break;
       }
       case 'list': {
-        const level = b.level ?? 0;
+        const level = nesting.level(b.level ?? 0, Math.min(1, b.level ?? 0));
         numbers = numbers.slice(0, level + 1);
         // A bullet or to-do at a level restarts that level's count, as the editor numbers them.
         numbers[level] = b.list === 'numbered' ? (numbers[level] ?? 0) + 1 : 0;

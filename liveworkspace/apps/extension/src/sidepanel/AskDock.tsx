@@ -9,6 +9,7 @@ import {
   lucideMinimize2,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { AskContext, AskSourceChip } from '../shared/ask';
 import { AppIcon } from '../ui/AppIcon';
 import { IconButton } from '../ui/Button';
@@ -174,7 +175,7 @@ export function AskDock({
               <PageIcon />
               <span className="truncate">
                 {context.selection
-                  ? `Selection: ${context.text.slice(0, 40)}`
+                  ? `Selection: ${cutText(context.text, 40)}`
                   : context.title || 'This Page'}
               </span>
               <TipButton

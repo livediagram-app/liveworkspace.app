@@ -9,12 +9,13 @@ import {
   type PlanViewRef,
 } from '@liveplanner/project';
 import { PLAN_TITLE_MAX, PLAN_VIEW_TITLE_MAX } from '@liveplanner/items';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { fillTabElementOf } from '@/components/plan/fill-tab';
 
 // The title a board placed on a tab takes: the tab's name, else (no name, or still a default one such as "Tab 2", which
 // names nothing) the preset's own; a Board tab then takes the board's (docs/specs/026-plan/plan-tabs.md "Names").
 export function boardTitleForTab(tabName: string | undefined, presetTitle: string): string {
-  const name = (tabName ?? '').trim().slice(0, PLAN_TITLE_MAX).trim();
+  const name = cutText((tabName ?? '').trim(), PLAN_TITLE_MAX).trim();
   return name && !isDefaultTabName(name) ? name : presetTitle;
 }
 
@@ -92,7 +93,7 @@ export function viewsTitled(
 ): Element[] {
   const solo = fillTabElementOf(tab.elements, tab.kind, tab.dashboard);
   if (!solo || solo.kind !== 'View') return tab.elements;
-  const title = to.trim().slice(0, PLAN_VIEW_TITLE_MAX);
+  const title = cutText(to.trim(), PLAN_VIEW_TITLE_MAX);
   return tab.elements.map((el) => {
     const ref = (el as { planView?: PlanViewRef }).planView;
     return el.id === solo.id && ref && ref.title !== title

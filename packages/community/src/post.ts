@@ -1,3 +1,4 @@
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { CommunityApp } from './apps';
 import type { CommunityAuthor } from './authors';
 import { isCommunityCategory, isCommunityCategoryOf, type CommunityCategory } from './categories';
@@ -306,7 +307,7 @@ export const COMMUNITY_START_LINE_MAX = 120;
 export function communityStartLine(description: string): string {
   const first = (description.split(/\n\s*\n/)[0] ?? '').replace(/\s+/g, ' ').trim();
   if (first.length <= COMMUNITY_START_LINE_MAX) return first;
-  const cut = first.slice(0, COMMUNITY_START_LINE_MAX - 1);
+  const cut = cutText(first, COMMUNITY_START_LINE_MAX - 1);
   const space = cut.lastIndexOf(' ');
   return `${(space > COMMUNITY_START_LINE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?-]+$/, '')}…`;
 }

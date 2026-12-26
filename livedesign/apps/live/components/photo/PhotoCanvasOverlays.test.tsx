@@ -2,7 +2,7 @@
 // docs/specs/031-photo/photo-pages.md "Making a photo page": an unstarted photo page's card takes presses whatever
 // tool is in hand; the tool's layer, which covers the page, sits under it.
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import type { LaidOutPage } from '@livedesign/design';
 import { photoOf } from '@/lib/photo-editor/photo-test-utils';
 import { photoTools } from '@/lib/photo-editor/tool-state';
@@ -51,6 +51,27 @@ describe('Crop taken in hand', () => {
     photoTools.take('brush');
     rerender(<PhotoCanvasOverlays pages={[page]} photo={view} zoom={1} spaceHeld={false} />);
     expect(cropBox.get()).toBeNull();
+  });
+});
+
+// photo-tools.md "Selecting": the Polygon and Magnetic Lassos are laid press by press, the line following the pointer
+// between presses, with no button held.
+describe('a lasso laid press by press', () => {
+  it.each(['polygon-lasso', 'magnetic-lasso'] as const)('%s follows the pointer', (tool) => {
+    const { view, overlays } = photoView(photoOf(40, 30), {});
+    photoTools.take(tool);
+    const { container } = render(
+      <PhotoCanvasOverlays pages={[page]} photo={view} zoom={1} spaceHeld={false} />,
+    );
+    const layer = container.querySelector<HTMLElement>('[data-photo-overlay]')!;
+    layer.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300);
+    fireEvent.pointerDown(layer, { button: 0, clientX: 50, clientY: 50, pointerId: 1 });
+    fireEvent.pointerUp(layer, { button: 0, clientX: 50, clientY: 50, pointerId: 1 });
+    fireEvent.pointerMove(layer, { clientX: 300, clientY: 50, pointerId: 1 });
+    const last = overlays.at(-1)!;
+    expect(last.kind).toBe('path');
+    if (last.kind !== 'path') return;
+    expect((last.live ?? last.points.at(-1)!).x).toBeGreaterThan(29);
   });
 });
 

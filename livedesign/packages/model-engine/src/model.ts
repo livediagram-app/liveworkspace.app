@@ -51,7 +51,7 @@ export type Part = {
   thickness?: number; // torus: mm
   text?: string; // text
   font?: string; // text: a display face's id
-  flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
+  flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes; mesh: built mirrored
   outline?: Outline; // text, outline
   mesh?: string; // mesh: its stored triangles' blob id (mesh.ts)
   // Textures cut into it (FINISHES), in order, at most FINISHES_MAX: a box, cylinder, tube, text or drawing's;

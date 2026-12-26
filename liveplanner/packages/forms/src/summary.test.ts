@@ -126,6 +126,58 @@ describe('cardAnswers, the edges', () => {
     expect([...read]).toEqual([['Why', 'First']]);
   });
 
+  // forms.md "The Summary": questions worded the same.
+  it('gives each of two questions worded the same its own answer', () => {
+    const f = form([
+      { ...q('a', 'short'), prompt: 'Name' },
+      { ...q('b', 'short'), prompt: 'Name' },
+    ]);
+    const card = (answers: [string, AnswerValue][]) =>
+      responseCard(f, 't', new Map(answers), TYPE, 1).fields;
+    const both = card([
+      ['a', 'Ada'],
+      ['b', 'Bo'],
+    ]);
+    expect([...cardAnswers(f, both, TYPE)]).toEqual([
+      ['a', 'Ada'],
+      ['b', 'Bo'],
+    ]);
+    expect([...cardAnswers(f, card([['a', 'Ada']]), TYPE)]).toEqual([['a', 'Ada']]);
+    // Only one can have been left out: the one that may be.
+    f.sections[0]!.questions[1]!.required = true;
+    expect([...cardAnswers(f, card([['b', 'Bo']]), TYPE)]).toEqual([['b', 'Bo']]);
+  });
+
+  it('reads a Paragraph answer written alone, under no prompt', () => {
+    const f = form([q('Name', 'short'), q('What happened?', 'paragraph')]);
+    const answers = new Map<string, AnswerValue>([['What happened?', 'It broke.\n\nTwice.']]);
+    const card = responseCard(f, 't', answers, TYPE, 1).fields;
+    expect(card['description']).toBe('It broke.\n\nTwice.');
+    expect([...cardAnswers(f, card, TYPE)]).toEqual([['What happened?', 'It broke.\n\nTwice.']]);
+    expect(cardAnswers(f, { description: '\n' }, TYPE).size).toBe(0);
+    expect(cardAnswers(form([q('Name', 'short')]), { description: 'Hi' }, TYPE).size).toBe(0);
+  });
+
+  it('gives a lone answer to the question in the section the response shows', () => {
+    const f = form([q('Coming', 'checkbox')]);
+    const later = (id: string, answer: string) => ({
+      id: `s-${id}`,
+      title: '',
+      showIf: { questionId: 'Coming', anyOf: [answer] },
+      questions: [{ ...q(id, 'short'), prompt: 'Why?' }],
+    });
+    f.sections.push(later('yes', 'Ticked'), later('no', 'Not Ticked'));
+    const read = (coming: boolean | undefined, id: string) => {
+      const answers = new Map<string, AnswerValue>([[id, 'Because']]);
+      if (coming !== undefined) answers.set('Coming', coming);
+      return cardAnswers(f, responseCard(f, 't', answers, TYPE, 1).fields, TYPE);
+    };
+    expect(read(true, 'yes').get('yes')).toBe('Because');
+    expect(read(false, 'no').get('no')).toBe('Because');
+    expect(read(undefined, 'no').get('no')).toBe('Because');
+    expect(read(false, 'no').has('yes')).toBe(false);
+  });
+
   it('reads a rating kept as a share back onto its own scale, five steps unless it says', () => {
     const f = form([q('Stars', 'rating', { goesTo: { to: 'field', fieldId: 'f-pct' } })]);
     expect(cardAnswers(f, { 'f-pct': 80 }, TYPE).get('Stars')).toBe(4);

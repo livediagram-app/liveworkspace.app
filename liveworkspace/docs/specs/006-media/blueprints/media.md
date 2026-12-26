@@ -118,7 +118,8 @@ for its images, only while `refs` holds nothing for that app and document (`WHER
 document: delete its refs not in the new list, `INSERT OR IGNORE` the new ones (an empty list clears it), and delete
 its `pending_refs` (its own report confirms it). `complete: true` adds the app to `ref_sync` once (`ON CONFLICT DO
 NOTHING`). `parseRefsSync` holds `documents` and `pending` together to `MEDIA_REFS_SYNC_MAX` (500), each to
-`MEDIA_REFS_PER_DOCUMENT_MAX` (1000) ids; a `pending` that is not a list is `400 invalid_body`.
+`MEDIA_REFS_PER_DOCUMENT_MAX` (1000) ids and a `more` of at most `MEDIA_REFS_MORE_MAX` (9000), joined to `images` as it
+reads them; a `pending` that is not a list is `400 invalid_body`.
 
 ### The daily sweep (`41 3 * * *`)
 
@@ -185,7 +186,7 @@ percent-decoded (a guest owner arrives as `guest%3A…`). Ids are 1 to `MEDIA_ID
 | `POST /images/:id/release?document=` |                                                                                                                                                                          | `200 { released: true }` or `{ released: false, reason: 'missing' \| 'not_claimed' \| 'referenced' \| 'unconfirmed' }`; `400 invalid_document`                                                                                             |
 | `DELETE /previews/:itemId`           |                                                                                                                                                                          | `200 { deleted }`                                                                                                                                                                                                                          |
 | `GET /usage?owner=`                  |                                                                                                                                                                          | `200 { usage: { [imageId]: [{ app, document }] } }`                                                                                                                                                                                        |
-| `POST /refs`                         | `{ documents: [{ document, images }], pending?: [{ document, images }], complete? }`, ≤ 500 entries in all, ≤ 1000 images each, body ≤ 2 MiB                             | `200 { ok: true }`; `400 invalid_body`                                                                                                                                                                                                     |
+| `POST /refs`                         | `{ documents: [{ document, images, more? }], pending?: [{ document, images }], complete? }`, ≤ 500 entries in all, ≤ 1000 images each and ≤ 9000 in `more`, body ≤ 2 MiB | `200 { ok: true }`; `400 invalid_body`                                                                                                                                                                                                     |
 | `POST /owners/merge`                 | `{ from, to }`                                                                                                                                                           | `200 { moved, kept }`; `400 invalid_body`                                                                                                                                                                                                  |
 | `DELETE /owners/:owner`              |                                                                                                                                                                          | `200 { deleted }`                                                                                                                                                                                                                          |
 
@@ -440,6 +441,7 @@ thrown.
 | `MEDIA_ID_MAX`                               | `200`                                                | `limits.ts`                            | every id                      |
 | `MEDIA_REFS_SYNC_MAX`                        | `500`                                                | `limits.ts`                            | `parseRefsSync`               |
 | `MEDIA_REFS_PER_DOCUMENT_MAX`                | `1000`                                               | `limits.ts`                            | `parseRefsSync`               |
+| `MEDIA_REFS_MORE_MAX`                        | `9000`                                               | `limits.ts`                            | `parseRefsSync`               |
 | `MEDIA_GUEST_PREFIX`                         | `'guest:'`                                           | `owner.ts`                             | guest owners                  |
 | `MAX_JSON_BYTES`                             | `2 * 1024 * 1024`                                    | `apps/media/src/config.ts`             | `readJson`                    |
 | `UNUSED_IMAGE_AGE_MS`                        | `30 * 24 * 60 * 60 * 1000`                           | `config.ts`                            | the sweep                     |

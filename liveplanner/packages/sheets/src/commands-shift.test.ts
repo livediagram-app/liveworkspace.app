@@ -45,6 +45,12 @@ describe('insert and delete cells', () => {
     expect([r.v('A1'), r.v('B1'), r.v('C1')]).toEqual(['b', 'c', null]);
   });
 
+  it('deletes a formula that read a cell moving up, never writing it back', () => {
+    const b = book({ A1: '1', A2: '=A4+1', A3: '=A4+2', A4: '7' });
+    run(b, { r1: 1, c1: 0, r2: 2, c2: 0 }, 'deleteUp');
+    expect([b.v('A1'), b.v('A2'), b.v('A3'), b.v('A4')]).toEqual([1, 7, null, null]);
+  });
+
   it('only clears a deleted range with nothing beyond it, and does nothing past the filled cells', () => {
     const b = book({ A1: '1', A2: '2' });
     run(b, { r1: 1, c1: 0, r2: 1, c2: 0 }, 'deleteUp');

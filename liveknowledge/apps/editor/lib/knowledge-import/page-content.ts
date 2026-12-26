@@ -9,6 +9,7 @@ import {
   ARTICLE_MARKDOWN_MAX,
   ARTICLE_ZONE_MAX,
   KNOWLEDGEBASE_FLOW,
+  MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_BLOCKS,
   NEW_PAGE_NAME,
   articleFromMarkdown,
@@ -114,13 +115,15 @@ function placePictures(
       continue;
     }
     const zones: string[] = [];
-    const rest = line.replace(PICTURE, (_all, alt: string, at: string) => {
+    const rest = line.replace(PICTURE, (all: string, alt: string, at: string, start: number) => {
       const index = Number(at);
       if (!stored(index)) return alt;
       const zone = nextZone();
       zones.push(zone);
       placed.push({ zone, index, alt });
-      return '';
+      // A picture that is a link's words leaves the link its description to be read by.
+      const linked = line[start - 1] === '[' && line.startsWith('](', start + all.length);
+      return linked ? alt : '';
     });
     if (zones.length === 0) out.push(rest);
     else if (rest.trim() === '') for (const zone of zones) out.push('', `[zone ${zone}]`, '');
@@ -213,6 +216,17 @@ export function importedPageTab(input: ImportedPageInput): ImportedPage {
       : // A page always has a paragraph to write in.
         [{ id: nextArticleBlockId(ids), type: 'paragraph', runs: [] }];
   const blocks = [title, ...body];
+  // Its subtitle under its title, as the page an export wrote it from had it.
+  if (page.subtitle) {
+    if (page.subtitle.length > MAX_ARTICLE_BLOCK_TEXT)
+      return fail('One of its paragraphs is longer than a page takes.');
+    blocks.splice(1, 0, {
+      id: nextArticleBlockId(new Set(blocks.map((b) => b.id))),
+      type: 'paragraph',
+      style: 'subtitle',
+      runs: [{ text: page.subtitle }],
+    });
+  }
   if (blocks.length > MAX_ARTICLE_BLOCKS) {
     return fail(
       `It makes ${blocks.length.toLocaleString('en-GB')} blocks; a page holds at most ${MAX_ARTICLE_BLOCKS.toLocaleString('en-GB')}.`,

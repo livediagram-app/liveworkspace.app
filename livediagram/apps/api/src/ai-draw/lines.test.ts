@@ -53,6 +53,13 @@ describe('changeLines', () => {
     ]);
   });
 
+  it('never cuts a long label inside an emoji', () => {
+    const label = `${'a'.repeat(59)}😀 more`;
+    const [line] = changeLines([], [{ kind: 'add', element: box('n', { label }), at: 0 }]);
+    expect(line).toContain('aaaa');
+    expect(line).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+  });
+
   it('cuts a long list', () => {
     const ops = Array.from({ length: 20 }, (_, i) => ({
       kind: 'add' as const,

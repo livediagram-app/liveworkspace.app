@@ -275,8 +275,8 @@ describe('reading a sheet', () => {
       filter: { r1: r1!, c1: c1!, r2: r2!, c2: c2!, conds: {} },
     };
     const { api } = setup([sheet]);
-    // The range in use ends at the last input, so the spill is read by range.
-    const r = await read(api, 'Spill', 'A1:B3');
+    // The range in use takes in the spilled cells, so the spill is read without naming a range.
+    const r = await read(api, 'Spill');
     expect(r.cells).toContainEqual({ at: 'A2', input: '', value: 2, display: '2' });
     expect(r).toMatchObject({ merges: ['A3:B3'], filter: 'A1:B2' });
   });
@@ -436,6 +436,17 @@ describe('changing a sheet', () => {
     expect(long.refusal?.message).toMatch(
       /^The formula in A1 \(=SUM\((1\+){37}1…\) cannot be read/,
     );
+    // And never ends the quote in half an emoji.
+    const emoji = await changeSheet(
+      api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [{ op: 'set', at: 'A1', rows: [[`=SUM("${'a'.repeat(73)}😀 more"`]] }],
+      },
+      'mcp',
+    );
+    expect(emoji.refusal?.message).toContain(`${'a'.repeat(73)}…)`);
     expect(server.writes).toEqual([]);
   });
 
@@ -473,6 +484,22 @@ describe('changing a sheet', () => {
     await expect(
       changeSheet(api, DOC_A, { sheet: 'Costs', changes: [{ op: 'freeze', rows: 1 }] }, 'mcp'),
     ).rejects.toThrow();
+    // After a change that landed, it says which.
+    const later = setup(undefined, { refuse: 'boom', status: 500, refuseAfter: 1 });
+    const partWay = await changeSheet(
+      later.api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [
+          { op: 'freeze', rows: 1 },
+          { op: 'freeze', cols: 1 },
+        ],
+      },
+      'mcp',
+    );
+    expect(partWay.applied).toEqual(['froze 1 row']);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 
   it('refuses past the sheet’s columns, and deleting its last column', async () => {
@@ -725,6 +752,21 @@ describe('adding a sheet', () => {
       title: 'Sheet 1',
       changesetId: null,
     });
+  });
+
+  it('goes past a connected tab when no tab holds a sheet', async () => {
+    const { api, server } = setup();
+    server.routes[`/projects/${DOC_A}`] = {
+      project: {
+        id: DOC_A,
+        name: 'Auth flow',
+        tabs: [
+          { id: 'c', name: 'Deck', orderIndex: 0, connection: { id: 'c1' } },
+          { id: TWO, name: 'Details', orderIndex: 1 },
+        ],
+      },
+    };
+    expect(await addSheet(api, DOC_A, {}, 'mcp')).toMatchObject({ ok: true, tabId: TWO });
   });
 
   it('refuses a project with no tabs, and lets an api failure that is not a refusal throw', async () => {

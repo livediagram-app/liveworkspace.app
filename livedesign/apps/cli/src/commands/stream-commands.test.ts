@@ -172,6 +172,15 @@ describe('wait endings', () => {
     expect(io.out()).toBe('nothing new in 30 s\n');
   });
 
+  it('prints a change still settling when the timeout passes, never that nothing came', async () => {
+    const { io, exit } = await start(['wait', DOC, '--for', 'change', '--timeout', '30']);
+    await io.advance(29_000);
+    op(io, changed());
+    await io.advance(1_000);
+    expect(await exit).toBe(0);
+    expect(io.out()).toMatch(/^tab "Main" changed/);
+  });
+
   it('refuses a timeout longer than a timer runs, rather than ending at once', async () => {
     const io = fakeIo({ env: { LIVEDESIGN_TOKEN: TOKEN }, routes: [capabilities, host()] });
     expect(await run(['wait', DOC, '--for', 'comment', '--timeout', '2592000'], io)).toBe(2);

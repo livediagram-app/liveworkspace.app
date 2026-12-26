@@ -2,6 +2,8 @@
 // public domain (traditional, or published before 1929 with its writers long dead), so no copyrighted lyrics are kept
 // in the product. A singer may paste their own words instead; those are theirs, in their Space. Pure data.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 export type KaraokeSong = { readonly title: string; readonly lines: readonly string[] };
 
 export const KARAOKE_SONGS: readonly KaraokeSong[] = [
@@ -91,7 +93,7 @@ export const KARAOKE_THANKS_MS = 4000;
 export function karaokeLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((l) => l.trim().slice(0, KARAOKE_LINE_MAX))
+    .map((l) => cutText(l.trim(), KARAOKE_LINE_MAX))
     .filter((l) => l.length > 0)
     .slice(0, KARAOKE_LINES_MAX);
 }

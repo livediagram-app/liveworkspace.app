@@ -118,6 +118,18 @@ export const discuss = defineVerb({
   run: async (ctx, input) => {
     const words = (input.text ?? []).join(' ').trim();
     const own = input.edit ?? input.delete;
+    // One change a call: a second flag, or words beside a flag that posts none, is refused rather than dropped.
+    const flags = [input.resolve, input.reopen, input.edit, input.delete].filter(
+      (v) => v !== undefined,
+    );
+    if (flags.length > 1 || (words && flags.length === 1 && input.edit === undefined))
+      throw new VerbRefusal({
+        status: 400,
+        code: 'usage',
+        message:
+          'discuss makes one change a call: --resolve, --reopen, --edit or --delete one at a time, and words only alone, with --thread or with --edit',
+        hint: 'liveknowledge discuss <kb> <page> --thread <thread> Fixed, thanks',
+      });
     if (own !== undefined && !input.thread)
       throw new VerbRefusal({
         status: 400,

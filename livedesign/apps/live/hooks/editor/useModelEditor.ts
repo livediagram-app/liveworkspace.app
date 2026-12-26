@@ -19,7 +19,7 @@ import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { ModelRuntime } from '@/lib/model-editor/runtime';
 import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
-import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
+import { fetchBlob, FILES_MISSING, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { modelReplay } from '@/lib/model-editor/model-replay';
 import { track } from '@/lib/telemetry';
@@ -173,6 +173,7 @@ export function useModelEditor<V extends PagesModeView>({
 
   // The models as last rendered, moved on by each edit at once, so two edits in one moment build on each other.
   const currentRef = useLatest(models);
+  const tabRef = useLatest(tabId);
   // The change runs now, not inside the tabs' state update (which React may run later): a caller reads what it made
   // (the new part's id, to select it) as soon as edit returns.
   // A live run under way (a scrub, a wheel): its start is marked once, and each step ticks the present.
@@ -181,6 +182,26 @@ export function useModelEditor<V extends PagesModeView>({
     (change: (model: Model) => Model | null, event?: string, live: boolean | 'follow' = false) => {
       if (!focusId || !mayEdit) return;
       const pageId = focusId;
+      // Its tab was left while something it waited for came in (an import): the change is made on that tab as it is
+      // stored, never on the models of the tab open now.
+      if (tabRef.current !== tabId) {
+        const made = new Map<unknown, Tab>();
+        const away = (t: Tab): Tab => {
+          const was = modelsOf(t)[pageId] ?? EMPTY;
+          const next = change(was);
+          return next && next !== was ? withModel(t, pageId, keepLocked(was, next)) : t;
+        };
+        commitTabs((tabs) =>
+          tabs.map((t) => {
+            if (t.id !== tabId) return t;
+            // React may run this twice: the same tab gives the same change.
+            if (!made.has(t)) made.set(t, away(t));
+            return made.get(t)!;
+          }),
+        );
+        if (event) track('Element', 'Used', event);
+        return;
+      }
       const before = currentRef.current[pageId] ?? EMPTY;
       // A locked part stays as it was, whatever the change (docs/specs/032-model/model-pages.md "Locking").
       const made = change(before);
@@ -211,7 +232,7 @@ export function useModelEditor<V extends PagesModeView>({
       commitTabs(map);
       if (event) track('Element', 'Used', event);
     },
-    [focusId, mayEdit, commitTabs, tickTabs, markCheckpoint, tabId, currentRef],
+    [focusId, mayEdit, commitTabs, tickTabs, markCheckpoint, tabId, currentRef, tabRef],
   );
   const settle = useCallback(() => {
     liveRun.current = false;
@@ -227,6 +248,9 @@ export function useModelEditor<V extends PagesModeView>({
     setMeshes((n) => n + 1);
   }, []);
   const fetching = useRef(new Set<string>());
+  // The tab already told a mesh of it is missing: said once, not only drawn without its part.
+  const missingToldFor = useRef<string | null>(null);
+  const sayRef = useLatest(toast);
   const scopeRef = useLatest(scope);
   const hasScope = scope !== null;
   useEffect(() => {
@@ -241,6 +265,10 @@ export function useModelEditor<V extends PagesModeView>({
       due.map(async (id) => {
         try {
           const blob = await fetchBlob(s, tabId, id);
+          if (!blob && missingToldFor.current !== tabId) {
+            missingToldFor.current = tabId;
+            sayRef.current(FILES_MISSING);
+          }
           const data = blob ? decodeMesh(new Uint8Array(await blob.arrayBuffer())) : null;
           if (!data) return false;
           builder.setMesh(id, data);
@@ -254,7 +282,7 @@ export function useModelEditor<V extends PagesModeView>({
     ).then((got) => {
       if (got.some(Boolean)) meshLoaded();
     });
-  }, [builder, models, tabId, scopeRef, hasScope, meshLoaded]);
+  }, [builder, models, tabId, scopeRef, hasScope, meshLoaded, sayRef]);
 
   // A stable toast, however the editor hands it in.
   const toastRef = useLatest(toast);

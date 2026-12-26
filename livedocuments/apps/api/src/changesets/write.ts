@@ -10,6 +10,7 @@ import {
   invertElementOps,
   type Element,
   type ElementOp,
+  type PageCopy,
   type Tab,
 } from '@livedocuments/document';
 import {
@@ -61,6 +62,8 @@ type ChangesetWrite = {
   // Statements that run first in the write's batch, before the tab moves: a restore's copy of the content it replaces
   // (docs/specs/006-document/version-history.md "Restore"). They land with the write or not at all.
   preStatements?: D1PreparedStatement[];
+  // The pages whose slides `preStatements` copied, for the open editors' decks.
+  copiedPages?: readonly PageCopy[];
 };
 
 type WriteOutcome =
@@ -184,6 +187,7 @@ export async function writeChangeset(env: DocumentEnv, w: ChangesetWrite): Promi
       elementOps,
       ...(w.tokenId ? { agentKey: await agentKeyFor(w.tokenId) } : {}),
       ...(creates ? { tab: tabFieldsOf(w.next) } : {}),
+      copiedPages: w.copiedPages,
       revertOf: w.revertOf,
     }),
   );

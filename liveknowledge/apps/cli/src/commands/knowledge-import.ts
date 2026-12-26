@@ -32,6 +32,7 @@ import {
 } from '@liveknowledge/knowledge-import';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
+import { cutText } from '@liveknowledge/document';
 import { CliError } from '../output/cli-error';
 import { patiently } from './export';
 import { openZip } from './zip-reader';
@@ -102,11 +103,27 @@ async function archiveOf(path: string): Promise<{ entries: ArchiveEntry[]; bytes
   }
 }
 
+/** What each planned page's links are written as inside `[[ ]]`, no two alike: its title, its brackets as spaces, and
+ *  a number after one another page took. The api reads each back by it (`pageIds`), and the page then shows the
+ *  linked page's own title. */
+export function linkTitlesFor(plan: ImportPlan): Map<string, string> {
+  const taken = new Set<string>();
+  const titles = new Map<string, string>();
+  for (const { key, title } of plan.pages) {
+    const base = cutText(title.replace(/[[\]\s]+/g, ' ').trim(), 180) || 'Page';
+    let name = base;
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} (${n})`;
+    taken.add(name.toLowerCase());
+    titles.set(key, name);
+  }
+  return titles;
+}
+
 /** A planned page's Markdown as the api takes it: a link to a planned page as `[[its title]]`, a picture as its
  *  caption. */
 export function pageMarkdownFor(page: PlannedPage, titleOf: (key: string) => string | undefined) {
-  const link = new RegExp(`\\[([^\\]]*)\\]\\(${PAGE_LINK_SCHEME}([^)\\s]+)\\)`, 'g');
-  const picture = new RegExp(`!\\[([^\\]]*)\\]\\(${PICTURE_SCHEME}\\d+\\)`, 'g');
+  const link = new RegExp(`\\[((?:\\\\.|[^\\]\\\\])*)\\]\\(${PAGE_LINK_SCHEME}([^)\\s]+)\\)`, 'g');
+  const picture = new RegExp(`!\\[((?:\\\\.|[^\\]\\\\])*)\\]\\(${PICTURE_SCHEME}\\d+\\)`, 'g');
   return page.markdown
     .replace(picture, (_all, alt: string) => (alt.trim() ? `*${alt.trim()}*` : ''))
     .replace(link, (_all, text: string, key: string) => {
@@ -256,9 +273,8 @@ export async function importKnowledge(
   const target = documentId;
   // Every page's id before the first is written, so a link to a page further down the tree is written once.
   const ids = new Map(plan.pages.map((p) => [p.key, ctx.newId()]));
-  const titles = new Map(plan.pages.map((p) => [p.key, p.title]));
-  const pageIds: Record<string, string> = {};
-  for (const page of plan.pages) pageIds[page.title] ??= ids.get(page.key)!;
+  const titles = linkTitlesFor(plan);
+  const pageIds = Object.fromEntries([...titles].map(([key, title]) => [title, ids.get(key)!]));
   const written = new Set<string>();
   const failures: string[] = [];
   for (let from = 0; from < plan.pages.length; from += IMPORT_BATCH_PAGES) {

@@ -10,7 +10,8 @@ import type { LintLogger } from '@liveworkspace/diagram-lint/log';
 const COMPARE_DIMENSIONS = ['direction', 'groups', 'lines'] as const;
 type CompareDimension = (typeof COMPARE_DIMENSIONS)[number];
 
-type CompareVariant = { direction: 'down' | 'right'; groups: boolean; lines: ArrowStyle };
+// `lines` only where they are compared: else the source's own, or those its style always draws.
+type CompareVariant = { direction: 'down' | 'right'; groups: boolean; lines?: ArrowStyle };
 
 type CompareRow = {
   label: string;
@@ -46,7 +47,6 @@ function variantsOf(input: GraphInput, dims: readonly CompareDimension[]): Compa
   const base: CompareVariant = {
     direction: input.direction ?? 'down',
     groups: hasGroups(input),
-    lines: input.lines ?? 'straight',
   };
   let variants: CompareVariant[] = [base];
   for (const dim of dims)
@@ -57,7 +57,12 @@ function variantsOf(input: GraphInput, dims: readonly CompareDimension[]): Compa
 function applied(input: GraphInput, v: CompareVariant): GraphInput {
   const { groups: _groups, ...rest } = input;
   const nodes = v.groups ? input.nodes : input.nodes.map(({ group: _g, ...node }) => node);
-  return { ...(v.groups ? input : rest), nodes, direction: v.direction, lines: v.lines };
+  return {
+    ...(v.groups ? input : rest),
+    nodes,
+    direction: v.direction,
+    ...(v.lines ? { lines: v.lines } : {}),
+  };
 }
 
 const labelOf = (v: CompareVariant, dims: readonly CompareDimension[]) =>

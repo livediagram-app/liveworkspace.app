@@ -1,4 +1,5 @@
 import type { LineSeries } from '@liveworkspace/element-model/data-shapes';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { MenuToggleRow } from './MenuToggleRow';
 import { TileLabel } from './context-menu-tiles';
 import { SizeButton } from './palette-buttons';
@@ -69,4 +70,4 @@ function Dot({ color }: { color: string }) {
 }
 
 // A tile holds about ten characters at its caption size.
-const truncate = (name: string) => (name.length > 10 ? `${name.slice(0, 9)}…` : name);
+const truncate = (name: string) => (name.length > 10 ? `${cutText(name, 9)}…` : name);

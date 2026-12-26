@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { FONTS } from '@livedocuments/document';
 import { Select, Switch } from '@liveworkspace/ui';
 import { brandColourOf, brandLogoFor, type BrandKit } from '@liveworkspace/settings/brand-kit';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import {
   brandLogoSide,
   hasBrandLogo,
@@ -42,7 +43,7 @@ const initials = (label: string) =>
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
+    .map((w) => firstCharacter(w).toUpperCase())
     .join('') || 'B';
 
 // The kit's mark: its logo for a light card, else its first two letters on its primary colour.

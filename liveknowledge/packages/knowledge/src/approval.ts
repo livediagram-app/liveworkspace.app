@@ -1,6 +1,7 @@
 // A page's approval (docs/specs/030-knowledgebase/approval.md): its field read defensively, who may take which action,
 // and the fields after one. Pure: the api enforces these rules and the editor shows only what they allow, from the same
 // functions, so the two never disagree.
+import { cutText } from '@liveknowledge/document';
 import {
   APPROVAL_NOTE_MAX,
   MAX_AGENT_NAME,
@@ -21,7 +22,7 @@ export type ApprovalCaller = {
 };
 
 const nameOf = (caller: ApprovalCaller) =>
-  caller.name?.trim().slice(0, MAX_PERSON_NAME) || undefined;
+  cutText((caller.name ?? '').trim(), MAX_PERSON_NAME) || undefined;
 
 export type ApprovalRefusal =
   | 'forbidden'
@@ -94,7 +95,7 @@ export function applyApproval(
           state: 'pending',
           requestedBy: caller.account,
           requestedAt: now,
-          ...(caller.agent ? { requestedByAgent: caller.agent.slice(0, MAX_AGENT_NAME) } : {}),
+          ...(caller.agent ? { requestedByAgent: cutText(caller.agent, MAX_AGENT_NAME) } : {}),
           ...(nameOf(caller) ? { requestedByName: nameOf(caller) } : {}),
         },
       };
@@ -112,7 +113,7 @@ export function applyApproval(
         },
       };
     case 'reject': {
-      const kept = note?.trim().slice(0, APPROVAL_NOTE_MAX);
+      const kept = cutText((note ?? '').trim(), APPROVAL_NOTE_MAX);
       return {
         ...rest,
         approval: {

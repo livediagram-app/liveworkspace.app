@@ -86,7 +86,7 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
   connection that reads the knowledgebase may call it.
 - **`change_labels`** takes `changes`, in order, each `{ make: name, colour? }`, `{ rename: name, to }`,
   `{ recolour: name, colour }` or `{ delete: name }`, and answers the labels as they then are. A label is named by
-  its name, ignoring case. A person's rules hold: a name is 1 to 40 characters with no comma, unique ignoring case,
+  its name, ignoring case and how many spaces stand between its words. A person's rules hold: a name is 1 to 40 characters with no comma, unique ignoring case,
   and a knowledgebase holds at most 100 labels. A colour is a standard colour's name (blue, green, orange, violet,
   teal, pink, red, yellow, grey and the rest) or `#rrggbb`; a new label with none takes the next unused colour, as
   the editor's picker does. A change it cannot make is refused in words, naming the label, and stops the changes
@@ -112,7 +112,7 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
 - **In History**: a label change by an agent is an edit of the knowledgebase by the agent for its person ("Claude for
   Priya Shah"), as every token write is ([History](../013-workspace/history.md)).
 - **CLI**: `labels <knowledgebase>` lists them, with `--make`, `--rename --to`, `--recolour --colour` and `--delete`
-  for one change; `label <knowledgebase> <page> --add --remove`; `new --labels`.
+  for one change (a `--to` or `--colour` that goes with none is refused); `label <knowledgebase> <page> --add --remove`; `new --labels`.
 
 ## Removing a passage with suggest_edit
 
@@ -183,7 +183,8 @@ each email on its page in a knowledgebase of the emails a product sends.
   by its id (`list_images`, `upload_image`) or a public `https` URL. It lands as a picture zone holding the picture,
   its alt text the image's description, as a [Markdown import](../020-import-export/knowledgebase-import.md) places
   one: a picture is a block of its own, so one written on a line of its own sits there, and one inside other writing
-  (a sentence, a list item, a table row) follows that block. A picture in a code block is code. Any other `src`
+  (a sentence, a list item, a table row) follows that block. One that is a link's whole words
+  (`[![alt](src)](address)`) follows it too, and the link reads as its alt text. A picture in a code block is code. Any other `src`
   (`http`, a path) stays the words it was written as, as before.
 - **An `https` URL is fetched into the caller's gallery** before the write, by the MCP tool or the CLI command,
   through the same fetch as `upload_image` (https on port 443 only, no user name or password, no private, loopback,
@@ -249,8 +250,8 @@ the [blueprint](blueprints/knowledgebase-for-agents.md).
 - **`report_gap` is registered with the tools that read**, after `read_page`: a read-only connection may call it.
 - **A page is named by its id or its title** (where one page alone has that title), in every tool and command, and
   the api resolves it: no tool looks a page up first. `suggest_edit` names the passage as `old_text` and what
-  replaces it as `new_text`; `read_page` takes `heading` or `max_chars` and sends the first 6,000 characters unless
-  asked.
+  replaces it as `new_text`; `read_page` takes `heading` (its words as the page shows them, `1. Set Up`, or as its Markdown
+  writes them, or the headings `search_pages` names a passage under, `Runbook > 1. Set Up`) or `max_chars` and sends the first 6,000 characters unless asked.
 - **Every page and passage answer carries the trust fields**: `verified` (`verified`, `review-due`,
   `never-verified`, or `off` under a Review Period of Never, when there is no `verified_at`, `verified_by` or
   `review_due` and `stale` is false: [Verification](../030-knowledgebase/verification.md#under-a-review-period-of-never)), `verified_at`, `verified_by` (the verifier's name, on `read_page`, where the accounts service

@@ -1,6 +1,7 @@
 // An agent writing for its person, as the index's event log names it (liveworkspace/docs/specs/004-index/
 // one-explorer-contracts.md "The event log", Work Tracker 1381): the one rule for its name, which the apps apply as
 // they read it from a request and the index applies again as it takes it, so the two never differ.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ITEM_AGENT_NAME_MAX, ITEM_AGENT_VIAS, type ItemAgentVia } from './constants';
 import type { ItemAgent } from './types';
 
@@ -13,12 +14,10 @@ const SPACES = /\s+/g;
  *  ITEM_AGENT_NAME_MAX. Null when nothing is left. Linear in the name. */
 export function cleanItemAgentName(raw: string | null | undefined): string | null {
   if (typeof raw !== 'string') return null;
-  const name = raw
-    .replace(CONTROL, ' ')
-    .replace(SPACES, ' ')
-    .trim()
-    .slice(0, ITEM_AGENT_NAME_MAX)
-    .trim();
+  const name = cutText(
+    raw.replace(CONTROL, ' ').replace(SPACES, ' ').trim(),
+    ITEM_AGENT_NAME_MAX,
+  ).trim();
   return name || null;
 }
 

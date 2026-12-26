@@ -6,7 +6,7 @@
 // A store that never held anything is never given storage by a read or a purge: those check for the schema first.
 
 import { DurableObject } from 'cloudflare:workers';
-import type { ShapeLibrary, ShapeLibraryItem } from '@livediagram/api-schema';
+import type { ShapeLibrary } from '@livediagram/api-schema';
 import type { ItemSql as DocumentSql } from '@liveworkspace/index-app';
 import type { Env } from '../types';
 import { hasPersonSchema, migratePersonSchema } from './person-schema';
@@ -20,6 +20,7 @@ import {
   updateLibraryChecked,
   type LibraryRecord,
   type NewShapeLibrary,
+  type ShapeLibraryPatch,
 } from './shape-library-store';
 
 // The daily cap's one storage key (spendAiBudget).
@@ -72,8 +73,8 @@ export class PersonStore extends DurableObject<Env> {
   async updateShapeLibrary(
     ownerId: string,
     id: string,
-    patch: { name?: string; items?: ShapeLibraryItem[] },
-  ): Promise<ShapeLibrary | 'not_found' | 'name_taken'> {
+    patch: ShapeLibraryPatch,
+  ): Promise<ShapeLibrary | 'not_found' | 'name_taken' | 'changed'> {
     const sql = this.readable();
     if (!sql) return 'not_found';
     return this.ctx.storage.transactionSync(() =>

@@ -3,17 +3,26 @@
 // and card drawn from the project's cards (@liveplanner/plan-art), never the raw elements stacked where they sit.
 // Null for any other tab. Every read is best-effort: what cannot be read draws as the editor draws it missing.
 import type {
+  ItemsResponse,
   ProjectResponse,
   PlanResponse,
   SheetsResponse,
   TabResponse,
 } from '@liveplanner/api-schema';
 import { PIE_PALETTE, canvasSurface, type ResolvePlanArt, type Tab } from '@liveplanner/project';
-import { statusPhasesOf, type Item, type ItemTypeDef } from '@liveplanner/items';
+import {
+  cardSourceOf,
+  readItemTypeCatalogue,
+  statusPhasesOf,
+  typesOf,
+  type Item,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import {
   sheetContentSize,
   sheetFromJson,
   sheetFramesOf,
+  Workbook,
   type SheetJson,
 } from '@liveplanner/sheets';
 import {
@@ -52,6 +61,27 @@ async function sheetsOfTab(
   const path = `/projects/${encodeURIComponent(auth.projectId)}/sheets?ids=${ids.join(',')}`;
   const read = await apiJson<SheetsResponse>(auth.env, auth.token, path).catch(() => null);
   return read?.sheets ?? null;
+}
+
+// How far each sheet's values reach, its spilled cells included. The cards are read only when a formula reads them (a
+// CARDS table spills a row a card); without them the sheet is as long as what is typed in it.
+async function filledOf(
+  sheets: readonly SheetJson[],
+  auth: { env: Env; token: string; projectId: string },
+): Promise<(id: string) => { rows: number; cols: number }> {
+  const wb = new Workbook({ sheets: sheets.map(sheetFromJson), locale: 'en-GB' });
+  if (wb.usesCards()) {
+    const path = `/projects/${encodeURIComponent(auth.projectId)}`;
+    const [items, doc] = await Promise.all([
+      apiJson<ItemsResponse>(auth.env, auth.token, `${path}/items`).catch(() => null),
+      apiJson<ProjectResponse>(auth.env, auth.token, path).catch(() => null),
+    ]);
+    if (items)
+      wb.setCards(
+        cardSourceOf(items.items, typesOf(readItemTypeCatalogue(doc?.project.itemTypes ?? null))),
+      );
+  }
+  return (id) => wb.filled(id);
 }
 
 // Every tab of the project, this one as given; the rest read in parallel, up to PLAN_PREVIEW_TABS_MAX.
@@ -95,6 +125,8 @@ export async function planPreviewFor(
   // A Sheet tab's image shows every filled cell, as the tab does, rather than the frame's first screen of them.
   const sheets =
     kind === 'sheet' && auth && projectId ? await sheetsOfTab(tab, { ...auth, projectId }) : null;
+  const filled =
+    sheets && auth && projectId ? await filledOf(sheets, { ...auth, projectId }) : null;
   const byId = new Map((sheets ?? []).map((s) => [s.id, s]));
   const now = new Date();
   const image = planImageOf(tab, {
@@ -103,7 +135,7 @@ export async function planPreviewFor(
     sheetHeads: (id) => byId.get(id)?.layout.showHeaders !== false,
     sheetContent: (id) => {
       const json = byId.get(id);
-      return json ? sheetContentSize(sheetFromJson(json)) : null;
+      return json ? sheetContentSize(sheetFromJson(json), filled?.(id)) : null;
     },
   });
   if (!image) return null;

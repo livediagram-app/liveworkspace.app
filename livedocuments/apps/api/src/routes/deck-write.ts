@@ -9,7 +9,7 @@ import { badRequest, payloadTooLarge } from '../responses';
 type DeckWriteRequest =
   | { kind: 'none' }
   | { kind: 'set'; presentation: string | null }
-  | { kind: 'merge'; presentation: string; base: string | null }
+  | { kind: 'merge'; presentation: string | null; base: string | null }
   | { kind: 'patch'; patch: DeckSlidePatch };
 
 export function readDeckWrite(body: {
@@ -33,6 +33,6 @@ export function readDeckWrite(body: {
     return badRequest('invalid presentationBase');
   }
   if (typeof base === 'string' && base.length > MAX_DECK_BASE_LEN) return payloadTooLarge();
-  if (presentation === null || base === undefined) return { kind: 'set', presentation };
+  if (base === undefined) return { kind: 'set', presentation };
   return { kind: 'merge', presentation, base };
 }

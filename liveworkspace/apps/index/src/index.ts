@@ -308,7 +308,7 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   // Accounts' team events, for the event log and the team audit log (event-push.ts).
   if (segments[0] === 'internal' && segments[1] === 'events' && segments.length === 2) {
-    return handleAccountEvents(request, env);
+    return handleAccountEvents(request, env, waitUntil);
   }
   if (segments[0] === 'internal' && segments[1] === 'purge-person' && segments.length === 2) {
     return handlePersonPurge(request, env, waitUntil);

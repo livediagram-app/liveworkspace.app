@@ -40,6 +40,16 @@ describe('set', () => {
     expect(lines(run([set('n3', { textAlignX: 'left' })]))).toEqual(['~ n3  textAlignX →left']);
   });
 
+  it("names a box's border weights and paddings", () => {
+    const said = (target: string, fields: Record<string, unknown>) =>
+      JSON.stringify(refused(run([set(target, fields)])));
+    expect(said('n3', { strokeWidth: 'heavy' })).toContain(
+      'none, thin, medium, thick, extra-thick',
+    );
+    expect(said('n3', { strokeWidth: 3 })).toContain('none, thin, medium, thick, extra-thick');
+    expect(said('n3', { padding: 'xl' })).toContain('padding takes none, sm, md, lg');
+  });
+
   it('unsets a field given null', () => {
     const tab = checkoutFlow();
     tab.elements[3] = { ...tab.elements[3]!, note: 'Ask for SSO' };

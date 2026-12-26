@@ -175,6 +175,8 @@ ran (`designId`, `tabId`). A throw logs `[lint] failed` at the caller. No teleme
 - `order.test.ts` pins the order (LN18); `format.test.ts` the summary, verdict, footer and report lines;
   `fixes.test.ts` that every fix parses as edit operations.
 - `templates.test.ts`: every template's text fits its box and prints over no other text, since agents start from them.
+- The move for two texts over each other carries `gap:<px>` when the first one's lines run further past its box than a
+  placement's own gap clears, so following it parts the two; `templates.test.ts` follows it on templates with longer text.
 - `performance.test.ts`: the growth gate (LN35).
 - 100% coverage thresholds in `vitest.config.ts`.
 

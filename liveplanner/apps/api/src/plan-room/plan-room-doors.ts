@@ -28,7 +28,7 @@ import {
   takeUploadTicketHere,
   type UploadTicket,
 } from './image-upload-tickets';
-import { exportPlanCopy, readPlanMeta, readPlanOutline } from './plan-content';
+import { copyAuthorsFor, exportPlanCopy, readPlanMeta, readPlanOutline } from './plan-content';
 import { copiedPlacedImages, noteCopyClaim } from './copy-image-claims';
 import {
   communityCheckDueAt,
@@ -407,7 +407,8 @@ export async function exportCopy(
   const community = post !== null && post.open && post.code === copier?.code;
   // The rules go with a whole-plan copy by someone not reaching it through a link (its owner or team).
   const withRules = onlyTabId === null && !community && !copier?.code;
-  const copy = await exportPlanCopy(env, planId, onlyTabId, null, community, withRules);
+  const authorsFor = await copyAuthorsFor(env, planId, copier);
+  const copy = await exportPlanCopy(env, planId, onlyTabId, authorsFor, community, withRules);
   if (!copy) return null;
   if (copyId !== null) {
     // A tab copy's cards are the ones it carries.

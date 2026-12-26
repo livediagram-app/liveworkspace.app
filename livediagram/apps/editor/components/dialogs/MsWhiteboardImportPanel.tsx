@@ -11,10 +11,9 @@ import {
   type MsWhiteboardStep,
 } from '@/hooks/persistence/useMsWhiteboardImport';
 import { pluralGrouped } from '@livediagram/document';
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 
 type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
-
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // The Microsoft Whiteboard import, whole (docs/specs/020-import-export/whiteboard-import.md
 // "Importing"): pick or drop a board export, choose boards, watch them import, read the report.
@@ -64,7 +63,9 @@ export function MsWhiteboardImportPanel({
             key: b.dir,
             name: b.name,
             detail: [
-              b.dates.modifiedAt ? `Edited ${DATE.format(new Date(b.dates.modifiedAt))}` : null,
+              b.dates.modifiedAt
+                ? `Edited ${DAY_MONTH_YEAR.format(new Date(b.dates.modifiedAt))}`
+                : null,
               pluralGrouped(b.elementCount, 'item', 'items'),
             ]
               .filter(Boolean)

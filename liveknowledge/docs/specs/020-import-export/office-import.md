@@ -41,16 +41,17 @@ document's body, in the order it is written. The article flows onto as many page
 | Title, Subtitle styles                                                                                    | Title, Subtitle paragraphs                                                                                                          |
 | Heading 1, Heading 2, Heading 3 to 9 (by style name or outline level)                                     | Heading 1, Heading 2, Heading 3                                                                                                     |
 | Quote, Intense Quote styles                                                                               | Quote paragraphs                                                                                                                    |
-| A list paragraph (bulleted or numbered by its numbering definition, or the list style it links to), level | A bulleted or numbered list item at that level (deepest 5 levels)                                                                   |
+| A list paragraph (bulleted or numbered by its numbering definition, or the list style it links to), level | A bulleted or numbered list item at that level (deepest 5 levels), as Word shows it when a level is skipped                         |
 | A paragraph starting with ☐, or ☒ or ☑ ticked (the Word export's to-dos)                                  | A to-do item, ticked or not, the box left out                                                                                       |
 | A paragraph in a code style, or every run of it in a monospace font                                       | A code block; consecutive ones join into one, keeping their tabs and the blank paragraphs between them (a tab elsewhere is a space) |
 | Bold, italic, underline, strikethrough, superscript, subscript, a code font                               | The same marks                                                                                                                      |
 | A hyperlink to an http, https or mailto address (relationship or field)                                   | A link (anything else keeps its text, unlinked)                                                                                     |
-| A page break (a break run, or "page break before" on a paragraph)                                         | A page break                                                                                                                        |
+| A page break (a break run, or "page break before" on a paragraph or its style)                            | A page break                                                                                                                        |
+| An inserted symbol (Insert › Symbol), or text set in a symbol font                                        | The character it shows, Symbol's and Wingdings' drawings as the closest one; one with none is left out and named in the report      |
 | A line break                                                                                              | A line break in the block; a tab is a space                                                                                         |
 | A footnote                                                                                                | A footnote at its reference, its text plain (paragraphs joined by a space, tracked changes and hidden text as in the body)          |
-| A picture, inline or floating                                                                             | An in-line object zone holding an image, its shape kept, at most the text's width and the page's text height                        |
-| Paragraph alignment (centre, right, justify)                                                              | The same alignment                                                                                                                  |
+| A picture, inline or floating                                                                             | An in-line object zone holding an image, its shape and its crop kept, at most the text's width and the page's text height           |
+| Paragraph alignment (centre, right, justify), its own or its style's                                      | The same alignment                                                                                                                  |
 | A table                                                                                                   | A table block: its rows and cells, a repeated header row as the header row, merged cells read as one; a table inside a cell as text |
 | Empty paragraphs (spacing)                                                                                | Left out                                                                                                                            |
 | Tracked insertions; tracked deletions                                                                     | Kept as written; left out                                                                                                           |
@@ -63,7 +64,7 @@ merged down leaves the cells below it empty), so every cell after it stays in it
 at its start are empty cells too. Rows and cells inside content controls are read as any others.
 
 What is **not** brought across, and named in the report when the document had it: endnotes,
-comments, headers and footers, text boxes and shapes, charts, diagrams (SmartArt), equations, embedded objects
+comments, headers and footers, text boxes and shapes, charts, diagrams (SmartArt), equations, symbols with no character of their own, embedded objects
 and linked pictures. Colours, fonts, highlighting and the document's page setup are not brought across and not
 reported: the article takes the tab's theme and its own style.
 

@@ -231,6 +231,16 @@ describe('change_rules’ changes', () => {
     await expect(
       run.applyRuleChanges(refusing.client, DOC_A, [{ op: 'off', rule: 'r1' }]),
     ).rejects.toThrow('api 500');
+    // After a change that landed, the same failure says which: the list sent again would make it twice.
+    const partWay = await run.applyRuleChanges(refusing.client, DOC_A, [
+      { op: 'add', rule: { name: 'Fresh', trigger: { kind: 'manual' } } },
+      { op: 'off', rule: 'r1' },
+    ]);
+    expect(partWay.applied).toHaveLength(1);
+    expect(partWay.refusal).toEqual({
+      code: 'api_error',
+      message: expect.stringContaining('failed part way'),
+    });
   });
 
   it('reads the template titles only when the product has them', async () => {

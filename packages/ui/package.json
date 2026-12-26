@@ -75,6 +75,7 @@
     "@liveworkspace/attribution": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:*"

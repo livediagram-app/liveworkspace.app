@@ -21,7 +21,8 @@ describe('real Word files', () => {
     const known = await docx('par-known-paragraphs.docx');
     expect(kinds(known.blocks)).toEqual(['paragraph', 'paragraph']);
     const styles = await docx('sty-known-styles.docx');
-    expect(kinds(styles.blocks)).toEqual(['paragraph', 'paragraph', 'paragraph']);
+    // The Base style starts a page, where Word itself last broke this file; Citation, based on it, turns that off.
+    expect(kinds(styles.blocks)).toEqual(['paragraph', 'pageBreak', 'paragraph', 'paragraph']);
   });
 
   it('reads Word’s tables as tables', async () => {

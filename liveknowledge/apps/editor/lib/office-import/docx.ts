@@ -10,6 +10,7 @@ import {
   MAX_ARTICLE_BLOCK_TEXT,
   MAX_ARTICLE_BLOCKS,
   MAX_ARTICLE_TABLE_COLS,
+  cutText,
   isSafeArticleHref,
   nextArticleBlockId,
   normaliseRuns,
@@ -22,6 +23,8 @@ import {
 } from '@liveknowledge/document';
 import { OfficeImportError } from '@liveworkspace/office-files/errors';
 import {
+  fontOf,
+  on,
   readNumbering,
   readStyles,
   runHidden,
@@ -29,6 +32,7 @@ import {
   type DocxNumbering,
   type DocxStyles,
 } from './docx-styles';
+import { symbolRunText, symbolText } from '@liveworkspace/office-files/symbol-fonts';
 import { EMU_PER_PX } from '@liveworkspace/office-files/limits';
 import type { OfficePackage, OfficeRel } from '@liveworkspace/office-files/package';
 import { addSkip, type SkipTally } from '@liveworkspace/office-files/tally';
@@ -41,6 +45,7 @@ import {
   type XmlElement,
 } from '@liveworkspace/office-files/xml';
 import { readFootnotes } from './docx-footnotes';
+import { pictureCropOf } from './picture-crop';
 import {
   ALIGN,
   fieldHref,
@@ -61,7 +66,7 @@ export type OfficePicture = {
   heightPx: number;
   alt?: string;
   cropped?: true;
-  /** The part of the picture shown, from a PowerPoint `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
+  /** The part of the picture shown, from its `a:srcRect` (docs/specs/009-elements/picture-crop-and-mask.md). */
   crop?: ImageCrop;
 };
 
@@ -161,7 +166,9 @@ class DocxWalker {
     const pPr = child(p, 'w:pPr');
     const styleId = child(pPr, 'w:pStyle')?.attrs['w:val'];
     const role = this.styles.roleOf(styleId, intAttr(child(pPr, 'w:outlineLvl'), 'w:val'));
-    const align = ALIGN[child(pPr, 'w:jc')?.attrs['w:val'] ?? ''];
+    // The paragraph's own alignment, else its style's.
+    const jc = child(pPr, 'w:jc') ?? this.styles.paragraphProp(styleId, 'w:jc');
+    const align = ALIGN[jc?.attrs['w:val'] ?? ''];
     // The numbering and its level are each the paragraph's own, else its style's: a paragraph in a list style may
     // state only its level.
     const ownNumPr = child(pPr, 'w:numPr');
@@ -170,9 +177,10 @@ class DocxWalker {
     const numId = (child(ownNumPr, 'w:numId') ?? child(styleNumPr, 'w:numId'))?.attrs['w:val'];
     if (numId !== undefined && !role.style) {
       const ilvl = child(ownNumPr, 'w:ilvl') ?? child(styleNumPr, 'w:ilvl');
-      const level = Math.min(ARTICLE_LIST_MAX_LEVEL, Math.max(0, intAttr(ilvl, 'w:val') ?? 0));
+      const level = Math.max(0, intAttr(ilvl, 'w:val') ?? 0);
+      // Its kind is its own level's, however deep; the item then sits no deeper than an article's list goes.
       const kind = this.numbering.kindOf(numId, level);
-      if (kind) list = { kind, level };
+      if (kind) list = { kind, level: Math.min(ARTICLE_LIST_MAX_LEVEL, level) };
     }
     const ind = child(pPr, 'w:ind');
     const indent = intAttr(ind, 'w:left') ?? intAttr(ind, 'w:start');
@@ -187,10 +195,12 @@ class DocxWalker {
 
   private paragraph(p: XmlElement): void {
     const pPr = child(p, 'w:pPr');
+    const styleId = child(pPr, 'w:pStyle')?.attrs['w:val'];
+    const breaks =
+      child(pPr, 'w:pageBreakBefore') ?? this.styles.paragraphProp(styleId, 'w:pageBreakBefore');
+    if (on(breaks) && this.inTable === 0 && !this.inToc()) this.pageBreak();
     // A table of contents' own title: the contents block draws its own.
-    if (this.styles.isTocHeading(child(pPr, 'w:pStyle')?.attrs['w:val']) && !find(p, 'w:fldChar'))
-      return;
-    if (pPr && child(pPr, 'w:pageBreakBefore') && this.inTable === 0) this.pageBreak();
+    if (this.styles.isTocHeading(styleId) && !find(p, 'w:fldChar')) return;
     const sectPr = child(pPr, 'w:sectPr');
     if (sectPr) this.section(sectPr);
     this.para = this.paragraphKind(p);
@@ -264,14 +274,14 @@ class DocxWalker {
       const joined = `${last.text}${'\n'.repeat(1 + this.codeBlanks)}${text}`;
       this.codeBlanks = 0;
       if (joined.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
-      last.text = joined.slice(0, MAX_ARTICLE_BLOCK_TEXT);
+      last.text = cutText(joined, MAX_ARTICLE_BLOCK_TEXT);
       return;
     }
     if (text.length > MAX_ARTICLE_BLOCK_TEXT) addSkip(this.tally, 'longText');
     this.push({
       id: nextArticleBlockId(),
       type: 'code',
-      text: text.slice(0, MAX_ARTICLE_BLOCK_TEXT),
+      text: cutText(text, MAX_ARTICLE_BLOCK_TEXT),
     });
   }
 
@@ -359,9 +369,14 @@ class DocxWalker {
     for (const c of kids(r)) {
       if (this.inToc() && c.name !== 'w:fldChar' && c.name !== 'w:instrText') continue;
       switch (c.name) {
-        case 'w:t':
-          this.text(textOf(c), rPr, href);
+        case 'w:t': {
+          // Text set in a symbol font reads as the characters it shows, as an inserted symbol does.
+          const read = symbolRunText(textOf(c), fontOf(rPr));
+          this.text(read.text, rPr, href);
+          if (read.left > 0 && !runHidden(rPr, this.styles))
+            addSkip(this.tally, 'symbols', read.left);
           break;
+        }
         case 'w:instrText': {
           const field = this.fields[this.fields.length - 1];
           if (field && !field.result) field.instr += textOf(c);
@@ -378,6 +393,12 @@ class DocxWalker {
         case 'w:noBreakHyphen':
           this.text('-', rPr, href);
           break;
+        case 'w:sym': {
+          const symbol = symbolText(c);
+          if (symbol !== null) this.text(symbol, rPr, href);
+          else if (!runHidden(rPr, this.styles)) addSkip(this.tally, 'symbols');
+          break;
+        }
         case 'w:br':
         case 'w:cr':
           if (c.attrs['w:type'] === 'page') {
@@ -453,6 +474,7 @@ class DocxWalker {
     widthPx: number,
     heightPx: number,
     alt?: string,
+    crop: Pick<OfficePicture, 'crop' | 'cropped'> = {},
   ): void {
     if (link || !rid) {
       addSkip(this.tally, 'linkedImages');
@@ -464,7 +486,13 @@ class DocxWalker {
       return;
     }
     if (this.inTable > 0) return;
-    const picture: OfficePicture = { path: rel.target, widthPx, heightPx, ...(alt ? { alt } : {}) };
+    const picture: OfficePicture = {
+      path: rel.target,
+      widthPx,
+      heightPx,
+      ...(alt ? { alt } : {}),
+      ...crop,
+    };
     this.flush();
     this.pictures.push(picture);
     this.push({ id: nextArticleBlockId(), type: 'picture', picture });
@@ -481,9 +509,10 @@ class DocxWalker {
     const data = find(frame, 'a:graphicData');
     const uri = data?.attrs.uri ?? '';
     if (uri.endsWith('/picture')) {
+      const blipFill = find(data, 'pic:blipFill');
       const blip = find(data, 'a:blip');
       const embed = blip?.attrs['r:embed'];
-      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt);
+      this.picture(embed ?? blip?.attrs['r:link'], !embed, w, h, alt, pictureCropOf(blipFill));
     } else if (uri.endsWith('/chart')) addSkip(this.tally, 'charts');
     else if (uri.endsWith('/diagram')) addSkip(this.tally, 'diagrams');
     else addSkip(this.tally, 'textBoxes');
@@ -512,8 +541,7 @@ class DocxWalker {
     for (const tr of tableParts(tbl, 'w:tr')) {
       const trPr = child(tr, 'w:trPr');
       if (grid.length === 0) {
-        const flag = child(trPr, 'w:tblHeader')?.attrs['w:val'];
-        header = !!child(trPr, 'w:tblHeader') && flag !== 'false' && flag !== '0';
+        header = on(child(trPr, 'w:tblHeader'));
       }
       // Grid columns the row skips at its start, and those a merged cell covers past its first, are empty cells,
       // so every cell stays in its own column (bounded: past the table's cap they are cut anyway).

@@ -112,6 +112,7 @@ export function EditorAnchoredPopovers() {
                 elementId={target.id}
                 {...(cell !== undefined
                   ? {
+                      cell,
                       anchorSelector: cellCommentAnchorSelector(target.id, cell),
                       title: 'Cell Comments',
                     }

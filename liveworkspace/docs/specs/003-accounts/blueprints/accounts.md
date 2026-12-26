@@ -64,18 +64,18 @@ app addresses (`getGoogleAuthFor`, at most a dozen).
 
 ### The account API's doors (`account-api.ts`), in order
 
-| Path                                         | Door                                                                                                   | Blueprint                                                                        |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `/api/account/internal/*`                    | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys) | by route                                                                         |
-| `/api/account/workbench/*`                   | an API token, a ticket, a workbench session or the owner                                               | [011-workbench](../../011-workbench/blueprints/workbench.md)                     |
-| `POST /api/account/index/teams`              | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
-| `POST /api/account/index/people`             | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
-| `POST /api/account/index/organisation-teams` | `Bearer INDEX_MERGE_KEY`: a team's organisation's live teams, for a course asked of The Organisation   | [004-index one-explorer-contracts.md](../../004-index/one-explorer-contracts.md) |
-| `POST /api/account/index/teams-deleted`      | `Bearer INDEX_MERGE_KEY`                                                                               | [teams.md](teams.md)                                                             |
-| `POST /api/account/media/teams-deleted`      | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media libraries](../../006-media/blueprints/libraries.md)                   |
-| `POST /api/account/media/team-members`       | `Bearer ACCOUNTS_KEY_MEDIA`                                                                            | [006-media media](../../006-media/blueprints/media.md)                           |
-| anything with `Authorization: Bearer`        | an access or guest token for an app API (`bearer.ts`); never an API token                              | [sessions-and-guests.md](sessions-and-guests.md)                                 |
-| the rest                                     | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                | by route                                                                         |
+| Path                                         | Door                                                                                                                             | Blueprint                                                                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/api/account/internal/*`                    | an app's client credentials (`Basic`), checked by introspection, cached 5 min per isolate (≤ 100 keys)                           | by route                                                                         |
+| `/api/account/workbench/*`                   | an API token, a ticket, a workbench session or the owner                                                                         | [011-workbench](../../011-workbench/blueprints/workbench.md)                     |
+| `POST /api/account/index/teams`              | `Bearer INDEX_MERGE_KEY`                                                                                                         | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/people`             | `Bearer INDEX_MERGE_KEY`                                                                                                         | [teams.md](teams.md)                                                             |
+| `POST /api/account/index/organisation-teams` | `Bearer INDEX_MERGE_KEY`: an organisation's live teams (by `teamId` or `organisationId`), for a course asked of The Organisation | [004-index one-explorer-contracts.md](../../004-index/one-explorer-contracts.md) |
+| `POST /api/account/index/teams-deleted`      | `Bearer INDEX_MERGE_KEY`                                                                                                         | [teams.md](teams.md)                                                             |
+| `POST /api/account/media/teams-deleted`      | `Bearer ACCOUNTS_KEY_MEDIA`                                                                                                      | [006-media libraries](../../006-media/blueprints/libraries.md)                   |
+| `POST /api/account/media/team-members`       | `Bearer ACCOUNTS_KEY_MEDIA`                                                                                                      | [006-media media](../../006-media/blueprints/media.md)                           |
+| anything with `Authorization: Bearer`        | an access or guest token for an app API (`bearer.ts`); never an API token                                                        | [sessions-and-guests.md](sessions-and-guests.md)                                 |
+| the rest                                     | the session cookie; writes must carry `Origin` equal to `BASE_URL` (`403 cross_origin`)                                          | by route                                                                         |
 
 Every account API answer is JSON with `cache-control: no-store`; a refusal is `{ error: <code> }`. A body that won't
 parse is read as `{}`.
@@ -508,7 +508,7 @@ read D1's schema before a Worker's first answer. `src/schema-check.test.ts` runs
 
 The OAuth provider's resource seed (`seedResources`, run in the plugin's `init`) is patched to look every configured
 resource up in one `findMany` with an `in` query (chunks of 50 identifiers) instead of a `findOne` per resource:
-`patches/@better-auth__oauth-provider@1.7.16.patch`, registered in the root `package.json`
+`patches/@better-auth__oauth-provider@1.7.31.patch`, registered in the root `package.json`
 `pnpm.patchedDependencies`. Inserts of missing rows, the `resourceSeedMode` updates and
 `configuredResourceIdentifiers` (the audiences a token may carry) are unchanged. A cold instance makes 1 D1 call before
 answering discovery (`src/seed-resources.test.ts`). The patch is tied to the exact version: a Better Auth upgrade must

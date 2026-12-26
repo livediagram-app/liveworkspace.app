@@ -8,6 +8,8 @@
 // `test_share_links`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, type IndexClient } from '@liveworkspace/index-client';
+import { startThread } from '@liveplanner/project';
+import { insertThread } from '../plan-room/card-thread-store';
 import { planRoom } from '../plan-client';
 import { ACCOUNTS_ON, profileOf, stubAccounts, type FakeAccounts } from '../test-accounts';
 import type { GrantCaller, PlanGrant } from '../index-service';
@@ -667,6 +669,32 @@ describe('the community link', () => {
     // Any other link copies the plan as it is.
     const plain = await planRoom(env, 'p1').exportCopy(null, null);
     expect(plain?.community).toBe(false);
+  });
+
+  // docs/specs/012-collaboration/comment-mentions.md "Reading a mention".
+  it("takes nobody's ids with the comments a copy by anyone but the owner carries", async () => {
+    addCard('p1');
+    const thread = startThread({
+      id: 'thread-2',
+      home: 'p1',
+      card: { projectId: 'p1', itemId: 'i1', key: 1 },
+      comment: {
+        id: 'c1',
+        text: '@robin',
+        createdAt: 1,
+        authorName: 'Ada',
+        authorColor: '#000000',
+        authorId: 'acct-ada',
+        mentions: [{ userId: 'acct-robin', memberId: 'mem-1', name: 'Robin', handle: 'robin' }],
+      },
+      now: 1,
+    });
+    await insertThread(db.env, thread, () => {});
+    const cut = await planRoom(env, 'p1').exportCopy(null, { by: 'reader', code: null, ip: null });
+    expect(cut?.copy.threads).toHaveLength(1);
+    expect(JSON.stringify(cut?.copy)).not.toMatch(/acct-|mem-1/);
+    const own = await planRoom(env, 'p1').exportCopy(null, { by: AUTHOR, code: null, ip: null });
+    expect(JSON.stringify(own?.copy)).toContain('acct-robin');
   });
 });
 

@@ -13,7 +13,9 @@ import type {
   DocumentCommentsResponse,
 } from '@liveworkspace/api-schema/comment-threads';
 import { computeRefs, resolveRef } from '@liveworkspace/element-model/element-refs';
+import { PART_WAY } from '../part-way';
 import { wordOf, type AgentProduct } from '../product';
+import { defaultTabOf } from '../tab-named';
 
 export type ThreadChange =
   // `needsResponse`: the comment asks the thread's people to respond, so it reaches their Inbox (inbox-reading.md).
@@ -48,7 +50,7 @@ export type ListedCanvasThread = {
 };
 
 type Thread = DocumentCommentThread;
-type Tab = { id: string; name: string };
+type Tab = { id: string; name: string; outOfScope?: boolean; connection?: unknown };
 
 // Words for the comment endpoints' own refusals (Agent presence "Comments"); the rest are the product's refusalOf.
 const THREAD_REFUSALS: Readonly<Record<string, string>> = {
@@ -109,10 +111,10 @@ export function createThreadRun(product: AgentProduct) {
     return body[noun]?.tabs ?? [];
   };
 
-  // The tab `ref` names among `tabs`, by id or name (case aside), or the first when none is named.
+  // The tab `ref` names among `tabs`, by id or name (case aside), or the first of the file's own when none is named (defaultTabOf).
   function tabOf(tabs: readonly Tab[], ref: string | undefined): Tab {
     if (ref === undefined) {
-      const first = tabs[0];
+      const first = defaultTabOf(tabs);
       if (!first) throw new ThreadStop('no_tabs', `That ${word} has no tabs.`);
       return first;
     }
@@ -145,7 +147,9 @@ export function createThreadRun(product: AgentProduct) {
     const want = ref.trim();
     const here = tabId === undefined ? threads : threads.filter((t) => t.tabId === tabId);
     const exact = here.filter((t) => t.ref === want || t.elementId === want);
-    const matches = exact.length ? exact : here.filter((t) => t.elementId.startsWith(want));
+    // An empty ref is the start of every id, so it names none.
+    const matches =
+      exact.length || !want ? exact : here.filter((t) => t.elementId.startsWith(want));
     if (matches.length === 1) return matches[0]!;
     if (matches.length > 1)
       throw new ThreadStop(
@@ -266,8 +270,8 @@ export function createThreadRun(product: AgentProduct) {
         const words = err instanceof ApiError && err.code ? THREAD_REFUSALS[err.code] : undefined;
         if (words) return { applied, refusal: { code: (err as ApiError).code!, message: words } };
         const refusal = refusalOf(err);
-        if (!refusal) throw err;
-        return { applied, refusal };
+        if (!refusal && applied.length === 0) throw err;
+        return { applied, refusal: refusal ?? PART_WAY };
       }
     }
     return { applied };

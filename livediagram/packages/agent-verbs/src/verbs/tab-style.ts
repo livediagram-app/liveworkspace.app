@@ -56,19 +56,18 @@ export const tabStyle = defineVerb({
     const changesets: { tabId: string; id: string; rev: number }[] = [];
     let dryRun = false;
     for (const tab of targets) {
-      const style =
-        input.style === undefined
-          ? given
-          : await withLook(
-              given,
-              input.style,
-              async () =>
-                (await ctx.api.json<{ tab: Tab }>(tabPath(document.id, tab.id))).tab.elements,
-              tab.name,
-            );
       const target = { documentId: document.id, tabId: tab.id, tabName: tab.name, doc: input.doc };
+      let style = given;
       let response;
       try {
+        if (input.style !== undefined)
+          style = await withLook(
+            given,
+            input.style,
+            async () =>
+              (await ctx.api.json<{ tab: Tab }>(tabPath(document.id, tab.id))).tab.elements,
+            tab.name,
+          );
         // A restyle reads nothing it could overwrite: it goes without a base.
         response = await submitChangeset(ctx, target, { style }, { ...input, base: null });
       } catch (err) {

@@ -15,4 +15,18 @@ describe('a label’s weight in the SVG export', () => {
     expect(weight(svgBoxed({ ...createSticky(0, 0), label: 'A note' }))).toBe('400');
     expect(weight(svgBoxed({ ...createText(0, 0), label: 'Loud', textBold: true }))).toBe('600');
   });
+
+  it('keeps the label weight on a rich run that is not bold, so colouring a word never thins the rest', () => {
+    const richText = [
+      { text: 'Plain ' },
+      { text: 'red', color: '#ff0000' },
+      { text: ' loud', bold: true },
+    ];
+    const svg = svgBoxed({ ...createText(0, 0), width: 400, label: 'Plain red loud', richText });
+    expect([...svg.matchAll(/<tspan fill[^>]* font-weight="(\d+)"/g)].map((m) => m[1])).toEqual([
+      '500',
+      '500',
+      '600',
+    ]);
+  });
 });

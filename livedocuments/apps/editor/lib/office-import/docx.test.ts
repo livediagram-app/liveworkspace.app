@@ -257,12 +257,43 @@ describe('readDocx, the edges', () => {
     });
   });
 
+  it('keeps the crop of a cropped picture', async () => {
+    const cropped = drawing('img', 96, 48).replace(
+      /(<a:blip[^>]*\/>)/,
+      '$1<a:srcRect l="10000" t="20000" r="30000"/>',
+    );
+    expect(cropped).toContain('a:srcRect');
+    const { blocks } = await read({
+      rels: [{ id: 'img', type: 'image', target: 'media/a.png' }],
+      body: p(cropped),
+    });
+    const crop = (blocks[0] as Extract<DocxBlock, { type: 'picture' }>).picture.crop!;
+    expect(crop.x).toBeCloseTo(0.1);
+    expect(crop.y).toBeCloseTo(0.2);
+    expect(crop.width).toBeCloseTo(0.6);
+    expect(crop.height).toBeCloseTo(0.8);
+  });
+
   it('merges two page breaks into one and never starts with one', async () => {
     const brk = '<w:r><w:br w:type="page"/></w:r>';
     const { blocks } = await read({
       body: [p(brk), p(r('One')), p(`${brk}${brk}`), p(r('Two'), '<w:pageBreakBefore/>')].join(''),
     });
     expect(blocks.map(kindOf)).toEqual(['body', 'pageBreak', 'body']);
+  });
+
+  it('reads page break before and a repeated header row that are switched off as Google Docs writes them', async () => {
+    const off = '<w:pageBreakBefore w:val="0"/>';
+    const { blocks } = await read({
+      body: [
+        p(r('One'), off),
+        p(r('Two'), '<w:pageBreakBefore w:val="false"/>'),
+        `<w:tbl><w:tr><w:trPr><w:tblHeader w:val="off"/></w:trPr><w:tc>${p(r('A'), off)}</w:tc></w:tr></w:tbl>`,
+        p(r('Three'), '<w:pageBreakBefore w:val="1"/>'),
+      ].join(''),
+    });
+    expect(blocks.map(kindOf)).toEqual(['body', 'body', 'table', 'pageBreak', 'body']);
+    expect((blocks[2] as Extract<ArticleBlock, { type: 'table' }>).header).toBeUndefined();
   });
 
   it('writes nested tables into their cell and drops pictures and breaks in tables', async () => {
@@ -442,6 +473,90 @@ describe('readDocx, the edges', () => {
       expect((error as OfficeImportError).failure).toBe('too-many-blocks');
       expect((error as OfficeImportError).count).toBe(5002);
     }
+  });
+
+  const stylesPart = (inner: string) =>
+    `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${inner}</w:styles>`;
+
+  it('reads an inserted symbol as its character, and counts one only its font can draw', async () => {
+    const sym = (font: string, char: string, rPr = '') =>
+      `<w:r>${rPr}<w:sym w:font="${font}" w:char="${char}"/></w:r>`;
+    const { blocks, tally } = await read({
+      body: [
+        p(r('5 ') + sym('Symbol', 'F0B1') + r(' 1 ') + sym('Wingdings', 'F0FC')),
+        p(sym('Wingdings', 'F0FE') + r(' Paid')),
+        p(
+          r('Odd') +
+            sym('Wingdings 3', 'F050') +
+            sym('Wingdings 3', 'F050', '<w:rPr><w:vanish/></w:rPr>'),
+        ),
+      ].join(''),
+    });
+    expect(blocks.map((b) => [kindOf(b), textOf(b)])).toEqual([
+      ['body', '5 ± 1 ✓'],
+      ['todo0', 'Paid'],
+      ['body', 'Odd'],
+    ]);
+    expect(tally).toEqual({ symbols: 1 });
+  });
+
+  it('reads text set in a symbol font as the characters it shows', async () => {
+    const set = (font: string, text: string) =>
+      `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/></w:rPr><w:t>${text}</w:t></w:r>`;
+    const { blocks, tally } = await read({
+      body: [
+        p(r('Done ') + set('Wingdings', '\uf0fc') + set('Symbol', 'a')),
+        p(r('Odd') + set('Wingdings 3', '\uf050')),
+      ].join(''),
+    });
+    expect(blocks.map((b) => textOf(b))).toEqual(['Done ✓α', 'Odd']);
+    expect(tally).toEqual({ symbols: 1 });
+  });
+
+  it('takes alignment and page breaks from the paragraph’s style, its own winning', async () => {
+    const style = (id: string, pPr: string, more = '') =>
+      `<w:style w:type="paragraph" w:styleId="${id}"${more}><w:name w:val="${id}"/>${pPr}</w:style>`;
+    const { blocks } = await read({
+      styles: stylesPart(
+        style('Normal', '<w:pPr><w:jc w:val="both"/></w:pPr>', ' w:default="1"') +
+          style('Base', '<w:pPr><w:pageBreakBefore/><w:jc w:val="center"/></w:pPr>') +
+          style('Chapter', '<w:basedOn w:val="Base"/>'),
+      ),
+      body: [
+        p(r('Opening')),
+        p(r('One'), styled('Chapter')),
+        p(r('Two'), `${styled('Chapter')}<w:pageBreakBefore w:val="0"/><w:jc w:val="left"/>`),
+      ].join(''),
+    });
+    expect(blocks.map((b) => [textOf(b), (b as { align?: string }).align])).toEqual([
+      ['Opening', 'justify'],
+      ['[pageBreak]', undefined],
+      ['One', 'center'],
+      ['Two', undefined],
+    ]);
+  });
+
+  it('keeps each item of a list that skips a level where Word shows it', async () => {
+    const { blocks } = await read({
+      body: [
+        p(r('a'), numbered(7)),
+        p(r('b'), numbered(7, 2)),
+        p(r('c'), numbered(7, 2)),
+        p(r('d'), numbered(7, 1)),
+        p(r('e'), numbered(7)),
+        p(r('Between')),
+        p(r('f'), numbered(7, 1)),
+      ].join(''),
+    });
+    expect(blocks.map((b) => (b.type === 'list' ? (b.level ?? 0) : null))).toEqual([
+      0,
+      2,
+      2,
+      1,
+      0,
+      null,
+      1,
+    ]);
   });
 
   it('keeps the blank lines inside a code listing, never one at its end', async () => {

@@ -3,6 +3,7 @@ import { CARD_TAG_MAX, clampCardTag } from '@liveworkspace/element-model/card';
 import { SANKEY_NAME_MAX, cleanSankeyName } from '@liveworkspace/element-model/sankey-model';
 import { pageRenamed } from './pages-edits';
 import { PAGE_NAME_MAX, pagesOf } from './page';
+import { LABEL_NAME_MAX, applyPageLabelEdit } from './page-labels';
 
 // Capped names are cut by the shared cutText (@liveworkspace/model-core/text-cut): a plain `slice` at the cap left half
 // an emoji (a lone surrogate), drawn as a replacement box and stored as U+FFFD.
@@ -17,5 +18,9 @@ describe('capped names', () => {
     const renamed = pageRenamed(tab, 'p1', over(PAGE_NAME_MAX));
     if (!('tab' in renamed)) throw new Error('refused');
     expect(pagesOf(renamed.tab)[0]!.name).toBe('a'.repeat(PAGE_NAME_MAX - 1));
+    expect(applyPageLabelEdit([], [], { add: [over(LABEL_NAME_MAX)] })).toEqual({
+      refusal: 'invalid_label_name',
+      name: 'a'.repeat(LABEL_NAME_MAX - 1),
+    });
   });
 });

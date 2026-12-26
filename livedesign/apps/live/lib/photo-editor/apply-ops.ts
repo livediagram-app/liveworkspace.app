@@ -6,9 +6,12 @@ import {
   FILTERS,
   adjustmentForm,
   applyForm,
+  hazeColour,
   hexToBytes,
   histogramOf,
   maskBounds,
+  maskOver,
+  unionRects,
   type Mask8,
   type PhotoAdjustment,
   type PhotoLayer,
@@ -17,6 +20,7 @@ import {
   type TiledRaster,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
+import { mixByAlpha } from './layer-pixels';
 import { photoWorkers, type PhotoTaskHandle } from './photo-worker-client';
 import type { PhotoSession } from './session';
 import { shakeLock } from './lock-shake';
@@ -26,10 +30,14 @@ export type Applying = {
   target: 'layer' | 'mask';
   // Photo px of the area the change may reach, and where the target's px sit in the photo.
   area: Rect;
+  // Photo px a filter may read past the area: the photo and the layer, past which there is nothing but transparency.
+  whole: Rect;
   at: { x: number; y: number };
   selection: Mask8 | null;
   // The target's pixels before, for Cancel and for each preview to start from.
   before: TiledRaster;
+  // The haze's colour over the whole area, measured once Dehaze asks: its previews and OK all use it.
+  haze?: [number, number, number];
 };
 
 const intersect = (a: Rect, b: Rect): Rect | null => {
@@ -68,7 +76,7 @@ export function startApplying(s: PhotoSession): Applying | string {
   const photo = { x: 0, y: 0, width: s.photo.width, height: s.photo.height };
   const extent = target === 'layer' ? extentOf(s, layer) : null;
   // The photo, and whatever of the layer lies past its edges.
-  let area = extent
+  const whole = extent
     ? (() => {
         const x = Math.min(0, extent.x);
         const y = Math.min(0, extent.y);
@@ -80,6 +88,7 @@ export function startApplying(s: PhotoSession): Applying | string {
         };
       })()
     : photo;
+  let area = whole;
   const sel = s.selection;
   const sb = sel ? maskBounds(sel) : null;
   if (sel && !sb) return 'The selection is empty.';
@@ -88,6 +97,7 @@ export function startApplying(s: PhotoSession): Applying | string {
     layerId: layer.id,
     target,
     area,
+    whole: unionRects(whole, area)!,
     at: offsetOf(layer, target),
     selection: sel,
     before: s.raster(layer.id, target).clone(),
@@ -99,26 +109,9 @@ export function startApplying(s: PhotoSession): Applying | string {
 function writeBack(s: PhotoSession, a: Applying, rect: Rect, changed: Raster): void {
   const local = { x: rect.x - a.at.x, y: rect.y - a.at.y, width: rect.width, height: rect.height };
   const was = a.before.read(local);
-  const sel = a.selection;
-  const out = was;
-  for (let y = 0; y < rect.height; y++)
-    for (let x = 0; x < rect.width; x++) {
-      let m = 255;
-      if (sel) {
-        const mx = rect.x + x - sel.x;
-        const my = rect.y + y - sel.y;
-        m =
-          mx < 0 || my < 0 || mx >= sel.width || my >= sel.height
-            ? 0
-            : sel.data[my * sel.width + mx]!;
-      }
-      if (!m) continue;
-      const i = (y * rect.width + x) * 4;
-      const k = m / 255;
-      for (let c = 0; c < 4; c++)
-        out.data[i + c] = was.data[i + c]! + (changed.data[i + c]! - was.data[i + c]!) * k;
-    }
-  s.raster(a.layerId, a.target).write(out, local.x, local.y);
+  const keepAlpha = a.target === 'layer' && !!s.layer(a.layerId)?.locks?.transparency;
+  mixByAlpha(was, changed, a.selection ? maskOver(a.selection, rect).data : null, keepAlpha);
+  s.raster(a.layerId, a.target).write(was, local.x, local.y);
 }
 
 /** The area's pixels as they were, with the margin a change reads past it. */
@@ -130,6 +123,15 @@ function source(a: Applying, rect: Rect): Raster {
     height: rect.height,
   });
 }
+
+/** What a filter with this margin reads to work `rect`: never past the photo and the layer, where the filter
+ *  repeats the edge itself (transparency read there would fade a blur and edge a sharpen). */
+const readRect = (a: Applying, rect: Rect, margin: number): Rect =>
+  intersect(grow(rect, Math.ceil(margin)), unionRects(a.whole, rect)!)!;
+
+/** What Dehaze needs beside the pixels it is run on. */
+const hazeOf = (a: Applying, id: string): { haze?: [number, number, number] } =>
+  id === 'dehaze' ? { haze: (a.haze ??= hazeColour(source(a, a.area))) } : {};
 
 /** Cut a change worked over `read` back to `rect`. */
 function crop(r: Raster, read: Rect, rect: Rect): Raster {
@@ -169,7 +171,6 @@ export function adjustArea(
   s.changed();
 }
 
-/** A filter worked in the worker on the area (or its visible part, with the margin it reads). */
 /** The filter worked on `rect` alone (photo px) from the pixels before, for the dialog's square at 100%:
  *  its margin read around it, cut back to it. A filter that reads the whole layer is shown on the square's
  *  own pixels. */
@@ -183,7 +184,7 @@ export function filterSquare(
 ): PhotoTaskHandle & { done: Promise<Raster | null> } {
   const def = FILTERS[id]!;
   const margin = def.margin(params);
-  const read = Number.isFinite(margin) ? grow(rect, Math.ceil(margin)) : rect;
+  const read = Number.isFinite(margin) ? readRect(a, rect, margin) : rect;
   const handle = photoWorkers().run({
     kind: 'filter',
     id,
@@ -194,6 +195,7 @@ export function filterSquare(
       foreground: hexToBytes(colours.foreground),
       background: hexToBytes(colours.background),
       photo: { width: s.photo.width, height: s.photo.height, x: read.x, y: read.y },
+      ...hazeOf(a, id),
     },
   });
   const done = handle.result
@@ -202,6 +204,7 @@ export function filterSquare(
   return { ...handle, done };
 }
 
+/** A filter worked in the worker on the area (or its visible part, with the margin it reads). */
 export function filterArea(
   s: PhotoSession,
   a: Applying,
@@ -214,7 +217,7 @@ export function filterArea(
   const def = FILTERS[id]!;
   const margin = def.margin(params);
   const rect = Number.isFinite(margin) && visible ? (intersect(a.area, visible) ?? a.area) : a.area;
-  const read = Number.isFinite(margin) ? grow(rect, Math.ceil(margin)) : a.area;
+  const read = Number.isFinite(margin) ? readRect(a, rect, margin) : a.area;
   const handle = photoWorkers().run(
     {
       kind: 'filter',
@@ -226,6 +229,7 @@ export function filterArea(
         foreground: hexToBytes(colours.foreground),
         background: hexToBytes(colours.background),
         photo: { width: s.photo.width, height: s.photo.height, x: read.x, y: read.y },
+        ...hazeOf(a, id),
       },
     },
     progress,

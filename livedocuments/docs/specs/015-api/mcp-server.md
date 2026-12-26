@@ -149,7 +149,7 @@ here**, kept lightweight so the model can scan many results cheaply, then
 ### 4.2 `read_document`
 
 Fetch one document's full content **and render it**: this is the "visualise"
-capability. Input: `documentId`, optional `tabId` (defaults to the first tab).
+capability. Input: `documentId`, optional `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Wraps `GET /api/documents/:id` + `GET /api/documents/:id/tabs/:tabId?view=outline`. Returns the
 tab's [outline view](../024-agents/document-views.md), about a tenth of the element JSON, with
 the refs the edit tools take (`format: "json"` returns the elements instead), plus the deep-link
@@ -175,7 +175,7 @@ of `elements`: the server materialises the hand-tuned scaffold from
 `@livedocuments/templates` ([§4.5](#45-list_templates)), keeping its curated
 layout (`layout` is ignored for a template tab) and applying that template's
 canvas overrides; the model then personalises labels via `update_document`'s
-`ops` mode. A template tab may also carry `elements`: once the document exists they are added to the template's first tab as `update_document`'s `add` ops would add them, in canvas coordinates, so on a page template (`blank-infographic`, `blank-slide-deck`, ...) they land on its first page, never silently dropped. They are checked like any other tab's elements before anything is written; if the api then refuses them the answer says the document was made and why. `add_tab` does the same. A `theme` (the document's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
+`ops` mode. A template tab may also carry `elements`: once the document exists they are added to the template's first tab as `update_document`'s `add` ops would add them, in canvas coordinates, so on a page template (`blank-infographic`, `blank-slide-deck`, ...) they land on its first page, never silently dropped. They are checked like any other tab's elements before anything is written; if the api then refuses them, or fails, the answer says the document was made and why. `add_tab` does the same. A `theme` (the document's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
 
 1. **Validates** each tab's `elements` with `isValidTab` (reject `400`-style with
    a clear message naming the offending tab).
@@ -226,6 +226,9 @@ existing tabs, to decide where a new one fits.)
 An optional `folder` puts the new tab in a [tab folder](../006-document/tab-folders.md#agents): an existing name adds it as
 that folder's last tab, a new name starts one. The answer's `folder` names it.
 
+Once the tab is made, a failure of any later step (its elements beside a template, reading it back, the folder) says the
+tab was made, so the agent does not add it a second time.
+
 ### 4.4 `update_document`
 
 Edit an existing tab. **Two modes** (the user asked for both):
@@ -275,8 +278,8 @@ is checked as an edit operation's `set` checks a field: a field its type does no
 like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number, which on a text or a non-chip shape is stored past 48 px as 48
 with the rest as `textScale` and held to 72, the document's Size slider, [Fonts](../004-interface-design/fonts.md) "In
-livedocuments"; the alignments, arrow styles, ends and heads, border styles
-and radii, and the content kinds' looks, media, attach points and pyramid variants: the
+livedocuments"; the alignments, arrow styles, ends and heads, border styles,
+weights and radii, padding, and the content kinds' looks, media, attach points and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
 and an `iconId` that names no icon is refused with the icons like it and a
 pointer to `search_icons`. Each of these was once stored and drawn wrong in silence. The check passes every element
@@ -667,7 +670,8 @@ A thread lives on an element, so it is named by the element's **ref**, as the vi
 comment, text }` and `delete { ref, comment }`, each with an optional `tabId`. A ref with a thread is found across
   every tab; one with no thread (a `start`) on `tabId`, else the first tab. A comment is named by its id or an id
   prefix of 4 or more. Answers `{ applied, url }`, one line per change (`+` posted, `~` resolved, reopened or edited,
-  `-` deleted). The first refusal stops the rest and answers an error naming what was applied before it.
+  `-` deleted). The first refusal stops the rest and answers an error naming what was applied before it. So does an api
+  failure once one has been applied.
 - **What it may do.** Every comment it writes is marked Generated by AI. It edits and deletes only comments marked
   `ai`, refused in words before any call and by the api (403) after; a person's comment is never its to change. The
   token's level decides the rest: a view token or a Viewer's grant is refused (403), a participate token comments,

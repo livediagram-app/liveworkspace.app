@@ -77,6 +77,16 @@ describe('matchFolders and resolveFolderRef', () => {
     expect(resolveFolderRef(choices, 'minigames', '--folder').id).toBe('f-games');
   });
 
+  it('names a folder by the path folder ls prints, slashes in a name included', () => {
+    const at = (id: string, path: string) => ({ id, path, library: 'personal', teamId: null });
+    const list = [at('1111', 'Games/Art'), at('2222', 'Old/Games/Art'), at('3333', 'Old/Q1/Q2')];
+    expect(matchFolders(list, 'games/art').map((c) => c.id)).toEqual(['1111']);
+    expect(matchFolders(list, 'Art').map((c) => c.id)).toEqual(['1111', '2222']);
+    // A folder named "Q1/Q2" by its own name.
+    expect(matchFolders(list, 'Q1/Q2').map((c) => c.id)).toEqual(['3333']);
+    expect(matchFolders(list, '')).toEqual([]);
+  });
+
   it('refuses none with the nearest, and several with them all, as not found', () => {
     const refusal = (ref: string) => {
       try {

@@ -78,6 +78,8 @@ The GIF card opens an options-and-download panel, like PNG's, with the shared ba
   tab's pages side by side behind the dialog, the page in front staying where it is, and stacks them again as the
   panel closes. Nothing is stored: the tab stays stacked.
 - **Fonts and images travel in the file**, as in every image export.
+- **A character no file can hold** (a control character pasted with the text) is left out, as every export leaves it out,
+  never a GIF that fails.
 - **Reduce Motion** never stills the GIF: the file is made to move, and it plays on screens that are not the
   exporter's. The panel's preview, which is still, is unaffected.
 - **What cannot be sampled shows still**: a video shows its poster, an animated GIF image its first frame, and a

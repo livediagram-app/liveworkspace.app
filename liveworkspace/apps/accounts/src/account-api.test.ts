@@ -647,6 +647,14 @@ describe('the account API, for the apps', () => {
     const named = await people({ ids: ['user_ada', 'user_nobody', 'deleted', 7] });
     expect(await named.json()).toEqual({ people: [{ id: 'user_ada', name: 'Ada' }] });
     expect((await people({ ids: 'user_ada' })).status).toBe(400);
+    // Whether their verified address is at one of these domains: a yes or no, never the address.
+    const at = async (...atDomains: string[]) =>
+      (await people({ ids: ['user_ada'], atDomains })).json();
+    const ada = { id: 'user_ada', name: 'Ada' };
+    expect(await at('other.test', 'example.com')).toEqual({
+      people: [{ ...ada, atDomain: true }],
+    });
+    expect(await at('other.test')).toEqual({ people: [{ ...ada, atDomain: false }] });
     const many = Array.from({ length: 101 }, (_, i) => `user_${i}`);
     expect((await people({ ids: many })).status).toBe(400);
     expect((await people({ ids: [] }, 'nope')).status).toBe(401);
@@ -668,6 +676,13 @@ describe('the account API, for the apps', () => {
       );
     expect(await (await ask({ teamId: team.id })).json()).toEqual({ teams: [team.id] });
     expect(await (await ask({ teamId: 'team_nobody' })).json()).toEqual({ teams: [] });
+    const mine = (await (await call('/teams')).json()) as {
+      teams: { id: string; organisationId: string }[];
+    };
+    const { organisationId } = mine.teams.find((t) => t.id === team.id)!;
+    expect(await (await ask({ organisationId })).json()).toEqual({ teams: [team.id] });
+    expect(await (await ask({ organisationId: 'org_nobody' })).json()).toEqual({ teams: [] });
+    expect((await ask({ organisationId: null })).status).toBe(400);
     expect((await ask({ teamId: 7 })).status).toBe(400);
     expect((await ask({ teamId: team.id }, 'nope')).status).toBe(401);
   });

@@ -6,6 +6,7 @@ import { contextOf, DOC_A, fakeApi, library, tabsOfA } from '../testing/fake-api
 import {
   threadDelete,
   threadEdit,
+  threadLinesNow,
   threadLs,
   threadReopen,
   threadReply,
@@ -164,6 +165,15 @@ describe('thread ls', () => {
     await expect(
       threadLs.run!(ctxWith().ctx, threadLs.input.parse({ project: DOC_A, item: '#9' })),
     ).rejects.toMatchObject({ code: 'item_unknown' });
+  });
+});
+
+describe('one thread now', () => {
+  it('reads as thread ls prints it, and as nothing once it is gone', async () => {
+    const { ctx } = ctxWith();
+    const all = threadLs.text!(await threadLs.run!(ctx, threadLs.input.parse({ project: DOC_A })));
+    expect(await threadLinesNow(ctx.api, DOC_A, THREAD.id)).toEqual(all);
+    expect(await threadLinesNow(ctx.api, DOC_A, 'th-gone')).toBeNull();
   });
 });
 

@@ -1,14 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { PHOTO_SWEEP_GRACE_MS } from '@livedesign/photo-engine';
 import { sqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import {
   designBlobIds,
+  heldBlobs,
+  PHOTO_SWEEP_TABS,
   photoBlobKey,
   recordBlobs,
   releaseBlobs,
+  storeBlobs,
   sweepDesignPhotoBlobs,
   tabHoldsBlobs,
+  tabKeepsBlobs,
 } from './photo-blobs';
 import { deleteTabRow, upsertTab } from './tabs';
 
@@ -29,7 +33,7 @@ function bucket() {
       objects: [...store.keys()]
         .filter((k) => k.startsWith(prefix))
         .slice(0, limit ?? 1000)
-        .map((key) => ({ key })),
+        .map((key) => ({ key, uploaded: new Date() })),
     })),
   };
 }
@@ -70,6 +74,23 @@ describe('photo blob refs and markers', () => {
     expect(await releaseBlobs(c.env, 'C', ['x'])).toBe(1);
     expect(b.store.has(photoBlobKey('x'))).toBe(false);
     expect(markers(b)).toEqual([]);
+  });
+
+  it('lets go of thousands of blobs, in deletes of at most the 1000 keys R2 takes', async () => {
+    const b = bucket();
+    const remove = b.delete.getMockImplementation()!;
+    b.delete.mockImplementation(async (keys) => {
+      if (Array.isArray(keys) && keys.length > 1000) throw new Error('too many keys');
+      await remove(keys);
+    });
+    const ids = Array.from({ length: 1200 }, (_, i) => `b${i}`);
+    for (const id of ids) {
+      b.store.set(photoBlobKey(id), new Uint8Array([1]));
+      b.store.set(`photo-refs/${id}/A`, new Uint8Array());
+    }
+    const a = design('A', b);
+    expect(await releaseBlobs(a.env, 'A', ids)).toBe(1200);
+    expect(b.store.size).toBe(0);
   });
 
   it('logs a failed release and keeps the bytes', async () => {
@@ -226,5 +247,129 @@ describe("the design's daily sweep", () => {
     const old = Date.now() - PHOTO_SWEEP_GRACE_MS - 1;
     await recordBlobs(a.env, 'A', 'gone', [blob('x'), blob('y')], old);
     expect(await sweepDesignPhotoBlobs(a.env, 'A', Date.now())).toEqual({ refs: 2, blobs: 2 });
+  });
+
+  // Its tabs all naming their old refs, the first 200 were read every day and the rest never.
+  it('reads every tab in turn when more hold old refs than one run reads', async () => {
+    const b = bucket();
+    const a = design('A', b);
+    const live = 'L'.repeat(22);
+    const old = Date.now() - PHOTO_SWEEP_GRACE_MS - 1;
+    for (let i = 0; i <= PHOTO_SWEEP_TABS; i++) {
+      const id = `t${String(i).padStart(4, '0')}`;
+      const layer = { name: 'L', layerKind: 'pixel', pixels: { tiles: { '0.0': live } } };
+      const photos = {
+        p1: { width: 10, height: 10, layers: [{ ...layer, id: 'ly-00000001' }] },
+      };
+      await upsertTab(a.env, 'A', { id, name: id, elements: [], photos } as never, i);
+      await recordBlobs(a.env, 'A', id, [blob(live)], old);
+    }
+    const last = `t${String(PHOTO_SWEEP_TABS).padStart(4, '0')}`;
+    await recordBlobs(a.env, 'A', last, [blob('x')], old);
+    const day = PHOTO_SWEEP_GRACE_MS;
+    const runs = [
+      await sweepDesignPhotoBlobs(a.env, 'A', Date.now()),
+      await sweepDesignPhotoBlobs(a.env, 'A', Date.now() + day),
+    ];
+    expect(runs.reduce((n, r) => n + r.refs, 0)).toBe(1);
+    expect((await designBlobIds(a.env)).sort()).toEqual([live]);
+  });
+});
+
+// docs/specs/031-photo/photo-store.md "Retention": a ref always has its bytes, whatever crosses it.
+describe('a blob taken up while it is let go', () => {
+  const old = () => Date.now() - PHOTO_SWEEP_GRACE_MS - 1;
+  const bytes = new Uint8Array([1]);
+  const upload = (id: string) => [{ ...blob(id), bytes }];
+  const whole = async (b: ReturnType<typeof bucket>, a: ReturnType<typeof design>, id: string) => {
+    expect((await designBlobIds(a.env)).includes(id)).toBe(true);
+    expect(markers(b)).toContain(`photo-refs/${id}/A`);
+    expect(b.store.has(photoBlobKey(id))).toBe(true);
+  };
+  // Holds the first call of a bucket method until it is let through.
+  const hold = (method: { mockImplementation: unknown }, on: (arg: unknown) => boolean) => {
+    const fn = method as Mock<(...args: unknown[]) => Promise<unknown>>;
+    const was = fn.getMockImplementation()!;
+    let open = () => {};
+    const gate = new Promise<void>((r) => (open = r));
+    let reached = () => {};
+    const at = new Promise<void>((r) => (reached = r));
+    let first = true;
+    fn.mockImplementation(async (...args: unknown[]) => {
+      if (first && on(args[0])) {
+        first = false;
+        reached();
+        await gate;
+      }
+      return was(...args);
+    });
+    return { at, open };
+  };
+
+  it('keeps one the same design uploads again as its sweep releases it', async () => {
+    for (const step of ['marker', 'bytes'] as const) {
+      const b = bucket();
+      const a = design('A', b);
+      await storeBlobs(a.env, 'A', 't1', upload('x'), null);
+      a.sql.prepare('UPDATE photo_blob_refs SET created_at = ?').run(old());
+      const key = step === 'marker' ? 'photo-refs/x/A' : photoBlobKey('x');
+      const held = hold(b.delete, (k) => Array.isArray(k) && k[0] === key);
+      const sweep = sweepDesignPhotoBlobs(a.env, 'A', Date.now());
+      await held.at;
+      const again = storeBlobs(a.env, 'A', 't1', upload('x'), null);
+      await new Promise((r) => setTimeout(r, 5));
+      held.open();
+      await Promise.all([sweep, again]);
+      await whole(b, a, 'x');
+    }
+  });
+
+  it('passes by one being uploaded as the sweep starts', async () => {
+    const b = bucket();
+    const a = design('A', b);
+    await storeBlobs(a.env, 'A', 't1', upload('x'), null);
+    a.sql.prepare('UPDATE photo_blob_refs SET created_at = ?').run(old());
+    const held = hold(b.put, (k) => k === photoBlobKey('x'));
+    const again = storeBlobs(a.env, 'A', 't1', upload('x'), null);
+    await held.at;
+    await sweepDesignPhotoBlobs(a.env, 'A', Date.now());
+    held.open();
+    expect(await again).toBe(true);
+    await whole(b, a, 'x');
+  });
+
+  it('keeps one another design uploads between the look for markers and the delete', async () => {
+    const b = bucket();
+    const a = design('A', b);
+    const c = design('C', b);
+    await storeBlobs(c.env, 'C', 't9', upload('x'), null);
+    const held = hold(b.delete, (k) => Array.isArray(k) && k[0] === photoBlobKey('x'));
+    const release = releaseBlobs(c.env, 'C', ['x']);
+    await held.at;
+    const taken = storeBlobs(a.env, 'A', 't1', upload('x'), null);
+    await new Promise((r) => setTimeout(r, 5));
+    held.open();
+    await Promise.all([release, taken]);
+    await whole(b, a, 'x');
+    expect([...b.store.keys()].filter((k) => k.startsWith('photo-release/'))).toEqual([]);
+  });
+
+  it('leaves one just answered as held for another day', async () => {
+    const b = bucket();
+    const a = design('A', b);
+    for (const ask of [heldBlobs, tabKeepsBlobs]) {
+      await storeBlobs(a.env, 'A', 't1', upload('x'), null);
+      a.sql.prepare('UPDATE photo_blob_refs SET created_at = ?').run(old());
+      await ask(a.env, 't1', ['x']);
+      expect(await sweepDesignPhotoBlobs(a.env, 'A', Date.now())).toEqual({ refs: 0, blobs: 0 });
+      await whole(b, a, 'x');
+    }
+  });
+
+  it('keeps nothing of an upload past the cap', async () => {
+    const b = bucket();
+    const a = design('A', b);
+    expect(await storeBlobs(a.env, 'A', 't1', upload('x'), 5)).toBe(false);
+    expect(b.store.size).toBe(0);
   });
 });

@@ -39,7 +39,16 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   selection the whole layer is open.
 - **Locked layers**: a tool that would change a layer locked against it does nothing and shakes the lock icon,
   with a toast: "<name> is locked."
+- **Locked transparency**: a tool, a fill, a shape drawn into the layer, a filter or an adjustment changes colour alone
+  and keeps each pixel's alpha. The Eraser paints the background colour; the Background Eraser, which can only erase, is
+  refused as on a locked layer. Selected pixels moved or transformed leave the background colour where they were and
+  land only where the layer already shows.
+- **A stroke or drag cut short** (a second finger, the browser taking the pointer, the tool put away) leaves the photo as
+  it was before the press.
 - **Hidden layers**: painting on a hidden layer is refused with a toast: "<name> is hidden. Show it to paint on it."
+- **A photo still loading**: until its pixels have arrived, a tool (all but the Eyedropper) or a command that would
+  change or read them is refused with a toast: "The photo is still loading: try again in a moment." Views, selecting
+  layers and changes of the stack alone still work, and another person's change to a loaded layer is never waited for.
 
 ## Selecting
 
@@ -49,7 +58,7 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 - **Lasso** (L): draws the selection freehand, closing at release. **Polygon Lasso**: a press per corner; a
   double-press, Enter or a press on the first corner closes it, Backspace removes the last corner, Escape cancels.
   **Magnetic Lasso**: the edge snaps to the strongest nearby edge as the pointer moves (an edge-following path
-  between anchors laid every 64 px or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
+  between anchors laid every 64 px, more often with a higher Frequency, or on a press), options **Width** (the search radius, 10 px), **Contrast** (10%)
   and **Frequency** (anchors, 57).
 - **Magic Wand** (W): a press selects the pixels of a like colour to the one pressed, within **Tolerance** (32),
   **Contiguous** (only touching pixels; on by default), **Sample All Layers** (the composite, not the active layer).
@@ -59,8 +68,8 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   **Auto-Enhance** (smooth the edge once the stroke's last change lands; on).
 - **The Select menu** ([Photo pages](photo-pages.md) "The title bar"): All, Deselect, Reselect (the last
   selection back), Inverse, **Colour Range…** (a dialog: pick colours with the eyedropper, **Fuzziness** 0 to 200,
-  a live preview of the selection as greys), **Modify** (Grow: the like-coloured neighbours of the selection, by the
-  wand's Tolerance; Expand and Contract by px; Border: a band of width px; Smooth: radius px; Feather: radius px).
+  a live preview of the selection as greys), **Modify** (Grow: the like-coloured neighbours of the selection, from the edge
+  of every piece of it, by the wand's Tolerance; Expand and Contract by px; Border: a band of width px; Smooth: radius px; Feather: radius px).
 - **Moving a selection**: a selection tool dragged inside the selection moves the selection itself (not pixels);
   the arrow keys nudge it 1 px (Shift: 10 px).
 
@@ -77,7 +86,8 @@ Classical, in the browser, with no model to download:
 - **Refining**: with a selection made by Subject or Quick Select, **Select and Mask…** (Select menu) opens a dialog
   showing the selection over black, white or the checkerboard, with **Smooth** (0 to 100), **Feather** (0 to 250
   px), **Contrast** (0 to 100%), **Shift Edge** (-100 to 100%) and a **Refine Edge** brush that re-decides pixels
-  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**.
+  under it by colour (hair and fur), then **OK** applies it as the selection, or as a mask with **Output to Mask**
+  (a layer that already has a mask says to delete it first, and nothing changes: the selection and the settings stay).
 
 ## Moving and transforming
 
@@ -105,7 +115,7 @@ Cropped Pixels** (on: pixels outside are dropped; off: layers keep them off the 
 (draw a line that should be level). Choosing a Ratio fits the largest box of that ratio inside the photo, centred as
 near where the box was as the photo allows (1:1 on an 800 x 600 photo is 600 x 600), so a ratio never makes the page
 bigger than the photo; only dragging the box past the photo's edges does. A straightened box takes the largest box of
-the ratio inside itself, about its centre. Free leaves the box as it is. Enter crops (one edit; the page takes the new size); Escape leaves it. On a phone, Crop closes the options sheet as it crops ([Photo pages](photo-pages.md)); Show Crop Box stays one tap on Crop in the tools row away.
+the ratio inside itself, about its centre. Free leaves the box as it is. Enter crops (one edit; the page takes the new size; from a straightened box a text layer stays upright, its box moved as Rotate moves it); Escape leaves it. On a phone, Crop closes the options sheet as it crops ([Photo pages](photo-pages.md)); Show Crop Box stays one tap on Crop in the tools row away.
 
 ## Painting and erasing
 
@@ -131,8 +141,11 @@ words stay editable), and the Adjust tab its adjustment layers.
   content-aware fill (a patch search across the layer that matches texture and colour, PatchMatch) and its edge
   blended so tones match. Option **Type**: **Content-Aware** (the default), **Proximity Match** (the nearest ring
   only).
+  See-through pixels lend it no colour: beside a cut-out's edge it fills from the picture alone, and with nothing but
+  see-through around it says so and changes nothing.
 - **Heal**: Alt+press sets the source point; painting copies texture from the source, offset as the stroke moves,
-  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area).
+  and blends its colour and tone to the destination's surroundings (a Poisson blend over the stroke's area; a
+  see-through pixel, in either, has no colour to blend to).
   **Aligned** (on: the offset holds for every stroke; off: each stroke starts from the source again). **Sample**:
   **Current Layer**, **All Layers**.
 - **Red Eye**: a press on a red pupil darkens the red of the pupil around it (**Pupil Size** 50%, **Darken** 50%).
@@ -152,7 +165,7 @@ words stay editable), and the Adjust tab its adjustment layers.
   showing it; a press opens the gradient editor: stops of colour and of opacity, each draggable along the strip,
   added by a press under it and removed by dragging off; **Presets**: Foreground to Background, Foreground to
   Transparent, Black to White, and six colour ones), **Reverse**, **Dither** (on), Mode and Opacity. Shift keeps the
-  line to 45° steps.
+  line to 45° steps. On a mask it paints its grey, and a see-through part leaves the mask as it was.
 
 ## Focus and tone
 
@@ -194,7 +207,8 @@ none), **Stroke** (the background colour, none) and its **Width** (1 to 200 px),
 
 - **Copy** (Ctrl/Cmd+C): the selection's pixels of the active layer (the whole layer with no selection); **Copy
   Merged** (Ctrl/Cmd+Shift+C): of the composite; **Cut** (Ctrl/Cmd+X): copy, then the pixels made transparent. The
-  copy goes to the system clipboard as a PNG too, so it pastes into other apps.
+  copy goes to the system clipboard as a PNG too, so it pastes into other apps. Where the browser refuses that, Paste
+  still takes this copy, until something else is copied.
 - **Paste** (Ctrl/Cmd+V): photo pixels, or a picture from the system clipboard, as a new layer, centred on the view
   or, from this photo, **in place** (Ctrl/Cmd+Shift+V) where it was copied.
 - With a photo tool in hand these act on the photo; with the select pointer they keep acting on elements, as

@@ -7,6 +7,7 @@ import { deref, lift } from '../formula/fn';
 import { FUNCTIONS } from '../formula/registry';
 import { resolveRef } from '../formula/stored';
 import { posToRange } from './refs';
+import { TEXT_RESULT_MAX } from '../limits';
 import {
   compareScalars,
   err,
@@ -26,6 +27,9 @@ function arith(op: BinaryOp, a: Scalar, b: Scalar): Value {
     const y = toText(b);
     if (isError(x)) return x;
     if (isError(y)) return y;
+    // Bounded as every text function's result is: a column of `=A1&A1` doubles down the sheet past any string.
+    if (x.length + y.length > TEXT_RESULT_MAX)
+      return err('#VALUE!', 'The text is longer than a cell holds');
     return x + y;
   }
   if (op === '=' || op === '<>' || op === '<' || op === '>' || op === '<=' || op === '>=') {

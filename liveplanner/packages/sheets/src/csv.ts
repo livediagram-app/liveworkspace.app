@@ -1,10 +1,11 @@
 // CSV (docs/specs/029-sheets/sheet.md "CSV"): RFC 4180 both ways, cut at the grid's limits.
+import { CURRENCY_SYMBOLS, escapeRegExp } from './input';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
 
 export type ParsedCsv = { rows: string[][]; truncated: boolean };
 
-// How many lines `separatorOf` reads to choose.
-const SEPARATOR_SAMPLE_LINES = 20;
+// How many records `separatorOf` reads to choose: whole ones, so a field running over lines is never cut mid-quote.
+const SEPARATOR_SAMPLE_ROWS = 20;
 
 // The separator a file was written with: a tab when the first line holds one; a semicolon (Excel's CSV in locales
 // whose decimal mark is a comma) when the first lines, read as RFC 4180 with semicolons, split into the same number
@@ -14,19 +15,9 @@ const SEPARATOR_SAMPLE_LINES = 20;
 // value ("Tea;3,50") or header ("Amount, EUR") stand on a semicolon line.
 function separatorOf(body: string): string {
   if (firstRecordHasTab(body)) return '\t';
-  let end = -1;
-  for (let n = 0; n < SEPARATOR_SAMPLE_LINES; n++) {
-    const next = body.indexOf('\n', end + 1);
-    if (next < 0) {
-      end = body.length;
-      break;
-    }
-    end = next;
-  }
-  const sample = body.slice(0, end).replace(/\r$/, '');
-  if (!sample.includes(';')) return ',';
+  if (!body.includes(';')) return ',';
   const width = (d: string) => {
-    const read = readCsv(sample, d);
+    const read = readCsv(body, d, SHEET_COLS_MAX, SEPARATOR_SAMPLE_ROWS);
     // A reading that leaves a quote outside RFC 4180's quoting has cut a quoted field apart: not this separator.
     if (read.stray) return 0;
     // A blank line splits no way at all, so it takes no part.
@@ -80,6 +71,7 @@ function readCsv(
   body: string,
   d: string,
   colsMax = SHEET_COLS_MAX,
+  rowsMax = SHEET_ROWS_MAX,
 ): ParsedCsv & { stray: boolean } {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -134,7 +126,7 @@ function readCsv(
       endRow();
       if (ch === '\r' && body[i + 1] === '\n') i++;
       i++;
-      if (rows.length >= SHEET_ROWS_MAX) {
+      if (rows.length >= rowsMax) {
         truncated = i < body.length;
         return { rows, truncated, stray };
       }
@@ -157,9 +149,18 @@ function quote(field: string): string {
 // A field a spreadsheet would run as a formula when the file is opened (CSV injection): one starting with = + - @, a
 // tab or a carriage return. A number as shown ("-1,200.50", "-£45", "+3%") is left as it is.
 const FORMULA_START = /^[=+\-@\t\r]/;
-// Each run of spaces has one place to match (after the sign, after a leading currency sign, before a trailing one), so
-// a long run of spaces is read once, never backtracked over (a field is user input).
-const SHOWN_NUMBER = /^[+-]?\s*(?:\p{Sc}\s*)?[\d.,]+(?:\s*\p{Sc})?%?$/u;
+// As any locale and number format shows one: grouped by spaces or apostrophes (`-1 234,50`, `-1’234.50`), with a
+// currency sign or code (`-kr45`), a spaced percent sign (`-3 %`), an exponent (`-1.20E+03`) or a duration (`-1:30:00`).
+// Each run of spaces has one place to match (after the sign, after a leading currency sign, before a trailing one or
+// a percent sign) and a group one space or apostrophe between digits, so a long run of spaces is read once, never
+// backtracked over (a field is user input).
+const CURRENCY = `(?:\\p{Sc}|${CURRENCY_SYMBOLS.filter((s) => /\p{L}/u.test(s))
+  .map(escapeRegExp)
+  .join('|')})`;
+const SHOWN_NUMBER = new RegExp(
+  `^[+-]?\\s*(?:${CURRENCY}\\s*)?[\\d.,]+(?:[\\s'’][\\d.,]+)*(?:(?::\\d\\d){1,2}|E[+-]\\d+)?(?:\\s*${CURRENCY})?(?:\\s?%)?$`,
+  'u',
+);
 
 // A phone number as typed (docs/specs/029-sheets/sheet.md "CSV"): a + then only digits, spaces, brackets and dashes,
 // at least 3 digits. No letter, quote or other sign, so it names no function, cell or command: it is written as text,

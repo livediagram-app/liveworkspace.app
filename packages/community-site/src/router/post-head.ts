@@ -13,6 +13,7 @@ import {
 } from '@liveworkspace/community';
 import { COMMUNITY_HOME_PATH, communityPostPath } from '@liveworkspace/community/paths';
 import { breadcrumbJsonLd } from '@liveworkspace/ui/breadcrumb-json-ld';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 /** The app whose address a router serves the Community pages under. */
 export type CommunityRouteSite = {
@@ -51,12 +52,12 @@ export function metaDescription(
 ): string {
   const text = post.description.replace(/\s+/g, ' ').trim();
   if (text === '')
-    return `${post.title}, shared to the ${communityName(site)}. Open it, explore it, and make your own copy.`.slice(
-      0,
+    return cutText(
+      `${post.title}, shared to the ${communityName(site)}. Open it, explore it, and make your own copy.`,
       META_DESCRIPTION_MAX,
     );
   if (text.length <= META_DESCRIPTION_MAX) return text;
-  const cut = text.slice(0, META_DESCRIPTION_MAX - 1);
+  const cut = cutText(text, META_DESCRIPTION_MAX - 1);
   const lastSpace = cut.lastIndexOf(' ');
   return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:]+$/, '')}…`;
 }

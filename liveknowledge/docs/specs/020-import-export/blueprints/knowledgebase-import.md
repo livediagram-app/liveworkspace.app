@@ -88,7 +88,7 @@ A blocked plan has `pages: []`, the skips found so far and `blocked` set.
 
 ## Titles
 
-- Markdown and Notion pages: `titleOfMarkdown`. YAML front matter is dropped. The title is the first line outside
+- Markdown and Notion pages: `titleOfMarkdown`. YAML front matter is dropped, but for `title`, `subtitle` and `cover`. The title is the first line outside
   fenced code matching `# Title` (closing `#`s dropped). When only blank lines come before it, the heading leaves
   the writing (it becomes the page's Title block); otherwise the writing keeps it.
 - No heading: the file's name without its extension; for `README.md` or `index.md`, its folder's name (the top one
@@ -138,12 +138,13 @@ after the database page's own writing, or makes a page for a database with none;
 ## The Markdown scan
 
 `rewriteMarkdown(source, visit)` reads the Markdown a line at a time and skips fenced code (a fence closes on its
-own character, at least as long as it opened) and code spans (a run of backticks to the next run of the same
+own character, at least as long as it opened, and may be stepped in under a list item) and code spans (a run of backticks to the next run of the same
 length on the line). An escaped character (`\x`) is copied. It recognises:
 
 - `[text](address)` and `![alt](address)`: the text may not hold `[` unless escaped (`\[`, as an export writes a
   title's brackets); the address may hold parentheses one deep, spaces, angle brackets (`<a b.md>`) and a quoted
   title, which is dropped.
+- `[![alt](address)](address)`: one picture token, with the outer address as its `link`.
 - `[[Target]]`, `[[Target|Label]]` and `![[picture]]`.
 
 The visitor answers the replacement, or null to keep the text as written. Each search for a closing mark (`]`,
@@ -164,7 +165,8 @@ draft's Markdown:
 | A link to a page file that is no page of the plan (it could not be read) | Kept as written                                                                                  |
 | A link to another file of the archive                                    | Its text alone; the file's name joins `attachments`                                              |
 | A link to nothing in the archive                                         | Kept as written (a page outside the import)                                                      |
-| A picture at `http:` or `https:`                                         | Kept as written                                                                                  |
+| A picture at `http:` or `https:`                                         | `[alt or address](address)`, a link to it; inside a link, its alt text as that link's words      |
+| A picture that is a link's whole words                                   | The picture as above, then the link round it resolved as a link is; to its own file, no link     |
 | A picture the archive holds                                              | `![alt](knowledgebase-picture:<index>)`; one entry in `pictures` however often the page shows it |
 | A picture past the picture limit (by declared size)                      | Its alt text; warning `picture-too-large`; skipped `picture-too-large`                           |
 | A picture that is no picture file                                        | Its alt text; the file's name joins `attachments`                                                |

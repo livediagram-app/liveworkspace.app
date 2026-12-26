@@ -26,6 +26,7 @@
     "@liveworkspace/api-client": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/mcp-kit": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"

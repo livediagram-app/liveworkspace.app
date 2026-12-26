@@ -60,6 +60,9 @@ function baseHandler(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
   }
 }
 
+/** Said when a tool or command is refused while the photo's pixels are still arriving. */
+export const STILL_LOADING = 'The photo is still loading: try again in a moment.';
+
 /** The handler for a tool, made once per tool taken in hand. */
 export function toolHandler(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
   const base = baseHandler(tool, ctx);
@@ -71,11 +74,17 @@ export function toolHandler(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
     const colour = pickColour(ctx, p, o.sample, o.sampleAll);
     if (colour) photoTools.set({ foreground: colour });
   };
+  const loading = () => {
+    if (!ctx.session.arriving) return false;
+    ctx.toast(STILL_LOADING);
+    return true;
+  };
   return {
     get cursor() {
       return freeTransform.get() ? 'move' : base.cursor;
     },
     down(p) {
+      if (tool !== 'eyedropper' && loading()) return false;
       if (freeTransform.get()) {
         current = transform;
         return transform.down(p);
@@ -96,10 +105,19 @@ export function toolHandler(tool: PhotoToolId, ctx: ToolCtx): ToolHandler {
       current.up?.(p);
       current = base;
     },
+    hover(p) {
+      if (!ctx.session.arriving && !freeTransform.get()) base.hover?.(p);
+    },
     double(p) {
+      if (loading()) return;
       current.double?.(p);
     },
     key(key, e) {
+      // Only a key that puts something down or moves it waits: Escape always lets go.
+      if ((key === 'Enter' || key.startsWith('Arrow')) && ctx.session.arriving) {
+        ctx.toast(STILL_LOADING);
+        return true;
+      }
       if (freeTransform.get()) return transform.key?.(key, e) ?? false;
       return base.key?.(key, e) ?? false;
     },

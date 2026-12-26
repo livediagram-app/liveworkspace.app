@@ -6,6 +6,7 @@
 // and offers no Show in Page. Everyone else reads it, with no verbs.
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 import { Button, Tooltip } from '@liveknowledge/ui';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { relativeSince } from '@/lib/relative-time';
 import { SuggestionChange } from './SuggestionChange';
 import { CheckIcon, CloseIcon, NextIcon, PrevIcon } from './suggestion-icons';
@@ -45,7 +46,7 @@ export function SuggestionCard({
   onDismiss,
   onClose,
 }: SuggestionCardProps) {
-  const initial = (suggestion.agent.trim()[0] ?? 'A').toUpperCase();
+  const initial = (firstCharacter(suggestion.agent) || 'A').toUpperCase();
   const busy = accepting || dismissing;
   return (
     <div data-suggestion-card={suggestion.id} className="text-[13px] leading-5">

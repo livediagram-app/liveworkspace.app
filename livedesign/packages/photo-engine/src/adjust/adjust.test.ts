@@ -140,6 +140,13 @@ describe('Levels and Curves', () => {
     expect(l.rgb.inWhite).toBeGreaterThanOrEqual(l.rgb.inBlack + 2);
     expect(l.rgb.gamma).toBe(1);
   });
+  it('a curve whose ends are drawn in along the diagonal still clips past them', () => {
+    const rgb = [
+      [50, 50],
+      [200, 200],
+    ];
+    expect(one('curves', { rgb }, [10, 100, 240])).toEqual([50, 100, 200, 255]);
+  });
   it('curves pass through their points, monotone', () => {
     const t = curveTable([
       [0, 0],

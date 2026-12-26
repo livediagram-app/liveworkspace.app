@@ -18,6 +18,7 @@ import {
   typesOf,
   type Item,
   type ItemTally,
+  publicPersonId,
 } from '@liveplanner/items';
 import { badRequest, json } from '../responses';
 import { readBody, type PlanRouteContext } from './context';
@@ -43,7 +44,7 @@ function readTallies(raw: unknown): ItemTally[] | Response {
       if (!person || person.length > PERSON_ID_MAX) return badRequest('a voter id is malformed');
       if (!Number.isInteger(n) || (n as number) < 1 || (n as number) > ITEM_VOTES_PER_PERSON_MAX)
         return badRequest(`a count must be 1 to ${ITEM_VOTES_PER_PERSON_MAX}`);
-      votes[person] = n as number;
+      votes[publicPersonId(person)] = n as number;
     }
     out.push({ id: e.id, votes });
   }

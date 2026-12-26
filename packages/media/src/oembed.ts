@@ -5,6 +5,7 @@
 // 404, as the share card's is, so the endpoint says nothing the public card door does not.
 
 import { APP_ITEMS, type AppName } from '@liveworkspace/sites';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { previewSharePath } from './previews';
 import { EMBED_READ_ONLY_PARAM } from './embed-read-only';
 import { fetchShareCard, type ShareCardOptions } from './share-card';
@@ -156,7 +157,7 @@ export function createOEmbed(config: OEmbedConfig): OEmbed {
       if (card === 'unavailable') return refuse(503, 'previews_unavailable');
 
       const origin = asked.origin;
-      const title = card.name.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) || config.untitled;
+      const title = cutText(card.name.replace(/\s+/g, ' ').trim(), NAME_MAX) || config.untitled;
       const maxWidth = readLimit(asked.searchParams.get('maxwidth'));
       const maxHeight = readLimit(asked.searchParams.get('maxheight'));
       const { width, height } = oembedSize(maxWidth, maxHeight);

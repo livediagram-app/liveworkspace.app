@@ -404,6 +404,8 @@ export function useRecorder(
     // Its poster, before the tab is let go: none for a recording shorter than the moment it is taken.
     clearTimeout(posterTimer.current);
     const poster = posterRef.current ? await posterRef.current : null;
+    // Thrown away (or the item closed) while its last bytes were gathered: nothing to save.
+    if (startRef.current !== started) return;
     posterRef.current = null;
     stopStream(streamRef.current);
     streamRef.current = null;

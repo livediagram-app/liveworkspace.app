@@ -1,3 +1,4 @@
+import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import type { ChangesetResponse, ChangesetWritten, EditRejection } from '@liveplanner/api-schema';
@@ -280,7 +281,8 @@ function withServerRules(
   author: Author,
   agent: AgentCommentStamp | null = null,
 ): Tab {
-  const migrated = migrateIncomingTab(tab) as Tab;
+  // Every id a Viewer's copy had hidden, put back from the stored tab (share-roles.md "Ids a Viewer sees").
+  const migrated = restoreHiddenPeople(migrateIncomingTab(tab) as Tab, stored?.tab ?? null);
   const previous = stored?.tab.elements ?? [];
   // An element's own thread takes no new comment (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas
   // element"): stripped before the authors are set.

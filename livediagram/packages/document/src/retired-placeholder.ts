@@ -1,5 +1,6 @@
 // The retired placeholder's look (docs/specs/009-elements/retired-elements.md "What it looks like"), one pure plan
 // read by the canvas face and the headless export, so the two always draw the same card.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { RETIRED_ELEMENT_LINE } from './retired-elements';
 import type { CanvasSurface } from './colors';
 
@@ -51,7 +52,7 @@ const perLine = (width: number, size: number) =>
   Math.max(1, Math.floor(width / (size * RETIRED_TEXT.em)));
 
 const clip = (text: string, max: number) =>
-  text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).trimEnd()}\u2026`;
+  text.length <= max ? text : `${cutText(text, Math.max(0, max - 1)).trimEnd()}\u2026`;
 
 // Greedy word wrap into at most `max` lines of `per` characters; a word longer than a line, or text left over after
 // the last line, ends that line in an ellipsis.

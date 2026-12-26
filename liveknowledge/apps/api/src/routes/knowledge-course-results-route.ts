@@ -9,10 +9,16 @@ import {
   stepsOf,
   type Course,
 } from '../knowledge/courses-store';
-import { namesOf } from '../knowledge/reading-people';
+import { namesOf, teamEmailsFor } from '../knowledge/reading-people';
 import { json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
-import { audienceIds, isOfAudience, liveSteps, titleOfTab } from './knowledge-course-guards';
+import {
+  audienceIds,
+  isOfAudience,
+  liveSteps,
+  personOf,
+  titleOfTab,
+} from './knowledge-course-guards';
 import { builderQuestion } from './knowledge-course-views';
 
 // ---- Results ----
@@ -86,6 +92,8 @@ export async function resultsRoute(
       rows,
       questions: questions.filter((q) => q.status === 'live').map(builderQuestion),
     } satisfies CourseResultsResponse);
+  // An API token never reads a team's emails, as it never reads its member list.
+  const emails = await teamEmailsFor(ctx.env, document, personOf(ctx));
   const cell = (v: unknown) => {
     const raw = typeof v === 'string' || typeof v === 'number' ? String(v) : '';
     // A name or page title a spreadsheet would run as a formula is kept as text.
@@ -95,13 +103,14 @@ export async function resultsRoute(
   const day = (t?: number) => (t ? new Date(t).toISOString().slice(0, 10) : '');
   const stepNames = live.map((s) => titleOfTab(document, s.tab) ?? 'Page');
   const lines = [
-    ['Name', 'Assigned', 'Started', 'Passed', 'Score', 'Pages done', ...stepNames]
+    ['Name', 'Email', 'Assigned', 'Started', 'Passed', 'Score', 'Pages done', ...stepNames]
       .map(cell)
       .join(','),
     ...rows.map((r) => {
       const ownDone = new Set(done.filter((d) => d.person === r.person).map((d) => d.step));
       return [
         r.name,
+        emails.get(r.person) ?? '',
         r.assigned ? 'yes' : 'no',
         day(r.started),
         day(r.passed),

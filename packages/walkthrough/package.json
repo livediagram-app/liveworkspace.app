@@ -17,6 +17,7 @@
   "dependencies": {
     "@liveworkspace/capture": "workspace:*",
     "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",

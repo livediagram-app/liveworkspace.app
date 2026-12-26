@@ -5564,70 +5564,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "type": "object"
   },
   "ModelAiPart": {
-    "additionalProperties": false,
-    "description": "A part as it is sent: what an agent reads, with a text part's face and an imported model's mesh.",
-    "properties": {
-      "at": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "colour": {
-        "type": "string"
-      },
-      "font": {
-        "type": "string"
-      },
-      "group": {
-        "type": "string"
-      },
-      "hole": {
-        "const": true,
-        "type": "boolean"
-      },
-      "id": {
-        "type": "string"
-      },
-      "mesh": {
-        "type": "string"
-      },
-      "name": {
-        "type": "string"
-      },
-      "radius": {
-        "type": "number"
-      },
-      "shape": {
-        "$ref": "#/components/schemas/PartShape"
-      },
-      "sides": {
-        "type": "number"
-      },
-      "size": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "text": {
-        "type": "string"
-      },
-      "thickness": {
-        "type": "number"
-      },
-      "top": {
-        "type": "number"
-      },
-      "turn": {
-        "$ref": "#/components/schemas/Vec3"
-      },
-      "wall": {
-        "type": "number"
-      }
-    },
-    "required": [
-      "at",
-      "colour",
-      "id",
-      "shape",
-      "size"
-    ],
-    "type": "object"
+    "$ref": "#/components/schemas/ModelPartSummary",
+    "description": "A part as it is sent: what an agent reads."
   },
   "ModelAiRequest": {
     "additionalProperties": false,
@@ -5733,6 +5671,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "colour": {
         "type": "string"
       },
+      "font": {
+        "type": "string"
+      },
       "group": {
         "type": "string"
       },
@@ -5741,6 +5682,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "boolean"
       },
       "id": {
+        "type": "string"
+      },
+      "mesh": {
         "type": "string"
       },
       "name": {

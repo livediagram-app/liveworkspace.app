@@ -14,7 +14,7 @@ import { rotationOf } from '@liveworkspace/element-model/rotation';
 import { borderOf } from '@liveworkspace/element-model/svg-render-border';
 import { describeBoxedExport, finishOf } from './svg-render-describe';
 import { LABEL_LINE_HEIGHT } from '@liveworkspace/element-model/svg-render-primitives';
-import { resolvedFontWeight } from '@liveworkspace/element-model/wordmark';
+import { textPaintWeight } from '@liveworkspace/element-model/label-weight';
 
 /** A corner radius: px, or a circle (an ellipse's, written 50%). */
 export type InspectRadius = number | 'circle';
@@ -149,7 +149,12 @@ export function inspectElement(el: BoxedElement, ctx: InspectContext): InspectSp
         font: font.label,
         fontFamily: font.stack,
         size: inspectNumber(label.size),
-        weight: el.type === 'text' ? resolvedFontWeight(el) : label.bold ? BOLD_LABEL_WEIGHT : 400,
+        weight:
+          el.type === 'text'
+            ? textPaintWeight(el)
+            : label.bold
+              ? BOLD_LABEL_WEIGHT
+              : (label.weight ?? 400),
         italic: label.italic,
         lineHeight: inspectNumber(label.size * LABEL_LINE_HEIGHT),
         color: inspectColour(label.color) ?? label.color,

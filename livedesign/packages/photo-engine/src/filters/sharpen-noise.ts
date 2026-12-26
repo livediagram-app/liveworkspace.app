@@ -150,7 +150,8 @@ export const SHARPEN_NOISE_FILTERS: FilterDef[] = [
     name: 'Reduce Noise',
     category: 'noise',
     params: reduceSpecs,
-    margin: () => 6,
+    // The chroma's blur reaches furthest: three times its widest sigma.
+    margin: () => 12,
     run: (src, p, ctx) => {
       const { strength, preserve, colour } = readParams(reduceSpecs, p) as Record<string, number>;
       const w = src.width;

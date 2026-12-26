@@ -4,6 +4,11 @@ import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
 import { itemIdsShownOnTab, readItemTypeCatalogue, typesOf } from '@liveplanner/items';
 import type { TabItemElement } from '@liveplanner/items';
 import { remapTabLinks, type Element } from '@liveplanner/project';
+import {
+  copyDataWithoutPeople,
+  copyWithoutPeople,
+  ownIdIs,
+} from '@liveworkspace/api-kit/hidden-people';
 import { redactTabDataAuthors } from '../comments';
 import {
   COMMUNITY_PERSON,
@@ -13,7 +18,7 @@ import {
   redactSheetCellRowsForCommunity,
   responseSheetIds,
 } from '../community-redact';
-import { listItems } from '../db/items';
+import { listItems, publicItemRow } from '../db/items';
 import { insertLinkStatement, insertThreadStatement, listHomeThreads } from '../db/card-threads';
 import { threadForViewer, type CardThread } from '@liveplanner/project';
 import { sheetRefIds } from '../db/sheet-refs';
@@ -85,7 +90,10 @@ export async function copiedThreads(
       .filter((c) => c.projectId === planId && (itemIds === null || itemIds.has(c.itemId)))
       .map((c) => ({ projectId: COPY_PLAN, itemId: c.itemId, key: c.key }));
     if (cards.length === 0) continue;
-    const seen = redactAuthorsFor === null ? t : threadForViewer(t, redactAuthorsFor);
+    const seen =
+      redactAuthorsFor === null
+        ? t
+        : copyWithoutPeople(threadForViewer(t, redactAuthorsFor), ownIdIs(redactAuthorsFor));
     out.push({ ...seen, home: COPY_PLAN, cards });
   }
   return out;
@@ -148,7 +156,8 @@ export async function readContentTabRows(
 }
 
 // The source side of a copy. `onlyTabId`: a tab-scoped visitor's copy takes that tab only (and the items it shows).
-// `redactAuthorsFor`: anyone but the owner copies the comments as the tab read serves them to them.
+// `redactAuthorsFor`: anyone but the owner copies the comments as the tab read serves them to them, and nobody else's
+// account, guest or membership ids (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees", Copies).
 // `community`: a copy through the plan's Community post's open link (docs/specs/025-community/community.md "Viewing a
 // post's plan") carries exactly what the link shows (community-redact.ts): no comment threads, no people, no votes,
 // and a form's responses without their answers.
@@ -179,7 +188,10 @@ export async function exportPlanCopy(
       data: community
         ? redactPlanTabDataForCommunity(remapped)
         : redactAuthorsFor !== null
-          ? redactTabDataAuthors(remapped, redactAuthorsFor)
+          ? copyDataWithoutPeople(
+              redactTabDataAuthors(remapped, redactAuthorsFor),
+              ownIdIs(redactAuthorsFor),
+            )
           : remapped,
       // Link remapping rewrites ids inside elements, never their number, so the count carries over.
       elementCount: row.element_count,
@@ -236,7 +248,11 @@ export async function exportPlanCopy(
     itemsRev: plan?.items_rev ?? 0,
     itemsNextKey: plan?.items_next_key ?? 1,
     tabs,
-    items: community ? itemRows.map((row) => redactItemRowForCommunity(row, types)) : itemRows,
+    items: community
+      ? itemRows.map((row) => redactItemRowForCommunity(row, types))
+      : redactAuthorsFor !== null
+        ? itemRows.map(publicItemRow)
+        : itemRows,
     ...(threads.length ? { threads } : {}),
     ...(rules.length ? { automations: rules } : {}),
     ...(imageGrants.length ? { imageGrants } : {}),

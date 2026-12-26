@@ -6,7 +6,7 @@
 
 import { helpUrl } from '@liveworkspace/help-registry/hrefs';
 import type { HelpScope } from '@liveworkspace/help-registry/apps';
-import { PLATFORM_SITE, type SiteId } from '@liveworkspace/sites';
+import type { SiteId } from '@liveworkspace/sites';
 
 // Where a card's link goes: a help article, as `<categorySlug>/<slug>` on its canonical scope's help centre (names
 // only, so the page never carries the catalogue; the test holds both to it), or a page of this site.
@@ -177,10 +177,11 @@ export const TOGETHER: readonly TogetherCard[] = [
   },
 ];
 
-// Where a card's link opens. A page of liveworkspace.app is relative there and absolute on a product's site.
-export function togetherHref(link: TogetherLink, onPlatform = true): string {
+// Where a card's link opens. A page of liveworkspace.app is its path: relative there, and through PlatformLink on a
+// product's site.
+export function togetherHref(link: TogetherLink): string {
   if (link.kind === 'help') return `${helpUrl(link.scope)}/${link.path}/`;
-  return onPlatform ? link.href : `${PLATFORM_SITE.url}${link.href}`;
+  return link.href;
 }
 
 // The order a product's landing page picks its handoff cards in: what a visitor of any one app is likeliest to reach

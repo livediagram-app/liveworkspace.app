@@ -271,6 +271,12 @@ describe('the row and the pane', () => {
     ],
     [
       'grantAccessRequest',
+      new IndexError(409, 'requester_outside_domains'),
+      /Share as Viewer/,
+      'Launch Plan is kept to some email domains, and theirs isn’t one. Add it in Share, then try again.',
+    ],
+    [
+      'grantAccessRequest',
       new IndexError(409, 'archived'),
       /Share as Viewer/,
       'Move Launch Plan out of Archived to share it.',

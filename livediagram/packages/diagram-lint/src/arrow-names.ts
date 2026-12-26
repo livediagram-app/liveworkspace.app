@@ -25,7 +25,8 @@ export function arrowName(ctx: LintContext, arrow: ArrowElement): string {
 export function arrowSelector(ctx: LintContext, arrow: ArrowElement): string {
   const mine = pinnedEnds(arrow);
   if (!mine) return refOf(ctx, arrow.id);
-  const same = ctx.visible.filter((el) => {
+  // Every arrow of the tab, hidden ones too: an edit reads the selector against them all.
+  const same = [...ctx.index.values()].filter((el) => {
     const theirs = pinnedEnds(el);
     return theirs !== null && theirs[0] === mine[0] && theirs[1] === mine[1];
   });

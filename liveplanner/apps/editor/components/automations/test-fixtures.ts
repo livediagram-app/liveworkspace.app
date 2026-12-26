@@ -36,7 +36,7 @@ export function outline(over: Partial<AutomationOutline> = {}): AutomationOutlin
     ['doing', 'In Progress'],
     ['done', 'Done'],
   ]);
-  const items = new Map([[`i48`, card(48, 'Publish pricing page', { assignee: MARCO.id })]]);
+  const items = new Map([[`i48`, card(48, 'Publish pricing page', { assignee: MARCO })]]);
   return {
     types: ITEM_TYPES,
     statuses,

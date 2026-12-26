@@ -128,6 +128,13 @@ describe('the plan’s tabs (docs/specs/026-plan/plan-agents.md "Reading the pla
     ]);
   });
 
+  it('says which tab is a connected one', async () => {
+    kinded('c1', 0, 'diagram', []);
+    sql.sql.prepare(`UPDATE tabs SET connection = ? WHERE id = 'c1'`).run('{"id":"x"}');
+    const res = await get();
+    expect(res.body.tabs?.filter((t) => t.connected).map((t) => t.id)).toEqual(['c1']);
+  });
+
   it('names only its own tab to a tab-scoped link', async () => {
     const scoped = await get('/plan?tabId=t2', { owner: 'visitor', code: 'TAB2' });
     expect(scoped.body.tabs?.map((t) => t.id)).toEqual(['t2']);

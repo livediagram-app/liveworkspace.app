@@ -30,7 +30,7 @@ never told a change worked when it shows on no board.
     custom fields by id, name and kind (and a Choice's options), and the statuses it uses, in its order
     ([Item types](item-types.md#the-statuses-a-type-uses); a type stored before the list reads as every status
     the boards name less those it left out);
-  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, and a Sheet tab's sheet ids, read
+  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, whether it is a connected tab, and a Sheet tab's sheet ids, read
     from the stored tabs without their bodies, so a form verb names a board, a sheet or a Form tab in one request
     ([Forms](../030-forms/forms.md#agents)).
 - A card link (Parent, a Card field) reads as its card's number and title (`"#12 Fix login"`, its type's prefix before
@@ -170,7 +170,9 @@ Every write takes what a person would say, and stores the ids:
   Tracker 1616). Each refusal lists what is there ("Columns: Backlog, In Progress, Review, Done"). A card that
   should wait off every board is made with no status. A key a change does not take is refused as well, never dropped
   (`column` for `status` would otherwise leave the card off every board with nothing said).
-- A refused change stops the batch; the answer says what was applied before it, and why the rest was not.
+- A refused change stops the batch; the answer says what was applied before it, and why the rest was not. An api failure
+  once a change has landed answers the same way in every batch tool (cards, card types, threads, rules, sheets), so the
+  batch is never sent again whole.
 - The api's own refusals (`status_excluded`, `fields_invalid`, ...) carry their meaning and a hint, the same on the
   CLI and the MCP.
 
@@ -229,7 +231,7 @@ caller named one.
   Cards menu gives them, whole) set what each card draws, as the board's element menu does; each card type's
   display places them, and custom fields follow the display alone. The answer names both.
 - `swimlanes` sets its rows as the board's menu does: none, assignee, type, priority, status (or "column"), or a field
-  by name ("Severity"), any field a row can group by; anything else is refused naming those there are.
+  by name ("Severity"), any field a row can group by that a card type the board takes, once the change is made, has; anything else is refused naming those there are.
   `sortBy` sets [Sort Cards](plan-board.md#the-board-set-up): up to two `{ field, direction }`, the field by name
   ("Priority", "Due Date", a custom field such as "Value") or id, the direction `ascending` (lowest or earliest
   first, a Choice in option order; the default) or `descending`; an empty list turns sorting off. The fields are
@@ -280,8 +282,8 @@ caller named one.
   - `metrics`: metric tiles, four to a row: `count` (cards), `progress` (percent done), `people`, `types`,
     `priorities`, `due` (overdue and due soon), `unassigned`, `points` (estimates), `top-voted`, `stale`.
   - `charts`: `{ view, groupBy?, types?, name?, startField?, dueField?, measure?, rangeDays? }`, two to a row and a Gantt a row of its own: `gantt`, `calendar` (by
-    due date), `start-calendar`, `workload` (Cards by a field: `groupBy` assignee, type, priority, status or a field by
-    name), `priority-matrix` (Priority by Status), `search`, and the [flow charts](plan-views.md#flow-charts)
+    due date), `start-calendar`, `workload` (Cards by a field: `groupBy` assignee, type, priority, status or a field of
+    its `types`, every type without them, by name), `priority-matrix` (Priority by Status), `search`, and the [flow charts](plan-views.md#flow-charts)
     `cycle-time`, `throughput` and `cumulative-flow`, whose `rangeDays` is 14, 30 (the default, never stored), 90 or
     180; any other range, or a `rangeDays` on another chart, is refused naming what fits; `types` narrows a chart to card types by name; `name` is
     the slot's own name in place of the generated heading ([A slot's name](plan-tabs.md#dashboard-tab)), trimmed, up

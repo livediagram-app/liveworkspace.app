@@ -102,6 +102,20 @@ describe('labels', () => {
 });
 
 describe('changeLabels and labelPage', () => {
+  it('refuses a new name or a colour beside no change that takes it, before any request', async () => {
+    const { ctx, sent } = setup({ [`${base}/labels`]: () => ({ labels: LISTED }) });
+    for (const flags of [
+      { to: 'Supper' },
+      { colour: 'red' },
+      { make: 'Lunch', to: 'Supper' },
+      { rename: 'Dinner', to: 'Supper', colour: 'red' },
+    ])
+      await expect(run(labels, ctx, { doc: DOC_A, ...flags })).rejects.toMatchObject({
+        code: 'usage',
+      });
+    expect(sent).toEqual([]);
+  });
+
   it('words a change the api answers without the label, a label on no page or on several, and none to name', async () => {
     const { ctx } = setup({
       [`${base}/labels`]: (r) =>
@@ -145,6 +159,15 @@ describe('changeLabels and labelPage', () => {
     const failed = changeLabels(ctx.api, DOC_A, [{ make: 'Lunch' }]);
     await expect(failed).rejects.not.toBeInstanceOf(LabelChangeStopped);
     await expect(failed).rejects.toBeTruthy();
+    // After a change that landed, it stops saying what was done.
+    const partWay = setup({
+      [`${base}/labels`]: (r) =>
+        r.method === 'POST' ? new Response('down', { status: 503 }) : { labels: LISTED },
+      [`${base}/labels/lbl_dinner`]: () => ({ labels: [] }),
+    });
+    await expect(
+      changeLabels(partWay.ctx.api, DOC_A, [{ delete: 'Dinner' }, { make: 'Lunch' }]),
+    ).rejects.toMatchObject({ message: expect.stringContaining('failed part way') });
     await expect(run(labels, ctx, { doc: DOC_A, make: 'Lunch' })).rejects.not.toBeInstanceOf(
       VerbRefusal,
     );

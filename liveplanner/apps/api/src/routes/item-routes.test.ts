@@ -1514,6 +1514,16 @@ describe('a vote’s tally', () => {
     expect((await db.readItem(sql.env, 'd1', a.id))!.fields['votes']).toEqual({ p1: 3, p2: 1 });
   });
 
+  // docs/specs/013-workspace/share-roles.md "Ids a Viewer sees".
+  it('keeps a voter and a person named by an account id under the id their cards carry', async () => {
+    const a = (await add({ title: 'A', assignee: { id: 'user_1', name: 'Sam', color: '#123456' } }))
+      .body.item;
+    const id = await itemPersonId('user_1');
+    expect(a.fields['assignee']).toEqual({ id, name: 'Sam', color: '#123456' });
+    await call({ path: '/items/tally', body: { items: [{ id: a.id, votes: { user_1: 2 } }] } });
+    expect((await db.readItem(sql.env, 'd1', a.id))!.fields['votes']).toEqual({ [id]: 2 });
+  });
+
   // A tally is not an edit (docs/specs/026-plan/items.md "Created and Last Edited").
   it('leaves the card’s Last Edited as it was', async () => {
     const a = (await add({ title: 'A' })).body.item;

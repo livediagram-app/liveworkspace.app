@@ -9,6 +9,7 @@ import {
   fontSizeFor,
   labelTextScale,
   LABEL_LINE_HEIGHT,
+  LAYER_GAP,
   labelRoom,
   PADDING_PX,
   wrapLabel,
@@ -94,6 +95,13 @@ export const textOverflow: Check = (ctx) => {
   return [...linesOver(ctx, texts, inks), ...overprints(ctx, texts, inks)];
 };
 
+// The gap a move below `a` needs for b's lines to start under a's, which may run past a's box (and b's above its own).
+// Undefined when the gap a placement leaves by itself (LAYER_GAP, edit-operations' PLACEMENT_GAP) is enough.
+function clearingGap(a: Text, inkA: Ink, b: Text, inkB: Ink): number | undefined {
+  const gap = Math.ceil(inkA.y + inkA.height - (a.y + a.height) + (b.y - inkB.y));
+  return gap > LAYER_GAP ? gap : undefined;
+}
+
 type Text = BoxedElement & { label: string };
 type Inks = ReadonlyMap<string, ReturnType<typeof inkOf>>;
 
@@ -146,13 +154,14 @@ function overprints(ctx: Parameters<Check>[0], texts: readonly Text[], inks: Ink
     const ia = inks.get(a.id)!.ink;
     for (let k = i + 1; k < byTop.length && inks.get(byTop[k]!.id)!.ink.y < ia.y + ia.height; k++) {
       const b = byTop[k]!;
-      if (inkOverlap(ia, inks.get(b.id)!.ink) <= LINT_OVERLAP_TOLERANCE_PX) continue;
+      const ib = inks.get(b.id)!.ink;
+      if (inkOverlap(ia, ib) <= LINT_OVERLAP_TOLERANCE_PX) continue;
       const [ra, rb] = [refOf(ctx, a.id), refOf(ctx, b.id)];
       out.push({
         code: 'text-overflow',
         refs: [ra, rb],
         message: `${ra} prints over ${rb}`,
-        fix: fixes.textOverlap(ra, rb),
+        fix: fixes.textOverlap(ra, rb, clearingGap(a, ia, b, ib)),
         at: { x: a.x, y: a.y },
       });
     }

@@ -1,8 +1,6 @@
 import { lucideArrowRight } from '@liveworkspace/icons/lucide';
-import { buttonClassName, ButtonContent, lucideGlyph } from '@liveworkspace/ui';
+import { buttonClassName, ButtonContent, lucideGlyph, PlatformLink } from '@liveworkspace/ui';
 import type { ReactNode } from 'react';
-
-import { PLATFORM_SITE } from '@liveworkspace/sites';
 
 import { tickedOf, type AiClient, type AiProduct, type StarterPrompt } from '../../lib/ai-clients';
 import { BAND_LEAD, BAND_SECTION, BAND_TITLE } from '../../lib/band-classes';
@@ -49,7 +47,7 @@ export type BuildWithAiProps = AiProduct & {
 };
 
 /** liveworkspace.app's Build with AI prompts, every one starting in one app and finishing in another. */
-export const CROSS_APP_PROMPTS_HREF = `${PLATFORM_SITE.url}/ai#prompts`;
+export const CROSS_APP_PROMPTS_PATH = '/ai#prompts';
 
 function SectionHead({
   id,
@@ -198,13 +196,13 @@ export function BuildWithAi({
           {crossApp ? (
             <p className="mt-8 text-center text-sm text-slate-600 dark:text-slate-300">
               One request can start in {name} and finish in another app.{' '}
-              <a
-                href={CROSS_APP_PROMPTS_HREF}
+              <PlatformLink
+                path={CROSS_APP_PROMPTS_PATH}
                 className="inline-flex items-center gap-1 font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
               >
                 Prompts That Cross Apps
                 <ArrowIcon aria-hidden />
-              </a>
+              </PlatformLink>
             </p>
           ) : null}
         </div>

@@ -64,6 +64,18 @@ describe('which tab', () => {
     expect(await pagesTabOf(api, DOC_A, undefined)).toMatchObject({ tabId: ONE });
   });
 
+  it('is past a connected tab, which stands for another file', async () => {
+    const doc = tabsOfA[`/designs/${DOC_A}`].design;
+    const joined = { id: 'c', name: 'Plan', orderIndex: -1, connection: { id: 'c1' } };
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`/designs/${DOC_A}`]: { design: { ...doc, tabs: [joined, ...doc.tabs] } },
+      [tabPath(ONE)]: { tab: { id: ONE } },
+    });
+    expect(await pagesTabOf(api, DOC_A, undefined)).toMatchObject({ tabId: ONE });
+  });
+
   it('is the tab a name one tab alone has, in any case (mcp-server.md "A tab by its name")', async () => {
     const { api } = setUp();
     expect(await pagesTabOf(api, DOC_A, 'details')).toMatchObject({ tabId: TWO });

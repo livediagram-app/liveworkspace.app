@@ -3,8 +3,9 @@
 // never changed); the operations that need pixels (merges, rasterizing) build their new layers in
 // the session and land through these.
 import { newLayerId } from './ids';
+import { PHOTO_MAX_GROUP_DEPTH } from './limits';
 import { copyName } from './names';
-import { ancestorIds, descendantIds, normaliseStack } from './stack';
+import { ancestorIds, depthOf, descendantIds, fitsAtDepth, normaliseStack } from './stack';
 import type { GroupLayer, Photo, PhotoLayer } from './types';
 
 const withLayers = (photo: Photo, layers: PhotoLayer[]): Photo => ({
@@ -107,8 +108,43 @@ export type LayerMoveTo =
   | { top: true }
   | { bottom: true };
 
+/** Whether a move would nest groups past the most allowed (photo-layers.md "Arranging"): moveLayer refuses it. A
+ *  move within its own group changes no nesting, so it is never refused. */
+export function tooDeepFor(photo: Photo, id: string, to: LayerMoveTo): boolean {
+  const parentOf = (at: string) => photo.layers.find((l) => l.id === at)?.parent;
+  const parent =
+    'into' in to
+      ? to.into
+      : 'above' in to
+        ? parentOf(to.above)
+        : 'below' in to
+          ? parentOf(to.below)
+          : undefined;
+  if (!parent || parent === parentOf(id)) return false;
+  return !fitsAtDepth(photo.layers, id, depthOf(photo.layers, parent) + 1);
+}
+
+/** Whether a new group around `ids` (or, with none, an empty one above `above`) would nest groups too deep. */
+export function groupTooDeep(photo: Photo, ids: readonly string[], above?: string): boolean {
+  const layers = photo.layers;
+  const place = ids.length ? topOf(layers, outermost(layers, ids)) : above;
+  if (!place) return false;
+  const at = depthOf(layers, place);
+  if (at >= PHOTO_MAX_GROUP_DEPTH) return true;
+  return outermost(layers, ids).some((id) => !fitsAtDepth(layers, id, at + 1));
+}
+
+// The chosen layers that are in no other chosen one: a chosen group brings its own.
+const outermost = (layers: readonly PhotoLayer[], ids: readonly string[]) =>
+  ids.filter(
+    (id) => indexOf(layers, id) >= 0 && !ancestorIds(layers, id).some((a) => ids.includes(a)),
+  );
+
+const topOf = (layers: readonly PhotoLayer[], ids: readonly string[]): string | undefined =>
+  ids.length ? ids.reduce((a, b) => (indexOf(layers, a) > indexOf(layers, b) ? a : b)) : undefined;
+
 /** The layer (with its group's layers) moved to a new place; refused (the same photo back) when the
- *  place is inside itself. */
+ *  place is inside itself, or would nest groups too deep (tooDeepFor). */
 export function moveLayer(photo: Photo, id: string, to: LayerMoveTo): Photo {
   const layers = photo.layers;
   const at = indexOf(layers, id);
@@ -118,6 +154,7 @@ export function moveLayer(photo: Photo, id: string, to: LayerMoveTo): Photo {
     'above' in to ? to.above : 'below' in to ? to.below : 'into' in to ? to.into : null;
   if (target && blockIds.has(target)) return photo;
   if ('into' in to && layers[indexOf(layers, to.into)]?.layerKind !== 'group') return photo;
+  if (tooDeepFor(photo, id, to)) return photo;
   const block = layers.filter((l) => blockIds.has(l.id));
   const rest = layers.filter((l) => !blockIds.has(l.id));
   let parent: string | undefined;
@@ -164,19 +201,17 @@ export function stepLayer(photo: Photo, id: string, by: 1 | -1): Photo {
   return moveLayer(photo, id, by === 1 ? { above: next.id } : { below: next.id });
 }
 
-/** The layers put into a new group at the top-most one's place. Answers the group's id. */
+/** The layers put into a new group at the top-most one's place. Answers the group's id; nothing when there is
+ *  nothing to group, or it would nest too deep (groupTooDeep). */
 export function groupLayers(
   photo: Photo,
   ids: readonly string[],
   name: string,
 ): { photo: Photo; group: string } | undefined {
   const layers = photo.layers;
-  // Only the outermost of the chosen layers: a chosen group brings its own.
-  const chosen = ids.filter(
-    (id) => indexOf(layers, id) >= 0 && !ancestorIds(layers, id).some((a) => ids.includes(a)),
-  );
-  if (chosen.length === 0) return undefined;
-  const top = chosen.reduce((a, b) => (indexOf(layers, a) > indexOf(layers, b) ? a : b));
+  const chosen = outermost(layers, ids);
+  const top = topOf(layers, chosen);
+  if (!top || groupTooDeep(photo, chosen)) return undefined;
   const parent = layers[indexOf(layers, top)]!.parent;
   const group: GroupLayer = {
     id: newLayerId(layers.map((l) => l.id)),

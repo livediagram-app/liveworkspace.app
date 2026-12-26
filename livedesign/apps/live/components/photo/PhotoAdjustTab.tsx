@@ -18,7 +18,7 @@ import {
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { ADJUST_SECTIONS } from '@/lib/photo-editor/adjust-showcase';
-import { newAdjustmentLayer } from '@/lib/photo-editor/layer-ops';
+import { layersFull, newAdjustmentLayer } from '@/lib/photo-editor/layer-ops';
 import { addMask } from '@/lib/photo-editor/mask-ops';
 import { track } from '@/lib/telemetry';
 import { AdjustmentEditor } from './AdjustmentEditor';
@@ -92,6 +92,8 @@ function Tiles({ photo, previews }: { photo: PhotoEditorView; previews: AdjustPr
   'use no memo'; // It reads the mutable photo session as it renders (PhotoSession).
   const s = photo.session!;
   const pick = (id: AdjustmentId, alt: boolean) => {
+    const full = layersFull(s.photo);
+    if (full) return photo.toast(full);
     const made = newAdjustmentLayer(s, id, alt);
     if (s.selection) addMask(s, made, 'selection');
     track('Element', 'Changed', `PhotoAdjust${pascal(id)}`);

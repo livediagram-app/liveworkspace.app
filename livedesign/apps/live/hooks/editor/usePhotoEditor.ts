@@ -29,7 +29,7 @@ import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { useToast } from '@/hooks/ui/useToast';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
-import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
+import { FILES_MISSING, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { photoFocusOf } from '@/lib/photo-editor/photo-focus';
 import { PhotoHistory } from '@/lib/photo-editor/photo-history';
@@ -149,6 +149,11 @@ export function usePhotoEditor<V extends PagesModeView>({
   // The checkpoint a gesture's steps sit under, and its History entry's depth.
   const gestureDepth = useRef<number | null>(null);
   const toastRef = useLatest(toast);
+  // A file the store does not hold (an import whose source is gone) is said, not only drawn blank.
+  useEffect(() => {
+    if (!store) return;
+    return store.onMissing(() => toastRef.current.error(FILES_MISSING));
+  }, [store, toastRef]);
 
   const writeTab = useCallback(
     (pageId: string, photo: Photo, undoable: boolean) => {
@@ -395,6 +400,8 @@ export function usePhotoEditor<V extends PagesModeView>({
       const page = on ? pages?.find((p) => p.id === on.pageId) : undefined;
       if (!on || !runtime || !el || !page) return;
       void (async () => {
+        const full = runtime.layersFull(on.photo);
+        if (full) return toast.warning(full);
         const px = await runtime.elementPixels(tab, el, page, on.photo).catch(() => null);
         if (!px) return toast.warning('That element lies off the photo.');
         // The new layer and the element gone: one step.

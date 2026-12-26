@@ -187,7 +187,9 @@ export function useLivePoll(deps: {
         ...draft,
         options,
         id: crypto.randomUUID(),
-        startedAt: Date.now(),
+        // After the poll it replaces, whatever the two clocks say: the room keeps the newer start, so one dated
+        // before a poll from a fast clock ran on this screen alone.
+        startedAt: Math.max(Date.now(), (pollRef.current?.startedAt ?? 0) + 1),
         hostKey: selfKey(),
       });
       if (!next) return;

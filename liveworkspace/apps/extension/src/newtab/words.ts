@@ -1,6 +1,8 @@
 // The new tab's words (extension.md "New tab"): the greeting by time of day, the person's first name, the day, and a
 // typed web address read as one.
 
+import { dateFormat } from '@liveworkspace/ui/date-format';
+
 export function greeting(hour: number): string {
   if (hour < 5) return 'Good evening';
   if (hour < 12) return 'Good morning';
@@ -22,8 +24,8 @@ export function firstName(email: string | null | undefined): string | null {
   return word[0]!.toUpperCase() + word.slice(1).toLowerCase();
 }
 
-const DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-export const dayLine = (now: number) => DAY.format(now).replace(',', '');
+const DAY = dateFormat({ weekday: 'long', day: 'numeric', month: 'long' });
+export const dayLine = (now: number, locale?: string) => DAY.format(now, locale).replace(',', '');
 
 /** A typed web address as a URL to go to ("example.com/x", "https://…", "localhost:3000"), else null. */
 export function addressOf(text: string): string | null {

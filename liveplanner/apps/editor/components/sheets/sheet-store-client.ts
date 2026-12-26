@@ -181,7 +181,12 @@ export class SheetStore extends SheetStoreBase {
       return 'write_too_large';
     }
     const inverses: Inverse[] = [];
+    // The sheets of one change are sent one after another, so what a cut empties makes room, in a full plan, before
+    // its cells land on another sheet.
+    let earlier: Promise<unknown> | null = null;
     for (const { sheetId, write, parts, ids } of plan) {
+      const wait = earlier;
+      if (wait) this.enqueue(sheetId, async () => void (await wait));
       const entry = this.entries.get(sheetId)!;
       const before = entry.view;
       const result = applySheetWrite(before, write, { now, by: this.by() });
@@ -196,6 +201,7 @@ export class SheetStore extends SheetStoreBase {
         entry.pending.push({ wid, write: part, seq });
         this.enqueue(sheetId, () => this.send(sheetId, wid, part, flags, seq));
       });
+      earlier = this.queues.get(sheetId) ?? null;
       entry.view = { ...result.sheet, rev: entry.confirmed.rev };
       this.workbookUpdate(
         before.tabId,

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createShape, type CardThread, type ShapeElement, type Tab } from '@liveplanner/project';
-import { ITEM_TYPES, type CatchUpEntry, type Item } from '@liveplanner/items';
+import { ITEM_TYPES, timeOfDayText, type CatchUpEntry, type Item } from '@liveplanner/items';
 import { PlanProvider, type PlanContextValue } from '@/components/plan/PlanContext';
 import { EditorContext } from '@/app/project/[id]/EditorContext';
 
@@ -281,7 +281,9 @@ describe('the tool', () => {
     expect(lastVisitOf(plan)).toBe(NOW + 1000);
     expect(track).toHaveBeenCalledWith('Plan', 'Used', 'CatchUpSeen');
     expect(await screen.findByText('All Caught Up')).toBeTruthy();
-    expect(screen.getByText(/^Nothing new since 15:00\./)).toBeTruthy();
+    expect(
+      screen.getByText((text) => text.startsWith(`Nothing new since ${timeOfDayText(NOW)}.`)),
+    ).toBeTruthy();
     expect(screen.getByText('All caught up')).toBeTruthy();
   });
 
@@ -548,7 +550,18 @@ describe('the pieces', () => {
       cards: 2,
     };
     const base = { catchUp, since: NOW - HOUR, now: NOW, week: false, first: false };
-    expect(words.catchUpLine({ ...base, clamped: false })).toBe('Since 14:00: 2 cards changed');
+    expect(words.catchUpLine({ ...base, clamped: false })).toBe(
+      `Since ${timeOfDayText(NOW - HOUR)}: 2 cards changed`,
+    );
+    // Only the sentence's own first letter drops its capital, never the day's name.
+    expect(
+      words.catchUpLine({
+        ...base,
+        catchUp: { ...catchUp, cards: 0 },
+        since: NOW - 48 * HOUR,
+        clamped: false,
+      }),
+    ).toBe('Nothing new since Tuesday.');
     expect(words.catchUpLine({ ...base, clamped: true })).toBe(
       'Since 30 days ago: 2 cards changed',
     );

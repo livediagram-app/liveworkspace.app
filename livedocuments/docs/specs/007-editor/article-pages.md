@@ -112,10 +112,11 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
 - `align`: left (default), centre, right, justify; on paragraphs and list items.
-- **Direction**: each paragraph and list item reads its direction from its own first strong letter (`dir="auto"`),
+- **Direction**: each paragraph, list item, table cell, footnote and contents line reads its direction from its own first strong letter (`dir="auto"`),
   so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
   default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
-  and a quote's bar move to its right. Centre, right and justify stay as chosen. Code blocks stay left to right.
+  and a quote's bar, a footnote's number and a contents line's heading move to its right (a table's columns stay in
+  their order). Centre, right and justify stay as chosen. Code blocks stay left to right.
 - A run of list items sits a quarter line apart, and its last item keeps a paragraph's space after it, so the
   writing after a list stands as clear of it as the writing before it (on the canvas and in Word).
 - `lang`: the language a Markdown fence names (` ```js `), its first word: 1 to 32 letters, digits or `_ + # . -`.
@@ -146,14 +147,16 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
   them and is never cut afterwards: a paste that would is refused whole, and typing, Enter or a join that would
   adds nothing; either way a notice says which limit it met ("An article holds at most 5,000 blocks", "A
   paragraph holds at most 20,000 characters", "A table cell holds at most 2,000 characters"), at most once
-  every few seconds. A block already past a limit (written before it) can still be shortened.
+  every few seconds. A block already past a limit (written before it) can still be shortened. A block's
+  formatting is kept for its first 400 stretches (64 in a table cell); words past them are kept plain.
 
 ### Text formatting (runs)
 
 Bold, italic, underline, strikethrough, inline code, superscript, subscript, a **link** (an
 http, https or mailto address), a **text colour** and a **highlight** (each a hex colour from the
 [colour picker](../004-interface-design/colour-picker.md)), a line break inside a block (Shift+Enter), and a
-footnote's reference (see "Footnotes"). Code blocks keep plain text.
+footnote's reference (see "Footnotes"). Code blocks keep plain text; a block turned into Code,
+or Code into text, keeps its line breaks.
 
 ## Writing
 
@@ -198,7 +201,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   `-`, `*` or `+` bullet; `1.` or `1)` numbered; `[]`, `[ ]` or `[x]` to-do; `>` quote. Typed as
   a block's whole text: three backticks a code block; `---`, `***` or `___` a divider, as the third
   character lands. Inline: `**bold**`, `*italic*` or `_italic_`, `~~struck~~`, `` `code` `` as the
-  closing mark is typed. Backspace right after a conversion puts the characters back.
+  closing mark is typed, a word corrected in the same input kept as corrected; inside inline code a mark is a
+  character. Backspace right after a conversion puts the characters back.
 - **Keyboard**: ⌘B, ⌘I, ⌘U, ⌘⇧X (strikethrough), ⌘E (inline code), ⌘K (link), ⌘⌥0 (body),
   ⌘⌥1 to ⌘⌥3 (headings), ⌘⌥F (footnote), ⌘⇧7 (numbered), ⌘⇧8 (bullets), ⌘⇧9 (to-do), ⌘⇧L / E / R / J (align left,
   centre, right, justify), ⌘\ (clear formatting), ⌘Enter (tick or untick the to-do at the
@@ -486,11 +490,13 @@ of runs (every text format, links and line breaks), never another block.
   paragraphs in one cell joined by line breaks. A first row of header cells (`th`, a `thead`, a
   Markdown header line) turns the header row on. A merged cell is read as one cell, the rows padded
   so every row has as many cells as the widest. Rows past 500 and columns past 20 are left out.
-  Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's; anything
-  else goes into the caret's cell as its text, several blocks joined by line breaks.
+  Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's, the table growing
+  up to its most rows and columns and its header row staying on or off as it was; anything else goes into the caret's cell as its text, several blocks joined by line breaks.
 - **Big tables stay bounded**: a table's stored size is at most 150,000 characters
   (`MAX_ARTICLE_TABLE_CHARS`, so one table always fits in one sync frame), a cell's text at most
-  2,000 characters (`MAX_ARTICLE_CELL_TEXT`); rows past the size are not kept.
+  2,000 characters (`MAX_ARTICLE_CELL_TEXT`). A pasted table's rows past the size are left out; writing in a
+  full table, adding a row or a column to it or pasting into its cells adds nothing, and a notice says so
+  ("This table is full: it holds as much as a table can.").
 - **The table element is unchanged**: the palette's table (a table element, its cells plain text) still
   places a table freely, loose on any page or as an object zone in the writing, and a table already in
   a document stays as it is. Only the slash menu's and Insert's **Table** make a table block.
@@ -561,6 +567,7 @@ undoes and copies with the text it sits in.
   caret there; Enter or Escape, or a press elsewhere, leaves it (the change is one edit), Enter
   and Escape putting the caret back after its reference. An empty note says "Footnote" to someone writing.
   A press on a reference puts the caret in its note.
+  A note being typed in keeps its text and the caret when someone else puts in or removes a footnote above it.
 - **Removing one**: a footnote goes, reference and note together, in every way a person reaches for, by anyone who
   may write (a Participant included, as removing text is writing). Each is one edit, and Undo brings the footnote
   back whole, its note's text and its number in place.
@@ -754,7 +761,8 @@ ink").
   searches and reads aloud in reading order, its headings, paragraphs, quotes, lists and tables tagged,
   [Vector PDF](../../../../liveworkspace/docs/specs/013-export/vector-pdf.md)), with its zones'
   elements, its tables (split across pages, header rows repeated), its contents with their page
-  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome.
+  numbers, its header, footer and page number, and its ruled lines; nothing of the editing chrome. A word in a
+  right-to-left paragraph stands where it does on screen, its full stop or bracket on the same side.
   A PDF's pages carry link areas over the writing: each contents entry links to its heading's page,
   each link in the text to its address. **Word** writes the article as an editable `.docx`, its
   headings as Word styles, its tables as Word tables, its contents as a Word table of contents,

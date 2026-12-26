@@ -65,6 +65,28 @@ describe('pageThumbFor', () => {
     expect(dark.markup).toContain('#fef3c7');
   });
 
+  it('draws a tagged card in its colour, and again when the colour changes', () => {
+    const card = {
+      id: 'k',
+      type: 'shape',
+      shape: 'card',
+      x: 40,
+      y: 40,
+      width: 200,
+      height: 120,
+      label: 'Pay',
+      tags: ['Urgent'],
+    };
+    const at = (color: string) =>
+      pageThumbFor(
+        'p',
+        { ...tab(), elements: [card], tagColours: [{ tag: 'urgent', color }] } as unknown as Tab,
+        { iconsLoaded: true },
+      )!.markup;
+    expect(at('#e11d48')).toContain('#e11d48');
+    expect(at('#0ea5e9')).toContain('#0ea5e9');
+  });
+
   it('draws a chart in the tab theme’s colours, as the canvas does, not the built-in ramp', () => {
     const chart = {
       id: 'c',

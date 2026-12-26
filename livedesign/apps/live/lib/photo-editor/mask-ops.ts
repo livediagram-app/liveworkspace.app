@@ -8,10 +8,12 @@ import {
   setLayer,
   TiledRaster,
   type Mask8,
+  type Photo,
   type PhotoLayer,
   type Rect,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
+import { pixelsLocked } from './layer-pixels';
 import type { PhotoSession } from './session';
 import { greyOver, selectionAt } from './selection-mask';
 
@@ -61,13 +63,15 @@ export function addMask(s: PhotoSession, id: string, how: AddMaskHow): string | 
       grey,
     );
   }
-  s.replacePixels(id, 'mask', mask);
-  s.target = 'mask';
-  s.commitPixels('Add Mask', [{ layerId: id, target: 'mask' }], (p) =>
+  const add = (p: Photo) =>
     p.layers.find((l) => l.id === id)?.mask
       ? p
-      : setLayer(p, id, { mask: { pixels: { tiles: {} } } }),
-  );
+      : setLayer(p, id, { mask: { pixels: { tiles: {} } } });
+  // On the layer at once: a stroke before the commit is made paints the mask, not the layer under it.
+  s.preview(add(s.photo));
+  s.replacePixels(id, 'mask', mask);
+  s.target = 'mask';
+  s.commitPixels('Add Mask', [{ layerId: id, target: 'mask' }], add);
   return null;
 }
 
@@ -76,6 +80,8 @@ export function applyMask(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer?.mask) return 'This layer has no mask.';
   if (layer.layerKind !== 'pixel') return 'Rasterize the layer to apply its mask.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const raster = s.raster(id);
   const b = raster.contentBounds();
   if (b) {

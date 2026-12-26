@@ -15,11 +15,13 @@ import {
   type AppEvent,
   type ItemAgent,
 } from '@liveworkspace/index-client';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isMergeCaller } from './auth';
 import { isId } from './codec';
 import type { Env } from './env';
 import { badRequest, noContent, notFound, readObject, unauthorized } from './http';
 import { useDayStatements } from './items';
+import { askChangedOrganisations } from './organisation-courses';
 import { creatorStandingStatements } from './webhooks/creator-standing';
 import {
   ACTOR_NAME_MAX,
@@ -49,7 +51,7 @@ function parseAppEvent(value: unknown, now: number): AppEvent | null {
   return {
     type: e.type as AppEvent['type'],
     actorId: e.actorId,
-    actorName: name ? name.slice(0, ACTOR_NAME_MAX) : null,
+    actorName: name ? cutText(name, ACTOR_NAME_MAX) : null,
     ...(agent ? { agent } : {}),
     ...(setting ? { key: e.key as string, setting } : {}),
     at: Math.min(Math.floor(e.at), now + FUTURE_SLACK_MS),
@@ -141,7 +143,7 @@ function parseDetailInput(value: unknown): Record<string, string | null> | null 
   const out: Record<string, string | null> = {};
   for (const [key, v] of entries) {
     if (v !== null && typeof v !== 'string') return undefined;
-    out[key] = v === null ? null : v.slice(0, DETAIL_VALUE_MAX);
+    out[key] = v === null ? null : cutText(v, DETAIL_VALUE_MAX);
   }
   return out;
 }
@@ -175,8 +177,8 @@ function parseAccountEvent(value: unknown, now: number): AccountEvent | 'dropped
     id: e.id,
     type: e.type as AccountEvent['type'],
     actorId: (e.actorId as string | null | undefined) ?? null,
-    actorName: name ? name.slice(0, ACTOR_NAME_MAX) : null,
-    title: e.title.slice(0, TITLE_MAX),
+    actorName: name ? cutText(name, ACTOR_NAME_MAX) : null,
+    title: cutText(e.title, TITLE_MAX),
     detail,
     at: Math.min(Math.floor(e.at), now + FUTURE_SLACK_MS),
   };
@@ -187,7 +189,11 @@ function parseAccountEvent(value: unknown, now: number): AccountEvent | 'dropped
  * teams' audit log rows). Each event's id is accounts' own and stable, so a batch sent again (accounts resends
  * until it lands) changes nothing.
  */
-export async function handleAccountEvents(request: Request, env: Env): Promise<Response> {
+export async function handleAccountEvents(
+  request: Request,
+  env: Env,
+  waitUntil: (promise: Promise<unknown>) => void,
+): Promise<Response> {
   if (request.method !== 'POST') return notFound();
   if (!(await isMergeCaller(request, env))) return unauthorized();
   const body = await readObject(request);
@@ -209,6 +215,12 @@ export async function handleAccountEvents(request: Request, env: Env): Promise<R
       ...creatorStandingStatements(env.INDEX_DB, events, now),
       ...bulkEventStatements(env.INDEX_DB, events),
     ]);
+    // A team joined or left an organisation: courses asked of The Organisation follow its teams, after the answer.
+    waitUntil(
+      askChangedOrganisations(env, events).catch((err: unknown) =>
+        console.warn('[index] an organisation’s courses not asked', { error: String(err) }),
+      ),
+    );
   }
   return noContent();
 }

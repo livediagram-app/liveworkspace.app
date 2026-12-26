@@ -1,6 +1,7 @@
 // The Form tab builder's edits (docs/specs/030-forms/forms.md "Building a form", blueprint §12, §15), shared by the
 // editor and agents: pure functions from a form to the next form, so each is one undo step when committed and each is
 // tested apart from the page. Ids come from `newId` (newFormPartId).
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   OPTIONS_MAX,
   PROMPT_MAX,
@@ -260,7 +261,55 @@ export function setTarget(form: FormDefinition, id: string, target: AnswerTarget
 // --- Options ----------------------------------------------------------------------------------------------------
 
 export function setOptions(form: FormDefinition, id: string, options: string[]): FormDefinition {
-  return mapQuestion(form, id, (q) => ({ ...q, options: options.slice(0, OPTIONS_MAX) }));
+  const before = questionById(form, id)?.options ?? [];
+  const next = mapQuestion(form, id, (q) => ({ ...q, options: options.slice(0, OPTIONS_MAX) }));
+  return withOptionRenamed(next, id, before);
+}
+
+// The one option a change of a question's options renamed: the same places, all but one as they were, and that one's
+// old name gone from the list and its new one new to it. Null for any other change (one added, removed or moved,
+// several replaced at once).
+function renamedOption(
+  before: readonly string[],
+  after: readonly string[],
+): { from: string; to: string } | null {
+  if (before.length !== after.length) return null;
+  const changed = after.flatMap((o, i) => (o === before[i] ? [] : [i]));
+  if (changed.length !== 1) return null;
+  const from = before[changed[0]!]!;
+  const to = after[changed[0]!]!;
+  return after.includes(from) || before.includes(to) ? null : { from, to };
+}
+
+/** `form`, whose question `id` offered `before` until this change, with what names an option it renamed following the
+ *  new name (docs/specs/030-forms/forms.md "Showing a section only sometimes"): section rules, card type rules and the
+ *  question's own default answer. The same form when no option was renamed. */
+export function withOptionRenamed(
+  form: FormDefinition,
+  id: string,
+  before: readonly string[],
+): FormDefinition {
+  const renamed = renamedOption(before, questionById(form, id)?.options ?? []);
+  if (!renamed) return form;
+  const { from, to } = renamed;
+  const follow = <R extends { questionId: string; anyOf: string[] }>(rule: R): R =>
+    rule.questionId === id && rule.anyOf.includes(from)
+      ? { ...rule, anyOf: [...new Set(rule.anyOf.map((a) => (a === from ? to : a)))] }
+      : rule;
+  const kept = mapQuestion(form, id, (q) => {
+    if (q.fallback === from) return { ...q, fallback: to };
+    return Array.isArray(q.fallback) && q.fallback.includes(from)
+      ? { ...q, fallback: q.fallback.map((a) => (a === from ? to : a)) }
+      : q;
+  });
+  const next = withSections(
+    kept,
+    kept.sections.map((s) => (s.showIf ? { ...s, showIf: follow(s.showIf) } : s)),
+  );
+  const rules = next.destination?.typeRules;
+  return rules
+    ? { ...next, destination: { ...next.destination!, typeRules: rules.map(follow) } }
+    : next;
 }
 
 // A name not already among `options` (ignoring case): "Option 3", or "Option 3 (2)" style when needed.
@@ -287,7 +336,7 @@ export function pastedQuestions(
 ): { form: FormDefinition; ids: string[] } | null {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim().replace(LIST_MARK, '').trim().slice(0, PROMPT_MAX))
+    .map((l) => cutText(l.trim().replace(LIST_MARK, '').trim(), PROMPT_MAX))
     .filter(Boolean);
   const at = findQuestion(form, id);
   if (lines.length < 2 || !at) return null;

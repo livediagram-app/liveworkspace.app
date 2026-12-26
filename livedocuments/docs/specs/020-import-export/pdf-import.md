@@ -58,7 +58,8 @@ What the pages become follows the tab:
 - **Its words become its description.** The page's text, as the PDF reader extracts it, becomes the picture's alt
   text ([Image element + per-owner gallery](../009-elements/images.md)), so a screen reader and Ask AI read it
   ([Ask AI](../013-workspace/ask-ai.md) "What is read"). It is cleaned as any alt text is (one line, at most 250
-  characters); a longer page's text is cut at the last whole word that fits and ends in "…". A page with no text (a
+  characters), a word or its punctuation never split where the font changes; a longer page's text is cut at the last
+  whole word that fits and ends in "…". A page with no text (a
   scan) has no description.
 - **A slide keeps the whole text in its notes.** On a slide page, the page's text, its lines kept, also becomes the
   slide's speaker notes ([Speaker note cards](../012-collaboration/speaker-note-cards.md), one card, as a

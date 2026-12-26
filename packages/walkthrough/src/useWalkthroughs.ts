@@ -65,13 +65,21 @@ export function useWalkthroughs(host: WalkthroughHost) {
   const [limitStop, setLimitStop] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const openApi = useRef(api);
+  useEffect(() => {
+    openApi.current = api;
+  }, [api]);
   const refresh = useCallback(async () => {
     if (!api) return;
     const listed = await api.list();
-    setList(listed?.walkthroughs ?? null);
-    setCanRecord(listed?.canRecord ?? false);
+    // Another item opened meanwhile: this answer is the last one's.
+    if (openApi.current !== api) return;
     setRead(true);
-    setLimits(listed?.limits ?? null);
+    // A read again that couldn't be made leaves the list as it was, rather than taking the walkthroughs away.
+    if (!listed) return;
+    setList(listed.walkthroughs);
+    setCanRecord(listed.canRecord);
+    setLimits(listed.limits ?? null);
   }, [api]);
   // An upgrade (or a lapse) in another tab reaches the list while the item stays open.
   useTierReread(limits, refresh);

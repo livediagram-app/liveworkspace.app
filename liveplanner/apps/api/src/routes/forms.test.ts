@@ -560,9 +560,38 @@ describe('responses (docs/specs/030-forms/forms.md "What a response makes")', ()
     const code = await publish();
     expect((await pub('POST', `${code}/responses`, undefined, '{nope')).status).toBe(400);
     expect((await pub('POST', `${code}/responses`, { answers: 'x' })).status).toBe(400);
+    expect((await pub('POST', `${code}/responses`, { answers: ['Crash'] })).status).toBe(400);
+    expect((await pub('POST', `${code}/responses`, undefined, 'null')).status).toBe(400);
+    expect((await pub('POST', `${code}/responses`)).status).toBe(400);
     expect((await pub('POST', `${code}/responses`, undefined, 'x'.repeat(70_000))).status).toBe(
       413,
     );
+  });
+
+  it('reads no more of a body than a response may hold, and takes one of long characters whole', async () => {
+    const code = await publish();
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 16_384;
+        if (pulled > 4_000_000) return controller.close();
+        controller.enqueue(new Uint8Array(16_384).fill(32));
+      },
+    });
+    const ctx = makeTestRouteContext('POST', `/api/forms/${code}/responses`, {
+      env: sql.env,
+      owner: null,
+    });
+    const request = new Request(ctx.request.url, {
+      method: 'POST',
+      body: endless,
+      duplex: 'half',
+    } as RequestInit);
+    expect((await handleForms({ ...ctx, request })).status).toBe(413);
+    expect(pulled).toBeLessThan(400_000);
+    // 60,000 characters of three bytes each are within the cap, though not within that many bytes.
+    const sent = { answers: { 'q-sum': 'Ok', gone: '字'.repeat(60_000) } };
+    expect((await pub('POST', `${code}/responses`, sent)).status).toBe(201);
   });
 
   it('drops a response that fills the hidden field, answering as if kept', async () => {

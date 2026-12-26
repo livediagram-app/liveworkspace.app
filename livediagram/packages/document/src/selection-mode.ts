@@ -250,6 +250,11 @@ const clamp = (
   return Math.min(range.max, Math.max(range.min, Math.round(value)));
 };
 
+/** The minutes a timer button's face shows: the ones a press starts, so a length that is missing, not a number or out
+ *  of range reads as it would start, never as "NaN:NaN". */
+export const timerMinutesOf = (config: SessionButtonConfig | undefined): number =>
+  clamp(config?.minutes, DEFAULT_TIMER_MINUTES, TIMER_MINUTES_RANGE);
+
 // Read a button's configuration into the thing to do. Clamping lives HERE
 // rather than in the menu that types the number, so a value that arrived from
 // the API, an import, or an older client gets the same treatment as one typed
@@ -257,7 +262,7 @@ const clamp = (
 export function sessionButtonPlan(config: SessionButtonConfig | undefined): SessionPlan | null {
   const tool = isSessionTool(config?.tool) ? config.tool : DEFAULT_SESSION_TOOL;
   if (tool === 'timer') {
-    return { tool, minutes: clamp(config?.minutes, DEFAULT_TIMER_MINUTES, TIMER_MINUTES_RANGE) };
+    return { tool, minutes: timerMinutesOf(config) };
   }
   if (tool === 'stopwatch') return { tool };
   if (tool === 'vote') {

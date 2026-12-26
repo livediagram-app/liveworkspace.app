@@ -1,6 +1,7 @@
 // An item's tabs as passages (liveworkspace/docs/specs/020-ask/ask.md "What is sent"): the walk every editor shares,
 // over the same tabs its Search panel reads. An element gives a passage when it holds words: its label, a table's
 // cells, and whatever other text fields the app names. Pure, and linear in the item's elements.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ASK_MAX_LABEL_CHARS } from '../limits';
 import type { AskPassage } from '../passages';
 
@@ -41,7 +42,7 @@ function cellsText(cells: unknown): string {
   return lines.join('\n');
 }
 
-const firstLine = (text: string): string => text.split('\n', 1)[0]!.slice(0, ASK_MAX_LABEL_CHARS);
+const firstLine = (text: string): string => cutText(text.split('\n', 1)[0]!, ASK_MAX_LABEL_CHARS);
 
 /** The passages of `tabs`, in tab then element order. An element with no words gives none. */
 export function tabPassages(

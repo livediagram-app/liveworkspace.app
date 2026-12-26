@@ -1,6 +1,8 @@
 // The account API's door for the index (account-api.ts).
 
 import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
+import { emailDomainOf } from '@liveworkspace/index-client';
+import { verifiedEmails } from '../account-apps.ts';
 import { deletedTeams, MAX_DELETED_TEAM_IDS, whoDeleted } from '../deleted-team-work.ts';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
@@ -28,36 +30,51 @@ export async function handleIndexTeams(request: Request, env: Env): Promise<Resp
   return json({ teams, organisations });
 }
 
-// POST /api/account/index/people {ids}: accounts' display names now, for the team audit log's read
+// POST /api/account/index/people {ids, atDomains?}: accounts' display names now, for the team audit log's read
 // (liveworkspace/docs/specs/004-index/team-audit-log.md "Who reads it"), up to MAX_PROFILE_IDS a call. A member who
 // has left still has an account, so is still named; an id not found (a closed account's `deleted`) is left out.
 export async function handleIndexPeople(request: Request, env: Env): Promise<Response> {
   const refused = await refuseIndexCall(request, env);
   if (refused) return refused;
-  const { ids } = await readBody(request);
+  const { ids, atDomains } = await readBody(request);
   if (!Array.isArray(ids) || ids.length > MAX_PROFILE_IDS) return error(400, 'too_many_ids');
   const accounts = ids.filter((v): v is string => typeof v === 'string' && USER_ID.test(v));
   const profiles = await readProfiles(env.AUTH_DB, accounts);
-  return json({ people: profiles.map((p) => ({ id: p.id, name: p.name })) });
+  if (!Array.isArray(atDomains))
+    return json({ people: profiles.map((p) => ({ id: p.id, name: p.name })) });
+  // Whether each one's verified address is at one of these domains (Request Access: would the item's sign-in rule let
+  // them in): a yes or no, never the address.
+  const emails = await verifiedEmails(env.AUTH_DB, accounts);
+  return json({
+    people: profiles.map((p) => ({
+      id: p.id,
+      name: p.name,
+      atDomain: atDomains.includes(emailDomainOf(emails[p.id])),
+    })),
+  });
 }
 
 // POST /api/account/index/organisation-teams {teamId}: every live team of the organisation the team belongs to (the
 // team itself among them), for a course asked of The Organisation (liveworkspace/docs/specs/004-index/
 // one-explorer-contracts.md "What an item pushes", `PUT /app/items/:id/courses`): the index keeps the teams and
-// matches each reader's own. A team it does not know (or one deleted) is in no organisation: `{teams: []}`.
+// matches each reader's own. A team it does not know (or one deleted) is in no organisation: `{teams: []}`. With
+// {organisationId} instead, that organisation's live teams, for when a team has joined or left it.
 export async function handleIndexOrganisationTeams(request: Request, env: Env): Promise<Response> {
   const refused = await refuseIndexCall(request, env);
   if (refused) return refused;
-  const { teamId } = await readBody(request);
-  if (typeof teamId !== 'string' || teamId.length === 0 || teamId.length > 128)
+  const { teamId, organisationId } = await readBody(request);
+  const byTeam = organisationId === undefined;
+  const of = byTeam ? teamId : organisationId;
+  if (typeof of !== 'string' || of.length === 0 || of.length > 128)
     return error(400, 'invalid_team');
   const { results } = await env.AUTH_DB.prepare(
     `SELECT t.id FROM team t
-     WHERE t.deletedAt IS NULL AND t.organisationId = (
-       SELECT organisationId FROM team WHERE id = ? AND deletedAt IS NULL)
+     WHERE t.deletedAt IS NULL AND t.organisationId = ${
+       byTeam ? '(SELECT organisationId FROM team WHERE id = ? AND deletedAt IS NULL)' : '?'
+     }
      ORDER BY t.id`,
   )
-    .bind(teamId)
+    .bind(of)
     .all<{ id: string }>();
   return json({ teams: results.map((r) => r.id) });
 }

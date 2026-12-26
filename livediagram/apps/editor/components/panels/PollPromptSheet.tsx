@@ -23,6 +23,7 @@ import { POLL_TEXT_ANSWER_MAX, pollOptionTokens, type LivePoll } from '@livediag
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { SOLID_BRAND_DARK_CONTROL, Portal } from '@livediagram/ui';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 export function PollPromptSheet({
   poll,
@@ -109,7 +110,7 @@ export function PollPromptSheet({
             <div className="flex flex-col gap-2">
               <textarea
                 value={text}
-                onChange={(e) => setText(e.target.value.slice(0, POLL_TEXT_ANSWER_MAX))}
+                onChange={(e) => setText(cutText(e.target.value, POLL_TEXT_ANSWER_MAX))}
                 rows={3}
                 aria-label="Your answer"
                 placeholder="Your answer"

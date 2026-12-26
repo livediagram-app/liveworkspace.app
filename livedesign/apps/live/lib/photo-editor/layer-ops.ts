@@ -8,16 +8,19 @@ import {
   duplicateLayers,
   effectsMargin,
   groupLayers,
+  groupTooDeep,
   hasEffects,
   moveLayer,
   newLayerId,
   nextLayerName,
+  PHOTO_MAX_GROUP_DEPTH,
   removeLayers,
   resizeRaster,
   setLayer,
   siblingsOf,
   stepLayer,
   TiledRaster,
+  tooDeepFor,
   ungroup,
   type AdjustmentId,
   type FillLayer,
@@ -26,11 +29,12 @@ import {
   type PixelLayer,
   type Raster,
 } from '@livedesign/photo-engine';
-import { shakeLock } from './lock-shake';
 import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
 import { selectionMaskRaster } from './selection-mask';
 import {
+  cutFill,
+  cutPixel,
   idsOf,
   offsetOf,
   photoRect,
@@ -39,6 +43,8 @@ import {
   pixelLayerOf,
   once,
   commitNewLayer,
+  layersFull,
+  pixelsLocked,
   plainKeepSettings,
 } from './layer-pixels';
 export {
@@ -49,9 +55,11 @@ export {
   flattenDiscards,
   flatten,
 } from './layer-merges';
-export { extentOf } from './layer-pixels';
+export { extentOf, layersFull } from './layer-pixels';
 
-export function newLayer(s: PhotoSession): void {
+export function newLayer(s: PhotoSession): string | null {
+  const full = layersFull(s.photo);
+  if (full) return full;
   const layer: PixelLayer = {
     id: newLayerId(idsOf(s.photo)),
     name: nextLayerName('Layer', s.photo.layers),
@@ -60,17 +68,24 @@ export function newLayer(s: PhotoSession): void {
   };
   s.commitStack(addLayer(s.photo, layer, s.active ?? undefined), 'New Layer');
   s.active = layer.id;
+  return null;
 }
 
-export function newGroup(s: PhotoSession, ids: readonly string[]): void {
+/** What a group, or a layer dropped into one, that would nest past the most allowed is refused with. */
+export const TOO_DEEP = `Groups nest up to ${PHOTO_MAX_GROUP_DEPTH} deep.`;
+
+export function newGroup(s: PhotoSession, ids: readonly string[]): string | null {
+  const full = layersFull(s.photo);
+  if (full) return full;
   const chosen = ids.length ? ids : s.active ? [s.active] : [];
+  if (groupTooDeep(s.photo, chosen)) return TOO_DEEP;
   const made = chosen.length
     ? groupLayers(s.photo, chosen, nextLayerName('Group', s.photo.layers))
     : undefined;
   if (made) {
     s.commitStack(made.photo, 'Group');
     s.active = made.group;
-    return;
+    return null;
   }
   const group: PhotoLayer = {
     id: newLayerId(idsOf(s.photo)),
@@ -79,6 +94,22 @@ export function newGroup(s: PhotoSession, ids: readonly string[]): void {
   };
   s.commitStack(addLayer(s.photo, group, s.active ?? undefined), 'New Group');
   s.active = group.id;
+  return null;
+}
+
+/** A layer dropped above or below another, or into a group (the Layers tab's drag); why not, when groups would nest too
+ *  deep. */
+export function dropLayer(
+  s: PhotoSession,
+  id: string,
+  targetId: string,
+  at: 'above' | 'below' | 'into',
+): string | null {
+  const to =
+    at === 'into' ? { into: targetId } : at === 'above' ? { above: targetId } : { below: targetId };
+  if (tooDeepFor(s.photo, id, to)) return TOO_DEEP;
+  s.commitStack(moveLayer(s.photo, id, to), 'Move Layer');
+  return null;
 }
 
 export function ungroupLayer(s: PhotoSession, id: string): void {
@@ -86,11 +117,14 @@ export function ungroupLayer(s: PhotoSession, id: string): void {
   s.commitStack(ungroup(s.photo, id), 'Ungroup');
 }
 
-export function duplicate(s: PhotoSession, ids: readonly string[]): void {
-  if (!ids.length) return;
+export function duplicate(s: PhotoSession, ids: readonly string[]): string | null {
+  if (!ids.length) return null;
   const { photo, copies } = duplicateLayers(s.photo, ids);
+  const full = layersFull(s.photo, photo.layers.length - s.photo.layers.length);
+  if (full) return full;
   s.commitStack(photo, 'Duplicate Layer');
   s.active = copies.at(-1) ?? s.active;
+  return null;
 }
 
 export function deleteLayers(s: PhotoSession, ids: readonly string[]): void {
@@ -140,6 +174,8 @@ export function rasterize(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer || (layer.layerKind !== 'text' && layer.layerKind !== 'fill'))
     return 'Only a text or fill layer can be rasterized.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const rect = extentOf(s, layer)!;
   const { effects: _e, ...bare } = plain(layer) as PhotoLayer & { effects?: unknown };
   void _e;
@@ -163,6 +199,8 @@ export function rasterizeEffects(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
   if (!layer || layer.layerKind !== 'pixel' || !hasEffects(layer.effects))
     return 'This layer has no effects to rasterize.';
+  const locked = pixelsLocked(layer);
+  if (locked) return locked;
   const b = extentOf(s, layer);
   if (!b) return 'This layer has no pixels for its effects.';
   const m = effectsMargin(layer.effects);
@@ -179,19 +217,19 @@ export function rasterizeEffects(s: PhotoSession, id: string): string | null {
 }
 
 /** Layer Via Copy / Cut: the selection's pixels of the active layer into a new layer above (Cut
- *  leaves them transparent). */
-export function layerVia(s: PhotoSession, cut: boolean): string | null {
+ *  leaves them transparent, or the background colour where the layer's transparency is locked). */
+export function layerVia(s: PhotoSession, cut: boolean, background: string): string | null {
   const layer = s.layer(s.active);
   if (!layer || layer.layerKind !== 'pixel') return 'Choose a pixel layer to copy from.';
   if (cut) {
     // Cut changes the layer's pixels (whatever the target): refused on a locked or hidden layer, as
     // Delete is.
     if (layer.visible === false) return `${layer.name} is hidden. Show it to change it.`;
-    if (layer.locks?.pixels || layer.locks?.all) {
-      shakeLock(layer.id);
-      return `${layer.name} is locked.`;
-    }
+    const locked = pixelsLocked(layer);
+    if (locked) return locked;
   }
+  const full = layersFull(s.photo);
+  if (full) return full;
   const rect = s.selection
     ? { x: s.selection.x, y: s.selection.y, width: s.selection.width, height: s.selection.height }
     : extentOf(s, layer);
@@ -201,14 +239,15 @@ export function layerVia(s: PhotoSession, cut: boolean): string | null {
   const local = { x: rect.x - o.x, y: rect.y - o.y, width: rect.width, height: rect.height };
   const pic = raster.read(local);
   const left = cut ? raster.read(local) : null;
+  const fill = cutFill(layer, background);
   const sel = s.selection;
   if (sel)
     for (let i = 0; i < sel.data.length; i++) {
       const m = sel.data[i]!;
       pic.data[i * 4 + 3] = (pic.data[i * 4 + 3]! * m) / 255;
-      if (left) left.data[i * 4 + 3] = (left.data[i * 4 + 3]! * (255 - m)) / 255;
+      if (left) cutPixel(left.data, i * 4, m, fill);
     }
-  else if (left) left.data.fill(0);
+  else if (left) for (let i = 0; i < left.data.length; i += 4) cutPixel(left.data, i, 255, fill);
   if (left) raster.write(left, local.x, local.y);
   const id = newLayerId(idsOf(s.photo));
   const made = pixelLayerOf(

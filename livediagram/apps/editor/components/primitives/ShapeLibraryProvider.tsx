@@ -139,12 +139,11 @@ export function ShapeLibraryProvider({
 
   const deleteItem = useCallback<ShapeLibrariesValue['deleteItem']>(
     (libraryId, itemId) => {
-      const library = libraries.find((l) => l.id === libraryId);
-      if (!library) return Promise.resolve(NOT_READY);
-      const items = library.items.filter((i) => i.id !== itemId);
+      if (!libraries.some((l) => l.id === libraryId)) return Promise.resolve(NOT_READY);
+      // The shape's id, not the shapes left: this list may be older than what another tab saved since.
       return change(
         'delete-item',
-        (owner) => apiUpdateShapeLibrary(owner, libraryId, { items }),
+        (owner) => apiUpdateShapeLibrary(owner, libraryId, { removeItems: [itemId] }),
         replace,
       );
     },

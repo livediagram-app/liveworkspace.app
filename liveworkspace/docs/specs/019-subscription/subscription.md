@@ -591,7 +591,8 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
   within an hour. A change of seats is charged as a team's is (the rest of the month, on the next invoice).
 - **Merging.** When one organisation is merged into another, its billing moves with it: the absorbed one's
   subscription, customer and choice of teams become the receiving one's when only the absorbed one pays. A merge is
-  refused (`409 both_subscribed`) while both pay, so nobody pays twice.
+  refused (`409 both_subscribed`) while both pay, so nobody pays twice. It moves before the teams do; when accounts
+  then refuses the merge, the page moves it back.
 - **Audit.** Subscribing, cancelling and each change of coverage is written to the organisation's audit log through
   accounts (`organisation_changed`, `billing_changed`).
 
@@ -599,7 +600,7 @@ answer 404, and the organisation's page shows no Billing tab and no Pro switches
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `GET /organisation?id=`                                            | the organisation's billing: state, coverage (chosen, and covered while subscribed), seats and cost (admins) |
 | `POST /organisation/coverage` `{ organisation, all?, team?, on? }` | All teams or Chosen teams, or one team's switch (admins)                                                    |
-| `POST /organisation/merge` `{ from, into }`                        | checks (`check: true`) or moves the absorbed one's billing (an admin of `into`, after accounts merged them) |
+| `POST /organisation/merge` `{ from, into }`                        | checks (`check: true`) or moves the absorbed one's billing (an admin of both, before accounts merges them)  |
 | `POST /checkout`, `/portal` `{ owner: 'o:<id>' }`                  | as for a team, for the organisation's admins                                                                |
 | `GET /team?id=`                                                    | one team's plan as `/me` shows a team's, for a team its organisation's admin entered (see below)            |
 

@@ -5,6 +5,7 @@
 // stays in ThisBrowser.tsx.
 
 import { useEffect, useMemo } from 'react';
+import type { Item } from '@liveworkspace/index-client';
 import {
   readThisBrowserConversion,
   BROWSER_STORAGE_COPY,
@@ -27,7 +28,11 @@ import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-bro
 import { ChangedAgo } from './ThisBrowserItemMenu';
 import { NO_ITEMS, useThisBrowserFolders } from './this-browser-store';
 import { SPACE_TAB_LABELS } from './space-tabs/space';
+import { useThisBrowserArchived } from './ArchivedThisBrowser';
+import { useArchivedAsk } from './useArchivedAsk';
 import { LocalRow, useThisBrowserItems, type ThisBrowserHost } from './ThisBrowser';
+
+const NO_ARCHIVED: readonly Item[] = [];
 
 /** `/explorer/offline`: Offline's Space (one-explorer.md "Offline, a Space"), at its root or one of its
  *  folders (`?folder=`): the back bar to the level above, New Folder, the folders here as cards by name, then the live
@@ -45,6 +50,8 @@ export function ThisBrowserPane({
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
   useHandOver(host);
+  // An editor's archived card asks Change Folder here for an item this browser alone holds (`?move=<id>`).
+  useArchivedAsk(true, NO_ARCHIVED, useThisBrowserArchived(), !host, false);
   const create = useCreateLocalFolder();
   // An unknown folder (deleted, or another browser's link) shows the root.
   const path = useMemo(() => localPath(folders, folder), [folders, folder]);

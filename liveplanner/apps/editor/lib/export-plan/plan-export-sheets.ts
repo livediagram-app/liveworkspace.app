@@ -36,12 +36,14 @@ export function sheetModelsFor(
 // left out (it keeps its frame's size).
 export function sheetContentsFor(
   elements: readonly Element[],
-  store: Pick<SheetStore, 'sheet'>,
+  store: Pick<SheetStore, 'sheet' | 'workbook'>,
 ): Map<string, { width: number; height: number }> {
   const out = new Map<string, { width: number; height: number }>();
   for (const frame of sheetFramesOf(elements)) {
     const sheet = store.sheet(frame.sheetId);
-    const size = sheet ? sheetContentSize(sheet) : null;
+    const size = sheet
+      ? sheetContentSize(sheet, store.workbook(sheet.tabId).filled(sheet.id))
+      : null;
     if (size) out.set(frame.sheetId, size);
   }
   return out;

@@ -5,6 +5,7 @@
 import { blendSpan } from '../colour/blend';
 import { hexToBytes } from '../colour/colour';
 import { alphaPlane, gaussianBlurPlane, type Plane } from '../filters/kernel';
+import { EFFECT_DISTANCE_MAX, EFFECT_SIZE_MAX } from '../model/limits';
 import type { LayerEffects } from '../model/types';
 import { createRaster, type Raster } from '../raster/raster';
 import { distanceTransform } from '../select/distance';
@@ -25,14 +26,39 @@ export function hasEffects(fx: LayerEffects | undefined): boolean {
   return !!fx && (on(fx.shadow) || on(fx.glow) || on(fx.stroke) || on(fx.overlay));
 }
 
-/** The alpha with its edge pushed out by `spread` (0..1 of the blur), then blurred by `size`. */
+/** The effects on a picture resampled by `k`: every length scaled with it, within what the editor offers, to a tenth
+ *  of a pixel (photo-pages.md "Changing the size"). */
+export function scaleEffects(fx: LayerEffects, k: number): LayerEffects {
+  const px = (v: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Math.round(v * k * 10) / 10));
+  const { shadow, glow, stroke } = fx;
+  return {
+    ...fx,
+    ...(shadow
+      ? {
+          shadow: {
+            ...shadow,
+            distance: px(shadow.distance, 0, EFFECT_DISTANCE_MAX),
+            size: px(shadow.size, 0, EFFECT_SIZE_MAX),
+          },
+        }
+      : {}),
+    ...(glow ? { glow: { ...glow, size: px(glow.size, 0, EFFECT_SIZE_MAX) } } : {}),
+    ...(stroke ? { stroke: { ...stroke, size: px(stroke.size, 1, EFFECT_SIZE_MAX) } } : {}),
+  };
+}
+
+/** The alpha with its edge pushed out by `spread` (0..1) of `size`, then blurred by what is left of it: at 0 all
+ *  blur, at 1 the shape grown by `size` with a hard edge. */
 function softened(alpha: Plane, spread: number, size: number): Plane {
-  const choked: Plane = { ...alpha, data: new Float32Array(alpha.data) };
-  if (spread > 0 && spread < 1) {
-    const k = 1 / (1 - spread);
-    for (let i = 0; i < choked.data.length; i++) choked.data[i] = Math.min(1, choked.data[i]! * k);
-  }
-  return gaussianBlurPlane(choked, size / 2);
+  const push = Math.min(1, spread) * size;
+  if (push <= 0) return gaussianBlurPlane(alpha, size / 2);
+  const { width, height, data } = alpha;
+  const grown = new Float32Array(data);
+  const dist = distanceTransform(width, height, (i) => data[i]! >= 0.5);
+  for (let i = 0; i < grown.length; i++)
+    grown[i] = Math.max(grown[i]!, Math.min(1, Math.max(0, push + 1 - dist[i]!)));
+  return gaussianBlurPlane({ ...alpha, data: grown }, (size - push) / 2);
 }
 
 /** A flat colour raster whose alpha is `plane` times `opacity`, shifted by (dx, dy). */

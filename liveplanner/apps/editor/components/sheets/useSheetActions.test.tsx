@@ -107,6 +107,27 @@ describe('the sheet actions', () => {
     );
   });
 
+  // formulas.md "What a typed input becomes": what an edit starts from reads back as what the cell holds.
+  it.each(["'00123", "'=1+1", "'TRUE", "'1/2/2026", "''quoted", 'plain', '12.5'])(
+    'an edit of %s saved unchanged changes nothing',
+    async (typed) => {
+      const { view } = await harness();
+      act(() => view.result.current.actions.startEdit('type', typed));
+      act(() => void view.result.current.actions.commitEdit('none'));
+      view.rerender();
+      const stored = () => {
+        const { sheet } = view.result.current.c;
+        return sheet.cells.get(cellKey(sheet.layout.rows[0]!, sheet.layout.cols[0]!))?.input;
+      };
+      const held = stored();
+      expect(held).toBeDefined();
+      act(() => view.result.current.actions.startEdit('cell'));
+      act(() => void view.result.current.actions.commitEdit('none'));
+      view.rerender();
+      expect(stored()).toEqual(held);
+    },
+  );
+
   it('returns Enter to the column a run of Tabs began in', async () => {
     const { view } = await harness();
     const type = (text: string, move: 'right' | 'down') => {
@@ -471,6 +492,16 @@ describe('rows and columns', () => {
     // An empty column falls back to the smallest width.
     h.run((a) => a.autofit('c', [3]));
     expect(h.view.result.current.actions.sizeOf('c', 3)).toBe(24);
+  });
+
+  it('fits a column to its values as they are shown, not as bare numbers', async () => {
+    const h = await rich();
+    h.typeAt(0, 3, '46054');
+    h.run((a) => a.autofit('c', [3]));
+    const bare = h.view.result.current.actions.sizeOf('c', 3);
+    h.run((a) => a.numberFormat('datetime'));
+    h.run((a) => a.autofit('c', [3]));
+    expect(h.view.result.current.actions.sizeOf('c', 3)).toBeGreaterThan(bare + 20);
   });
 
   it('moves dragged lines', async () => {

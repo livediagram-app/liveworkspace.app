@@ -13,6 +13,7 @@ import {
   type TextSpec,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from '../session';
+import { layersFull } from '../layer-ops';
 import { textBox } from '../text-raster';
 import type { ToolCtx } from './tool-context';
 import type { ToolHandler } from './tool-handler';
@@ -154,6 +155,12 @@ export function textTool(ctx: ToolCtx): ToolHandler {
       ctx.setOverlay({ kind: 'none' });
       if (!start) return;
       const s = ctx.session;
+      const full = layersFull(s.photo);
+      if (full) {
+        start = null;
+        ctx.toast(full);
+        return;
+      }
       const st = ctx.state();
       const o = st.options.text;
       const span = Math.abs(p.x - start.x);
@@ -191,6 +198,16 @@ export function textTool(ctx: ToolCtx): ToolHandler {
       return true;
     },
     cancel() {
+      // A drag cut short puts the words back where they were, and drops the step it began.
+      const s = ctx.session;
+      const layer = onText && moved ? s.layer(onText.id) : undefined;
+      if (onText && layer?.layerKind === 'text') {
+        const back = { text: { ...layer.text, at: onText.at } };
+        s.commitStack(setLayer(s.photo, layer.id, back), 'Move', { undoable: false });
+      }
+      if (moved) s.cancelCheckpoint();
+      onText = null;
+      moved = false;
       start = null;
       ctx.setOverlay({ kind: 'none' });
     },

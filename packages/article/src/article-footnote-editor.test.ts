@@ -8,6 +8,7 @@ import {
   clearPendingNote,
   deleteFootnoteBackward,
   deleteFootnoteForward,
+  footnoteAfter,
   footnoteKey,
   footnoteNodeView,
   footnoteRefs,
@@ -143,6 +144,23 @@ describe('putting one in and taking one out', () => {
 describe('the breaks above the notes', () => {
   const inline: FootBreak = { page: 0, pos: 2, block: false };
   const block: FootBreak = { page: 1, pos: 8, block: true };
+
+  it('follows a footnote to its number as others come and go, however wide the change', () => {
+    const s = stateOf(n.doc.create(null, [p('ab', ref('one'), 'cd', ref('two')), p('ef')]));
+    const after = (tr: typeof s.tr, was: number) => footnoteAfter(s, tr, s.apply(tr), was);
+    // One put in above both.
+    expect(after(s.tr.insert(1, ref('new')), 2)).toBe(3);
+    // The first taken out: gone, and the second is the first.
+    expect(after(s.tr.delete(3, 4), 1)).toBeNull();
+    expect(after(s.tr.delete(3, 4), 2)).toBe(1);
+    // A peer's change replacing the whole block, with a footnote more in it.
+    const block = p('ab', ref('new'), ref('one'), 'cd', ref('two'));
+    expect(after(s.tr.replaceWith(0, 8, block), 1)).toBe(2);
+    expect(after(s.tr.replaceWith(0, 8, block), 2)).toBe(3);
+    // Its note rewritten by a peer: still that footnote; no such number: none.
+    expect(after(s.tr.replaceWith(6, 7, ref('2')), 2)).toBe(2);
+    expect(after(s.tr.insertText('x', 1), 9)).toBeNull();
+  });
 
   it('compares breaks by page, place, kind and a split row’s other cells', () => {
     expect(sameFootBreaks([inline, block], [{ ...inline }, { ...block }])).toBe(true);

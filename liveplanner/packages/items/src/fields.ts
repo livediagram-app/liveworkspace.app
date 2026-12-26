@@ -35,6 +35,7 @@ import { isStatusSince } from './status-since';
 import { isStampField } from './card-stamps';
 import { REPEAT_FIELD, readRepeatRule } from './repeat';
 import { isAssistantId, normaliseAssistant } from './assistant';
+import { publicPersonId } from './person';
 import { brokenLimitOf, type FieldLimit, type LimitShape } from './field-limits';
 
 type ItemFieldKind =
@@ -214,7 +215,7 @@ function normaliseKnown(kind: ItemFieldKind, v: unknown): ItemFieldValue | undef
       if (isAssistantId(id)) return undefined;
       if (typeof name !== 'string' || name.length > 80) return undefined;
       if (typeof color !== 'string' || !HEX_COLOUR.test(color)) return undefined;
-      return { id, name: name.trim(), color };
+      return { id: publicPersonId(id), name: name.trim(), color };
     }
     case 'priority':
       return isPriority(v) ? v : undefined;
@@ -431,7 +432,7 @@ export function validateVotes(input: unknown): Record<string, number> | null {
     if (k.length === 0 || k.length > 64) return null;
     if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > ITEM_VOTES_PER_PERSON_MAX)
       return null;
-    out[k] = v;
+    out[publicPersonId(k)] = v;
   }
   return out;
 }

@@ -180,6 +180,23 @@ describe('a table as drawn', () => {
     expect(view.state.doc).toBe(before);
   });
 
+  it('ends a drag when another person adds a column under it, writing nothing', () => {
+    const { view } = mount([table(2, 2)]);
+    const dom = view.dom.querySelector<HTMLElement>('table')!;
+    const row = dom.querySelector('tr')!;
+    row.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 20 }) as DOMRect;
+    const cell = row.firstElementChild!;
+    pointer(cell, 'pointermove', 100);
+    pointer(cell, 'pointerdown', 100);
+    pointer(cell, 'pointermove', 140);
+    const wider = blocksToDoc([table(2, 3)]);
+    view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, wider.content));
+    const before = view.state.doc;
+    pointer(cell, 'pointerup', 140);
+    expect(view.state.doc).toBe(before);
+    expect(view.dom.querySelector<HTMLElement>('table')!.dataset.grip).toBeUndefined();
+  });
+
   it('shows no grip to a Participant, a Viewer or a finger', () => {
     for (const rights of [ROLES.participant, ROLES.viewer]) {
       const { view } = mount([table(2, 2)], rights);
@@ -290,6 +307,8 @@ describe('a contents block as drawn', () => {
       const entry = item.querySelector('.article-toc-entry')!;
       expect(entry.tagName).toBe('BUTTON');
       expect(entry.hasAttribute('role')).toBe(false);
+      // An Arabic or Hebrew heading's line runs from the right (article-pages.md "Direction").
+      expect(entry.getAttribute('dir')).toBe('auto');
     }
   });
 
@@ -432,6 +451,12 @@ describe('the header row repeated', () => {
     expect(repeatHeaderKey.getState(view.state)!.get('t')).toHaveLength(2);
     expect(view.dom.querySelectorAll('tr.article-table-repeat')).toHaveLength(2);
     expect(measureRepeats(view, 0, 1)).toBe(false);
+    // A copy follows the header row's formatting as well as its words.
+    const at = cellPos(view, 0, 0);
+    const bold = S.marks.bold;
+    view.dispatch(view.state.tr.addMark(at, at + 2, bold.create()));
+    const copied = view.dom.querySelector('tr.article-table-repeat')!.firstElementChild!;
+    expect(copied.innerHTML).toBe(view.dom.querySelector('tr')!.firstElementChild!.innerHTML);
     // A one-row table, and one without a header row, never repeat.
     expect(measureRepeats(mount([table(1, 2)]).view, 0, 1)).toBe(false);
     expect(measureRepeats(mount([table(4, 2, false)]).view, 0, 1)).toBe(false);
@@ -540,7 +565,8 @@ describe('a table pasted', () => {
         .join(''),
     ).toBe('A\nB10');
     const cells = new Slice(blocksToDoc([table(1, 2, false)]).firstChild!.content, 1, 1);
-    expect(pasteIntoCell(view, cells)).toBe(false);
+    expect(pasteIntoCell(view, cells)).toBe(true);
+    expect(tableOf(view).header).toBe(true);
   });
 
   it('counts a paste that makes a table block, never one into a cell', () => {

@@ -24,7 +24,8 @@ cookie. Each app sends the browser to the accounts site and gets it back with a 
 2. Not signed in there yet? The person continues with Google, or types their email, gets a
    6-digit code, and enters it, on the app's own address (`livediagram.app/sign-in`, served by the
    app's router). One quick hop to liveworkspace.app then gives it its own first-party cookie
-   ([accounts.md](accounts.md#signing-in-on-the-apps-own-address)).
+   ([accounts.md](accounts.md#signing-in-on-the-apps-own-address)). The code's six boxes take a paste or the phone's
+   suggestion whole, and typing over a digit replaces it.
 3. The browser lands on the app's `/auth/callback?code=…`. The app's Worker swaps the code for
    an access token, a refresh token and an ID token.
 4. The app's API checks access tokens locally against the published keys

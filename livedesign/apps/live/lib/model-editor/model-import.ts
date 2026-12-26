@@ -16,6 +16,7 @@ import {
   type Vec3,
 } from '@livedesign/model-engine';
 import { blobIdOf, PHOTO_BLOB_MAX_BYTES } from '@livedesign/photo-engine';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { uploadBlobs } from '@/lib/photo-editor/blob-client';
 import { addOutline, addPieces, type Piece } from './model-actions';
@@ -31,7 +32,7 @@ const PICTURE_MAX = 20 * 1024 * 1024;
 const TRACE_PX = 480;
 
 const PICTURE = /\.(svg|png|jpe?g|webp)$/i;
-const baseName = (name: string) => name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Model';
+const baseName = (name: string) => cutText(name.replace(/\.[^.]+$/, ''), 60) || 'Model';
 
 /** Whether a file is one Import takes. */
 export const importable = (f: File): boolean => !!meshFormatOf(f.name) || PICTURE.test(f.name);
@@ -92,7 +93,7 @@ async function importMesh(view: ModelEditorView, file: File, at?: [number, numbe
       shape: 'mesh',
       mesh: id,
       size: fitted.size,
-      ...(m.name ? { name: m.name.slice(0, 60) } : {}),
+      ...(m.name ? { name: cutText(m.name, 60) } : {}),
       offset: [
         Math.round((fitted.centre[0] - mid[0]) * 10) / 10,
         Math.round((fitted.centre[1] - mid[1]) * 10) / 10,

@@ -231,6 +231,8 @@ export type PlanTabOutline = {
   theme?: string;
   // A Sheet tab's sheets, in canvas order.
   sheetIds?: string[];
+  // A connected tab, which stands for another file.
+  connected?: true;
 };
 
 export type PlanResponse = {

@@ -213,6 +213,13 @@ describe('copy and paste', () => {
     expect(b.v('B6')).toBe(10);
     expect(pasteCut(b.wb, 'nope', { r: 0, c: 0 }, clip2)).toBeNull();
   });
+  it('puts a cut cell over a formula that read it, which goes as any cell pasted over does', () => {
+    const b = book({ A1: '5', B1: '=A1*2', C1: '=A1' });
+    const id = b.sheets[0]!.id;
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 0, r2: 0, c2: 0 }, true)!;
+    for (const e of pasteCut(b.wb, id, { r: 0, c: 1 }, clip)!.edits) apply(b, id, e.write);
+    expect([b.v('A1'), b.v('B1'), b.v('C1')]).toEqual([null, 5, 5]);
+  });
   it('pastes overlapping cut moves without losing cells', () => {
     const b = book({ A1: '1', A2: '2' });
     const id = b.sheets[0]!.id;
@@ -340,6 +347,41 @@ describe('copy and paste', () => {
 });
 
 describe('agents', () => {
+  it('reads text that looks like something else so that writing it back keeps it text', () => {
+    const b = book({
+      A1: "'00123",
+      B1: "'=1+1",
+      A2: "'TRUE",
+      B2: "'8/10/2026",
+      A3: 'Tea',
+      B3: '=1+1',
+    });
+    const id = b.sheets[0]!.id;
+    const r = readRange(b.wb, id, 'A1:B3');
+    if (!r.ok) throw new Error(r.error);
+    expect(r.rows.map((row) => row.map((c) => c.input))).toEqual([
+      ["'00123", "'=1+1"],
+      ["'TRUE", "'8/10/2026"],
+      ['Tea', '=1+1'],
+    ]);
+    expect(r.rows[0]![0]).toMatchObject({ value: '00123', display: '00123' });
+    const w = writeRows(
+      b.wb,
+      id,
+      'A1',
+      r.rows.map((row) => row.map((c) => c.input)),
+    );
+    if (!w.ok) throw new Error(w.error);
+    apply(b, id, w.write);
+    expect([b.v('A1'), b.v('B1'), b.v('A2'), b.v('B2'), b.v('A3'), b.v('B3')]).toEqual([
+      '00123',
+      '=1+1',
+      'TRUE',
+      '8/10/2026',
+      'Tea',
+      2,
+    ]);
+  });
   it('reads ranges with inputs, values and what they show', () => {
     const b = book({ A1: '1', B1: '=A1*2', A2: '12%', B2: '=1/0' });
     const id = b.sheets[0]!.id;

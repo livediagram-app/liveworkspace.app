@@ -16,6 +16,7 @@ import {
   pieceFacing,
   type ShapeElement,
 } from '@livehuddle/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { localClock, useMinuteNow } from '@/lib/minute-clock';
 import { pieceControlProps } from '@/lib/piece-control';
 import {
@@ -137,7 +138,7 @@ export function ReaderHit({ label, onOpen }: { label: string; onOpen: () => void
 // Up to `max` characters of a line, an ellipsis when cut.
 function clip(text: string, max: number): string {
   const one = text.replace(/\s+/g, ' ').trim();
-  return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one;
+  return one.length > max ? `${cutText(one, max - 1).trimEnd()}…` : one;
 }
 
 function NoticeBoardFace({ element, walking }: { element: ShapeElement; walking: boolean }) {

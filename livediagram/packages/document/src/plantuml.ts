@@ -5,6 +5,7 @@
 // counted, never an error; only a text with nothing to draw, a kind not read or a diagram past the layout's caps is
 // refused.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { GROUP_NEST_MAX } from './graph-authoring';
 import type { GraphInput } from './graph-input';
 import { graphTooLargeError } from './graph-limits';
@@ -50,7 +51,7 @@ export function readPlantUml(text: string): PlantUmlRead {
     };
   if (scan.lines.length === 0) return { ok: false, error: 'The PlantUML text holds no diagram.' };
   const kind = plantUmlKind(scan.lines);
-  const title = scan.title ? { title: scan.title.slice(0, 120) } : {};
+  const title = scan.title ? { title: cutText(scan.title, 120) } : {};
   const done = (graph: GraphInput, skipped: string[], folded = 0): PlantUmlRead => {
     if (graph.style !== 'sequence') {
       if (graph.nodes.length === 0) return { ok: false, error: NOTHING[kind] };
@@ -125,7 +126,7 @@ const SKIPPED_LINE_CHARS = 40;
 
 // One statement quoted for a message, cut to a readable length.
 function quoteLine(line: string): string {
-  const cut = line.length > SKIPPED_LINE_CHARS ? `${line.slice(0, SKIPPED_LINE_CHARS - 1)}…` : line;
+  const cut = line.length > SKIPPED_LINE_CHARS ? `${cutText(line, SKIPPED_LINE_CHARS - 1)}…` : line;
   return `“${cut}”`;
 }
 

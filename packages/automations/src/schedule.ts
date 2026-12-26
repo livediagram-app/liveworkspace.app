@@ -21,7 +21,9 @@ export function clockMinutes(at: unknown): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
-// "9:00", "17:45": a time as a rule's words read it.
+// "9:00", "17:45": a time as a rule's words read it, the same for everyone. A screen gives its reader's own clock to
+// the words in its place (`ClockWords`: @liveworkspace/automations-ui run-words.ts readerClock).
+export type ClockWords = (at: AutomationClock) => string;
 export const clockWords = (at: AutomationClock): string =>
   at === '00:00' ? 'Midnight' : at === '12:00' ? 'Noon' : at.replace(/^0(\d)/, '$1');
 

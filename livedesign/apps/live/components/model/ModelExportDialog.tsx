@@ -11,6 +11,7 @@ import {
   dropToPlate,
   groupLooseHoles,
   looseHoles,
+  needsOutline,
   plateOf,
   withGroups,
   type Model,
@@ -117,12 +118,23 @@ export function ModelExportDialog({
   const loose = useMemo(() => looseHoles(m, boundsFor(view, m)).length, [m, view]);
   const groupLoose = () =>
     view.edit((model) => groupLooseHoles(model, boundsFor(view, model)), 'ModelGroupLooseHoles');
+  // Raised as an imported model's triangles arrive: what prints is built again.
+  const meshes = view.meshes;
   const check = useMemo(
-    () => (view.builder && targets[0] ? exportCheck(targets[0].model, view.builder) : null),
-    [targets, view.builder],
+    () => (
+      void meshes,
+      view.builder && targets[0] ? exportCheck(targets[0].model, view.builder) : null
+    ),
+    [targets, view.builder, meshes],
   );
   const floor = check?.floor ?? null;
   const off = floor !== null && Math.abs(floor) >= 0.01 ? floor : null;
+  const { builder } = view;
+  const waiting =
+    !!builder &&
+    !!targets[0]?.model.parts.some(
+      (p) => needsOutline(p) || (p.shape === 'mesh' && !!p.mesh && !builder.hasMesh(p.mesh)),
+    );
   const printer = plateOf(m);
   const name = `${designName.trim() || 'Design'} - ${pageLabel(pages, pageId)}`;
   const go = async () => {
@@ -220,6 +232,12 @@ export function ModelExportDialog({
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Plate: {printer.label} ({printer.width} x {printer.depth} mm). Sizes are in millimetres.
         </p>
+        {waiting ? (
+          <Callout tone="warning" title="Part of the model is still loading">
+            An imported model or some text has not arrived yet, and a file made now would leave it
+            out.
+          </Callout>
+        ) : null}
         {loose ? (
           <Callout
             tone="warning"

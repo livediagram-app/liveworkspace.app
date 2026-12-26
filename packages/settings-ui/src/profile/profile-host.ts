@@ -3,6 +3,7 @@
 // app's token through its router (`/api/workspace/account/profile`, the bearer door) on an app's address and in each
 // editor. Either way the panel edits it in place; there is no address to link away to.
 import type { SettingsApiResult, SettingsRequest } from '../request';
+import { createWriteLine } from '../write-line';
 import { announceProfileSaved } from './profile-events';
 import { browserTimeZone } from './time-zones';
 
@@ -53,7 +54,8 @@ export interface ProfileHost {
 }
 
 /** A host over one of the panel's requests (`/profile` under `/api/account`): the site's `accountApi`, or an editor's
- *  `bearerSettingsRequest`. Each save is told to the page (onProfileSaved), so its presence follows. */
+ *  `bearerSettingsRequest`. Two saves of one field go one at a time, so the newest is the last to land; one overtaken
+ *  while it waited answers as the newest does. Each save is told to the page (onProfileSaved), so its presence follows. */
 export function requestProfileHost(
   request: SettingsRequest,
   options: Pick<ProfileHost, 'accountName' | 'onColour' | 'errorMessage'>,
@@ -62,6 +64,31 @@ export function requestProfileHost(
     result.ok ? ({ ok: true, data: result.data.profile ?? null } as const) : result;
   // The header card and the Name and Colour editor both read it as the Profile opens: one request answers both.
   let reading: Promise<ProfileResult<Profile | null>> | null = null;
+  const line = createWriteLine();
+  const newest = new Map<string, Promise<ProfileResult<Profile | null>>>();
+  const send = async (field: string, patch: ProfilePatch) => {
+    const wait = line.turn(field);
+    const mine = typeof wait === 'string' ? wait : await wait;
+    if (mine === 'overtaken') return newest.get(field)!;
+    const path = patch.timeZone === null ? profilePathNotingZone() : '/profile';
+    const result = profileOf(
+      await request<{ profile?: Profile | null }>(
+        path,
+        'PATCH',
+        patch,
+        ...(mine === 'leaving' ? [{ keepalive: true }] : []),
+      ).finally(() => line.sent(field)),
+    );
+    if (result.ok) {
+      announceProfileSaved({
+        patch,
+        name: result.data?.name ?? null,
+        color: result.data?.color ?? null,
+        showPicture: result.data?.showPicture ?? true,
+      });
+    }
+    return result;
+  };
   return {
     ...options,
     load: () => {
@@ -72,18 +99,11 @@ export function requestProfileHost(
         });
       return reading;
     },
-    save: async (patch) => {
-      const path = patch.timeZone === null ? profilePathNotingZone() : '/profile';
-      const result = profileOf(await request<{ profile?: Profile | null }>(path, 'PATCH', patch));
-      if (result.ok) {
-        announceProfileSaved({
-          patch,
-          name: result.data?.name ?? null,
-          color: result.data?.color ?? null,
-          showPicture: result.data?.showPicture ?? true,
-        });
-      }
-      return result;
+    save: (patch) => {
+      const field = Object.keys(patch).sort().join();
+      const saving = send(field, patch);
+      newest.set(field, saving);
+      return saving;
     },
     saveOnLeave: (patch) => {
       void request('/profile', 'PATCH', patch, { keepalive: true }).catch(() => {});

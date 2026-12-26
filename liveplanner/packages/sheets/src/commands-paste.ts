@@ -154,13 +154,15 @@ export function pasteClip(
 }
 
 // Cut cells pasted: they move (no shift), their old place empties, and every formula on the tab that read a moved
-// cell (or a range wholly inside the moved block) reads it at its new place.
+// cell (or a range wholly inside the moved block) reads it at its new place. A formula the move lands on, or one in
+// `gone` (cells the caller clears with the move), is not followed: it would be written back over what took its place.
 export function pasteCut(
   wb: Workbook,
   sheetId: string,
   at: { r: number; c: number },
   clip: SheetClip,
   rand: Rand = Math.random,
+  gone?: ReadonlySet<string>,
 ): PasteResult | null {
   const src = wb.sheet(clip.from.sheetId);
   const dest = wb.sheet(sheetId);
@@ -224,6 +226,7 @@ export function pasteCut(
   for (const sheet of wb.sheetList()) {
     for (const [key, cell] of sheet.cells) {
       if (sheet.id === clip.from.sheetId && moved.has(key)) continue;
+      if (sheet.id === sheetId && (landing.has(key) || gone?.has(key))) continue;
       const input = cell.input;
       if (!input || !('f' in input)) continue;
       const next = mapFormulaRefs(input.f, (ref) => follow(ref, sheet.id));

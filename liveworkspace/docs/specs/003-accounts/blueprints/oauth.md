@@ -206,8 +206,10 @@ Registration (`POST /oauth/register`, RFC 7591) is open, so a registered client'
   at `/oauth/authorize` for a client registered before the rule. A name that reads as a well-known AI tool (Claude
   or Anthropic, ChatGPT or OpenAI, Cursor) is refused unless every redirect URI is a loopback one or on that
   tool's own domains (`claude.ai`, `claude.com`, `anthropic.com`; `chatgpt.com`, `openai.com`; `cursor.com`,
-  `cursor.sh`). "Reads as" is case-insensitive, after NFKC, at any word start, across spaces, punctuation and
-  camel case (`Live Diagram`, `my-Claude`, `C.l.a.u.d.e`) (`reservedNameRefusal`, `oauth-names.ts`).
+  `cursor.sh`). "Reads as" is case-insensitive, without accents, at any word start, across spaces, punctuation and
+  camel case (`Live Diagram`, `my-Claude`, `C.l.a.u.d.e`), and a letter counts as the one it looks like: another
+  script's (a Cyrillic `С`), a struck one (`ł`), a small capital or a letter in a black disc anywhere, and a capital `I`, `1` or `|` for an `l` or a `0` for an `o` where the whole words
+  match (`CIaude`, not `OpenAlex`) (`reservedNameRefusal`, `oauth-names.ts`).
 - `POST /oauth/token` with `authorization_code` requires `client_id` and `redirect_uri`, each equal to the one the
   code was issued for (RFC 6749 §4.1.3); a missing one is `400 invalid_request`.
 - `GET /oauth/authorize` answers `400` in words, on the page, only without `client_id` or `redirect_uri`, or for an

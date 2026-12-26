@@ -417,7 +417,8 @@ a slide of a deleted page can never find a new page under the old id.
   nudged back inside the margins if it pokes out); content that no longer fits is scaled down as
   one, about the page's centre, until it does: the words scale with it (`textScale`), a text
   element's text and a shape's own label alike (with the label's inline icon, which follows its
-  size), and arrows' bends with their lines, so a button's words stay inside the button. A shape
+  size), arrows' bends with their lines, a table's set column widths and row heights, and a pointer
+  note's tip, so a button's words stay inside the button. A badge stays the size of its text. A shape
   that draws its own face (a chart, a card, a web component) keeps its face's type. Nothing is cut
   off. The pages after it move along. One edit, one undo.
 - **A picked size is the size**: choosing a Text Size for an element that carries a `textScale`
@@ -3454,7 +3455,9 @@ separate pages. It is explicit: never run on opening a tab.
   - **A copy keeps its slide's notes.** Duplicate on a slide page, and Duplicate on a tab, give each copied page's
     slide its source's speaker note cards and its Hide in Slides (`deckWithCopiedPageSlides`), as a copy of the
     whole document does. A copied tab's Add to Slides pages are in the copy's deck too. An agent's `duplicate`
-    does the same, in the write that makes the page ([Pages for agents](../024-agents/pages-for-agents.md)).
+    does the same, in the write that makes the page ([Pages for agents](../024-agents/pages-for-agents.md)), and so
+    does a version's Make a Copy ([Version history](../006-document/version-history.md)). An editor already open is
+    told which pages were copied, so its own deck shows the copy hidden, with its notes, without a reload.
   - A slide page's slide is never deleted by hand (it would come straight back); **Hide in Slides**
     leaves it out of the show.
   - **A deleted page leaves the deck with it.** The follow pass removes every slide of a page its

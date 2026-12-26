@@ -2,6 +2,7 @@
 // people in edit mode write together, stored beside the saved writing as a second article flow (`articles.draft`)
 // with its record (`Tab.draft`). The saved writing is every other flow; whatever reads a page for a reader, the
 // index or an agent reads `savedArticlesOf`. Pure: a tab in, a tab or an answer out. Shared by the editor and the api.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import {
   articlesOf,
   sameArticleValue,
@@ -54,7 +55,7 @@ export function parseTabDraft(v: unknown): TabDraft | undefined {
       base[id] = print;
     }
   }
-  const out: TabDraft = { by: v.by.slice(0, DRAFT_BY_MAX), at: v.at, base };
+  const out: TabDraft = { by: cutText(v.by, DRAFT_BY_MAX), at: v.at, base };
   if (typeof v.height === 'number' && Number.isFinite(v.height) && v.height > 0)
     out.height = v.height;
   return out;
@@ -172,7 +173,7 @@ export function withDraftMade(
 ): Tab {
   const saved = savedArticleOf(tab);
   const record: TabDraft = {
-    by: by.slice(0, DRAFT_BY_MAX),
+    by: cutText(by, DRAFT_BY_MAX),
     at,
     base: saved ? printsOf(saved) : {},
     ...(height !== undefined && height > 0 ? { height } : {}),
@@ -182,7 +183,7 @@ export function withDraftMade(
 
 /** The record as `by` changing the draft at `at` leaves it: the same record within DRAFT_TOUCH_MS of the same person. */
 export function touchedDraft(record: TabDraft, by: string, at: number): TabDraft {
-  const name = by.slice(0, DRAFT_BY_MAX);
+  const name = cutText(by, DRAFT_BY_MAX);
   if (record.by === name && at - record.at < DRAFT_TOUCH_MS) return record;
   return { ...record, by: name, at };
 }

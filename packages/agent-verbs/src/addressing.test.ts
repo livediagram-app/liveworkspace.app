@@ -195,6 +195,17 @@ describe('resolveTab', () => {
     expect(resolveTab(tabs, undefined, 'Auth')).toMatchObject({ name: 'Overview' });
   });
 
+  it('is past a connected tab when none is named', () => {
+    const joined = {
+      id: 'tab-con-0000',
+      name: 'Roadmap',
+      orderIndex: -1,
+      connection: { id: 'c1' },
+    };
+    expect(resolveTab([joined, ...tabs], undefined, 'Auth')).toMatchObject({ name: 'Overview' });
+    expect(resolveTab([joined, ...tabs], 'Roadmap', 'Auth')).toMatchObject({ id: joined.id });
+  });
+
   it('takes a name ignoring case, or an id prefix', () => {
     expect(resolveTab(tabs, 'DETAILS', 'Auth')).toMatchObject({ id: 'tab-two-0000' });
     expect(resolveTab(tabs, 'tab-thr', 'Auth')).toMatchObject({ id: 'tab-thr-0000' });

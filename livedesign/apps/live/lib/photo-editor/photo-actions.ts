@@ -23,6 +23,7 @@ import {
   duplicate,
   flatten,
   flattenDiscards,
+  layersFull,
   layerVia,
   mergeDown,
   mergeLayers,
@@ -55,6 +56,7 @@ import {
 } from './selection-ops';
 import { photoTools } from './tool-state';
 import { photoViewOptions } from './view-options';
+import { STILL_LOADING } from './tools';
 import { beginTransform } from './tools/transform-tool';
 
 // The View items are the command palette's alone (photo-pages.md "Navigating").
@@ -199,11 +201,43 @@ function auto(photo: PhotoEditorView, which: 'tone' | 'contrast' | 'colour'): st
   return null;
 }
 
+// The commands that may run while the photo's pixels are still arriving: views, selections made from none of
+// them, and changes of the stack alone. Any other would read or save what is still blank.
+const WHILE_LOADING: ReadonlySet<string> = new Set([
+  'fit-photo',
+  'actual-pixels',
+  'pixel-grid',
+  'step-backward',
+  'select-all',
+  'deselect',
+  'reselect',
+  'inverse',
+  'grow',
+  'expand',
+  'contract',
+  'border',
+  'smooth',
+  'feather',
+  'new-layer',
+  'new-group',
+  'delete-layer',
+  'group',
+  'ungroup',
+  'clip',
+  'bring-forward',
+  'send-backward',
+  'bring-to-front',
+  'send-to-back',
+  'select-layer-above',
+  'select-layer-below',
+]);
+
 /** Runs a photo command; a refusal is toasted. */
 export function runPhotoAction(id: string, photo: PhotoEditorView): void {
   const s = photo.session;
   const ctx = photo.ctx;
   if (!s || !ctx || !photo.canEdit) return;
+  if (s.arriving && !WHILE_LOADING.has(id)) return photo.toast(STILL_LOADING);
   const colours = photoTools.get();
   const say = (r: string | null | void) => {
     if (r) photo.toast(r);
@@ -307,17 +341,17 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       if (!s.selection) return say('Make a selection first.');
       return photoDialogs.open({ kind: 'modify', how: id });
     case 'new-layer':
-      newLayer(s);
-      return layerOp('New', null);
+      return layerOp('New', newLayer(s));
     case 'new-group':
-      newGroup(s, []);
-      return layerOp('NewGroup', null);
+      return layerOp('NewGroup', newGroup(s, []));
     case 'duplicate':
       // With a selection, Ctrl/Cmd+J is Layer Via Copy.
-      if (s.selection) return layerOp('ViaCopy', layerVia(s, false));
-      duplicate(s, hand);
-      letGo();
-      return layerOp('Duplicate', null);
+      if (s.selection) return layerOp('ViaCopy', layerVia(s, false, colours.background));
+      {
+        const refused = duplicate(s, hand);
+        if (!refused) letGo();
+        return layerOp('Duplicate', refused);
+      }
     case 'delete-layer':
       if (!hand.length) return;
       if (removeLayers(s.photo, hand).layers.length === 0)
@@ -325,10 +359,11 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       deleteLayers(s, hand);
       letGo();
       return layerOp('Delete', null);
-    case 'group':
-      if (hand.length) newGroup(s, hand);
-      letGo();
-      return layerOp('Group', null);
+    case 'group': {
+      const refused = hand.length ? newGroup(s, hand) : null;
+      if (!refused) letGo();
+      return layerOp('Group', refused);
+    }
     case 'ungroup':
       if (active) ungroupLayer(s, active);
       return layerOp('Ungroup', null);
@@ -384,9 +419,9 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
     case 'rasterize-effects':
       return active ? layerOp('RasterizeEffects', rasterizeEffects(s, active)) : undefined;
     case 'layer-via-copy':
-      return layerOp('ViaCopy', layerVia(s, false));
+      return layerOp('ViaCopy', layerVia(s, false, colours.background));
     case 'layer-via-cut':
-      return layerOp('ViaCut', layerVia(s, true));
+      return layerOp('ViaCut', layerVia(s, true, colours.background));
     case 'select-pixels':
       return active ? say(selectPixels(s, active)) : undefined;
     case 'fill':
@@ -409,7 +444,8 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       return later(cut(s, colours.background));
     case 'paste':
     case 'paste-in-place':
-      if (!paste(s, id === 'paste-in-place')) say('Nothing copied from a photo yet.');
+      if (layersFull(s.photo)) say(layersFull(s.photo));
+      else if (!paste(s, id === 'paste-in-place')) say('Nothing copied from a photo yet.');
       return;
     case 'repeat-filter': {
       const last = lastPhotoFilter.get();

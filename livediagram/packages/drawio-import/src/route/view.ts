@@ -5,6 +5,7 @@
 // getLegacyConnectionPoint and centerPerimeter override; Apache-2.0). Each function names its
 // source. Everything is in draw.io units at scale 1.
 
+import { ownNames } from '../own-names';
 import { debugLog } from '../trace';
 import type { DrawioStyle } from '../style';
 import { centreX, centreY, rotatedPoint, toRadians, type Box, type Pt } from './geometry';
@@ -41,7 +42,7 @@ type RouteInput = {
 
 // The routers by style name (mxStyleRegistry plus Shapes.js). draw.io's isometric router skews
 // its segments; here it routes as the elbow it is drawn from.
-const EDGE_STYLES: Record<string, EdgeStyle> = {
+const EDGE_STYLES: Record<string, EdgeStyle> = ownNames({
   elbowEdgeStyle: elbowConnector,
   entityRelationEdgeStyle: entityRelation,
   loopEdgeStyle: loop,
@@ -50,7 +51,7 @@ const EDGE_STYLES: Record<string, EdgeStyle> = {
   orthogonalEdgeStyle: orthConnector,
   segmentEdgeStyle: segmentConnector,
   isometricEdgeStyle: elbowConnector,
-};
+});
 
 // mxGraph.isOrthogonalEdgeStyle, by name.
 const ORTHOGONAL_STYLES = new Set([
@@ -112,7 +113,7 @@ function perimeterPoint(state: CellState, next: Pt, orthogonal: boolean, border 
   return statePoint(state);
 }
 
-const QUARTER_TURNS: Record<string, number> = { north: 270, west: 180, south: 90 };
+const QUARTER_TURNS: Record<string, number> = ownNames({ north: 270, west: 180, south: 90 });
 
 // mxUtils.getRotatedPoint by a multiple of 90 degrees, as draw.io turns them (no trigonometry).
 function quarterTurn(p: Pt, degrees: number, c: Pt): Pt {

@@ -3,10 +3,11 @@
 import type { CommunityAuthor } from '@liveworkspace/community';
 import { IDENTITY_FILL, identityVars } from '../identity-fill';
 import { GlyphDisc } from '@liveworkspace/ui';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 
 // The one initial shown for an author (docs/specs/025-community/community.md).
 export function communityAuthorInitial(name: string): string {
-  const first = name.trim().charAt(0);
+  const first = firstCharacter(name);
   return first ? first.toUpperCase() : '?';
 }
 

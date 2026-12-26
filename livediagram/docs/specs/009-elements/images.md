@@ -279,7 +279,7 @@ Images are swept by the media service ([media.md](../../../../liveworkspace/docs
 
 - **Sent with the change.** Each document sends the media service its whole set from its own outbox, within about a minute of a change, as `complete` (each document reports every change of its set as it happens, so the app's report is always whole). A save that changes no image sends nothing, and a purged document sends an empty set.
 - **Snapshots count.** The set holds the pictures the document's kept snapshots name too ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a snapshot holds"), after its own, so a revert never meets a swept picture. A snapshot that goes naming a picture keys the same push, so the sweep can have it once nothing else holds it.
-- **One request's worth per document.** A document placing more than 1,000 images is sent with its first 1,000 and logs `[media] a document places more images than one sync carries`; the gallery cap of 100 makes that unreachable for one owner.
+- **One request's worth per document.** A document's whole set goes in one sync, up to 10,000 images. Past that nothing is sent for it, so the service keeps what it last had, and it logs `[media] an item places more images than one sync carries; not reported`.
 - **Without the service** nothing is sent: there is nobody to tell, and no image to serve.
 - **Observability.** A failed send throws `media refs sync failed` with the service's answer, and the document's outbox keeps its key for the alarm's next try.
 - **Tested against the real service.** The sends and the account calls run against the media service's own Worker over an in-memory database and bucket (`apps/api/src/test-media-service.ts`), and the index, its writers and the push against the document's real schema in SQLite (`test-sqlite-d1.ts`).
@@ -363,7 +363,9 @@ An assistant places the user's own pictures through the MCP and the CLI, and add
   refuses one that is not there, naming the element and `list_images` (`imageId "…" on element "hero" is not in
 your image gallery: list_images lists the pictures you can place`). That keeps the [placement
   grant](#placement-grants) rule honest: an id read from someone else's document would only draw a placeholder for
-  everyone, so it is refused where it was typed rather than discovered later as a dashed box.
+  everyone, so it is refused where it was typed rather than discovered later as a dashed box. `update_document` also
+  takes back any picture the tab it changes already holds, whoever uploaded it (a teammate's, or the team's gallery):
+  a rebuild sends the tab's own elements again, and the document serves those pictures.
 - **A placeholder on purpose.** An `image` element without `imageId` is the empty "pick an image" placeholder, which
   the user fills in the editor. An assistant laying out a page before the user has uploaded anything places
   captioned placeholders and says so.

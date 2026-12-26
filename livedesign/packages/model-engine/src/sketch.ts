@@ -2,9 +2,9 @@
 // and its solid parts in an isometric sketch, as SVG markup filling a rect. What the server draws where a browser
 // would show the 3D view (Explorer previews, share pictures, Community cards, the API's renders), and what a page
 // shows before its picture is taken. Boxes and wedges as blocks, round shapes as upright cylinders or a ball, an
-// outline (text, an icon, a drawing) as its shape lifted to its height; turned parts by their bounds. Holes are
-// left out, as they do not print.
-import { partBounds } from './geometry';
+// outline (text, an icon, a drawing) as its shape lifted to its height, turned as the part is; other turned parts by
+// their bounds. Holes are left out, as they do not print.
+import { apply3, partBounds, partCentre, turnMatrix } from './geometry';
 import { SURFACES, plateOf, surfaceOf, type Model, type Part } from './model';
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -92,31 +92,36 @@ function ballOf(min: number[], max: number[], colour: string): Shape['draw'] {
   };
 }
 
-function outlineOf(p: Part, min: number[], max: number[], colour: string): Shape['draw'] {
+function outlineOf(p: Part, colour: string): Shape['draw'] {
   const rings = p.outline?.contours ?? [];
-  const w = p.size[0];
-  const d = p.size[1];
-  const cx = (min[0]! + max[0]!) / 2;
-  const cy = (min[1]! + max[1]!) / 2;
-  const at = (ring: [number, number][], z: number): Pt[] =>
-    ring.map(([x, y]) => iso(cx + (x - 0.5) * w, cy + (y - 0.5) * d, z));
-  const path = (z: number, fill: string, to: (p: Pt) => Pt) =>
+  const [w, d, h] = p.size;
+  const c = partCentre(p);
+  const m = turnMatrix(p.turn);
+  // A point of the outline, `up` its thickness (0 its back, 1 its front), turned as the part is.
+  const at = (x: number, y: number, up: number): Pt => {
+    const v = apply3(m, [(x - 0.5) * w, (y - 0.5) * d, (up - 0.5) * h]);
+    return iso(c[0] + v[0], c[1] + v[1], c[2] + v[2]);
+  };
+  const path = (up: number, fill: string, to: (p: Pt) => Pt) =>
     `<path fill-rule="${p.outline?.fill === 'evenodd' ? 'evenodd' : 'nonzero'}" fill="${fill}" d="${rings
       .map(
         (ring) =>
-          `M${at(ring, z)
-            .map(to)
+          `M${ring
+            .map(([x, y]) => to(at(x, y, up)))
             .map(([x, y]) => `${r1(x)} ${r1(y)}`)
             .join('L')}Z`,
       )
       .join('')}"/>`;
-  // Its sides as a few copies stepping up to its top: reads as a solid at a thumbnail's size.
+  // Its sides as a few copies stepping toward the eye (which looks along -1, 1, -1): reads as a solid at a
+  // thumbnail's size. Turned over, its back is the face seen.
+  const n = apply3(m, [0, 0, 1]);
+  const front = n[0] - n[1] + n[2] >= 0;
   return (to) => {
     const steps = 4;
     let out = '';
     for (let i = 0; i < steps; i++)
-      out += path(min[2]! + ((max[2]! - min[2]!) * i) / steps, shade(colour, -0.3), to);
-    return out + path(max[2]!, shade(colour, 0.15), to);
+      out += path(front ? i / steps : 1 - i / steps, shade(colour, -0.3), to);
+    return out + path(front ? 1 : 0, shade(colour, 0.15), to);
   };
 }
 
@@ -162,7 +167,7 @@ export function modelSketchSvg(
         : ROUND.has(p.shape)
           ? roundOf(b.min, b.max, colour, p.shape === 'cone' ? (p.top ?? 0) : 1)
           : (p.shape === 'text' || p.shape === 'outline') && p.outline
-            ? outlineOf(p, b.min, b.max, colour)
+            ? outlineOf(p, colour)
             : blockOf(b.min, b.max, colour);
     // Nearer the eye (front, right, up) draws later.
     shapes.push({ depth: (b.min[0] + b.max[0]) / 2 - (b.min[1] + b.max[1]) / 2 + b.min[2], draw });

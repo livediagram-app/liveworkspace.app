@@ -22,6 +22,7 @@
     "@liveworkspace/community": "workspace:*",
     "@liveworkspace/feedback": "workspace:*",
     "@liveworkspace/media": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/platform-kit": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

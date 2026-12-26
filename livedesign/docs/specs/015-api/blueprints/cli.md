@@ -188,7 +188,7 @@ each, as `find_designs` sweeps; a team failure degrades to personal, as today. `
 `GET /api/trash` instead. One match proceeds; none exits 3 with the nearest names; several exit 3 with the
 candidates. A share link's password is not sent: a password-protected link answers as the api does, exit 4.
 
-`resolveTab(design, input)`: absent is the first tab by `orderIndex`; else the tab whose name equals it ignoring
+`resolveTab(design, input)`: absent is the first tab by `orderIndex` that is not a connected tab; else the tab whose name equals it ignoring
 case, or whose id starts with it (at least 4 characters) (CLI22). None or several exit 3 with the tab list.
 
 Comment verbs take an element ref, resolved with `resolveRef` from `@livedesign/design` (`element-refs.ts`)
@@ -205,7 +205,8 @@ Changeset writes (`element *`, `changeset apply`, `tab add`, `push`) take the wr
    and parse it locally with `parseEditOperations`. `changeset apply` reads `-f <file>` or stdin and classifies it
    with `classifySource` (CLI71): `operations` sends `{ operations }` (line or JSON form), `replace`
    and `elements` send `{ replace: { … } }`; an unrecognised file exits 1 ("can't tell what <file> holds:
-   expected edit operations or elements").
+   expected edit operations or elements"). An empty
+   JSON list (`[]`) exits 1 too, `empty_source`: it reads as nothing to do, never as "clear the tab".
 2. Base: `--base <rev>` sends `{ rev }` with the fingerprints of the read copy at that revision when one exists;
    otherwise the latest read copy's `baseFromCopy`: `{ rev, elements }`, `elements` holding `elementFingerprint`
    (which leaves out `LIVE_ELEMENT_FIELDS`) of every element. The api checks the fingerprints of its `targets` only.
@@ -270,7 +271,9 @@ answers after it cannot write it back as pending, whatever KV's cross-region sta
 - `wait --for change` finishes after the first mutation-class or `changeset` op that is not a comment delta, once
   `WAIT_SETTLE_MS` passes without another, so a burst of edits is one change.
 - Ops on other tabs count unless `--tab` is given.
-- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0; SIGINT ends `wait` with exit 1 and
+- A photo page's layers (`photo`), a model page's parts (`model`) and a component's main (`component`, each tab showing
+  it) are a change to their tab.
+- `--timeout` passing prints `nothing new in <n> s` on stdout and exits 0, or the change when one is still settling; SIGINT ends `wait` with exit 1 and
   `watch` with exit 0, both after closing the socket.
 - The room-ticket mint is outside the token write choke point, so a token of any role opens the stream; the room
   then delivers what the ticket's role admits.

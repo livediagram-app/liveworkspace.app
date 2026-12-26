@@ -16,7 +16,7 @@ import {
   translate,
 } from './matrix';
 import { PdfFile, deflate, pdfTextString } from './pdf-file';
-import { dataUrlBytes, jpegInfo, putJpeg, putPixels } from './pdf-image';
+import { dataUrlBytes, jpegInfo, orientedMatrix, putJpeg, putPixels } from './pdf-image';
 import { linkAnnotation, pdfString } from './pdf-links';
 import { MAX_PDF_PAGE_PT, pageMedia, singlePageMedia } from './pdf-page-size';
 import { PdfResources } from './pdf-resources';
@@ -504,7 +504,33 @@ describe('glyph forms', () => {
   });
 });
 
+describe('a turned JPEG', () => {
+  it('puts the stored top-left corner where each Exif Orientation shows it, in a 20 x 40 box', () => {
+    // The stored top left is the image square's (0, 1): x = c + e, y = d + f. Its top right is (1, 1).
+    const corners = [1, 2, 3, 4, 5, 6, 7, 8].map((o) => {
+      const [a, b, c, d, e, f] = orientedMatrix(o, 20, 40);
+      return [c + e, d + f, a + c + e, b + d + f];
+    });
+    expect(corners).toEqual([
+      [0, 0, 20, 0],
+      [20, 0, 0, 0],
+      [20, 40, 0, 40],
+      [0, 40, 20, 40],
+      [0, 0, 0, 40],
+      [20, 0, 20, 40],
+      [20, 40, 20, 0],
+      [0, 40, 0, 0],
+    ]);
+  });
+});
+
 describe('links and page size', () => {
+  it('encodes every character past ASCII in an address, an emoji and a lone half of one included', () => {
+    expect(pdfString('https://a.b/é')).toBe('(https://a.b/%C3%A9)');
+    expect(pdfString('https://a.b/\u{1f680}')).toBe('(https://a.b/%F0%9F%9A%80)');
+    expect(pdfString('https://a.b/\ud83d')).toBe('(https://a.b/%EF%BF%BD)');
+  });
+
   it('writes link annotations to a page or an address', () => {
     expect(linkAnnotation({ x: 1, y: 2, w: 3, h: 4, page: 1 }, (i) => `${i + 10} 0 R`)).toBe(
       '<< /Type /Annot /Subtype /Link /Rect [1 2 4 6] /Border [0 0 0] /Dest [11 0 R /Fit] >>',

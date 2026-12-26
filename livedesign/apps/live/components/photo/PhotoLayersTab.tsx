@@ -5,7 +5,7 @@
 // onto a group's middle to put it in); under it New Layer, New Group, Add Mask (Alt: Hide All), New
 // Fill or Adjustment, Effects and Delete. A Participant sees it read-only; an empty stack shows its
 // empty state.
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   lucideFolderPlus,
   lucideLock,
@@ -23,7 +23,6 @@ import {
   BLEND_MODE_GROUPS,
   PHOTO_ADJUST_COMMIT_MS,
   listedLayers,
-  moveLayer,
   setLayer,
   type BlendMode,
   type LayerLocks,
@@ -31,7 +30,7 @@ import {
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { addMask } from '@/lib/photo-editor/mask-ops';
-import { stepActive } from '@/lib/photo-editor/layer-ops';
+import { dropLayer, stepActive } from '@/lib/photo-editor/layer-ops';
 import { runPhotoAction } from '@/lib/photo-editor/photo-actions';
 import { exportLayerPng } from '@/lib/photo-editor/photo-export';
 import { track } from '@/lib/telemetry';
@@ -70,13 +69,15 @@ const ACTION_BUTTON =
 /** A setting changed by a slider: shown at once, committed once it rests (one edit). */
 export function useRestingCommit(photo: PhotoEditorView) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pending = useRef<{ label: string } | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+  const pending = useRef<(() => void) | null>(null);
+  const rest = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    pending.current?.();
+    pending.current = null;
+  }, []);
+  // The panel closed (or its tab left) before it rested: committed now, never left shown but unsaved.
+  useEffect(() => () => rest(), [rest]);
   return (
     patch: (p: ReturnType<typeof setLayer>) => ReturnType<typeof setLayer>,
     label: string,
@@ -84,13 +85,9 @@ export function useRestingCommit(photo: PhotoEditorView) {
     const s = photo.session;
     if (!s) return;
     s.preview(patch(s.photo));
-    pending.current = { label };
+    pending.current = () => s.commitStack(s.photo, label);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      if (pending.current) s.commitStack(s.photo, pending.current.label);
-      pending.current = null;
-    }, PHOTO_ADJUST_COMMIT_MS);
+    timer.current = setTimeout(rest, PHOTO_ADJUST_COMMIT_MS);
   };
 }
 
@@ -112,19 +109,10 @@ export function PhotoLayersTab({
     listRef,
     renamingId: null,
     canHold: (id) => s.layer(id)?.layerKind === 'group',
-    onDrop: (id, targetId, at) =>
-      commit(
-        moveLayer(
-          s.photo,
-          id,
-          at === 'into'
-            ? { into: targetId }
-            : at === 'above'
-              ? { above: targetId }
-              : { below: targetId },
-        ),
-        'Move Layer',
-      ),
+    onDrop: (id, targetId, at) => {
+      const refused = dropLayer(s, id, targetId, at);
+      if (refused) photo.toast(refused);
+    },
   });
   const [menu, setMenu] = useState<'fill' | 'effects' | null>(null);
   const [effectsOpen, setEffectsOpen] = useState(false);

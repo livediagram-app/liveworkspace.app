@@ -22,7 +22,8 @@ was no connection. It waits in the plan's **queue**:
   and deleting a sheet with its element.
 
 A write waits when the browser says it is offline as it is made, when sending it fails with no answer from the server
-(the network dropped, the server's gateway did not reach it: no response, 408, 429, 502, 503 or 504), or when the
+(the network dropped, the server's gateway did not reach it: no response, 408, 429, 502, 503 or 504), when there is no session
+to send it with ([When the sign-in lapses](#when-the-sign-in-lapses)), or when the
 queue already holds a change of the same store (so nothing overtakes what waits). Anything else stays as it was: a
 refusal is shown and taken back at once.
 
@@ -69,6 +70,19 @@ columns, a Dashboard's layout) are the tab autosave's and are still held in the 
   write), so a long offline session replays in a few requests. Every other write goes on its own.
 - **Then a refresh.** Once the card queue is empty the board's cards are read again from the server, and on coming
   back online every open sheet is too, so a room connection that survived the outage cannot leave the screen behind.
+
+## When the sign-in lapses
+
+A change made while the browser is online but the page has no session to send it with (the session ended, the
+accounts site can't be reached, or the server answered 401, or `400 auth_required` to a token it could not verify) waits exactly as one made offline does. Nobody has judged
+the change, so it is never taken back. It used to be: each change was refused with a passing toast and undone, for as
+long as the page stayed open.
+
+- The banner says why and counts what waits: "You’re signed out, so nothing is saving. 3 changes wait in this browser
+  until you sign in again." with **Sign In Again**, or "Can’t reach your account, so nothing is saving yet. 3 changes
+  wait in this browser. Retrying."
+- What waits is sent as soon as the session is back, in this tab, with no reload. Closing the tab loses nothing: the
+  changes are sent when the same person opens the plan again.
 
 ## When the server says no
 
@@ -150,7 +164,7 @@ A write the role may not make is never queued: offline it fails as it would onli
 ## Not in this
 
 - **Card comment threads** (and their replies, resolves and reactions) are written to their own store and still fail
-  at once offline with their own toast.
+  at once offline with their own toast. The words go back where they were typed, to send again.
 - Card types, board settings and tab changes are not item or sheet writes: they are the tab autosave's or the type
   catalogue's own saves, which already retry.
 

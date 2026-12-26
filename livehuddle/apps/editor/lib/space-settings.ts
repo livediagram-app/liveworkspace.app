@@ -3,6 +3,7 @@
 // ./space-settings-access, kept apart so the editor's first load carries no sky tables.
 import type { TabWeather } from '@livehuddle/document';
 import type { StyleAllOutcome } from '@liveworkspace/workbench/lib/tab-style-to-all';
+import { TIME } from '@liveworkspace/ui/date-format';
 import { mixColour, skyLookAt, type SkyKeyName } from '@/lib/real-3d/time-of-day';
 
 type WeatherChoice = { id: TabWeather | null; label: string; description: string };
@@ -28,17 +29,17 @@ const LOOK_NAMES: Record<SkyKeyName, string> = {
   dusk: 'Dusk',
 };
 
-/** An hour on the 24 hour clock: 18.5 is `18:30`. */
-export function clockTime(hour: number): string {
+/** An hour of the day in the reader's own clock: 18.5 is `18:30`, or `6:30 PM` in the US. */
+export function clockTime(hour: number, locale?: string): string {
   const minutes = Math.round((((hour % 24) + 24) % 24) * 60);
   const h = Math.floor(minutes / 60) % 24;
   const m = minutes % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return TIME.format(new Date(2000, 0, 1, h, m), locale);
 }
 
 /** The slider's readout: the time and the look it falls in (`18:30, Golden Evening`). */
-export function timeOfDayReadout(hour: number): string {
-  return `${clockTime(hour)}, ${LOOK_NAMES[skyLookAt(hour).name]}`;
+export function timeOfDayReadout(hour: number, locale?: string): string {
+  return `${clockTime(hour, locale)}, ${LOOK_NAMES[skyLookAt(hour).name]}`;
 }
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;

@@ -142,6 +142,10 @@ export function useMentionAutocomplete({
     return kept;
   };
 
+  // A refused comment's picks, back with its words (@liveworkspace/workbench/lib/refused-comments).
+  const restore = (mentions: readonly CommentMention[]) =>
+    setPicked((cur) => [...cur, ...mentions]);
+
   return {
     open,
     items,
@@ -153,5 +157,6 @@ export function useMentionAutocomplete({
     bind: { onSelect: track, onClick: track, onKeyUp: track },
     peek,
     take,
+    restore,
   };
 }

@@ -38,6 +38,12 @@ describe('archived files in an editor', () => {
     );
   });
 
+  it('sends one archived in this browser alone to the app’s own Offline view', () => {
+    expect(archivedChangeFolderHref('d1', 'https://x.app', true)).toBe(
+      'https://x.app/explorer/offline?move=d1',
+    );
+  });
+
   it('reads this browser’s mark, and nothing for an address with no file', () => {
     writeThisBrowser('livedesign', [item('kept', 5), item('live', null)]);
     expect(archivedInThisBrowser('livedesign', 'kept')).toBe(true);

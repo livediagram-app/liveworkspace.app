@@ -45,11 +45,11 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   [view](document-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
-  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `borderRadius`, `iconWeight`, `iconMode`, `font` (the editor's
+  `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `iconMode`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and the diagram-building kinds'
   `accentEdge`, `cardMedia`, `chipLook`, `attachAt`, `boundaryStyle`, `pyramidVariant`;
   `ELEMENT_FIELD_VALUES` in `@livediagram/document`) refuses a value off it as `invalid_value`, naming the values it
-  takes (a `textSize` may also be a pixel number, as a Step number stores one), as the MCP's whole-element check does, so a `textSize=xl` is never stored and drawn as tiny overlapping text.
+  takes (a `textSize` may also be a pixel number, as a Step number stores one; an arrow's `strokeWidth` is a number of px, and only an arrow's: a box's is `none` to `extra-thick`), as the MCP's whole-element check does, so a `textSize=xl` is never stored and drawn as tiny overlapping text.
 - **Container shapes.** `set n4 container=true` turns a closed shape's Acts As > Container on (an icon in Shape mode
   included) and `container=false` off ([Container shapes](../009-elements/container-shapes.md)); from then on `move`,
   `wrap` and the views read it as a container like a frame. The field is listed in `schema <kind>` for every closed kind.

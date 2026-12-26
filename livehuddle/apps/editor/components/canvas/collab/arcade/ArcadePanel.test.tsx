@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type ArcadeScore, type ShapeElement } from '@livehuddle/document';
+import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { avatarKeyClaimed } from '@livehuddle/avatar/key-claims';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 
@@ -280,7 +281,9 @@ describe('ArcadePanel', () => {
     const rows = [...document.querySelectorAll('[data-arcade-scores] li')].map(
       (li) => li.textContent,
     );
-    expect(rows).toEqual(['1Bo1,2405 Nov', '2Ann ExampleYou3005 Nov']);
+    // The day as the reader's locale writes it.
+    const FIVE_NOV = DAY_MONTH.format(new Date(2026, 10, 5));
+    expect(rows).toEqual([`1Bo1,240${FIVE_NOV}`, `2Ann ExampleYou300${FIVE_NOV}`]);
   });
 
   it('reads No scores yet on an empty table', () => {

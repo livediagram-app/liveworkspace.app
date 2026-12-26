@@ -4,6 +4,7 @@
 // element has no label of its own, so without them every row on an article read "Untitled". Pure.
 
 /** The most of a note's words an anchor quotes (the MCP's `anchor.text`, the Comments list). */
+import { cutText } from '@liveworkspace/model-core/text-cut';
 export const NOTE_ANCHOR_MAX = 280;
 
 /** The most of a note's words a list row's title quotes: a title, not the whole passage. */
@@ -15,13 +16,16 @@ type Run = { text?: string; note?: string };
 /** Every note's words in the writing, in the writing's order, each cut to NOTE_ANCHOR_MAX. One pass. */
 export function noteAnchorTexts(articles: Articles): Map<string, string> {
   const out = new Map<string, string>();
+  // The notes already cut: one an emoji left a character short takes no more words.
+  const full = new Set<string>();
   for (const doc of Object.values(articles))
     for (const b of doc.blocks as { runs?: Run[] }[])
       for (const r of b.runs ?? []) {
         if (!r.note || !r.text) continue;
-        const was = out.get(r.note) ?? '';
-        if (was.length >= NOTE_ANCHOR_MAX) continue;
-        out.set(r.note, (was + r.text).slice(0, NOTE_ANCHOR_MAX));
+        if (full.has(r.note)) continue;
+        const words = (out.get(r.note) ?? '') + r.text;
+        if (words.length >= NOTE_ANCHOR_MAX) full.add(r.note);
+        out.set(r.note, cutText(words, NOTE_ANCHOR_MAX));
       }
   return out;
 }
@@ -31,7 +35,7 @@ export function noteQuoteLabel(words: string | undefined): string | undefined {
   const quote = words?.trim();
   if (!quote) return undefined;
   const cut =
-    quote.length > NOTE_LABEL_MAX ? `${quote.slice(0, NOTE_LABEL_MAX - 1).trimEnd()}…` : quote;
+    quote.length > NOTE_LABEL_MAX ? `${cutText(quote, NOTE_LABEL_MAX - 1).trimEnd()}…` : quote;
   return `“${cut}”`;
 }
 

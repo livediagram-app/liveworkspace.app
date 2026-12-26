@@ -3,7 +3,9 @@
 // one time write made to the card as stored (start, stop, add, remove, put), never a whole value written over another,
 // so two people's timers and entries never overwrite each other. The api, an offline plan and the editor's optimistic
 // copy all apply the same pure step here. Pure.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item, ItemFieldValue, ItemPerson } from './item';
+import { publicPersonId } from './person';
 import { isObj } from './validate';
 
 // The most entries and running timers, together, one field holds on a card: a card stays well within its fields'
@@ -47,14 +49,14 @@ function readEntry(raw: unknown): TimeEntry | null {
   if (!isObj(raw)) return null;
   const { id, by, minutes, at } = raw;
   return isId(id) && isPersonId(by) && isMinutes(minutes) && isWhen(at)
-    ? { id, by, minutes, at }
+    ? { id, by: publicPersonId(by), minutes, at }
     : null;
 }
 
 function readRunning(raw: unknown): RunningTimer | null {
   if (!isObj(raw)) return null;
   const { id, by, start } = raw;
-  return isId(id) && isPersonId(by) && isWhen(start) ? { id, by, start } : null;
+  return isId(id) && isPersonId(by) && isWhen(start) ? { id, by: publicPersonId(by), start } : null;
 }
 
 function readPeople(raw: unknown): TimePeople {
@@ -62,9 +64,9 @@ function readPeople(raw: unknown): TimePeople {
   if (!isObj(raw)) return out;
   for (const [id, p] of Object.entries(raw)) {
     if (!isPersonId(id) || !isObj(p)) continue;
-    const name = typeof p.name === 'string' ? p.name.slice(0, NAME_MAX) : 'Someone';
+    const name = typeof p.name === 'string' ? cutText(p.name, NAME_MAX) : 'Someone';
     const color = typeof p.color === 'string' && COLOUR.test(p.color) ? p.color : '#94a3b8';
-    out[id] = { name, color };
+    out[publicPersonId(id)] = { name, color };
   }
   return out;
 }
@@ -144,7 +146,8 @@ export function readTimeOp(raw: unknown): TimeOp | 'time_invalid' {
     case 'put': {
       const entry = readEntry(raw.entry);
       const person = raw.person;
-      if (!entry || !isObj(person) || person.id !== entry.by) return 'time_invalid';
+      if (!entry || !isObj(person) || !isPersonId(person.id)) return 'time_invalid';
+      if (publicPersonId(person.id) !== entry.by) return 'time_invalid';
       const people = readPeople({ [entry.by]: person });
       const p = people[entry.by]!;
       return { op: 'put', entry, person: { id: entry.by, name: p.name, color: p.color } };

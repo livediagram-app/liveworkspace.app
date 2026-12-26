@@ -1,4 +1,5 @@
 import { localDay, NOTE_DAY_YEAR_MAX, NOTE_DAY_YEAR_MIN } from '@livehuddle/document';
+import { dateFormat } from '@liveworkspace/ui/date-format';
 
 // The Calendar Wall's month (docs/specs/009-elements/team-pieces.md "Calendar Wall"): six weeks of days, Monday first,
 // so any month fits the same ruled grid on every screen, each day named `YYYY-MM-DD` as a note's day is. Pure.
@@ -70,26 +71,26 @@ export function calendarMonth({ year, month }: MonthCursor, today: string): Cale
   return cells;
 }
 
-const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const SHORT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const LONG = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const MONTH = dateFormat({ month: 'long', year: 'numeric', timeZone: 'UTC' });
+const SHORT = dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' });
+const LONG = dateFormat({ day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 const utcOf = (day: string) =>
   Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
 
 /** "November 2026". */
-export function monthTitle({ year, month }: MonthCursor): string {
-  return MONTH.format(Date.UTC(year, month, 1));
+export function monthTitle({ year, month }: MonthCursor, locale?: string): string {
+  return MONTH.format(Date.UTC(year, month, 1), locale);
 }
 
 /** "5 Nov", for a button, a note's day and a suggestion's: the one short date every team piece shows. */
-export function shortDay(day: string): string {
-  return SHORT.format(utcOf(day));
+export function shortDay(day: string, locale?: string): string {
+  return SHORT.format(utcOf(day), locale);
 }
 
 /** "5 November", for a screen reader. */
-export function longDay(day: string): string {
-  return LONG.format(utcOf(day));
+export function longDay(day: string, locale?: string): string {
+  return LONG.format(utcOf(day), locale);
 }
 
 /** "5 Nov" for a moment on this screen's clock: when a note was pinned, read as the day it fell on here. */

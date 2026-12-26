@@ -300,9 +300,9 @@ function testPlanRooms(
     ) => {
       const post = copier?.code ? await communityOf(planId) : null;
       const community = post !== null && post.open && post.code === copier?.code;
-      const copy = await (
-        await import('./plan-room/plan-content')
-      ).exportPlanCopy(env, planId, onlyTabId, null, community);
+      const content = await import('./plan-room/plan-content');
+      const authorsFor = await content.copyAuthorsFor(env, planId, copier);
+      const copy = await content.exportPlanCopy(env, planId, onlyTabId, authorsFor, community);
       if (copy && copyId !== null) {
         // As the room's door notes them (plan-room-doors.ts exportCopy).
         const claims = await import('./plan-room/copy-image-claims');

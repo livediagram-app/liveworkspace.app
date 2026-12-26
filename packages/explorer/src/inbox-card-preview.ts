@@ -3,6 +3,7 @@
 // into an `InboxCardPreview`. The answer crosses apps, so only well-formed parts are kept and each is cut to its cap:
 // a bad answer draws less, never throws. Without a title or a type label it is no card at all (null).
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { InboxCardPreview } from './types';
 
 /** At most this many fields, labels; each text cut to these lengths (the api's own caps, held here too). */
@@ -24,7 +25,7 @@ const text = (v: unknown, max: number): string | null => {
   if (typeof v !== 'string') return null;
   const t = v.trim();
   if (!t) return null;
-  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+  return t.length > max ? `${cutText(t, max - 1).trimEnd()}…` : t;
 };
 
 const colour = (v: unknown): string | null => (typeof v === 'string' && HEX.test(v) ? v : null);

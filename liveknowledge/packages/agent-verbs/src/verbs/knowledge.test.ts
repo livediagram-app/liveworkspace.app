@@ -222,7 +222,10 @@ describe('pages', () => {
 
   it('narrows to labels, and prints part of the list with --limit and --offset', async () => {
     const path = `${base}/pages?labels=Engineering%2COnboarding`;
-    const { ctx, api } = setup({ [path]: { reviewEvery: 90, pages: ROWS } });
+    const { ctx, api } = setup({
+      [path]: { reviewEvery: 90, pages: ROWS },
+      [`${base}/pages`]: { pages: ROWS },
+    });
     const out = await run(pages, ctx, {
       doc: DOC_A,
       labels: 'Engineering,Onboarding',
@@ -243,6 +246,18 @@ describe('pages', () => {
       limit: 1,
     });
     expect(under).toMatchObject({ count: 3, more: 2 });
+  });
+
+  it('reads --under off the whole tree when --labels leaves out the page or those between', async () => {
+    const labelled = ROWS.filter((r) => ['rollbacks', 'holidays'].includes(r.tab));
+    const { ctx } = setup({
+      [`${base}/pages?labels=Ops`]: { reviewEvery: 90, pages: labelled },
+      [`${base}/pages`]: { reviewEvery: 90, pages: ROWS },
+    });
+    const under = await run(pages, ctx, { doc: DOC_A, labels: 'Ops', under: 'Deploys' });
+    expect(under.pages.map((p) => p.page)).toEqual(['rollbacks']);
+    const last = await run(pages, ctx, { doc: DOC_A, labels: 'Ops', under: 'Holidays' });
+    expect(last.pages.map((p) => p.page)).toEqual(['holidays']);
   });
 });
 

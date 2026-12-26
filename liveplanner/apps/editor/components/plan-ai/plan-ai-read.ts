@@ -196,7 +196,7 @@ export function readSheet(wb: Workbook, sheetId: string): string | null {
   const read = readRange(wb, sheetId);
   const sheet = wb.sheet(sheetId);
   if (!read.ok || !sheet) return null;
-  const extent = wb.extent(sheetId);
+  const extent = wb.filled(sheetId);
   const head = [
     `Sheet "${sheet.title}": ${extent.rows} rows by ${extent.cols} columns used` +
       (extent.cols ? ` (A to ${columnLetters(extent.cols - 1)})` : ''),

@@ -19,6 +19,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useToast } from '@/hooks/ui/useToast';
 import type { Tab } from '@livehuddle/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { track } from '@/lib/telemetry';
 
 const InviteDialog = lazy(() =>
@@ -36,7 +37,7 @@ const EndCallGlyph = lucideGlyph(lucidePhoneOff, 14);
 const NAME_MAX = 22;
 export const shortName = (title: string): string => {
   const name = title.trim() || 'Untitled';
-  return name.length > NAME_MAX ? `${name.slice(0, NAME_MAX - 1).trimEnd()}…` : name;
+  return name.length > NAME_MAX ? `${cutText(name, NAME_MAX - 1).trimEnd()}…` : name;
 };
 
 /** End Call's question, in the one confirm dialog. */

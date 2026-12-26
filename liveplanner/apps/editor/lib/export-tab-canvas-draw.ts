@@ -185,7 +185,7 @@ export function drawBoxed(
       // styles (shared wrapExportRuns, so PNG breaks lines exactly where the
       // SVG does), then lay each line's spans from its anchor-derived start.
       const fontFor = (r: ExportRun) =>
-        `${r.bold ? '600' : '400'} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
+        `${r.weight ?? (r.bold ? 600 : 400)} ${r.italic ? 'italic ' : ''}${r.size}px ${labelFont}`;
       // Held to the label's lines (a lane title in its gutter, docs/specs/009-elements/lane.md) as the SVG holds it.
       const wrapped = wrapExportRuns(label.runs, label.maxWidth, label.fontFamily);
       const lines = label.maxLines

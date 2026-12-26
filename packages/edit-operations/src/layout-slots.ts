@@ -10,6 +10,8 @@
 // notes) are slots too, each part in its place in that order (`<id>#<n>`), so a Profile or Process layout is
 // written in the one change rather than left holding its sample numbers.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** The fields of an element the slots are read from: any product's element has them. */
 export type SlotElement = {
   readonly id: string;
@@ -359,7 +361,7 @@ export function fillLayoutSlots<E extends SlotElement>(
       // Every slot is a text of the layout or a part of one, so its element and words are there.
       const el = (elements.find((e) => e.id === id) ?? elements.find((e) => e.id === base))!;
       const t = (part !== null && el.id !== id ? partsOf(el)[part]!.text : el.label) as string;
-      return t.length > 40 ? `${t.slice(0, 39)}…` : t;
+      return t.length > 40 ? `${cutText(t, 39)}…` : t;
     };
     lines.push(
       `Still the layout's sample: ${unnamed.map((s) => `${s.slot} "${labelOf(s.id)}"`).join(', ')}. Give ${unnamed.length === 1 ? 'it' : 'them'} in "text" by slot, or change ${unnamed.length === 1 ? 'it' : 'them'} by ref.`,

@@ -3,6 +3,7 @@
 // pins are placed with, and the validators the store and the editor share. Light: the country
 // geometry itself is `map-geometry.generated.ts`, reached only through the
 // `@liveknowledge/document/map-geometry` subpath and loaded on demand.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { hexToRgb, isLightColor, shade, tint } from '@liveworkspace/element-model/colour-math';
 
 export const MAP_REGIONS = [
@@ -166,7 +167,7 @@ export function regionWindow(region: MapRegion): { x: number; y: number; w: numb
 
 /** A pin's label as stored: trimmed, at most MAP_PIN_LABEL_MAX, absent when empty. */
 export function cleanPinLabel(label: string | undefined): string | undefined {
-  const t = (label ?? '').trim().slice(0, MAP_PIN_LABEL_MAX);
+  const t = cutText((label ?? '').trim(), MAP_PIN_LABEL_MAX);
   return t ? t : undefined;
 }
 

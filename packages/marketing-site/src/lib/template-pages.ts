@@ -4,6 +4,8 @@
 // pages, their paths, related templates, their metadata words and their sitemap entries. The pages themselves are
 // components/TemplatesHub.tsx and components/TemplatePage.tsx.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
+
 /** The words a template's page carries beyond its catalogue line, written for that template (the product's
  *  lib/template-copy.ts): never its name swapped into one sentence for all, which reads as a thin page. */
 export type TemplatePageCopy = {
@@ -153,7 +155,7 @@ export function fitDescription(text: string, max = META_DESCRIPTION_MAX): string
   // A whole sentence reads better than one cut short: end at the last full stop that keeps at least half the room.
   const sentence = clean.slice(0, max).lastIndexOf('. ');
   if (sentence >= max / 2) return clean.slice(0, sentence + 1);
-  const cut = clean.slice(0, max - 1);
+  const cut = cutText(clean, max - 1);
   const space = cut.lastIndexOf(' ');
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '')}…`;
 }

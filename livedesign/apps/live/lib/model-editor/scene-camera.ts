@@ -2,7 +2,7 @@
 // puts it, the glide there, the zoom buttons' dolly, the pose kept for the page, and the screen box of points seen
 // through it (the selection bar and the plate button stand by those).
 import type { PerspectiveCamera } from 'three';
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { CameraView } from './model-ui';
 import { reducedMotion } from './scene-glow';
@@ -200,6 +200,15 @@ export class CameraRig {
     this.frameDepth(this.camera.position.distanceTo(this.controls.target));
     this.render();
   }
+}
+
+/** A window point over `el`, as the camera's rays take it (-1 to 1, up positive). */
+export function windowNdc(el: Element, clientX: number, clientY: number): Vector2 {
+  const r = el.getBoundingClientRect();
+  return new Vector2(
+    ((clientX - r.left) / r.width) * 2 - 1,
+    -((clientY - r.top) / r.height) * 2 + 1,
+  );
 }
 
 /** A point on a `w` x `h` canvas, or null behind the camera. */

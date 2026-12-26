@@ -74,6 +74,15 @@ export async function workbookFor(
     sheets: sheets.filter((s) => s.tabId === tabId).map(sheetFromJson),
     locale: AGENT_LOCALE,
   });
+  return withPlanCards(api, projectId, wb);
+}
+
+// The workbook with the project's Plan cards, read only when one of its formulas reads them.
+export async function withPlanCards(
+  api: ApiClient,
+  projectId: string,
+  wb: Workbook,
+): Promise<Workbook> {
   if (wb.usesCards()) {
     const [{ items }, { project }] = await Promise.all([
       api.json<ItemsResponse>(itemsPath(projectId)),

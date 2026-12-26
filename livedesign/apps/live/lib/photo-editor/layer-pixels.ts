@@ -4,6 +4,9 @@
 import {
   addLayer,
   descendantIds,
+  hexToBytes,
+  maskOver,
+  PHOTO_MAX_LAYERS,
   siblingsOf,
   TiledRaster,
   type Photo,
@@ -13,7 +16,22 @@ import {
   type Rect,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from './session';
+import { shakeLock } from './lock-shake';
 import { textBox } from './text-raster';
+
+/** Why a photo takes no `more` layers, if it does not (photo-pages.md "Limits"): past the cap a stored photo
+ *  is read without its bottom ones. */
+export const layersFull = (photo: Photo, more = 1): string | null =>
+  photo.layers.length + more > PHOTO_MAX_LAYERS
+    ? `A photo holds up to ${PHOTO_MAX_LAYERS} layers.`
+    : null;
+
+/** Why an operation may not change a layer's pixels, if it may not: they are locked. */
+export function pixelsLocked(layer: PhotoLayer): string | null {
+  if (!layer.locks?.pixels && !layer.locks?.all) return null;
+  shakeLock(layer.id);
+  return `${layer.name} is locked.`;
+}
 
 export const idsOf = (p: Photo) => p.layers.map((l) => l.id);
 export const offsetOf = (l: PhotoLayer) =>
@@ -106,4 +124,69 @@ export function plainKeepSettings(l: PhotoLayer): Omit<PhotoLayer, 'layerKind'> 
   const { text: _t, fill: _f, ...rest } = l as PhotoLayer & { text?: unknown; fill?: unknown };
   void [_t, _f];
   return rest;
+}
+
+/** `next` mixed into `now` by `share` (0 to 255 a pixel), by alpha, so a see-through pixel brings no colour into a soft
+ *  edge; `keepAlpha` (locked transparency) changes colour alone. */
+export function mixByAlpha(
+  now: Raster,
+  next: Raster,
+  share: Uint8Array | null,
+  keepAlpha: boolean,
+): void {
+  const d = now.data;
+  const e = next.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const k = share ? share[i / 4]! / 255 : 1;
+    if (k <= 0) continue;
+    const was = d[i + 3]! * (1 - k);
+    const add = e[i + 3]! * k;
+    const alpha = was + add;
+    if (alpha > 0)
+      for (let c = 0; c < 3; c++) d[i + c] = (d[i + c]! * was + e[i + c]! * add) / alpha;
+    if (!keepAlpha) d[i + 3] = alpha;
+  }
+}
+
+/** Mixes `next` into a pixel layer by `share` (0 to 255 a pixel), where `at` says it lies (layer px). It mixes into
+ *  the pixels the layer has now, so a slow result never puts back what changed beside it while it ran. False when
+ *  the layer has gone. */
+export function mixPixels(
+  s: PhotoSession,
+  layerId: string,
+  at: { x: number; y: number },
+  next: Raster,
+  share: Uint8Array,
+): boolean {
+  const layer = s.layer(layerId);
+  if (layer?.layerKind !== 'pixel') return false;
+  const raster = s.raster(layerId);
+  const now = raster.read({ x: at.x, y: at.y, width: next.width, height: next.height });
+  mixByAlpha(now, next, share, !!layer.locks?.transparency);
+  raster.write(now, at.x, at.y);
+  s.changed();
+  return true;
+}
+
+/** One pixel (its red at `i`) cut by a share `m` (0 to 255): see-through by it, or, where the layer's transparency is
+ *  locked, the background colour `fill` by it. */
+export function cutPixel(
+  data: Uint8ClampedArray,
+  i: number,
+  m: number,
+  fill: ArrayLike<number> | null,
+): void {
+  if (!fill) data[i + 3] = (data[i + 3]! * (255 - m)) / 255;
+  else for (let c = 0; c < 3; c++) data[i + c] = (data[i + c]! * (255 - m) + fill[c]! * m) / 255;
+}
+
+/** The colour a cut leaves on a layer: none (see-through), or the background's where its transparency is locked. */
+export const cutFill = (layer: PhotoLayer, background: string) =>
+  layer.locks?.transparency ? hexToBytes(background) : null;
+
+/** How much of each pixel of `rect` (photo px) is selected, 0 to 255: all of it with no selection. */
+export function selectedShare(s: PhotoSession, rect: Rect): Uint8Array {
+  return s.selection
+    ? maskOver(s.selection, rect).data
+    : new Uint8Array(rect.width * rect.height).fill(255);
 }

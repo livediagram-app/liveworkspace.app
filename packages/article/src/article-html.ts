@@ -5,6 +5,7 @@
 // fetched). liveknowledge's Publish to the Web (liveknowledge/docs/specs/030-knowledgebase/publishing.md "What goes
 // public") and livesite's posts and docs pages (livesite/docs/specs/050-connected-content) both draw with it, so an
 // article reads the same wherever the platform publishes it.
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isArticleHex, isSafeArticleHref, pageOfRun } from './article-flow';
 import type { ArticleBlock, ArticleListBlock, ArticleRun, ArticleZoneBlock } from './article-flow';
 import { articleRunsText } from './article-footnotes';
@@ -310,5 +311,5 @@ export function describe(text: string): string {
   }
   if (flat.length <= PUBLISHED_DESCRIPTION_MAX) return flat;
   const cut = flat.lastIndexOf(' ', PUBLISHED_DESCRIPTION_MAX - 1);
-  return `${flat.slice(0, cut > 0 ? cut : PUBLISHED_DESCRIPTION_MAX - 1)}…`;
+  return `${cutText(flat, cut > 0 ? cut : PUBLISHED_DESCRIPTION_MAX - 1)}…`;
 }

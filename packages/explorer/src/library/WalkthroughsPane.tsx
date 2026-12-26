@@ -22,6 +22,7 @@ import {
   VideoDialog,
 } from '@liveworkspace/ui';
 import { workspaceOriginFor } from '@liveworkspace/sites';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 import { useExplorer } from '../explorer/context';
 import { PaneHeader } from '../explorer/PaneHeader';
 import { HelpButton } from '../explorer/HomeHero';
@@ -331,7 +332,7 @@ function WalkthroughCard({
   }, [playing, url, host, entry]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
-  const initial = (entry.author ?? 'Y').trim().charAt(0).toUpperCase() || 'Y';
+  const initial = firstCharacter(entry.author ?? 'Y').toUpperCase() || 'Y';
   const when = useMemo(() => DATE.format(entry.createdAt), [entry.createdAt]);
 
   async function remove() {

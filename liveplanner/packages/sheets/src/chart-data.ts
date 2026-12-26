@@ -94,8 +94,12 @@ export function sheetChartTable(
     const id = layout.cols[c]!;
     if (!ix.hiddenCols.has(id) && (!picked || picked.has(id))) cols.push(c);
   }
-  if (!rows.length || !cols.length) return { categories: [], series: [] };
   const value = (r: number, c: number) => wb.value(link.sheetId, r, c);
+  // Rows and columns past the last with anything in them are no data: a whole column picked by its header reads its
+  // filled cells, not five hundred empty categories.
+  while (rows.length && cols.every((c) => isBlank(value(rows[rows.length - 1]!, c)))) rows.pop();
+  while (cols.length && rows.every((r) => isBlank(value(r, cols[cols.length - 1]!)))) cols.pop();
+  if (!rows.length || !cols.length) return { categories: [], series: [] };
   const text = (r: number, c: number) =>
     displayValue(
       value(r, c),
@@ -138,7 +142,7 @@ export function regionAround(
   sheetId: string,
   at: { r: number; c: number },
 ): { r1: number; c1: number; r2: number; c2: number } {
-  const ext = wb.extent(sheetId);
+  const ext = wb.filled(sheetId);
   const filled = (r: number, c: number) => !isBlank(wb.value(sheetId, r, c));
   const g = { r1: at.r, c1: at.c, r2: at.r, c2: at.c };
   const rowHas = (r: number) => {

@@ -25,6 +25,7 @@ import type {
   ItemUiOutline,
   ItemView,
 } from './types';
+import { readerClock } from '../run-words';
 
 type Named = { id: string; name: string };
 
@@ -67,6 +68,7 @@ export function buildOutline(o: {
     item: o.item,
     names: itemNames(o.kinds.itemWord, o.item, {
       templates: namesOf(o.templates),
+      clock: readerClock,
       ...(snapshots ? { snapshots: new Map(snapshots.map((s) => [s.id, snapshotLabel(s)])) } : {}),
       ...(connections ? { connections: namesOf(connections) } : {}),
     }),

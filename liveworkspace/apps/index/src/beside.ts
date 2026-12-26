@@ -21,6 +21,7 @@ import { isId } from './codec';
 import { KIT_CREATE_TIMEOUT_MS } from './config';
 import { connectTo, hostForConnect, isDelegate } from './connections';
 import type { RouteContext } from './context';
+import { askNewOrganisation, movedCourseStatements } from './courses';
 import { touchItem } from './drive';
 import type { Env } from './env';
 import { eventStatements } from './events';
@@ -83,7 +84,14 @@ async function placeInTeam(
       at: now,
       auditTeams: [teamId],
     }),
+    // What its app pushed while it was the person's own asked no team: its courses are asked of this one.
+    ...movedCourseStatements(db, made.id, teamId),
   ]);
+  ctx.waitUntil(
+    askNewOrganisation(env, made.id, teamId).catch((err: unknown) =>
+      console.warn('[index] moved courses not asked', { error: String(err) }),
+    ),
+  );
   touchItem(ctx.drive, made, made.id);
 }
 

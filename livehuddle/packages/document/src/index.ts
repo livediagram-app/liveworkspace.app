@@ -438,12 +438,17 @@ export * from './tab-builders';
 // shared by the in-app export and the api's server-side renders.
 export * from './svg-render';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-field-values';
 export {
   inlineIconGap,
   inlineIconMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
-export { SKETCH_ART_FILTER_ID, SKETCH_FACE_FILTER, svgSketchArtFilter } from './svg-render-sketch';
+export {
+  SKETCH_ART_FILTER_ID,
+  SKETCH_FACE_FILTER,
+  svgSketchArtDefs,
+  svgSketchArtFilter,
+} from './svg-render-sketch';
 // The SVG face kit's marks (text, line fitting, colour mixing), for drawings made outside this package.
 export {
   fitLine as svgFitLine,

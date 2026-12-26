@@ -1,3 +1,4 @@
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { TRASHED_FROM_FIELD, type PlanBoardSetup } from './board';
 import { DONE_FROM_FIELD } from './item';
 import type { Item } from './item';
@@ -84,7 +85,7 @@ export function mergedStatusPatches(
 
 // A state's new name as columns save it: Title Case, within a column name's limit; '' when nothing is left.
 export const stateNameOf = (name: string): string =>
-  statusTitleCase(name.trim()).slice(0, PLAN_COLUMN_NAME_MAX);
+  cutText(statusTitleCase(name.trim()), PLAN_COLUMN_NAME_MAX);
 
 // Renamed states on a board (docs/specs/026-plan/card-conditions.md "Renaming a state"): every column holding a
 // renamed state takes its new name; the state id, and so every card, filter and rule on it, stays. The same setup

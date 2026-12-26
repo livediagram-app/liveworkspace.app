@@ -135,6 +135,10 @@ export function createPageThreadsStore(
     changed();
   };
   const threadsAt = (key: string) => entries.get(key)?.threads ?? EMPTY;
+  // Threads changed here: only a read makes a page `ready`, so a comment posted where the read failed (or has not
+  // landed) never passes for all there is, and the page opened again still reads the rest.
+  const putThreads = (key: string, threads: readonly PageThread[]) =>
+    put(key, { status: entries.get(key)?.status ?? 'loading', threads });
 
   return {
     subscribe: (listener: () => void): (() => void) => {
@@ -189,24 +193,20 @@ export function createPageThreadsStore(
       const before = threadsAt(key);
       const tempId = `pending-${++temp}`;
       const shown = optimisticThreads(before, tab, change, author, now, tempId);
-      if (shown) put(key, { status: 'ready', threads: shown });
+      if (shown) putThreads(key, shown);
       try {
         const answer = await api.change(who, documentId, tab, change);
         // The api's thread replaces the one drawn here (a start's temporary id with it).
         const held = threadsAt(key).filter((t) => t.id !== tempId);
-        put(key, {
-          status: 'ready',
-          threads:
-            'removed' in answer
-              ? held.filter((t) => t.id !== answer.removed)
-              : withThread(held, answer.thread),
-        });
+        putThreads(
+          key,
+          'removed' in answer
+            ? held.filter((t) => t.id !== answer.removed)
+            : withThread(held, answer.thread),
+        );
         return answer;
       } catch (err) {
-        put(key, {
-          status: 'ready',
-          threads: withoutChange(threadsAt(key), before, shown, change),
-        });
+        putThreads(key, withoutChange(threadsAt(key), before, shown, change));
         throw err;
       }
     },

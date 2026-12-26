@@ -58,7 +58,7 @@ review, to decide whether to keep it.
 One line above the groups, in plain words, counting the range:
 
 - "Since Tuesday: 9 cards finished, 4 new, 3 moved back, 2 now overdue, 12 comments". The start reads as a time today
-  ("Since 09:14"), "Since yesterday", a weekday within the week ("Since Tuesday"), else a date ("Since 3 Dec").
+  ("Since 09:14", in the reader's own clock), "Since yesterday", a weekday within the week ("Since Tuesday"), else a date ("Since 3 Dec").
   Last 7 Days reads "In the last 7 days:".
 - Each part is a group's card count (Finished, New, Moved Back or Blocked as "moved back", Now Overdue), and the
   comments are every comment counted in the range. A part at 0 is left out; "1 card finished", "1 comment".

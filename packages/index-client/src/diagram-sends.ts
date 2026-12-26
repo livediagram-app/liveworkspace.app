@@ -2,6 +2,7 @@
 // livediagram diagram of the person's own. The graph an app's AI drafts, the ask the index takes, and the door's body.
 // Shapes and their readers only; the route is the index's, the door livediagram's.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { isApp, type App } from './constants';
 import type { Item } from './types';
 
@@ -139,7 +140,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== 'string') return null;
   const s = v.replace(/\s+/g, ' ').trim();
-  return s ? s.slice(0, max) : null;
+  return s ? cutText(s, max) : null;
 };
 const idOf = (v: unknown): string | null =>
   typeof v === 'string' && v.trim() && v.length <= ID_MAX ? v.trim() : null;

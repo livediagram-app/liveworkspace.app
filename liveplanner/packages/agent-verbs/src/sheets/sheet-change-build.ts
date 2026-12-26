@@ -38,6 +38,7 @@ import { buildShapeChange, type SheetShapeChange } from './sheet-shape-change';
 import { buildDesign, type SheetDesignInput } from './sheet-design';
 import { buildChartChange, type SheetChartChange, type SheetChartOut } from './sheet-charts';
 import { plural } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 
 // How a cell looks, in words; null clears that part (false clears a flag).
 export interface SheetFormatInput {
@@ -108,7 +109,7 @@ const mapped = <K extends string, V>(map: Record<K, V>, v: K | null | undefined)
   v === undefined ? undefined : v === null ? null : map[v];
 
 // A refused value quoted in its refusal, cut where it runs long. A formula refusal always carries its input (a1-io).
-const quoted = (input: string) => ` (${input.length > 80 ? `${input.slice(0, 80)}…` : input})`;
+const quoted = (input: string) => ` (${input.length > 80 ? `${cutText(input, 80)}…` : input})`;
 
 // A currency given as its code, as its symbol: a cell's currency is the symbol it shows.
 const CURRENCY_OF_CODE: Readonly<Record<string, string>> = {
@@ -381,7 +382,7 @@ export function buildSheetChange(
           `Column ${change.by.toUpperCase()} is outside ${formatRange(range)}.`,
         );
       const write = sortRange(wb, sheetId, range, [{ col, ascending }], change.header ?? false);
-      if (write && 'refused' in write) return refuse('merge_split', write.refused);
+      if (write && 'refused' in write) return refuse(write.code ?? 'merge_split', write.refused);
       return {
         ok: true,
         writes: write ? [write] : [],

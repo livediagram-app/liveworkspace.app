@@ -518,6 +518,18 @@ describe('the calls’ every path', () => {
     expect(r).toMatchObject({ ok: false, code: 'item_types_invalid' });
   });
 
+  it('takes the plan’s own theme from its first tab past a connected one', async () => {
+    const plan = formPlan();
+    const joined = { id: 'c', name: 'Deck', kind: 'diagram', connected: true as const };
+    const themed = plan.tabs!.map((t) => ({ ...t, theme: 'ocean' }));
+    const { client, writes } = api(null, {
+      ...boardRoutes,
+      '/projects/doc/plan': { ...plan, tabs: [joined, ...themed] },
+    });
+    await addForm(client, { projectId: 'doc', starter: 'blank' }, 'mcp');
+    expect((writes.at(-1)!.body as { replace: { theme?: string } }).replace.theme).toBe('ocean');
+  });
+
   it('starts every starter its way: a board starter on a named board, a blank one nowhere', async () => {
     const { client, writes } = api(null, boardRoutes);
     const bug = await addForm(

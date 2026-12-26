@@ -166,7 +166,7 @@ describe('the Clone Stamp and Heal', () => {
     expect(pixel(h, 19, 6)).toEqual([0, 200, 0, 255]);
     expect(h.commits.at(-1)?.label).toBe('Clone Stamp');
     // Aligned: the source follows on from where the last stroke left it.
-    toolHandler('clone', h.ctx).move!(at(21, 9));
+    toolHandler('clone', h.ctx).hover!(at(21, 9));
     expect(h.overlays.at(-1)).toMatchObject({ kind: 'source' });
   });
 
@@ -252,6 +252,69 @@ describe('Spot Heal and Red Eye', () => {
     await h.s.settled();
     expect(h.commits.at(-1)?.label).toBe('Spot Heal');
     expect(pixel(h, 20, 20)[2]).toBeGreaterThan(50);
+  });
+
+  const heals = async (h: H, n: number) => {
+    for (let i = 0; i < 100 && h.commits.length < n; i++)
+      await new Promise((res) => setTimeout(res, 10));
+    await h.s.settled();
+  };
+  const spotted = (spots: number[][]) => {
+    const r = solid(60, 40, [90, 140, 200, 255]);
+    for (const [sx, sy] of spots)
+      for (let y = sy!; y < sy! + 3; y++)
+        for (let x = sx!; x < sx! + 3; x++) r.data.set([0, 0, 0, 255], (y * 60 + x) * 4);
+    return harness(photoOf(60, 40), { a: r });
+  };
+  const clean = [90, 140, 200, 255];
+
+  it('Spot Heal leaves nothing of the blemish, matched from anywhere or from the ring only', async () => {
+    for (const proximity of [false, true]) {
+      const h = spotted([[29, 19]]);
+      h.state.options.spotHeal = { ...h.state.options.spotHeal, size: 8, proximity };
+      stroke(h, 'spot-heal', [[30.5, 20.5]]);
+      await heals(h, 1);
+      expect(pixel(h, 30, 20)).toEqual(clean);
+    }
+  });
+
+  it('Spot Heal at the photo’s edge takes nothing from past it', async () => {
+    const h = spotted([[0, 0]]);
+    h.state.options.spotHeal = { ...h.state.options.spotHeal, size: 8 };
+    stroke(h, 'spot-heal', [[1.5, 1.5]]);
+    await heals(h, 1);
+    expect(pixel(h, 1, 1)).toEqual(clean);
+    expect(h.s.raster('a').contentBounds()).toEqual({ x: 0, y: 0, width: 60, height: 40 });
+  });
+
+  it('two Spot Heals close together both stay', async () => {
+    const h = spotted([
+      [20, 19],
+      [30, 19],
+    ]);
+    h.state.options.spotHeal = { ...h.state.options.spotHeal, size: 8 };
+    stroke(h, 'spot-heal', [[21.5, 20.5]]);
+    stroke(h, 'spot-heal', [[31.5, 20.5]]);
+    await heals(h, 2);
+    expect(pixel(h, 31, 20)).toEqual(clean);
+    expect(pixel(h, 21, 20)).toEqual(clean);
+  });
+
+  it('Spot Heal and Red Eye keep to the selection', async () => {
+    const left = { x: 0, y: 0, width: 30, height: 40, data: new Uint8Array(1200).fill(255) };
+    const h = spotted([[29, 19]]);
+    h.s.selection = left;
+    h.state.options.spotHeal = { ...h.state.options.spotHeal, size: 8 };
+    stroke(h, 'spot-heal', [[30.5, 20.5]]);
+    await heals(h, 1);
+    expect(pixel(h, 29, 20)).toEqual(clean);
+    expect(pixel(h, 30, 20)).toEqual([0, 0, 0, 255]);
+    const e = harness(photoOf(60, 40), { a: solid(60, 40, [220, 20, 30, 255]) });
+    e.s.selection = left;
+    toolHandler('red-eye', e.ctx).down(at(29.5, 20.5));
+    await e.s.settled();
+    expect(pixel(e, 29, 20)[0]).toBeLessThan(120);
+    expect(pixel(e, 30, 20)).toEqual([220, 20, 30, 255]);
   });
 
   it('Spot Heal refuses a hidden layer', () => {

@@ -301,7 +301,7 @@ an AI Change already on the canvas stays in its history.
 - Never a person's id or email, another tab, comments or answers.
 - The answer is one JSON object: `reply` (the words to show, up to 600 characters), `summary` (the changeset's, up to
   80), with a graph its `title` (up to `AI_DRAW_TITLE_MAX`, see "Naming"), and one of `graph` or `ops`. Nothing else
-  is read. Its words are shown as text, never markup.
+  is read. Its words are shown as text, never markup, and a text cut at its limit never ends in half an emoji.
 
 ## Refusals
 

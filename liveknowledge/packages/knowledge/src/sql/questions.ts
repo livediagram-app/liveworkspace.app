@@ -1,6 +1,7 @@
 // Questions nobody could answer (docs/specs/030-knowledgebase/insights.md): one row a group of like questions
 // (questions.ts `questionKey`), with how many times it was asked, how many of those by people, and each agent's
 // count beside it.
+import { cutText } from '@liveknowledge/document';
 import { ASK_MAX_QUESTION_CHARS } from '../ask-limits';
 import type { QuestionGroup } from '../questions';
 import { agentName, type Reader } from './reads';
@@ -25,7 +26,7 @@ export function upsertQuestion(
       sql: `INSERT INTO questions (key, question, asked, people, first_at, last_at) VALUES (?, ?, 1, ?, ?, ?)
         ON CONFLICT (key) DO UPDATE SET asked = asked + 1, people = people + excluded.people,
           last_at = excluded.last_at`,
-      params: [key, question.trim().slice(0, ASK_MAX_QUESTION_CHARS), person, now, now],
+      params: [key, cutText(question.trim(), ASK_MAX_QUESTION_CHARS), person, now, now],
     },
   ];
   if (asker.kind === 'agent') {

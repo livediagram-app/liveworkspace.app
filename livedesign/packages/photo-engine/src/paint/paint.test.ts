@@ -12,7 +12,7 @@ import {
   renderGradient,
   sampleGradient,
 } from './gradient';
-import { contentAwareFill } from './patchmatch';
+import { contentAwareFill, hasFillSource } from './patchmatch';
 import { poissonBlend } from './poisson';
 import { removeRedEye } from './red-eye';
 import { ellipseMasks, lineMask, rectangleMasks } from './shapes';
@@ -270,6 +270,31 @@ describe('dab tools', () => {
       y: 10,
     });
     expect(finger.sample(10, 10, 0)).toBe(255);
+  });
+  it('smudges into see-through without its black, and keeps the photo’s edge solid', () => {
+    const cut = createRaster(60, 20);
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 30; x++) setPixel(cut, x, y, [255, 0, 0, 255]);
+    const layer = TiledRaster.fromRaster(cut);
+    const e = new DabToolEngine({ raster: layer, offset: { x: 0, y: 0 } }, brush({ size: 8 }), {
+      kind: 'smudge',
+      strength: 0.8,
+    });
+    e.begin({ x: 25, y: 10 });
+    e.to({ x: 36, y: 10 });
+    expect(layer.sample(33, 10, 3)).toBeGreaterThan(20);
+    expect(layer.sample(33, 10, 0)).toBeGreaterThan(245);
+    for (const kind of ['blur', 'smudge'] as const) {
+      const solid = TiledRaster.fromRaster(solidRaster(40, 40, [90, 90, 90, 255]));
+      const edge = new DabToolEngine(
+        { raster: solid, offset: { x: 0, y: 0 }, photo: { width: 40, height: 40 } },
+        brush({ size: 10 }),
+        { kind, strength: 1 },
+      );
+      edge.begin({ x: 0, y: 10 });
+      edge.to({ x: 0, y: 30 });
+      edge.to({ x: 12, y: 30 });
+      expect([solid.sample(0, 20, 3), solid.sample(5, 30, 3)]).toEqual([255, 255]);
+    }
   });
   it('dodges, burns and sponges', () => {
     const mk = () => TiledRaster.fromRaster(solidRaster(20, 20, [128, 100, 100, 255]));
@@ -578,5 +603,52 @@ describe('retouching', () => {
     expect(pixelAt(out, 0, 0)).toEqual(pixelAt(r, 0, 0));
     const tiny = contentAwareFill(solidRaster(4, 4, [1, 2, 3, 255]), new Uint8Array(16).fill(1));
     expect(tiny.width).toBe(4);
+  });
+
+  // docs/specs/031-photo/photo-tools.md "Retouching": see-through pixels are stored black, and lend no colour.
+  it('fills and heals beside see-through without its black', () => {
+    // A pale picture on the right half, the left see-through; the area to fix sits against the edge between them.
+    const halved = (size: number, px: [number, number, number, number]) => {
+      const r = createRaster(size, size);
+      for (let y = 0; y < size; y++) for (let x = size / 2; x < size; x++) setPixel(r, x, y, px);
+      return r;
+    };
+    for (const size of [40, 120]) {
+      const pale = halved(size, [200, 180, 160, 255]);
+      const area = new Uint8Array(size * size);
+      const mid = size / 2;
+      for (let y = mid - 5; y < mid + 5; y++)
+        for (let x = mid; x < mid + 8; x++) area[y * size + x] = 1;
+      const filled = contentAwareFill(pale, area, { seed: 3 });
+      const healed = poissonBlend(
+        pale,
+        solidRaster(size, size, [100, 100, 100, 255]),
+        area.map((v) => v * 255),
+      );
+      for (let y = mid - 5; y < mid + 5; y++)
+        for (let x = mid; x < mid + 8; x++) {
+          expect(Math.abs(pixelAt(filled, x, y)[0] - 200)).toBeLessThan(3);
+          expect(Math.abs(pixelAt(healed, x, y)[0] - 200)).toBeLessThan(6);
+        }
+      // Texture copied from beside a see-through part of its own source: its black is no difference to make up.
+      const flat = solidRaster(size, size, [200, 180, 160, 255]);
+      const from = poissonBlend(
+        flat,
+        halved(size, [100, 100, 100, 255]),
+        area.map((v) => v * 255),
+      );
+      expect(Math.abs(pixelAt(from, mid, mid)[0] - 200)).toBeLessThan(6);
+    }
+  });
+
+  it('fills nothing when all around the hole is see-through, and from a strip too thin for a patch', () => {
+    const r = createRaster(40, 40);
+    const hole = new Uint8Array(1600);
+    for (let y = 15; y < 25; y++) for (let x = 15; x < 25; x++) hole[y * 40 + x] = 1;
+    expect(hasFillSource(r, hole)).toBe(false);
+    expect([...contentAwareFill(r, hole).data].every((v) => v === 0)).toBe(true);
+    for (let y = 15; y < 25; y++) setPixel(r, 14, y, [90, 120, 150, 255]);
+    expect(hasFillSource(r, hole)).toBe(true);
+    expect(pixelAt(contentAwareFill(r, hole), 20, 20)).toEqual([90, 120, 150, 255]);
   });
 });

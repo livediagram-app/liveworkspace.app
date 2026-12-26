@@ -47,6 +47,14 @@ describe('importedPageTab', () => {
     expect(plain).not.toHaveProperty('cover');
   });
 
+  it('writes a page’s subtitle under its title', () => {
+    const tab = make({ page: plannedPage('p1', { markdown: 'Hi.', subtitle: 'The basics' }) });
+    expect(blocksOf(tab).slice(1)).toMatchObject([
+      { type: 'paragraph', style: 'subtitle', runs: [{ text: 'The basics' }] },
+      { type: 'paragraph', runs: [{ text: 'Hi.' }] },
+    ]);
+  });
+
   it('takes an export’s cover picture once stored, never as a picture in the writing', () => {
     const covered = (outcome: ImportedPageInput['pictures'][number]) =>
       make({
@@ -234,6 +242,19 @@ describe('importedPageTab', () => {
     ]);
     expect(tab.elements).toHaveLength(2);
     expect(new Set(blocksOf(tab).map((b) => b.id)).size).toBe(6);
+  });
+
+  it('keeps the link round a picture, read by its description', () => {
+    const tab = make({
+      page: plannedPage('p1', {
+        markdown: '[![Shot](knowledgebase-picture:0)](https://example.com)',
+        pictures: [picture('img/s.png')],
+      }),
+      pictures: [storedPicture('img-1')],
+    });
+    const [, link, zone] = blocksOf(tab);
+    expect(link).toMatchObject({ runs: [{ text: 'Shot', href: 'https://example.com' }] });
+    expect(zone!.type).toBe('zone');
   });
 
   it('keeps the description of a picture that was not stored, and makes no zone', () => {

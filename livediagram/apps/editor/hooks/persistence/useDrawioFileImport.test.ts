@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { deflateRawSync } from 'node:zlib';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,9 @@ import {
 // inside the first test spent its whole timeout on a busy CI runner.
 import '@/lib/drawio/files';
 import '@/lib/drawio/library-store';
+
+// The day as this machine's locale writes it.
+const EDITED = DAY_MONTH_YEAR.format(new Date(2026, 2, 12));
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -89,8 +93,8 @@ describe('useDrawioFileImport', () => {
     const state = h.result.current.state;
     if (state.step !== 'list') throw new Error(state.step);
     expect(state.rows.map((r) => [r.name, r.detail])).toEqual([
-      ['Roadmap', 'Edited 12 Mar 2026 · 3 pages'],
-      ['Network', 'Edited 12 Mar 2026 · 1 page'],
+      ['Roadmap', `Edited ${EDITED} · 3 pages`],
+      ['Network', `Edited ${EDITED} · 1 page`],
     ]);
     expect(state.checked.size).toBe(2);
     expect(state.failures).toEqual([
@@ -114,7 +118,7 @@ describe('useDrawioFileImport', () => {
     const state = h.result.current.state;
     if (state.step !== 'list') throw new Error(state.step);
     expect(state.rows.map((r) => [r.name, r.detail])).toEqual([
-      ['Roadmap', 'Edited 12 Mar 2026 · 1 page'],
+      ['Roadmap', `Edited ${EDITED} · 1 page`],
       ['Team icons', 'Shape library · 1 shape'],
     ]);
     await act(() => h.result.current.importChecked());

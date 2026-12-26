@@ -41,6 +41,26 @@ describe('the photo menus', () => {
     for (const a of PHOTO_ACTIONS) expect(a.section).toBeGreaterThan(0);
   });
 
+  it('wait for a photo still loading, all but the views and the stack’s own changes', async () => {
+    const e = editor();
+    let arrive = (_: Uint8ClampedArray | null) => {};
+    e.store.tile = () => new Promise((r) => (arrive = r));
+    const stored = { ...pixelLayer('n'), pixels: { tiles: { '0.0': 'stored' } } };
+    e.s.setPhoto({ ...e.s.photo, layers: [...e.s.photo.layers, stored] });
+    for (const id of ['flip-h', 'merge-down', 'flatten', 'fill-foreground', 'image-size'])
+      e.run(id);
+    expect(e.commits).toEqual([]);
+    expect(photoDialogs.get()).toBeNull();
+    expect(e.toasts).toHaveLength(5);
+    e.run('new-layer');
+    expect(labels(e)).toEqual(['New Layer']);
+    arrive(new Uint8ClampedArray(512 * 512 * 4).fill(255));
+    await e.s.whenLoaded();
+    e.run('flip-h');
+    await e.s.settled();
+    expect(labels(e)).toEqual(['New Layer', 'Flip Horizontal']);
+  });
+
   it('do nothing without a session or for someone who may not edit', () => {
     const e = editor();
     runPhotoAction('new-layer', { ...e.view, canEdit: false });

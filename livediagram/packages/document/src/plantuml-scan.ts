@@ -275,7 +275,7 @@ export function plantUmlStatements(text: string): PlantUmlStatements {
       else block = { end: (l) => isBlockEnd(l, 'endtitle'), title: [] };
       continue;
     }
-    const blockEnd = TEXT_BLOCKS[word];
+    const blockEnd = Object.hasOwn(TEXT_BLOCKS, word) ? TEXT_BLOCKS[word] : undefined;
     if (blockEnd !== undefined) {
       skipped.push(line);
       // `header text` on one line; `legend` (with or without a position) runs to `endlegend`.
