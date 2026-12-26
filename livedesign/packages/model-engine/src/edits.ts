@@ -6,6 +6,7 @@ import {
   MODEL_PALETTE,
   PLATES,
   SMOOTH_SIDES,
+  finishesOf,
   plateOf,
   type Model,
   type Part,
@@ -199,6 +200,25 @@ export function keepLocked(before: Model, after: Model): Model {
   return changed ? { ...after, parts } : after;
 }
 
+/** A part written whole by an agent or the AI, keeping what the part it replaces (`was`, the same id) has and the writer
+ *  was not shown, unless it says otherwise: its lock, and while its shape stands its textures, its mirror, its drawing,
+ *  its imported model, and a text part's face and letters (the letters while its words and face stand). */
+export function keepUnshown(was: Part | undefined, part: Part): Part {
+  if (!was) return part;
+  const next: Part = { ...part };
+  if (was.locked && part.locked === undefined) next.locked = true;
+  if (was.shape !== part.shape) return next;
+  if (was.finishes && !part.finishes) next.finishes = was.finishes;
+  if (was.flip && !part.flip) next.flip = true;
+  if (was.mesh && !part.mesh) next.mesh = was.mesh;
+  if (was.font && !part.font) next.font = was.font;
+  if (was.outline && !part.outline) {
+    const letters = part.shape === 'text';
+    if (!letters || (was.text === next.text && was.font === next.font)) next.outline = was.outline;
+  }
+  return next;
+}
+
 /** Turns the selection into holes (`hole`), or solid. */
 export function setHole(model: Model, ids: Iterable<string>, hole: boolean): Model {
   return mapSelected(model, ids, (p) => {
@@ -369,14 +389,17 @@ const reflectAxis = (axis: 0 | 1 | 2): Mat3 =>
   [axis === 0 ? -1 : 1, 0, 0, 0, axis === 1 ? -1 : 1, 0, 0, 0, axis === 2 ? -1 : 1] as Mat3;
 
 // The local reflections a part's shape is its own mirror under: across X (x to -x), Y and Z. A polygon of odd sides
-// points to +Y, so it is its own mirror across X only; a cone, pyramid and wedge are not upside down; a wedge ramps
-// along X; an extrusion is under none (its outline is reflected instead).
+// points to +Y, so it is its own mirror across X only; a cone, pyramid and wedge are not upside down, nor is a box
+// open at the top, nor a part with a texture on its top; a wedge ramps along X; an extrusion and an imported model are
+// under none (the outline is reflected instead, and the model built mirrored).
 function selfMirrors(p: Part): Mat3[] {
+  const capped = (p.shape === 'box' && !!p.wall) || finishesOf(p).some((f) => f.on === 'top');
   switch (p.shape) {
     case 'wedge':
       return [REFLECT_Y];
     case 'text':
     case 'outline':
+    case 'mesh':
       return [];
     case 'cylinder':
     case 'cone':
@@ -385,19 +408,20 @@ function selfMirrors(p: Part): Mat3[] {
       return [
         REFLECT_X,
         ...(even ? [REFLECT_Y] : []),
-        ...(p.shape === 'cylinder' ? [REFLECT_Z] : []),
+        ...(p.shape === 'cylinder' && !capped ? [REFLECT_Z] : []),
       ];
     }
     default:
-      return [REFLECT_X, REFLECT_Y, REFLECT_Z];
+      return [REFLECT_X, REFLECT_Y, ...(capped ? [] : [REFLECT_Z])];
   }
 }
 
 const turnSize = (t: Vec3) => Math.abs(t[0]) + Math.abs(t[1]) + Math.abs(t[2]);
 
 /** The selection mirrored across `axis` (0 X, 1 Y, 2 Z) through its bounds' centre. A part whose shape is its own
- *  mirror under a local reflection F keeps its shape and turns by M · R · F (the smallest such turn); an extrusion is
- *  turned by M · R · Fy and its outline reflected across its own Y (text remembers it is flipped). */
+ *  mirror under a local reflection F keeps its shape and turns by M · R · F (the smallest such turn); an extrusion
+ *  or an imported model is turned by M · R · Fy and reflected across its own Y (text and a model remember they are
+ *  flipped). */
 export function mirrorParts(
   model: Model,
   ids: Iterable<string>,
@@ -420,7 +444,7 @@ export function mirrorParts(
     if (turn.some((d) => d !== 0)) next.turn = turn;
     else delete next.turn;
     if (own.length === 0) {
-      if (p.shape === 'text') {
+      if (p.shape === 'text' || p.shape === 'mesh') {
         if (p.flip) delete next.flip;
         else next.flip = true;
       }
