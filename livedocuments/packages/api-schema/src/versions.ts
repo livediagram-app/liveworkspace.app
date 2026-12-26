@@ -2,6 +2,7 @@
 // kinds and wire shapes the api, the MCP and the editor share. A version is one tab's stored content at one revision.
 
 import type { Tab } from '@livedocuments/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { TRASH_DAYS_MAX } from './trash';
 
 const MINUTE_MS = 60 * 1000;
@@ -73,5 +74,5 @@ export const COPY_SUMMARY = 'Copied a version';
 export function restoreSummary(name: string | null): string {
   if (!name) return 'Restored a version';
   const full = `Restored “${name}”`;
-  return full.length <= 80 ? full : `${full.slice(0, 78)}…”`;
+  return full.length <= 80 ? full : `${cutText(full, 78)}…”`;
 }

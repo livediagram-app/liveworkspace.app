@@ -1,6 +1,7 @@
 // The panel's words and sums (docs/specs/012-collaboration/reader-insights.md "The tool"; blueprint RI18). Pure.
 import type { ReaderPageInsight } from '@livedocuments/api-schema';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
+import { firstCharacter } from '@liveworkspace/model-core/text-cut';
 
 /** "8s", "1m 12s", "12m", "1h 4m": a reader's time, never "0s" for something that counted. */
 export function formatDuration(ms: number): string {
@@ -92,7 +93,7 @@ export function othersWords(others: number): string {
 /** A person's initials for their avatar. */
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/u).filter(Boolean);
-  const first = parts[0]?.[0] ?? '?';
-  const last = parts.length > 1 ? (parts[parts.length - 1]![0] ?? '') : '';
+  const first = firstCharacter(parts[0] ?? '?');
+  const last = parts.length > 1 ? firstCharacter(parts.at(-1)!) : '';
   return `${first}${last}`.toUpperCase();
 }
