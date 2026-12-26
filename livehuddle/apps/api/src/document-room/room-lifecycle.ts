@@ -12,6 +12,7 @@ import { documentShares } from './tab-shares';
 import { forgetRoomAutomations, runRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
 import { endCallsOf } from './room-call-sessions';
+import { forgetItemCall, itemCallAlarm, itemCallDue } from './room-item-call';
 
 // The room's alarm and its end (document-room.ts): what is due when, and the purge that drops it all. Each function
 // takes the room it acts for.
@@ -43,6 +44,7 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.callMeter.forget();
   room.callOrphans.forget();
   room.callGrants.forget();
+  forgetItemCall(room);
   room.head.forget();
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
   forgetRoomAutomations(room);
@@ -64,8 +66,8 @@ async function leaveShares(room: DocumentRoom): Promise<void> {
 
 // The room's one alarm, at the earliest of: the facilitator grace deadline, an agent presence expiry
 // (agent-presence I5, PR29), a session's grant to ask for or lapse, the outbox's next push, the next send to a
-// shared tab's holders, the Community post's next check, the document's next upkeep, the call meter's next minute,
-// and its Automations (a waiting trigger, a time rule's moment, a Wait's end, a quiet stretch's end). None when
+// shared tab's holders, the Community post's next check, the document's next upkeep, the call meter's next minute, the
+// next look at a call's headcount, and its Automations (a waiting trigger, a time rule's moment, a Wait's end, a quiet stretch's end). None when
 // nothing is due.
 export function armAlarm(room: DocumentRoom): void {
   const due = [
@@ -80,6 +82,7 @@ export function armAlarm(room: DocumentRoom): void {
     room.callMeter.due(),
     // A call session nobody holds, to close at Realtime (call-orphans.ts), Pro on or off.
     room.callOrphans.due(),
+    itemCallDue(room),
     room.automations.schedule.wakeAt,
   ];
   // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
@@ -105,6 +108,7 @@ export async function alarm(room: DocumentRoom): Promise<void> {
   if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
   await room.callMeter.alarm(now);
   room.callOrphans.alarm(now);
+  await itemCallAlarm(room, now);
   // The Space's rules, last of the duties. Never throws.
   await runRoomAutomations(room, Date.now());
   armAlarm(room);
