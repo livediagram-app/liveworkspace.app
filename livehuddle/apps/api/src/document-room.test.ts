@@ -411,7 +411,12 @@ describe('DocumentRoom hello frame role forcing', () => {
     sendFrame(room, ws, { kind: 'hello', participant: { id: 'p', name: 'P', color: '#000' } });
     const sent = ws.sent.map((f) => JSON.parse(f) as Record<string, unknown>);
     // `leanAvatars`: docs/specs/015-api/api.md "A busy room bounds its presence fan-out".
-    expect(sent).toContainEqual({ kind: 'format', format: DOCUMENT_FORMAT, leanAvatars: true });
+    expect(sent).toContainEqual({
+      kind: 'format',
+      format: DOCUMENT_FORMAT,
+      leanAvatars: true,
+      now: expect.any(Number),
+    });
   });
 
   it('adds the live build id when the deploy set one', () => {
@@ -429,6 +434,7 @@ describe('DocumentRoom hello frame role forcing', () => {
       format: DOCUMENT_FORMAT,
       build: 'abc123',
       leanAvatars: true,
+      now: expect.any(Number),
     });
   });
 
@@ -2261,6 +2267,46 @@ describe('DocumentRoom collaboration ledger (docs/specs/012-collaboration/collab
       (m) => (m.op as { delta: { note?: { author: string }; score?: { name: string } } }).delta,
     );
     expect(relayed.map((d) => d.note?.author ?? d.score?.name)).toEqual(['Ann', 'Ann']);
+  });
+
+  // docs/specs/009-elements/gathering-pieces.md "Whose clock".
+  it("keeps and passes on a gathering piece's act stamped far ahead at the room's own time", async () => {
+    const { room } = newRoom();
+    const ws = editor(room);
+    const peer = editor(room);
+    peer.sent.length = 0;
+    const before = Date.now();
+    const ahead = before + 24 * 60 * 60 * 1000;
+    const send = (elementId: string, act: Record<string, unknown>) =>
+      sendFrame(room, ws, {
+        kind: 'op',
+        op: { kind: 'el-delta', tabId: 't1', elementId, delta: { kind: 'piece-play', act } },
+      });
+    send('b', { do: 'celebrate', id: 'x', at: ahead });
+    send('g', { do: 'garden-water', id: 'w', at: ahead });
+    send('m', {
+      do: 'karaoke-sing',
+      song: { title: 'T', lines: ['a'] },
+      startedAt: ahead,
+      by: 'k',
+    });
+    send('p', { do: 'celebrate', id: 'y', at: 5 });
+    const stampOf = (act: { at?: number; startedAt?: number }) => act.at ?? act.startedAt!;
+    const relayed = receivedOf(peer, 'op').map((m) =>
+      stampOf((m.op as { delta: { act: { at?: number } } }).delta.act),
+    );
+    const body = (await ledger(room)) as {
+      elements: Record<string, { play: { acts: Record<string, { act: { at?: number } }> } }>;
+    };
+    const kept = ['b', 'g', 'm'].map((id) =>
+      stampOf(Object.values(body.elements[id]!.play.acts)[0]!.act),
+    );
+    for (const at of [...relayed.slice(0, 3), ...kept]) {
+      expect(at).toBeGreaterThanOrEqual(before);
+      expect(at).toBeLessThanOrEqual(Date.now());
+    }
+    // A past stamp is left as it came.
+    expect(relayed[3]).toBe(5);
   });
 
   it('serves nothing to a cursor from another epoch', async () => {

@@ -1,5 +1,8 @@
 // The Team Garden's growth (docs/specs/009-elements/gathering-pieces.md "Team Garden"): five stages from the team's
-// minutes on the tab, and wilting after a week with no visit. Pure: every caller passes `now`.
+// minutes on the tab, and wilting after a week with no visit. Pure: every caller passes `now`, the room's time. A stamp
+// too far ahead of it (a device's wrong clock, stored before the room bounded them) is read as already past.
+
+import { isAheadOfRoom } from './room-clock';
 
 /** The minutes each stage starts at: Seeds, Sprouts, Seedlings, Buds, Flowers. */
 export const GARDEN_STAGES = [0, 60, 240, 720, 1800] as const;
@@ -24,10 +27,10 @@ export function gardenStage(minutes: number): GardenStage {
 
 /** Whether a garden last visited at `lastVisit` has wilted by `now` (never one nobody has visited yet). */
 export function gardenWilted(lastVisit: number, now: number): boolean {
-  return lastVisit > 0 && now - lastVisit >= GARDEN_WILT_MS;
+  return lastVisit > 0 && (now - lastVisit >= GARDEN_WILT_MS || isAheadOfRoom(lastVisit, now));
 }
 
 /** Whether a watering at `at` is too soon after the last. */
-export function wateredRecently(lastWater: number, at: number): boolean {
-  return lastWater > 0 && at - lastWater < WATER_GAP_MS;
+export function wateredRecently(lastWater: number, at: number, now = at): boolean {
+  return lastWater > 0 && !isAheadOfRoom(lastWater, now) && at - lastWater < WATER_GAP_MS;
 }

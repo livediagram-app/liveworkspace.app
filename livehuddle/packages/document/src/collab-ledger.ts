@@ -37,9 +37,11 @@
 import type { ShapeElement, Tab } from './index';
 import type { Comment } from './comments';
 import { applyElementDelta, isComment, type ElementDelta } from './element-deltas';
+import { isGatheringShape } from './gathering-kinds';
 import { isNoticeNote, noteFields, NOTES_MAX, type NoticeNote } from './office-social';
 import { isPieceTimer, type PieceTimer } from './timer-pieces';
-import { isPlayAct, playActKey, type PlayAct } from './piece-play';
+import { isPlayAct, piecePlayOf, playActKey, type PlayAct } from './piece-play';
+import { uncountedActs } from './play-replay';
 import { applyBoardEvents, recordBoard, type BoardLedger } from './whiteboard-ledger';
 import {
   ARCADE_SCORES_MAX,
@@ -434,10 +436,12 @@ function applyPlayEvents<E extends Tab['elements'][number]>(
   since: number,
 ): E {
   const acts = entry.play?.acts;
-  if (!acts) return el;
-  return Object.values(acts)
-    .filter((e) => e.seq > since && isPlayAct(e.act))
-    .sort((a, b) => a.seq - b.seq)
+  if (!acts || el.type !== 'shape' || !isGatheringShape(el.shape)) return el;
+  const inOrder = Object.values(acts)
+    .filter((e) => isPlayAct(e.act))
+    .sort((a, b) => a.seq - b.seq);
+  return uncountedActs(piecePlayOf(el, el.shape), inOrder)
+    .filter((e) => e.seq > since)
     .reduce<E>((acc, e) => applyElementDelta(acc, { kind: 'piece-play', act: e.act }) as E, el);
 }
 

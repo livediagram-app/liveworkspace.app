@@ -164,11 +164,14 @@ export {
 // `build`: the live build id when the deploy set one (docs/specs/016-platform/stale-builds.md).
 // `leanAvatars`: the room takes lean avatar packets and fills them back out for an older editor
 // (docs/specs/015-api/api.md "A busy room bounds its presence fan-out"); an editor sends them only when it says so.
+// `now`: the room's time as it sent this, which the gathering pieces are stamped and read by
+// (docs/specs/009-elements/gathering-pieces.md "Whose clock").
 export type FormatMessage = {
   kind: 'format';
   format: number;
   build?: string;
   leanAvatars?: boolean;
+  now?: number;
 };
 
 // A link visitor naming themselves (ClientMessage below).

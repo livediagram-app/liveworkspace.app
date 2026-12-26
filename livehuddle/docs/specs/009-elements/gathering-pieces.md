@@ -156,7 +156,7 @@ A raised wooden planter bed of dark soil holding six plants, a little watering c
 - **Watering**: anyone who takes part presses **Water** on the bed's pill (walking up to it, or from anywhere on the tab): the plants get 30 minutes
   of growth at once and sparkling drops fall on them, for everyone on the tab. The bed takes a watering at most every
   ten minutes; between, its pill says **Watered just now**.
-- **It wilts gently**: when nobody has visited for a week (no minutes and no watering for seven days, by the viewer's
+- **It wilts gently**: when nobody has visited for a week (no minutes and no watering for seven days, by the room's
   clock), the plants droop and their leaves brown. Nothing is lost: the next visit or watering revives them.
 - **Reduced motion**: the drops are not drawn; the pill says **Watered** all the same.
 
@@ -184,13 +184,20 @@ the sender's turn, a stale ply, a burst too soon) changes nothing, on every scre
   balloons' message is an Editor's alone, so the room drops a Participant's `celebrate-message`.
 - Every act is idempotent: a burst, a visit and a watering carry an id, and the element keeps the last few, so the
   ledger replaying one onto a save that already holds it changes nothing.
+- **Whose clock**: the room's. It tells each editor its time as the editor joins or comes back, and every act is
+  stamped and every wait, song line and wilting read by that time, so a device whose own clock is wrong by minutes or
+  days sees the same line of a song as everyone else and holds nobody up. An act that still arrives stamped more than
+  five seconds ahead of the room's clock is kept and passed on at the room's time, and a stored time that far ahead
+  is read as already past, so one wrong stamp never locks the balloons, the garden or the table.
+- **Counted once, by the room's order**: a replay skips an act the piece has counted even after its id has dropped off
+  the piece's list, by where the act stands in the room's order, never by its time.
 - **A Participant's acts are kept** even with no Editor in the room: a Participant never saves a whole tab, so the
   room writes its acts into the stored tab itself, as it writes its Timer presses and notes ([Share
   roles](../013-workspace/share-roles.md) "Integrity"), a chess game played by Participants alone included. That write
   applies only acts sequenced since the room's first Participant answer after it last woke, or since its last write:
   older ones are already stored, and a garden, which keeps only its last few ids, would count an old visit twice.
 - Nothing is sent per frame: confetti, scrolling lyrics, the drops and the growth are worked out from the stored
-  state and the clock on each screen.
+  state and the room's time on each screen.
 
 ## Share roles
 
