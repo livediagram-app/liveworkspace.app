@@ -46,5 +46,7 @@ export async function defaultKnowledgebase(
     await can.body?.cancel();
     return null;
   }
+  // A write there needs the whole of it: a link to one page would be refused.
+  if (can.access.tabId !== null) return null;
   return { id: candidate.id, title: candidate.title };
 }

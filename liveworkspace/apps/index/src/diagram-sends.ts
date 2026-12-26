@@ -197,7 +197,7 @@ export async function readDiagramSends(ctx: RouteContext, sourceId: string): Pro
     0,
     DIAGRAM_SEND_DIAGRAMS_CHECKED_MAX,
   );
-  const open = new Map<string, string>();
+  const open = new Map<string, { title: string; tabId: string | null }>();
   await Promise.all(
     diagrams.map(async (id) => {
       const diagram = await loadItem(env, id, { person, share: null }, 'view');
@@ -206,12 +206,15 @@ export async function readDiagramSends(ctx: RouteContext, sourceId: string): Pro
         return;
       }
       if (diagram.row.trashed_at === null && diagram.row.archived_at === null)
-        open.set(id, diagram.row.title);
+        open.set(id, { title: diagram.row.title, tabId: diagram.access.tabId });
     }),
   );
   const sends = rows.flatMap((r) => {
-    const title = open.get(r.diagram_id);
-    return title === undefined ? [] : [sendOf(env, r, title)];
+    const diagram = open.get(r.diagram_id);
+    // A link to one tab of it shows the sends to that tab alone.
+    return diagram && (diagram.tabId === null || diagram.tabId === r.diagram_tab_id)
+      ? [sendOf(env, r, diagram.title)]
+      : [];
   });
   return json({ sends });
 }

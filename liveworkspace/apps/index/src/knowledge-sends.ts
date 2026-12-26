@@ -233,14 +233,17 @@ async function insertRow(env: Env, r: SendRow): Promise<void> {
     .run();
 }
 
+// An item the reader can open, and the one tab of it their link is confined to, if any.
+type OpenItem = { title: string; app: App; tabId: string | null };
+
 // Each distinct item once, newest first, on the reader's own access (no share code carries over): its current title
 // where the reader can open it, live.
 async function openTitles(
   env: Env,
   person: NonNullable<Caller['person']>,
   ids: string[],
-): Promise<Map<string, { title: string; app: App }>> {
-  const open = new Map<string, { title: string; app: App }>();
+): Promise<Map<string, OpenItem>> {
+  const open = new Map<string, OpenItem>();
   await Promise.all(
     [...new Set(ids)].slice(0, KNOWLEDGE_SEND_ITEMS_CHECKED_MAX).map(async (id) => {
       const item = await loadItem(env, id, { person, share: null }, 'view');
@@ -249,7 +252,7 @@ async function openTitles(
         return;
       }
       if (item.row.trashed_at === null && item.row.archived_at === null)
-        open.set(id, { title: item.row.title, app: item.row.app });
+        open.set(id, { title: item.row.title, app: item.row.app, tabId: item.access.tabId });
     }),
   );
   return open;
@@ -303,7 +306,8 @@ export async function readKnowledgeSends(
   }
   const sends = rows.flatMap((r) => {
     const kb = open.get(r.kb_id);
-    return kb ? [sendOf(env, r, kb.title)] : [];
+    // A link to one page of it shows the sends to that page alone.
+    return kb && (kb.tabId === null || kb.tabId === r.page_id) ? [sendOf(env, r, kb.title)] : [];
   });
   return json({ sends });
 }

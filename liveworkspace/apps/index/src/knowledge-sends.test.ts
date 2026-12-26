@@ -274,6 +274,16 @@ describe('the chips on both sides', () => {
     expect(await sendsOf(ada.auth, diagram.id)).toEqual([]);
   });
 
+  it('shows someone whose link opens one page only what was sent to that page', async () => {
+    const { ada, ben, diagram, kb } = await world();
+    await send(ada.auth, ask(kb.id, diagram.id));
+    h.appAnswer = () => Response.json({ ok: true, page: { id: 'page-2', title: 'Salaries' } });
+    await send(ada.auth, ask(kb.id, diagram.id, { place: { page: 'page-2' } }));
+    await visit(ada.auth, diagram.id, ben.auth, 'view');
+    await visit(ada.auth, kb.id, ben.auth, 'view', 'page-1');
+    expect((await sendsOf(ben.auth, diagram.id)).map((s) => s.page.title)).toEqual(['Checkout']);
+  });
+
   it("hides the page's chip from a reader who cannot open the source", async () => {
     const { ada, ben, diagram, kb } = await world();
     await send(ada.auth, ask(kb.id, diagram.id));

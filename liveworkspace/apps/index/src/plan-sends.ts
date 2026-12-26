@@ -333,6 +333,8 @@ async function readSends(ctx: RouteContext, sourceId: string): Promise<Response>
         await plan.body?.cancel();
         return;
       }
+      // A link to one tab of it shows none: which tab the card is on is not kept, so it may be one they can't open.
+      if (plan.access.tabId !== null) return;
       if (plan.row.trashed_at === null && plan.row.archived_at === null)
         open.set(planId, plan.row.title);
     }),
