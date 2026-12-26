@@ -124,6 +124,26 @@ describe('unarchive', () => {
     });
   });
 
+  it('never picks between two teams of one name, and takes either by its id', async () => {
+    const api = fakeApi({
+      ...libraries,
+      [ARCHIVED]: archived,
+      '/teams': {
+        teams: [
+          { id: 't1', name: 'Crew' },
+          { id: 't2', name: 'crew' },
+        ],
+      },
+      '/teams/t2/library': { folders: [], sketches: [] },
+      [`/sketches/${DOC_A}/unarchive`]: {},
+    });
+    await expect(
+      unarchive.run!(contextOf(api), { doc: 'aaaa1', team: 'Crew' }),
+    ).rejects.toMatchObject({ code: 'ambiguous', lines: ['t1  "Crew"', 't2  "crew"'] });
+    const out = await unarchive.run!(contextOf(api), { doc: 'aaaa1', team: 't2' });
+    expect(unarchive.text!(out)[0]).toContain('in crew');
+  });
+
   it('refuses a team it is not in, or a My Work folder named with a team', async () => {
     const api = fakeApi({ ...libraries, [ARCHIVED]: archived });
     await expect(

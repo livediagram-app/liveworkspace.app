@@ -105,7 +105,20 @@ export function createArchiveVerbs({
       return { folderId: folder.id, teamId: folder.teamId, where: folder.path };
     }
     const lower = input.team!.toLowerCase();
-    const team = libraries.teams.find((t) => t.id === input.team || t.name.toLowerCase() === lower);
+    const byId = libraries.teams.filter((t) => t.id === input.team);
+    const teams = byId.length
+      ? byId
+      : libraries.teams.filter((t) => t.name.toLowerCase() === lower);
+    // Two teams of one name: never a guess at whose library a file goes to.
+    if (teams.length > 1)
+      throw new VerbRefusal({
+        status: 404,
+        code: 'ambiguous',
+        message: `you are in ${teams.length} teams called "${input.team}": name one by its id`,
+        lines: teams.map((t) => `${t.id}  ${JSON.stringify(t.name)}`),
+        hint: `${cli} folder ls`,
+      });
+    const team = teams[0];
     if (!team)
       throw new VerbRefusal({
         status: 404,

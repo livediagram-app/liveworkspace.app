@@ -385,6 +385,8 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
   `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
   "unarchived".
+  The CLI's `--team` takes a team's id or its name, case ignored; two teams of one name are listed with their ids, never picked
+  between.
 - `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
   person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
   items by. A collab push for one is accepted and dropped (`204`), so its Inbox stays empty; a summary push is kept,
