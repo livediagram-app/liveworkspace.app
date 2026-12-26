@@ -3,7 +3,7 @@
 // writes optimistically through it, and an offline project's store is written by it, so a write
 // lands the same way in the browser as in the api.
 
-import type { Item, ItemCreate, ItemMove, ItemPatch, ItemPerson } from './item';
+import type { Item, ItemCreate, ItemMove, ItemPatch, ItemPerson, ItemPlace } from './item';
 import { itemStatus, itemVotes } from './item';
 import {
   applyMove,
@@ -228,6 +228,22 @@ export function itemIdsOfWrite(write: ItemWrite): string[] {
   if (write.kind === 'moves') return write.moves.map((m) => m.id);
   if (write.kind === 'tally') return write.tallies.map((t) => t.id);
   return [write.id];
+}
+
+// The items a write names: those it touches and the neighbours it places them beside, which the store must hold first.
+export function itemIdsNamedBy(write: ItemWrite): string[] {
+  const places: (ItemPlace | undefined)[] =
+    write.kind === 'create'
+      ? write.creates.map((c) => c.place)
+      : write.kind === 'moves'
+        ? write.moves.map((m) => m.move)
+        : write.kind === 'move'
+          ? [write.move]
+          : [];
+  const beside = places
+    .flatMap((p) => [p?.after, p?.before])
+    .filter((id) => typeof id === 'string');
+  return beside.length > 0 ? [...itemIdsOfWrite(write), ...beside] : itemIdsOfWrite(write);
 }
 
 // `write` narrowed to the items in `ids`: what of it landed when the rest did not (a many-item change refused after

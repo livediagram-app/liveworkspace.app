@@ -117,3 +117,71 @@ describe('a read of the store that crosses a write', () => {
     expect(result.current.items.get('item-two')).toEqual(NEW);
   });
 });
+
+// "Sending them" (docs/specs/007-editor/offline-changes.md): one card's writes go in the order they were made.
+describe('two writes to one card', () => {
+  const retitle = (title: string): ItemWrite => ({
+    kind: 'patch',
+    id: 'item-one',
+    patch: { set: { title } },
+  });
+  const sent = () => api.writeItem.mock.calls.map((c) => c[1] as ItemWrite);
+  const written = (title: string, rev: number): ItemWriteAnswer => ({
+    upserts: [{ ...card(title, 'item-one', 1), rev }],
+    removed: [],
+    rev,
+  });
+
+  it('never lets an older one, sent again after a dropped connection, put back what the newer changed', async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    let drop!: (e: unknown) => void;
+    api.writeItem.mockReturnValueOnce(new Promise((_, reject) => (drop = reject)));
+    api.writeItem.mockResolvedValue(written('Plan launch party', 3));
+    api.fetchItems.mockResolvedValue(
+      store([{ ...card('Plan launch party', 'item-one', 1), rev: 3 }], 3),
+    );
+    let first!: Promise<boolean>;
+    let second!: Promise<boolean>;
+    act(() => {
+      first = result.current.write(retitle('Plan launch'));
+      second = result.current.write(retitle('Plan launch party'));
+    });
+    await act(async () => {});
+    // The second is on screen, and waits for the first's answer before it is sent.
+    expect(result.current.items.get('item-one')?.fields.title).toBe('Plan launch party');
+    expect(sent()).toEqual([retitle('Plan launch')]);
+    await act(async () => {
+      drop(new TypeError('Failed to fetch'));
+      await Promise.all([first, second]);
+    });
+    await waitFor(() => expect(result.current.isWriting('item-one')).toBe(false));
+    // Whatever went again, the newest title went last.
+    const last = sent().at(-1)!;
+    const patches = last.kind === 'patches' ? last.patches : last.kind === 'patch' ? [last] : [];
+    expect(patches.at(-1)?.patch.set?.title).toBe('Plan launch party');
+    await waitFor(() =>
+      expect(result.current.items.get('item-one')?.fields.title).toBe('Plan launch party'),
+    );
+  });
+
+  it('sends the second as soon as the first is answered, and never holds another card’s', async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    const answer = deferred<ItemWriteAnswer>();
+    api.writeItem.mockReturnValueOnce(answer.promise);
+    api.writeItem.mockResolvedValue({ upserts: [], removed: [], rev: 3 });
+    const both: Promise<boolean>[] = [];
+    act(() => {
+      both.push(result.current.write(retitle('One')), result.current.write(retitle('Two')));
+      both.push(result.current.write(ADD));
+    });
+    await act(async () => {});
+    expect(sent().map((w) => w.kind)).toEqual(['patch', 'create']);
+    await act(async () => {
+      answer.resolve(written('One', 2));
+      await Promise.all(both);
+    });
+    expect(sent().at(-1)).toEqual(retitle('Two'));
+  });
+});

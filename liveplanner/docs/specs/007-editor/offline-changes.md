@@ -25,7 +25,10 @@ A write waits when the browser says it is offline as it is made, when sending it
 (the network dropped, the server's gateway did not reach it: no response, 408, 429, 502, 503 or 504), when there is no session
 to send it with ([When the sign-in lapses](#when-the-sign-in-lapses)), or when the
 queue already holds a change of the same store (so nothing overtakes what waits). Anything else stays as it was: a
-refusal is shown and taken back at once.
+refusal is shown and taken back at once. A write left with no answer is given up after 20 seconds (longer for a large
+one, as a tab's save is; never an import's) and waits like any other. When one starts to wait, the writes made behind it
+join the queue with it, so a reload never loses them. A change of many cards sent in parts, whose later part got no
+answer, waits whole: what landed is set again to the same values.
 
 An **Offline Mode** project ([Offline mode](../006-project/offline-mode.md)) never queues: its writes go to this
 browser's own store, which needs no connection.
@@ -33,7 +36,8 @@ browser's own store, which needs no connection.
 ## What the person sees
 
 - A waiting change shows at once, as an online one does: the card moves, the cell holds its value. It stays shown
-  through a reload of the board or the sheet from the server: what waits is laid back over what the server has.
+  through a reload of the board or the sheet from the server, and through another person's edit of the same card: what
+  waits is laid back over what the server has.
 - **The banner counts them.** Offline with changes waiting: "You’re offline. 3 changes wait in this browser and save
   when you reconnect." ("1 change waits" for one). Online while waiting changes are being sent, or waiting on a
   connection the browser thinks it has: "Saving 3 changes made without a connection." The count is the queue's
@@ -66,6 +70,8 @@ columns, a Dashboard's layout) are the tab autosave's and are still held in the 
   while offline). Coming back online cuts either short.
 - **Order.** Each store's waiting changes are sent in the order they were made, one request at a time. Cards and
   sheets are separate stores and do not wait on each other; within the sheet store each sheet keeps its own order.
+  Online too, a write to a card (or one placed beside it) goes once the ones before it are answered, so an older write
+  sent again never puts back what a newer one changed.
 - **Batched.** A run of field changes to cards goes as one request of up to 200 changes (the item store's many-patch
   write), so a long offline session replays in a few requests. Every other write goes on its own.
 - **Then a refresh.** Once the card queue is empty the board's cards are read again from the server, and on coming
@@ -91,8 +97,10 @@ became required, the plan filled up, the person lost edit rights) shows the toas
 back that one change, unless it is a removal held for review (below): the card or sheet is read again from the server. The changes behind it are still sent.
 
 - A batch that is refused is sent again one change at a time, so only the change the server refuses is taken back.
-- A card the server already has (a create whose answer was lost: `item_exists`) and a delete of a card that is
-  already gone (`item_not_found`) count as landed, not refused.
+- A card or sheet the server already has (a create whose answer was lost: `item_exists`, `sheet_exists`) and a delete of a card that is
+  already gone (`item_not_found`) count as landed, not refused. A create of many cards sent in parts skips the parts already there
+  and makes the rest.
+- A new sheet whose title someone took on its tab meanwhile takes the next free one (`Budget 2`), with all it holds.
 
 ## Held for review
 

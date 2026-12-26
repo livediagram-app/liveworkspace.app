@@ -131,6 +131,45 @@ afterEach(async () => {
 });
 
 describe('the sheet store, offline', () => {
+  it('keeps the writes made behind one that then gets no answer, so a reload loses none', async () => {
+    const queue = new PlanQueue('k', null);
+    const s = make(srv, queue);
+    await s.loadTab('t1');
+    let fail: (e: unknown) => void = () => {};
+    srv.api.writeSheet.mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = reject)) as never,
+    );
+    s.write('sheet0001', set(0, 0, 1));
+    s.write('sheet0001', set(1, 0, 2));
+    s.write('sheet0001', set(2, 0, 3));
+    await tick();
+    expect(queue.count('sheets')).toBe(0);
+    srv.down(true);
+    fail(offline);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(queue.count('sheets')).toBe(3);
+    srv.down(false);
+    signalReconnect();
+    await s.settle();
+    expect(queue.count('sheets')).toBe(0);
+    expect(srv.sheet.cells.size).toBe(3);
+  });
+
+  it('keeps a new sheet the server had made, though its answer was lost', async () => {
+    const toast = vi.fn();
+    const s = make(srv, new PlanQueue('k', null), { toast });
+    await s.loadTab('t1');
+    srv.api.createSheet
+      .mockRejectedValueOnce(offline)
+      .mockRejectedValueOnce(new ApiError('sheet create', 409, 'sheet_exists'));
+    s.create({ id: 'sheet0002', tabId: 't1', title: 'Two', layout: emptyLayout(rand, 2, 2) });
+    await s.settle();
+    expect(s.sheet('sheet0002')).toBeTruthy();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it('keeps a write made offline in the queue, shows it, and sends it when the connection is back', async () => {
     const queue = new PlanQueue('k', null);
     const s = make(srv, queue);
@@ -339,13 +378,11 @@ describe('the sheet store, offline', () => {
       sheetId: 'n1',
       create: { id: 'n1', tabId: 't1', title: 'Taken' },
     });
-    srv.api.createSheet.mockRejectedValueOnce(
-      new ApiError('sheet create', 409, 'sheet_title_taken'),
-    );
+    srv.api.createSheet.mockRejectedValueOnce(new ApiError('sheet create', 413, 'sheets_full'));
     const toast = vi.fn();
     const s = make(srv, queue, { toast });
     await s.settle();
-    expect(toast).toHaveBeenCalledWith('Another sheet on this tab is called that');
+    expect(toast).toHaveBeenCalledWith('This plan holds the most sheets it can');
     expect(s.sheet('n1')).toBeUndefined();
     expect(queue.count()).toBe(0);
   });

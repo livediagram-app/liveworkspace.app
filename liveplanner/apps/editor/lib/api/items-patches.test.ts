@@ -4,6 +4,7 @@ import { ITEM_BULK_MAX } from '@liveplanner/items';
 import { __setOfflineBackend } from '../offline/offline-store';
 import { memBackend } from '../offline/offline-test-utils';
 import { ItemWritePartlyLanded, writeItem } from './items';
+import { isConnectionFailure } from '../offline-queue/reconnect';
 
 // Blueprint item-store.md "Editor slice": a write of many patches goes to /items/patches in batches of
 // ITEM_BULK_MAX, its answers folded into one.
@@ -167,6 +168,53 @@ describe('writeItem patches refused part way', () => {
     expect(failure).toBeInstanceOf(ItemWritePartlyLanded);
     expect(failure).toMatchObject({ code: 'item_busy', landed: { rev: 5 } });
     expect(failure).toHaveProperty('landed.upserts.length', ITEM_BULK_MAX + 1);
+  });
+
+  // docs/specs/007-editor/offline-changes.md "What waits": the whole change is sent again later, values to set.
+  it('says a later part that got no answer may wait for the connection', async () => {
+    let call = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        call += 1;
+        if (call === 1) return Response.json({ items: [{ id: 'i0' }], rev: 4 });
+        throw new TypeError('Failed to fetch');
+      }),
+    );
+    const failure = await writeItem(scope, { kind: 'patches', patches }, by).catch(
+      (e: unknown) => e,
+    );
+    expect(failure).toMatchObject({ landed: { rev: 4 } });
+    expect(isConnectionFailure(failure)).toBe(true);
+    // A tally sent again would count its first part twice.
+    call = 0;
+    const tallies = patches.map(({ id }) => ({ id, votes: { p: 1 } }));
+    const tally = await writeItem(scope, { kind: 'tally', tallies }, by).catch((e: unknown) => e);
+    expect(tally).toBeInstanceOf(ItemWritePartlyLanded);
+    expect(isConnectionFailure(tally)).toBe(false);
+  });
+
+  it('makes the cards of a later part when a first part, sent again, is there already', async () => {
+    const creates = patches.map(({ id }) => ({ id, type: 'task', fields: { title: id } }));
+    let call = 0;
+    const answers = [
+      () => Response.json({ error: 'item_exists' }, { status: 409 }),
+      () => Response.json({ items: [{ id: 'i200' }, { id: 'i201' }], rev: 7 }),
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => answers[call++]!()),
+    );
+    await expect(writeItem(scope, { kind: 'create', creates }, by)).resolves.toMatchObject({
+      upserts: [{ id: 'i200' }, { id: 'i201' }],
+      rev: 7,
+    });
+    // Every part there already is the answer it always was.
+    answers[1] = answers[0]!;
+    call = 0;
+    await expect(writeItem(scope, { kind: 'create', creates }, by)).rejects.toMatchObject({
+      code: 'item_exists',
+    });
   });
 
   it('throws the plain refusal when nothing landed', async () => {

@@ -90,21 +90,12 @@ export class SheetStore extends SheetStoreBase {
     };
     // Past the queue's bound the new sheet still goes from this tab's memory: its element is already placed.
     if (this.waiting.waitsNow()) this.waiting.keep(change);
-    this.sendCreate(create, opts, 0, change);
+    this.enqueue(create.id, () => this.createTask(create, opts, 0, change, 0));
   }
 
-  // Sends a create. A sheet on a tab made a moment ago can reach the server before its tab is saved: `tab_not_found`
-  // is retried, a little later each time, before it counts as refused.
-  private sendCreate(
-    create: SheetCreateRequest & { id: string },
-    opts: { onRefused?: (code: string | null) => boolean; onCreated?: () => void },
-    attempt: number,
-    change: SheetChange,
-  ): void {
-    this.enqueue(create.id, () => this.createTask(create, opts, attempt, change, 0));
-  }
-
-  // One try at a create; with no answer it waits for the connection (holding the sheet's later writes behind it).
+  // One try at a create; with no answer it waits for the connection (holding the sheet's later writes behind it). A
+  // sheet on a tab made a moment ago can reach the server before its tab is saved: `tab_not_found` is retried, a
+  // little later each time, before it counts as refused. `retry` counts the tries that got no answer.
   private async createTask(
     create: SheetCreateRequest & { id: string },
     opts: { onRefused?: (code: string | null) => boolean; onCreated?: () => void },
@@ -123,15 +114,28 @@ export class SheetStore extends SheetStoreBase {
     } catch (e) {
       const code = e instanceof ApiError ? e.code : null;
       if (code === 'tab_not_found' && attempt < CREATE_TAB_RETRIES) {
-        setTimeout(
-          () => this.sendCreate(create, opts, attempt + 1, change),
-          CREATE_TAB_RETRY_MS * (attempt + 1),
-        );
+        // Waited for here, in the sheet's own queue: what is typed on it meanwhile goes after it, never to a sheet
+        // the server does not hold yet, which would be refused and lost.
+        await this.wait(CREATE_TAB_RETRY_MS * (attempt + 1));
+        return this.createTask(create, opts, attempt + 1, change, retry);
+      }
+      // Someone made a sheet of that title on the tab meanwhile (offline, above all): this one takes the next free one
+      // rather than being lost with all that was typed on it.
+      if (code === 'sheet_title_taken' && attempt < CREATE_TAB_RETRIES) {
+        const title = uniqueSheetTitle(create.title, await this.titlesStored(create));
+        return this.createTask({ ...create, title }, opts, attempt + 1, change, retry);
+      }
+      // Sent again after an answer that never came: the server had made it, so it is read, never taken off the screen.
+      if (code === 'sheet_exists' && retry > 0) {
+        this.waiting.forget(change.id);
+        await this.refetchSheet(create.id);
+        opts.onCreated?.();
         return;
       }
       if (isTransientWriteError(e)) {
         debugLog('[sheets] sheets.create.retrying', { retry, status: errorStatus(e) });
         this.waiting.keep(change);
+        this.keepPending();
         await this.waiting.pause(retry);
         return this.createTask(create, opts, attempt, change, retry + 1);
       }
@@ -139,6 +143,17 @@ export class SheetStore extends SheetStoreBase {
       if (!opts.onRefused?.(code)) this.refused(e, create.id);
       this.drop(create.id);
       this.notify();
+    }
+  }
+
+  // The titles of the other sheets on a new sheet's tab, as the server has them; none when they can't be read, and the
+  // next try is refused as this one was.
+  private async titlesStored({ id, tabId }: { id: string; tabId: string }): Promise<string[]> {
+    try {
+      const sheets = await this.api.fetchSheets(this.deps.scope, { tabId });
+      return sheets.filter((s) => s.id !== id).map((s) => s.title);
+    } catch {
+      return [];
     }
   }
 
@@ -198,7 +213,7 @@ export class SheetStore extends SheetStoreBase {
       });
       parts.forEach((part, i) => {
         const { wid, seq } = ids[i]!;
-        entry.pending.push({ wid, write: part, seq });
+        entry.pending.push({ wid, write: part, seq, flags });
         this.enqueue(sheetId, () => this.send(sheetId, wid, part, flags, seq));
       });
       earlier = this.queues.get(sheetId) ?? null;
@@ -272,6 +287,14 @@ export class SheetStore extends SheetStoreBase {
 
   // ---- Waiting for the connection (docs/specs/007-editor/offline-changes.md) -------------------------------------
 
+  // A write got no answer: every write still pending joins the queue, those behind it on its sheet too. They are not
+  // sent until it lands, so a reload meanwhile would lose them (offline-changes.md "What waits").
+  private keepPending(): void {
+    for (const [sheetId, entry] of this.entries)
+      for (const { wid, seq, write, flags } of entry.pending)
+        this.waiting.keep({ id: wid, seq, store: 'sheets', op: 'write', sheetId, write, flags });
+  }
+
   // The changes a reload kept, sent again in their order (offline-changes.md "Kept across a reload"): a new sheet is
   // in the store at once, a write laid over its sheet when that loads.
   private restore(): void {
@@ -291,9 +314,9 @@ export class SheetStore extends SheetStoreBase {
           updatedAt: now,
           updatedBy: this.by(),
         });
-        this.sendCreate(create, {}, 0, c);
+        this.enqueue(create.id, () => this.createTask(create, {}, 0, c, 1));
       } else if (c.op === 'write') {
-        const pending: Pending = { wid: c.id, write: c.write, seq: c.seq };
+        const pending: Pending = { wid: c.id, write: c.write, seq: c.seq, flags: c.flags };
         const entry = this.entries.get(c.sheetId);
         if (entry) entry.pending.push(pending);
         else this.restored.set(c.sheetId, [...(this.restored.get(c.sheetId) ?? []), pending]);
@@ -361,6 +384,7 @@ export class SheetStore extends SheetStoreBase {
       if (isTransientWriteError(e)) {
         debugLog('[sheets] sheets.write.retrying', { attempt, status: errorStatus(e) });
         this.waiting.keep({ id: wid, seq, store: 'sheets', op: 'write', sheetId, write, flags });
+        this.keepPending();
         await this.waiting.pause(attempt);
         if (!this.isPending(sheetId, wid)) {
           this.waiting.forget(wid);

@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   applyItemWrite,
+  writeLimitedTo,
+  type Item,
   type ItemPerson,
   type ItemStoreState,
   type ItemWrite,
@@ -35,6 +37,28 @@ export function withWaitingItems(
   return withWritesLaid(
     state,
     changes.map((c) => c.write),
+    by,
+    now,
+  );
+}
+
+// The waiting changes laid back over the cards a room op just replaced: a room that outlives the session or the api
+// still brings others' edits, and a card shown without its waiting ones would be edited again from what it no longer
+// says. `replaced`: the cards' copies, as the op brought them; one the store kept its own newer copy of is left alone.
+export function withWaitingOver(
+  state: ItemStoreState,
+  queue: PlanQueue | null,
+  replaced: readonly Item[],
+  by: ItemPerson,
+  now = Date.now(),
+): ItemStoreState {
+  if (!queue || replaced.length === 0 || queue.count('items') === 0) return state;
+  const copies = new Set(replaced);
+  const ids = new Set(state.items.filter((i) => copies.has(i)).map((i) => i.id));
+  const changes = queue.changes('items') as Extract<QueuedChange, { store: 'items' }>[];
+  return withWritesLaid(
+    state,
+    changes.flatMap((c) => writeLimitedTo(c.write, ids) ?? []),
     by,
     now,
   );

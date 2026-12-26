@@ -1050,6 +1050,8 @@ session, whose catch-up holds only its own tab's ops, can still replay past othe
   person with the hashed id (`itemPersonId` of the editor's self id, the id the api resolves as owner).
   - Optimistic: a write applies `applyItemWrite` locally (creates carry client-made ids, `withCreateIds`), sends,
     then merges the answer. A failed write refetches the store and toasts "Couldn’t save the change to “Fix login”".
+    A write naming a card (or a neighbour) an earlier write still on its way names (`itemIdsNamedBy`) is sent once that
+    one is answered, or joins the queue behind it (offline-changes.md "Sending them").
   - A read crossing a write never takes the written card away (a card added and opened at once would blink out,
     and its panel close with its address): the writes still on their way are laid back over the copy read, as the
     waiting ones are, and a copy older than an answer or room op that landed while it was asked for (its `rev`

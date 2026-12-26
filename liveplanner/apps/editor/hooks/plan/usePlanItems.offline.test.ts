@@ -214,6 +214,23 @@ describe('usePlanItems offline', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('keeps a waiting change shown when someone else’s edit of the card arrives', async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    // The session has ended: the change waits, while the room, already joined, still brings others' edits.
+    api.writeItem.mockRejectedValue(new SessionTokenUnavailableError());
+    await act(async () => {
+      await result.current.write(retitle('Mine'));
+    });
+    const theirs = { ...card(), rev: 2, fields: { title: 'A', status: 'done' } };
+    act(() => result.current.receive({ kind: 'items', rev: 2, upserts: [theirs], removed: [] }));
+    expect(result.current.items.get('item-one')?.fields).toMatchObject({
+      title: 'Mine',
+      status: 'done',
+    });
+    expect(waitingChangeCount()).toBe(1);
+  });
+
   it('reads the board again on reconnect when nothing waits', async () => {
     const { result } = mount();
     await waitFor(() => expect(result.current.status).toBe('ready'));
