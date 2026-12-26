@@ -116,9 +116,9 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       return elementEvent(op.op, tabId);
     case 'el-delta':
       return deltaEvent(op, tabId);
+    // A photo page's layers or a model page's parts: its tab changed.
     case 'tab':
     case 'tab-meta':
-    // A photo page's layers or a model page's parts: its tab changed.
     case 'photo':
     case 'model':
       return [{ kind: 'tab', tabId }];

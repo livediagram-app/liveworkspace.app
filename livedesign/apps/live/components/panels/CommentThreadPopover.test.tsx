@@ -48,7 +48,7 @@ describe('CommentThreadPopover', () => {
     keepRefusedComment(commentFieldKey('other'), { text: 'not here', mentions: [] });
     keepRefusedComment(commentFieldKey('a'), { text: 'my words', mentions: [] });
     renderPopover('a');
-    const field = screen.getByPlaceholderText('Add a comment…') as HTMLTextAreaElement;
+    const field = screen.getByPlaceholderText<HTMLTextAreaElement>('Add a comment…');
     expect(field.value).toBe('my words');
     fireEvent.change(field, { target: { value: 'typed since' } });
     act(() => keepRefusedComment(commentFieldKey('a'), { text: 'again', mentions: [] }));

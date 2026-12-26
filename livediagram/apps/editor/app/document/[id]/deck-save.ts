@@ -5,6 +5,8 @@ import {
 import { saveFailureStatus } from '@liveworkspace/workbench/lib/api/save-failure';
 import { isDocumentTrashedError } from '@/lib/document-trashed';
 
+export type { DeckSaveQueue };
+
 // The editor's slide deck save (docs/specs/012-collaboration/presentation-mode.md "Persistence"): a refused or failed
 // save is said, never swallowed, since the slides would go on being arranged and never leave the browser.
 

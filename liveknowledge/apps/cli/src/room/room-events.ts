@@ -132,10 +132,9 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       return elementEvent(op.op, tabId);
     case 'el-delta':
       return deltaEvent(op, tabId);
+    // An article's writing, block by block: its page changed.
     case 'tab':
     case 'tab-meta':
-    // An article's writing, block by block: its page changed.
-    case 'article':
     case 'article':
       return [{ kind: 'tab', tabId }];
     case 'page-thread':

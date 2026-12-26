@@ -4,7 +4,7 @@ import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
 import { resolveSlide, slideFrame } from '@livediagram/document';
 import { commitUserPreferences } from '@/lib/user-preferences';
-import { deckSaveQueue } from '../deck-save';
+import { deckSaveQueue, type DeckSaveQueue } from '../deck-save';
 import { useSlideDeck } from '../useSlideDeck';
 import { slideFitOptions } from '@/lib/presentation-config';
 import { apiSaveDocumentMeta } from '@/lib/api-client';
@@ -61,7 +61,7 @@ export function useEditorPresentation({
   // frames each slide through it.
   // Its saves go one at a time, and one that failed goes again (deck-save.ts).
   const toastRef = useLatest(useToast());
-  const [deckSaves] = useState(() => deckSaveQueue((message) => toastRef.current.error(message)));
+  const deckSavesRef = useRef<DeckSaveQueue | null>(null);
   const slideDeck = useSlideDeck({
     prefs: userPreferences,
     // Built on this render's preferences: moved onto the freshest before the whole blob is written.
@@ -77,7 +77,8 @@ export function useEditorPresentation({
     saveDeck: (serialised, opts) => {
       if (!hydrated || !documentId) return;
       setDocumentPresentation(serialised);
-      deckSaves.save(
+      deckSavesRef.current ??= deckSaveQueue((message) => toastRef.current.error(message));
+      deckSavesRef.current.save(
         serialised,
         (_base, unload) =>
           apiSaveDocumentMeta(
@@ -89,7 +90,7 @@ export function useEditorPresentation({
         opts,
       );
     },
-    deckSaveUnsettled: deckSaves.unsettled,
+    deckSaveUnsettled: (ms) => deckSavesRef.current?.unsettled(ms) ?? false,
     loadAllTabs,
   });
   // Slides an agent appended reach the deck through the room (presentation-mode.md "Slides an agent appends").

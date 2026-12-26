@@ -179,9 +179,9 @@ export function classifyRoomOp(op: unknown): RoomEvent[] {
       const elementId = str(op, 'elementId');
       return elementId === null ? [] : [{ kind: 'element', tabId, elementId, change: 'changed' }];
     }
+    // A Sheet written: its tab changed.
     case 'tab':
     case 'tab-meta':
-    // A Sheet written: its tab changed.
     case 'sheets':
     case 'dashboard-delta':
       return [{ kind: 'tab', tabId }];

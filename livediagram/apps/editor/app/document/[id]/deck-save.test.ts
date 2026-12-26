@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { storePresentation, type Tab } from '@livediagram/document';
+import { storePresentation } from '@livediagram/document';
 import { ApiError, SessionTokenUnavailableError } from '@/lib/api/core';
 import { DocumentTrashedError } from '@/lib/document-trashed';
 import { DECK_SAVE_FAILED_MESSAGE, deckSaveFailureMessage, deckSaveQueue } from './deck-save';
@@ -46,7 +46,7 @@ describe('the deck save', () => {
       useSlideDeck({
         prefs: {},
         commitPrefs: () => {},
-        tabs: [{ id: 'a', name: 'a', elements: [] }] as unknown as Tab[],
+        tabs: [{ id: 'a', name: 'a', elements: [] }],
         activeTabId: 'a',
         setActiveId: vi.fn(),
         readSelection: () => ({ ids: new Set() }) as never,
