@@ -232,6 +232,30 @@ describe('useAutosave and a new tab whose first save looked failed', () => {
   });
 });
 
+describe('useAutosave and a new tab deleted while its first save is on the wire', () => {
+  it('deletes it on the server once that save lands, when another edit goes with it', async () => {
+    let land = () => {};
+    apiSaveTab.mockImplementationOnce(() => new Promise((ok) => (land = () => ok(null))));
+    const { refs, useSubject } = setup();
+    refs.loadedTabIdsRef.current.add('t2');
+    const saved = refs.lastSavedTabsRef.current;
+    const second = { ...tab('new'), id: 't2' } as Tab;
+    const { rerender, result } = renderHook(({ tabs }) => useSubject(tabs, 0), {
+      initialProps: { tabs: [...saved, second] },
+    });
+    await act(async () => vi.advanceTimersByTime(600));
+    const edited = { ...tab('edited'), id: saved[0]!.id } as Tab;
+    rerender({ tabs: [edited] });
+    await act(async () => vi.advanceTimersByTime(600));
+    // Behind the save that makes it, never ahead.
+    expect(apiDeleteTab).not.toHaveBeenCalled();
+    await act(async () => land());
+    await act(async () => vi.advanceTimersByTime(5_000));
+    expect(apiDeleteTab.mock.calls.map((c) => (c as unknown[])[2])).toEqual(['t2']);
+    expect(result.current.hasUnsavedChanges()).toBe(false);
+  });
+});
+
 describe('useAutosave after a failed save', () => {
   it('retries on its own after a network failure, with no further edit', async () => {
     apiSaveTab.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')));
