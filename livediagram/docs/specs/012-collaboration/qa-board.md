@@ -205,7 +205,8 @@ theme's text colour where it doesn't (a pale yellow stroke on a cream card).
   the board as it stands, the new note left out, so the optimistic note goes,
   the toast says **The Q&A board filled up before your note landed.**, and the
   draft goes back in the field (unless something new was typed meanwhile),
-  where the full board now holds it with the field off. The toggle is a switch named
+  where the full board now holds it with the field off. A post that fails (no
+  connection) puts its draft back the same way. The toggle is a switch named
   "Anonymous" in both states, its state in `aria-checked`; the visible text
   still says "As Sam" while off.
 - **Done notes** collapse into a folded "Discussed · N" drawer below the live

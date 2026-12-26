@@ -129,8 +129,9 @@ export function useQaBoard({
     [rebuild],
   );
 
-  // Resolves false only when the server's answer leaves out a note this browser just added: the board filled
-  // up between this viewer's last look and the post (docs/specs/012-collaboration/qa-board.md "The face", Adding).
+  // Resolves false when a note this browser just added did not land (docs/specs/012-collaboration/qa-board.md "The
+  // face", Adding): the server's answer leaves it out (the board filled up between this viewer's last look and the
+  // post), or the request failed.
   const run = async (element: ShapeElement, action: QaAction): Promise<boolean> => {
     const tabId = activeId;
     const key = keyOf(tabId, element.id);
@@ -204,7 +205,8 @@ export function useQaBoard({
             ? 'That didn’t reach the Q&A board. Try again in a moment.'
             : 'Couldn’t update the Q&A board. Try again in a moment.',
       );
-      return true;
+      // The toast says to try again, so an unsent note's words go back in the composer rather than being lost.
+      return action.type !== 'add';
     }
   };
 
