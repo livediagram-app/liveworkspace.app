@@ -24,6 +24,11 @@ import { usePlan } from '../PlanContext';
 import { ItemPanelSection } from '../ItemPanelLayout';
 import { InboxTag, useInboxFocus } from '../inbox-focus';
 import { AddThreadToCardDialog } from './AddThreadToCardDialog';
+import { startFieldKey, threadFieldKey } from './refused-thread-comments';
+import {
+  hasRefusedComment,
+  keepRefusedComment,
+} from '@liveworkspace/workbench/lib/refused-comments';
 import { useCardThreadsContext } from './CardThreadsContext';
 import { ThreadStarter } from './ThreadStarter';
 import { ThreadTile } from './ThreadTile';
@@ -61,14 +66,17 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
       : null;
   const open = threads.filter((t) => !t.resolved);
   const resolved = threads.filter((t) => t.resolved);
-  const [starting, setStarting] = useState(false);
-  // The words of a start that was refused: the starter opens again with them.
-  const [unsent, setUnsent] = useState('');
+  // Open at once with the words of a start refused after the card's panel had closed.
+  const startKey = startFieldKey(item.id, field);
+  const [starting, setStarting] = useState(() => !!ctx?.canComment && hasRefusedComment(startKey));
   const [showResolved, setShowResolved] = useState(false);
   const [adding, setAdding] = useState<CardThread | null>(null);
   // Which threads are open: none when the card opens; one opens when its header is pressed, a link names it or it
   // has just been started here. Kept only while the panel stays on this card.
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    // And one a refused reply waits on, so its words are seen.
+    () => new Set(threads.map((t) => t.id).filter((id) => hasRefusedComment(threadFieldKey(id)))),
+  );
   const tiles = useRef(new Map<string, HTMLElement>());
   // Where the keyboard goes once the starter has gone (docs/specs/004-interface-design/busy-buttons.md: what takes a
   // control's place takes its focus): into the new thread's reply box once it lands, or back to New Thread on Cancel
@@ -140,7 +148,6 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
   );
   const start = (text: string, mentions: CommentMention[]) => {
     setStarting(false);
-    setUnsent('');
     // Kept in the panel (on New Thread) while the thread is made: its reply box takes it once it lands.
     setFocusNext('new-thread');
     void ctx.threads
@@ -153,7 +160,7 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
       })
       .then((made) => {
         if (!made) {
-          setUnsent(text);
+          keepRefusedComment(startKey, { text, mentions });
           setStarting(true);
           return;
         }
@@ -206,9 +213,8 @@ function CardThreadsOf({ item, type, field = COMMENTS_FIELD, heading }: CardThre
         <ThreadStarter
           self={ctx.self}
           onStart={start}
-          initial={unsent}
+          fieldKey={startKey}
           onCancel={() => {
-            setUnsent('');
             setStarting(false);
             setFocusNext('new-thread');
           }}

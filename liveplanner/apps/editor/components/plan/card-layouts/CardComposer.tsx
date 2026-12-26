@@ -11,6 +11,7 @@ import { SparkleIcon, lucideGlyph } from '@liveplanner/ui';
 import { lucideMessageSquare } from '@liveworkspace/icons/lucide';
 import { CommentComposer } from '@/components/panels/comment-thread-parts';
 import { useCardThreadsContext } from '../threads/CardThreadsContext';
+import { startFieldKey, threadFieldKey } from '../threads/refused-thread-comments';
 
 const CommentIcon = lucideGlyph(lucideMessageSquare, 13);
 // Plan AI's run loads only once someone switches to Ask AI.
@@ -149,6 +150,11 @@ export function CardComposer({
               placeholder={placeholder ?? (replyTo ? 'Reply…' : 'Add a comment…')}
               fieldLabel={replyTo ? `Reply to ${replyTo.title}` : 'Add a comment'}
               submitLabel={replyTo ? 'Reply' : 'Comment'}
+              fieldKey={
+                replyTo
+                  ? threadFieldKey(replyTo.threadId)
+                  : startFieldKey(item.id, commentField ?? COMMENTS_FIELD)
+              }
               onAddComment={start}
               className="relative flex gap-2.5"
             />

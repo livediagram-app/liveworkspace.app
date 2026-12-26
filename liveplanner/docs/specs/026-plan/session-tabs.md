@@ -411,7 +411,8 @@ bar, timebox, facilitator and fill button as Refinement; what it brings is below
   card, labelled **Review Feedback** ([Items](items.md#review-feedback)): the first starts a thread titled "Sprint
   Review feedback"; later ones reply in the newest open thread whose first comment is Review Feedback. It shows in
   the card's Comments at once, for everyone, on every board. The box is there for whoever may comment (an Editor or a
-  Participant), whether or not they facilitate; a Viewer sees the count alone.
+  Participant), whether or not they facilitate; a Viewer sees the count alone. Words not added yet are kept for their
+  card (in this page): when the room moves on mid-sentence they are in the box again when the card is next looked at.
 - The **action bar** holds **Undo Last**, **Skip** and **Follow-up** on the left, the line "Stays in **Done**" (Reviewed
   moves nothing), the timebox's time left when on, and the **Reviewed** fill button (the shared fill animation) on
   the right. Keys: **R** Reviewed, **S** Skip, **N** Follow-up, **U** Undo Last, **J** and **K**.
@@ -519,6 +520,7 @@ asked that the card does not need.
   adds it, Shift+Enter a new line). It saves the text as a comment on the real card in the day's **stand-up thread**:
   the newest open thread on the card titled "Stand-up, {day}" ("Stand-up, 28 Nov"), else a new one so titled. It is
   there for whoever may comment (an Editor or a Participant), whether or not they facilitate; a Viewer has no strip.
+  Words not added yet are kept for their card, as Feedback's are.
 - **Done** finishes the room's person: each of their cards not decided yet is recorded **Discussed** in its history
   and on the tab (a card stays in its stage: Stand-up moves nothing by itself), the person is kept as Done, and the
   room moves to the first card of the next person not yet Done, wrapping round past the end; with every person Done
