@@ -384,6 +384,61 @@ describe('the sheet store client', () => {
     expect(value(2, 0)).toBeNull();
     await s.settle();
   });
+  // sheet-store.md "Limits": a cut into another sheet is two writes, and never half of one.
+  it('refuses a cut into a full sheet whole, its cells left where they are', async () => {
+    const toast = vi.fn();
+    const layout = emptyLayout(rand, 251, 200);
+    const cells = layout.rows
+      .slice(0, 250)
+      .flatMap((r) => layout.cols.map((c) => ({ r, c, i: { n: 1 } })));
+    srv.api.fetchSheets.mockResolvedValue([
+      sheetToJson(srv.sheet),
+      { ...initial(), id: 'sheetFull', title: 'Full', layout, cells },
+    ]);
+    s = store(srv.api, { toast });
+    await s.loadTab('t1');
+    s.write('sheet0001', set(0, 0, 5));
+    await s.settle();
+    srv.api.writeSheet.mockClear();
+    const gone: SheetWrite = {
+      kind: 'cells',
+      cells: [{ r: rows[0]!, c: cols[0]!, i: null, f: null }],
+    };
+    const lands = (r: number): SheetWrite => ({
+      kind: 'cells',
+      cells: [{ r: layout.rows[r]!, c: layout.cols[0]!, i: { n: 5 } }],
+    });
+    const cut = (r: number) =>
+      s.writeAll([
+        { sheetId: 'sheet0001', write: gone },
+        { sheetId: 'sheetFull', write: lands(r) },
+      ]);
+    expect(cut(250)).toBe('sheet_full');
+    expect(toast).toHaveBeenCalledWith('This sheet holds the most cells it can');
+    expect(value(0, 0)).toBe(5);
+    expect(srv.api.writeSheet).not.toHaveBeenCalled();
+    // Over a cell it already holds, it fits.
+    expect(cut(0)).toBeNull();
+    await s.settle();
+    expect(srv.api.writeSheet).toHaveBeenCalledTimes(2);
+  });
+  it('sends a change to several sheets one sheet after another', async () => {
+    s.create({ id: 'sheet0002', tabId: 't1', title: 'Two', layout: srv.sheet.layout });
+    await s.settle();
+    srv.api.writeSheet.mockClear();
+    srv.hold(true);
+    s.writeAll([
+      { sheetId: 'sheet0001', write: set(0, 0, 1) },
+      { sheetId: 'sheet0002', write: set(0, 0, 2) },
+    ]);
+    await flush();
+    expect(srv.api.writeSheet.mock.calls.map((c) => c[1])).toEqual(['sheet0001']);
+    srv.release();
+    await flush();
+    expect(srv.api.writeSheet.mock.calls.map((c) => c[1])).toEqual(['sheet0001', 'sheet0002']);
+    srv.release();
+    await s.settle();
+  });
   it('creates, deletes and hears sheets come and go', async () => {
     s.create({ id: 'sheet0002', tabId: 't1', title: 'Two', layout: emptyLayout(rand, 2, 2) });
     expect(s.titlesOn('t1').sort()).toEqual(['Sheet 1', 'Two']);

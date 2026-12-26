@@ -248,7 +248,11 @@ hold; …` with the same advice). A new plan holds no sheets, so a Sheet given a
 - A sheet has up to 10,000 rows and 200 columns (A to GR); a write past either is refused (`sheet_too_large`); a
   paste or import is cut at it and says so.
 - Up to 50,000 cells with an input or a format per sheet, and 4 MB of stored cells; past either, a write is
-  refused (`sheet_full`, "This sheet holds the most cells it can").
+  refused (`sheet_full`, "This sheet holds the most cells it can"). A write is counted by what it leaves: a cell it
+  replaces adds nothing and one it empties makes room, so a cut and paste within a full sheet lands, and a write that
+  adds nothing lands on a sheet already past a cap. The editor checks a change it sends as several writes (a cut into
+  another sheet, a large paste) whole first, so it is refused before any of it is sent, and sends its sheets one
+  after another, the emptied one first.
 - Up to 200,000 such cells per project across its sheets (`sheets_full`).
 - An input is up to 10,000 characters; a formula up to 8,000 (`input_too_long`).
 - Up to 1,000 merged ranges and 5,000 rows or columns with their own size per sheet; up to 200 validation rules and
