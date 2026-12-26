@@ -171,6 +171,8 @@ function selectorId(selector: string, r: Resolve): string | undefined {
   return undefined;
 }
 
+const GAP = /^gap:\d+$/;
+
 /** The one-press fix for a finding's fix line, or null where it needs a person's words or judgement. */
 export function fixOf(finding: Pick<LintFinding, 'code' | 'fix'>, r: Resolve): CheckFix | null {
   const line = finding.fix.trim();
@@ -200,9 +202,12 @@ export function fixOf(finding: Pick<LintFinding, 'code' | 'fix'>, r: Resolve): C
       return edit('UseTheme');
     return null;
   }
+  // A move apart may carry the gap that clears the first one's lines (fixes.ts textOverlap).
+  const apart = field.startsWith('right-of:') || field.startsWith('below:');
+  if (verb === 'move' && apart && (rest.length === 1 || (rest.length === 2 && GAP.test(rest[1]!))))
+    return edit('MoveApart');
   if (verb === 'move' && rest.length === 1) {
     if (field.startsWith('by=')) return edit('Move');
-    if (field.startsWith('right-of:') || field.startsWith('below:')) return edit('MoveApart');
     if (field.startsWith('inside:')) return edit('MoveInside');
     return null;
   }
