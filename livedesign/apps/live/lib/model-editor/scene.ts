@@ -41,6 +41,7 @@ import {
   spanOnScreen,
   toScreen,
   viewAim,
+  windowNdc,
   type CameraPose,
   type ScreenBox,
 } from './scene-camera';
@@ -49,26 +50,10 @@ import { meshBounds, openingAim } from './scene-opening';
 
 export { meshBounds, openingAim } from './scene-opening';
 import { SelectionMarks } from './scene-glow';
+import type { SceneHost } from './scene-host';
 import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
 
-/** What the viewport asks of the editor. */
-export type SceneHost = {
-  canEdit: () => boolean;
-  snap: () => number;
-  /** A press picked a unit's parts (null: empty space); `add` is Shift. */
-  pick: (ids: readonly string[] | null, add: boolean) => void;
-  /** A finished drag or gizmo gesture, as one edit. */
-  moved: (delta: Vec3) => void;
-  turned: (turn: Vec3, pivot: Vec3) => void;
-  sized: (factor: Vec3, pivot: Vec3) => void;
-  /** A frame was drawn (the camera or the parts moved): the selection bar follows (selectionBox). */
-  drawn?: () => void;
-  /** The plate's button, printed on the plate before its name, was clicked (ModelPlateButton opens its menu). */
-  plateButton?: () => void;
-  /** A double-click on a part, after its first click picked it (a text part opens its words). */
-  doubleClick?: () => void;
-};
-
+export type { SceneHost } from './scene-host';
 /** A box on the canvas, CSS px from its top left. */
 export type { CameraPose, ScreenBox } from './scene-camera';
 
@@ -297,7 +282,7 @@ export class ModelScene {
     // A gesture under way carries on over the rebuilt units (their meshes are new).
     if (this.gizmoStart) this.followGizmo();
     else if (this.drag?.moved)
-      for (const v of this.selectedViews()) v.mesh.position.copy(this.drag.delta);
+      for (const v of this.draggedViews()) v.mesh.position.copy(this.drag.delta);
   }
 
   // A finished gesture's edit is drawn by its rebuild a render later: until it arrives the units and the handles stay
@@ -356,6 +341,11 @@ export class ModelScene {
   /** The units the selection takes. */
   private selectedViews(): UnitView[] {
     return [...this.units.values()].filter((v) => v.ids.some((id) => this.selection.has(id)));
+  }
+
+  /** The units a drag moves: the selection's, less the locked ones, which stay where they are. */
+  private draggedViews(): UnitView[] {
+    return this.selectedViews().filter((v) => !this.lockedIn(v.ids));
   }
 
   private selectedBounds(): { min: Vector3; max: Vector3 } | null {
@@ -447,11 +437,7 @@ export class ModelScene {
   }
 
   private ndc(e: PointerEvent): Vector2 {
-    const r = this.input.getBoundingClientRect();
-    return new Vector2(
-      ((e.clientX - r.left) / r.width) * 2 - 1,
-      -((e.clientY - r.top) / r.height) * 2 + 1,
-    );
+    return windowNdc(this.input, e.clientX, e.clientY);
   }
 
   /** Every unit under the pointer, nearest first, each once, with where the ray first met it. */
@@ -489,6 +475,11 @@ export class ModelScene {
 
   private readonly onDown = (e: PointerEvent): void => {
     if (e.button !== 0) return;
+    // A second finger (or a resting palm) while a part is dragged is no press of its own: the drag keeps the part.
+    if (this.drag && e.pointerId !== this.drag.pointerId) {
+      e.stopImmediatePropagation();
+      return;
+    }
     // The gizmo's handle under the pointer is the gizmo's (looked up now: scene-gizmo.ts handleAt), but for Shift with
     // the Move or Turn handles: that picks the part under them (Shift on a size handle keeps proportions).
     const shiftPick = e.shiftKey && this.mode !== 'size';
@@ -550,7 +541,7 @@ export class ModelScene {
     const step = (v: number) =>
       snap > 0 ? Math.round(v / snap) * snap : Math.round(v * 100) / 100;
     d.delta.set(step(at.x - d.from.x), step(at.y - d.from.y), 0);
-    for (const v of this.selectedViews()) v.mesh.position.copy(d.delta);
+    for (const v of this.draggedViews()) v.mesh.position.copy(d.delta);
     this.pivot.position.copy(this.pivotBase).add(d.delta);
     this.render();
     e.stopImmediatePropagation();
@@ -560,10 +551,11 @@ export class ModelScene {
 
   private readonly onUp = (e: PointerEvent): void => {
     const d = this.drag;
+    if (d && e.pointerId !== d.pointerId) return;
     const press = this.press;
     this.press = null;
     this.controls.enabled = true;
-    if (d && e.pointerId === d.pointerId) {
+    if (d) {
       this.drag = null;
       if (d.moved && d.delta.lengthSq() > 0) {
         // Held where it was dropped until the move's rebuild draws it there.
@@ -610,7 +602,13 @@ export class ModelScene {
     }
   }
 
-  private readonly onCancel = (): void => {
+  private readonly onCancel = (e: PointerEvent): void => {
+    if (this.drag && e.pointerId !== this.drag.pointerId) return;
+    // three's handles hear no cancel: left holding, the next press anywhere finished the gesture the browser took away.
+    if (this.gizmoStart) {
+      this.gizmoStart = null;
+      this.gizmo.pointerUp(null);
+    }
     this.drag = null;
     this.press = null;
     this.controls.enabled = true;
@@ -683,7 +681,6 @@ export class ModelScene {
     this.host.drawn?.();
   }
 
-  /** The selection's box on the canvas, or null with nothing selected, or while it is dragged, turned or sized. */
   /** Where the plate's button goes on screen: the centre of the square before the plate's label, and its size; null
    *  when it is behind the camera. */
   plateSpot(): { x: number; y: number; size: number } | null {
@@ -698,6 +695,7 @@ export class ModelScene {
     );
   }
 
+  /** The selection's box on the canvas, or null with nothing selected, or while it is dragged, turned or sized. */
   selectionBox(): ScreenBox | null {
     if (this.drag?.moved || this.gizmoDragging) return null;
     const b = this.selectedBounds();
@@ -728,16 +726,14 @@ export class ModelScene {
 
   /** The point on the plate's plane under a window point (a tile dropped there), mm; null where the ray misses it. */
   platePointAt(clientX: number, clientY: number): [number, number] | null {
-    const r = this.renderer.domElement.getBoundingClientRect();
-    if (!r.width || !r.height) return null;
-    this.ray.setFromCamera(
-      new Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1),
-      this.camera,
-    );
+    const el = this.renderer.domElement;
+    const over = windowNdc(el, clientX, clientY);
+    // No size on screen: nothing is under the point.
+    if (!Number.isFinite(over.x) || !Number.isFinite(over.y)) return null;
+    this.ray.setFromCamera(over, this.camera);
     const at = new Vector3();
-    return this.ray.ray.intersectPlane(new Plane(new Vector3(0, 0, 1), 0), at)
-      ? [at.x, at.y]
-      : null;
+    const plate = new Plane(new Vector3(0, 0, 1), 0);
+    return this.ray.ray.intersectPlane(plate, at) ? [at.x, at.y] : null;
   }
 
   /** The view as a picture without the selection's outline, glow or handles (the page's preview). They are hidden
