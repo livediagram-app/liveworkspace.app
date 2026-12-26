@@ -372,6 +372,50 @@ describe('the Suggestion Box', () => {
     await screen.findByText('No notes yet');
   });
 
+  it('puts back only the note that could not be removed, in its place', async () => {
+    state.ctx = editor('edit');
+    const note = (id: string) => ({ id, text: `Note ${id}`, day: '2026-11-05' });
+    api.apiListSuggestions.mockResolvedValueOnce(['a', 'b', 'c', 'd'].map(note));
+    render(<SuggestionBoxPanel element={box()} size="popover" />);
+    const list = await screen.findByRole('region', { name: 'Notes in the box' });
+    const shown = () =>
+      within(list)
+        .queryAllByText(/^Note /)
+        .map((n) => n.textContent);
+    const press = (at: number) =>
+      fireEvent.click(within(list).getAllByRole('button', { name: 'Remove' })[at]!);
+    const fails: (() => void)[] = [];
+    const lands: (() => void)[] = [];
+    api.apiRemoveSuggestion.mockImplementation(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          lands.push(resolve);
+          fails.push(() => reject(new Error('offline')));
+        }),
+    );
+    // b, then a, are on their way out; b fails once a has gone.
+    press(1);
+    press(0);
+    await act(async () => lands[1]!());
+    await act(async () => fails[0]!());
+    expect(shown()).toEqual(['Note b', 'Note c', 'Note d']);
+    // c fails after the box was read again with a newer note in it: nothing older comes back over it.
+    press(1);
+    api.apiListSuggestions.mockResolvedValueOnce(['e', 'b', 'c', 'd'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note e');
+    await act(async () => fails[2]!());
+    expect(shown()).toEqual(['Note e', 'Note b', 'Note c', 'Note d']);
+    // d goes though a read on the way still had it.
+    press(3);
+    api.apiListSuggestions.mockResolvedValueOnce(['e', 'b', 'c', 'd'].map(note));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh the notes' }));
+    await within(list).findByText('Note d');
+    await act(async () => lands[3]!());
+    expect(shown()).toEqual(['Note e', 'Note b', 'Note c']);
+    api.apiRemoveSuggestion.mockReset();
+  });
+
   it('lets an Editor read, refresh and remove notes, putting one back when a remove fails', async () => {
     state.ctx = editor('edit');
     api.apiListSuggestions.mockResolvedValue([
