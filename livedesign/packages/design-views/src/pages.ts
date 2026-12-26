@@ -23,7 +23,7 @@ import type { ViewModel } from './model';
 import { isObject } from './fields';
 import { outlineLine } from './outline';
 import { shownFields } from './show';
-import { jsonString } from './text';
+import { cellText, jsonString } from './text';
 import { depthFirst } from './tree';
 
 type PagesOptions = { budget?: number; door?: ViewDoor };
@@ -70,7 +70,8 @@ const sizeName = (size: keyof typeof PAGE_SIZES, orientation: 'portrait' | 'land
 // The most characters one item list prints, and the items it shows (a layout's lists are short).
 const ITEMS_LINE_MAX = 240;
 
-// The text of one item of a list field: its words and numbers, in field order.
+// The text of one item of a list field: its words and numbers, in field order, escaped as a table's cells are, so no
+// words can start a line of the view or read as another item (blueprint design-views.md "I4").
 const itemText = (item: unknown): string =>
   isObject(item)
     ? Object.values(item)
@@ -78,10 +79,10 @@ const itemText = (item: unknown): string =>
           (v): v is string | number =>
             (typeof v === 'string' && v.trim() !== '') || typeof v === 'number',
         )
-        .map(String)
+        .map((v) => cellText(String(v)))
         .join(' / ')
     : typeof item === 'string' || typeof item === 'number'
-      ? String(item)
+      ? cellText(String(item))
       : '';
 
 /** What an element's lists hold (process steps, stats, timeline points, chart data), one line each under
@@ -93,7 +94,9 @@ export function itemLines(el: Element): string[] {
     const items = value.map(itemText).filter(Boolean);
     if (items.length === 0) continue;
     const line = `    ${key}: ${items.join(' | ')}`;
-    out.push(line.length > ITEMS_LINE_MAX ? `${line.slice(0, ITEMS_LINE_MAX - 1)}…` : line);
+    out.push(
+      line.length > ITEMS_LINE_MAX ? `${[...line].slice(0, ITEMS_LINE_MAX - 1).join('')}…` : line,
+    );
   }
   return out;
 }

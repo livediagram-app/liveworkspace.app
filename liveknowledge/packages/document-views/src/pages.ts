@@ -32,7 +32,7 @@ import type { ViewModel } from './model';
 import { isObject } from '@liveworkspace/document-views/fields';
 import { outlineLine } from './outline';
 import { shownFields } from './show';
-import { jsonString } from '@liveworkspace/document-views/text';
+import { cellText, jsonString } from '@liveworkspace/document-views/text';
 import { depthFirst } from './tree';
 
 type PagesOptions = { budget?: number; door?: ViewDoor };
@@ -52,7 +52,8 @@ const sizeName = (size: keyof typeof PAGE_SIZES, orientation: 'portrait' | 'land
 // The most characters one item list prints, and the items it shows (a layout's lists are short).
 const ITEMS_LINE_MAX = 240;
 
-// The text of one item of a list field: its words and numbers, in field order.
+// The text of one item of a list field: its words and numbers, in field order, escaped as a table's cells are, so no
+// words can start a line of the view or read as another item (blueprint document-views.md "I4").
 const itemText = (item: unknown): string =>
   isObject(item)
     ? Object.values(item)
@@ -60,10 +61,10 @@ const itemText = (item: unknown): string =>
           (v): v is string | number =>
             (typeof v === 'string' && v.trim() !== '') || typeof v === 'number',
         )
-        .map(String)
+        .map((v) => cellText(String(v)))
         .join(' / ')
     : typeof item === 'string' || typeof item === 'number'
-      ? String(item)
+      ? cellText(String(item))
       : '';
 
 /** What an element's lists hold (process steps, stats, timeline points, chart data), one line each under
