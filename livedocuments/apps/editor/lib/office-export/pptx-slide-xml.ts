@@ -3,7 +3,11 @@
 // `p:pic`. Pure string building over a slide already in the file's units.
 
 import { xmlText, XML_DECL } from '@liveworkspace/office-files/ooxml';
-import { solidFillXml, type OoxmlColour } from '@liveworkspace/office-files/ooxml-colour';
+import {
+  colourXml,
+  solidFillXml,
+  type OoxmlColour,
+} from '@liveworkspace/office-files/ooxml-colour';
 import { pitchFamilyOf } from '@liveworkspace/office-files/ooxml-fonts';
 import { readsRightToLeft } from '@liveworkspace/office-files/text-direction';
 import type {
@@ -54,9 +58,7 @@ function runXml(run: PptxRun): string {
       ? solidFillXml(run.colour)
       : '';
   const effects = run.shadow ? outerShadowXml(run.shadow) : '';
-  const highlight = run.highlight
-    ? `<a:highlight><a:srgbClr val="${run.highlight.hex}"/></a:highlight>`
-    : '';
+  const highlight = run.highlight ? `<a:highlight>${colourXml(run.highlight)}</a:highlight>` : '';
   const font = run.font
     ? `<a:latin typeface="${xmlText(run.font)}" pitchFamily="${pitchFamilyOf(run.font)}" charset="0"/><a:cs typeface="${xmlText(run.font)}"/>`
     : '';
@@ -66,8 +68,7 @@ function runXml(run: PptxRun): string {
 
 /** A left-to-right two-stop gradient, as a text effect's letters show it. */
 function gradFillXml(from: OoxmlColour, to: OoxmlColour): string {
-  const stop = (pos: number, c: OoxmlColour) =>
-    `<a:gs pos="${pos}"><a:srgbClr val="${c.hex}"/></a:gs>`;
+  const stop = (pos: number, c: OoxmlColour) => `<a:gs pos="${pos}">${colourXml(c)}</a:gs>`;
   return `<a:gradFill rotWithShape="1"><a:gsLst>${stop(0, from)}${stop(100_000, to)}</a:gsLst><a:lin ang="0" scaled="0"/></a:gradFill>`;
 }
 
