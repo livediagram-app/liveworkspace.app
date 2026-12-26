@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const undo = () => screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement;
+const undo = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' });
 
 // The Text tool, and a label opened on the capture with `text` in it.
 function label(text: string): HTMLInputElement {

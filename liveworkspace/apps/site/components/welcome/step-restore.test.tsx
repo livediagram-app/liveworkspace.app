@@ -19,7 +19,7 @@ afterEach(cleanup);
 it('lets Google Sign-In’s Connect go', async () => {
   render(
     <ConnectStep
-      drive={null as never}
+      drive={null}
       signInMethods={async () => ({ google: 'available' }) as never}
       connectGoogle={async () => true}
       phone={
