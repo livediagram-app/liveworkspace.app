@@ -256,3 +256,54 @@ describe('stampMeeting', () => {
     });
   });
 });
+
+// docs/specs/015-api/api.md: what a throttle window held back belongs to the tab it was made on.
+describe('useEditorBroadcast tab change inside a throttle window', () => {
+  const tabsSent = (sent: RoomOutgoing[]) =>
+    sent.flatMap((m) => (m.kind === 'op' && 'tabId' in m.op ? [m.op.tabId] : []));
+
+  it('names the new tab for what was sent from it', () => {
+    vi.useFakeTimers();
+    try {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const cursor = setup();
+      const point = (n: number) => cursor.hook.result.current.broadcastCursor({ x: n, y: n });
+      act(() => point(1));
+      now += 5;
+      act(() => point(2));
+      cursor.hook.rerender({ ...cursor.deps, activeId: 'tab2' });
+      now += 5;
+      act(() => point(3));
+      now += 200;
+      act(() => void vi.runAllTimers());
+      expect(tabsSent(cursor.sent)).toEqual(['tab1', 'tab2']);
+      const view = setup();
+      const look = (n: number) =>
+        view.hook.result.current.broadcastViewport({ x: n, y: n }, 1, { width: 800, height: 600 });
+      act(() => look(1));
+      now += 5;
+      act(() => look(2));
+      view.hook.rerender({ ...view.deps, activeId: 'tab2' });
+      now += 5;
+      act(() => look(3));
+      now += 200;
+      act(() => void vi.runAllTimers());
+      expect(tabsSent(view.sent)).toEqual(['tab1', 'tab2']);
+      const walk = setup();
+      const step = (n: number) =>
+        walk.hook.result.current.broadcastAvatar({ x: n, y: n, walking: true } as never);
+      act(() => step(1));
+      now += 5;
+      act(() => step(2));
+      walk.hook.rerender({ ...walk.deps, activeId: 'tab2' });
+      now += 5;
+      act(() => step(3));
+      now += 200;
+      act(() => void vi.runAllTimers());
+      expect(tabsSent(walk.sent)).toEqual(['tab1', 'tab2']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
