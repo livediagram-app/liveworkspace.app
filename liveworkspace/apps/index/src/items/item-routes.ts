@@ -309,27 +309,34 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
   const days = await trashDaysFor(env, row);
   const now = Date.now();
   const purgeAt = now + days * DAY_MS;
-  const statements = [
+  const results = await db.batch([
+    // An empty item tidied away by its app is not news. Recorded before the move and only while the item is out of the
+    // Trash, so of two deletes at one moment only the one that moves it is.
+    ...(reason === 'deleted'
+      ? eventStatements(db, {
+          itemId: id,
+          type: 'trashed',
+          actorId: caller.person?.id ?? null,
+          at: now,
+          when: { sql: 'trashed_at IS NULL', args: [] },
+        })
+      : []),
     db
       .prepare(
         'UPDATE items SET trashed_at = ?, trash_reason = ?, purge_at = ? WHERE id = ? AND trashed_at IS NULL',
       )
       .bind(now, reason, purgeAt, id),
-  ];
-  // An empty item tidied away by its app is not news; one already in the Trash was recorded going there.
-  if (reason === 'deleted' && row.trashed_at === null) {
-    statements.push(
-      ...eventStatements(db, {
-        itemId: id,
-        type: 'trashed',
-        actorId: caller.person?.id ?? null,
-        at: now,
-      }),
-    );
+  ]);
+  if (results.at(-1)!.meta.changes === 0) {
+    // Put in the Trash, or deleted for good, since the read: that one was told, and its date stands.
+    const there = await getItemRow(env, id);
+    if (!there) return notFound();
+    return noContent({
+      [TRASH_PURGE_AT_HEADER]: String(trashPurgeDueAt(there.trashed_at ?? now, there.purge_at)),
+    });
   }
-  await db.batch(statements);
-  // Into the Trash: its mirror, its app and the knowledgebases reading it hear. One already there was told.
-  if (row.trashed_at === null) afterTrashed(env, ctx.waitUntil, ctx.drive, row, now);
+  // Into the Trash: its mirror, its app and the knowledgebases reading it hear.
+  afterTrashed(env, ctx.waitUntil, ctx.drive, row, now);
   // Still 204, the date beside it: every caller that reads no body keeps working.
   return noContent({ [TRASH_PURGE_AT_HEADER]: String(purgeAt) });
 }
@@ -343,32 +350,33 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
   if (fromTrash(url) && loaded.row.trashed_at === null) return conflict('not_trashed');
   const db = env.INDEX_DB;
   const now = Date.now();
+  // Recorded before the move and only while the item is in the Trash, so of two restores at one moment only the one
+  // that brings it back is.
   const statements = [
+    ...eventStatements(db, {
+      itemId: id,
+      type: 'restored',
+      actorId: caller.person?.id ?? null,
+      at: now,
+      when: { sql: 'trashed_at IS NOT NULL', args: [] },
+    }),
     db
       .prepare(
-        'UPDATE items SET trashed_at = NULL, trash_reason = NULL, purge_at = NULL WHERE id = ?',
+        `UPDATE items SET trashed_at = NULL, trash_reason = NULL, purge_at = NULL
+         WHERE id = ? AND trashed_at IS NOT NULL`,
       )
       .bind(id),
+    // Restored: a Space made by Call is kept from now on (item-calls.md "When a call ends").
+    keepMadeSpace(db, id),
   ];
-  if (loaded.row.trashed_at !== null) {
-    statements.push(
-      ...eventStatements(db, {
-        itemId: id,
-        type: 'restored',
-        actorId: caller.person?.id ?? null,
-        at: now,
-      }),
-      // Restored: a Space made by Call is kept from now on (item-calls.md "When a call ends").
-      keepMadeSpace(db, id),
-    );
-  }
-  await db.batch(statements);
+  const back =
+    loaded.row.trashed_at !== null && (await db.batch(statements)).at(-2)!.meta.changes > 0;
   // Deleted for good at the same moment: nothing came back.
   const row = await getItemRow(env, id);
   if (!row) return notFound();
   // Out of the Trash (back to Archived, for an archived item): its mirror, its app and the knowledgebases reading it
   // hear. One that was not in the Trash changed nothing.
-  if (loaded.row.trashed_at !== null) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
+  if (back) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
   return json({ item: await itemFor(env, caller.person, row, loaded.access) });
 }
 

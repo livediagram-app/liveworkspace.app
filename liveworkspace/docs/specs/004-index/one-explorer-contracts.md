@@ -1453,7 +1453,8 @@ copy for a year, so the sweep never cuts it short.
   `shared` (`level`) and `unshared` in the same batch as the change. An approval request, decision or
   cancel records `approval_requested`, `approval_approved`, `approval_changes_requested` or `approval_cancelled`
   ([approvals.md](approvals.md#history-and-the-team-audit-log)). An empty item its app tidies away
-  is not news. An item created with `synced: true` (kept offline in one browser, put back under its own id) records
+  is not news. Two people deleting (or restoring) one item at the same moment make one `trashed` (or `restored`), the
+  move that landed. An item created with `synced: true` (kept offline in one browser, put back under its own id) records
   `synced` instead of `created`. An item taken offline for good (`DELETE /items/:id?permanent=true&reason=offline`)
   leaves no event: it is gone, and so is its History. A joined teammate taking a team item offline sends the team's
   copy to the team Trash (`trashed`) instead, since from the team's side it is a deletion.
