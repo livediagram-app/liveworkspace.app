@@ -1,6 +1,6 @@
 // A refused write puts its key back to what the server last took, not to what was shown before the change:
 // with an earlier change still on its way, that was the earlier change's value, which the server may never store.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createScopesSaver, type PanelScopes } from './saver';
 import type { SettingsStore } from './store';
 
@@ -8,23 +8,27 @@ type Answer = (ok: boolean) => void;
 
 function fakeStore() {
   const answers: Answer[] = [];
+  const sent: Record<string, unknown>[] = [];
+  const options: unknown[] = [];
   const store = {
     remember: () => {},
     rememberShared: () => {},
-    patchShared: (patch: Record<string, unknown>) =>
+    patchShared: (patch: Record<string, unknown>, how?: unknown) =>
       new Promise((resolve) => {
+        sent.push(patch);
+        options.push(how);
         answers.push((ok) =>
           resolve(ok ? { ok: true, data: { all: patch } } : { ok: false, error: 'offline' }),
         );
       }),
   } as unknown as SettingsStore;
-  return { store, answers };
+  return { store, answers, sent, options };
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 function setup() {
-  const { store, answers } = fakeStore();
+  const { store, answers, sent, options } = fakeStore();
   let shown: PanelScopes = { all: { telemetry: false }, apps: {} };
   const errors: (string | null)[] = [];
   const saver = createScopesSaver({ store, initial: shown });
@@ -33,7 +37,7 @@ function setup() {
     error: (e) => errors.push(e),
     saved: () => {},
   });
-  return { saver, answers, errors, shown: () => shown.all.telemetry };
+  return { saver, answers, sent, options, errors, shown: () => shown.all.telemetry };
 }
 
 describe('createScopesSaver', () => {
@@ -87,15 +91,43 @@ describe('createScopesSaver', () => {
     expect(shown.all).toEqual({ theme: 'light', telemetry: true, other: 1 });
   });
 
-  it('puts back the stored value when the later change is refused first', async () => {
-    const { saver, answers, shown } = setup();
+  it('sends one write to a key at a time, and only the newest of those that waited', async () => {
+    const { saver, answers, sent, shown } = setup();
     saver.changeShared('telemetry', true);
     saver.changeShared('telemetry', false);
-    answers[1]!(false);
+    saver.changeShared('telemetry', 'some');
+    saver.changeShared('theme', 'dark');
     await tick();
-    expect(shown()).toBe(false);
-    answers[0]!(false);
+    expect(sent).toEqual([{ telemetry: true }, { theme: 'dark' }]);
+    expect(shown()).toBe('some');
+    answers[0]!(true);
     await tick();
-    expect(shown()).toBe(false);
+    expect(sent.slice(2)).toEqual([{ telemetry: 'some' }]);
+    answers[2]!(false);
+    await tick();
+    // Refused, it goes back to what the server took, not to the change never sent.
+    expect(shown()).toBe(true);
+  });
+
+  it('sends what waits as the page goes, to outlive it', async () => {
+    const listeners = new Map<string, () => void>();
+    vi.stubGlobal('window', {
+      addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+    });
+    try {
+      const { saver, sent, options } = setup();
+      saver.changeShared('telemetry', true);
+      expect(listeners.size).toBe(0);
+      saver.changeShared('telemetry', false);
+      await tick();
+      expect(sent).toEqual([{ telemetry: true }]);
+      listeners.get('pagehide')!();
+      await tick();
+      expect(sent[1]).toEqual({ telemetry: false });
+      expect(options).toEqual([undefined, { keepalive: true }]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
