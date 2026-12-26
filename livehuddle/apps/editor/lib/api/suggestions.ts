@@ -1,5 +1,5 @@
 import type { Suggestion, SuggestionsResponse } from '@livehuddle/api-schema';
-import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkVoid } from './core';
+import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
 
 // A Suggestion Box's notes (docs/specs/009-elements/team-pieces.md "Suggestion Box", "The wire"): drop one (a
 // Participant or an Editor), and an Editor's read and remove. The notes never ride the room or the tab, so these are
@@ -50,12 +50,13 @@ export async function apiRemoveSuggestion(
   suggestionId: string,
   shareCode: string | null = null,
 ): Promise<void> {
-  const res = await apiFetch(
+  // One another Editor already took out is gone all the same, never put back in the list.
+  await apiDelete(
     suggestionsUrl(documentId, tabId, `/${encodeURIComponent(suggestionId)}`),
+    ownerId,
     {
-      method: 'DELETE',
-      headers: await apiHeaders(ownerId, { share: shareCode }),
+      action: 'remove suggestion',
+      share: shareCode,
     },
   );
-  await expectOkVoid(res, 'remove suggestion');
 }
