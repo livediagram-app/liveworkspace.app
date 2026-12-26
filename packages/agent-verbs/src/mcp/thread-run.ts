@@ -13,6 +13,7 @@ import type {
   DocumentCommentsResponse,
 } from '@liveworkspace/api-schema/comment-threads';
 import { computeRefs, resolveRef } from '@liveworkspace/element-model/element-refs';
+import { PART_WAY } from '../part-way';
 import { wordOf, type AgentProduct } from '../product';
 
 export type ThreadChange =
@@ -145,7 +146,9 @@ export function createThreadRun(product: AgentProduct) {
     const want = ref.trim();
     const here = tabId === undefined ? threads : threads.filter((t) => t.tabId === tabId);
     const exact = here.filter((t) => t.ref === want || t.elementId === want);
-    const matches = exact.length ? exact : here.filter((t) => t.elementId.startsWith(want));
+    // An empty ref is the start of every id, so it names none.
+    const matches =
+      exact.length || !want ? exact : here.filter((t) => t.elementId.startsWith(want));
     if (matches.length === 1) return matches[0]!;
     if (matches.length > 1)
       throw new ThreadStop(
@@ -266,8 +269,8 @@ export function createThreadRun(product: AgentProduct) {
         const words = err instanceof ApiError && err.code ? THREAD_REFUSALS[err.code] : undefined;
         if (words) return { applied, refusal: { code: (err as ApiError).code!, message: words } };
         const refusal = refusalOf(err);
-        if (!refusal) throw err;
-        return { applied, refusal };
+        if (!refusal && applied.length === 0) throw err;
+        return { applied, refusal: refusal ?? PART_WAY };
       }
     }
     return { applied };

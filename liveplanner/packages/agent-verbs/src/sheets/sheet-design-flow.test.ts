@@ -218,7 +218,7 @@ describe('charts through change_sheet', () => {
     expect(sent[0]!.operations[1]!.element.chartSource).toMatchObject({ cols: expect.any(Array) });
   });
 
-  it('says when the tab refuses its charts, and lets any other failure through', async () => {
+  it('says when the tab refuses its charts, or fails before they land', async () => {
     const refused = setup({
       changesets: () => Response.json({ error: 'conflict', message: 'Busy' }, { status: 409 }),
     });
@@ -235,14 +235,15 @@ describe('charts through change_sheet', () => {
         throw new Error('network');
       },
     });
-    await expect(
-      changeSheet(
-        broken.api,
-        DOC_A,
-        { sheet: 'Sheet 1', changes: [{ op: 'design', design: DESIGN }] },
-        'mcp',
-      ),
-    ).rejects.toThrow('network');
+    // The cells landed, so the failure is said beside them.
+    const partWay = await changeSheet(
+      broken.api,
+      DOC_A,
+      { sheet: 'Sheet 1', changes: [{ op: 'design', design: DESIGN }] },
+      'mcp',
+    );
+    expect(partWay.applied).toHaveLength(1);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 });
 

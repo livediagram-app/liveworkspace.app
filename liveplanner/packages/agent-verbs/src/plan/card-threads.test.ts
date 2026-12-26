@@ -483,6 +483,20 @@ describe('changing threads', () => {
         STATE,
       ),
     ).rejects.toThrow();
+    let calls = 0;
+    const partWay = await applyThreadChanges(
+      writes(() =>
+        calls++ ? Response.json({ error: 'boom' }, { status: 500 }) : Response.json({ thread: T1 }),
+      ).api,
+      P,
+      [
+        { op: 'reply', thread: T1.id, text: 'x' },
+        { op: 'reply', thread: T1.id, text: 'y' },
+      ],
+      STATE,
+    );
+    expect(partWay.applied).toHaveLength(1);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 
   it('words an answer with no comment id, a delete that kept the thread, and a refusal with no code', async () => {

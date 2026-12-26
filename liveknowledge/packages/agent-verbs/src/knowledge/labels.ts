@@ -4,6 +4,7 @@
 // the rules (a person's: names, the limits, who may); a label named here that the knowledgebase lacks is said in
 // words before any request.
 import type { ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type {
   KnowledgeLabelChangeResponse,
   KnowledgeLabelsResponse,
@@ -100,10 +101,11 @@ export async function changeLabels(
       labels = answer.labels.map((l) => ({ ...l, pages: counts.get(l.id) ?? 0 }));
     } catch (error) {
       if (error instanceof LabelChangeStopped) throw error;
-      // The api's refusal in its words; anything else (a 5xx, the network) is no fixable mistake.
+      // The api's refusal in its words; anything else (a 5xx, the network) is no fixable mistake, but says what was
+      // done before it.
       const refused = apiRefusalOf(error);
-      if (!refused) throw error;
-      throw new LabelChangeStopped(refused.message, done);
+      if (!refused && done.length === 0) throw error;
+      throw new LabelChangeStopped((refused ?? PART_WAY).message, done);
     }
   }
   return done;

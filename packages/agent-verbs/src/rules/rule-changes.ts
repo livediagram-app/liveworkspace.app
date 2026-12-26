@@ -8,6 +8,7 @@ import type {
   AutomationRunResponse,
 } from '@liveworkspace/api-schema/automations';
 import type { ItemRef, ItemRule, ItemRun } from '@liveworkspace/automations/item';
+import { PART_WAY } from '../part-way';
 import {
   listedRun,
   resolveRule,
@@ -194,8 +195,8 @@ export async function applyRuleChanges(
     } catch (err) {
       if (err instanceof Stop) return { applied, runs, refusal: err.refusal };
       const refusal = input.ruleRefusalOf(err);
-      if (!refusal) throw err;
-      return { applied, runs, refusal };
+      if (!refusal && applied.length === 0) throw err;
+      return { applied, runs, refusal: refusal ?? PART_WAY };
     }
   }
   return { applied, runs };

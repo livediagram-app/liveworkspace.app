@@ -2,6 +2,7 @@
 // duplicate, delete, test and run, each against the rules as the ones before it left them, a refusal stopping the rest
 // and saying what was applied before it. The MCP's change_rules and the CLI's `rule` verbs share this.
 import type { ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type {
   AutomationListedRule,
   AutomationRuleResponse,
@@ -201,8 +202,8 @@ export async function applyRuleChanges(
       const code = (err as { stopCode?: string }).stopCode;
       if (code) return { applied, runs, refusal: { code, message: (err as Error).message } };
       const refusal = ruleRefusalOf(err);
-      if (!refusal) throw err;
-      return { applied, runs, refusal };
+      if (!refusal && applied.length === 0) throw err;
+      return { applied, runs, refusal: refusal ?? PART_WAY };
     }
   }
   return { applied, runs };

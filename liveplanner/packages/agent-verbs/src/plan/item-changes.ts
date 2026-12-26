@@ -4,6 +4,7 @@
 // says what was applied before it. Shared by the MCP's change_items and the CLI's item verbs.
 import { crossPlanNaming } from './cross-plan-reads';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import type { ItemResponse, ItemsResponse } from '@liveplanner/api-schema';
 import {
   assignedPeople,
@@ -651,10 +652,7 @@ export async function applyItemChanges(
     return {
       applied,
       touched: [...touched.values()],
-      refusal: refusal ?? {
-        code: 'api_error',
-        message: 'The api failed part way; the changes after these were not made.',
-      },
+      refusal: refusal ?? PART_WAY,
     };
   }
   return { applied, touched: [...touched.values()] };

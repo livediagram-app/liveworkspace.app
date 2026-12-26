@@ -473,6 +473,22 @@ describe('changing a sheet', () => {
     await expect(
       changeSheet(api, DOC_A, { sheet: 'Costs', changes: [{ op: 'freeze', rows: 1 }] }, 'mcp'),
     ).rejects.toThrow();
+    // After a change that landed, it says which.
+    const later = setup(undefined, { refuse: 'boom', status: 500, refuseAfter: 1 });
+    const partWay = await changeSheet(
+      later.api,
+      DOC_A,
+      {
+        sheet: 'Costs',
+        changes: [
+          { op: 'freeze', rows: 1 },
+          { op: 'freeze', cols: 1 },
+        ],
+      },
+      'mcp',
+    );
+    expect(partWay.applied).toEqual(['froze 1 row']);
+    expect(partWay.refusal?.code).toBe('api_error');
   });
 
   it('refuses past the sheet’s columns, and deleting its last column', async () => {

@@ -170,7 +170,9 @@ Every write takes what a person would say, and stores the ids:
   Tracker 1616). Each refusal lists what is there ("Columns: Backlog, In Progress, Review, Done"). A card that
   should wait off every board is made with no status. A key a change does not take is refused as well, never dropped
   (`column` for `status` would otherwise leave the card off every board with nothing said).
-- A refused change stops the batch; the answer says what was applied before it, and why the rest was not.
+- A refused change stops the batch; the answer says what was applied before it, and why the rest was not. An api failure
+  once a change has landed answers the same way in every batch tool (cards, card types, threads, rules, sheets), so the
+  batch is never sent again whole.
 - The api's own refusals (`status_excluded`, `fields_invalid`, ...) carry their meaning and a hint, the same on the
   CLI and the MCP.
 

@@ -28,6 +28,7 @@
     "./mcp/thread-tools": "./src/mcp/thread-tools.ts",
     "./mcp/tool": "./src/mcp/tool.ts",
     "./mcp/view-tool": "./src/mcp/view-tool.ts",
+    "./part-way": "./src/part-way.ts",
     "./product": "./src/product.ts",
     "./refs": "./src/refs.ts",
     "./rules": "./src/rules/index.ts",

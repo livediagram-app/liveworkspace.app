@@ -5,6 +5,7 @@
 // change stops the rest and says which went through. A change is checked against the store's caps whole before any
 // part is sent (writesCapsProblem), and one whose later part is still refused says how much of it landed.
 import type { ApiClient } from '@liveworkspace/api-client';
+import { PART_WAY } from '@liveworkspace/agent-verbs/part-way';
 import {
   CLIENT_HEADER,
   type ChangesetRequest,
@@ -132,14 +133,14 @@ async function applySheetChanges(
       }
     } catch (err) {
       const refusal = apiRefusalOf(err);
-      if (!refusal) throw err;
+      if (!refusal && applied.length === 0 && sent === 0) throw err;
       if (sent > 0) {
         // Some parts landed: the sheet holds them, so say so rather than report nothing applied.
         wb.updateSheet(next);
         rev = next.rev;
         applied.push(partlyLine(built.line, parts, sent));
       }
-      return { applied, rev, charts, clear, refusal };
+      return { applied, rev, charts, clear, refusal: refusal ?? PART_WAY };
     }
     if (next !== sheet) {
       cells += next.cells.size - sheet.cells.size;
@@ -269,8 +270,8 @@ export async function changeSheet(
       );
       result.applied.push(...lines);
     } catch (err) {
-      const refusal = apiRefusalOf(err);
-      if (!refusal) throw err;
+      // The cells have landed by now, so any failure is said beside them.
+      const refusal = apiRefusalOf(err) ?? PART_WAY;
       return { sheetId: id, title: wb.sheet(id)!.title, ...result, refusal };
     }
   }

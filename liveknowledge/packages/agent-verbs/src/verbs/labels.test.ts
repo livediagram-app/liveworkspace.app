@@ -145,6 +145,15 @@ describe('changeLabels and labelPage', () => {
     const failed = changeLabels(ctx.api, DOC_A, [{ make: 'Lunch' }]);
     await expect(failed).rejects.not.toBeInstanceOf(LabelChangeStopped);
     await expect(failed).rejects.toBeTruthy();
+    // After a change that landed, it stops saying what was done.
+    const partWay = setup({
+      [`${base}/labels`]: (r) =>
+        r.method === 'POST' ? new Response('down', { status: 503 }) : { labels: LISTED },
+      [`${base}/labels/lbl_dinner`]: () => ({ labels: [] }),
+    });
+    await expect(
+      changeLabels(partWay.ctx.api, DOC_A, [{ delete: 'Dinner' }, { make: 'Lunch' }]),
+    ).rejects.toMatchObject({ message: expect.stringContaining('failed part way') });
     await expect(run(labels, ctx, { doc: DOC_A, make: 'Lunch' })).rejects.not.toBeInstanceOf(
       VerbRefusal,
     );

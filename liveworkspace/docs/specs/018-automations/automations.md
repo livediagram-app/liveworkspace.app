@@ -492,6 +492,8 @@ livedocuments and livedesign share one set, built once over the item engine's ro
   is stamped as an agent's.
 - **`rule`** in the CLI: `ls`, `get`, `add` and `set` (a JSON file, or stdin), `on`, `off`, `rm`, `duplicate`,
   `test` and `run` (`--tab`), and `log` (`--rule`, `--limit`), over the same run. `guide rules` says how.
+- **An api failure** once a change has landed answers the same way, naming what was applied, so the list is never sent
+  again whole.
 - **Refusals**, each in words with the next call to make, and what was applied before it: a token whose person is
   not an Editor of the whole item (`automations_need_editor`), a read-only token on any change, test or run
   (`read_only_token`), a rule holding Revert to Snapshot (`automation_needs_a_person`), a rule that does not read
