@@ -52,6 +52,30 @@ describe('flattenPath', () => {
     expect(flattenPath('M0 0 c0 10 10 10 10 0 q5 -5 0 -10 z')[0]!.length).toBeGreaterThan(4);
   });
 
+  it('reads an arc’s flags run into what follows them, and lines after a close', () => {
+    const spaced = flattenPath('M0 0 a5 5 0 0 1 10 0 a5 5 0 0 1 -10 0 z');
+    expect(flattenPath('M0 0a5 5 0 0110 0 5 5 0 01-10 0z')).toEqual(spaced);
+    expect(flattenPath('M0 0a5 5 0 01 10 0 5 5 0 0 1-10 0z')).toEqual(spaced);
+    // A subpath after a close with no move of its own starts where the last one did.
+    expect(flattenPath('M0 0 h10 v10 z l0 -5 h5 z')[1]).toEqual([
+      [0, 0],
+      [0, -5],
+      [5, -5],
+    ]);
+  });
+
+  it('keeps a finely drawn curve round', () => {
+    const n = 4000;
+    const d = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return `${i ? 'L' : 'M'}${(500 + 500 * Math.cos(a)).toFixed(3)} ${(500 + 500 * Math.sin(a)).toFixed(3)}`;
+    }).join('');
+    const [ring] = outlineFromPaths([{ d: `${d}Z` }])!.outline.contours;
+    expect(ring!.length).toBeLessThan(400);
+    // A circle's share of its square.
+    expect(Math.abs(ringArea(ring!))).toBeGreaterThan((Math.PI / 4) * 0.998);
+  });
+
   it('keeps what was read from a broken path', () => {
     expect(flattenPath('M0 0 L10 0 L10 10 L')).toEqual([
       [

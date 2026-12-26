@@ -14,11 +14,10 @@ const pieces = (len: number) => Math.max(2, Math.min(24, Math.ceil(len / 10) * 4
 
 const TOKEN = /([MmLlHhVvCcSsQqTtAaZz])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g;
 
-function tokens(d: string): (string | number)[] {
-  const out: (string | number)[] = [];
-  for (const m of d.matchAll(TOKEN)) out.push(m[1] ?? Number(m[2]));
-  return out;
-}
+// A number is kept as its text: an arc's two flags may run into what follows them (`a2 2 0 012 2`).
+type Token = { cmd: string } | { num: string };
+const tokens = (d: string): Token[] =>
+  Array.from(d.matchAll(TOKEN), (m) => (m[1] ? { cmd: m[1] } : { num: m[2]! }));
 
 function arcPoints(
   from: Pt,
@@ -84,9 +83,18 @@ export function flattenPath(d: string): Pt[][] {
   let lastQuad: Pt | null = null;
   const num = () => {
     const v = t[i];
-    if (typeof v !== 'number') throw new Error('number');
+    if (!v || !('num' in v)) throw new Error('number');
     i++;
-    return v;
+    return Number(v.num);
+  };
+  // One digit, 0 or 1; what is written straight after it is the next number.
+  const flag = () => {
+    const v = t[i];
+    if (!v || !('num' in v) || !/^[01]/.test(v.num)) throw new Error('flag');
+    const rest = v.num.slice(1);
+    if (rest) t[i] = { num: rest };
+    else i++;
+    return v.num[0] === '1';
   };
   const end = () => {
     if (ring.length >= 3) contours.push(ring);
@@ -94,8 +102,11 @@ export function flattenPath(d: string): Pt[][] {
   };
   try {
     while (i < t.length) {
-      if (typeof t[i] === 'string') cmd = t[i++] as string;
-      else if (!cmd) break;
+      const at = t[i]!;
+      if ('cmd' in at) {
+        cmd = at.cmd;
+        i++;
+      } else if (!cmd) break;
       const rel = cmd === cmd.toLowerCase();
       const ox = rel ? cur[0] : 0;
       const oy = rel ? cur[1] : 0;
@@ -181,8 +192,8 @@ export function flattenPath(d: string): Pt[][] {
           const rx = num();
           const ry = num();
           const rot = num();
-          const large = num() !== 0;
-          const sweep = num() !== 0;
+          const large = flag();
+          const sweep = flag();
           const to: Pt = [ox + num(), oy + num()];
           ring.push(...arcPoints(cur, rx, ry, rot, large, sweep, to));
           cur = to;
@@ -191,6 +202,8 @@ export function flattenPath(d: string): Pt[][] {
         case 'Z':
           end();
           cur = start;
+          // What follows with no move of its own starts here.
+          ring.push(cur);
           cmd = '';
           break;
         default:
@@ -228,21 +241,28 @@ export function ringArea(ring: readonly Pt[]): number {
   return a / 2;
 }
 
-/** Fewer points along nearly straight runs: a point is dropped while it sits within `tol` of the line between its
- *  neighbours kept. */
+// The longest run of points one line replaces, so a long straight run stays quick to check.
+const THIN_RUN_MAX = 200;
+
+/** Fewer points along nearly straight runs: points are dropped while every one of the run sits within `tol` of the
+ *  line that replaces it, so a finely drawn curve keeps its shape. */
 function thin(ring: Pt[], tol: number): Pt[] {
   if (ring.length <= 8) return ring;
   const out: Pt[] = [ring[0]!];
+  let kept = 0;
   for (let k = 1; k < ring.length - 1; k++) {
-    const a = out.at(-1)!;
-    const p = ring[k]!;
+    const a = ring[kept]!;
     const b = ring[k + 1]!;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const dist =
+    const off = (p: Pt) =>
       len === 0
         ? Math.hypot(p[0] - a[0], p[1] - a[1])
         : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / len;
-    if (dist > tol) out.push(p);
+    let fits = k - kept <= THIN_RUN_MAX;
+    for (let j = k; fits && j > kept; j--) fits = off(ring[j]!) <= tol;
+    if (fits) continue;
+    out.push(ring[k]!);
+    kept = k;
   }
   out.push(ring.at(-1)!);
   return out.length >= 3 ? out : ring;
