@@ -99,6 +99,16 @@ export type ExportLabel = {
 // measures it on the label's wrapper (a run of another size inherits the same spacing).
 export type WordmarkAttrs = { letterSpacing?: number; weight?: number; basePx?: number };
 
+/** The weight a text carrying wordmark type paints and measures in: its own, else the label's (tracking or a case alone
+ *  never thins the words), bold at the product's own bold (600, or the 700 its label carries). */
+export function wordmarkWeight(
+  el: { fontWeight?: number },
+  label: Pick<ExportLabel, 'bold' | 'weight'>,
+): number {
+  if (el.fontWeight) return el.fontWeight;
+  return label.bold ? Math.max(600, label.weight ?? 0) : (label.weight ?? 400);
+}
+
 function trackingAttr(attrs: WordmarkAttrs | undefined, size: number): string {
   return attrs?.letterSpacing
     ? ` letter-spacing="${r2(attrs.letterSpacing * (attrs.basePx ?? size))}"`

@@ -33,6 +33,8 @@ describe('wordmark type in an export', () => {
 
   it('keeps bold at the export weight when no weight is set', () => {
     expect(svgBoxed(text({ textBold: true, letterSpacing: 0.1 }))).toContain('font-weight="600"');
+    // Tracking alone never thins the words: the canvas's medium.
+    expect(svgBoxed(text({ letterSpacing: 0.1 }))).toContain('font-weight="500"');
   });
 
   it('applies the case and tracking to rich runs, a non-bold run in the element weight', () => {

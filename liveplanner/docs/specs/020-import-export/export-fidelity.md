@@ -59,7 +59,7 @@ canvas-2D drawers cannot draw. Adding a body to a kind wires up both exports.
 
 **A label is set the way the canvas sets it.** A box's one-line label is in the medium weight (500,
 `labelTypographyClass`) and a sticky's writing in the regular one, so the SVG and the PNG / PDF paint and
-measure a plain label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600. A label,
+measure a plain label at that weight (`ExportLabel.weight`, `LABEL_MEDIUM_WEIGHT`), bold staying 600. A rich label's runs that are not bold carry the same weight (`ExportRun.weight`), so colouring one word never thins the rest, and a text with only tracking or a case set keeps it too (`wordmarkWeight`). A label,
 an arrow's caption or a table cell the canvas underlines or strikes through (the Format panel's Text) carries the
 same lines in every export, a rich label run by run (`ExportRun.underline` / `strikethrough`: the run's own, else the label's, as the canvas sets each run, so a run set to not underlined stays plain under an underlined label), and the PNG squares a sticky's corners as the canvas and the SVG do.
 
