@@ -396,8 +396,11 @@ class BodyWriter {
           break;
         case 'table':
           // Word runs two tables straight after each other together, and a body ends on a paragraph: an empty
-          // paragraph follows each table.
-          out += this.table(b) + '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>';
+          // paragraph follows each table. A picture waiting to float goes before the table, not after it.
+          out +=
+            this.flushAnchors() +
+            this.table(b) +
+            '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>';
           break;
         case 'docxToc':
           out += this.toc(b);

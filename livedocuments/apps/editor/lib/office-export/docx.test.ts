@@ -50,6 +50,25 @@ async function everyBlockFile(pageNumbers = true) {
 }
 
 describe('Word export', () => {
+  it('floats a picture before the table it comes before', () => {
+    const png = Uint8Array.from([1]);
+    const { xml } = docxBody(
+      [
+        { type: 'image', png, widthPx: 40, heightPx: 40, wrap: 'left', align: 'left' },
+        {
+          id: 't',
+          type: 'table',
+          cols: [{ id: 'c', w: 1 }],
+          rows: [{ id: 'r', cells: [[{ text: 'Cell' }]] }],
+        },
+      ],
+      docxLook({}, '#d97706'),
+      1,
+    );
+    expect(xml.indexOf('<wp:anchor')).toBeGreaterThan(-1);
+    expect(xml.indexOf('<wp:anchor')).toBeLessThan(xml.indexOf('<w:tbl>'));
+  });
+
   it('writes a paragraph that starts right to left as one, its alignment the side the page shows', () => {
     const { xml } = docxBody(
       [
