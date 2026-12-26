@@ -133,6 +133,28 @@ describe('call', () => {
     ]);
   });
 
+  it('sends a write that is not safe to repeat once, even when the binding throws', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const binding = {
+      fetch: vi.fn(async () => {
+        throw new TypeError('Network connection lost.');
+      }),
+    };
+    const elsewhere = vi.fn<typeof fetch>(async () => Response.json({ id: 'team_2' }));
+    const err = await createTeamFor(
+      { ...PLAIN, accounts: binding },
+      { accessToken: 'at', name: 'Design' },
+      elsewhere,
+    ).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AccountCallTimeout);
+    expect((err as AccountCallTimeout).unconfirmed).toBe(true);
+    expect((err as Error).message).toBe(
+      'account call /teams lost its connection; it may have gone through',
+    );
+    expect(binding.fetch).toHaveBeenCalledTimes(1);
+    expect(elsewhere).not.toHaveBeenCalled();
+  });
+
   it('passes on any other failure as it was, and uses the public route without a binding', async () => {
     const broken = vi.fn<typeof fetch>(async () => {
       throw new TypeError('Network connection lost.');
