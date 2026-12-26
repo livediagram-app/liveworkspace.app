@@ -314,7 +314,8 @@ its range is refused by the design's validation, as any malformed field is.
   is 0). Shown as a slider from -20 to 100 (hundredths of an em).
 - **Weight** (`fontWeight`): **Regular** (400), **Medium** (500) or **Bold** (700), the weights
   every catalogue font loads. When present it wins over `textBold`; choosing a weight clears
-  `textBold`, and the Bold button sets `textBold` and clears `fontWeight`.
+  `textBold`, and the Bold button sets `textBold` and clears `fontWeight`. With neither set, the tile shown
+  chosen is the weight the text is drawn in: Medium flat, Regular on an arc.
 - **Case** (`textCase`): **As Typed** (absent), **Capitals** (`upper`) or **Lower Case** (`lower`).
   The text keeps what was typed; only its display changes.
 - **Arc** (`textArc`): bends the text along a circle, from -360 to 360 degrees (absent is flat).

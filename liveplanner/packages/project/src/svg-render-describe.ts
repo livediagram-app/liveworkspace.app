@@ -50,7 +50,7 @@ import { runFontPx } from '@liveworkspace/model-core/label-font';
 import { resolveStockColours } from '@liveworkspace/element-model/stock-colours';
 import { DEFAULT_BACKGROUND_COLOR } from '@liveworkspace/model-core/canvas-colors';
 import { labelBodyInset } from '@liveworkspace/element-model/label-body';
-import { LABEL_MEDIUM_WEIGHT } from '@liveworkspace/element-model/label-weight';
+import { LABEL_MEDIUM_WEIGHT, plainRunWeight } from '@liveworkspace/element-model/label-weight';
 
 export const EXPORT_PADDING = 32;
 // A tab that stores no canvas colour is on the Default theme: its light canvas.
@@ -313,6 +313,8 @@ export function describeBoxedExport(
         italic: run.italic ?? !!el.textItalic,
         // Underlined and struck through as the canvas sets the run: its own, else the label's.
         ...exportRunDecoration(run, el),
+        // One word coloured never thins the rest: a run keeps the label's weight (export-fidelity.md).
+        ...plainRunWeight(run.bold ?? !!el.textBold, el, weight),
         ...(run.muted ? { muted: true } : {}),
       }))
     : undefined;
