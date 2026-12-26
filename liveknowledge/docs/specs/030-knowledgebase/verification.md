@@ -355,7 +355,8 @@ mark back, the pages' dates as they were. The Health Score already leaves verifi
   Notifications; on by default; one switch for this email, a conflict's Ask Both Owners and Knowledge Health's
   Remind the Owners, which [Insights](insights.md) specifies, and [Required Reading](required-reading.md#remind)'s Remind). The knowledgebase keeps no address.
 - Only someone who can still open the knowledgebase is emailed: its own owner, a joined member of its team, or
-  someone the index still grants it to. An owner who is a guest has no address and gets none.
+  someone the index still grants it to. An owner who is a guest has no address and gets none. While accounts or the
+  index can't be asked, nobody counts as told: the check asks again within the hour.
 - The three emails together are at most 50 a knowledgebase a day; an owner the ceiling leaves out is emailed the
   next day. A deployment that sends no email sends none of them.
 - Nothing is sent when a page is written: the knowledgebase's room wakes by its own alarm when the next review

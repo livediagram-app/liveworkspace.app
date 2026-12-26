@@ -57,6 +57,7 @@ export function isAccountId(id: string): boolean {
 // are dropped first. A switch read that fails counts as on, as a missing one does; an address read that
 // fails means nobody (and throws nothing). `optIn` is for a switch that is off until turned on (liveknowledge's
 // Daily Digest of Watched Pages): only a stored `true` gets the email, and a switch read that fails reaches nobody.
+// `throwUnread`: an address read that fails throws, for a caller that marks people as told (liveknowledge's reviews).
 export async function notificationRecipients(
   credentials: ClientCredentials,
   request: {
@@ -65,6 +66,7 @@ export async function notificationRecipients(
     setting: string;
     scope: 'all' | 'app';
     optIn?: boolean;
+    throwUnread?: boolean;
   },
   fetcher: typeof fetch = fetch,
 ): Promise<Map<string, string>> {
@@ -79,6 +81,7 @@ export async function notificationRecipients(
     ),
   ]);
   if (emails.status === 'rejected') {
+    if (request.throwUnread) throw emails.reason;
     console.warn('[notify] emails_failed', { count: ids.length, error: String(emails.reason) });
     return new Map();
   }

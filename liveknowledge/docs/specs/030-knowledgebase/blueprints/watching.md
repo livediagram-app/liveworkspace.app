@@ -73,8 +73,10 @@ PageWatchScope | null, through: { tab, name } | null, watchers: number, section:
   set or removed (the people changed), on the same delay.
 - **The daily check** (work `watch` / `daily`, owed when the first watch is made, again each day while any is
   left): (1) **reach**: the distinct watchers, at most `WATCH_REACH_CHECKS_PER_DAY` by the oldest `watch-reach`
-  mark, through `ownersWhoReach`; a person who no longer reaches loses every watch here, and the push is owed;
-  (2) **digest**: for each watcher with an update for them (the push's rule) whose `latest_at` is after their last
+  mark, through `whoReaches`; a person who no longer reaches loses every watch here, and the push is owed; one it got no
+  answer for (`unsure`) keeps theirs, gets no mark and no digest that day;
+  (2) **digest**, over every update kept (`WATCH_UPDATES_KEPT`, not the push's
+  `UPDATES_PUSH_MAX`): for each watcher with an update for them (the push's rule) whose `latest_at` is after their last
   `watch-digest` mark (or the last day, for a first digest), one `watchDigestEmail`, sent through
   `notifyWatchDigests` (the switch read opt-in: only an explicit `true` sends) within `WATCH_DIGESTS_PER_DAY`
   (`usage_counters` scope `watch-emails`); the sent get their mark. A watcher the ceiling held waits for the next day.

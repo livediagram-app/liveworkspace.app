@@ -20,9 +20,11 @@ export type ReadableItem = { id: string; ownerId: string; teamId?: string | null
 export type TeamPeopleRead<E> = (env: E, teamId: string) => Promise<readonly TeamPerson[] | null>;
 
 export type ItemReaderDeps<E> = {
-  /** A team's people (joined and invited), or null when it can't be read. */
+  /** A team's people (joined and invited), or null when it can't be read. May throw instead, which `check` tells
+   *  apart from a no. */
   teamPeople: TeamPeopleRead<E>;
-  /** Whether the index grants this person the item with no team in hand; absent, nobody outside is granted. */
+  /** Whether the index grants this person the item with no team in hand; absent, nobody outside is granted. May throw,
+   *  as `teamPeople` may. */
   indexGrants?(env: E, itemId: string, personId: string): Promise<boolean>;
 };
 
@@ -31,6 +33,13 @@ export type ItemReaders<E> = {
   mayRead(env: E, item: ReadableItem, personId: string): Promise<boolean>;
   /** Of these people, those who may read the item now, in order. One team read and one index ask a person outside. */
   readers(env: E, item: ReadableItem, ids: readonly string[]): Promise<string[]>;
+  /** `readers`, and apart from them the people no answer came for: a read this app was given threw. For a caller that
+   *  would undo or settle something for good on a no (a watch removed, a reminder marked as told). */
+  check(
+    env: E,
+    item: ReadableItem,
+    ids: readonly string[],
+  ): Promise<{ readers: string[]; unsure: string[] }>;
 };
 
 /** How long one team's people are held: seconds, so a removal reaches the next send almost at once. */
@@ -103,28 +112,31 @@ export function readsWithoutIndex(
 export function createItemReaders<E>(deps: ItemReaderDeps<E>): ItemReaders<E> {
   const team = cachedTeamPeople(deps.teamPeople);
 
-  async function joinedOf(env: E, teamId: string): Promise<Set<string>> {
+  /** The team's joined accounts, or null when the read threw. */
+  async function joinedOf(env: E, teamId: string): Promise<Set<string> | null> {
     try {
       return joinedAccounts(await team(env, teamId));
     } catch (error) {
       console.warn('[readers] team_failed', { error: String(error) });
-      return new Set();
+      return null;
     }
   }
 
-  async function granted(env: E, itemId: string, personId: string): Promise<boolean> {
+  /** The index's answer, or null when the ask threw. */
+  async function granted(env: E, itemId: string, personId: string): Promise<boolean | null> {
     if (!deps.indexGrants) return false;
     try {
       return await deps.indexGrants(env, itemId, personId);
     } catch {
-      return false;
+      return null;
     }
   }
 
-  async function readers(env: E, item: ReadableItem, ids: readonly string[]): Promise<string[]> {
+  async function check(env: E, item: ReadableItem, ids: readonly string[]) {
     const teamId = item.teamId ?? null;
-    const joined = teamId ? await joinedOf(env, teamId) : new Set<string>();
-    const asks = new Map<string, Promise<boolean>>();
+    const inTeam = teamId ? await joinedOf(env, teamId) : new Set<string>();
+    const joined = inTeam ?? new Set<string>();
+    const asks = new Map<string, Promise<boolean | null>>();
     const checks = await Promise.all(
       ids.map((id) => {
         if (!id) return false;
@@ -134,11 +146,18 @@ export function createItemReaders<E>(deps: ItemReaderDeps<E>): ItemReaders<E> {
         return ask;
       }),
     );
-    return ids.filter((_, i) => checks[i]);
+    return {
+      readers: ids.filter((_, i) => checks[i] === true),
+      // With the team unread, the index's no is no answer: it was asked with no team in hand.
+      unsure: ids.filter((id, i) => !!id && (checks[i] === null || (!inTeam && !checks[i]))),
+    };
   }
+  const readers: ItemReaders<E>['readers'] = async (env, item, ids) =>
+    (await check(env, item, ids)).readers;
 
   return {
     readers,
+    check,
     async mayRead(env, item, personId) {
       return (await readers(env, item, [personId])).length === 1;
     },

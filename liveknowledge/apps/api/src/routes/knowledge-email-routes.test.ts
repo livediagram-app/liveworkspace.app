@@ -18,7 +18,11 @@ import type { KnowledgeEmailResult, KnowledgeOverviewResponse } from '@liveknowl
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
 import { sendEmail } from '../email/client';
 import { KNOWLEDGE_EMAILS_PER_DAY } from '../knowledge/email-marks';
-import { runKnowledgeEmail, runReviewEmails } from '../knowledge/knowledge-emails';
+import {
+  REVIEW_ASK_AGAIN_MS,
+  runKnowledgeEmail,
+  runReviewEmails,
+} from '../knowledge/knowledge-emails';
 import { ACCOUNTS_ON, stubAccounts, type FakeAccounts } from '../test-accounts';
 import { knowledgeKit, OWNER, page, PAGES, type Kit, type Who } from './knowledge-test-kit';
 
@@ -152,6 +156,18 @@ describe('Review Due: the alarm’s check', () => {
     expect(marks('review-owner').map((m) => m.key)).toEqual([BOB]);
     await run(T0 + 2 * DAY);
     expect(sent()).toHaveLength(1);
+  });
+
+  it('marks nobody as told while accounts can’t be asked, and tells them an hour later', async () => {
+    verifiedDaysAgo('deploys', OWNER, 100);
+    fake.failWith = 503;
+    expect(await run()).toBe(T0 + REVIEW_ASK_AGAIN_MS);
+    expect(sent()).toEqual([]);
+    expect(marks('review-page')).toEqual([]);
+    fake.failWith = null;
+    await run(T0 + REVIEW_ASK_AGAIN_MS);
+    expect(sent().map((e) => e.to)).toEqual(['owner@x.test']);
+    expect(marks('review-page').map((m) => m.key)).toEqual(['deploys']);
   });
 
   it('sends nothing to an owner who can no longer open the knowledgebase, or who is no account', async () => {

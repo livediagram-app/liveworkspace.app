@@ -51,13 +51,19 @@ export async function remindReaders(
   const allowed = await reserveEmails(env, reach.length, now);
   const tried = reach.slice(0, allowed);
   const email = readingReminderEmail(env, document, page, from);
-  const sent = await notifyKnowledgeReviews(env, new Map(tried.map((person) => [person, email])));
-  // Everyone tried is reminded for the week, one whose switch is off too: they chose not to hear.
-  await putMarks(
+  const answered = await notifyKnowledgeReviews(
     env,
-    'reading-remind',
-    tried.map((person) => ({ key: remindKey(page.tab, person), at: now })),
+    new Map(tried.map((person) => [person, email])),
   );
+  const sent = answered ?? [];
+  // Everyone tried is reminded for the week, one whose switch is off too: they chose not to hear. With no answer
+  // from accounts nobody was, so the next press tries them again.
+  if (answered)
+    await putMarks(
+      env,
+      'reading-remind',
+      tried.map((person) => ({ key: remindKey(page.tab, person), at: now })),
+    );
   console.info('[reading] reminded', {
     documentId: document.id,
     tabId: page.tab,
