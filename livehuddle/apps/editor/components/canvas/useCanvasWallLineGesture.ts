@@ -4,6 +4,8 @@ import { pointerToCanvas } from '@/lib/canvas';
 import { wallLineStartAt, wallReachAt } from '@/lib/wall-line-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
@@ -39,6 +41,8 @@ export function useCanvasWallLineGesture({
     startRef.current = next;
     setStartState(next);
   };
+  // A drag from the start is in hand.
+  const dragRef = useRef(false);
   const reset = () => {
     setStart(null);
     setCursor(null);
@@ -64,8 +68,7 @@ export function useCanvasWallLineGesture({
 
   // A primary press while armed: the start (only on a wall) or the end. Claims every press while armed, so a press
   // off every wall never falls through to another gesture.
-  const beginWallLinePoint = (e: React.PointerEvent): boolean => {
-    if (!armed) return false;
+  const placeWallPoint = (e: React.PointerEvent, lifted = false): boolean => {
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return true;
     const client = { x: e.clientX, y: e.clientY };
@@ -79,9 +82,11 @@ export function useCanvasWallLineGesture({
     const s = wallLineStartAt(elements, raw, client, viewportZoom);
     if (!s) return true;
     setStart(s);
+    if (lifted) return true;
     // A drag from the start ends the wall where it is released.
     const onUp = (up: PointerEvent) => {
       if (isSecondFinger(up)) return;
+      dragRef.current = false;
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onUp, true);
       // A touch taken back ends no wall; its start stays for the next press.
@@ -91,9 +96,20 @@ export function useCanvasWallLineGesture({
       const end = endAt({ x: up.clientX, y: up.clientY }, up.metaKey || up.ctrlKey);
       if (end) finish(end);
     };
+    dragRef.current = true;
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onUp, true);
     return true;
+  };
+
+  // A finger's press is held until it is known not to be a pinch's first; a second finger landing on a drag already
+  // begun takes its start back.
+  const placeRef = useLatest(placeWallPoint);
+  const oneFinger = useSingleFingerPress(armed);
+  const beginWallLinePoint = (e: React.PointerEvent): boolean => {
+    if (!armed) return false;
+    if (isSecondFinger(e) && dragRef.current) reset();
+    return oneFinger(e, (lifted) => void placeRef.current(e, lifted)) || placeWallPoint(e);
   };
 
   // Clear the gesture whenever the intent disarms (commit, Escape via the editor's cancelDraw, or a tool switch).

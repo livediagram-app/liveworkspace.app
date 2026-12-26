@@ -526,6 +526,7 @@
     "./hooks/ui/useCoarsePointer": "./src/hooks/ui/useCoarsePointer.ts",
     "./hooks/ui/useCommitOnLeave": "./src/hooks/ui/useCommitOnLeave.ts",
     "./hooks/ui/useSaveOnLeave": "./src/hooks/ui/useSaveOnLeave.ts",
+    "./hooks/ui/useSingleFingerPress": "./src/hooks/ui/useSingleFingerPress.ts",
     "./hooks/ui/useConfirm": "./src/hooks/ui/useConfirm.tsx",
     "./hooks/ui/useDelayedReveal": "./src/hooks/ui/useDelayedReveal.ts",
     "./hooks/ui/useDismissibleBanner": "./src/hooks/ui/useDismissibleBanner.ts",

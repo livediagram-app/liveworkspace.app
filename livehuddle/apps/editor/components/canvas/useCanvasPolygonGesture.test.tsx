@@ -214,3 +214,33 @@ describe('useCanvasPolygonGesture', () => {
     expect(result.current.polygonVertices).toHaveLength(2);
   });
 });
+
+// A finger's press waits until it is known not to be a pinch's first.
+describe('a finger', () => {
+  const touch = (type: string, id: number, x: number) =>
+    act(() => {
+      const init = {
+        pointerType: 'touch',
+        pointerId: id,
+        isPrimary: id === 1,
+        clientX: x,
+        clientY: 0,
+      };
+      window.dispatchEvent(new PointerEvent(type, init));
+      if (type === 'pointerdown') result.current.beginPolygonPoint(init as React.PointerEvent);
+    });
+  let result: ReturnType<typeof setup>['result'];
+
+  it('places its point as it lifts, and two that land as a pinch place none', () => {
+    ({ result } = setup());
+    touch('pointerdown', 1, 50);
+    expect(result.current.polygonVertices).toHaveLength(0);
+    touch('pointerup', 1, 50);
+    expect(result.current.polygonVertices).toHaveLength(1);
+    touch('pointerdown', 1, 200);
+    touch('pointerdown', 2, 300);
+    touch('pointerup', 2, 320);
+    touch('pointerup', 1, 180);
+    expect(result.current.polygonVertices).toHaveLength(1);
+  });
+});

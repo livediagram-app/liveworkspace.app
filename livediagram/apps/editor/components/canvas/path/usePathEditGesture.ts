@@ -279,8 +279,12 @@ export function usePathEditGesture({
   const beginEditPress = (e: React.PointerEvent): boolean => {
     const el = element;
     if (!el || e.button !== 0) return false;
-    // A second finger is a pinch: it takes no node and leaves the drag in hand as it is.
-    if (isSecondFinger(e)) return true;
+    // A second finger is a pinch: it takes no node and leaves a drag in hand as it is. A press that has not moved was
+    // the pinch's first finger: it adds no node, leaves no edit mode and opens no toolbar.
+    if (isSecondFinger(e)) {
+      if (!gestureRef.current?.moved) clearGesture();
+      return true;
+    }
     const world = toCanvas(e.clientX, e.clientY);
     if (!world) return false;
     const p = toLocal(el, world);

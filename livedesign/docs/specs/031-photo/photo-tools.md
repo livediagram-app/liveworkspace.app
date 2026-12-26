@@ -44,7 +44,8 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
   refused as on a locked layer. Selected pixels moved or transformed leave the background colour where they were and
   land only where the layer already shows.
 - **A stroke or drag cut short** (a second finger, the browser taking the pointer, the tool put away) leaves the photo as
-  it was before the press.
+  it was before the press. A box still waiting to be applied (Crop, Free Transform) stays where a second finger ended
+  its drag. A finger's press acts as it lifts, or once it has moved 8 px, so a pinch paints, fills and lays nothing.
 - **Hidden layers**: painting on a hidden layer is refused with a toast: "<name> is hidden. Show it to paint on it."
 - **A photo still loading**: until its pixels have arrived, a tool (all but the Eyedropper) or a command that would
   change or read them is refused with a toast: "The photo is still loading: try again in a moment." Views, selecting

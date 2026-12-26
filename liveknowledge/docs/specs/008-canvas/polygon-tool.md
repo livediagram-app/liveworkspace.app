@@ -21,6 +21,7 @@ Set by this tool at commit; absent on other freehand elements (an imported or ol
 - **Click near the first vertex** (≤ 12px screen-space, with a visual snap ring on the start vertex when in range) closes the loop: commits a `closed: true` freehand, which takes the theme fill like any closed freehand.
 - **Double-click / Enter** commits the open polyline (`closed: false`, stroke only) ending at the last placed vertex.
 - **Escape** cancels the in-progress polygon if any vertices are placed; a second Escape (or Escape with none placed) disarms the tool, matching the draw-mode conventions.
+- **A finger places its vertex as it lifts, or once it has moved 8 px**, where it landed: a second finger landing first makes the two a pinch, which places nothing. A mouse or a pen places at once.
 - **Backspace** removes the last placed vertex (stays armed).
 - Banner copy: "Click to place points, click the start to close, double-click to finish". Mobile taps behave as clicks; the banner keeps the shorter mobile copy convention.
 - A minimum of 2 vertices is required to commit an open line, 3 to close; anything less on finish is a cancel, not a degenerate element.
