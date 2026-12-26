@@ -2,7 +2,7 @@
 // the background's wiring so their rules can be tested.
 import type { InboxRowView, LiveCall } from '../shared/types';
 
-const NOTIFY_KEY = 'inboxNotified';
+export const NOTIFY_KEY = 'inboxNotified';
 const NOTIFIED_KEPT = 200;
 const NOTIFY_AT_ONCE = 3;
 export const BADGE_RED = '#dc2626';

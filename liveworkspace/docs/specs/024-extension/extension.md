@@ -202,8 +202,10 @@ of a version being approved; nobody reinstalls, and settings in the browser's sy
 Each page paints at once from what it showed last: the popup's, new tab's and side panel's lists are kept in the
 extension's own localStorage (never a visited site's) and replaced when the network answers, and dropped on sign-out and when another account is
 signed in. A list never shows another list's answer while it loads (Shared With Me never holds Pinned's).
-The held sign-in paints first while a fresh check follows. Previews are kept by their version in the background's
-Cache API (up to 300) so they survive the service worker's sleep. The name is read beside the token, not after it.
+The held sign-in paints first while a fresh check follows. Only an answer signs anyone out: with none (offline, a busy
+server) whoever is shown stays, and so do the kept lists, the button and its badge. Previews are kept by their version in the background's
+Cache API (up to 300) so they survive the service worker's sleep; like the lists they are dropped on sign-out and when
+another account is signed in, wherever that was done, and which Inbox rows and calls were announced is learnt afresh. The name is read beside the token, not after it.
 
 ## Capture
 

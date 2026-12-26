@@ -2,7 +2,7 @@
 // extension opened (the badge turns green while one is open), and a notification when a new call starts.
 import type { LiveCall } from '../shared/types';
 
-const SEEN_KEY = 'callsSeen';
+export const SEEN_KEY = 'callsSeen';
 /** The call windows open, kept for the session: the browser stops an idle background within a minute, and the next
  *  one must still paint the badge green while a call window is open. */
 const WINDOWS_KEY = 'callWindows';
