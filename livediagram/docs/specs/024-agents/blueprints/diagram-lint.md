@@ -436,6 +436,10 @@ box), `{label}` a `quoteLabel`:
 | `colour-on-themed`  | `{a} sets its {fill \| stroke \| fill and stroke} on a themed tab`                                                           |
 | `text-overflow`     | `{a} needs {n} lines, holds {m}`, or `{a} prints over {b}`; fix `set {a} height={h}`, or `move {b} below:{a}`                |
 
+The move for two texts over each other carries `gap:<px>` when the first one's lines run further past its box than the
+gap a placement leaves by itself would clear, so following it always parts the two (`templates.test.ts` follows it on
+templates with longer text).
+
 Fixes (LN29), tab source first, graph source second. A tab fix is edit operations in line form: `; ` runs them in
 order, `, or ` separates alternatives, and `<ref>` and `<text>` are placeholders an agent fills in. A graph fix is a
 change to the source in words, or a command. `{arrow}` is `arrowSelector`: `x->y` when exactly one arrow joins them
