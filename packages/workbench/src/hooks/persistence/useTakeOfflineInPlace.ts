@@ -6,7 +6,12 @@ import { useLatest } from '../ui/useLatest';
 // conversion (lib/offline), its telemetry, and how long Sync in place waits for a save (useSyncInPlace).
 export type TakeOfflineInPlaceDeps = {
   SyncStillSavingError: new () => Error;
-  takeCloudOffline: (id: string, ownerId: string, shareCode: string | null) => Promise<unknown>;
+  takeCloudOffline: (
+    id: string,
+    ownerId: string,
+    shareCode: string | null,
+    saving: () => boolean,
+  ) => Promise<unknown>;
   // Counts the move (Document·Moved·TakenOffline), named by the editor so its telemetry manifest sees it.
   trackTakenOffline: () => void;
   SYNC_SAVE_WAIT_MS: number;
@@ -43,7 +48,7 @@ export function createTakeOfflineInPlace({
       }
       latest.current.setDocumentServerStored(false);
       try {
-        await takeCloudOffline(documentId, ownerId, null);
+        await takeCloudOffline(documentId, ownerId, null, () => latest.current.hasUnsavedChanges());
       } catch (e) {
         latest.current.setDocumentServerStored(true);
         throw e;

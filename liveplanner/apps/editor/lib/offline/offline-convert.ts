@@ -11,6 +11,7 @@ import { fetchCloudThreads } from '../api/card-threads';
 import { apiLoadProject, apiLoadTab } from '@/lib/api-client';
 import { PROJECT_CONVERSION_HEADER } from '@liveplanner/api-schema';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
 import { fetchAllSheets } from '../api/sheets';
@@ -64,18 +65,19 @@ export function takeCloudOffline(
   projectId: string,
   ownerId: string,
   shareCode: string | null = null,
+  // Whether the editor it is open in still has a save of it on the way.
+  saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneAtATime(projectId, () => downloadAndRemoveCloudCopy(projectId, ownerId, shareCode));
+  return oneAtATime(projectId, () =>
+    downloadAndRemoveCloudCopy(projectId, ownerId, shareCode, saving),
+  );
 }
 
-async function downloadAndRemoveCloudCopy(
+async function downloadCloudCopy(
   projectId: string,
   ownerId: string,
   shareCode: string | null,
-): Promise<void> {
-  // A card or sheet change still waiting to be sent (offline-changes.md) is in no copy the server could give, and has
-  // nowhere to land once the server's is gone.
-  if (planChangesWait(projectId, ownerId)) throw new SyncStillSavingError();
+): Promise<{ rec: OfflineProjectRecord; savedAt: number | undefined }> {
   const liveDoc = await apiLoadProject(ownerId, projectId);
   if (!liveDoc) throw new Error('project not found');
   const fetchedTabs = (
@@ -129,6 +131,25 @@ async function downloadAndRemoveCloudCopy(
     ...(sheets.length ? { sheets } : {}),
     ...(threads.length ? { threads } : {}),
   };
+  return { rec, savedAt: liveDoc.savedAt };
+}
+
+async function downloadAndRemoveCloudCopy(
+  projectId: string,
+  ownerId: string,
+  shareCode: string | null,
+  saving: () => boolean,
+): Promise<void> {
+  // A card or sheet change still waiting to be sent (offline-changes.md) is in no copy the server could give, and has
+  // nowhere to land once the server's is gone.
+  if (planChangesWait(projectId, ownerId)) throw new SyncStillSavingError();
+  // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
+  const { rec } = await steadyCopy({
+    copy: () => downloadCloudCopy(projectId, ownerId, shareCode),
+    savedAtNow: async () => (await apiLoadProject(ownerId, projectId))?.savedAt,
+    saving: () => saving() || planChangesWait(projectId, ownerId),
+    refuse: () => new SyncStillSavingError(),
+  });
   await offlinePutRecord(rec);
   // Raw server delete — the id is now in the offline index, so the dispatching
   // apiDeleteProject would target the local store instead of the server.

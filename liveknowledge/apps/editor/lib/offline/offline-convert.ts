@@ -10,6 +10,7 @@ import { apiLoadDocument, apiLoadTab } from '@/lib/api-client';
 import { DOCUMENT_CONVERSION_HEADER } from '@liveknowledge/api-schema';
 import { carriedKnowledgeStyle, storedKnowledgeSettings } from '@liveknowledge/document';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
@@ -66,15 +67,19 @@ export function takeCloudOffline(
   documentId: string,
   ownerId: string,
   shareCode: string | null = null,
+  // Whether the editor it is open in still has a save of it on the way.
+  saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneAtATime(documentId, () => downloadAndRemoveCloudCopy(documentId, ownerId, shareCode));
+  return oneAtATime(documentId, () =>
+    downloadAndRemoveCloudCopy(documentId, ownerId, shareCode, saving),
+  );
 }
 
-async function downloadAndRemoveCloudCopy(
+async function downloadCloudCopy(
   documentId: string,
   ownerId: string,
   shareCode: string | null,
-): Promise<void> {
+): Promise<{ rec: OfflineDocumentRecord; savedAt: number | undefined }> {
   const liveDoc = await apiLoadDocument(ownerId, documentId);
   if (!liveDoc) throw new Error('document not found');
   const fetchedTabs = (
@@ -129,6 +134,22 @@ async function downloadAndRemoveCloudCopy(
       ? { knowledgeSettings: liveDoc.knowledgeSettings }
       : {}),
   };
+  return { rec, savedAt: liveDoc.savedAt };
+}
+
+async function downloadAndRemoveCloudCopy(
+  documentId: string,
+  ownerId: string,
+  shareCode: string | null,
+  saving: () => boolean,
+): Promise<void> {
+  // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
+  const { rec } = await steadyCopy({
+    copy: () => downloadCloudCopy(documentId, ownerId, shareCode),
+    savedAtNow: async () => (await apiLoadDocument(ownerId, documentId))?.savedAt,
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
   await offlinePutRecord(rec);
   // Raw server delete — the id is now in the offline index, so the dispatching
   // apiDeleteDocument would target the local store instead of the server.

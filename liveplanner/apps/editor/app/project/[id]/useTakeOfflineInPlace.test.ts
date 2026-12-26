@@ -57,7 +57,12 @@ describe('useTakeOfflineInPlace', () => {
   it('closes the room, takes the plan offline and refreshes, with no reload', async () => {
     const { take, deps, order } = setup();
     await take();
-    expect(convert.takeCloudOffline).toHaveBeenCalledExactlyOnceWith('doc-1', 'user-1', null);
+    expect(convert.takeCloudOffline).toHaveBeenCalledExactlyOnceWith(
+      'doc-1',
+      'user-1',
+      null,
+      expect.any(Function),
+    );
     expect(order).toEqual(['stored:false', 'convert']);
     expect(pick.hand).toHaveBeenCalledWith(null);
     expect(deps.refreshProjectList).toHaveBeenCalledWith('user-1');

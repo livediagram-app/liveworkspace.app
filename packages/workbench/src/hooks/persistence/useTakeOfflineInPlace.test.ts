@@ -9,7 +9,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { convert, track, pick } = vi.hoisted(() => ({
   convert: {
     takeCloudOffline:
-      vi.fn<(id: string, ownerId: string, shareCode: string | null) => Promise<unknown>>(),
+      vi.fn<
+        (
+          id: string,
+          ownerId: string,
+          shareCode: string | null,
+          saving: () => boolean,
+        ) => Promise<unknown>
+      >(),
   },
   track: vi.fn(),
   pick: { read: vi.fn(), hand: vi.fn() },
@@ -60,7 +67,12 @@ describe('useTakeOfflineInPlace', () => {
   it('closes the room, takes the document offline and refreshes, with no reload', async () => {
     const { take, deps, order } = setup();
     await take();
-    expect(convert.takeCloudOffline).toHaveBeenCalledExactlyOnceWith('doc-1', 'user-1', null);
+    expect(convert.takeCloudOffline).toHaveBeenCalledExactlyOnceWith(
+      'doc-1',
+      'user-1',
+      null,
+      expect.any(Function),
+    );
     expect(order).toEqual(['stored:false', 'convert']);
     expect(pick.hand).toHaveBeenCalledWith(null);
     expect(deps.refreshDocumentList).toHaveBeenCalledWith('user-1');
