@@ -49,7 +49,7 @@ const stored = (view: EditorView) => docToBlocks(view.state.doc)[0] as ArticleTa
 const words = (t: ArticleTableBlock) =>
   t.rows.map((r) => r.cells.map((c) => c.map((run) => run.text).join('')).join('|'));
 const copied = (rows: number, cols: number, header: boolean) =>
-  new Slice(Fragment.from(blocksToDoc([table(rows, cols, header, 'p')]).firstChild!), 0, 0);
+  new Slice(Fragment.from(blocksToDoc([table(rows, cols, header, 'p')]).firstChild), 0, 0);
 
 describe('cells pasted into a table', () => {
   it('keeps the header row on when ordinary cells land on it', () => {
@@ -71,7 +71,7 @@ describe('cells pasted into a table', () => {
   it('fills the selected cells, the header row kept', () => {
     const view = mount(table(2, 2, true));
     const at = cellsAt(view);
-    view.dispatch(view.state.tr.setSelection(CellSelection.create(view.state.doc, at[0]!, at[3]!)));
+    view.dispatch(view.state.tr.setSelection(CellSelection.create(view.state.doc, at[0]!, at[3])));
     pasteIntoCell(view, copied(1, 1, false));
     expect(stored(view).header).toBe(true);
     expect(words(stored(view))).toEqual(['p00|p00', 'p00|p00']);
