@@ -26,6 +26,11 @@ import {
 } from './page';
 import { pageImageTone } from '@liveworkspace/page-background/page-image';
 import { TEXT_SCALE_MIN } from './validate';
+import {
+  scaledParts,
+  takesBoxScale,
+  takesTextScale,
+} from '@liveworkspace/element-model/scaled-parts';
 import { PAGE_INK_CONTRAST, PAGE_INK_FLOOR } from '@liveworkspace/element-model/page-ink-rules';
 import {
   isBoxed,
@@ -350,14 +355,16 @@ export function withContentFittedToPage<T extends Pick<Tab, 'elements'>>(
   const elements = tab.elements.map((el): Element => {
     if (!ids.has(el.id)) return el;
     if (isBoxed(el)) {
+      const size = takesBoxScale(el) ? s : 1;
       const next = {
         ...el,
-        x: r(mapX(el.x)),
-        y: r(mapY(el.y)),
-        width: r(el.width * s),
-        height: r(el.height * s),
+        ...(scaled ? scaledParts(el, s) : {}),
+        x: r(mapX(el.x + el.width / 2) - (el.width * size) / 2),
+        y: r(mapY(el.y + el.height / 2) - (el.height * size) / 2),
+        width: r(el.width * size),
+        height: r(el.height * size),
       } as Element;
-      if (scaled && (next.type === 'text' || next.type === 'shape')) {
+      if (scaled && takesTextScale(el) && (next.type === 'text' || next.type === 'shape')) {
         // Never under the smallest scale a stored element takes, however often it is turned.
         return { ...next, textScale: Math.max(TEXT_SCALE_MIN, r((next.textScale ?? 1) * s)) };
       }
