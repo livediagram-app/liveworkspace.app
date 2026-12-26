@@ -19,7 +19,9 @@ export const plainLine = (text: string): string =>
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/([\\`*_[\](){}#~|!])/g, '\\$1')
-    .replace(/^([-+>]|\d+[.)])/, '\\$1');
+    .replace(/^([-+>])/, '\\$1')
+    // A number's dot takes the mark (its bracket has one above): a backslash before a digit is one the reader shows.
+    .replace(/^(\d+)\./, '$1\\.');
 
 /** A page's Markdown: the summary in italics, then the map when it has one (the first page of a structure), then
  *  each heading, with its starter line under it when the page has one (a structure's first page). */

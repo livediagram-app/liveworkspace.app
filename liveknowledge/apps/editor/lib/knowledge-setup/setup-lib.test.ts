@@ -3,7 +3,12 @@
 import { forgetKnowledgeTiersForTests, setKnowledgeTier } from '@/lib/knowledge-tier';
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { KNOWLEDGEBASE_FLOW, MAX_KNOWLEDGEBASE_PAGES, type Tab } from '@liveknowledge/document';
+import {
+  KNOWLEDGEBASE_FLOW,
+  MAX_KNOWLEDGEBASE_PAGES,
+  parseMarkdownBlocks,
+  type Tab,
+} from '@liveknowledge/document';
 import type { KnowledgeSetupPage } from '@liveknowledge/api-schema';
 import {
   EMPTY_SCAN_BLOCKS,
@@ -285,7 +290,12 @@ describe('the plan the write path is handed', () => {
     );
     expect(plainLine('# Not a heading')).toBe('\\# Not a heading');
     expect(plainLine('- not a list')).toBe('\\- not a list');
-    expect(plainLine('1. not a list')).toBe('\\1. not a list');
+    expect(plainLine('1. not a list')).toBe('1\\. not a list');
+    // Read back, every mark is gone: the page shows the words as they were suggested.
+    for (const line of ['1. When We Deploy', '2) Who', '- a', '> b', '+1 c', '# d', 'C:\\e'])
+      expect(parseMarkdownBlocks(plainLine(line))).toEqual([
+        expect.objectContaining({ type: 'paragraph', runs: [{ text: line }] }),
+      ]);
     expect(plainLine('> not a quote')).toBe('\\> not a quote');
     expect(plainLine('two\nlines\n\n# here')).toBe('two lines \\# here');
     expect(plainLine('**bold** `code` ~~gone~~ a|b')).toBe(
