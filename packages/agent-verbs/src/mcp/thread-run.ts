@@ -15,6 +15,7 @@ import type {
 import { computeRefs, resolveRef } from '@liveworkspace/element-model/element-refs';
 import { PART_WAY } from '../part-way';
 import { wordOf, type AgentProduct } from '../product';
+import { defaultTabOf } from '../tab-named';
 
 export type ThreadChange =
   // `needsResponse`: the comment asks the thread's people to respond, so it reaches their Inbox (inbox-reading.md).
@@ -49,7 +50,7 @@ export type ListedCanvasThread = {
 };
 
 type Thread = DocumentCommentThread;
-type Tab = { id: string; name: string };
+type Tab = { id: string; name: string; outOfScope?: boolean; connection?: unknown };
 
 // Words for the comment endpoints' own refusals (Agent presence "Comments"); the rest are the product's refusalOf.
 const THREAD_REFUSALS: Readonly<Record<string, string>> = {
@@ -110,10 +111,10 @@ export function createThreadRun(product: AgentProduct) {
     return body[noun]?.tabs ?? [];
   };
 
-  // The tab `ref` names among `tabs`, by id or name (case aside), or the first when none is named.
+  // The tab `ref` names among `tabs`, by id or name (case aside), or the first of the file's own when none is named (defaultTabOf).
   function tabOf(tabs: readonly Tab[], ref: string | undefined): Tab {
     if (ref === undefined) {
-      const first = tabs[0];
+      const first = defaultTabOf(tabs);
       if (!first) throw new ThreadStop('no_tabs', `That ${word} has no tabs.`);
       return first;
     }

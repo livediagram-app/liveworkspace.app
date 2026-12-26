@@ -35,7 +35,10 @@ export async function styleTabs(
     `/documents/${encodeURIComponent(documentId)}`,
   );
   const nameOf = (id: string) => document.tabs.find((t) => t.id === id)?.name ?? id;
-  const ids = tabId ? [tabId] : document.tabs.filter((t) => !t.outOfScope).map((t) => t.id);
+  // Every tab is every tab of the document's own: a connected tab stands for another file.
+  const ids = tabId
+    ? [tabId]
+    : document.tabs.filter((t) => !t.outOfScope && !t.connection).map((t) => t.id);
   const tabs: TabsRestyled['tabs'] = [];
   const lines: string[] = [];
   for (const id of ids) {

@@ -84,6 +84,7 @@ describe('style_project', () => {
     // The api blanks a tab outside the grant's scope and answers 404 for it, so it is left out.
     const { client, sent } = await connect(undefined, [
       { id: 'x1', name: '', orderIndex: 2, updatedAt: 0, outOfScope: true },
+      { id: 'c1', name: 'Roadmap', orderIndex: 3, updatedAt: 0, connection: { id: 'c1' } },
     ]);
     const r = await client.callTool({
       name: 'style_project',

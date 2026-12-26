@@ -2,6 +2,7 @@
 // write_article on the MCP, `page set` and `article set` on the CLI, and `article get`. Each finds the
 // tab ("Which tab"), sends one request to the pages route, and answers what it did or why not,
 // in the same words on both doors.
+import { defaultTabOf } from '@liveworkspace/agent-verbs/tab-named';
 import { ApiError, type ApiClient } from '@liveworkspace/api-client';
 import {
   CLIENT_HEADER,
@@ -66,10 +67,8 @@ export async function pagesTabOf(
 
 async function firstTabId(api: ApiClient, documentId: string): Promise<string | null> {
   const { document } = await api.json<DocumentResponse>(documentPath(documentId));
-  const [first] = document.tabs
-    .filter((t) => !t.outOfScope)
-    .sort((a, b) => a.orderIndex - b.orderIndex);
-  return first?.id ?? null;
+  const tabs = [...document.tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+  return defaultTabOf(tabs)?.id ?? null;
 }
 
 async function send(

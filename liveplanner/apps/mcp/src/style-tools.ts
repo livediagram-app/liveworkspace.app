@@ -28,8 +28,8 @@ export function registerStyleTool(server: McpServer, env: Env): void {
       `/projects/${encodeURIComponent(args.projectId)}`,
     );
     // A tab by its id, or by its name when one tab alone has it; every tab the caller reaches when none is named (a
-    // tab outside a tab-scoped grant answers 404, so it is left out, as the other products' restyle tools do).
-    let tabs = project.tabs.filter((t) => !t.outOfScope);
+    // tab outside a tab-scoped grant answers 404, so it is left out, as is a connected tab, which stands for another file, as the other products' restyle tools do).
+    let tabs = project.tabs.filter((t) => !t.outOfScope && !t.connection);
     if (args.tabId !== undefined) {
       const id = tabIdNamed(project.tabs, args.tabId) ?? args.tabId;
       tabs = project.tabs.filter((t) => t.id === id);

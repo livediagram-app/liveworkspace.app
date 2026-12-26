@@ -12,7 +12,7 @@ import {
   type TabResponse,
 } from '@livedocuments/api-schema';
 import { withPictureUrlsUploaded } from '@liveworkspace/agent-verbs/images/picture-urls';
-import { tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
+import { defaultTabOf, tabIdNamed } from '@liveworkspace/agent-verbs/tab-named';
 import {
   articleMarkdownWithPictures,
   articlesOf,
@@ -101,10 +101,8 @@ async function missingTab(
 
 async function firstTabId(api: ApiClient, documentId: string): Promise<string | null> {
   const { document } = await api.json<DocumentResponse>(documentPath(documentId));
-  const [first] = document.tabs
-    .filter((t) => !t.outOfScope)
-    .sort((a, b) => a.orderIndex - b.orderIndex);
-  return first?.id ?? null;
+  const tabs = [...document.tabs].sort((a, b) => a.orderIndex - b.orderIndex);
+  return defaultTabOf(tabs)?.id ?? null;
 }
 
 async function send(

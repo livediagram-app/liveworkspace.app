@@ -30,7 +30,7 @@ never told a change worked when it shows on no board.
     custom fields by id, name and kind (and a Choice's options), and the statuses it uses, in its order
     ([Item types](item-types.md#the-statuses-a-type-uses); a type stored before the list reads as every status
     the boards name less those it left out);
-  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, and a Sheet tab's sheet ids, read
+  - **tabs**: every tab the caller may read, in order, with its id, name, kind and theme, whether it is a connected tab, and a Sheet tab's sheet ids, read
     from the stored tabs without their bodies, so a form verb names a board, a sheet or a Form tab in one request
     ([Forms](../030-forms/forms.md#agents)).
 - A card link (Parent, a Card field) reads as its card's number and title (`"#12 Fix login"`, its type's prefix before

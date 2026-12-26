@@ -36,7 +36,8 @@ export async function styleTabs(
     return { ok: false, code: 'usage', message: 'Give at least one of theme, finish or font.' };
   const { design } = await api.json<DesignResponse>(`/designs/${encodeURIComponent(designId)}`);
   const tabs = design.tabs.filter((t) => !t.outOfScope).sort((a, b) => a.orderIndex - b.orderIndex);
-  const targets = tabId ? tabs.filter((t) => t.id === tabId) : tabs;
+  // Every tab is every tab of the design's own: a connected tab stands for another file.
+  const targets = tabs.filter((t) => (tabId ? t.id === tabId : !t.connection));
   if (targets.length === 0)
     return {
       ok: false,

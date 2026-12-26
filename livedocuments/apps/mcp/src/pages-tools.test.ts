@@ -196,7 +196,9 @@ describe('style_document', () => {
           ...LIVE_DOC,
           tabs: [
             { id: 't1', name: 'Slides', orderIndex: 0 },
-            { id: 't2', name: 'Notes', orderIndex: 1 },
+            // A connected tab stands for another file: never restyled with the rest.
+            { id: 'tc', name: 'Plan', orderIndex: 1, connection: { id: 'c1' } },
+            { id: 't2', name: 'Notes', orderIndex: 2 },
           ],
         },
       });

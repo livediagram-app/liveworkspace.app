@@ -743,6 +743,21 @@ describe('adding a sheet', () => {
     });
   });
 
+  it('goes past a connected tab when no tab holds a sheet', async () => {
+    const { api, server } = setup();
+    server.routes[`/projects/${DOC_A}`] = {
+      project: {
+        id: DOC_A,
+        name: 'Auth flow',
+        tabs: [
+          { id: 'c', name: 'Deck', orderIndex: 0, connection: { id: 'c1' } },
+          { id: TWO, name: 'Details', orderIndex: 1 },
+        ],
+      },
+    };
+    expect(await addSheet(api, DOC_A, {}, 'mcp')).toMatchObject({ ok: true, tabId: TWO });
+  });
+
   it('refuses a project with no tabs, and lets an api failure that is not a refusal throw', async () => {
     const { api, server } = setup();
     server.routes[`/projects/${DOC_A}`] = { project: { id: DOC_A, name: 'Empty', tabs: [] } };

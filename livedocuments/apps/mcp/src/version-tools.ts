@@ -10,7 +10,7 @@ import type {
   VersionRestoreResponse,
 } from '@livedocuments/api-schema';
 import { mcpListVersions, mcpRestoreVersion } from '@livedocuments/agent-verbs/mcp';
-import { callOnTabNamed, tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
+import { callOnTabNamed, defaultTabOf, tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
 import { ApiError, apiJson } from './api';
 import { changesetErrorText } from './changeset-client';
 import { registerTool } from './tool-annotations';
@@ -32,7 +32,9 @@ export function registerVersionTools(server: McpServer, env: Env): void {
       .sort((a, b) => a.orderIndex - b.orderIndex);
     // A tab by its id, or by a name one tab alone has (@liveworkspace/mcp-kit/tab-named).
     const tab =
-      args.tabId === undefined ? tabs[0] : tabs.find((t) => t.id === tabIdNamed(tabs, args.tabId!));
+      args.tabId === undefined
+        ? defaultTabOf(tabs)
+        : tabs.find((t) => t.id === tabIdNamed(tabs, args.tabId!));
     if (!tab) {
       throw new ToolInputError(
         `No tab "${args.tabId ?? ''}" in this document. Tabs: ${tabs.map((t) => `${t.name} (${t.id})`).join(', ')}.`,

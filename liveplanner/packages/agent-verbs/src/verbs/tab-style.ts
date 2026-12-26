@@ -46,11 +46,12 @@ export const tabStyle = defineVerb({
         hint: 'for example: liveplanner tab style <project> --theme forest --finish sketch',
       });
     const project = await projectOf(ctx, input.project);
-    // A tab outside a tab-scoped grant answers 404, so every tab means every tab the caller reaches.
+    // A tab outside a tab-scoped grant answers 404, and a connected one stands for another file, so every tab means
+    // every tab of the plan's own the caller reaches.
     const tabs = input.tab
       ? [resolveTab(project.tabs, input.tab, input.project, ctx.log)]
       : [...project.tabs]
-          .filter((t) => !(t as { outOfScope?: boolean }).outOfScope)
+          .filter((t) => !(t as { outOfScope?: boolean }).outOfScope && !t.connection)
           .sort((a, b) => a.orderIndex - b.orderIndex);
     const done: { tabId: string; name: string; rev: number | null }[] = [];
     const lines: string[] = [];

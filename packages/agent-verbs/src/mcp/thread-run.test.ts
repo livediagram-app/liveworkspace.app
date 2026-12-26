@@ -140,6 +140,13 @@ describe('listThreads', () => {
 });
 
 describe('applyThreadChanges', () => {
+  it('starts on the first tab of the file’s own when none is named, past a connected one', async () => {
+    const joined = { id: 'c', name: 'Roadmap', connection: { id: 'c1' } };
+    const a = api({ [BASE]: { sketch: { tabs: [joined, ...TABS] } } });
+    await applyThreadChanges(a, ID, [{ op: 'start', ref: 'ship', text: 'Which?' }], noRefusal);
+    expect(a.sent.map((c) => c.path)).toEqual([`${BASE}/tabs/t1/comments`]);
+  });
+
   it('starts, replies, resolves, reopens, edits and deletes, each by its element’s ref', async () => {
     const a = api();
     const changes: ThreadChange[] = [

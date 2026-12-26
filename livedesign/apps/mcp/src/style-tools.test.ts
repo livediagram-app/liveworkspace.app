@@ -13,6 +13,7 @@ const DESIGN = {
     { id: 't2', name: 'Icons', orderIndex: 1 },
     { id: 't1', name: 'Logos', orderIndex: 0 },
     { id: 'tx', name: 'Hidden', orderIndex: 2, outOfScope: true },
+    { id: 'tc', name: 'Roadmap', orderIndex: 3, connection: { id: 'c1' } },
   ],
 };
 
@@ -108,7 +109,7 @@ describe('style_design', () => {
     const out = await call(handler, { tabId: 'nope', theme: 'forest' });
     expect(out.isError).toBe(true);
     expect(out.content[0]!.text).toBe(
-      'No tab "nope" in this design. Tabs: Logos (t1), Icons (t2).',
+      'No tab "nope" in this design. Tabs: Logos (t1), Icons (t2), Roadmap (tc).',
     );
   });
 

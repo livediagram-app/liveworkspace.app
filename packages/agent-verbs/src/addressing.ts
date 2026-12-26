@@ -5,6 +5,7 @@
 
 import type { ApiClient } from '@liveworkspace/api-client';
 import type { FoundFile } from './find';
+import { defaultTabOf } from './tab-named';
 import { wordOf, wordsOf, type AgentProduct } from './product';
 import { REF_MIN_PREFIX, shortestUniquePrefixes } from './refs';
 
@@ -40,7 +41,11 @@ export type FileUrl = { id: string } | { shareCode: string };
 export type ResolvedFile = { id: string; name: string; shareCode?: string };
 
 // A tab as a file lists it; `folder` is its folder in this file, when it is in one.
-export type TabSummary = { id: string; name: string; orderIndex: number; folder?: string };
+export type TabSummary = { id: string; name: string; orderIndex: number; folder?: string } & {
+  outOfScope?: boolean;
+  // A connected tab's (it stands for another file).
+  connection?: unknown;
+};
 
 // A full file id: a UUID. Matched by shape, not length alone, so a 36-character name still
 // resolves by name.
@@ -213,7 +218,7 @@ export function createAddressing<N extends string>({
     });
   }
 
-  // A tab by name (ignoring case) or id prefix; the first tab by order when none is named.
+  // A tab by name (ignoring case) or id prefix; the first of the file's own by order when none is named (defaultTabOf).
   function resolveTab(
     tabs: readonly TabSummary[],
     input: string | undefined,
@@ -229,7 +234,8 @@ export function createAddressing<N extends string>({
     }));
     if (input === undefined) {
       log(`address tab first ${ordered.length ? 1 : 0} matches`);
-      if (ordered[0]) return ordered[0];
+      const first = defaultTabOf(ordered);
+      if (first) return first;
       throw refuse({
         kind: 'not-found',
         what: 'tab',

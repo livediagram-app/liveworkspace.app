@@ -190,7 +190,7 @@ each, as `find_projects` sweeps; a team failure degrades to personal. `project r
 `GET /api/trash` instead. One match proceeds; none exits 3 with the nearest names; several exit 3 with the
 candidates. A share link's password is not sent: a password-protected link answers as the api does, exit 4.
 
-`resolveTab(project, input)`: absent is the first tab by `orderIndex`; else the tab whose name equals it ignoring
+`resolveTab(project, input)`: absent is the first tab by `orderIndex` that is not a connected tab; else the tab whose name equals it ignoring
 case, or whose id starts with it (at least 4 characters) (CLI22). None or several exit 3 with the tab list.
 
 Comment verbs take an element ref, resolved with `resolveRef` from `@liveplanner/project` (`element-refs.ts`)

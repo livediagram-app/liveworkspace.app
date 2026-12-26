@@ -149,7 +149,7 @@ here**, kept lightweight so the model can scan many results cheaply, then
 ### 4.2 `read_document`
 
 Fetch one document's full content **and render it**: this is the "visualise"
-capability. Input: `documentId`, optional `tabId` (defaults to the first tab).
+capability. Input: `documentId`, optional `tabId` (defaults to the first tab of its own: a [connected tab](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md) stands for another file, so it is read only when named; every tool that defaults to the first tab reads it so).
 Wraps `GET /api/documents/:id` + `GET /api/documents/:id/tabs/:tabId?view=outline`. Returns the
 tab's [outline view](../024-agents/document-views.md), about a tenth of the element JSON, with
 the refs the edit tools take (`format: "json"` returns the elements instead), plus the deep-link
