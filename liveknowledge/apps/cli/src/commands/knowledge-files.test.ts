@@ -362,13 +362,15 @@ describe('import <folder|zip>', () => {
     expect(IMPORT_BATCH_PAGES).toBe(20);
   });
 
-  it('links each of two pages of one title to its own page, and a title with brackets', async () => {
+  it('links each of two pages of one title to its own page, and titles with brackets', async () => {
     const { route, posted } = host();
     const files = {
       'a/intro.md': '# Overview\n',
       'b/intro.md': '# Overview\n',
       'c.md': '# Q3 [draft]\n',
-      'home.md': '# Start\n\n[one](a/intro.md), [two](b/intro.md) and [Q3 \\[draft\\]](c.md).\n',
+      'd.md': '# []\n',
+      'home.md':
+        '# Start\n\n[one](a/intro.md), [two](b/intro.md), [Q3 \\[draft\\]](c.md) and [boxes](d.md).\n',
     };
     const { code } = await cli(['import', folder('twins', files)], route);
     expect(code).toBe(0);
@@ -379,7 +381,8 @@ describe('import <folder|zip>', () => {
     const links = [...(start.markdown as string).matchAll(/\[\[([^[\]]+)\]\]/g)].map(
       (m) => ids[m[1]!],
     );
-    expect(links).toEqual([first!.id, second!.id, pages.find((p) => p.title === 'Q3 [draft]')!.id]);
+    const idOf = (title: string) => pages.find((p) => p.title === title)!.id;
+    expect(links).toEqual([first!.id, second!.id, idOf('Q3 [draft]'), idOf('[]')]);
   });
 
   it('imports a zip into an existing knowledgebase, under a page', async () => {

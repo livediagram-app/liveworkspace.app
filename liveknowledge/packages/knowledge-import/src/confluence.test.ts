@@ -113,13 +113,13 @@ describe('Confluence', () => {
       'confluence',
       archiveOf({
         'A_1.html': page(
-          '<p><a href="https://example.com"><img src="p.png" alt="Shot"></a></p><p><a href="https://example.com">see <img src="p.png" alt="Shot"></a></p>',
+          '<p><a href="https://example.com"><img src="p.png" alt="Shot"></a></p><p><a href="https://example.com">see <img src="p.png" alt="Shot"></a></p><p><a name="top"><img src="p.png" alt="Shot"></a></p>',
         ),
         'p.png': 4,
       }),
     );
     expect(plan.pages[0]!.markdown).toBe(
-      '[![Shot](knowledgebase-picture:0)](https://example.com)\n\n![Shot](knowledgebase-picture:0) [see](https://example.com)',
+      '[![Shot](knowledgebase-picture:0)](https://example.com)\n\n![Shot](knowledgebase-picture:0) [see](https://example.com)\n\n![Shot](knowledgebase-picture:0)',
     );
   });
 
