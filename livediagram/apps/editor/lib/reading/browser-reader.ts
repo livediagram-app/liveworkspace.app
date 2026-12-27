@@ -64,6 +64,12 @@ export async function readCropsInBrowser(
   sharedBy = make;
   shared ??= make();
   let result = await readCropsWith(shared, crops, opts);
+  // Stopped while the model was starting: nobody waits for these words, so the next read tries a fresh worker.
+  if (result.failedBackend && opts.signal?.aborted) {
+    shared.terminate?.();
+    shared = null;
+    return { textById: result.textById };
+  }
   if (result.failedBackend === 'webgpu') {
     console.warn(
       `[reader] the graphics card could not start the model (${result.detail}); reading on the processor`,

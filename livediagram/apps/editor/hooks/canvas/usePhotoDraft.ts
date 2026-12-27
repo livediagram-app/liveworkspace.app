@@ -3,12 +3,13 @@
 import { aiEnabledNow } from '@liveworkspace/settings-ui/ai-enabled';
 import { hasOwnAiKey } from '@liveworkspace/workbench/components/ai/ai-source-scope';
 import { ReadKeyFailed } from '@/lib/api/ai';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   acceptDraft,
   boardNotesOfElements,
   discardDraft,
   draftNotesOf,
+  freeDanglingEnds,
   reconcilePhoto,
   unionRects,
 } from '@livediagram/document';
@@ -30,6 +31,7 @@ import {
   ERROR_TOASTS,
   NO_NOTES_TOAST,
   REREAD_FAILED_TOAST,
+  allMatchedToast,
   buildDraftNotes,
   toPhotoNotes,
   type PhotoDraftApi,
@@ -50,7 +52,8 @@ export type { PhotoDraftState, PhotoReview } from './photo-draft';
 // detected box (step 1), the words (step 2), then Add lands the ticked notes
 // on the canvas as the draft (step 3). The review itself never touches the
 // document — a checkpoint is armed only when Add lands, so the whole import is
-// still one undoable step, and Discard restores the armed snapshot.
+// still one undoable step, and Discard takes the notes off the board and out of
+// every undo step.
 
 export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   const [state, setState] = useState<PhotoDraftState>(EMPTY);
@@ -68,9 +71,8 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   const runRef = useRef(0);
   // Whether the person's own key read this run's notes, so a re-read goes the same way.
   const keyedRef = useRef(false);
-  // Whether this session armed the landing's checkpoint, so Discard knows it
-  // has a step to cancel back to.
-  const checkpointedRef = useRef(false);
+  // The tab this session's draft landed on, while its view state stands.
+  const landedOnRef = useRef<string | null>(null);
   const live = useLatest(deps);
   // The photo as picked, kept for the review's life: a box the author moves
   // is cut again from it, at full resolution.
@@ -91,6 +93,16 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   }, []);
 
   const draftOpen = draftNotesOf(deps.activeTab.elements).length > 0;
+
+  // The draft can end without Add or Discard: Undo takes the landing back, or the author deletes its last note. The
+  // view state ends with it, or the rest of the board would stay faded with no bar to end it from.
+  const tabId = deps.activeTab.id;
+  useEffect(() => {
+    if (draftOpen || landedOnRef.current !== tabId) return;
+    landedOnRef.current = null;
+    setPhotoDraftView(null);
+    setState((s) => (s.stage === 'draft' ? EMPTY : s));
+  }, [draftOpen, tabId]);
 
   const fail = useCallback(
     (token: string) => {
@@ -432,23 +444,30 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
       if (detection.stickies.length === 0) return;
       const existing = boardNotesOfElements(d.activeTab.elements);
       const result = reconcilePhoto(toPhotoNotes(detection, texts), existing);
-      // Nothing usable in the photo at all: close the review and say so. A
-      // photo whose notes are ALL already on the board is not this case — it
-      // lands nothing but still publishes what it matched and how it differed.
-      if (result.additions.length === 0 && result.matches.length === 0) {
-        setReview(null);
+      // The words on screen are what lands: the read still going, and any re-read, is moot. Stopped, not only
+      // ignored, or it would read on and the next photo's words would wait behind it (one model, one queue).
+      runRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+      cancelRereads();
+      choiceRef.current = null;
+      closeReview();
+      const matchedIds = new Set(result.matches.map((m) => m.boardId));
+      const matched = existing.filter((e) => matchedIds.has(e.id));
+      // Every note was on the board already: nothing lands, so there is no draft to add or discard and no undo step.
+      if (result.additions.length === 0) {
         setState(EMPTY);
-        d.toastError(NO_NOTES_TOAST);
+        frameElements(matched);
+        d.toastInfo(allMatchedToast(result.differences.length));
         return;
       }
-      const matchedIds = new Set(result.matches.map((m) => m.boardId));
-      checkpointedRef.current = true;
+      landedOnRef.current = d.activeTab.id;
       d.markCheckpoint();
       const finalNotes = buildDraftNotes(result.additions, d.activeTab);
       d.tick((els) => [...els, ...finalNotes]);
       d.setSelectedId(null);
       d.setMultiSelectedIds(new Set(finalNotes.map((el) => el.id)));
-      frameElements([...finalNotes, ...existing.filter((e) => matchedIds.has(e.id))]);
+      frameElements([...finalNotes, ...matched]);
       setPhotoDraftView({
         matchedIds,
         differences: new Map(
@@ -458,12 +477,6 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         ),
         read: found.stickies.length,
       });
-      // The words on screen are what landed: a re-read still pending is moot.
-      runRef.current += 1;
-      cancelRereads();
-      choiceRef.current = null;
-      fileRef.current = null;
-      setReview(null);
       setState({
         stage: 'draft',
         found: found.stickies.length,
@@ -471,7 +484,7 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
         error: null,
       });
     },
-    [review, frameElements, cancelRereads, live],
+    [review, frameElements, cancelRereads, closeReview, live],
   );
 
   const cancelReview = useCallback(() => {
@@ -492,12 +505,12 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
     setState((s) => ({ ...s, stage: 'committing' }));
     // The flag comes off; the notes stay exactly where the author left them.
     // The history step armed at landing is what Undo returns to, so the whole
-    // import — the landing AND every correction — is one step.
-    const after = acceptDraft(d.activeTab.elements);
-    d.tick(() => after);
+    // import (the landing AND every correction) is one step. The flag comes off
+    // in the steps taken since too, or undoing one would reopen the draft.
+    d.settleDraft(acceptDraft);
     track('AI', 'Used', 'PhotoNotes');
     for (const _ of drafts) track('Element', 'Added', 'Sticky');
-    checkpointedRef.current = false;
+    landedOnRef.current = null;
     setPhotoDraftView(null);
     setState(EMPTY);
   }, [live]);
@@ -505,16 +518,13 @@ export function usePhotoDraft(deps: PhotoDraftDeps): PhotoDraftApi {
   const discard = useCallback(() => {
     const d = live.current;
     if (draftNotesOf(d.activeTab.elements).length === 0) return;
-    if (checkpointedRef.current) {
-      // The ordinary cancel path: restore the armed snapshot and throw the
-      // step away, so a discarded import leaves no trace in the undo stack.
-      d.cancelToCheckpoint();
-    } else {
-      // A draft that outlived its session (a reload) has no checkpoint to go
-      // back to, so it is removed as an ordinary edit instead.
-      d.tick((els) => discardDraft(els));
-    }
-    checkpointedRef.current = false;
+    // Only the draft's notes go, from the board and from the undo steps, so the author's other edits made meanwhile
+    // stay. An arrow drawn to one keeps where it was drawn.
+    d.settleDraft((els) => {
+      const kept = discardDraft(els);
+      return kept === els ? els : freeDanglingEnds(kept, els);
+    });
+    landedOnRef.current = null;
     setPhotoDraftView(null);
     setState(EMPTY);
   }, [live]);

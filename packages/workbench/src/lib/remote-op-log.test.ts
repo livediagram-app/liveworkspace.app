@@ -11,6 +11,7 @@ import {
   stepForward,
   withPresent,
   withRemoteOp,
+  withSettled,
   type RebasingHistory,
   type RemoteOp,
 } from './remote-op-log';
@@ -300,5 +301,37 @@ describe('withPresent', () => {
     expect(next.present).toEqual({ a: 5 });
     expect(next.past).toBe(h.past);
     expect(next.future).toBe(h.future);
+  });
+});
+
+describe('withSettled', () => {
+  const same = (a: State, b: State) => JSON.stringify(a) === JSON.stringify(b);
+  const settle = (s: State): State => {
+    if (!('draft' in s)) return s;
+    const { draft: _gone, ...rest } = s;
+    return rest;
+  };
+
+  it('stops at the first snapshot it leaves alone, and keeps what a peer did meanwhile', () => {
+    const untouched = { a: 1 };
+    let h: H = { past: [untouched, { a: 2 }], present: { a: 2, draft: 1 }, future: [] };
+    h = { ...h, ...stacksAfterStep(h, 10), present: { a: 3, draft: 1 } };
+    h = withRemoteOp<State, H>(h, (s) => ({ ...s, peer: 1 }));
+    const seen: State[] = [];
+    const out = withSettled<State, H>(
+      h,
+      (s) => {
+        seen.push(s);
+        return settle(s);
+      },
+      same,
+    );
+    // The present, the step taken with the draft open, and the landing's own.
+    expect(seen).toHaveLength(3);
+    expect(out.present).toEqual({ a: 3, peer: 1 });
+    expect(out.past).toHaveLength(2);
+    expect(out.past[0]).toBe(untouched);
+    expect(rebasedSnapshot(out, 'past', 0)).toEqual({ a: 1, peer: 1 });
+    expect(rebasedSnapshot(out, 'past', 1)).toEqual({ a: 2, peer: 1 });
   });
 });

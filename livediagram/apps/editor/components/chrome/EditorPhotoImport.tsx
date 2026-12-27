@@ -17,11 +17,13 @@ const PhotoReviewOverlay = dynamic(
 // Add from Photo (docs/specs/021-event-storming/event-storming.md Phases 8 and 9): the reading progress, the review,
 // the draft awaiting Add or Discard, and the one hidden file input behind it.
 export function EditorPhotoImport() {
-  const { activeTab, photoDraft, photoImportAvailable, onPhotoPicked, photoPickerRef } =
+  const { activeTab, isReadOnly, photoDraft, photoImportAvailable, onPhotoPicked, photoPickerRef } =
     useEditorContext();
   // The photo draft awaiting a decision, and the session-local view state
   // that goes with it (docs/specs/021-event-storming/event-storming.md Phase 8).
-  const draftNotes = draftNotesOf(activeTab.elements);
+  // Whoever cannot change the tab (a viewer, a locked tab) sees the notes, not a decision that would do nothing.
+  const canDecide = !isReadOnly && activeTab.locked !== true;
+  const draftNotes = canDecide ? draftNotesOf(activeTab.elements) : [];
   const draftView = usePhotoDraftView();
   return (
     <>

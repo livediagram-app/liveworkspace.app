@@ -835,6 +835,16 @@ low-threshold capture surface can least afford.
   editable and every note tickable. "Add N notes" commits the included ones
   through the ordinary choke point in one step, so a single Undo takes the
   whole import back.
+- **The draft and Undo.** The notes land as a draft that Add keeps and Discard takes away. Discard removes the draft's
+  notes and nothing else: an edit the author made elsewhere meanwhile stays, and no Undo or Redo brings the discarded
+  notes back. After Add, undoing an edit made while the draft was open leaves the notes added. A draft also ends when
+  Undo takes the landing back or its last note is deleted, and the rest of the board, faded while the draft is open,
+  comes back to full strength; it is faded on the draft's own tab only. Whoever cannot change the tab sees the notes
+  without the Add and Discard bar.
+- **Everything already there.** When every note in the photo is on the board, nothing lands: the board frames the
+  matched notes and a notice says so, with how many read differently. There is no draft and no undo step.
+- **Add stops the reading.** Words still being read when Add is pressed are no longer read, so the next photo's words
+  do not wait behind them.
 - **Where a photo with nothing in common lands:** to the RIGHT of the board's
   bounding box, one note width clear, its top row aligned with the board's top
   row (on its lane). The x axis is time, and a fresh

@@ -19,6 +19,7 @@ import {
   createElementGridTracker,
   type ArrowElement,
   stackedElementIds,
+  hasDraftNotes,
   keyLegendIds,
 } from '@livediagram/document';
 import type { PointerEvent as ReactPointerEvent } from 'react';
@@ -165,7 +166,9 @@ export function CanvasElementsLayer(props: CanvasElementsLayerProps) {
   // shifted right to show the slot opening — see useInsertShift.
   const insertShift = useInsertShift();
   // Session-local view state for an open photo draft (docs/specs/021-event-storming/event-storming.md Phase 8).
-  const draftView = usePhotoDraftView();
+  // Only on the tab the draft is on: another tab's elements are not its background.
+  const photoView = usePhotoDraftView();
+  const draftView = photoView && hasDraftNotes(elements) ? photoView : null;
   // Paint order (docs/specs/006-document/layers.md + docs/specs/008-canvas/canvas-and-palette.md): layer bands bottom -> top, keeping
   // array order within each band with frames hoisted to the front of
   // THEIR band (a frame is a section backdrop that must sit behind its
