@@ -192,16 +192,16 @@ export function usePageTreeModel(): PageTreeModel {
   const signedIn = useEditorChrome((s) => !!s.accountUserId);
   const readingReachable = !!documentId && !offline && !embedded && signedIn;
   const knowledge = useMemo<PageTreeKnowledge>(() => {
-    // Read for the memo's sake: a field set here moves the version, not the tab list.
-    void knowledgeVersion;
+    // A field set here moves the version, not the tab list, so every read names it.
+    const fieldsOf = (page: Parameters<typeof pageKnowledgeStore.fieldsOf>[0]) =>
+      pageKnowledgeStore.fieldsOf(page, knowledgeVersion);
     const inContext = new Set<string>();
     for (const tab of tabs) {
-      if (pageTrust(pageKnowledgeStore.fieldsOf(tab), reviewEvery, now).fields.context)
-        inContext.add(tab.id);
+      if (pageTrust(fieldsOf(tab), reviewEvery, now).fields.context) inContext.add(tab.id);
     }
     return {
-      marks: trustMarks(tabs, reviewEvery, now, pageKnowledgeStore.fieldsOf),
-      approvalMarks: approvalMarks(tabs, pageKnowledgeStore.fieldsOf),
+      marks: trustMarks(tabs, reviewEvery, now, fieldsOf),
+      approvalMarks: approvalMarks(tabs, fieldsOf),
       suggestionCounts: documentId
         ? pageKnowledgeStore.suggestionCountsOf(documentId, knowledgeVersion)
         : undefined,
