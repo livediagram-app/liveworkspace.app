@@ -98,7 +98,11 @@ liveknowledge file that holds tabs ([Document](../006-document/document.md)). Th
 | `toc`       | `depth`: 1, 2 or 3 (default 3, Heading 1 to Heading 3)              | "Contents", then one line per heading with its page number        |
 | `zone`      | `zone`: object or drawing; `wrap`; `align`; `width`; `height`; `at` | A box the size of the zone, its elements drawn over it            |
 
-- `align`: left (default), centre, right, justify; on paragraphs and list items.
+- `align`: left (default), centre, right, justify; on paragraphs and list items. `left` means the block's start, so
+  nothing yet says "on the left" for a right-to-left block. Adding that takes two releases: this one keeps an `align` it
+  does not know (a lower-case word of up to 16 letters and hyphens; anything else is dropped) through a load, an edit, a
+  merge, a copy and the API, and draws it as the block's start, writing no new value itself; a later one adds the value
+  and its button, once no client that would drop it is left.
 - **Direction**: each paragraph, list item, table cell, footnote and contents line reads its direction from its own first strong letter (`dir="auto"`),
   so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
   default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent

@@ -5,13 +5,14 @@
 // (article-styles.ts) styles; nothing here is user HTML.
 import { Fragment, Schema, type Attrs, type DOMOutputSpec, type Mark } from 'prosemirror-model';
 import {
-  ARTICLE_ALIGNS,
+  articleAlignOf,
+  storedAlignOf,
   ARTICLE_LIST_KINDS,
   ARTICLE_PARAGRAPH_STYLES,
   cleanFootnoteText,
   isArticleHex,
   isSafeArticleHref,
-  type ArticleAlign,
+  type ArticleStoredAlign,
   type ArticleListKind,
   type ArticleParagraphStyle,
 } from '@livedocuments/document';
@@ -38,11 +39,13 @@ const PARAGRAPH_TAG: Record<ArticleParagraphStyle, string> = {
   quote: 'blockquote',
 };
 
-const alignAttr = (align: ArticleAlign) => (align === 'left' ? {} : { 'data-align': align });
+const alignAttr = (align: ArticleStoredAlign) => (align === 'left' ? {} : { 'data-align': align });
 
-const readAlign = (el: HTMLElement): ArticleAlign => {
-  const raw = el.getAttribute('data-align') ?? el.style.textAlign;
-  return ARTICLE_ALIGNS.includes(raw as ArticleAlign) ? (raw as ArticleAlign) : 'left';
+// An article's own block keeps the alignment it holds, one a later release added too; another page's CSS is read as one
+// of the four.
+const readAlign = (el: HTMLElement): ArticleStoredAlign => {
+  const own = el.getAttribute('data-align');
+  return own === null ? articleAlignOf(el.style.textAlign) : (storedAlignOf(own) ?? 'left');
 };
 
 // A pasted heading or quote, read as the style it is.
@@ -140,7 +143,7 @@ export const articleSchema = new Schema({
             'data-block-id': textAttr(node.attrs, 'id'),
             // Its direction from its own first strong letter (article-pages.md "Direction").
             dir: 'auto',
-            ...alignAttr(node.attrs.align as ArticleAlign),
+            ...alignAttr(node.attrs.align as ArticleStoredAlign),
           },
           0,
         ];
@@ -220,7 +223,7 @@ export const articleSchema = new Schema({
             'data-checked': String(checked),
             dir: 'auto',
             style: `--article-level: ${level}`,
-            ...alignAttr(node.attrs.align as ArticleAlign),
+            ...alignAttr(node.attrs.align as ArticleStoredAlign),
           },
           0,
         ];
