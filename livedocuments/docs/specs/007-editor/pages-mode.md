@@ -3357,6 +3357,8 @@ The Export dialog exports **pages**, not the tab's content bounds.
 - Each page exports **exactly its sheet**: its size, its background (a picture embedded under its overlay) and pattern, and the elements on
   it clipped to its edges, as the canvas shows them. The surround is not exported. The plain paper
   exports white; elements are inked for the page's own surface. An element (an arrow by its
+- Speaker notes are left out of the PDF, as of every picture of a page and of Print: the PowerPoint export carries them
+  ([PowerPoint and Word export](../020-import-export/office-export.md)).
   resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
 - A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
 - The Background Pattern option is not offered: a page is its own background.
