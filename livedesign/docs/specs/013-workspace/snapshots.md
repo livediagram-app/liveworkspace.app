@@ -9,7 +9,7 @@ API. This spec says only what is livedesign's own. (Not the previews in `006-*`,
 
 ## What a snapshot holds here
 
-The design as its own export file, the `livedesign.design` envelope (`exportDesignFile`, design-room/design-file.ts): every tab with its folder, and what else that file carries.
+The design as its own export file, the `livedesign.design` envelope (`exportDesignFile`, design-room/design-file.ts): every tab with its folder, and what else that file carries. A chart or a table linked to a plan keeps its link, which the exported file drops.
 
 ## Pictures it holds
 
