@@ -263,7 +263,7 @@ describe('NoteCardList', () => {
     target.getBoundingClientRect = () => ({ top: 100, height: 40 }) as DOMRect;
     document.elementFromPoint = () => target;
     fireEvent.pointerDown(grip, { button: 0, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(grip, { clientX: 10, clientY: 135 });
+    fireEvent.pointerMove(grip, { buttons: 1, clientX: 10, clientY: 135 });
     fireEvent.pointerUp(grip, { clientX: 10, clientY: 135 });
     expect(ids()).toBe('c2:Two|c3:Three|c1:One');
   });

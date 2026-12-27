@@ -99,6 +99,13 @@ export function useRowReorderDrag({
   const moveDrag = (e: React.PointerEvent) => {
     if (!draggingId || !origin.current) return;
     if (!dragging.current) {
+      // Let go off the list before it became a drag, so its end was never heard (nothing is captured until it is
+      // one): the pointer coming back over a row is not that press still going.
+      if (e.buttons === 0) {
+        setDraggingId(null);
+        origin.current = null;
+        return;
+      }
       if (!isDragTravel(e.clientX - origin.current.x, e.clientY - origin.current.y)) return;
       dragging.current = true;
       setMoving(true);
