@@ -66,6 +66,7 @@ function setup() {
         canInspect: true,
         editable: true,
         tabIds: null,
+        lockedTabIds: [],
         presence: { publish: vi.fn(), on: () => [] },
         toast: { warning: vi.fn(), action: vi.fn() } as never,
         requestFit: vi.fn(),

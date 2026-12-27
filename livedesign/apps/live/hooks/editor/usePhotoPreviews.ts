@@ -45,8 +45,10 @@ export function usePhotoPreviews({
   rt,
   sessionNow,
   designId,
-  resume,
+  canEdit,
+  editable,
   tabIds,
+  lockedTabIds,
 }: {
   activeTab: Tab;
   // The undo steps behind the tab: moved by this person's edits, undos and redos, never by someone else's change.
@@ -57,11 +59,16 @@ export function usePhotoPreviews({
   // The session of the page in focus, at its newest.
   sessionNow: () => PhotoSession | null;
   designId: string | null;
-  // The tab has landed and this person may change it now (an Editor, the tab not locked).
-  resume: boolean;
+  // This person edits photos in this design (an Editor).
+  canEdit: boolean;
+  // The open tab has landed and takes edits now.
+  editable: boolean;
   // The design's tabs, or null when this person sees only some of them.
   tabIds: readonly string[] | null;
+  // Those locked, whichever is open.
+  lockedTabIds: readonly string[];
 }): (tabId: string, pageId: string, photo: Photo) => void {
+  const resume = canEdit && editable;
   // By tab and page; an entry replaced or gone makes the one being made moot.
   const owed = useRef(new Map<string, Owed>());
   const { make, owe, resumeOwed } = useStableCallbacks({
@@ -91,8 +98,10 @@ export function usePhotoPreviews({
       const { tabId, pageId } = mine;
       const photo = read(pageId, mine.photo);
       const moot = () => owed.current.get(key) !== mine;
-      // Locked meanwhile, or this person's editing taken away: it stays remembered, owed again once they may edit.
-      if (tabId === activeTab.id && !resume) return void owed.current.delete(key);
+      // Locked meanwhile (this tab open or another), or this person's editing taken away: it stays remembered, owed
+      // again when the tab is next open for editing.
+      const open = tabId === activeTab.id ? editable : !lockedTabIds.includes(tabId);
+      if (!canEdit || !open) return void owed.current.delete(key);
       const s = sessionNow();
       // One still fetching its tiles may be let go before they come: the photo gets a session of its own then.
       const inFocus = s?.tabId === tabId && s.pageId === pageId && !s.loading ? s : null;

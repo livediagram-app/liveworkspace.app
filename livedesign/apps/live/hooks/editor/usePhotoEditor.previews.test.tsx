@@ -70,7 +70,7 @@ const started = () =>
     },
   ] as unknown as Tab[];
 
-type Rights = { canEdit?: boolean; editable?: boolean };
+type Rights = { canEdit?: boolean; editable?: boolean; lockedTabIds?: readonly string[] };
 
 async function setup(from: Tab[] = started(), rights: Rights = {}) {
   let tabs = from;
@@ -108,7 +108,8 @@ async function setup(from: Tab[] = started(), rights: Rights = {}) {
     canEdit: true,
     canInspect: true,
     editable: true,
-    tabIds: ['t'],
+    tabIds: from.map((t) => t.id),
+    lockedTabIds: [],
     ...rights,
     presence: { publish: vi.fn(), on: () => [] },
     toast: { warning: vi.fn(), action: vi.fn(), error: vi.fn() } as never,
@@ -119,7 +120,8 @@ async function setup(from: Tab[] = started(), rights: Rights = {}) {
       usePhotoEditor({ ...fixed, pages: laidOut(tab), activeTab: tab, depth: at }),
     { initialProps: { tab: tabs[0]!, at: 0 } },
   );
-  const render = () => hook.rerender({ tab: tabs[0]!, at: depth });
+  let open = 0;
+  const render = () => hook.rerender({ tab: tabs[open]!, at: depth });
   const wait = async (ms: number) => {
     // The state written lands as it is written, as the editor's does.
     for (let t = 0; t < ms; t += 100) {
@@ -152,6 +154,11 @@ async function setup(from: Tab[] = started(), rights: Rights = {}) {
     fill: (v: number) => {
       const s = hook.result.current.photo.session!;
       act(() => s.commitStack({ ...s.photo, layers: filled(v).layers }, 'Fill'));
+      render();
+    },
+    // Another tab of the design opened, or this one again.
+    openTab: (at: number) => {
+      open = at;
       render();
     },
     undo: () => step(past, future, -1),
@@ -282,6 +289,34 @@ describe('a photo page’s preview', () => {
       await e.wait(SOON);
       expect(encodes).toHaveLength(0);
       e.allow({ editable: true });
+      await e.wait(SOON);
+      expect(e.preview('one')).toBe(named(2));
+    });
+
+    const two = () => [...started(), { ...started()[0]!, id: 't2' }];
+
+    it('is made though another tab is open', async () => {
+      const e = await setup(two());
+      e.fill(2);
+      e.openTab(1);
+      await e.wait(SOON);
+      expect(e.preview('one')).toBe(named(2));
+    });
+
+    it.each<[string, Rights, Rights]>([
+      ['its tab is locked', { lockedTabIds: ['t'] }, { lockedTabIds: [] }],
+      ['editing is taken away', { canEdit: false }, { canEdit: true }],
+    ])('waits when %s while another tab is open', async (_what, shut, given) => {
+      const e = await setup(two());
+      e.fill(2);
+      e.openTab(1);
+      e.allow(shut);
+      await e.wait(SOON);
+      expect(encodes).toHaveLength(0);
+      expect(e.preview('one')).toBe(named(1));
+      expect(owed()).toHaveLength(1);
+      e.allow(given);
+      e.openTab(0);
       await e.wait(SOON);
       expect(e.preview('one')).toBe(named(2));
     });

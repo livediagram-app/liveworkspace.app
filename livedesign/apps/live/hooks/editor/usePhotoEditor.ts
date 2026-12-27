@@ -70,6 +70,7 @@ export function usePhotoEditor<V extends PagesModeView>({
   canInspect,
   editable,
   tabIds,
+  lockedTabIds,
   presence,
   toast,
   requestFit,
@@ -96,6 +97,8 @@ export function usePhotoEditor<V extends PagesModeView>({
   editable: boolean;
   // The design's tabs, or null when this person sees only some of them (a link to one tab).
   tabIds: readonly string[] | null;
+  // Those locked, whichever is open.
+  lockedTabIds: readonly string[];
   // Who is on which layer (docs/specs/031-photo/photo-pages.md "Collaboration").
   presence: PhotoPresence;
   toast: ReturnType<typeof useToast>;
@@ -188,8 +191,10 @@ export function usePhotoEditor<V extends PagesModeView>({
     rt,
     sessionNow,
     designId: scope?.designId ?? null,
-    resume: canEdit && editable,
+    canEdit,
+    editable,
     tabIds,
+    lockedTabIds,
   });
   useEffect(() => {
     // None in focus: the last one's cleanup already let it go.
