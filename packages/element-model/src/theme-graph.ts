@@ -10,6 +10,7 @@ import {
   type ThemeDefinition,
   type ThemePaletteEntry,
 } from './themes';
+import { wornThemeView } from './worn-theme';
 
 // Graph-aware theme transforms (docs/specs/011-theme/multicolour-themes.md multi-colour themes), split out
 // of themes.ts: the whole-element-list entry points that resolve each
@@ -179,7 +180,8 @@ export function switchThemeElements<E extends Element>(
       rederivePresetForTheme(el, next) ??
         switchThemeElement(
           el,
-          elementThemeView(prev, el, prevBranches),
+          // Any of the old theme's colours, not only this branch's now: the tab changes after it is painted.
+          wornThemeView(elementThemeView(prev, el, prevBranches), prev, el),
           elementThemeView(next, el, nextBranches),
         ),
       next,
