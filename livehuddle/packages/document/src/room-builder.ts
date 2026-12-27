@@ -18,7 +18,7 @@ import {
 } from '@livehuddle/avatar/office-geometry';
 import type { Element, ElementId, ShapeElement } from './index';
 import { createShape } from './shape-factory';
-import { roomPresetCompanions } from './room-presets';
+import { roomInk, roomPresetCompanions } from './room-presets';
 import { outlineNameAlign, roomPresetDoorAt } from './room-preset-shapes';
 import { corridorShape, corridorWalls } from './piece-variants';
 import { hungPiecesFollowRooms } from './wall-pieces-follow';
@@ -340,7 +340,7 @@ export function roomWithDoorPiece(room: ShapeElement): {
     ...base,
     x: at.x - base.width / 2,
     y: at.y - base.height / 2,
-    ...(room.strokeColor ? { strokeColor: room.strokeColor } : {}),
+    ...roomInk(room),
   };
   // Already on the wall's centre line, clear of its ends: the snap only turns it and gives it the floor colour.
   return { room: closed, door: snapDoorToWall(free, [closed]) };
@@ -372,7 +372,7 @@ function presetDoor(room: ShapeElement, variant: string | undefined): ShapeEleme
     ...base,
     x: at.x - base.width / 2,
     y: at.y - base.height / 2,
-    ...(room.strokeColor ? { strokeColor: room.strokeColor } : {}),
+    ...roomInk(room),
   };
   return snapDoorToWall(free, [room]);
 }
