@@ -80,6 +80,47 @@ describe('DiagramWhere', () => {
     expect(client.listItems.mock.calls[0]![0]).not.toHaveProperty('q');
   });
 
+  it('reads on past a page of diagrams that may only be viewed', async () => {
+    const listItems = vi
+      .fn()
+      .mockResolvedValueOnce({
+        items: [
+          item('1', 'Theirs', { access: 'view' }),
+          item('2', 'Also theirs', { access: 'view' }),
+        ],
+        nextCursor: 'next',
+      })
+      .mockResolvedValueOnce({ items: [item('3', 'Mine')], nextCursor: null });
+    mount({ mode: 'tab', item: null }, { listItems });
+    expect(await screen.findByRole('option', { name: 'Mine' })).toBeTruthy();
+    expect(listItems.mock.calls[1]![0]).toMatchObject({ view: 'recent', cursor: 'next' });
+    expect(listItems).toHaveBeenCalledTimes(2);
+  });
+
+  it('is two Tab stops, the arrow keys moving the choice and along the list', async () => {
+    const listItems = vi
+      .fn()
+      .mockResolvedValue({ items: [item('1', 'Flows'), item('2', 'Teams')], nextCursor: null });
+    const onChoice = mount({ mode: 'tab', item: null }, { listItems });
+    const stops = (role: string) => screen.getAllByRole(role).filter((el) => el.tabIndex === 0);
+    expect(stops('radio').map((el) => el.dataset.where)).toEqual(['tab']);
+    screen.getByRole('radio', { name: /New Tab/ }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(onChoice).toHaveBeenLastCalledWith({ mode: 'new' });
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(onChoice).toHaveBeenLastCalledWith({ mode: 'update', send: SEND });
+    const first = await screen.findByRole('option', { name: 'Flows' });
+    expect(stops('option')).toEqual([first]);
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toBe('Teams');
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toBe('Teams');
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+  });
+
   it('says so when there are none, when a search finds none, and when the list fails', async () => {
     const listItems = vi.fn().mockResolvedValue({ items: [] });
     mount({ mode: 'tab', item: null }, { listItems });

@@ -746,6 +746,7 @@
     "./components/send-to-knowledge/knowledge-received-store": "./src/components/send-to-knowledge/knowledge-received-store.ts",
     "./components/send-to-knowledge/knowledge-send-memory": "./src/components/send-to-knowledge/knowledge-send-memory.ts",
     "./components/send-to-knowledge/knowledge-send-store": "./src/components/send-to-knowledge/knowledge-send-store.ts",
+    "./components/send-to/recent-editable": "./src/components/send-to/recent-editable.ts",
     "./components/send-to/send-to-entry": "./src/components/send-to/send-to-entry.ts",
     "./components/send-to/send-to-icons": "./src/components/send-to/send-to-icons.tsx",
     "./components/send-to/SendToButton": "./src/components/send-to/SendToButton.tsx",
