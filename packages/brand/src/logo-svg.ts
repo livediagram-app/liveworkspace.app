@@ -8,8 +8,11 @@ import type { PrismScheme } from './prism';
 // the apps use, so it renders in the viewer's font; outline it in a design tool
 // before print use.
 
-// Lockup box: the 270-unit mark, a 24-unit gap, then the wordmark.
-const BRAND_LOGO_SIZE = { width: 1040, height: 270 } as const;
+// Lockup box: the 270-unit mark, a 24-unit gap, then the wordmark. 1040 holds a wordmark of up to 11 letters
+// ("livediagram"); each letter past that widens the box, or the end of the name would be cut off.
+const LOCKUP = { width: 1040, letters: 11, perLetter: 100, height: 270 } as const;
+const lockupWidth = (word: string) =>
+  LOCKUP.width + Math.max(0, `live${word}`.length - LOCKUP.letters) * LOCKUP.perLetter;
 const FONT_STACK = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export function brandLogoSvg(app: BrandApp, scheme: PrismScheme): string {
@@ -20,7 +23,7 @@ export function brandLogoSvg(app: BrandApp, scheme: PrismScheme): string {
   const { word, lockup } = BRAND_APPS[app];
   const { accent, ink } = lockup[scheme];
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BRAND_LOGO_SIZE.width} ${BRAND_LOGO_SIZE.height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lockupWidth(word)} ${LOCKUP.height}">` +
     mark +
     `<text x="294" y="178" font-family="${FONT_STACK}" font-size="128" font-weight="600" letter-spacing="-3">` +
     `<tspan fill="${accent}">live</tspan><tspan fill="${ink}">${word}</tspan></text>` +
