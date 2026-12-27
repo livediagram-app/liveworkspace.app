@@ -599,3 +599,25 @@ describe('applyParticipantOp: screen links', () => {
     expect(r).toMatchObject({ result: 'refused', reason: 'invalid' });
   });
 });
+
+// docs/specs/013-workspace/share-roles.md "What a Participant changes": swapping a picture takes its own fields with it.
+describe("a Participant's swap of a cropped cut-out", () => {
+  const theirs = (over: object) =>
+    ({ ...createImage(0, 0), id: 'pic', imageId: 'old', ...over }) as Element;
+  const before = tabOf([
+    theirs({ crop: { x: 0.1, y: 0.1, width: 0.5, height: 0.5 }, originalImageId: 'first' }),
+  ]);
+  const after = tabOf([theirs({ imageId: 'new' })]);
+
+  it('lands whole, and its undo puts the old picture back whole', () => {
+    expect(participantTabChange(before, after, ME)).toEqual(after);
+    expect(participantTabChange(after, before, ME)).toEqual(before);
+  });
+
+  it('leaves them as stored on any other change', () => {
+    const r = applied(
+      applyParticipantOp(before, { kind: 'update', element: theirs({ width: 9 }) }, ME),
+    );
+    expect(r.tab.elements[0]).toEqual({ ...before.elements[0], width: 9 });
+  });
+});

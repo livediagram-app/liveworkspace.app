@@ -56,6 +56,8 @@ A Participant changes the board's **content**, never its **shape**.
   their author put them; a text box that sizes to its words still follows them when a Participant writes on it,
   a mind node grows to fit the label a Participant writes on it (taller only, in the same change), and so does a
   table row the words a Participant writes in its cells ([Table rows grow to fit their text](../009-elements/table-rows-fit-text.md)).
+- **Swapping a picture swaps all of it.** What belonged to the old picture (the original a cut-out was made from) goes with it, and an
+  undo brings it back; a Participant never changes it on its own.
 - **A Participant's pictures show for everyone.** The pictures a Participant places are their own uploads, and
   their editor claims each one for the document as it places it, so every reader (Editor, Participant, Viewer, a link
   guest) sees it, never the placeholder ([Images](../009-elements/images.md#placement-grants)). A Viewer places

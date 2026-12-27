@@ -55,6 +55,8 @@ A Participant changes the design's **content**, never its **shape**.
 - **Stickies and images are the content**, so a Participant arranges them whoever added them: moves and resizes
   them. Shapes, frames, connectors and someone else's text boxes (which often carry the layout) stay where
   their author put them; a text box that sizes to its words still follows them when a Participant writes on it.
+- **Swapping a picture swaps all of it.** What belonged to the old picture (its crop, and the original a cut-out was made from) goes with it, and
+  an undo brings both back; a Participant changes neither on its own.
 - **A Participant's pictures show for everyone.** The pictures a Participant places are their own uploads, and
   their editor claims each one for the design as it places it, so every reader (Editor, Participant, Viewer, a link
   guest) sees it, never the placeholder ([Images](../009-elements/images.md#placement-grants)). A Viewer places
