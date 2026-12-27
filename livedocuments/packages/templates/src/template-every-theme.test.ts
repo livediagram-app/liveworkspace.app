@@ -36,13 +36,15 @@ function lockedGround(els: Element[], i: number): string | null {
   return null;
 }
 
+// A test per theme: all of them in one is some seconds' work, over a test's limit on a slow runner.
 describe('a template in every theme', () => {
-  it('keeps its words above the contrast floor on the fills it brings', () => {
-    const low: string[] = [];
-    let checked = 0;
-    for (const { kind } of TEMPLATES) {
-      for (const theme of THEMES) {
-        const els = buildTemplateTab('t', 'Tab', kind, theme.id).elements;
+  it.each(THEMES.map((t) => t.id))(
+    'keeps its words above the contrast floor on the fills it brings: %s',
+    (theme) => {
+      const low: string[] = [];
+      let checked = 0;
+      for (const { kind } of TEMPLATES) {
+        const els = buildTemplateTab('t', 'Tab', kind, theme).elements;
         els.forEach((el, i) => {
           // A step's look draws its own disc and number (docs/specs/009-elements/step-number.md).
           if (el.type === 'shape' && el.shape === 'step') return;
@@ -54,12 +56,11 @@ describe('a template in every theme', () => {
           const px = labelDrawnPx(el);
           const large = px >= 24 || (px >= 18.66 && labelIsBold(el));
           const ratio = contrastRatio(ink!, ground);
-          if (ratio < (large ? 3 : 4.5))
-            low.push(`${kind} ${theme.id} "${label}" ${ratio.toFixed(2)}`);
+          if (ratio < (large ? 3 : 4.5)) low.push(`${kind} "${label}" ${ratio.toFixed(2)}`);
         });
       }
-    }
-    expect(low).toEqual([]);
-    expect(checked).toBeGreaterThan(1000);
-  });
+      expect(low).toEqual([]);
+      expect(checked).toBeGreaterThan(200);
+    },
+  );
 });
