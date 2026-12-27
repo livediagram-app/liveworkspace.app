@@ -202,7 +202,8 @@ too. An empty text layer is removed as the edit ends.
 ## Shapes
 
 **Rectangle**, **Ellipse** and **Line** (U): drag to draw into the active pixel layer (**Draw Into Active Layer**,
-on by default; off, each shape gets a new pixel layer of its own), Shift keeping the shape and Alt from the centre. Options: **Fill** (the foreground colour,
+on by default, its mask when that is the target; off, each shape gets a new pixel layer of its own), within the
+selection when there is one, Shift keeping the shape and Alt from the centre. Options: **Fill** (the foreground colour,
 none), **Stroke** (the background colour, none) and its **Width** (1 to 200 px), **Corner Radius** (the rectangle,
 0 to 1000 px), **Arrowheads** (the line: start, end), Anti-alias.
 

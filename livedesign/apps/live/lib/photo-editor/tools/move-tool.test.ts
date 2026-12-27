@@ -147,6 +147,19 @@ describe('the Move tool', () => {
     expect(pixel(h, 4, 2)).toEqual([255, 0, 0, 255]);
   });
 
+  it('makes no step of an arrow on a layer with no place to move', () => {
+    const h = harness(
+      photoOf(4, 4, [
+        { id: 'f', name: 'f', layerKind: 'fill', fill: { kind: 'solid', colour: '#ff0000' } },
+      ]),
+    );
+    h.s.active = 'f';
+    expect(
+      toolHandler('move', h.ctx).key!('ArrowLeft', { shift: false, alt: false, mod: false }),
+    ).toBe(true);
+    expect(h.commits).toEqual([]);
+  });
+
   it('moves the chosen layers together, and a press outside them moves one alone', () => {
     const h = scene();
     h.s.setChosen(new Set(['bg', 'top']));

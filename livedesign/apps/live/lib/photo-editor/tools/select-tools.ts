@@ -361,6 +361,9 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
   let again = false;
   // The stroke has ended: its last cut lands, then Auto-Enhance smooths the edge.
   let ended = false;
+  // The selection as the stroke began, for a cancel, and which stroke a cut was made for.
+  let was: Mask8 | null = null;
+  let stroke = 0;
   const dab = (p: PhotoPoint) => {
     const r = ctx.state().options.quick.size / 2;
     const m = ellipseMask(p.x - r, p.y - r, p.x + r, p.y + r, false);
@@ -390,11 +393,12 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
     again = false;
     const s = ctx.session;
     const raster = pic;
+    const mine = stroke;
     void photoWorkers()
       .run({ kind: 'quick-select', raster, current: s.selection, painted, subtract })
       .result.then((res) => {
         busy = false;
-        if (res.kind === 'selection') {
+        if (res.kind === 'selection' && mine === stroke) {
           s.selection = res.selection;
           s.changed();
         }
@@ -413,6 +417,7 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
       pic = samplePicture(ctx, ctx.state().options.quick.sampleAll);
       painted = null;
       ended = false;
+      was = ctx.session.selection;
       dab(p);
       run();
       return true;
@@ -425,6 +430,16 @@ function quickSelectTool(ctx: ToolCtx): ToolHandler {
     up() {
       ended = true;
       run();
+    },
+    cancel() {
+      // Cut short: the selection as it was, and a cut still running for this stroke is not taken.
+      if (!pic || ended) return;
+      stroke++;
+      pic = null;
+      painted = null;
+      again = false;
+      ctx.session.selection = was;
+      ctx.session.changed();
     },
   };
 }

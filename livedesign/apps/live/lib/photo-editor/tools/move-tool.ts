@@ -321,7 +321,9 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         if (lifted) putDown(s, lifted, translate(d.x, d.y), 'Nudge');
         return true;
       }
-      s.commitStack(movedLayers(s.photo, handIds(s.photo, s.inHand()), d.x, d.y), 'Nudge');
+      const ids = handIds(s.photo, s.inHand());
+      // An adjustment or a fill layer has no place to move: no step that undoes nothing.
+      if (placesOf(s.photo, ids).size) s.commitStack(movedLayers(s.photo, ids, d.x, d.y), 'Nudge');
       return true;
     },
     cancel() {
