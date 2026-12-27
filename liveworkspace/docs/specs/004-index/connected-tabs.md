@@ -325,7 +325,9 @@ same picture the Explorer shows of it, never more visible than the file), the ta
 the target's name and a line. Shown, the page asks the index once where the tab leads, as Open would but going
 nowhere, and draws the picture its answer names; a file reached through the connection's link shows that link's
 picture. While it is asked for, the picture's place shows a quiet placeholder; a file with no picture (empty, gone,
-its link removed, the host offline, or the index out of reach) shows the logo alone, as before. A visitor whose share link lands on a connected tab is asked for their name first, as on any
+its link removed, the host offline, or the index out of reach) shows the logo alone, as before. An answer is kept while
+the editor is open; a locked file, or an index or picture out of reach, is asked for again each time the tab is opened,
+so a reader given access sees it without a reload. A visitor whose share link lands on a connected tab is asked for their name first, as on any
 tab, and sees the card once they have joined:
 
 | State                                | Line                                         | Actions (an Editor)       |
