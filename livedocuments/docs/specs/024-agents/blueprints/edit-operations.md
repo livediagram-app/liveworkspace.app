@@ -310,7 +310,7 @@ means `newElementId` ([Ids](#ids)).
   for its label by `textBoxFor(label, px, 600)` at the px it draws at, unless a width or height is named (a `set`
   field overrides any of it), a shape measured at
   `labelFontPx` of its text size (`GraphLook.fontPx`); fields apply as `set`
-  does; it is painted, placed, given the layer of the placement reference when that layer is not locked, else
+  does; it is painted, placed, given the layer of the placement reference (the base layer when it names none) when that layer is not locked, else
   `resolveActiveLayerId(layers, null)` (EO29, EO47), and appended to the element order. The JSON form may carry
   `element` (a whole raw element, as the MCP's `ops` mode sends) instead of `kind` and `fields`: it is taken as
   given, its geometry kept, its `id` kept when free (`id_taken` otherwise).
