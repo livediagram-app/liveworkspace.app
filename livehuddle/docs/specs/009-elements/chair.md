@@ -117,7 +117,10 @@ portal uses (not every frame it stands there).
   you are sitting on** keeps you in it; clicking **another free seat on the same piece** moves you to it (below). Keys typed into a field (a panel's search, the message composer) are the
   field's, not movement, so typing never stands you up; nor do a pressed piece that acts in place, a reaction or a
   wave. While a game runs at the Ping-Pong Table you sit at, **W**, **S**, **Arrow Up** and **Arrow Down** are your
-  paddle's and stand nobody up ([Social pieces](social-pieces.md#controls)); every other move still does.
+  paddle's and stand nobody up ([Social pieces](social-pieces.md#controls)); every other move still does. A jump on
+  the same tab (a Directory's Go) stands you up too: you arrive on your feet, the seat behind you free.
+- **A piece that is gone stands its sitters up where they sat.** Deleted, cut, or changed in place to a piece nobody
+  sits in, it leaves each of them standing on the spot, told to the room at once; nobody is left sitting on nothing.
 - **A taken seat can't be chosen** (Work Tracker 1562). Clicking a seat somebody is already sitting in does not seat
   you, on that seat or any other: your character **stops beside the piece**, just outside it on the side it came
   from, and stays standing. Hovering a taken seat with a mouse says so: a small **Taken** tip beside the pointer,

@@ -632,6 +632,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     stopWalk();
     aimRef.current = null;
     heldRef.current = { ...NO_KEYS_HELD };
+    // A jump from a seat (the Directory's Go) leaves the seat behind (chair.md "Any movement stands you up").
+    if (seatedRef.current) unseat();
     posRef.current = point;
     setPos(point);
     arrivalRef.current = travel ? { at: point, when: performance.now() } : null;
