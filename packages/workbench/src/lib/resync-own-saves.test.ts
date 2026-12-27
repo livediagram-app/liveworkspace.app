@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadResyncTabs, olderThanOwnSave } from './resync-own-saves';
+import { loadResyncTabs, olderThanOwnSave, opAsSaved } from './resync-own-saves';
 
 // A resync's tab fetches against this editor's own saves (each product's resync-without-reload.md "A copy older
 // than this editor's own save is not applied").
@@ -47,5 +47,49 @@ describe('loadResyncTabs', () => {
     const out = await loadResyncTabs(['a', 'b'], load, () => 6);
     expect(out).toEqual([copy('a', 4), null]);
     expect(load).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('opAsSaved', () => {
+  const el = (id: string, x: number, note?: string) => ({
+    id,
+    type: 'box',
+    x,
+    ...(note === undefined ? {} : { note }),
+  });
+  it("puts a peer's change as it stands in the save baseline", () => {
+    const op = { kind: 'update' as const, element: el('a', 1) };
+    // Nothing saved here since: the baseline holds the op itself.
+    expect(opAsSaved(op, [el('a', 1)])).toEqual({ kind: 'add', element: el('a', 1), at: 0 });
+    // Changed here again and saved.
+    expect(opAsSaved(op, [el('a', 2)])).toEqual({ kind: 'add', element: el('a', 2), at: 0 });
+    // Deleted here since, and a deleted one put back here.
+    expect(opAsSaved(op, [])).toEqual({ kind: 'remove', id: 'a' });
+    expect(opAsSaved({ kind: 'remove', id: 'a' }, [el('b', 0), el('a', 2)])).toEqual({
+      kind: 'add',
+      element: el('a', 2),
+      at: 1,
+    });
+    // An added one keeps the place its op gave it.
+    expect(opAsSaved({ kind: 'add', element: el('a', 1), at: 7 }, [el('a', 1)])).toMatchObject({
+      at: 7,
+    });
+  });
+
+  it("keeps a Participant's change to the fields it names", () => {
+    const op = { kind: 'patch' as const, id: 'a', set: { note: 'one', x: 1 }, clear: ['old'] };
+    expect(opAsSaved(op, [el('a', 3)])).toEqual({
+      kind: 'patch',
+      id: 'a',
+      set: { x: 3 },
+      clear: ['note', 'old'],
+    });
+  });
+
+  it('leaves an order, and an op with no baseline, as they came', () => {
+    const order = { kind: 'reorder' as const, ids: ['b', 'a'] };
+    expect(opAsSaved(order, [])).toBe(order);
+    const gone = { kind: 'remove' as const, id: 'a' };
+    expect(opAsSaved(gone, undefined)).toBe(gone);
   });
 });
