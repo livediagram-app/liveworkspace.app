@@ -80,6 +80,11 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
    2048 px, encoded, uploaded as a pending upload, and its blob id set on the photo (one tab edit that is not an
    undo step). It is made though the person has gone on to another page or tab, and again after their own undo or
    redo of a photo, whose state may never have had one. A change of someone else's is previewed by their editor.
+   One still owed as the design closes is **remembered in this browser** (`livedesign:v2:owed-previews`: the design,
+   tab and page ids and the previews out of date; at most 40 pages, for 30 days), until a save has carried the new
+   one. The next time that tab is open for editing (an Editor, the tab loaded and not locked) it is made then, again
+   with no undo step. It is forgotten when the page has another preview by then (someone else's), when the page or
+   its tab has gone, and at sign-out.
 
 ## Live sync
 

@@ -5,6 +5,8 @@ import { layOutPages, newPhotoPage, type Tab } from '@livedesign/design';
 import { PHOTO_PREVIEW_DELAY_MS, photosOf, type Photo } from '@livedesign/photo-engine';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import { OWED_PREVIEWS_KEY } from '@/lib/photo-editor/owed-previews-key';
+import { owedPreviewsSaved } from '@/lib/photo-editor/owed-previews';
 import { photoUploads } from '@/lib/photo-editor/upload-queue';
 import type { PagesModeView } from './usePagesMode';
 import { usePhotoEditor } from './usePhotoEditor';
@@ -32,6 +34,7 @@ const named = (v: number) => v.toString(16).padStart(22, '0');
 // again after every change of this person's: also after they leave the page, and after an undo or a redo.
 beforeEach(() => {
   vi.useFakeTimers();
+  localStorage.clear();
   encodes.length = 0;
   meanwhile = null;
   vi.spyOn(photoUploads, 'enqueue').mockImplementation(() => {});
@@ -57,15 +60,20 @@ const filled = (v: number, preview?: string): Photo => ({
   ...(preview ? { preview } : {}),
 });
 
-async function setup() {
-  let tabs: Tab[] = [
+const started = () =>
+  [
     {
       id: 't',
       elements: [],
       pages: [newPhotoPage('one'), newPhotoPage('two')],
       photos: { one: filled(1, named(1)), two: filled(9, named(9)) },
-    } as unknown as Tab,
-  ];
+    },
+  ] as unknown as Tab[];
+
+type Rights = { canEdit?: boolean; editable?: boolean };
+
+async function setup(from: Tab[] = started(), rights: Rights = {}) {
+  let tabs = from;
   let depth = 0;
   // An edit is a step (its state before kept); a preview's write is none.
   const past: Tab[][] = [];
@@ -99,6 +107,9 @@ async function setup() {
     scope,
     canEdit: true,
     canInspect: true,
+    editable: true,
+    tabIds: ['t'],
+    ...rights,
     presence: { publish: vi.fn(), on: () => [] },
     toast: { warning: vi.fn(), action: vi.fn(), error: vi.fn() } as never,
     requestFit: vi.fn(),
@@ -128,6 +139,12 @@ async function setup() {
   return {
     hook,
     wait,
+    // The design closed: its tab as the server holds it.
+    close: () => {
+      hook.unmount();
+      return tabs;
+    },
+    steps: () => past.length,
     fill: (v: number) => {
       const s = hook.result.current.photo.session!;
       act(() => s.commitStack({ ...s.photo, layers: filled(v).layers }, 'Fill'));
@@ -216,5 +233,61 @@ describe('a photo page’s preview', () => {
     expect(encodes).toHaveLength(1);
     expect(e.preview('one')).toBe(named(1));
     expect(e.layers('one')).toEqual(filled(5).layers);
+  });
+
+  describe('owed as the design closes', () => {
+    const owed = () => JSON.parse(localStorage.getItem(OWED_PREVIEWS_KEY) ?? '[]') as unknown[];
+    const closedSoon = async () => {
+      const e = await setup();
+      e.fill(2);
+      await e.wait(500);
+      const tabs = e.close();
+      expect(photosOf(tabs[0]).one!.preview).toBe(named(1));
+      return tabs;
+    };
+
+    it('is made when the tab is next open, with no undo step, and then forgotten', async () => {
+      const tabs = await closedSoon();
+      const e = await setup(tabs);
+      e.goTo('two');
+      await e.wait(SOON);
+      expect(e.preview('one')).toBe(named(2));
+      expect(e.preview('two')).toBe(named(9));
+      expect(encodes).toHaveLength(1);
+      expect(e.steps()).toBe(0);
+      // Until a save carries it, a close would lose it again.
+      expect(owed()).toHaveLength(1);
+      owedPreviewsSaved('d', e.close()[0]!);
+      expect(owed()).toEqual([]);
+    });
+
+    it.each([
+      ['a Viewer', { canEdit: false }],
+      ['a locked tab', { editable: false }],
+    ])('waits while it is open for %s', async (_who, rights) => {
+      const e = await setup(await closedSoon(), rights);
+      await e.wait(SOON);
+      expect(encodes).toHaveLength(0);
+      expect(owed()).toHaveLength(1);
+    });
+
+    it('is forgotten when someone else has made one since', async () => {
+      const [tab] = await closedSoon();
+      const photos = { ...(tab!.photos as Record<string, Photo>), one: filled(5, named(5)) };
+      const e = await setup([{ ...tab!, photos }]);
+      await e.wait(SOON);
+      expect(encodes).toHaveLength(0);
+      expect(e.preview('one')).toBe(named(5));
+      expect(owed()).toEqual([]);
+    });
+
+    it('is forgotten when its page has gone', async () => {
+      const [tab] = await closedSoon();
+      const photos = { two: filled(9, named(9)) };
+      const e = await setup([{ ...tab!, pages: [newPhotoPage('two')], photos }]);
+      await e.wait(SOON);
+      expect(encodes).toHaveLength(0);
+      expect(owed()).toEqual([]);
+    });
   });
 });

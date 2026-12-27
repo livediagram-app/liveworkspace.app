@@ -68,6 +68,8 @@ export function usePhotoEditor<V extends PagesModeView>({
   scope,
   canEdit,
   canInspect,
+  editable,
+  tabIds,
   presence,
   toast,
   requestFit,
@@ -90,6 +92,10 @@ export function usePhotoEditor<V extends PagesModeView>({
   scope: PhotoBlobScope | null;
   canEdit: boolean;
   canInspect: boolean;
+  // The open tab has landed and takes edits now: not locked, not still loading.
+  editable: boolean;
+  // The design's tabs, or null when this person sees only some of them (a link to one tab).
+  tabIds: readonly string[] | null;
   // Who is on which layer (docs/specs/031-photo/photo-pages.md "Collaboration").
   presence: PhotoPresence;
   toast: ReturnType<typeof useToast>;
@@ -174,7 +180,17 @@ export function usePhotoEditor<V extends PagesModeView>({
   const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get, sessionStore.get);
   const tabRef = useLatest(activeTab);
   const { sessionNow } = useStableCallbacks({ sessionNow: () => sessionStore.get() });
-  const owePreview = usePhotoPreviews({ activeTab, depth, tickTabs, store, rt, sessionNow });
+  const owePreview = usePhotoPreviews({
+    activeTab,
+    depth,
+    tickTabs,
+    store,
+    rt,
+    sessionNow,
+    designId: scope?.designId ?? null,
+    resume: canEdit && editable,
+    tabIds,
+  });
   useEffect(() => {
     // None in focus: the last one's cleanup already let it go.
     if (!focusId || !store || !rt) return;

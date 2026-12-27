@@ -64,6 +64,8 @@ function setup() {
         scope: null,
         canEdit: true,
         canInspect: true,
+        editable: true,
+        tabIds: null,
         presence: { publish: vi.fn(), on: () => [] },
         toast: { warning: vi.fn(), action: vi.fn() } as never,
         requestFit: vi.fn(),

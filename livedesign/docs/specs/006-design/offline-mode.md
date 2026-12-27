@@ -175,7 +175,7 @@ server.
   read back only for that reader, and every load drops the copies any other reader left,
   so a browser holds one reader's copies at most (a second account empties the rest on the next load).
 - **Cleared on sign-out.** Signing out, and deleting the account, empties the store before
-  the sign-out hop. A sign-out in another app, which cannot reach this store, empties it at
+  the sign-out hop, and forgets the photo previews still owed ([Photo store](../031-photo/photo-store.md)). A sign-out in another app, which cannot reach this store, empties it at
   this app's next load, the moment its first token answer finds the signed-in hint outlived
   its session (liveworkspace's accounts.md "A hint that outlived its session").
 - **Lost access forgets.** A load that ends on not found, on the deleted card or behind a
