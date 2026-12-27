@@ -102,6 +102,12 @@ export function attachDragListeners({
   // never runs for this gesture).
   const cancelDrag = () => {
     cancelPreview();
+    // An arrow being drawn, not one being moved, was put on the tab at the press: it goes with the gesture, whether
+    // its end was being dragged or was following the pointer.
+    if (drag?.kind === 'arrow-endpoint' && !drag.reposition) {
+      depsRef.current.takeBackElement(drag.arrowId);
+      depsRef.current.setSelectedId(null);
+    }
     setDrag(null);
     scheduleGuides([]);
     scheduleSnapTargets([]);
@@ -335,16 +341,8 @@ export function attachDragListeners({
     if (e.key !== 'Escape' || !drag) return;
     e.preventDefault();
     e.stopPropagation();
-    // Follow mode: the half-drawn arrow is removed outright.
-    if (drag.kind === 'arrow-endpoint' && drag.following) {
-      const arrowId = drag.arrowId;
-      depsRef.current.commit((els) => els.filter((el) => el.id !== arrowId));
-      depsRef.current.setSelectedId(null);
-      cancelDrag();
-      return;
-    }
-    // Nothing was written while the gesture lasted, so cancelling drops its preview and the
-    // elements are where the grab started, with no undo step left behind.
+    // Nothing but a new arrow was written while the gesture lasted (cancelDrag takes that back), so cancelling
+    // drops its preview and the elements are where the grab started, with no undo step left behind.
     cancelDrag();
   };
   // Coalesce element-drag commits to one per animation frame, the same way

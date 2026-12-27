@@ -62,7 +62,8 @@ export function useEditorInput({
 }) {
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
-  const { embedMode, tabs, tickTabs, markCheckpoint, cancelToCheckpoint } = documentSlice;
+  const { embedMode, tabs, tickTabs, markCheckpoint, cancelToCheckpoint, takeBackElement } =
+    documentSlice;
   const {
     setActiveId,
     readSelection,
@@ -266,7 +267,7 @@ export function useEditorInput({
     tick,
     commit,
     markCheckpoint,
-    cancelToCheckpoint,
+    takeBackElement,
     onIconElementDroppedOnShape: editsBlocked ? undefined : dropIconElementOnShape,
     autoRebindArrowsRef,
     styleNewElement: styleMemory.styleNewElement,

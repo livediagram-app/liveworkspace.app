@@ -11,6 +11,7 @@ import {
   historySettleDraft,
   historyReset,
   historyTick,
+  historyTakeBackElement,
   historyCancel,
   historyUndo,
 } from './useDocumentHistory';
@@ -399,5 +400,28 @@ describe('historySettleDraft', () => {
   it('hands back the same history when there is no draft', () => {
     const h = start(board('a'));
     expect(historySettleDraft(h, discard)).toBe(h);
+  });
+});
+
+describe('taking back an arrow whose drawing was called off', () => {
+  const withArrow = (tabs: Tab[]) =>
+    tabs.map((t) => ({ ...t, elements: [...t.elements, { id: 'half', type: 'arrow' }] }) as never);
+
+  it('leaves no step that adds it, and keeps the edits before it and since', () => {
+    const before = historyCommit(start(), () => [tab('A', 'one')]);
+    const drawn = historyCommit(before, withArrow);
+    const back = historyTakeBackElement(drawn, 'half');
+    expect(back.present[0]!.elements.some((el) => el.id === 'half')).toBe(false);
+    expect(back.past).toHaveLength(before.past.length);
+    expect(historyUndo(back).present).toEqual(historyUndo(before).present);
+
+    const named = (tabs: Tab[]) => tabs.map((t) => ({ ...t, name: 'Renamed' }));
+    const later = historyTakeBackElement(historyCommit(drawn, named), 'half');
+    expect(later.present[0]).toMatchObject({ name: 'Renamed' });
+    const undone = historyUndo(later).present[0]!;
+    expect(undone.name).not.toBe('Renamed');
+    expect(undone.elements.some((el) => el.id === 'half')).toBe(false);
+    // Nothing of that id: nothing changes.
+    expect(historyTakeBackElement(before, 'half')).toBe(before);
   });
 });

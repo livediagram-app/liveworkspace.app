@@ -67,7 +67,8 @@ export function useEditorInput({
   elementsSlice: EditorElements;
   styleSlice: EditorStyle;
 }) {
-  const { embedMode, tabs, tickTabs, markCheckpoint, cancelToCheckpoint } = designSlice;
+  const { embedMode, tabs, tickTabs, markCheckpoint, cancelToCheckpoint, takeBackElement } =
+    designSlice;
   const {
     setActiveId,
     readSelection,
@@ -279,7 +280,7 @@ export function useEditorInput({
     tick,
     commit,
     markCheckpoint,
-    cancelToCheckpoint,
+    takeBackElement,
     onIconElementDroppedOnShape: editsBlocked ? undefined : dropIconElementOnShape,
     autoRebindArrowsRef,
     styleNewElement: styleMemory.styleNewElement,

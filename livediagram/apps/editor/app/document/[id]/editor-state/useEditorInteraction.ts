@@ -81,7 +81,7 @@ export function useEditorInteraction({
   fromCreation: EditorCreationSlice;
 }) {
   const { documentId, embedMode, selfParticipant, toast, voteSelfId } = fromDocument;
-  const { cancelToCheckpoint, markCheckpoint, tabs, tickTabs } = fromHistory;
+  const { cancelToCheckpoint, takeBackElement, markCheckpoint, tabs, tickTabs } = fromHistory;
   const {
     editingId,
     formatSourceId,
@@ -297,7 +297,7 @@ export function useEditorInteraction({
     tick,
     commit,
     markCheckpoint,
-    cancelToCheckpoint,
+    takeBackElement,
     onIconElementDroppedOnShape: editsBlocked ? undefined : dropIconElementOnShape,
     autoRebindArrowsRef,
     styleNewElement: styleMemory.styleNewElement,
