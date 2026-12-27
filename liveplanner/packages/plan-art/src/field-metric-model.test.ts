@@ -132,6 +132,23 @@ describe('a choice or person field', () => {
     expect(m.visual.parts.every((p) => p.color === '#abcdef')).toBe(true);
   });
 
+  it('says a share of the picks is one, when a card holds several values', () => {
+    const summary: FieldSummary = {
+      shape: 'category',
+      from: 'labels',
+      cards: 2,
+      filled: 2,
+      values: [
+        { key: 'a', label: 'Red', count: 2 },
+        { key: 'b', label: 'Blue', count: 2 },
+      ],
+    };
+    expect(fieldMetricModel('donut', summary)).toMatchObject({
+      hero: '50',
+      line: 'Red, of 4 picks on 2 cards',
+    });
+  });
+
   it('counts a person field by person, in their own colour', () => {
     const m = fieldMetricModel('breakdown', summaryOf(cards, 'f-owner'));
     expect(m).toMatchObject({ hero: '1', unit: 'Ali' });
@@ -151,6 +168,17 @@ describe('a checkbox field', () => {
     expect(m.hero).toMatch(/^1\//);
     expect(m.unit).toBe('ticked');
     expect(m.visual).toMatchObject({ kind: 'ring' });
+  });
+
+  it('never says 100% done with one still to tick', () => {
+    const summary: FieldSummary = {
+      shape: 'ticked',
+      cards: 400,
+      filled: 399,
+      ticked: 399,
+      total: 400,
+    };
+    expect(fieldMetricModel('ticked', summary)).toMatchObject({ line: '99% done' });
   });
 
   it('turns green when every box is ticked', () => {

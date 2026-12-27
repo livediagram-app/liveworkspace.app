@@ -39,6 +39,20 @@ function budget() {
   return { sheet: sheet!, wb: new Workbook({ sheets: [sheet!], locale: 'en-GB' }) };
 }
 
+describe('a long sheet', () => {
+  it('totals every row, and offers the total at its foot', () => {
+    const cells: Record<string, string> = { A1: 'Item', B1: 'Spent' };
+    for (let r = 2; r <= 2501; r++) cells[`B${r}`] = '1';
+    cells['A2502'] = 'Total';
+    cells['B2502'] = '=SUM(B2:B2501)';
+    const [sheet] = makeSheets({ Ledger: cells }, { rows: 2600 });
+    const wb = new Workbook({ sheets: [sheet!], locale: 'en-GB' });
+    const col = sheetColumn(wb, sheet!, sheet!.layout.cols[1]!)!;
+    expect(summarise(col.values, 'sum')).toBe(2500);
+    expect(figureSuggestions(wb, sheet!, 'en-GB')[0]).toMatchObject({ a1: 'B2502', value: 2500 });
+  });
+});
+
 // plan-tabs.md "Figures from a Sheet": a Column Summary leaves out the rows a filter hides.
 describe('a column under a filter', () => {
   it('leaves out the rows the filter hides', () => {

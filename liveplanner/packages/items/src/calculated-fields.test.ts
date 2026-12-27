@@ -109,6 +109,20 @@ describe('children', () => {
     expect(gone && calculationOf(gone)).toBe('childCount');
   });
 
+  it('is 100% done only once every child is, and 0% only while none is', () => {
+    const [, progress] = project.custom!;
+    const kids = Array.from({ length: 300 }, (_, i) =>
+      item({ title: `K${i}`, status: i ? 'done' : 'todo', parent: p.id }),
+    );
+    const share = (cards: typeof kids) =>
+      calculatedValue(progress!, p, childIndexOf([p, ...cards], types), isDone);
+    expect(share(kids)).toBe(99);
+    expect(share(kids.slice(1))).toBe(100);
+    const open = kids.map((k) => ({ ...k, fields: { ...k.fields, status: 'todo' } }));
+    expect(share(open)).toBe(0);
+    expect(share([...open.slice(1), done])).toBe(1);
+  });
+
   it('reads as a card shows it', () => {
     const [kids, progress] = project.custom!;
     expect(calculatedText(kids!, 3)).toBe('3');

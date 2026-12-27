@@ -107,9 +107,8 @@ export function subtasksOf(
   return { cards: group.cards, done };
 }
 
-/** A share of a whole as a whole percent, 0 for nothing out of nothing. */
-export const percentOf = (done: number, total: number): number =>
-  total > 0 ? Math.round((done / total) * 100) : 0;
+/** A share of a whole as a whole percent, 0 for nothing out of nothing: 100 only when all of it is done. */
+export { percentDone as percentOf } from '@liveplanner/plan-art';
 
 // ---------------------------------------------------------------- dates
 
