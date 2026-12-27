@@ -738,7 +738,8 @@ the pointer).
     piece, or another seat at the same table) settles and frames its own view from that zoom (Work Tracker 1608).
   - **Other cameras win too**, and the seat camera skips: a table game's seat (its own camera, the Ping-Pong Table's
     and the Chess Table's), and following someone
-    ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). A seat you stand in (a Podium, a Treadmill, a
+    ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). Going to another tab from a seat has no way
+    out: the new tab's own arrival plays whole. A seat you stand in (a Podium, a Treadmill, a
     Standing Desk) is no sit.
   - It is your view only: nothing is sent, and nobody else's view moves. Reduced motion makes both changes land at
     once, still with no flicker. The same in 2D and Real 3D (both are the one view's zoom).
