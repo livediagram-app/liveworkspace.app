@@ -50,12 +50,41 @@ export async function openCallWindow(url: string) {
 export const signInUrl = () =>
   `${workspaceOrigin()}/sign-in?return=${encodeURIComponent('/explorer')}`;
 
-/** Signs the browser out of liveworkspace (the site's own sign-out, better-auth's `/sign-out`), which signs the
- *  extension out with it. */
 /**
- * Signs the browser out of liveworkspace.app. The accounts API refuses a sign-out from the extension's own origin
- * (better-auth's origin check), so it is sent from a liveworkspace.app page: an open one, or a small one opened in
- * the background for the moment it takes.
+ * What signing out runs in a liveworkspace.app page, whole (the browser sends its source, so it reads nothing outside
+ * itself): this browser's phone notifications there are forgotten first, while the session holds, as the site's own
+ * sign-out does (liveworkspace/docs/specs/003-accounts/push.md "Signing out", @liveworkspace/auth-client/push-sign-out,
+ * whose path, key and 3 seconds these are), then the session ends.
+ */
+export async function signOutInPage(): Promise<boolean> {
+  const send = (url: string, method: string, body: unknown, signal?: AbortSignal) =>
+    fetch(url, {
+      method,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+    }).catch(() => null);
+  try {
+    const worker = await navigator.serviceWorker?.getRegistration('/');
+    const device = await worker?.pushManager?.getSubscription();
+    if (device) {
+      const { endpoint } = device;
+      await send('/api/account/push/devices', 'DELETE', { endpoint }, AbortSignal.timeout(3_000));
+      await device.unsubscribe();
+      localStorage.removeItem('liveworkspace:push-device:v1');
+    }
+  } catch {
+    // No push here, or the browser keeps it from this page: the sign-out goes on.
+  }
+  const res = await send('/api/auth/sign-out', 'POST', {});
+  return Boolean(res?.ok);
+}
+
+/**
+ * Signs the browser out of liveworkspace.app, which signs the extension out with it. The accounts API refuses a
+ * sign-out from the extension's own origin (better-auth's origin check), so it is sent from a liveworkspace.app page:
+ * an open one, or a small one opened in the background for the moment it takes.
  */
 export async function signOut(): Promise<boolean> {
   const origin = workspaceOrigin();
@@ -67,15 +96,7 @@ export async function signOut(): Promise<boolean> {
     const [ran] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       world: 'MAIN',
-      func: async () => {
-        const res = await fetch('/api/auth/sign-out', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{}',
-        }).catch(() => null);
-        return Boolean(res?.ok);
-      },
+      func: signOutInPage,
     });
     return ran?.result === true;
   } catch {

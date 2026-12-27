@@ -304,7 +304,8 @@ The extension's own options page and the popup's Settings: Live links (and the p
 call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
 and Sign Out. The new tab, the two notifications and the look can also be changed from liveworkspace's own Settings,
 Browser Extension ("Talking to the sites" above); both write the one synced store, so each shows the other's change. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
-liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes.
+liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes. There it first
+forgets this browser's phone notifications, as every sign-out does ([push.md](../003-accounts/push.md#signing-out)).
 
 ## First run
 

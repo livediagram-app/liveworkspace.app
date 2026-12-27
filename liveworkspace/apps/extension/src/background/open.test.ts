@@ -9,6 +9,7 @@ import {
   openTab,
   signInUrl,
   signOut,
+  signOutInPage,
   takePanelItem,
 } from './open';
 
@@ -103,6 +104,44 @@ describe('open', () => {
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     expect(await call.func()).toBe(false);
     fetch.mockRestore();
+  });
+
+  it('forgets this browser’s phone notifications before the session ends, as the site’s sign-out does', async () => {
+    const order: string[] = [];
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      order.push(`${init?.method} ${String(url)} ${String(init?.body)}`);
+      return new Response('{}');
+    });
+    const device = {
+      endpoint: 'https://push.example/1',
+      unsubscribe: async () => {
+        order.push('unsubscribe');
+        return true;
+      },
+    };
+    const getSubscription = vi.fn<() => Promise<typeof device | null>>(async () => device);
+    vi.stubGlobal('navigator', {
+      serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription } }) },
+    });
+    localStorage.setItem('liveworkspace:push-device:v1', 'd1');
+    try {
+      expect(await signOutInPage()).toBe(true);
+      expect(order).toEqual([
+        'DELETE /api/account/push/devices {"endpoint":"https://push.example/1"}',
+        'unsubscribe',
+        'POST /api/auth/sign-out {}',
+      ]);
+      expect(localStorage.getItem('liveworkspace:push-device:v1')).toBeNull();
+      // None here: the session alone. A browser that refuses the read signs out all the same.
+      getSubscription.mockResolvedValueOnce(null);
+      expect(await signOutInPage()).toBe(true);
+      getSubscription.mockRejectedValueOnce(new Error('blocked'));
+      expect(await signOutInPage()).toBe(true);
+      expect(order.slice(3)).toEqual(['POST /api/auth/sign-out {}', 'POST /api/auth/sign-out {}']);
+    } finally {
+      vi.unstubAllGlobals();
+      fetch.mockRestore();
+    }
   });
 
   it('opens a small page in the background to sign out when none is open, then closes it', async () => {
