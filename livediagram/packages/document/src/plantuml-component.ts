@@ -331,19 +331,17 @@ type Element = {
 
 // The colon that starts an element's text: never one inside a quoted name (`node "db: 5432" as D`), a short form or a
 // `#back:red` style.
+const CLOSERS: Record<string, string> = { '"': '"', '[': ']', '(': ')' };
 function textColon(s: string): number {
+  // The marks nothing closes from here on: not looked for again, so a line of openers costs one search, not one each.
+  const unclosed = new Set<string>();
   let i = 0;
   while (i < s.length) {
     const c = s[i]!;
     if (c === ':') return i;
-    const close =
-      c === '"'
-        ? s.indexOf('"', i + 1)
-        : c === '['
-          ? s.indexOf(']', i)
-          : c === '('
-            ? s.indexOf(')', i)
-            : -1;
+    const closer = unclosed.has(c) ? undefined : CLOSERS[c];
+    const close = closer === undefined ? -1 : s.indexOf(closer, i + 1);
+    if (closer !== undefined && close === -1) unclosed.add(c);
     if (close !== -1) i = close + 1;
     else if (c === '#') i = skipStyle(s, i);
     else i += 1;

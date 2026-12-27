@@ -249,10 +249,11 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
       continue;
     }
     let s = group.rest;
+    const unclosed = new Set<string>();
     for (;;) {
       const edgeId = EDGE_ID_RE.exec(s);
       if (edgeId) edgeIds.add(edgeId[1]!);
-      const e = readEdgeOp(edgeId ? s.slice(edgeId[0].length) : s);
+      const e = readEdgeOp(edgeId ? s.slice(edgeId[0].length) : s, unclosed);
       if (!e) break;
       const next = readNodeGroup(e.rest);
       if (!next) break;

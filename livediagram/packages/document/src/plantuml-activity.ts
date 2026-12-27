@@ -134,9 +134,11 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
 
     // `:text;`, over as many lines as it takes.
     if (line.startsWith(':')) {
-      let text = line.slice(1);
-      while (!ACTION_ENDS.includes(text.at(-1) ?? '') && i + 1 < lines.length)
-        text += `\n${lines[++i]!}`;
+      // Its end is looked for on each line alone: asked of the whole text so far, it was read again for every line.
+      const parts = [line.slice(1)];
+      while (!ACTION_ENDS.includes(parts.at(-1)!.at(-1) ?? '') && i + 1 < lines.length)
+        parts.push(lines[++i]!);
+      let text = parts.join('\n');
       // `:Save order; <<procedure>>`: a stereotype after the end is its looks.
       const stereotype = /;\s*<<[^<>]*>>$/.exec(text.slice(text.lastIndexOf(';')));
       if (stereotype) text = text.slice(0, text.lastIndexOf(';'));

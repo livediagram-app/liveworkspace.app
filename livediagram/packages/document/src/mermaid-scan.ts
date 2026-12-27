@@ -53,11 +53,16 @@ function runOf(s: string, at: number, ch: string, min: number): number {
   return end - at >= min ? end : -1;
 }
 
+// The label forms a statement holds no close for from here on. An edge further along it need not look again: a chain of
+// a thousand hops on one line, each opening a label nothing closes, read the line to its end from every hop.
+export type Unclosed = Set<string>;
+
 // One inline-label edge off the front of `s`, as `^\s*([<ox])?<open>\s+(.+?)\s+<close>([>ox])?` read it:
 // the label is the shortest text followed by a whitespace run and a closing run. A linear scan
 // (the lazy label against `\s+` backtracked quadratically over a long whitespace run).
 export function readInlineLabel(
   s: string,
+  unclosed?: Unclosed,
 ): { label: string; lead?: string; trail?: string; line: EdgeLine; length: number } | null {
   let i = 0;
   while (isSpace(s[i])) i += 1;
@@ -66,7 +71,7 @@ export function readInlineLabel(
   const lead = s[i] === '<' || s[i] === 'o' || s[i] === 'x' ? s[i] : undefined;
   for (const form of INLINE_LABEL_FORMS) {
     const opensAt = lead && s.startsWith(form.open, i + 1) ? i + 1 : i;
-    if (!s.startsWith(form.open, opensAt)) continue;
+    if (!s.startsWith(form.open, opensAt) || unclosed?.has(`${form.open} `)) continue;
     let start = opensAt + form.open.length;
     if (!isSpace(s[start])) continue;
     while (isSpace(s[start])) start += 1;
@@ -89,6 +94,7 @@ export function readInlineLabel(
       }
       at = after - 1;
     }
+    unclosed?.add(`${form.open} `);
   }
   return null;
 }
@@ -132,18 +138,20 @@ function wholeRun(s: string, at: number, ch: string): number {
 
 export function readTightInlineLabel(
   s: string,
+  unclosed?: Unclosed,
 ): { label: string; lead?: string; trail?: string; line: EdgeLine; length: number } | null {
   let i = 0;
   while (isSpace(s[i])) i += 1;
   const lead = s[i] === '<' || s[i] === 'o' || s[i] === 'x' ? s[i] : undefined;
   for (const form of TIGHT_FORMS) {
     const opensAt = lead && s.startsWith(form.open, i + 1) ? i + 1 : i;
-    if (!s.startsWith(form.open, opensAt)) continue;
+    if (!s.startsWith(form.open, opensAt) || unclosed?.has(form.open)) continue;
     let start = opensAt + form.open.length;
     const next = s[start];
     if (next === undefined || (!isSpace(next) && form.plainNext.includes(next))) continue;
     while (isSpace(s[start])) start += 1;
-    for (let at = start + 1; at < s.length;) {
+    let at = start + 1;
+    while (at < s.length) {
       const end = form.close(s, at);
       if (end !== -1) {
         const trail = s[end] === '>' || s[end] === 'o' || s[end] === 'x' ? s[end] : undefined;
@@ -163,6 +171,8 @@ export function readTightInlineLabel(
       // there unread, and the scan stops, so a chain of bare `A--B--C` hops costs each hop only its own text.
       if (form.stopRun && ch === form.stopRun && at - from >= 2) break;
     }
+    // Read to the end, not stopped short of it: a later stretch may still close.
+    if (at >= s.length) unclosed?.add(form.open);
   }
   return null;
 }
