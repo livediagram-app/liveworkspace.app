@@ -72,6 +72,13 @@ function splitWord(text: string): [string, string] {
   return at < 0 ? [t, ''] : [t.slice(0, at), t.slice(at).trim()];
 }
 
+// A name without the `@{ … }` that ends it. Found from the end: a pattern tried from each `@{` rescanned the line.
+function withoutLooks(name: string): string {
+  if (!name.endsWith('}')) return name;
+  const open = name.indexOf('@{', name.lastIndexOf('}', name.length - 2) + 1);
+  return open < 0 ? name : name.slice(0, open);
+}
+
 // A participant or actor line: its name, and its alias after "as".
 function readDeclared(line: string): { actor: boolean; name: string; alias?: string } | null {
   const [kind, rest] = splitWord(line);
@@ -79,7 +86,7 @@ function readDeclared(line: string): { actor: boolean; name: string; alias?: str
   // A name may hold spaces (`participant Web App`), so the alias starts at the word `as`; Mermaid's `@{ … }` after a
   // name is its looks.
   const at = rest.search(/\sas\s/);
-  const name = (at < 0 ? rest : rest.slice(0, at)).replace(/@\{[^}]*\}$/, '').trim();
+  const name = withoutLooks(at < 0 ? rest : rest.slice(0, at)).trim();
   const alias = at < 0 ? '' : rest.slice(at + 4).trim();
   if (!name) return null;
   return { actor: kind === 'actor', name, ...(alias ? { alias } : {}) };

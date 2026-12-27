@@ -28,11 +28,23 @@ describe('reading Mermaid in linear time', () => {
     expect(JSON.stringify(d)).toContain('hello');
   });
 
+  it("drops a participant's looks, and only what ends the name", () => {
+    const named = (line: string) => {
+      const d = parseSequenceDiagram(`sequenceDiagram\n${line}\nA->>A: go`);
+      return d.ok ? d.diagram.participants[0]!.label : d.error;
+    };
+    expect(named('participant Web App@{ "type": "database" }')).toBe('Web App');
+    expect(named('participant A@{ a }@{ b } as Store')).toBe('Store');
+    expect(named('participant Web {App}')).toBe('Web {App}');
+  });
+
   it('survives each worst case within budget', () => {
     const cases = [
       `sequenceDiagram\ntitle:${SPACES}x`,
       `sequenceDiagram\ntitle\t${SPACES}`,
       `sequenceDiagram\nactor ! as ${SPACES}`,
+      `sequenceDiagram\nparticipant ${'@{'.repeat(50_000)}`,
+      `sequenceDiagram\nparticipant ${'@{'.repeat(50_000)}}`,
       `sequenceDiagram\nnote over ${SPACES}`,
       `sequenceDiagram\nnote over 9:${SPACES}`,
       `---\ntitle:${SPACES}x\n---\nsequenceDiagram\nA->>B: go`,
