@@ -20,7 +20,7 @@ export async function openTab(url: string, opener?: chrome.tabs.Tab) {
  */
 export async function openPanel(windowId: number, itemId?: string, before?: () => Promise<void>) {
   const opening = chrome.sidePanel.open({ windowId });
-  if (itemId) await chrome.storage.session.set({ [PANEL_ITEM_KEY]: itemId });
+  if (itemId) await chrome.storage.session.set({ [PANEL_ITEM_KEY]: { itemId, windowId } });
   await before?.();
   await opening;
 }
@@ -28,12 +28,25 @@ export async function openPanel(windowId: number, itemId?: string, before?: () =
 /** The window a message came from, read without awaiting: a page's tab carries it, the popup's message does not. */
 export const senderWindow = (sender?: chrome.runtime.MessageSender) => sender?.tab?.windowId;
 
-export async function takePanelItem(): Promise<string | null> {
-  const held = (await chrome.storage.session.get(PANEL_ITEM_KEY))[PANEL_ITEM_KEY] as
-    string | undefined;
-  if (held) await chrome.storage.session.remove(PANEL_ITEM_KEY);
-  return held ?? null;
+/**
+ * What was left under `key` for a panel, taken once. Every window's panel hears of it, so one left for another window
+ * stays where it is: the panel in `windowId` takes its own, or one that names no window.
+ */
+export async function takeForPanel<T extends { windowId?: number }>(
+  key: string,
+  windowId?: number,
+): Promise<T | null> {
+  const held = (await chrome.storage.session.get(key))[key] as T | undefined;
+  if (!held) return null;
+  if (windowId !== undefined && held.windowId !== undefined && held.windowId !== windowId)
+    return null;
+  await chrome.storage.session.remove(key);
+  return held;
 }
+
+export const takePanelItem = async (windowId?: number): Promise<string | null> =>
+  (await takeForPanel<{ itemId: string; windowId?: number }>(PANEL_ITEM_KEY, windowId))?.itemId ??
+  null;
 
 /** A call in a small window beside the person's tabs, its app's own call page. */
 export async function openCallWindow(url: string) {

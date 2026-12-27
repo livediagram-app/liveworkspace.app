@@ -234,7 +234,7 @@ describe('the new tab', () => {
     // The panel opens in the key press itself (Chrome refuses it later), with the question held for it.
     expect(mock(chrome.sidePanel.open)).toHaveBeenCalledWith({ windowId: 5 });
     expect(mock(chrome.storage.session.set)).toHaveBeenCalledWith({
-      pendingAsk: expect.objectContaining({ question: 'checkout' }),
+      pendingAsk: expect.objectContaining({ question: 'checkout', windowId: 5 }),
     });
   });
 

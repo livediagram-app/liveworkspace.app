@@ -32,7 +32,13 @@ export type { AskContext } from '../shared/ask';
 export const ASK_PORT = 'ask';
 export const ASK_PENDING_KEY = 'pendingAsk';
 
-export type PendingAsk = { question?: string; context?: AskContext; at: number };
+/** A question left for the side panel of `windowId` (any window's, when it names none). */
+export type PendingAsk = {
+  question?: string;
+  context?: AskContext;
+  at: number;
+  windowId?: number;
+};
 
 /** The app whose Ask route answers: every app's route is the same; livedocuments calls what it reads a document. */
 export const ASK_APP: AppName = 'livedocuments';

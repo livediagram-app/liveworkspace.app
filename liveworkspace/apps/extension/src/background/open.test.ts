@@ -10,6 +10,7 @@ import {
   signInUrl,
   signOut,
   signOutInPage,
+  takeForPanel,
   takePanelItem,
 } from './open';
 
@@ -42,6 +43,17 @@ describe('open', () => {
     expect(await takePanelItem()).toBeNull();
     await openPanel(5);
     expect(await takePanelItem()).toBeNull();
+  });
+
+  it('leaves an item for the panel of the window that asked, never another window’s', async () => {
+    await openPanel(5, 'item1');
+    // Window 8's open panel hears of it too.
+    expect(await takePanelItem(8)).toBeNull();
+    expect(await takePanelItem(5)).toBe('item1');
+    await chromeStub.storage.session.set({ pendingAsk: { question: 'Why?', at: 1 } });
+    // One that names no window is any panel's.
+    expect(await takeForPanel('pendingAsk', 8)).toEqual({ question: 'Why?', at: 1 });
+    expect(await takeForPanel('pendingAsk', 8)).toBeNull();
   });
 
   it('asks for the panel before anything awaits, so the click that asked still counts', async () => {
