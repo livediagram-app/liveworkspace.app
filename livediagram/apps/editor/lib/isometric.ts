@@ -225,6 +225,21 @@ export function isoDepthShift(azimuthDeg: number, elevationDeg: number): { x: nu
   return { x: round4(Math.sin(a) * t), y: round4(Math.cos(a) * t) };
 }
 
+// A depth shift in the axes of an element turned by `rotationDeg`: its column turns with it, so each copy is drawn
+// inside the turn, and the shift is turned back by as much to land where the depth does. Shared by both exporters;
+// the depth layer does the same sum in CSS, since an orbit changes its shift without a render.
+export function isoShiftInTurn(
+  shift: { x: number; y: number },
+  rotationDeg: number,
+): { x: number; y: number } {
+  if (rotationDeg % 360 === 0) return shift;
+  const r = (rotationDeg * Math.PI) / 180;
+  return {
+    x: shift.x * Math.cos(r) + shift.y * Math.sin(r),
+    y: shift.y * Math.cos(r) - shift.x * Math.sin(r),
+  };
+}
+
 // Four decimals: below a hundredth of a pixel at the deepest copy, and short enough for a CSS variable.
 const round4 = (v: number) => Math.round(v * 10_000) / 10_000 || 0;
 

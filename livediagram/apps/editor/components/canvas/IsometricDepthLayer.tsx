@@ -10,6 +10,7 @@ import {
   defaultFillColor,
   defaultStrokeColor,
   isBoxed,
+  rotationOf,
   type BoxedElement,
   type CanvasSurface,
   type Element,
@@ -59,6 +60,21 @@ const shiftBy = (depthPx: number) =>
 const shade = (color: string, brightness: number) =>
   `color-mix(in srgb, ${color} ${Math.round(brightness * 10_000) / 100}%, black)`;
 
+// A turned element's column turns with it (`rotate` composes with the ride's `translate`), so its copies are drawn in
+// the turned axes: the depth shift turned back by as much (isoShiftInTurn's sum, in CSS so an orbit still restyles one
+// node). A variable cannot be set from itself, so the column works it out and the node inside it takes it (IN_TURN).
+const turnBy = (rotation: number) => {
+  const r = (rotation * Math.PI) / 180;
+  const cos = Math.round(Math.cos(r) * 10_000) / 10_000;
+  const sin = Math.round(Math.sin(r) * 10_000) / 10_000;
+  return {
+    rotate: `${rotation}deg`,
+    '--iso-tx': `calc(var(--iso-hx) * ${cos} + var(--iso-hy) * ${sin})`,
+    '--iso-ty': `calc(var(--iso-hy) * ${cos} - var(--iso-hx) * ${sin})`,
+  } as CSSProperties;
+};
+const IN_TURN = { '--iso-hx': 'var(--iso-tx)', '--iso-hy': 'var(--iso-ty)' } as CSSProperties;
+
 // The element as its side faces draw it: as a gesture in flight has it while the preview store says they follow it
 // (a collaborator's live resize, small enough: LIVE_SIDE_FACES_MAX), else as stored. Each column reads its own, so a
 // preview frame renders the columns it changes and never the layer.
@@ -100,27 +116,41 @@ function IsoColumn({
     height: el.height,
     zIndex: `calc(var(--iso-sx) * ${cx} + var(--iso-sy) * ${cy})`,
   };
-  if (silhouette.clipPath === undefined)
+  const rotation = rotationOf(el);
+  const turned = rotation % 360 !== 0;
+  if (silhouette.clipPath === undefined) {
     // A rectangle, a rounded box, a circle or a pill: the box is the topmost copy and its shadows the rest
     // (globals.css [data-iso-wall]); a shadow follows the box's border-radius.
+    const wall = { borderRadius: silhouette.borderRadius, '--iso-wall': color } as CSSProperties;
+    const rounded = silhouette.borderRadius === undefined ? ' rounded-md' : '';
+    if (turned)
+      return (
+        <div
+          data-iso-column=""
+          data-ride-id={el.id}
+          className="absolute"
+          style={{ ...place, ...turnBy(rotation) }}
+        >
+          <div
+            data-iso-wall=""
+            className={`absolute inset-0${rounded}`}
+            style={{ ...wall, ...IN_TURN }}
+          />
+        </div>
+      );
     return (
       <div
         data-iso-column=""
         data-ride-id={el.id}
         data-iso-wall=""
-        className={silhouette.borderRadius === undefined ? 'absolute rounded-md' : 'absolute'}
-        style={
-          {
-            ...place,
-            borderRadius: silhouette.borderRadius,
-            '--iso-wall': color,
-          } as CSSProperties
-        }
+        className={`absolute${rounded}`}
+        style={{ ...place, ...wall }}
       />
     );
+  }
   // A clipped silhouette clips its shadows away too, so its copies are children.
-  return (
-    <div data-iso-column="" data-ride-id={el.id} className="absolute" style={place}>
+  const copies = (
+    <>
       {WALL_STEPS_DEEPEST_FIRST.map(({ depthPx, brightness }) => (
         <div
           key={depthPx}
@@ -136,6 +166,22 @@ function IsoColumn({
         className="absolute inset-0"
         style={{ background: color, clipPath: silhouette.clipPath }}
       />
+    </>
+  );
+  return (
+    <div
+      data-iso-column=""
+      data-ride-id={el.id}
+      className="absolute"
+      style={turned ? { ...place, ...turnBy(rotation) } : place}
+    >
+      {turned ? (
+        <div className="absolute inset-0" style={IN_TURN}>
+          {copies}
+        </div>
+      ) : (
+        copies
+      )}
     </div>
   );
 }

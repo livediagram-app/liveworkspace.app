@@ -10,6 +10,7 @@
 // rendering.
 
 import {
+  rotationOf,
   arrowLabelFontStack,
   arrowLabelPass,
   layerBands,
@@ -52,6 +53,7 @@ import {
   isoExtrudes,
   isoLayerBrightness,
   isoProjectBounds,
+  isoShiftInTurn,
   ISO_TILT_DEG,
 } from './isometric';
 // Webfont embedding for downloads (docs/specs/004-interface-design/fonts.md): the bytes travel with the file.
@@ -124,11 +126,15 @@ function svgBoxedExtrusion(el: BoxedElement, surface: CanvasSurface): string {
   const accent = shape.kind === 'image' ? EXPORT_IMAGE_STROKE : shape.stroke;
   const az = (ISO_TILT_DEG.z * Math.PI) / 180;
   const k = Math.tan((ISO_TILT_DEG.x * Math.PI) / 180);
-  const ox = Math.sin(az);
-  const oy = Math.cos(az);
+  // The column turns with its element, as the canvas draws it.
+  const rotation = rotationOf(el);
+  const { x: ox, y: oy } = isoShiftInTurn({ x: Math.sin(az), y: Math.cos(az) }, rotation);
   const layers = isoDepthLayers();
   const opAttr = opacity !== 1 ? ` opacity="${r2(opacity)}"` : '';
-  const parts = [`<g${opAttr}>`];
+  const turn = rotation
+    ? ` transform="rotate(${r2(rotation)} ${r2(el.x + el.width / 2)} ${r2(el.y + el.height / 2)})"`
+    : '';
+  const parts = [`<g${opAttr}${turn}>`];
   for (let i = layers.length - 1; i >= 0; i--) {
     const z = -layers[i]!;
     const fill = shade(accent, 1 - isoLayerBrightness(i, layers.length));

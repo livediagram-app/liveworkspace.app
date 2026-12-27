@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { createShape, createSticky, svgBoxed, type BoxedElement } from '@livediagram/document';
-import { drawBoxed } from './export-tab-canvas-draw';
+import { drawBoxed, drawBoxedExtrusion } from './export-tab-canvas-draw';
 
 function recordingContext() {
   const alphas: number[] = [];
@@ -197,5 +197,33 @@ describe('drawBoxed', () => {
       png: 11,
       svg: 11,
     });
+  });
+});
+
+describe('drawBoxedExtrusion', () => {
+  it('turns the column with its element, about the element’s centre', () => {
+    const calls: [string, number[]][] = [];
+    const ctx = new Proxy<Record<string, unknown>>(
+      {},
+      {
+        get: (target, key) =>
+          key === 'translate' || key === 'rotate'
+            ? (...args: number[]) => calls.push([key, args])
+            : (target[key as string] ?? (() => undefined)),
+        set: (target, key, value) => {
+          target[key as string] = value;
+          return true;
+        },
+      },
+    ) as unknown as CanvasRenderingContext2D;
+    const el = { ...createShape('square', 100, 100), width: 80, height: 40 } as BoxedElement;
+    drawBoxedExtrusion(ctx, el);
+    expect(calls).toEqual([]);
+    drawBoxedExtrusion(ctx, { ...el, rotation: 90 } as BoxedElement);
+    expect(calls).toEqual([
+      ['translate', [el.x + 40, el.y + 20]],
+      ['rotate', [Math.PI / 2]],
+      ['translate', [-(el.x + 40), -(el.y + 20)]],
+    ]);
   });
 });
