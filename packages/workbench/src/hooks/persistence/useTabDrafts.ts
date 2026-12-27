@@ -12,7 +12,13 @@ import { useLatest } from '../ui/useLatest';
 import type { TabDraftEvent } from '../../lib/api/tab-drafts';
 
 // The tab fields a draft touches.
-type DraftTab = { id: string; elements: unknown; name?: unknown; folder?: string };
+type DraftTab = {
+  id: string;
+  elements: unknown;
+  name?: unknown;
+  folder?: string;
+  folderColor?: string;
+};
 
 /** The toast when a draft was dropped: somebody saved the tab since it was made. */
 export function draftDroppedMessage(tabName: string | null): string {
@@ -32,7 +38,7 @@ export function withDraft<T extends DraftTab>(tabs: T[], baseline: readonly T[],
   const stored = baseline.find((t) => t.id === draft.id);
   if (!screen || !stored || screen.elements !== stored.elements) return tabs;
   const next = [...tabs];
-  next[at] = { ...screen, ...draft, folder: screen.folder };
+  next[at] = { ...screen, ...draft, folder: screen.folder, folderColor: screen.folderColor };
   return next;
 }
 

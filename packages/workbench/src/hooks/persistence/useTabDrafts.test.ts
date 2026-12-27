@@ -13,7 +13,7 @@ import {
 // The editor's side of the drafts (each product's docs/specs/006-*/delta-saves.md "Drafts of unsaved changes"): a
 // draft a load put back goes on screen over its stored tab for an Editor, and one overtaken is said.
 
-type Tab = { id: string; name: string; elements: unknown[]; folder?: string };
+type Tab = { id: string; name: string; elements: unknown[]; folder?: string; folderColor?: string };
 
 const listeners = new Set<(e: TabDraftEvent) => void>();
 const replays = new Map<string, Tab>();
@@ -40,6 +40,10 @@ describe('withDraft', () => {
   it('puts the draft over the stored tab, keeping the local folder', () => {
     const next = withDraft([storedTab], [storedTab], draftTab);
     expect(next[0]).toEqual({ ...draftTab, folder: 'F' });
+    // The folder was given a new colour after the draft was kept: the colour is the folder's, never the draft's.
+    const recoloured = { ...storedTab, folderColor: '#00ff00' };
+    const old = { ...draftTab, folder: 'F', folderColor: '#ff0000' };
+    expect(withDraft([recoloured], [recoloured], old)[0]!.folderColor).toBe('#00ff00');
   });
 
   it('leaves a tab edited since the load, a tab not on screen, or one with no baseline', () => {

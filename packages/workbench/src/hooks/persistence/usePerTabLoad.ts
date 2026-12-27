@@ -9,9 +9,10 @@ import {
 import { isTabOutOfScope } from '../../lib/tab-scope';
 import { useLatest } from '../ui/useLatest';
 
-/** As much of a tab as the loader reads: its id, its elements (to tell a drawn-on tab), its folder and its colour. */
+/** As much of a tab as the loader reads: its id, its name, its elements (to tell a drawn-on tab), its folder and its colour. */
 export type PerTabLoadTab = {
   id: string;
+  name: string;
   elements: readonly unknown[];
   folder?: unknown;
   folderColor?: unknown;
@@ -134,15 +135,30 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
     // autosave's baseline under the same rule, since content fetched from D1 is
     // by definition saved (docs/specs/012-collaboration/collab-race-hardening.md). Either way the local folder stays: it's
     // per-item link metadata (docs/specs/006-*/tab-folders.md) owned by the meta path, not the
-    // content fetch. The baseline decision reads the last render (tabsRef), not
+    // content fetch, and so does its colour. A tab renamed while it was loading (or after a load that failed) keeps
+    // the name typed: the fetch read the name before it, so the tab then differs from its baseline and saves.
+    // The baseline decision reads the last render (tabsRef), not
     // the state updater, which React may run late or twice.
     // Reads only refs, so it is stable and both loaders below can list it.
     // Returns whether the tab now counts as loaded: its fetched content landed, or what is on screen already holds
     // content of its own. A placeholder that only looks edited (Quick Start chosen, nothing drawn) and so kept itself over
     // the fetched content is NOT loaded: counting it would let the autosave save it, empty, over the stored tab.
+    const askedNamesRef = useRef<Map<string, string>>(new Map());
+    // What a tab was called when its content was first asked for, until it lands.
+    const noteAsked = useCallback(
+      (id: string) => {
+        const asked = askedNamesRef.current;
+        const name = tabsRef.current.find((t) => t.id === id)?.name;
+        if (name !== undefined && !asked.has(id)) asked.set(id, name);
+      },
+      [tabsRef],
+    );
     const adoptLoadedTab = useCallback(
       ({ tab, rev }: { tab: Tab; rev: number }): boolean => {
         const onScreen = tabsRef.current.find((t) => t.id === tab.id);
+        const asked = askedNamesRef.current;
+        const nameThen = asked.get(tab.id) ?? onScreen?.name;
+        asked.delete(tab.id);
         if (onScreen && !userHasEdited(onScreen)) {
           lastSavedTabsRef.current = lastSavedTabsRef.current.map((t) =>
             t.id === tab.id ? { ...tab, folder: t.folder, folderColor: t.folderColor } : t,
@@ -154,7 +170,8 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
           const was = at < 0 ? undefined : prev[at]!;
           if (!was || userHasEdited(was)) return prev;
           const next = [...prev];
-          next[at] = { ...tab, folder: was.folder };
+          const name = was.name === nameThen ? tab.name : was.name;
+          next[at] = { ...tab, name, folder: was.folder, folderColor: was.folderColor };
           return next;
         });
         return !onScreen || !userHasEdited(onScreen) || onScreen.elements.length > 0;
@@ -198,6 +215,7 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
       let cancelled = false;
       const fetching = fetchingTabIdsRef.current;
       fetching.add(activeId);
+      noteAsked(activeId);
       // Track whether we actually consumed the API response. Cleanup
       // checks this flag, if the effect was torn down before it could
       // merge (StrictMode double-invoke, fast activeId switch, etc.),
@@ -306,6 +324,7 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
       sessionShareCode,
       retryNonce,
       adoptLoadedTab,
+      noteAsked,
       loadedTabIdsRef,
       setLoadedTabIds,
       setTabLoadErrors,
@@ -347,7 +366,10 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
         // A tab another fetch is already loading is waited for, and reported as that fetch ends.
         const elsewhere = wanted.filter((id) => fetching.has(id));
         const pending = wanted.filter((id) => !fetching.has(id));
-        pending.forEach((id) => fetching.add(id));
+        pending.forEach((id) => {
+          fetching.add(id);
+          noteAsked(id);
+        });
         const sweep = pending.map((targetId) => {
           const run = (async (): Promise<TabFetchEnd> => {
             try {
@@ -404,6 +426,7 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
         sessionShareCode,
         sessionTabScope,
         adoptLoadedTab,
+        noteAsked,
         loadedTabIdsRef,
         setLoadedTabIds,
         setTabLoadErrors,

@@ -292,7 +292,9 @@ point stamps a tab's `kind` only on tabs that commit changed or added: an
 untouched placeholder keeps its object.
 
 A fetched tab's content replaces what is on screen unless that already holds
-elements (the user drew on it first). An empty placeholder never keeps the
+elements (the user drew on it first). A name typed, a folder or a folder colour
+chosen while the tab was loading, or after a load that failed, stays: the content
+lands under it, and the name then saves. An empty placeholder never keeps the
 fetched content out, whatever else it carries (otherwise the tab would count as loaded while still the
 empty placeholder, and the autosave would save it over the stored tab). A fetch whose
 content did not land does not make its tab loaded.
