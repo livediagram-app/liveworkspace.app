@@ -14,6 +14,9 @@ const store = vi.hoisted(() => ({
   held: 0,
   failReads: 0,
   saves: 0,
+  // The next save lands and its answer is lost.
+  dropAnswer: false,
+  unanswered: [] as unknown[],
   // Someone saves again after every read here.
   racing: false,
 }));
@@ -28,6 +31,12 @@ vi.mock('@/lib/api-client', () => ({
     store.saves++;
     if (opts.refuseStale && store.rev > store.held) throw new TabStaleError('t1');
     store.tab = tab;
+    if (store.dropAnswer) {
+      store.dropAnswer = false;
+      store.rev++;
+      store.unanswered = [tab];
+      throw new Error('the connection dropped');
+    }
     store.held = ++store.rev;
     return store.rev;
   },
@@ -37,7 +46,12 @@ vi.mock('@/lib/api-client', () => ({
       throw new Error('offline');
     }
     const rev = store.rev;
-    return { tab: store.tab, rev, hold: () => (store.held = store.racing ? rev - 1 : rev) };
+    return {
+      tab: store.tab,
+      rev,
+      hold: () => (store.held = store.racing ? rev - 1 : rev),
+      unanswered: store.unanswered,
+    };
   },
   apiLoadDocument: async () => null,
   apiLoadShared: async () => null,
@@ -90,6 +104,7 @@ function editor() {
     remoteOpJournalRef: { current: createRemoteOpJournal() },
   };
   const setters = { setSaveStatus: vi.fn(), setSavedAt: vi.fn() };
+  const send = vi.fn();
   const tabsRef = { current: [first] };
   const noop = () => {};
   const view = renderHook(() => {
@@ -126,10 +141,11 @@ function editor() {
       catchUpRef: revisions.catchUpRef,
       setDocumentName: noop,
       ...refs,
+      roomRef: { current: { send } },
     });
     return { tabs, setTabs, resync };
   });
-  return { view, refs, setters };
+  return { view, refs, setters, send };
 }
 
 // In steps, as time passes in a browser: a step's state is rendered before the next one's timers fire.
@@ -146,6 +162,8 @@ beforeEach(() => {
     failReads: 0,
     saves: 0,
     racing: false,
+    dropAnswer: false,
+    unanswered: [],
   });
 });
 afterEach(() => vi.useRealTimers());
@@ -216,6 +234,43 @@ describe('an editor that missed what someone else saved', () => {
     });
     expect(labels(view.result.current.tabs[0])).toEqual(['a', 'live']);
     expect(labels(refs.lastSavedTabsRef.current[0])).toEqual(['a', 'live']);
+  });
+});
+
+describe('a save nobody answered', () => {
+  it('is never taken for the work of someone else, and the room hears of it', async () => {
+    const { view, setters, send } = editor();
+    const added = (label: string) =>
+      ({ ...tabOf('a', 'b'), elements: [...tabOf('a', 'b').elements, box('n', label)] }) as Tab;
+    store.dropAnswer = true;
+    act(() => view.result.current.setTabs([added('new')]));
+    await pass(900);
+    expect(labels(store.tab)).toEqual(['a', 'b', 'new']);
+    // Changed again before the retry, which is refused for the save that landed.
+    act(() => view.result.current.setTabs([added('newer')]));
+    await pass(12_000);
+    expect(labels(view.result.current.tabs[0])).toEqual(['a', 'b', 'newer']);
+    expect(labels(store.tab)).toEqual(['a', 'b', 'newer']);
+    expect(setters.setSaveStatus).toHaveBeenLastCalledWith('saved');
+    expect(send).toHaveBeenCalledExactlyOnceWith({
+      kind: 'op',
+      op: expect.objectContaining({ kind: 'tab-saved', tabId: 't1', rev: 2, refetch: true }),
+    });
+  });
+
+  it('is undone by an undo made before the retry', async () => {
+    const { view } = editor();
+    store.dropAnswer = true;
+    act(() =>
+      view.result.current.setTabs([
+        { ...tabOf('a', 'b'), elements: [...tabOf('a', 'b').elements, box('n', 'new')] } as Tab,
+      ]),
+    );
+    await pass(900);
+    act(() => view.result.current.setTabs([tabOf('a', 'b')]));
+    await pass(12_000);
+    expect(labels(view.result.current.tabs[0])).toEqual(['a', 'b']);
+    expect(labels(store.tab)).toEqual(['a', 'b']);
   });
 });
 

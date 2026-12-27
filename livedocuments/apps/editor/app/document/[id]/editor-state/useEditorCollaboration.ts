@@ -151,6 +151,7 @@ export function useEditorCollaboration({
     savedRevOf: persistenceSlice.tabRevisions.savedRevOf,
     catchUpRef: persistenceSlice.tabRevisions.catchUpRef,
     remoteOpJournalRef,
+    roomRef,
     setDocumentName,
     lastSavedNameRef,
   });

@@ -117,7 +117,7 @@ export const apiLoadTabRevisioned = (
   tabId: string,
   shareCode: string | null,
   opts: { open?: boolean; hold?: boolean } = {},
-): Promise<{ tab: Tab; rev: number; hold?: () => void } | null> =>
+): Promise<{ tab: Tab; rev: number; hold?: () => void; unanswered?: readonly Tab[] } | null> =>
   calls.loadTabRevisioned(ownerId, designId, tabId, shareCode, { ...opts, draft: true });
 
 // A draft a load put back, once, for the editor to put on screen as an unsaved edit; and every draft put back or

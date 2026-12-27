@@ -96,6 +96,11 @@ export function elementsDigest(elements: readonly unknown[]): Promise<string> {
   return digestOfJson(JSON.stringify(elements));
 }
 
+/** elementsDigest at once, for the unload flush, which cannot wait for Web Crypto. */
+export function elementsDigestSync(elements: readonly unknown[]): string {
+  return sha256HexSync(new TextEncoder().encode(JSON.stringify(elements)));
+}
+
 function digestOfJson(json: string): Promise<string> {
   return sha256Hex(new TextEncoder().encode(json));
 }

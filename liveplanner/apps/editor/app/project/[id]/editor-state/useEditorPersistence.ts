@@ -275,6 +275,7 @@ export function useEditorPersistence(
     savedRevOf: tabRevisions.savedRevOf,
     catchUpRef: tabRevisions.catchUpRef,
     remoteOpJournalRef,
+    roomRef,
     setProjectName,
     lastSavedNameRef,
   });
