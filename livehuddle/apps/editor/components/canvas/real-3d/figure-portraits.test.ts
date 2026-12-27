@@ -3,7 +3,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PORTRAIT_FAILED, portraitKey, type PortraitRequest } from '@/lib/real-3d/figure-portrait';
 
 // docs/specs/008-canvas/3d-engine.md "Palette portraits": a picture asked for as the WebGL context is lost.
-const gl = vi.hoisted(() => ({ lost: false, refused: false, made: 0 }));
+const gl = vi.hoisted(() => ({
+  lost: false,
+  refused: false,
+  throws: false,
+  made: 0,
+  loseLast: () => {},
+}));
 
 vi.mock('three', async (original) => {
   const three = await original<typeof import('three')>();
@@ -14,10 +20,14 @@ vi.mock('three', async (original) => {
     constructor() {
       if (gl.refused) throw new Error('no context');
       gl.made += 1;
+      gl.loseLast = () => {
+        this.lost = true;
+      };
     }
     getContext = () => ({ isContextLost: () => this.lost });
     render = () => {
       this.lost = gl.lost;
+      if (gl.throws) throw new Error('lost');
     };
     compile = vi.fn();
     clear = vi.fn();
@@ -61,7 +71,7 @@ const req = (shirt: string): PortraitRequest => ({
 let requestPortrait: (r: PortraitRequest) => void;
 beforeEach(async () => {
   vi.useFakeTimers();
-  Object.assign(gl, { lost: false, refused: false, made: 0 });
+  Object.assign(gl, { lost: false, refused: false, throws: false, made: 0 });
   vi.stubGlobal('createImageBitmap', async () => ({ close: () => {} }));
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()));
@@ -87,6 +97,28 @@ it('draws what was asked for with a new renderer, never keeping the blank or the
   await vi.advanceTimersByTimeAsync(2000);
   expect(stored(key)).toBe('blob:picture');
   expect(gl.made).toBe(2);
+});
+
+it('draws again what threw, or was copied, as the context went', async () => {
+  const { portraitUrl: stored } = await import('@/lib/real-3d/figure-portrait');
+  Object.assign(gl, { lost: true, throws: true });
+  requestPortrait(req('#0ea5e9'));
+  await vi.advanceTimersByTimeAsync(100);
+  Object.assign(gl, { lost: false, throws: false });
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(stored(portraitKey(req('#0ea5e9'), 1))).toBe('blob:picture');
+
+  // Lost between the render and its copy: the copy is blank.
+  gl.loseLast();
+  const copies: string[] = [];
+  vi.stubGlobal('createImageBitmap', async () => {
+    if (copies.push('copy') === 1) gl.loseLast();
+    return { close: () => {} };
+  });
+  requestPortrait(req('#ef4444'));
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(copies).toHaveLength(2);
+  expect(stored(portraitKey(req('#ef4444'), 1))).toBe('blob:picture');
 });
 
 it('falls back after a few tries, and forgets that once a picture is drawn again', async () => {

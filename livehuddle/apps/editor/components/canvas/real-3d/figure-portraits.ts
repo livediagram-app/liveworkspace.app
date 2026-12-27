@@ -230,8 +230,20 @@ function renderStill(e: Engine, key: string, req: PortraitRequest): boolean {
     if (url !== PORTRAIT_FAILED) drewOne();
     putPortrait(key, url);
   };
+  // The context went before the copy was made, so it is blank or refused: drawn again by the next renderer.
+  const again = () => {
+    pending.delete(key);
+    queue.set(key, req);
+    if (engine === e) contextLost();
+    else schedule();
+  };
   createImageBitmap(e.renderer.domElement, 0, PORTRAIT_BUFFER_PX - h, w, h).then(
     (bitmap) => {
+      if (isLost(e)) {
+        bitmap.close();
+        again();
+        return;
+      }
       const out = document.createElement('canvas');
       out.width = w;
       out.height = h;
@@ -244,14 +256,8 @@ function renderStill(e: Engine, key: string, req: PortraitRequest): boolean {
       out.toBlob((blob) => done(blob ? URL.createObjectURL(blob) : PORTRAIT_FAILED), 'image/png');
     },
     () => {
-      if (!isLost(e)) {
-        done(PORTRAIT_FAILED);
-        return;
-      }
-      // Lost before the copy was made: drawn again with the next renderer.
-      pending.delete(key);
-      queue.set(key, req);
-      schedule();
+      if (isLost(e)) again();
+      else done(PORTRAIT_FAILED);
     },
   );
   return true;
@@ -284,6 +290,7 @@ const failedByLoss = new Set<string>();
  */
 function contextLost(): void {
   dropEngine();
+  touch();
   losses += 1;
   if (losses > PORTRAIT_CONTEXT_TRIES) {
     losses = 0;
@@ -340,7 +347,8 @@ function pump(): void {
     try {
       if (!renderStill(e, key, req)) queue.set(key, req);
     } catch {
-      putPortrait(key, PORTRAIT_FAILED);
+      if (isLost(e)) queue.set(key, req);
+      else putPortrait(key, PORTRAIT_FAILED);
     }
     if (isLost(e)) break;
     const t1 = performance.now();
