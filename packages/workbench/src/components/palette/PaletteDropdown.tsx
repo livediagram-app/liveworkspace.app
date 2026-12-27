@@ -1,6 +1,13 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDownIcon, HoverCard, Portal } from '@liveworkspace/ui';
+import {
+  ChevronDownIcon,
+  HoverCard,
+  isComposingKey,
+  openedFromKeyboard,
+  Portal,
+} from '@liveworkspace/ui';
 import { VIEWPORT_EDGE_MARGIN as EDGE } from '../../lib/clamp-to-viewport';
+import { flyoutKeyTarget } from './category-flyout-keys';
 
 // openOnHover: a mouse resting this long on the trigger opens the menu (passing over it does not), and the menu
 // closes this long after the pointer leaves both it and the trigger, so a path from one to the other keeps it open.
@@ -229,6 +236,87 @@ export function PaletteDropdown({
     return () => document.removeEventListener('pointerdown', onDown, true);
   }, [open, setOpen]);
 
+  // The keyboard (docs/specs/004-interface-design/menus.md "Not menus"): opened from it, focus goes to the current
+  // option; the arrows, Home and End move it; Enter picks; Escape and Tab close the menu. The menu is portalled to the
+  // page's end, so without this its options were a page of Tab stops away.
+  const enterMenu = useRef(false);
+  const triggerButton = () => triggerRef.current?.querySelector('button') ?? null;
+  const optionButtons = () => [
+    ...(menuRef.current?.querySelectorAll<HTMLElement>('[role="option"]:not(:disabled)') ?? []),
+  ];
+  const focusCurrent = () => {
+    const all = optionButtons();
+    const current = all.find((el) => el.getAttribute('aria-selected') === 'true') ?? all[0];
+    current?.focus({ preventScroll: true });
+    current?.scrollIntoView?.({ block: 'nearest' });
+  };
+  useEffect(() => {
+    if (!open || !enterMenu.current) return;
+    enterMenu.current = false;
+    focusCurrent();
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    // Capture phase, and kept from the editor: Escape closes this menu alone, wherever focus is.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || isComposingKey(e)) return;
+      e.stopPropagation();
+      if (menuRef.current?.contains(document.activeElement))
+        triggerButton()?.focus({ preventScroll: true });
+      setOpen(false);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [open, setOpen]);
+  const onTriggerKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Tab') {
+      if (open) setOpen(false);
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (open) return focusCurrent();
+    enterMenu.current = true;
+    setOpen(true);
+  };
+  const onMenuKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Tab') {
+      // On to the control after (before) the trigger, not the end of the page.
+      triggerButton()?.focus({ preventScroll: true });
+      setOpen(false);
+      return;
+    }
+    const all = optionButtons();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    // A list steps through its rows; the tile grid moves by where its tiles are, across its bands.
+    const to =
+      !grid && step !== 0
+        ? Math.min(all.length - 1, Math.max(0, at + step))
+        : flyoutKeyTarget(
+            e.key,
+            at,
+            all.map((el) => {
+              const r = el.getBoundingClientRect();
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }),
+          );
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (to === null) return;
+    all[to]?.focus({ preventScroll: true });
+    all[to]?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const pick = (id: string) => {
+    // Picked from the keyboard, focus goes back to the trigger; a press leaves it off the control, so Space still
+    // pans the canvas.
+    if (openedFromKeyboard()) triggerButton()?.focus({ preventScroll: true });
+    onChange(id);
+    setOpen(false);
+  };
+
   // Position the menu while open, re-running on scroll / resize so it tracks
   // the trigger (the palette is a draggable panel). Measures the menu's own
   // height to decide whether to open downward or flip above.
@@ -282,10 +370,17 @@ export function PaletteDropdown({
   const trigger = (
     <button
       type="button"
-      onClick={() => {
+      onClick={(e) => {
         clearHover();
-        setOpen(openOnHover ? true : !open);
+        const next = openOnHover ? true : !open;
+        // Pressed with Enter or Space (a tour's own click finds focus elsewhere).
+        const byKey =
+          e.detail === 0 && openedFromKeyboard() && document.activeElement === e.currentTarget;
+        if (byKey && next && open) focusCurrent();
+        else enterMenu.current = byKey && next;
+        setOpen(next);
       }}
+      onKeyDown={onTriggerKey}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-label={ariaLabel}
@@ -328,6 +423,7 @@ export function PaletteDropdown({
             ref={menuRef}
             {...hoverProps}
             role="listbox"
+            onKeyDown={onMenuKey}
             // The trigger's name: an unnamed listbox reads as "list box" alone.
             aria-label={ariaLabel}
             data-palette-dropdown-menu
@@ -428,14 +524,14 @@ export function PaletteDropdown({
                       <button
                         type="button"
                         role="option"
+                        tabIndex={-1}
                         aria-selected={opt.id === value}
                         data-option-id={opt.id}
                         data-tour-id={`option-${opt.id}`}
                         disabled={opt.disabled}
                         onClick={() => {
                           if (opt.disabled) return;
-                          onChange(opt.id);
-                          setOpen(false);
+                          pick(opt.id);
                         }}
                         className={`relative flex cursor-pointer items-center rounded-md text-[11px] font-medium leading-tight transition ${
                           // A full-width tile reads as a banner, not a tall
@@ -508,6 +604,7 @@ export function PaletteDropdown({
                       <button
                         type="button"
                         role="option"
+                        tabIndex={-1}
                         aria-selected={opt.id === value}
                         // Stable per-option hook for the tour (and tests) to
                         // click a specific option, e.g. the Tools category.
@@ -515,8 +612,7 @@ export function PaletteDropdown({
                         disabled={opt.disabled}
                         onClick={() => {
                           if (opt.disabled) return;
-                          onChange(opt.id);
-                          setOpen(false);
+                          pick(opt.id);
                         }}
                         className={`flex w-full items-center gap-2 text-left ${
                           opt.disabled

@@ -230,6 +230,12 @@ Listbox dropdowns (the palette and canvas-tool pickers, the rich-text toolbar's 
 Explorer filter chips), dialog popovers (Settings, presence, infographic pages), mention suggestions
 and toolbars follow their own patterns and are out of scope.
 
+A palette dropdown (the selection mode, the Sheet toolbar's category) is a listbox its trigger opens. Enter, Space, Down
+Arrow or Up Arrow on the trigger opens it with focus on the current option; the arrow keys, Home and End move between
+options (by position in a tile grid), and Enter or Space picks the focused one and returns focus to the trigger. Escape
+closes the list alone and returns focus to the trigger; Tab closes it and moves on from the trigger. A pointer opening it
+leaves focus where it was.
+
 ## Telemetry
 
 None. Menus already count the verbs chosen in them; how focus moved is not an action.

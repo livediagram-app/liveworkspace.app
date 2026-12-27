@@ -56,9 +56,9 @@ export function useStripPopover(rootRef: RefObject<HTMLElement | null>, ownSelec
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || isComposingKey(e)) return;
       const focus = document.activeElement;
-      // A switch menu open inside the popover (its menu portalled out of it) closes itself and hands focus back to
-      // its chip; the popover stays.
-      if (focus instanceof Element && focus.closest('[data-switch-menu]')) return;
+      // A switch menu or a dropdown open inside the popover (its menu portalled out of it) closes itself and hands
+      // focus back to its chip; the popover stays.
+      if (focus?.closest('[data-switch-menu], [data-palette-dropdown-menu]')) return;
       if (focus instanceof Element && focus.closest(ownSelector) && opener.current?.isConnected)
         opener.current.focus({ preventScroll: true });
       close();
