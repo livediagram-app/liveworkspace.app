@@ -117,7 +117,11 @@ export async function paintPath(
     if (spec.dash.length) out.push(`[${spec.dash.map(num).join(' ')}] ${num(spec.dashOffset)} d`);
   }
   const star = spec.evenOdd ? '*' : '';
-  if (fill && stroke && !spec.strokeFirst) out.push(path, `B${star}`);
+  if (fill && stroke && !spec.strokeFirst)
+    // One operator for both cuts the fill away under the stroke: right only while the stroke hides it. A translucent
+    // stroke is its own operation, over the fill, as SVG paints it.
+    if (sa < 1) out.push(path, `f${star}`, path, 'S');
+    else out.push(path, `B${star}`);
   else if (fill && stroke) out.push(path, 'S', path, `f${star}`);
   else if (fill && filled) out.push(filled());
   else if (fill) out.push(path, `f${star}`);
