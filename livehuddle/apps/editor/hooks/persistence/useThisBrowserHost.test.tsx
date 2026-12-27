@@ -8,24 +8,31 @@ const push = vi.fn();
 vi.mock('@liveworkspace/workbench/hooks/navigation/useAppNavigation', () => ({
   useAppNavigation: () => ({ push, replace: vi.fn(), back: vi.fn() }),
 }));
+// A full page load (an editor /new opened in place would stay open under a client move to /new).
+const assign = vi.fn();
+vi.mock('@liveworkspace/workbench/lib/app-location', () => ({ assignAppLocation: assign }));
 vi.mock('./useOfflineConversion', () => ({ useOfflineConversions: () => ({}) }));
 
 const { useThisBrowserHost } = await import('./useThisBrowserHost');
 
-beforeEach(() => push.mockClear());
+beforeEach(() => {
+  push.mockClear();
+  assign.mockClear();
+});
 
 describe('the panel’s Offline host: New in Offline', () => {
   it('opens /new asking for one kept Offline in the folder, or at Offline’s root', () => {
     const { result } = renderHook(() => useThisBrowserHost(null, false));
     result.current.create?.('f 1');
-    expect(push).toHaveBeenLastCalledWith('/new?offline=f+1');
+    expect(assign).toHaveBeenLastCalledWith('/new?offline=f+1');
     result.current.create?.(null);
-    expect(push).toHaveBeenLastCalledWith('/new?offline=root');
+    expect(assign).toHaveBeenLastCalledWith('/new?offline=root');
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('asks for one of its other ways to make its kind with `as`', () => {
     const { result } = renderHook(() => useThisBrowserHost(null, false));
     result.current.create?.('f1', 'meeting');
-    expect(push).toHaveBeenCalledWith('/new?offline=f1&as=meeting');
+    expect(assign).toHaveBeenCalledWith('/new?offline=f1&as=meeting');
   });
 });
