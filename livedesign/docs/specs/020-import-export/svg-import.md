@@ -72,7 +72,9 @@ they may paste. Import to Tab keeps the tab menu's own gate, and refuses a locke
   corner nodes traced within 0.25 px. `fill-rule="evenodd"` is kept as it is.
 - **Open and closed.** A filled element is closed (SVG fills an open contour as if closed). An unfilled one is closed
   when every contour ends in `Z`; otherwise it is open, and its closed contours are drawn closed by a final node back
-  at their start.
+  at their start. A contour that holds no area (a straight line, which SVG's default black fill covers with nothing)
+  keeps its stroke as an open line: a `<line>` with no `fill` of its own lands as a line, and one inside an element
+  that also fills an area lands as a path of its own, above it.
 
 ## Style
 
@@ -80,7 +82,9 @@ they may paste. Import to Tab keeps the tab menu's own gate, and refuses a locke
   (simple selectors only: a tag, `.class`, `#id`, comma lists; anything else is ignored), with SVG's inheritance:
   `<style>` beats an attribute, `style` beats both, and an element inherits what it does not set. `currentColor`
   takes the inherited `color`. Colours are read in hex (3, 4, 6 and 8 digits), `rgb()`/`rgba()`, `hsl()`/`hsla()`,
-  the CSS named colours and `transparent`, and stored as six-digit hex.
+  the CSS named colours and `transparent`, and stored as six-digit hex. A `var(--name, fallback)` is its fallback. A
+  colour that cannot be read (`color(display-p3 ...)`) is ignored as a browser that does not know it ignores it: an
+  earlier declaration, or the inherited paint, stands. `@import` and `@charset` lines in a `<style>` are skipped alone.
 - **Stroke width** is the stroke's landed width snapped to the nearest of the five presets (None, Thin, Medium,
   Thick, Extra thick). A stroke past Extra thick is outlined (above), so no stroke is capped below its source weight.
   A path with no stroke stores None, so the theme's line is never drawn round a filled mark.
