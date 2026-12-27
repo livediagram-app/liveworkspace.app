@@ -38,7 +38,7 @@ function sky() {
         grassFloor: false,
         darkPaper: false,
       }),
-    { initialProps: { weather: 'rain' as 'rain' | 'snow' } },
+    { initialProps: { weather: 'rain' } },
   );
   return { hook, showing: () => canvas.current.dataset.weather };
 }

@@ -26,7 +26,7 @@ const piece = (
   id: string,
   x: number,
   y: number,
-): Element => ({ ...createShape(kind, x, y), id }) as Element;
+): Element => ({ ...createShape(kind, x, y), id });
 
 function engine(): { current: Real3DEngine } {
   const mats = {
@@ -111,7 +111,7 @@ describe('what is drawn for a piece apart from the geometry', () => {
     const { rerender } = renderHook(
       ({ elements }: { elements: readonly Element[] }) =>
         useSceneStatusLights(e, st, elements, board),
-      { initialProps: { elements: board as readonly Element[] } },
+      { initialProps: { elements: board } },
     );
     const lamp = () => e.current.scene.children[0]!.children[0];
     const x = lamp()!.position.x;
