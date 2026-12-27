@@ -289,6 +289,8 @@ describe('flows as text', () => {
 
   it('reads numbers people type', () => {
     expect(readSankeyNumber('£3,200')).toBe(3200);
+    expect(readSankeyNumber('12,5 €')).toBe(12.5);
+    expect(readSankeyNumber('1.234,5')).toBe(1234.5);
     expect(readSankeyNumber(' 12 % ')).toBe(12);
     expect(readSankeyNumber('1e3')).toBe(1000);
     expect(readSankeyNumber('abc')).toBeNaN();

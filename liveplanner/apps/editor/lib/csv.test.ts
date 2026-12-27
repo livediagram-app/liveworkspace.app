@@ -63,9 +63,19 @@ describe('parseCsvLineData (docs/specs/009-elements/pie-chart.md)', () => {
     );
     expect(out!.series).toEqual([
       { name: 'Revenue', values: [1234, 10.5, -3] },
-      // `12,34` is no thousands grouping, so it is not a number in a comma file.
-      { name: 'Share', values: [25, 7.5, 0] },
+      // `12,34` is no thousands grouping, so its comma is the decimal point.
+      { name: 'Share', values: [25, 7.5, 12.34] },
     ]);
+  });
+
+  it('reads a decimal comma in a tab or comma file, not as 0', () => {
+    const tabbed = parseCsvLineData('Month\tSales\tUnits\nJan\t12,5\t1,234\nFeb\t0,125\t1.234,5 €');
+    expect(tabbed!.series).toEqual([
+      { name: 'Sales', values: [12.5, 0.125] },
+      { name: 'Units', values: [1234, 1234.5] },
+    ]);
+    const comma = parseCsvLineData('Month,Sales\nJan,"12,5"');
+    expect(comma!.series[0]!.values).toEqual([12.5]);
   });
 
   it('reads a currency sign after the number, and dotted thousands in a `;` file', () => {
