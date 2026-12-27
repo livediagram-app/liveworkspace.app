@@ -13,6 +13,7 @@ import {
   type PlanSendPlace,
 } from '@liveworkspace/index-client';
 import { sendSourceId } from './send-store';
+import { tellSendReady } from './send-ready';
 import type { OnSent } from './sent-embed-entry';
 
 /** What is being sent, for the picker's words: a sticky, a shape, some words, a thread, an action, a tab's stickies,
@@ -103,6 +104,7 @@ let here: { app: App; tabId: string | null } | null = null;
 /** The host's word on where the editor is; null when it closes. */
 export function setSendHere(next: { app: App; tabId: string | null } | null): void {
   here = next;
+  tellSendReady();
 }
 
 /** Where the editor is, for Send to Diagram's entries (send-to-diagram-entry.ts): null while no host is up. */

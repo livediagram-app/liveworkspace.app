@@ -737,6 +737,7 @@
     "./components/send-to-diagram/SendToDiagramIcon": "./src/components/send-to-diagram/SendToDiagramIcon.tsx",
     "./components/send-to-plan/send-memory": "./src/components/send-to-plan/send-memory.ts",
     "./components/send-to-plan/send-menu-item": "./src/components/send-to-plan/send-menu-item.tsx",
+    "./components/send-to-plan/send-ready": "./src/components/send-to-plan/send-ready.ts",
     "./components/send-to-plan/send-store": "./src/components/send-to-plan/send-store.ts",
     "./components/send-to-plan/send-to-plan-entry": "./src/components/send-to-plan/send-to-plan-entry.ts",
     "./components/send-to-plan/send-words": "./src/components/send-to-plan/send-words.ts",

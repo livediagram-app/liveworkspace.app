@@ -14,6 +14,7 @@ import { KnowledgeLogo } from '../send-to-knowledge/SendToKnowledgeButton';
 import { answerItems } from './answer-items';
 import { SendToPlanMenuIcon } from './send-menu-item';
 import { canSendHere, sendFromHere } from './send-to-plan-entry';
+import { useSendReady } from './send-ready';
 
 const BUTTON =
   'touch-target relative inline-flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white pl-2 pr-2.5 text-[12.5px] font-semibold text-slate-700 outline-none motion-safe:transition-colors motion-safe:duration-micro hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-brand-500/60 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700';
@@ -40,8 +41,8 @@ export function AnswerSendActions({
   question: string;
   className?: string;
 }) {
-  const plan = canSendHere();
-  const knowledge = canSendWordsToKnowledgeHere();
+  const plan = useSendReady(canSendHere);
+  const knowledge = useSendReady(canSendWordsToKnowledgeHere);
   if ((!plan && !knowledge) || !markdown.trim()) return null;
   return (
     <div

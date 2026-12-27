@@ -24,6 +24,8 @@ export type ArticleSelectionState = {
   zoneId: string | null;
   // Text is selected (what a margin note goes on).
   hasText: boolean;
+  // Text is selected, or the caret is in some words (what a Send to takes, articleSendPick).
+  inWords: boolean;
   // The selection is in a table's cells (the Table menu shows), and that table has its header row on.
   inTable: boolean;
   tableHeader: boolean;
@@ -41,6 +43,7 @@ export function sameSelectionState(a: ArticleSelectionState, b: ArticleSelection
     a.inText === b.inText &&
     a.zoneId === b.zoneId &&
     a.hasText === b.hasText &&
+    a.inWords === b.inWords &&
     a.inTable === b.inTable &&
     a.tableHeader === b.tableHeader &&
     a.marks.size === b.marks.size &&
@@ -103,6 +106,7 @@ export function selectionStateOf(state: EditorState): ArticleSelectionState {
     });
     for (const [name, n] of counts) if (n === texts) marks.add(name);
   }
+  const hasText = !empty && state.doc.textBetween(from, to).trim() !== '';
   return {
     style: !first
       ? null
@@ -113,9 +117,9 @@ export function selectionStateOf(state: EditorState): ArticleSelectionState {
           : first.type === PARAGRAPH
             ? (first.attrs.style as ArticleParagraphStyle)
             : null,
-    hasText:
-      !state.selection.empty &&
-      state.doc.textBetween(state.selection.from, state.selection.to).trim() !== '',
+    hasText,
+    inWords:
+      hasText || (empty && $from.parent.isTextblock && $from.parent.textContent.trim() !== ''),
     list: first?.type === LIST ? (first.attrs.list as ArticleListKind) : null,
     align: first && isTextBlock(first) ? drawnAlign(first) : null,
     marks,

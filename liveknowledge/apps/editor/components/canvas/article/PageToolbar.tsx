@@ -56,9 +56,9 @@ import {
 import { articleCountsOf } from '@/lib/article/article-word-count';
 import { selectNextLongSentence } from '@/lib/article/article-long-sentences';
 import { track } from '@/lib/telemetry';
-import { articleSendPick } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import { useArticleSendPress } from '@liveworkspace/workbench/components/send-to-plan/article-send-press';
 import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import {
   sendArticleWords,
@@ -180,6 +180,8 @@ export function PageToolbar({
   // Send to Plan's words, read as a press on the bar starts: a tap may clear them before its click lands.
   const sendPress = useArticleSendPress(() => shown?.handle.state() ?? null);
 
+  const sendReady = useSendReady(canSendHere);
+  const drawReady = useSendReady(canSendDiagramHere);
   if (!shown || phoneIdle) return null;
   const { handle, selection } = shown;
   const run = (command: Parameters<typeof handle.run>[0], event?: keyof typeof FORMAT_EVENT) => {
@@ -400,23 +402,23 @@ export function PageToolbar({
       >
         <ActionIcon />
       </Button>
-      {canSendHere() ? (
+      {sendReady ? (
         <>
           <Divider />
           <Button
             label="Send to Plan"
             description="Make a card in liveplanner from the words picked, or this paragraph or item."
-            disabled={!articleSendPick(handle.state())}
+            disabled={!selection.inWords}
             why="Put the caret in some words first."
             onPress={() => sendArticleWords(sendPress.pick(), handle.flow)}
           >
             <SendToPlanMenuIcon size={16} />
           </Button>
-          {canSendDiagramHere() ? (
+          {drawReady ? (
             <Button
               label="Send to Diagram"
               description="AI draws the words picked, or this paragraph or item, as a diagram in livediagram."
-              disabled={!articleSendPick(handle.state())}
+              disabled={!selection.inWords}
               why="Put the caret in some words first."
               onPress={() => sendArticleWordsToDiagram(sendPress.pick(), { flow: handle.flow })}
             >
