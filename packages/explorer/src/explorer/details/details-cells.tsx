@@ -19,6 +19,7 @@ import {
   formatSize,
 } from './details-format';
 import { HoverCard, Tooltip } from '@liveworkspace/ui';
+import { useNow } from '../../time';
 
 // Hides a column below the list's width that shows it: container queries on the list (DetailsView's `@container`),
 // since the pane's width, not the window's, is what the columns share. Literal strings, so Tailwind generates them.
@@ -139,8 +140,14 @@ export function DateCell({ at, ago = false }: { at: number | undefined; ago?: bo
   return (
     <HoverCard title={formatDateTime(at)}>
       <time dateTime={new Date(at).toISOString()} className={WORDS}>
-        {ago ? formatAgo(at) : formatDate(at)}
+        {ago ? <Ago at={at} /> : formatDate(at)}
       </time>
     </HoverCard>
   );
+}
+
+// How long ago, kept true while the view is open; a day (Created) never ticks.
+function Ago({ at }: { at: number }) {
+  const now = useNow();
+  return <>{formatAgo(at, { now })}</>;
 }
