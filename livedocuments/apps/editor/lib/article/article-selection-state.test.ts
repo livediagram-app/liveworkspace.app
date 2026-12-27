@@ -39,7 +39,7 @@ describe('the alignment the toolbar shows', () => {
 // docs/specs/013-workspace/send-to-plan.md "What it sends": what makes the toolbar's Send to Plan available.
 describe('whether there are words to send', () => {
   const at = (text: string, from = 1, to = from) => {
-    const doc = blocksToDoc([{ id: 'b', type: 'paragraph', runs: [{ text }] } as ArticleBlock]);
+    const doc = blocksToDoc([{ id: 'b', type: 'paragraph', runs: [{ text }] }]);
     return selectionStateOf(
       EditorState.create({ doc, selection: TextSelection.create(doc, from, to) }),
     );

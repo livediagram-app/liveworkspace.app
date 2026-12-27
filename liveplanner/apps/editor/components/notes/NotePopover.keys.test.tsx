@@ -53,7 +53,7 @@ it.each(['Bold', 'Link', 'Delete note'])(
     typeThenFocus(name);
     window.getSelection()!.removeAllRanges();
     const heard = vi.fn();
-    window.addEventListener('keydown', (e) => heard(e.defaultPrevented), { once: true });
+    window.addEventListener('keydown', (e) => void heard(e.defaultPrevented), { once: true });
     fireEvent.keyDown(button(name), { key: 'Escape' });
     expect(document.activeElement).toBe(text());
     expect(text().textContent).toBe('typed words');

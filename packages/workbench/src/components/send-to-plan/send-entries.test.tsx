@@ -59,7 +59,9 @@ describe('an entry drawn before the host', () => {
     act(up);
     expect(shown()).toBe(1);
     let off = () => {};
-    act(() => (off = onSendTo(() => {})));
+    act(() => {
+      off = onSendTo(() => {});
+    });
     expect(shown()).toBe(2);
     act(() => {
       off();
