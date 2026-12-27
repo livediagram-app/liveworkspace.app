@@ -22,6 +22,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/media": "workspace:*",
     "@resvg/resvg-wasm": "^2.6.2"
   },
   "devDependencies": {

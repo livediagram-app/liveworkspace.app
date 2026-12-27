@@ -5,7 +5,7 @@
 // that turns it on its side (a phone's portrait photo) swaps the two. Pure, so it runs in Workers and Node alike.
 
 import type { AcceptedImageType } from './limits';
-import { exifOrientation, jpegOrientation } from './orientation';
+import { jpegOrientation, pngOrientation } from './orientation';
 
 export type ImageDimensions = { width: number; height: number };
 
@@ -80,24 +80,6 @@ function webp(b: Uint8Array): ImageDimensions | null {
   // Extended: the canvas's width - 1 and height - 1, 24 bits each.
   if (chunk === 'VP8X') return dims(u24le(b, 24) + 1, u24le(b, 27) + 1);
   return null;
-}
-
-// A PNG's Orientation: its first eXIf chunk's, a TIFF block without the identifier a JPEG's has. 1 for none.
-const EXIF_ID = [0x45, 0x78, 0x69, 0x66, 0, 0];
-function pngOrientation(b: Uint8Array): number {
-  for (let at = 8; at + 12 <= b.length;) {
-    const length = u32be(b, at);
-    const end = at + 8 + length;
-    if (end > b.length) return 1;
-    if (b[at + 4] === 0x65 && b[at + 5] === 0x58 && b[at + 6] === 0x49 && b[at + 7] === 0x66) {
-      const exif = new Uint8Array(EXIF_ID.length + length);
-      exif.set(EXIF_ID);
-      exif.set(b.subarray(at + 8, end), EXIF_ID.length);
-      return exifOrientation(exif, 0, exif.length) ?? 1;
-    }
-    at = end + 4;
-  }
-  return 1;
 }
 
 // Orientations 5 to 8 stand the stored picture on its side.

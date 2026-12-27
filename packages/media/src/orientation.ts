@@ -122,43 +122,71 @@ export function orientationAfter(orientation: number, turn: PictureTurn): number
 export const isJpegBytes = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === SOI;
 
-// Each segment before the first scan: its marker and where it starts (its 0xFF) and ends. Null when the stream breaks
-// before a scan begins.
-function headerSegments(
-  src: Uint8Array,
-): { marker: number; start: number; end: number; payload: number }[] | null {
-  const out: { marker: number; start: number; end: number; payload: number }[] = [];
+type Segment = { marker: number; start: number; end: number; payload: number };
+
+// Each segment before the first scan: its marker and where it starts (its 0xFF) and ends. Ends at the scan, or at the
+// first broken or cut-off segment, answering whether it reached the scan.
+function* headerSegments(src: Uint8Array): Generator<Segment, boolean> {
   let i = 2;
   while (i < src.length) {
-    if (src[i] !== 0xff) return null;
+    if (src[i] !== 0xff) return false;
     const start = i;
     while (i < src.length && src[i] === 0xff) i++;
-    if (i >= src.length) return null;
+    if (i >= src.length) return false;
     const marker = src[i]!;
     i++;
-    if (marker === SOS) return out;
+    if (marker === SOS) return true;
     // A marker with no length (RSTn, TEM) carries nothing to keep apart.
     if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
-      out.push({ marker, start, end: i, payload: i });
+      yield { marker, start, end: i, payload: i };
       continue;
     }
-    if (i + 1 >= src.length) return null;
+    if (i + 1 >= src.length) return false;
     const len = (src[i]! << 8) | src[i + 1]!;
-    if (len < 2 || i + len > src.length) return null;
-    out.push({ marker, start, end: i + len, payload: i + 2 });
+    if (len < 2 || i + len > src.length) return false;
+    yield { marker, start, end: i + len, payload: i + 2 };
     i += len;
   }
-  return null;
+  return false;
 }
 
-/** The orientation (1..8) a JPEG is shown with: its first Exif's, 1 when it has none or isn't a JPEG. */
+const isExif = (bytes: Uint8Array, s: Segment) =>
+  s.marker === APP1 && opensWith(bytes, s.payload, s.end, EXIF_ID);
+
+/**
+ * The orientation (1..8) a JPEG is shown with: its first Exif's, 1 when it has none or isn't a JPEG. Reads no further
+ * than that Exif, so the file's opening bytes alone will do.
+ */
 export function jpegOrientation(bytes: Uint8Array): number {
   if (!isJpegBytes(bytes)) return 1;
-  for (const seg of headerSegments(bytes) ?? []) {
-    if (seg.marker === APP1 && opensWith(bytes, seg.payload, seg.end, EXIF_ID))
-      return exifOrientation(bytes, seg.payload, seg.end) ?? 1;
+  for (const seg of headerSegments(bytes)) {
+    if (isExif(bytes, seg)) return exifOrientation(bytes, seg.payload, seg.end) ?? 1;
   }
   return 1;
+}
+
+/** The orientation (1..8) a PNG is shown with: its first eXIf chunk's, a TIFF block without the identifier a JPEG's
+ *  has. 1 for none. */
+export function pngOrientation(b: Uint8Array): number {
+  for (let at = 8; at + 12 <= b.length;) {
+    const length = ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0;
+    const end = at + 8 + length;
+    if (end > b.length) return 1;
+    if (b[at + 4] === 0x65 && b[at + 5] === 0x58 && b[at + 6] === 0x49 && b[at + 7] === 0x66) {
+      const exif = new Uint8Array(EXIF_ID.length + length);
+      exif.set(EXIF_ID);
+      exif.set(b.subarray(at + 8, end), EXIF_ID.length);
+      return exifOrientation(exif, 0, exif.length) ?? 1;
+    }
+    at = end + 4;
+  }
+  return 1;
+}
+
+/** The orientation (1..8) a JPEG or a PNG is shown with, 1 for anything else; its opening bytes alone will do. */
+export function pictureOrientation(bytes: Uint8Array): number {
+  if (isJpegBytes(bytes)) return jpegOrientation(bytes);
+  return bytes[0] === 0x89 && bytes[1] === 0x50 ? pngOrientation(bytes) : 1;
 }
 
 /**
@@ -171,11 +199,13 @@ export function withJpegOrientation(
   orientation: number,
 ): Uint8Array<ArrayBuffer> | null {
   if (!isJpegBytes(bytes)) return null;
+  const dropped: Segment[] = [];
   const segments = headerSegments(bytes);
-  if (!segments) return null;
-  const dropped = segments.filter(
-    (s) => s.marker === APP1 && opensWith(bytes, s.payload, s.end, EXIF_ID),
-  );
+  let next = segments.next();
+  for (; !next.done; next = segments.next())
+    if (isExif(bytes, next.value)) dropped.push(next.value);
+  // Never reached a scan: not a header that can be walked.
+  if (!next.value) return null;
   const segment = orientation >= 2 && orientation <= 8 ? orientationSegment(orientation) : [];
   const size =
     bytes.length + segment.length - dropped.reduce((sum, s) => sum + (s.end - s.start), 0);

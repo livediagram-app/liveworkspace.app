@@ -26,7 +26,8 @@ Word, Canva, Figma, Lucid and draw.io make.
   baseline joined into lines with their spaces, each line stretched to the width its outlines span. A reader selects,
   copies and finds the text, and a screen reader reads it, in reading order.
 - **Pictures stay pictures.** A JPEG keeps its own bytes, turned as its Exif Orientation says (a phone's portrait photo
-  stands up, as the browser shows it); any other picture goes in losslessly with its transparency,
+  stands up, as the browser shows it, and in every PNG the platform's renderer draws: an MCP preview, a CLI or MCP
+  `export --format png`, a share card, a download's tab pictures); any other picture goes in losslessly with its transparency,
   at no more than three device pixels per CSS pixel of the size it shows. One picture used on many pages (a deck's
   repeated animated background) is stored once.
 - **Link areas** the product hands in (livedocuments' contents entries and links in an article's text,
