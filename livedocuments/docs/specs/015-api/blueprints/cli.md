@@ -311,7 +311,7 @@ answers after it cannot write it back as pending, whatever KV's cross-region sta
   by `replace { elements, name }` with no base (`WriteFlags.base: null`); a `412 stale_tab` prints
   `! stale tab "<name>"` and moves on; finally rewrites the file's revisions and hashes for the tabs that landed, and
   writes nothing on `--dry-run` (CLI28). An answer of `nothing changed` keeps the pulled revision.
-- Only elements travel. A tab whose other fields (name, theme, background) changed, and a tab the file no longer
+- Only elements travel. A tab whose other fields (name, writing, theme, background) changed, and a tab the file no longer
   holds, are each named on stderr as `not pushed: <what>`; nothing on the server is deleted.
 - Exit: 0 when every changed tab landed, 5 when any was refused as stale, else the highest other code (CLI83).
 
@@ -929,7 +929,7 @@ hosts) and sends the count to <host>. Turn it off: livedocuments telemetry off, 
   - keychain: `no keychain here; the token is stored in <path> (readable only by you)`
   - loopback: `Opening <url> in your browser. If it does not open, open it yourself.`
   - device: `Open <verification_uri> and enter <XXXX-XXXX>. Waiting for approval…`
-  - not pushed: `not pushed: tab "<name>" <name|theme|background> changed; push sends elements only` and
+  - not pushed: `not pushed: tab "<name>" <name|writing|theme|background> changed; push sends elements only` and
     `not pushed: tab "<name>" is not in the file; nothing was deleted`
 - **`wait` timeout** (stdout): `nothing new in <n> s`.
 - **CLI errors**, final copy (each followed by its `hint:`):

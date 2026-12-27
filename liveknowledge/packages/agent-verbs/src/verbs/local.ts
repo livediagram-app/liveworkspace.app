@@ -279,7 +279,7 @@ export const push = defineVerb({
   files: true,
   summary: 'Send the tabs changed in a pull file back',
   description:
-    'Sends each tab whose elements changed in a pull file as a changeset based on its pulled revision; a tab changed on the server since is refused as stale and named. Only elements travel: a changed name, theme or background, and a tab gone from the file, are named as not pushed. Updates the file\u2019s revisions for the tabs that landed.',
+    'Sends each tab whose elements changed in a pull file as a changeset based on its pulled revision; a tab changed on the server since is refused as stale and named. Only elements travel: a changed name, writing, theme or background, and a tab gone from the file, are named as not pushed. Updates the file\u2019s revisions for the tabs that landed.',
   behaviour: 'write',
   local: true,
   input: z.object({

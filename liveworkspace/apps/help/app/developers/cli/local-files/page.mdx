@@ -64,7 +64,7 @@ A pull file holds the <Noun />, its tabs and each tab's revision, in the format 
 
 - `pull` never overwrites a file holding changes you have not pushed yet: push them first, or add `--force` to drop them.
 - `push` sends each changed tab as a changeset based on the revision you pulled. A tab that changed on <AppName /> since is refused and named as stale: pull again and redo your edit.
-- Only elements travel: each changed tab's elements are replaced by the file's, so an element you removed from the file is removed from the tab, and a tab the <Noun /> lacks is created. A changed tab name, theme or background, or a tab you removed from the file, is listed as not pushed (a tab a push creates goes up with its name). A push never deletes a tab or a <Noun />.
+- Only elements travel: each changed tab's elements are replaced by the file's, so an element you removed from the file is removed from the tab, and a tab the <Noun /> lacks is created. A changed tab name, theme or background, the writing of an article or a page, or a tab you removed from the file, is listed as not pushed (a tab a push creates goes up with its name, and without its writing). A push never deletes a tab or a <Noun />.
 - `push --dry-run` shows what it would send and writes nothing; `--summary` and `--wait-held` work as they do on [every edit](/help/developers/cli/making-changes/#options-on-every-edit).
 
 <ForApps app="liveplanner">
