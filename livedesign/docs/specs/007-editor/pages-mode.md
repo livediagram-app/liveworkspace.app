@@ -871,12 +871,16 @@ in livedocuments.
     **Figures** ("73%", "12k", "$4.2M", "2026") are a role of their own and land only in figures.
     Words left over once their role is full take the nearest role that still has room (a title
     then large then body; large then body then title; body then large then title).
+    A text that is only a mark, with no letter or digit (a huge quote mark, a star), is the layout's
+    ornament, not a place for words: it keeps its mark and takes no role.
   - **Pictures go to pictures**, the largest first into the largest place, filling it (cropped).
   - **The same element carries its data**: a stat row's stats, a chart's figures, a callout's
     title and words, a progress bar's value, a checklist's items, an icon's icon, each into the
-    next element of the same kind in reading order.
+    next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
+    button), never onto a plain one of the same kind such as a word-less card: a shape with only words waits for the
+    next one that holds words, and one with data too leaves its words behind.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
-    only when they would overflow it, and never below 40% of the place's own size.
+    only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
   - An agent's `layout` change (the MCP tools) stays a plain replace: an agent writes its own
     words afterwards, by element id.
