@@ -260,7 +260,8 @@ or Code into text, keeps its line breaks.
     **No highlight**, then the soft standard colours; each with Custom colours and **Add a custom colour** (four coloured dots));
   - **Link**;
   - **Lists** (a menu: bulleted, numbered, to-do; indent and outdent);
-  - **Alignment** (a menu: left, centre, right, justify);
+  - **Alignment** (a menu: left, centre, right, justify), showing the side the text is drawn on: a right-to-left
+    paragraph with no alignment set shows right;
   - **More Formatting** (a menu: **Strikethrough**, **Inline Code**, **Superscript**, **Subscript**,
     **Clear Formatting**, **Article Style**, which opens the page panel on Style, and at its foot the article's
     **Word Count**);
@@ -447,6 +448,7 @@ of runs (every text format, links and line breaks), never another block.
   underline, strikethrough and links (the formatting the writing keeps from any paste), several
   paragraphs in one cell joined by line breaks. A first row of header cells (`th`, a `thead`, a
   Markdown header line) turns the header row on. A merged cell is read as one cell, the cells it covered left empty
+  (`rowspan="0"` covers the rest of its row group, and no span passes its group, as a browser draws them)
   and the rows padded so every row has as many cells as the widest. A caption becomes a paragraph above the table
   (left out when the table goes into another table's cells). Rows past 500 and columns past 20 are left out.
   Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's, the table growing

@@ -90,14 +90,10 @@ function gridOf(table: HTMLTableElement): { grid: (Element | null)[][]; header: 
     let c = 0;
     for (const cell of Array.from(row.cells)) {
       while (grid[r][c] !== undefined) c++;
-      const span = Math.max(
-        1,
-        Math.min(MAX_ARTICLE_TABLE_COLS, Number(cell.getAttribute('colspan')) || 1),
-      );
-      const down = Math.max(
-        1,
-        Math.min(rows.length - r, Number(cell.getAttribute('rowspan')) || 1),
-      );
+      const span = Math.min(MAX_ARTICLE_TABLE_COLS, Math.max(1, cell.colSpan));
+      // A row span of 0 runs to the end of its row group (thead, tbody, tfoot), which no longer span passes.
+      const left = rows.findLastIndex((other) => other.parentElement === row.parentElement) - r + 1;
+      const down = cell.rowSpan === 0 ? left : Math.min(left, Math.max(1, cell.rowSpan));
       for (let dr = 0; dr < down; dr++)
         for (let dc = 0; dc < span; dc++) {
           grid[r + dr] ??= [];

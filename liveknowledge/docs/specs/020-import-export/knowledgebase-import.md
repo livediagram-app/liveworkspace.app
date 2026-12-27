@@ -28,7 +28,8 @@ single-file imports the fork already has ([Markdown import](markdown-import.md),
 - **Notion:** a database's CSV becomes a table on its page; callouts become quotes; toggles become a heading and its
   content. **Confluence:** info, note and warning macros become quotes with a bold first word; code macros become
   code blocks (one inside a list's item sits under it, as a table there does); a table's cell that spans columns or
-  rows leaves the others it covers empty, so every cell stays under its own heading; user mentions become plain names; everything else falls back to its text.
+  rows leaves the others it covers empty, so every cell stays under its own heading
+  (a `rowspan` of 0 covers the rest of its row group, and none passes its group); user mentions become plain names; everything else falls back to its text.
 - **A zip of zips** (Notion's export: a `.zip` of `ExportBlock-...-Part-1.zip`s) is read as what the inner zips hold,
   when it holds no page of its own.
 - HTML is parsed with the trusted-types `parseInert`, never `DOMParser`, and nothing from the archive is ever
