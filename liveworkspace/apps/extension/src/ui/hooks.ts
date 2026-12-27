@@ -166,3 +166,31 @@ export function useDebounced<T>(value: T, ms: number): T {
   }, [value, ms]);
   return settled;
 }
+
+/**
+ * Enter in a search box whose rows are still another search's: `words` are what is typed, `settled` what the rows are
+ * for once `loading` is over. `waiting` says so; `ask(how)` then keeps the Enter, and `answer(how)` runs once the
+ * typed words' own results are in. Typing on drops it, and so does `drop` (the box's next key).
+ */
+export function useEnterWhenFound<T>(
+  { words, settled, loading }: { words: string; settled: string; loading: boolean },
+  answer: (how: T) => void,
+): { waiting: boolean; ask: (how: T) => void; drop: () => void } {
+  const asked = useRef<{ words: string; how: T } | null>(null);
+  const waiting = words !== settled || (loading && words.trim() !== '');
+  useEffect(() => {
+    const kept = asked.current;
+    if (!kept || (kept.words === words && waiting)) return;
+    asked.current = null;
+    if (kept.words === words) answer(kept.how);
+  });
+  return {
+    waiting,
+    ask: (how) => {
+      asked.current = { words, how };
+    },
+    drop: () => {
+      asked.current = null;
+    },
+  };
+}

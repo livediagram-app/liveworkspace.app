@@ -80,6 +80,9 @@ browser and read before the first paint. The grid of cards fills whatever width 
 - **Search:** searches every app at once as the person types, the Explorer's search
   ([one-explorer.md](../004-index/one-explorer.md)). Enter opens the first result; Alt L opens the command bar on the
   page instead.
+- **A quick Enter**, pressed before the results of the words typed are in, waits for them and takes the first, here and
+  in every search box of the extension (the command bar, the side panel, the new tab, a place to save to): never a row
+  the words before found. Any further key takes it back, and with no match nothing opens.
 - **Jump Back In, Pinned, Inbox, Shared With Me:** four tabs. The item tabs show a grid of compact cards (as many
   across as fit, up to twelve, scrolling): each card shows the item's real preview (the index's preview, light or dark with the
   browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the

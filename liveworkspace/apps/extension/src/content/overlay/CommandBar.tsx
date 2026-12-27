@@ -13,7 +13,7 @@ import {
 import type { Appearance, ItemView } from '../../shared/types';
 import { AppIcon, WorkspaceIcon } from '../../ui/AppIcon';
 import { Button, Kbd } from '../../ui/Button';
-import { useDebounced, useLoad } from '../../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad } from '../../ui/hooks';
 import { ItemRow, liveLine } from '../../ui/ItemCard';
 import { Preview } from '../../ui/Preview';
 import { rpc } from '../../ui/rpc';
@@ -124,6 +124,15 @@ export function CommandBar({
     onClose();
   };
 
+  const enter = useEnterWhenFound<'insert' | 'open'>(
+    { words: query.trim(), settled: q, loading: session.loading || list.loading },
+    (how) => {
+      if (!items[0] || list.error) return;
+      if (how === 'open') open(items[0]);
+      else onInsert(items[0]);
+    },
+  );
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (
       trapTab(
@@ -135,6 +144,7 @@ export function CommandBar({
       return;
     const intent = intentOf(e.nativeEvent);
     if (!intent) return;
+    enter.drop();
     // Arrows and Enter belong to the listbox only while the search box has focus; elsewhere they act on that control.
     const inSearch = e.target === input.current;
     if (intent === 'close') {
@@ -145,6 +155,11 @@ export function CommandBar({
     if (!inSearch) return;
     if (intent === 'insert' || intent === 'open') {
       e.preventDefault();
+      // The rows are still another search's: only a page action the person moved to is what they mean.
+      if (enter.waiting && (active < items.length || active === 0)) {
+        enter.ask(intent);
+        return;
+      }
       if (active >= items.length) {
         const action = PAGE_ACTIONS[active - items.length];
         if (action) runAction(action.id);
