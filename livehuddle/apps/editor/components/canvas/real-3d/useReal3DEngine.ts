@@ -90,6 +90,8 @@ export function useReal3DEngine(
         transparent: true,
         opacity: 0.18,
         depthWrite: false,
+        // Flat on the floor, seen from its back through the stage's mirrored projection: one side alone never drew.
+        side: THREE.DoubleSide,
       }),
       figure: look.mats.figure,
     };

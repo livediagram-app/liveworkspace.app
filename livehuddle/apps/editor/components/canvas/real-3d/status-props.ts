@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { AvatarStatus } from '@livehuddle/avatar/status';
 import type { GameFigure } from './game-figure';
 import { solidBothSides } from './figure-mark';
+import { ownNormals } from './scene-look';
 
 /** A status's hand prop, carried like a drink, or null for a status with none. */
 export type StatusHandProp = 'sandwich' | 'bottle' | 'phone';
@@ -172,7 +173,7 @@ function confetti(): THREE.Object3D {
   CONFETTI.forEach((c, i) => {
     const m = new THREE.Mesh(
       geo,
-      new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }),
+      ownNormals(new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })),
     );
     m.castShadow = false;
     // Each piece's own place round the head and its own phase, kept on it for the fall.

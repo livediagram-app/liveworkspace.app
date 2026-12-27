@@ -32,6 +32,7 @@ import {
   WING_GEO,
   type MomentAct,
   type MomentCtx,
+  ringMaterial,
 } from './moment-fx-kit';
 
 /** Where the break plays, worked out once at its start: each ball's spot, where it is knocked to, in canvas px. */
@@ -310,7 +311,7 @@ const swimmingPool: MomentAct = {
       'duck',
     );
     for (let i = 0; i < 2; i++) {
-      const rm = glowMaterial(0xffffff);
+      const rm = ringMaterial(0xffffff);
       const ring = new THREE.Mesh(RING_GEO, rm);
       c.add(ring, rm, (t, o) => {
         const u = span(t, 0.18 + i * 0.22, 0.6 + i * 0.22);

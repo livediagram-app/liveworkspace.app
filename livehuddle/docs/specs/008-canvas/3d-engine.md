@@ -270,7 +270,9 @@ eyes, its scary"): a character and everything it holds or wears as a prop are dr
 material is, each face lit by its own normal. The Space's projection mirrors the screen, so a one-sided material
 showed only its inner faces there (the inside of the far side of the head, and from behind the face through it); the
 depth test now keeps the near, outer surface under the Space's projection and a plain camera (the model sheet, the
-portraits) alike. Shadows are cast as before.
+portraits) alike. Shadows are cast as before. The same holds for whatever else the scene draws: a moment's bits, a lit
+lamp, a Poster's picture and the faint shadow under a character's feet each say which of their sides are drawn and are
+lit on the side the camera sees (`both-sides.test.ts` keeps it so).
 
 - the pack by gender;
 - the body, legs and shoes nearest its outfit (a T-shirt and jeans, a hoodie, a suit, a vest and board shorts, a
