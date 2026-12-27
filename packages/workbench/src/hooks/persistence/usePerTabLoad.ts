@@ -436,6 +436,27 @@ export function createPerTabLoad<Tab extends PerTabLoadTab>({
       ],
     );
 
+    // A tab renamed before its content landed, then left (or never opened): the autosave never writes an unloaded tab,
+    // so nothing would save its new name. The name it had is noted as the rename is seen (the next save moves the
+    // baseline on), and its content is fetched here once nobody is on it, after which it saves as any rename does.
+    // One try a name: a fetch that fails is asked again when the tab is opened.
+    const nameTriedRef = useRef<Set<string>>(new Set());
+    useEffect(() => {
+      if (!hydrated || !itemId) return;
+      const asked = askedNamesRef.current;
+      const renamed = tabsRef.current.filter((t) => {
+        if (loadedTabIdsRef.current.has(t.id)) return false;
+        const stored = asked.get(t.id) ?? lastSavedTabsRef.current.find((s) => s.id === t.id)?.name;
+        if (stored === undefined || stored === t.name) return false;
+        asked.set(t.id, stored);
+        const attempt = JSON.stringify([t.id, t.name]);
+        if (t.id === activeId || nameTriedRef.current.has(attempt)) return false;
+        nameTriedRef.current.add(attempt);
+        return true;
+      });
+      if (renamed.length > 0) void loadAllTabs(renamed.map((t) => t.id));
+    });
+
     return { loadAllTabs };
   };
 }
