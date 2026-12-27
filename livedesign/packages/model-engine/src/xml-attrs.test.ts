@@ -18,6 +18,10 @@ describe('attrs', () => {
     });
   });
 
+  it('reads a value in single quotes, as XML allows', () => {
+    expect(attrs(`x='1.5' name='a "b"' y="it's"`)).toEqual({ x: '1.5', name: 'a "b"', y: "it's" });
+  });
+
   it('skips an = with no quoted value and stops at an unclosed quote', () => {
     expect(attrs('a=b c="d" e="f')).toEqual({ c: 'd' });
     expect(attrs('="x" y="z"')).toEqual({ y: 'z' });

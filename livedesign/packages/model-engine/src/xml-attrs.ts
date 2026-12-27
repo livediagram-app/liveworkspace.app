@@ -16,7 +16,7 @@ const plain = (v: string): string =>
       )
     : v;
 
-/** A tag's attributes, `name="value"` (a prefix before `:` dropped), read in one pass: a regex here backtracked on a
+/** A tag's attributes, `name="value"` or `name='value'` (a prefix before `:` dropped), read in one pass: a regex here backtracked on a
  *  long run of name characters with no `=` after it, and a 3MF file is someone's upload. */
 export const attrs = (tag: string): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -26,11 +26,12 @@ export const attrs = (tag: string): Record<string, string> => {
     if (eq < 0) break;
     let q = eq + 1;
     while (q < tag.length && SPACE.test(tag[q]!)) q++;
-    if (tag[q] !== '"') {
+    const quote = tag[q];
+    if (quote !== '"' && quote !== "'") {
       i = eq + 1;
       continue;
     }
-    const end = tag.indexOf('"', q + 1);
+    const end = tag.indexOf(quote, q + 1);
     if (end < 0) break;
     // The name: back from the `=` over spaces, then over name characters (never past the last `=` or quote).
     let s = eq;
