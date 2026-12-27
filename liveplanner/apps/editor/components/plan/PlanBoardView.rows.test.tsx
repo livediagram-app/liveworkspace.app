@@ -304,4 +304,16 @@ describe('done cards on an All Cards board', () => {
     expect(screen.getByText('Card 1').style.textDecorationLine).toBe('');
     expect(screen.getByRole('button', { name: /overdue/ }).textContent).toBe('1overdue');
   });
+
+  // plan-board.md "A state no board names": the row's Status reads nothing, never the raw id.
+  it('never shows the raw id of a state no board names', async () => {
+    const lost = plan([...cards, item('c', 3, 'gone~ab12')], {
+      statusNames: value().statusNames,
+      statusPhases: value().statusPhases,
+    });
+    draw(lost, { ...allCards('rows'), rows: { fields: ['status'] } });
+    expect(await screen.findByText('Card 3')).toBeTruthy();
+    expect(screen.getAllByText('To Do').length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain('gone~ab12');
+  });
 });
