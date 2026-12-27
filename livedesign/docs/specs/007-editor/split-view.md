@@ -84,7 +84,7 @@ reads **Close Side by Side**.
 ## The other pane
 
 - **Body:** the tab drawn with the export renderer, in the viewer's appearance, with the tab's
-  photos, on the tab's own paper and pattern, laid out in canvas space exactly as the editor lays it out. A Pages tab is its pages, each
+  pictures and its photo pages' photos (each redrawn as it changes, as an instance is when its main does), on the tab's own paper and pattern, laid out in canvas space exactly as the editor lays it out. A Pages tab is its pages, each
   as its page export draws it (its sheet, background and writing) where it lies. On
   opening it is fitted to the pane (never enlarged past 125%) and stays fitted as the tab grows until
   the person moves it.

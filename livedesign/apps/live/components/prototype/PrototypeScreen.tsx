@@ -15,7 +15,9 @@ import {
   type Tab,
 } from '@livedesign/design';
 import { htmlProps } from '@livedesign/ui';
+import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
 import { useImageSources } from '@/components/canvas/page-image-access';
+import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { thumbImageHref, thumbImageIds } from '@/lib/thumb-images';
 import type { Hotspot } from '@/lib/prototype-player';
@@ -61,18 +63,22 @@ export function PrototypeScreen({
     );
   }, [tab.elements, pages, page]);
   const source = useImageSources(imageIds);
-  const markup = useMemo(
-    () =>
-      svgInner(
-        renderTabToSvg(tab, {
-          page,
-          imageHref: thumbImageHref(source),
-          idPrefix: ID_PREFIX,
-          fontsFromPage: true,
-        }),
-      ),
-    [tab, page, source],
-  );
+  // A share link plays as the design opens, before the icon catalogues and the component library are in: drawn again
+  // as each arrives.
+  const iconsLoaded = useIconCatalogs();
+  const library = useComponentRegistry();
+  const markup = useMemo(() => {
+    void iconsLoaded;
+    void library;
+    return svgInner(
+      renderTabToSvg(tab, {
+        page,
+        imageHref: thumbImageHref(source),
+        idPrefix: ID_PREFIX,
+        fontsFromPage: true,
+      }),
+    );
+  }, [tab, page, source, iconsLoaded, library]);
   const box = screenOnly ? pageScreenRect(page) : page.rect;
   return (
     <svg

@@ -9,6 +9,7 @@ import { tabImageKey, type ExportImageMap } from '@/lib/export-tab-images';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
+import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 
 type TabSvg = {
@@ -37,6 +38,8 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
   // oxlint-disable-next-line react/exhaustive-deps -- keyed on the tabs' names, not the tabs
   const windowNames = useMemo(() => tabWindowNames(tabs), [nameKey]);
   const { appearance } = useAppearance();
+  // An instance draws as its main (docs/specs/009-elements/components.md), which can arrive or change after the tab.
+  const library = useComponentRegistry();
   const deferredTab = useDeferredValue(tab);
   const [iconsReady, setIconsReady] = useState(false);
   const [images, setImages] = useState<{ key: string; map: ExportImageMap } | null>(null);
@@ -66,6 +69,7 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
     if (!deferredTab) return null;
     // `iconsReady` re-renders once the glyph catalogues land, so icons replace their placeholders.
     void iconsReady;
+    void library;
     const seen = tabAsSeen(deferredTab, appearance);
     const markup = renderTabDrawingSvg(seen, {
       pattern: false,
@@ -77,5 +81,5 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
       ...svgFrameOf(markup),
       background: seen.backgroundColor ?? '#ffffff',
     };
-  }, [deferredTab, appearance, images, iconsReady, windowNames]);
+  }, [deferredTab, appearance, images, iconsReady, library, windowNames]);
 }
