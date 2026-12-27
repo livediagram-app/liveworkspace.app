@@ -228,6 +228,37 @@ describe('carryPageContent', () => {
     expect(cpuNowMs() - t1).toBeLessThan(cpuBudgetMs(20));
   });
 
+  it('hands what was fastened to an untouched placeholder to the element that reads the same', () => {
+    // Any layout's own words: a placeholder, which stays behind.
+    const words = 'Brand';
+    const link = { kind: 'url', url: 'https://example.com' } as const;
+    const old = { ...text(0, words, { link, note: 'Check this' }) };
+    const frame = { ...image(100, 300, 200, null), note: 'Use the wide one' };
+    const placed = [text(0, 'Another line'), text(80, words), image(200, 400, 300, null)];
+    const out = carryPageContent([old, frame], placed) as (TextElement | ImageElement)[];
+    expect(out.map((el) => [el.link, el.note])).toEqual([
+      [undefined, undefined],
+      [link, 'Check this'],
+      [undefined, 'Use the wide one'],
+    ]);
+    expect(labels(out)).toEqual(['Another line', words]);
+    // Nothing reads the same: it goes with the rest of the page.
+    const [gone] = carryPageContent([old], [text(0, 'Another line')]) as TextElement[];
+    expect([gone!.link, gone!.note]).toEqual([undefined, undefined]);
+  });
+
+  it('keeps a screen’s linked button linked when the next layout has the same button', () => {
+    const page = build('wf-onboarding').map((el) =>
+      el.type === 'shape' && el.label === 'Continue'
+        ? { ...el, link: { kind: 'page', pageId: 'home' } as const, note: 'Keep this note' }
+        : el,
+    );
+    const next = carryPageContent(page, build('wf-permissions')) as ShapeElement[];
+    const button = next.find((el) => el.type === 'shape' && el.label === 'Continue')!;
+    expect(button.link).toEqual({ kind: 'page', pageId: 'home' });
+    expect(button.note).toBe('Keep this note');
+  });
+
   it('ignores arrows on the old page', () => {
     const a = text(0, 'Mine');
     const b = text(100, 'Yours');
