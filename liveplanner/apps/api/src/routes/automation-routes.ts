@@ -185,6 +185,9 @@ async function withSnapshots(
   }
 }
 
+// A stamp as an answer says it: the account it acts as stays in the plan's room (spec "Who may do what").
+const told = <S extends { account?: string }>({ account: _account, ...stamp }: S) => stamp;
+
 function listed(
   hook: PlanAutomations,
   plan: AutomationPlan,
@@ -201,6 +204,9 @@ function listed(
   const attention = ruleNeedItems(rule, plan.outline, undefined, github);
   return {
     ...rule,
+    made: told(rule.made),
+    edited: told(rule.edited),
+    ...(rule.replaced ? { replaced: told(rule.replaced) } : {}),
     ...(info ? { hook: info } : {}),
     stats: {
       lastRunAt: s?.lastRunAt ?? null,

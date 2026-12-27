@@ -111,6 +111,8 @@ work. A rule does it every time, at once, and says that it did.
   (`automations_need_editor`), so a token never picks an outgoing action's webhook that its account could not.
   A **workbench session** and a **share-link visitor** with no account are always refused. Card writes by a token
   trigger rules like anyone's.
+- Every answer names who made or last changed a rule, and whose version a save replaced, as their cards do: never by
+  account id.
 
 ## A rule
 

@@ -58,6 +58,28 @@ describe('who may use them', () => {
     expect((await w.call('POST', `/${rule.id}/duplicate`, undefined, who)).status).toBe(201);
   });
 
+  // "Who may do what": people are named by the id their cards carry, whoever made or changed a rule.
+  it('names people by plan person only: no account in any answer, though the rule keeps its own', async () => {
+    const made = await w.call('POST', '', ruleBody());
+    const { rule } = await body<{ rule: AutomationRule }>(made.clone());
+    const kept = room().db.prepare('SELECT body FROM automation_rules WHERE id = ?').bind(rule.id);
+    const stamp = JSON.parse((await kept.first<{ body: string }>())!.body).edited;
+    expect(stamp.account).toBeTruthy();
+    const answers = [
+      made,
+      await w.call('GET', ''),
+      await w.call('PUT', `/${rule.id}`, ruleBody({ name: 'Changed' }), 'team'),
+      await w.call('POST', `/${rule.id}/toggle`, { enabled: false }),
+      await w.call('POST', `/${rule.id}/duplicate`),
+    ];
+    for (const res of answers) {
+      const text = await res.text();
+      expect(res.status, text).toBeLessThan(300);
+      expect(text).toContain('"edited"');
+      expect(text).not.toContain('"account"');
+    }
+  });
+
   const doorsOf = (id: string): [string, string, unknown?][] => [
     ['GET', ''],
     ['POST', '', ruleBody({ name: 'Other' })],
