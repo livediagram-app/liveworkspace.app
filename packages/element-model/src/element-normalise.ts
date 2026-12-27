@@ -35,6 +35,7 @@ import {
 } from './sankey-model';
 import { readSankeyNumber } from './sankey-text';
 import { CONCEPT_ROWS, isConceptShape, type ConceptShape } from './concept';
+import { withLinkObject } from './link-text';
 
 /** What normalising reads of a product's model: its shape factory, its shape-kind coercion and its stored-element
  *  migrations (unsettled: the chips settle here, after the rest). */
@@ -151,7 +152,9 @@ export function elementNormaliserFor<E extends ModelElement, K extends string>(
     const [current] = migrateStoredElementsUnsettled([
       el,
     ] as unknown as DocElement[]) as unknown as Raw[];
-    return normaliseContent(withFactoryDefaults(withTextLabel(withPicturePlace(current!))));
+    return normaliseContent(
+      withFactoryDefaults(withTextLabel(withLinkObject(withPicturePlace(current!)))),
+    );
   }
 
   // An image with no picture named is a placeholder the person fills in the editor, as the element format says:

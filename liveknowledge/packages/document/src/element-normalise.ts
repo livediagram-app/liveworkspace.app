@@ -45,6 +45,7 @@ import {
   isConceptShape,
   type ConceptShape,
 } from '@liveworkspace/element-model/concept';
+import { withLinkObject } from '@liveworkspace/element-model/link-text';
 
 type Raw = Record<string, unknown>;
 
@@ -139,7 +140,9 @@ export function normaliseElement(el: unknown): unknown {
     el,
   ] as unknown as DocElement[]) as unknown as Raw[];
   return normaliseContent(
-    withFactoryDefaults(withSplitTextSize(withTextLabel(withPicturePlace(current!)))),
+    withFactoryDefaults(
+      withSplitTextSize(withTextLabel(withLinkObject(withPicturePlace(current!)))),
+    ),
   );
 }
 

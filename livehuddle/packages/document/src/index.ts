@@ -593,6 +593,7 @@ export * from './team-utility-kinds';
 export * from './office-team-utility';
 export * from './care-kinds';
 export * from './office-care';
+export { linkFromText } from '@liveworkspace/element-model/link-text';
 // Where an empty image frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
 export {
   imageFaceRect,

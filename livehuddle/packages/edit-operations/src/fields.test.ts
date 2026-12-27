@@ -100,6 +100,17 @@ describe('aliasesOf', () => {
 });
 
 describe('writeFieldsOnto', () => {
+  it('takes a link by its address, and refuses text that is none', () => {
+    const card = { ...text, id: 'l1', type: 'link-card' } as unknown as Element;
+    expect(write(card, { link: 'https://example.com/a' }).next).toMatchObject({
+      link: { kind: 'url', url: 'https://example.com/a' },
+    });
+    expect(write(card, { link: { kind: 'tab', tabId: 't2' } }).next).toMatchObject({
+      link: { kind: 'tab', tabId: 't2' },
+    });
+    expect(refusal(card, { link: 'the other tab' })).toMatchObject({ code: 'invalid_value' });
+  });
+
   it('keeps a label and its per-range formatting saying the same words', () => {
     const rich = { ...text, richText: [{ text: 'H', bold: true }, { text: 'i' }] } as Element;
     expect(write(rich, { label: 'Hello' }).next).toMatchObject({

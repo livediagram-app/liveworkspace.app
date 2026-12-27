@@ -44,6 +44,9 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   label is cut; a sticky's or a text's label is its content and is kept whole. Every style key a
   [view](document-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
+- **Links.** `link=` takes a web or mail address as a [view](document-views.md) prints it (`link=https://…`, a bare host given
+  https) and stores it as a link; a link to a tab or document is its JSON object. Any other text is `invalid_value`.
+  Raw elements take an address the same way.
 - **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`, `note`) and as runs
   (`richText`, `noteRich`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
   keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
