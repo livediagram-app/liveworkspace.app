@@ -234,3 +234,32 @@ describe('quick add Duplicate', () => {
     ]);
   });
 });
+
+describe('spawnConnectSelected duplicate', () => {
+  it('takes the badges on the element, as a Duplicate does', () => {
+    const badge = shape('badge', {
+      shape: 'badge',
+      attachedTo: 'a',
+      attachAt: 'top-right',
+      x: 88,
+      y: -12,
+      width: 24,
+      height: 24,
+    });
+    const { actions, getResult } = setup([shape('a'), badge], { selection: ['a'] });
+    actions.spawnConnectSelected('right', 'duplicate');
+    const [host, mark] = getResult()!.slice(2) as ShapeElement[];
+    expect(getResult()).toHaveLength(4);
+    expect(mark).toMatchObject({ shape: 'badge', attachedTo: host!.id });
+    expect(mark!.x - 88).toBe(host!.x);
+  });
+
+  it('takes what a container holds', () => {
+    const frame = shape('a', { container: true, width: 300, height: 300 });
+    const { actions, getResult } = setup([frame, shape('in', { x: 50, y: 50 })], {
+      selection: ['a'],
+    });
+    actions.spawnConnectSelected('right', 'duplicate');
+    expect(getResult()).toHaveLength(4);
+  });
+});
