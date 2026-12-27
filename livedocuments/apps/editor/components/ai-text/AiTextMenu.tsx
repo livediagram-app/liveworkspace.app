@@ -3,9 +3,26 @@
 // AI on selected text's menu (docs/specs/007-editor/ai-text-actions.md "The menu"; blueprint "Presentation and UX"):
 // the free prompt at its top, Rewrite, Shorten, Expand, Fix Spelling and Grammar, Change Tone and Translate (each of
 // those two opening its list in place, with Back), and the source line under a hairline. A guest sees the sign-in
-// line instead. Its rows never take focus from the words but the prompt field does, as the link field does.
-import { isComposingKey } from '@liveworkspace/ui';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// line instead. Its rows never take focus from the words but the prompt field does, as the link field does. Its keys
+// are a menu's (menus.md "Keyboard"), the prompt field the stop above the first row.
+import {
+  isComposingKey,
+  menuItemsOf,
+  menuKeyIntent,
+  moveIndex,
+  typeaheadActive,
+  typeaheadIndex,
+  typeaheadQuery,
+  type TypeaheadState,
+} from '@liveworkspace/ui';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   lucideArrowUp,
   lucideCheck,
@@ -58,6 +75,7 @@ function Row({
   label,
   hint,
   more = false,
+  opens,
   disabled,
   onPick,
 }: {
@@ -65,6 +83,8 @@ function Row({
   label: string;
   hint?: string;
   more?: boolean;
+  // The list it opens, which Back gives the focus back from.
+  opens?: Pane;
   disabled?: boolean;
   onPick: () => void;
 }) {
@@ -73,6 +93,7 @@ function Row({
       type="button"
       role="menuitem"
       aria-haspopup={more ? 'menu' : undefined}
+      data-opens={opens}
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onPick}
@@ -107,10 +128,55 @@ export function AiTextMenu({
   const [pane, setPane] = useState<Pane>('main');
   const [prompt, setPrompt] = useState('');
   const field = useRef<HTMLInputElement>(null);
+  const rows = useRef<HTMLDivElement>(null);
+  const typed = useRef<TypeaheadState>({ query: '', at: 0 });
   const { signInHref } = useAuthHrefs();
   useEffect(() => {
-    if (signedIn && !blocked && pane === 'main') field.current?.focus({ preventScroll: true });
-  }, [signedIn, blocked, pane]);
+    if (signedIn && !blocked) field.current?.focus({ preventScroll: true });
+  }, [signedIn, blocked]);
+  // A list opening in place takes away the row that opened it, and Back takes away the list: the focus goes to the
+  // list's first choice, and back to its row, never to the page behind.
+  const shown = useRef<Pane>('main');
+  useLayoutEffect(() => {
+    const was = shown.current;
+    if (was === pane) return;
+    shown.current = pane;
+    const items = rows.current ? menuItemsOf(rows.current) : [];
+    const to = pane === 'main' ? items.find((el) => el.dataset.opens === was) : items[1];
+    to?.focus({ preventScroll: true });
+  }, [pane]);
+  const onKeys = (e: KeyboardEvent<HTMLElement>) => {
+    const items = rows.current ? menuItemsOf(rows.current) : [];
+    const inField = e.target === field.current;
+    if (items.length === 0 || isComposingKey(e)) return;
+    if (inField && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    if (current < 0 && !inField) return;
+    const now = Date.now();
+    const intent = menuKeyIntent(e, {
+      inSubmenu: pane !== 'main',
+      onSubmenuTrigger: !!items[current]?.dataset.opens,
+      searching: typeaheadActive(typed.current, now),
+    });
+    let to: HTMLElement | undefined;
+    if (intent?.kind === 'move') {
+      const stops =
+        field.current && (intent.to === 'next' || intent.to === 'previous')
+          ? [field.current, ...items]
+          : items;
+      to = stops[moveIndex(stops.indexOf(e.target as HTMLElement), stops.length, intent.to)];
+    } else if (intent?.kind === 'type') {
+      typed.current = typeaheadQuery(typed.current, intent.char, now);
+      const names = items.map((el) => el.textContent ?? '');
+      to = items[typeaheadIndex(names, current, typed.current.query)];
+    } else if (intent?.kind === 'enter-submenu') items[current]?.click();
+    else if (intent?.kind === 'leave-submenu') setPane('main');
+    // Enter, Space, Escape and Tab are the button's and the frame's own.
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    to?.focus();
+  };
 
   if (!signedIn)
     return (
@@ -132,7 +198,9 @@ export function AiTextMenu({
   if (pane !== 'main')
     return (
       <div
+        ref={rows}
         role="menu"
+        onKeyDown={onKeys}
         aria-label={pane === 'tone' ? AI_TEXT_WORDS.changeTone : AI_TEXT_WORDS.translate}
         data-ai-text-menu=""
       >
@@ -179,6 +247,7 @@ export function AiTextMenu({
           placeholder={AI_TEXT_WORDS.promptPlaceholder}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => {
+            onKeys(e);
             // Typing is the field's, never the editor's shortcuts; Escape still closes the menu.
             if (isComposingKey(e) || e.key !== 'Escape') e.stopPropagation();
           }}
@@ -198,7 +267,7 @@ export function AiTextMenu({
           {blocked}
         </p>
       ) : null}
-      <div role="menu" aria-label="AI">
+      <div ref={rows} role="menu" aria-label="AI" onKeyDown={onKeys}>
         {AI_TEXT_ROWS.map((r) => (
           <Row
             key={r.action}
@@ -212,6 +281,7 @@ export function AiTextMenu({
           icon={<ToneIcon />}
           label={AI_TEXT_WORDS.changeTone}
           more
+          opens="tone"
           disabled={off}
           onPick={() => setPane('tone')}
         />
@@ -219,6 +289,7 @@ export function AiTextMenu({
           icon={<TranslateIcon />}
           label={AI_TEXT_WORDS.translate}
           more
+          opens="translate"
           disabled={off}
           onPick={() => setPane('translate')}
         />

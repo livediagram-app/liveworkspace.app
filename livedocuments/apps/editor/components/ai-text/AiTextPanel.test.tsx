@@ -113,6 +113,51 @@ describe('AiTextPanel', () => {
     expect(await screen.findByRole('menuitem', { name: 'Japanese' })).toBeTruthy();
   });
 
+  it('walks the prompt and the rows with the arrow keys, and finds a row by its letter', () => {
+    mount(surfaceOf());
+    const at = () =>
+      document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent;
+    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+    expect(at()).toBe('Tell AI what to do');
+    press('ArrowDown');
+    expect(at()).toBe('Rewrite');
+    press('ArrowUp');
+    expect(at()).toBe('Tell AI what to do');
+    press('ArrowUp');
+    expect(at()).toBe('Translate');
+    press('Home');
+    expect(at()).toBe('Rewrite');
+    press('e');
+    expect(at()).toBe('Expand');
+    press('End');
+    expect(at()).toBe('Translate');
+  });
+
+  it('keeps the focus in a list it opens in place, and gives it back to the row', () => {
+    mount(surfaceOf());
+    const tone = screen.getByRole('menuitem', { name: /Change Tone/ });
+    tone.focus();
+    fireEvent.keyDown(tone, { key: 'ArrowRight' });
+    expect(document.activeElement?.textContent).toMatch(/^Formal/);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(document.activeElement?.textContent).toBe('Change Tone');
+    fireEvent.click(screen.getByRole('menuitem', { name: /Translate/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Back/ }));
+    expect(document.activeElement?.textContent).toBe('Translate');
+  });
+
+  it('keeps the focus in the card while it works, so a key never reaches the page', async () => {
+    let fail: (e: Error) => void = () => {};
+    asked.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+    mount(surfaceOf());
+    fireEvent.click(screen.getByRole('menuitem', { name: /Rewrite/ }));
+    await screen.findByText('Writing…');
+    expect(document.activeElement?.closest('[data-menu-surface="control"]')).toBeTruthy();
+    fail(new Error('no'));
+    await screen.findByRole('button', { name: 'Try Again' });
+    expect(document.activeElement?.closest('[data-menu-surface="control"]')).toBeTruthy();
+  });
+
   it('sends the words without what is kept, shows the suggestion, and Accept writes it', async () => {
     asked.mockResolvedValue(ANSWER);
     const show = vi.fn((_: unknown, _blocks: KeptBlock[]) => ({ overflows: false }));
