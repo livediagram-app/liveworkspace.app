@@ -533,7 +533,8 @@ the items too.
   `isDoneName(column.name)`. `doneColumnsOf(setup)` lists them left to right; `finishedStatuses(setup)` their
   statuses; `firstDoneColumn(setup)` the first.
 - `withPlanFinished(setup, phases)`: an All Cards or Archive board's set-up with `planFinished`, the plan's done
-  statuses (`statusPhasesOf`), which `finishedStatuses` then returns; any other board as it is. Read only, never stored.
+  statuses (`statusPhasesOf`), which `finishedStatuses` then returns; any other board as it is. Read only, never stored:
+  `PlanFinished` is its own type, so the api's board set-up does not name it.
 - `settleDoneColumns(before, after)`: the set-up as written. Each column of `after` without `done` keeps what it
   counted as on `before` when `before` is an older board that has it (or `after` is one), else its name decides.
   Then a column stores `done: true` when done, `done: false` when its name is done-like but it is not, and nothing

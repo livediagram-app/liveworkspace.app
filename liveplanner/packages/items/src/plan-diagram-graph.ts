@@ -8,7 +8,7 @@ import { itemStatus, itemTitle } from './item';
 import { projectBoard } from './board';
 import { blockerIdsOf } from './blocked-by';
 import type { PlanBoardSetup, QuickFilter } from './board-model';
-import { isDoneColumn } from './done-columns';
+import { isDoneColumn, type PlanFinished } from './done-columns';
 import type { ItemTypeDef } from './item-types';
 import { typeIn } from './type-catalogue';
 import { cardRefTitle } from './card-prefix';
@@ -99,7 +99,7 @@ export function criticalPathOf(
 }
 
 export type PlanGraphInput = {
-  setup: PlanBoardSetup;
+  setup: PlanBoardSetup & PlanFinished;
   items: ReadonlyMap<string, Item>;
   types: readonly ItemTypeDef[];
   // The board's own filter as it reads for this person today; none draws every card.
