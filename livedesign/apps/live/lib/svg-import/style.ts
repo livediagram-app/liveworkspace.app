@@ -3,6 +3,7 @@
 // `style` attribute; an element inherits what it does not set. `<style>` takes simple selectors only (a tag,
 // `.class`, `#id`, or one compound of them, in comma lists); a rule with any other selector is ignored. Parsed by
 // hand with indexOf; no regular expressions.
+import { parseColour } from './colour';
 
 /** The properties SVG import reads. */
 export const STYLE_PROPERTIES = [
@@ -28,6 +29,31 @@ export const STYLE_PROPERTIES = [
 export type StyleProperty = (typeof STYLE_PROPERTIES)[number];
 export type Declarations = Partial<Record<StyleProperty, string>>;
 
+const COLOURS = new Set<StyleProperty>(['fill', 'stroke', 'color', 'stop-color']);
+// The most `var()` fallbacks followed inside one another.
+const MAX_VARS = 8;
+
+/**
+ * A property's value as the browser would take it, or null when it would ignore the declaration (so an earlier one, or
+ * the inherited value, stands): a `var(--name, fallback)` is its fallback, since the file's page is not here to set the
+ * name, and a colour that cannot be read (`color(display-p3 ...)`) counts as not declared.
+ */
+export function readableValue(prop: StyleProperty, raw: string): string | null {
+  let value = raw.trim();
+  for (let i = 0; i < MAX_VARS && value.toLowerCase().startsWith('var('); i++) {
+    const comma = value.indexOf(',');
+    if (comma < 0 || !value.endsWith(')')) return null;
+    value = value.slice(comma + 1, -1).trim();
+  }
+  if (!value) return null;
+  if (!COLOURS.has(prop)) return value;
+  const lower = value.toLowerCase();
+  // A `color` of `currentColor` is the inherited one.
+  if (lower === 'currentcolor') return prop === 'color' ? 'inherit' : value;
+  if (lower === 'none' || lower === 'inherit' || lower.startsWith('url(')) return value;
+  return parseColour(value) ? value : null;
+}
+
 const KNOWN = new Set<string>(STYLE_PROPERTIES);
 
 /** The declarations of a `style` attribute or a rule body, the properties SVG import reads only. */
@@ -41,7 +67,8 @@ export function parseDeclarations(body: string): Declarations {
     let value = part.slice(colon + 1).trim();
     const bang = value.indexOf('!');
     if (bang >= 0) value = value.slice(0, bang).trim();
-    if (value) out[prop as StyleProperty] = value;
+    const read = readableValue(prop as StyleProperty, value);
+    if (read !== null) out[prop as StyleProperty] = read;
   }
   return out;
 }
@@ -81,6 +108,30 @@ function parseCompound(sel: string): Compound | null {
   return out.tag || out.id || out.classes.length ? out : null;
 }
 
+// Past the statements (`@import url("a;b");`, `@charset`, `@namespace`) at `i`, whose end is a `;` outside quotes and
+// brackets, to the rule after them.
+function skipStatements(css: string, from: number): number {
+  let i = from;
+  for (;;) {
+    while (i < css.length && css[i]!.trim() === '') i++;
+    if (css[i] !== '@') return i;
+    let quote = '';
+    let inUrl = false;
+    let j = i;
+    for (; j < css.length; j++) {
+      const c = css[j]!;
+      if (quote) {
+        if (c === quote) quote = '';
+      } else if (c === '"' || c === "'") quote = c;
+      else if (c === '(') inUrl = true;
+      else if (c === ')') inUrl = false;
+      else if (c === '{' && !inUrl) return i;
+      else if (c === ';' && !inUrl) break;
+    }
+    i = j + 1;
+  }
+}
+
 function stripComments(css: string): string {
   let out = '';
   let i = 0;
@@ -99,11 +150,12 @@ export class StyleSheet {
   private readonly byKey = new Map<string, Rule[]>();
   private order = 0;
 
-  /** Adds one `<style>` element's text. At-rules (`@media`, `@font-face`) are skipped whole. */
+  /** Adds one `<style>` element's text. At-rules (`@media`, `@font-face`, `@import`) are skipped whole. */
   add(cssText: string): void {
     const css = stripComments(cssText);
     let i = 0;
     while (i < css.length) {
+      i = skipStatements(css, i);
       const open = css.indexOf('{', i);
       if (open < 0) break;
       const prelude = css.slice(i, open).trim();

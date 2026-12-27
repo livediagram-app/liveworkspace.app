@@ -108,10 +108,26 @@ export function strokePreset(px: number): BorderStroke {
   return best;
 }
 
+// Whether a contour (landed) can hold an area: at least three nodes once closed.
+const holdsArea = (c: Contour) => contourAnchors(withThreeNodes(c), true).length >= 3;
+
+/** A filled element as what its fill and its line each draw (landed): a contour that holds no area (a straight line,
+ *  which SVG's default fill covers with nothing) keeps its stroke as an open line of its own, after the rest. */
+export function splitBareLines(d: Drawn): Drawn[] {
+  if (!d.fill) return [d];
+  const area = d.contours.filter(holdsArea);
+  if (area.length === d.contours.length) return [d];
+  const bare = d.contours.filter((c) => !holdsArea(c));
+  return [
+    ...(area.length ? [{ ...d, contours: area }] : []),
+    ...(d.stroke ? [{ ...d, contours: bare, fill: null }] : []),
+  ];
+}
+
 /** One drawn element (already landed: in canvas px) as a path element; null when it leaves nothing to draw. A
- *  filled element is closed; an unfilled one is closed only when every contour is. */
+ *  filled element is closed; an unfilled one is closed only when every contour is, and is no line there and back. */
 export function drawnToPath(d: Drawn, id: string): PathElement | null {
-  const closed = d.fill !== null || d.contours.every((c) => c.closed);
+  const closed = d.fill !== null || d.contours.every((c) => c.closed && holdsArea(c));
   const contours = d.contours
     .map((c) => contourAnchors(closed ? withThreeNodes(c) : c, closed))
     .filter((a) => a.length >= (closed ? 3 : 2));
