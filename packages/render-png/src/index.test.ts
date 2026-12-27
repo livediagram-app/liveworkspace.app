@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { describe, expect, it, vi } from 'vitest';
+import { bothDecorations } from './decorations';
 import { createPngRenderer, statedSize, type PngLoaders } from './index';
 
 // docs/specs/015-api/blueprints/cli.md "render-png": one wasm initialisation, Inter for every font, PNG out.
@@ -83,6 +84,40 @@ describe('createPngRenderer', () => {
     const { width, height } = await createPngRenderer(other).renderPng(svg('x'), 2);
     expect([width, height]).toEqual([400, 160]);
     expect(other.wasm).not.toHaveBeenCalled();
+  });
+});
+
+describe('a stretch of a text both underlined and struck through', () => {
+  // One styled stretch in a line, as a rich label's or an article's words are drawn.
+  const line = (decoration: string) =>
+    svg('').replace(
+      '</svg>',
+      `<text x="10" y="40" font-size="24" fill="#111827"><tspan x="10" dy="0"><tspan fill="#111827">Plain </tspan><tspan fill="#b91c1c"${decoration && ` text-decoration="${decoration}"`}>both</tspan></tspan></text></svg>`,
+    );
+  const rowsInked = async (decoration: string) => {
+    const { png } = await createPngRenderer(loaders()).renderPng(line(decoration));
+    return Buffer.from(png).toString('base64');
+  };
+
+  it('has both lines drawn, as a browser draws them', async () => {
+    const plain = await rowsInked('');
+    const one = await rowsInked('underline');
+    const other = await rowsInked('line-through');
+    const both = await rowsInked('underline line-through');
+    expect(new Set([plain, one, other, both]).size).toBe(4);
+  });
+
+  it('is struck in a second drawing of its text, the rest of it unseen there', () => {
+    const drawn = bothDecorations(line('underline line-through'));
+    expect(drawn.match(/<text /g)).toHaveLength(line('').match(/<text /g)!.length + 1);
+    expect(drawn).toContain('<tspan fill="#b91c1c" text-decoration="line-through">both</tspan>');
+    expect(drawn).toContain('<tspan fill="none">Plain </tspan>');
+    expect(drawn).not.toContain('underline line-through');
+  });
+
+  it('leaves alone a drawing with none, and a whole text with both, which is drawn right', () => {
+    const whole = '<svg><text text-decoration="underline line-through">a</text></svg>';
+    for (const same of [line('underline'), whole]) expect(bothDecorations(same)).toBe(same);
   });
 });
 
