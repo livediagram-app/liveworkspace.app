@@ -6,7 +6,9 @@
 // takes them. One edit, one undo.
 import {
   isBoxed,
+  lockedLayerElementIds,
   logoPageAt,
+  removeElements,
   withAttachedArrows,
   type BoxedElement,
   type Element,
@@ -91,10 +93,15 @@ export function useCombineShapes({
     };
     if (!unchanged(latestTab.current.elements)) return;
     const removed = new Set(result.removedIds);
+    const { layers } = latestTab.current;
     commit((els) => {
       if (!unchanged(els)) return els;
-      // The arrows attached to the inputs go with them, and those hung off those arrows in turn.
-      const gone = withAttachedArrows(els, removed);
+      // The arrows attached to the inputs go with them, and those hung off those arrows in turn; a locked arrow (or
+      // one on a locked layer) stays, its end freed where it was drawn, as Delete keeps it.
+      const layerLocked = lockedLayerElementIds(els, layers);
+      const kept = (el: Element) => el.locked === true || layerLocked.has(el.id);
+      const gone = withAttachedArrows(els, removed, kept);
+      const left = new Map(removeElements(els, gone).map((el) => [el.id, el]));
       const out: Element[] = [];
       let placed = false;
       for (const el of els) {
@@ -104,8 +111,8 @@ export function useCombineShapes({
           placed = true;
           continue;
         }
-        if (gone.has(el.id)) continue;
-        out.push(el);
+        const stays = left.get(el.id);
+        if (stays) out.push(stays);
       }
       return out;
     });
