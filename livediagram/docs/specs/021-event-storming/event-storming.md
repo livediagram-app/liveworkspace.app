@@ -709,7 +709,8 @@ then just two notes: the board keeps no relation between them.
 - **The added note is an ordinary note.** It lands one gutter (`ES_NOTE_GAP`)
   beside the note it was added from and CENTRED on it vertically, so the 180-tall
   prose kinds sit against a 200-tall square and still read as one row. If that
-  footprint is taken, the insertion ripple makes room in the same commit, so
+  footprint is taken, by a note standing closer than a gutter too, the insertion ripple makes room in the same commit
+  (a frame the note stands inside takes nothing), so
   the author sees the board behave exactly as the Alt gesture taught them. One
   click is ONE undoable step through the ordinary choke point.
 - **The buttons are paper tabs.** A small tab in the NEXT note's own colour

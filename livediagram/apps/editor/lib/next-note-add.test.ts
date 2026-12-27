@@ -71,6 +71,31 @@ describe('planNextNote', () => {
     expect(plan.bounds).toEqual(spot);
   });
 
+  it('moves aside a note that stands closer than a gutter', () => {
+    // Pressed up against the note, so it begins before the spot does.
+    const close = note('close', 'domain-event', 1205);
+    const later = note('later', 'domain-event', 1421);
+    const board = [from, close, later];
+    const plan = planNextNote(board, 'e', 'after', 'policy')!;
+    const after = applyInsertionShift(board, plan.ripple!) as StickyElement[];
+    const end = plan.bounds.x + plan.bounds.width;
+    expect(after.map((el) => el.x)).toEqual([1000, end + ES_NOTE_GAP, end + ES_NOTE_GAP + 216]);
+  });
+
+  it('moves nothing for a frame round the row', () => {
+    const frame = {
+      id: 'f',
+      type: 'shape',
+      shape: 'frame',
+      x: 900,
+      y: 400,
+      width: 2000,
+      height: 400,
+    } as Element;
+    const later = note('later', 'domain-event', 2000);
+    expect(planNextNote([frame, from, later], 'e', 'after', 'policy')!.ripple).toBeNull();
+  });
+
   it('opens the board when the spot BEFORE is taken, carrying the note right', () => {
     const spot = nextNoteBounds(from, 'before', 'command');
     const squatter = note('sq', 'domain-event', spot.x);
