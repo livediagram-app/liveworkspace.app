@@ -472,7 +472,7 @@ for as long as the mode is on, for every role, and come back the moment it ends:
     runs. The 3D figure blends from its walk to its run with the pace, as it does for Shift.
   - **Letting go** stops the character where it stands, and the knob springs back to the middle (it goes straight
     back with reduced motion). A drag that comes back inside the dead zone stops the character too, the stick still
-    held.
+    held. A stick taken away under the thumb (a small tablet turned on its side moves it) lets go too.
   - **Only its own drag**: only a press that starts on the pad steers. The stick holds its own press (its pointer
     captured, `touch-action: none`), so neither the canvas nor a pinch counts its finger: a tap elsewhere still walks
     there, a finger's drag on the canvas still pans, and two fingers still pinch, all with your thumb on the stick.
