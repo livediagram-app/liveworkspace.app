@@ -1,6 +1,6 @@
 // Readable colour pairs (docs/specs/011-theme/light-and-dark.md): walking a colour's lightness until it reads on
 // another. Shared by the theme halves (tuning a theme's text and lines) and the style presets (a label on its fill).
-import { contrastRatio, isLightColor, normaliseHex, shade } from './colour-math';
+import { colourIsOpaque, contrastRatio, isLightColor, normaliseHex, shade } from './colour-math';
 import { hexOklch, oklchHex } from './pen-colours';
 
 /** The WCAG 2.2 AA floors: text on its fill, and outlines / arrows (non-text) on the canvas. */
@@ -14,8 +14,11 @@ const REACH_STEPS = 50;
 /** `fg` with its lightness walked away from `bg` until it reaches `min` contrast (or the end of the range). */
 export function reachContrast(fg: string, bg: string, min: number): string {
   if (contrastRatio(fg, bg) >= min) return fg;
-  const o = hexOklch(fg);
-  const b = hexOklch(bg);
+  // The walk reads `#rrggbb` only, so a shorthand or named colour (`#eee`, `navy`) is written out first; one that
+  // shows what is under it has no contrast of its own to walk.
+  const opaque = (c: string) => (colourIsOpaque(c) ? (normaliseHex(c) ?? c) : c);
+  const o = hexOklch(opaque(fg));
+  const b = hexOklch(opaque(bg));
   if (!o || !b) return fg;
   const walk = (step: number): string => {
     let l = o.l;
