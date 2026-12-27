@@ -5,6 +5,7 @@
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { foldedEdgeEnds, framedClusters, pointEdgesAtFrames } from './mermaid-shared';
 import { ClusterNest } from './mermaid-nesting';
+import type { ErShape } from '@liveworkspace/element-model/er-heads';
 import { skipSpaces } from './plantuml-scan';
 
 type Decoration = 'triangle-hollow' | 'diamond' | 'diamond-hollow' | 'arrow' | 'other';
@@ -15,14 +16,29 @@ export type Link = {
   dashed: boolean;
   thick: boolean;
   hidden: boolean;
+  // An entity relationship's crow's-foot ends, `||--o{`.
+  er?: { left: ErShape; right: ErShape };
   // An old-activity label written in brackets after the arrow, `-->[yes]`.
   label?: string;
   end: number;
 };
 
 const BODY = '-.=';
+const ER_LEFT: Record<string, ErShape> = {
+  '||': 'one',
+  '|o': 'zero-or-one',
+  '}o': 'zero-or-many',
+  '}|': 'one-or-many',
+};
+const ER_RIGHT: Record<string, ErShape> = {
+  '||': 'one',
+  'o|': 'zero-or-one',
+  'o{': 'zero-or-many',
+  '|{': 'one-or-many',
+};
 const LEFT_DECORATIONS: readonly [string, Decoration][] = [
   ['<|', 'triangle-hollow'],
+  ['<<', 'arrow'],
   ['<', 'arrow'],
   ['^', 'triangle-hollow'],
   ['*', 'diamond'],
@@ -36,6 +52,7 @@ const LEFT_DECORATIONS: readonly [string, Decoration][] = [
 ];
 const RIGHT_DECORATIONS: readonly [string, Decoration][] = [
   ['|>', 'triangle-hollow'],
+  ['>>', 'arrow'],
   ['>', 'arrow'],
   ['^', 'triangle-hollow'],
   ['*', 'diamond'],
@@ -56,6 +73,8 @@ const endsWord = (c: string | undefined) => c === undefined || c === ' ' || c ==
 export function readLink(s: string, i: number): Link | null {
   let j = skipSpaces(s, i);
   let left: Decoration | null = null;
+  const erLeft = Object.hasOwn(ER_LEFT, s.slice(j, j + 2)) ? ER_LEFT[s.slice(j, j + 2)] : undefined;
+  if (erLeft) j += 2;
   for (const [mark, deco] of LEFT_DECORATIONS)
     if (s.startsWith(mark, j) && BODY.includes(s[j + mark.length] ?? '')) {
       left = deco;
@@ -92,6 +111,9 @@ export function readLink(s: string, i: number): Link | null {
     } else break;
   }
   if (body === 0) return null;
+  const ends = s.slice(j, j + 2);
+  const erRight = Object.hasOwn(ER_RIGHT, ends) ? ER_RIGHT[ends] : undefined;
+  if (erRight) j += 2;
   let right: Decoration | null = null;
   for (const [mark, deco] of RIGHT_DECORATIONS)
     if (s.startsWith(mark, j) && (/[a-z]/i.test(mark) ? endsWord(s[j + 1]) : true)) {
@@ -113,6 +135,8 @@ export function readLink(s: string, i: number): Link | null {
     dashed,
     thick: thick && !dashed,
     hidden,
+    // One end written alone (`User --o{ Order`) leaves the other as one.
+    ...(erLeft || erRight ? { er: { left: erLeft ?? 'one', right: erRight ?? 'one' } } : {}),
     ...(label ? { label } : {}),
     end: j,
   };
@@ -125,6 +149,15 @@ const headOf = (d: Decoration | null): Pick<GraphEdge, 'head'> =>
 /** The edge a link between `a` and `b` becomes: its decorated end the arrow's end, its style kept. */
 export function edgeOf(a: string, b: string, link: Link, label?: string): GraphEdge {
   const { left, right } = link;
+  if (link.er)
+    return {
+      from: a,
+      to: b,
+      ...(label ? { label } : {}),
+      ...(link.dashed ? { line: 'dashed' as const } : {}),
+      ends: 'both',
+      er: { from: link.er.left, to: link.er.right },
+    };
   const leftHead = left !== null && left !== 'other';
   const rightHead = right !== null && right !== 'other';
   // The stronger end is the arrow's: a UML triangle or diamond over a plain head.
@@ -147,11 +180,13 @@ export function edgeOf(a: string, b: string, link: Link, label?: string): GraphE
   };
 }
 
-/** A label read past a link: the text after `:`, a `>` or `<` reading hint at either end dropped. */
+/** A label read past a link: the text after `:`, a `>` or `<` reading hint at either end dropped. The angle brackets
+ *  of a stereotype (`<<include>>`) are its own. */
 export function linkLabel(text: string): string {
   let t = text.trim();
-  if (t.endsWith('>') || t.endsWith('<')) t = t.slice(0, -1).trim();
-  if (t.startsWith('>') || t.startsWith('<')) t = t.slice(1).trim();
+  if (/(?:^|[^<>])[<>]$/.test(t.slice(-2)) && !/<\S*>$/.test(t.slice(t.lastIndexOf('<'))))
+    t = t.slice(0, -1).trim();
+  if (/^[<>](?![<>])/.test(t) && !/^<\S*>/.test(t)) t = t.slice(1).trim();
   return t;
 }
 

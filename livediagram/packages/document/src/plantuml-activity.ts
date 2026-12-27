@@ -137,7 +137,10 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
       let text = line.slice(1);
       while (!ACTION_ENDS.includes(text.at(-1) ?? '') && i + 1 < lines.length)
         text += `\n${lines[++i]!}`;
-      if (ACTION_ENDS.includes(text.at(-1) ?? '')) text = text.slice(0, -1);
+      // `:Save order; <<procedure>>`: a stereotype after the end is its looks.
+      const stereotype = /;\s*<<[^<>]*>>$/.exec(text.slice(text.lastIndexOf(';')));
+      if (stereotype) text = text.slice(0, text.lastIndexOf(';'));
+      else if (ACTION_ENDS.includes(text.at(-1) ?? '')) text = text.slice(0, -1);
       step(plainText(text), 'square');
       continue;
     }
