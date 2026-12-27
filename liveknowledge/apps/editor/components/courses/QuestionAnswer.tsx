@@ -90,9 +90,7 @@ function answerOf(q: LearnerQuestion, d: Draft): QuestionAnswer | null {
     return d.value === null ? null : { style: s, value: d.value };
   if (s === 'put_in_order' && 'order' in d) return { style: s, order: d.order };
   if (s === 'match_pairs' && 'pairs' in d && q.body.style === 'match_pairs')
-    return Object.keys(d.pairs).length === q.body.lefts.length
-      ? { style: s, pairs: d.pairs }
-      : null;
+    return q.body.lefts.every((l) => d.pairs[l.id]) ? { style: s, pairs: d.pairs } : null;
   if ((s === 'fill_the_gap' || s === 'short_answer') && 'text' in d)
     return d.text.trim() ? { style: s, text: d.text.trim() } : null;
   if (s === 'confirm_read' && 'confirmed' in d)

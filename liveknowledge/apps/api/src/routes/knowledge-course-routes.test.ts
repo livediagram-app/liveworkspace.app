@@ -97,6 +97,15 @@ async function course(who: Who = 'editor', open = true) {
   return { id, deploys: deploys!, holidays: holidays!, q };
 }
 
+it('holds a page once, however often it is added', async () => {
+  const { id, deploys, holidays } = await course();
+  const again = await kit.call('editor', 'POST', `${base}/${id}/steps`, { tab: 'deploys' });
+  expect((await again.json<CourseResponse>()).steps.map((s) => s.id)).toEqual([
+    deploys.id,
+    holidays.id,
+  ]);
+});
+
 describe('marking', () => {
   it('marks each style, and Short Answer and Sign-off wait', () => {
     expect(markAnswer(MC, { style: 'multiple_choice', picked: ['b'] })).toBe('right');
