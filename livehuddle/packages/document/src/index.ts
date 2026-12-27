@@ -442,6 +442,7 @@ export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-fie
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   SKETCH_ART_FILTER_ID,

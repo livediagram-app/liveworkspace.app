@@ -320,6 +320,7 @@ export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-fie
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export { labelTextScale, withPickedTextSize } from './label-text-scale';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';

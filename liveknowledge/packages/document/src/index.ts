@@ -351,6 +351,7 @@ export {
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   DOCUMENT_TEXT_PX_MAX,
