@@ -23,6 +23,8 @@ import { WindowViews } from './window-view-mesh';
 import { FLICKER_TIME } from './glow-spots';
 import { wakeSceneFrames } from './frame-end';
 import type { Real3DEngine } from './useReal3DEngine';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useModelFootprintsOn } from '@livehuddle/avatar/hooks/useModelFootprintsOn';
 
 /**
  * The shaders' clock wraps every hour: a float keeps it precise, and every drift (the clouds, the window clouds) moves a
@@ -201,7 +203,12 @@ export function useSceneSky(
     p.weather.setRooms(boxes);
   }, [roomsJson]);
 
-  const lampsJson = useMemo(() => JSON.stringify(lampLights(elements)), [elements]);
+  // Where a turned lamp stands follows the 3D models' footprints, which the scene turns on as it mounts.
+  const models = useModelFootprintsOn();
+  const lampsJson = useMemo(
+    () => JSON.stringify(readAt(models, () => lampLights(elements))),
+    [elements, models],
+  );
   useEffect(() => {
     parts.current?.light.setLamps(JSON.parse(lampsJson) as LampLight[]);
   }, [lampsJson]);
