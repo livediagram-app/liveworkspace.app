@@ -152,6 +152,39 @@ describe('PSD write and read', () => {
     expect(readPsd(bytes).children[1]).toMatchObject({ kind: 'group', blend: 'pass-through' });
   });
 
+  it('takes a layer’s Fill Opacity with its opacity', () => {
+    const plain = writePsd({
+      width: 8,
+      height: 6,
+      children: [doc().children[0]!],
+      composite: solidRaster(8, 6, [1, 2, 3, 255]),
+    });
+    // The layer's name block (8BIM luni) comes last in its record: a Fill Opacity of 51 goes in ahead of it.
+    const at = new TextDecoder('latin1').decode(plain).indexOf('8BIMluni');
+    const block = new Uint8Array([
+      ...new TextEncoder().encode('8BIMiOpa'),
+      0,
+      0,
+      0,
+      4,
+      51,
+      0,
+      0,
+      0,
+    ]);
+    const bytes = new Uint8Array(plain.length + block.length);
+    bytes.set(plain.subarray(0, at));
+    bytes.set(block, at);
+    bytes.set(plain.subarray(at), at + block.length);
+    const view = new DataView(bytes.buffer);
+    const grow = (p: number) => view.setUint32(p, view.getUint32(p) + block.length);
+    grow(34); // layer and mask information
+    grow(38); // layer information
+    const record = new TextDecoder('latin1').decode(plain).indexOf('8BIMnorm');
+    grow(record + 12); // the record's extra data
+    expect(readPsd(bytes).children[0]).toMatchObject({ name: 'Background', opacity: 0.2 });
+  });
+
   it('refuses what it cannot open, saying why', () => {
     const reason = (b: Uint8Array) => {
       try {
