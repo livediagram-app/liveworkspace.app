@@ -114,7 +114,41 @@ export function readAlias(
 export function plainText(raw: string): string {
   let t = raw.trim();
   if (t.length >= 2 && t.startsWith('"') && t.endsWith('"')) t = t.slice(1, -1);
-  return t.split('\\n').join('\n').split('<br>').join('\n').split('<br/>').join('\n').trim();
+  t = t.split('\\n').join('\n').split('<br>').join('\n').split('<br/>').join('\n');
+  return withoutCreole(t).trim();
+}
+
+// PlantUML's text formatting, which it draws and never prints: `<color:red>`, `<size:18>`, `<b>` and their ends, and
+// `**bold**`. A `<b>` alone, never closed, is a word of the text (`List<b>`).
+const CREOLE_VALUE_RE =
+  /<(?:color|size|font|back|text-color)[: ][^<>\n]*>|<\/(?:color|size|font|back)>/gi;
+const CREOLE_TAG_RE = /<(\/?)(b|i|u|s|w|plain|sub|sup)(?::[^<>\n]*)?>/g;
+
+function withoutCreole(text: string): string {
+  let t = text;
+  if (t.includes('<')) {
+    t = t.replace(CREOLE_VALUE_RE, '');
+    const closed = new Set<string>();
+    for (const m of t.matchAll(CREOLE_TAG_RE)) if (m[1]) closed.add(m[2]!);
+    if (closed.size)
+      t = t.replace(CREOLE_TAG_RE, (tag, _, name: string) => (closed.has(name) ? '' : tag));
+  }
+  if (t.includes('**')) {
+    const parts = t.split('**');
+    // An odd count of parts is whole pairs; a last mark left over stays as typed.
+    const whole = parts.length % 2 === 1 ? parts.length : parts.length - 1;
+    t = parts.slice(0, whole).join('') + (whole < parts.length ? `**${parts.at(-1)!}` : '');
+  }
+  return t;
+}
+
+/** The index past a `#colour;line.dashed` style at `i` (after spaces), or `i` when there is none. */
+export function skipStyle(s: string, i: number): number {
+  const at = skipSpaces(s, i);
+  if (s[at] !== '#') return i;
+  let end = at + 1;
+  while (end < s.length && !isSpace(s[end])) end += 1;
+  return end;
 }
 
 /** The line with `#colour`, `<<stereotype>>` and `$tag` words taken out (decoration the canvas does not keep). */
@@ -142,7 +176,11 @@ export function withoutDecoration(s: string): string {
     }
     if ((c === '#' || c === '$') && (i === 0 || isSpace(s[i - 1]))) {
       let j = i + 1;
-      while (j < s.length && !isSpace(s[j]) && s[j] !== '{' && s[j] !== ':') j += 1;
+      // A `:` inside the style (`#line:red`) is its own; one that ends it starts the text.
+      while (j < s.length && !isSpace(s[j]) && s[j] !== '{') {
+        if (s[j] === ':' && (j + 1 >= s.length || isSpace(s[j + 1]))) break;
+        j += 1;
+      }
       i = j;
       continue;
     }
@@ -371,6 +409,52 @@ function isAction(line: string): boolean {
   return line.endsWith(';') || line.indexOf(':', 1) === -1;
 }
 
+// The crow's-foot ends of an entity relationship link (`||--o{`), either side of its line.
+const ER_LEFT = ['||', '|o', '}o', '}|'];
+const ER_RIGHT = ['||', 'o|', 'o{', '|{'];
+
+/** Whether a line links two entities by crow's feet, `User ||--o{ Order`. */
+function isErLink(line: string): boolean {
+  const colon = line.indexOf(':');
+  const head = colon === -1 ? line : line.slice(0, colon);
+  for (const body of ['--', '..', '-', '.']) {
+    const at = head.indexOf(body);
+    if (at < 2) continue;
+    let end = at;
+    while (head[end] === '-' || head[end] === '.' || /[a-z]/i.test(head[end] ?? '')) {
+      if (head[end] === 'o') break;
+      end += 1;
+    }
+    if (ER_LEFT.includes(head.slice(at - 2, at)) || ER_RIGHT.includes(head.slice(end, end + 2)))
+      return true;
+  }
+  return false;
+}
+
+// Whether a link on the line ends at a short form (`User --> (Login)`, `HTTP - [Web]`, `Paid --> [*]`): a component
+// diagram's, since a sequence's messages run between names.
+function linksToShortForm(line: string): boolean {
+  let quoted = false;
+  let link = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i]!;
+    if (c === '"') {
+      quoted = !quoted;
+      link = false;
+    } else if (quoted || isSpace(c)) {
+      if (link && isSpace(c)) {
+        const next = line[skipSpaces(line, i)];
+        if (next === '[' || next === '(') return true;
+        link = false;
+      }
+    } else if (c === ':') return false;
+    else
+      link =
+        c === '-' || c === '>' || (c === '.' && line[i - 1] === '.') || (link && 'o*|'.includes(c));
+  }
+  return false;
+}
+
 // The kind one statement settles, or null when it settles none.
 function kindOf(line: string): PlantUmlKind | 'weak-class' | null {
   const word = firstWord(line);
@@ -383,10 +467,15 @@ function kindOf(line: string): PlantUmlKind | 'weak-class' | null {
   if (line.startsWith('|') && line.endsWith('|') && line.length > 2) return 'activity';
   if (CLASS_WORDS.has(word) && line.length > word.length) return 'class';
   if (line.includes('<|') || line.includes('|>')) return 'class';
+  // An entity relationship diagram reads as the class diagram it is drawn like.
+  if ((word === 'entity' && line.endsWith('{')) || isErLink(line)) return 'class';
   if (COMPONENT_WORDS.has(word) && line.length > word.length) return 'component';
+  // A message from outside, `[-> Web : call`, opens a sequence; `[Web]` is a component.
+  if (line.startsWith('[-') || line.startsWith('[<')) return 'sequence';
   if (line.startsWith('[') || line.startsWith('(') || (line.startsWith(':') && !isAction(line)))
     return 'component';
   if (SEQUENCE_WORDS.has(word)) return 'sequence';
+  if (word !== 'note' && linksToShortForm(line)) return 'component';
   if (word === 'note' && line.toLowerCase().startsWith('note over')) return 'sequence';
   if (word === 'interface') return 'weak-class';
   return null;

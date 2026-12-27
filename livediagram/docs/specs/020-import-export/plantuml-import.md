@@ -27,11 +27,12 @@ same, from the first statement that settles it, in this order:
 
 1. **Activity** (the current syntax): `start`, `stop`, an action `:text;`, `if (…)`, `while (…)`, `repeat`, `fork`,
    `switch (…)`, `partition`, a swimlane `|Lane|`.
-2. **Class**: `class`, `abstract`, `enum`, `annotation`, `struct`, `exception`, `record`, or an inheritance arrow
-   (`<|--`, `..|>`).
+2. **Class**: `class`, `abstract`, `enum`, `annotation`, `struct`, `exception`, `record`, an inheritance arrow
+   (`<|--`, `..|>`), or an entity relationship diagram's `entity X {` or crow's-foot link (`||--o{`).
 3. **Component** (and the diagrams written the same way: use case, deployment, state and object, plus the legacy
    activity syntax with `(*)`): `component`, `[Name]`, `() Name`, `node`, `folder`, `frame`, `cloud`, `rectangle`,
-   `usecase`, `(Use case)`, `:Actor:`, `artifact`, `storage`, `card`, `state`, `[*]`, `object`, `(*)`.
+   `usecase`, `(Use case)`, `:Actor:`, `artifact`, `storage`, `card`, `state`, `[*]`, `object`, `(*)`, or a link to one of
+   the short forms (`User --> (Log in)`).
 4. **Sequence**: `participant`, `activate`, `alt`, `loop`, `note over`, `autonumber`, `return`, `== divider ==`;
    and, as in PlantUML, any diagram the steps above did not settle (`Alice -> Bob: hello` alone is a sequence).
 
@@ -44,6 +45,9 @@ Comments (`'` lines and `/' … '/` blocks), `skinparam` (one line or a block), 
 and dropped, never reported.
 
 ## What each kind becomes
+
+Text formatting PlantUML draws and never prints (`<color:red>`, `<size:18>`, `<b>` with its end, `**bold**`) is dropped
+from every label.
 
 ### Sequence
 
@@ -58,6 +62,8 @@ A sequence drawn as a Mermaid sequence is ([Mermaid](mermaid.md#sequence-diagram
   `: text` the label, `\n` a line break.
 - `activate`, `deactivate`, `destroy` (a deactivation), `return text` (a reply from the last activated participant to
   its caller, closing its bar), `autonumber`, `title`.
+- `->(10)` (a slanted message), `& A -> B` (one level with the last) and a bar's or guard's colour (`++ #gold`,
+  `alt#Gold Found`) are read, the slope, level and colour dropped.
 - Notes `note left of A`, `note right of A`, `note over A, B`, `hnote`, `rnote`, one line or up to `end note`;
   `note left` and `note right` with no participant sit by the last message's sender or target. `ref over A, B` is
   drawn as a note over them reading "ref: …".
@@ -76,7 +82,11 @@ Each class is a record (the Entity element, as an ER import's tables are), its m
   quoted names, `as` aliases, generics and stereotypes. A kind other than `class` heads the title in guillemets
   (`«interface» Repository`).
 - Members from the `{ … }` body (one a row; separators `--`, `..`, `==`, `__` skipped) or from `Name : member`
-  lines. A member written `name : type` fills the row's name and type; anything else is the row's name as written.
+  lines. A member written `name : type` fills the row's name and type, the colon being the first outside brackets
+  (`login(user: string): bool` is of type `bool`); `{static}` and its kin go wherever they stand; anything else is the row's name as written.
+- `entity` is a table of an entity relationship diagram: its name alone as the title, its rows' `*` dropped, a `<<PK>>`,
+  `<<FK>>` or `<<UK>>` the row's key, and its links' crow's feet (`||`, `|o`, `}o`, `}|` and their mirrors) the ER ends an
+  ER import draws ([Mermaid](mermaid.md)).
 - `extends` and `implements` on the declaration draw the inheritance arrows.
 - Relations, the decorated end becoming the arrow's end: `<|--` and `..|>` a hollow triangle (dashed for `..`), `*--`
   a filled diamond, `o--` a hollow diamond, `-->` and `..>` an arrow, `--` and `..` a plain line. Direction words
@@ -84,7 +94,10 @@ Each class is a record (the Entity element, as an ER import's tables are), its m
   `places (1 to *)`. A `>` or `<` reading hint at the end of a label is dropped.
 - `package` and `namespace` blocks are frames, nested up to three deep, deeper ones folded into the third as a Mermaid
   subgraph is.
-- Notes on a class become that class's note.
+- A link may name members (`Order::bookId --> Book::id`, drawn between the classes) and carry a style
+  (`A --> B #red;line.dashed : uses`, dropped).
+- Notes on a class become that class's note, and so does a floating note a link pins to it (`note "text" as N`, then
+  `N .. Order`).
 
 ### Component (use case, deployment, state, object)
 
@@ -101,12 +114,13 @@ A graph laid out as a Mermaid flowchart is.
   thick, `[hidden]` drawn as no line (its ends kept, as PlantUML draws them), direction words and colours dropped; `: text` the label.
 - State: `[*]` is the start circle where a line leaves it and the end where one arrives, one pair per composite
   state; `state "Long name" as S`, `S : description` (a second line under the name), `<<choice>>` a diamond,
-  `<<fork>>` and `<<join>>` a bar.
+  `<<fork>>` and `<<join>>` a bar. A state only named in a link is a stadium too.
 - Legacy activity: `(*)` is the start where a line leaves it and the end where one arrives, `"Quoted activity"` a box,
   `-->[label]` the line's label, `===B1===` a bar, `as` an alias.
 - `left to right direction` lays it out to the right.
 - Notes on an element become that element's note, the element named as it is anywhere (`note right of [Web App]`,
-  `(Browse)`, `:User:`); floating notes and notes on links are reported.
+  `(Browse)`, `:User:`); a floating note becomes the note of the element a link pins it to;
+  one never linked, and notes on links, are reported. A C4 macro (`Person(p, "User")`) is reported, not drawn.
 
 ### Activity
 
@@ -114,7 +128,7 @@ The current activity syntax, drawn as a top-down flowchart in the order written:
 (or its lanes into repeated bands) to fit the screen, nor rearranged into tiers (graph input's `fold: false`).
 
 - `start` a start circle, `stop` and `end` an end circle, `kill` and `detach` end the branch with nothing drawn.
-- `:text;` an action box (multi-line until the `;`; the SDL endings `|`, `<`, `>`, `/`, `]`, `}` end it too).
+- `:text;` an action box (multi-line until the `;`, a `<<stereotype>>` after it dropped; the SDL endings `|`, `<`, `>`, `/`, `]`, `}` end it too).
 - `if (c) then (yes)` a diamond, its branches joined after `endif`; `elseif`, `else (no)`; `is`, `equals` forms.
 - `while (c) is (yes)` … `endwhile (no)` a diamond with the loop back to it; `break` leaves the loop.
 - `repeat` … `repeat while (c) is (yes) not (no)` a diamond after the body, looping back to its first step.
