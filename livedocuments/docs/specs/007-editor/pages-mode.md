@@ -1148,6 +1148,9 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     words waits for the next one that holds words, and one with data too leaves its words behind.
   - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
     that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
+    One fastened to a placeholder left as its layout made it, whose words stay behind, goes to the new layout's
+    element of the same kind that reads the same (a linked "Continue" button to the next "Continue"), or from an
+    empty picture place to a free one; with no such element it goes with the rest of the page.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
     only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).

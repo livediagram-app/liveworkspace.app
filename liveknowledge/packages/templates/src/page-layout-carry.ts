@@ -168,7 +168,40 @@ export function carryPageContent(
     }
     put({ ...slot, ...content, ...pick(el, ATTACHED) });
   }
+
+  // What a person fastened to a placeholder left as its layout made it: its words stay behind, so it goes to the
+  // new layout's element that reads the same (a linked "Continue" button to the next one), else with the rest.
+  const same = new Map<string, Element[]>();
+  for (const el of readingOrder(out)) {
+    const key = sameKey(el);
+    if (key && !isFastened(el)) same.set(key, [...(same.get(key) ?? []), el]);
+  }
+  for (const el of readingOrder(previous)) {
+    if (!isFastened(el) || (el.type === 'text' && !marks.labels.has(labelOf(el)))) continue;
+    if (el.type === 'shape' && hasContent(el) && !marks.shapes.has(contentKey(el))) continue;
+    const key = sameKey(el);
+    const slot = key ? same.get(key)?.shift() : undefined;
+    if (slot) put({ ...slot, ...pick(el, ATTACHED) } as Element);
+  }
   return out;
+}
+
+type Fastenable = TextElement | ShapeElement | ImageElement;
+
+function isFastened(el: Element): el is Fastenable {
+  return (
+    (el.type === 'text' || el.type === 'shape' || el.type === 'image') &&
+    ATTACHED.some((k) => el[k] !== undefined)
+  );
+}
+
+// What makes two untouched elements the same one in two layouts: the kind and its words, or an empty picture place;
+// null for one with neither (a plain card, a rule), which nothing tells apart.
+function sameKey(el: Element): string | null {
+  if (el.type === 'image') return el.imageId ? null : 'image';
+  if (el.type !== 'text' && el.type !== 'shape') return null;
+  const label = labelOf(el);
+  return label ? JSON.stringify([el.type, el.type === 'shape' ? el.shape : '', label]) : null;
 }
 
 // A shape's words, which go only into a shape that holds words.

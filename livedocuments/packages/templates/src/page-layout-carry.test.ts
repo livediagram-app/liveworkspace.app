@@ -273,6 +273,25 @@ describe('carryPageContent', () => {
     expect(cpuNowMs() - t1).toBeLessThan(cpuBudgetMs(20));
   });
 
+  it('hands what was fastened to an untouched placeholder to the element that reads the same', () => {
+    // Any layout's own words: a placeholder, which stays behind.
+    const words = 'Your first ninety days as a manager';
+    const link = { kind: 'url', url: 'https://example.com' } as const;
+    const old = { ...text(0, words, { link, note: 'Check this' }) };
+    const frame = { ...image(100, 300, 200, null), note: 'Use the wide one' };
+    const placed = [text(0, 'Another line'), text(80, words), image(200, 400, 300, null)];
+    const out = carryPageContent([old, frame], placed) as (TextElement | ImageElement)[];
+    expect(out.map((el) => [el.link, el.note])).toEqual([
+      [undefined, undefined],
+      [link, 'Check this'],
+      [undefined, 'Use the wide one'],
+    ]);
+    expect(labels(out)).toEqual(['Another line', words]);
+    // Nothing reads the same: it goes with the rest of the page.
+    const [gone] = carryPageContent([old], [text(0, 'Another line')]) as TextElement[];
+    expect([gone!.link, gone!.note]).toEqual([undefined, undefined]);
+  });
+
   it('ignores arrows on the old page', () => {
     const a = text(0, 'Mine');
     const b = text(100, 'Yours');
