@@ -228,6 +228,18 @@ describe('masters', () => {
     });
   });
 
+  it('keeps the words typed into a stencil shape’s parts', async () => {
+    const lane = shape(1, BOX, {
+      master: '1',
+      type: 'Group',
+      inner: `<Shapes><Shape ID="2" MasterShape="6"><Text>Sales</Text></Shape><Shape ID="3" MasterShape="7"/></Shapes>`,
+    });
+    const { elements } = await onlyPage(
+      vsdx({ pages: [{ shapes: lane }], masters: masters('Swimlane') }),
+    );
+    expect(texts(elements).map((t) => t.label)).toEqual(['Sales']);
+  });
+
   it('an Annotation is a text box, not counted', async () => {
     const { elements, notes } = await onlyPage(
       vsdx({
