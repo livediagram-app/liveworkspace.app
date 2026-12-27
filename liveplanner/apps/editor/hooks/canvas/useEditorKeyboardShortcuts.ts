@@ -18,7 +18,7 @@
 
 import { useEffect } from 'react';
 import { isInMenuSurface, isPressableControl } from '@liveplanner/ui';
-import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { anyModalOpen, modalOwnsKey } from '@liveworkspace/workbench/lib/modal-guard';
 import {
   runModShortcut,
   coveredKeyRole,
@@ -56,7 +56,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // toggles aren't text inputs, so without this gate `R` dropped a
       // rectangle (and Backspace deleted the selection) on the canvas
       // BEHIND the modal. The one exception: the item panel takes undo and redo (panel-history.ts).
-      if (anyModalOpen()) {
+      if (modalOwnsKey(e)) {
         const mod = e.metaKey || (e.ctrlKey && !altGraphHeld(e));
         if (!e.defaultPrevented && modalTakesHistory(e, mod)) runModShortcut(e, liveRef.current);
         return;

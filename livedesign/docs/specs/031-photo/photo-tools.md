@@ -229,7 +229,8 @@ clears the selection's pixels, or with no selection deletes the layers in hand (
 at least one layer: add another first."), Enter commits,
 Escape cancels what is under way, else deselects, else puts the tool down. With a marquee, a click with no drag
 deselects, inside the selection or outside it. Each is listed in the help article and the keyboard shortcuts dialog's Photo section. The shortcuts
-act only while a photo page is in focus and no text is being typed. A letter with Alt is known by its key's place where
+act only while a photo page is in focus, no text is being typed and nothing is open over the page (a menu, a dialog, the
+Explorer over the dimmed page: Escape closes that and leaves the tool in hand). A letter with Alt is known by its key's place where
 a Mac's Option types another character (⌥G is ©).
 
 ## Accessibility

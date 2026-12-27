@@ -82,6 +82,10 @@ describe('keysTakenElsewhere', () => {
     document.body.innerHTML = '<div role="dialog" aria-modal="true"></div>';
     expect(keysTakenElsewhere()).toBe(true);
   });
+  it('is true while a panel stands over the dimmed page (the Explorer), so Delete takes no part behind it', () => {
+    document.body.innerHTML = '<div data-popover-scrim=""></div>';
+    expect(keysTakenElsewhere()).toBe(true);
+  });
   it('locks and unlocks with Cmd/Ctrl+Shift+L', () => {
     expect(modelKeyAction(key('L', { metaKey: true, shiftKey: true }), edit)).toEqual({
       do: 'lock',

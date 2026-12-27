@@ -5,7 +5,9 @@ import {
   anyModalOpen,
   modalClosed,
   modalOpened,
+  modalOwnsKey,
   openModalCount,
+  pageDimmed,
   useOpenModalCount,
 } from './modal-guard';
 
@@ -27,6 +29,21 @@ describe('modal-guard', () => {
     modalClosed();
     modalClosed();
     expect(openModalCount()).toBe(0);
+    expect(anyModalOpen()).toBe(false);
+  });
+
+  it('counts a panel over the dimmed page, which is no dialog and lets the search chords through', () => {
+    const key = (k: string, ctrlKey = false) => modalOwnsKey({ key: k, ctrlKey, metaKey: false });
+    expect(key('Delete')).toBe(false);
+    const clear = pageDimmed();
+    expect([anyModalOpen(), openModalCount()]).toEqual([true, 0]);
+    expect([key('Delete'), key('z', true), key('k')]).toEqual([true, true, true]);
+    expect([key('k', true), key('.', true)]).toEqual([false, false]);
+    modalOpened();
+    expect(key('k', true)).toBe(true);
+    modalClosed();
+    clear();
+    clear();
     expect(anyModalOpen()).toBe(false);
   });
 

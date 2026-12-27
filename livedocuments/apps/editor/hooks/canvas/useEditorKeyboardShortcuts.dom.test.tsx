@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import { useEditorKeyboardShortcuts } from './useEditorKeyboardShortcuts';
-import { modalClosed, modalOpened } from '@liveworkspace/workbench/lib/modal-guard';
+import { modalClosed, modalOpened, pageDimmed } from '@liveworkspace/workbench/lib/modal-guard';
 import type { EditorKeyboardShortcutsDeps } from './editor-shortcut-keys';
 
 // The listener itself, in a DOM: Delete AND Backspace delete the selection
@@ -57,6 +57,26 @@ function press(key: string, init: KeyboardEventInit = {}) {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+// liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: its size and the scrim".
+describe('with the Explorer over the dimmed page', () => {
+  it('nothing behind it is deleted or deselected, and search still opens', () => {
+    const onDeselect = vi.fn();
+    const onOpenSearch = vi.fn();
+    const { bag, spies } = deps({ onDeselect, onOpenSearch });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    const clear = pageDimmed();
+    press('Delete');
+    press('Escape');
+    press('k', { ctrlKey: true });
+    clear();
+    expect(spies.deleteSelected).not.toHaveBeenCalled();
+    expect(onDeselect).not.toHaveBeenCalled();
+    expect(onOpenSearch).toHaveBeenCalledTimes(1);
+    press('Delete');
+    expect(spies.deleteSelected).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Delete and Backspace', () => {
