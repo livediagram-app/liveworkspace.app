@@ -8,6 +8,7 @@ import {
   migrateIncomingTab,
   type Element,
   type Tab,
+  withPageTitle,
 } from '@liveknowledge/document';
 import { COPY_SUMMARY, type VersionCopyResponse } from '@liveknowledge/api-schema';
 import { lastChangesetRev, type StoredVersion } from '../db';
@@ -28,6 +29,8 @@ export async function copyVersion(args: {
   version: StoredVersion;
   // The name the editor sends ("Pitch (14 Nov)"); absent, "<tab name> (copy)".
   name: string | null;
+  // The page the copy goes under: where the page it is a version of is now.
+  parent: string | undefined;
   author: Author;
   tokenId: string | null;
   tokenName?: string | null;
@@ -49,14 +52,25 @@ export async function copyVersion(args: {
   const name = capStoredName(args.name?.trim() || `${version.tabName} (copy)`, null, 'tab');
   // A copy is a new page nobody has vouched for: no owner, verification or approval of the page it was taken from
   // (verification.md "The fields").
-  const { locked: _locked, knowledge: _knowledge, ...content } = body;
+  // The version's own place in the tree is where the page was then: its parent may have moved or gone since.
+  const { locked: _locked, knowledge: _knowledge, parent: _parent, ...content } = body;
   // The content, not the conversation: the comment threads and actions stay on the tab they were left on.
   const elements = content.elements.map((element) => {
     const copy: Record<string, unknown> = { ...element };
     for (const field of LIVE_ELEMENT_FIELDS) delete copy[field];
     return copy as Element;
   });
-  const next = migrateIncomingTab({ ...content, elements, id, name }) as Tab;
+  // Its Title says its name, as every page's does (knowledgebases-and-pages.md "Name").
+  const next = withPageTitle(
+    migrateIncomingTab({
+      ...content,
+      elements,
+      id,
+      name,
+      ...(args.parent ? { parent: args.parent } : {}),
+    }) as Tab,
+    name,
+  );
   const outcome = await writeChangeset(env, {
     documentId: document.id,
     tabId: id,

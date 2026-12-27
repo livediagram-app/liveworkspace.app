@@ -568,6 +568,43 @@ describe('making a copy', () => {
   });
 });
 
+// A page's copy is a page like Duplicate's: its Title says its name, and it sits beside the page it is a copy of.
+describe('making a copy of a page', () => {
+  const page = {
+    elements: [],
+    pages: [{ id: 'p', kind: 'article', flow: 'f' }],
+    articles: {
+      f: { blocks: [{ id: 'h', type: 'paragraph', style: 'title', runs: [{ text: 'Old name' }] }] },
+    },
+  };
+  const versionOf = (db: SqliteD1, parent: string): string => {
+    const data = JSON.stringify({ ...page, parent });
+    db.sql
+      .prepare(
+        `INSERT INTO tab_versions (id, tab_id, rev, kind, name, tab_name, data, bytes, element_count, saved_at, created_at)
+         VALUES ('v1', 't1', 90, 'manual', 'Kept', 'Old name', ?, ?, 0, 1, 1)`,
+      )
+      .run(data, data.length);
+    return 'v1';
+  };
+
+  it('names the copy in its Title and puts it under the page’s parent as it is now', async () => {
+    quiet();
+    const { db } = await setUp();
+    // The page was under a page that is gone when the version was kept; it is under t2 now.
+    const id = versionOf(db, 'gone');
+    db.sql.exec(
+      `UPDATE tabs SET data = json_set(data, '$.parent', 't2'), rev = rev + 1 WHERE id = 't1'`,
+    );
+    const res = await call(db, 'POST', `${base}/${id}/copy`, { name: 'Pitch (14 Nov)' });
+    expect(res.status).toBe(201);
+    const { tab } = await res.json<{ tab: { id: string } }>();
+    const copy = stored(db, tab.id) as unknown as typeof page & { parent?: string };
+    expect(copy.parent).toBe('t2');
+    expect(copy.articles.f.blocks[0]!.runs).toEqual([{ text: 'Pitch (14 Nov)' }]);
+  });
+});
+
 describe('naming', () => {
   it('names the version holding the revision, renames and unnames', async () => {
     quiet();
