@@ -297,3 +297,26 @@ describe('DesignRoom: a Participant adds and writes', () => {
     expect(store.writes).toBe(0);
   });
 });
+
+// "A page that closes sends everything still unsaved at once": the whole change arrives in one tick.
+describe('DesignRoom: a whole change in one burst', () => {
+  it('takes every one of 400 changes sent at once, and answers each', async () => {
+    const { room, join } = newRoom();
+    const part = join('P', 'participate', ME);
+    const ids = Array.from({ length: 400 }, (_, i) => `n${i}`);
+    store.data = JSON.stringify({ elements: ids.map((id) => sticky(id, { addedBy: ME })) });
+    ids.forEach((id, i) => {
+      const element = sticky(id, { label: `moved ${id}`, addedBy: ME });
+      const op = { kind: 'el', tabId: 't1', op: { kind: 'update', element } };
+      room.webSocketMessage(wsOf(part), JSON.stringify({ kind: 'op', op, ref: i + 1 }));
+    });
+    await settle();
+    await settle();
+    const labels = (storedElements() as { label: string }[]).map((e) => e.label);
+    expect(labels).toEqual(ids.map((id) => `moved ${id}`));
+    const answered = frames(part).flatMap((f) => (f.kind === 'cursor' && f.ref ? [f.ref] : []));
+    expect(answered).toEqual(ids.map((_, i) => i + 1));
+    // Drained together, never a write each.
+    expect(store.writes).toBeLessThanOrEqual(2);
+  });
+});

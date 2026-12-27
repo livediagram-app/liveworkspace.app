@@ -24,7 +24,7 @@ Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS
 | `apps/api/src/adder-key.ts`                                                                                                                                                  | `adderKeyFor(designId, ownerId)`                                                                                                     |
 | `apps/api/src/routes/design-room-routes.ts`                                                                                                                                  | The ticket carries `adderKey` for a Participant; the upgrade forwards `X-Verified-Adder`                                             |
 | `apps/api/src/design-room/design-room.ts`, `apps/api/src/design-room/design-room-frames.ts`, `room-op-gate.ts`, `design-room-rules.ts`                                       | Level on the session; op gate by kind; participant `el` ops through the tab write queue                                              |
-| `apps/api/src/room-participant.ts`                                                                                                                                           | The per-socket pending cap (`PARTICIPANT_PENDING_MAX`)                                                                               |
+| `apps/api/src/room-participant.ts`                                                                                                                                           | The per-socket pending cap (`PARTICIPANT_PENDING_MAX`, `@liveworkspace/api-kit/participant-pending`)                                 |
 | `apps/api/src/participant-write.ts`                                                                                                                                          | `writeParticipantOp`: compare-and-swap writes of the rule's output                                                                   |
 | `packages/agent-verbs/src/mcp/schema.ts`                                                                                                                                     | `share_design.role` takes three levels, default `participate`                                                                        |
 | `apps/live/lib/editor-capabilities.ts`                                                                                                                                       | `resolveEditorCapabilities`, `EditorCapabilities`                                                                                    |
@@ -291,7 +291,8 @@ key matches it.
 - **E13** A Participant's text in a table reshapes `cells` (adds a row): the merge keeps the stored cells.
 - **E15** A Participant edits an element an Editor added within its autosave window (not stored yet): refused
   `missing`; the sender re-hydrates.
-- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting sends another: refused, the sender re-hydrates.
+- **E16** A socket with `PARTICIPANT_PENDING_MAX` writes waiting (or `PARTICIPANT_PENDING_MAX_CHARS`, 64 of the largest frames)
+  sends another: refused, the sender re-hydrates. A closing page's burst of a whole change fits.
 - **E18** An Editor duplicates or pastes a Participant's sticky: the copy has no `addedBy` (`freshCopyFields`).
 
 ## Security and trust
@@ -305,7 +306,8 @@ key matches it.
 - `addedBy` is derived from the caller's identity on the design and the design id, so it cannot be turned back
   into an owner id and differs per design; a Participant cannot claim another's element by writing `addedBy`
   (the rule keeps the stored value).
-- Rate: room frames ride `OP_RATE_CAP`; each drain of a tab's waiting ops is one read and one compare-and-swap.
+- Rate: room frames ride `OP_RATE_CAP`, and a Participant's content `PARTICIPANT_PENDING_MAX` more a second (`frameCapFor`), so a
+  closing page's burst is not cut; each drain of a tab's waiting ops is one read and one compare-and-swap.
 
 ### Ids a Viewer sees (Work Tracker 1451)
 
@@ -422,7 +424,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | `PARTICIPANT_ADDABLE_TYPES` | `['sticky', 'text', 'image']`     | Spec                          | grows with the spec |
 | `TAB_CAS_MAX_ATTEMPTS`      | 8                                 | The room's existing bound     | 3 to 20             |
 | `ADDER_KEY_LENGTH`          | 32                                | 128 bits of hex (SR4)         | 16 to 64            |
-| `PARTICIPANT_PENDING_MAX`   | 64                                | SR12                          | 8 to 512            |
+| `PARTICIPANT_PENDING_MAX`   | 512                               | SR12                          | 128 to 1,024        |
 | `HELD_BACK_NOTICE_MS`       | 4000                              | SR13                          | 1000 to 30000       |
 
 No new environment variable or binding.
