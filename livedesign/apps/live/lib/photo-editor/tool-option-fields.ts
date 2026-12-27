@@ -17,6 +17,8 @@ export type OptionField =
       // A 0 to 1 option read out as a percent.
       percent?: boolean;
       only?: readonly PhotoToolId[];
+      // Shown only while another of the tool's options has this value (a fixed ratio's width).
+      when?: { key: string; is: string };
     }
   | { kind: 'toggle'; key: string; label: string; only?: readonly PhotoToolId[] }
   // A gradient: its strip, opening the gradient editor.
@@ -75,6 +77,20 @@ const pressure: OptionField = {
     { value: 'off', label: 'Off' },
   ],
 };
+
+// A marquee's own Width and Height, while its Style holds it to a ratio or a size.
+const held = (
+  style: 'ratio' | 'size',
+  range: { min: number; max: number; step?: number; unit?: string },
+): OptionField[] =>
+  (['Width', 'Height'] as const).map((label) => ({
+    kind: 'slider',
+    key: `${style}${label.charAt(0)}`,
+    label,
+    ...range,
+    only: ['rect-select', 'ellipse-select'],
+    when: { key: 'style', is: style },
+  }));
 
 export const OPTION_FIELDS: Record<keyof ToolOptions, readonly OptionField[]> = {
   brush: [
@@ -179,6 +195,8 @@ export const OPTION_FIELDS: Record<keyof ToolOptions, readonly OptionField[]> = 
       ],
       only: ['rect-select', 'ellipse-select'],
     },
+    ...held('ratio', { min: 0.1, max: 100, step: 0.1 }),
+    ...held('size', { min: 1, max: 8192, unit: 'px' }),
   ],
   magnetic: [
     { kind: 'slider', key: 'width', label: 'Width', min: 1, max: 256, unit: 'px' },
@@ -299,9 +317,17 @@ export const OPTION_FIELDS: Record<keyof ToolOptions, readonly OptionField[]> = 
   move: [{ kind: 'toggle', key: 'autoSelect', label: 'Auto-Select' }],
 };
 
-/** The fields a tool shows. */
-export function fieldsFor(tool: PhotoToolId, key: keyof ToolOptions): readonly OptionField[] {
-  return OPTION_FIELDS[key].filter((f) => !f.only || f.only.includes(tool));
+/** The fields a tool shows, with its options as they are (those that wait on another's value left out without them). */
+export function fieldsFor(
+  tool: PhotoToolId,
+  key: keyof ToolOptions,
+  options?: Readonly<Record<string, unknown>>,
+): readonly OptionField[] {
+  return OPTION_FIELDS[key].filter(
+    (f) =>
+      (!f.only || f.only.includes(tool)) &&
+      (f.kind !== 'slider' || !f.when || options?.[f.when.key] === f.when.is),
+  );
 }
 
 // The four ways a new selection meets the one there (photo-tools.md "Shared gestures and options").

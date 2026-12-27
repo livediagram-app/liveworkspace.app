@@ -56,7 +56,7 @@ gestures and keys. Every tool acts on the **active layer** (or its mask, when th
 - **Rectangle Select / Ellipse Select** (M): drag out the shape; Shift after pressing keeps it square or round,
   Alt draws from the centre, Space held moves it while drawing. A square, a round or a ratio is as large as the drag's
   longer way makes it. Options: the modifiers, Feather, **Style** (**Normal**, **Fixed Ratio** with width and height,
-  **Fixed Size** in px).
+  **Fixed Size** in px; the Width and Height rows show while one of the two is chosen).
 - **Lasso** (L): draws the selection freehand, closing at release. **Polygon Lasso**: a press per corner; a
   double-press, Enter or a press on the first corner closes it, Backspace removes the last corner, Escape cancels.
   **Magnetic Lasso**: the edge snaps to the strongest nearby edge as the pointer moves (an edge-following path

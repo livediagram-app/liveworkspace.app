@@ -83,6 +83,31 @@ describe('the options flyout', () => {
     expect(photoTools.get().options.brush.opacity).toBe(1);
   });
 
+  it('gives a marquee held to a ratio or a size its Width and Height', async () => {
+    act(() => photoTools.resetOptions('select'));
+    rail();
+    const { view } = photoView();
+    render(<PhotoToolFlyout photo={view} />);
+    act(() => pressTool('rect-select'));
+    act(() => pressTool('rect-select'));
+    await waitFor(() => expect(card()).toBeTruthy());
+    const slider = (name: string) => screen.queryByRole('slider', { name });
+    expect(slider('Width')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Fixed Ratio' }));
+    fireEvent.change(slider('Width')!, { target: { value: '16' } });
+    fireEvent.change(slider('Height')!, { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Fixed Size' }));
+    fireEvent.change(slider('Width')!, { target: { value: '320' } });
+    expect(photoTools.get().options.select).toMatchObject({
+      style: 'size',
+      ratioW: 16,
+      ratioH: 9,
+      sizeW: 320,
+      sizeH: 64,
+    });
+    act(() => photoTools.resetOptions('select'));
+  });
+
   it('closes on a press on the photo, but not on one inside it or on the tools', async () => {
     const button = await openBrush();
     fireEvent.pointerDown(screen.getByRole('slider', { name: 'Size' }));
