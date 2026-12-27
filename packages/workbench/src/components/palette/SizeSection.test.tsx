@@ -42,6 +42,19 @@ describe('SizeSection', () => {
     expect(onSetSize).toHaveBeenCalledExactlyOnceWith({ width: 400 });
   });
 
+  it('sets nothing when a box is only passed through, and shows the size it has when one is refused', () => {
+    const { onSetSize, width } = renderSection();
+    fireEvent.change(width, { target: { value: '200' } });
+    width.blur();
+    expect(onSetSize).not.toHaveBeenCalled();
+    // Cut back to the size it already has (the limit): the box never keeps the typed number.
+    width.focus();
+    fireEvent.change(width, { target: { value: '999999' } });
+    fireEvent.blur(width);
+    expect(onSetSize).toHaveBeenCalledExactlyOnceWith({ width: 999999 });
+    expect(width.value).toBe('200');
+  });
+
   it('throws the typing away on Escape instead of committing it on the way out', () => {
     const { onSetSize, width } = renderSection();
     fireEvent.keyDown(width, { key: 'Escape' });

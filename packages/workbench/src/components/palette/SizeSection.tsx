@@ -44,12 +44,17 @@ function SizeField({
       reverting.current = false;
       return;
     }
+    // Left as it was: nothing to set. A Tab through the boxes would otherwise add an undo step for each, and round a
+    // width the canvas keeps finer than a whole pixel.
+    if (draft === String(Math.round(value))) return;
     const n = Number(draft);
     // An empty or nonsense box reverts rather than resizing to zero.
     if (!Number.isFinite(n) || draft.trim() === '') {
       setDraft(String(Math.round(value)));
       return;
     }
+    // Back to the size it has; the new one follows once set, so a size cut to the limit never leaves the typed one.
+    setDraft(String(Math.round(value)));
     onCommit(n);
   };
 
