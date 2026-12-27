@@ -22,7 +22,16 @@ import { onceMade } from '@liveworkspace/agent-verbs/part-way';
 import { apiRefusalOf } from '../api-refusal';
 import { AGENT_PRODUCT } from '../agent-product';
 import { documentOf } from './shared';
-import { askedLook, dressed, drawFlags, elementsTab, laidOut, lookFlags, lookOf } from './new-tab';
+import {
+  askedLook,
+  dressed,
+  drawFlags,
+  elementsTab,
+  laidOut,
+  sayLeftOut,
+  lookFlags,
+  lookOf,
+} from './new-tab';
 import { tabsOfFile } from './new-tabs-file';
 
 const docArg = z.string().describe('A name, id prefix or livediagram URL');
@@ -131,6 +140,7 @@ export const documentCreate = defineVerb({
     const look = lookOf(ctx, asked, given);
     const seeded = given.map(({ name, body, own }) => {
       const tabId = ctx.newId();
+      sayLeftOut(ctx, body, name);
       const chosen = body.template !== undefined ? look.template : look.drawn;
       // A tab of --tabs that names its theme keeps it, as create_document's do.
       const theme = own && body.theme ? body.theme : chosen.theme;

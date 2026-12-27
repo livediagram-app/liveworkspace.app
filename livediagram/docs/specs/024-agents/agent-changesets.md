@@ -63,7 +63,8 @@ persistence boundary"). That write never reached the room, so:
   open. A replace without it leaves the tab with no record; edit operations leave the record alone
   ([Diagram sources](../027-repositories/diagram-sources.md) "Writing the record").
 - **A replace says what it drew other than as asked** (`notes` on the answer, absent when there is nothing to say):
-  a graph or Mermaid drawn in the other direction because that crosses clearly fewer lines
+  what the drawing left out of the graph (an edge naming no node, a shortened label, a shape that names none; §4.7
+  "What a graph leaves out"), a graph or Mermaid drawn in the other direction because that crosses clearly fewer lines
   ([MCP server](../015-api/mcp-server.md) §4.7 "A direction given can turn when the other is clearly cleaner"),
   as one sentence (`drawn down, not right as asked: right crossed 3 lines, down crosses 0.`), and a graph too dense
   to read at its opening zoom, with the split the editor offers (§4.7 "A dense overview says to split it"). The field
