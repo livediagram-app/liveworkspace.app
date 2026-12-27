@@ -57,6 +57,7 @@ export function useAvatarWalkLoop({
   show,
   onPresence,
   seatFields,
+  toldMotionRef,
   wakeRef,
 }: {
   active: boolean;
@@ -87,6 +88,8 @@ export function useAvatarWalkLoop({
   show: (patch: Partial<AvatarPose>) => void;
   onPresence?: (snapshot: AvatarSnapshot | null) => void;
   seatFields: () => { seatedOn: string | null; seat?: SeatClaim; handUp?: true };
+  // The last packet the room was sent has the character in motion (publishIdle and a travel clear it).
+  toldMotionRef: RefObject<boolean>;
   // Set to the loop's wake while the mode is on: the walk's actions (a click-walk, a new arrow, a hop, a reaction, a
   // shove) call it after setting what the loop reads, so a still character asks for no frames at all.
   wakeRef: RefObject<() => void>;
@@ -232,13 +235,15 @@ export function useAvatarWalkLoop({
       show(patch);
       // Publish to the room. The broadcaster throttles; sending only on
       // frames where the character is doing something (moving, airborne, or
-      // waving) keeps an idle avatar off the wire entirely.
-      if (
+      // waving) keeps an idle avatar off the wire entirely. The first still frame after those is sent too: it is
+      // the stop, and without it peers held the last stride, flag or move until the next heartbeat.
+      const inMotion =
         moved > 0 ||
         liftRef.current > 0 ||
         waveStartRef.current !== null ||
-        reactionRef.current !== null
-      ) {
+        reactionRef.current !== null;
+      if (inMotion || toldMotionRef.current) {
+        toldMotionRef.current = inMotion;
         const live = reactionRef.current;
         onPresence?.({
           x: placed ? posRef.current!.x : next.x,
