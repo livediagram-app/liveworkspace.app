@@ -95,7 +95,7 @@ export function KnowledgebasePicker({
   picked: { id: string; title: string } | null;
   onPick: (kb: { id: string; title: string }) => void;
 }) {
-  const items = list.state === 'ready' ? list.items.filter((i) => i.access === 'edit') : [];
+  const items = list.state === 'ready' ? list.items : [];
   const held =
     picked && !query && list.state === 'ready' && !items.some((i) => i.id === picked.id)
       ? picked

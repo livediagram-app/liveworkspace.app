@@ -35,6 +35,7 @@ import { pageTree, selectionWords } from './knowledge-pages';
 import { KnowledgePreview } from './KnowledgePreview';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
+import { recentEditable } from '../send-to/recent-editable';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 import type {
   KnowledgeCapture,
@@ -155,17 +156,13 @@ export function SendToKnowledgeDialog({
   const returns = useReturnCount();
   useEffect(() => {
     const abort = new AbortController();
-    client
-      .listItems(
-        {
-          app: 'liveknowledge',
-          view: 'recent',
-          limit: KB_LIST_LIMIT,
-          ...(settledQuery ? { q: settledQuery } : {}),
-        },
-        { signal: abort.signal },
-      )
-      .then((read) => setKbsFor({ key: settledQuery, list: { state: 'ready', items: read.items } }))
+    recentEditable(client, {
+      app: 'liveknowledge',
+      limit: KB_LIST_LIMIT,
+      q: settledQuery,
+      signal: abort.signal,
+    })
+      .then((items) => setKbsFor({ key: settledQuery, list: { state: 'ready', items } }))
       .catch(() => {
         if (abort.signal.aborted) return;
         setKbsFor((had) =>

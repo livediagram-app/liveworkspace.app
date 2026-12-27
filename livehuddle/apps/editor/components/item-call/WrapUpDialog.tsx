@@ -16,6 +16,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { meetingHeroArt } from '@liveworkspace/ui/dialog-hero-art/meeting';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
+import { recentEditable } from '@liveworkspace/workbench/components/send-to/recent-editable';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import type { Tab } from '@livehuddle/document';
 import { useToast } from '@/hooks/ui/useToast';
@@ -68,11 +69,15 @@ export function WrapUpDialog({
 
   useEffect(() => {
     let live = true;
-    indexClient
-      .listItems({ app: 'liveknowledge', limit: 50 })
-      .then(({ items }) => {
+    const reading = new AbortController();
+    recentEditable(indexClient, {
+      app: 'liveknowledge',
+      limit: 50,
+      q: '',
+      signal: reading.signal,
+    })
+      .then((editable) => {
         if (!live) return;
-        const editable = items.filter((i) => i.access === 'edit');
         setKbs({ state: 'ready', items: editable });
         setKb((now) => now || editable[0]?.id || '');
       })
@@ -81,6 +86,7 @@ export function WrapUpDialog({
       });
     return () => {
       live = false;
+      reading.abort();
       abort.current?.abort();
     };
   }, []);

@@ -578,6 +578,17 @@ describe('Wrap Up', () => {
     expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/couldn’t be sent/));
   });
 
+  it('reads on past a page of knowledgebases that may only be viewed', async () => {
+    client.listItems.mockImplementation(async ({ cursor }: { cursor?: string }) =>
+      cursor === 'next'
+        ? { items: [{ id: 'kb2', title: 'Other', access: 'edit' }] }
+        : { items: [{ id: 'kb3', title: 'Read only', access: 'view' }], nextCursor: 'next' },
+    );
+    open();
+    expect(await screen.findByRole('option', { name: 'Other' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Read only' })).toBeNull();
+  });
+
   it('offers nothing to send where no knowledgebase can be edited', async () => {
     client.listItems.mockRejectedValueOnce(new Error('x'));
     render(
