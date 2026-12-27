@@ -50,7 +50,8 @@ A screen over the editor (on a phone, the whole screen), named "Compare Versions
 - **The change list** beside the picture (a bottom sheet on a phone, which its handle raises and lowers):
   a count ("12 changes") over one row per element that changed, removals first, then the rest in the tab's reading
   order. Each row: the change's badge, the element's kind and label, and what changed in words ("Moved", "Resized",
-  "Label “Pay” → “Payment”", "Restyled", "Note added"). Picking a row pans the picture to that element (on a phone, into
+  "Label “Pay” → “Payment”", "Restyled", "Note added"). What the CLI's diff only counts is
+  named as people name it ("Table cells changed", "Chart data changed"), three names at most. Picking a row pans the picture to that element (on a phone, into
   the part the sheet leaves showing) and selects it:
   its mark thickens and draws over its neighbours inside a faint outer ring, and the row reads as selected. The arrow
   keys, Home and End move through the rows.
