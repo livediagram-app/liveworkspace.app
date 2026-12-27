@@ -1,5 +1,6 @@
 import type { Element } from './element';
 import { assignBranches, branchOfArrow, ROOT_BRANCH } from './hierarchy';
+import { withInkOnLockedFills } from './locked-fill-ink';
 import { rederiveColorPresetForTheme, rederiveTablePresetForTheme } from './theme-presets';
 import { rederiveQuickSwatches } from './quick-swatch-rederive';
 import {
@@ -142,7 +143,7 @@ export function recolourElementsForTheme<E extends Element>(
   theme: ThemeDefinition,
 ): E[] {
   const branches = theme.palette ? branchMapFor('recolour', theme, elements) : null;
-  return elements.map((el) =>
+  const painted = elements.map((el) =>
     // A quick-swatch binding (docs/specs/008-canvas/quick-style-panel.md) is re-read last, from the theme
     // itself, so a slot is one colour whatever branch the element sits on.
     rederiveQuickSwatches(
@@ -154,6 +155,8 @@ export function recolourElementsForTheme<E extends Element>(
       theme,
     ),
   );
+  // A template's words on a fill of its own keep their ink where the theme's would not read there.
+  return withInkOnLockedFills(elements, painted);
 }
 
 // Graph-aware counterpart to `switchThemeElement`: the in-editor
