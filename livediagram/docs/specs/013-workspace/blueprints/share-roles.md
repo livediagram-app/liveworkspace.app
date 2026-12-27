@@ -618,7 +618,7 @@ The Share dialog is a lazy chunk; a third card adds no request. A Participant's 
 | Collab key adopted from the room                                                  | `apps/editor/lib/api/room.test.ts`                                                      |
 | Ladder, `parseStoredLevel`, telemetry types                                       | `packages/api-schema/src/access-levels.test.ts`                                         |
 | Op classes                                                                        | `packages/api-schema/src/room-messages.test.ts`                                         |
-| Every row of the participant rule, every refusal and correction                   | `packages/document/src/participant-content.test.ts`                                     |
+| Every row of the participant rule, every refusal and correction                   | `packages/document/src/participant-content.test.ts`, `participant-content-maps.test.ts` |
 | `addedBy` validation                                                              | `packages/document/src/validate.test.ts`                                                |
 | `mergeLedgerAnswersIntoTab`                                                       | `packages/document/src/collab-ledger.test.ts`                                           |
 | Gates compare levels                                                              | `apps/api/src/routes/context.test.ts`                                                   |
