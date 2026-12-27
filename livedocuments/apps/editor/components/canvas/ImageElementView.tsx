@@ -114,11 +114,17 @@ function ImageElementViewImpl({
   const radiusStyle = { borderRadius: radius };
   const fit = imageDrawsCover(element) ? 'cover' : 'contain';
   // The picture's own size, for laying out a crop: the element's, else the bitmap's once it loads.
-  const [loadedSize, setLoadedSize] = useState<{ width: number; height: number } | null>(null);
+  const [loadedSize, setLoadedSize] = useState<{
+    src: string | null;
+    width: number;
+    height: number;
+  } | null>(null);
   const natural =
     element.naturalWidth && element.naturalHeight
       ? { width: element.naturalWidth, height: element.naturalHeight }
-      : loadedSize;
+      : loadedSize?.src === src
+        ? loadedSize
+        : null;
   // Cropping this image: only while it is selected, has a picture to crop and may be changed; anything else ends it.
   const cropping = useIsImageCropping(element.id);
   const canCrop = isSelected && !!onCommitCrop && !!imageId && !element.locked;
@@ -130,7 +136,7 @@ function ImageElementViewImpl({
   const grey = element.greyscale === true ? 'grayscale(1)' : undefined;
   const noteSize = (img: HTMLImageElement) => {
     if (natural || !img.naturalWidth || !img.naturalHeight) return;
-    setLoadedSize({ width: img.naturalWidth, height: img.naturalHeight });
+    setLoadedSize({ src, width: img.naturalWidth, height: img.naturalHeight });
   };
   const layout = shaped ? imageLayout(element, natural, element.crop, fit) : null;
   // Where the picture is drawn in the box: a crop's part, a contained picture's own rectangle, else the whole box.

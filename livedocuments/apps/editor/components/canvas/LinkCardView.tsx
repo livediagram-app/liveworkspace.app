@@ -64,8 +64,9 @@ export function LinkCardView({
   const url = link?.kind === 'url' ? link.url : undefined;
   // Only trust cached meta that matches the CURRENT url (it's stale otherwise).
   const meta = url && element.meta && element.meta.url === url ? element.meta : undefined;
-  const [imgOk, setImgOk] = useState(true);
-  const [favOk, setFavOk] = useState(true);
+  // The picture and favicon that would not load, by address, so a new link's own are tried.
+  const [badImage, setBadImage] = useState<string | null>(null);
+  const [badFavicon, setBadFavicon] = useState<string | null>(null);
 
   if (!link) {
     return (
@@ -75,8 +76,8 @@ export function LinkCardView({
     );
   }
 
-  const { title, destination } = describeCard(link, element.meta, tabs);
-  const showImage = !!meta?.image && imgOk;
+  const { title, destination } = describeCard(link, meta, tabs);
+  const showImage = !!meta?.image && meta.image !== badImage;
 
   // The bottom half is the link hotspot: a click there follows the link.
   // `pointer-events-auto` + stopping pointer-down keeps it from starting a
@@ -87,11 +88,11 @@ export function LinkCardView({
   // the link instead of dragging; the banner above stays draggable.
   const rowInner = (
     <>
-      {url && meta?.favicon && favOk ? (
+      {url && meta?.favicon && meta.favicon !== badFavicon ? (
         <img
           src={meta.favicon}
           alt=""
-          onError={() => setFavOk(false)}
+          onError={() => setBadFavicon(meta.favicon ?? null)}
           referrerPolicy="no-referrer"
           className="h-4 w-4 shrink-0 rounded-sm"
         />
@@ -126,7 +127,7 @@ export function LinkCardView({
           <img
             src={meta.image}
             alt=""
-            onError={() => setImgOk(false)}
+            onError={() => setBadImage(meta.image ?? null)}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"
           />
