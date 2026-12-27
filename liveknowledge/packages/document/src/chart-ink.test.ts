@@ -193,6 +193,17 @@ describe('chartPageGrounds', () => {
     expect(grounds.get('c')).toEqual(['#f8fafc']);
   });
 
+  it('ignores a card on a hidden layer', () => {
+    const page = pageWith({ kind: 'solid', color: NAVY });
+    const layers = [
+      { id: 'base', name: 'Base', visible: false },
+      { id: 'top', name: 'Top' },
+    ];
+    const card = { ...cardUnder(page, '#f8fafc'), layerId: 'base' };
+    const chart = { ...chartAt(page), layerId: 'top' };
+    expect(chartPageGrounds([card, chart], [page], layers).get('c')).toEqual([NAVY]);
+  });
+
   it('ignores a card drawn over the chart', () => {
     const page = pageWith({ kind: 'solid', color: NAVY });
     const grounds = chartPageGrounds([chartAt(page), cardUnder(page, '#f8fafc')], [page]);

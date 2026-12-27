@@ -13,7 +13,7 @@ import {
 import { elementIndexFor, endpointPosition } from '@liveworkspace/element-model/geometry';
 import { pagesOf, rowPageAt, layOutPages, type Page, type PageRect } from './page';
 import { elementAnchorPoint, pageFillTone } from './page-content';
-import { layerBands } from './layers';
+import { isLayerVisible, layerBands } from './layers';
 import {
   inkToward,
   isOpaqueHex,
@@ -52,7 +52,8 @@ const UNSET = '';
 const hasPen = (el: Element, key: 'penColour' | 'penTextColour') =>
   (el as Partial<Record<typeof key, string>>)[key] !== undefined;
 // A surface under later elements: its box and tone, or null for a surface of unknown tone.
-type Cover = { box: Rect; tone: string | null };
+// A hidden layer's surface is under what is hidden with it alone: what is shown sits on what is drawn.
+type Cover = { box: Rect; tone: string | null; hidden: boolean };
 
 function boxOf(el: Element, elements: ElementIndex): Rect {
   if (isBoxed(el)) return { x: el.x, y: el.y, width: el.width, height: el.height };
@@ -129,13 +130,15 @@ export function pagesInkFor<T extends TabLike>(
       : 'light';
     // A page inked twice in one call is judged as its first pass left it.
     const current = on.map((el) => replaced.get(el.id) ?? el);
-    const painted = layerBands(current, tab.layers, { includeHidden: true }).flatMap(
-      (b) => b.elements,
+    const bands = layerBands(current, tab.layers, { includeHidden: true });
+    const painted = bands.flatMap((b) => b.elements);
+    const hidden = new Set(
+      bands.flatMap((b) => (isLayerVisible(b.layer) ? [] : b.elements.map((el) => el.id))),
     );
     const anchors = painted.map((el) => elementAnchorPoint(el, index));
     const pass = inkPass(index, page.rect, background, surface, recall);
     painted.forEach((el, i) => {
-      const next = pass.reink(el, anchors, i);
+      const next = pass.reink(el, anchors, i, hidden.has(el.id));
       if (next !== el) replaced.set(el.id, next);
     });
   }
@@ -178,13 +181,16 @@ function inkPass(
   memory: Map<string, Partial<Record<InkField, InkRecall>>>,
 ) {
   const covers: Cover[] = [];
+  // Whether the element in hand is on a hidden layer.
+  let unseen = false;
+  const cover = (box: Rect, tone: string | null) => covers.push({ box, tone, hidden: unseen });
 
   // The ground under an element: its topmost cover, else the page; null when a surface of unknown
   // tone covers it.
   const groundOf = (box: Rect, at: { x: number; y: number }): Ground | null => {
     for (let i = covers.length - 1; i >= 0; i -= 1) {
       const c = covers[i]!;
-      if (!pointInRect(c.box, at)) continue;
+      if ((c.hidden && !unseen) || !pointInRect(c.box, at)) continue;
       return c.tone === null ? null : { tones: [c.tone], mean: c.tone, card: c.tone };
     }
     return { ...pageGroundUnder(background, rect, box), card: null };
@@ -228,18 +234,24 @@ function inkPass(
     return stored ?? unset?.drawn;
   };
 
-  const reink = (el: Element, anchors: { x: number; y: number }[], index: number): Element => {
+  const reink = (
+    el: Element,
+    anchors: { x: number; y: number }[],
+    index: number,
+    hidden: boolean,
+  ): Element => {
+    unseen = hidden;
     const kind = inkKindOf(el);
     const box = boxOf(el, all);
     if (kind === 'keep') {
       const tone = keptCover(el, surface);
-      if (tone !== undefined) covers.push({ box, tone });
+      if (tone !== undefined) cover(box, tone);
       return el;
     }
     const ground = groundOf(box, anchors[index]!);
     if (!ground) {
       // On a surface of unknown tone: left as it is, and what is on it too.
-      if (kind === 'box' || kind === 'table') covers.push({ box, tone: null });
+      if (kind === 'box' || kind === 'table') cover(box, null);
       return el;
     }
     const patch: Patch = {};
@@ -309,7 +321,7 @@ function inkPass(
     field(el, 'textColor', 'text', body, patch);
     const head = isOpaqueHex(el.headerFill) ? [el.headerFill] : body;
     field(el, 'headerTextColor', 'text', head, patch);
-    if (fill) covers.push({ box, tone: fill });
+    if (fill) cover(box, fill);
   };
 
   const boxed = (
@@ -323,7 +335,7 @@ function inkPass(
     if (presetSurface(el)) {
       // Filled by a theme preset (Work Tracker 1729): its colours are the theme's, resolved for each half when drawn,
       // so its tone is not known here. Left as it is, and what is on it too (an accent disc's tick, a pill's words).
-      covers.push({ box, tone: null });
+      cover(box, null);
       return;
     }
     const fill = boxFill(el, surface);
@@ -372,7 +384,7 @@ function inkPass(
         : undefined;
       field(el, 'textColor', 'text', [under], patch, auto);
     }
-    covers.push({ box, tone: shown });
+    cover(box, shown);
   };
 
   // A field that needs no re-inking (its outline separates it): the author's own colour back when

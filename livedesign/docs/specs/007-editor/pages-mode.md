@@ -435,7 +435,8 @@ fill twice changes nothing the second time.
 
 - **What an element sits on** (its ground): the topmost card under its centre (a filled shape, a
   closed filled path or sketch, a sticky note or a link card drawn below it) in that card's fill,
-  as re-inked in the same pass; else the page. A page is measured as: a solid's colour; the plain
+  as re-inked in the same pass; else the page. A card on a hidden layer is not drawn, so it is the ground only of what
+  is hidden with it. A page is measured as: a solid's colour; the plain
   paper as white, the paper as printed and exported; a picture's tone under its overlay ("Image
   backgrounds"); a gradient, for text and lines, at its **worst point under the element** (the
   colours the gradient runs through across the element's span along its angle), because every
