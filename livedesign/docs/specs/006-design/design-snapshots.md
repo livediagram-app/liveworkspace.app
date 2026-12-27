@@ -81,7 +81,7 @@ media service; `?v=` only keys the browser's cache.
 - Loader to picture is a **crossfade**, never a cut: the image stays hidden until the browser has decoded it, then fades in (`duration-long`, on opacity alone) while the loader fades out beneath it; the picture's own box wears the design's background colour, so the letterbox fades in with it. The fade is the Explorer's shared `PreviewFade` (`@liveworkspace/explorer/preview-fade`): CSS, with no timer and no render per thumbnail, and under reduced motion the picture simply replaces the loader. A picture already cached when the thumbnail mounts paints at once, with no loader. The box never changes
   size.
 - **An empty design is never asked for.** Every design list carries `empty` per design: true when its first tab
-  has nothing to draw (no element: `drawnCount` in `@livedesign/design`), or it has no tab. Such a row shows the
+  has nothing to draw (no element, form, photo with a layer or model with a part: `drawnCount` in `@livedesign/design`), or it has no tab. Such a row shows the
   still, dashed sketch at once, captioned "Nothing drawn yet" where there is room, and makes no request. The list
   knows without reading any tab body: each tab row keeps its drawn count (`tabs.element_count`), and the design's
   summary to the index carries it. Every tab write binds the count in the same statement, from the tab the api

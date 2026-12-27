@@ -188,6 +188,7 @@ type ItemSummary = {
   empty?: boolean; // nothing to draw: no tab, or an empty first tab
   pageKind?: 'slide' | 'article' | 'infographic' | 'flashcard'; // livedocuments: its first tab's first page's kind
   hasContent?: boolean; // anything on any tab; false (or never pushed) feeds the empty clean-up
+  contentRule?: number; // what `hasContent` was judged by; livedesign's and liveplanner's false counts only from 2
   [k: string]: unknown;
 }; // ≤ 2 KB
 ```
@@ -358,6 +359,9 @@ summary's `hasContent` is false, or it never pushed a summary) that has not chan
 `trashReason: 'empty'` and the run's moment as `trashedAt`, so it waits its space's full Trash days there. It covers every
 app, and a team's item goes to its team's Trash. The check and the move are one statement; an item restored
 unchanged is not moved again until it changes. At most 1,000 a run, oldest change first. No event is recorded.
+A design's or a plan's `hasContent: false` counts only with `contentRule` 2 (index-client `CONTENT_RULE`): before it,
+photos, models, Dashboards and sessions did not count, so an item judged without it is passed over, and one already
+moved for being empty is kept in the Trash until a person deletes or restores it.
 
 **Archived.** A document its owner has put away: out of every list but its owner's Archived view and Search, and
 closed to opening and editing until it is moved out ([blueprints/archive.md](blueprints/archive.md)).

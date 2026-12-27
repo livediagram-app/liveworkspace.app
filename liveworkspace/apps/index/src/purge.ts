@@ -3,7 +3,12 @@
 // tombstone each (the item's other rows cascade); then the app is asked to drop the content. A tombstone
 // stays until the app confirms, and the daily run retries it.
 
-import { EMPTY_ITEM_STALE_MS, type App } from '@liveworkspace/index-client';
+import {
+  CONTENT_RULE,
+  CONTENT_RULE_APPS,
+  EMPTY_ITEM_STALE_MS,
+  type App,
+} from '@liveworkspace/index-client';
 import { PURGE_DUE_SQL, settleDue, stampPurgeDates, type DueRow } from './trash-retention';
 import { callApp, eachLimited } from './app-calls';
 import {
@@ -142,6 +147,11 @@ export async function drainTombstones(
   return done.length;
 }
 
+// An item called empty before its app read everything a tab can hold (index-client CONTENT_RULE): it may hold a photo, a
+// model or a Dashboard, so the clean-up leaves it, and one it already moved stays in the Trash until a person decides.
+const MISJUDGED_EMPTY_SQL = `(app IN (${CONTENT_RULE_APPS.map((app) => `'${app}'`).join(', ')}) AND summary <> '{}'
+  AND COALESCE(json_extract(summary, '$.contentRule'), 0) < ${CONTENT_RULE})`;
+
 // The empty clean-up (each app's docs/specs/013-workspace/empty-*-cleanup.md): every live item with nothing in it
 // (its last summary says `hasContent: false`, or its content was never written) and unchanged for
 // EMPTY_ITEM_STALE_MS moves to the Trash with the reason `empty`, stamped with this moment so it waits its space's
@@ -161,6 +171,7 @@ export async function sweepEmpty(
      WHERE id IN (
        SELECT id FROM items
        WHERE trashed_at IS NULL AND (summary = '{}' OR json_extract(summary, '$.hasContent') = 0)
+         AND NOT ${MISJUDGED_EMPTY_SQL}
          AND archived_at IS NULL AND updated_at < ? AND (empty_swept_for IS NULL OR empty_swept_for <> updated_at)
        ORDER BY updated_at LIMIT ?)
      RETURNING id, owner_id, team_id`,
@@ -186,6 +197,7 @@ export async function sweep(
   const { results } = await env.INDEX_DB.prepare(
     `SELECT id, app, owner_id, team_id, trashed_at, purge_at FROM items
      WHERE trashed_at IS NOT NULL AND ${PURGE_DUE_SQL} <= ?
+       AND NOT (COALESCE(trash_reason, '') = 'empty' AND ${MISJUDGED_EMPTY_SQL})
      ORDER BY ${PURGE_DUE_SQL} LIMIT ?`,
   )
     .bind(now, SWEEP_ITEMS_MAX)

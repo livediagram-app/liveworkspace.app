@@ -67,7 +67,7 @@ the service) and wraps the bytes in a blob URL; `v` is only the browser's cache 
   size.
 - **An empty project is never asked for.** Every project list carries
   `empty` per project (`ProjectSummary`, `SharedWithItem`): true when its
-  first tab has nothing to draw (no element and no form: `drawnCount` in
+  first tab has nothing to draw (no element, no form and nothing in a Dashboard's slots: `drawnCount` in
   `@liveplanner/project`), or it has no tab. Such a row shows the still,
   dashed sketch at once, captioned "Nothing drawn yet" where there is room,
   and makes no request, so an Explorer of new or blank projects fires no

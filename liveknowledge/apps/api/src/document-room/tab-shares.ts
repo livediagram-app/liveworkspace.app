@@ -6,7 +6,8 @@
 
 import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@liveknowledge/api-schema';
-import type { Tab } from '@liveknowledge/document';
+import { drawnCountOfData, type Tab } from '@liveknowledge/document';
+import { drawnCountWithWriting } from '../tab-writing';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { imageRefReplaceStatements } from '../db/image-refs';
 import { servableImageIds } from '../db/image-grants';
@@ -38,7 +39,7 @@ export const documentShares = createTabShares<DocumentEnv>({
     const { stats } = tabStatsOfData(tab.data);
     return [
       env.DOCUMENT_DB.prepare('UPDATE tabs SET element_count = ? WHERE id = ?').bind(
-        stats.elementCount,
+        drawnCountOfData(tab.data, drawnCountWithWriting),
         tab.id,
       ),
       tabStatsStatement(env, tab.id, stats, now),

@@ -323,6 +323,47 @@ describe('a drawing of a Pages tab', () => {
   });
 });
 
+// docs/specs/031-photo/photo-store.md "Previews", docs/specs/032-model/model-pages.md "Exports and other views".
+describe('a drawing of a tab with no elements', () => {
+  const PREVIEW = 'e'.repeat(22);
+  const page = (kind: string) => [{ id: 'p1', orientation: 'portrait', size: kind, kind }];
+  const photo = {
+    pages: page('photo'),
+    photos: { p1: { width: 40, height: 30, rev: 1, preview: PREVIEW, layers: [{ id: 'l1' }] } },
+    elements: [],
+  };
+
+  it("draws a photo page as its preview, among the blobs the tab's own id holds", async () => {
+    db.getTabBody.mockResolvedValue(stored(JSON.stringify(photo), 0));
+    const asked: unknown[][] = [];
+    const env = {
+      DESIGN_DB: {
+        prepare: () => ({
+          bind: (...args: unknown[]) => ({
+            all: async () => {
+              asked.push(args);
+              return { results: args[0] === 't1' ? [{ blob_id: PREVIEW }] : [] };
+            },
+          }),
+        }),
+      },
+      PHOTO_BLOBS: { get: async () => ({ ...PNG, httpMetadata: { contentType: 'image/webp' } }) },
+    } as unknown as DesignEnv;
+    const out = await drawDesign(env, liveDoc(), null);
+    expect(asked.map(([tabId]) => tabId)).toEqual(['t1']);
+    expect(out).toContain('data:image/webp;base64,AQIDBA==');
+  });
+
+  it('draws a model page', async () => {
+    const box = { id: 'a', kind: 'box', size: [10, 10, 10], at: [0, 0, 0], turn: [0, 0, 0] };
+    const models = { p1: { parts: [{ ...box, colour: '#3b82f6' }] } };
+    db.getTabBody.mockResolvedValue(
+      stored(JSON.stringify({ pages: page('model'), models, elements: [] }), 0),
+    );
+    expect(await draw(liveDoc())).toMatch(/^<svg /);
+  });
+});
+
 describe('a drawing of a Charcoal tab', () => {
   it('renders the migrated tab, not the colours Charcoal baked', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});

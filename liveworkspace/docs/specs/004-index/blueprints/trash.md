@@ -86,7 +86,8 @@ app `DELETE <app>/api/internal/items/:id`, 6 at a time; a `404` counts as done; 
 ### The daily sweep (`23 4 * * *`, `sweep`), in order
 
 1. `sweepEmpty`: one `UPDATE … RETURNING` moves up to 1,000 live items whose summary is `'{}'` or `hasContent = 0`,
-   unchanged for 30 days, and not already swept for this `updated_at`, oldest change first (`items_empty`).
+   unchanged for 30 days, and not already swept for this `updated_at`, oldest change first (`items_empty`). A
+   livedesign or liveplanner summary with no `contentRule` 2 is passed over, and step 2 never purges one moved so.
 2. Up to 500 items whose purge date has passed (`COALESCE(purge_at, trashed_at + 30 d)`, on the partial expression
    index `items_purge_due`), the earliest date first. One trashed 30 days or more ago is purged whatever the tier. A
    shorter one is purged only when its space's owner's tier is confirmed to keep fewer days than it has waited: the
