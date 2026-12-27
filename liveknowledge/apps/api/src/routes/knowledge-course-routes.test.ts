@@ -341,7 +341,12 @@ describe('learning', () => {
       name: 'Priya',
       done: 0,
     });
-    const csv = await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).text();
+    const file = new Uint8Array(
+      await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).arrayBuffer(),
+    );
+    // The byte order mark a spreadsheet reads UTF-8 by, so an accented name is not garbled.
+    expect([...file.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const csv = new TextDecoder().decode(file);
     expect(csv.split('\n')[0]).toBe(
       'Name,Email,Assigned,Started,Passed,Score,Pages done,Deploys,Holidays',
     );
