@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createShape } from '@liveworkspace/element-model/testing/elements';
+import { createShape } from '@livedocuments/document';
 import { setSendSource } from '@liveworkspace/workbench/components/send-to-plan/send-store';
 import { setSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
 import { RichTextToolbar } from './RichTextToolbar';
@@ -12,7 +12,7 @@ import { RichTextToolbar } from './RichTextToolbar';
 afterEach(() => {
   cleanup();
   setSendHere(null);
-  setSendSource(null, null, null);
+  setSendSource(null);
 });
 
 const bar = () => {
