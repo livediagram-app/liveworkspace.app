@@ -717,7 +717,7 @@ An infographic, slide or article page can be painted with a picture:
   paper at the sheet's sides). The overlay, the pattern and the ink are worked out as for a sharp picture (the tone
   is the same). Replacing the picture keeps the blur, as it keeps the overlay.
   - **On the canvas** the sheet paints a blurred copy of the picture, made once in the browser per picture and
-    blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG), never a CSS blur
+    blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG, or as a PNG when the picture is see-through, so the paper shows through it as it does sharp), never a CSS blur
     filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a worker), so letting go of
     a stronger Blur on a large picture never pauses the editor (no task over 50 ms); a browser that cannot (no
     OffscreenCanvas) or a picture the worker cannot fetch makes it on the page as before. The last eight copies are kept; the sheet shows the picture's tone

@@ -641,8 +641,8 @@ Image category: a logo goes over other things, so its artboard stays a colour or
   livedocuments' too, from one shared module (`@liveworkspace/page-background/image-blur`, and the copy's cache and
   worker in `@liveworkspace/workbench/lib/page-image-blur`).
   - **On the canvas** the sheet (and a device frame's screen) paints a blurred copy of the picture, made once in the
-    browser per picture and blur (the picture drawn small, a three-pass box blur with its edges held, saved as a
-    JPEG), never a CSS blur filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a
+    browser per picture and blur (the picture drawn small, a three-pass box blur with its edges held, saved as a JPEG, or as a PNG when
+    the picture is see-through, so the paper shows through it as it does sharp), never a CSS blur filter, so a pan or zoom never re-blurs. The copy is made off the main thread (in a
     worker), so letting go of a stronger Blur on a large picture never pauses the editor; a browser that cannot (no
     OffscreenCanvas) or a picture the worker cannot fetch makes it on the page instead. The last eight copies are
     kept; the sheet shows the picture's tone until its copy is ready, never the sharp picture first. While Blur is
