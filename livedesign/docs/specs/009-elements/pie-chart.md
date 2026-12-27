@@ -61,7 +61,8 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   times a power of ten, four or five of them, the range widened to the next round value past the largest and
   smallest, zero always in it; a flat range, or one only a rounding apart such as 0.3 beside 0.1 + 0.2, widened to a round span) and a faint gridline across the plot at each, the plot drawn in from the side the
   labels take. A column or line chart labels its left side; a bar chart its bottom. Numbers read as Show Values'
-  do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04). The
+  do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04; past 10,000 over
+  a narrow range, 12.02k, 12.04k). The
   toggle fires `Element·Changed·ChartAxis`; the gating is Show Values'.
 - **A second axis**: a line, area or scatter series marked `axis: "right"` is drawn against a scale of its own,
   worked out from the right-hand series alone, so a series in the thousands and one in the tens both read (signups

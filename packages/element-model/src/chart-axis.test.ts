@@ -18,6 +18,24 @@ describe('axisScale', () => {
     expect(axisScale(0, 0.3).ticks.map((t) => t.text)).toEqual(['0', '0.1', '0.2', '0.3']);
   });
 
+  it('tells ticks past 10,000 apart over a narrow range (Axis from the data)', () => {
+    const texts = (lo: number, hi: number) => axisScale(lo, hi, true).ticks.map((t) => t.text);
+    expect(texts(12_010, 12_090)).toEqual(['12k', '12.02k', '12.04k', '12.06k', '12.08k', '12.1k']);
+    for (const [lo, hi] of [
+      [9_980, 10_060],
+      [1_234_000, 1_234_900],
+    ] as const)
+      expect(new Set(texts(lo, hi)).size).toBe(texts(lo, hi).length);
+    // From zero, as before.
+    expect(axisScale(0, 20_000).ticks.map((t) => t.text)).toEqual([
+      '0',
+      '5,000',
+      '10k',
+      '15k',
+      '20k',
+    ]);
+  });
+
   // A line chart's Axis From the Data over values a rounding apart (a sheet's 0.1 + 0.2 beside 0.3) walked a step too
   // small to move them, and never returned: the tab hung. Values too large for one to move them drew at NaN.
   it('widens a range finer than its numbers, rather than hanging or drawing NaN', () => {
