@@ -50,6 +50,10 @@ import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 //     decide pan vs marquee when the canvas tool is otherwise
 //     "select" (mirrors Figma / Excalidraw's hold-space-to-pan).
 
+/** Whether an event is the gesture's own pointer's. One with no id (a synthetic mouse event) is taken as its own. */
+const isOwnPointer = (e: PointerEvent, pointerId: number | undefined): boolean =>
+  pointerId === undefined || e.pointerId === undefined || e.pointerId === pointerId;
+
 type PanState = {
   startClientX: number;
   startClientY: number;
@@ -74,6 +78,8 @@ type MarqueeState = {
   // to the selection, and a click toggles `clickTarget` (the element pressed) instead of deselecting.
   additive?: boolean;
   clickTarget?: string | null;
+  // The pointer that sweeps it, as a pan's.
+  pointerId?: number;
 };
 
 type Deps = {
@@ -217,9 +223,6 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       rafId = null;
       if (pending) depsRef.current.setViewportOffset(pending);
     };
-    // An event with no pointer id (a synthetic mouse event) is taken as the pan's own.
-    const ours = (e: PointerEvent) =>
-      pan.pointerId === undefined || e.pointerId === undefined || e.pointerId === pan.pointerId;
     // A second finger made it a pinch, which owns the view from there
     // (docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)"): the pan ends, never a tap,
     // and never writes the view it had worked out before the pinch.
@@ -230,7 +233,7 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     const onMove = (e: PointerEvent) => {
       if (endedByPinch()) return;
-      if (!ours(e)) return;
+      if (!isOwnPointer(e, pan.pointerId)) return;
       const d = depsRef.current;
       // The click-vs-pan judgment is a HAND-motion question, so it uses
       // raw screen px (like the marquee's click test below) — judging
@@ -250,7 +253,7 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     const onUp = (e: PointerEvent) => {
       if (endedByPinch()) return;
-      if (!ours(e)) return;
+      if (!isOwnPointer(e, pan.pointerId)) return;
       // Land on the final pointer position even if it arrived in the
       // same frame as a pending rAF (which the cleanup cancels).
       if (pending) depsRef.current.setViewportOffset(pending);
@@ -259,7 +262,8 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     // A pointer the system took back (a touch interrupted) ends with `pointercancel` and no `pointerup`: the pan
     // stops where it got to and is no tap, rather than following a pointer with no button held.
-    const onCancel = () => {
+    const onCancel = (e: PointerEvent) => {
+      if (!isOwnPointer(e, pan.pointerId)) return;
       if (pending) depsRef.current.setViewportOffset(pending);
       setPanState(null);
     };
@@ -299,11 +303,13 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
     };
     const onMove = (e: PointerEvent) => {
       if (endedByPinch()) return;
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
       pending = { x: e.clientX, y: e.clientY };
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
       if (endedByPinch()) return;
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
       const base = marqueeStore.get();
       if (!base) return;
       // Land on the final pointer position even if it's still pending
@@ -372,7 +378,10 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       setMarquee(null);
     };
     // Taken back by the system (`pointercancel`): the marquee ends there and the selection stays as it was.
-    const onCancel = () => setMarquee(null);
+    const onCancel = (e: PointerEvent) => {
+      if (!isOwnPointer(e, marqueeStore.get()?.pointerId)) return;
+      setMarquee(null);
+    };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
