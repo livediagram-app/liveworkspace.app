@@ -167,6 +167,8 @@ function textBodyOf(el: BoxedElement, label: Label, opacity: number, ctx: Native
       size: label.size,
       bold: label.bold,
       italic: label.italic,
+      underline: !!el.textUnderline,
+      strikethrough: !!el.textStrikethrough,
     },
   ];
   const paragraphs: PptxParagraph[] = [];
@@ -196,8 +198,9 @@ function textBodyOf(el: BoxedElement, label: Label, opacity: number, ctx: Native
         colour: colour === NO_PAINT ? null : colour,
         bold: r.bold,
         italic: r.italic,
-        underline: !!el.textUnderline,
-        strike: !!el.textStrikethrough,
+        // A run's own, else the text's (exportRunDecoration), as the page draws it.
+        underline: !!r.underline,
+        strike: !!r.strikethrough,
         ...(font ? { font } : {}),
         ...effects,
         ...(shadow ? { shadow } : {}),
