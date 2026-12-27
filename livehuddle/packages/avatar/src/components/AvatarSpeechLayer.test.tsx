@@ -79,7 +79,7 @@ describe('AvatarSpeechLayer (docs/specs/008-canvas/avatar-mode.md "Speech bubble
     const said = live.textContent;
     rerender(<AvatarSpeechLayer {...props} bubbles={[bubble({ id: 'b4', text: 'hello' })]} />);
     // The same sentence, as a change a live region speaks.
-    expect(live.textContent!.trim()).toBe(said!.trim());
+    expect(live.textContent.trim()).toBe(said.trim());
     expect(live.textContent).not.toBe(said);
   });
 
