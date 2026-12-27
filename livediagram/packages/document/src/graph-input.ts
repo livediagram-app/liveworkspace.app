@@ -137,6 +137,7 @@ export type GraphInput = {
 export { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { unknownShapesNote } from './graph-shape-note';
 // Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
 // fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
@@ -683,6 +684,8 @@ export function graphInputNotes(graph: GraphInput): string[] {
     );
   // A sequence message stays whole, and an event-storming note holds its whole text.
   if (graph.style === 'sequence' || graph.style === 'storm') return notes;
+  const shapes = unknownShapesNote(graph);
+  if (shapes) notes.push(shapes);
   const headed = graph.nodes.filter((n) => n.label && capLabel(n.label).cut);
   if (headed.length)
     notes.push(

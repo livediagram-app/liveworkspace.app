@@ -118,7 +118,7 @@ Inputs: the document (`getDocument`), the tab id, the parsed `ChangesetRequest`,
    `applyTabStyle(stored, style, { log })`, the theme through `tabWithTheme(tab, id, 'light')`, then `withTabFinish`
    and `withTabFont`. All return
    `{ tab, results, elementOps, inverse, warnings, targets, createdIds, notes? } | { errors }` (`notes`: a replace's
-   graph drawn other than as asked, from `graphTurnNote`, and a dense one, from `graphOverviewNote`; the answer carries them as `notes`). The engine resolves
+   graph drawn other than as asked, from `graphInputNotes` and `graphTurnNote`, and a dense one, from `graphOverviewNote`; the answer carries them as `notes`). The engine resolves
    selectors, normalises and coerces values, lands workshop notes on lanes, lays out what it touched and ends with
    `isValidTab`. `selected` is the union of `elementIds` of the selections marked `mine`, or `null` when the room
    did not answer.

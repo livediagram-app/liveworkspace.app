@@ -83,6 +83,24 @@ describe('document create', () => {
     expect(documentCreate.quiet!(out)).toEqual(['new-1']);
   });
 
+  it('says what the drawing leaves out of the graph given', async () => {
+    const { route } = recorder((_, __, body) => {
+      const b = body as { id: string; name: string; tabs: unknown[] };
+      return Response.json({ document: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
+    });
+    const notices: string[] = [];
+    const ctx = contextOf(fakeApi({ '/documents': route }), [], [], {
+      readInput: async () =>
+        '{"nodes":[{"id":"a","label":"A","shape":"database"}],"edges":[{"from":"a","to":"ghost"}]}',
+      notice: (line) => notices.push(line),
+    });
+    await documentCreate.run!(ctx, { name: 'Shop', file: 'g.json' });
+    expect(notices).toEqual([
+      'tab "Shop": 1 edge left out, naming no node or group: a → ghost',
+      'tab "Shop": 1 node drawn as a square, the shape asked naming none: a asked "database" (use "cylinder")',
+    ]);
+  });
+
   it('creates a tab from a PlantUML file as the graph it reads, and refuses one with nothing to draw', async () => {
     const { seen, route } = recorder((_, __, body) => {
       const b = body as { id: string; name: string; tabs: unknown[] };

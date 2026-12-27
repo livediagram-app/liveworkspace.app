@@ -42,7 +42,16 @@ export function nextCallNotes(
   return notes;
 }
 
-/** What a changeset's answer says a replace drew other than as asked (a direction turned), each named by its tab. */
-export function changesetNotes(tabName: string, answer: { notes?: string[] }): string[] {
-  return (answer.notes ?? []).map((note) => `Tab "${tabName}": ${note}`);
+/**
+ * What a changeset's answer says a replace drew other than as asked (a direction turned), each named by its tab. The
+ * notes this server's own reading of the graph `said` are not told twice.
+ */
+export function changesetNotes(
+  tabName: string,
+  answer: { notes?: string[] },
+  said: readonly string[] = [],
+): string[] {
+  return (answer.notes ?? [])
+    .filter((note) => !said.includes(note))
+    .map((note) => `Tab "${tabName}": ${note}`);
 }

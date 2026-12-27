@@ -536,7 +536,7 @@ export function registerTools(server: McpServer, env: Env): void {
       const notes = [
         ...(input.notes ?? []),
         ...tangle.notes,
-        ...changesetNotes(args.name, answer),
+        ...changesetNotes(args.name, answer, input.notes),
         ...(linkedNote ? [linkedNote] : []),
         ...(deck ? [deck] : []),
         ...(args.template
@@ -656,7 +656,7 @@ export function registerTools(server: McpServer, env: Env): void {
       const lint =
         answer.lint ??
         (answer.changeset ? null : (await lintReportsOf(env, token, args.documentId, [tabId]))[0]!);
-      const said = changesetNotes(next.name, answer);
+      const said = changesetNotes(next.name, answer, graphNotes);
       if (said.length) graphNotes = [...(graphNotes ?? []), ...said];
       const nextCalls = nextCallNotes(lint, {
         documentId: args.documentId,
