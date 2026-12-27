@@ -69,8 +69,10 @@ function marquee(ellipse: boolean, ctx: ToolCtx): ToolHandler {
     } else if (o.style === 'ratio' || (p.shift && mode === 'new')) {
       const rw = o.style === 'ratio' ? o.ratioW : 1;
       const rh = o.style === 'ratio' ? o.ratioH : 1;
-      const w = Math.abs(p.x - start!.x);
+      // The larger of what the drag spans either way, so one mostly down is no sliver.
+      const w = Math.max(Math.abs(p.x - start!.x), (Math.abs(p.y - start!.y) * rw) / rh);
       const h = (w * rh) / rw;
+      x1 = start!.x + Math.sign(p.x - start!.x || 1) * w;
       y1 = start!.y + Math.sign(p.y - start!.y || 1) * h;
     }
     let x0 = start!.x;
