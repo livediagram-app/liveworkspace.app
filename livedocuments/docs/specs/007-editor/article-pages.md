@@ -154,7 +154,7 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
 ### Text formatting (runs)
 
 Bold, italic, underline, strikethrough, inline code, superscript, subscript, a **link** (an
-http, https or mailto address), a **text colour** and a **highlight** (each a hex colour from the
+http, https or mailto address, any other kind being refused with a line saying so; with no words selected and the caret in no link, the address is written as the link), a **text colour** and a **highlight** (each a hex colour from the
 [colour picker](../004-interface-design/colour-picker.md)), a line break inside a block (Shift+Enter), and a
 footnote's reference (see "Footnotes"). Code blocks keep plain text; a block turned into Code,
 or Code into text, keeps its line breaks.
@@ -342,6 +342,10 @@ or Code into text, keeps its line breaks.
   - It is read only while the menu is open (as it opens, and again as the selection moves), so
     typing with the menu shut never counts and a long article types as fast with it as without. A
     flashcard's menu has it too (a card's length is its speaking time's).
+- **Its menus** open under their buttons, or above them where only above has room, and scroll past the room they have,
+  so every entry is in reach low on a screen, on a phone and above a phone's keyboard. Opened from the keyboard they
+  have a menu's keys and focus ([Menus](../004-interface-design/menus.md)); opened by a press they leave the caret in
+  the writing.
 - **Narrow**: when the toolbar is wider than the canvas, it scrolls sideways.
 - **On a phone** the toolbar is a bar fixed along the top of the canvas, across it (its controls
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside

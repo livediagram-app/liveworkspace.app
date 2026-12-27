@@ -1046,6 +1046,7 @@
     "./components/canvas/charts/chart-view-props": "./src/components/canvas/charts/chart-view-props.ts",
     "./components/canvas/ShapeMarker": "./src/components/canvas/ShapeMarker.tsx",
     "./components/canvas/ConceptTimelineBody": "./src/components/canvas/ConceptTimelineBody.tsx",
+    "./components/canvas/article/ToolbarPopover": "./src/components/canvas/article/ToolbarPopover.tsx",
     "./components/canvas/article/page-toolbar-placement": "./src/components/canvas/article/page-toolbar-placement.ts",
     "./components/canvas/border-css": "./src/components/canvas/border-css.ts",
     "./components/canvas/path/path-markers": "./src/components/canvas/path/path-markers.tsx",

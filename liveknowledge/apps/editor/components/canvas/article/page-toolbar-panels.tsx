@@ -82,6 +82,7 @@ const Row = ({
   icon,
   keys,
   selected,
+  toggle,
   onPick,
   children,
 }: {
@@ -89,10 +90,11 @@ const Row = ({
   icon?: ReactNode;
   keys?: string;
   selected?: boolean;
+  toggle?: boolean;
   onPick: () => void;
   children?: ReactNode;
 }) => (
-  <MenuRow label={label} selected={selected} onPick={onPick}>
+  <MenuRow label={label} selected={selected} toggle={toggle} onPick={onPick}>
     {icon}
     <span className="flex-1">{children ?? label}</span>
     <Keys k={keys} />
@@ -367,6 +369,7 @@ export function MorePanel({
         label="Strikethrough"
         icon={<PanelIcons.strike />}
         keys="Mod-Shift-x"
+        toggle
         selected={selection.marks.has('strike')}
         onPick={() => onAction('strike')}
       />
@@ -374,18 +377,21 @@ export function MorePanel({
         label="Inline Code"
         icon={<PanelIcons.code />}
         keys="Mod-e"
+        toggle
         selected={selection.marks.has('code')}
         onPick={() => onAction('code')}
       />
       <Row
         label="Superscript"
         icon={<PanelIcons.sup />}
+        toggle
         selected={selection.marks.has('sup')}
         onPick={() => onAction('sup')}
       />
       <Row
         label="Subscript"
         icon={<PanelIcons.sub />}
+        toggle
         selected={selection.marks.has('sub')}
         onPick={() => onAction('sub')}
       />
