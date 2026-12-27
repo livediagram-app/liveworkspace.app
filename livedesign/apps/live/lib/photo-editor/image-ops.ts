@@ -208,6 +208,8 @@ function rework(
       return p ? reworked(l, p.was, p.now) : l;
     }),
   });
+  // A flip or a half turn keeps the size, and still leaves other pixels under the selection.
+  s.dropSelection();
   // Shown at once, so an edit made before the tiles land (a second turn) starts from the new size.
   s.preview(stack(s.photo));
   s.commitPixels(label, targets, stack);
