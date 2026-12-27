@@ -64,11 +64,11 @@ function TitleButton({
   );
 }
 
-// Tidy Up, shown while the selection holds a hand-drawn line. Re-rendered as the selection changes.
+// Tidy Up, shown while the selection holds a hand-drawn line. Asked inside the selection's own read: a bare
+// `canTidyUp()` in the render is kept by the React Compiler from one selection to the next.
 function TidyUpButton({ canTidyUp, tidyUp }: { canTidyUp: () => boolean; tidyUp: () => void }) {
-  useSelectionOf((s) => s.selectedId);
-  useSelectionOf((s) => s.multiSelectedIds);
-  return canTidyUp() ? (
+  const can = useSelectionOf(() => canTidyUp());
+  return can ? (
     <TitleButton label="Tidy: straighten the selected drawing" onClick={tidyUp}>
       <TidyUpIcon />
     </TitleButton>
