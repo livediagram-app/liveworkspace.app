@@ -385,7 +385,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 - **A chat** is one conversation: its first question names it, and pressing it opens it in the conversation with
   its answers as they were, to read or to continue. Chats are kept in this browser, per person and knowledgebase
   (`localStorage`, beside where recent questions were kept): each chat's turns with their answers and sources,
-  50 chats at most, the oldest going first, and never more than about 1.5 MB in all.
+  50 chats at most, the oldest going first, and never more than about 1.5 MB in all. An answer stopped, or left for
+  another chat, keeps what had arrived; a rating is kept with its answer; and two browser tabs on one knowledgebase
+  keep each other's chats.
 - **Accept Answer** (owner, 2026-11-21: "always let me choose Accept Answer to move the chat into a collapsed
   Completed Questions category"): the latest answer of a chat, once it has ended with an answer, always offers
   **Accept Answer** in its footer, calm and first. Accepting moves the chat out of the dated groups into
