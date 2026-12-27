@@ -35,7 +35,7 @@ describe('photo pages (docs/specs/031-photo/photo-pages.md "A photo page")', () 
       });
     }
     const broken = { ...newPhotoPage('page-a'), fit: { width: 1e9, height: 0.2 } };
-    expect(pagesOf({ pages: [broken] } as never)[0]!.fit).toEqual({ width: 2048, height: 1 });
+    expect(pagesOf({ pages: [broken] })[0]!.fit).toEqual({ width: 2048, height: 1 });
   });
 
   it('makes a new photo page in the photo size, facing its picture', () => {

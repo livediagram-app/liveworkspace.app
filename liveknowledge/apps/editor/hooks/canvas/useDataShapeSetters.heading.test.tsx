@@ -17,7 +17,7 @@ it('cuts a heading and a subtitle to the length a page keeps, never inside an em
         els = map(els);
       },
       elements: () => els,
-    } as never),
+    }),
   );
   result.current.setPageHeading('p', 'pageTitle', 'a'.repeat(PAGE_HEADING_MAX + 50));
   result.current.setPageHeading(
