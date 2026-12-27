@@ -8,6 +8,13 @@ const NARROW = new Set([...`ijl|!.,:;'"`]);
 const SEMI_NARROW = new Set([...'frt()[]{}/\\-']);
 const WIDE = new Set([...'mw']);
 const WIDE_CAPS = new Set([...'MW']);
+// Signs drawn near a full em: at the common 0.62 a figure such as "92%" was estimated narrower than its words, so its
+// box broke it in two.
+const FULL_SIGNS = new Set([...'%‰@—…→←▲▼✓']);
+const WIDE_SIGNS = new Set([...'+=×÷€±<>~']);
+// Hangul, kana, ideographs, full-width forms and emoji each fill about an em.
+const FULL_SCRIPT =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
 const EM = {
   narrow: 0.27,
   semiNarrow: 0.38,
@@ -18,6 +25,8 @@ const EM = {
   capitalNarrow: 0.3,
   wideCapital: 0.98,
   digit: 0.62,
+  fullSign: 1.02,
+  wideSign: 0.68,
   other: 0.62,
 } as const;
 
@@ -31,7 +40,9 @@ function charEm(ch: string): number {
   if (ch >= 'A' && ch <= 'Z') return EM.capital;
   if (ch >= 'a' && ch <= 'z') return EM.lower;
   if (ch >= '0' && ch <= '9') return EM.digit;
-  return EM.other;
+  if (FULL_SIGNS.has(ch)) return EM.fullSign;
+  if (WIDE_SIGNS.has(ch)) return EM.wideSign;
+  return ch > '\u10ff' && FULL_SCRIPT.test(ch) ? EM.fullSign : EM.other;
 }
 
 /** The estimated width of `text` on one line, in ems of its font size. */
