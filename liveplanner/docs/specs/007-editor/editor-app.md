@@ -386,6 +386,9 @@ dialog panel itself takes focus instead: screen readers still land inside the di
 moves into it. A field a dialog deliberately focuses (`autoFocus`, a rename box) keeps its focus on
 every device (`useFocusTrap`).
 
+A button that disables itself while it works (**Preview**, **Send**) never drops the focus on the page behind: the
+dialog holds it, and the button has it again when the work is done.
+
 **Focus never falls to the page under an open dialog.** A dialog that closes hands focus back to what
 opened it; when that is gone (a template card that left the list once its rule was saved) or was the
 page itself (a tap on the dim, which focuses nothing, before a Discard Changes? that was then
