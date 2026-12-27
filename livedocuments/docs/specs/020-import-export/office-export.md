@@ -53,7 +53,7 @@ What is on a page, in its paint order (the canvas's back to front, so what overl
   face installed shows it and any other substitutes), size, colour, bold, italic, underline, strikethrough, its
   horizontal alignment and its vertical anchor (top, middle, bottom), and a line break as a new paragraph, each
   reading right to left when it starts with Arabic or Hebrew, as on the page. Rich text
-  keeps each run's colour, size, bold and italic. A turned element keeps its turn.
+  keeps each run's colour, size, bold, italic, underline and strikethrough. A turned element keeps its turn.
 - **A basic shape** becomes a **native shape** of the same kind, with its fill, border colour, border width and dash,
   corner radius, and its label as the shape's text, formatted as a text box's: rectangle (rounded or square),
   circle, diamond, triangle, hexagon, parallelogram, trapezoid, stadium, star, cloud, cylinder and document. A shape
