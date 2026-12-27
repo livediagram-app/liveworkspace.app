@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLayer } from '@livedesign/photo-engine';
+import { addMask } from '../mask-ops';
 import { at, harness, photoOf, pixel, pixelLayer, solid } from '../photo-test-utils';
 import { toolHandler } from '.';
 import {
@@ -58,6 +59,29 @@ describe('the Free Transform', () => {
     expect(pixel(h, 7, 6)).toEqual([0, 0, 255, 255]);
     expect(pixel(h, 20, 6)).toEqual([255, 0, 0, 255]);
     expect(pixel(h, 1, 6)[3]).toBe(0);
+  });
+
+  it('takes a whole layer’s linked mask with it, and leaves an unlinked one', async () => {
+    for (const linked of [true, false]) {
+      const h = harness(photoOf(30, 10), { a: solid(10, 10, [0, 0, 255, 255]) });
+      // The mask shows the layer's left half alone.
+      h.s.selection = { x: 0, y: 0, width: 5, height: 10, data: new Uint8Array(50).fill(255) };
+      expect(addMask(h.s, 'a', 'selection')).toBeNull();
+      await h.s.settled();
+      h.s.selection = null;
+      if (!linked)
+        h.s.commitStack(
+          setLayer(h.s.photo, 'a', { mask: { ...h.s.layer('a')!.mask!, linked: false } }),
+          'Unlink',
+        );
+      beginTransform(h.ctx);
+      setTransformReadout(h.ctx, { x: 10 });
+      commitTransform(h.ctx);
+      await h.s.settled();
+      expect(pixel(h, 12, 5)[3]).toBe(linked ? 255 : 0);
+      expect(pixel(h, 17, 5)[3]).toBe(0);
+      expect(h.commits.at(-1)?.label).toBe('Free Transform');
+    }
   });
 
   it('keeps a skew when a number is typed', () => {

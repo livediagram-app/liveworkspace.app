@@ -104,7 +104,8 @@ Classical, in the browser, with no model to download:
   (**Perspective** and **Skew** in the options), the options flyout showing **X**, **Y**, **W**, **H** (px or %),
   **Angle** and **Interpolation** (Bicubic, Bilinear, Nearest). Enter or **Commit** resamples once from the
   original pixels; Escape or **Cancel** drops it. Flip Horizontal and Vertical in its options. A number typed keeps the
-  box's flip, skew and distortion, and a flipped box reads as it stands.
+  box's flip, skew and distortion, and a flipped box reads as it stands. A whole layer's linked mask is transformed
+  with it; an unlinked one stays.
 
 ## Crop
 
