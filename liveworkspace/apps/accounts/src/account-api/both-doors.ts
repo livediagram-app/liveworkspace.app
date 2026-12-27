@@ -26,6 +26,7 @@ import {
 } from '../teams.ts';
 import { pokeBilling } from '../billing-poke.ts';
 import { apiTokenSource } from '@liveworkspace/api-schema/api-tokens';
+import { tellTokenCreated } from '../token-created.ts';
 import { listApiTokens, mintApiToken, cleanTokenName, revokeApiToken } from '../tokens.ts';
 import { parseTimeZone } from '../send-window.ts';
 import { reportServerEvent } from '../telemetry.ts';
@@ -72,6 +73,7 @@ export async function tokenRoutes(
     });
     if (!token) return error(409, 'token_limit_reached');
     reportServerEvent(env, 'Token', 'Created', 'Manual', home);
+    tellTokenCreated(env, owner, token, waitUntil);
     return json(token, 201);
   }
   if (id && !sub && method === 'DELETE') {
