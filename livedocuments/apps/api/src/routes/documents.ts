@@ -5,7 +5,7 @@
 
 import { AGENT_HEADERS } from '../changesets/front-door';
 import type { Tab } from '@livedocuments/document';
-import { isValidTab, migrateIncomingTab } from '@livedocuments/document';
+import { isValidTab, migrateIncomingTab, wrongAlignIn } from '@livedocuments/document';
 import {
   createItemGrant,
   dropRefusedCreate,
@@ -34,7 +34,7 @@ import {
   readMarkUsed,
   type CreationIntent,
 } from '@livedocuments/api-schema';
-import { getDocument, readReorderEntries, reorderTabs, seedTabs } from '../db';
+import { getDocument, getTab, readReorderEntries, reorderTabs, seedTabs } from '../db';
 import {
   badRequest,
   CORS_HEADERS,
@@ -351,6 +351,13 @@ export async function handleDocumentRequest(ctx: DocumentRouteContext): Promise<
       // none starts it as the caller's. Only a started item's owner re-commits it.
       const startOwner = ctx.grant?.owner ?? owner;
       if (clash && clash.ownerId !== owner) return forbidden();
+      // A script or an agent is told of a mistyped alignment (docs/specs/007-editor/article-pages.md "Blocks"); an
+      // editor's own create carries one a later release added, and one already stored is no mistake of the caller's.
+      if (ctx.token && Array.isArray(body.tabs))
+        for (const tab of body.tabs) {
+          const wrong = wrongAlignIn(tab) && wrongAlignIn(tab, await getTab(env, body.id, tab.id));
+          if (wrong) return badRequest(wrong);
+        }
       // The name cap (docs/specs/006-document/name-length.md): shortened here,
       // whoever the caller. A re-commit of the caller's own id compares against
       // what it already stores, so an unchanged pre-cap name is kept.

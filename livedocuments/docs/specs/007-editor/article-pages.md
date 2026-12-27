@@ -116,7 +116,10 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
   nothing yet says "on the left" for a right-to-left block. Adding that takes two releases: this one keeps an `align` it
   does not know (a lower-case word of up to 16 letters and hyphens; anything else is dropped) through a load, an edit, a
   merge, a copy and the API, and draws it as the block's start, writing no new value itself; a later one adds the value
-  and its button, once no client that would drop it is left.
+  and its button, once no client that would drop it is left. Whoever writes a new one hears of a mistake: a create with
+  an API token (`POST /api/documents`), the one door an agent or a script can send an `align` through, refuses any value
+  but the four with a 400 naming the block, unless that block is already stored with it. Agents otherwise write articles
+  as Markdown, which has no alignment, and an editor's saves carry what they hold.
 - **Direction**: each paragraph, list item, table cell, footnote and contents line reads its direction from its own first strong letter (`dir="auto"`),
   so a line of Arabic or Hebrew runs right to left beside English that runs left to right, with no setting. The
   default alignment is the block's start: an RTL paragraph sits on the right margin, a list item's marker and indent
