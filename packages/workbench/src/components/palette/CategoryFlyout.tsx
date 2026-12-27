@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CountBadge } from '@liveworkspace/ui';
 import type { FlyoutCategory, FlyoutKit, FlyoutTile } from './category-flyout-kit';
 import { CardList, InfoFooter, TileGrid } from './category-flyout-items';
-import { onFlyoutArrowKey, sideRowFor } from './category-flyout-keys';
+import { flyoutItems, onFlyoutArrowKey, sideRowFor } from './category-flyout-keys';
 
 // The category bar's flyout (each editor's docs/specs/007-editor/toolbar-layout.md "The flyout"), every editor's one
 // copy: one category's tiles under its name, in its named groups, as a grid of pictures (Shapes) or cards with a
@@ -45,7 +45,7 @@ export function CategoryFlyout<T extends FlyoutTile<T>, A, P>({
 
   // Keyboard entry focuses the first tile, so the arrows carry on from there.
   useLayoutEffect(() => {
-    if (focusFirst) bodyRef.current?.querySelector<HTMLElement>('[data-flyout-item]')?.focus();
+    if (focusFirst) flyoutItems(bodyRef.current)[0]?.focus();
   }, [focusFirst]);
 
   const pressTile = (def: T, el: HTMLElement) => {
