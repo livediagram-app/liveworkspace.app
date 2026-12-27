@@ -63,6 +63,19 @@ describe('useConnectedTabActions', () => {
     expect(tabs().map((t) => t.id)).toEqual(['only', 'new']);
   });
 
+  it('keeps the start tab when a peer began to fill it while the file was connected', async () => {
+    const { hook, deps, tabs } = setup([
+      { id: 't1', name: 'Tab 1' },
+      { id: 'blank', name: 'Tab 2' },
+    ]);
+    deps.saveTab = vi.fn(async () =>
+      deps.commitTabs((ts) => ts.map((t) => (t.id === 'blank' ? { ...t, drawn: ['a box'] } : t))),
+    );
+    hook.rerender(deps);
+    await act(() => hook.result.current.addConnectedTab(made(), 'new', 'blank'));
+    expect(tabs().map((t) => t.id)).toEqual(['t1', 'blank', 'new']);
+  });
+
   it('adds nothing when the save fails', async () => {
     const { hook, tabs } = setup([{ id: 't1', name: 'Tab 1' }], {
       saveTab: vi.fn().mockRejectedValue(new Error('down')),
