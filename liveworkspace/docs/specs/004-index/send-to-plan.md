@@ -49,8 +49,8 @@ Plan art.
 1. **Plan**: the person's plans, most recent across every app first (the index's Recent, `app=liveplanner`), with a
    search, and **New Plan**, which makes an empty Kanban plan of the person's own (named as they type, "Plans from
    <source title>" by default) through liveplanner's template door (`template: 'kanban'`, `bare: true`: the Board tab
-   alone, no example cards, sample people, Requests, form or Flow tab) and picks it. A plan they cannot edit is not listed:
-   the boards read (below) refuses it, and the row says "You can't add cards to this plan". The plan picked, or the one
+   alone, no example cards, sample people, Requests, form or Flow tab) and picks it. A plan they cannot edit is listed locked,
+   its reason under its name ("You can't add cards"), and cannot be picked: the boards read (below) refuses it. The plan picked, or the one
    last sent to, stays listed first and picked when Recent has not got it (one made with New Plan and never opened).
 2. **Board** and **Column**: the plan's boards and each one's columns (only boards that file cards by column: an All
    Cards or Archive board holds no column a new card could sit in, so it is not offered, and a send naming one is
