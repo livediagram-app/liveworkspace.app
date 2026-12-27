@@ -42,6 +42,7 @@ test('the GPU compositor draws what the CPU composite does', async ({ page }) =>
     ).runViews(),
   );
   expect(results.length).toBeGreaterThan(60);
+  expect(await page.evaluate(() => window.dithered())).toBeGreaterThan(100);
   const failing = ([...results, ...views] as ParityResult[]).filter(
     (r) => r.glError !== 0 || r.bad > (THRESHOLD_GIVE[r.name] ?? 0),
   );
