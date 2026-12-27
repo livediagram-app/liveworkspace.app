@@ -223,13 +223,13 @@ describe('deleting a container', () => {
 // docs/specs/008-canvas/canvas-and-palette.md "Quick add": Duplicate takes what the element holds, as the menu's does.
 describe('quick add Duplicate', () => {
   it('copies a container with what it holds, clear of the original', () => {
-    const box = shape('box', { shape: 'frame', width: 300, height: 200 });
+    const box = shape('box', { shape: 'square', container: true, width: 300, height: 200 });
     const inside = shape('inside', { x: 20, y: 60, label: 'kept' });
     const s = setup([box, inside], { selection: ['box'] });
     s.actions.spawnConnectSelected('right', 'duplicate');
     const made = s.getResult()!.slice(2) as ShapeElement[];
     expect(made.map((el) => [el.shape, el.x, el.label])).toEqual([
-      ['frame', 340, undefined],
+      ['square', 340, undefined],
       ['square', 360, 'kept'],
     ]);
   });
