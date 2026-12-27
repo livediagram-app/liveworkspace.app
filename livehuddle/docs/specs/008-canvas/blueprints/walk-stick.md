@@ -76,6 +76,8 @@ Tracker 1560; a phone's corner, Work Tracker 1561), with
 
 - A second finger landing on the pad is not the stick's: the pad follows the first pointer only.
 - The thumb sliding off the pad keeps steering (captured); lifting anywhere releases it.
+- The pad unmounted under the thumb (the row's layout switches between phone and desktop): it calls `releaseStick()`
+  itself, as no lift reaches it.
 - A tab blur or the mode ending mid-drag: the walk drops `stick` (the keys' blur reset, the leave effect); the stick's
   release later finds no listener or a reset hold and does nothing harmful.
 - A walk-input block (a reader, a start, a dialog) mid-drag: pushes are ignored, the character stops (`stick` cleared
