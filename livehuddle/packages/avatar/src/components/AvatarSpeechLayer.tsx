@@ -349,7 +349,9 @@ export function AvatarSpeechLayer({
   // speaker is found in. A peer's message is read out (docs/specs/008-canvas/avatar-mode.md "The wire") at that
   // moment, once.
   const [speakers, setSpeakers] = useState(() => new Map<string, Speaker>());
-  const [announcement, setAnnouncement] = useState('');
+  // `nonce` alternates an invisible suffix, so the same words said again are a change the live region speaks (as
+  // CanvasLiveRegion's are).
+  const [announcement, setAnnouncement] = useState({ text: '', nonce: 0 });
   const liveIds = new Set(bubbles.map((b) => b.id));
   const pending = bubbles.filter((b) => !b.own && !speakers.get(b.id));
   const found = pending.flatMap((b) => {
@@ -361,13 +363,13 @@ export function AvatarSpeechLayer({
   if (found.length > 0 || unseen || stale) {
     const next = new Map([...speakers].filter(([id]) => liveIds.has(id)));
     for (const b of pending) if (!next.has(b.id)) next.set(b.id, null);
-    let heard: string | null = null;
+    const heard: string[] = [];
     for (const { b, peer } of found) {
       next.set(b.id, { name: peer.name, colour: peer.color });
-      heard = `${peer.name || 'Someone'} says: ${b.text}`;
+      heard.push(`${peer.name || 'Someone'} says: ${b.text}`);
     }
     setSpeakers(next);
-    if (heard) setAnnouncement(heard);
+    if (heard.length > 0) setAnnouncement((a) => ({ text: heard.join('\n'), nonce: a.nonce + 1 }));
   }
   const speakerOf = (b: SpeechBubble): Speaker => (b.own ? self : (speakers.get(b.id) ?? null));
   const shown = bubbles.filter((b) => b.tabId === activeTabId && speakerOf(b) !== null);
@@ -435,7 +437,8 @@ export function AvatarSpeechLayer({
       ))}
       {composer ? <Composer {...composer} zoom={zoom} view={view} colour={self.colour} /> : null}
       <div className="sr-only" aria-live="polite">
-        {announcement}
+        {announcement.text}
+        {announcement.nonce % 2 === 1 ? '\u00a0' : ''}
       </div>
     </>
   );
