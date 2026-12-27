@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { HairShape } from '@/lib/real-3d/game-look';
 import { hairdo, type Mesh } from '@/lib/real-3d/hair-shapes';
 import { markFigure } from './figure-mark';
+import { sharedMaterial } from './shared-materials';
 
 type Built = {
   hair: THREE.BufferGeometry | null;
@@ -68,7 +69,7 @@ function build(skin: THREE.SkinnedMesh, eye: THREE.Mesh, shape: HairShape | null
 function hairMaterial(colour: string): THREE.MeshLambertMaterial {
   let m = hairMaterials.get(colour);
   if (!m) {
-    m = markFigure(new THREE.MeshLambertMaterial({ color: colour, name: 'Hair' }));
+    m = sharedMaterial(markFigure(new THREE.MeshLambertMaterial({ color: colour, name: 'Hair' })));
     hairMaterials.set(colour, m);
   }
   return m;

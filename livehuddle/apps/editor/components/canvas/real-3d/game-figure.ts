@@ -19,6 +19,7 @@ import { smoothNormals } from '@/lib/real-3d/smooth-normals';
 import { markFigure } from './figure-mark';
 import { clipStride } from './clip-stride';
 import { gaitPlay, type ClipStride } from '@/lib/real-3d/stride';
+import { sharedMaterial } from './shared-materials';
 
 const URLS: Record<GamePack, string> = {
   men: new URL('./characters/men.glb', import.meta.url).href,
@@ -84,7 +85,7 @@ export function gamePack(pack: GamePack): Pack | null {
               });
               // Marked for the ink pass: no ink across its facets inside its outline (the owner, 2026-11-27: "so many
               // polygons all over it").
-              return markFigure(lam);
+              return sharedMaterial(markFigure(lam));
             });
             m.material = Array.isArray(m.material) ? mats : mats[0]!;
             m.castShadow = true;
@@ -124,7 +125,7 @@ function skinned(look: GameLook, part: string, mat: THREE.Material): THREE.Mater
   const key = `${look.pack}/${part}/${mat.name}/skin=${f.join(',')}`;
   let have = tinted.get(key);
   if (!have) {
-    have = markFigure((mat as THREE.MeshLambertMaterial).clone());
+    have = sharedMaterial(markFigure((mat as THREE.MeshLambertMaterial).clone()));
     const c = (have as THREE.MeshLambertMaterial).color;
     c.setRGB(Math.min(1, c.r * f[0]), Math.min(1, c.g * f[1]), Math.min(1, c.b * f[2]));
     tinted.set(key, have);

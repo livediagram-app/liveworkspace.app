@@ -12,6 +12,7 @@ import type { AvatarStatus } from '@livehuddle/avatar/status';
 import type { GameFigure } from './game-figure';
 import { solidBothSides } from './figure-mark';
 import { ownNormals } from './scene-look';
+import { sharedMaterial } from './shared-materials';
 
 /** A status's hand prop, carried like a drink, or null for a status with none. */
 export type StatusHandProp = 'sandwich' | 'bottle' | 'phone';
@@ -53,14 +54,16 @@ const HEAD_R = 1.2;
 const mats = new Map<number, THREE.Material>();
 const lam = (c: number) => {
   let m = mats.get(c);
-  if (!m) mats.set(c, (m = solidBothSides(new THREE.MeshLambertMaterial({ color: c }))));
+  if (!m)
+    mats.set(c, (m = sharedMaterial(solidBothSides(new THREE.MeshLambertMaterial({ color: c })))));
   return m;
 };
 /** Unlit, for what glows (the sparkle, a lit thought dot, the phone's screen). */
 const glow = (c: number) => {
   const key = c + 0x1000000;
   let m = mats.get(key);
-  if (!m) mats.set(key, (m = solidBothSides(new THREE.MeshBasicMaterial({ color: c }))));
+  if (!m)
+    mats.set(key, (m = sharedMaterial(solidBothSides(new THREE.MeshBasicMaterial({ color: c })))));
   return m;
 };
 
@@ -173,7 +176,9 @@ function confetti(): THREE.Object3D {
   CONFETTI.forEach((c, i) => {
     const m = new THREE.Mesh(
       geo,
-      ownNormals(new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })),
+      sharedMaterial(
+        ownNormals(new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })),
+      ),
     );
     m.castShadow = false;
     // Each piece's own place round the head and its own phase, kept on it for the fall.
