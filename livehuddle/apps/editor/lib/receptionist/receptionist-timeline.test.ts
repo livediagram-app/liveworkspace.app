@@ -11,7 +11,6 @@ import {
   routeMs,
 } from './receptionist-day';
 import {
-  BEHIND_DESK,
   bellDetour,
   deskBehind,
   greetDetour,
@@ -22,6 +21,7 @@ import {
   receptionistPose,
   talkDetour,
 } from './receptionist-timeline';
+import { BEHIND_DESK } from './receptionist-spots';
 
 // docs/specs/008-canvas/receptionist.md "His day", "A greeting" and "Asking the Receptionist".
 
