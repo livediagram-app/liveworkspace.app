@@ -66,7 +66,20 @@ function findEnd(view: DataView): number {
 }
 
 const utf8 = new TextDecoder('utf-8');
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true });
 const latin1 = new TextDecoder('latin1');
+
+// An entry's name. Bit 11 says it is UTF-8. Without it the name is read as UTF-8 all the same when it is valid UTF-8
+// (macOS's Compress and many tools write UTF-8 and never set the bit, so `Café.md` read as `CafÃ©.md` and every link to
+// it broke); else it is the old code page, read byte for byte.
+function entryName(raw: Uint8Array, flags: number): string {
+  if (flags & 0x800) return utf8.decode(raw);
+  try {
+    return strictUtf8.decode(raw);
+  } catch {
+    return latin1.decode(raw);
+  }
+}
 
 /** A name as an archive spells it, slashes forward and none leading: what `as-written` compares and answers. */
 const writtenKey = (name: string): string => name.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -111,8 +124,7 @@ function readDirectory(
     const nameEnd = at + 46 + nameLen;
     if (nameEnd > end) throw broken();
     const raw = cd.subarray(at + 46, nameEnd);
-    // Bit 11: the name is UTF-8; otherwise the old code page, read byte for byte.
-    const name = (flags & 0x800 ? utf8 : latin1).decode(raw);
+    const name = entryName(raw, flags);
     const key = keyOf(name);
     if (key && !key.endsWith('/') && !entries.has(key)) {
       entries.set(key, { name, method, flags, compressedSize, declaredSize, localOffset });

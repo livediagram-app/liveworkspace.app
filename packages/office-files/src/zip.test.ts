@@ -36,6 +36,18 @@ describe('openZip', () => {
     expect(text(await openZip(b).read('a.txt', 100))).toBe('second');
   });
 
+  it('reads a UTF-8 name whether or not the zip says it is one, and else the old code page', async () => {
+    const zip = await makeZip({ 'Café.md': 'x' }, { store: true });
+    const nameAt = zip.length - 22 - new TextEncoder().encode('Café.md').length;
+    // The central entry's flags (bit 11), 38 bytes before its name: macOS leaves the bit unset.
+    zip[nameAt - 37] = 0;
+    const names = (bytes: Uint8Array) => openZip(bytes, { names: 'as-written' }).names();
+    expect(names(zip)).toEqual(['Café.md']);
+    // `é` cut to its first byte is no UTF-8.
+    zip[nameAt + 4] = 0x20;
+    expect(names(zip)).toEqual(['CafÃ .md']);
+  });
+
   it('refuses what is not a zip, or a truncated one', async () => {
     expect(await failureOf(() => openZip(new Uint8Array(10)))).toBe('not-a-package');
     expect(await failureOf(() => openZip(new TextEncoder().encode('x'.repeat(100))))).toBe(
