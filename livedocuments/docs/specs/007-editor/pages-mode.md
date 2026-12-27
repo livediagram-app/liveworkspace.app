@@ -1145,6 +1145,8 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
     next element of the same kind in reading order. A shape's words go only into a shape that holds words (a
     labelled box), never onto a plain one of the same kind such as a word-less card: a shape with only
     words waits for the next one that holds words, and one with data too leaves its words behind.
+  - **What was fastened to it goes too**: the link, note, comments and assigned action of a text, picture or shape
+    that carries over go to the element that takes its content, and a cut-out picture keeps its original to restore.
   - **Words fit their new place**: carried words keep the place's type, shrinking (never growing)
     only when they would overflow it or a word would break in two, and never below 40% of the place's own size.
   - Whatever finds no place goes with the rest of the page's content (Undo brings it back).
