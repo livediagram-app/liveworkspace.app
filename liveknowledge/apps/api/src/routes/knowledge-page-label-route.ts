@@ -46,17 +46,21 @@ function namesOf(value: unknown): string[] | null {
 function refusalOf(
   refusal: PageLabelEditRefusal,
   name: string | undefined,
-  page: { title: string; carries: number; adding: number },
+  title: string,
+  counts: { carries: number; removes: number; adds: number } | undefined,
   known: readonly string[],
 ): Response {
-  if (refusal === 'page_label_limit')
+  if (refusal === 'page_label_limit' && counts) {
+    const { carries, removes, adds } = counts;
+    const over = carries - removes + adds - MAX_PAGE_LABELS;
     return json(
       {
         error: refusal,
-        message: `A page carries at most ${MAX_PAGE_LABELS} labels. "${page.title}" has ${page.carries}, and this adds ${page.adding}: take one off first.`,
+        message: `A page carries at most ${MAX_PAGE_LABELS} labels. "${title}" has ${carries}, and this ${removes ? `takes off ${removes} and ` : ''}adds ${adds}: take ${over === 1 ? 'one' : over} off first.`,
       },
       { status: 409 },
     );
+  }
   const message =
     refusal === 'unknown_label'
       ? known.length
@@ -100,10 +104,6 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
     if (!changed) return notFound();
     const { result, settings } = changed;
     if ('refusal' in result && result.refusal !== null) {
-      const carries = pageLabelsOf(
-        stored.tab.labels,
-        document.knowledgeSettings.labels ?? [],
-      ).length;
       console.info('[knowledge] page labels refused', {
         documentId: document.id,
         tabId: tab,
@@ -112,7 +112,8 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
       return refusalOf(
         result.refusal,
         result.name,
-        { title: stored.tab.name, carries, adding: add.length },
+        stored.tab.name,
+        result.counts,
         (document.knowledgeSettings.labels ?? []).map((l) => l.name),
       );
     }
