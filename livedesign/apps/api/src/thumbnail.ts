@@ -15,6 +15,7 @@ import {
   laidOutPagesOf,
   modelOfPage,
   migrateStoredTab,
+  pagePicturesCount,
   pagesOf,
   renderElementsToSvg,
   renderPageToSvg,
@@ -129,7 +130,9 @@ export async function renderTabSvg(
   const onePage = named && pages.find((p) => p.id === named.id);
   if (page !== undefined && !onePage) return null;
   const images = await loadEmbeddedImages(env, designId, tab);
+  const photos = await loadPhotoPreviews(env, tab, onePage?.kind === 'photo' ? [onePage.id] : []);
   const drawWith = {
+    resolvePhotoHref: (pageId: string) => photos.get(pageId),
     resolveImageHref: (id: string) => images.get(id),
     resolveIconArt: resolveIconExportArt,
     resolveStickerArt,
@@ -184,7 +187,8 @@ async function renderTabBodyToSvg(
   }
   if (!Array.isArray(parsed.elements)) return null;
   await stampUnknownCount(env, body, drawnCount(parsed), opts);
-  if (parsed.elements.length === 0) return null;
+  // A photo or a model is no element: a tab may hold nothing else.
+  if (parsed.elements.length === 0 && pagePicturesCount(parsed) === 0) return null;
   // `tabs.data` is the tab body minus id + name (see db/tabs.ts
   // upsertTab); re-attach them so the value is a complete Tab. The
   // renderer only reads `elements` + `backgroundColor`, both already in
@@ -192,7 +196,8 @@ async function renderTabBodyToSvg(
   // Migrated like every other stored-tab read (docs/specs/011-theme/retired-schemes.md).
   const stored = await withInstancesExpanded(
     env,
-    migrateStoredTab({ id: liveDoc.id, name: liveDoc.name, ...parsed } as Tab),
+    // Its own id: the photo blobs it holds are looked up by it.
+    migrateStoredTab({ id: body.id, name: liveDoc.name, ...parsed } as Tab),
   );
   const tab = opts.community ? redactTabForCommunity(stored) : stored;
   // A Pages tab previews as its first page alone, drawn as an export draws it

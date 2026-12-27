@@ -12,6 +12,7 @@ import {
   isValidDesignComponent,
   libraryLookup,
   libraryOf,
+  pagePicturesCount,
   photosOf,
   renderElementsToSvg,
   renderPageToSvg,
@@ -199,7 +200,11 @@ export async function imageResult(
   const texts = notes.map((text) => ({ type: 'text' as const, text }));
   // A tab with nothing on it yet answers no picture: a blank page told the caller nothing, and a blank slide's
   // gradient was a 120 KB picture on the first call of every deck (mcp-server.md §5 "An empty tab").
-  if (tab.elements.length === 0 && Object.keys(photosOf(tab)).length === 0)
+  if (
+    tab.elements.length === 0 &&
+    Object.keys(photosOf(tab)).length === 0 &&
+    pagePicturesCount(tab) === 0
+  )
     return {
       ...result,
       content: [...result.content, ...texts, { type: 'text', text: EMPTY_TAB_NOTE }],

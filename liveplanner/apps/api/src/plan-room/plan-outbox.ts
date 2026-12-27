@@ -29,6 +29,7 @@ import {
 } from '@liveworkspace/index-app';
 import {
   COLLAB_CARDS_TAB,
+  CONTENT_RULE,
   type CollabPush,
   type IndexAppClient,
   type ItemSummary,
@@ -156,9 +157,17 @@ export async function readContentSummary(
 ): Promise<{ summary: ContentSummary; savedAt: number; ownerId: string | null }> {
   const [tabs, stats, plan, records, community] = await env.PLAN_DB.batch([
     env.PLAN_DB.prepare(
-      // A Form tab's form is not an element, and still content: only a tab with no elements is parsed for one.
+      // A Form tab's form is not an element, and still content; so are a Dashboard's cards and a Session tab's setup.
+      // Only a tab with no elements is parsed for them.
       `SELECT dt.tab_id, t.element_count,
-              CASE WHEN t.element_count = 0 THEN json_type(t.data, '$.form') = 'object' ELSE 0 END AS has_form
+              CASE WHEN t.element_count <> 0 THEN 0
+                   WHEN NOT json_valid(t.data) THEN 1
+                   WHEN json_type(t.data, '$.form') = 'object' THEN 1
+                   WHEN json_type(t.data, '$.session') = 'object' THEN 1
+                   ELSE EXISTS (SELECT 1 FROM json_each(t.data, '$.dashboard.rows') r,
+                                            json_each(t.data, r.fullkey || '.slots') s
+                                 WHERE json_type(t.data, s.fullkey || '.content') = 'object')
+              END AS has_more
          FROM plan_tabs dt JOIN tabs t ON t.id = dt.tab_id
         WHERE dt.plan_id = ? ORDER BY dt.order_index ASC`,
     ).bind(planId),
@@ -176,14 +185,14 @@ export async function readContentSummary(
   const tabRows = (tabs?.results ?? []) as {
     tab_id: string;
     element_count: number | null;
-    has_form: number | null;
+    has_more: number | null;
   }[];
   const tabCounts: Record<string, number> = {};
   let hasContent = (records?.results?.[0] as { held?: number } | undefined)?.held === 1;
   for (const t of tabRows) {
     tabCounts[t.tab_id] = t.element_count ?? -1;
     // An unknown count is content: the sweep fails safe.
-    if (t.element_count === null || t.element_count > 0 || t.has_form === 1) hasContent = true;
+    if (t.element_count === null || t.element_count > 0 || t.has_more === 1) hasContent = true;
   }
   const first = tabRows[0];
   const rawStats = (stats?.results?.[0] as { doc_stats?: string | null } | undefined)?.doc_stats;
@@ -212,6 +221,7 @@ export function itemSummaryOf(summary: ContentSummary): ItemSummary {
     // Whether anything is on any tab: false, the index's daily empty clean-up moves the item to the Trash once it has
     // sat unchanged for 30 days (docs/specs/013-workspace/empty-project-cleanup.md).
     hasContent: summary.hasContent,
+    contentRule: CONTENT_RULE,
     // Listed in the public Community: the Explorer's Public badge (@liveworkspace/explorer VisibilityBadge).
     ...(summary.communityListed ? { public: true } : {}),
   };

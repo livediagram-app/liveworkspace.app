@@ -7,7 +7,7 @@
 
 import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@liveplanner/api-schema';
-import type { Element, Tab } from '@liveplanner/project';
+import { drawnCount, drawnCountOfData, type Element, type Tab } from '@liveplanner/project';
 import { sheetRefIds, sheetRefReplaceStatements } from '../db/sheet-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { tabWriteStatements } from '../db/tabs';
@@ -47,7 +47,7 @@ export const planShares = createTabShares<PlanEnv>({
     const { stats } = tabStatsOfData(tab.data);
     return [
       env.PLAN_DB.prepare('UPDATE tabs SET element_count = ? WHERE id = ?').bind(
-        stats.elementCount,
+        drawnCountOfData(tab.data, drawnCount),
         tab.id,
       ),
       tabStatsStatement(env, tab.id, stats, now),
