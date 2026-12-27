@@ -88,7 +88,8 @@ The window steps aside (closed, its state kept) and a dimmed overlay covers the 
 **Redaction, on the device, before anything is sent.** The capture is drawn from the page itself (never the
 screen), with every piece of text painted transparent in the copy being drawn, so no letter is ever in its pixels:
 text nodes in HTML and SVG (`text`, `tspan`, `textPath`), generated content, inputs', textareas' and selects' values
-and placeholders, and a broken image's alt text. Where each line of text stood, a rounded skeleton bar is drawn
+and placeholders, a broken image's alt text, and text painted with a gradient (its background is drawn whole, never
+clipped to the letters). Where each line of text stood, a rounded skeleton bar is drawn
 (slate 300 on a light page, slate 600 on a dark one), so the layout reads. Pictures, videos, canvases, frames and
 inline background pictures may hold text no page knows of, so they are pixelated in 16 px blocks, which no glyph
 survives. The window's own UI and the overlay are never drawn. The preview is an object URL of the encoded bytes
