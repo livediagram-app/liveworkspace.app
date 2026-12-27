@@ -6,6 +6,7 @@ import { formatReplacing, type FormatPatch } from './format';
 import { layoutIndex, posRangeOf } from './layout';
 import { SHEET_CELLS_MAX, SHEET_WRITE_BYTES_MAX, SHEET_WRITE_CELLS_MAX } from './limits';
 import { cellKey, splitCellKey, type Border, type Cell, type IdRange, type Sheet } from './sheet';
+import { overMerges } from './merge-guards';
 import { shiftForCopy } from './formula/stored';
 import { readTypedInput, type TypedRead } from './typed-input';
 import type { CellChange, SheetWrite } from './store';
@@ -113,7 +114,7 @@ export function typeIntoRanges(
           change!.i = { f: shiftForCopy(formula, r - active.r, c - active.c, ctx) };
         cells.push(change!);
       }
-  return { ...first, write: { kind: 'cells', cells } };
+  return { ...first, write: { kind: 'cells', cells: overMerges(sheet.layout, cells, true).cells } };
 }
 
 // Delete / Backspace (inputs), Clear Formatting (formats), Clear (both).
@@ -353,7 +354,7 @@ export function fillRange(
       cells.push({ ...ids, i, f: formatReplacing(cellAt(pos)?.format, src?.format) });
     }
   }
-  return { kind: 'cells', cells };
+  return { kind: 'cells', cells: overMerges(sheet.layout, cells, true).cells };
 }
 
 // Ctrl+D / Ctrl+R: the first row (column) of the selection copied down (right) over the rest.

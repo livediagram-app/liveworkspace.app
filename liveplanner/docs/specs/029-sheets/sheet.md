@@ -601,7 +601,9 @@ view gets the header and **Copy** alone.
 - A number too large or too small to be a date (a phone number in a Date column) is drawn as Automatic would draw
   it under Date, Time and Date Time.
 - **Merge Cells** joins a range into one cell, keeping the top-left input (others are cleared, after asking if
-  they hold anything). A merged cell is selected, typed into and formatted as one. **Merge Across** merges each row
+  they hold anything). A merged cell is selected, typed into and formatted as one: a fill, Ctrl+Enter or one pasted
+  cell over it writes its top-left cell only, and a pasted or cut block with a value for a cell it covers unmerges it,
+  so no value is ever left where nobody sees it. **Merge Across** merges each row
   of the range on its own.
 
 ### Paint Format

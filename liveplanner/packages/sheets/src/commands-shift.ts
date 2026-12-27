@@ -131,11 +131,10 @@ export function shiftCells(
   );
   if (!moved) return null;
   if (moved.truncated) return 'full';
-  // The clearing goes first in this sheet's write, so a moved cell landing in the range wins. (Closing a gap never
-  // grows the grid, so that write is always a plain cells write.)
+  // The clearing goes first in this sheet's write, so a moved cell landing in the range wins.
   const edits = moved.edits.map((e) =>
-    e.sheetId === sheetId && e.write.kind === 'cells'
-      ? { ...e, write: { ...e.write, cells: [...cleared, ...e.write.cells] } }
+    cleared.length && e.sheetId === sheetId && e.write.kind !== 'title'
+      ? { ...e, write: { ...e.write, cells: [...cleared, ...(e.write.cells ?? [])] } }
       : e,
   );
   if (cleared.length && !edits.some((e) => e.sheetId === sheetId))

@@ -6,10 +6,18 @@ import type { Rand } from './ids';
 import { makeAxisIds } from './ids';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
 import { layoutIndex } from './layout';
-import { cellKey, type CellFormat, type CellInput, type Sheet, type StoredRef } from './sheet';
+import {
+  cellKey,
+  type CellFormat,
+  type CellInput,
+  type Sheet,
+  type SheetLayout,
+  type StoredRef,
+} from './sheet';
 import { compileFormula, mapFormulaRefs, shiftForCopy, type SheetsCtx } from './formula/stored';
 import { readTypedInput } from './typed-input';
 import { formatReplacing } from './format';
+import { overMerges } from './merge-guards';
 import { NONE_LEFT_OUT, shownRows, shownRowsFrom, type LeftOut } from './shown-rows';
 import type { PastedCell, SheetClip } from './clipboard';
 import type { CellChange, LayoutChange, SheetWrite } from './store';
@@ -85,8 +93,16 @@ function tiles(sel: GridRange, rows: number, cols: number): { rows: number; cols
   return { rows: tileRows, cols: tileCols };
 }
 
-function write(changes: LayoutChange[], cells: CellChange[]): SheetWrite {
-  return changes.length ? { kind: 'layout', changes, cells } : { kind: 'cells', cells };
+// `fill`: one cell's input repeated over the selection. A block's values over a merge take it apart, so each shows.
+function write(
+  layout: SheetLayout,
+  changes: LayoutChange[],
+  all: CellChange[],
+  fill = false,
+): SheetWrite {
+  const { cells, apart } = overMerges(layout, all, fill);
+  const shape = [...changes, ...apart.map((range) => ({ k: 'unmerge' as const, range }))];
+  return shape.length ? { kind: 'layout', changes: shape, cells } : { kind: 'cells', cells };
 }
 
 // What Paste Values Only puts in a cell: the value the copied cell held, as it is (sheet.md "Clipboard"); what it
@@ -196,7 +212,7 @@ export function pasteClip(
       cells.push(ch);
     }
   return {
-    edits: [{ sheetId, write: write(g.changes, cells) }],
+    edits: [{ sheetId, write: write(sheet.layout, g.changes, cells, clip.rows * clip.cols === 1) }],
     range: landed(sel.r1, sel.c1, height, size.cols, g),
     truncated: g.truncated,
   };
@@ -327,7 +343,10 @@ export function pasteCut(
   }
   const edits: Edit[] = [];
   for (const [id, cells] of bySheet)
-    edits.push({ sheetId: id, write: write(id === sheetId ? g.changes : [], cells) });
+    edits.push({
+      sheetId: id,
+      write: write(wb.sheet(id)!.layout, id === sheetId ? g.changes : [], cells),
+    });
   if (!bySheet.has(sheetId) && g.changes.length)
     edits.push({ sheetId, write: { kind: 'layout', changes: g.changes } });
   return {
@@ -386,7 +405,7 @@ export function pasteExternal(
       cells.push(ch);
     }
   return {
-    edits: [{ sheetId, write: write(g.changes, cells) }],
+    edits: [{ sheetId, write: write(sheet.layout, g.changes, cells, rows.length * width === 1) }],
     range: landed(sel.r1, sel.c1, height, size.cols, g),
     truncated: g.truncated,
   };
