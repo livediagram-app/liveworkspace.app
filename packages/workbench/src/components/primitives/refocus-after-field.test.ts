@@ -24,6 +24,23 @@ describe('refocusAfterField', () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true, focusVisible: false });
   });
 
+  it('waits for a field still on the page some frames later', () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    const field = document.createElement('input');
+    const tab = document.createElement('button');
+    host.append(tab, field);
+    document.body.append(host);
+    field.focus();
+    refocusAfterField(field);
+    vi.advanceTimersByTime(100);
+    expect(document.activeElement).toBe(field);
+    field.remove();
+    vi.advanceTimersByTime(20);
+    vi.useRealTimers();
+    expect(document.activeElement).toBe(tab);
+  });
+
   it('leaves focus alone when something already has it', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
       cb(0);
