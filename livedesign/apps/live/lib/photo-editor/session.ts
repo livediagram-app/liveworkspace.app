@@ -601,6 +601,10 @@ export class PhotoSession {
       .catch((err: unknown) => console.warn('[photo] commit failed', { error: String(err) }));
   }
 
+  /** Whether a pixel commit is still encoding: the photo does not name its tiles yet. */
+  get saving(): boolean {
+    return [...this.committing.values()].some((keys) => keys.size > 0);
+  }
   /** Resolves once every commit asked for so far has been made. */
   settled(): Promise<void> {
     return this.chain.then(() => undefined);

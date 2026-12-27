@@ -151,16 +151,18 @@ The Photo panel's **Layers** tab ([Photo pages](photo-pages.md) "The Photo panel
   and Alt+[. With a row focused, the arrow keys step the active layer and Delete or Backspace deletes it.
 - **Rasterize Effects** (a row's menu, for a pixel layer with effects): the effects drawn into its pixels, gone
   as settings.
-- An empty stack (every layer deleted) shows the empty state: "No layers yet. Add one, or paint to make one." with
-  **New Layer**. Painting with no layer, or with a non-pixel layer active, makes a pixel layer above it first.
+- An empty stack shows the empty state: "No layers yet. Add one, or paint to make one." with
+  **New Layer**. Painting never makes a layer by itself ([Photo tools](photo-tools.md) "Painting and erasing").
 
 ## Layer operations
 
 Each is one edit (one undo step), named in History by its name:
 
 - **New Layer**: a transparent pixel layer above the active one (in its group), active.
-- **Duplicate**: a copy above, named "<name> Copy", its pixels shared until either changes.
-- **Delete**: the layer (a group with its layers). The last layer may be deleted.
+- **Duplicate**: a copy above, named "<name> Copy", its pixels shared until either changes (made once a stroke
+  still being saved is, so the copy has it).
+- **Delete**: the layer (a group with its layers). A photo keeps at least one layer: its
+  last is refused with a toast ("A photo keeps at least one layer: add another first.").
 - **Merge Down**: the active layer drawn into the layer under it (which must be a visible pixel layer, or it is
   rasterized first), by its blend mode, mask, opacity and effects, keeping the lower layer's name and settings
   (its own effects stay a setting, drawn once, round the merged pixels). A hidden active layer is refused, as a hidden or locked lower one is.
