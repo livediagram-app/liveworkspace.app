@@ -40,6 +40,12 @@ describe('NoteRichTextEditor', () => {
     expect(sel.getRangeAt(0).compareBoundaryPoints(Range.START_TO_START, end)).toBe(0);
   });
 
+  it('pastes lines copied on Windows without their carriage returns', () => {
+    const { surface, onChange } = editor([{ text: '' }]);
+    fireEvent.paste(surface, { clipboardData: { getData: () => 'One\r\n\r\nTwo' } });
+    expect(onChange.mock.lastCall?.[0]).toBe('One\n\nTwo');
+  });
+
   it('repaints and reports a format apply over a selection', () => {
     const { surface, onChange } = editor([{ text: 'Hello' }]);
     const range = document.createRange();

@@ -271,6 +271,12 @@ export function lineBeforeCaret(root: HTMLElement | null): string {
   return text.slice(text.lastIndexOf('\n') + 1);
 }
 
+// The plain text a paste brings, its lines ended as a label ends them. Windows ends each with a carriage return too:
+// kept, it hid at the end of every pasted line, and a blank line no longer read as blank (a list numbered it).
+export function pastedPlainText(data: Pick<DataTransfer, 'getData'>): string {
+  return data.getData('text/plain').replace(/\r\n?/g, '\n');
+}
+
 /**
  * Insert plain text at the caret as a real text node (splitting the current
  * text node in place), instead of `execCommand('insertText')` which inserts
