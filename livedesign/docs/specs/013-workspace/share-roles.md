@@ -137,7 +137,7 @@ any of them. Who owns an item and who may reach it is liveworkspace's index's
   applied by the room against the stored tab (a compare-and-swap on the tab's revision, retried up to
   `TAB_CAS_MAX_ATTEMPTS`, 8), stored, and relayed as what was accepted.
 - **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
-  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
+  one included (a component's main from beyond a tab-scoped link's tab too: the change is then undone on their screen), and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
   the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
   shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser. Its own
   add sent again is an update of the element it added.

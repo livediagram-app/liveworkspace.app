@@ -172,6 +172,13 @@ export class RoomParticipantWrites {
     this.hooks.sendTo(sender.ws, { kind: 'cursor', ...this.hooks.position(), ref });
   }
 
+  /** An op the room kept out before the content rule saw it (it names something beyond the sender's tab): sending it
+   *  again would end the same way, so its save is done with it, and the sender re-hydrates to what is stored. */
+  refuse(sender: ParticipantSender, ref: unknown): void {
+    this.answer(sender, ref);
+    this.resync(sender);
+  }
+
   private resync(sender: ParticipantSender): void {
     this.hooks.sendTo(sender.ws, {
       kind: 'catchup',
