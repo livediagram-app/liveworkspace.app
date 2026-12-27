@@ -69,6 +69,9 @@ shard adds `--shard=n/3`).
   inline `<script>`'s source as a browser would, against stub globals.
 - `@liveworkspace/vitest-config/sent-request`: `sentJson`, `sentText`, `sentForm` and `sentUrl`,
   which read what a stubbed `fetch` was sent.
+- `@liveworkspace/vitest-config/react-compiled`: `reactCompiled()`, the Vite plugin (in `baseConfig`) that runs a
+  module imported as `./useThing?compiled` through the React Compiler, for a test of what the editors' build
+  memoises. A config that does not build on `defineProject` lists it in its own `plugins`.
 - `@liveworkspace/vitest-config/axe`: `axeViolations(options?)`, axe-core over the rendered document in jsdom, as
   `rule: target` strings (empty when clean). It leaves out colour contrast and the whole-page rules a component test
   cannot meet; render the component inside a `<main>` so the "region" rule judges only what the component portals.

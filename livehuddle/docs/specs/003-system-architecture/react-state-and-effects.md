@@ -68,8 +68,7 @@ The editor asks for it through `@liveworkspace/next-config` (`reactCompiler: tru
 that keeps them and leaves the rest as plain React.
 
 - **The native Rust port runs it**, inside Turbopack (`reactCompiler: true` with
-  `experimental.turbopackRustReactCompiler`). There is no Babel plugin and no
-  `babel-plugin-react-compiler` dependency. The port is experimental in Next.js; it is chosen
+  `experimental.turbopackRustReactCompiler`). No build uses the Babel plugin (tests alone do, below). The port is experimental in Next.js; it is chosen
   deliberately, because its output matches the Babel plugin's (the same render counts in every
   measured interaction) while the Babel plugin doubles the cold compile of a dev page.
 - **Turbopack only.** The Rust port throws under webpack, so the webpack escape hatch (`dev:webpack`)
@@ -88,6 +87,22 @@ that keeps them and leaves the rest as plain React.
   (`real3DCornersOf`): the selection toolbar over a piece just added stayed over its footprint, on the piece, until
   the subscription's version was passed into the call (QA 2026-11-28). `compiler-store-reads.test.ts` fails on any
   `useSyncExternalStore(...)` whose value is thrown away.
+
+### Tests that run the compiler
+
+Vitest runs source uncompiled, so a render-time read the compiler freezes in production passes every ordinary test. A
+test of such a read imports the module under test through the compiler:
+
+```ts
+const { useThing } = await vi.importActual<typeof import('./useThing')>('./useThing?compiled');
+```
+
+- That module alone is compiled; what it imports is shared with the test. The test's file is named
+  `<module>.compiled.test.tsx`.
+- `@liveworkspace/vitest-config` (`react-compiled.js`) does it with the Babel plugin, a dependency of that package
+  alone: the Rust port has no entry point outside Turbopack. It loads on the first `?compiled` import, so every other
+  test costs what it did. Like the port, it leaves alone a function whose hook dependencies are suppressed.
+- A module in which the compiler compiles nothing fails the import, so such a test never passes on plain React.
 
 ## Rendering in the browser only
 
