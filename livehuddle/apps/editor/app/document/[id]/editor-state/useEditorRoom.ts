@@ -73,7 +73,7 @@ export function useEditorRoom({
     tabLoadRetryNonce,
     toast,
   } = fromDocument;
-  const { applyRemoteOp, applyRemoteTabs } = fromHistory;
+  const { applyRemoteOp } = fromHistory;
   const {
     activeId,
     selectionStore,
@@ -118,7 +118,7 @@ export function useEditorRoom({
     sessionShareCode,
     tabsRef,
     loadedTabIdsRef,
-    applyRemoteTabs,
+    applyRemoteOp,
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,

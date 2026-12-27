@@ -19,7 +19,6 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     markCheckpoint: rawMarkCheckpoint,
     cancelToCheckpoint: rawCancelToCheckpoint,
     reset: rawResetTabs,
-    applyRemote: applyRemoteTabs,
     applyRemoteOp,
     undo: undoHistory,
     redo: redoHistory,
@@ -83,7 +82,6 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
   );
   return {
     applyRemoteOp,
-    applyRemoteTabs,
     canHistoryRedo,
     canHistoryUndo,
     cancelToCheckpoint,

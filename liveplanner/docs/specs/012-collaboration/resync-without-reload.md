@@ -58,8 +58,9 @@ page reload threw all of it away, and with it any edit not yet autosaved:
 exactly the worry the issue raised.
 
 `useRoomResync` re-fetches the loaded tabs from the plan's store and merges them through
-`applyRemoteTabs`, the same path a peer's edit takes, which preserves undo/redo
-rather than clearing it.
+`applyRemoteOp`, the same path a peer's edit takes, which preserves undo/redo
+rather than clearing it. Each undo and redo step takes what the resync brought as it is restored, under the same rules
+as the screen below, so Undo takes back only the person's own edits and never what others changed during the gap.
 
 Three details it has to get right:
 

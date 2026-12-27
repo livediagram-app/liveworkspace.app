@@ -71,16 +71,8 @@ export function useEditorCollaboration({
 }) {
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
-  const {
-    workbenchMode,
-    workbench,
-    accountUserId,
-    tabs,
-    applyRemoteTabs,
-    applyRemoteOp,
-    tickTabs,
-    commitTabs,
-  } = documentSlice;
+  const { workbenchMode, workbench, accountUserId, tabs, applyRemoteOp, tickTabs, commitTabs } =
+    documentSlice;
   const {
     sessionTabScope,
     activeId,
@@ -143,7 +135,7 @@ export function useEditorCollaboration({
     sessionShareCode,
     tabsRef,
     loadedTabIdsRef,
-    applyRemoteTabs,
+    applyRemoteOp,
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,

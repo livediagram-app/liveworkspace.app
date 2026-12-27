@@ -59,6 +59,7 @@ const { useRoomResync } = await import('./useRoomResync');
 const { createRemoteOpJournal, foldRemoteOpIntoBaseline } = await import('./save-baseline');
 const { applyRoomOpToTabs } = await import('./room-op-apply');
 const { keepUnsavedEdits } = await import('./rebase-local-edits');
+const { useProjectHistory } = await import('@/hooks/canvas/useProjectHistory');
 const { useTabRevisions } = await import('@liveworkspace/workbench/hooks/editor/useTabRevisions');
 
 const box = (id: string, label: string) => ({
@@ -116,7 +117,7 @@ function editor() {
       selfId: 'me',
       sessionShareCode: null,
       tabsRef,
-      applyRemoteTabs: setTabs,
+      applyRemoteOp: setTabs,
       setTabLoadErrors: noop,
       noteChangesetSeen: noop,
       savedRevOf: revisions.savedRevOf,
@@ -213,5 +214,45 @@ describe("a peer's whole-tab op", () => {
       'a',
       'theirs',
     ]);
+  });
+});
+
+describe('Undo after a resync', () => {
+  it("takes back only what was done here, never what the resync brought of others' work", async () => {
+    const first = tabOf('a', 'b');
+    const mine = tabOf('mine', 'b');
+    const tabsRef = { current: [first] };
+    const lastSavedTabsRef = { current: [first] };
+    const noop = () => {};
+    const view = renderHook(() => {
+      const history = useProjectHistory([first]);
+      tabsRef.current = history.tabs;
+      const resync = useRoomResync({
+        projectId: 'd1',
+        selfId: 'me',
+        sessionShareCode: null,
+        tabsRef,
+        applyRemoteOp: history.applyRemoteOp,
+        setTabLoadErrors: noop,
+        noteChangesetSeen: noop,
+        savedRevOf: () => undefined,
+        setProjectName: noop,
+        lastSavedTabsRef,
+        lastSavedNameRef: { current: 'D' },
+        loadedTabIdsRef: { current: new Set(['t1']) },
+      });
+      return { history, resync };
+    });
+    const shown = () => labels(view.result.current.history.tabs[0]);
+    // Changed here and saved; then someone else changes b while this editor hears nothing.
+    act(() => view.result.current.history.commit(() => [mine]));
+    lastSavedTabsRef.current = [mine];
+    Object.assign(store, { tab: tabOf('mine', 'theirs'), rev: 3 });
+    await act(async () => view.result.current.resync());
+    expect(shown()).toEqual(['mine', 'theirs']);
+    act(() => view.result.current.history.undo());
+    expect(shown()).toEqual(['a', 'theirs']);
+    act(() => view.result.current.history.redo());
+    expect(shown()).toEqual(['mine', 'theirs']);
   });
 });
