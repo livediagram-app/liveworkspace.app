@@ -81,7 +81,8 @@ export function useEditorInteraction({
   fromCreation: EditorCreationSlice;
 }) {
   const { documentId, embedMode, selfParticipant, toast, voteSelfId } = fromDocument;
-  const { cancelToCheckpoint, takeBackElement, markCheckpoint, tabs, tickTabs } = fromHistory;
+  const { applyRemoteOp, cancelToCheckpoint, takeBackElement, markCheckpoint, tabs, tickTabs } =
+    fromHistory;
   const {
     editingId,
     formatSourceId,
@@ -143,6 +144,7 @@ export function useEditorInteraction({
   } = useElementLinks({
     currentSelectionIds,
     commit,
+    applyToEveryStep: applyRemoteOp,
     tabs,
     setActiveId,
     setSelectedId,

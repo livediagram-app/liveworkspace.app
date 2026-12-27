@@ -67,8 +67,15 @@ export function useEditorInput({
   elementsSlice: EditorElements;
   styleSlice: EditorStyle;
 }) {
-  const { embedMode, tabs, tickTabs, markCheckpoint, cancelToCheckpoint, takeBackElement } =
-    designSlice;
+  const {
+    embedMode,
+    tabs,
+    tickTabs,
+    markCheckpoint,
+    cancelToCheckpoint,
+    takeBackElement,
+    applyRemoteOp,
+  } = designSlice;
   const {
     setActiveId,
     readSelection,
@@ -149,6 +156,7 @@ export function useEditorInput({
   } = useElementLinks({
     currentSelectionIds,
     commit,
+    applyToEveryStep: applyRemoteOp,
     tabs,
     setActiveId,
     setSelectedId,
