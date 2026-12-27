@@ -102,7 +102,9 @@ export function useWalkthroughHost(input: WalkthroughHostInput): WalkthroughHost
   const selection = useCallback(() => [...latest.current.selection()], []);
   // Every tab's, since what is hidden may be picked on several: read from the showing tab alone, a pick on the second
   // tab brought back the arrows hidden with an element on the first.
-  const elements = useCallback(() => latest.current.tabs.flatMap((t) => t.elements ?? []), []);
+  // A new function as the tabs change, so an arrow drawn onto a hidden element is hidden with it (useHidden).
+  const { tabs } = input;
+  const elements = useCallback(() => tabs.flatMap((t) => t.elements ?? []), [tabs]);
   return {
     itemId: input.itemId,
     api,
