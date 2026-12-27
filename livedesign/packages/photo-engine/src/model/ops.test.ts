@@ -3,7 +3,7 @@ import { applyPhotoOps, diffPhoto, parsePhotoOps } from './ops';
 import { photoBlobIds, photoBlobIdsOf } from './blob-ids';
 import { blobIdOf, isBlobId, isLayerId, newLayerId, parseTileKey, tileKey } from './ids';
 import { copyName, layerNameStem, nextLayerName, textLayerName, adjustmentName } from './names';
-import { setLayer, addLayer, removeLayers, moveLayer } from './edits';
+import { setLayer, addLayer, removeLayers, moveLayer, ungroup } from './edits';
 import { group, ids, photo, pixel } from './test-layers';
 import type { Photo } from './types';
 
@@ -92,6 +92,30 @@ describe('diffPhoto and applyPhotoOps', () => {
     const ops = diffPhoto(p, moved);
     expect(ops).toContainEqual({ op: 'order', ids: [b.id, a.id] });
     expect(applyPhotoOps(p, ops)).toEqual(moved);
+  });
+
+  it('keeps every layer of an ungrouped group, those in a group inside it too', () => {
+    const outer = group();
+    const inner = group(undefined, { parent: outer.id });
+    const a = pixel(undefined, { parent: inner.id });
+    const b = pixel(undefined, { parent: outer.id });
+    const before = photo([a, inner, b, outer]);
+    const after = ungroup(before, outer.id);
+    expect(ids(after)).toEqual([a.id, inner.id, b.id]);
+    expect(applyPhotoOps(before, diffPhoto(before, after))).toEqual(after);
+  });
+
+  it('keeps layers in their new groups when the ops arrive in several frames', () => {
+    const outer = group();
+    const inner = group(undefined, { parent: outer.id });
+    const a = pixel(undefined, { parent: inner.id });
+    const b = pixel(undefined, { parent: outer.id });
+    const top = pixel();
+    const after = photo([pixel(), a, inner, b, outer, top]);
+    // One op a frame: each frame's stack is settled before the next arrives.
+    let peer: Photo = photo([top]);
+    for (const op of diffPhoto(peer, after)) peer = applyPhotoOps(peer, [op]);
+    expect(peer).toEqual(after);
   });
 
   it('removes a group with its layers, ignores a missing id, and clears a preview', () => {

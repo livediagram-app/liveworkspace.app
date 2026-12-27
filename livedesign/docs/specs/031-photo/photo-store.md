@@ -86,7 +86,9 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
   **`photo` room ops**, one per changed photo: `{ kind: 'photo', tabId, pageId, ops }` with ops `{ op: 'size',
 width, height }`, `{ op: 'put', layer }` (a layer added or changed, whole), `{ op: 'remove', id }`, `{ op: 'order',
 ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', tabId, pageId, removed: true }`.
-  A frame is at most 200,000 characters; a larger change is several frames applied in order.
+  A frame is at most 200,000 characters; a larger change is several frames applied in order. A new group is put
+  before the layers in it, and removals come after the puts, so a layer is never without its group between frames and
+  one that left a removed group stays.
 - A receiver applies the ops to its photo by layer id: a change to a different layer than its own keeps both; the
   same layer, the incoming one replaces it (the later commit wins). An `order` keeps any layer it does not name in
   its place relative to its neighbours. A `put` for a layer whose photo is gone is dropped.
