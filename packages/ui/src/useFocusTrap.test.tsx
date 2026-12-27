@@ -277,6 +277,64 @@ describe('useFocusTrap', () => {
     expect(document.activeElement).toBe(screen.getByRole('dialog'));
   });
 
+  it('holds the focus while the pressed button is disabled at work, and gives it back after', async () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const left = vi.fn();
+    function Form({ busy, gone = false }: { busy: boolean; gone?: boolean }) {
+      const ref = useRef<HTMLDivElement>(null);
+      useFocusTrap(ref);
+      return (
+        <div ref={ref} role="dialog" tabIndex={-1}>
+          <fieldset disabled={busy}>
+            <input aria-label="Name" onBlur={left} />
+          </fieldset>
+          <button type="button">Cancel</button>
+          {gone ? null : (
+            <button type="button" disabled={busy}>
+              Preview
+            </button>
+          )}
+        </div>
+      );
+    }
+    const { rerender } = render(<Form busy={false} />);
+    const dialog = screen.getByRole('dialog');
+    const preview = screen.getByRole('button', { name: 'Preview' });
+    const work = async () => {
+      preview.focus();
+      rerender(<Form busy />);
+      await settle();
+      expect(document.activeElement).toBe(dialog);
+    };
+    await work();
+    rerender(<Form busy={false} />);
+    await settle();
+    expect(document.activeElement).toBe(preview);
+    // A field its group disables gets it back too, and never hears that the person left it (a commit on blur). A
+    // browser drops the focus of a disabled field with no blur; here it is dropped by hand.
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    field.focus();
+    left.mockClear();
+    rerender(<Form busy />);
+    await settle();
+    expect(left).not.toHaveBeenCalled();
+    field.blur();
+    rerender(<Form busy={false} />);
+    await settle();
+    expect(document.activeElement).toBe(field);
+    // Moved on meanwhile: the focus stays where the person put it.
+    await work();
+    screen.getByRole('button', { name: 'Cancel' }).focus();
+    rerender(<Form busy={false} />);
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+    // Gone when the work is done: the dialog keeps it.
+    await work();
+    rerender(<Form busy={false} gone />);
+    await settle();
+    expect(document.activeElement).toBe(dialog);
+  });
+
   // Two modals stacked as the Automations screen and its rule drawer are, each with its own trap.
   function Layer({ label, children }: { label: string; children: React.ReactNode }) {
     const ref = useRef<HTMLDivElement>(null);

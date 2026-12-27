@@ -145,15 +145,34 @@ export function useFocusTrap(
     // modal checks for that and hands focus to the container, so the reader stays in the dialog and Tab enters its
     // controls from the top. Only the modal on top takes it: one behind (the Automations screen under its rule
     // drawer) never pulls focus out from under the one being used. O(open modals) per mutation batch.
+    // A button that disables itself while it works (Preview, Send) loses the focus the same way, a moment later: the
+    // container holds it meanwhile, and gives it back once the button works again, unless it has gone elsewhere
+    // since. A field is only given it back: taking the focus off one here would tell it that the person left it.
+    let waiting: HTMLElement | null = null;
     const observer =
       typeof MutationObserver === 'undefined'
         ? null
         : new MutationObserver(() => {
             const now = document.activeElement;
-            if ((now === null || now === document.body) && node.isConnected && onTop(node))
-              node.focus({ preventScroll: true });
+            const lost = now === null || now === document.body;
+            if (waiting && !lost && now !== node && now !== waiting) waiting = null;
+            if (waiting && !waiting.matches(':disabled')) {
+              const back = waiting.isConnected && onTop(node) ? waiting : null;
+              waiting = null;
+              if (back) return placeFocus(back, { preventScroll: true });
+            }
+            if (now instanceof HTMLElement && node.contains(now) && now.matches(':disabled')) {
+              waiting = now;
+              if (now instanceof HTMLButtonElement && onTop(node))
+                node.focus({ preventScroll: true });
+            } else if (lost && node.isConnected && onTop(node)) node.focus({ preventScroll: true });
           });
-    observer?.observe(node, { childList: true, subtree: true });
+    observer?.observe(node, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled'],
+    });
     return () => {
       node.removeEventListener('keydown', onKey);
       observer?.disconnect();
