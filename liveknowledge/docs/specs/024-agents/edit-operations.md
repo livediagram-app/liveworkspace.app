@@ -54,6 +54,9 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   page are never rewritten.
 - **A new text is a Paragraph**: `add text` makes the Write palette's Paragraph (24 px, left and top aligned, its box
   sized to its label and wrapping at 600 px), not the diagram's 14 px centred label; a `set` field overrides any of it.
+- **Links.** `link=` takes a web or mail address as a [view](document-views.md) prints it (`link=https://…`, a bare host given
+  https) and stores it as a link; a link to a tab or document is its JSON object. Any other text is `invalid_value`.
+  Raw elements take an address the same way.
 - **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`) and as runs
   (`richText`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
   keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears

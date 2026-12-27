@@ -22,6 +22,7 @@ import {
   type ThemeDefinition,
   rederiveColorPresetForTheme,
   shapeColorPresets,
+  linkFromText,
 } from '@livehuddle/document';
 import { fillValue, isHexColour, resolveColourValue } from './colours';
 import { kindOf } from './element-text';
@@ -55,6 +56,8 @@ const LIVE_FIELDS: ReadonlySet<string> = new Set(LIVE_ELEMENT_FIELDS);
 // `addedBy` is the server's record of which Participant added an element (docs/specs/013-workspace/share-roles.md).
 const IDENTITY_FIELDS: ReadonlySet<string> = new Set(['id', 'type', 'addedBy']);
 const RAW_COLOURS: ReadonlySet<string> = new Set(['fillColor', 'strokeColor', 'textColor']);
+const LINK_HINT =
+  'write its address (https://…), or the link as an object: {"kind":"tab","tabId":"…"}';
 const LIVE_HINT = "comments go through the comment commands; assigned actions are people's";
 // livehuddle keeps no element notes (docs/specs/024-agents/edit-operations.md "No element notes", Work Tracker 737):
 // a write may only remove the one an element stored from before.
@@ -184,6 +187,14 @@ export function writeFieldsOnto<T extends Element>(
           ? `Icons like it: ${like.join(', ')}.`
           : 'Name the thing it shows in plain words (a heart, a clock, a server) and pick an icon id like it.',
       );
+    }
+    // A link is written as a view prints it, by its address; text that is no address would be stored and never followed.
+    if (key === 'link' && typeof value === 'string') {
+      const link = linkFromText(value);
+      if (!link)
+        return invalidValue(operation, key, value, 'is not a web or mail address', LINK_HINT);
+      patch[key] = link;
+      continue;
     }
     patch[key] = value;
   }
