@@ -452,6 +452,11 @@ export function useAutosaveCore<
       // Bail if the item was just deleted (the debounce can still be pending when the delete fires) so we don't
       // re-create it.
       if (deps.isItemDeleted(itemId)) return;
+      // A Participant's save waits for the one in flight: its ops are what changed since the last one landed.
+      if (participant && savesInFlightRef.current > 0) {
+        undoneInFlightRef.current = true;
+        return;
+      }
       const { changedTabs, deletedIds, orderChanged, nameChanged, hasChanges } = computeTabSaveDiff(
         savedWithStrays(tabs),
         tabs,

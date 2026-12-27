@@ -98,6 +98,17 @@ describe('applyParticipantOp: add', () => {
     }
   });
 
+  it('takes its own add sent again as an update, so a save tried twice keeps the newer words', () => {
+    const first = applyParticipantOp(tabOf([]), { kind: 'add', element: sticky('x'), at: 0 }, ME);
+    if (first.result !== 'applied') throw new Error('not applied');
+    const again = { ...sticky('x'), label: 'newer' } as Element;
+    const r = applyParticipantOp(first.tab, { kind: 'add', element: again, at: 0 }, ME);
+    expect(r).toMatchObject({ result: 'applied', changed: true });
+    if (r.result !== 'applied') throw new Error('not applied');
+    expect(r.tab.elements).toHaveLength(1);
+    expect(r.tab.elements[0]).toMatchObject({ id: 'x', label: 'newer' });
+  });
+
   it('refuses an id already on the tab, restoring nothing', () => {
     const r = applyParticipantOp(
       tabOf([shape('x')]),

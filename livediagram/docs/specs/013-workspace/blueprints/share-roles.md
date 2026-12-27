@@ -100,6 +100,8 @@ An Editor's `el` op is relayed as today. A Participant's `el` op takes the parti
 4. **Relay.** An `applied` op is sequenced from the sender to everyone but the sender when it equals what the sender
    sent, and to everyone including the sender when the rule changed it (SR3). A `refused` op sends the sender its
    `correction` alone. A failed write sends the sender `catchup { resync: true }`.
+   Every op dealt with is answered with a `cursor` frame naming its `ref`; one not stored gets none, and its save is
+   tried again.
 
 `applyParticipantOp(tab, op, adderKey)` (pure), returning `{ result: 'applied', tab, op } | { result: 'refused',
 correction: ElementOp | null, reason }`:

@@ -105,6 +105,8 @@ An Editor's `el` op and `article` frame are relayed as today. `gateClientOp` (`r
    An `applied` write that changed nothing is not relayed. A `refused` element op sends the sender its `correction`
    alone (a `missing` element re-hydrates it instead); a `refused` article frame, and a failed write, send the sender
    `catchup { resync: true }`.
+   Every op dealt with is answered with a `cursor` frame naming its `ref`; one not stored gets none, and its save is
+   tried again.
 
 `applyParticipantOp(tab, op)` (pure), returning `{ result: 'applied', tab, op, changed } | { result: 'refused',
 correction: ElementOp | null, reason }`:

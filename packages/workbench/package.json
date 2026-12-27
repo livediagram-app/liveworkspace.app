@@ -781,6 +781,7 @@
     "./lib/open-search": "./src/lib/open-search.ts",
     "./lib/open-settings": "./src/lib/open-settings.ts",
     "./lib/own-writes": "./src/lib/own-writes.ts",
+    "./lib/participant-relay": "./src/lib/participant-relay.ts",
     "./lib/page-contents": "./src/lib/page-contents.ts",
     "./lib/page-image-tone": "./src/lib/page-image-tone.ts",
     "./lib/page-step": "./src/lib/page-step.ts",

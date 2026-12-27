@@ -208,7 +208,7 @@ describe('PlanRoom: a Participant adds and writes', () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate', ME);
-    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } });
+    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, 8);
     expect(store.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
@@ -218,6 +218,8 @@ describe('PlanRoom: a Participant adds and writes', () => {
         op: { kind: 'el', tabId: 't1', op: { kind: 'add', element: sticky('ed'), at: 1 } },
       },
     ]);
+    // Answered, so the sender's save is done with it.
+    expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'cursor', ref: 8 }));
   });
 
   it('re-hydrates the sender when the tab is gone', async () => {

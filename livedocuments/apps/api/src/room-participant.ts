@@ -112,9 +112,9 @@ export class RoomParticipantWrites {
           op: { kind: 'el', tabId, op: outcome.correction },
         });
       }
-      return;
+      return this.answer(sender, ref);
     }
-    if (!outcome.changed) return;
+    if (!outcome.changed) return this.answer(sender, ref);
     this.relay(sender, { kind: 'el', tabId, op: outcome.op }, ref);
   }
 
@@ -129,9 +129,10 @@ export class RoomParticipantWrites {
     if (outcome.result === 'refused') {
       // The writing is block by block, so there is no one op that puts the sender back: it re-hydrates.
       console.info('[participant-write] article refused', { tabId, reason: outcome.reason });
-      return this.resync(sender);
+      this.resync(sender);
+      return this.answer(sender, ref);
     }
-    if (!outcome.changed) return;
+    if (!outcome.changed) return this.answer(sender, ref);
     // `grow`: a Participant never adds the pages its writing needs, so an editor that is not its writer grows them
     // (docs/specs/007-editor/article-pages.md "Collaboration").
     this.relay(sender, { kind: 'article', tabId, flow, ops, grow: true }, ref);
@@ -193,6 +194,14 @@ export class RoomParticipantWrites {
       seq,
       ...(isRoomOpRef(ref) ? { ref } : {}),
     });
+  }
+
+  // The op was dealt with though it relayed nothing of its own: its sender's save, which waits for an answer to each op
+  // it sent, is done with it. One that was not stored for want of a write gets no answer, so that save fails and is
+  // tried again.
+  private answer(sender: ParticipantSender, ref: unknown): void {
+    if (!isRoomOpRef(ref)) return;
+    this.hooks.sendTo(sender.ws, { kind: 'cursor', ...this.hooks.position(), ref });
   }
 
   private resync(sender: ParticipantSender): void {
