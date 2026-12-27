@@ -5588,6 +5588,9 @@ importers:
 
   liveknowledge/packages/knowledge-import:
     dependencies:
+      '@liveworkspace/article':
+        specifier: workspace:*
+        version: link:../../../packages/article
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types

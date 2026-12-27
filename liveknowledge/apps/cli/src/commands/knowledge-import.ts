@@ -25,7 +25,7 @@ import {
   PAGE_LINK_SCHEME,
   PICTURE_SCHEME,
   planImport,
-  zipEntries,
+  unwrappedZipEntries,
   type ArchiveEntry,
   type ImportPlan,
   type PlannedPage,
@@ -84,13 +84,14 @@ async function archiveOf(path: string): Promise<{ entries: ArchiveEntry[]; bytes
   try {
     // As the editor opens one (apps/editor/lib/knowledge-import/archive-sources.ts): no entry past the largest page or
     // picture the import takes, and no more unpacked in all than twice the archive's own bound.
-    const zip = openZip(
-      new Uint8Array(await readFile(path)),
-      MAX_ARCHIVE_ENTRIES,
-      2 * MAX_ARCHIVE_BYTES,
-    );
+    const maxUnpackedBytes = 2 * MAX_ARCHIVE_BYTES;
+    const open = (bytes: Uint8Array) => openZip(bytes, MAX_ARCHIVE_ENTRIES, maxUnpackedBytes);
     return {
-      entries: zipEntries(zip, Math.max(MAX_PAGE_SOURCE_BYTES, MAX_PICTURE_BYTES)),
+      entries: await unwrappedZipEntries(open(new Uint8Array(await readFile(path))), open, {
+        maxEntryBytes: Math.max(MAX_PAGE_SOURCE_BYTES, MAX_PICTURE_BYTES),
+        maxZipBytes: MAX_ARCHIVE_BYTES,
+        maxUnpackedBytes,
+      }),
       bytes: found.size,
     };
   } catch (error) {

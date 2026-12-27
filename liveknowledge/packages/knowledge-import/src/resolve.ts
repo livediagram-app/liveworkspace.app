@@ -190,5 +190,8 @@ export function resolvePage(page: KeyedDraft, context: ResolveContext): PlannedP
     const list = planned.attachments.map((name) => `- ${name}`).join('\n');
     planned.markdown = `${planned.markdown}\n\n**Attachments**\n\n${list}`.trim();
   }
+  // A divider the writing opens with is `***`: as `---`, whoever reads the plan's Markdown could take it for front
+  // matter, and the writing up to the next divider with it.
+  planned.markdown = planned.markdown.replace(/^---(?=[ \t]*(?:\n|$))/, '***');
   return planned;
 }

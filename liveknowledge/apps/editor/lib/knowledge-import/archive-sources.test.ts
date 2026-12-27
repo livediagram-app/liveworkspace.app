@@ -57,6 +57,17 @@ describe('zipArchive', () => {
     expect(plan.pages.map((p) => p.title)).toEqual(['API', 'Getting Started']);
   });
 
+  it('opens Notion’s export, a zip of zips, as the pages they hold', async () => {
+    const part = await makeZip({ [`Home ${'a1'.repeat(16)}.md`]: '# Home\n\nHi.' });
+    const file = new File(
+      [(await makeZip({ 'ExportBlock-1-Part-1.zip': part })) as BlobPart],
+      'Export.zip',
+    );
+    const archive = zipArchive(file);
+    const plan = await planImport('notion', await archive.open());
+    expect(plan.pages.map((p) => [p.title, p.markdown])).toEqual([['Home', 'Hi.']]);
+  });
+
   it('rejects a file that is no zip when it is opened', async () => {
     await expect(
       zipArchive(new File(['not a zip at all, just text'], 'x.zip')).open(),

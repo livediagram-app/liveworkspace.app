@@ -15,8 +15,9 @@ single-file imports the fork already has ([Markdown import](markdown-import.md),
 
 - **Titles:** the first `#` heading, else the front matter's `title` (quoted or not), else the file name (Notion's id
   suffix and Confluence's numeric suffix removed). A title ending in ` #` keeps it (`# C \#`, or the front matter's
-  `title`). The front matter's `subtitle` becomes the page's Subtitle under its title. The rest of the front matter is
-  never part of the writing.
+  `title`). A heading's marks are no part of the title: `# **Deploys**` is "Deploys", and a picture in it stays at the
+  top of the writing. The front matter's `subtitle` becomes the page's Subtitle under its title. The rest of the front matter is
+  never part of the writing. Only fields are front matter: writing between two dividers at the top of a page is kept.
 - **Links between pages** (relative `.md` links, Notion's encoded paths, Confluence's `href`s to sibling files, and
   `[[Title]]`) become page links. A link whose target is not in the import stays a plain link.
 - **Pictures** in the archive upload to Media and sit in the writing as picture zones; other attachments are listed
@@ -26,7 +27,10 @@ single-file imports the fork already has ([Markdown import](markdown-import.md),
   missing picture; one at a web address is left out.
 - **Notion:** a database's CSV becomes a table on its page; callouts become quotes; toggles become a heading and its
   content. **Confluence:** info, note and warning macros become quotes with a bold first word; code macros become
-  code blocks; user mentions become plain names; everything else falls back to its text.
+  code blocks (one inside a list's item sits under it, as a table there does); a table's cell that spans columns or
+  rows leaves the others it covers empty, so every cell stays under its own heading; user mentions become plain names; everything else falls back to its text.
+- **A zip of zips** (Notion's export: a `.zip` of `ExportBlock-...-Part-1.zip`s) is read as what the inner zips hold,
+  when it holds no page of its own.
 - HTML is parsed with the trusted-types `parseInert`, never `DOMParser`, and nothing from the archive is ever
   rendered as HTML.
 - **Where it lands:** into a new knowledgebase, or under a chosen page of the current one. The dialog first shows what it

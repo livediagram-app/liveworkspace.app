@@ -198,6 +198,70 @@ describe('Confluence', () => {
     expect(plan.pages[0]!.markdown).toBe(`\`\`\`\`\`\n${code}\n\`\`\`\`\`\n\nAfter`);
   });
 
+  it('keeps the code and tables of a list’s item, each where it stands', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Steps_3.html': page(
+          `<ol><li>Install it:<div class="code panel"><div class="codeContent"><pre>npm ci
+npm run build</pre></div></div># then wait</li><li>Pick one<table><tr><th>Plan</th></tr><tr><td>Free</td></tr></table>
+           <ul><li>Later<pre>x_y</pre></li></ul></li></ol>`,
+        ),
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toBe(
+      [
+        '1. Install it:',
+        '    ```',
+        '    npm ci',
+        '    npm run build',
+        '    ```',
+        '',
+        '\\# then wait',
+        '',
+        '2. Pick one',
+        '',
+        '| Plan |',
+        '| --- |',
+        '| Free |',
+        '',
+        '    - Later',
+        '        ```',
+        '        x_y',
+        '        ```',
+      ].join('\n'),
+    );
+  });
+
+  it('puts each cell under its own heading when one spans columns or rows', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({
+        'Rota_3.html': page(
+          `<table><tr><th>Team</th><th>Day</th><th>Who</th></tr>
+           <tr><td rowspan="2">Ops</td><td>Mon</td><td>Ana</td></tr><tr><td>Tue</td><td>Ben</td></tr>
+           <tr><td colspan="2">Everyone</td><td>Cal</td></tr><tr><td colspan="junk">Last</td></tr></table>`,
+        ),
+      }),
+    );
+    expect(plan.pages[0]!.markdown.split('\n')).toEqual([
+      '| Team | Day | Who |',
+      '| --- | --- | --- |',
+      '| Ops | Mon | Ana |',
+      '|  | Tue | Ben |',
+      '| Everyone |  | Cal |',
+      '| Last |  |  |',
+    ]);
+  });
+
+  it('opens on a divider that is never read as front matter', async () => {
+    const plan = await planImport(
+      'confluence',
+      archiveOf({ 'Top_3.html': page('<hr><p>Note: read this</p><hr><p>Then</p>') }),
+    );
+    expect(plan.pages[0]!.markdown).toBe('***\n\nNote: read this\n\n---\n\nThen');
+  });
+
   it('escapes a table cell’s bars, not its backslashes: text and code each read back as one cell, unchanged', async () => {
     const plan = await planImport(
       'confluence',
