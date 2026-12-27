@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ROOM_RELAY_MAX_CHARS } from '@liveworkspace/api-schema/tab-delta';
-import { announceTabSave, opsWithinRelay } from './tab-saved';
+import { announceTabSave, announceUnheardSave, opsWithinRelay } from './tab-saved';
 
 // A landed save announced to the room (each product's docs/specs/006-*/delta-saves.md "A peer's save moves the base
 // copy"): the op when a copy is held, and nothing, never a throw, otherwise.
@@ -65,6 +65,19 @@ describe('announceTabSave', () => {
       kind: 'op',
       op: { kind: 'tab-saved', tabId: 't1', rev: 8, digest: '0'.repeat(64), refetch: true },
     });
+  });
+});
+
+// delta-saves.md "A save nobody answered".
+describe('announceUnheardSave', () => {
+  it('has every peer read the tab again, and does nothing with no room', () => {
+    const send = vi.fn();
+    announceUnheardSave('t1', 9, { send });
+    expect(send).toHaveBeenCalledWith({
+      kind: 'op',
+      op: { kind: 'tab-saved', tabId: 't1', rev: 9, digest: '0'.repeat(64), refetch: true },
+    });
+    expect(() => announceUnheardSave('t1', 9, null)).not.toThrow();
   });
 });
 
