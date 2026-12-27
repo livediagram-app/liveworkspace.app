@@ -1218,7 +1218,7 @@ Every check of a liveworkspace token (`@liveworkspace/auth-client` `createVerifi
 each app's API, the index, Drive and this Worker's own bearer check) accepts the issuer it is configured with and its
 twin on the other host, and the same for each audience. The twins are one named constant,
 `BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. It lists
-liveworkspace.app and the four apps that were live before the move: livehuddle and liveknowledge opened on `www.`, so
+liveworkspace.app and the four apps that were live before the move: livehuddle, liveknowledge and livesite opened on `www.`, so
 no token, file or origin of theirs from before it exists to keep working. The key
 set is the same on both hosts, so a check fetches it from wherever its `ACCOUNTS_URL` points. Two places check tokens
 inside Better Auth, which only knows its own issuer: the account API's `vouchedPerson` and closing an account both
