@@ -36,6 +36,20 @@ describe('slideHeadline', () => {
     expect(slideHeadline(slide(['a', 'b']), tie)).toBe('Upper');
   });
 
+  it('never reads text on a hidden layer, which the room cannot see', () => {
+    const t = {
+      ...tab([
+        text('a', 0, 'Our plan', { textSize: 'md' }),
+        text('b', 60, 'Draft: do not show', { textSize: 'xl', layerId: 'draft' }),
+      ]),
+      layers: [
+        { id: 'base', name: 'Base' },
+        { id: 'draft', name: 'Draft', visible: false },
+      ],
+    } as Tab;
+    expect(slideHeadline(slide(['a', 'b']), t)).toBe('Our plan');
+  });
+
   it('is nothing for a slide without text, or a missing tab', () => {
     expect(slideHeadline(slide([]), tab([]))).toBeNull();
     expect(slideHeadline(slide(['a']), undefined)).toBeNull();
