@@ -126,7 +126,8 @@ The Photo panel's **Layers** tab ([Photo pages](photo-pages.md) "The Photo panel
   where it has one (a press on it makes the mask the target of painting, ringed; on the layer's, the layer), the
   name over a line saying what it is (its kind, its blend mode and opacity when not Normal and 100%, Hidden)
   (double-click the name to rename; Enter or leaving keeps it, Escape drops it), and icons for clipping (a bent arrow,
-  the row indented), locks, effects (`fx`, a press opens them) and a group's fold. Others' avatars on the right.
+  the row indented), locks, effects (`fx`, a press opens them) and a group's fold. Others' avatars on the right. Two
+  rows stay in view under an effect's settings, however tall those are: the panel scrolls instead.
 - **Selecting**: a press makes the layer active; Shift and Ctrl/Cmd extend to several (for Group, Merge, Delete,
   Duplicate, Link-free moves together), Ctrl/Cmd on one of them letting it go; a layer outside them made active any
   way (a press, its menu, a new layer) lets them all go; Alt+[ and Alt+] step the active layer down and up (a folded group's layers

@@ -31,6 +31,17 @@ describe('the Layers tab on a touch screen', () => {
   });
 });
 
+describe('the list under the settings over it', () => {
+  it('keeps two rows in view, however tall an effect’s settings are', () => {
+    const { view } = photoView();
+    render(<PhotoLayersTab photo={view} onOpenAdjust={() => {}} others={() => []} />);
+    const list = document.querySelector('[data-layer-list]')!;
+    expect(list.contains(document.querySelector('li[data-layer-id]'))).toBe(true);
+    expect(list.className).toContain('min-h-[6.5rem]');
+    expect(list.className).not.toContain('min-h-0');
+  });
+});
+
 describe('a setting still resting as the panel closes', () => {
   it('is committed, never left shown but unsaved', () => {
     const { view, commits } = photoView();
