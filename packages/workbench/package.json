@@ -103,6 +103,7 @@
     "./components/canvas/indicator-items": "./src/components/canvas/indicator-items.ts",
     "./components/canvas/layout-gallery/LayoutCard": "./src/components/canvas/layout-gallery/LayoutCard.tsx",
     "./components/canvas/layout-gallery/useTileWidth": "./src/components/canvas/layout-gallery/useTileWidth.ts",
+    "./components/canvas/layout-gallery/usePlacedLayout": "./src/components/canvas/layout-gallery/usePlacedLayout.ts",
     "./components/canvas/selection-popover-icons": "./src/components/canvas/selection-popover-icons.tsx",
     "./components/canvas/settle-watch": "./src/components/canvas/settle-watch.ts",
     "./components/canvas/table-icons": "./src/components/canvas/table-icons.tsx",
