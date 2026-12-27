@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { UNDER_COVERAGE_ENV } from './cpu-time.js';
+import { reactCompiled } from './react-compiled.js';
 
 // The monorepo root: this file sits at packages/vitest-config/index.js.
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -14,6 +15,8 @@ const UNDER_COVERAGE = process.argv.includes('--coverage');
  * shared oxlint / prettier / tailwind configs. See livediagram/docs/specs/003-system-architecture/testing.md.
  */
 export const baseConfig = defineConfig({
+  // `?compiled`: a module run through the React Compiler for the tests that need it (react-compiled.js).
+  plugins: [reactCompiled()],
   test: {
     // Explicit imports over magic globals: `import { it } from 'vitest'`.
     // Keeps test files honest and lint-clean with no extra ambient types.
