@@ -33,8 +33,10 @@ export async function notifyInbox(rows: InboxRowView[]): Promise<InboxRowView[]>
   const unread = rows.filter((r) => r.unread && !r.own && r.kind !== 'call');
   const stored = (await chrome.storage.session.get(NOTIFY_KEY))[NOTIFY_KEY] as string[] | undefined;
   const seen = new Set(stored ?? []);
+  // What is still unread goes last, so the cut never forgets one that would then be news again.
+  const now = new Set(unread.map(seenAs));
   await chrome.storage.session.set({
-    [NOTIFY_KEY]: [...new Set([...seen, ...unread.map(seenAs)])].slice(-NOTIFIED_KEPT),
+    [NOTIFY_KEY]: [...[...seen].filter((k) => !now.has(k)), ...now].slice(-NOTIFIED_KEPT),
   });
   if (!stored) return [];
   const fresh = unread.filter((r) => !seen.has(seenAs(r))).slice(0, NOTIFY_AT_ONCE);
