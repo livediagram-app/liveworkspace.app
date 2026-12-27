@@ -113,3 +113,41 @@ describe('wrapper logs', () => {
     expect(info).not.toHaveBeenCalled();
   });
 });
+
+// The branches move when the tab changes after it is painted; its colours are still the theme's, not choices.
+describe('switching a multi-colour tab that changed after it was painted', () => {
+  const painted = () => recolourElementsForTheme(tree(), theme('rainbow'));
+
+  it('moves every element to the new theme once a branch is deleted', () => {
+    const rest = painted().filter(
+      (el) => el.id !== 'a' && !(el.type === 'arrow' && JSON.stringify(el.to).includes('"a"')),
+    );
+    const out = switchThemeElements(rest, theme('rainbow'), theme('ocean'));
+    expect(fillOf(out, 'b')).toBe(theme('ocean').elementFill);
+  });
+
+  it('gives a box connected since its branch’s hue when the same theme is picked again', () => {
+    const rainbow = theme('rainbow');
+    const added = { ...box('c'), fillColor: rainbow.rootColor!.fill };
+    const out = switchThemeElements(
+      [...painted(), added, createPinnedArrow('root', 's', 'c', 'n')],
+      rainbow,
+      rainbow,
+    );
+    expect(fillOf(out, 'c')).toBe(rainbow.palette![2]!.fill);
+  });
+
+  it('moves a shape whose kind changed off a per-shape theme', () => {
+    const uml = theme('uml');
+    const [square] = recolourElementsForTheme([box('s')], uml);
+    const diamond = { ...square!, shape: 'diamond' } as Element;
+    expect(fillOf(switchThemeElements([diamond], uml, theme('ocean')), 's')).toBe(
+      theme('ocean').elementFill,
+    );
+  });
+
+  it('keeps a colour set by hand', () => {
+    const own = painted().map((el) => (el.id === 'b' ? { ...el, fillColor: '#123456' } : el));
+    expect(fillOf(switchThemeElements(own, theme('rainbow'), theme('ocean')), 'b')).toBe('#123456');
+  });
+});
