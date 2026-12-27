@@ -115,7 +115,9 @@ article's margins.
   Word restyles every heading at once.
 - **A zone** keeps its wrap: **In Line** is an image on its own line, aligned as the zone is; **Wrap Left** and **Wrap
   Right** float the image at that side with the text running beside it, 14 px clear. A zone's image is drawn at twice
-  its size, its elements exactly as the page shows them, cut at a drawing zone's edge.
+  its size, its elements exactly as the page shows them, cut at a drawing zone's edge. One wider than Word's text, or
+  taller than its page, is drawn smaller in proportion so none of it runs off the paper; a wrapped one keeps its share of
+  the width.
 - **Page numbers** (when the style has them) are a page number field centred in the footer.
 - **Header and footer** are Word's own header and footer, each a left, a centre and a right part on tab stops,
   `{page}` and `{pages}` as Word's PAGE and NUMPAGES fields, the document name and date written as text as of the
