@@ -9,7 +9,7 @@ import type { PlanTemplateKind } from './plan-template-catalogue';
 type ListKind = 'reminders' | 'shopping-list' | 'bucket-list';
 
 // Repeats land back in To Do (docs/specs/026-plan/plan-templates.md "Starter rules": Move to Today When Due brings
-// each to Today on its day). Days are 0 Sunday to 6 Saturday.
+// each to Today on its day). Their weekdays count from today, so the card's own due day is one of them.
 const BACK_TO_DO = 'rm-todo';
 
 export const LIST_SEEDS: Readonly<Record<ListKind & PlanTemplateKind, readonly SeedCard[]>> = {
@@ -42,7 +42,7 @@ export const LIST_SEEDS: Readonly<Record<ListKind & PlanTemplateKind, readonly S
       assignee: 'maya',
       custom: { 'f-list': 'Home' },
       due: 0,
-      repeat: { every: 'week', days: [1, 4], status: BACK_TO_DO },
+      repeat: { every: 'week', daysFromToday: [0, 3], status: BACK_TO_DO },
     },
     {
       type: 'rm-reminder',
@@ -60,7 +60,7 @@ export const LIST_SEEDS: Readonly<Record<ListKind & PlanTemplateKind, readonly S
       assignee: 'sam',
       custom: { 'f-list': 'Home' },
       due: 2,
-      repeat: { every: 'week', days: [3], status: BACK_TO_DO },
+      repeat: { every: 'week', daysFromToday: [2], status: BACK_TO_DO },
     },
     {
       type: 'rm-reminder',
