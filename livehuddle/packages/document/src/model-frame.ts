@@ -106,6 +106,11 @@ export function modelFloor(kind: string): Fraction {
   return MODEL_FLOOR[kind] ?? WHOLE;
 }
 
+// The kinds that stand on the same floor of their box at every facing, the one their front stands on: their drawings,
+// their sitter's spot and a booth's call are all measured from it (venue-pieces.md "Speaking from the Podium",
+// workday-pieces.md "Phone Booth").
+const SAME_FLOOR: ReadonlySet<string> = new Set(['phone-booth', 'podium']);
+
 export type ModelFrame = {
   facing: SeatFacing;
   /** The model's frame: across its front and front to back, canvas px. */
@@ -140,6 +145,7 @@ export function modelFrame(el: FramedPiece): ModelFrame {
   const B = across ? el.width : el.height;
   const fills: ModelFrame = { facing, W: L, D: B, ox: 0, oy: 0 };
   if (facing === 'n') return fills;
+  if (SAME_FLOOR.has(el.shape)) return onItsFloor(el, facing);
   const front = turnPiece({ ...el, x: 0, y: 0 }, 'n');
   const W0 = front.width;
   const D0 = front.height;
@@ -165,6 +171,25 @@ export function modelFrame(el: FramedPiece): ModelFrame {
   // box's back edge, so it goes flush on a wall.
   const oy = seatsACharacter(el.shape) ? clamp(((y0 + g.y1) / 2 - 0.5) * (B - D), lo, hi) : lo;
   return { facing, W, D, ox, oy };
+}
+
+/** The frame of a piece that keeps its floor (SAME_FLOOR), as near the front's spot as its box has room for. */
+function onItsFloor(el: FramedPiece, facing: SeatFacing): ModelFrame {
+  const { width: W, height: D } = turnPiece({ ...el, x: 0, y: 0 }, 'n');
+  const g = modelFloor(el.shape);
+  const { c, s } = TURN[facing];
+  // The floor's middle and half sizes on the canvas: from the frame's middle, then kept inside the box.
+  const fx = ((g.x0 + g.x1) / 2 - 0.5) * W;
+  const fy = ((g.y0 + g.y1) / 2 - 0.5) * D;
+  const across = facing === 'e' || facing === 'w';
+  const hw = ((across ? g.y1 - g.y0 : g.x1 - g.x0) * (across ? D : W)) / 2;
+  const hh = ((across ? g.x1 - g.x0 : g.y1 - g.y0) * (across ? W : D)) / 2;
+  const at = {
+    x: clamp(fx, hw - el.width / 2, el.width / 2 - hw),
+    y: clamp(fy, hh - el.height / 2, el.height / 2 - hh),
+  };
+  // Back into the model's frame: where the frame's middle goes for its floor's middle to land there.
+  return { facing, W, D, ox: at.x * c + at.y * s - fx, oy: -at.x * s + at.y * c - fy };
 }
 
 /** A quarter turn's cosine and sine, the model's frame to the canvas (piece-frame.ts: 'e' turns it clockwise). */

@@ -183,7 +183,8 @@ camera it matches its flat front drawing.
   extent over the floor, pinned to the models by a test) never leaves the box; a model built at one size whatever its
   box (a Bar, a Chair, a Podium) keeps that size and is only placed. A piece with a back (anything not made
   to be sat on) stands its model's back on its box's back edge, so a turned Fridge or Fish Tank snapped to a wall is
-  flush on it; a seat keeps its model's middle where its sitters are. Facing front or back, and a piece whose turned
+  flush on it; a seat keeps its model's middle where its sitters are; a Podium and a Phone Booth stand on the floor
+  their front stands on, so their speaker and sitter are never outside them. Facing front or back, and a piece whose turned
   box is its front's box turned (a Rug, a Road, a Bed), its model fills its box as before. The walk's footprint, the
   wall snap's back and the templates all read the same frame, so what you see is what blocks you on every side.
 - <a id="wall-pieces-sit-on-their-wall"></a>**Wall pieces sit on their wall** (the owner, 2026-11-27: "room signs

@@ -280,7 +280,8 @@ export const NAP_POD_SEATS_BACK: SeatGrid = {
 export const NAP_POD_SEATS_SIDE: SeatGrid = {
   width: 112,
   height: 120,
-  seats: [{ u: 56 / 112, v: 66 / 120 }],
+  // On the mattress in the pod's open half: its hood arches over the other.
+  seats: [{ u: 34 / 112, v: 66 / 120 }],
 };
 
 export const TREADMILL_SEATS_FRONT: SeatGrid = {
@@ -298,7 +299,8 @@ export const TREADMILL_SEATS_SIDE: SeatGrid = {
 export const WEIGHT_BENCH_SEATS_BACK: SeatGrid = {
   width: 136,
   height: 88,
-  seats: [{ u: 56 / 136, v: 60 / 88 }],
+  // The bench's far side, where its sitter's feet go when they face up over it.
+  seats: [{ u: 56 / 136, v: 28 / 88 }],
 };
 
 export const WEIGHT_BENCH_SEATS_SIDE: SeatGrid = {
@@ -316,7 +318,7 @@ export const PHONE_BOOTH_SEATS_BACK: SeatGrid = {
 export const PHONE_BOOTH_SEATS_SIDE: SeatGrid = {
   width: 80,
   height: 136,
-  seats: [{ u: 36 / 80, v: 112 / 136 }],
+  seats: [{ u: 36 / 80, v: 96 / 136 }],
 };
 
 export const STANDING_DESK_SEATS_FRONT: SeatGrid = {

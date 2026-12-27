@@ -73,13 +73,14 @@ one seat is stood at, as a Standing Desk's is ([Workday pieces](workday-pieces.m
   | ------------- | --------------- | ---------------------------------------------------- | ----------------- |
   | Down (`'n'`)  | down the canvas | behind it, up the canvas, just above its sloping top | down              |
   | Up (`'s'`)    | up the canvas   | in front of it from the camera, just below its foot  | up                |
-  | Left (`'e'`)  | left            | at its right, at its foot's depth, clear of the foot | left              |
+  | Left (`'e'`)  | left            | at its right, level with its foot, clear of it       | left              |
   | Right (`'w'`) | right           | at its left (the side mirrored)                      | right             |
 
   The rule: the speaker faces the way the Podium's front faces, and stands on the other side of it. Furniture has no
   free rotation, so these four are every angle a Podium can stand at; a rotation stored on one before that rule is
   ignored, as its drawing ignores it. The spot is always clear of the foot that blocks, so standing there and walking
-  off never starts you inside it.
+  off never starts you inside it. Its 3D model stands on the same floor of its box at every facing, so the speaker is
+  behind the lectern whichever way it is turned.
 
 - **Turned or moved while you stand at it**, it carries you with it, onto its new spot and facing its new way.
 - **One speaker at a time.** Somebody already at it holds it, from presence alone, as a taken seat is held. Clicking a
