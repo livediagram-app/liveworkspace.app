@@ -9,6 +9,8 @@ const posted: BlurCopyResponse[] = [];
 let onMessage: ((e: { data: BlurCopyRequest }) => void) | undefined;
 const drawn: { w: number; h: number; source: unknown }[] = [];
 const close = vi.fn();
+// How solid the picture's pixels are.
+let alpha = 255;
 
 class FakeOffscreenCanvas {
   width: number;
@@ -23,7 +25,7 @@ class FakeOffscreenCanvas {
       drawImage: (source: unknown, _x: number, _y: number, w: number, h: number) =>
         drawn.push({ w, h, source }),
       getImageData: (_x: number, _y: number, w: number, h: number) => ({
-        data: new Uint8ClampedArray(w * h * 4).fill(90),
+        data: new Uint8ClampedArray(w * h * 4).fill(90).map((v, i) => (i % 4 === 3 ? alpha : v)),
       }),
       putImageData: vi.fn(),
     };
@@ -50,6 +52,7 @@ afterEach(() => {
   posted.length = 0;
   drawn.length = 0;
   close.mockClear();
+  alpha = 255;
 });
 
 const page = { width: 1920, height: 1080 };
@@ -65,6 +68,15 @@ describe('the blur worker', () => {
     // The copy is drawn small (a strong blur needs few pixels): far under the picture's 4000 px.
     expect(drawn[0]!.w).toBeLessThan(400);
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a see-through picture see-through: a JPEG would paint it onto black', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(new Blob(['img']))),
+    );
+    alpha = 0;
+    expect((await makeBlurCopy({ src: 'logo.png', page, sigma: 20 })).type).toBe('image/png');
   });
 
   it('answers each request by its id, and says when it cannot fetch', async () => {

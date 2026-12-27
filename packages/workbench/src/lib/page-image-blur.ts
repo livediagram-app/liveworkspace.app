@@ -101,9 +101,9 @@ async function copyHere(
   canvas.height = plan.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  paintBlurredCopy(ctx, img, plan);
+  const type = paintBlurredCopy(ctx, img, plan);
   const blob = await new Promise<Blob | null>((done) =>
-    canvas.toBlob(done, 'image/jpeg', BLUR_JPEG_QUALITY),
+    canvas.toBlob(done, type, BLUR_JPEG_QUALITY),
   );
   return blob ? URL.createObjectURL(blob) : null;
 }
