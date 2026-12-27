@@ -22,4 +22,27 @@ describe('elementPhotoRect', () => {
     const off = box(5000, 5000, 10, 10);
     expect(elementPhotoRect(off, [off], page, photo)).toBeNull();
   });
+
+  it('takes a turned element’s corners, a shadow’s reach and an arrow pinned to another element', () => {
+    const turned = { ...box(200, 100, 200, 20), rotation: 90 } as Element;
+    const r = elementPhotoRect(turned, [turned], page, photo)!;
+    // Drawn 20 wide and 200 tall about (300, 110).
+    expect(r).toMatchObject({ x: (190 - RASTERIZE_MARGIN) * 4, y: 0 });
+    expect(r.height).toBe((210 + RASTERIZE_MARGIN) * 4);
+    const lifted = {
+      ...box(200, 100, 100, 50),
+      shadow: { offsetX: 0, offsetY: 20, blur: 40, opacity: 0.4 },
+    } as Element;
+    expect(elementPhotoRect(lifted, [lifted], page, photo)!.height).toBe(968);
+    const from = box(150, 20, 40, 40);
+    const arrow = {
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 's', anchor: 'e' },
+      to: { kind: 'free', x: 300, y: 40 },
+    } as unknown as Element;
+    expect(elementPhotoRect(arrow, [from, arrow], page, photo)!.x).toBe(
+      (90 - RASTERIZE_MARGIN) * 4,
+    );
+  });
 });

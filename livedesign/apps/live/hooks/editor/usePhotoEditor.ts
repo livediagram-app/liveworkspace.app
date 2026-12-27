@@ -19,6 +19,7 @@ import {
   photoOfPage,
   photoPagesAdded,
   photosOf,
+  removeElements,
   withPhoto,
   type LaidOutPage,
   type Tab,
@@ -398,18 +399,23 @@ export function usePhotoEditor<V extends PagesModeView>({
       const runtime = rt;
       const el = tab.elements.find((e) => e.id === elementId);
       const page = on ? pages?.find((p) => p.id === on.pageId) : undefined;
-      if (!on || !runtime || !el || !page) return;
+      if (!on || !runtime || !el || !page || !scope) return;
       void (async () => {
         const full = runtime.layersFull(on.photo);
         if (full) return toast.warning(full);
-        const px = await runtime.elementPixels(tab, el, page, on.photo).catch(() => null);
+        const px = await runtime
+          .elementPixels(tab, el, page, on.photo, scope)
+          .catch(() => false as const);
+        if (px === false) return toast.warning('That element could not be drawn. Try again.');
         if (!px) return toast.warning('That element lies off the photo.');
         // The new layer and the element gone: one step.
         on.checkpoint();
         runtime.placePicture(on, px.raster, 'Layer', { x: px.x, y: px.y }, 'Rasterize Into Layer');
         tickTabs((ts) =>
           ts.map((t) =>
-            t.id === tab.id ? { ...t, elements: t.elements.filter((e) => e.id !== elementId) } : t,
+            t.id === tab.id
+              ? { ...t, elements: removeElements(t.elements, new Set([elementId])) }
+              : t,
           ),
         );
         await on.settled();

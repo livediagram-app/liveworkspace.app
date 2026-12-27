@@ -47,7 +47,8 @@ store](photo-store.md).
 - **Elements on top**: ordinary elements (text, shapes, arrows, stickers, stickies) may sit on a photo page as on
   any page, drawn over the composite. They are not layers: they move, style and export as elements do, and
   **Rasterize Into Layer** (an element's context menu on a photo page) draws one into a new pixel layer and removes
-  the element, one edit. Exports draw them over the composite.
+  the element, one edit: as an export draws it (its picture, typeface, turn and shadow, nothing of the page under it),
+  an arrow attached to it kept with that end left where it was. Exports draw them over the composite.
 - **No layouts**: a photo page has no layouts, no Start From a Layout card (nor the Choose a Layout button that stands
   in for it on a phone) and no Tidy. Laying loose content out
   into pages never makes a photo page.

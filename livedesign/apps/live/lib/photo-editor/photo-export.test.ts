@@ -107,6 +107,19 @@ describe('elementsSvg', () => {
       to: { kind: 'free' as const, x: r.x + 120, y: r.y + 20 },
     };
     expect(elementsSvg(tab([arrow]), page)).toContain('<path');
+    // Pinned to something off the page, it still ends there, not at the canvas's origin.
+    const far = box('far', r.x + r.width + 500, r.y);
+    const pinned = {
+      ...arrow,
+      to: { kind: 'pinned' as const, elementId: 'far', anchor: 'w' as const },
+    };
+    expect(elementsSvg(tab([far, pinned]), page)).toContain(String(far.x));
+    expect(elementsSvg(tab([far, pinned]), page)).not.toContain('>far<');
+    // One element alone (Rasterize Into Layer).
+    const two = [box('b1', r.x + 10, r.y + 10), box('b2', r.x + 60, r.y + 10)];
+    const one = elementsSvg(tab(two), page, undefined, undefined, new Set(['b2']))!;
+    expect(one).toContain('b2');
+    expect(one).not.toContain('b1');
     expect(elementsSvg(tab([box('far', r.x + r.width + 500, r.y)]), page)).toBeNull();
   });
 });
