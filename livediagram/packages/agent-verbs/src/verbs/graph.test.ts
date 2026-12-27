@@ -27,6 +27,20 @@ describe('graphOfSource', () => {
     ]);
   });
 
+  it('reads a Mermaid sequence diagram', () => {
+    expect(graphOfSource('sequenceDiagram\nA->>B: hi', 's.mmd').sequence?.items).toHaveLength(1);
+  });
+
+  it('tells what the drawing leaves out of a graph or Mermaid', () => {
+    const said: string[] = [];
+    const lossy = '{"nodes":[{"id":"a","label":"A"}],"edges":[{"from":"a","to":"ghost"}]}';
+    graphOfSource(lossy, 'g.json', (l) => said.push(l));
+    expect(said).toEqual(['1 edge left out, naming no node or group: a → ghost']);
+    expect(graphLint(lossy, 'g.json', undefined, () => {}).text).toMatch(/^Note: 1 edge left out/);
+    graphOfSource(`graph TD\n  a[${'word '.repeat(60)}] --> b`, 'f.mmd', (l) => said.push(l));
+    expect(said[1]).toContain('1 node label over 200 characters shortened');
+  });
+
   it('reads PlantUML, telling its skipped lines, and puts them at the head of the lint', () => {
     const said: string[] = [];
     const text = '@startuml\n[Web] --> [Api]\n== x ==\n@enduml';
@@ -45,7 +59,7 @@ describe('graphOfSource', () => {
     expect(() => graphOfSource('{"nodes":[{"id":"a"}]}', 'g.json')).toThrow(
       'g.json: graph.edges: expected',
     );
-    expect(() => graphOfSource('sequenceDiagram\nA->>B: hi', 's.mmd')).toThrow(
+    expect(() => graphOfSource('gantt\n  title Plan', 's.mmd')).toThrow(
       's.mmd holds no graph or Mermaid',
     );
     expect(() => graphOfSource('graph TD', 'e.mmd')).toThrow(
