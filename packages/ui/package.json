@@ -16,6 +16,7 @@
     "./download-blob": "./src/download-blob.ts",
     "./composing-key": "./src/composing-key.ts",
     "./once-gone": "./src/once-gone.ts",
+    "./focus-when-ready": "./src/focus-when-ready.ts",
     "./date-format": "./src/date-format.ts",
     "./error-words": "./src/error-words.ts",
     "./build-animation-kit": "./src/build-animation-kit.tsx",

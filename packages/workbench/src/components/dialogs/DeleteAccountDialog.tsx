@@ -171,8 +171,8 @@ export function DeleteAccountDialog({
     setWrongCode(false);
     if (again) {
       setNotice('We sent you a new code. The one before no longer works.');
-      // After the render that enables the boxes again: a disabled box takes no focus.
-      requestAnimationFrame(() => codeRef.current?.focus());
+      // Once the boxes are enabled again (CodeDigits waits for it).
+      codeRef.current?.focus();
     }
     setStep('code');
   };
@@ -195,8 +195,8 @@ export function DeleteAccountDialog({
       if (result === 'invalid_code' || result === 'too_many_attempts') {
         setWrongCode(true);
         setDigits(EMPTY_CODE);
-        // After the render that enables the boxes again: a disabled box takes no focus.
-        requestAnimationFrame(() => codeRef.current?.focus());
+        // Once the boxes are enabled again (CodeDigits waits for it).
+        codeRef.current?.focus();
       }
       return;
     }
