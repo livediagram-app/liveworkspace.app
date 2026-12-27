@@ -12,7 +12,7 @@ import {
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { track } from '@/lib/telemetry';
-import { adjustArea, commitApplying, filterArea, startApplying } from './apply-ops';
+import { adjustArea, commitApplying, filterArea, intersect, startApplying } from './apply-ops';
 import { copy, cut, paste } from './clipboard';
 import { clearSelection, contentAwareFill, fillSelection } from './edit-ops';
 import { cropTo, flipImage, rotateQuarterTurn, trimTransparent } from './image-ops';
@@ -287,7 +287,9 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
     case 'crop-to-selection': {
       const b = s.selection ? maskBounds(s.selection) : null;
       if (!b) return say('Make a selection first.');
-      return size('PhotoCropped', cropTo(s, b));
+      const on = intersect(b, { x: 0, y: 0, width: s.photo.width, height: s.photo.height });
+      if (!on) return say('The selection is off the photo.');
+      return size('PhotoCropped', cropTo(s, on));
     }
     case 'trim':
       return size('PhotoTrimmed', trimTransparent(s));

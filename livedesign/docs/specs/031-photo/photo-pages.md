@@ -323,7 +323,8 @@ do: the pixels it was over are elsewhere.
   layer together. A text layer stays upright and editable: its box moves so its centre stays on the same part of
   the picture. A gradient fill layer's gradient turns and flips with the photo, its stops over the same parts of the
   picture. A shadow's angle is the light's, and stays.
-- **Crop to Selection** crops to the selection's bounds; **Trim Transparent** crops to the composite's
+- **Crop to Selection** crops to the selection's bounds, as far as they lie on the photo (a selection wholly off it
+  is refused); **Trim Transparent** crops to the composite's
   non-transparent bounds. The **Crop** tool ([Photo tools](photo-tools.md) "Crop") is the hands-on way.
 - A size past the pixel cap is refused, with a toast: "Photos can be up to 8192 px on a side." (4096 on a phone).
 
