@@ -8,6 +8,7 @@
 // Nothing is committed from here. The popover owns the note's lifecycle and
 // receives the current value through `onChange`.
 
+import { useImperativeHandle, type RefObject } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 import { listStyleOfText } from '@liveworkspace/workbench/components/label-editor/block-type';
 import {
@@ -30,6 +31,7 @@ export function NoteRichTextEditor({
   onSubmit,
   onCancel,
   onBlur,
+  focusTextRef,
   label = 'Note',
   placeholder = 'Add a note for this element…',
   surfaceClassName = 'max-h-96 min-h-44 resize-y',
@@ -44,6 +46,8 @@ export function NoteRichTextEditor({
   onCancel?: () => void;
   // Focus left the text (after the runs are read back from it).
   onBlur?: () => void;
+  // Set to a call that puts focus back in the text, where its caret was.
+  focusTextRef?: RefObject<(() => void) | null>;
   // The text box's name and empty hint, and its height; a Plan item's description sets its own.
   label?: string;
   placeholder?: string;
@@ -63,12 +67,15 @@ export function NoteRichTextEditor({
     applyList,
     applyHeading,
     applyLink,
+    focusText,
   } = useNoteRichTextSession({
     initialRuns,
     onChange,
     trackFormats: note,
     autoFocus: autoFocus ?? note,
   });
+
+  useImperativeHandle(focusTextRef, () => focusText);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -88,6 +95,7 @@ export function NoteRichTextEditor({
         }}
         onApplyHeading={applyHeading}
         onApplyLink={applyLink}
+        onLinkClosed={focusText}
         listButtons={!note}
       />
       <div

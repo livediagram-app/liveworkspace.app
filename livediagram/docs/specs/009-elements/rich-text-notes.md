@@ -103,6 +103,13 @@ survive), and rendering re-checks with `isSafeFollowUrl`, so a payload that
 arrived by some other path still cannot execute. Links open in a new tab with
 `rel="noopener noreferrer"`.
 
+### Keys
+
+Escape in the text cancels. On a button of the popover (its toolbar, Delete note) it goes back to the text with its
+caret and everything typed; while the link field is open it closes that field alone. However the link field closes,
+focus goes back to the text. A read-only note closes on Escape. The canvas's own shortcuts stand down while focus is
+anywhere in the popover, so Backspace on a button never deletes the element behind it.
+
 ### Saving
 
 A click outside and Cmd-Enter save the note; Esc does not. A note still open when the page goes (a reload, a closed

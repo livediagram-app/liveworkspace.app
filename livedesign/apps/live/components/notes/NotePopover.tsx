@@ -3,7 +3,13 @@
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useCommitOnLeave } from '@liveworkspace/workbench/hooks/ui/useCommitOnLeave';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { clampIntoRange, Portal } from '@livedesign/ui';
+import {
+  clampIntoRange,
+  isComposingKey,
+  MENU_SURFACE_ATTR,
+  Portal,
+  useEscape,
+} from '@livedesign/ui';
 import type { TextRun } from '@livedesign/design';
 import { NoteRichText, noteRuns } from '@liveworkspace/workbench/components/notes/NoteRichText';
 import { NoteRichTextEditor } from '@/components/notes/NoteRichTextEditor';
@@ -80,6 +86,8 @@ export function NotePopover({
   // is uncontrolled (it paints its own DOM), so this never fights it.
   const [hasText, setHasText] = useState(initial.trim().length > 0);
   const ref = useRef<HTMLDivElement>(null);
+  const focusTextRef = useRef<(() => void) | null>(null);
+  useEscape(onClose, { enabled: !!readOnly });
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
   // Anchor to the element's live bounding rect. Re-runs on resize /
@@ -138,7 +146,15 @@ export function NotePopover({
     <Portal>
       <div
         ref={ref}
+        // The canvas's shortcuts stand down in here: Backspace on Bold never deletes the element behind.
+        {...{ [MENU_SURFACE_ATTR]: 'control' }}
         onPointerDown={(e) => e.stopPropagation()}
+        // Escape on a button in here goes back to the text, keeping what was typed; the text's own Escape cancels.
+        onKeyDown={(e) => {
+          if (readOnly || e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
+          e.preventDefault();
+          focusTextRef.current?.();
+        }}
         className="fixed z-[var(--z-modal)] flex w-[26rem] flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
         style={{
           left: pos.left,
@@ -168,6 +184,7 @@ export function NotePopover({
                 onClose();
               }}
               onCancel={onClose}
+              focusTextRef={focusTextRef}
             />
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] text-slate-500 dark:text-slate-400">

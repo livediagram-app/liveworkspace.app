@@ -33,6 +33,7 @@ export function NoteFormatToolbar({
   onApplyList,
   onApplyHeading,
   onApplyLink,
+  onLinkClosed,
 }: {
   active: ActiveFormat;
   // The list style of the line the caret sits on, read from the note's plain
@@ -43,13 +44,28 @@ export function NoteFormatToolbar({
   onApplyList: (style: ListStyle) => void;
   onApplyHeading: (level: RunHeading | null) => void;
   onApplyLink: (url: string | null) => void;
+  // The link field went: focus goes back to the text, or it would be left on nothing.
+  onLinkClosed: () => void;
 }) {
   const [linkOpen, setLinkOpen] = useState(false);
+  const closeLink = () => {
+    setLinkOpen(false);
+    onLinkClosed();
+  };
 
   const toggles = runToggles('bold', 'italic', 'underline');
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div
+      className="flex flex-col gap-1.5"
+      // Escape on a button while the link field is open closes the field alone, as in the field itself.
+      onKeyDown={(e) => {
+        if (!linkOpen || e.key !== 'Escape' || e.defaultPrevented || isComposingKey(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeLink();
+      }}
+    >
       <div className="flex flex-wrap items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800/60">
         {toggles.map((t) => (
           <HoverCard key={t.key} title={t.label} description={t.description}>
@@ -85,7 +101,7 @@ export function NoteFormatToolbar({
             aria-pressed={!!active.link}
             aria-expanded={linkOpen}
             onMouseDown={noFocusSteal}
-            onClick={() => setLinkOpen((o) => !o)}
+            onClick={() => (linkOpen ? closeLink() : setLinkOpen(true))}
             className={toolbarButtonClass(!!active.link || linkOpen, 'shrink-0')}
           >
             <LinkMenuIcon />
@@ -97,9 +113,9 @@ export function NoteFormatToolbar({
           initial={active.link}
           onApply={(url) => {
             onApplyLink(url);
-            setLinkOpen(false);
+            closeLink();
           }}
-          onClose={() => setLinkOpen(false)}
+          onClose={closeLink}
         />
       ) : null}
     </div>
