@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  articleAlignOf,
   articleListMarkers,
   articlesOf,
   MAX_ARTICLE_BLOCK_TEXT,
@@ -278,4 +279,31 @@ describe('parseArticleFlow: a suggestion stored before suggestions were retired'
 it('cuts a code block past its length before an emoji it cannot hold whole', () => {
   const text = 'x'.repeat(MAX_ARTICLE_BLOCK_TEXT - 1);
   expect(parseArticleBlock({ id: 'a', type: 'code', text: `${text}🚀` })).toMatchObject({ text });
+});
+
+// docs/specs/007-editor/article-pages.md "Blocks": an alignment a later release adds is kept, never drawn as one.
+describe('an alignment this release does not know', () => {
+  const block = (align: unknown) => ({ id: 'a', type: 'paragraph', align, runs: [] });
+
+  it('is kept as it is on a paragraph and a list item, and drawn from the block’s start', () => {
+    expect(parseArticleBlock(block('line-left'))).toMatchObject({ align: 'line-left' });
+    expect(parseArticleBlock({ ...block('end'), type: 'list', list: 'bullet' })).toMatchObject({
+      align: 'end',
+    });
+    expect(articleAlignOf('line-left')).toBe('left');
+    expect(articleAlignOf(undefined)).toBe('left');
+    expect(articleAlignOf('justify')).toBe('justify');
+  });
+
+  it.each([
+    ['left, the default', 'left'],
+    ['too long', 'a'.repeat(17)],
+    ['no word', 'x"onload=1'],
+    ['capitals', 'Center'],
+    ['empty', ''],
+    ['a list', ['center']],
+    ['a number', 3],
+  ])('drops %s', (_, align) => {
+    expect(parseArticleBlock(block(align))).not.toHaveProperty('align');
+  });
 });

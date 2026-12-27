@@ -4,7 +4,12 @@
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, type EditorState } from 'prosemirror-state';
 import { isInTable } from 'prosemirror-tables';
-import type { ArticleAlign, ArticleListKind, ArticleParagraphStyle } from '@livedocuments/document';
+import {
+  articleAlignOf,
+  type ArticleAlign,
+  type ArticleListKind,
+  type ArticleParagraphStyle,
+} from '@livedocuments/document';
 import { readsRightToLeft } from '@liveworkspace/article/article-lines';
 import { CODE, LIST, PARAGRAPH, S, isTextBlock, selectedBlocks } from './article-block-commands';
 
@@ -68,9 +73,10 @@ export function tableHasHeader(state: EditorState): boolean {
   return false;
 }
 
-// 'left' is what a block with nothing set holds, and is drawn at the block's start (dir="auto").
+// 'left' is what a block with nothing set holds, and is drawn at the block's start (dir="auto"), as is an alignment this
+// release does not know.
 const drawnAlign = (block: PMNode): ArticleAlign => {
-  const align = block.attrs.align as ArticleAlign;
+  const align = articleAlignOf(block.attrs.align as string);
   return align === 'left' && readsRightToLeft(block.textContent) ? 'right' : align;
 };
 

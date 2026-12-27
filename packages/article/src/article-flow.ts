@@ -26,6 +26,23 @@ export const ARTICLE_LIST_MAX_LEVEL = 4;
 export type ArticleAlign = 'left' | 'center' | 'right' | 'justify';
 export const ARTICLE_ALIGNS: readonly ArticleAlign[] = ['left', 'center', 'right', 'justify'];
 
+/**
+ * An alignment as stored: left, center, right or justify. Another short token is one a later release added: kept as it
+ * is, and drawn from the block's start.
+ * @pattern ^[a-z][a-z-]{0,15}$
+ */
+export type ArticleStoredAlign = string;
+const STORED_ALIGN = /^[a-z][a-z-]{0,15}$/;
+
+/** A stored block's alignment worth keeping: undefined for none, for left (the default) and for anything but a short
+ *  plain token. */
+export const storedAlignOf = (v: unknown): ArticleStoredAlign | undefined =>
+  typeof v === 'string' && v !== 'left' && STORED_ALIGN.test(v) ? v : undefined;
+
+/** The alignment a block is drawn with: left, its own start, for one this release does not know. */
+export const articleAlignOf = (align: ArticleStoredAlign | undefined): ArticleAlign =>
+  ARTICLE_ALIGNS.find((a) => a === align) ?? 'left';
+
 export type ArticleParagraphStyle = 'body' | 'title' | 'subtitle' | 'h1' | 'h2' | 'h3' | 'quote';
 export const ARTICLE_PARAGRAPH_STYLES: readonly ArticleParagraphStyle[] = [
   'body',
@@ -93,7 +110,7 @@ export type ArticleParagraphBlock = {
   // Absent is body text.
   style?: ArticleParagraphStyle;
   // Absent is left.
-  align?: ArticleAlign;
+  align?: ArticleStoredAlign;
   runs: ArticleRun[];
 };
 
@@ -104,7 +121,7 @@ export type ArticleListBlock = {
   // Absent is 0.
   level?: number;
   checked?: true;
-  align?: ArticleAlign;
+  align?: ArticleStoredAlign;
   runs: ArticleRun[];
 };
 
@@ -326,7 +343,8 @@ export function parseArticleBlock(v: unknown): ArticleBlock | undefined {
   const b = v as Record<string, unknown> | null;
   if (!b || typeof b !== 'object' || !isId(b.id)) return undefined;
   const id = b.id;
-  const align = member(ARTICLE_ALIGNS, b.align) && b.align !== 'left' ? { align: b.align } : {};
+  const kept = storedAlignOf(b.align);
+  const align = kept ? { align: kept } : {};
   switch (b.type) {
     case 'paragraph': {
       const style =
