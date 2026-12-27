@@ -1033,7 +1033,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "type": "object"
   },
   "ArticleStoredAlign": {
-    "description": "An alignment as stored: left, center, right or justify. Another short token is one a later release added: kept as it is, and drawn from the block's start.",
+    "description": "An alignment as stored: left, center, right or justify. Another short token is one a later release added: kept as it is, and drawn from the block's start. Write one of the four: a create with an API token refuses any other.",
     "pattern": "^[a-z][a-z-]{0,15}$",
     "type": "string"
   },

@@ -10,6 +10,7 @@ import {
   parseArticleFlow,
   parseArticleStyle,
   withFreshArticleBlockIds,
+  wrongAlignIn,
 } from './article-flow';
 import type { ArticleBlock } from './article-flow';
 
@@ -305,5 +306,22 @@ describe('an alignment this release does not know', () => {
     ['a number', 3],
   ])('drops %s', (_, align) => {
     expect(parseArticleBlock(block(align))).not.toHaveProperty('align');
+  });
+
+  it('is told to whoever writes it, but not where the stored tab holds it already', () => {
+    const tab = (align: unknown) => ({ articles: { f: { blocks: [block(align)] } } });
+    expect(wrongAlignIn(tab('centre'))).toBe(
+      'article f, block a: align "centre" is not one of left, center, right, justify',
+    );
+    expect(wrongAlignIn(tab('center'))).toBeNull();
+    expect(wrongAlignIn(tab(undefined))).toBeNull();
+    expect(wrongAlignIn({ articles: { f: null, g: { blocks: [null, 3] } } })).toBeNull();
+    expect(wrongAlignIn({})).toBeNull();
+    expect(wrongAlignIn(tab('line-left'), tab('line-left'))).toBeNull();
+    expect(wrongAlignIn(tab('centre'), tab('line-left'))).toContain('"centre"');
+    // A zone's own align is another setting.
+    expect(
+      wrongAlignIn({ articles: { f: { blocks: [{ id: 'z', type: 'zone', align: 'centre' }] } } }),
+    ).toBeNull();
   });
 });

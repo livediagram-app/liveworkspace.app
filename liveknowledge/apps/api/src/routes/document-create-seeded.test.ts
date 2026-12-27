@@ -102,3 +102,57 @@ describe('compileSeededTabs', () => {
     });
   });
 });
+
+// docs/specs/007-editor/article-pages.md "Blocks": whoever writes an alignment hears of a mistake; an editor carries one
+// a later release added.
+describe('an article sent with an alignment that is not one of the four', () => {
+  const tabs = (align: unknown) => [
+    {
+      id: 't1',
+      name: 'Notes',
+      elements: [],
+      pages: [{ id: 'pg1', kind: 'article', flow: 'f' }],
+      articles: { f: { blocks: [{ id: 'a1', type: 'paragraph', align, runs: [{ text: 'Hi' }] }] } },
+    },
+  ];
+  const send = (align: unknown, byToken: boolean) =>
+    handleDocuments(
+      makeTestRouteContext('POST', '/api/documents', {
+        env: db.env,
+        ...asUser('user_alice'),
+        ...(byToken ? { token: { id: 'tok' } } : {}),
+        body: { id: 'd1', name: 'Shop', tabs: tabs(align) },
+      }),
+    );
+  const stored = async () =>
+    (
+      (await getTab(db.env, 'd1', 't1')) as unknown as {
+        articles: { f: { blocks: { align?: string }[] } };
+      }
+    ).articles.f.blocks[0]!.align;
+
+  it.each(['centre', 'middle', 'line-left', 3])(
+    'refuses %s from an API token, naming the block, and stores nothing',
+    async (align) => {
+      const res = await send(align, true);
+      expect(res.status).toBe(400);
+      expect((await res.json<{ message: string }>()).message).toBe(
+        `article f, block a1: align ${JSON.stringify(align)} is not one of left, center, right, justify`,
+      );
+      expect(await getDocument(db.env, 'd1')).toBeNull();
+    },
+  );
+
+  it('takes each of the four from an API token', async () => {
+    expect((await send('justify', true)).status).toBe(201);
+    expect(await stored()).toBe('justify');
+  });
+
+  it('keeps one an editor carries, and takes it back from a token once it is stored', async () => {
+    expect((await send('line-left', false)).ok).toBe(true);
+    expect(await stored()).toBe('line-left');
+    expect((await send('line-left', true)).ok).toBe(true);
+    expect((await send('centre', true)).status).toBe(400);
+    expect(await stored()).toBe('line-left');
+  });
+});

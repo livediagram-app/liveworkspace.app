@@ -28,7 +28,7 @@ export const ARTICLE_ALIGNS: readonly ArticleAlign[] = ['left', 'center', 'right
 
 /**
  * An alignment as stored: left, center, right or justify. Another short token is one a later release added: kept as it
- * is, and drawn from the block's start.
+ * is, and drawn from the block's start. Write one of the four: a create with an API token refuses any other.
  * @pattern ^[a-z][a-z-]{0,15}$
  */
 export type ArticleStoredAlign = string;
@@ -42,6 +42,33 @@ export const storedAlignOf = (v: unknown): ArticleStoredAlign | undefined =>
 /** The alignment a block is drawn with: left, its own start, for one this release does not know. */
 export const articleAlignOf = (align: ArticleStoredAlign | undefined): ArticleAlign =>
   ARTICLE_ALIGNS.find((a) => a === align) ?? 'left';
+
+/** What is wrong with an alignment somebody wrote in `tab`, naming its block, or null: any paragraph's or list item's
+ *  that is not one of the four, unless `stored` (the tab as it is kept) holds the same one on that block. Reads the
+ *  writing as it was sent, before the parser drops or keeps anything. */
+export function wrongAlignIn(tab: object, stored?: object | null): string | null {
+  const kept = stored ? sentAligns(stored) : new Map<string, unknown>();
+  for (const [at, align] of sentAligns(tab))
+    if (!member(ARTICLE_ALIGNS, align) && kept.get(at) !== align)
+      return `${at}: align ${cutText(JSON.stringify(align) ?? '', 60)} is not one of ${ARTICLE_ALIGNS.join(', ')}`;
+  return null;
+}
+
+// Each paragraph's and list item's alignment as it was sent, by "article <flow>, block <id>".
+function sentAligns(tab: object): Map<string, unknown> {
+  const out = new Map<string, unknown>();
+  const { articles } = tab as { articles?: unknown };
+  if (!articles || typeof articles !== 'object') return out;
+  for (const [flow, article] of Object.entries(articles)) {
+    const blocks = (article as { blocks?: unknown } | null)?.blocks;
+    for (const b of Array.isArray(blocks) ? (blocks as unknown[]) : []) {
+      const { id, type, align } = (b ?? {}) as Record<string, unknown>;
+      if ((type === 'paragraph' || type === 'list') && align !== undefined)
+        out.set(`article ${cutText(flow, 80)}, block ${cutText(String(id), 80)}`, align);
+    }
+  }
+  return out;
+}
 
 export type ArticleParagraphStyle = 'body' | 'title' | 'subtitle' | 'h1' | 'h2' | 'h3' | 'quote';
 export const ARTICLE_PARAGRAPH_STYLES: readonly ArticleParagraphStyle[] = [
