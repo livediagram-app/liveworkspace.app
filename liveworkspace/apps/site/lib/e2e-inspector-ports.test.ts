@@ -8,7 +8,14 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(__dirname, '../../../..');
 const HELPER = resolve(ROOT, 'scripts/e2e-stack/inspector-ports.mjs');
-const PRODUCTS = ['livediagram', 'livedesign', 'livedocuments', 'livehuddle', 'liveplanner'];
+const PRODUCTS = [
+  'livediagram',
+  'livedesign',
+  'livedocuments',
+  'livehuddle',
+  'liveplanner',
+  'liveknowledge',
+];
 
 const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8');
 

@@ -10,11 +10,25 @@ import { SECURITY_HEADERS } from '../../../liveworkspace/apps/help/src/help-scop
 import { PROFILE_PICTURE_HOST, PROFILE_PICTURE_ORIGIN } from './picture';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const PRODUCTS = ['liveworkspace', 'livediagram', 'liveplanner', 'livedocuments', 'livedesign'];
+const PRODUCTS = [
+  'liveworkspace',
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'livehuddle',
+  'liveknowledge',
+];
 const SKIPPED = new Set(['node_modules', 'out', 'dist', '.next', '.open-next', '.wrangler', 'e2e']);
 
-// Responses that are an SVG picture, never a page that draws avatars: their own locked-down CSP stays.
-const IMAGE_ONLY = ['liveworkspace/apps/media/src/previews/routes.ts'];
+// Answers that never draw an avatar, so their own locked-down CSP stays: an SVG picture on its own, and a
+// knowledgebase's public site, which names a writer at most (publishing.md: never an avatar).
+const NO_AVATARS = [
+  'liveworkspace/apps/media/src/previews/routes.ts',
+  'liveknowledge/apps/api/src/publishing/embed-pictures.ts',
+  'liveknowledge/apps/api/src/publishing/public-media.ts',
+  'liveknowledge/apps/api/src/publishing/public-site.ts',
+];
 
 /** Whether a Content-Security-Policy lets an <img> load from `origin`: `img-src` decides, else `default-src`, else
  *  anything goes. */
@@ -96,7 +110,7 @@ describe("the pages' Content-Security-Policy", () => {
   it('lets every Worker that serves pages load them too', () => {
     const sources = files.filter(
       (f) =>
-        /\/src\/.*\.ts$/.test(f) && !f.endsWith('.test.ts') && !IMAGE_ONLY.includes(relative(f)),
+        /\/src\/.*\.ts$/.test(f) && !f.endsWith('.test.ts') && !NO_AVATARS.includes(relative(f)),
     );
     expect(sources.length).toBeGreaterThan(50);
     const blocked = sources.flatMap((f) =>
