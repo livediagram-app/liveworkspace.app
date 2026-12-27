@@ -41,7 +41,7 @@ void globalThis.chrome?.windows?.getCurrent?.()?.then(
 /** Ask AI with the question: held for the side panel (which takes it as it opens, or at once when it is open), and
  *  the panel opened right away, in the person's own gesture. */
 export function askInPanel(question: string) {
-  const held: PendingAsk = { question, at: Date.now() };
+  const held: PendingAsk = { question, at: Date.now(), windowId };
   void chrome.storage.session.set({ [ASK_PENDING_KEY]: held });
   if (windowId === undefined || !chrome.sidePanel?.open) return void rpc.openAsk({ question });
   chrome.sidePanel.open({ windowId }).catch(() => void rpc.openAsk({ question }));

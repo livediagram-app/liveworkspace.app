@@ -33,6 +33,13 @@ import { useDropSend, type Sent } from './useDropSend';
 const PANEL_ITEM_KEY = 'panelItem';
 const TOAST_MS = 6000;
 
+/** The panel's own window: what is left for another window's panel is not this one's to take. */
+const ownWindow = () =>
+  chrome.windows.getCurrent().then(
+    (w) => w.id,
+    () => undefined,
+  );
+
 type Toast = {
   message: string;
   tone: 'ok' | 'error';
@@ -90,7 +97,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
 
   const { ask } = askState;
   const takeAsk = useCallback(async () => {
-    const held = await rpc.takeAsk().catch(() => null);
+    const held = await rpc.takeAsk({ windowId: await ownWindow() }).catch(() => null);
     if (!held) return;
     setContext(held.context ?? null);
     setExpanded(true);
@@ -104,7 +111,7 @@ function Panel({ appearance }: { appearance: 'light' | 'dark' }) {
 
   useEffect(() => {
     const takeItem = async () => {
-      const id = await rpc.panelItem().catch(() => null);
+      const id = await rpc.panelItem({ windowId: await ownWindow() }).catch(() => null);
       if (id) await showItem(id);
     };
     void Promise.all([takeItem(), latestTakeAsk.current()]);

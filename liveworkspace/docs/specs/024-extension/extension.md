@@ -118,7 +118,8 @@ Alt L (changeable in the browser's shortcuts page), or the popup's search, opens
 ## Side panel
 
 The browser's side panel, beside any page, on the extension's own page. It follows the tab beside it: what it shows
-changes as the person switches tabs or a tab navigates.
+changes as the person switches tabs or a tab navigates. Each browser window has its own panel: an item or a question sent
+to the panel opens in the window it was asked from, never in another window's open panel.
 
 - **Header:** Back (after opening an item from the panel), the liveworkspace mark (it opens the Explorer), Find an
   Item, Settings, then Help and Close in one pill. Find an Item (and Pin an Item) opens a search over the panel whose

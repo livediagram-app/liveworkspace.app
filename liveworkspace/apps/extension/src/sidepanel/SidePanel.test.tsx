@@ -15,8 +15,8 @@ const rpc = vi.hoisted(() => ({
   item: vi.fn(async (): Promise<unknown> => null),
   preview: vi.fn(async () => null),
   latest: vi.fn(async () => ({ who: 'Sam', what: 'edited it', at: Date.now() - 60_000 })),
-  panelItem: vi.fn(async (): Promise<string | null> => null),
-  takeAsk: vi.fn(async (): Promise<unknown> => null),
+  panelItem: vi.fn(async (_arg: object): Promise<string | null> => null),
+  takeAsk: vi.fn(async (_arg: object): Promise<unknown> => null),
   places: vi.fn(async () => [] as Place[]),
   send: vi.fn(async () => ({
     link: 'https://plan/link',
@@ -296,6 +296,9 @@ describe('SidePanel', () => {
     render(<SidePanel />);
     expect(await screen.findByRole('heading', { name: 'Handbook' })).toBeTruthy();
     expect(rpc.item).toHaveBeenCalledWith({ id: 'k9' });
+    // Both name the panel's own window, so another window's stay where they are.
+    expect(rpc.panelItem).toHaveBeenCalledWith({ windowId: 5 });
+    expect(rpc.takeAsk).toHaveBeenCalledWith({ windowId: 5 });
   });
 
   it('shows where a drag will land and sends the drop there with the page’s title and link, then undoes it', async () => {
