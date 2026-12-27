@@ -72,6 +72,35 @@ describe('compareEntries (CV3)', () => {
     );
   });
 
+  // The CLI's diff counts these ("+1 other field"), which told a person nothing.
+  it('names what changed inside a table, a chart or any other element', () => {
+    const table = (cell: string) =>
+      ({
+        id: 't',
+        type: 'table',
+        x: 0,
+        y: 0,
+        width: 300,
+        height: 90,
+        cells: [['A'], [cell]],
+      }) as never;
+    expect(compareEntries(tabOf([table('1')]), tabOf([table('2')]))[0]!.words).toEqual([
+      'Table cells changed',
+    ]);
+    const other = (...fields: string[]) =>
+      fieldWords({ field: 'other', text: '+n other fields', before: null, after: fields });
+    expect(other('lineSeries', 'lineCategories')).toBe('Chart data changed');
+    expect(other('opacity', 'pageSubtitle')).toBe('Opacity, page subtitle changed');
+    expect(other('opacity', 'cells', 'code', 'layerId', 'imageId')).toBe(
+      'Opacity, table cells, code, 2 more changed',
+    );
+    const link = (before: string, after: string) =>
+      fieldWords({ field: 'link', text: `link ${before} → ${after}`, before, after });
+    expect(link('none', 'doc:1')).toBe('Link added');
+    expect(link('doc:1', 'none')).toBe('Link removed');
+    expect(link('doc:1', 'doc:2')).toBe('Link changed');
+  });
+
   it('finds nothing between a tab and itself', () => {
     const { from } = everyKind();
     expect(compareEntries(from, from)).toEqual([]);

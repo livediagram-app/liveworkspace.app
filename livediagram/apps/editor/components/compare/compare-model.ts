@@ -59,6 +59,50 @@ const quoted = (value: unknown): string =>
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
+// What a person calls the stored fields the CLI's diff only counts ("+1 other field"). A field not named here reads as
+// its own name spelt out ("Page subtitle changed").
+const FIELD_NAMES: Record<string, string> = {
+  cells: 'Table cells',
+  cellStyles: 'Cell styles',
+  colWidths: 'Column widths',
+  rowHeights: 'Row heights',
+  pieSlices: 'Chart data',
+  lineSeries: 'Chart data',
+  lineCategories: 'Chart data',
+  checklistItems: 'Checklist',
+  conceptRows: 'Rows',
+  sequenceParticipants: 'Participants',
+  sequenceMessages: 'Messages',
+  sankeyFlows: 'Flows',
+  sankeyNodes: 'Flows',
+  processSteps: 'Steps',
+  navLinks: 'Menu',
+  legendItems: 'Legend',
+  agendaItems: 'Agenda',
+  qaNotes: 'Questions',
+  ideaCards: 'Ideas',
+  richText: 'Text formatting',
+  noteRich: 'Note formatting',
+  imageId: 'Picture',
+  layerId: 'Layer',
+  curvePoints: 'Route',
+  from: 'Where it joins',
+  to: 'Where it joins',
+};
+
+const spelt = (field: string): string =>
+  capital(field.replace(/([a-z])([A-Z])/g, (_, a: string, b: string) => `${a} ${b.toLowerCase()}`));
+
+// Up to three names, then how many more, so a rework of one element stays one line.
+const NAMES_SHOWN = 3;
+
+function otherWords(fields: readonly string[]): string {
+  const names = [...new Set(fields.map((field) => FIELD_NAMES[field] ?? spelt(field)))];
+  const [first, ...rest] = names.slice(0, NAMES_SHOWN);
+  const more = names.length - NAMES_SHOWN;
+  return `${[first, ...rest.map((n) => n.charAt(0).toLowerCase() + n.slice(1)), ...(more > 0 ? [`${more} more`] : [])].join(', ')} changed`;
+}
+
 /** A field change in the list's words. */
 export function fieldWords(change: TabFieldChange): string {
   switch (change.field) {
@@ -72,6 +116,11 @@ export function fieldWords(change: TabFieldChange): string {
       return 'Rotated';
     case 'label':
       return `Label ${quoted(change.before)} → ${quoted(change.after)}`;
+    // A link prints as the CLI addresses it, by id.
+    case 'link':
+      return `Link ${change.before === 'none' ? 'added' : change.after === 'none' ? 'removed' : 'changed'}`;
+    case 'other':
+      return otherWords(change.after as string[]);
     default:
       return capital(change.text);
   }
