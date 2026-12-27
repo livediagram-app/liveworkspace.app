@@ -48,19 +48,17 @@ function smaller(el: Labelled): number | null {
 
 /** The text cut at a word with an ellipsis to the most words that still fit, else as it was. */
 function cut(el: Labelled): Labelled {
-  const words = el.label.split(/\s+/).filter(Boolean);
+  // Where each word ends, so the cut keeps the text's own line breaks (a drafted list stays a list).
+  const ends = [...el.label.matchAll(/\S+/g)].map((m) => m.index + m[0].length);
   let lo = 1;
-  let hi = words.length - 1;
+  let hi = ends.length - 1;
   let best: Labelled | null = null;
   // The most words that fit, by halves: a long paragraph is measured a dozen times, not once a word.
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     const trial = {
       ...el,
-      label: `${words
-        .slice(0, mid)
-        .join(' ')
-        .replace(/[,;:.]$/, '')}…`,
+      label: `${el.label.slice(0, ends[mid - 1]).replace(/[,;:.]$/, '')}…`,
     };
     if (fits(trial)) {
       best = trial;
