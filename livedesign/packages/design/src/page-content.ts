@@ -12,6 +12,7 @@ import {
 } from './colors';
 import { duplicateElements } from './duplicate';
 import { buildElementIndex, endpointPosition } from '@liveworkspace/element-model/geometry';
+import { drawnBounds } from '@liveworkspace/element-model/rotation';
 import {
   rowPageAt,
   pagesOf,
@@ -372,8 +373,10 @@ export function withContentFittedToPage<T extends Pick<Tab, 'elements'>>(
   for (const el of tab.elements) {
     if (!ids.has(el.id)) continue;
     if (isBoxed(el)) {
-      take(el.x, el.y);
-      take(el.x + el.width, el.y + el.height);
+      // As drawn: a turned element's turned corners.
+      const box = drawnBounds(el);
+      take(box.x, box.y);
+      take(box.x + box.width, box.y + box.height);
     } else {
       for (const ep of [el.from, el.to]) if (ep.kind === 'free') take(ep.x, ep.y);
     }
