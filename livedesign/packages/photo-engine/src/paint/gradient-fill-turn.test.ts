@@ -36,6 +36,18 @@ const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
 const W = 40;
 const H = 20;
 
+describe('a gradient fill', () => {
+  it('sweeps round the middle of the photo in the Angle style, showing every colour', () => {
+    const sweep = draw(fill('angle', 0), 40, 40);
+    // Just past the line and just before it, right of the centre: the first colour and the last.
+    expect(sweep.data.slice((21 * 40 + 39) * 4, (21 * 40 + 39) * 4 + 3)[0]).toBeGreaterThan(240);
+    expect(sweep.data.slice((18 * 40 + 39) * 4, (18 * 40 + 39) * 4 + 3)[2]).toBeGreaterThan(240);
+    // Straight across from it, half way.
+    const half = sweep.data.slice((20 * 40 + 1) * 4, (20 * 40 + 1) * 4 + 3);
+    expect(Math.abs(half[0]! - half[2]!)).toBeLessThan(20);
+  });
+});
+
 describe('a gradient fill turned with its photo', () => {
   it.each(STYLES)('draws a %s fill as its own picture turned', (style) => {
     for (const turn of [90, 180, 270] as const) {

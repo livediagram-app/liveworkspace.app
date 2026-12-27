@@ -89,7 +89,7 @@ export function gradientT(
 }
 
 // An ordered 4x4 Bayer matrix, as a dither of up to one level either way.
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (v) => (v + 0.5) / 16 - 0.5,
 );
 
@@ -143,7 +143,8 @@ export function fillGradientLine(
   const uy = -Math.sin(rad);
   const half = (Math.abs(width * ux) + Math.abs(height * uy)) / 2;
   const reach = half * scale;
-  if (style === 'linear' || style === 'angle')
+  // Every other style starts at the photo's centre: a sweep (angle) turned about its edge showed half its colours.
+  if (style === 'linear')
     return {
       from: { x: cx - ux * reach, y: cy - uy * reach },
       to: { x: cx + ux * reach, y: cy + uy * reach },
