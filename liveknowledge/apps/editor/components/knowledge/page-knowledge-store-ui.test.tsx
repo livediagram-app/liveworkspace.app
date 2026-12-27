@@ -28,6 +28,8 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
 import { PageMetaRow } from './PageMetaRow';
+import { askApproval } from '@/lib/knowledge/approval-asked';
+import { PageApprovalAsk } from './approval/PageHealthApproval';
 import { PageRailBody } from './PageRail';
 
 const para = (id: string, style: string, text: string) =>
@@ -223,6 +225,23 @@ describe('a page’s knowledge in the editor', () => {
     expect(sections.className).toMatch(/\boverflow-y-auto\b/);
     expect(sections.className).toMatch(/\[@media\(max-height:719px\)\]:overflow-visible/);
     expect(sections.nextElementSibling!.hasAttribute('data-page-rail-foot')).toBe(true);
+  });
+
+  it('the page menu’s Request Approval asks once, with the rail on screen or not', async () => {
+    const { store, pageId } = mount('edit');
+    await waitFor(() => expect(screen.getByText('3')).toBeTruthy());
+    act(() => askApproval(pageId));
+    // The rail itself never asks: folded to its strip or behind Page Info, it is not there to.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
+    render(
+      <EditorChromeContext.Provider value={store}>
+        <PageApprovalAsk />
+      </EditorChromeContext.Provider>,
+    );
+    expect(screen.getByRole('dialog').textContent).toContain('Request Approval?');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('an Editor verifies in one press, shown at once', async () => {
