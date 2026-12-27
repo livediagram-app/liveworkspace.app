@@ -9758,6 +9758,9 @@ importers:
 
   packages/help-registry:
     dependencies:
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites
