@@ -139,6 +139,8 @@ describe('add <kind>', () => {
     });
     expect(added('add sticky below:n3', layered(false)).layerId).toBe('notes');
     expect(added('add sticky below:n3', layered(true)).layerId).toBe('base');
+    // n4 names no layer, so it is on the base one; the top layer is not where its neighbour goes.
+    expect(added('add sticky below:n4', layered(false)).layerId).toBe('base');
     expect(added('add sticky')).not.toHaveProperty('layerId');
   });
 

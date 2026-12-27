@@ -24,6 +24,7 @@ import {
   labelFontPx,
   recolourElementForTheme,
   resolveActiveLayerId,
+  resolveLayerId,
   type BoxedElement,
   type Element,
   type ElementId,
@@ -201,11 +202,13 @@ export function createKind(
   return { el, placed };
 }
 
-// The layer a new element goes on: its placement reference's, unless that layer is locked (EO29).
+// The layer a new element goes on: its placement reference's, unless that layer is locked (EO29). A reference that
+// names no layer is on the base one, where the new element joins it.
 export function layerFor(state: EditState, ref: Element | undefined): string | undefined {
   const layers = state.tab.layers;
   if (!layers || layers.length === 0) return undefined;
-  if (ref?.layerId !== undefined && !layerLockOf(layers, ref.layerId)) return ref.layerId;
+  const own = ref && resolveLayerId(ref.layerId, layers);
+  if (own !== undefined && !layerLockOf(layers, own)) return own;
   return resolveActiveLayerId(layers, null);
 }
 
