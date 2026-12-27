@@ -318,10 +318,17 @@ export async function handleWalkthroughs(
     if (!mayManage(row, owner, item)) return forbidden();
     if (method === 'PUT' && row.screen !== 1) return refused(app, 409, { error: 'not_screen' });
     // On keeps a code already set, so pressing it twice never breaks a link already sent.
-    const code = method === 'PUT' ? (row.share_code ?? newShareCode()) : null;
-    await env.MEDIA_DB.prepare('UPDATE walkthroughs SET share_code = ? WHERE id = ?')
-      .bind(code, id)
-      .run();
+    // Decided in the statement, so two people turning it on at once both answer the one code it keeps.
+    const kept = await env.MEDIA_DB.prepare(
+      method === 'PUT'
+        ? 'UPDATE walkthroughs SET share_code = COALESCE(share_code, ?1) WHERE id = ?2 RETURNING share_code'
+        : 'UPDATE walkthroughs SET share_code = ?1 WHERE id = ?2 RETURNING share_code',
+    )
+      .bind(method === 'PUT' ? newShareCode() : null, id)
+      .first<{ share_code: string | null }>();
+    // Deleted meanwhile.
+    if (!kept) return notFound();
+    const code = kept.share_code;
     console.info('[media] walkthrough link', { app, on: code !== null });
     return json({ walkthrough: rowToWalkthrough({ ...row, share_code: code }) });
   }
@@ -533,6 +540,14 @@ async function start(
   return json({ walkthrough: rowToWalkthrough(row) }, { status: 201 });
 }
 
+// Its row went while its bytes were arriving (its item purged, its recorder's account deleted, or thrown away): the
+// delete ran before these bytes landed and no sweep walks bytes with no row, so they go here.
+async function goneMeanwhile(bucket: R2Bucket, app: MediaApp, id: string): Promise<Response> {
+  await deleteObjects(bucket, [id]);
+  console.info('[media] walkthrough deleted while it uploaded', { app, id });
+  return notFound();
+}
+
 async function putMedia(
   request: Request,
   env: Env,
@@ -566,7 +581,10 @@ async function putMedia(
     await bucket.delete(key);
     return refused(app, 415, { error: 'unsupported_type' });
   }
-  await env.MEDIA_DB.prepare('UPDATE walkthroughs SET ready = 1 WHERE id = ?').bind(id).run();
+  const stored = await env.MEDIA_DB.prepare('UPDATE walkthroughs SET ready = 1 WHERE id = ?')
+    .bind(id)
+    .run();
+  if (!stored.meta.changes) return goneMeanwhile(bucket, app, id);
   console.info('[media] walkthrough stored', { app, id, bytes: row.media_bytes });
   return json({ walkthrough: rowToWalkthrough({ ...row, ready: 1 }) });
 }
@@ -609,7 +627,10 @@ async function putPoster(
     httpMetadata: { contentType: WALKTHROUGH_POSTER_TYPE },
     customMetadata: { owner, app },
   });
-  await env.MEDIA_DB.prepare('UPDATE walkthroughs SET poster = 1 WHERE id = ?').bind(id).run();
+  const stored = await env.MEDIA_DB.prepare('UPDATE walkthroughs SET poster = 1 WHERE id = ?')
+    .bind(id)
+    .run();
+  if (!stored.meta.changes) return goneMeanwhile(bucket, app, id);
   console.info('[media] walkthrough poster stored', { app, id, bytes: bytes.byteLength });
   return json({ walkthrough: rowToWalkthrough({ ...row, poster: 1 }) });
 }

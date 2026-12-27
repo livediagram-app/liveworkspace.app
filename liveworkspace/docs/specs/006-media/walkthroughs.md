@@ -404,7 +404,8 @@ and a save the service refuses for any other reason (a forbidden caller, an outa
 - **A guest signs up**: their walkthroughs move to the account with their images (`POST /owners/merge`).
 - **An abandoned upload**: the daily sweep deletes rows still not ready an hour after they began, and their objects. A
   save cut off part way (the connection lost) deletes its row before Try Again starts another, so it neither holds a
-  place nor leaves a second copy.
+  place nor leaves a second copy. One deleted while its media or poster is still arriving (its document purged, its
+  recorder's account closed) answers `404` and keeps none of those bytes.
 
 A walkthrough is not swept for age: it stays until someone deletes it or its document goes.
 
