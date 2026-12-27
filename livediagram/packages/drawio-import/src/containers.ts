@@ -9,6 +9,7 @@ import {
   cutText,
   ENTITY_MAX_FIELDS,
   ENTITY_MAX_TEXT,
+  memberTypeColon,
   type EntityField,
   type ShapeElement,
   type TableCellStyle,
@@ -66,11 +67,10 @@ const cut = (text: string, ctx: PageContext) => {
   return cutText(text, ENTITY_MAX_TEXT);
 };
 
-function fieldOf(row: DrawioCell, ctx: PageContext): EntityField {
-  const text = cellLabel(row).plain.replace(/\n/g, ' ').trim();
-  const colon = text.lastIndexOf(':');
-  const name = colon < 0 ? text : text.slice(0, colon).trim();
-  const type = colon < 0 ? '' : text.slice(colon + 1).trim();
+function fieldOf(text: string, ctx: PageContext): EntityField {
+  const colon = memberTypeColon(text);
+  const name = colon <= 0 ? text : text.slice(0, colon).trim();
+  const type = colon <= 0 ? '' : text.slice(colon + 1).trim();
   return { name: cut(name, ctx), ...(type ? { type: cut(type, ctx) } : {}) };
 }
 
@@ -81,9 +81,16 @@ export function buildEntity(
   ctx: PageContext,
   id: string,
 ): ShapeElement {
+  // A cell holds as many rows as its text has lines: draw.io's class members are often typed into one.
   const rows = cell.children
     .map((childId) => graph.cells.get(childId)!)
-    .filter((row) => row.visible && shapeName(row.style) !== 'line');
+    .filter((row) => row.visible && shapeName(row.style) !== 'line')
+    .flatMap((row) => {
+      const lines = cellLabel(row)
+        .plain.split('\n')
+        .map((l) => l.trim());
+      return lines.length > 1 ? lines.filter(Boolean) : lines;
+    });
   const fields = rows.slice(0, ENTITY_MAX_FIELDS).map((row) => fieldOf(row, ctx));
   ctx.tally.add('text-truncated', rows.length - fields.length);
   const props = boxedProps(cell, ctx);
