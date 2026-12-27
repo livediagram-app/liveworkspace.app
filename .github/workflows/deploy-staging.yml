@@ -53,7 +53,8 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # By hand: the head of the branch it was started on, whatever staging runs.
+          # By hand: main's tip, whatever staging runs and whether or not its CI passed. The staging environment takes
+          # main only, so a run started on another branch stops at the plan (docs/ci.md "The deploy token").
           if [ "${GITHUB_EVENT_NAME}" = 'workflow_dispatch' ]; then
             echo "ref=${SHA}" >> "${GITHUB_OUTPUT}"
             exit 0

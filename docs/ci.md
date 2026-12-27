@@ -710,9 +710,10 @@ each product's api, sites and router, and the platform's services, site and one 
 - **Staging** follows `main` (`deploy-staging.yml`): when CI passes for a push to `main`, the newest
   commit on `main` whose CI passed deploys to every Worker's `[env.staging]`, whichever run finished, so
   a steady stream of merges never holds staging back. A run is skipped only when staging already runs
-  that commit or a newer one. Runs queue rather than cancel, so a deploy is never cut off halfway. It can also be run by hand, with **all** to redeploy every Worker. A run by hand skips the
-  check for `main`'s tip and deploys the head of the branch it was started on, recording it as what
-  staging runs, so production's default then ships that commit.
+  that commit or a newer one. Runs queue rather than cancel, so a deploy is never cut off halfway. It can also be run by hand, with **all** to redeploy every Worker. A run by hand deploys
+  `main`'s tip whatever staging runs and whether or not its CI has passed, and records it as what staging runs, so
+  production's default then ships that commit. Started on another branch it stops at the plan: the `staging`
+  environment takes `main` only ("The deploy token").
 - **Production** is a manual gate (`deploy-production.yml`): run **Deploy Production** from the Actions
   tab, or `gh workflow run deploy-production.yml`. By default (**Deploy Staging Tip**) it ships
   exactly what staging runs; **Deploy Latest Main** ships `main`'s tip instead, to move faster than
@@ -734,11 +735,18 @@ files or dependencies changed is never rebuilt or redeployed. A change to `.gith
 config alone deploys nothing. The record is written only when every Worker in the deploy succeeded, so a
 failed one is retried by the next deploy. With no record yet, everything deploys.
 
+A deploy that fails halfway leaves some Workers on its commit while the record stays behind it. So each deploy first
+notes its commit as an **attempt** (a deployment with the task `attempt`, written as the plan's last step, before
+anything ships), and the next plan compares with every attempt since the record as well as with the record itself
+(`ALSO_FROM`). A revert of the failed commit changes nothing against the record and still ships the Workers the
+failed deploy reached. When an attempt is not in the history of the commit being deployed (a rollback past it), every
+Worker deploys. An attempt that can't be read or written stops the deploy before anything ships.
+
 - **Why a deployment, not a tag.** Until 2026-11-06 the record was the tag `deployed/<environment>`,
   force-pushed with the workflow's `GITHUB_TOKEN`. GitHub refuses that token a ref update it counts as
   changing a file under `.github/workflows/`, and the token can never hold the `workflows` permission:
   production's run of that day deployed its Workers, then went red at the tag. A deployment is not a
-  ref, so it never meets that check; the record job needs only `deployments: write`.
+  ref, so it never meets that check; the record job, and the plan job for its attempt, need only `deployments: write`.
 - **Not the environment's own deployments.** The plan job names the environment (for its reviewers),
   so GitHub also records a deployment there, of the workflow's commit with the task `deploy`, marked a
   success once the plan finishes. That is neither the commit deployed nor proof the Workers deployed,

@@ -9,7 +9,9 @@ name: Deploy (Reusable)
 # per Worker (deploy-group.yml): one for the services and apis, one per product's sites, one for the
 # routers, so a deploy waits for a runner a handful of times rather than once per Worker. When every
 # tier has succeeded, the record moves to the deployed commit, so a failed or skipped Worker is retried
-# next time. The record is a deployment, not a tag, because GITHUB_TOKEN may not move a ref across a
+# next time. A deploy that stops halfway leaves Workers on its commit with the record behind it, so each deploy also
+# notes its commit before it ships anything (an attempt), and the plan compares with every attempt since the record too:
+# a revert of the failed commit, which changes nothing against the record, still ships. The record is a deployment, not a tag, because GITHUB_TOKEN may not move a ref across a
 # change to .github/workflows/ (production went red there on 2026-11-06).
 #
 # Deploys write code and plain vars. Each Worker's secrets survive a deploy; the plan job tops up any
@@ -57,7 +59,7 @@ jobs:
       name: ${{ inputs.environment }}
     permissions:
       contents: read
-      deployments: read
+      deployments: write # the attempt, below
     outputs:
       tier0: ${{ steps.plan.outputs.deploys0 }}
       tier1: ${{ steps.plan.outputs.deploys1 }}
@@ -103,7 +105,8 @@ jobs:
 
       # The commit this environment last deployed (its record, or the old tag before the first one).
       # With none, with `all`, or when it isn't an ancestor of the commit being deployed (a rollback),
-      # every Worker deploys. A record that can't be read stops the deploy here.
+      # every Worker deploys. A record that can't be read stops the deploy here. The deploys begun since that
+      # record (`also`) are compared with as well, and one that isn't an ancestor either deploys everything.
       - name: Find the last deploy
         id: base
         env:
@@ -114,19 +117,29 @@ jobs:
         run: |
           set -euo pipefail
           base="$(node "${SCRIPTS}/deploy-record.mjs" read "${ENVIRONMENT}")"
+          also="$(node "${SCRIPTS}/deploy-record.mjs" unfinished "${ENVIRONMENT}")"
           if [ "${ALL}" = 'true' ] || [ -z "${base}" ] || ! git merge-base --is-ancestor "${base}" HEAD; then
             echo "[deploy] ${ENVIRONMENT} last deployed ${base:-nothing}; deploying every Worker"
             base=''
           else
             echo "[deploy] ${ENVIRONMENT} last deployed ${base}; deploying what changed since"
+            for attempt in ${also}; do
+              if ! git merge-base --is-ancestor "${attempt}" HEAD; then
+                echo "[deploy] a deploy of ${attempt}, not in this commit's history, never finished; deploying every Worker"
+                base=''
+                break
+              fi
+            done
           fi
           echo "sha=${base}" >> "${GITHUB_OUTPUT}"
+          echo "also=${also}" >> "${GITHUB_OUTPUT}"
 
       - name: Plan
         id: plan
         env:
           PLAN_MODE: deploy
           BASE: ${{ steps.base.outputs.sha }}
+          ALSO_FROM: ${{ steps.base.outputs.also }}
           HEAD: ${{ inputs.ref }}
           SCRIPTS: ${{ steps.scripts.outputs.dir }}
         run: node "${SCRIPTS}/ci-plan.mjs" > /dev/null
@@ -154,6 +167,17 @@ jobs:
           export WRANGLER="${RUNNER_TEMP}/wrangler/node_modules/.bin/wrangler"
           planned="$(node -e 'console.log(JSON.stringify([0, 1, 2].flatMap((i) => JSON.parse(process.env[`DEPLOYS${i}`] || "[]"))))')"
           node "${SCRIPTS}/service-keys.mjs" top-up --env "${ENVIRONMENT}" --planned "${planned}"
+
+      # The last step before a tier ships: from here a Worker may run this commit, whether or not the deploy
+      # finishes. A failure fails the plan, so nothing deploys unnoted.
+      - name: Note the attempt
+        if: steps.plan.outputs.deploys0 != '[]' || steps.plan.outputs.deploys1 != '[]' || steps.plan.outputs.deploys2 != '[]'
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          REF: ${{ inputs.ref }}
+          SCRIPTS: ${{ steps.scripts.outputs.dir }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node "${SCRIPTS}/deploy-record.mjs" attempt "${ENVIRONMENT}" "${REF}"
 
   tier0:
     name: ${{ matrix.label }}

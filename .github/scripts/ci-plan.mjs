@@ -15,7 +15,8 @@
 // `any` to $GITHUB_OUTPUT when it is set, and prints the plan either way.
 //
 // The deploys (docs/ci.md "Deploys") read the same answer with PLAN_MODE=deploy and BASE set to the
-// commit the environment last deployed: every affected workspace with a wrangler.toml is a Worker to
+// commit the environment last deployed, and ALSO_FROM (space-separated) to every commit a deploy since then began and
+// did not finish (deploy-record.mjs `unfinished`): what changed from any of them is affected. Every affected workspace with a wrangler.toml is a Worker to
 // build and deploy, in three tiers (services and apis, then the sites, then the routers in front).
 // Each tier's Workers deploy in a few jobs, one per group (deploy-group.mjs): `deploys<tier>` lists
 // the Workers and `groups<tier>` the jobs. A change to .github/ or the format config alone redeploys
@@ -100,16 +101,29 @@ const base = (process.env.BASE ?? '').trim();
 const head = (process.env.HEAD ?? '').trim() || 'HEAD';
 const noBase = !base || /^0+$/.test(base);
 
+// Every commit the change is measured from: the base, and for a deploy each unfinished one's.
+const bases = [...new Set([base, ...(process.env.ALSO_FROM ?? '').split(/\s+/).filter(Boolean)])];
+
 function changedFiles() {
-  return execFileSync('git', ['diff', '--name-only', `${base}...${head}`], { encoding: 'utf8' })
-    .split('\n')
-    .filter(Boolean);
+  const files = bases.flatMap((from) =>
+    // A moved file is named at both its paths: where it left changed too.
+    execFileSync('git', ['diff', '--name-only', '--no-renames', `${from}...${head}`], {
+      encoding: 'utf8',
+    }).split('\n'),
+  );
+  return [...new Set(files)].filter(Boolean);
 }
 
 function turboPackages(affected) {
+  if (!affected) return turboLs(null);
+  const byName = new Map(bases.flatMap((from) => turboLs(from).map((p) => [p.name, p])));
+  return [...byName.values()];
+}
+
+function turboLs(from) {
   const env = { ...process.env, TURBO_TELEMETRY_DISABLED: '1' };
-  if (affected) Object.assign(env, { TURBO_SCM_BASE: base, TURBO_SCM_HEAD: head });
-  const args = [...TURBO, 'ls', ...(affected ? ['--affected'] : []), '--output=json'];
+  if (from !== null) Object.assign(env, { TURBO_SCM_BASE: from, TURBO_SCM_HEAD: head });
+  const args = [...TURBO, 'ls', ...(from !== null ? ['--affected'] : []), '--output=json'];
   const out = execFileSync(TURBO_BIN, args, {
     encoding: 'utf8',
     env,
@@ -129,7 +143,7 @@ else {
   if (forcing.length) {
     all = true;
     reason = `shared config changed (${forcing.slice(0, 5).join(', ')}${forcing.length > 5 ? ', …' : ''}): everything`;
-  } else reason = `affected since ${base.slice(0, 12)}`;
+  } else reason = `affected since ${bases.map((from) => from.slice(0, 12)).join(', ')}`;
 }
 
 const packages = turboPackages(!all);
