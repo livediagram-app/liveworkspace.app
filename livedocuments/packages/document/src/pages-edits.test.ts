@@ -18,7 +18,8 @@ import {
   type PageEdit,
 } from './pages-edits';
 import { pagesOf, layOutPages, MAX_PAGES, type Page } from './page';
-import type { Element, Tab } from './index';
+import { drawnBounds } from '@liveworkspace/element-model/rotation';
+import type { BoxedElement, Element, Tab } from './index';
 
 // docs/specs/007-editor/pages-mode.md "The page panel", "Page actions"; the same edits the
 // agents make (docs/specs/024-agents/pages-for-agents.md "change_pages").
@@ -118,6 +119,27 @@ describe('turning and resizing', () => {
     expect(b.x).toBeGreaterThanOrEqual(rect.x);
     expect(b.x).toBeLessThanOrEqual(rect.x + rect.width);
     expect(ok(pageTurned(turned, 'p1', 'landscape'))).toBe(turned);
+  });
+
+  it('fits a turned label by the room it takes as drawn, so a landscape page does not cut its ends off', () => {
+    const tab = tabOf([a4('p1')], [
+      // A line up the side of the page: 900 long, turned a quarter, so 900 tall as drawn.
+      {
+        id: 'side',
+        type: 'text',
+        x: -450,
+        y: -20,
+        width: 900,
+        height: 40,
+        rotation: 90,
+        label: 'Side',
+      },
+    ] as Element[]);
+    const turned = ok(pageTurned(tab, 'p1', 'landscape'));
+    const rect = layOutPages(pagesOf(turned))[0]!.rect;
+    const side = drawnBounds(turned.elements[0] as BoxedElement);
+    expect(side.y).toBeGreaterThanOrEqual(rect.y);
+    expect(side.y + side.height).toBeLessThanOrEqual(rect.y + rect.height);
   });
 
   it('scales what a table, a pointer note and a step measure in pixels, and leaves a badge its size', () => {
