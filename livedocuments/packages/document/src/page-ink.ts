@@ -28,6 +28,7 @@ import {
   inkKindOf,
   INK_ROLE_CONTRAST,
   keptCover,
+  presetSurface,
   type InkField,
   type InkRole,
 } from '@liveworkspace/element-model/page-ink-rules';
@@ -52,15 +53,6 @@ const hasPen = (el: Element, key: 'penColour' | 'penTextColour') =>
   (el as Partial<Record<typeof key, string>>)[key] !== undefined;
 // A surface under later elements: its box and tone, or null for a surface of unknown tone.
 type Cover = { box: Rect; tone: string | null };
-
-// The colour presets that fill a box with a colour of the theme's own (the accent solid, or its tint).
-const SURFACE_PRESETS: ReadonlySet<string> = new Set(['bold', 'solid', 'soft']);
-
-/** A box filled by one of the theme's presets and no fill of its own: a surface whose tone the theme decides. */
-function presetSurface(el: BoxedElement): boolean {
-  const preset = (el as { colorPreset?: string }).colorPreset;
-  return preset !== undefined && SURFACE_PRESETS.has(preset) && !isOpaqueHex(el.fillColor);
-}
 
 function boxOf(el: Element, elements: ElementIndex): Rect {
   if (isBoxed(el)) return { x: el.x, y: el.y, width: el.width, height: el.height };
