@@ -37,6 +37,15 @@ describe('normaliseShares', () => {
     expect(sum(lifted)).toBeCloseTo(1);
   });
 
+  it('leaves no column under the minimum when making room for one takes another below it', () => {
+    const lifted = normaliseShares([0.001, 0.001, 0.051, 0.052, 0.895]);
+    expect(Math.min(...lifted)).toBe(ARTICLE_TABLE_MIN_SHARE);
+    expect(sum(lifted)).toBeCloseTo(1, 3);
+    // Twenty columns only fit at the minimum, each of them.
+    const full = normaliseShares(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(full).toEqual(Array.from({ length: 20 }, () => ARTICLE_TABLE_MIN_SHARE));
+  });
+
   it('splits evenly when there are too many columns for the minimum', () => {
     const many = normaliseShares(Array.from({ length: 25 }, (_, i) => (i === 0 ? 100 : 1)));
     expect(many.every((w) => w >= 1 / 25 - 1e-4)).toBe(true);
