@@ -184,7 +184,7 @@ On This Page. What follows is what the read carries:
   pages lack). It offers **Write Page**: a page titled from the question and nothing else, opened with the caret in its
   title, for the person to write; that page settles the question as a drafted one does.
   **Dismiss** removes the row. A question also leaves the list once it is answered (owner 2026-11-21): when Ask later
-  answers it in full from pages (a first question, citing pages, with no gap), and when a writer presses **Accept
+  answers it in full from pages (a first question, citing pages, with no gap, and not cut off at the model's limit), and when a writer presses **Accept
   Answer** on a chat, which settles the chat's question and every gap its answers named.
 - **Likely answered elsewhere** (Work Tracker 1364, [Sources](search-and-ask.md#sources)): when Ask records a gap for
   a signed-in person, the room asks the index for an item of the team's that the asker can open, is not one of the

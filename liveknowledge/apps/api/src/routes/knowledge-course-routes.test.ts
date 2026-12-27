@@ -626,4 +626,25 @@ describe('AI marking', () => {
     expect(claude.sent).toHaveLength(1);
     vi.unstubAllGlobals();
   });
+
+  it('drafts nothing for an Editor with No AI on, on any key', async () => {
+    kit = await knowledgeKit({ ...ACCOUNTS_ON, AI_KEY_SECRET: 'test-ai-key-secret' });
+    await kit.call('editor', 'PUT', '/api/documents/kb/ai/key', {
+      key: 'sk-ant-test-0123456789abcdefghij-4f2a',
+    });
+    const claude = fakeClaude('{"questions":[]}');
+    const accounts = globalThis.fetch;
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input instanceof Request ? input.url : input).includes('anthropic')
+        ? claude.fetch(input, init)
+        : accounts(input, init),
+    );
+    const { id, deploys } = await course('editor', false);
+    fake.aiOff.add(OWNER);
+    const res = await kit.call('editor', 'POST', `${base}/${id}/draft`, { step: deploys.id });
+    expect(res.status).toBe(403);
+    expect(await errorOf(res)).toBe('ai_off');
+    expect(claude.sent).toHaveLength(0);
+    vi.unstubAllGlobals();
+  });
 });

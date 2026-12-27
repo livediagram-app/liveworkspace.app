@@ -413,6 +413,17 @@ describe('POST ask', () => {
       }),
     );
     expect(logged()).toEqual([{ question: 'Who approves a deploy?' }]);
+    // Cut off at the model's limit, before any gap it would have named: it stays.
+    const cut = await fakeClaude('<answer>The release lead [1] and then').fetch('https://x.test');
+    const cutText = (await cut.text()).replace('"end_turn"', '"max_tokens"');
+    vi.stubGlobal('fetch', fakeClaude(() => new Response(cutText)).fetch);
+    const said = await events(
+      await kit.call('viewer', 'POST', '/api/documents/kb/ask', {
+        question: 'Who approves a deploy?',
+      }),
+    );
+    expect(said.at(-1)).toMatchObject({ type: 'done', text: 'The release lead [1] and then' });
+    expect(logged()).toEqual([{ question: 'Who approves a deploy?' }]);
     vi.stubGlobal('fetch', fakeClaude('<answer>The release lead approves it [1].</answer>').fetch);
     await events(
       await kit.call('viewer', 'POST', '/api/documents/kb/ask', {

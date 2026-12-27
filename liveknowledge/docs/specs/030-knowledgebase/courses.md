@@ -193,7 +193,8 @@ who can build a course will mostly take them. The Courses view therefore has two
 - **Draft for Me** (in the gallery's rail and on each step) asks the knowledgebase's AI to draft questions on the
   page: the Editor picks how many (1 to 5) and which styles. Drafts are **suggestions**: shown in a lime dashed card with
   **Add to Course**, **Edit** and **Dismiss**, never part of the course until a person adds them. A draft's text over a limit is
-  cut there, never through an emoji.
+  cut there, never through an emoji. With No AI on ([No AI](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md#no-ai))
+  it is not offered, and asked for anyway it is refused (`403 ai_off`) with nothing run or spent.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
   suggest). So it changes and deletes suggestions alone: a question already in the course, and a page that has one, is an

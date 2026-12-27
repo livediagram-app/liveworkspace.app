@@ -1080,12 +1080,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Draft for Me: up to 5 questions on a step's page from the knowledgebase's AI (its own key, else built-in AI), filed as suggestions. Answers `drafted` with them, or `no_ai`, `out_of_credits`, `failed`.",
+      "Draft for Me: up to 5 questions on a step's page from the knowledgebase's AI (its own key, else built-in AI), filed as suggestions. Answers `drafted` with them, or `no_ai`, `out_of_credits`, `failed`. 403 `ai_off` for someone with No AI on.",
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'DraftRequest',
     responseSchema: 'DraftResult',
-    statuses: [200, 401, 403, 404, 405, 410],
+    statuses: [200, 401, 403, 404, 405, 409, 410],
   },
   {
     method: 'POST',

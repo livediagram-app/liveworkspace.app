@@ -16,6 +16,8 @@ import {
   type DraftResult,
   type QuestionBody,
 } from '@liveknowledge/api-schema';
+import { AI_OFF, AI_OFF_WORDS } from '@liveworkspace/ai';
+import { ASK_UNAVAILABLE_WORDS, personAi } from '../knowledge/ai-settings';
 import { draftQuestions, pageTextOf } from '../knowledge/course-ai';
 import {
   addQuestion,
@@ -271,6 +273,14 @@ export async function draftRoute(route: KnowledgeRoute, course: Course): Promise
   const steps = await stepsOf(ctx.env, course.id);
   const step = steps.find((s) => s.id === body?.step);
   if (!step) return refused('not_found');
+  // No AI for the Editor, their team or its organisation (ai-keys.md "No AI"), or accounts that can't say: nothing runs.
+  const ai = await personAi(ctx.env, ctx, document.id, document.teamId, false);
+  if (ai === 'ai-off') return json({ error: AI_OFF, message: AI_OFF_WORDS }, { status: 403 });
+  if (ai === 'shared-unavailable')
+    return json(
+      { error: 'ask_unavailable', message: ASK_UNAVAILABLE_WORDS[ai], reason: ai },
+      { status: 409 },
+    );
   const count = Math.max(1, Math.min(DRAFT_QUESTIONS_MAX, Number(body?.count) || 3));
   const styles = Array.isArray(body?.styles)
     ? (body.styles as unknown[]).filter(isQuestionStyle)

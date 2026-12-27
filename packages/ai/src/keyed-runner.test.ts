@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { answerEvents, errorResponse, fakeFetch, streamResponse } from './testing/claude';
 import { openAiEvents } from './testing/openai';
-import { KEYED_MIN_TOKENS, keyedRequest, keyedRunner } from './keyed-runner';
+import { keyedRequest, keyedRunner } from './keyed-runner';
+import { KEYED_MIN_TOKENS } from './model-request';
 import { ModelCallError } from './model-failure';
 import { claudeRequest } from './claude-request';
 import { openAiRequest } from './openai-request';
