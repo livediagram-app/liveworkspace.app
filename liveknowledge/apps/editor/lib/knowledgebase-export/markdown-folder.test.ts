@@ -165,6 +165,28 @@ describe('Markdown Folder', () => {
     expect(plan.pages.every((p) => p.warnings.length === 0)).toBe(true);
   });
 
+  it('keeps a page titled in another script under its own name, and its links, on the way back', async () => {
+    const pages: FolderPage[] = [
+      { id: 'a', title: 'ガイド' },
+      { id: 'b', title: 'Über uns', parent: 'a' },
+    ];
+    const tabs: Record<string, Tab> = {
+      a: page('a', 'ガイド', [para('b', [{ text: 'Über uns', page: 'b' }])]),
+      b: page('b', 'Über uns', [para('b', [{ text: 'ガイド', page: 'a' }])]),
+    };
+    const { blob } = await buildMarkdownFolder(
+      sourceOf({ pages, readPage: async (id) => tabs[id] ?? null }),
+    );
+    expect(Object.keys(await filesOf(blob))).toEqual(['ガイド.md', 'ガイド/uber-uns.md']);
+    const zip = openZip(new Uint8Array(await blob.arrayBuffer()), { names: 'as-written' });
+    const plan = await planImport('markdown-folder', zipEntries(zip, 10_000_000));
+    expect(plan.pages.map((p) => [p.title, p.parentKey])).toEqual([
+      ['ガイド', null],
+      ['Über uns', 'p1'],
+    ]);
+    expect(plan.pages.map((p) => p.links.map((l) => l.target))).toEqual([['p2'], ['p1']]);
+  });
+
   it('counts a page gone by its turn, and cancels between pages', async () => {
     const gone = await buildMarkdownFolder(
       sourceOf({ readPage: async (id) => (id === 'holidays' ? null : TABS[id]!) }),
