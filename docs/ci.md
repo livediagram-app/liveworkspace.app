@@ -156,6 +156,14 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   until it runs again: in the sample 4 of 24 red commits had two, 3 of them from a breakage on `main`
   since fixed.
 
+## A stalled checkout
+
+`git fetch` waits for ever on a connection that has gone silent, so a stalled checkout held its job until the job's own
+time limit (20 minutes, for a check that had run nothing). Every workflow that checks out sets
+`GIT_HTTP_LOW_SPEED_LIMIT: '1'` and `GIT_HTTP_LOW_SPEED_TIME: '60'` for all its jobs: Git gives up after a minute with
+nothing arriving, and `actions/checkout` tries again, three times in all. `.github/scripts/checkout-stall.test.mjs` holds
+each workflow to it.
+
 ## Workflows
 
 - **CI** (`ci.yml`), on every pull request and every push to `main`. Its Plan job also writes the
