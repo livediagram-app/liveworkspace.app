@@ -196,7 +196,8 @@ const calendarWall: MomentAct = {
 };
 
 const windowPane: MomentAct = {
-  // Brightening: a glint crosses the pane from your end, and the light on the floor on your side brightens.
+  // Brightening: a glint crosses the pane from your end. The light on the floor is the page's own, and brightens there
+  // (WalkUpMoments WindowMoment), in its own shape.
   motion: inPlace,
   bits: (c) => {
     // Along its wall and into the room in its own frame, so one turned onto a side wall plays along that wall.
@@ -204,7 +205,6 @@ const windowPane: MomentAct = {
     const len = along ? c.f.W : c.f.D;
     const you = c.feet ? canvasToFrame(c.f, c.feet) : { x: 1, y: 1 };
     const end = Math.sign((along ? you.x : you.y) || 1);
-    const side = Math.sign((along ? you.y : you.x) || 1);
     const gm = glowMaterial(0xffffff);
     const glint = new THREE.Mesh(BOX_GEO, gm);
     c.add(
@@ -220,20 +220,6 @@ const windowPane: MomentAct = {
         return 0.6 * Math.sin(u * Math.PI);
       },
       'glint',
-    );
-    const fm = glowMaterial(0xfff3c4);
-    const pool = new THREE.Mesh(BOX_GEO, fm);
-    const lit = c.p(along ? 0 : side * 30, along ? side * 30 : 0);
-    c.add(
-      pool,
-      fm,
-      (t, o) => {
-        o.position.set(lit.x, lit.y, 0.4);
-        o.scale.set(along ? len * 0.8 : 46, along ? 46 : len * 0.8, 0.2);
-        o.rotation.z = c.f.yaw;
-        return 0.22 * pulse(t, 0, 1);
-      },
-      'pool',
     );
   },
 };

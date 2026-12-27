@@ -93,7 +93,7 @@ describe('each kind has its own moment', () => {
     expect(lift).not.toHaveBeenCalled();
   });
 
-  it('a Window turned onto a side wall plays along that wall, its light on your side of it', () => {
+  it('a Window turned onto a side wall plays along that wall, its floor light left to the page', () => {
     const el = { ...piece('window'), width: 96, height: 12, rotation: 90 } as Element;
     const mid = { x: 100 + 48, y: 100 + 6 };
     const scene = new THREE.Scene();
@@ -108,11 +108,10 @@ describe('each kind has its own moment', () => {
     for (const p of path) expect(p.x).toBeCloseTo(mid.x);
     expect(path[0]!.y).toBeGreaterThan(mid.y);
     expect(path[2]!.y).toBeLessThan(mid.y);
-    const pool = named(scene, 'pool')!;
-    expect(pool.position.x).toBeCloseTo(mid.x - 30);
-    expect(pool.position.y).toBeCloseTo(mid.y);
-    // Its long side runs down the wall.
-    expect(Math.abs(Math.sin(pool.rotation.z))).toBeCloseTo(1);
+    // The page brightens its own light on the floor (WindowMoment): nothing is laid over it here.
+    let bits = 0;
+    scene.traverse((o) => void (bits += o instanceof THREE.Mesh ? 1 : 0));
+    expect(bits).toBe(1);
   });
 
   it('a solid bit fades out at the end, drawn see-through only then', () => {

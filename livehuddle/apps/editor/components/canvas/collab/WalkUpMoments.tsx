@@ -171,7 +171,8 @@ function WindowMomentParts({
       <clipPath id={own}>
         <rect x={pane.x} y={pane.y} width={pane.w} height={pane.h} />
       </clipPath>
-      <g clipPath={`url(#${own})`}>
+      {/* The flat plan's glass gives way in the 3D view (WindowView), and its glint with it: the scene draws its own. */}
+      <g clipPath={`url(#${own})`} data-room-back="">
         <path
           d={`M${from + 3} ${pane.y}h${band - 3}l-3 ${pane.h}h${-(band - 3)}Z`}
           fill="#ffffff"

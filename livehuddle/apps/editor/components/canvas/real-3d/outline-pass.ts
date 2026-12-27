@@ -75,7 +75,12 @@ vec3 grade(vec3 c) {
 
 void main() {
   vec4 c = texture2D(tColor, vUv);
-  if (c.a > 0.01) c.rgb = grade(c.rgb);
+  // The floor is the page's own, so a see-through bit over it (steam, a ripple, light through a window) is a pixel its
+  // alpha has already dimmed: graded as the colour it is, then dimmed again, or the contrast would darken the floor.
+  if (c.a > 0.01) {
+    float dim = c.a > 0.9 ? 1.0 : max(c.a, max(c.r, max(c.g, c.b)));
+    c.rgb = grade(c.rgb / dim) * dim;
+  }
   // A character's pixels carry alpha 0.95 (game-figure.ts FIGURE_ALPHA): no occlusion speckle and no ink across its
   // facets inside its outline; its outline against the scene is kept.
   bool figure = c.a > 0.9 && c.a < 0.97;

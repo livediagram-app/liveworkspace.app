@@ -618,7 +618,8 @@ ears, a cream snout and chest, a dark nose and eyes, a red collar with a gold ta
   the floor, so nothing floats; creases where models meet (a chair under a desk, a cushion against a sofa's back) are
   shaded by a screen-space ambient occlusion pass.
 - **Colour**: a gentle filmic grade over the drawn scene (a little more contrast and saturation, highlights rolled off
-  rather than clipped), so the scene reads rich rather than washed out; the floor keeps its colours.
+  rather than clipped), so the scene reads rich rather than washed out; the floor keeps its colours, and a
+  see-through bit over it (steam, a ripple, light through a window) is graded as its own colour, never darkening it.
 - **Click or tap to walk** casts a ray from the press to the ground; **a press on a piece** (to use it, to sit) picks
   the model under it: the nearest model box the ray enters, and the point where it meets it, kept inside the piece's
   box (so a press on a bench's left end picks its left seat).
