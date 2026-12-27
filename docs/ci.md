@@ -319,6 +319,11 @@ budget read 1,342 ms against 200 that way, 2026-11-23). Each workspace's `test:c
 (`vitest-budgets --shard=n/3`). A budget used as a test timeout is a wall-clock limit, not a CPU budget, and
 never goes through `cpuBudgetMs`.
 
+A test's time limit is raised under coverage for the same reason: 30 seconds in place of Vitest's 5, set once in
+`@liveworkspace/vitest-config`. A wake of 25 events over 50 rules takes 3.2 to 3.8 seconds under coverage on CI, and
+failed `main` at 5.02 with nothing in its package changed (2026-12-27). A plain run keeps the 5, and a test's own
+limit wins over either.
+
 A growth check holds work linear by comparing the CPU time of two input sizes a fixed multiple apart, not by a
 budget: four times the input under eight times the CPU, where a quadratic scan reads sixteen. Its ceiling comes
 from `cpuRatioCeiling(ratio)` in `@liveworkspace/vitest-config/cpu-time` (or, for a limit written on the smaller
