@@ -10,6 +10,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   focusablesOf,
   isTextEditFocused,
+  MENU_SURFACE_ATTR,
   openedFromKeyboard,
   Portal,
   useClickOutside,
@@ -121,6 +122,9 @@ export function ToolbarPopover({
         ref={box}
         role={menu ? 'presentation' : 'dialog'}
         aria-label={menu ? undefined : label}
+        // A control menu to the canvas (menus.md): with the focus in it a key never turns the page, adds a shape or
+        // deletes the selection behind it.
+        {...(menu ? {} : { [MENU_SURFACE_ATTR]: 'control' })}
         data-article-keep-active=""
         onMouseDown={(e) => {
           // A press in the popover keeps the writing's caret (the link field excepted).
