@@ -3,11 +3,11 @@
 // React Compiler: whether the card can be split is read again as the first line past its foot changes.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { layOutPages, type Page } from '@livedocuments/document';
+import { layOutPages } from '@livedocuments/document';
 import type { PageEdits } from '@/hooks/editor/usePagesMode';
 import { publishCardOverflow } from '@/lib/flashcard-overflow-store';
 import type { CardSplitState } from '@/hooks/editor/page-edits';
-import { cardSplitLabel, type CardSplitState } from '@/lib/flashcard-split';
+import { cardSplitLabel } from '@/lib/flashcard-split';
 
 const { PagePanel } = await vi.importActual<typeof import('./PagePanel')>('./PagePanel?compiled');
 
@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const card = layOutPages([
-  { id: 'c1', orientation: 'landscape', kind: 'flashcard', flow: 'f1' } as Page,
+  { id: 'c1', orientation: 'landscape', kind: 'flashcard', flow: 'f1' },
 ])[0]!;
 
 it('offers the split once a later line runs past the foot, and takes it away again', () => {
