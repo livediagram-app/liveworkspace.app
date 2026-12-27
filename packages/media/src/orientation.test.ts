@@ -5,6 +5,7 @@ import {
   jpegOrientation,
   orientationAfter,
   orientationSegment,
+  pictureOrientation,
   withJpegOrientation,
   type PictureTurn,
 } from './orientation';
@@ -197,5 +198,23 @@ describe('exifOrientation', () => {
   it('reads a written segment back', () => {
     const seg = orientationSegment(7);
     expect(exifOrientation(new Uint8Array(seg), 4, seg.length)).toBe(7);
+  });
+});
+
+describe('pictureOrientation', () => {
+  const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const exif = littleExif(8).slice(10);
+
+  it('reads a JPEG from its opening bytes alone, cut off after its Exif', () => {
+    const whole = bytes([SOI, littleExif(6), DQT, ICC, SOS, SCAN, EOI]);
+    expect(pictureOrientation(whole)).toBe(6);
+    expect(pictureOrientation(whole.slice(0, SOI.length + littleExif(6).length + 3))).toBe(6);
+  });
+
+  it('reads a PNG’s eXIf, and is 1 for anything else', () => {
+    const chunk = [0, 0, 0, exif.length, 0x65, 0x58, 0x49, 0x66, ...exif, 0, 0, 0, 0];
+    expect(pictureOrientation(bytes([PNG, chunk]))).toBe(8);
+    expect(pictureOrientation(bytes([PNG]))).toBe(1);
+    expect(pictureOrientation(bytes([Array.from('GIF89a', (c) => c.charCodeAt(0))]))).toBe(1);
   });
 });
