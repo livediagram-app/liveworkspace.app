@@ -4,13 +4,16 @@
 
 import {
   descendantIds,
+  effectsMargin,
   isShown,
   newLayerId,
   removeLayers,
   TiledRaster,
+  type LayerEffects,
   type Photo,
   type PhotoLayer,
   type PixelLayer,
+  type Rect,
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
@@ -45,6 +48,13 @@ async function oneMerge<T>(s: PhotoSession, run: () => Promise<T>): Promise<T | 
   }
 }
 
+const grown = (r: Rect, by: number): Rect => ({
+  x: r.x - by,
+  y: r.y - by,
+  width: r.width + by * 2,
+  height: r.height + by * 2,
+});
+
 /** Merge Down: the active layer drawn into the one under it, by its blend mode, mask, opacity and
  *  effects, the lower one keeping its name and settings. */
 export function mergeDown(s: PhotoSession): Promise<string | null> {
@@ -65,19 +75,29 @@ async function mergeDownNow(s: PhotoSession): Promise<string | null> {
     upper.layerKind === 'group'
       ? [upper.id, ...descendantIds(s.photo.layers, upper.id)]
       : [upper.id];
-  const rect =
-    upper.layerKind === 'adjustment'
-      ? extentOf(s, lower)
-      : union(extentOf(s, lower), extentOf(s, upper));
+  // With the room the upper's own effects (or its group's layers') reach past its pixels.
+  const reach = Math.max(
+    0,
+    ...upperIds.map((id) => {
+      const l = s.layer(id);
+      return l?.layerKind === 'pixel' || l?.layerKind === 'text' ? effectsMargin(l.effects) : 0;
+    }),
+  );
+  const over = upper.layerKind === 'adjustment' ? null : extentOf(s, upper);
+  const rect = union(extentOf(s, lower), over && grown(over, reach));
   if (!rect) {
     s.commitStack(removeLayers(s.photo, [upper.id]), 'Merge Down');
     return null;
   }
-  // The pair alone: the lower drawn plain (its own settings stay on it), the upper as it is.
-  const { parent: _p, ...top } = upper;
+  // The pair alone: the lower drawn plain, without its effects either (its own settings stay on it, so they would be
+  // drawn twice), the upper as it is. Two clipped to the same layer under them stay so by the lower's own clip.
+  const { parent: _p, clip, ...rest } = upper;
   void _p;
+  const top = clip && !lower.clip ? { ...rest, clip } : rest;
+  const { effects: _e, ...bare } = plain(lower) as PhotoLayer & { effects?: LayerEffects };
+  void _e;
   const pair = [
-    plain(lower),
+    bare as PhotoLayer,
     ...s.photo.layers.filter((l) => upperIds.includes(l.id) && l.id !== upper.id),
     top as PhotoLayer,
   ];

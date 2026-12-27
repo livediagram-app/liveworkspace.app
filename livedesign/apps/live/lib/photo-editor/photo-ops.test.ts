@@ -259,6 +259,16 @@ describe('changing the size', () => {
     expect(pixel(h, 5, 1)).toEqual([0, 255, 0, 255]);
   });
 
+  it('fills under a soft pixel the bottom layer kept past the old edge', async () => {
+    const h = harness(photoOf(2, 1), { a: solid(3, 1, [255, 0, 0, 128]) });
+    expect(canvasSize(h.s, 4, 1, 'left', '#ffffff')).toBeNull();
+    await h.s.settled();
+    expect(pixel(h, 1, 0)[3]).toBe(128);
+    expect(pixel(h, 2, 0)[3]).toBe(255);
+    expect(pixel(h, 2, 0)[1]).toBeCloseTo(127, -1);
+    expect(pixel(h, 3, 0)).toEqual([255, 255, 255, 255]);
+  });
+
   it('plans a cover fit: the larger scale, centred', () => {
     expect(coverPlan({ width: 4000, height: 3000 }, { width: 1080, height: 1920 })).toEqual({
       k: 0.64,
@@ -434,6 +444,48 @@ describe('layer operations', () => {
     expect(r).toBeLessThan(135);
     expect(pixel(h, 1, 0)).toEqual([0, 0, 0, 255]);
     expect(await mergeDown(h.s)).toMatch(/pixel layer under/);
+  });
+
+  it('merges down with the upper layer’s effects whole and the lower layer’s drawn once', async () => {
+    const stroke = (colour: string) => ({
+      stroke: { colour, size: 2, position: 'outside' as const },
+    });
+    const h = harness(
+      photoOf(20, 20, [
+        pixelLayer('low', { offset: { x: 2, y: 2 }, effects: stroke('#00ff00') }),
+        pixelLayer('up', { offset: { x: 12, y: 12 }, effects: stroke('#0000ff') }),
+      ]),
+      { low: solid(3, 3, [255, 0, 0, 255]), up: solid(3, 3, [255, 255, 0, 255]) },
+    );
+    h.s.active = 'up';
+    expect(await mergeDown(h.s)).toBeNull();
+    await h.s.settled();
+    const low = h.s.raster('low');
+    // The upper's stroke is in the pixels, past its own edge; the lower's is not, and still a setting.
+    expect(low.sample(14, 11, 2)).toBe(255);
+    expect(low.sample(14, 11, 3)).toBe(255);
+    expect(low.sample(4 - 2, 5 + 1 - 2, 3)).toBe(0);
+    expect(h.s.photo.layers[0]).toMatchObject({ effects: stroke('#00ff00') });
+  });
+
+  it('merges two layers clipped to the same one without cutting the upper to the lower', async () => {
+    const h = harness(
+      photoOf(4, 1, [
+        pixelLayer('base'),
+        pixelLayer('low', { clip: true }),
+        pixelLayer('up', { clip: true, offset: { x: 2, y: 0 } }),
+      ]),
+      {
+        base: solid(4, 1, [255, 255, 255, 255]),
+        low: solid(1, 1, [255, 0, 0, 255]),
+        up: solid(1, 1, [0, 0, 255, 255]),
+      },
+    );
+    h.s.active = 'up';
+    expect(await mergeDown(h.s)).toBeNull();
+    await h.s.settled();
+    expect(pixel(h, 0, 0)).toEqual([255, 0, 0, 255]);
+    expect(pixel(h, 2, 0)).toEqual([0, 0, 255, 255]);
   });
 
   it('refuses a second merge while one is compositing', async () => {
