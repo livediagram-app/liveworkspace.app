@@ -57,6 +57,9 @@ export type PenColourName = typeof INK_PEN_COLOUR | typeof GREY_PEN_COLOUR | Hue
 /** The eight hued stock colours, in the pickers' order after Ink. */
 export const PEN_COLOUR_NAMES: readonly HuedPenColourName[] = PEN_COLOURS.map((c) => c.id);
 
+// The highlighter's stock yellow: what a highlight is drawn in when no other is picked, and what Reset to Theme gives back.
+export const HIGHLIGHTER_COLOR = '#fde047';
+
 // The ink per appearance: at least 4.5:1 on its board.
 export const PEN_INK: Readonly<Record<Appearance, string>> = {
   light: '#1c1917',
