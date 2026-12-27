@@ -10,9 +10,9 @@ import { cellKey, type Cell } from '@liveplanner/sheets';
 const world = vi.hoisted(() => {
   let version = 0;
   const listeners = new Set<() => void>();
+  const read: { sheet?: unknown; status: string } = { status: 'loading' };
   return {
-    sheet: undefined as unknown,
-    status: 'loading',
+    read,
     version: () => version,
     subscribe: (l: () => void) => {
       listeners.add(l);
@@ -24,7 +24,7 @@ const world = vi.hoisted(() => {
     },
   };
 });
-const store = { sheet: () => world.sheet, status: () => world.status, loadTab: vi.fn() };
+const store = { sheet: () => world.read.sheet, status: () => world.read.status, loadTab: vi.fn() };
 vi.mock('@/components/plan/PlanContext', () => ({ usePlan: () => null }));
 vi.mock('@/components/plan/dashboard/useSheetReader', () => ({
   useSheetStore: () => ({
@@ -39,8 +39,8 @@ const { FormSummary } =
 
 afterEach(() => {
   cleanup();
-  world.sheet = undefined;
-  world.status = 'loading';
+  world.read.sheet = undefined;
+  world.read.status = 'loading';
 });
 
 const FORM: FormDefinition = {
@@ -48,7 +48,7 @@ const FORM: FormDefinition = {
   heading: 'Feedback',
   sections: [{ id: 's', title: '', questions: [{ id: 'q', type: 'short', prompt: 'Name' }] }],
   sheet: { tabId: 'sheet', sheetId: 'sh', columns: { '#': 'c0', q: 'c1' } },
-} as FormDefinition;
+};
 
 const rowsOf = (names: string[]) => ({
   id: 'sh',
@@ -69,13 +69,13 @@ it('counts the rows once the sheet is read, and again as one arrives', () => {
   show();
   expect(screen.queryByRole('heading', { name: /Response/ })).toBeNull();
   act(() => {
-    world.sheet = rowsOf(['Ada']);
-    world.status = 'ready';
+    world.read.sheet = rowsOf(['Ada']);
+    world.read.status = 'ready';
     world.tell();
   });
   expect(screen.getByRole('heading', { name: '1 Response' })).toBeTruthy();
   act(() => {
-    world.sheet = rowsOf(['Ada', 'Cy']);
+    world.read.sheet = rowsOf(['Ada', 'Cy']);
     world.tell();
   });
   expect(screen.getByRole('heading', { name: '2 Responses' })).toBeTruthy();
@@ -84,7 +84,7 @@ it('counts the rows once the sheet is read, and again as one arrives', () => {
 it('says a failed fetch, with a way to try again', () => {
   show();
   act(() => {
-    world.status = 'error';
+    world.read.status = 'error';
     world.tell();
   });
   expect(screen.getByRole('button', { name: /Retry|Try Again/ })).toBeTruthy();

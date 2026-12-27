@@ -8,8 +8,9 @@ import { expect, it, vi } from 'vitest';
 const world = vi.hoisted(() => {
   let version = 0;
   const listeners = new Set<() => void>();
+  const fields: Record<string, unknown> = {};
   return {
-    fields: {} as Record<string, unknown>,
+    fields,
     version: () => version,
     subscribe: (l: () => void) => {
       listeners.add(l);

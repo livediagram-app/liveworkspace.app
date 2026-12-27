@@ -17,6 +17,6 @@ afterEach(() => {
 it('moves on with the clock', () => {
   render(<DateCell at={Date.now()} ago />);
   expect(screen.getByText('Just now')).toBeTruthy();
-  act(() => vi.advanceTimersByTime(5 * 60_000));
+  act(() => void vi.advanceTimersByTime(5 * 60_000));
   expect(screen.getByText('5 min ago')).toBeTruthy();
 });

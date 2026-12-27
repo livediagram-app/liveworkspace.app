@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // The card face's running pill (docs/specs/026-plan/item-types.md "Time Spent") as the editor's build runs it, through
 // the React Compiler: what it says to assistive technology keeps up with its clock.
-import type { ItemFieldValue } from '@liveplanner/items';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -28,7 +27,7 @@ it('says the minutes run as they pass', () => {
     />,
   );
   expect(screen.getByRole('img', { name: 'Timer running: Sam, 12 minutes' })).toBeTruthy();
-  act(() => vi.advanceTimersByTime(5 * 60_000));
+  act(() => void vi.advanceTimersByTime(5 * 60_000));
   expect(screen.getByRole('img', { name: 'Timer running: Sam, 17 minutes' })).toBeTruthy();
 });
 
@@ -39,13 +38,11 @@ it('says an entry was yesterday once midnight has passed', () => {
     <TimeSpentField
       id="ts"
       label="Time Spent"
-      value={
-        {
-          people: { p: { name: 'Sam', color: '#2563eb' } },
-          entries: [{ id: 'entry001', by: 'p', minutes: 30, at: Date.now() }],
-          running: [],
-        } as unknown as ItemFieldValue
-      }
+      value={{
+        people: { p: { name: 'Sam', color: '#2563eb' } },
+        entries: [{ id: 'entry001', by: 'p', minutes: 30, at: Date.now() }],
+        running: [],
+      }}
       self={sam}
       canTrack
       canEditAll
@@ -54,6 +51,6 @@ it('says an entry was yesterday once midnight has passed', () => {
     />,
   );
   expect(screen.getByText(/Sam · Today/)).toBeTruthy();
-  act(() => vi.advanceTimersByTime(20 * 60_000));
+  act(() => void vi.advanceTimersByTime(20 * 60_000));
   expect(screen.getByText(/Sam · Yesterday/)).toBeTruthy();
 });

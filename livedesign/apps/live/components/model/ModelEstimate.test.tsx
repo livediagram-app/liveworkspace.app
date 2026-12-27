@@ -51,7 +51,7 @@ it('is worked out again as a part’s mesh arrives', async () => {
   const spoken = () => screen.getByRole('button', { name: /Print estimate/ }).ariaLabel;
   const before = spoken();
   arrived = true;
-  rerender(<Compiled model={{ ...view, meshes: { ...view.meshes } }} />);
+  rerender(<Compiled model={{ ...view, meshes: 1 }} />);
   expect(spoken()).not.toBe(before);
 });
 
