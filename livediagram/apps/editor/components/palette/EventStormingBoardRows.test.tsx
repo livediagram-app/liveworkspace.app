@@ -54,12 +54,12 @@ describe('the Event Storming palette category', () => {
     );
     // The notation is all there, with no board switch above it any more.
     expect(screen.queryByRole('switch', { name: /timeline lanes/i })).toBeNull();
-    expect(screen.getByRole('option', { name: /add domain event note/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /add domain event note/i })).toBeTruthy();
   });
 
   it('still shows the notation when the category is browsed off an ES board', () => {
     render(<PaletteEventStormingTab pendingDraw={null} actions={actions} tiles={notation} />);
-    expect(screen.getByRole('option', { name: /add domain event note/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /add domain event note/i })).toBeTruthy();
   });
 });
 

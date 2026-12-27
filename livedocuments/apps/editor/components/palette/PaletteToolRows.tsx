@@ -48,8 +48,6 @@ function PaletteToolRow({
     <button
       ref={rowRef}
       type="button"
-      role="option"
-      aria-selected={highlighted}
       onClick={onClick}
       // Rows drag onto the canvas exactly like the tile they stand for: shapes, sticky notes, icons and
       // stickers alike, including the rows a search turns up.
