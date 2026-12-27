@@ -90,6 +90,32 @@ describe('parseVerbArgs', () => {
     });
   });
 
+  it('takes a value that starts with a dash as written, and still refuses a flag in its place', () => {
+    const words = (...given: string[]) =>
+      (parseVerbArgs('x', connect, ['D', ...given]) as { words: string[] }).words;
+    expect(words('-5', '-.5', '- one\n- two', '---\ntitle: A', '--force is on')).toEqual([
+      '-5',
+      '-.5',
+      '- one\n- two',
+      '---\ntitle: A',
+      '--force is on',
+    ]);
+    expect(parseVerbArgs('x', connect, ['D', 'a', '--tab', '- one'])).toMatchObject({
+      tab: '- one',
+      words: ['a'],
+    });
+    expect(parseVerbArgs('x', connect, ['D', 'a', '--tab', '->'])).toMatchObject({ tab: '->' });
+    expect(parseVerbArgs('x', itemSet, ['P', '1', '--clear', '-1', '--clear', 'b'])).toMatchObject({
+      clear: ['-1', 'b'],
+    });
+    expect(
+      failureOf(() => parseVerbArgs('x', itemSet, ['P', '1', '--fields', '--dry-run'])),
+    ).toMatchObject({ message: '--fields needs a value' });
+    expect(failureOf(() => parseVerbArgs('x', connect, ['D', '--nope=a b', 'c']))).toMatchObject({
+      message: 'unknown flag --nope for "element connect"',
+    });
+  });
+
   it('refuses unknown flags, missing values and missing arguments as usage, naming the command', () => {
     expect(
       failureOf(() => parseVerbArgs('liveplanner', itemSet, ['P', '1', '--nope'])),
