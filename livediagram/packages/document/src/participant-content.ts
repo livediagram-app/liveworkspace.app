@@ -52,6 +52,9 @@ const PARTICIPANT_IMAGE_FIELDS = [
   'alt',
   'credit',
 ] as const;
+// What belongs to the picture itself and goes with it when a Participant swaps it: a cut-out's original was the old
+// one's. Left as stored on any other change.
+const PARTICIPANT_SWAP_FIELDS = ['originalImageId'] as const;
 // What a Participant never sets, even on what it added: a live status binding makes the room fetch a URL
 // (docs/specs/009-elements/live-status.md "Who may bind"), and a data link names a plan to read
 // (data-links.md "Who may"). Kept as stored on its update, dropped from its add.
@@ -300,6 +303,9 @@ function mergeOthers(tab: Tab, stored: Element, incoming: Element): Element {
   }
   if (stored.type === 'image') {
     for (const field of PARTICIPANT_IMAGE_FIELDS) copyField(next, inc, field);
+    if (inc.imageId !== s.imageId) {
+      for (const field of PARTICIPANT_SWAP_FIELDS) copyField(next, inc, field);
+    }
   }
   // A laid-out chart routes its straight and angled connectors: their bends, never their ends or look.
   if (isFlowchartConnectorOn(tab, stored) && s.arrowStyle !== 'curved') {
