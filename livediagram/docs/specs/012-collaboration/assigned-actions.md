@@ -150,7 +150,8 @@ Clicking it opens the **Assign Action dialog** (its own component under
   team library to assign teammates", with a button per joined team that
   files the canvas into that team's library root through the index ([Team shared documents](../013-workspace/team-shared-documents.md),
   `indexClient.updateItem` with the team id) right from the dialog and
-  reloads the picker with that team's members, no Explorer round-trip; a
+  reloads the picker with that team's members, no Explorer round-trip (a move that
+  fails says so in place, announced); a
   signed-in user with no teams gets the create-a-team link instead (the
   Explorer's Invites, `/explorer/invites`, beside the teams); a
   signed-in user **not a member of the document's team** (a share-link

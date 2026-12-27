@@ -158,7 +158,10 @@ describe('AssigneePicker nudges', () => {
     });
     expect(screen.getByRole('button', { name: 'Moving…' }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByRole('button', { name: 'Beta' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getByText(/Couldn.t move the canvas\. Check your connection/)).toBeTruthy();
+    // Focus is on the team's button, so a screen reader is told.
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /Couldn.t move the canvas\. Check your connection/,
+    );
   });
 
   it('sends someone with no team to the Explorer’s Invites, never a bare team page', () => {

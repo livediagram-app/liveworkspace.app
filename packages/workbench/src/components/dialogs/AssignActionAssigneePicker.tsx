@@ -166,7 +166,7 @@ export function AssigneePicker({
                 ))}
               </div>
               {moveFailed ? (
-                <p className="text-rose-600 dark:text-rose-400">
+                <p role="alert" className="text-rose-600 dark:text-rose-400">
                   Couldn&apos;t move the {noun}. Check your connection and try again.
                 </p>
               ) : null}
