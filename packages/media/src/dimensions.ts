@@ -1,9 +1,11 @@
 // A picture's width and height from its bytes (liveworkspace/docs/specs/006-media/media.md "Uploaded by a tool"), for
 // an upload that has no browser to decode it (the MCP's upload_image, the CLI's `image add`). Reads only the headers
 // of the accepted formats, never a pixel: the PNG IHDR, a JPEG's first frame header, the GIF logical screen and the
-// WebP VP8, VP8L and VP8X headers. Pure, so it runs in Workers and Node alike.
+// WebP VP8, VP8L and VP8X headers. The size is the one the picture is shown at, as a browser gives it: an Orientation
+// that turns it on its side (a phone's portrait photo) swaps the two. Pure, so it runs in Workers and Node alike.
 
 import type { AcceptedImageType } from './limits';
+import { exifOrientation, jpegOrientation } from './orientation';
 
 export type ImageDimensions = { width: number; height: number };
 
@@ -80,14 +82,36 @@ function webp(b: Uint8Array): ImageDimensions | null {
   return null;
 }
 
-/** The picture's size in pixels as its header gives it, or null when the header can't be read. `type` is what
- *  `sniffImageType` made of the same bytes. */
+// A PNG's Orientation: its first eXIf chunk's, a TIFF block without the identifier a JPEG's has. 1 for none.
+const EXIF_ID = [0x45, 0x78, 0x69, 0x66, 0, 0];
+function pngOrientation(b: Uint8Array): number {
+  for (let at = 8; at + 12 <= b.length;) {
+    const length = u32be(b, at);
+    const end = at + 8 + length;
+    if (end > b.length) return 1;
+    if (b[at + 4] === 0x65 && b[at + 5] === 0x58 && b[at + 6] === 0x49 && b[at + 7] === 0x66) {
+      const exif = new Uint8Array(EXIF_ID.length + length);
+      exif.set(EXIF_ID);
+      exif.set(b.subarray(at + 8, end), EXIF_ID.length);
+      return exifOrientation(exif, 0, exif.length) ?? 1;
+    }
+    at = end + 4;
+  }
+  return 1;
+}
+
+// Orientations 5 to 8 stand the stored picture on its side.
+const turned = (size: ImageDimensions | null, orientation: number): ImageDimensions | null =>
+  size && orientation >= 5 ? { width: size.height, height: size.width } : size;
+
+/** The picture's size in pixels as it is shown (its header's size, turned by its Orientation), or null when the header
+ *  can't be read. `type` is what `sniffImageType` made of the same bytes. */
 export function imageDimensions(
   bytes: Uint8Array,
   type: AcceptedImageType,
 ): ImageDimensions | null {
-  if (type === 'image/png') return png(bytes);
+  if (type === 'image/png') return turned(png(bytes), pngOrientation(bytes));
   if (type === 'image/gif') return gif(bytes);
-  if (type === 'image/jpeg') return jpeg(bytes);
+  if (type === 'image/jpeg') return turned(jpeg(bytes), jpegOrientation(bytes));
   return webp(bytes);
 }
