@@ -42,7 +42,8 @@ describe('the tools the editor draws inside Tools', () => {
       [code.SlideDeckPanel, 'Slide Deck body', {}],
     ] as const;
     for (const [panel] of tools) expect(code.EDITOR_SURFACE_CODE).toContain(panel.preload);
-    await Promise.all(code.EDITOR_SURFACE_CODE.map((load) => load().catch(() => {})));
+    // These alone, not the whole prefetch: loading every surface's real code takes seconds.
+    await Promise.all(tools.map(([panel]) => panel.preload()));
     for (const [panel, text, props] of tools) {
       const Panel = panel as unknown as (p: object) => ReactNode;
       render(<Panel {...props} />);
