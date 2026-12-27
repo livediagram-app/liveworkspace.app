@@ -595,7 +595,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     at the field's end, the whole "#1 Title" in a tooltip), a chevron, and an open arrow at its end (inside the
     same border, tooltip "Open #1 Title") that opens the linked card in the panel. Empty, it reads **None**,
     muted; a link whose card is gone reads **Missing card**. Pressing it (or Enter, Space or an arrow key) drops
-    a list under it: **None**, then the live cards of every linked type in number order (never the card itself, nor
+    a list under it: **None** (while nothing is typed, so Enter after typing takes the first match and never clears the
+    link), then the live cards of every linked type in number order (never the card itself, nor
     a trashed or archived card), each with its glyph, number and title; with more than 8 a filter leads the list
     (by number or title). The list is drawn over the page, never clipped by the side column: at least 20rem (320 px)
     wide, wider when the field is, never wider than the window less a 8 px gutter each side (so on a phone it spans
