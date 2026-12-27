@@ -427,6 +427,41 @@ describe('search_pages', () => {
     expect(out.next).toContain('read_page');
   });
 
+  // search-and-ask.md "Sources": the reader's own source hits after the pages, as the CLI's search answers them.
+  it('answers the items of other apps after the pages, and says no question was recorded', async () => {
+    const { call } = await connect({
+      'GET /search': () =>
+        Response.json({
+          results: [],
+          sources: [
+            {
+              app: 'livediagram',
+              itemId: 'd1',
+              itemName: 'Checkout Flow',
+              title: 'Payments',
+              place: { tabId: 't1' },
+              snippet: 'pays through \u0002Stripe\u0003',
+              readAt: Date.UTC(2026, 10, 20),
+            },
+          ],
+        }),
+    });
+    const { out } = await call('search_pages', { query: 'stripe' });
+    expect(out.sources).toEqual([
+      {
+        app: 'livediagram',
+        item: 'Checkout Flow',
+        itemId: 'd1',
+        place: 'Payments',
+        snippet: 'pays through Stripe',
+        asOf: '2026-11-20',
+      },
+    ]);
+    // Work Tracker 1884: an agent's empty search logs none, so it is told to report the gap itself.
+    expect(out.next).not.toContain('was recorded');
+    expect(out.next).toContain('report_gap');
+  });
+
   it('marks a stale passage and one in conflict, and says what to do about a conflict', async () => {
     const { call } = await connect({
       'GET /search': () =>

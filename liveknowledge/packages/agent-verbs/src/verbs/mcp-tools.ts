@@ -137,8 +137,8 @@ export const mcpSearchPages = mcpTool('search_pages', {
     `${HEALTH} ` +
     'Prefer a verified passage; say so when you rely on a stale one; when conflicts_with names a page, read both ' +
     'on its question and tell the user they disagree. labels narrows it to the pages carrying any of those labels ("only ' +
-    'Engineering pages"; list_pages shows each page’s labels). A search that finds nothing is recorded as a ' +
-    'question the knowledgebase could not answer, unless labels narrowed it.',
+    'Engineering pages"; list_pages shows each page’s labels). A search that finds nothing records no ' +
+    'question: report_gap records one.',
   inputSchema: searchPagesShape,
   outputSchema: searchPagesOutput,
 });
