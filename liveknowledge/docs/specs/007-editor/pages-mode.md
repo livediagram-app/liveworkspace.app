@@ -1190,6 +1190,9 @@ Retired (Work Tracker 1596) with "Stacked infographics" above: liveknowledge dra
 
 ## Getting around the pages
 
+- **The view stays with its page**: a page put in or taken out before the page in view (a colleague's, or an article
+  finding it needs another page) moves the view along with it, a glide under way too, so the page being read or written
+  never slides off the screen. Pages reordered by hand are not followed.
 - **Snapping to the pages**: while a move or a resize is in hand, an element
   snaps to the edges, the centre lines and the margins (7% of the short side) of its page, with
   the same guides as element-to-element alignment (not to the pages' spacing: equal-spacing snaps

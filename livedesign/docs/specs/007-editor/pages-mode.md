@@ -1215,6 +1215,9 @@ is while the rest of the tab is worked on.
 
 ## Getting around the pages
 
+- **The view stays with its page**: a page put in or taken out before the page in view (a colleague's, or an article
+  finding it needs another page) moves the view along with it, a glide under way too, so the page being read or written
+  never slides off the screen. Pages reordered by hand are not followed.
 - **A page's label zooms to it**: a press on the label fits that page in the view, as landing on
   the tab fits the page you were on: the page itself fills the view (below the Toolbar strip and above the
   bottom-right controls, 12 px clear of them, so a wide page never runs under them), whatever its shape, not a square
