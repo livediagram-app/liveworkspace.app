@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, renderHook } from '@testing-library/react';
+import { act, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AVATAR_CONFIG } from '../config';
 import { AVATAR_HEARTBEAT_MS } from '../walk';
@@ -97,5 +97,22 @@ describe('the end of a move, told to the room', () => {
     act(() => result.current.teleportTo({ x: 5, y: 5 }, 'far-portal', true));
     wait(200);
     expect(onPresence).not.toHaveBeenCalled();
+  });
+
+  // avatar-mode.md "Actions": a Behaviour plays on the spot, so setting off ends it rather than sliding through it.
+  it.each<[string, (walk: ReturnType<typeof useAvatarWalk>) => void]>([
+    ['a click', (walk) => walk.walkTo({ x: 400, y: 60 })],
+    ['an arrow', () => void fireEvent.keyDown(window, { key: 'ArrowRight' })],
+    ['a push from a peer', (walk) => walk.shove(1, 0)],
+  ])('ends a Behaviour when %s sets the character off', (_how, setOff) => {
+    const { result, onPresence } = setup();
+    act(() => result.current.playReaction('cheer'));
+    wait(200);
+    expect(result.current.poseStore.get().pose).not.toBeNull();
+    act(() => setOff(result.current));
+    wait(100);
+    expect(result.current.poseStore.get()).toMatchObject({ pose: null, lift: 0, walking: true });
+    expect(last(onPresence)?.walking).toBe(true);
+    expect(last(onPresence)?.reaction).toBeUndefined();
   });
 });

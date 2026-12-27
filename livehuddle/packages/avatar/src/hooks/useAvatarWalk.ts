@@ -216,6 +216,13 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   const reactionRef = useRef<{ kind: AvatarReactionKind; startedAt: number } | null>(null);
   // Whether the last packet the room was sent has the character in motion, so the stop still has to be told.
   const toldMotionRef = useRef(false);
+  // A Behaviour plays on the spot (avatar-mode.md "Actions"), so setting off ends it: a walk never slides through one.
+  const endReaction = () => {
+    if (!reactionRef.current) return;
+    reactionRef.current = null;
+    liftRef.current = 0;
+    show({ pose: null, lift: 0 });
+  };
   // Portals (docs/specs/009-elements/portal-element.md): the element the feet were on last frame (so a walk-in
   // fires once, on arrival), and the portal the character was just teleported
   // into — ignored until it steps off, so a portal doesn't ping-pong.
@@ -342,6 +349,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       }
       standUp(samePiece === null);
     }
+    endReaction();
     // Routed round the walls and seats in the way (findWalkPath); with nothing in the way, the straight line it always
     // was. A press on a seat opens that one piece for this walk (chair.md "Seats are solid"): the route goes round the
     // rest to its side nearest the press, then steps in; when no way round comes near it, the walk goes as walks did
@@ -390,6 +398,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     aimRef.current = null;
     // Direct, never routed: a push is a stumble, not a walk somewhere.
     stopWalk();
+    endReaction();
     targetRef.current = {
       x: from.x + (dx / len) * AVATAR_SHOVE_DISTANCE,
       y: from.y + (dy / len) * AVATAR_SHOVE_DISTANCE,
@@ -512,6 +521,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // directions.
     onSteer: () => {
       stopWalk();
+      endReaction();
       aimRef.current = null;
       // An arrow key stands you up and walks on (docs/specs/009-elements/chair.md "Any movement stands you up"); keys
       // typed into a field never reach here (useAvatarKeys' isTypingTarget guard).
@@ -528,6 +538,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     heldRef,
     onSteer: () => {
       stopWalk();
+      endReaction();
       aimRef.current = null;
       standUp();
     },
