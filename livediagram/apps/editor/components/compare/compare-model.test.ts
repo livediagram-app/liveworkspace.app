@@ -167,8 +167,15 @@ describe('comparePicture (CV22)', () => {
   });
 
   it('draws the tab’s photos, a removed one as a ghost', () => {
-    const photo = (id: string, x: number): Element =>
-      ({ id, type: 'image', x, y: 0, width: 80, height: 80, imageId: id }) as Element;
+    const photo = (id: string, x: number): Element => ({
+      id,
+      type: 'image',
+      x,
+      y: 0,
+      width: 80,
+      height: 80,
+      imageId: id,
+    });
     const images = new Map([
       ['kept', { href: 'data:image/png;base64,a2VwdA==' }],
       ['lost', { href: 'data:image/png;base64,bG9zdA==' }],

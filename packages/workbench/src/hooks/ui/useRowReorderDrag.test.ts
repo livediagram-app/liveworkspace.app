@@ -72,7 +72,7 @@ describe('useRowReorderDrag: the click a drag leaves', () => {
       useRowReorderDrag({ slot: 'row-slot', count: 3, onDrop: vi.fn() }),
     );
     act(() => result.current.beginDrag(press(0, 0), 'a'));
-    act(() => result.current.moveDrag({ ...press(0, 30), buttons: 0 } as React.PointerEvent));
+    act(() => result.current.moveDrag({ ...press(0, 30), buttons: 0 }));
     expect(result.current.moving).toBe(false);
     expect(result.current.draggingId).toBeNull();
   });

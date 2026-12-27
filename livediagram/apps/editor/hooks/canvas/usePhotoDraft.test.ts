@@ -136,8 +136,12 @@ function harness(
   } = {},
 ) {
   // The editor's own history, over one tab.
-  const tabWith = (elements: Element[]): Tab =>
-    ({ id: 't1', name: 'Wall', kind: 'event-storming', elements }) as Tab;
+  const tabWith = (elements: Element[]): Tab => ({
+    id: 't1',
+    name: 'Wall',
+    kind: 'event-storming',
+    elements,
+  });
   let history: History = { past: [], present: [tabWith(opts.elements ?? [])], future: [] };
   const mapped =
     (map: (els: Element[]) => Element[]) =>
@@ -598,7 +602,7 @@ describe('a draft that shares the board with other work', () => {
         type: 'arrow',
         from: { kind: 'free', x: 0, y: 0 },
         to: { kind: 'pinned', elementId: note.id, anchor: 'n' },
-      } as Element,
+      },
     ]);
     h.rerender();
     act(() => h.api().discard());

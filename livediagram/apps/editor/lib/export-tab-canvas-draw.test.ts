@@ -219,7 +219,7 @@ describe('drawBoxedExtrusion', () => {
     const el = { ...createShape('square', 100, 100), width: 80, height: 40 } as BoxedElement;
     drawBoxedExtrusion(ctx, el);
     expect(calls).toEqual([]);
-    drawBoxedExtrusion(ctx, { ...el, rotation: 90 } as BoxedElement);
+    drawBoxedExtrusion(ctx, { ...el, rotation: 90 });
     expect(calls).toEqual([
       ['translate', [el.x + 40, el.y + 20]],
       ['rotate', [Math.PI / 2]],
