@@ -1157,7 +1157,8 @@ From the page panel's footer.
 
 - **Duplicate**: a copy of the page (size, orientation, background, a name with "copy") right
   after it, with a copy of every element on it (new ids; arrows pinned between copied elements stay
-  pinned between the copies). Pages after it move along, their content with them.
+  pinned between the copies). A link to the page itself, or to an element on it, goes to the copy; a link to any other
+  page keeps its target ([Wireframe pages](wireframe-pages.md) "Screen links"). Pages after it move along, their content with them.
 - **Move left** / **Move right**: swaps the page with its neighbour; both sides' content moves with them. Disabled at the row's ends.
 - **Delete page**: removes the page **and everything on it** (arrows pinned to it too); the pages
   after it close the gap. Deleting the only page clears the

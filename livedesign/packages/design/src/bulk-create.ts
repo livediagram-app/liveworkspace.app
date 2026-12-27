@@ -3,6 +3,7 @@
 // Measuring words is the editor's (it needs the DOM); everything here is tab in, tab out.
 import type { Element, Tab } from './index';
 import { BULK_FIELDS_MAX, type BulkFields } from './bulk-fields';
+import { remapPageLinks } from '@liveworkspace/model-core/id-remap';
 import { elementIdsOnPage, pageCopiesMapped, pageCopySet } from './page-content';
 import { layOutPages, MAX_PAGES, PAGE_NAME_MAX, pagesOf, withPages, type Page } from './page';
 import type { PageEdit, PageEditRefusal } from './pages-edits';
@@ -243,18 +244,20 @@ export function withBulkValue(
  * whether its words overflow; `overflowed` names the template element ids whose copies did.
  */
 export function bulkPageElements(
-  plan: Pick<BulkPlan, 'copyIds' | 'source' | 'existing'>,
-  made: { dx: number; dy: number },
+  plan: Pick<BulkPlan, 'templateId' | 'copyIds' | 'source' | 'existing'>,
+  made: BulkPlan['made'][number],
   values: BulkRowValues,
   fit?: (el: Element, template: Element) => { el: Element; overflows: boolean },
 ): { elements: Element[]; overflowed: string[] } {
-  const { copies, idMap } = pageCopiesMapped(
+  const { copies: copied, idMap } = pageCopiesMapped(
     plan.source,
     plan.copyIds,
     made.dx,
     made.dy,
     plan.existing,
   );
+  // A link to the template goes to the page made from it.
+  const copies = copied.map((el) => remapPageLinks(el, plan.templateId, made.id));
   if (values.size === 0) return { elements: copies, overflowed: [] };
   const sourceOf = new Map<string, string>();
   for (const [from, to] of idMap) if (values.has(from)) sourceOf.set(to, from);
