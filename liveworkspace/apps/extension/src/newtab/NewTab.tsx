@@ -290,7 +290,14 @@ function Day({
             </span>
           }
         />
-        {session ? (
+        {session && inbox.error && !inbox.data ? (
+          <p className="flex items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
+            Your Inbox didn’t load.
+            <Button size="sm" onClick={inbox.reload}>
+              Try Again
+            </Button>
+          </p>
+        ) : session ? (
           <InboxList
             inbox={inbox}
             limit={wide ? 8 : 5}
