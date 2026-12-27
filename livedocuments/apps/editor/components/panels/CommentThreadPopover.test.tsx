@@ -59,6 +59,43 @@ describe('CommentThreadPopover', () => {
     expect(field.value).toBe('again\ntyped since');
   });
 
+  // Focus fell to the page behind, where the next Backspace deleted the element and its thread with it.
+  it('keeps focus inside when Resolve, Reopen or a deleted comment takes the pressed button away', () => {
+    addAnchor('a');
+    const comment = (id: string) => ({
+      id,
+      authorId: 'me',
+      authorName: 'Me',
+      authorColor: '#0ea5e9',
+      text: `words ${id}`,
+      createdAt: 1,
+    });
+    const at = (resolved: boolean, ids: string[]) => (
+      <CommentThreadPopover
+        elementId="a"
+        thread={{ resolved, comments: ids.map(comment) }}
+        onAddComment={noop}
+        onDeleteComment={noop}
+        onResolve={noop}
+        onUnresolve={noop}
+        onClose={noop}
+        selfId="me"
+      />
+    );
+    const { rerender } = render(at(false, ['1', '2']));
+    const dialog = screen.getByRole('dialog');
+    act(() => screen.getByRole('button', { name: 'Resolve' }).focus());
+    rerender(at(true, ['1', '2']));
+    expect(document.activeElement).toBe(dialog);
+    act(() => screen.getByRole('button', { name: 'Reopen' }).focus());
+    rerender(at(false, ['1', '2']));
+    expect(document.activeElement).toBe(dialog);
+    act(() => screen.getAllByRole('button', { name: 'Delete comment' })[1]!.focus());
+    rerender(at(false, ['1']));
+    expect(document.activeElement).toBe(dialog);
+    expect(isInMenuSurface(dialog)).toBe(true);
+  });
+
   it('focuses the composer when it opens on an anchor already there', () => {
     addAnchor('a');
     renderPopover('a');

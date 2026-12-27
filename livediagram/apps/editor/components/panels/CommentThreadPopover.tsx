@@ -5,6 +5,7 @@ import { ThreadSendToPlan } from '@liveworkspace/workbench/components/send-to-pl
 import { useEffect, useId, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { CloseIcon, useClickOutside, useEscape, Portal } from '@livediagram/ui';
 import { useReposition } from '@liveworkspace/workbench/hooks/canvas/useReposition';
+import { useKeepFocusIn } from '@liveworkspace/workbench/hooks/ui/useKeepFocusIn';
 import type { CommentMention, CommentThread } from '@livediagram/document';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import { VIEWPORT_EDGE_MARGIN as EDGE_MARGIN } from '@liveworkspace/workbench/lib/clamp-to-viewport';
@@ -124,6 +125,8 @@ export function CommentThreadPopover({
   useLayoutEffect(() => {
     if (placed) reposition();
   }, [placed, commentCount, threadResolved, reposition]);
+  // Resolving, reopening and deleting take away the button that was pressed.
+  useKeepFocusIn(ref, `${commentCount} ${threadResolved}`);
 
   // Don't close on a click that lands on a comment badge: those are
   // the popover's own toggle, and parent state handles flip-flop.
@@ -140,11 +143,12 @@ export function CommentThreadPopover({
       <div
         ref={ref}
         role="dialog"
+        tabIndex={-1}
         // The canvas's shortcuts stand down in here: Backspace on a button never deletes the element behind.
         data-menu-surface="control"
         aria-labelledby={headingId}
         onPointerDown={(e) => e.stopPropagation()}
-        className="fixed z-[var(--z-overlay)] flex animate-fade-in flex-col rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
+        className="fixed z-[var(--z-overlay)] flex animate-fade-in flex-col rounded-lg outline-none border border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/40"
         style={{ left: pos.left, top: pos.top, width: WIDTH }}
       >
         {/* A div, not a header: portalled to the body, a header is a second page banner. */}
