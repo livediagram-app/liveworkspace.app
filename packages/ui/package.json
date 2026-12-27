@@ -15,6 +15,7 @@
     "./tool-explainer-art": "./src/tool-explainer-art.tsx",
     "./download-blob": "./src/download-blob.ts",
     "./composing-key": "./src/composing-key.ts",
+    "./once-gone": "./src/once-gone.ts",
     "./date-format": "./src/date-format.ts",
     "./error-words": "./src/error-words.ts",
     "./build-animation-kit": "./src/build-animation-kit.tsx",

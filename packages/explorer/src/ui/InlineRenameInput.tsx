@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TITLE_MAX } from '@liveworkspace/index-client';
 import { isComposingKey } from '@liveworkspace/ui';
+import { onceGone } from '@liveworkspace/ui/once-gone';
 import { FOCUSABLE, focusLost } from './useFocusAfterRemoval';
 import { useLatest } from './useLatest';
 
@@ -12,7 +13,7 @@ export function focusNearby(field: HTMLElement): void {
   const around: HTMLElement[] = [];
   for (let el = field.parentElement; el && el !== document.body; el = el.parentElement)
     around.push(el);
-  requestAnimationFrame(() => {
+  onceGone(field, () => {
     if (!focusLost()) return;
     for (const el of around) {
       if (!el.isConnected) continue;
