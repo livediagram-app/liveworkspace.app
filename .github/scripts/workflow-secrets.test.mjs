@@ -77,3 +77,32 @@ test('only the listed packages may run install scripts', () => {
   const { pnpm } = JSON.parse(readFileSync(`${root}package.json`, 'utf8'));
   assert.deepEqual(pnpm.onlyBuiltDependencies, ['esbuild', 'workerd']);
 });
+
+/** Each job's lines: a key at 2 under `jobs:`, to the next. */
+function jobsOf(lines) {
+  const from = lines.findIndex((line) => /^jobs:/.test(line));
+  const jobs = [];
+  for (const line of from === -1 ? [] : lines.slice(from + 1)) {
+    if (/^ {2}[\w-]+:\s*$/.test(line)) jobs.push([]);
+    jobs.at(-1)?.push(line);
+  }
+  return jobs.map((job) => job.filter(isCode).join('\n'));
+}
+
+test('a job that uses the deploy token names the environment that holds it', () => {
+  const holders = files.flatMap(({ path, lines }) =>
+    jobsOf(lines)
+      // A job that calls another workflow only hands the name on: the job it calls names the environment.
+      .filter((job) => job.includes('secrets.CLOUDFLARE_API_TOKEN') && !/^ {4}uses:/m.test(job))
+      .map((job) => ({ path, job })),
+  );
+  assert.equal(holders.length, 3);
+  for (const { path, job } of holders) assert.match(job, /^ {4}environment:\n {6}name: \S/m, path);
+});
+
+test('production ships only what is on main', () => {
+  const { lines } = files.find((f) => f.path.endsWith('/deploy-production.yml'));
+  const run = runBlocks(lines).find((r) => r.includes('GITHUB_OUTPUT'));
+  const guard = run.indexOf('merge-base --is-ancestor "${ref}" refs/remotes/origin/main');
+  assert.ok(guard > 0 && guard < run.indexOf('>> "${GITHUB_OUTPUT}"'));
+});
