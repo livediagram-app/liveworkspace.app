@@ -74,7 +74,13 @@ function setup({
   const setViewportOffset = vi.fn((o: { x: number; y: number }) => {
     offset = o;
   });
-  const props = (seatedOn: string | null, active = true, seatIndex: number | null = null) => ({
+  const props = (
+    seatedOn: string | null,
+    active = true,
+    seatIndex: number | null = null,
+    tabId = 'one',
+  ) => ({
+    tabId,
     active,
     seatedOn,
     seatIndex,
@@ -91,8 +97,12 @@ function setup({
     initialProps: props(null),
   });
   // Each change re-renders the host with the zoom the view now shows, as the canvas does.
-  const rerender = (seatedOn: string | null, active = true, seatIndex: number | null = null) =>
-    view.rerender(props(seatedOn, active, seatIndex));
+  const rerender = (
+    seatedOn: string | null,
+    active = true,
+    seatIndex: number | null = null,
+    tabId = 'one',
+  ) => view.rerender(props(seatedOn, active, seatIndex, tabId));
   return { view, rerender, poseStore, setViewportZoom, setViewportOffset };
 }
 
@@ -477,6 +487,22 @@ describe('useSeatCamera', () => {
     rerender(null, true);
     runFrames(10_000);
     expect(setViewportZoom).not.toHaveBeenCalled();
+  });
+
+  it('leaves the view to the new tab when you go to one from a seat', () => {
+    const { rerender, setViewportZoom, setViewportOffset } = setup();
+    rerender('chair');
+    vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+    runFrames(0);
+    setViewportZoom.mockClear();
+    setViewportOffset.mockClear();
+    // The tab changes, then the walk's entry there stands you up a render later.
+    rerender('chair', true, null, 'two');
+    rerender(null, true, null, 'two');
+    vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
+    runFrames(10_000);
+    expect(setViewportZoom).not.toHaveBeenCalled();
+    expect(setViewportOffset).not.toHaveBeenCalled();
   });
 
   it('counts only the Screens whose room you stand in', () => {
