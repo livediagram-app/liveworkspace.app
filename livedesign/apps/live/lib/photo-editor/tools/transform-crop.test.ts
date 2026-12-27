@@ -15,10 +15,12 @@ import {
   beginTransform,
   cancelTransform,
   commitTransform,
+  flipTransform,
   freeTransform,
   readout,
   setTransformInterpolation,
   setTransformMode,
+  setTransformReadout,
   transformHandler,
 } from './transform-tool';
 import { boxCorners } from '@livedesign/photo-engine';
@@ -38,6 +40,44 @@ afterEach(() => {
 const zoomed = (x: number, y: number) => ({ ...at(x, y), scale: 4 });
 
 describe('the Free Transform', () => {
+  it('reads a flipped box as it stands, and keeps the flip when a number is typed', async () => {
+    // Red on the left half, blue on the right.
+    const pic = solid(10, 10, [255, 0, 0, 255]);
+    for (let y = 0; y < 10; y++)
+      for (let x = 5; x < 10; x++) pic.data.set([0, 0, 255, 255], (y * 10 + x) * 4);
+    const h = harness(photoOf(30, 30), { a: pic });
+    beginTransform(h.ctx);
+    flipTransform(h.ctx, true);
+    expect(readout(freeTransform.get()!)).toMatchObject({ x: 0, y: 0, width: 10, height: 10 });
+    expect(readout(freeTransform.get()!).angle).toBeCloseTo(0, 6);
+    setTransformReadout(h.ctx, { x: 4, y: 2 });
+    setTransformReadout(h.ctx, { width: 20 });
+    expect(readout(freeTransform.get()!)).toMatchObject({ x: 4, y: 2, width: 20, height: 10 });
+    commitTransform(h.ctx);
+    await h.s.settled();
+    expect(pixel(h, 7, 6)).toEqual([0, 0, 255, 255]);
+    expect(pixel(h, 20, 6)).toEqual([255, 0, 0, 255]);
+    expect(pixel(h, 1, 6)[3]).toBe(0);
+  });
+
+  it('keeps a skew when a number is typed', () => {
+    const h = block();
+    beginTransform(h.ctx);
+    setTransformMode('skew');
+    const t = transformHandler(h.ctx);
+    t.down(zoomed(5, 0));
+    t.move!(zoomed(9, 0));
+    t.up!(zoomed(9, 0));
+    const lean = (m: Parameters<typeof boxCorners>[0]) => {
+      const [nw, , , sw] = boxCorners(m, 10, 10);
+      return nw!.x - sw!.x;
+    };
+    expect(lean(freeTransform.get()!.matrix)).toBeCloseTo(4, 6);
+    setTransformReadout(h.ctx, { x: 1 });
+    expect(readout(freeTransform.get()!).x).toBeCloseTo(1, 6);
+    expect(lean(freeTransform.get()!.matrix)).toBeCloseTo(4, 6);
+  });
+
   it('drags the whole box by its inside, and Enter commits it', async () => {
     const h = block();
     expect(beginTransform(h.ctx)).toBe(true);
@@ -160,6 +200,32 @@ describe('the crop box', () => {
     t.move!(at(20.5, 10.5));
     t.up!(at(20.5, 10.5));
     expect(cropReadout(cropBox.get()!)).toMatchObject({ x: 0, y: 0, width: 40, height: 20 });
+  });
+
+  it('crops upright when an edge is dragged past the one across from it', async () => {
+    // Red on top, blue below.
+    const pic = solid(20, 20, [255, 0, 0, 255]);
+    for (let i = 10 * 20 * 4; i < pic.data.length; i += 4) pic.data.set([0, 0, 255, 255], i);
+    const h = harness(photoOf(20, 20), { a: pic });
+    const t = toolHandler('crop', h.ctx);
+    // A box over the left half, its left edge then dragged past its right one.
+    t.down(at(1, 9, {}));
+    t.up!(at(1, 9));
+    t.down(at(20, 10));
+    t.move!(at(10, 10));
+    t.up!(at(10, 10));
+    t.down(at(0, 10));
+    t.move!(at(18, 10));
+    t.up!(at(18, 10));
+    const r = cropReadout(cropBox.get()!);
+    expect(r.angle).toBeCloseTo(0, 6);
+    expect(r.x).toBeCloseTo(10, 6);
+    expect(r.width).toBeCloseTo(8, 6);
+    t.key!('Enter', k);
+    await h.s.settled();
+    expect([h.s.photo.width, h.s.photo.height]).toEqual([8, 20]);
+    expect(pixel(h, 4, 2)).toEqual([255, 0, 0, 255]);
+    expect(pixel(h, 4, 17)).toEqual([0, 0, 255, 255]);
   });
 
   it('reshapes to a ratio once begun, and begins when none is open', () => {

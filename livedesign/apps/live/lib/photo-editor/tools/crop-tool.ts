@@ -8,8 +8,12 @@ import {
   apply,
   boxFromReadout,
   boxReadout,
+  boxCorners,
+  chain,
   dragBox,
   grabAt,
+  scale,
+  translate,
   type Grab,
   type Matrix,
 } from '@livedesign/photo-engine';
@@ -78,6 +82,22 @@ export function fittedBox(
     width = height * ratio;
   }
   return { x: (photo.width - width) / 2, y: (photo.height - height) / 2, width, height, angle: 0 };
+}
+
+/** The box a drag made of `was`, facing the way `was` did: an edge dragged past the one across from it leaves the
+ *  same crop, never the photo mirrored or turned half round. */
+function facing(m: Matrix, was: Matrix): Matrix {
+  const [a, b, , d] = boxCorners(m, UNIT, UNIT);
+  const [a0, b0, , d0] = boxCorners(was, UNIT, UNIT);
+  const across = (b!.x - a!.x) * (b0!.x - a0!.x) + (b!.y - a!.y) * (b0!.y - a0!.y) < 0;
+  const down = (d!.x - a!.x) * (d0!.x - a0!.x) + (d!.y - a!.y) * (d0!.y - a0!.y) < 0;
+  if (!across && !down) return m;
+  return chain(
+    translate(-UNIT / 2, -UNIT / 2),
+    scale(across ? -1 : 1, down ? -1 : 1),
+    translate(UNIT / 2, UNIT / 2),
+    m,
+  );
 }
 
 const show = (ctx: ToolCtx) => {
@@ -219,9 +239,11 @@ export function cropTool(ctx: ToolCtx): ToolHandler {
       }
       // A fixed ratio keeps the box's shape, as Shift does.
       const fixed = ctx.state().options.crop.ratio !== 'free';
+      const keys = { shift: p.shift || fixed, alt: p.alt };
+      const dragged = dragBox(m0, UNIT, UNIT, grab, from, p, keys);
       set({
         straighten: state.straighten,
-        matrix: dragBox(m0, UNIT, UNIT, grab, from, p, { shift: p.shift || fixed, alt: p.alt }),
+        matrix: grab.kind === 'scale' ? facing(dragged, m0) : dragged,
       });
       show(ctx);
     },

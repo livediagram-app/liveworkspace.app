@@ -5,8 +5,8 @@
 // puts the layer back. One edit.
 import { useSyncExternalStore } from 'react';
 import {
-  boxFromReadout,
   boxReadout,
+  boxWithReadout,
   chain,
   dragBox,
   grabAt,
@@ -135,8 +135,7 @@ export function setTransformReadout(
 ): void {
   if (!state) return;
   const { raster } = state.lifted;
-  const now = boxReadout(boxMatrix(state), raster.width, raster.height);
-  const box = boxFromReadout(raster.width, raster.height, { ...now, ...r });
+  const box = boxWithReadout(boxMatrix(state), raster.width, raster.height, r);
   // `box` maps picture px to photo px; the state's matrix maps photo px: the lift's place undone first.
   update(ctx, chain(translate(-state.lifted.x, -state.lifted.y), box));
 }
