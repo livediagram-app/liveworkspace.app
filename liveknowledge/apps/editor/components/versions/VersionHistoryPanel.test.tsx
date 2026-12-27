@@ -280,6 +280,19 @@ describe('naming', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/Remove a name first/);
   });
 
+  it('says a name could not be taken off, and takes it off on the next try', async () => {
+    api.apiRenameVersion.mockRejectedValueOnce(new Error('offline'));
+    panel();
+    await openVersion();
+    const press = () =>
+      act(async () => fireEvent.click(screen.getByRole('button', { name: 'Remove Name' })));
+    await press();
+    expect(screen.getByRole('alert').textContent).toMatch(/could not be removed/);
+    api.apiRenameVersion.mockResolvedValueOnce({ ...VERSION, name: null });
+    await press();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('renames and unnames the selected row', async () => {
     api.apiRenameVersion.mockResolvedValueOnce({ ...VERSION, name: null });
     panel();
