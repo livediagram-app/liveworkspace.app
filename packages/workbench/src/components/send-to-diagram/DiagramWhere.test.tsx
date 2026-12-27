@@ -119,6 +119,9 @@ describe('DiagramWhere', () => {
     expect(document.activeElement?.textContent).toBe('Teams');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
     expect(document.activeElement).toBe(first);
+    // Any other key is left to the page.
+    expect(fireEvent.keyDown(first, { key: 'x' })).toBe(true);
+    expect(document.activeElement).toBe(first);
   });
 
   it('says so when there are none, when a search finds none, and when the list fails', async () => {

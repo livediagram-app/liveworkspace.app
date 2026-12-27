@@ -55,7 +55,8 @@ function stepTo(e: KeyboardEvent<HTMLElement>, role: 'radio' | 'option', wrap: b
   else if (wrap) to = (at + step + all.length) % all.length;
   else to = Math.min(all.length - 1, Math.max(0, at + step));
   e.preventDefault();
-  return all[to] ?? null;
+  // The key came from one of them, so there is one to go to.
+  return all[to]!;
 }
 
 function Card({
