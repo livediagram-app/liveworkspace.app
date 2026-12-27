@@ -31,6 +31,7 @@ import type { DiagramDrafter, DiagramSendRequest } from './send-to-diagram-entry
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
 import { prefersReducedMotion } from '../../lib/motion-preference';
+import { intoView } from '../../lib/into-view';
 
 type Client = Pick<typeof indexClient, 'sendToDiagram' | 'listItems' | 'linkedTabs' | 'linkTabs'>;
 
@@ -409,7 +410,7 @@ export function SendToDiagramDialog({
             </section>
           ) : null}
           {error ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-300">
+            <p ref={intoView} role="alert" className="text-sm text-red-600 dark:text-red-300">
               {error}
             </p>
           ) : null}

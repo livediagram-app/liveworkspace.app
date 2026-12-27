@@ -71,6 +71,7 @@ const open = (
   );
 
 afterEach(() => {
+  Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   cleanup();
   setSendSource(null);
   localStorage.clear();
@@ -290,13 +291,18 @@ describe('SendToPlanDialog', () => {
     [new Error('offline'), /Check your connection/],
   ])('says why a send was refused (%s)', async (err, words) => {
     const c = client({ sendToPlan: vi.fn().mockRejectedValue(err) });
+    const scrolled = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrolled;
     open(c, [place('Fix login')]);
     fireEvent.click(await screen.findByRole('button', { name: /Sprint/ }));
     const send = await screen.findByRole('button', { name: 'Send to Plan' });
     await waitFor(() => expect(send.hasAttribute('disabled')).toBe(false));
     fireEvent.click(send);
-    if (words) expect((await screen.findByRole('alert')).textContent).toMatch(words);
-    else await waitFor(() => expect(send.hasAttribute('disabled')).toBe(false));
+    if (words) {
+      expect((await screen.findByRole('alert')).textContent).toMatch(words);
+      // It sits under the card, past what a short window shows.
+      expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' });
+    } else await waitFor(() => expect(send.hasAttribute('disabled')).toBe(false));
   });
 
   it('makes a New Plan and picks it; says when that fails', async () => {
@@ -314,6 +320,8 @@ describe('SendToPlanDialog', () => {
     expect(screen.getByLabelText("New plan's name")).toBe(name);
     expect(c.newPlanForSend).not.toHaveBeenCalled();
     fireEvent.keyDown(name, { key: 'Escape' });
+    // The name's Escape goes back to the button it came from.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'New Plan' }));
     fireEvent.click(screen.getByRole('button', { name: 'New Plan' }));
     // Not a form inside the dialog's form: a nested form submits the page in a browser.
     expect(
@@ -375,8 +383,12 @@ describe('SendToPlanDialog', () => {
     expect(viewed.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(viewed);
     expect(c.automationTarget).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Sprint/ }));
+    const row = screen.getByRole('button', { name: /Sprint/ });
+    fireEvent.click(row);
+    // The Title held the focus while the plan was read, and went with the card's fields: back to the plan's row.
+    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
     expect(await screen.findByText(/You can't add cards to this plan/)).toBeTruthy();
+    expect(document.activeElement).toBe(row);
     cleanup();
     open(
       client({ automationTarget: vi.fn().mockResolvedValue({ app: 'liveplanner', title: 'S' }) }),

@@ -12,6 +12,7 @@
 // Then `deleteAccount()` ends this app's session, and `onDeleted` goes to liveworkspace.app's Sorry to See You Go page
 // (`goodbyeUrlFor` in @liveworkspace/sites; Work Tracker 1759).
 
+import { intoView } from '../../lib/into-view';
 import {
   Button,
   CODE_DIGITS,
@@ -342,9 +343,11 @@ export function DeleteAccountDialog({
             </Callout>
           ) : null}
           {error ? (
-            <Callout tone="error" role="alert" className="mt-3">
-              {error}
-            </Callout>
+            <div ref={intoView}>
+              <Callout tone="error" role="alert" className="mt-3">
+                {error}
+              </Callout>
+            </div>
           ) : null}
         </div>
 
