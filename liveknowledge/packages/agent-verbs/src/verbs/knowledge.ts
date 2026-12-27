@@ -11,7 +11,6 @@ import type {
   KnowledgePageReadResponse,
   KnowledgePagesResponse,
   KnowledgeSearchResponse,
-  KnowledgeSourceHit,
   MovePageResponse,
   PagesAnswer,
   SuggestEditResponse,
@@ -30,6 +29,7 @@ import {
   resultTrustOf,
   reviewPeriodLine,
   reviewPeriodOf,
+  sourceHitOf,
   treeRowLine,
   treeRowOf,
   trustFieldsOf,
@@ -225,21 +225,11 @@ export const pages = defineVerb({
   },
 });
 
-// A source hit as search_pages answers it (search-and-ask.md "Sources"): the match marks dropped, the day it was read.
-const sourceHitOf = (h: KnowledgeSourceHit) => ({
-  app: h.app,
-  item: h.itemName,
-  itemId: h.itemId,
-  place: h.title,
-  snippet: h.snippet.replaceAll('\u0002', '').replaceAll('\u0003', ''),
-  asOf: new Date(h.readAt).toISOString().slice(0, 10),
-});
-
 export const search = defineVerb({
   id: 'search',
   summary: 'Find passages',
   description:
-    'Searches the knowledgebase’s own index: pages whose title matches first, then passages of the writing, verified pages before others. Each result prints its page, the headings it sits under, how far it can be trusted, and the passage. A search that finds nothing is recorded as a question the knowledgebase could not answer.',
+    'Searches the knowledgebase’s own index: pages whose title matches first, then passages of the writing, verified pages before others. Each result prints its page, the headings it sits under, how far it can be trusted, and the passage. A search that finds nothing records no question: `gap` records one.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,
@@ -280,7 +270,9 @@ export const search = defineVerb({
   },
   text: (o) =>
     o.results.length === 0 && !o.sources?.length
-      ? ['no passage matches (recorded as a question the knowledgebase could not answer)']
+      ? [
+          'no passage matches (liveknowledge gap records a question the knowledgebase does not answer)',
+        ]
       : [
           ...o.results.flatMap((r) => [
             `${r.title}${r.heading ? ` > ${r.heading}` : ''}  (${r.page})  ${trustLine(r)}`,

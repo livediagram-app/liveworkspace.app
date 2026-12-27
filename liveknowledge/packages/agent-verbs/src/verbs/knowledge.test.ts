@@ -310,7 +310,7 @@ describe('search', () => {
     expect(search.text!(all)).toHaveLength(2);
     const none = await run(search, ctx, { doc: DOC_A, query: ['b'] });
     expect(search.text!(none)).toEqual([
-      'no passage matches (recorded as a question the knowledgebase could not answer)',
+      'no passage matches (liveknowledge gap records a question the knowledgebase does not answer)',
     ]);
   });
 

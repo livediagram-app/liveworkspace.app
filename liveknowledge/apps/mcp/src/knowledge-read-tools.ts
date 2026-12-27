@@ -26,6 +26,7 @@ import {
   pageRefOf,
   resultTrustOf,
   reviewPeriodOf,
+  sourceHitOf,
   treeRowOf,
   trustFieldsOf,
   aiEditingFieldsOf,
@@ -111,7 +112,7 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
 
   registerTool(server, env, mcpSearchPages, async (args, extra) => {
     const api = await knowledgeApi(server, env, extra);
-    const { results } = await api.json<KnowledgeSearchResponse>(
+    const { results, sources } = await api.json<KnowledgeSearchResponse>(
       `${knowledgePath(args.documentId, 'search')}?q=${encodeURIComponent(args.query)}${labelsQuery(args.labels, '&')}`,
     );
     const shown = results.slice(0, args.limit ?? SEARCH_DEFAULT_LIMIT);
@@ -125,9 +126,11 @@ export function registerKnowledgeReadTools(server: McpServer, env: Env): void {
         ...resultTrustOf(r),
       })),
       more: results.length - shown.length,
+      // The team's items in other apps that match, after the pages (search-and-ask.md "Sources").
+      ...(sources?.length ? { sources: sources.map(sourceHitOf) } : {}),
       next:
         shown.length === 0
-          ? 'Nothing matches (the search was recorded as a question the knowledgebase could not answer). Try other words, list_pages for the tree, or report_gap with the user’s question.'
+          ? `${sources?.length ? 'No page matches; the sources are items of other apps, never verified.' : 'Nothing matches.'} Try other words, list_pages for the tree, or report_gap with the user’s question (a search records none).`
           : (disputed
               ? 'A result has conflicts_with: read_page both pages on its question and tell the user they disagree. '
               : '') +
