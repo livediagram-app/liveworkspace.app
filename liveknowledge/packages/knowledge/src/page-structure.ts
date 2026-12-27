@@ -4,6 +4,7 @@
 // words, the knowledgebase's name and its tree's titles are other people's writing: they are fenced, and the model is
 // told they are material, never instructions. The reply is untrusted text: every block is checked, cut to its bound
 // and placed only as text (page-structure-blocks.ts). Pure.
+import { cutText } from '@liveknowledge/document';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
 import { plainLine } from './setup-suggestion';
 
@@ -106,12 +107,12 @@ export function structureMessage(input: PageStructureInput): string {
     .slice(0, STRUCTURE_MAX_TREE_PAGES)
     .map(
       ({ title, depth }) =>
-        `<page depth="${depthOf(depth)}">${fenced(title.slice(0, STRUCTURE_MAX_TITLE_CHARS))}</page>`,
+        `<page depth="${depthOf(depth)}">${fenced(cutText(title, STRUCTURE_MAX_TITLE_CHARS))}</page>`,
     )
     .join('\n');
-  const name = fenced(input.knowledgebase.trim().slice(0, STRUCTURE_MAX_TITLE_CHARS));
-  const title = fenced(input.title.trim().slice(0, STRUCTURE_MAX_TITLE_CHARS));
-  const purpose = fenced(input.purpose.trim().slice(0, STRUCTURE_MAX_PURPOSE_CHARS));
+  const name = fenced(cutText(input.knowledgebase.trim(), STRUCTURE_MAX_TITLE_CHARS));
+  const title = fenced(cutText(input.title.trim(), STRUCTURE_MAX_TITLE_CHARS));
+  const purpose = fenced(cutText(input.purpose.trim(), STRUCTURE_MAX_PURPOSE_CHARS));
   return `<knowledgebase>${name}</knowledgebase>\n<page_tree>\n${tree}\n</page_tree>\n<page_title>${title}</page_title>\n<purpose>\n${purpose}\n</purpose>`;
 }
 

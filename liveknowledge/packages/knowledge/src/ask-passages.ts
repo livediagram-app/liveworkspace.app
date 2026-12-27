@@ -1,6 +1,7 @@
 // The passages a question is answered from (docs/specs/030-knowledgebase/search-and-ask.md "Answering"): the
 // search index's best matches, verified pages first, at most ASK_MAX_PASSAGES and ASK_MAX_PASSAGE_CHARS, numbered
 // as the answer cites them.
+import { cutText } from '@liveknowledge/document';
 import { ASK_MAX_PASSAGES, ASK_MAX_PASSAGE_CHARS } from './ask-limits';
 import { contentWords } from './questions';
 import { searchByTerms, type FoundPassage, type SearchOptions } from './sql/search';
@@ -55,7 +56,7 @@ export function chooseAskPassages(
       if (left >= MIN_CUT_PASSAGE_CHARS) {
         chosen.push({
           number: chosen.length + 1,
-          passage: { ...passage, text: passage.text.slice(0, left) },
+          passage: { ...passage, text: cutText(passage.text, left) },
         });
       }
       break;
