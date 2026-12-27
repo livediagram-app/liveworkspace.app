@@ -1,7 +1,9 @@
 // A per-address counter in KV over a fixed window (registration's 20 an hour, the device grant's starts and
 // lookups). The window is in the key, so a caller that keeps coming back gets a fresh count when the window turns:
 // a count kept under one key would have its expiry pushed back by every write and never reset while the caller
-// stayed busy. Read then write, so two calls at once may both pass: a soft cap, enough for abuse.
+// stayed busy. Read then write, so two calls at once may both pass: a soft cap, enough for abuse. KV takes one write a
+// second to a key and throws past that, so a count that can't be written lets its call through uncounted: two people
+// signing in from one address in the same second are both let in, and the others in the window still count.
 
 // KV refuses an expiry under a minute.
 const KV_MIN_TTL_S = 60;
@@ -22,6 +24,10 @@ export async function overWindowLimit(
   const count = Number((await kv.get(key)) ?? '0');
   if (count >= limit.max) return true;
   const left = (window + 1) * limit.windowS - nowS;
-  await kv.put(key, String(count + 1), { expirationTtl: Math.max(KV_MIN_TTL_S, left) });
+  try {
+    await kv.put(key, String(count + 1), { expirationTtl: Math.max(KV_MIN_TTL_S, left) });
+  } catch (err) {
+    console.warn('[oauth] a call was not counted', { name, err: String(err) });
+  }
   return false;
 }
