@@ -119,7 +119,7 @@ Each card keeps, where the source has them:
 - **Issue Type** is a Choice of the types the file names, when there are 20 or fewer; more, and it is a Text field.
 - A field the source leaves empty on every card adds nothing to the type.
 - **A card's fields fit the card's size** (64 KB): when they would not, the description is shortened first ("…"
-  marks the cut), then checklist items go from the end; the preview counts the cards shortened.
+  marks the cut; its [attachment links](#attachments) stay), then checklist items go from the end; the preview counts the cards shortened.
 
 ### People
 
@@ -149,7 +149,10 @@ Each card keeps, where the source has them:
 
 liveplanner takes no uploads from an import (agents and CSV can't set Attachments). Each attachment's name and link
 are added to the end of the card's description under an **Attachments** line ("- design.png: https://…"), so the file
-is a click away; one without an `http` or `https` link is left out and counted. A Jira attachment's name may hold a
+is a click away; one without an `http` or `https` link is left out and counted. The links come before the words: a
+description that would pass its limit (10,000 characters) with them is shortened ("…" marks the cut, and the card counts
+as shortened) and the links kept whole. A link with no room even so is left out whole and counted ("Attachments past the
+description limit"). A Jira attachment's name may hold a
 `;` of its own (`notes;v2.txt`): its link is the cell's last part that is one, and the name all between.
 
 ## The preview

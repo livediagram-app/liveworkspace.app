@@ -186,13 +186,19 @@ class CommentBudget {
   }
 }
 
-function descriptionOf(card: TrackerCard): string {
-  if (card.links.length === 0) return card.description;
-  const lines = card.links.map((l) => `- ${l.name}: ${l.url}`).join('\n');
-  const joined = card.description
-    ? `${card.description}\n\nAttachments\n${lines}`
-    : `Attachments\n${lines}`;
-  return cutText(joined, ITEM_DESCRIPTION_MAX);
+const ATTACHMENTS_LINE = 'Attachments';
+
+// The card's attachments as the lines its description ends with, each whole; one with no room left in the
+// description's limit is left out, and counted.
+function attachmentLines(card: TrackerCard): { tail: string; left: number } {
+  let tail = '';
+  let left = 0;
+  for (const l of card.links) {
+    const next = `${tail || ATTACHMENTS_LINE}\n- ${l.name}: ${l.url}`;
+    if (next.length > ITEM_DESCRIPTION_MAX) left += 1;
+    else tail = next;
+  }
+  return { tail, left };
 }
 
 function extraValue(
@@ -211,8 +217,7 @@ function extraValue(
 
 function fieldsOf(card: TrackerCard, typed: TrackerTypeResult, people: People): ItemFields {
   const fields: ItemFields = { title: card.title };
-  const description = descriptionOf(card);
-  if (description) fields['description'] = description;
+  if (card.description) fields['description'] = card.description;
   if (card.assignee) fields['assignee'] = people.of(card.assignee);
   if (card.priority) fields['priority'] = card.priority;
   if (card.estimate !== undefined) fields['estimate'] = card.estimate;
@@ -261,10 +266,19 @@ export function planTrackerImport(board: TrackerBoard, ctx: TrackerPlanContext):
   const comments = new CommentBudget(skips);
   const creates: TrackerCreate[] = [];
   for (const card of board.cards) {
-    const fit = fitFields(fieldsOf(card, typed, people));
+    const { tail, left } = attachmentLines(card);
+    const fields = fieldsOf(card, typed, people);
+    // With the links when they fit, else without: a card is never lost for its links.
+    const linked = fitFields(fields, tail);
+    const fit = linked ?? (tail ? fitFields(fields) : null);
     if (!fit) {
       addSkip(skips, 'invalidCards');
       continue;
+    }
+    const lost = linked ? left : card.links.length;
+    if (lost > 0) {
+      addSkip(skips, 'attachmentsOverCap', lost);
+      skips.attachmentLinks = Math.max(0, (skips.attachmentLinks ?? 0) - lost);
     }
     if (fit.shortened) addSkip(skips, 'shortened');
     creates.push({
