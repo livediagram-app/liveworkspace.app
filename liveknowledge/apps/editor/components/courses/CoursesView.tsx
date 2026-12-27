@@ -138,26 +138,36 @@ export function CoursesView() {
   const create = async (basics: NewCourse) => {
     if (!who || !documentId) return;
     setMaking(true);
+    let made: string | null = null;
+    // A new course opens in Build, where its questions are written.
+    const openMade = (id: string) => {
+      setNaming(false);
+      refresh();
+      setCoursesMode('build');
+      setStartPanel(undefined);
+      setOpen(id);
+    };
     try {
-      const made = await apiCreateCourse(who, documentId, basics.title, basics.description);
+      made = (await apiCreateCourse(who, documentId, basics.title, basics.description)).course.id;
       const { audience, people, dueAt, passMark } = basics;
-      const settled = await apiChangeCourse(who, documentId, made.course.id, {
+      await apiChangeCourse(who, documentId, made, {
         ...(audience ? { audience } : {}),
         ...(audience === 'people' ? { people } : {}),
         passMark,
         ...(dueAt ? { dueAt } : {}),
       });
       // Its pages, in the order picked: one after another, so the order holds.
-      for (const tab of basics.pages) await apiAddStep(who, documentId, settled.course.id, tab);
+      for (const tab of basics.pages) await apiAddStep(who, documentId, made, tab);
       track('UI', 'Used', 'CourseCreated');
-      setNaming(false);
-      refresh();
-      // A new course opens in Build, where its questions are written.
-      setCoursesMode('build');
-      setStartPanel(undefined);
-      setOpen(settled.course.id);
+      openMade(made);
     } catch (err) {
-      toast.error(courseFailureText(err));
+      // Already made: it opens as far as it got, since Create again would make a second one.
+      if (made) {
+        toast.error(
+          'The course was made, but not all of its pages and settings were saved. Check them here.',
+        );
+        openMade(made);
+      } else toast.error(courseFailureText(err));
     } finally {
       setMaking(false);
     }

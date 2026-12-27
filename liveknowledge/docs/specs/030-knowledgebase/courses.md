@@ -148,10 +148,14 @@ who can build a course will mostly take them. The Courses view therefore has two
   page tree with a filter, each page ticked on or off, and beside it the Reading Order, the pages in the order ticked,
   each with Move Up, Move Down and Remove. At least one page is needed (Create Course stays off until then; it says
   how many when more than one). Create Course makes it as a Draft with those pages and opens it in Build.
+  If a page or setting could not be saved once the course is made, it opens in Build as far as it got and a toast says
+  so, so pressing again never makes a second course.
 - **Add Page** in Build opens **Course Pages** (Thomas, 2026-12-15): the wizard's own page step with the course's
   pages already ticked in their order. Tick more to add them, untick to take them out, reorder in Reading Order, then
   Save Pages; a page leaving with questions says so first. New pages join before any leave, so the course never
-  empties.
+  empties. A page someone else added meanwhile stays, after these. A page is in a course once: adding one already there
+  changes nothing.
+- **A change that could not be saved** says so and shows the course as it is now, so a choice never reads as made.
 - **Taking a course, the top row leaves out Call and Share** (Thomas, 2026-12-15): they are about the knowledgebase,
   not the course. Build keeps them.
 - **A course always keeps one page** (Thomas, 2026-12-15): its only page has no Remove in the rail, its ⋯ says A

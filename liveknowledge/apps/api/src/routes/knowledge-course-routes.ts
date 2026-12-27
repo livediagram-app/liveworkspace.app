@@ -178,6 +178,9 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
         return refused('not_found', { message: 'There is no such page in this knowledgebase.' });
       const check = body?.check === 'read' ? 'read' : 'questions';
       const before = typeof body?.before === 'string' ? body.before : undefined;
+      // A page is in a course once: one already there (a retry, or two people adding it) changes nothing.
+      if ((await stepsOf(ctx.env, course.id)).some((s) => s.tab === tab))
+        return json(await courseAnswer(route, course, true));
       const id = newId();
       if (!(await addStep(ctx.env, { id, course: course.id, tab, check }, before, Date.now())))
         return refused('steps_full');
