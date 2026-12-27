@@ -177,6 +177,7 @@ export function renderLabel(
         multiline={isSticky}
         wordmark={wordmark}
         animClass={labelAnimClass}
+        textAnim={textAnim}
       />
     );
   }
