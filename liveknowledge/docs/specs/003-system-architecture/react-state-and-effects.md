@@ -113,6 +113,8 @@ const { useThing } = await vi.importActual<typeof import('./useThing')>('./useTh
   alone: the Rust port has no entry point outside Turbopack. It loads on the first `?compiled` import, so every other
   test costs what it did. Like the port, it leaves alone a function whose hook dependencies are suppressed.
 - A module in which the compiler compiles nothing fails the import, so such a test never passes on plain React.
+- The plugin gives up on a few shapes the port takes, a template literal as an object's key among them. Give the key a
+  name, so the component can be tested.
 
 ## Rendering in the browser only
 

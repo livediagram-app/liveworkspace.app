@@ -113,11 +113,12 @@ export function CanvasPages({
   // control that only rises, summed into that control's open request.
   const [appearanceAsks, setAppearanceAsks] = useState<Readonly<Record<string, number>>>({});
   const askOf = (pageId: string, row: string) => appearanceAsks[`${pageId}:${row}`] ?? 0;
-  const ask = (pageId: string, row: string) =>
-    setAppearanceAsks((was) => ({
-      ...was,
-      [`${pageId}:${row}`]: (was[`${pageId}:${row}`] ?? 0) + 1,
-    }));
+  // The key is a name, not a template in the object: the tests' compiler takes this component then
+  // (CanvasPages.compiled.test.tsx).
+  const ask = (pageId: string, row: string) => {
+    const key = `${pageId}:${row}`;
+    setAppearanceAsks((was) => ({ ...was, [key]: (was[key] ?? 0) + 1 }));
+  };
   // The page whose Layouts popover is open: its invite steps aside meanwhile.
   const [layoutsOpenFor, setLayoutsOpenFor] = useState<string | null>(null);
   const goToPage = (page: (typeof pages)[number]) => {
