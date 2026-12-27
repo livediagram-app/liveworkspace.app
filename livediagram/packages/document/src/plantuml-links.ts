@@ -184,8 +184,9 @@ export function edgeOf(a: string, b: string, link: Link, label?: string): GraphE
  *  of a stereotype (`<<include>>`) are its own. */
 export function linkLabel(text: string): string {
   let t = text.trim();
-  if (/(?:^|[^<>])[<>]$/.test(t.slice(-2)) && !/<\S*>$/.test(t.slice(t.lastIndexOf('<'))))
-    t = t.slice(0, -1).trim();
+  const last = t.slice(t.lastIndexOf('<'));
+  const stereotype = last.startsWith('<') && last.endsWith('>') && !/\s/.test(last);
+  if (/(?:^|[^<>])[<>]$/.test(t.slice(-2)) && !stereotype) t = t.slice(0, -1).trim();
   if (/^[<>](?![<>])/.test(t) && !/^<\S*>/.test(t)) t = t.slice(1).trim();
   return t;
 }
