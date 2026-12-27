@@ -150,8 +150,9 @@ the keyboard's menu key on one, opens its menu at the pointer, kept inside the w
 - **Copy Link**, the item's own address, for people who can already open it.
 - **Copy View Link** and **Copy Edit Link**: a share link at that level to hand someone
   ([sharing in one-explorer-contracts.md](../004-index/one-explorer-contracts.md)). The item's live link at that
-  level for every tab is reused when it has one; otherwise a new one is made, never expiring, as the Share dialog's
-  default. Only someone who may share the item gets one; anyone else sees why.
+  level for every tab is reused when it has one, never a connected tab's pass, which goes with its tab; otherwise a
+  new one is made, never expiring, as the Share dialog's default. Only someone who may share the item gets one; anyone
+  else sees why.
 - **Pin** or **Unpin**.
 - **Move to Trash**, after a confirm in the menu. The menu then says "Moved to the Trash" with **Undo** for a few
   seconds, which brings it back where it was; after that it is restored from the Explorer's Trash.
@@ -215,8 +216,8 @@ From the popup, the command bar, the right-click menu or Alt Shift S.
 - **Mark it up:** Box, Arrow, Text and Blur, drawn on the picture, with Undo.
 - **Save to:** a knowledgebase page (a new section with the picture), a card in a plan (a new card with the picture),
   a design (the picture on the canvas), a diagram (an image node), or a doc (a quote and the page's link, appended to
-  its article, which takes no picture). Each choice shows where it will land, by name, and remembers the last place
-  used for each.
+  its article, which takes no picture). A connected tab is never offered, since it shows another item. Each choice shows where
+  it will land, by name, and remembers the last place used for each.
 - **AI summary and link:** on by default; a short summary of the page goes with the picture, and the page's link
   always does.
 - **Saved:** a toast with Open and Undo; Undo removes what was added.

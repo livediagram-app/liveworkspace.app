@@ -175,7 +175,14 @@ describe('places', () => {
             { tab: 'f', title: 'file', kind: 'connected' },
           ],
         },
-        'GET /documents/d1': { document: { tabs: [{ id: 't1', name: 'Flow' }] } },
+        'GET /documents/d1': {
+          document: {
+            tabs: [
+              { id: 'c', name: 'Q1', connection: { id: 'x', app: 'liveplanner', itemId: 'p' } },
+              { id: 't1', name: 'Flow' },
+            ],
+          },
+        },
         'GET /designs/s1': { design: { tabs: [{ id: 'a', name: '' }] } },
       },
       [item('kb', 'liveknowledge'), item('d1', 'livediagram'), item('s1', 'livedesign')],
