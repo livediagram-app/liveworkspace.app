@@ -375,7 +375,7 @@ const kit = vi.hoisted(() => ({
 }));
 vi.mock('../../outbox', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../outbox')>()),
-  readOutbox: async () => kit.rows,
+  claimOutbox: async () => kit.rows,
   dueOutboxRows: (r: OutboxRow[]) => r.filter((row) => (row.retry_at ?? 0) <= Date.now()),
   editedOf: (key: string) => ({ actorId: key.split(':')[1] ?? null }),
   drainIndexOutbox: async (

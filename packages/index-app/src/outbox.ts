@@ -630,6 +630,14 @@ export async function drainIndexOutbox(
 export type OutboxDb = Pick<D1Database, 'prepare' | 'batch'>;
 export type OutboxTable = { table: string; itemColumn: string };
 
+const readStatement = (db: OutboxDb, { table, itemColumn }: OutboxTable, itemId: string) =>
+  db
+    .prepare(
+      `SELECT id, kind, key, attempts, retry_at FROM ${table}
+        WHERE ${itemColumn} = ? AND attempts < ? ORDER BY id`,
+    )
+    .bind(itemId, OUTBOX_MAX_ATTEMPTS);
+
 // The keys an item owes, oldest first, parked ones left out. Some may be waiting out a failure: `dueOutboxRows`
 // picks the ones a drain sends now.
 export async function readOutbox(
@@ -637,16 +645,31 @@ export async function readOutbox(
   outbox: OutboxTable,
   itemId: string,
 ): Promise<OutboxRow[]> {
+  return (await readStatement(db, outbox, itemId).all<OutboxRow>()).results;
+}
+
+// The same keys at the start of a drain at `now`, the due ones claimed for it: their `retry_at` becomes `now`, in the
+// transaction that reads them. A key written again while the drain's push is out is deleted and inserted by the app's
+// triggers, and SQLite gives the new row the id of the one deleted when it was the newest, so an id alone cannot tell the
+// two apart; the new row's `retry_at` is 0, and settleOutbox leaves it for the next drain. A claim left by a drain that
+// died is due like any other key.
+export async function claimOutbox(
+  db: OutboxDb,
+  outbox: OutboxTable,
+  itemId: string,
+  now: number,
+): Promise<OutboxRow[]> {
   const { table, itemColumn } = outbox;
-  return (
-    await db
+  const [, live] = await db.batch<OutboxRow>([
+    db
       .prepare(
-        `SELECT id, kind, key, attempts, retry_at FROM ${table}
-          WHERE ${itemColumn} = ? AND attempts < ? ORDER BY id`,
+        `UPDATE ${table} SET retry_at = ?1
+          WHERE ${itemColumn} = ?2 AND attempts < ?3 AND retry_at <= ?1`,
       )
-      .bind(itemId, OUTBOX_MAX_ATTEMPTS)
-      .all<OutboxRow>()
-  ).results;
+      .bind(now, itemId, OUTBOX_MAX_ATTEMPTS),
+    readStatement(db, outbox, itemId),
+  ]);
+  return live!.results;
 }
 
 export const dueOutboxRows = (rows: readonly OutboxRow[], now: number): OutboxRow[] =>
@@ -656,6 +679,7 @@ export const dueOutboxRows = (rows: readonly OutboxRow[], now: number): OutboxRo
 // waits failureDelayMs (retryDelayMs, or a longer Retry-After up to RETRY_MAX_MS); one refused for good
 // (FINAL_STATUSES), or failed OUTBOX_MAX_ATTEMPTS times, is parked, with a log line, and may go back in a
 // PARKED_RETRY_MS on (outbox-parked.ts tendParkedOutbox). `rows` are the rows the drain sent, for their attempts so far.
+// Only rows still claimed at `now` (claimOutbox) are touched: one written again meanwhile is another key's row by now.
 export async function settleOutbox(
   db: OutboxDb,
   outbox: OutboxTable,
@@ -704,16 +728,19 @@ export async function settleOutbox(
   if (done.length > 0)
     statements.push(
       db
-        .prepare(`DELETE FROM ${table} WHERE id IN (SELECT value FROM json_each(?))`)
-        .bind(JSON.stringify(done)),
+        .prepare(
+          `DELETE FROM ${table} WHERE id IN (SELECT value FROM json_each(?)) AND retry_at = ?`,
+        )
+        .bind(JSON.stringify(done), now),
     );
   for (const u of updates.values())
     statements.push(
       db
         .prepare(
-          `UPDATE ${table} SET attempts = ?, retry_at = ? WHERE id IN (SELECT value FROM json_each(?))`,
+          `UPDATE ${table} SET attempts = ?, retry_at = ?
+            WHERE id IN (SELECT value FROM json_each(?)) AND retry_at = ?`,
         )
-        .bind(u.attempts, u.retryAt, JSON.stringify(u.ids)),
+        .bind(u.attempts, u.retryAt, JSON.stringify(u.ids), now),
     );
   if (statements.length > 0) await db.batch(statements);
   return { retried, parked };

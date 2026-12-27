@@ -79,7 +79,7 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
     return results.map((r) => r.item_id);
   }
 
-  // One share_outbox key, under a new id when it was already there (a drain in flight then keeps it).
+  // One share_outbox key, a row of its own when it was already there (a drain in flight then keeps it).
   function enqueue(
     db: ShareDb,
     kind: ShareRow['kind'],
@@ -315,7 +315,7 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
   // ---------- Sending ----------------------------------------------------------------------------------------
 
   // Send what share_outbox holds, one message per call, each to the item it is for. A message sent is deleted by the
-  // id read, so one written again meanwhile stays; a holder that answered `gone` is dropped, with whatever else was
+  // claim on its row, so one written again meanwhile stays; a holder that answered `gone` is dropped, with whatever else was
   // waiting for it about that tab. One that failed stays and waits (outbox.ts retryDelayMs: a minute, doubling, at
   // most an hour), so a holder that keeps failing is not called every minute; after OUTBOX_MAX_ATTEMPTS failures it
   // is parked, kept but never sent, until a write to the tab replaces it. Only keys whose wait is over go.
@@ -330,15 +330,17 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
     now: number = Date.now(),
   ): Promise<ShareDrain> {
     const db = config.db(env);
-    const rows = (
-      await db
-        .prepare(
-          `SELECT id, kind, tab_id, to_item, member, attempts FROM share_outbox
-            WHERE attempts < ? AND retry_at <= ? ORDER BY id LIMIT ?`,
-        )
-        .bind(OUTBOX_MAX_ATTEMPTS, now, DRAIN_SHARES + 1)
-        .all<ShareRow>()
-    ).results;
+    // Claimed as they are read, as the item's own outbox is (outbox.ts claimOutbox): a key written again while its
+    // message is out can take the id of the one it replaced, so only a row still holding the claim is settled below.
+    const owed = `FROM share_outbox WHERE attempts < ?1 AND retry_at <= ?2 ORDER BY id LIMIT ?3`;
+    const due = [OUTBOX_MAX_ATTEMPTS, now, DRAIN_SHARES + 1] as const;
+    const [, claimed] = await db.batch<ShareRow>([
+      db
+        .prepare(`UPDATE share_outbox SET retry_at = ?2 WHERE id IN (SELECT id ${owed})`)
+        .bind(...due),
+      db.prepare(`SELECT id, kind, tab_id, to_item, member, attempts ${owed}`).bind(...due),
+    ]);
+    const rows = claimed!.results;
     const more = rows.length > DRAIN_SHARES;
     const batch = rows.slice(0, DRAIN_SHARES);
     let sent = 0;
@@ -362,8 +364,8 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
       if (park) console.warn('[tab-shares] parked', log);
       else console.warn('[tab-shares] send failed', log);
       await db
-        .prepare('UPDATE share_outbox SET attempts = ?, retry_at = ? WHERE id = ?')
-        .bind(attempts, park ? 0 : now + retryDelayMs(attempts), row.id)
+        .prepare('UPDATE share_outbox SET attempts = ?, retry_at = ? WHERE id = ? AND retry_at = ?')
+        .bind(attempts, park ? 0 : now + retryDelayMs(attempts), row.id, now)
         .run();
       failed += 1;
     };
@@ -398,7 +400,10 @@ export function createTabShares<E>(config: TabSharesConfig<E>) {
           continue;
         }
       }
-      await db.prepare('DELETE FROM share_outbox WHERE id = ?').bind(row.id).run();
+      await db
+        .prepare('DELETE FROM share_outbox WHERE id = ? AND retry_at = ?')
+        .bind(row.id, now)
+        .run();
     }
     return { sent, failed, more, detached: detachedKeys.size };
   }

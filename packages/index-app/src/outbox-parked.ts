@@ -51,6 +51,32 @@ export function outboxParkingStep(exec: SchemaExec, table = 'outbox'): void {
   );
 }
 
+// The schema step that has a Community change key the item's summary by delete-then-insert, as every other key is: the
+// triggers a room first made ignored a key already there, so one that was parked, or in a push at that moment, swallowed
+// the change and the index went on saying the item was (or was not) public. `item` and `itemColumn` name the app's item
+// table and the outbox's column for it.
+export function communitySummaryStep(exec: SchemaExec, item: string, itemColumn: string): void {
+  for (const name of [item, itemColumn])
+    if (!IDENTIFIER.test(name)) throw new Error(`communitySummaryStep: bad name ${name}`);
+  const key = `BEGIN
+  DELETE FROM outbox WHERE (${itemColumn}, kind, key) IN (SELECT id, 'summary', '' FROM ${item});
+  INSERT INTO outbox (${itemColumn}, kind, key) SELECT id, 'summary', '' FROM ${item};
+END`;
+  const triggers: readonly (readonly [name: string, when: string])[] = [
+    ['insert', 'AFTER INSERT ON community_post'],
+    [
+      'update',
+      `AFTER UPDATE OF hidden_at, sent_state ON community_post
+  WHEN NEW.hidden_at IS NOT OLD.hidden_at OR NEW.sent_state IS NOT OLD.sent_state`,
+    ],
+    ['delete', 'AFTER DELETE ON community_post'],
+  ];
+  for (const [name, when] of triggers) {
+    exec(`DROP TRIGGER IF EXISTS outbox_community_${name}`);
+    exec(`CREATE TRIGGER outbox_community_${name} ${when}\n${key}`);
+  }
+}
+
 // A drain the index answered in full: no push failed, and at least one key was done.
 export const healthyDrain = (outcome: {
   done: readonly number[];

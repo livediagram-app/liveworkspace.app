@@ -14,6 +14,7 @@ import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import {
   TAB_CONNECTION_SCHEMA,
   migrationSchema,
+  communitySummaryStep,
   outboxParkingStep,
   outboxRetrySchema,
   tabFolderColourStep,
@@ -166,8 +167,8 @@ CREATE INDEX IF NOT EXISTS photo_blob_refs_blob ON photo_blob_refs (blob_id);
 --   summary: the design's listing summary and its last change, for the Explorer
 --   edit:    who wrote to it and when (<person>@<time>, one per person), for History and Most Used
 --   media:   the images it places changed, for liveworkspace's media service (src/media.ts pushDesignMediaRefs)
--- A key written again while a flush is in flight is deleted and inserted again under a new id, so the flush's delete
--- (by the ids it read) keeps it for the next one. Not INSERT OR REPLACE: inside a trigger, the conflict policy of
+-- A key written again while a flush is in flight is deleted and inserted again as a row of its own, so the
+-- flush's delete (of the rows it claimed, @liveworkspace/index-app outbox.ts claimOutbox) keeps it for the next one. Not INSERT OR REPLACE: inside a trigger, the conflict policy of
 -- the statement that fired it wins, and an upsert's is ABORT. A Durable Object holds one design, so design_id is always the same there; it keeps
 -- the keys apart where one SQLite holds several designs (the tests).
 --
@@ -373,6 +374,10 @@ const V22 = snapshotRecordSchema(SNAPSHOT_PHOTO_BLOBS_TABLE);
 // `parked_at` and the `(attempts, retry_at)` index. Asks before its ALTER, so it is safe on any room.
 const V23 = (exec: Exec) => outboxParkingStep(exec);
 
+// Step 24: a Community change keys the design's summary even over a parked key or one in a push (@liveworkspace/index-app
+// outbox-parked.ts communitySummaryStep), as every other room has it.
+const V24 = (exec: Exec) => communitySummaryStep(exec, 'design', 'design_id');
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -389,6 +394,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V21,
   V22,
   V23,
+  V24,
 ];
 
 export const DESIGN_SCHEMA_VERSION = STEPS.length;

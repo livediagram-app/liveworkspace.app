@@ -183,8 +183,8 @@ CREATE TABLE IF NOT EXISTS guest_voters (
 --   summary: the document's listing summary and its last change, for the Explorer
 --   edit:    who edited it and when (<person>@<time>, one per person), for History and Most Used
 --   images:  the images the document places (the media service's references, the placement grants)
--- A key written again while a flush is in flight is deleted and inserted again under a new id, so the flush's
--- delete (by the ids it read) keeps it for the next one. Not INSERT OR REPLACE: inside a trigger, the conflict
+-- A key written again while a flush is in flight is deleted and inserted again as a row of its own, so the
+-- flush's delete (of the rows it claimed, @liveworkspace/index-app outbox.ts claimOutbox) keeps it for the next one. Not INSERT OR REPLACE: inside a trigger, the conflict
 -- policy of the statement that fired it wins, and an upsert's is ABORT. A Durable Object holds one document, so
 -- document_id is always the same there; it keeps the keys apart where one SQLite holds several documents (the
 -- tests).

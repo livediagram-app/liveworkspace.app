@@ -16,7 +16,7 @@ import {
   drainIndexOutbox,
   dueOutboxRows,
   editedOf,
-  readOutbox,
+  claimOutbox,
   settleOutbox,
   type OutboxFailure,
   type OutboxTable,
@@ -439,7 +439,7 @@ export async function drainRoomOutbox<Rows extends CollabRows>(
   const outbox = roomOutbox(opts.item);
   const now = Date.now();
   const imagesKind = opts.imagesKind ?? 'images';
-  const live = await readOutbox(db, outbox, itemId);
+  const live = await claimOutbox(db, outbox, itemId, now);
   const rows = dueOutboxRows(live, now);
   const imageRows = rows.filter((r) => r.kind === imagesKind).map((r) => r.id);
   // Who saved since the last drain: one person is who resolved or closed what this push shows turned so.

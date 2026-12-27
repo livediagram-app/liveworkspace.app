@@ -1282,6 +1282,11 @@ never tried.
 
 - **Done.** A push that succeeds, and a 404 (the index does not hold the item, never made there or purged), deletes
   its keys.
+- **Written again while it is out.** A drain claims the rows it sends (`claimOutbox` sets their `retry_at` to its own
+  time) and settles only rows still holding that claim. A change made while the push is out writes the key again as a
+  new, unclaimed row, so it is kept and goes in the next drain. The claim is needed: SQLite may give the new row the id
+  of the one it replaced. Shared tabs' `share_outbox` does the same, and so does a Community change, which keys the
+  summary again even over a parked row. The person who made such a change is recorded as its editor like any other.
 - **Final.** 400, 403, 413 and 422 say the push itself is wrong (malformed, not this app's to write, too large,
   unprocessable): sending it again changes nothing, so its keys are parked at once.
 - **Tried again.** Anything else (401, 408, 429, 5xx, a network failure, and a media push that fails) keeps its keys
