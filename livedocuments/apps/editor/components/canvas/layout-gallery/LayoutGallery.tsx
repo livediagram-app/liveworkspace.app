@@ -31,6 +31,7 @@ import {
   gallerySections,
   startingCategory,
   surprisePick,
+  tileStep,
 } from './layout-gallery-filter';
 import { useTileWidth } from '@liveworkspace/workbench/components/canvas/layout-gallery/useTileWidth';
 
@@ -147,28 +148,18 @@ export function LayoutGallery({
     const tile = document.activeElement as HTMLButtonElement;
     const at = list.indexOf(tile);
     if (at < 0) return;
-    const column = Array.prototype.indexOf.call(tile.parentElement?.children ?? [], tile) % cols;
-    let next: number | null = null;
-    if (e.key === 'ArrowRight') next = Math.min(list.length - 1, at + 1);
-    else if (e.key === 'ArrowDown') next = Math.min(list.length - 1, at + cols);
-    else if (e.key === 'ArrowLeft') {
-      if (column === 0 && rail && !searching) {
-        e.preventDefault();
-        toChosenCategory();
-        return;
-      }
-      next = Math.max(0, at - 1);
-    } else if (e.key === 'ArrowUp') {
-      if (at < cols) {
-        e.preventDefault();
-        root.current?.querySelector<HTMLInputElement>('input')?.focus();
-        return;
-      }
-      next = at - cols;
-    }
-    if (next === null) return;
+    const step = tileStep(
+      e.key,
+      at,
+      sections.map((s) => s.layouts.length),
+      cols,
+    );
+    if (step === null) return;
     e.preventDefault();
-    list[next]?.focus();
+    if (step !== 'edge') list[step]?.focus();
+    else if (e.key === 'ArrowUp') root.current?.querySelector<HTMLInputElement>('input')?.focus();
+    else if (rail && !searching) toChosenCategory();
+    else list[at - 1]?.focus();
   };
   const surprise = () => {
     const id = surprisePick(

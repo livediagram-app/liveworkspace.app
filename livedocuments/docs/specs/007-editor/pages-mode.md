@@ -1178,11 +1178,13 @@ a title and a lead line. A **tall** page (not wider than 1.15 times its height) 
   - **The keyboard and a screen reader** move through both: the side list is a navigation landmark named
     "Layout categories", its categories buttons; Up and Down move between them (Home and End to its ends)
     and Enter or Space chooses one; Right moves into the tiles. In the tiles the arrow keys walk the grid,
+    Up and Down keeping to the column across a search's sections (a shorter row gives its last tile),
     Left from a row's first tile goes back to the chosen category, and Up from the top row goes to the
     search. Focusing a tile previews it on the page as hovering does.
   - **On a phone** the side list would take the tiles' width, so it becomes a row of category chips
     across the top under the search, one chosen, that scrolls sideways (a mouse wheel scrolls it too, and
-    an edge with more chips past it fades out, so none is hidden without a sign).
+    an edge with more chips past it fades out, so none is hidden without a sign), the chosen one in
+    view however far along the row it is.
   - The layouts in **large tiles**, as many columns as the gallery's width holds at 156 px each (a
     tall page's at 112 px), never fewer than two: each tile is the layout's preview, its name and,
     where the gallery is wide (the card from 520 px, the popover and the dialog), its one-line
