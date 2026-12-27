@@ -128,6 +128,52 @@ describe('tabToMarkdownText', () => {
   });
 });
 
+describe('tabToMarkdownText and what an element holds', () => {
+  it('lists a table’s rows and an entity’s fields, and names the table an arrow joins', () => {
+    const table = {
+      id: 't',
+      type: 'table',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      cells: [
+        ['Plan', 'Price\nper month'],
+        ['', ''],
+        ['Pro', '10'],
+      ],
+    } as unknown as Element;
+    const entity = shape('e', {
+      shape: 'entity',
+      label: 'User',
+      y: 50,
+      entityFields: [{ name: 'id', type: 'uuid' }, { name: 'email' }],
+    });
+    const pin = (elementId: string) => ({
+      kind: 'pinned' as const,
+      elementId,
+      anchor: 'n' as const,
+    });
+    const lines = tabToMarkdownText(
+      tab('T', [table, entity, arrow('a', { from: pin('e'), to: pin('t') })]),
+    ).split('\n');
+    expect(lines.slice(4, 10)).toEqual([
+      '- **Table** (table)',
+      '  - Plan | Price per month',
+      '  - Pro | 10',
+      '- **User** (entity)',
+      '  - id: uuid',
+      '  - email',
+    ]);
+    expect(lines).toContain('- User → Table');
+  });
+
+  it('keeps a label of several paragraphs in its own item', () => {
+    const note = shape('a', { label: 'First\n\nSecond' });
+    expect(tabToMarkdownText(tab('T', [note]))).toContain('- **First Second** (square)');
+  });
+});
+
 describe('tabToMarkdownText and hidden layers', () => {
   it('leaves out what sits on a hidden layer, and the arrows pinned to it', () => {
     const t = {
