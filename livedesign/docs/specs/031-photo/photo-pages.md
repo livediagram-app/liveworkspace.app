@@ -37,7 +37,7 @@ store](photo-store.md).
   shows at one canvas px per pixel; a larger one is scaled down, never up). It offers no paper size and no
   orientation: its panel's Page tab offers **Image Size** and **Canvas Size** instead ([Changing the size](#changing-the-size)).
   Its size is stored on the page as `size: 'photo'` with its `fit` sides (the sheet's sides in canvas px, whole
-  numbers); a stored photo page whose photo is missing is read as an empty, transparent 1920 x 1080 photo.
+  numbers from 1, never held to a Fit to Content page's least); a stored photo page whose photo is missing is read as an empty, transparent 1920 x 1080 photo.
 - **The label** reads `<name or Page n> · <width> x <height> · Photo`.
 - **Background**: a photo page has no page background, pattern or motion: the photo is its background. Where the
   photo is transparent the page shows the **transparency checkerboard** (8 screen px squares, slate-100 and white

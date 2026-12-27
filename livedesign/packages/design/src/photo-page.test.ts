@@ -22,6 +22,22 @@ describe('photo pages (docs/specs/031-photo/photo-pages.md "A photo page")', () 
     expect(photoSheetSides(1, 8192)).toEqual({ width: 1, height: 2048 });
   });
 
+  it('keeps a small picture’s own sides as it is read, down to a pixel, never stretched to a paper’s least', () => {
+    for (const [width, height] of [
+      [200, 99],
+      [32, 32],
+      [1, 2048],
+    ] as const) {
+      const pages = [newPhotoPage('page-a', width, height)];
+      expect(pagesOf(withPages({ id: 't', name: 'T', elements: [] }, pages))[0]!.fit).toEqual({
+        width,
+        height,
+      });
+    }
+    const broken = { ...newPhotoPage('page-a'), fit: { width: 1e9, height: 0.2 } };
+    expect(pagesOf({ pages: [broken] } as never)[0]!.fit).toEqual({ width: 2048, height: 1 });
+  });
+
   it('makes a new photo page in the photo size, facing its picture', () => {
     expect(newPhotoPage('page-a')).toEqual({
       id: 'page-a',

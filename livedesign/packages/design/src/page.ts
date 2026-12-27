@@ -240,7 +240,9 @@ function parsePageFields(v: unknown): Page | undefined {
   // A photo page is its picture's size, never painted (docs/specs/031-photo/photo-pages.md "A
   // photo page"): a stored one without valid sides is read as the default photo's sheet.
   if (kindFields.kind === 'photo') {
-    const fit = parsePageSides(p.fit) ?? photoSheetSides(PHOTO_DEFAULT_WIDTH, PHOTO_DEFAULT_HEIGHT);
+    const fit =
+      parsePageSides(p.fit, clampPhotoSide) ??
+      photoSheetSides(PHOTO_DEFAULT_WIDTH, PHOTO_DEFAULT_HEIGHT);
     return {
       id: p.id,
       orientation: fit.width >= fit.height ? 'landscape' : 'portrait',
@@ -308,6 +310,9 @@ export function lastPageOfTabKind<P extends Pick<Page, 'kind'>>(
   for (let i = pages.length - 1; i >= 0; i--) if (pageKindOf(pages[i]!) === kind) return pages[i];
   return undefined;
 }
+
+// A photo page's side is its picture's, however small: the least a Fit to Content page has stretched a small photo.
+const clampPhotoSide = (n: number): number => Math.min(PHOTO_SHEET_MAX, Math.max(1, Math.round(n)));
 
 /** A photo page's sheet on the canvas for a picture of `width` x `height` px: the picture's shape,
  *  its longer side at most PHOTO_SHEET_MAX canvas px (never scaled up), whole px, at least 1. */

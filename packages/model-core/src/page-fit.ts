@@ -19,13 +19,17 @@ export const clampPageSide = (n: number): number =>
 
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Stored Fit to Content sides: both finite and positive, rounded and clamped; else undefined. */
-export function parsePageSides(v: unknown): PageSides | undefined {
+/** Stored sides: both finite and positive, rounded and clamped (a Fit to Content page's limits, or `clamp`); else
+ *  undefined. */
+export function parsePageSides(
+  v: unknown,
+  clamp: (side: number) => number = clampPageSide,
+): PageSides | undefined {
   const f = v as Record<string, unknown> | null;
   if (!f || typeof f !== 'object') return undefined;
   const { width, height } = f;
   if (!isNumber(width) || !isNumber(height) || width <= 0 || height <= 0) return undefined;
-  return { width: clampPageSide(width), height: clampPageSide(height) };
+  return { width: clamp(width), height: clamp(height) };
 }
 
 /** A stored row anchor: both finite, rounded to whole px; else undefined. */
