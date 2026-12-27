@@ -5,6 +5,7 @@ import type {
   BrowserCategory,
   PaletteIconButtonProps,
 } from './category-browser-types';
+import { readAt } from '../../lib/read-at';
 
 // What an editor hands the Icons tab: its icon drag type (`ICON_DND_MIME` in its `lib/icons.ts`), its line-art
 // catalogue's categories, its palette IconButton and thumbnail, and its category browse.
@@ -124,7 +125,7 @@ export function createIconPickerTab({
     iconResults,
     loading = false,
   }: IconPickerTabProps) {
-    const categories = iconBrowseGroups();
+    const categories = readAt(loading, iconBrowseGroups);
     return (
       <PaletteCategoryBrowser
         root="Icons"
