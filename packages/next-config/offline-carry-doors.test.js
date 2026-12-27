@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // liveworkspace/docs/specs/004-index/one-explorer.md "Offline comes along": an editor leaving for the Explorer by
 // itself carries the app's Offline list, as a followed link does. Followed links are caught in one place
-// (startOfflineCarry); a page's own move is not, so each one says so (carryToExplorer).
+// (startOfflineCarry); a page's own move is not, so each one says so (carryToExplorer). It reads whole editors, so it
+// lives with this package's other tree scans, which CI runs on every script's change (turbo.json).
 
-const ROOT = join(__dirname, '..', '..', '..', '..');
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const EDITORS = [
   'livediagram/apps/editor',
   'livehuddle/apps/editor',
@@ -20,7 +22,8 @@ const FOLDERS = [
   'packages/workbench/src',
 ];
 
-function sources(dir: string): string[] {
+/** @param {string} dir @returns {string[]} */
+function sources(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sources(path);
@@ -34,10 +37,10 @@ const TO_EXPLORER = /^[^;]*?(?:explorerHref\(|explorerPath\(|\/explorer[`'"/?])/
 // Offline's own view is on this address, where the list itself is.
 const OFFLINE = /explorerHref\('offline'\)/;
 
-/** The moves in `source` that go to the Explorer without the list. */
-function barePlaces(source: string): string[] {
+/** The moves in `source` that go to the Explorer without the list. @param {string} source */
+function barePlaces(source) {
   return [...source.matchAll(MOVE)]
-    .map((m) => m[1]!)
+    .map((m) => m[1])
     .filter(
       (to) => TO_EXPLORER.test(to) && !to.startsWith('carryToExplorer(') && !OFFLINE.test(to),
     );
@@ -55,7 +58,7 @@ describe('an editor leaving for the Explorer by itself', () => {
 
   it('carries it when the open item is archived or deleted', () => {
     for (const file of ['archived.ts', 'open-item-delete-undo.ts']) {
-      const source = readFileSync(join(__dirname, file), 'utf8');
+      const source = readFileSync(join(ROOT, 'packages/workbench/src/lib', file), 'utf8');
       expect(source).toContain('window.location.assign(carryToExplorer(href))');
       expect(source).not.toContain('window.location.assign(href)');
     }

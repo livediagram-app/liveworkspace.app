@@ -202,6 +202,8 @@ for (const spec of GROUPS) {
   if (spec.held && !all && !changed.some((file) => spec.dirs.some((dir) => file.startsWith(dir))))
     continue;
   const editorAffected = spec.editor && runnable.some((p) => p.name === spec.editor);
+  // An editor here only for what its tests read is unchanged itself: its suite runs, its E2E and build do not.
+  const editorReached = editorAffected && (all || reachedByTurbo.has(spec.editor));
   const tested = runnable.filter((p) => p.name !== spec.editor);
   const coverage = tested.filter((p) => scriptsOf(p.path)['test:coverage']).map((p) => p.name);
   const plain = tested
@@ -212,7 +214,7 @@ for (const spec of GROUPS) {
     count: runnable.length,
     filters: filters(runnable.map((p) => p.name)),
     // Build leaves out the editor when its E2E runs: the smoke build there runs the same `build` script
-    // (docs/ci.md "Workflows"), and no workspace builds on an editor.
+    // (docs/ci.md "Workflows"), and no workspace builds on an editor. One only its tests bring in builds nowhere.
     build: filters(
       runnable.filter((p) => !(editorAffected && p.name === spec.editor)).map((p) => p.name),
     ),
@@ -233,7 +235,7 @@ for (const spec of GROUPS) {
         total: EDITOR_SHARDS,
       });
     }
-    e2e.push(spec.group);
+    if (editorReached) e2e.push(spec.group);
   }
 }
 

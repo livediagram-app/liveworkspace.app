@@ -79,6 +79,14 @@ a hand-tinted note box to `packages/workbench` merged green, because nothing it 
 `@liveworkspace/ui`, and the next three pull requests that did reach it failed on a line they never wrote;
 three Dependabot runs failed the same way on a help centre config that had merged two days before.
 
+Until 2026-12-27 only six suites said what they read. Every suite was then run with its file reads recorded, and
+each that read outside its own dependencies now declares it: the editors (the rest of their product), the
+product apis and CLIs (their callers and specs), and the shared packages that check something in each app.
+livehuddle and liveknowledge were also missing from lists the other products were on. An editor a change
+reaches only this way runs its test shards alone, not its E2E or its build, because it is unchanged itself. A
+scan of every editor's source belongs in `@liveworkspace/next-config`, a suite of seconds, never in
+`@liveworkspace/workbench`, a suite of minutes that every editor change would then run.
+
 Turbo's own cache (`.turbo/cache`) is kept between runs with GitHub's cache, saved on `main` only and
 read by pull requests, so a workspace whose inputs haven't changed since `main`'s run replays its
 result.
