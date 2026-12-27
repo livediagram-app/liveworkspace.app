@@ -661,7 +661,9 @@ describe('useAutosave and a save that lands beside one that fails', () => {
       { initialProps: { tabs: [tab('mine')], name: 'Renamed' } },
     );
     const labels = () =>
-      send.mock.calls.flatMap(([msg]) => (msg.op.kind === 'el' ? [msg.op.op.element.label] : []));
+      (
+        send.mock.calls as [{ op: { kind: string; op?: { element: { label: string } } } }][]
+      ).flatMap(([msg]) => (msg.op.kind === 'el' ? [msg.op.op!.element.label] : []));
     await act(async () => vi.advanceTimersByTimeAsync(600));
     expect(labels()).toEqual(['mine']);
     // The rename failed; the box is put back as it was before it is tried again.
