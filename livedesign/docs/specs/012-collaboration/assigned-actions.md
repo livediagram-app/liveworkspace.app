@@ -202,7 +202,9 @@ selection never rides on the person's colour.
 - **Popover**: `ActionPopover`, anchored on the element like
   `CommentThreadPopover`: the action name + description up top, one calm
   assignee/assigner meta row (avatar bubble in the assignee's colour, "Assigned to you"/name,
-  "by {assigner} · {relative time}"), and an icon-button footer:
+  "by {assigner} · {relative time}"), and an icon-button footer. It moves up as far as keeps its footer on screen.
+  Focus goes into it as it opens and stays in it when a pressed button goes (Complete becomes Reopen); closing it
+  returns focus to what opened it, or to the canvas once that has gone. The footer:
   - **Complete**: sets `status: 'done'` (and `updatedAt`). The action drops
     out of the badge and moves to the panel's Completed filter, staying on
     the element; the popover then offers **Reopen** (back to `open`),
