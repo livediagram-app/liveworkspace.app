@@ -101,6 +101,10 @@ apply to every app; each app's own names (`LIVEDIAGRAM_DEBUG`, …) keep working
   (a `Retry-After` the host sends is honoured, up to a minute), saying so on stderr each time; the fourth is the
   command's failure (exit 6). Other 429s (an AI quota) are not retried. Bulk commands (`export --all`) keep their own
   longer wait on top.
+- **An upload gets the time its size needs.** A request has 30 seconds to be answered. One that sends something (a
+  picture, a file, an import) has as much longer as its size takes at 1 Mbit/s, up to 2 minutes in all. One that runs
+  out says the upload was too slow, how big it was and how long it had (exit 7), rather than that the host could not
+  be reached.
 - **A closed pipe ends quietly.** Output piped into a reader that stops early (`| head`) ends the command with exit
   141, as a shell tool does, never a stack trace.
 

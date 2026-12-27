@@ -1,5 +1,5 @@
 // Every product CLI's transport tests, run by its transport.test.ts with its own bindings (facts.ts).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Route } from '../fake-io';
 import type { FakeIo } from '../fake-io';
 import type { CliSuiteFacts } from './facts';
@@ -93,6 +93,49 @@ export function describeTransport<Io extends FakeIo>(
       expect(io.requests[0]!.signal).not.toBe(io.requests[1]!.signal);
       caller.abort();
       expect(io.requests.every((r) => r.signal.aborted)).toBe(true);
+    });
+
+    it('gives an upload the time its size needs, up to two minutes, and says so when it ran out', async () => {
+      const limits: number[] = [];
+      const real = AbortSignal.timeout.bind(AbortSignal);
+      const spy = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+        limits.push(ms);
+        return real(0);
+      });
+      try {
+        const io = fakeIo({
+          routes: [
+            (request) =>
+              new Promise<Response>((_, reject) => {
+                const stop = () => reject(request.signal.reason as Error);
+                if (request.signal.aborted) stop();
+                else request.signal.addEventListener('abort', stop);
+              }),
+          ],
+        });
+        const api = transport(io, API, () => {}).forCredential('lwt_new', async () => null);
+        const send = (body?: BodyInit) =>
+          api.json(items, { method: 'POST', ...(body ? { body } : {}) }).catch((e: unknown) => e);
+        const MB = 1024 * 1024;
+
+        expect(await send()).toMatchObject({ name: 'TimeoutError' });
+        expect(await send('{"a":1}')).not.toHaveProperty('failure');
+        expect(await send(new Uint8Array(5 * MB))).toMatchObject({
+          name: 'TimeoutError',
+          failure: {
+            exit: 7,
+            code: 'network',
+            message: `the upload to www.${product}.app was too slow: 5.0 MB did not finish in 72 s`,
+            hint: 'try again on a faster connection, or send a smaller file',
+          },
+        });
+        await send('x'.repeat(2 * MB));
+        await send(new Blob([new Uint8Array(40 * MB)]));
+
+        expect(limits).toEqual([30_000, 30_001, 71_944, 46_778, 120_000]);
+      } finally {
+        spy.mockRestore();
+      }
     });
 
     it('gives up on the rate limit after a few tries, and never retries a quota', async () => {

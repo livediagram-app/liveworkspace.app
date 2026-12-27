@@ -952,6 +952,7 @@ hosts) and sends the count to <host>. Turn it off: livedocuments telemetry off, 
 | Unpushed changes          | `<path> changed here and is not pushed; not overwritten`                   | `send it: livedocuments push <path>, or drop it: livedocuments pull "<doc>" --force`              |
 | Rate limited              | `<host> is rate limiting this token`                                       | `wait a minute, then retry`                                                                       |
 | Network                   | `could not reach <host> (<code>)`                                          | `check the connection, or choose another host with --host`                                        |
+| Slow upload               | `the upload to <host> was too slow: <n> MB did not finish in <s> s`        | `try again on a faster connection, or send a smaller file`                                        |
 | Server                    | `<host> failed (HTTP <status>)`                                            | `retry shortly`                                                                                   |
 
 ## Accessibility
@@ -1095,6 +1096,8 @@ below run them over this CLI's own modules.
 | `ICON_QUERY_MAX`                   | 60                     | The name cap, CLI74                                           | 20 to 120          |
 | `REF_MIN_PREFIX` (documents, tabs) | 4                      | The views' ref rule, CLI20                                    | fixed by views     |
 | `REQUEST_TIMEOUT_MS`               | 30000                  | CLI46                                                         | 10000 to 120000    |
+| `UPLOAD_BYTES_PER_MS`              | 125                    | What a request sends adds this much time, CLI46               | 50 to 1000         |
+| `REQUEST_TIMEOUT_MAX_MS`           | 120000                 | The most an upload may take, CLI46                            | 60000 to 300000    |
 | `CAPABILITIES_CACHE_TTL_MS`        | 3600000                | CLI8                                                          | 600000 to 86400000 |
 | `HELD_RETRY_INTERVAL_MS`           | 2000                   | CLI25                                                         | 500 to 10000       |
 | `WAIT_HELD_MAX_S`                  | 3600                   | `WAIT_MAX_TIMEOUT_S`, CLI25                                   | 600 to 86400       |
