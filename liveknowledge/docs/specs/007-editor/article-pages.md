@@ -74,7 +74,8 @@ liveknowledge file that holds tabs ([Document](../006-document/document.md)). Th
 - **A table splits between its rows**: a row that does not fit at the foot of a page moves to the next
   page whole, and a table with a header row repeats that row at the top of every page it continues
   on. A header row is never left alone at a page's foot: when the first row under it does not fit
-  there, the whole table starts the next page, with or without notes. A row taller than a whole page breaks inside, between its lines. Above a page's footnotes the
+  there, the whole table starts the next page, with or without notes. A row taller than a whole page breaks inside, between its lines. The row under it
+  goes on below where it ends. Above a page's footnotes the
   notes' top is the foot (see "Footnotes"). A contents block splits
   between its entries.
 - **Page numbers** sit centred in the bottom margin of each page of an article ("2"), in small
@@ -413,7 +414,8 @@ of runs (every text format, links and line breaks), never another block.
   **Shift+Tab** to the one before; Tab in the last cell adds a row and moves into it, for someone who
   may reshape (otherwise it stays). **Enter** is a line break in the cell. The arrow keys move through
   the text and across cell edges; **Up** and **Down** on a cell's first or last line move to the cell
-  above or below, and past the first or last row out of the table. **Backspace** at the start of a cell and **Delete** at its end do
+  above or below, and past the first or last row out of the table. A table that starts or ends the writing has a place
+  to write before or after it there. **Backspace** at the start of a cell and **Delete** at its end do
   nothing, so cells never run together. A drag across cells selects whole cells (shown tinted);
   Backspace or Delete then empties them, and a copy of them pastes into another table from the
   cell the caret is in.
@@ -440,8 +442,9 @@ of runs (every text format, links and line breaks), never another block.
   widths are not brought over: the columns share the width equally. Its rows and cells come in order, each cell's text with its bold, italic,
   underline, strikethrough and links (the formatting the writing keeps from any paste), several
   paragraphs in one cell joined by line breaks. A first row of header cells (`th`, a `thead`, a
-  Markdown header line) turns the header row on. A merged cell is read as one cell, the rows padded
-  so every row has as many cells as the widest. Rows past 500 and columns past 20 are left out.
+  Markdown header line) turns the header row on. A merged cell is read as one cell, the cells it covered left empty
+  and the rows padded so every row has as many cells as the widest. A caption becomes a paragraph above the table
+  (left out when the table goes into another table's cells). Rows past 500 and columns past 20 are left out.
   Pasted into a table's cells, cells (copied from a table) fill the cells from the caret's, the table growing
   up to its most rows and columns and its header row staying on or off as it was; anything else goes into the caret's cell as its text, several blocks joined by line breaks.
 - **Big tables stay bounded**: a table's stored size is at most 150,000 characters
