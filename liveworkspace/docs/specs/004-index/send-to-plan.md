@@ -36,6 +36,8 @@ in `@liveworkspace/workbench`). What each app sends, and where its entry and chi
   person's own access to the source (owner, team, a live link they opened, any level) on every send.
 - **A signed-in account.** A guest has no plans of their own to keep the card in. An item kept Offline, an embed, a
   workbench frame and a Community copy offer no entry: none has the index to hand.
+- **An entry follows the session.** A button drawn before the editor knows whether it may send (a bar already up as a
+  file opens) appears as soon as it does, and one on screen goes when it no longer may (signed out, turned Offline).
 - Sending **never changes the source's content.** The chip is drawn beside the place; it is not part of the item, is not
   saved in it, and no export, copy, Community copy or agent's read of the item carries it.
 

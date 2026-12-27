@@ -59,9 +59,9 @@ import { articleSchema } from '@/lib/article/article-schema';
 import { articleCountsOf } from '@/lib/article/article-word-count';
 import { selectNextLongSentence } from '@/lib/article/article-long-sentences';
 import { track } from '@/lib/telemetry';
-import { articleSendPick } from '@liveworkspace/workbench/components/send-to-plan/article-sent';
 import { useArticleSendPress } from '@liveworkspace/workbench/components/send-to-plan/article-send-press';
 import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { sendArticleWords } from '@liveworkspace/workbench/components/send-to-plan/article-send-dom';
 import { ARTICLE_BLOCK_INSERT_EVENT } from '@/lib/article/article-telemetry';
@@ -194,6 +194,7 @@ export function PageToolbar({
 
   // Send to Plan's words, read as a press on the bar starts: a tap may clear them before its click lands.
   const sendPress = useArticleSendPress(() => shown?.handle.state() ?? null);
+  const sendReady = useSendReady(canSendHere);
   if (!shown || phoneIdle) return null;
   const { handle, selection } = shown;
   // A card: no Insert, no margin notes (a note is an element in its margin).
@@ -441,12 +442,12 @@ export function PageToolbar({
           </Button>
         </>
       )}
-      {canSendHere() ? (
+      {sendReady ? (
         <>
           <Divider />
           <Button
             label="Send to Plan"
-            disabled={!articleSendPick(handle.state())}
+            disabled={!selection.inWords}
             why="Put the caret in some words first."
             onPress={() => sendArticleWords(sendPress.pick())}
           >

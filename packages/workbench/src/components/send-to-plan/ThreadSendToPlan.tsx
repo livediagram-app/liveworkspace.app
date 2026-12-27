@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { refPart, useSends } from './send-store';
 import { canSendHere, sendFromHere } from './send-to-plan-entry';
+import { useSendReady } from './send-ready';
 import { SendToPlanMenuIcon } from './send-menu-item';
 import { SentChip } from './SentChip';
 
@@ -28,8 +29,9 @@ export function ThreadSendToPlan({
     () => (threadId ? all.filter((s) => refPart(s.ref) === threadId) : all),
     [all, threadId],
   );
+  const ready = useSendReady(canSendHere);
   if (sends.length > 0) return <SentChip sends={sends} className="max-w-36" />;
-  if (!words.trim() || !canSendHere()) return null;
+  if (!words.trim() || !ready) return null;
   return (
     <HoverCard title="Send to Plan" description="Make a card in liveplanner from this thread.">
       <button

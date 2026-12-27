@@ -11,6 +11,7 @@
 
 import { AlignmentGrid } from '@/components/palette/palette-controls';
 import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
+import { useSendReady } from '@liveworkspace/workbench/components/send-to-plan/send-ready';
 import { SendWordsButton } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
 import { BlockTypePicker } from '@/components/rich-text/BlockTypePicker';
@@ -87,6 +88,7 @@ export function RichTextToolbar({
   const toggles = runToggles('bold', 'italic', 'underline', 'strikethrough');
   // No AI (describe-a-page.md "No AI"): no AI control on the selected words.
   const aiEnabled = useAiEnabled();
+  const sendReady = useSendReady(canSendHere);
   const appearance = useCanvasSurface();
   const yours = useDocumentColours();
   // Judged only while the colour picker is open, on the element as stored: the one handed to the editor is
@@ -187,7 +189,7 @@ export function RichTextToolbar({
         </>
       ) : null}
       {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the words picked, or the whole text. */}
-      {element && canSendHere() ? (
+      {element && sendReady ? (
         <>
           {TOOLBAR_DIVIDER}
           <SendWordsButton
