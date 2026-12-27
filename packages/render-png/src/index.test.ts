@@ -117,7 +117,8 @@ describe('a stretch of a text both underlined and struck through', () => {
 
   it('leaves alone a drawing with none, and a whole text with both, which is drawn right', () => {
     const whole = '<svg><text text-decoration="underline line-through">a</text></svg>';
-    for (const same of [line('underline'), whole]) expect(bothDecorations(same)).toBe(same);
+    const stray = '<svg><tspan text-decoration="underline line-through">a</tspan></svg>';
+    for (const same of [line('underline'), whole, stray]) expect(bothDecorations(same)).toBe(same);
   });
 });
 

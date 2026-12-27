@@ -951,8 +951,9 @@ descriptions.
   (`svg-render-pages.ts` over `page-frame.ts`): its background, gradient, pattern or picture, the elements
   reaching onto it cut at its edges, in rows (two slides or three tall pages to a row) with each page's place and name
   under it; `page` (an id, place or name) draws one page alone at its own size. An article page draws its writing as
-  estimated without a browser (`article-layout-estimate.ts`: each block set as the editor's stylesheet sets it,
-  wrapped at an estimated width, flowed down the article's pages), with the pages the editor would add after its last
+  estimated without a browser (`article-layout-estimate.ts`: each block set as the editor's stylesheet sets it, from
+  the side its words start on and in every format they have, wrapped at an estimated width, flowed down the article's
+  pages, its footnotes numbered and each note at the foot of its page), with the pages the editor would add after its last
   shown and labelled as such. An emoji icon or sticker, which needs a colour-emoji font a Worker lacks,
   draws from its Twemoji SVG (release 15.1.0 on jsDelivr, CC-BY 4.0, in `THIRD_PARTY_NOTICES.md`), fetched by its
   code points when the preview is made (`preview-emoji.ts`: at most `PREVIEW_EMOJI_MAX` (40) a preview, within
