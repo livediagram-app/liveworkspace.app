@@ -15,21 +15,15 @@ const focusers = new Map<string, (cell: string) => void>();
 const pendingFocus = new Map<string, { cell: string; at: number }>();
 export const PENDING_FOCUS_MS = 10_000;
 const listeners = createListeners();
-let version = 0;
-
-function changed() {
-  version++;
-  listeners.notify();
-}
 
 // A drawn Sheet's namer, kept while it is drawn; a new layout registers a new one. Returns the unregister.
 export function registerCellNamer(elementId: string, name: Namer, title?: string): () => void {
   namers.set(elementId, { name, title: title?.trim() || undefined });
-  changed();
+  listeners.notify();
   return () => {
     if (namers.get(elementId)?.name !== name) return;
     namers.delete(elementId);
-    changed();
+    listeners.notify();
   };
 }
 
@@ -41,22 +35,14 @@ export function cellRefOf(elementId: string, cell: string): string | null | unde
 
 // A drawn Sheet's stored title, kept current as it is renamed; undefined for anything else.
 export function useSheetTitle(elementId: string): string | undefined {
-  useSyncExternalStore(
-    listeners.subscribe,
-    () => version,
-    () => version,
-  );
-  return namers.get(elementId)?.title;
+  const read = () => namers.get(elementId)?.title;
+  return useSyncExternalStore(listeners.subscribe, read, read);
 }
 
 // The A1 of a cell key, kept current as Sheets are drawn and their layouts move.
 export function useCellRef(elementId: string, cell: string | undefined): string | null | undefined {
-  useSyncExternalStore(
-    listeners.subscribe,
-    () => version,
-    () => version,
-  );
-  return cell === undefined ? undefined : cellRefOf(elementId, cell);
+  const read = () => (cell === undefined ? undefined : cellRefOf(elementId, cell));
+  return useSyncExternalStore(listeners.subscribe, read, read);
 }
 
 // A drawn Sheet takes requests to select one of its cells (the Comments panel going to a cell's thread).
