@@ -1,12 +1,15 @@
 // The api client a product CLI's command uses (blueprint CLI45): the profile's api base, the credential, the CLI's headers,
 // a share code once a pasted link resolved, a timeout, and a debug line per request.
 
-import { createApiClient, type ApiClient } from '@liveworkspace/api-client';
+import { createApiClient, heldRequest, type ApiClient } from '@liveworkspace/api-client';
 import { CliError } from './cli-error';
 import { EXIT } from './exit-codes';
 import type { DebugLog } from './debug';
 import type { CliIo } from './io';
 import type { CliProduct } from './product';
+
+// For a CLI's own timed requests.
+export { heldRequest };
 
 const REQUEST_TIMEOUT_MS = 30_000;
 // What a request sends (a picture, a file, an import) adds the time a slow connection takes to send it, 1 Mbit/s,
@@ -93,10 +96,14 @@ export function transport(
     const ms = requestTimeoutMs(bytes);
     const timeout = AbortSignal.timeout(ms);
     const signal = AbortSignal.any([request.signal, timeout]);
+    const sent = heldRequest(request, { signal });
     let res: Response;
     try {
-      res = await io.fetch(new Request(request, { signal }));
+      res = await io.fetch(sent.request);
+      // An upload's bytes are let go once it is answered, its answer being short; a download is held to its end.
+      if (bytes >= UPLOAD_BYTES_MIN) sent.release();
     } catch (err) {
+      sent.release();
       if (timeout.aborted && !request.signal.aborted && bytes >= UPLOAD_BYTES_MIN)
         throw new UploadTimeout(new URL(request.url).host, bytes, ms);
       throw err;

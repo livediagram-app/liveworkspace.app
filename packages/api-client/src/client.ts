@@ -3,6 +3,8 @@
 // error code. A 5xx or a request that never completed is reported through `onFailure`; a 4xx, or a request the
 // caller cancelled through its own signal, is the caller's to handle, never reported.
 
+import { heldRequest } from './held-request';
+
 type ApiClientOptions = {
   // Where the api answers: `https://livediagram-api/api` (or its sibling's) over the MCP's binding, the host's api base for the CLI.
   baseUrl: string;
@@ -119,16 +121,18 @@ export async function postEvents(
   // Abandons the send, as the CLI does after TELEMETRY_FLUSH_TIMEOUT_MS.
   signal?: AbortSignal,
 ): Promise<void> {
+  const url = `${baseUrl}/events`;
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...extraHeaders },
+    body: JSON.stringify({ events }),
+  };
+  const held = signal ? heldRequest(url, { ...init, signal }) : null;
   try {
-    await fetch(
-      new Request(`${baseUrl}/events`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...extraHeaders },
-        body: JSON.stringify({ events }),
-        ...(signal ? { signal } : {}),
-      }),
-    );
+    await fetch(held?.request ?? new Request(url, init));
   } catch {
     // Telemetry never fails a command or a tool.
+  } finally {
+    held?.release();
   }
 }
