@@ -56,7 +56,8 @@ By kind:
   adjustments](photo-adjustments.md)). It changes the composite of everything under it in its group (or the photo
   for a top-level one; only its base when clipped), shown through its mask.
 - **Fill** (`layerKind: 'fill'`): `fill`, a `solid` colour, or a `gradient` (its stops, style, angle, scale and
-  centre, as the Gradient tool's, [Photo tools](photo-tools.md) "Gradient").
+  centre, as the Gradient tool's, [Photo tools](photo-tools.md) "Gradient"; every style but Linear starts at the
+  photo's centre).
 - **Text** (`layerKind: 'text'`): `text`: the words (up to 2000 characters, line breaks kept), `font` (the font
   catalogue's), `size` (px, 4 to 2000), `weight` (400, 500, 700), `italic`, `colour`, `align` (**Left**, **Centre**,
   **Right**), `lineHeight` (0.8 to 3, absent 1.2), `tracking` (-0.2 to 1 em), `at` (its box's top-left, whole
