@@ -51,8 +51,8 @@ describe('a template in every theme', () => {
           const ground = label?.trim() && ink ? lockedGround(els, i) : null;
           if (!ground || !HEX.test(ground)) return;
           checked += 1;
-          const px = labelDrawnPx(el as never);
-          const large = px >= 24 || (px >= 18.66 && labelIsBold(el as never));
+          const px = labelDrawnPx(el);
+          const large = px >= 24 || (px >= 18.66 && labelIsBold(el));
           const ratio = contrastRatio(ink!, ground);
           if (ratio < (large ? 3 : 4.5))
             low.push(`${kind} ${theme.id} "${label}" ${ratio.toFixed(2)}`);

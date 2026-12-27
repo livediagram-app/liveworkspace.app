@@ -46,7 +46,7 @@ describe('fitElement', () => {
 
   it('keeps the line breaks of a list it cuts, so its points do not run into one paragraph', () => {
     const list = Array.from({ length: 12 }, (_, i) => `• Point ${i} of the list`).join('\n');
-    const fitted = labelOf(fitElement(text('a', list, { height: 90 }) as never) as Element);
+    const fitted = labelOf(fitElement(text('a', list, { height: 90 }) as never));
     expect(fitted.endsWith('…')).toBe(true);
     expect(list.startsWith(fitted.slice(0, -1))).toBe(true);
     expect(fitted.split('\n').length).toBeGreaterThan(1);
