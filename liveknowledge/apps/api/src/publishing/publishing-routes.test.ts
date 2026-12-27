@@ -424,6 +424,28 @@ describe('the site follows the knowledgebase', () => {
     expect(front.text).not.toContain('See Rollbacks');
   });
 
+  it('shows a linked page’s new title where its address stays: the front page renamed', async () => {
+    const kit = await knowledgeKit();
+    const link = { text: 'See Deploys', page: 'deploys' };
+    await savePage(
+      kit,
+      page('holidays', 'Holidays', [{ id: 'p', type: 'paragraph', runs: [link] }]),
+    );
+    await publish(kit);
+    expect((await read(kit, '/kb/handbook/holidays')).text).toContain(
+      '<a href="/kb/handbook">Deploys</a>',
+    );
+    await savePage(
+      kit,
+      page('deploys', 'Shipping', [
+        { id: 'p', type: 'paragraph', runs: [{ text: 'Ship it daily.' }] },
+      ]),
+    );
+    expect((await read(kit, '/kb/handbook/holidays')).text).toContain(
+      '<a href="/kb/handbook">Shipping</a>',
+    );
+  });
+
   it('moves the site to a new address and redirects the old one', async () => {
     const kit = await knowledgeKit();
     await publish(kit);
