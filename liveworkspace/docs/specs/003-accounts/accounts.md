@@ -353,6 +353,20 @@ each plan forgets it and hands its cards back:
 - **Only the token's owner** revokes it (Settings, by id and owner; the CLI, by its secret), so only the owner's own
   tool is ever named.
 
+### A new token tells its owner
+
+A token acts as its account for six months, so its owner is emailed when one is made, however it was: in Settings, by
+connecting an AI tool, or by a CLI signing in (`src/token-created.ts`). Someone using a session that isn't theirs
+can't turn it into a lasting credential unseen.
+
+- **The email** says what was made by its source ("A new API token was made", "An AI tool was connected", "A command
+  line tool signed in"), its name, when in the owner's own time zone, whether it can only read, the day it expires, and
+  what to do if it wasn't them: revoke it, then sign out their other devices. Its button, "Check your tokens", goes to
+  `<BASE_URL>/explorer?settings=tokens`. No part of the secret is in it.
+- **Sending.** After the answer (`waitUntil`), at once and at any hour, to the account's verified address; it is an
+  account message, so it can't be turned off. At most five an hour go to one account, so making and revoking tokens
+  over and over can't fill its inbox. A failed send is logged and dropped: the token is made either way.
+
 ### Expiry warnings
 
 A week before a token expires, its owner is emailed once about it, so a script or connected AI tool
@@ -1047,6 +1061,7 @@ tokens (and an API token lasts six months, so a stolen access token can become a
 export, list and end the account's sessions, and start connecting Google. This was decided knowingly, so that no
 setting needs a trip to liveworkspace.app. What still holds:
 
+- Every token made is emailed to the account's owner ([A new token tells its owner](#a-new-token-tells-its-owner)).
 - Only an account's access token passes. A guest token is refused (`401 signed_out`), and an API token (`lwt_…`,
   `lvd_…`) is an opaque random string, never a signed JWT, so the bearer check refuses it outright: no tool or script
   with an API token can mint more, end sessions or export.

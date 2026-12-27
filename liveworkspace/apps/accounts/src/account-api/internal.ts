@@ -53,6 +53,7 @@ import {
   MAX_LIVE_TOKEN_IDS,
   liveApiTokenIds,
 } from '../tokens.ts';
+import { tellTokenCreated } from '../token-created.ts';
 import { readAiOff } from '../ai-keys/ai-off.ts';
 import { readMemberTeamAiOff, readTeamAiOff } from '../ai-keys/no-ai-scopes.ts';
 import { pushInternal } from '../push/routes.ts';
@@ -183,7 +184,9 @@ export async function handleInternal(
       readOnly: body.readOnly === true,
       source: 'mcp',
     });
-    return token ? json(token, 201) : error(409, 'token_limit_reached');
+    if (!token) return error(409, 'token_limit_reached');
+    tellTokenCreated(env, person, token, waitUntil);
+    return json(token, 201);
   }
 
   // A team made in an app (livediagram's Move dialog has a New team tile), for the person signed in

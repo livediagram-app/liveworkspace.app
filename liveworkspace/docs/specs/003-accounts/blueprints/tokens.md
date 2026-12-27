@@ -9,6 +9,7 @@ Scope, by file:
 | File                                                   | Role                                                                                    |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
 | `liveworkspace/apps/accounts/src/tokens.ts`            | Mint, list, revoke, verify, revoke by secret, live ids                                  |
+| `liveworkspace/apps/accounts/src/token-created.ts`     | The new-token email                                                                     |
 | `liveworkspace/apps/accounts/src/token-expiry.ts`      | The week-ahead email                                                                    |
 | `liveworkspace/apps/accounts/src/bench-accounts.ts`    | `POST /api/auth/internal/bench-accounts` (development)                                  |
 | `liveworkspace/apps/accounts/src/workbench/revoke.ts`  | `endTokenWorkbench`: a revoked token's pairings end                                     |
@@ -45,6 +46,9 @@ A secret passes `isApiTokenFormat` when it has either prefix and more than 24 ch
 ### Minting and revoking
 
 - Mint: one statement, `INSERT … SELECT … WHERE (live count) < 20`, so two at once can't pass the cap.
+- After a mint (both routes), `tellTokenCreated` runs in `waitUntil`: one read of the owner's verified address, time zone
+  and tokens made in the last hour (`api_token_user_idx`), then one send. More than `TOKEN_CREATED_EMAILS_PER_HOUR` (5)
+  sends nothing; a failure is logged (`[tokens] new token email failed`) and never reaches the answer.
 - Revoke: one statement, `UPDATE … SET revokedAt` where not revoked (by id and owner, or by the secret's hash).
 - No event goes to the index for a token: they were the Timeline's, which is gone.
 - After a revoke (both routes), `tellAssistantRevoked` runs in `waitUntil` ([accounts.md "Revoking a token tells
@@ -99,6 +103,7 @@ Columns: `userId` (`ON DELETE CASCADE`), `name`, `readOnly` (default 0), `create
 | Test                                                         | Pins                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | `liveworkspace/apps/accounts/src/tokens.test.ts` (11)        | API tokens; tokens carried over from the old livediagram.app |
+| `liveworkspace/apps/accounts/src/token-created.test.ts`      | the new-token email, its limit, both doors                   |
 | `liveworkspace/apps/accounts/src/token-expiry.test.ts` (8)   | the expiring-token warning and note                          |
 | `liveworkspace/apps/accounts/src/bench-accounts.test.ts` (3) | bench accounts                                               |
 | `liveworkspace/apps/accounts/src/index-events.test.ts`       | no event queued for a token                                  |

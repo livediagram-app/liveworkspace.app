@@ -5,6 +5,7 @@
 import { MODEL_PROVIDERS, type KeyProviderId } from '@liveworkspace/ai';
 import { escapeHtml, frame, paragraph, button, workspaceBrand } from '../email-layout.ts';
 import { sendEmail, sendToEach } from '../email.ts';
+import { whenIn } from '../email-when.ts';
 import type { Env } from '../env.ts';
 import { DEFAULT_TIME_ZONE } from '../send-window.ts';
 import { teamEvent } from '../teams/shared.ts';
@@ -50,19 +51,6 @@ const WHAT: Record<Exclude<AiKeyChange, 'model'>, string> = {
   replaced: 'replaced',
   removed: 'removed',
 };
-
-// When a key changed, as its reader's own clock said it, naming the zone: the time is how they know whether it was them.
-const whenIn = (at: number, timeZone: string): string =>
-  new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-  }).format(at);
 
 /** "Your AI Key Was Changed": what changed, the provider, who, when. No key, no hint. */
 export function aiKeyChangedEmail(
