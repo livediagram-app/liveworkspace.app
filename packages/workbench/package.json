@@ -1209,6 +1209,7 @@
     "./lib/article/article-grow-store": "./src/lib/article/article-grow-store.ts",
     "./lib/article/article-hold-notice": "./src/lib/article/article-hold-notice.ts",
     "./lib/article/article-open-edit": "./src/lib/article/article-open-edit.ts",
+    "./lib/article/article-paste-rules": "./src/lib/article/article-paste-rules.ts",
     "./lib/article/article-pdf-tags": "./src/lib/article/article-pdf-tags.ts",
     "./lib/article/article-schema-table": "./src/lib/article/article-schema-table.ts",
     "./lib/explorer-landing": "./src/lib/explorer-landing.ts",

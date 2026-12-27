@@ -3,7 +3,7 @@
 // list), every one carrying its block id, so the writing converts to and from `ArticleBlock`s one to
 // one (article-convert.ts). The DOM each node draws carries the classes the writing's stylesheet
 // (article-styles.ts) styles; nothing here is user HTML.
-import { Schema, type Attrs, type DOMOutputSpec, type Mark } from 'prosemirror-model';
+import { Fragment, Schema, type Attrs, type DOMOutputSpec, type Mark } from 'prosemirror-model';
 import {
   ARTICLE_ALIGNS,
   ARTICLE_LIST_KINDS,
@@ -15,6 +15,17 @@ import {
   type ArticleListKind,
   type ArticleParagraphStyle,
 } from '@livedocuments/document';
+import {
+  isBlankLine,
+  pastedCodeText,
+  pastedTodo,
+  STRIKE_STYLES,
+  SUB_STYLES,
+  SUP_STYLES,
+  UNDERLINE_STYLES,
+  WORD_MARKER,
+  wordListItem,
+} from '@liveworkspace/workbench/lib/article/article-paste-rules';
 import { articleTableNodes } from '@liveworkspace/workbench/lib/article/article-schema-table';
 
 const PARAGRAPH_TAG: Record<ArticleParagraphStyle, string> = {
@@ -66,33 +77,6 @@ const BLOCK_TAGS = new Set([
 const hasBlockChild = (el: HTMLElement): boolean =>
   Array.from(el.children).some((child) => BLOCK_TAGS.has(child.tagName));
 
-// Word's list paragraphs (`<p style="mso-list:l0 level2 lfo1">`): no list markup, the level in the
-// style and the marker typed out in a span Word marks `mso-list:Ignore`.
-const WORD_MARKER = 'span[style*="mso-list:Ignore" i]';
-const wordListLevel = (style: string): number => {
-  const at = style.toLowerCase().indexOf('level');
-  let level = 0;
-  for (
-    let i = at + 5;
-    at >= 0 && i < style.length && style.charAt(i) >= '0' && style.charAt(i) <= '9';
-    i++
-  ) {
-    level = level * 10 + Number(style.charAt(i));
-  }
-  return Math.min(4, Math.max(0, level - 1));
-};
-// A numbered marker is a number or a letter run then "." or ")" ("1.", "b)", "iv."); anything else
-// (·, o, §, a dash) is a bullet.
-const isNumberedMarker = (marker: string): boolean => {
-  const last = marker.charAt(marker.length - 1);
-  if (marker.length < 2 || (last !== '.' && last !== ')')) return false;
-  for (let i = 0; i < marker.length - 1; i++) {
-    const c = marker.charAt(i).toLowerCase();
-    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z'))) return false;
-  }
-  return true;
-};
-
 // A node's or mark's attribute, read as the schema declares it: ProseMirror types every attribute
 // `any`. Anything else reads as absent, which ProseMirror fills with the attribute's default.
 export const textAttr = (attrs: Attrs, key: string): string | undefined => {
@@ -141,6 +125,8 @@ export const articleSchema = new Schema({
               : { style: tagStyle(tag), align: readAlign(el) },
         })),
         { tag: 'p', getAttrs: (el) => ({ align: readAlign(el) }) },
+        // Google Docs writes an empty paragraph as a break between two.
+        { tag: 'br', priority: 60, getAttrs: (el) => isBlankLine(el) && null },
         // A table cell of text is a paragraph of its own, so cells never run together.
         { tag: 'td, th', getAttrs: (el) => !hasBlockChild(el) && { align: readAlign(el) } },
       ],
@@ -193,20 +179,11 @@ export const articleSchema = new Schema({
             for (let p = e.parentElement?.parentElement; p; p = p.parentElement) {
               if (p.tagName === 'UL' || p.tagName === 'OL') level++;
             }
-            const checkbox = e.querySelector(':scope > input[type=checkbox]');
-            // Google Docs marks a checklist item as a checkbox rather than holding one.
-            const ariaBox = e.getAttribute('role') === 'checkbox';
+            const todo = pastedTodo(e);
             return {
-              list:
-                checkbox || ariaBox
-                  ? 'todo'
-                  : e.parentElement?.tagName === 'OL'
-                    ? 'numbered'
-                    : 'bullet',
+              list: todo ? 'todo' : e.parentElement?.tagName === 'OL' ? 'numbered' : 'bullet',
               level: Math.min(4, level),
-              checked:
-                (checkbox instanceof HTMLInputElement && checkbox.checked) ||
-                (ariaBox && e.getAttribute('aria-checked') === 'true'),
+              checked: todo?.checked === true,
             };
           },
         },
@@ -221,12 +198,8 @@ export const articleSchema = new Schema({
           tag: 'p[style*="mso-list" i]',
           priority: 60,
           getAttrs: (el) => {
-            const marker = el.querySelector(WORD_MARKER)?.textContent?.replace(/\s/g, '') ?? '';
-            return {
-              list: isNumberedMarker(marker) ? 'numbered' : 'bullet',
-              level: wordListLevel(el.getAttribute('style') ?? ''),
-              align: readAlign(el),
-            };
+            const item = wordListItem(el);
+            return item ? { ...item, align: readAlign(el) } : false;
           },
         },
       ],
@@ -266,6 +239,10 @@ export const articleSchema = new Schema({
           tag: 'pre',
           preserveWhitespace: 'full',
           getAttrs: (dom) => ({ lang: dom.getAttribute('data-lang') ?? '' }),
+          getContent: (dom, schema) => {
+            const text = pastedCodeText(dom as Element);
+            return text ? Fragment.from(schema.text(text)) : Fragment.empty;
+          },
         },
       ],
       toDOM(node): DOMOutputSpec {
@@ -429,16 +406,11 @@ export const articleSchema = new Schema({
       toDOM: (): DOMOutputSpec => ['em', 0],
     },
     underline: {
-      parseDOM: [{ tag: 'u' }, { style: 'text-decoration=underline' }],
+      parseDOM: [{ tag: 'u' }, ...UNDERLINE_STYLES],
       toDOM: (): DOMOutputSpec => ['u', 0],
     },
     strike: {
-      parseDOM: [
-        { tag: 's' },
-        { tag: 'del' },
-        { tag: 'strike' },
-        { style: 'text-decoration=line-through' },
-      ],
+      parseDOM: [{ tag: 's' }, { tag: 'del' }, { tag: 'strike' }, ...STRIKE_STYLES],
       toDOM: (): DOMOutputSpec => ['s', 0],
     },
     code: {
@@ -448,12 +420,12 @@ export const articleSchema = new Schema({
     },
     sup: {
       excludes: 'sub',
-      parseDOM: [{ tag: 'sup' }],
+      parseDOM: [{ tag: 'sup' }, ...SUP_STYLES],
       toDOM: (): DOMOutputSpec => ['sup', 0],
     },
     sub: {
       excludes: 'sup',
-      parseDOM: [{ tag: 'sub' }],
+      parseDOM: [{ tag: 'sub' }, ...SUB_STYLES],
       toDOM: (): DOMOutputSpec => ['sub', 0],
     },
     color: {

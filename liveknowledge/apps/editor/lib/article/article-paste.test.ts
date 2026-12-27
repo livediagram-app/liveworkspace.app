@@ -31,6 +31,46 @@ const blocks = (slice: Slice) => {
 };
 
 describe('pasted HTML', () => {
+  it('keeps code that puts each line in an element of its own as one block of code', () => {
+    expect(
+      blocks(parse('<pre><code><div>one</div><div>  two</div></code></pre><p>After</p>')),
+    ).toEqual(['code_block:one\n  two', 'body:After']);
+  });
+
+  it('reads a checkbox in a list item paragraph or label as a to-do', () => {
+    expect(
+      blocks(
+        parse(
+          '<ul><li><p><input type="checkbox" checked> Done</p></li><li><label><input type="checkbox"> Open</label></li></ul>',
+        ),
+      ).map((b) => b.replace(': ', ':')),
+    ).toEqual(['todo0x:Done', 'todo0:Open']);
+  });
+
+  it('keeps raised, lowered, underlined and struck text written as styles', () => {
+    const marks: string[] = [];
+    parse(
+      '<p><span style="vertical-align:super">a</span><span style="vertical-align:sub">b</span><span style="text-decoration:underline line-through">c</span></p>',
+    ).content.descendants((n) => {
+      if (n.isText) marks.push(`${n.text}:${n.marks.map((m) => m.type.name).join('+')}`);
+    });
+    expect(marks).toEqual(['a:sup', 'b:sub', 'c:underline+strike']);
+  });
+
+  it('reads an empty paragraph from Google Docs as one empty line', () => {
+    const slice = parse('<p>One</p><br><p>Two</p>');
+    expect(blocks(slice)).toEqual(['body:One', 'body:', 'body:Two']);
+    expect(slice.content.child(1).childCount).toBe(0);
+  });
+
+  it('leaves a Word paragraph taken out of its list a paragraph, and numbers "(a)" and "1.1"', () => {
+    const item = (marker: string) =>
+      `<p style='mso-list:l1 level1 lfo2'><span style='mso-list:Ignore'>${marker}<span>&nbsp;</span></span>Item</p>`;
+    expect(
+      blocks(parse(`<p style='mso-list:none'>Plain</p>${item('(a)')}${item('1.1')}${item('o')}`)),
+    ).toEqual(['body:Plain', 'numbered0:Item', 'numbered0:Item', 'bullet0:Item']);
+  });
+
   it('reads a list item holding a paragraph as the item (Google Docs, web pages)', () => {
     expect(
       blocks(

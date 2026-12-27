@@ -210,8 +210,10 @@ or Code into text, keeps its line breaks.
 - **Paste**: from a web page or another editor, its headings, lists, quotes, code, links and
   bold / italic / underline / strike are kept, everything else dropped (a list item or quote
   holding paragraphs, as Google Docs writes them, is still that item or quote; Word's list
-  paragraphs are list items at their level, its typed markers dropped; Google Docs' checklist
-  items are to-dos; a table is a table block, see "Tables"); into an empty block, pasted
+  paragraphs are list items at their level, numbered or bulleted as its typed markers are, the markers dropped; a list
+  item with a checkbox, and Google Docs' checklist items, are to-dos; code keeps its lines, however the page wrote them;
+  superscript and subscript are kept; an empty paragraph in Google Docs is one empty line; a table is a table block, see
+  "Tables"); into an empty block, pasted
   writing that opens with a heading, quote, list item or code takes the block's place, so it keeps
   its kind; Markdown text is read as
   Markdown (headings, lists, to-dos, quotes, code fences, dividers, inline marks, links, and a
