@@ -145,7 +145,7 @@ opens that in a new tab". (This replaces the earlier ask that connected files sh
 - **Can't Open**, in amber, says why in its hover card: the file was moved to the Trash or deleted; its link was
   removed; or the row came with a copy or an import. Its menu offers Connect Again (when the link was removed or it
   came with a copy, for a writer) and Remove from Sidebar. A row that could not be asked (offline, the network) stays
-  a plain row, and pressing it asks again.
+  a plain row. Pressing either asks again, so a file back out of the Trash opens.
 - **It is not a page.** It never counts toward the 500 pages, holds no subpages (nothing drops into it, and a stored
   subpage under one reads at the top level), takes no Rename, Duplicate, Verify or Always in Context, and is never in
   search, Ask, backlinks, the page link picker or Export. Agents see it in `list_pages` as a row with
