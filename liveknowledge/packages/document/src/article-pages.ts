@@ -3,6 +3,7 @@
 // infographic page, or a whole article), and the pure tab edits that act on a whole article:
 // add, duplicate, remove, move, and grow or shrink to the pages its writing reaches.
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { fnv1aString } from '@liveworkspace/model-core/string-hash';
 import {
   articlesOf,
   newArticleFlow,
@@ -200,6 +201,19 @@ export function withArticleDuplicated<T extends PagesTab>(
   );
 }
 
+// The id of the page an article grows onto after `prevId`: worked out from the article and the page before it, so two
+// editors that each find the same writing past its last page add the same page, and the merged row holds it once
+// (docs/specs/012-collaboration/collab-race-hardening.md "Pages"). Random ids gave each its own page, and the second
+// stayed blank with no writer to drop it.
+function grownPageId(flow: string, taken: readonly Page[], prevId: string): string {
+  const ids = new Set(taken.map((p) => p.id));
+  for (let salt = 0; ; salt++) {
+    const hash = fnv1aString(`${flow}|${prevId}|${salt}`);
+    const id = `page-${hash.toString(16).padStart(8, '0')}`;
+    if (!ids.has(id)) return id;
+  }
+}
+
 /**
  * An article grown or shrunk to `count` pages (docs/specs/007-editor/article-pages.md "Flowing
  * onto pages"): pages added after its last (like it: size, orientation, background), or trailing
@@ -217,7 +231,7 @@ export function withArticlePageCount<T extends PagesTab>(tab: T, flow: string, c
     const taken = [...pages];
     const added: Page[] = [];
     for (let i = own.length; i < want; i++) {
-      const id = nextPageId(taken);
+      const id = grownPageId(flow, taken, added[added.length - 1]?.id ?? last.id);
       const page: Page = {
         id,
         orientation: last.orientation,

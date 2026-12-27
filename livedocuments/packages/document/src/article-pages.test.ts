@@ -12,7 +12,8 @@ import {
 import { articlesOf } from '@liveworkspace/article/article-flow';
 import { absentWriterPageCount, blankPageOf } from './article-pages';
 import { pagesOf, layOutPages, type Page } from './page';
-import type { Element } from './index';
+import { pageStepsOf, withPeerPageSteps } from './tab-save-changes';
+import type { Element, Tab } from './index';
 
 const I = (id: string): Page => ({ id, orientation: 'portrait' });
 const D = (id: string, flow: string): Page => ({
@@ -127,6 +128,25 @@ describe('articles in the row', () => {
       'z',
     ]);
     expect(withArticlePageCount(tab, 'f', 1)).toBe(tab);
+  });
+
+  // Two editors open an article whose writing runs past its page at the same moment: each grows it, and each other's
+  // pages arrive as page steps. The merged row held both sets, and the second stayed blank.
+  it('grows the same pages in two editors at once, so the merged row holds them once', () => {
+    const tab = {
+      id: 't',
+      name: 'T',
+      elements: [],
+      pages: [D('b1', 'f'), I('z')],
+    } as unknown as Tab;
+    const mine = withArticlePageCount(tab, 'f', 3);
+    const theirs = withArticlePageCount(tab, 'f', 3);
+    const merged = withPeerPageSteps(mine, pageStepsOf(tab, theirs), theirs.pages)!;
+    expect(merged.map((p) => p.flow ?? p.id)).toEqual(['f', 'f', 'f', 'z']);
+    // One of them reached a page less: the longer set stands.
+    const shorter = withArticlePageCount(tab, 'f', 2);
+    const both = withPeerPageSteps(shorter, pageStepsOf(tab, theirs), theirs.pages)!;
+    expect(both.map((p) => p.id)).toEqual(theirs.pages!.map((p) => p.id));
   });
 });
 
