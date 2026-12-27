@@ -129,8 +129,9 @@ export function readsRightToLeft(text: string): boolean {
 // fills about an em.
 const FULL =
   /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
-// Marks drawn on the character before them, taking no room: combining marks, joiners, an emoji's skin tone.
-const JOINED = /[\p{M}\u200b-\u200f\u2060\ufe00-\ufe0f\u{1f3fb}-\u{1f3ff}]/u;
+// Marks drawn on the character before them, taking no room: combining marks (an emoji's variation selector
+// among them), joiners, an emoji's skin tone.
+const JOINED = /\p{M}|[\u200b-\u200f\u2060]|\p{Emoji_Modifier}/u;
 // What a line never starts with, and never ends with, beside those characters.
 const NO_START =
   /[\s、。，．・：；？！ー々ゝゞヽヾ」』】〕〉》〗〙”’…‥ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ）］｝｡｣､,.!?:;)\]}%\u00a0]/u;

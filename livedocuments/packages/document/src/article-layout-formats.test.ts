@@ -11,13 +11,12 @@ import type { Tab } from './index';
 // format its words have.
 type Of<K extends ArticleDrawOp['k']> = Extract<ArticleDrawOp, { k: K }>;
 let n = 0;
-const p = (runs: string | ArticleRun[], extra: object = {}): ArticleBlock =>
-  ({
-    id: `b${n++}`,
-    type: 'paragraph',
-    runs: typeof runs === 'string' ? [{ text: runs }] : runs,
-    ...extra,
-  }) as ArticleBlock;
+const p = (runs: string | ArticleRun[], extra: object = {}): ArticleBlock => ({
+  id: `b${n++}`,
+  type: 'paragraph',
+  runs: typeof runs === 'string' ? [{ text: runs }] : runs,
+  ...extra,
+});
 const tabOf = (blocks: ArticleBlock[], style: object = {}): Tab =>
   ({
     id: 't',
