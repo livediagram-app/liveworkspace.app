@@ -257,7 +257,7 @@ The choices themselves:
   - **Point**: the right arm straight out ahead, the index finger pointing, for about two and a half seconds: "look
     there" while presenting.
 
-  A Behaviour performance plays **on the spot**: starting one drops any walk in progress (sliding through a routine reads as a bug) and pressing again restarts it rather than queueing. Peers see it: the presence packet carries the **kind plus how far into it the sender is**, and each receiver derives the pose with the same pure `reactionPose` function: a kind and a clock on the wire rather than a pose. A receiver that does not know a kind (an older client meeting Clap) draws the character standing, never an error: `reactionPose` answers the standing pose for any unknown kind.
+  A Behaviour performance plays **on the spot**: starting one drops any walk in progress (sliding through a routine reads as a bug) and pressing again restarts it rather than queueing. Setting off again (a click, an arrow, the stick, a push from a peer) ends it at once and walks, the hello wave on arriving included. Peers see it: the presence packet carries the **kind plus how far into it the sender is**, and each receiver derives the pose with the same pure `reactionPose` function: a kind and a clock on the wire rather than a pose. A receiver that does not know a kind (an older client meeting Clap) draws the character standing, never an error: `reactionPose` answers the standing pose for any unknown kind.
 
   A raised hand is presence, like a drink: `handUp: true` on the packet while it is up (absent otherwise, so a lean packet stays lean and an older client ignores it), parsed as exactly `true`. Raising or lowering it is sent at once as an idle packet; the heartbeat keeps it for a newcomer.
 
