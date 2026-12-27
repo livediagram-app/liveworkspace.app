@@ -126,6 +126,8 @@ describe('ResourcesDialog', () => {
     expect(document.querySelector('[data-resource-dialog="action"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Resources/ }));
     expect(screenName()).toBe('list');
+    // Focus is on the row it came from, as coming back from any other screen.
+    expect(document.activeElement).toBe(option('action'));
   });
 
   it('opens a note not written yet straight away, and a written one on its own screen', () => {

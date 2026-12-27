@@ -80,6 +80,7 @@ export function ResourcesDialog({
   const [step, setStep] = useState<string | null>(null);
   const open = options.find((o) => o.key === screen && o.choices?.length) ?? null;
   const stepped = open?.choices?.find((c) => c.key === step && c.panel) ?? null;
+  const body = useRef<HTMLDivElement>(null);
   // An option whose own surface is a dialog (Assign an Action) draws inside this one, as a screen of it: the dialog
   // slot it opens is claimed by that dialog, which then renders here instead of over us (dialog-slot.ts).
   const [asked, setAsked] = useState<{ key: string; seq: number } | null>(null);
@@ -88,6 +89,14 @@ export function ResourcesDialog({
   // read from the slot, so the list comes back by itself.
   const hosted = asked && slot?.seq === asked.seq && !slot.released ? asked : null;
   const hostedOption = hosted ? (options.find((o) => o.key === hosted.key) ?? null) : null;
+  // Its dialog done with (saved, cancelled, left by the back bar): focus returns to the option's row, as from a screen.
+  const hostedKey = hosted?.key ?? null;
+  const lastHosted = useRef<string | null>(null);
+  useEffect(() => {
+    const left = hostedKey === null ? lastHosted.current : null;
+    lastHosted.current = hostedKey;
+    if (left !== null) body.current?.querySelector<HTMLElement>(`[data-option="${left}"]`)?.focus();
+  }, [hostedKey]);
   const askedSeq = asked?.seq ?? null;
   const released = askedSeq !== null && slot?.seq === askedSeq && slot.released;
   // Its dialog let go: the slot is done with. And closed with a dialog still inside: the slot goes with us.
@@ -119,7 +128,6 @@ export function ResourcesDialog({
     },
     [hostedSeq],
   );
-  const body = useRef<HTMLDivElement>(null);
   // Where focus goes after a move between screens: the back bar going in, the row left coming back.
   // Unset until the first move, so opening the dialog leaves focus where the shell puts it.
   const focusNext = useRef<string | null>(null);
