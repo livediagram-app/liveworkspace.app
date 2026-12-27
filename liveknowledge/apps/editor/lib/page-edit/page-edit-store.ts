@@ -5,10 +5,18 @@
 import { useSyncExternalStore } from 'react';
 
 /** A person editing a page, as the roster names them. */
-export type PageEditor = { id: string; name: string; color: string; picture?: string };
+export type PageEditor = {
+  id: string;
+  name: string;
+  color: string;
+  picture?: string;
+  /** The presence id they were editing under before their connection dropped and came back. */
+  was?: string;
+};
 
 type RosterEntry = {
   id: string;
+  key?: unknown;
   name?: unknown;
   color?: unknown;
   picture?: unknown;
@@ -19,7 +27,11 @@ let mine: string | null = null;
 // When this editor's editing session began (ms), 0 while it reads: the bar's "Unsaved changes" for a draft made in it.
 let mineSince = 0;
 // Every other session's editing page, by presence id, and its person.
-let others = new Map<string, { tabId: string; who: PageEditor }>();
+let others = new Map<string, { tabId: string; who: PageEditor; key?: string }>();
+// Editors who left the room while editing, by the key they keep across connections: back
+// within EDITOR_BACK_MS on the same page, they are the same person still editing it, not someone who starts.
+const EDITOR_BACK_MS = 2 * 60_000;
+const gone = new Map<string, { id: string; tabId: string; at: number }>();
 const names = new Map<string, string>();
 const listeners = new Set<() => void>();
 const saveListeners = new Set<(tabId: string, name: string) => void>();
@@ -37,20 +49,29 @@ export function setMyEditingPage(tabId: string | null, since = 0): void {
 export const myEditingPage = (): string | null => mine;
 
 /** The room's roster (everyone but this session): who is editing what, and each person's name. */
-export function notePageEditors(roster: readonly RosterEntry[]): void {
-  const next = new Map<string, { tabId: string; who: PageEditor }>();
+export function notePageEditors(roster: readonly RosterEntry[], now = Date.now()): void {
+  const next = new Map<string, { tabId: string; who: PageEditor; key?: string }>();
+  const here = new Set(roster.map((p) => p.id));
+  for (const [id, { tabId, key }] of others)
+    if (key && !here.has(id)) gone.set(key, { id, tabId, at: now });
+  for (const [key, left] of gone) if (now - left.at > EDITOR_BACK_MS) gone.delete(key);
   names.clear();
   for (const p of roster) {
     const name = typeof p.name === 'string' && p.name.trim() ? p.name.trim() : 'Guest';
     names.set(p.id, name);
     if (typeof p.editing !== 'string' || !p.editing) continue;
+    const key = typeof p.key === 'string' && p.key ? p.key : undefined;
+    const left = key && !others.has(p.id) ? gone.get(key) : undefined;
+    const was = left?.tabId === p.editing ? left.id : others.get(p.id)?.who.was;
+    if (left) gone.delete(key!);
     const who: PageEditor = {
       id: p.id,
       name,
       color: typeof p.color === 'string' ? p.color : '',
       ...(typeof p.picture === 'string' ? { picture: p.picture } : {}),
+      ...(was ? { was } : {}),
     };
-    next.set(p.id, { tabId: p.editing, who });
+    next.set(p.id, { tabId: p.editing, who, ...(key ? { key } : {}) });
   }
   const same =
     next.size === others.size &&
@@ -65,8 +86,12 @@ export function notePageEditors(roster: readonly RosterEntry[]): void {
   emit();
 }
 
+/** Whether this presence left the room while editing, too lately to say it stopped. */
+export const editorDropped = (id: string): boolean => [...gone.values()].some((g) => g.id === id);
+
 /** Forget everyone (the room closed). */
 export function clearPageEditors(): void {
+  gone.clear();
   if (others.size === 0) return;
   others = new Map();
   emit();

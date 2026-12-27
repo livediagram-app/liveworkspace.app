@@ -349,6 +349,28 @@ describe('connectRoom outbox (docs/specs/012-collaboration/collab-race-hardening
     expect((socket.sent[0] as { kind: string }).kind).toBe('hello');
   });
 
+  it('says the page being edited again on a reconnect, and that it stopped', async () => {
+    const room = connectRoom(
+      'd1',
+      { id: 'me', name: 'Me', color: '#000' },
+      { onPresence() {}, onOp() {} },
+      { ticket: 'first', mintTicket: async () => 'second' },
+    );
+    const editing = (tabId: string | null) =>
+      ({ kind: 'op', op: { kind: 'page-editing', tabId } }) as const;
+    FakeSocket.all[0]!.fire('open');
+    room.send(editing('t1'));
+    FakeSocket.all[0]!.fire('close');
+    await vi.runOnlyPendingTimersAsync();
+    FakeSocket.all[1]!.fire('open');
+    expect(FakeSocket.all[1]!.sent).toContainEqual(editing('t1'));
+    room.send(editing(null));
+    FakeSocket.all[1]!.fire('close');
+    await vi.runOnlyPendingTimersAsync();
+    FakeSocket.all[2]!.fire('open');
+    expect(FakeSocket.all[2]!.sent).not.toContainEqual(editing('t1'));
+  });
+
   it('says the latest selection again on a reconnect', async () => {
     const room = connectRoom(
       'd1',
