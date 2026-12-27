@@ -201,6 +201,8 @@ describe('ReceptionistLayer', () => {
   it('walks behind the desk whose bell you rang, and opens his bubble once there', () => {
     document.documentElement.classList.remove('reduce-motion');
     vi.useFakeTimers();
+    // A moment his day stands him away from the desk: at one that has him behind it, the bubble opens at once.
+    vi.setSystemTime(1_798_400_000_000);
     const { container } = render(layer({ elements: [pad, desk] }));
     act(() => askReceptionist());
     act(() => {
