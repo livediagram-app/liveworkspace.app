@@ -20,7 +20,8 @@ type ChartFields = {
 // Whether a read numbered its categories (`1, 2, …`), as it does when the range's first column is not labels.
 const numbered = (categories: readonly string[]) => categories.every((c, i) => c === String(i + 1));
 
-// The data fields a table gives a chart, keeping the colours its slices or series already carry (by position).
+// The data fields a table gives a chart, keeping the colours its slices or series already
+// carry, and the axis a series is drawn on (by position).
 // A pie or bar chart reads the first series (a pie never below zero); a line, area or scatter chart reads them all.
 // A scatter chart whose first column held numbers (the read numbered its categories and made that column a series)
 // takes that column as its x.
@@ -36,8 +37,13 @@ export function chartFieldsFromTable(
     return {
       lineCategories: categories,
       lineSeries: series.map((s, i) => {
-        const color = el.lineSeries?.[i]?.color;
-        return { name: s.name, values: s.values, ...(color ? { color } : {}) };
+        const was = el.lineSeries?.[i];
+        return {
+          name: s.name,
+          values: s.values,
+          ...(was?.color ? { color: was.color } : {}),
+          ...(was?.axis === 'right' ? { axis: 'right' as const } : {}),
+        };
       }),
     };
   }
