@@ -10,7 +10,7 @@ import { lucideHand, lucideMic } from '@liveworkspace/icons/lucide';
 import { avatarGlides } from '@livehuddle/avatar/relay';
 import { AVATAR_HEIGHT } from '@livehuddle/avatar/walk';
 import { HoverCard, lucideGlyph } from '@livehuddle/ui';
-import { useCallHands, useCallSelf } from '@/lib/calls/calls-store';
+import { handSpeaking, useCallHands, useCallSelf } from '@/lib/calls/calls-store';
 import type { Point } from '@/lib/calls/hearing';
 import type { TalkingBarsPeer } from './TalkingBars';
 
@@ -88,7 +88,8 @@ export function RaisedHands(props: {
   // Present when you may let a raised hand speak.
   onLetSpeak?: (peerId: string, on: boolean) => void;
 }) {
-  const { hands, letByMe } = useCallHands();
+  const view = useCallHands();
+  const { hands } = view;
   const self = useCallSelf();
   const raised = props.peers.filter((p) => hands.has(p.id));
   const selfUp = props.self && self.hand !== 'down';
@@ -97,8 +98,7 @@ export function RaisedHands(props: {
   return (
     <>
       {raised.map((p) => {
-        const hand = hands.get(p.id)!;
-        const speaking = hand.letSpeak !== null || letByMe.has(p.id);
+        const speaking = handSpeaking(view, p.id);
         const label = speaking ? `${p.name} is speaking` : `${p.name} raised a hand`;
         const action = speaking ? 'Done' : 'Let Speak';
         return (

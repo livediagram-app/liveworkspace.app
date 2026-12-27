@@ -31,12 +31,15 @@ const droppedListeners = createListeners();
 let hands: ReadonlyMap<string, CallHand> = new Map();
 const handListeners = createListeners();
 let letByMe: ReadonlySet<string> = new Set();
-/** What the canvas draws hands from: every raised hand, and the ones this browser let speak. */
+// Who is let speak now, as the running call works it out for every scene; null while no call runs.
+let speaking: ReadonlySet<string> | null = null;
+/** What the canvas draws hands from: every raised hand, the ones this browser let speak, and who is let speak now. */
 type CallHandsView = {
   readonly hands: ReadonlyMap<string, CallHand>;
   readonly letByMe: ReadonlySet<string>;
+  readonly speaking: ReadonlySet<string> | null;
 };
-let handsView: CallHandsView = { hands, letByMe };
+let handsView: CallHandsView = { hands, letByMe, speaking };
 type LetSpeakListener = (from: string, on: boolean) => void;
 const letSpeakListeners = new Set<LetSpeakListener>();
 
@@ -44,7 +47,7 @@ const letSpeakListeners = new Set<LetSpeakListener>();
 
 // React reads one snapshot of both, taken when either changes.
 function publishHands(): void {
-  handsView = { hands, letByMe };
+  handsView = { hands, letByMe, speaking };
   handListeners.notify();
 }
 
@@ -134,6 +137,28 @@ export function noteLetSpeak(id: string, on: boolean): void {
   if (on) letByMe = new Set([...letByMe, id]);
   else letByMe = withoutId(letByMe, id);
   publishHands();
+}
+
+/**
+ * The hands let speak now (the running call, on every scene; null as it ends): whoever let one speak may have stepped
+ * off the stage since, and then it is only raised again. A set that says the same tells nobody.
+ */
+export function setHandsSpeaking(next: ReadonlySet<string> | null): void {
+  const same =
+    next === speaking ||
+    (!!next &&
+      !!speaking &&
+      next.size === speaking.size &&
+      [...next].every((id) => speaking!.has(id)));
+  if (same) return;
+  speaking = next;
+  publishHands();
+}
+
+/** Whether a peer's raised hand is let speak now; with no call to say, whether anyone ever let it. */
+export function handSpeaking(view: CallHandsView, id: string): boolean {
+  if (view.speaking) return view.speaking.has(id);
+  return view.hands.get(id)?.letSpeak != null || view.letByMe.has(id);
 }
 
 /** The hands this browser let speak. */

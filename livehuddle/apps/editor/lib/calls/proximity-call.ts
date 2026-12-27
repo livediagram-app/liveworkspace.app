@@ -55,6 +55,7 @@ import {
   setCallMedia,
   setCallSelf,
   setCallsMode,
+  setHandsSpeaking,
 } from './calls-store';
 import { someoneHears } from './hearing';
 import { meetingPage, onMeetingPage } from '@/lib/meeting/meeting-store';
@@ -486,6 +487,7 @@ export class ProximityCall {
     this.hand.keepIn(zoned.self);
     const staged = stageScene(scene, zoned, this.level, this.hand.letSpeakBy);
     this.zoning = staged.zoning;
+    setHandsSpeaking(staged.hands.let);
     const onStage = staged.zoning.stage?.self === true;
     if (onStage && !this.onStage) track('Canvas', 'Used', 'StageSpeak');
     this.onStage = onStage;
@@ -605,6 +607,7 @@ export class ProximityCall {
     this.sfu = null;
     this.receiver.clear();
     resetCallFeedsWanted();
+    setHandsSpeaking(null);
     resetCallMedia(SELF_MEDIA_ID);
     this.graph.close();
   }

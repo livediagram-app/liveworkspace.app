@@ -7,6 +7,7 @@ import {
   resetCallPeers,
   resetCallSelf,
   setCallSelf,
+  setHandsSpeaking,
 } from '@/lib/calls/calls-store';
 import { handBadgeAt, RaisedHands } from './RaisedHands';
 
@@ -63,6 +64,19 @@ describe('RaisedHands', () => {
     // A hand you let speak reads as speaking at once, before its owner's op comes back.
     act(() => noteLetSpeak('a', true));
     expect(screen.getByRole('button', { name: 'Sam is speaking, Done' })).toBeTruthy();
+  });
+
+  it('reads as raised again once whoever let it speak no longer may', () => {
+    const onLetSpeak = vi.fn();
+    render(<RaisedHands peers={peers} self={null} onLetSpeak={onLetSpeak} />);
+    raise('b', 'host');
+    act(() => setHandsSpeaking(new Set(['b'])));
+    expect(screen.getByRole('button', { name: 'Ana is speaking, Done' })).toBeTruthy();
+    // The host steps off the stage: the call says nobody is let speak now.
+    act(() => setHandsSpeaking(new Set()));
+    fireEvent.click(screen.getByRole('button', { name: 'Ana raised a hand, Let Speak' }));
+    expect(onLetSpeak).toHaveBeenCalledWith('b', true);
+    act(() => setHandsSpeaking(null));
   });
 
   it('shows your own hand, raised or speaking', () => {
