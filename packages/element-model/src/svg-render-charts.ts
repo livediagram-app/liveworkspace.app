@@ -19,6 +19,7 @@ import {
   AREA_FILL_FOOT_OPACITY,
   AREA_FILL_TOP_OPACITY,
   areaFadeId,
+  chartKeyClipId,
   CHART_BASELINE_OPACITY,
   CHART_GRID_OPACITY,
   chartLegendPx,
@@ -104,7 +105,7 @@ function svgChartLegend(
         `<text x="${r2(x + swatch + gap.swatch)}" y="${r2(y)}"${font} font-size="${fontPx}" fill="${xmlEscape(textColor)}" dominant-baseline="central">${xmlEscape(label)}</text>`,
       );
     });
-    return parts.join('');
+    return keyInStrip(el, legend, items.length * rowH, parts.join(''));
   }
   // A row, wrapped and centred: each name's width estimated per character (text-advance.ts), since there is no DOM
   // to ask; a flat average ran short on wide letters and drew one name into the next swatch.
@@ -137,7 +138,18 @@ function svgChartLegend(
       index += 1;
     }
   });
-  return parts.join('');
+  return keyInStrip(el, legend, rows.length * rowH, parts.join(''));
+}
+
+// A key taller than its strip is cut to it, as the canvas key's box clips its overflow: a long one ran over the marks
+// and past the chart.
+function keyInStrip(el: Chart, legend: ChartLegendRect, tall: number, svg: string): string {
+  if (tall <= legend.h) return svg;
+  const id = chartKeyClipId(el.id);
+  return (
+    `<clipPath id="${id}"><rect x="${r2(el.x + legend.x)}" y="${r2(el.y + legend.y)}" width="${r2(legend.w)}" height="${r2(legend.h)}"/></clipPath>` +
+    `<g clip-path="url(#${id})">${svg}</g>`
+  );
 }
 
 // A chart meant to come from a sheet and not linked yet (each product's pie-chart.md "Not linked yet", Work Tracker
