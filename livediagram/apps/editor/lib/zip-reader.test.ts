@@ -18,6 +18,21 @@ describe('listZip', () => {
     ]);
   });
 
+  it('reads a UTF-8 name whether or not the zip says it is one, and else the old code page', () => {
+    const zip = writeZip([{ name: 'Café.json', data: 'x' }]);
+    const name = zip.length - 22 - new TextEncoder().encode('Café.json').length;
+    const names = () => {
+      const listed = listZip(zip);
+      return listed.ok && listed.entries.map((e) => e.name);
+    };
+    // The central entry's flags, 38 bytes before its name: macOS leaves the UTF-8 bit unset.
+    zip[name - 37] = 0;
+    expect(names()).toEqual(['Café.json']);
+    // `é` cut to its first byte is no UTF-8.
+    zip[name + 4] = 0x20;
+    expect(names()).toEqual(['CafÃ .json']);
+  });
+
   it('refuses bytes without an end record as damaged', () => {
     expect(listZip(new Uint8Array([0x50, 0x4b, 3, 4, 0, 0]))).toEqual({
       ok: false,
