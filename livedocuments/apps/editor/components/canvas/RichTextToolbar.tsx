@@ -10,6 +10,7 @@
 // focus-preservation detail.
 
 import { AlignmentGrid } from '@/components/palette/palette-controls';
+import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
 import { SendWordsButton } from '@liveworkspace/workbench/components/send-to-plan/SendWordsButton';
 import { AlignIcon as AlignLinesIcon } from '@liveworkspace/workbench/components/canvas/table-icons';
 import { BlockTypePicker } from '@/components/rich-text/BlockTypePicker';
@@ -186,7 +187,7 @@ export function RichTextToolbar({
         </>
       ) : null}
       {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): the words picked, or the whole text. */}
-      {element ? (
+      {element && canSendHere() ? (
         <>
           {TOOLBAR_DIVIDER}
           <SendWordsButton

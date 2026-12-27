@@ -16,7 +16,7 @@ export function AiTextButtonFace() {
       {signedIn ? null : (
         <span
           data-ai-text-sign-in=""
-          className="rounded-full bg-brand-50 px-1.5 py-px text-[10px] font-semibold leading-4 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100"
+          className="whitespace-nowrap rounded-full bg-brand-50 px-1.5 py-px text-[10px] font-semibold leading-4 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100"
         >
           <span className="text-optical-line">{AI_TEXT_WORDS.signInBadge}</span>
         </span>
