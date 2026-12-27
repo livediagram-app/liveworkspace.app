@@ -458,6 +458,9 @@ On the working state, in order:
    nothing on the result (pinned to an id no element holds, or hung off one no arrow holds, whether it named nothing
    or what it named went earlier in the same edit) is `invalid_value` naming the arrow, the side and the id (EO58).
    An end already loose before the edit and left as it was is not refused, so carrying such an arrow still works.
+   Then `settleAttached` (`settle-attached.ts`): the badges, step numbers and pointer notes held on what the changeset
+   touched follow their hosts, go with removed ones, or let go when moved away
+   ([Badge](../../009-elements/badge.md) "Agents").
 3. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
 4. Each container moved to directly before its earliest member when it is after it (I6).
 5. Membership before and after (`deriveContainers`) is read by the result lines' container lines.

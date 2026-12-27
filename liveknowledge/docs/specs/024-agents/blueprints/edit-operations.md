@@ -424,6 +424,9 @@ On the working state, in order:
 1. `normaliseElement` on every touched element (never on the rest: I2), noting `codeLanguage` / `codeTheme`
    coercions as `value_coerced`.
 2. Coerce every touched shape's `shape` with `coerceShapeKind`.
+   Then `settleAttached` (`settle-attached.ts`): the badges, step numbers and pointer notes held on what the changeset
+   touched follow their hosts, go with removed ones, or let go when moved away
+   ([Badge](../../009-elements/badge.md) "Agents").
 3. `rebindArrowAnchorsAfterMove(landed, moved)` (`finalise.ts`) for every boxed element whose box changed.
 4. Each container moved to directly before its earliest member when it is after it (I6).
 5. Membership before and after (`deriveContainers`) is read by the result lines' container lines.
