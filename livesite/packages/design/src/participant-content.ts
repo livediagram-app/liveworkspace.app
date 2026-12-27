@@ -286,7 +286,11 @@ function applyAdd(
   adderKey: string | null,
 ): ParticipantOpResult {
   const elements = tab.elements;
-  const taken = elements.some((e) => e.id === element.id);
+  const stored = elements.find((e) => e.id === element.id);
+  // Its own add again, from a save that never heard the first had landed: what it holds now is an update of it.
+  if (stored && addedByAdder(stored, adderKey))
+    return applyParticipantOp(tab, { kind: 'update', element }, adderKey);
+  const taken = stored !== undefined;
   // A refused add takes the element back off the sender's screen, unless the id was someone else's.
   const undo: ElementOp | null = taken ? null : { kind: 'remove', id: element.id };
   if (taken) return refuse('id-taken', undo);

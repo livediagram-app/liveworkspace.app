@@ -36,6 +36,7 @@ import {
   duplicateElements,
   withAttached,
   withHeldContents,
+  withoutHeldMembers,
   type DesignComponent,
   type Element,
   type Tab,
@@ -201,7 +202,11 @@ export function useClipboard(deps: ClipboardDeps) {
       if (idSet.size === 0) return;
     }
     // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md).
-    const withCharts = withAttached(activeTab.elements, idSet);
+    // An open component edit session copies as its instance, its members left behind (withoutHeldMembers).
+    const withCharts = withoutHeldMembers(
+      activeTab.elements,
+      withAttached(activeTab.elements, idSet),
+    );
     const snapshot = activeTab.elements
       .filter((el) => withCharts.has(el.id))
       // Deep clone so a later edit to the originals doesn't bleed
@@ -268,7 +273,8 @@ export function useClipboard(deps: ClipboardDeps) {
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
     // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
     const onTab = new Set(activeTab.elements.map((el) => el.id));
-    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    // A link between two copied elements names this tab, where both copies are.
+    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab, activeTab.id);
     const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
     if (components && components.length > 0) addMissingRef.current?.(components);

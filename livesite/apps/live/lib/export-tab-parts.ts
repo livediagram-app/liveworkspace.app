@@ -48,6 +48,9 @@ export type ImageExportOpts = {
   padding?: number;
   transparent?: boolean;
   surface?: CanvasSurface;
+  // Only these elements drawn (the SVG alone), each where the whole tab puts it: an arrow pinned to one left out still
+  // ends on it.
+  only?: ReadonlySet<string>;
   // A picture's URL by image id, in place of `images` (the SVG alone): Prototype mode draws a screen from the canvas's
   // own image sources rather than loading every picture's bytes (docs/specs/007-editor/wireframe-pages.md "Prototype
   // mode").

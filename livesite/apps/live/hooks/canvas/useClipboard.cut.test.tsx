@@ -69,4 +69,31 @@ describe('Cut copies only what its delete takes', () => {
     act(() => h.result.current.pasteFromClipboard());
     expect(h.pasted().map((el) => el.label)).toEqual(['open', 'shut']);
   });
+
+  // docs/specs/009-elements/components.md "Editing the main": the instance's copy draws the main its members stand for.
+  it('copies a component being edited as its instance alone', () => {
+    const instance = {
+      ...sticky('open'),
+      type: 'shape',
+      shape: 'instance',
+      label: 'nav',
+      componentId: 'c1',
+      componentEditBy: 'me',
+    } as unknown as Element;
+    const member = sticky('shut', { componentMember: { instanceId: 'open', elementId: 'x' } });
+    const h = harness([instance, member]);
+    act(() => h.result.current.copySelection());
+    act(() => h.result.current.pasteFromClipboard());
+    expect(h.pasted()).toHaveLength(1);
+    expect(h.pasted()[0]).toMatchObject({ shape: 'instance', componentId: 'c1' });
+  });
+
+  it('re-points a link between two copied elements at the tab they land on', () => {
+    const link = { kind: 'element', tabId: 'source', elementId: 'shut' } as const;
+    const h = harness([sticky('open', { link }), sticky('shut')]);
+    act(() => h.result.current.copySelection());
+    act(() => h.result.current.pasteFromClipboard());
+    const [from, to] = h.pasted();
+    expect(from!.link).toEqual({ kind: 'element', tabId: 't', elementId: to!.id });
+  });
 });

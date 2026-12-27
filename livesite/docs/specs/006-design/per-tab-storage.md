@@ -121,6 +121,8 @@ renders immediately rather than showing a spinner over real content.
   tab, the back-forward cache) and when the editor unmounts for another page of the app. Those writes stay alive
   past the page while they fit the browser's keepalive budget (64 KB in all, 60 KB used); the rest are sent as
   plain requests, which land when the page lives on. Two events on the same way out send the content once.
+- A tab renamed before its content has loaded keeps the name typed. Left, or never opened, it is fetched in the background,
+  so the rename saves with the content rather than being dropped (`usePerTabLoad.ts`).
 - A text edit still open when the page goes (a label, an arrow label, a table cell, a one-line field, a tab, tab folder or title being renamed) is part of
   what goes. It commits on blur, and a reload or a closed tab fires none, so on `beforeunload` and `pagehide` the
   flush first commits the open edit (`../packages/workbench/src/lib/open-edit.ts`, `useCommitOnLeave`), so a label typed and left open never
@@ -272,7 +274,9 @@ point stamps a tab's `kind` only on tabs that commit changed or added: an
 untouched placeholder keeps its object.
 
 A fetched tab's content replaces what is on screen unless that already holds
-elements (the user drew on it first). An empty placeholder never keeps the
+elements (the user drew on it first). A name typed, a folder or a folder colour
+chosen while the tab was loading, or after a load that failed, stays: the content
+lands under it, and the name then saves. An empty placeholder never keeps the
 fetched content out, whatever else it carries (a dismissed Quick Start's
 `templateChosen` once did, and the tab then counted as loaded while still the
 empty placeholder, so the autosave saved it over the stored tab). A fetch whose

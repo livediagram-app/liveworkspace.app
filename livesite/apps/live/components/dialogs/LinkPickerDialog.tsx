@@ -5,7 +5,7 @@ import { linkPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-picker
 import { Button, CompactEmptyState, TextInput, Glyph } from '@livesite/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
-import { normaliseUrl } from '@liveworkspace/workbench/lib/url-safety';
+import { normaliseUrl, UNUSABLE_ADDRESS } from '@liveworkspace/workbench/lib/url-safety';
 import { isScreenLink, type ElementLink } from '@livesite/design';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import type { ScreenChoice } from '@/lib/screen-link-choices';
@@ -125,10 +125,14 @@ export function LinkPickerDialog({
   );
   const modes = hasScreens ? [SCREEN_MODE, ...MODES] : MODES;
   const [urlInput, setUrlInput] = useState(currentLink?.kind === 'url' ? currentLink.url : '');
+  // Save was pressed on something that is no web address: said until the field changes.
+  const [refused, setRefused] = useState(false);
   // The validation message for what's typed so far, or null. Computed rather
   // than held in state so it can't go stale against the field.
   const typed = urlInput.trim();
-  const urlError = urlOnly && typed ? urlOnly.validate(normaliseUrl(typed) ?? typed) : null;
+  const urlError =
+    (urlOnly && typed ? urlOnly.validate(normaliseUrl(typed) ?? typed) : null) ??
+    (refused ? UNUSABLE_ADDRESS : null);
 
   const commit = (link: ElementLink | null) => {
     onCommit(link);
@@ -137,7 +141,10 @@ export function LinkPickerDialog({
 
   const saveUrl = () => {
     const url = normaliseUrl(urlInput);
-    if (!url) return;
+    if (!url) {
+      setRefused(true);
+      return;
+    }
     // The same validator the field shows, run again at the point of commit so
     // an Enter keypress can't slip past a message the user hasn't read.
     if (urlOnly?.validate(url)) return;
@@ -258,7 +265,10 @@ export function LinkPickerDialog({
               placeholder={urlOnly ? urlOnly.placeholder : 'https://example.com'}
               aria-invalid={!!urlError}
               aria-describedby={urlError ? 'link-picker-url-error' : undefined}
-              onChange={(e) => setUrlInput(e.target.value)}
+              onChange={(e) => {
+                setUrlInput(e.target.value);
+                setRefused(false);
+              }}
               onKeyDown={(e) => {
                 if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {

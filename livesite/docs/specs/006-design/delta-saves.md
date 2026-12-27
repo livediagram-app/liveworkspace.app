@@ -69,9 +69,30 @@ Two Editors on one big tab each hold a base copy, and each save moves only the s
 save of a tab lands and its element ops are relayed, the editor sends one more room op, `tab-saved { tabId, rev,
 digest }`, after the ops on the same socket. A peer hashes the tab as its autosave baseline holds it; only when that
 digest is the announced one does it hold those elements as its base copy at `rev`. A wrong or forged announcement only
-fails the digest, or moves the copy to a revision the api then refuses `stale_base`: the next save is whole. The room
+fails the digest, or moves the copy to a revision the api then refuses `stale_base`: the next save is whole, or reads the tab again ([A save over a newer copy](#a-save-over-a-newer-copy)). The room
 sequences `tab-saved` as a mutation op (after the save's ops, logged for a reconnecting peer's catch-up), relays it
 only from an Editor, and the room's ledger does not track it.
+
+## A save over a newer copy
+
+An editor can miss what someone else saved: it was offline or asleep, its room was reconnecting, or they saved between
+this editor's load of the tab and its joining the room. Its next save was refused as a delta (`stale_base`) and then
+sent whole, over their work, which was gone from the store with nobody told. So every autosave says which copy it was
+made over, and one made over an older copy than the stored one is never written:
+
+- **The save names its copy.** The delta and the whole-tab save carry `X-Tab-Base-Rev`: the newest revision this
+  editor loaded, saved or took from a peer's save. The api answers `409 stale_base`, writing nothing, when the stored
+  tab is newer. Without the header (an editor from before it) the save is stored as sent.
+- **The editor reads the tab again** (`catchUpRef`, the resync narrowed to that tab, [Resync without a
+  reload](../012-collaboration/resync-without-reload.md)): what is stored comes on screen, the unsaved edits here go
+  back on top, and the save goes again at once. The header shows Saving throughout. An element both people changed is
+  this editor's, as it always was.
+- **A tab that can't be read** is a failed save: the header and the banner say so, and it is tried again as any failed
+  save is. It is never written over the copy this editor could not see.
+- **Never for good.** After four refusals in a row (`STALE_SAVES_MAX`), people saving the tab without a pause, the save
+  goes over what is stored, as every save once did; the people in the room write again what it lost.
+- **The unload flush** names its copy too. Refused where the page lives on, it reads the stored tab, puts what changed
+  here since its base copy onto it, and saves that. Where the page is gone, the draft tells of it on the next load.
 
 ## A save too large to relay
 

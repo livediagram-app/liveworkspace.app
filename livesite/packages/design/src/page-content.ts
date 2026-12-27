@@ -10,6 +10,7 @@ import {
   tint,
   type CanvasSurface,
 } from './colors';
+import { withoutHeldMembers } from './components';
 import { duplicateElements } from './duplicate';
 import { buildElementIndex, endpointPosition } from '@liveworkspace/element-model/geometry';
 import { drawnBounds } from '@liveworkspace/element-model/rotation';
@@ -106,10 +107,9 @@ export function elementsOnPage(
  * copied. Settled as a fixpoint, since leaving one arrow behind can leave its riders behind too. Those stay with the
  * original. Shared by Duplicate and Bulk Create (docs/specs/007-editor/bulk-create.md "A run").
  */
-export function pageCopySet(
-  elements: readonly Element[],
-  onPage: ReadonlySet<string>,
-): Set<string> {
+export function pageCopySet(elements: readonly Element[], here: ReadonlySet<string>): Set<string> {
+  // An open component edit session is copied as its instance alone.
+  const onPage = withoutHeldMembers(elements, here);
   const copied = new Set(onPage);
   let dropped = true;
   while (dropped) {

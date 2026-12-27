@@ -64,7 +64,7 @@ The user's search terms and IP address reach Openverse. The hosted service's
   rather than drawing a broken image. Under reduced motion the placeholders hold still.
 - **Results.** A 4-column grid of square thumbnails, 20 per page. Each tile names its creator and
   licence on hover and focus. **Load more** under the grid fetches the next page and appends it, until
-  Openverse reports no more pages.
+  Openverse reports no more pages. A page that fails says so and Load more asks for it again.
 - **No results.** The shared empty state, "No images match “<query>”" ("Try a broader word.")
 - **Errors.**
   - Rate limited (HTTP 429): "Too many searches for now. Wait a minute and try again."

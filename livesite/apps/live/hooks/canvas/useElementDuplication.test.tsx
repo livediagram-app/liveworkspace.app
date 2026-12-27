@@ -174,4 +174,30 @@ describe('duplicating a container shape', () => {
   it('copies a frame with what it holds', () => {
     expect(duplicateOne(board(), 'frame')).toHaveLength(2);
   });
+
+  // docs/specs/009-elements/components.md "Editing the main": a copy never carries a member's mark.
+  it('drops the edit session mark from a lone copy of an arrow', () => {
+    const arrow = {
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'free', x: 0, y: 0 },
+      to: { kind: 'free', x: 9, y: 9 },
+      componentMember: { instanceId: 'i', elementId: 'a' },
+    } as Element;
+    let committed: Element[] = [arrow];
+    const { result } = renderHook(() =>
+      useElementDuplication({
+        readSelection: () => ({ selectedId: 'a', multiSelectedIds: new Set() }),
+        activeTab: { id: 't', name: 'T', elements: committed },
+        commit: (m) => {
+          committed = m(committed);
+        },
+        setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
+      }),
+    );
+    result.current.duplicateSelected();
+    expect(committed).toHaveLength(2);
+    expect(committed[1]!.componentMember).toBeUndefined();
+  });
 });

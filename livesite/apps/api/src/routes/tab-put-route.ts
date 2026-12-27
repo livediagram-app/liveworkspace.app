@@ -3,6 +3,11 @@
 // PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
+import {
+  TAB_BASE_REV_HEADER,
+  TAB_STALE_BASE,
+  saveIsStale,
+} from '@liveworkspace/api-schema/tab-delta';
 import { SOMEONE, asTabWriter } from '@liveworkspace/automations/room';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import {
@@ -148,6 +153,12 @@ export async function writeTabSave(
       mergeUnseenChangesets(ctx, incoming, seen),
       fetchRoomLedger(env, id, tabId, request.headers.get('X-Room-Cursor')),
     ]);
+    // Someone else saved since the copy this save was made over (docs/specs/006-design/delta-saves.md "A save over a
+    // newer copy"): the editor reads the tab again and puts its edits on top, rather than write over theirs.
+    if (saveIsStale(request.headers.get(TAB_BASE_REV_HEADER), existingTab?.rev)) {
+      console.info('[tab-save] stale-base', { tabId, attempt });
+      return conflict(TAB_STALE_BASE);
+    }
     const ledger = applyRoomLedger(merge.tab, fetchedLedger);
     const commentAuthors = ledger.commentAuthors;
     // A copy: each attempt starts again from the save as sent, merged over the tab as this attempt read it, with

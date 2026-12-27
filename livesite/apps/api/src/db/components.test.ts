@@ -242,6 +242,27 @@ describe('a copy of a design', () => {
     expect(refs(target.sql)).toEqual([`${copiedT1}:c1`]);
   });
 
+  it("re-points a main's tab links at the copy's tabs", async () => {
+    const source = withDesign('A');
+    const linked = {
+      id: 'b',
+      type: 'shape' as const,
+      shape: 'square' as const,
+      x: 0,
+      y: 0,
+      width: 9,
+      height: 9,
+      link: { kind: 'tab' as const, tabId: 't1' },
+    };
+    await putComponent(source.env, main('c1', 10, { elements: [linked] }));
+    await upsertTab(source.env, 'A', tabUsing('t1', 'c1'), 0);
+    const copy = (await exportDesignCopy(source.env, 'A', null, null))!;
+    expect(copy.components![0]!.elements[0]!.link).toEqual({
+      kind: 'tab',
+      tabId: copy.tabs[0]!.id,
+    });
+  });
+
   it("takes only the copied tab's mains for a one-tab copy, and none when there are none", async () => {
     const source = withDesign('A');
     await putComponent(source.env, main('c1'));

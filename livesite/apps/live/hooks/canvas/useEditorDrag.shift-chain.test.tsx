@@ -43,7 +43,9 @@ function harness() {
       current = m(current);
     },
     markCheckpoint: () => 1,
-    cancelToCheckpoint: vi.fn(),
+    takeBackElement: (id: string) => {
+      current = current.filter((el) => el.id !== id);
+    },
     styleNewElement: <T,>(el: T) => el,
     autoRebindArrowsRef: { current: false },
     alignmentGuidesRef: { current: false },
@@ -101,5 +103,45 @@ describe('useEditorDrag: Shift-chaining arrows', () => {
       [300, 200],
       [300, 350],
     ]);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Escape": a draw called off leaves no arrow, pressed or following.
+describe('Escape while drawing an arrow', () => {
+  const start = (h: ReturnType<typeof harness>) =>
+    act(() => {
+      h.result.current.beginAnchorDrag('src', 'e', {
+        clientX: 100,
+        clientY: 50,
+        button: 0,
+        shiftKey: false,
+        stopPropagation: vi.fn(),
+        preventDefault: vi.fn(),
+        currentTarget: document.createElement('div'),
+      } as unknown as ReactPointerEvent);
+    });
+  const escape = () =>
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+  const ids = (h: ReturnType<typeof harness>) => h.elements().map((el) => el.type);
+
+  it('takes the arrow back while its end is being dragged', () => {
+    const h = harness();
+    start(h);
+    ptr('pointermove', 300, 50);
+    escape();
+    ptr('pointerup', 300, 50);
+    expect(ids(h)).toEqual(['shape']);
+  });
+
+  it('takes only the chained arrow back while it follows the pointer', () => {
+    const h = harness();
+    start(h);
+    ptr('pointermove', 300, 50);
+    ptr('pointerup', 300, 50, true);
+    ptr('pointermove', 300, 200);
+    escape();
+    expect(ids(h)).toEqual(['shape', 'arrow']);
   });
 });

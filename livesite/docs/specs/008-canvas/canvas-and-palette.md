@@ -731,7 +731,7 @@ The remaining shape kinds (hexagon, stadium, document, cloud, devices, …) have
 
 - **Delete** / **Backspace** removes the current selection (the cascading-delete rules in the Marquee section apply).
 - **Arrow keys** nudge the selection 1 px (10 px with `⇧`).
-- **`Escape`** aborts an **in-flight drag first**: pressing it mid move / resize / rotate / arrow-handle gesture snaps the element back to its pre-drag state and leaves **no undo step** behind (the gesture's checkpoint is restored and discarded; mid-draw of a quick-connect arrow it removes the half-drawn arrow). With no drag active it cancels whichever transient mode is active (format painter, a pending draw-to-size, the Format / Isometric tools, or Zen) and, when none of those apply, **clears the current selection**. One press does exactly one of these.
+- **`Escape`** aborts an **in-flight drag first**: pressing it mid move / resize / rotate / arrow-handle gesture snaps the element back to its pre-drag state and leaves **no undo step** behind (the gesture's checkpoint is restored and discarded; mid-draw of a new arrow, whether its end is being dragged or is following the pointer, it removes the half-drawn arrow, and Undo does not bring it back). With no drag active it cancels whichever transient mode is active (format painter, a pending draw-to-size, the Format / Isometric tools, or Zen) and, when none of those apply, **clears the current selection**. One press does exactly one of these.
 - **Space-tap** on a single selected element edits its label; **Space-drag** pans the canvas (the tap-vs-drag split lives in the hook).
 - **Type-to-edit**: a printable key on a single selected, label-bearing element (a character composed with AltGr, such as a German layout's `€`, included: its Ctrl is not a shortcut's, `../packages/workbench/src/lib/composed-key.ts`) opens its label editor seeded with that character, instead of firing the tool / add / number shortcuts (so selecting a shape and typing never accidentally drops new elements). The seed replaces the label at once (everyone in the room sees it), so **Escape takes it back**: the label and its formatting are as they were before the first key, for everyone, with no redo step left behind. Leaving the editor any other way keeps what was typed, as **one step**: the commit takes the seed's place in the undo history, so one Cmd/Ctrl+Z puts back the label from before the first key rather than the lone seed character. A key that matches a one-character, unformatted label writes what is already there, which is no step, so neither Escape nor the commit takes anything else back with it (an earlier edit's step is never discarded in the seed's name).
 - **Alt is never a plain key's.** With Alt (Option) held, the plain-key shortcuts (the tools, the adds, type-to-edit)
@@ -945,7 +945,7 @@ A ring open on the **same side as the selection toolbar** would collide with it 
 
 All three options act on the **clicked side** (the side's anchor is `e` / `s` / `w` / `n`):
 
-1. **Duplicate**: clones the selected element to that side (same size, content, style, locked state; fresh id). It does **not** draw a connector arrow: most duplicates don't need one, so auto-connecting was usually just noise to delete. Use the ring's Arrow action to connect them on the occasions you do want an edge.
+1. **Duplicate**: clones the selected element to that side (same size, content, style, locked state; fresh id). Its badges and step numbers come with it, and so does what a container holds, as with `⌘D`. It does **not** draw a connector arrow: most duplicates don't need one, so auto-connecting was usually just noise to delete. Use the ring's Arrow action to connect them on the occasions you do want an edge.
 2. **Arrow**: starts a new arrow pinned at that side's anchor. It begins on **pointer-down** so it's a single press-drag gesture. **Desktop:** press-and-drag the free endpoint to its target (snaps to an element anchor, or drops free on empty canvas), the existing anchor-drag flow. **Mobile:** the press arms a "pick target" mode; the next tap on an element (or empty canvas) sets the endpoint, and a tap elsewhere cancels. **Shift chains arrows**: holding Shift while the placing click lands the endpoint immediately starts ANOTHER arrow from the same source anchor, endpoint following the cursor, so a hub can fan out to several targets in one flow (click plus → shift-click target → shift-click target → … → plain click for the last one), without re-opening the ring for every edge. Works in both the click-to-place flow and a Shift-release of the press-drag.
 3. **Text**: drops a text element to that side and opens it for editing. **No connector arrow**: a caption next to a node isn't a flow edge, so an arrow would be noise.
 
@@ -1302,7 +1302,7 @@ On a wireframe tab an element can also link to another **screen** of the tab (ki
 
 - Right-click an element → **Link Element** (or **Edit link** when one exists) opens the shared **LinkPickerDialog**, a centred modal styled like the import / export dialogs.
 - The dialog has three modes: **Tab** (lists every tab), **Design** (lists the user's other designs), and **External URL** (a text field; a bare host gets `https://` prepended). A **Remove link** action shows when a link is already set.
-- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`).
+- The same dialog sets **per-cell table links**: a **Link cell** button in the in-cell toolbar opens it for that cell, storing the link on `cellStyles[r][c].link` (so it rides the cellStyles splice on row / column edits). The dialog and follow behaviour are identical; only the commit target differs (element `link` vs cell style `link`). A copy treats a cell's link as it does an element's: it follows a copied element, and a copied file's tabs.
 
 The Link button is brand-tinted when the selected element has a link.
 
@@ -1479,6 +1479,10 @@ Items still genuinely out of scope today (most of the original list has shipped;
 ## Clipboard
 
 `⌘C` puts the selection on the **OS clipboard**, serialised (`apps/live/lib/clipboard-payload.ts`); `⌘V` reads it back, re-mints it through `duplicateElements` so ids are remapped and pinned arrows re-wired, and drops the copies 24px offset on the active tab. **A paste lands where the person is looking**: when the copies' usual spot would put their centre outside the view (copied on one tab and pasted on another, or copied on the first slide of a deck and pasted while on the twelfth), they land centred in the middle of the view instead, on whole pixels (`pasteTranslation` in `apps/live/lib/paste-placement.ts`). A paste at the pointer is unaffected. `⌘X` is the same copy followed by a delete. So a selection crosses a browser tab, a second window, and a reload: copy from one design, paste into another.
+
+**A link between two copied elements joins the copies.** An element link (an element's own, an arrow's or a table
+cell's) whose target was copied too points at the target's copy, on the tab the copies land on. A link to anything
+else stays as it was.
 
 `⌘X` copies what its delete takes and nothing else: a locked element, or one on a locked layer, stays where it is and stays off the clipboard, so a paste never lands a second copy of something the Cut left behind.
 

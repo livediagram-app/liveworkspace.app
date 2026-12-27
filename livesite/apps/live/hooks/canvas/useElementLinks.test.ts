@@ -7,6 +7,7 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const api = vi.hoisted(() => ({ apiUnfurl: vi.fn() }));
 vi.mock('@/lib/api-client', () => api);
 
+import { historyApplyRemoteOp, historyCommit, historyUndo, type History } from './useDesignHistory';
 import { useElementLinks } from './useElementLinks';
 
 const linkCard: Element = { ...createLinkCard(0, 0), id: 'card' };
@@ -18,6 +19,7 @@ function links(selected: string, setActiveId: (id: string) => void = () => {}) {
     useElementLinks({
       currentSelectionIds: () => new Set([selected]),
       commit: () => {},
+      applyToEveryStep: () => {},
       tabs: [tab],
       setActiveId,
       setSelectedId: () => {},
@@ -44,6 +46,40 @@ describe('useElementLinks unfurl', () => {
   it('sends no request for a URL linked from any other element', () => {
     links('box').applyElementLink({ kind: 'url', url: 'https://example.com' });
     expect(api.apiUnfurl).not.toHaveBeenCalled();
+  });
+
+  it('lands the preview as part of the link, not a step of its own', async () => {
+    api.apiUnfurl.mockResolvedValue({ title: 'Example', url: 'https://example.com/' });
+    let history: History = {
+      past: [],
+      present: [{ id: 't', name: 'Tab', elements: [linkCard, square] }],
+      future: [],
+    };
+    const { applyElementLink } = renderHook(() =>
+      useElementLinks({
+        currentSelectionIds: () => new Set(['card']),
+        commit: (map) => {
+          history = historyCommit(history, (tabs) =>
+            tabs.map((t) => ({ ...t, elements: map(t.elements) })),
+          );
+        },
+        applyToEveryStep: (apply) => {
+          history = historyApplyRemoteOp(history, apply);
+        },
+        tabs: history.present,
+        setActiveId: () => {},
+        setSelectedId: () => {},
+        setEditingId: () => {},
+        setFormatSourceId: () => {},
+        openDesign: () => {},
+      }),
+    ).result.current;
+    applyElementLink({ kind: 'url', url: 'https://example.com' });
+    await vi.waitFor(() =>
+      expect(history.present[0]!.elements[0]).toMatchObject({ meta: { title: 'Example' } }),
+    );
+    expect(history.past).toHaveLength(1);
+    expect(historyUndo(history).present[0]!.elements[0]).toEqual(linkCard);
   });
 });
 
@@ -73,6 +109,7 @@ describe('useElementLinks linkElementToScreen', () => {
   const deps = (commit: (map: (els: Element[]) => Element[]) => void) => ({
     currentSelectionIds: () => new Set(['other']),
     commit,
+    applyToEveryStep: () => {},
     tabs: [],
     setActiveId: () => {},
     setSelectedId: () => {},
@@ -129,6 +166,7 @@ describe('useElementLinks applyLiveTab', () => {
       useElementLinks({
         currentSelectionIds: () => new Set<string>(),
         commit,
+        applyToEveryStep: () => {},
         tabs: [tab],
         setActiveId: () => {},
         setSelectedId: () => {},

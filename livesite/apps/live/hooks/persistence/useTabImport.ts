@@ -2,7 +2,13 @@
 // elements go through, the single-undo-step content replace, and the format-dispatched importer (JSON)
 // with its lazy-loaded parsers.
 
-import { remapElementRefs, savableElements, type Element, type Tab } from '@livesite/design';
+import {
+  remapElementRefs,
+  savableElements,
+  withSessionsAsDrawn,
+  type Element,
+  type Tab,
+} from '@livesite/design';
 import { mergeImportedTab } from '@/lib/import-merge';
 import type { ImportOutcome } from '@/lib/import-tab';
 import { track } from '@/lib/telemetry';
@@ -101,7 +107,10 @@ export function useTabImport({
     const { parseImportedTab } = await import('@/lib/import-tab');
     const result = parseImportedTab(text, from);
     if (!result.ok) return { status: 'error', error: result.error };
-    replaceActiveTabContent(remintTabElements(result.tab));
+    // A component edit session open when the file was made lands as it was drawn.
+    replaceActiveTabContent(
+      remintTabElements({ ...result.tab, elements: withSessionsAsDrawn(result.tab.elements) }),
+    );
     track('Tab', 'Imported', 'JSON');
     return { status: 'done' };
   };

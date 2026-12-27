@@ -10,7 +10,7 @@
 
 import type { DesignComponent } from './components';
 import { isValidDesignComponent } from './component-validate';
-import { remapTabLinks } from './duplicate';
+import { remapComponentTabLinks, remapTabLinks } from './duplicate';
 import type { Tab } from './index';
 
 export const DESIGN_ENVELOPE_KIND = 'livesite.design';
@@ -130,5 +130,9 @@ export function copyDesignEnvelope(
     id: idMap.get(t.id)!,
     elements: remapTabLinks(t.elements, idMap),
   }));
-  return { tabs, components: envelope.design.components ?? [], tabIds: idMap };
+  return {
+    tabs,
+    components: remapComponentTabLinks(envelope.design.components ?? [], idMap),
+    tabIds: idMap,
+  };
 }
