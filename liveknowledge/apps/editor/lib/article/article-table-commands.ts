@@ -113,6 +113,19 @@ function setCols(tr: Transaction, pos: number, cols: ArticleTableColumn[]): void
   if (tr.doc.nodeAt(at)?.type === S.nodes.table) tr.setNodeAttribute(at, 'cols', cols);
 }
 
+// The header row kept on when a column goes in: a table of its header row alone gave the new cell to the body, and a row
+// part header, part not, reads as an ordinary one.
+function keepHeader(tr: Transaction, pos: number): void {
+  const at = tr.mapping.map(pos);
+  const row = tr.doc.nodeAt(at)?.firstChild;
+  let cellPos = at + 2;
+  row?.forEach((cell) => {
+    if (cell.type !== S.nodes.table_header)
+      tr.setNodeMarkup(cellPos, S.nodes.table_header, cell.attrs);
+    cellPos += cell.nodeSize;
+  });
+}
+
 /** Why a table command is unavailable (its tooltip), or null when it may run. */
 export function tableCommandBlock(state: EditorState, name: TableCommandName): string | null {
   const table = tableAt(state);
@@ -138,6 +151,11 @@ export function tableCommand(name: TableCommandName): Command {
     const table = tableAt(state)!;
     const rect = selectedRect(state);
     const cols = colsOf(table.node);
+    const header = hasHeader(table.node);
+    const withCol = (at: number) => (tr: Transaction) => {
+      setCols(tr, table.pos, colsWithAdded(cols, at));
+      if (header) keepHeader(tr, table.pos);
+    };
     const run = (command: Command, after?: (tr: Transaction) => void): boolean => {
       const tr = capture(command, state);
       if (!tr) return false;
@@ -151,9 +169,9 @@ export function tableCommand(name: TableCommandName): Command {
       case 'rowBelow':
         return run(addRowAfter);
       case 'colLeft':
-        return run(addColumnBefore, (tr) => setCols(tr, table.pos, colsWithAdded(cols, rect.left)));
+        return run(addColumnBefore, withCol(rect.left));
       case 'colRight':
-        return run(addColumnAfter, (tr) => setCols(tr, table.pos, colsWithAdded(cols, rect.right)));
+        return run(addColumnAfter, withCol(rect.right));
       case 'deleteRow':
         return rect.top === 0 && rect.bottom === rect.map.height
           ? run(deleteTable)
@@ -222,6 +240,13 @@ function outBelow(state: EditorState, after: number): Selection {
   return Selection.findFrom($after, 1) ?? new GapCursor($after);
 }
 
+// Above a table, the same: the place to write before it, or, with nothing before it (a table starting the writing), the
+// gap before it. Selection.near went on into the table's own first cell, so nothing could be written above it by Up.
+function outAbove(state: EditorState, before: number): Selection {
+  const $before = state.doc.resolve(before);
+  return Selection.findFrom($before, -1) ?? new GapCursor($before);
+}
+
 /** Up and Down from a cell's first or last line: the cell above or below in the same column, or out of the
  *  table before or after it. (prosemirror-tables' own arrows expect blocks in a cell; a cell here is one
  *  stretch of text.) */
@@ -240,7 +265,7 @@ export function cellArrow(dir: 1 | -1): Command {
         ? TextSelection.create(state.doc, tableStart + next + 1)
         : dir > 0
           ? outBelow(state, $h.after(depth - 2))
-          : Selection.near(state.doc.resolve($h.before(depth - 2)), -1);
+          : outAbove(state, $h.before(depth - 2));
     dispatch?.(state.tr.setSelection(target).scrollIntoView());
     return true;
   };

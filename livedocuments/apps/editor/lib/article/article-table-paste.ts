@@ -123,8 +123,16 @@ function gridOf(table: HTMLTableElement): { grid: (Element | null)[][]; header: 
 
 // A table rebuilt plain: its own element kept (with what a copy marked on it), its rows a grid of single
 // cells, a header row of `th` when it had one.
-function rebuildTable(table: HTMLTableElement): void {
+function rebuildTable(table: HTMLTableElement, keepCaption: boolean): void {
   const doc = table.ownerDocument;
+  // Its caption, which a table block has no place for: a paragraph above it.
+  const caption = table.caption;
+  if (keepCaption && caption?.textContent?.trim()) {
+    flattenCell(caption);
+    const p = doc.createElement('p');
+    p.append(...Array.from(caption.childNodes));
+    table.before(p);
+  }
   const { grid, header } = gridOf(table);
   const body = doc.createElement('tbody');
   grid.forEach((cells, r) => {
@@ -142,11 +150,23 @@ function rebuildTable(table: HTMLTableElement): void {
   table.replaceChildren(body);
 }
 
+// A table whose rows are the writing's already: no merged cell, no caption, inside the limits. (Another ProseMirror
+// editor's copy may have any of them, and the writing's table keeps none.)
+const isPlainGrid = (table: HTMLTableElement): boolean =>
+  !table.caption &&
+  table.rows.length <= MAX_ARTICLE_TABLE_ROWS &&
+  Array.from(table.rows).every(
+    (row) =>
+      row.cells.length <= MAX_ARTICLE_TABLE_COLS &&
+      Array.from(row.cells).every((c) => c.colSpan <= 1 && c.rowSpan === 1),
+  );
+
 /** Pasted HTML with every table in it made one the writing reads as a table block: merged cells split into
  *  single cells, cells' paragraphs and lists made lines, a table in a cell read as text, rows and columns
- *  past the limits left out. HTML with no table comes back as it is. A copy from a ProseMirror editor
- *  (its own table cells) keeps its rows and only has its cells' blocks made lines. */
-export function normalisePastedTables(html: string): string {
+ *  past the limits left out, a caption a paragraph above its table (left out with `intoTable`, a paste into a table's
+ *  cells). HTML with no table comes back as it is. A plain grid copied from a ProseMirror editor (its own table
+ *  cells) keeps its rows and only has its cells' blocks made lines. */
+export function normalisePastedTables(html: string, intoTable = false): string {
   if (!/<table[\s>]/i.test(html)) return html;
   const doc = parseInert(html, 'text/html');
   const fromEditor = doc.querySelector('[data-pm-slice]') !== null;
@@ -154,8 +174,8 @@ export function normalisePastedTables(html: string): string {
     (t) => !t.parentElement?.closest('table'),
   );
   for (const t of tables) {
-    if (fromEditor) t.querySelectorAll('td, th').forEach(flattenCell);
-    else rebuildTable(t);
+    if (fromEditor && isPlainGrid(t)) t.querySelectorAll('td, th').forEach(flattenCell);
+    else rebuildTable(t, !intoTable);
   }
   return doc.body.innerHTML;
 }

@@ -271,6 +271,19 @@ describe('Up and Down in a cell', () => {
     expect(view.state.selection.from).toBe(view.state.doc.content.size);
   });
 
+  it('leave a table that starts the writing for the gap before it', () => {
+    const { view } = mount([
+      table(2, 2),
+      { id: 'b', type: 'paragraph', runs: [{ text: 'After' }] },
+    ]);
+    view.dispatch(
+      view.state.tr.setSelection(TextSelection.create(view.state.doc, cellPos(view, 0, 1))),
+    );
+    expect(arrow(view, -1)).toBe(true);
+    expect(view.state.selection).toBeInstanceOf(GapCursor);
+    expect(view.state.selection.from).toBe(0);
+  });
+
   it('leave a line within a cell, a range and the writing outside a table to the browser', () => {
     const { view } = mount([{ id: 'a', type: 'paragraph', runs: [{ text: 'x' }] }, table(2, 2)]);
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
@@ -520,10 +533,30 @@ describe('a table pasted', () => {
 
   it('only flattens the cells of a copy from the editor', () => {
     const out = normalisePastedTables(
-      '<table data-pm-slice="1 1 []"><tr><td colspan="2"><p>a</p><p>b</p></td></tr></table>',
+      '<table data-pm-slice="1 1 []"><tr data-row-id="r1"><td><p>a</p><p>b</p></td></tr></table>',
     );
-    expect(out).toContain('colspan="2"');
+    expect(out).toContain('data-row-id="r1"');
     expect(out).toContain('a<br>b');
+  });
+
+  it('splits the merged cells of another ProseMirror editor’s copy, so its columns stay in line', () => {
+    const doc = html(
+      '<table data-pm-slice="1 1 []"><tr><td colspan="2">Both</td><td>C</td></tr>' +
+        '<tr><td>1</td><td>2</td><td>3</td></tr></table>',
+    );
+    expect(doc.querySelector('table')!.hasAttribute('data-pm-slice')).toBe(true);
+    expect(
+      Array.from(doc.querySelectorAll('tr'), (r) => Array.from(r.children, (c) => c.textContent)),
+    ).toEqual([
+      ['Both', '', 'C'],
+      ['1', '2', '3'],
+    ]);
+  });
+
+  it('keeps a caption as a paragraph above its table, but not in another table’s cells', () => {
+    const wiki = '<table><caption><b>Largest</b> cities</caption><tr><td>a</td></tr></table>';
+    expect(html(wiki).body.innerHTML).toMatch(/^<p><b>Largest<\/b> cities<\/p><table>/);
+    expect(normalisePastedTables(wiki, true)).toMatch(/^<table>/);
   });
 
   it('makes tab-separated text a table with no header row, quoted cells whole', () => {
