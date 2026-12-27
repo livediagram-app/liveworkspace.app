@@ -52,6 +52,8 @@ export type SheetController = {
   workbook: Workbook;
   version: number;
   geometry: Geometry;
+  // The rows the filter leaves out, by id: what acts on a selection passes over them.
+  filtered: ReadonlySet<string>;
   grid: Grid;
   palette: PlanPalette;
   interactive: boolean;
@@ -317,6 +319,7 @@ export function useSheetControllerState(opts: {
     ...opts,
     canShape,
     geometry,
+    filtered,
     grid,
     selection,
     setSelection,

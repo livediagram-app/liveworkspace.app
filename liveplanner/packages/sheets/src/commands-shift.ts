@@ -5,6 +5,7 @@
 import { pasteCut, type PasteResult, type RefMove } from './commands-paste';
 import { layoutIndex } from './layout';
 import type { Rand } from './ids';
+import { NONE_LEFT_OUT, type LeftOut } from './shown-rows';
 import { formatRange, type GridRange } from './address';
 import { cellKey, type SheetLayout, type StoredRef } from './sheet';
 import type { CellChange } from './store';
@@ -64,14 +65,16 @@ function shiftRef(
 }
 
 // The writes that shift, null when there is nothing to do (an empty sheet beyond the range, nothing to delete), or
-// 'full' when filled cells would be pushed past the largest grid a sheet may have: they would be lost, so nothing moves.
+// 'full' when filled cells would be pushed past the largest grid a sheet may have: they would be lost, so nothing moves,
+// or 'leftOut' when the change reaches rows a filter leaves out (`out`).
 export function shiftCells(
   wb: Workbook,
   sheetId: string,
   range: GridRange,
   mode: ShiftMode,
   rand: Rand = Math.random,
-): PasteResult | 'full' | null {
+  out: LeftOut = NONE_LEFT_OUT,
+): PasteResult | 'full' | 'leftOut' | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
   const { rows, cols } = sheet.layout;
@@ -94,6 +97,10 @@ export function shiftCells(
   let last = (down ? ext.rows : ext.cols) - 1;
   while (last >= start && !keptLine(last)) last--;
   if (last < start) return null;
+  // Cells in a row a filter leaves out would move, or be deleted, unseen.
+  if (out.size)
+    for (let r = range.r1; r <= (down ? last : range.r2); r++)
+      if (out.has(rows[r] ?? '')) return 'leftOut';
   // The block that moves: from the range's start (insert) or just past its end (delete) to that last line.
   const from = deleting ? start + size : start;
   const depth = Math.max(0, last - from + 1);

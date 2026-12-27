@@ -54,6 +54,7 @@ import {
   type NumberFormatKind,
   type SortKey,
   shiftCells,
+  shownRows,
   type ShiftMode,
   SHEET_FREEZE_COLS_MAX,
   SHEET_FREEZE_ROWS_MAX,
@@ -66,6 +67,9 @@ import { track } from '@/lib/telemetry';
 import { useSheetController, type SheetController } from './sheet-controller';
 import { fontPx, roughWidth } from './SheetCells';
 import { sheetRuleActions } from './rules/sheet-rule-actions';
+
+export const SHIFT_LEFT_OUT =
+  'The filter leaves out some of the rows this would move: turn the filter off to insert or delete cells here';
 
 type EditResult = { ok: true } | { ok: false; message: string; at: number };
 
@@ -115,7 +119,7 @@ export function useSheetActions() {
     const sel = () => c.selectionNow();
     const ranges = () => c.selectionNow().ranges;
     const fmt = (patch: FormatPatch) => {
-      const w = formatRanges(c.workbook, c.sheet.id, ranges(), patch);
+      const w = formatRanges(c.workbook, c.sheet.id, ranges(), patch, c.filtered);
       if (w) c.write(w, 'Format');
     };
     const go = (s: typeof c.selection) => {
@@ -140,7 +144,14 @@ export function useSheetActions() {
         const e = c.editing && draft !== undefined ? { ...c.editing, draft } : c.editing;
         if (!e) return { ok: true };
         const result = all
-          ? typeIntoRanges(c.workbook, c.sheet.id, { r: e.r, c: e.c }, ranges(), e.draft)
+          ? typeIntoRanges(
+              c.workbook,
+              c.sheet.id,
+              { r: e.r, c: e.c },
+              ranges(),
+              e.draft,
+              c.filtered,
+            )
           : typeInto(c.workbook, c.sheet.id, { r: e.r, c: e.c }, e.draft);
         if (result && !result.ok) {
           const reason = result.read.reason;
@@ -195,7 +206,7 @@ export function useSheetActions() {
       },
       // ---- Clearing and formats ----
       clear: (what: 'inputs' | 'formats' | 'all') => {
-        const w = clearRanges(c.sheet, ranges(), what);
+        const w = clearRanges(c.sheet, ranges(), what, c.filtered);
         // Clear Formatting with nothing to clear says so, rather than meet the press with silence (Delete on an
         // empty cell stays quiet).
         if (w.kind === 'cells' && w.cells.length === 0) {
@@ -224,7 +235,7 @@ export function useSheetActions() {
         });
       },
       borders: (mode: BorderMode, border: Border) => {
-        const w = borderRange(c.workbook, c.sheet.id, primary(c), mode, border);
+        const w = borderRange(c.workbook, c.sheet.id, primary(c), mode, border, c.filtered);
         if (w) c.write(w, 'Format');
       },
       // Merge: asks first (through `confirm`) when it would clear inputs.
@@ -241,44 +252,57 @@ export function useSheetActions() {
       activeFormat: () => activeFormat(c),
       // ---- Fill ----
       fill: (source: GridRange, target: GridRange, copy: boolean) => {
-        const w = fillRange(c.workbook, c.sheet.id, source, target, copy);
+        const w = fillRange(c.workbook, c.sheet.id, source, target, copy, false, c.filtered);
         if (w) c.write(w, 'Fill');
       },
       fillEdge: (dir: 'down' | 'right') => {
-        const w = fillFromEdge(c.workbook, c.sheet.id, primary(c), dir);
+        const w = fillFromEdge(c.workbook, c.sheet.id, primary(c), dir, c.filtered);
         if (w) c.write(w, 'Fill');
       },
       // ---- Rows and columns ----
       insert: (axis: 'r' | 'c', side: 'before' | 'after') => {
         const g = primary(c);
         const [a, b] = axis === 'r' ? [g.r1, g.r2] : [g.c1, g.c2];
-        const w = insertAxis(c.sheet, axis, side === 'before' ? a : b, b - a + 1, side);
-        if (w) c.write(w, axis === 'r' ? 'Rows' : 'Columns');
-        c.announce(`${b - a + 1} ${axis === 'r' ? 'row' : 'column'}${b > a ? 's' : ''} inserted`);
+        // As many as are selected and shown.
+        const count = axis === 'r' ? shownRows(c.sheet.layout, a, b, c.filtered).length : b - a + 1;
+        const w = insertAxis(c.sheet, axis, side === 'before' ? a : b, count, side);
+        const line = axis === 'r' ? 'row' : 'column';
+        const most = axis === 'r' ? '10,000 rows' : '200 columns';
+        const change = w?.kind === 'layout' ? w.changes[0] : undefined;
+        const made = change && 'ids' in change ? change.ids.length : 0;
+        if (!w) return c.toast(`A sheet holds up to ${most}: there is no room for more`);
+        if (!c.write(w, axis === 'r' ? 'Rows' : 'Columns')) return;
+        if (made < count)
+          c.toast(`A sheet holds up to ${most}: ${made} of ${count} ${line}s were inserted`);
+        c.announce(`${made} ${line}${made > 1 ? 's' : ''} inserted`);
       },
       // Insert Cells / Delete Cells: the cells beside the selection move to make room or close the gap.
       shift: (mode: ShiftMode) => {
-        const res = shiftCells(c.workbook, c.sheet.id, primary(c), mode);
+        const res = shiftCells(c.workbook, c.sheet.id, primary(c), mode, Math.random, c.filtered);
         if (res === 'full')
           return c.toast(
             'A sheet holds up to 10,000 rows and 200 columns: there is no room to insert cells here',
           );
+        if (res === 'leftOut') return c.toast(SHIFT_LEFT_OUT);
         if (res) c.writeAll(res.edits, 'Shift');
       },
       appendRows: (count: number) => {
         const w = appendAxis(c.sheet, 'r', count);
         if (w) c.write(w, 'Rows');
+        else c.toast('A sheet holds up to 10,000 rows: there is no room for more');
       },
       remove: (axis: 'r' | 'c') => {
         const g = primary(c);
         const w =
           axis === 'r'
-            ? deleteAxis(c.sheet, 'r', g.r1, g.r2)
+            ? deleteAxis(c.sheet, 'r', g.r1, g.r2, c.filtered)
             : deleteAxis(c.sheet, 'c', g.c1, g.c2);
         if (!w || !c.write(w, axis === 'r' ? 'Rows' : 'Columns')) return;
         // The cell where the first deleted line was, or the new last line when the deleted ones were last.
-        const rows = c.sheet.layout.rows.length - (axis === 'r' ? g.r2 - g.r1 + 1 : 0);
-        const cols = c.sheet.layout.cols.length - (axis === 'c' ? g.c2 - g.c1 + 1 : 0);
+        const change = w.kind === 'layout' ? w.changes[0] : undefined;
+        const gone = change && 'ids' in change ? change.ids.length : 0;
+        const rows = c.sheet.layout.rows.length - (axis === 'r' ? gone : 0);
+        const cols = c.sheet.layout.cols.length - (axis === 'c' ? gone : 0);
         go(
           single({
             r: Math.max(0, Math.min(g.r1, rows - 1)),
@@ -290,7 +314,7 @@ export function useSheetActions() {
         const g = primary(c);
         const [a, b] =
           from !== undefined ? [from, to ?? from] : axis === 'r' ? [g.r1, g.r2] : [g.c1, g.c2];
-        const w = hideAxis(c.sheet, axis, a, b, hidden);
+        const w = hideAxis(c.sheet, axis, a, b, hidden, hidden ? c.filtered : undefined);
         if (w) c.write(w, axis === 'r' ? 'Rows' : 'Columns');
       },
       resize: (axis: 'r' | 'c', positions: number[], px: number | null) => {

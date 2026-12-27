@@ -402,7 +402,9 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - A character the keyboard composes with Alt types like any other: a Mac's Option (⌥3 is `£` on a UK layout, ⌥⇧2
   is `€`) and AltGr on Windows and Linux (`€` is AltGr+E on a German layout, reported as Ctrl+Alt) start typing over
   the cell, never a shortcut. A bare Alt+letter still types nothing (`../packages/workbench/src/lib/composed-key.ts`).
-- **Ctrl+Enter** saves the input into every cell of the selection.
+- **Ctrl+Enter** saves the input into every cell of the selection, each read as if typed there: a cell with a number
+  format of its own keeps it, and a Plain Text cell keeps the characters. A selection of more than 50,000 cells stops
+  at the rows and columns in use.
 - What is typed is read the way a spreadsheet reads it ([Formulas](formulas.md#what-a-typed-input-becomes)): `12`
   is a number, `12%` a percent, `£12` currency, `8/10/2026` a date (day and month in the person's locale order),
   `true` a true/false, `=` starts a formula, and a leading `'` keeps everything as text.
@@ -479,7 +481,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   colours and alignment) or tab-separated, comma-separated or plain text (a line a row). Commas split columns
   only across two lines or more that split alike: one line, like "Thanks, Sam", stays in one cell. One quoted
   field running over two lines counts as two lines, so `"Line one⏎line two",B` is two cells. Values are read as if
-  typed.
+  typed. A table's cells land with their formats, in place of the cells' own; text carries none, so a cell keeps its
+  own, as when the text is typed into it.
 - A paste into a selection larger than what was copied, whose size is a whole multiple of it, repeats it to fill.
 - A paste past the grid's edge grows the grid, up to its limit; a paste past the limit is cut at it, and says so.
   What landed is selected after any paste, never cells past the grid's last row or column.
@@ -674,6 +677,13 @@ coloured in one theme reads in the other (`@liveplanner/project` `cellColours`):
   same rows for everyone, whatever locale they read numbers and dates in: the values ticked are kept as the person who
   ticked them saw them, with their locale (`valuesIn`), and a condition's number or date is read as its writer typed it
   (`1,5` in de) and stored as a plain number or an ISO date. A condition still missing its value filters nothing.
+- What acts on a selection passes over the rows the filter leaves out, so nothing changes in a cell nobody can see:
+  Delete and Clear, formats and borders, Paint Format, Ctrl+Enter, Space on checkboxes, fill, Delete Rows, Hide Rows
+  and Insert Rows (as many as are shown). A copy takes the rows shown, and a paste lands on the rows shown, one after
+  another. A cut takes every row in its range, since its cells move; one that would land on a filled cell in a row left
+  out is refused with "The cut cells would land on rows the filter leaves out: turn the filter off to paste them here",
+  and Insert Cells and Delete Cells that reach such a row with "The filter leaves out some of the rows this would move:
+  turn the filter off to insert or delete cells here". Rows hidden by hand are part of a selection, as in Google Sheets.
 - Functions over a filtered range still read the hidden rows, as in a spreadsheet; the status bar's Sum reads the
   visible ones.
 

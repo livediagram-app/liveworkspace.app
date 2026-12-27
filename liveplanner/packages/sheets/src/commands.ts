@@ -4,11 +4,12 @@ import type { CellPos, GridRange } from './address';
 import { fillSeries } from './fill';
 import { formatReplacing, type FormatPatch } from './format';
 import { layoutIndex, posRangeOf } from './layout';
-import { SHEET_WRITE_BYTES_MAX, SHEET_WRITE_CELLS_MAX } from './limits';
+import { SHEET_CELLS_MAX, SHEET_WRITE_BYTES_MAX, SHEET_WRITE_CELLS_MAX } from './limits';
 import { cellKey, splitCellKey, type Border, type Cell, type IdRange, type Sheet } from './sheet';
 import { shiftForCopy } from './formula/stored';
 import { readTypedInput, type TypedRead } from './typed-input';
 import type { CellChange, SheetWrite } from './store';
+import { NONE_LEFT_OUT, shownRanges, shownRows, type LeftOut } from './shown-rows';
 import type { Workbook } from './engine/workbook';
 
 export type Edit = { sheetId: string; write: SheetWrite };
@@ -81,30 +82,36 @@ export function typeInto(
   return { ok: true, write: { kind: 'cells', cells: [change] }, read };
 }
 
-// Ctrl+Enter: the input into every selected cell, a formula's relative references moving with each cell.
+// Ctrl+Enter: the input into every selected cell a filter shows, a formula's relative references moving with each
+// cell. Each is read as if typed there: a Plain Text cell keeps the characters, a cell with a number format keeps it.
+// Whole rows or columns too large to fill stop at the cells in use, as a format does.
 export function typeIntoRanges(
   wb: Workbook,
   sheetId: string,
   active: CellPos,
   ranges: readonly GridRange[],
   text: string,
+  out: LeftOut = NONE_LEFT_OUT,
 ): TypeResult | null {
   const first = typeInto(wb, sheetId, active, text);
   const sheet = wb.sheet(sheetId);
   if (!first || !first.ok || !sheet) return first;
-  const base = (first.write as { cells: CellChange[] }).cells[0]!;
+  const formula =
+    first.read.kind === 'value' && 'f' in first.read.input ? first.read.input.f : null;
   const ctx = wb.ctxFor(sheetId);
   const cells: CellChange[] = [];
-  for (const g of ranges)
+  const area = ranges.reduce((n, g) => n + (g.r2 - g.r1 + 1) * (g.c2 - g.c1 + 1), 0);
+  const extent = wb.filled(sheetId);
+  const all = area > SHEET_CELLS_MAX ? ranges.map((g) => boundedRange(g, sheet, extent)) : ranges;
+  for (const g of shownRanges(sheet.layout, all, out))
     for (let r = g.r1; r <= g.r2; r++)
       for (let c = g.c1; c <= g.c2; c++) {
-        const ids = idsAt(sheet, r, c);
-        if (!ids) continue;
-        const i =
-          base.i && 'f' in base.i
-            ? { f: shiftForCopy(base.i.f, r - active.r, c - active.c, ctx) }
-            : base.i;
-        cells.push({ ...ids, i, ...(base.f ? { f: base.f } : {}) });
+        const own = typeInto(wb, sheetId, { r, c }, text);
+        if (!own?.ok) continue;
+        const [change] = (own.write as { cells: CellChange[] }).cells;
+        if (formula && change!.i && 'f' in change!.i)
+          change!.i = { f: shiftForCopy(formula, r - active.r, c - active.c, ctx) };
+        cells.push(change!);
       }
   return { ...first, write: { kind: 'cells', cells } };
 }
@@ -114,9 +121,11 @@ export function clearRanges(
   sheet: Sheet,
   ranges: readonly GridRange[],
   what: 'inputs' | 'formats' | 'all',
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite {
   const cells: CellChange[] = [];
   for (const { r, c, cell } of cellsIn(sheet, ranges)) {
+    if (out.has(r)) continue;
     if (what !== 'formats' && cell.input)
       cells.push({ r, c, i: null, ...(what === 'all' ? { f: null } : {}) });
     else if (what !== 'inputs' && cell.format) cells.push({ r, c, f: null });
@@ -129,6 +138,7 @@ export function formatRanges(
   sheetId: string,
   ranges: readonly GridRange[],
   patch: FormatPatch,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
@@ -139,7 +149,7 @@ export function formatRanges(
     for (let r = g.r1; r <= g.r2; r++)
       for (let c = g.c1; c <= g.c2; c++) {
         const ids = idsAt(sheet, r, c);
-        if (ids) cells.push({ ...ids, f: patch });
+        if (ids && !out.has(ids.r)) cells.push({ ...ids, f: patch });
       }
   }
   return { kind: 'cells', cells };
@@ -171,17 +181,19 @@ export function borderRange(
   range: GridRange,
   mode: BorderMode,
   border: Border,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
   const g = boundedRange(range, sheet, wb.filled(sheetId));
   const cells: CellChange[] = [];
-  for (let r = g.r1; r <= g.r2; r++)
+  const rows = shownRows(sheet.layout, g.r1, g.r2, out);
+  for (const r of rows)
     for (let c = g.c1; c <= g.c2; c++) {
       const ids = idsAt(sheet, r, c);
       if (!ids) continue;
-      const top = r === g.r1;
-      const bottom = r === g.r2;
+      const top = r === rows[0];
+      const bottom = r === rows[rows.length - 1];
       const left = c === g.c1;
       const right = c === g.c2;
       const sides = {
@@ -268,7 +280,7 @@ export function unmergeRange(sheet: Sheet, range: GridRange): SheetWrite | null 
 
 // The fill handle: `target` is the source grown in one direction; the new cells continue or copy the source line
 // by line. `copy` is Ctrl/⌥ held; `exact` copies with no series at all (Ctrl+D, Ctrl+R). Dragging back into the
-// source clears what it leaves (`target` inside source).
+// source clears what it leaves (`target` inside source). Rows a filter leaves out (`out`) are neither read nor filled.
 export function fillRange(
   wb: Workbook,
   sheetId: string,
@@ -276,6 +288,7 @@ export function fillRange(
   target: GridRange,
   copy = false,
   exact = false,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
@@ -288,57 +301,56 @@ export function fillRange(
     const cleared: GridRange[] = [];
     if (target.r2 < source.r2) cleared.push({ ...source, r1: target.r2 + 1 });
     if (target.c2 < source.c2) cleared.push({ ...source, c1: target.c2 + 1 });
-    return clearRanges(sheet, cleared, 'all');
+    return clearRanges(sheet, cleared, 'all', out);
   }
   const ctx = wb.ctxFor(sheetId);
   const down = target.r2 > source.r2;
   const up = target.r1 < source.r1;
   const right = target.c2 > source.c2;
   const vertical = down || up;
+  const backward = up || (!vertical && !right);
   const cells: CellChange[] = [];
-  const lines = vertical ? source.c2 - source.c1 + 1 : source.r2 - source.r1 + 1;
-  const len = vertical ? source.r2 - source.r1 + 1 : source.c2 - source.c1 + 1;
-  const count = vertical
+  const rowsOf = (r1: number, r2: number) => shownRows(sheet.layout, r1, r2, out);
+  const colsOf = (c1: number, c2: number) =>
+    Array.from({ length: Math.max(0, c2 - c1 + 1) }, (_, i) => c1 + i);
+  // The lines the fill runs along, the source's places on one and the places it fills, each in the fill's order: up
+  // or left runs the source backwards.
+  const lines = vertical ? colsOf(source.c1, source.c2) : rowsOf(source.r1, source.r2);
+  const from = vertical ? rowsOf(source.r1, source.r2) : colsOf(source.c1, source.c2);
+  const to = vertical
     ? down
-      ? target.r2 - source.r2
-      : source.r1 - target.r1
+      ? rowsOf(source.r2 + 1, target.r2)
+      : rowsOf(target.r1, source.r1 - 1)
     : right
-      ? target.c2 - source.c2
-      : source.c1 - target.c1;
-  const cellAt = (r: number, c: number) => {
-    const ids = idsAt(sheet, r, c);
+      ? colsOf(source.c2 + 1, target.c2)
+      : colsOf(target.c1, source.c1 - 1);
+  if (backward) {
+    from.reverse();
+    to.reverse();
+  }
+  if (from.length === 0) return null;
+  const cellAt = (at: CellPos) => {
+    const ids = idsAt(sheet, at.r, at.c);
     return ids ? sheet.cells.get(cellKey(ids.r, ids.c)) : undefined;
   };
-  for (let line = 0; line < lines; line++) {
-    const srcPos = (k: number): CellPos =>
-      vertical
-        ? { r: source.r1 + k, c: source.c1 + line }
-        : { r: source.r1 + line, c: source.c1 + k };
-    // Filling up or left runs the source backwards.
-    const order = Array.from({ length: len }, (_, k) =>
-      up || (!vertical && !right) ? len - 1 - k : k,
-    );
-    const srcCells = order.map((k) => cellAt(srcPos(k).r, srcPos(k).c));
+  for (const line of lines) {
+    const at = (p: number): CellPos => (vertical ? { r: p, c: line } : { r: line, c: p });
+    const srcCells = from.map((p) => cellAt(at(p)));
     const literal = srcCells.map((x) => (x?.input && !('f' in x.input) ? x.input : undefined));
     const allLiteral = srcCells.every((x) => !x?.input || !('f' in x.input));
     const dateLike = srcCells.every((x) => x?.format?.nf === 'date');
-    const backward = up || (!vertical && !right);
     const series =
-      allLiteral && !exact ? fillSeries(literal, count, copy, dateLike, backward) : null;
-    for (let k = 0; k < count; k++) {
-      const step = k + 1;
-      const pos: CellPos = vertical
-        ? { r: down ? source.r2 + step : source.r1 - step, c: source.c1 + line }
-        : { r: source.r1 + line, c: right ? source.c2 + step : source.c1 - step };
+      allLiteral && !exact ? fillSeries(literal, to.length, copy, dateLike, backward) : null;
+    for (const [k, p] of to.entries()) {
+      const pos = at(p);
       const ids = idsAt(sheet, pos.r, pos.c);
       if (!ids) continue;
-      const fromK = order[k % len]!;
-      const from = srcPos(fromK);
-      const src = cellAt(from.r, from.c);
+      const src = srcCells[k % from.length];
+      const was = at(from[k % from.length]!);
       let i: CellChange['i'] = series ? (series[k] ?? null) : (src?.input ?? null);
       if (src?.input && 'f' in src.input)
-        i = { f: shiftForCopy(src.input.f, pos.r - from.r, pos.c - from.c, ctx) };
-      cells.push({ ...ids, i, f: formatReplacing(cellAt(pos.r, pos.c)?.format, src?.format) });
+        i = { f: shiftForCopy(src.input.f, pos.r - was.r, pos.c - was.c, ctx) };
+      cells.push({ ...ids, i, f: formatReplacing(cellAt(pos)?.format, src?.format) });
     }
   }
   return { kind: 'cells', cells };
@@ -350,13 +362,11 @@ export function fillFromEdge(
   sheetId: string,
   range: GridRange,
   dir: 'down' | 'right',
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
-  if (dir === 'down') {
-    const source = { ...range, r2: range.r1 };
-    return range.r2 > range.r1 ? fillRange(wb, sheetId, source, range, false, true) : null;
-  }
-  const source = { ...range, c2: range.c1 };
-  return range.c2 > range.c1 ? fillRange(wb, sheetId, source, range, false, true) : null;
+  const source = dir === 'down' ? { ...range, r2: range.r1 } : { ...range, c2: range.c1 };
+  const more = dir === 'down' ? range.r2 > range.r1 : range.c2 > range.c1;
+  return more ? fillRange(wb, sheetId, source, range, false, true, out) : null;
 }
 
 // The cells a split write empties before those it fills, so on a nearly full sheet they make room before the api counts

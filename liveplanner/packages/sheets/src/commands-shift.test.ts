@@ -17,7 +17,7 @@ const run = (
 ) => {
   const id = b.sheets[0]!.id;
   const res = shiftCells(b.wb, id, range, mode);
-  if (res === 'full') throw new Error('full');
+  if (res === 'full' || res === 'leftOut') throw new Error(res);
   for (const e of res?.edits ?? []) apply(b, e.sheetId, e.write);
   return res;
 };

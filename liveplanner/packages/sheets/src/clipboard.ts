@@ -5,6 +5,7 @@ import { formatRange, type GridRange } from './address';
 import { displayValue } from './number-format';
 import { isError, scalarOf, type Scalar } from './formula/values';
 import { cellKey, type Cell, type CellFormat, type CellInput } from './sheet';
+import { NONE_LEFT_OUT, shownRows, type LeftOut } from './shown-rows';
 import { parseCsv, type ParsedCsv } from './csv';
 import { SHEET_ROWS_MAX } from './limits';
 import { renderFormula } from './formula/stored';
@@ -37,6 +38,8 @@ export type SheetClip = {
     range: string;
     rowIds?: string[];
     colIds?: string[];
+    // Where each row was, when a filter left some of the copied range's rows out.
+    rowsAt?: number[];
   };
   cut?: true;
 };
@@ -46,6 +49,7 @@ export function clipFromRange(
   sheetId: string,
   range: GridRange,
   cut = false,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetClip | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
@@ -55,7 +59,9 @@ export function clipFromRange(
   const formulas: (string | null)[][] = [];
   let anyFormula = false;
   const ctx = wb.ctxFor(sheetId);
-  for (let r = range.r1; r <= range.r2; r++) {
+  // A copy takes the rows a filter shows. A cut takes them all, since its cells move: none is left behind.
+  const at = shownRows(sheet.layout, range.r1, range.r2, cut ? NONE_LEFT_OUT : out);
+  for (const r of at) {
     const rowCells: (Cell | null)[] = [];
     const rowValues: string[] = [];
     const rowRaw: (number | string | boolean | null)[] = [];
@@ -86,7 +92,7 @@ export function clipFromRange(
   }
   return {
     v: 1,
-    rows: range.r2 - range.r1 + 1,
+    rows: at.length,
     cols: range.c2 - range.c1 + 1,
     cells,
     values,
@@ -97,8 +103,9 @@ export function clipFromRange(
       r: range.r1,
       c: range.c1,
       range: formatRange(range),
-      rowIds: sheet.layout.rows.slice(range.r1, range.r2 + 1),
+      rowIds: at.map((r) => sheet.layout.rows[r]!),
       colIds: sheet.layout.cols.slice(range.c1, range.c2 + 1),
+      ...(at.length < range.r2 - range.r1 + 1 ? { rowsAt: at } : {}),
     },
     ...(cut ? { cut: true as const } : {}),
   };

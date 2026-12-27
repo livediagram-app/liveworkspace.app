@@ -9,7 +9,8 @@ import { layoutIndex } from './layout';
 import { cellKey, type CellFormat, type CellInput, type Sheet, type StoredRef } from './sheet';
 import { compileFormula, mapFormulaRefs, shiftForCopy, type SheetsCtx } from './formula/stored';
 import { readTypedInput } from './typed-input';
-import { formatReplacing, type FormatPatch } from './format';
+import { formatReplacing } from './format';
+import { NONE_LEFT_OUT, shownRows, shownRowsFrom, type LeftOut } from './shown-rows';
 import type { PastedCell, SheetClip } from './clipboard';
 import type { CellChange, LayoutChange, SheetWrite } from './store';
 import type { Workbook } from './engine/workbook';
@@ -39,6 +40,23 @@ function grow(sheet: Sheet, at: { r: number; c: number }, rows: number, cols: nu
     colIds = [...colIds, ...ids];
   }
   return { changes, rowIds, colIds, truncated: addRows < needRows || addCols < needCols };
+}
+
+// The rows a copied block lands on, each the next one a filter shows, repeated to fill the selection's shown rows; and
+// what the grid needs added to hold them.
+function landing(
+  sheet: Sheet,
+  sel: GridRange,
+  rows: number,
+  cols: number,
+  rand: Rand,
+  out: LeftOut,
+) {
+  const shown = shownRows(sheet.layout, sel.r1, sel.r2, out).length;
+  const size = tiles({ ...sel, r2: sel.r1 + Math.max(1, shown) - 1 }, rows, cols);
+  const at = shownRowsFrom(sheet.layout, sel.r1, size.rows, out);
+  const height = at[at.length - 1]! - sel.r1 + 1;
+  return { size, at, height, g: grow(sheet, { r: sel.r1, c: sel.c1 }, height, size.cols, rand) };
 }
 
 // The cells a paste filled, selected after it: cut at the grid's end when the paste was, so the selection never
@@ -115,11 +133,11 @@ export function pasteClip(
   clip: SheetClip,
   mode: PasteMode,
   rand: Rand = Math.random,
+  out: LeftOut = NONE_LEFT_OUT,
 ): PasteResult | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet) return null;
-  const size = tiles(sel, clip.rows, clip.cols);
-  const g = grow(sheet, { r: sel.r1, c: sel.c1 }, size.rows, size.cols, rand);
+  const { size, at, height, g } = landing(sheet, sel, clip.rows, clip.cols, rand, out);
   const to = wb.ctxFor(sheetId);
   // Copied on another tab or in another project: its row and column ids are not this tab's.
   const src = wb.sheet(clip.from.sheetId);
@@ -132,10 +150,11 @@ export function pasteClip(
   const toCtx = g.changes.length
     ? { ...to, own: { ...to.own, layout: { ...to.own.layout, rows: g.rowIds, cols: g.colIds } } }
     : to;
+  const rowWas = (i: number) => clip.from.rowsAt?.[i] ?? clip.from.r + i;
   const cells: CellChange[] = [];
   for (let i = 0; i < size.rows; i++)
     for (let j = 0; j < size.cols; j++) {
-      const r = sel.r1 + i;
+      const r = at[i]!;
       const c = sel.c1 + j;
       const rowId = g.rowIds[r];
       const colId = g.colIds[c];
@@ -159,7 +178,7 @@ export function pasteClip(
             ? {
                 f: shiftForCopy(
                   compiled.formula,
-                  r - (clip.from.r + ci),
+                  r - rowWas(ci),
                   c - (clip.from.c + cj),
                   foreign,
                   toCtx,
@@ -167,7 +186,7 @@ export function pasteClip(
               }
             : (input ?? null);
         } else if (input && 'f' in input) {
-          const dr = r - (atRow ?? clip.from.r + ci);
+          const dr = r - (atRow ?? rowWas(ci));
           const dc = c - (atCol ?? clip.from.c + cj);
           ch.i = { f: shiftForCopy(input.f, dr, dc, from, toCtx) };
         } else ch.i = input ?? null;
@@ -178,7 +197,7 @@ export function pasteClip(
     }
   return {
     edits: [{ sheetId, write: write(g.changes, cells) }],
-    range: landed(sel.r1, sel.c1, size.rows, size.cols, g),
+    range: landed(sel.r1, sel.c1, height, size.cols, g),
     truncated: g.truncated,
   };
 }
@@ -189,6 +208,33 @@ export type RefMove = (
   ref: StoredRef,
   grid: { rowIds: readonly string[]; colIds: readonly string[] },
 ) => StoredRef | null;
+
+// Whether a cut pasted at `at` would land on a filled cell in a row a filter leaves out (`out`), one the cut does not
+// itself take: it would be lost unseen.
+export function cutLandsUnseen(
+  wb: Workbook,
+  sheetId: string,
+  at: { r: number; c: number },
+  clip: Pick<SheetClip, 'from' | 'rows' | 'cols'>,
+  out: LeftOut,
+): boolean {
+  const sheet = wb.sheet(sheetId);
+  if (!sheet || out.size === 0) return false;
+  const { from } = clip;
+  const own = from.sheetId === sheetId;
+  const takenRows = new Set(from.rowIds);
+  const takenCols = new Set(from.colIds);
+  for (let r = at.r; r < at.r + clip.rows; r++) {
+    const rowId = sheet.layout.rows[r];
+    if (!rowId || !out.has(rowId)) continue;
+    for (let c = at.c; c < at.c + clip.cols; c++) {
+      const colId = sheet.layout.cols[c];
+      if (!colId || !sheet.cells.has(cellKey(rowId, colId))) continue;
+      if (!(own && takenRows.has(rowId) && takenCols.has(colId))) return true;
+    }
+  }
+  return false;
+}
 
 // Cut cells pasted: they move (no shift), their old place empties, and every formula on the tab that read a moved
 // cell (or a range wholly inside the moved block) reads it at its new place. A formula the move lands on, or one in
@@ -249,9 +295,9 @@ export function pasteCut(
     else bySheet.set(id, [ch]);
   };
   // Clear the old place (unless the new place covers it), then put the moved cells down.
-  const landing = new Set([...moved.values()].map((x) => cellKey(x.r, x.c)));
+  const landsOn = new Set([...moved.values()].map((x) => cellKey(x.r, x.c)));
   for (const key of moved.keys())
-    if (!(fromId === sheetId && landing.has(key))) {
+    if (!(fromId === sheetId && landsOn.has(key))) {
       const [r, c] = key.split(':') as [string, string];
       push(fromId, { r, c, i: null, f: null });
     }
@@ -270,7 +316,7 @@ export function pasteCut(
   for (const sheet of wb.sheetList()) {
     for (const [key, cell] of sheet.cells) {
       if (sheet.id === fromId && moved.has(key)) continue;
-      if (sheet.id === sheetId && (landing.has(key) || gone?.has(key))) continue;
+      if (sheet.id === sheetId && (landsOn.has(key) || gone?.has(key))) continue;
       const input = cell.input;
       if (!input || !('f' in input)) continue;
       const next = mapFormulaRefs(input.f, (ref) => follow(ref, sheet.id));
@@ -300,13 +346,13 @@ export function pasteExternal(
   rows: readonly (readonly (PastedCell | string)[])[],
   mode: PasteMode,
   rand: Rand = Math.random,
+  out: LeftOut = NONE_LEFT_OUT,
 ): PasteResult | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet || rows.length === 0) return null;
   // A loop, not a spread: a pasted file can have more rows than a spread call takes.
   const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
-  const size = tiles(sel, rows.length, width);
-  const g = grow(sheet, { r: sel.r1, c: sel.c1 }, size.rows, size.cols, rand);
+  const { size, at, height, g } = landing(sheet, sel, rows.length, width, rand, out);
   const ctx = wb.ctxFor(sheetId);
   const toCtx = g.changes.length
     ? { ...ctx, own: { ...ctx.own, layout: { ...ctx.own.layout, rows: g.rowIds, cols: g.colIds } } }
@@ -314,37 +360,41 @@ export function pasteExternal(
   const cells: CellChange[] = [];
   for (let i = 0; i < size.rows; i++)
     for (let j = 0; j < size.cols; j++) {
-      const rowId = g.rowIds[sel.r1 + i];
+      const rowId = g.rowIds[at[i]!];
       const colId = g.colIds[sel.c1 + j];
       if (!rowId || !colId) continue;
       const raw = rows[i % rows.length]![j % width];
       const cell: PastedCell = typeof raw === 'string' ? { text: raw } : (raw ?? { text: '' });
       const ch: CellChange = { r: rowId, c: colId };
+      const current = sheet.cells.get(cellKey(rowId, colId))?.format;
       if (mode !== 'formats') {
-        const current = sheet.cells.get(cellKey(rowId, colId))?.format;
         const read = readTypedInput(cell.text, wb.locale, toCtx, current?.nf === 'text');
         ch.i =
           read.kind === 'value' ? read.input : read.kind === 'invalid' ? { s: cell.text } : null;
-        // A formula's hint never overrides the copied cell's own format.
-        const own = cell.format?.nf && cell.format.nf !== 'auto';
-        if (read.kind === 'value' && read.hint && mode === 'all' && !(read.hint.ifAutomatic && own))
-          ch.f = hintFormat(cell.format, read.hint);
-        else if (mode === 'all') ch.f = cell.format ?? null;
-      } else {
-        ch.f = cell.format ?? null;
-      }
+        const hint = read.kind === 'value' ? read.hint : undefined;
+        if (mode === 'all' && typeof raw === 'string') {
+          // Text carries no format: the cell keeps its own, as when the text is typed into it.
+          if (hint && (!current?.nf || current.nf === 'auto')) ch.f = hintFormat(undefined, hint);
+        } else if (mode === 'all') {
+          // A formula's hint never overrides the copied cell's own format.
+          const own = cell.format?.nf && cell.format.nf !== 'auto';
+          const lands =
+            hint && !(hint.ifAutomatic && own) ? hintFormat(cell.format, hint) : cell.format;
+          ch.f = formatReplacing(current, lands);
+        }
+      } else if (typeof raw !== 'string') ch.f = formatReplacing(current, cell.format);
       cells.push(ch);
     }
   return {
     edits: [{ sheetId, write: write(g.changes, cells) }],
-    range: landed(sel.r1, sel.c1, size.rows, size.cols, g),
+    range: landed(sel.r1, sel.c1, height, size.cols, g),
     truncated: g.truncated,
   };
 }
 
 function hintFormat(
   format: CellFormat | undefined,
-  hint: { nf: string; cur?: string },
-): FormatPatch {
+  hint: { nf: CellFormat['nf']; cur?: string },
+): CellFormat {
   return { ...(format ?? {}), nf: hint.nf, ...(hint.cur ? { cur: hint.cur } : {}) };
 }

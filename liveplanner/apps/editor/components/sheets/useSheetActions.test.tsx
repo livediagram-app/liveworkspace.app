@@ -16,7 +16,7 @@ import {
 import type { ItemUndoStep } from '@/hooks/plan/item-undo-journal';
 import { SheetStore } from './sheet-store-client';
 import { useSheetControllerState } from './sheet-controller';
-import { useSheetActions } from './useSheetActions';
+import { SHIFT_LEFT_OUT, useSheetActions } from './useSheetActions';
 import type { PlanPalette } from '@/components/plan/plan-palette';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -417,6 +417,48 @@ describe('rows and columns', () => {
     h.run((a) => a.insert('c', 'after'));
     expect(h.sheet().layout.cols).toHaveLength(5);
     expect(h.announce).toHaveBeenLastCalledWith('1 column inserted');
+  });
+
+  it('says so when the sheet has no room for more columns, or for all of them', async () => {
+    const toast = vi.fn();
+    const h = await rich({ cols: 199, toast });
+    h.select(0, 0, 0, 2);
+    h.run((a) => a.insert('c', 'after'));
+    expect(h.sheet().layout.cols).toHaveLength(200);
+    expect(toast).toHaveBeenLastCalledWith(
+      'A sheet holds up to 200 columns: 1 of 3 columns were inserted',
+    );
+    expect(h.announce).toHaveBeenLastCalledWith('1 column inserted');
+    h.run((a) => a.insert('c', 'after'));
+    expect(toast).toHaveBeenLastCalledWith(
+      'A sheet holds up to 200 columns: there is no room for more',
+    );
+  });
+
+  // sheet.md "Filter": nothing changes in a cell nobody can see.
+  it('passes over the rows a filter leaves out', async () => {
+    const toast = vi.fn();
+    const h = await rich({ toast });
+    ['n', 'one', 'two', 'three', 'four'].forEach((t, r) => h.typeAt(r, 0, t));
+    const { rows, cols } = h.sheet().layout;
+    const filter = {
+      ...{ r1: rows[0]!, c1: cols[0]!, r2: rows[4]!, c2: cols[0]! },
+      conds: { [cols[0]!]: { op: 'neq' as const, a: 'two' } },
+    };
+    act(
+      () =>
+        void h.store.write(h.sheet().id, { kind: 'layout', changes: [{ k: 'filter', filter }] }),
+    );
+    h.run(() => {});
+    h.select(1, 0, 3, 0);
+    h.run((a) => a.shift('insertDown'));
+    expect(toast).toHaveBeenLastCalledWith(SHIFT_LEFT_OUT);
+    h.run((a) => a.clear('inputs'));
+    h.run((a) => a.toggle('b'));
+    expect([1, 2, 3].map((r) => h.value(r, 0))).toEqual([null, 'two', null]);
+    h.run((a) => a.remove('r'));
+    expect([0, 1, 2].map((r) => h.value(r, 0))).toEqual(['n', 'two', 'four']);
+    expect(h.sheet().cells.get(`${rows[2]}:${cols[0]}`)?.format).toBeUndefined();
   });
 
   it('shifts cells to make room and to close the gap', async () => {

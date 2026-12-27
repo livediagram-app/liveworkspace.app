@@ -10,6 +10,7 @@ import {
   clipFromRange,
   clipToHtml,
   clipToTsv,
+  cutLandsUnseen,
   pasteClip,
   pasteCut,
   pasteExternal,
@@ -21,6 +22,22 @@ import {
 } from '@liveplanner/sheets';
 import { track } from '@/lib/telemetry';
 import { useSheetController, type SheetController } from './sheet-controller';
+
+export const CUT_LEFT_OUT =
+  'The cut cells would land on rows the filter leaves out: turn the filter off to paste them here';
+
+export const CLIPBOARD_CLOSED =
+  'The browser did not let this page read the clipboard: paste with Ctrl+V (⌘V on a Mac)';
+export const NO_FORMATS_COPIED = 'Copy cells from a sheet first, then paste their formatting';
+
+// The clipboard's text, null when the browser keeps it from the page.
+async function clipboardText(): Promise<string | null> {
+  try {
+    return (await navigator.clipboard?.readText?.()) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 let lastClip: SheetClip | null = null;
 // A cut once it has been pasted. Its cells have moved, but the clipboard still carries it, cut and all: pasted again
@@ -53,7 +70,7 @@ export function useSheetClipboard() {
     };
     const copy = (e: React.ClipboardEvent<HTMLElement> | null, cut: boolean) => {
       const range = primary();
-      const clip = clipFromRange(c.workbook, c.sheet.id, range, cut);
+      const clip = clipFromRange(c.workbook, c.sheet.id, range, cut, c.filtered);
       if (!clip) return;
       lastClip = clip;
       spentCut = null;
@@ -72,18 +89,24 @@ export function useSheetClipboard() {
       c.announce(`${cut ? 'Cut' : 'Copied'} ${n} cell${n === 1 ? '' : 's'}`);
     };
 
+    const external = (rows: Parameters<typeof pasteExternal>[3], mode: PasteMode) =>
+      pasteExternal(c.workbook, c.sheet.id, primary(), rows, mode, Math.random, c.filtered);
+
     const pasteOwn = (clip: SheetClip, mode: PasteMode) => {
       const at = primary();
       // A cut moves only within its tab: from another tab or project its cells cannot be cleared from here, so it
       // lands as a copy (pasteCut found no source and the paste did nothing).
       if (clip.cut && mode === 'all' && c.workbook.sheet(clip.from.sheetId)) {
+        const to = { r: at.r1, c: at.c1 };
+        if (cutLandsUnseen(c.workbook, c.sheet.id, to, clip, c.filtered))
+          return c.toast(CUT_LEFT_OUT);
         // Refused, nothing moved: the cut still stands, to paste where it fits.
-        if (!apply(c, pasteCut(c.workbook, c.sheet.id, { r: at.r1, c: at.c1 }, clip))) return;
+        if (!apply(c, pasteCut(c.workbook, c.sheet.id, to, clip))) return;
         spentCut = JSON.stringify(clip);
         lastClip = null;
         c.setMarquee(null);
       } else {
-        apply(c, pasteClip(c.workbook, c.sheet.id, at, clip, mode));
+        apply(c, pasteClip(c.workbook, c.sheet.id, at, clip, mode, Math.random, c.filtered));
       }
     };
 
@@ -110,15 +133,10 @@ export function useSheetClipboard() {
       if (!clip && lastClip && text === clipToTsv(lastClip.values)) clip = lastClip;
       if (clip && clip.v === 1) return pasteOwn(clip, mode);
       const fromHtml = html ? readPastedHtml(html) : null;
-      if (fromHtml)
-        return void apply(c, pasteExternal(c.workbook, c.sheet.id, primary(), fromHtml, mode));
+      if (fromHtml) return void apply(c, external(fromHtml, mode));
       if (!text) return;
       const parsed = parsePastedText(text);
-      apply(
-        c,
-        pasteExternal(c.workbook, c.sheet.id, primary(), parsed.rows, mode),
-        parsed.truncated,
-      );
+      apply(c, external(parsed.rows, mode), parsed.truncated);
     };
 
     return {
@@ -144,29 +162,24 @@ export function useSheetClipboard() {
       // Paste Values Only (Ctrl/⌘+Shift+V, the cell menu) and Paste Formatting Only (the cell menu).
       async pasteSpecial(mode: 'values' | 'formats') {
         if (!c.canEdit) return;
-        const text = await navigator.clipboard?.readText?.().catch(() => '');
+        const text = await clipboardText();
         if (lastClip && (!text || text === clipToTsv(lastClip.values)))
           return pasteOwn(lastClip, mode);
-        if (mode === 'formats' || !text) return;
+        if (text === null) return c.toast(CLIPBOARD_CLOSED);
+        if (mode === 'formats') return c.toast(NO_FORMATS_COPIED);
+        if (!text) return;
         const parsed = parsePastedText(text);
-        apply(
-          c,
-          pasteExternal(c.workbook, c.sheet.id, primary(), parsed.rows, 'values'),
-          parsed.truncated,
-        );
+        apply(c, external(parsed.rows, 'values'), parsed.truncated);
       },
       async pasteNow() {
         if (!c.canEdit) return;
-        const text = await navigator.clipboard?.readText?.().catch(() => '');
+        const text = await clipboardText();
         if (lastClip && (!text || text === clipToTsv(lastClip.values)))
           return pasteOwn(lastClip, 'all');
+        if (text === null) return c.toast(CLIPBOARD_CLOSED);
         if (!text) return;
         const parsed = parsePastedText(text);
-        apply(
-          c,
-          pasteExternal(c.workbook, c.sheet.id, primary(), parsed.rows, 'all'),
-          parsed.truncated,
-        );
+        apply(c, external(parsed.rows, 'all'), parsed.truncated);
       },
     };
   }, [c]);
