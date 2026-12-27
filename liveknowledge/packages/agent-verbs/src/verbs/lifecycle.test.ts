@@ -186,6 +186,26 @@ describe('document create --pages', () => {
     expect(leveled.seen[0]!.body).toMatchObject({ knowledgeSettings: { aiEditing: 'any' } });
   });
 
+  it('puts each page’s labels on it by name, as create_document does', async () => {
+    const { seen, route } = answering();
+    const api = fakeApi({
+      '/documents': route,
+      '/documents/new-1/pages': route,
+      '/documents/new-1/pages/new-2/labels': route,
+    });
+    const ctx = contextOf(api, [], [], {
+      readInput: async () => '[{"title":"Soup","labels":["Dinner","Vegan"]},{"title":"Cake"}]',
+    });
+    await documentCreate.run!(ctx, { name: 'Recipes', pages: 'p.json' });
+    expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([
+      'POST /documents',
+      'POST /documents/new-1/pages',
+      'PUT /documents/new-1/pages/new-2/labels',
+      'POST /documents/new-1/pages',
+    ]);
+    expect(seen[2]!.body).toEqual({ add: ['Dinner', 'Vegan'] });
+  });
+
   it('sends --no-mark-used with a one-tab create too', async () => {
     const { seen, route } = answering();
     await documentCreate.run!(contextOf(fakeApi({ '/documents': route })), {

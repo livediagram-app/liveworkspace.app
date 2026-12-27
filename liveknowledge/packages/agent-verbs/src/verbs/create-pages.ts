@@ -2,13 +2,13 @@
 // with, as create_document's `pages` makes them. The file is checked by the MCP's own page schema and its parents
 // before anything is written; then the knowledgebase is made empty and each page added from its Markdown by the
 // route create_page uses, with every page's id known first so a [[Title]] link to a later page is written once, as
-// `import` does. A page the api refuses takes the new knowledgebase to the Trash, so a refused create leaves none
+// `import` does, and its labels put on it by name once it is there. A page the api refuses takes the new knowledgebase to the Trash, so a refused create leaves none
 // half made in the lists.
 import { z } from 'zod';
 import { CREATION_INTENT, type CreatePageResponse } from '@liveknowledge/api-schema';
 import { ApiError } from '@liveworkspace/api-client';
 import { VerbRefusal, type VerbContext } from '../define';
-import { jsonBody, knowledgePath } from '../knowledge';
+import { jsonBody, knowledgePath, labelPage } from '../knowledge';
 import { CREATE_PAGES_MAX, createDocumentPage } from '../mcp/schema';
 
 const pagesFile = z.array(createDocumentPage).min(1).max(CREATE_PAGES_MAX);
@@ -28,7 +28,7 @@ export function pagesOf(text: string, named: string): GivenPage[] {
     parsed = JSON.parse(text);
   } catch {
     refuse(
-      `${named} is not JSON: --pages takes [{"title", "markdown"?, "parent"?}, ...], at most ${CREATE_PAGES_MAX}`,
+      `${named} is not JSON: --pages takes [{"title", "markdown"?, "parent"?, "labels"?}, ...], at most ${CREATE_PAGES_MAX}`,
     );
   }
   const checked = pagesFile.safeParse(parsed);
@@ -84,6 +84,7 @@ export async function createWithPages(
           pageIds,
         }),
       );
+      if (page.labels) await labelPage(ctx.api, id, ids[i]!, { add: page.labels });
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       await ctx.api.fetch(`/documents/${encodeURIComponent(id)}`, { method: 'DELETE' });

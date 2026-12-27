@@ -87,7 +87,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from elements or a template',
   description:
-    'Creates a knowledgebase with one page, compiled by the api from -f (elements) or --template, empty without either; or with --pages, the pages of a JSON file (up to 20: title, markdown, and parent, the title of an earlier page). --no-mark-used keeps it off Most Used and Recent. --ai-editing sets its AI Editing, only when the person asks. Prints its ref, name and link.',
+    'Creates a knowledgebase with one page, compiled by the api from -f (elements) or --template, empty without either; or with --pages, the pages of a JSON file (up to 20: title, markdown, parent, the title of an earlier page, and labels, by name). --no-mark-used keeps it off Most Used and Recent. --ai-editing sets its AI Editing, only when the person asks. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
