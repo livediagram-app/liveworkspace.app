@@ -237,6 +237,8 @@ async function tidyTarget(env: Env, body: Body): Promise<LibraryRow | null | 'fu
   const legacyRef = `${ref.app}~${ref.libraryId}~${ref.itemId}`;
   const copied = await getRowByLegacy(env, actor.owner, legacyRef);
   if (copied) return copied;
+  // Copied already and this item since deleted (a delete sent again): gone, never a reason to copy the library twice.
+  if ((await copiedLegacy(env, actor.owner)).has(legacyKey(ref.app, ref.libraryId))) return null;
   const library = await readLegacyLibrary(env, actor.owner, ref);
   if (!library) return null;
   const done = await copyLegacy(env, actor.owner, ref.app, library);
@@ -253,12 +255,12 @@ async function copyLegacy(
   const rows = legacyCopyRows(app, owner, library);
   const last = rows.at(-1);
   if (!last) return true;
-  const ok = await insertRows(env, rows, [
-    markCopiedStatement(env, owner, legacyKey(app, library.id), last.id),
-  ]);
+  const key = legacyKey(app, library.id);
+  const ok = await insertRows(env, rows, [markCopiedStatement(env, owner, key, last.id)], key);
   if (ok)
     console.info('[library] copied a shape library on first write', { app, items: rows.length });
-  return ok;
+  // Another first write copied it at the same moment: that copy is the one.
+  return ok || (await copiedLegacy(env, owner)).has(key);
 }
 
 async function rename(env: Env, app: MediaApp, body: Body): Promise<Response> {
@@ -269,8 +271,10 @@ async function rename(env: Env, app: MediaApp, body: Body): Promise<Response> {
   if (!row) return notFound();
   if (!canTidyScope(body.actor, row.scope, row.scope_id)) return adminOnly();
   const renamed = await renameRow(env, row.id, title);
+  // Deleted while it was being renamed.
+  if (!renamed) return notFound();
   console.info('[library] renamed', { app, scope: row.scope });
-  return json({ item: rowToSummary(renamed!) });
+  return json({ item: rowToSummary(renamed) });
 }
 
 async function remove(env: Env, app: MediaApp, body: Body): Promise<Response> {

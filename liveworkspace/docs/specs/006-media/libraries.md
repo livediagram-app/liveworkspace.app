@@ -165,7 +165,9 @@ shape library, named as the library is:
 - **Copied on first write.** The first tidy of a shape library's item or folder (rename or delete) copies that whole
   shape library into the person's Personal library first: every item, with fresh ids, in a folder of the library's name,
   remembering which shape library it came from. From then on the copy is what the Library shows; the old library stays
-  in its store, untouched, and keeps appearing in that app's Explorer Shape Libraries page as before.
+  in its store, untouched, and keeps appearing in that app's Explorer Shape Libraries page as before. It is copied once:
+  two first tidies at the same moment share one copy, and a delete sent again for an item already deleted answers `404`
+  rather than copying the library a second time.
 - An item read in place has the id `legacy~<app>~<libraryId>~<itemId>`; placing one reads it through the same door.
 
 ## The API

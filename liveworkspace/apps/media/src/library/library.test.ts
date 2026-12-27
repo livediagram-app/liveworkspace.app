@@ -320,6 +320,40 @@ describe('the old shape libraries, read in place', () => {
     expect(after.items.every((i) => !i.id.startsWith('legacy~'))).toBe(true);
   });
 
+  it('copies a shape library once, whatever is sent twice or at the same moment', async () => {
+    const env = withHuddle();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(LEGACY)),
+    );
+    const list = async () =>
+      (await (await lib('list', { actor: actor('user_a') }, env)).json()) as LibraryListResponse;
+    const [lambda, s3] = (await list()).items.map((i) => i.id);
+    const remove = (id: string) => lib('delete', { actor: actor('user_a'), id }, env);
+    const answers = await Promise.all([
+      remove(lambda!),
+      lib('rename', { actor: actor('user_a'), id: s3!, title: 'Bucket' }, env),
+    ]);
+    expect(answers.map((r) => r.status)).toEqual([200, 200]);
+    expect((await list()).items.map((i) => i.title)).toEqual(['Bucket']);
+    // The delete again, its first answer lost: already gone, and nothing comes back.
+    expect((await remove(lambda!)).status).toBe(404);
+    expect((await list()).items.map((i) => i.title)).toEqual(['Bucket']);
+  });
+
+  it('answers a rename whose item is deleted meanwhile as missing', async () => {
+    const item = await saved({ actor: actor('user_a'), scope: 'personal' });
+    const prepare = db.env.MEDIA_DB.prepare.bind(db.env.MEDIA_DB);
+    vi.spyOn(db.env.MEDIA_DB, 'prepare').mockImplementation((sql) => {
+      if (sql.startsWith('UPDATE library_items SET title')) {
+        db.sql.prepare('DELETE FROM library_items').run();
+      }
+      return prepare(sql);
+    });
+    const res = await lib('rename', { actor: actor('user_a'), id: item.id, title: 'Late' });
+    expect(res.status).toBe(404);
+  });
+
   it('still lists a shape library whose copy lost its room to a save made meanwhile', async () => {
     const env = withHuddle();
     vi.stubGlobal(
