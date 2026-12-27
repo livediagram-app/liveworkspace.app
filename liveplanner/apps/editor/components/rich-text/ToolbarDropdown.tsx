@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDownIcon, HoverCard, useClickOutside } from '@liveplanner/ui';
+import { useToolbarDropdownKeys } from '@liveworkspace/workbench/components/rich-text/toolbar-dropdown-keys';
 import { TOOLBAR_CONTROL_REST } from '@/components/chrome/toolbar-surface';
 
 // preventDefault on mousedown keeps focus + the live selection in the
@@ -33,6 +34,7 @@ export function ToolbarDropdown({
   description,
   trigger,
   menuClassName = 'min-w-[8rem]',
+  menuRole = 'listbox',
   hideChevron = false,
   menuAnchor = 'self',
   children,
@@ -41,6 +43,8 @@ export function ToolbarDropdown({
   description: string;
   trigger: React.ReactNode;
   menuClassName?: string;
+  // 'dialog' for what is not a list of options (the alignment grid's toggles).
+  menuRole?: 'listbox' | 'dialog';
   hideChevron?: boolean;
   menuAnchor?: ToolbarDropdownMenuAnchor;
   children: React.ReactNode;
@@ -49,6 +53,7 @@ export function ToolbarDropdown({
   // How far the strips between the trigger and the toolbar card are scrolled, read on opening.
   const [scrolled, setScrolled] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   useClickOutside(rootRef, () => setOpen(false), open);
   const toggle = () => {
     const root = rootRef.current;
@@ -68,16 +73,21 @@ export function ToolbarDropdown({
     document.addEventListener('scroll', close, { capture: true, passive: true });
     return () => document.removeEventListener('scroll', close, { capture: true });
   }, [open, menuAnchor]);
+  const keys = useToolbarDropdownKeys({ open, setOpen, rootRef, menuRef });
   return (
     <div className={menuAnchor === 'self' ? 'relative' : undefined} ref={rootRef}>
       <HoverCard title={label} description={description}>
         <button
           type="button"
-          aria-haspopup="listbox"
+          aria-haspopup={menuRole}
           aria-expanded={open}
           aria-label={label}
           onMouseDown={noFocusSteal}
-          onClick={toggle}
+          onKeyDown={keys.trigger.onKeyDown}
+          onClick={(e) => {
+            keys.trigger.pressed(e);
+            toggle();
+          }}
           className={`flex h-8 items-center gap-0.5 rounded-md px-1.5 transition ${
             open
               ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
@@ -90,10 +100,14 @@ export function ToolbarDropdown({
       </HoverCard>
       {open ? (
         <div
-          role="listbox"
+          ref={menuRef}
+          role={menuRole}
+          aria-label={label}
+          onMouseDown={noFocusSteal}
+          onKeyDown={keys.menu.onKeyDown}
           // An option click bubbles here and closes the menu after its own
           // handler runs.
-          onClick={() => setOpen(false)}
+          onClick={keys.menu.picked}
           style={menuAnchor === 'toolbar' ? { marginLeft: -scrolled } : undefined}
           className={`absolute ${menuAnchor === 'self' ? 'left-0' : ''} top-full z-[var(--z-panel)] mt-1 rounded-md border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 ${menuClassName}`}
         >

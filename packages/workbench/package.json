@@ -380,6 +380,7 @@
     "./components/request-access/request-intent": "./src/components/request-access/request-intent.ts",
     "./components/providers/auth-provider": "./src/components/providers/auth-provider.tsx",
     "./components/rich-text/rich-text-toolbar-icons": "./src/components/rich-text/rich-text-toolbar-icons.tsx",
+    "./components/rich-text/toolbar-dropdown-keys": "./src/components/rich-text/toolbar-dropdown-keys.ts",
     "./components/split/SplitSeamControls": "./src/components/split/SplitSeamControls.tsx",
     "./components/split/TabSvgViewport": "./src/components/split/TabSvgViewport.tsx",
     "./components/start/best-match": "./src/components/start/best-match.ts",
