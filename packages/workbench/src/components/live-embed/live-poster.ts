@@ -96,8 +96,10 @@ export async function captureLivePoster(
 }
 
 // One read per file per page load (live-embeds.md "Kept fresh"): two embeds of one file, or a frame that leaves the
-// screen and comes back, share it. Bounded by the files embedded in the page.
-const fresh = new Map<string, Promise<string | null>>();
+// screen and comes back, share it. Bounded by the files embedded in the page. A read that came back with nothing (the
+// connection dropped, the sign-in was renewing) is asked again once it is this old, by the next frame that wants it.
+const FAILED_POSTER_RETRY_MS = 60_000;
+const fresh = new Map<string, { read: Promise<string | null>; failedAt?: number }>();
 
 /** The item's snapshot picture as it is now, drawn once per page load per file and appearance. */
 export function freshLivePoster(
@@ -106,12 +108,22 @@ export function freshLivePoster(
   capture: typeof captureLivePoster = captureLivePoster,
 ): Promise<string | null> {
   const key = `${itemId}:${appearance}`;
-  let read = fresh.get(key);
-  if (!read) {
-    read = capture(itemId, appearance).catch(() => null);
-    fresh.set(key, read);
-  }
-  return read;
+  const known = fresh.get(key);
+  if (
+    known &&
+    !(known.failedAt !== undefined && Date.now() - known.failedAt >= FAILED_POSTER_RETRY_MS)
+  )
+    return known.read;
+  const entry: { read: Promise<string | null>; failedAt?: number } = {
+    read: capture(itemId, appearance)
+      .catch(() => null)
+      .then((poster) => {
+        if (poster === null) entry.failedAt = Date.now();
+        return poster;
+      }),
+  };
+  fresh.set(key, entry);
+  return entry.read;
 }
 
 /** Forgets every read (tests). */
