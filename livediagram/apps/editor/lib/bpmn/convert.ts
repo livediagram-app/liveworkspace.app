@@ -176,7 +176,7 @@ function buildShape(
   const mapped = mapNode(node, di);
   switch (mapped.kind) {
     case 'symbol': {
-      if (mapped.approximated) tally.approximated += 1;
+      if (mapped.approximated || node?.repeats) tally.approximated += 1;
       const symbol = mapped.symbol;
       const kind = bpmnKindOf(symbol);
       const inside = symbol.startsWith('task') || symbol === 'subprocess';
@@ -312,7 +312,7 @@ function buildFlow(
   const to = endpointAt(drawn.get(ends.target ?? ''), route[n - 1]!, route[n - 2]!);
   const points = snapRouteEnds(route, from.at, to.at, isAxisAligned(route));
   const shape = routeShape(points, false);
-  const name = node?.type === 'sequenceFlow' ? node.name.trim() : '';
+  const name = node?.name.trim();
   return {
     id: crypto.randomUUID(),
     type: 'arrow',
