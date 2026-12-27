@@ -360,7 +360,7 @@ mark back, the pages' dates as they were. The Health Score already leaves verifi
 - The three emails together are at most 50 a knowledgebase a day; an owner the ceiling leaves out is emailed the
   next day. A deployment that sends no email sends none of them.
 - Nothing is sent when a page is written: the knowledgebase's room wakes by its own alarm when the next review
-  comes due, and after a page is verified or the Review Period changes.
+  comes due, and after a page is verified or the Review Period changes. A check that fails is tried again in an hour.
 - No email is sent for a knowledgebase kept Offline: it lives in one browser and has no room to send from.
 - Someone who [watches](watching.md) a page hears when its review comes due (**Verification Lapsed**), in the Inbox
   and their digest, whoever owns it; the same check notes it, with email off too.

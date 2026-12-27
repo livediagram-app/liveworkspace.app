@@ -355,6 +355,10 @@ describe("the room's source work", () => {
       await drain(kit);
     }
     expect(itemsOf(kit)).toContainEqual({ item_id: 'd1', state: 'failed', chunks: 0 });
+    // Its next change gives it its tries again: one more failure is asked again, not given up on.
+    takeSourceChange(sql, { app: 'livediagram', itemId: 'd1' }, 0);
+    const read = { kind: 'source', key: 'd1', dueAt: 0, payload: '' } as const;
+    expect(await runSourceWork(kit.db.env, sql, 'kb', read, 1)).toBeGreaterThan(1);
     // A source whose chunks would pass the knowledgebase's cap is listed, not read.
     kit.db.sql
       .prepare(
