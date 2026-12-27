@@ -89,16 +89,34 @@ export default function SpaceFloorGround({
     const main = canvas?.parentElement;
     // The test suite's switch draws no WebGL (3d-engine.md "The test suite's switch"): the page floor stays.
     if (!canvas || !main || sceneDrawOff()) return;
-    const ground = createFloorGround(canvas);
+    let ground: FloorGround | null = null;
+    // A ground made again (a remount on the same canvas, a context given back) takes the tile already made.
+    const make = () => {
+      ground = createFloorGround(canvas);
+      groundRef.current = ground;
+      const made = madeRef.current;
+      if (ground && made) {
+        ground.setTile(made.image, made.tile);
+        tiledRef.current = true;
+      }
+      dirtyRef.current = true;
+    };
+    make();
     if (!ground) return;
-    groundRef.current = ground;
-    // A ground made again (a remount on the same canvas) takes the tile already made.
-    const made = madeRef.current;
-    if (made) {
-      ground.setTile(made.image, made.tile);
-      tiledRef.current = true;
-    }
-    dirtyRef.current = true;
+    // The browser took the context away (a driver reset, a laptop waking): the page's floor shows until it is back.
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      ground = null;
+      groundRef.current = null;
+      tiledRef.current = false;
+      main.removeAttribute(FLOOR_GROUND_ATTR);
+    };
+    const onRestored = () => {
+      make();
+      loopRef.current?.wake();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
     // The canvas's box, measured when it changes, never each frame (no layout read in the frame).
     let box: { w: number; h: number } | null = null;
     const ro = new ResizeObserver(() => {
@@ -113,7 +131,7 @@ export default function SpaceFloorGround({
     // Draws the ground when the view or what it shows changed; answers whether it drew (or is still waiting to).
     const draw = (): boolean => {
       const quad = quadRef.current;
-      if (!quad || !tiledRef.current) return false;
+      if (!ground || !quad || !tiledRef.current) return false;
       const stage = main.querySelector<HTMLElement>(
         ':scope > [data-space-stage]:not([data-space-overlay])',
       );
@@ -143,10 +161,12 @@ export default function SpaceFloorGround({
       loop.stop();
       loopRef.current = null;
       ro.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       main.removeAttribute(FLOOR_GROUND_ATTR);
       groundRef.current = null;
       tiledRef.current = false;
-      ground.dispose();
+      ground?.dispose();
     };
   }, []);
 

@@ -35,6 +35,7 @@
     "./components/props-equal": "./src/components/props-equal.ts",
     "./config": "./src/config.ts",
     "./corridor": "./src/corridor.ts",
+    "./flat-figure": "./src/flat-figure.ts",
     "./facing": "./src/facing.ts",
     "./fence": "./src/fence.ts",
     "./front-spot": "./src/front-spot.ts",

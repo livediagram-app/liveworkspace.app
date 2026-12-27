@@ -549,5 +549,9 @@ export class GameFigure {
   dispose(): void {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model);
+    // The skeleton is this character's own (cloneSkinned), its bones a texture on the GPU; the rest is the pack's.
+    this.model.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
+    });
   }
 }

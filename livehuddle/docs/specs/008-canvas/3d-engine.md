@@ -665,6 +665,21 @@ is the Space as it stands, never a floor that fills in.
   Chromium, several times that on CI's shared cores, which pushed the two-person and drawn specs past their budget).
   A character still loads its pack the first time it is drawn, as it did before the prefetch.
 
+## Without WebGL
+
+A browser can give a page no WebGL (hardware acceleration switched off with no software fallback, a blocked driver, a
+hardened browser), or take it away for a while.
+
+- **None at all**: the Space still opens, at once. Each piece shows its own flat drawing on the floor where its model
+  would stand, and is picked, dragged and edited there; each character is
+  its flat sprite, walking and sitting as ever. Before, the whole canvas was
+  replaced by "Something went wrong in the canvas", with a Try Again that could only fail again.
+- **Taken away and given back** (a driver reset, a laptop waking, a phone back from another app): the scene and the
+  drawn floor draw again by themselves as soon as the browser hands the graphics back, a still Space too, and the
+  page's own floor shows meanwhile.
+- **The scene's GPU memory**: leaving a Space gives its graphics memory back at once, never when the browser gets
+  round to it, and so does a character who leaves (its skeleton, its drink).
+
 ## Rollout
 
 1. **Prototype** behind `real3D` (now removed): floor, walls, doors, fences, roofs, characters, and the Phone Booth, Office Pod, Bench, Reception Desk and Fence as models, beside the current view

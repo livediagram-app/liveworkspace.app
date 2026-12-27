@@ -245,6 +245,8 @@ export class CharacterRig {
     this.game = new GameFigure(pack, gl);
     this.root.add(this.game.object);
     this.body.visible = false;
+    // A drink the stand-in held is the stand-in's oversized mug: the character's own is made as it is next held.
+    this.dropDrinks();
     this.game.hand.add(this.prop);
     this.prop.position.set(0, 0, 0);
     this.uprightProp();
@@ -286,6 +288,17 @@ export class CharacterRig {
     this.waiting?.();
     this.waiting = null;
     this.game?.dispose();
+    this.dropDrinks();
+    if (this.flag) disposeProp(this.flag);
+    this.flag = null;
+  }
+
+  private dropDrinks(): void {
+    for (const d of this.drinks.values()) {
+      d.removeFromParent();
+      disposeProp(d);
+    }
+    this.drinks.clear();
   }
 
   private held: 'cup' | 'flag' | null = null;
@@ -437,6 +450,15 @@ export class CharacterRig {
 /** Out to Lunch's bite: once every this many ms, the sandwich lifted over the last part of it. */
 const LUNCH_BITE_EVERY_MS = 4000;
 const LUNCH_BITE_FROM = 0.78;
+
+/** Frees a prop made for one character (a drink, a flag), its geometries and materials its own. */
+function disposeProp(prop: THREE.Object3D): void {
+  prop.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    (o.geometry as THREE.BufferGeometry).dispose();
+    (o.material as THREE.Material).dispose();
+  });
+}
 
 /** A cup held in the hand: a mug with a handle. */
 function cupProp(colour = 0xf8fafc): THREE.Object3D {

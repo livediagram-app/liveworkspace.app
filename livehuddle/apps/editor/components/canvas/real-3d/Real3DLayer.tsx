@@ -282,11 +282,11 @@ export default function Real3DLayer({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const main = canvas.parentElement;
-    if (!main) return;
+    if (!main || !engineRef.current) return;
     const figures = new Map<Element | HTMLElement, Figure>();
     const kit = new CharacterKit();
-    const scene = engineRef.current!.scene;
-    const fx = new MomentFx(scene, engineRef.current!.mats.solid);
+    const { scene, camera, outline, mats, renderer } = engineRef.current;
+    const fx = new MomentFx(scene, mats.solid);
     // Each Pet Bed's dog, read from its hidden drawing (office-dog.ts).
     const dogs = new OfficeDogs(scene, main);
     // The cars, water and transport's movers and the wildlife, each built when first needed (scene-movers.ts).
@@ -338,14 +338,11 @@ export default function Real3DLayer({
     let lastUndressed = 0;
     // What each frame draws: the scene, then the ink pass's screen quad.
     const passes = [
-      { scene: engineRef.current!.scene, camera: engineRef.current!.camera },
-      {
-        scene: engineRef.current!.outline.quad.scene,
-        camera: engineRef.current!.outline.quad.camera,
-      },
+      { scene, camera },
+      { scene: outline.quad.scene, camera: outline.quad.camera },
     ];
     // How sharp to draw, for this device and kept by its own frame rate (adaptive-quality.ts).
-    const governor = new FrameGovernor(startLevel(deviceHints(engineRef.current?.renderer)));
+    const governor = new FrameGovernor(startLevel(deviceHints(renderer)));
     const stir = () => {
       busyUntil = performance.now() + CALM_AFTER_MS;
       // A sleeping scene, and the floor drawn under it, draw again (canvas-performance.md "A still Space does nothing").

@@ -11,6 +11,9 @@ import { createLook, type Look } from './scene-look';
 import { deviceHints, OUTLINE } from './real3d-scene-kit';
 import { softwareGpu } from '@/lib/real-3d/adaptive-quality';
 import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
+import { sceneMissing } from '@/lib/real-3d/scene-missing';
+import { onWebGlRestored, releaseWebGl } from '@liveworkspace/workbench/lib/webgl-context';
+import { wakeSceneFrames } from './frame-end';
 
 export type Real3DEngine = {
   renderer: THREE.WebGLRenderer;
@@ -35,7 +38,17 @@ export type Real3DEngine = {
   };
 };
 
-/** The renderer, once: null until the canvas mounts and after it unmounts. */
+/** The renderer, or null in a browser that gives no WebGL (switched off, a blocked driver). */
+function rendererOn(opts: THREE.WebGLRendererParameters): THREE.WebGLRenderer | null {
+  try {
+    return new THREE.WebGLRenderer(opts);
+  } catch (err) {
+    console.warn('[real-3d] no WebGL', { error: String(err) });
+    return null;
+  }
+}
+
+/** The renderer, once: null until the canvas mounts, after it unmounts, and where there is no WebGL (sceneMissing). */
 export function useReal3DEngine(
   canvasRef: RefObject<HTMLCanvasElement | null>,
 ): RefObject<Real3DEngine | null> {
@@ -44,13 +57,23 @@ export function useReal3DEngine(
     const canvas = canvasRef.current;
     if (!canvas) return;
     THREE.ColorManagement.enabled = false;
-    const renderer = new THREE.WebGLRenderer({
+    const renderer = rendererOn({
       canvas,
       alpha: true,
       // The canvas only ever gets the ink pass's one screen quad (outline-pass.ts), which has no edge to smooth: the
       // scene's own edges are smoothed in the pass's target. A multisampled canvas cost a resolve every frame for nothing.
       antialias: false,
       powerPreference: 'high-performance',
+    });
+    if (!renderer) {
+      sceneMissing.set(true);
+      return;
+    }
+    sceneMissing.set(false);
+    // Lost and given back (a driver reset, a laptop waking): a sleeping scene has nothing else to draw it again.
+    const offRestored = onWebGlRestored(canvas, () => {
+      warmup.touch();
+      wakeSceneFrames();
     });
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -96,7 +119,8 @@ export function useReal3DEngine(
       look.dispose();
       mats.line.dispose();
       mats.shadow.dispose();
-      renderer.dispose();
+      offRestored();
+      releaseWebGl(renderer);
       engineRef.current = null;
     };
   }, [canvasRef]);
