@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { archiveOf } from './__fixtures__/archive';
-import { ImportSizeError, listArchive, readText, zipEntries } from './archive';
+import { ImportSizeError, listArchive, readText, unwrappedZipEntries, zipEntries } from './archive';
 import { DEFAULT_LIMITS } from './limits';
 
 describe('listArchive', () => {
@@ -121,5 +121,50 @@ describe('zipEntries', () => {
       50,
     );
     expect(entries.map((e) => e.size)).toEqual([12, undefined]);
+  });
+});
+
+describe('unwrappedZipEntries', () => {
+  const LIMITS = { maxEntryBytes: 10, maxZipBytes: 100, maxUnpackedBytes: 5 };
+  const bytesOf = (text: string) => new TextEncoder().encode(text);
+  // A zip whose files are strings; an inner zip's string names the zip it is.
+  const zipOf = (files: Record<string, string | null>) => ({
+    names: () => Object.keys(files),
+    read: async (name: string) => (files[name] == null ? null : bytesOf(files[name])),
+  });
+
+  it('answers what the zips inside hold when they are all a zip holds (Notion’s export)', async () => {
+    const inner: Record<string, ReturnType<typeof zipOf>> = {
+      one: zipOf({ 'Home.md': 'abc' }),
+      two: zipOf({ 'Plan.md': 'defg', 'Late.md': 'h' }),
+    };
+    const entries = await unwrappedZipEntries(
+      zipOf({
+        'Export/Part-1.zip': 'one',
+        'Export/Part-2.zip': 'two',
+        'Export/Part-3.zip': null,
+        '__MACOSX/Export/._Part-1.zip': 'x',
+      }),
+      (bytes) => inner[new TextDecoder().decode(bytes)]!,
+      LIMITS,
+    );
+    expect(entries.map((e) => e.path)).toEqual(['Home.md', 'Plan.md', 'Late.md']);
+    expect(await entries[0]!.read()).toEqual(bytesOf('abc'));
+    expect(await entries[1]!.read()).toEqual(bytesOf('defg'));
+    // The bytes of every inner zip count together.
+    await expect(entries[2]!.read()).rejects.toThrow(ImportSizeError);
+  });
+
+  it('leaves a zip beside pages as the file it is', async () => {
+    const open = () => {
+      throw new Error('opened');
+    };
+    const entries = await unwrappedZipEntries(
+      zipOf({ 'a.md': 'x', 'old.zip': 'one' }),
+      open,
+      LIMITS,
+    );
+    expect(entries.map((e) => e.path)).toEqual(['a.md', 'old.zip']);
+    expect((await unwrappedZipEntries(zipOf({ 'a.png': 'x' }), open, LIMITS)).length).toBe(1);
   });
 });

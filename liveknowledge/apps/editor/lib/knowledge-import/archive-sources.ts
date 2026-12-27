@@ -8,7 +8,7 @@ import {
   MAX_ARCHIVE_ENTRIES,
   MAX_PAGE_SOURCE_BYTES,
   MAX_PICTURE_BYTES,
-  zipEntries,
+  unwrappedZipEntries,
   type ArchiveEntry,
 } from '@liveknowledge/knowledge-import';
 import { openZipFile } from '@liveworkspace/office-files/zip';
@@ -35,22 +35,31 @@ export const isZipFile = (file: Pick<File, 'name' | 'type'>): boolean =>
   file.type === 'application/zip' ||
   file.type === 'application/x-zip-compressed';
 
-/** A `.zip`, opened from the file: its directory now, each entry when asked for, names as written. */
+/** A `.zip`, opened from the file: its directory now, each entry when asked for, names as written. One that holds only
+ *  zips (Notion's export) is what they hold. */
 export function zipArchive(file: File): PickedArchive {
   return {
     name: withoutZip(file.name) || 'Imported',
     kind: 'zip',
     bytes: file.size,
-    open: async () =>
-      zipEntries(
-        await openZipFile(file, {
+    open: async () => {
+      const opened = (zip: Blob) =>
+        openZipFile(zip, {
           names: 'as-written',
           // One past the import's own limit, so the engine's listing is what says the archive is too large.
           maxEntries: MAX_ARCHIVE_ENTRIES + 1,
           maxUnpackedBytes: MAX_UNPACKED_BYTES,
-        }),
-        MAX_ENTRY_BYTES,
-      ),
+        });
+      return unwrappedZipEntries(
+        await opened(file),
+        (bytes) => opened(new Blob([bytes as BlobPart])),
+        {
+          maxEntryBytes: MAX_ENTRY_BYTES,
+          maxZipBytes: MAX_ARCHIVE_BYTES,
+          maxUnpackedBytes: MAX_UNPACKED_BYTES,
+        },
+      );
+    },
   };
 }
 

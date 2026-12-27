@@ -124,7 +124,8 @@ function scanLine(line: string, visit: MarkdownVisitor): string {
       const inner = end === -1 ? '' : line.slice(open + 2, end);
       if (inner.trim() !== '' && !/[[\]]/.test(inner)) {
         const bar = inner.indexOf('|');
-        const target = (bar === -1 ? inner : inner.slice(0, bar)).trim();
+        // In a table the bar is written escaped (`[[Deploys\|the guide]]`): its backslash is no part of the name.
+        const target = (bar === -1 ? inner : inner.slice(0, bar).replace(/\\$/, '')).trim();
         at = emit(
           at,
           end + 2,

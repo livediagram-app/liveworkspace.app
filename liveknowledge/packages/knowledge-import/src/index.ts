@@ -3,7 +3,7 @@
 // in, an `ImportPlan` out. Pure: no page is written and no picture uploaded here.
 
 export { planImport } from './plan';
-export { zipEntries, ImportSizeError, type ZipReader } from './archive';
+export { zipEntries, unwrappedZipEntries, ImportSizeError, type ZipReader } from './archive';
 export {
   DEFAULT_LIMITS,
   MAX_ARCHIVE_BYTES,
