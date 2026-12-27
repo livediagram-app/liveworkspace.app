@@ -2,7 +2,7 @@
 // product, @liveworkspace/element-model/page-ink, bound to this model's pages, layers and picture tones.
 import { pageInkOf } from '@liveworkspace/element-model/page-ink';
 import type { Element, Tab } from './index';
-import { layerBands } from './layers';
+import { isLayerVisible, layerBands } from './layers';
 import { layOutPages, pagesOf, rowPageAt, type LaidOutPage, type Page } from './page';
 import { elementAnchorPoint, pageFillTone } from './page-content';
 
@@ -26,7 +26,10 @@ export const { pagesInkFor, pageInkFor, withPageInkFor } = pageInkOf<
   pagesOf: (tab) => layOutPages(pagesOf(tab)),
   pageAt: (pages, at) => rowPageAt(pages, at),
   anchorOf: (el, index) => elementAnchorPoint(el, index),
-  painted: (elements, layers) =>
-    layerBands(elements, layers, { includeHidden: true }).flatMap((b) => b.elements),
+  bandsOf: (elements, layers) =>
+    layerBands(elements, layers, { includeHidden: true }).map((b) => ({
+      elements: b.elements,
+      hidden: !isLayerVisible(b.layer),
+    })),
   toneOf: (fill) => pageFillTone(fill),
 });

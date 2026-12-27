@@ -18,11 +18,8 @@ export type ChartPageGroundDeps<E extends Element, F, P extends GroundPage<F>, L
   pageAt: (pages: readonly P[], point: Point) => P | undefined;
   elementAnchorPoint: (el: E, index: ElementIndex<E>) => Point;
   pageFillTone: (fill: F) => string;
-  layerBands: (
-    elements: E[],
-    layers: L[] | undefined,
-    opts: { includeHidden: boolean },
-  ) => { elements: E[] }[];
+  // Hidden layers left out: nothing sits on what is not drawn, and a chart not drawn needs no ground.
+  layerBands: (elements: E[], layers: L[] | undefined) => { elements: E[] }[];
   pageGroundUnder: (background: P['background'], rect: Rect, box: Rect) => PageGround;
   // Which elements are given a ground: palette charts by default; a product adds its own faces that follow the page
   // (livedocuments' maps draw their borders and plates in it).
@@ -62,9 +59,7 @@ export function chartPageGroundsFor<E extends Element, F, P extends GroundPage<F
       pageOf.set(el.id, page);
       if (takes(el)) walked.add(page);
     }
-    const painted = layerBands(elements as E[], layers, { includeHidden: true }).flatMap(
-      (b) => b.elements,
-    );
+    const painted = layerBands(elements as E[], layers).flatMap((b) => b.elements);
     for (const page of walked) {
       const surface: CanvasSurface = canvasSurface(pageFillTone(page.background!.fill!));
       const covers: Cover[] = [];
