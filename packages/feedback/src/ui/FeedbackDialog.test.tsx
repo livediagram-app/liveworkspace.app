@@ -18,7 +18,7 @@ vi.mock('./send', async (importOriginal) => ({
   sendFeedback: mocks.send,
 }));
 
-const { FeedbackDialog, REFUSED } = await import('./FeedbackDialog');
+const { FeedbackDialog, REFUSED, TIMED_OUT_WITH_SCREENSHOT } = await import('./FeedbackDialog');
 const { FeedbackButton } = await import('./FeedbackButton');
 
 const SHOT = {
@@ -128,6 +128,7 @@ describe('FeedbackDialog', () => {
     ['rate_limited', REFUSED.rate_limited],
     ['unavailable', REFUSED.unavailable],
     ['too_large', REFUSED.too_large],
+    ['timed_out', REFUSED.timed_out],
     ['failed', REFUSED.failed],
   ] as const)('keeps everything and says why on %s', async (outcome, words) => {
     mocks.send.mockResolvedValue(outcome);
@@ -151,6 +152,20 @@ describe('FeedbackDialog', () => {
     fireEvent.click(send());
     await screen.findByText("Thanks, We've Got It");
     expect(mocks.send.mock.calls[0]![1]).toMatchObject({ screenshot: SHOT.screenshot });
+  });
+
+  it('keeps the words and the capture when a send runs out of time, and offers to drop the capture', async () => {
+    mocks.capture.mockResolvedValue(SHOT);
+    mocks.send.mockResolvedValue('timed_out');
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: /Capture Part of the Screen/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Whole Screen' }));
+    await screen.findByAltText(/capture that will be sent/);
+    fireEvent.change(screen.getByLabelText("What's Happening?"), { target: { value: 'x' } });
+    fireEvent.click(send());
+    expect((await screen.findByRole('alert')).textContent).toBe(TIMED_OUT_WITH_SCREENSHOT);
+    expect(screen.getByLabelText<HTMLTextAreaElement>("What's Happening?").value).toBe('x');
+    expect(screen.getByAltText(/capture that will be sent/)).toBeTruthy();
   });
 
   it('cancels the overlay back to the window, and says when a capture fails', async () => {

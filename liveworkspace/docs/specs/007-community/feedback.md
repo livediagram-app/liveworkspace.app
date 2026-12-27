@@ -59,12 +59,16 @@ to the team." and, with the switch on, "We may reply to <address>.", then **Done
 board or the project (owner: "Don't show sent with liveplanner or the project"). A refusal keeps everything as it was
 and says why in one line under the form:
 
-| Answer                 | What it says                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| 429                    | "You've sent feedback a few times in a short while. Please wait a minute and try again." |
-| 503                    | "Feedback can't be sent right now. Please try again later."                              |
-| 413                    | "That screenshot is too large to send. Retake a smaller part, or remove it."             |
-| anything else, or none | "We couldn't send your feedback. Please try again."                                      |
+| Answer                 | What it says                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 429                    | "You've sent feedback a few times in a short while. Please wait a minute and try again."                                                                            |
+| 503                    | "Feedback can't be sent right now. Please try again later."                                                                                                         |
+| 413                    | "That screenshot is too large to send. Retake a smaller part, or remove it."                                                                                        |
+| no answer in time      | "That took too long to send. What you wrote is still here: check your connection and try again." With a screenshot: "…: try again, or remove the screenshot first." |
+| anything else, or none | "We couldn't send your feedback. Please try again."                                                                                                                 |
+
+A send ends by itself after 30 seconds, plus what a slow line (about 320 kbit/s) needs to carry the screenshot, so a
+stalled connection never holds the window open.
 
 **The page address and the app** go with every report and are never shown in the window. The address is the page's
 origin and path, without its query or fragment (a share link's code or a grant never leaves).
