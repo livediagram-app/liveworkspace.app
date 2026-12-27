@@ -84,6 +84,10 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   was, whatever the copy sent says. `move` and `rm` work on it as on any element. Every style key a
   [view](document-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
+- **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`) and as runs
+  (`richText`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
+  keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
+  the runs, and runs written alone set the plain words.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
   `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and `accentEdge`;

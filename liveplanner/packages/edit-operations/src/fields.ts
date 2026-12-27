@@ -15,6 +15,7 @@ import { PLAN_SHEET_HOW, planFieldsOf, planSheetIssue } from './plan-elements';
 import { invalidValue, unknownField } from './rejections';
 import type { FieldValue, Fields } from './types';
 import { PROTOTYPE_KEYS } from './vocabulary';
+import { settleTextRuns } from '@liveworkspace/edit-operations/text-runs';
 
 const LIVE_FIELDS: ReadonlySet<string> = new Set(LIVE_ELEMENT_FIELDS);
 // `addedBy` is the server's record of which Participant added an element (docs/specs/013-workspace/share-roles.md).
@@ -80,9 +81,11 @@ export function writeFieldsOnto<T extends Element>(
   const set = Object.fromEntries(
     Object.entries(patch).filter(([, v]) => v !== null && v !== undefined),
   );
-  const merged = mergeElementUpdate(el, set);
+  let merged = mergeElementUpdate(el, set);
   for (const [key, v] of Object.entries(patch))
     if (v === null || v === undefined) delete merged[key];
+  // The words and their per-range formatting stay in step: the canvas draws the runs.
+  merged = settleTextRuns(el, merged);
   // Every key was checked against the element's fields above, so the element keeps its type; finalise
   // validates the values.
   return { next: merged as T, written: Object.keys(fields) };

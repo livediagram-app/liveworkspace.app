@@ -98,6 +98,15 @@ describe('aliasesOf', () => {
 });
 
 describe('writeFieldsOnto', () => {
+  it('keeps a label and its per-range formatting saying the same words', () => {
+    const rich = { ...text, richText: [{ text: 'H', bold: true }, { text: 'i' }] } as Element;
+    expect(write(rich, { label: 'Hello' }).next).toMatchObject({
+      label: 'Hello',
+      richText: [{ text: 'H', bold: true }, { text: 'ello' }],
+    });
+    expect(write(rich, { label: null }).next).not.toHaveProperty('richText');
+  });
+
   it('writes aliases, stored names, and unsets with null', () => {
     const out = write(square, {
       label: 'Sign in',

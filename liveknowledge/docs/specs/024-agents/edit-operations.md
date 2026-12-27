@@ -54,6 +54,10 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   page are never rewritten.
 - **A new text is a Paragraph**: `add text` makes the Write palette's Paragraph (24 px, left and top aligned, its box
   sized to its label and wrapping at 600 px), not the diagram's 14 px centred label; a `set` field overrides any of it.
+- **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`) and as runs
+  (`richText`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
+  keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
+  the runs, and runs written alone set the plain words.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
   `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and the diagram-building kinds'

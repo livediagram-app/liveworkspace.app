@@ -56,6 +56,10 @@ or selector, compiled by the api into element ops. A full rebuild uses `replace`
   refused as `unknown_field`, listing only the fields it does take. Identity (`id`, `type`, `shape`, `addedBy`) is
   never changed, and fields that travel live between people (comment threads, responses) are not changed by edit
   operations; comments have their own endpoints. `set` replaces a field's value whole.
+- **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`) and as runs
+  (`richText`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
+  keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
+  the runs, and runs written alone set the plain words.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `chartVariant`, …;
   `ELEMENT_FIELD_VALUES` in `@liveplanner/project`) refuses a value off it as `invalid_value`, naming the values it
   takes, as the MCP's whole-element check does. A value no longer offered but kept as stored (a font liveplanner's
