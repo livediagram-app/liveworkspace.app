@@ -20,6 +20,7 @@ import {
   removeElements,
   withAttachedArrows,
   withMindBranches,
+  withAttached,
   withHeldContents,
   type Element,
   type Tab,
@@ -259,7 +260,11 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     if (!selectedId) return;
     const source = activeTab.elements.find((el) => el.id === selectedId);
     if (!source || !isBoxed(source)) return;
-    const ids = new Set([selectedId]);
+    // What the source holds and wears goes with its copy, as Duplicate's does (canvas-and-palette.md "Quick add").
+    const ids = withAttached(
+      activeTab.elements,
+      withHeldContents(activeTab.elements, new Set([selectedId])),
+    );
     const baseBounds = { x: source.x, y: source.y, width: source.width, height: source.height };
     // Nearest in-line gap matching + step-until-clear placement — pure
     // geometry, lifted to lib/quick-add-placement.ts.

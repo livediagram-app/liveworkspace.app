@@ -6,7 +6,7 @@ import type { ArrowElement, Element, ShapeElement, Tab } from '@livedocuments/do
 import { useElementSelectionActions as buildSelectionActions } from './useElementSelectionActions';
 
 // track() fires telemetry over the network; stub it out for the unit test.
-vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
+vi.mock('@/lib/telemetry', () => ({ track: () => {}, titleCaseType: (s: string) => s }));
 
 const shape = (id: string, overrides: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -217,5 +217,20 @@ describe('deleting a container', () => {
     actions.deleteMultiSelected();
     expect(ids(getResult())).toEqual(['out']);
     expect(getCommits()).toBe(1);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Quick add": Duplicate takes what the element holds, as the menu's does.
+describe('quick add Duplicate', () => {
+  it('copies a container with what it holds, clear of the original', () => {
+    const box = shape('box', { shape: 'frame', width: 300, height: 200 });
+    const inside = shape('inside', { x: 20, y: 60, label: 'kept' });
+    const s = setup([box, inside], { selection: ['box'] });
+    s.actions.spawnConnectSelected('right', 'duplicate');
+    const made = s.getResult()!.slice(2) as ShapeElement[];
+    expect(made.map((el) => [el.shape, el.x, el.label])).toEqual([
+      ['frame', 340, undefined],
+      ['square', 360, 'kept'],
+    ]);
   });
 });
