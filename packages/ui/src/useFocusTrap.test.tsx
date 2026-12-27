@@ -316,7 +316,8 @@ describe('useFocusTrap', () => {
     field.focus();
     left.mockClear();
     rerender(<Form busy />);
-    await settle();
+    // Only until the trap has seen the change: at its next frame jsdom drops the focus itself, with a blur.
+    await Promise.resolve();
     expect(left).not.toHaveBeenCalled();
     field.blur();
     rerender(<Form busy={false} />);
