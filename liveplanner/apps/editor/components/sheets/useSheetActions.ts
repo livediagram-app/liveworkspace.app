@@ -171,7 +171,11 @@ export function useSheetActions() {
           // An edit ends the copied range's marquee, as in Sheets and Excel (what the clipboard holds stays).
           c.setMarquee(null);
           const formula = e.draft.startsWith('=');
-          if (c.write(result.write, formula ? 'Formula' : 'Cell')) firstUse(e.draft);
+          // Refused (a full sheet, the queue of waiting changes full), already said in a toast: the edit stays open
+          // with what was typed, rather than going with nothing kept.
+          if (!c.write(result.write, formula ? 'Formula' : 'Cell'))
+            return { ok: false, message: 'The sheet could not take this', at: 0 };
+          firstUse(e.draft);
         }
         c.setEditing(null);
         if (move !== 'none' && !all) {
@@ -266,6 +270,10 @@ export function useSheetActions() {
       // Insert Cells / Delete Cells: the cells beside the selection move to make room or close the gap.
       shift: (mode: ShiftMode) => {
         const res = shiftCells(c.workbook, c.sheet.id, primary(c), mode);
+        if (res === 'full')
+          return c.toast(
+            'A sheet holds up to 10,000 rows and 200 columns: there is no room to insert cells here',
+          );
         if (res) c.writeAll(res.edits, 'Shift');
       },
       appendRows: (count: number) => {

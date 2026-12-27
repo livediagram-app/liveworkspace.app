@@ -156,6 +156,7 @@ async function rich(
     canEdit?: boolean;
     rows?: number;
     cols?: number;
+    toast?: (m: string) => void;
     chartsFollow?: (before: Sheet, write: SheetWrite) => ItemUndoStep | null;
   } = {},
 ) {
@@ -188,7 +189,7 @@ async function rich(
       maximised: false,
       locale: 'en-GB',
       announce,
-      toast: () => {},
+      toast: opts.toast ?? (() => {}),
       notify: () => {},
       ...(opts.chartsFollow ? { chartsFollow: opts.chartsFollow } : {}),
     });
@@ -257,6 +258,14 @@ describe('editing', () => {
       ok: false,
       message: 'A cell holds up to 10,000 characters',
     });
+  });
+
+  it('keeps an edit the sheet refuses open, with what was typed', async () => {
+    const h = await rich();
+    vi.spyOn(h.store, 'write').mockReturnValue('sheet_full');
+    h.run((a) => a.startEdit('type', 'half an hour of notes'));
+    expect(h.run((a) => a.commitEdit('down'))).toMatchObject({ ok: false });
+    expect(h.view.result.current.c.editing?.draft).toBe('half an hour of notes');
   });
 
   it('counts each function a saved formula uses, and ends the marquee', async () => {
@@ -421,6 +430,18 @@ describe('rows and columns', () => {
     // Nothing beyond an empty column to shift.
     h.select(0, 3);
     h.run((a) => a.shift('deleteLeft'));
+  });
+
+  it('says there is no room when an insert would push filled cells off the largest sheet', async () => {
+    const toast = vi.fn();
+    const h = await rich({ cols: 200, toast });
+    h.typeAt(0, 199, 'last');
+    h.select(0, 0);
+    h.run((a) => a.shift('insertRight'));
+    expect(h.value(0, 199)).toBe('last');
+    expect(toast).toHaveBeenCalledWith(
+      'A sheet holds up to 10,000 rows and 200 columns: there is no room to insert cells here',
+    );
   });
 
   it('moves a formula on another sheet that reads shifted cells', async () => {

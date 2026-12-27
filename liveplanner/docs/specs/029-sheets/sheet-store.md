@@ -161,6 +161,7 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
 - Undoing a row or column move moves those lines back, each after the line it followed, so named ranges, rules,
   the filter and formula ranges over them stay as they were. It is never undone as a reorder: a reorder keeps ranges
   on their places, as a sort does ([Sort](sheet.md#sort)), while a move carries them with its lines.
+- An undo of a change that reached several sheets still puts the others back when one of them has been deleted since.
 - Like canvas undo, an undo writes the old value back even over a later change someone else made to that cell.
 
 ## Offline projects

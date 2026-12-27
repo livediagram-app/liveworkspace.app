@@ -384,6 +384,25 @@ describe('the sheet store client', () => {
     expect(value(2, 0)).toBeNull();
     await s.settle();
   });
+  it('undoes what it can of a change one of whose sheets was deleted since', async () => {
+    const steps: { undo: () => void }[] = [];
+    s = store(srv.api, { pushUndo: (st) => steps.push(st as never) });
+    await s.loadTab('t1');
+    s.create({ id: 'sheet0002', tabId: 't1', title: 'Other', layout: emptyLayout(rand, 3, 3) });
+    await s.settle();
+    const other = s.sheet('sheet0002')!.layout;
+    s.writeAll([
+      { sheetId: 'sheet0001', write: set(0, 0, 5) },
+      {
+        sheetId: 'sheet0002',
+        write: { kind: 'cells', cells: [{ r: other.rows[0]!, c: other.cols[0]!, i: { n: 5 } }] },
+      },
+    ]);
+    s.release(['sheet0002']);
+    steps.at(-1)!.undo();
+    expect(value(0, 0)).toBeNull();
+    await s.settle();
+  });
   // sheet-store.md "Limits": a cut into another sheet is two writes, and never half of one.
   it('refuses a cut into a full sheet whole, its cells left where they are', async () => {
     const toast = vi.fn();
