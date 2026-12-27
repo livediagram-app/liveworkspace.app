@@ -144,9 +144,7 @@ describe('reordering Gantt rows', () => {
     const kim = { id: 'kim', name: 'Kim', color: '#16a34a' };
     const reviewers = { id: 'f-reviewers', kind: 'person', label: 'Reviewers', multiple: true };
     const types = ITEM_TYPES.map((t) =>
-      t.id === 'project'
-        ? { ...t, fields: [...t.fields, reviewers.id], custom: [...(t.custom ?? []), reviewers] }
-        : t,
+      t.id === 'project' ? { ...t, fields: [...t.fields, reviewers.id], custom: [reviewers] } : t,
     );
     const by = (i: Item, who: unknown[]): Item => ({
       ...i,

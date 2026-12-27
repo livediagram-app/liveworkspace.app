@@ -68,21 +68,15 @@ describe('a rule written by someone in another locale', () => {
   const rule = (locale: string, over: Partial<Draft>) => {
     const c = { locale, sheet: { layout: emptyLayout(Math.random, 9, 4) } } as SheetController;
     const d = {
-      ...draftOf({ ...c, selection: single({ r: 0, c: 0 }) } as SheetController, null, 'r1'),
+      ...draftOf({ ...c, selection: single({ r: 0, c: 0 }) }, null, 'r1'),
       range: 'A1',
       ...over,
     };
-    const made = ruleOf(
-      c,
-      d as Draft,
-      { rangeIds: () => ({ r1: 'a', c1: 'a', r2: 'a', c2: 'a' }) } as never,
-    );
+    const made = ruleOf(c, d, {
+      rangeIds: () => ({ r1: 'a', c1: 'a', r2: 'a', c2: 'a' }),
+    } as never);
     if (!made.ok) throw new Error(made.why);
-    const back = draftOf(
-      { ...c, selection: single({ r: 0, c: 0 }) } as SheetController,
-      made.rule,
-      'r1',
-    );
+    const back = draftOf({ ...c, selection: single({ r: 0, c: 0 }) }, made.rule, 'r1');
     return { rule: made.rule, back };
   };
   it('keeps a condition’s number and date plain, and shows them as typed', () => {

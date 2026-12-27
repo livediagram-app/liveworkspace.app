@@ -511,7 +511,10 @@ describe('the menu and shortcut commands', () => {
     await act(() => h.view.result.current.clip.pasteSpecial('values'));
     expect(h.store.version).toBe(before);
     // Neither passes in silence.
-    expect(h.toast.mock.calls.map((x) => x[0])).toEqual([NO_FORMATS_COPIED, CLIPBOARD_CLOSED]);
+    expect(h.toast.mock.calls.map((x) => x[0] as string)).toEqual([
+      NO_FORMATS_COPIED,
+      CLIPBOARD_CLOSED,
+    ]);
     clipboard.readText.mockRejectedValueOnce(new Error('denied'));
     await act(() => h.view.result.current.clip.pasteNow());
     expect(h.toast).toHaveBeenCalledTimes(3);
