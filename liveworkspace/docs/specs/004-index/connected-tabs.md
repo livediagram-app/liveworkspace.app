@@ -303,7 +303,8 @@ A connected tab that opens nothing says why, in place of the target, with what c
 | The host is offline (an offline item, or no network)     | "Connected files open when you are online."                 |
 | A linked tab whose file the reader cannot open           | "You don't have access to <name>." Request Access           |
 
-Connect Again makes a new connection to the same target in the same tab, under the same rules as connecting.
+Connect Again makes a new connection to the same target in the same tab, under the same rules as connecting; pressed
+twice, it makes one.
 
 ## How it looks
 

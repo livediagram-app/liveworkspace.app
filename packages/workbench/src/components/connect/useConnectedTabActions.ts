@@ -100,10 +100,14 @@ export function useConnectedTabActions<T extends TabLike>(deps: ConnectedTabActi
     }
   };
 
+  // The tabs being connected again: a second press meanwhile would make a second connection, and whichever tab save
+  // landed last could hold the one the index had already replaced.
+  const mending = useRef(new Set<string>());
   const connectAgainTab = async (tabId: string) => {
     const tab = tabs.find((t) => t.id === tabId);
     const connection = connectionOf(tab);
-    if (!tab || !connection || !hostId) return;
+    if (!tab || !connection || !hostId || mending.current.has(tabId)) return;
+    mending.current.add(tabId);
     try {
       const made = await connectAgain({
         client,
@@ -129,6 +133,8 @@ export function useConnectedTabActions<T extends TabLike>(deps: ConnectedTabActi
       const name = toastName(tab.name);
       const words = connectErrorWords(error, hostKind);
       toast.error(name ? `${name}: ${words}` : words);
+    } finally {
+      mending.current.delete(tabId);
     }
   };
 

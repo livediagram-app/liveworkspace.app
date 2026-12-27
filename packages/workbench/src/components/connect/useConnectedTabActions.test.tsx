@@ -125,6 +125,29 @@ describe('useConnectedTabActions', () => {
     expect(tabs()[0]).toEqual(kept);
   });
 
+  it('connects again once for two presses, and again after', async () => {
+    let answer: (value: ConnectionMade) => void = () => {};
+    const client = {
+      makeConnection: vi.fn(() => new Promise<ConnectionMade>((resolve) => (answer = resolve))),
+      takeBackConnection: vi.fn(),
+    };
+    const { hook } = setup([{ id: 'c', name: 'Launch plan', connection: A }], { client });
+    await act(async () => {
+      const first = hook.result.current.connectAgainTab('c');
+      await hook.result.current.connectAgainTab('c');
+      answer(made({ connection: B }));
+      await first;
+    });
+    expect(client.makeConnection).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      const later = hook.result.current.connectAgainTab('c');
+      await Promise.resolve();
+      answer(made({ connection: B }));
+      await later;
+    });
+    expect(client.makeConnection).toHaveBeenCalledTimes(2);
+  });
+
   it('says why Connect Again failed, and ignores a tab of content', async () => {
     const client = {
       makeConnection: vi.fn().mockRejectedValue(new IndexError(409, 'share_link_limit')),
