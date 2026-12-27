@@ -77,8 +77,10 @@ export function modelKeyAction(
   }
 }
 
-// Open menus, popovers and modal dialogs take the keys while they are up.
-const KEY_TAKERS = '[role="menu"], [data-anchored-popover], [role="dialog"][aria-modal="true"]';
+// Open menus, popovers, modal dialogs and a panel standing over the dimmed page (the Explorer) take the keys while
+// they are up.
+const KEY_TAKERS =
+  '[role="menu"], [data-anchored-popover], [data-popover-scrim], [role="dialog"][aria-modal="true"]';
 
 /** Whether Escape is an open palette tray's to close (it closes first; a second Escape clears the selection). The
  *  tray takes no other key: Delete or W still reach the parts while a hover has a tray open. */

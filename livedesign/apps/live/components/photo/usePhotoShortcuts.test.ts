@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createMask } from '@livedesign/photo-engine';
+import { PopoverScrim } from '@liveworkspace/workbench/components/primitives/PopoverScrim';
 import { photoPress } from '@/lib/photo-editor/photo-pointer';
 import { DEFAULT_OPTIONS, photoTools, TOOL_GROUPS } from '@/lib/photo-editor/tool-state';
 import { photoView } from './photo-view-test-utils';
@@ -196,6 +198,19 @@ describe('the photo keys', () => {
     menu.remove();
     press('b');
     expect(photoTools.get().tool).toBe('brush');
+  });
+
+  it('leave every key to a panel standing over the dimmed page (the Explorer)', () => {
+    const { view } = photoView();
+    renderHook(() => usePhotoShortcuts(view));
+    press('v');
+    const { unmount } = render(createElement(PopoverScrim));
+    press('Escape');
+    press('b');
+    expect(photoTools.get().tool).toBe('move');
+    unmount();
+    press('Escape');
+    expect(photoTools.get().tool).toBeNull();
   });
 
   it('still act while a hidden menu stays mounted (the header’s site switcher)', () => {

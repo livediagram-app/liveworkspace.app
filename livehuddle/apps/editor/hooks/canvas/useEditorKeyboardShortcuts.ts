@@ -20,7 +20,7 @@ import { alignActionForKey } from '@liveworkspace/workbench/lib/align-actions';
 import { useEffect } from 'react';
 import { screenToPlan, space3DTurn, turnQuarter } from '@/lib/space-3d/space-3d-turn';
 import { isInMenuSurface, isPressableControl } from '@livehuddle/ui';
-import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { anyModalOpen, modalOwnsKey } from '@liveworkspace/workbench/lib/modal-guard';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import {
   EDIT_KEYS,
@@ -116,7 +116,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       // toggles aren't text inputs, so without this gate `R` dropped a
       // rectangle (and Backspace deleted the selection) on the canvas
       // BEHIND the modal.
-      if (anyModalOpen()) return;
+      if (modalOwnsKey(e)) return;
       // While focus is inside a menu of either kind the canvas stands down: an arrow there never
       // nudges, Delete never deletes, Tab never grows a mind map
       // (docs/specs/004-interface-design/menus.md).

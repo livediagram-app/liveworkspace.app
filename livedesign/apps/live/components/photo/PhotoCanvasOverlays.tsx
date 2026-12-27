@@ -71,10 +71,11 @@ const LIST_KEYS: ReadonlySet<string> = new Set(['Delete', 'Backspace', 'ArrowUp'
 export const layerListKey = (e: KeyboardEvent): boolean =>
   LIST_KEYS.has(e.key) && !!(e.target as Element | null)?.closest?.('[data-photo-layer-list]');
 
-// Open menus and popovers that take the keys while they are up (Escape closes them, the arrows walk them), wherever
+// Open menus and popovers that take the keys while they are up (Escape closes them, the arrows walk them), and a panel
+// standing over the dimmed page (the Explorer: `data-popover-scrim`), wherever
 // the focus is: a menu opened with the pointer leaves the focus on the page.
 const KEY_TAKERS =
-  '[role="menu"], [data-anchored-popover], [data-photo-category], [role="dialog"][aria-modal="true"]';
+  '[role="menu"], [data-anchored-popover], [data-popover-scrim], [data-photo-category], [role="dialog"][aria-modal="true"]';
 
 /** Whether keys now are someone else's: a field has the caret, a popover or dialog has the focus, or a menu or
  *  popover is open (an option's popover, a title-bar menu, a category's flyout take Escape to close, not to put the

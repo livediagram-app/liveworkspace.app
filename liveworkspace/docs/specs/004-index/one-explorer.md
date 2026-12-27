@@ -2091,8 +2091,9 @@ lives once in the package (`EXPLORER_POPOVER_WIDTH`, `EXPLORER_POPOVER_HEIGHT`) 
 slate (lighter in light mode, deeper in dark), fading in where motion is allowed, over the canvas and its chrome but
 under the panel and everything the panel opens (its menus, dialogs and legends); the editor's header keeps its own
 layer above, its menus live. A press on the scrim closes the panel, as a press outside always did, and never reaches
-the canvas under it; Esc still closes it (while arranging, Esc leaves the edit first); either way focus goes back to
-the menu button.
+the canvas under it; Esc still closes it wherever the focus is (while arranging, Esc leaves the edit first); either way focus goes back to
+the menu button. While the panel is up no editing key reaches what lies behind the scrim: Delete deletes nothing there, a letter
+takes no tool, undo waits. Only the search chords (Cmd/Ctrl+K, Cmd/Ctrl+.) still answer, since search opens above the panel.
 
 **This <Kind>** (the Current card) shows the item open in the editor on top of the panel whenever there is one: a
 dashboard card headed "This <Kind>", **Share** at its heading's right (the item's Share dialog; none for an Offline
