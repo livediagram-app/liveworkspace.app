@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
-import { usePhotoPreviewUrl } from './usePhotoPreviewUrl';
+import { previewUrlFor, usePhotoPreviewUrl } from './usePhotoPreviewUrl';
 import { usePhotoThumbHrefs } from './usePhotoThumbHrefs';
 
 // docs/specs/031-photo/photo-store.md "Previews": a preview's object URL, fetched once and shared by the canvas and
@@ -18,9 +18,10 @@ vi.mock('@/lib/photo-editor/blob-client', () => ({ fetchBlob }));
 beforeAll(() => {
   let n = 0;
   URL.createObjectURL = () => `blob:${++n}`;
-  URL.revokeObjectURL = () => {};
+  URL.revokeObjectURL = (url) => void revoked.add(url);
 });
 afterEach(() => fetchBlob.mockClear());
+const revoked = new Set<string>();
 
 const scope: PhotoBlobScope = { ownerId: 'o', designId: 'd', shareCode: null };
 
@@ -46,6 +47,56 @@ describe('usePhotoPreviewUrl', () => {
     expect(result.current).toBeNull();
     rerender({ id: 'a', scope: null });
     expect(result.current).toBeNull();
+  });
+});
+
+describe('the few previews kept', () => {
+  const fill = async (prefix: string) => {
+    for (let i = 0; i < 20; i++) await previewUrlFor(scope, 't1', `${prefix}${i}`);
+  };
+
+  it('never lets go of one a page is showing, and lets it go once none is', async () => {
+    const { result, unmount } = renderHook(() => usePhotoPreviewUrl(scope, 't1', 'shown'));
+    await waitFor(() => expect(result.current).toMatch(/^blob:/));
+    const url = result.current!;
+    await fill('more-');
+    expect(revoked).not.toContain(url);
+    unmount();
+    await fill('again-');
+    expect(revoked).toContain(url);
+  });
+
+  it('keeps the one showing while a newer one is on its way', async () => {
+    const { result, rerender } = renderHook((id: string) => usePhotoPreviewUrl(scope, 't1', id), {
+      initialProps: 'old',
+    });
+    await waitFor(() => expect(result.current).toMatch(/^blob:/));
+    const url = result.current!;
+    rerender('missing');
+    await act(() => fill('while-'));
+    expect(result.current).toBe(url);
+    expect(revoked).not.toContain(url);
+  });
+
+  it('keeps the one used last over one made later', async () => {
+    const url = (await previewUrlFor(scope, 't1', 'used'))!;
+    for (let i = 0; i < 11; i++) await previewUrlFor(scope, 't1', `later-${i}`);
+    await previewUrlFor(scope, 't1', 'used');
+    await previewUrlFor(scope, 't1', 'one-more');
+    expect(revoked).not.toContain(url);
+  });
+
+  it('gives every thumbnail of a long list a picture that still stands', async () => {
+    const ids = Array.from({ length: 20 }, (_, i) => `row-${i}`);
+    const photo = {
+      photos: Object.fromEntries(ids.map((id) => [id, { preview: `t-${id}` }])),
+      scope,
+      tabId: 't1',
+      store: { ownBlob: () => undefined },
+    } as unknown as PhotoEditorView;
+    const { result } = renderHook(() => usePhotoThumbHrefs(photo, ids));
+    await waitFor(() => expect(result.current.size).toBe(20));
+    expect([...result.current.values()].filter((url) => revoked.has(url))).toEqual([]);
   });
 });
 
