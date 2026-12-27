@@ -59,6 +59,9 @@ Each with its settings and their defaults (the default leaves the picture as it 
 | `desaturate`         | Desaturate          | None (Image menu only)                                                                                                                                                         |
 | `equalize`           | Equalize            | None (Image menu only): spreads the luminosity evenly                                                                                                                          |
 
+Gradient Map's **Dither** nudges each pixel's luma by up to a level by its place on the photo before it is mapped, so a
+smooth area never bands; the screen and every export draw the same pattern.
+
 **Auto Tone** (Levels per channel, clipping 0.1% each end), **Auto Contrast** (Levels on luminosity, colours
 kept) and **Auto Colour** (Auto Tone, then neutral midtones) are applied adjustments, each one press in the Image
 menu, and the **Auto** of Levels and Curves fills their settings the same way.

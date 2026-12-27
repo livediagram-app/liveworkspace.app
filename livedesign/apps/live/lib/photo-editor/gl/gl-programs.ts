@@ -51,6 +51,8 @@ export function compilePrograms(gl: WebGL2RenderingContext): Record<ProgramName,
     adjust: make(FULL_VS, ADJUST_FS, [
       'u_dst',
       'u_form',
+      'u_dither',
+      'u_view',
       'u_table',
       'u_cube',
       'u_cubeSize',

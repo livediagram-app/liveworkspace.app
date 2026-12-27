@@ -4,6 +4,7 @@
 // 3D table for the GPU), or, for Shadows/Highlights alone, a neighbourhood pass.
 import { adjustmentName } from '../model/names';
 import type { AdjustmentId, PhotoAdjustment } from '../model/types';
+import { BAYER } from '../paint/gradient';
 import type { Raster } from '../raster/raster';
 import {
   blackWhiteFn,
@@ -56,7 +57,8 @@ import {
 export type AdjustmentForm =
   | { kind: 'identity' }
   | { kind: 'channel-lut'; lut: ChannelLut }
-  | { kind: 'luma-map'; map: LumaMap }
+  // `dither`: each pixel's luma nudged by its place first (DITHER_REACH), so smooth areas never band.
+  | { kind: 'luma-map'; map: LumaMap; dither?: boolean }
   | { kind: 'pixel'; fn: PixelFn }
   | { kind: 'neighbourhood'; apply: (r: Raster) => void };
 
@@ -141,10 +143,10 @@ export const ADJUSTMENTS: Record<AdjustmentId, AdjustmentDef> = {
     const flat = Object.values(v.ranges).every((inks) => inks.every((n) => n === 0));
     return flat ? { kind: 'identity' } : { kind: 'pixel', fn: selectiveColourFn(v) };
   }),
-  'gradient-map': def('gradient-map', true, {}, (p) => ({
-    kind: 'luma-map',
-    map: gradientMapMap(readGradientMap(p)),
-  })),
+  'gradient-map': def('gradient-map', true, {}, (p) => {
+    const v = readGradientMap(p);
+    return { kind: 'luma-map', map: gradientMapMap(v), dither: v.dither };
+  }),
   invert: def('invert', true, {}, () => lut(invertLut())),
   posterize: def('posterize', true, { levels: 4 }, (p) => lut(posterizeLut(readPosterize(p)))),
   threshold: def('threshold', true, { level: 128 }, (p) => ({
@@ -173,8 +175,12 @@ export function adjustmentForm(a: PhotoAdjustment, histogram?: Histogram): Adjus
   return ADJUSTMENTS[a.id].form(a.params, histogram);
 }
 
-/** Applies a form to every pixel of `r` in place (alpha kept). */
-export function applyForm(r: Raster, form: AdjustmentForm): void {
+/** How far a dithered luma map nudges a pixel's luma, in levels either way, by the ordered BAYER pattern. */
+export const DITHER_REACH = 2;
+
+/** Applies a form to every pixel of `r` in place (alpha kept). `at` is where `r` sits in the photo: a dither's
+ *  pattern holds still there, however the photo is cut up to be drawn. */
+export function applyForm(r: Raster, form: AdjustmentForm, at = { x: 0, y: 0 }): void {
   const d = r.data;
   switch (form.kind) {
     case 'identity':
@@ -184,7 +190,14 @@ export function applyForm(r: Raster, form: AdjustmentForm): void {
       return;
     case 'luma-map':
       for (let i = 0; i < d.length; i += 4) {
-        const l = Math.round(0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!);
+        let l = 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
+        if (form.dither) {
+          const p = i / 4;
+          const x = at.x + (p % r.width);
+          const y = at.y + Math.floor(p / r.width);
+          l += BAYER[(y & 3) * 4 + (x & 3)]! * DITHER_REACH;
+        }
+        l = Math.min(255, Math.max(0, Math.round(l)));
         d[i] = form.map[l * 3]!;
         d[i + 1] = form.map[l * 3 + 1]!;
         d[i + 2] = form.map[l * 3 + 2]!;

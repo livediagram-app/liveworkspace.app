@@ -165,7 +165,7 @@ export function adjustArea(
   const pic = source(a, rect);
   // Auto adjustments read the whole area's histogram, so the preview matches OK.
   const histogram = histogramOf(source(a, a.area), 4);
-  applyForm(pic, adjustmentForm(adjustment, histogram));
+  applyForm(pic, adjustmentForm(adjustment, histogram), rect);
   s.restorePixels(a.layerId, a.target, a.before.clone());
   writeBack(s, a, rect, pic);
   s.changed();

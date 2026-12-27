@@ -387,6 +387,8 @@ export class GlCompositor {
       prog.u.get('u_form')!,
       form.kind === 'channel-lut' ? 1 : form.kind === 'luma-map' ? 2 : 3,
     );
+    gl.uniform1i(prog.u.get('u_dither')!, form.kind === 'luma-map' && form.dither ? 1 : 0);
+    gl.uniform4f(prog.u.get('u_view')!, view.x, view.y, view.width, view.height);
     // Every sampler on a unit of its own, used or not, holding a texture of its kind: a sampler3D left on
     // unit 0 beside u_dst's sampler2D, or a unit still holding the buffer drawn into now, fails the draw.
     if (table.cube) {
