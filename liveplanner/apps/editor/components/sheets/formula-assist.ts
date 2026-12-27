@@ -19,11 +19,13 @@ type RefSpan = { start: number; end: number; text: string; sheet?: string; colou
 
 const CELL = /^\$?[A-Za-z]{1,4}\$?[0-9]{1,7}$/;
 const COL = /^\$?[A-Za-z]{1,4}$/;
+const ROW = /^\$?[0-9]{1,7}$/;
 
 function isRefPart(t: Token | undefined): boolean {
   return (
     !!t &&
-    ((t.k === 'ident' && (CELL.test(t.v) || COL.test(t.v))) || (t.k === 'num' && /^\d+$/.test(t.v)))
+    ((t.k === 'ident' && (CELL.test(t.v) || COL.test(t.v) || ROW.test(t.v))) ||
+      (t.k === 'num' && ROW.test(t.v)))
   );
 }
 
@@ -110,21 +112,27 @@ export function insertReference(draft: string, slot: { start: number; end: numbe
   };
 }
 
-// F4: A1 → $A$1 → A$1 → $A1 → A1, on the reference the caret is in or just after.
+// F4: A1 → $A$1 → A$1 → $A1 → A1, on the reference the caret is in or just after. A whole column's or row's end
+// has only the one `$` to put on and take off: A:C → $A:$C → A:C.
 export function cycleAbsolute(
   draft: string,
   caret: number,
 ): { draft: string; caret: number } | null {
   const span = refSpans(draft).find((s) => caret >= s.start && caret <= s.end);
-  if (!span || span.sheet !== undefined) return null;
-  const parts = span.text.split(':').map((part) => {
-    const m = /^(\$?)([A-Za-z]{1,4})(\$?)(\d+)$/.exec(part);
-    if (!m) return part;
-    const state = (m[1] ? 2 : 0) + (m[3] ? 1 : 0); // 0 A1, 3 $A$1, 1 A$1, 2 $A1
-    const next = { 0: 3, 3: 1, 1: 2, 2: 0 }[state as 0 | 1 | 2 | 3];
-    return `${next & 2 ? '$' : ''}${m[2]}${next & 1 ? '$' : ''}${m[4]}`;
-  });
-  const text = parts.join(':');
+  if (!span) return null;
+  // Another sheet's name stays as it is, in front of its cells.
+  const cells = span.text.lastIndexOf('!') + 1;
+  const parts = span.text
+    .slice(cells)
+    .split(':')
+    .map((part) => {
+      const m = /^(\$?)([A-Za-z]{1,4})(\$?)(\d+)$/.exec(part);
+      if (!m) return part.startsWith('$') ? part.slice(1) : `$${part}`;
+      const state = (m[1] ? 2 : 0) + (m[3] ? 1 : 0); // 0 A1, 3 $A$1, 1 A$1, 2 $A1
+      const next = { 0: 3, 3: 1, 1: 2, 2: 0 }[state as 0 | 1 | 2 | 3];
+      return `${next & 2 ? '$' : ''}${m[2]}${next & 1 ? '$' : ''}${m[4]}`;
+    });
+  const text = span.text.slice(0, cells) + parts.join(':');
   return {
     draft: draft.slice(0, span.start) + text + draft.slice(span.end),
     caret: span.start + text.length,

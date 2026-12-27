@@ -413,7 +413,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   range, or the arrow keys) puts its reference in the formula; each reference in the formula is coloured, and the
   cells it names are outlined in the same colour. Shift with the arrows grows that reference into a range from the
   cell first pointed at, a cell a press (`=B3`, then `=B3:B4`, `=B3:B5`), as Shift grows the selection.
-- **F4** cycles the reference at the caret through `A1`, `$A$1`, `A$1`, `$A1`.
+- **F4** cycles the reference at the caret (another sheet's too) through `A1`, `$A$1`, `A$1`, `$A1`; whole columns or
+  rows, through `A:C` and `$A:$C`.
 - A function name typed shows a list of matching functions with a line on each; Tab or Enter picks one and opens
   its bracket. Inside a function's brackets, a hint card shows its arguments, the current one bold, with an example.
 - A formula that cannot be read is not saved: the cell stays in edit, the part that cannot be read is underlined,

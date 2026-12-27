@@ -241,7 +241,7 @@ Order of reading, first match wins (spec formulas.md "What a typed input becomes
 ### Tokens
 
 `number`, `string` (double quotes, `""` escape), `bool` (`TRUE`/`FALSE` not followed by `(`), `ref` (A1 cell, with
-`$`s; column-only `A:C`; row-only `2:4` handled in the parser from `number ':' number`), `sheetRef` (`Name!` or
+`$`s; column-only `A:C`; row-only `2:4` handled in the parser from `number ':' number`, `$2` a word), `sheetRef` (`Name!` or
 `'Quoted Name'!`, `''` escape), `func` (name followed by `(`; names `[A-Z][A-Z0-9.]*`, case-insensitive, stored
 upper), `op` (`+ - * / ^ & = <> < > <= >= % :`), `(`, `)`, `,`, `;` (inside `{}`), `{`, `}`, `#` (spill suffix,
 directly after a ref), `error` literals (`#N/A`, `#REF!`, ...), `stored` (`@n`, only in templates), whitespace
