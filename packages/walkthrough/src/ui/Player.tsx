@@ -43,11 +43,17 @@ export function Player({
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [rings, setRings] = useState<Ring[]>([]);
-  const shown = useRef<{ tab: string | null; slide: string | null; rings: string }>({
+  // What the recording last put up: nothing yet, so the first frame shows its tab and its slide (or none).
+  const shown = useRef<{ tab: string | null; slide: string | null | undefined; rings: string }>({
     tab: null,
-    slide: null,
+    slide: undefined,
     rings: '',
   });
+  // Back from looking around: the viewer may have gone to another tab or slide, so both are shown again.
+  const rejoin = useCallback(() => {
+    shown.current.tab = null;
+    shown.current.slide = undefined;
+  }, []);
   // Set while the player itself moves the view, so its own change is not read as the viewer's.
   const moving = useRef(false);
 
@@ -137,15 +143,27 @@ export function Player({
     };
   }, [playing]);
 
+  // Going to another tab pauses it too: the tabs are outside the canvas, so no press on it says so.
+  const tabWas = useRef(host.tab);
+  useEffect(() => {
+    const was = tabWas.current;
+    tabWas.current = host.tab;
+    const theirs = shown.current.tab;
+    if (!playing || was === host.tab || was !== theirs) return;
+    media.current?.pause();
+    setLooking(true);
+  }, [host.tab, playing]);
+
   const play = useCallback(() => {
     const el = media.current;
     if (!el) return;
     if (ended) el.currentTime = 0;
     setEnded(false);
     setLooking(false);
+    rejoin();
     apply(el.currentTime * 1000);
     void el.play().catch(() => setPlaying(false));
-  }, [apply, ended]);
+  }, [apply, ended, rejoin]);
   const pause = useCallback(() => media.current?.pause(), []);
   const seek = useCallback(
     (t: number) => {
@@ -156,9 +174,10 @@ export function Player({
       setTime(next);
       setEnded(false);
       setLooking(false);
+      rejoin();
       apply(next);
     },
-    [apply, timeline.durationMs],
+    [apply, rejoin, timeline.durationMs],
   );
 
   // Starts playing as it opens: before it paints, so a Close pressed at once is never followed by a move to the
