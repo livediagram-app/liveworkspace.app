@@ -63,8 +63,8 @@ describe('who may use them', () => {
     const made = await w.call('POST', '', ruleBody());
     const { rule } = await body<{ rule: AutomationRule }>(made.clone());
     const kept = room().db.prepare('SELECT body FROM automation_rules WHERE id = ?').bind(rule.id);
-    const stamp = JSON.parse((await kept.first<{ body: string }>())!.body).edited;
-    expect(stamp.account).toBeTruthy();
+    const row = await kept.first<{ body: string }>();
+    expect((JSON.parse(row!.body) as AutomationRule).edited.account).toBeTruthy();
     const answers = [
       made,
       await w.call('GET', ''),

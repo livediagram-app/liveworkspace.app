@@ -207,15 +207,22 @@ describe('finishes', () => {
     // A 100 mm by 300 mm cylinder of 2 mm studs: the grid's cap left fewer than two points a stud, a moire of them.
     const round = new Set<number>();
     const up = new Set<number>();
-    const m = roundFinish(k, 100, 100, 300, { spacing: 2, depth: 0.5, direction: 'level' }, {
-      lean: 0,
-      dense: true,
-      cut: (a, b, z) => {
-        round.add(Math.round((a + b) * 5e5));
-        up.add(Math.round(z * 1e6));
-        return 0;
+    const m = roundFinish(
+      k,
+      100,
+      100,
+      300,
+      { spacing: 2, depth: 0.5, direction: 'level' },
+      {
+        lean: 0,
+        dense: true,
+        cut: (a, b, z) => {
+          round.add(Math.round((a + b) * 5e5));
+          up.add(Math.round(z * 1e6));
+          return 0;
+        },
       },
-    });
+    );
     m.delete();
     expect(round.size * up.size).toBeLessThanOrEqual(41_000);
     const most = (s: Set<number>) => Math.max(...s) / s.size / 1e6;
