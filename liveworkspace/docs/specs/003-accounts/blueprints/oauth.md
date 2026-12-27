@@ -35,8 +35,10 @@ Scope, by file:
 ### The provider (`oauthProvider`)
 
 - Pages: `loginPage '/sign-in'`, `signup.page '/sign-up'` (an app's `prompt=create`), `consentPage '/consent'`.
-- `resources`: the environment's `RESOURCES`. `refreshTokenReuseInterval` 30 s: refresh tokens rotate, and a rotated
-  one replays the same response within 30 s, so two tabs refreshing at once both stay signed in.
+- `resources`: the environment's `RESOURCES`. `refreshTokenReuseInterval` `REFRESH_REPLAY_SECONDS` (300, five
+  minutes): refresh tokens rotate, and a rotated one replays the same response within it, so two tabs refreshing at once
+  both stay signed in, and so does a laptop that slept before it heard the answer. A session that has ended is refused
+  inside it too; past it, a rotated token ends every session that app has for the account.
 - `accessTokenExpiresIn` `ACCESS_TOKEN_TTL_SECONDS` (900, 15 minutes): app APIs check access tokens offline with no
   revocation list, so this bounds how long one copied before a sign-out or an account close still works; refresh
   (30 days, the provider's default) renews it.
@@ -252,12 +254,12 @@ Registration (`POST /oauth/register`, RFC 7591) is open, so a registered client'
 
 ## Errors and edge cases
 
-| Case                                | Answer                                     |
-| ----------------------------------- | ------------------------------------------ |
-| An account registering a client     | refused by `clientPrivileges`              |
-| A client with no app row            | `403 client_has_no_app` on per-app routes  |
-| An access token from another client | `401 invalid_token`                        |
-| Two tabs refreshing at once         | both get the same rotated pair within 30 s |
+| Case                                                            | Answer                                    |
+| --------------------------------------------------------------- | ----------------------------------------- |
+| An account registering a client                                 | refused by `clientPrivileges`             |
+| A client with no app row                                        | `403 client_has_no_app` on per-app routes |
+| An access token from another client                             | `401 invalid_token`                       |
+| Two tabs refreshing at once, or a refresh whose answer was lost | the same rotated pair for five minutes    |
 
 ## Security and trust
 

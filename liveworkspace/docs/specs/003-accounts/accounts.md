@@ -770,9 +770,11 @@ keys can't be read. The page then asks for a fresh token before its next request
 change (`isSignInLapsedError`): a person's tab save reads as a lapsed sign-in, a guest's as a failed save, and both are
 sent again. A visitor with no identity at all (an Embed's) is refused outright.
 
-**Two tabs refreshing at once.** The accounts site replays a rotated refresh token's answer for 30 s, but a second
-refresh that arrives before the first one's answer is stored is refused as an ended session would be. The app's API
-asks once more a second later, so that tab gets the first one's answer instead of signing the browser out.
+**Two tabs refreshing at once.** The accounts site replays a rotated refresh token's answer for five minutes
+(`REFRESH_REPLAY_SECONDS`), so a laptop that sleeps, or a connection that drops, before the answer arrives is still
+signed in when it is back within that time. Signing out ends it at once all the same. A second refresh that arrives before the
+first one's answer is stored is refused as an ended session would be, so the app's API asks once more a second later:
+that tab gets the first one's answer instead of signing the browser out.
 
 **The cost.** One bounce per new tab for a person with no session in the app, and one more on a tab's
 next full page load after it comes back into view or is opened from another site, never while a bounce

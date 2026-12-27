@@ -99,7 +99,7 @@ export type AppAuthEnv = {
 };
 
 // How long a refresh that lost a race waits before asking again: longer than the winner takes to store its answer, far
-// inside the 30 s the accounts site replays it for.
+// inside the five minutes the accounts site replays it for.
 const ROTATION_RACE_MS = 1_000;
 
 export type AppAuthConfigured = {
