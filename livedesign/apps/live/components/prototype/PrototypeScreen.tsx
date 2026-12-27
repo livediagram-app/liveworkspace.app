@@ -21,6 +21,7 @@ import { useComponentRegistry } from '@/hooks/ui/useComponentRegistry';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { thumbImageHref, thumbImageIds } from '@/lib/thumb-images';
 import type { Hotspot } from '@/lib/prototype-player';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 // The prefix of the screen's gradient, pattern and clip ids, so none meets the canvas's own.
 const ID_PREFIX = 'lvd-proto';
@@ -68,15 +69,15 @@ export function PrototypeScreen({
   const iconsLoaded = useIconCatalogs();
   const library = useComponentRegistry();
   const markup = useMemo(() => {
-    void iconsLoaded;
-    void library;
-    return svgInner(
-      renderTabToSvg(tab, {
-        page,
-        imageHref: thumbImageHref(source),
-        idPrefix: ID_PREFIX,
-        fontsFromPage: true,
-      }),
+    return readAt([iconsLoaded, library], () =>
+      svgInner(
+        renderTabToSvg(tab, {
+          page,
+          imageHref: thumbImageHref(source),
+          idPrefix: ID_PREFIX,
+          fontsFromPage: true,
+        }),
+      ),
     );
   }, [tab, page, source, iconsLoaded, library]);
   const box = screenOnly ? pageScreenRect(page) : page.rect;
