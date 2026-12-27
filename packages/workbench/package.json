@@ -805,6 +805,7 @@
     "./lib/quick-connect": "./src/lib/quick-connect.ts",
     "./lib/quick-ring-menu-rect": "./src/lib/quick-ring-menu-rect.ts",
     "./lib/random": "./src/lib/random.ts",
+    "./lib/read-at": "./src/lib/read-at.ts",
     "./lib/read-only-element-menu": "./src/lib/read-only-element-menu.ts",
     "./lib/reload-guard": "./src/lib/reload-guard.ts",
     "./lib/reload-when-saved": "./src/lib/reload-when-saved.ts",
