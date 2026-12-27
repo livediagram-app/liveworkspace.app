@@ -13,8 +13,8 @@ import { rectStyle } from '@liveworkspace/workbench/components/canvas/web/web-fa
 import { useCoarsePointer } from '@liveworkspace/workbench/hooks/ui/useCoarsePointer';
 import { useGraceHover } from '@liveworkspace/workbench/hooks/ui/useGraceHover';
 import { track } from '@/lib/telemetry';
-import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import { moveRow } from '@liveworkspace/workbench/lib/move-row';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 
 // A chevron stage's own controls (docs/specs/009-elements/concept-graphics.md "Editing"): move it left, move it
 // right, delete it, and give it a note while no stage has one. Drawn inside the top of the stage it acts on, at a constant screen size, while that stage
@@ -202,7 +202,8 @@ export function ChevronStageControls({
   const hover = useGraceHover<number>();
   // Every bar shows where there is no hover to reveal one: a phone, and any touch screen (a tablet is wide).
   const coarse = useCoarsePointer();
-  const all = coarse || isMobileViewportSync();
+  const phone = useIsMobileViewport();
+  const all = coarse || phone;
   const zones = useRef<(HTMLDivElement | null)[]>([]);
   // A stage moved, deleted or given a note: the same event the menu's row editor sends (useWebComponentSetters).
   const setRows = (next: WebRows) => {
