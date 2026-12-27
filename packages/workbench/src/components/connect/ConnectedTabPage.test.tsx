@@ -9,7 +9,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, type ConnectionOpen } from '@liveworkspace/index-client';
 import { configureWorkbench, WORKBENCH_DEFAULTS } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
-import { ConnectedTabPage, type ConnectedTabPageProps } from './ConnectedTabPage';
+import {
+  ConnectedTabPage,
+  OPEN_IN_PLACE_WAIT_MS,
+  type ConnectedTabPageProps,
+} from './ConnectedTabPage';
 import {
   connectedTabBroken,
   resetConnectedTabStoreForTests,
@@ -26,6 +30,7 @@ afterEach(() => {
   configureWorkbench(WORKBENCH_DEFAULTS);
   preview.now = { state: 'none' };
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 const CONNECTION = { id: 'cn_abcdefghijklmnopqrstuvwx', app: 'liveplanner', itemId: 'p1' } as const;
@@ -173,9 +178,41 @@ describe('ConnectedTabPage', () => {
     resetConnectedTabStoreForTests();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const browser = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Open in liveplanner' }));
-    await waitFor(() => expect(browser.state()).toBe('offline'));
+    expect(browser.state()).toBe('offline');
+    expect(screen.queryByRole('button', { name: /^Open/ })).toBeNull();
     expect(browser.client.openConnection).not.toHaveBeenCalled();
+  });
+
+  it('follows the network: offline as it drops, and ready to open again once it is back', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    const { state } = setup();
+    expect(state()).toBe('ready');
+    onLine.mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event('offline')));
+    expect(state()).toBe('offline');
+    onLine.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(state()).toBe('ready');
+    fireEvent.click(screen.getByRole('button', { name: 'Open in liveplanner' }));
+    await waitFor(() => expect(state()).toBe('opened'));
+  });
+
+  it('is ready again when the page opened in place comes back, or never goes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { navigate, state } = setup({ hostApp: 'liveplanner' });
+    const open = () => fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    open();
+    await waitFor(() => expect(navigate.assign).toHaveBeenCalledTimes(1));
+    // Back, to the page the browser kept as it was left.
+    const back = Object.assign(new Event('pageshow'), { persisted: true });
+    act(() => void window.dispatchEvent(back));
+    expect(state()).toBe('ready');
+    // The person stays on the page when the browser asks.
+    open();
+    await waitFor(() => expect(navigate.assign).toHaveBeenCalledTimes(2));
+    expect(state()).toBe('opening');
+    act(() => void vi.advanceTimersByTime(OPEN_IN_PLACE_WAIT_MS));
+    expect(state()).toBe('ready');
   });
 
   it('cannot open without a grant, and Try Again asks again', async () => {

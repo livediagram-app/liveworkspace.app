@@ -342,6 +342,10 @@ tab, and sees the card once they have joined:
 A connected tab holds no content: its page stands where the canvas would be, so nothing is drawn, typed or pasted
 onto it (the editor blocks every edit on it, as on a locked tab), and the empty tab's start screen never shows on it.
 
+Offline lasts only as long as it is so: the card says it as the network drops, and is ready to open again, its preview
+asked for, as it comes back. Opened in place, a page that comes back (the browser's Back) or never goes (Stay on this
+page, a network that dropped) is ready again rather than opening for good.
+
 Open Again exists because a browser may block a new tab it did not see a click make. A Participant or Viewer sees the
 same card without Remove Tab or Connect Again (Remove Tab takes the tab away and never touches the file), and is
 told "Ask an editor to connect it again" where only an editor can mend it; Open Again and Try Again are everyone's.
