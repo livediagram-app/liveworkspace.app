@@ -464,6 +464,9 @@ character the scene draws, rendered from the same model:
 - **While the pack loads** (the first time, before the scene has drawn a character of that gender) a tile shows a
   quiet placeholder of its own size, never the old sprite; if the pack or WebGL fails, the tile falls back to the
   sprite, so there is always a picture.
+- **A context the browser takes away** (a GPU reset, a laptop waking) costs no picture: what was being drawn is never
+  kept blank but drawn again by a new renderer, tried three times further and further apart (1, 2, then 3 s) before
+  a tile falls back to its sprite, and a tile that did is drawn as soon as a later picture is.
 
 ## Grass
 
@@ -685,7 +688,9 @@ hardened browser), or take it away for a while.
   drawn floor draw again by themselves as soon as the browser hands the graphics back, a still Space too, and the
   page's own floor shows meanwhile.
 - **The scene's GPU memory**: leaving a Space gives its graphics memory back at once, never when the browser gets
-  round to it, and so does a character who leaves (its skeleton, its drink).
+  round to it, and so does a character who leaves (its skeleton, its drink). A renderer let go (the scene's, or the
+  palette portraits' after its 15 s) is let go by the materials it shared too: three.js has each one hold every renderer
+  that drew it, so those kept for the page kept every old renderer and its canvas (`shared-materials.ts`).
 
 ## Rollout
 

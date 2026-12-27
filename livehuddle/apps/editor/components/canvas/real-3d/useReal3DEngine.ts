@@ -14,6 +14,7 @@ import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
 import { sceneMissing } from '@/lib/real-3d/scene-missing';
 import { onWebGlRestored, releaseWebGl } from '@liveworkspace/workbench/lib/webgl-context';
 import { wakeSceneFrames } from './frame-end';
+import { watchSharedMaterials } from './shared-materials';
 
 export type Real3DEngine = {
   renderer: THREE.WebGLRenderer;
@@ -70,6 +71,7 @@ export function useReal3DEngine(
       return;
     }
     sceneMissing.set(false);
+    const letGoOfShared = watchSharedMaterials(renderer);
     // Lost and given back (a driver reset, a laptop waking): a sleeping scene has nothing else to draw it again.
     const offRestored = onWebGlRestored(canvas, () => {
       warmup.touch();
@@ -122,6 +124,7 @@ export function useReal3DEngine(
       mats.line.dispose();
       mats.shadow.dispose();
       offRestored();
+      letGoOfShared();
       releaseWebGl(renderer);
       engineRef.current = null;
     };
