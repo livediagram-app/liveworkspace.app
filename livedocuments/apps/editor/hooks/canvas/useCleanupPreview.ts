@@ -9,24 +9,23 @@
 // look on the selected elements, this one previews a POSITION on all of them.
 // The mechanics are the same and matter for the same reasons:
 //
-//   - The first hover snapshots the tab's elements. Every hover lays out from
-//     that snapshot, never from the preview on screen, so sweeping across the
-//     tiles shows each style cleanly instead of stacking them.
-//   - Preview and revert go through `tickTabs` (present-only, no undo snapshot,
-//     no activity emit), so a sweep can't spam history or the realtime channel.
-//   - `tabsRef` is written eagerly beside each tick, because it is otherwise
-//     re-synced in a post-render effect and lags by a frame. A sweep fires
-//     leave/enter pairs faster than that, and a stale read would bake the last
-//     preview in as the baseline.
+//   - Every hover lays out from the tab as the author has it, never from the
+//     preview on screen, so sweeping across the tiles shows each style cleanly
+//     instead of stacking them.
+//   - Preview and revert are present-only (no undo snapshot, no activity emit),
+//     so a sweep can't spam history or the realtime channel, and the revert
+//     takes back only what the preview moved: what a colleague changed
+//     meanwhile stays (workbench useTabPreview).
 //   - The commit is the existing command, untouched. The press reverts first
 //     and commits second in the same React batch, so the two updaters compose
 //     and undo returns to the true pre-hover layout.
 
-import { useRef, type MutableRefObject } from 'react';
+import type { MutableRefObject } from 'react';
 import type { Element, Tab } from '@livedocuments/document';
 import type { CleanupKind } from '@/lib/tab-cleanup';
 import type { CleanupVerdict } from '@/lib/tidy-verdict';
 import { loadTidyEngine, tidyEngine } from '@/lib/tidy-engine';
+import { useTabPreview } from '@liveworkspace/workbench/hooks/canvas/useTabPreview';
 
 type CleanupPreviewApi = {
   /** Lay the tab out as this cleanup would, without committing anything. */
@@ -50,13 +49,7 @@ export function useCleanupPreview(deps: {
   previewingRef: MutableRefObject<boolean>;
 }): CleanupPreviewApi {
   const { editsBlocked, activeId, tabsRef, tickTabs, previewingRef } = deps;
-  const originalsRef = useRef<{ tabId: string; elements: Element[] } | null>(null);
-
-  const writeElements = (elements: Element[]) => {
-    const mapTabs = (ts: Tab[]) => ts.map((t) => (t.id === activeId ? { ...t, elements } : t));
-    tabsRef.current = mapTabs(tabsRef.current);
-    tickTabs(mapTabs);
-  };
+  const preview = useTabPreview<Element, Tab>({ tabsRef, tickTabs, previewingRef });
 
   const previewCleanup = (kind: CleanupKind) => {
     if (editsBlocked) return;
@@ -66,33 +59,10 @@ export function useCleanupPreview(deps: {
       void loadTidyEngine();
       return;
     }
-    const snapshot =
-      originalsRef.current?.tabId === activeId
-        ? originalsRef.current
-        : {
-            tabId: activeId,
-            elements: tabsRef.current.find((t) => t.id === activeId)?.elements ?? [],
-          };
-    if (snapshot.elements.length === 0) return;
-    originalsRef.current = snapshot;
-    previewingRef.current = true;
+    const tab = tabsRef.current.find((t) => t.id === activeId);
+    if (!tab?.elements.length) return;
     // Layers are read live: a preview never changes them, and their locks decide what stays put.
-    const layers = tabsRef.current.find((t) => t.id === activeId)?.layers;
-    writeElements(engine.cleanupElements(snapshot.elements, kind, layers));
-  };
-
-  const endCleanupPreview = () => {
-    const snapshot = originalsRef.current;
-    if (!snapshot) return;
-    originalsRef.current = null;
-    // The revert restores what is already saved, so autosave may run again.
-    previewingRef.current = false;
-    // Only ever restores the tab it snapshotted: a tab switch mid-hover must
-    // not write one tab's elements onto another.
-    const mapTabs = (ts: Tab[]) =>
-      ts.map((t) => (t.id === snapshot.tabId ? { ...t, elements: snapshot.elements } : t));
-    tabsRef.current = mapTabs(tabsRef.current);
-    tickTabs(mapTabs);
+    preview.show(activeId, (elements) => engine.cleanupElements(elements, kind, tab.layers));
   };
 
   // Called by the popover only once the tidiers have loaded; before that there is nothing to judge with,
@@ -101,12 +71,8 @@ export function useCleanupPreview(deps: {
     const engine = tidyEngine();
     if (!engine) return { kind: 'ok' };
     const tab = tabsRef.current.find((t) => t.id === activeId);
-    const elements =
-      originalsRef.current?.tabId === activeId
-        ? originalsRef.current.elements
-        : (tab?.elements ?? []);
-    return engine.assessCleanup(elements, kind, tab?.layers);
+    return engine.assessCleanup(preview.originals(activeId), kind, tab?.layers);
   };
 
-  return { previewCleanup, endCleanupPreview, assessCleanupKind };
+  return { previewCleanup, endCleanupPreview: preview.end, assessCleanupKind };
 }

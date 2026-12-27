@@ -1149,6 +1149,7 @@
     "./components/palette/palette-style-previews": "./src/components/palette/palette-style-previews.tsx",
     "./hooks/canvas/arrow-control-resolve": "./src/hooks/canvas/arrow-control-resolve.ts",
     "./hooks/canvas/arrow-repin": "./src/hooks/canvas/arrow-repin.ts",
+    "./hooks/canvas/useTabPreview": "./src/hooks/canvas/useTabPreview.ts",
     "./lib/icons": "./src/lib/icons.ts",
     "./components/canvas/arrow-controls": "./src/components/canvas/arrow-controls.tsx",
     "./components/canvas/AgentFocusOverlay": "./src/components/canvas/AgentFocusOverlay.tsx",

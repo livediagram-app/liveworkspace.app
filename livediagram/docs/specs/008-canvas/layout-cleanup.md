@@ -380,7 +380,9 @@ rules are the same ones for the same reasons.
 
 - The transforms live in `lib/tab-cleanup.ts` (`cleanupElements`), shared by the preview and the
   command, so a preview is byte-for-byte the layout its press commits.
-- The first hover snapshots the tab. Every hover lays out from that snapshot, so sweeping across the
+- What a colleague changes while a preview shows stays when it goes: the revert takes back only
+  what the preview moved.
+- Every hover lays out from the tab as it was before the preview, so sweeping across the
   tiles shows each style cleanly rather than stacking them.
 - Preview and revert go through `tickTabs`: present-only, no undo snapshot, and autosave skips the
   tick (`previewingRef`), so nothing ephemeral is ever persisted or sent to the room.
