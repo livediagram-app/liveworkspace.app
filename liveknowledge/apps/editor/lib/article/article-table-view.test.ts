@@ -520,6 +520,23 @@ describe('a table pasted', () => {
     expect(rows[2]!.children[1]!.textContent).toBe('in ner');
   });
 
+  it('runs a merged cell down to the end of its row group at most, as rowspan 0 asks', () => {
+    const rows = (body: string) =>
+      Array.from(html(`<table>${body}</table>`).querySelectorAll('tr'), (r) =>
+        Array.from(r.children, (c) => c.textContent),
+      );
+    const groups = (down: number) =>
+      `<thead><tr><th rowspan="${down}">H</th><th>1</th></tr><tr><th>2</th></tr></thead>` +
+      '<tbody><tr><td>a</td><td>b</td></tr></tbody>';
+    const drawn = [
+      ['H', '1'],
+      ['', '2'],
+      ['a', 'b'],
+    ];
+    expect(rows(groups(0))).toEqual(drawn);
+    expect(rows(groups(9))).toEqual(drawn);
+  });
+
   it('reads a first row of th cells as a header row, and none otherwise', () => {
     expect(
       html(
