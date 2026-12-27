@@ -40,6 +40,8 @@ export function resetElementColours<E extends Element>(
       // A chart's palette is its colours (docs/specs/009-elements/pie-chart.md): Reset to Default under its
       // Presets grid hands it back to the theme's ramp.
       chartPalette: undefined,
+      // The Heading row beside Background: a lane's title gutter goes back to its default.
+      headerFill: undefined,
     };
   }
   if (el.type === 'text') {

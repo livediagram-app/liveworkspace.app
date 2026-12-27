@@ -71,6 +71,23 @@ describe('resetElementColours', () => {
     expect(out.chartPalette).toBeUndefined();
   });
 
+  // The Colours section's Heading row sets it, so the section's reset clears it, as it does for a table.
+  it('drops a lane’s heading colour', () => {
+    const out = reset(
+      {
+        id: 'l',
+        type: 'shape',
+        shape: 'lane',
+        ...box,
+        fillColor: '#eeeeee',
+        headerFill: '#ff0000',
+      },
+      themed,
+    );
+    expect(out.headerFill).toBeUndefined();
+    expect(out.fillColor).toBe('#123456');
+  });
+
   it('drops a text box’s named text colour, fill and border', () => {
     const out = reset(
       {
