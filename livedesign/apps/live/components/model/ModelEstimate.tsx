@@ -27,6 +27,7 @@ import { Heading } from './model-tool-parts';
 import { ModelClusterPopover } from './ModelClusterPopover';
 import { modelEstimateHeroArt } from './model-hero-art';
 import { ModelGlyphs } from './model-icons';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 // Short and human (docs/specs/032-model/model-pages.md "The print estimate"): 15 min, 1h, 1h 9m, 1d 2h.
 export function formatDuration(minutes: number): string {
@@ -56,10 +57,10 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
   const builder = view.builder;
   const meshes = view.meshes;
   const estimate = useMemo(() => {
-    void meshes;
     if (!model || !builder) return null;
     try {
-      return estimatePrint(builder.build(model), model, prefs);
+      // Built again as a part's mesh arrives.
+      return readAt(meshes, () => estimatePrint(builder.build(model), model, prefs));
     } catch {
       return null;
     }
