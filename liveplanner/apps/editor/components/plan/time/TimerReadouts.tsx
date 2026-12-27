@@ -8,6 +8,7 @@ import { Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucidePlay, lucideSquare, lucideX } from '@liveworkspace/icons/lucide';
 import { PersonDisc } from '../PersonDisc';
 import { useNowSeconds } from './use-now-seconds';
+import { useRelativeNow } from '@liveworkspace/workbench/lib/relative-now';
 
 export const PlayIcon = lucideGlyph(lucidePlay, 12);
 export const StopIcon = lucideGlyph(lucideSquare, 11);
@@ -41,9 +42,9 @@ export function RunningDot() {
 
 const DISCS_SHOWN = 3;
 
-// What the running pill says to assistive technology: "Timer running: Sam, 12 minutes" (minutes worked out when it is
-// drawn, not each second, so it never chatters).
-function runningLabel(people: readonly ItemPerson[], start: number): string {
+// What the running pill says to assistive technology: "Timer running: Sam, 12 minutes" (minutes on
+// the shared half-minute clock, not each second, so it never chatters).
+function runningLabel(people: readonly ItemPerson[], start: number, now: number): string {
   const names =
     people.length > 1
       ? `${people
@@ -51,7 +52,7 @@ function runningLabel(people: readonly ItemPerson[], start: number): string {
           .map((p) => p.name)
           .join(', ')} and ${people[people.length - 1]!.name}`
       : (people[0]?.name ?? 'Someone');
-  const minutes = Math.max(0, Math.floor((Date.now() - start) / MINUTE_MS));
+  const minutes = Math.max(0, Math.floor((now - start) / MINUTE_MS));
   return `Timer running: ${names}, ${durationSpoken(minutes)}`;
 }
 
@@ -87,8 +88,9 @@ export function RunningTimerPill({
   start: number;
   border: string;
 }) {
+  const now = useRelativeNow();
   if (people.length === 0) return null;
-  const label = runningLabel(people, start);
+  const label = runningLabel(people, start, now);
   return (
     <Tooltip label={label}>
       <span
