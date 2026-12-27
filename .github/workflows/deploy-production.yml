@@ -4,7 +4,7 @@ name: Deploy Production
 # `gh workflow run deploy-production.yml`) when staging looks right. By default it ships exactly what
 # staging runs (staging's deploy record, deploy-record.mjs); `source: Deploy Latest Main` ships main's tip instead, to
 # move faster than staging. Of that, only what changed since production's own last deploy ships. `ref`
-# ships another commit instead of either; one older than production's (a rollback) redeploys every
+# ships another commit on main instead of either (any other is refused); one older than production's (a rollback) redeploys every
 # Worker, as `all` does.
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ on:
           - Deploy Latest Main
         default: Deploy Staging Tip
       ref:
-        description: A commit to ship instead. Overrides the choice above.
+        description: A commit on main to ship instead. Overrides the choice above.
         type: string
         default: ''
       all:
@@ -69,6 +69,11 @@ jobs:
               echo "::error::Staging has never deployed (no deploy record); ship a ref, or deploy staging first"
               exit 1
             fi
+          fi
+          # Production runs only what was merged, so checked: never a branch's commit, whoever asks.
+          if ! git merge-base --is-ancestor "${ref}" refs/remotes/origin/main; then
+            echo "::error::${ref} is not on main; merge it first"
+            exit 1
           fi
           echo "[deploy-production] shipping ${ref}"
           echo "ref=${ref}" >> "${GITHUB_OUTPUT}"

@@ -12,12 +12,12 @@ This is non-negotiable. The same rule applies to README examples, test fixtures,
 | ---------------------- | ------------------------------------------------------------------ |
 | Local development      | `.dev.vars` (Workers) or `.env.local` (Next apps), both gitignored |
 | Cloudflare Workers     | `corepack pnpm keys install`, never in `wrangler.toml`             |
-| CI / Deploy            | The one repository secret, `CLOUDFLARE_API_TOKEN` (below)          |
+| CI / Deploy            | The deploy token, `CLOUDFLARE_API_TOKEN` (below)                   |
 | Client-side JS bundles | **Only** values prefixed `NEXT_PUBLIC_*` that are safe to publish  |
 
 ### The deploy credential
 
-The root workflows hold one repository secret, **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace Cloudflare
+The root workflows hold one secret, kept in the GitHub environments, **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace Cloudflare
 account with Workers Scripts and D1 edit rights ([Deployment](../016-platform/deployment.md#credentials-and-secrets)).
 Every `wrangler.toml` pins the account id, which is an identifier, not a secret. Deploys write code and plain vars
 only; they never write a Worker secret.

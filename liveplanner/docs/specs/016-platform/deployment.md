@@ -143,7 +143,7 @@ declares. So it has a seam of its own: the **hosted profile**.
 
 ## Credentials and secrets
 
-The only credential the workflows hold is the repository secret **`CLOUDFLARE_API_TOKEN`**, a token for the
+The only credential the workflows hold is the environment secret **`CLOUDFLARE_API_TOKEN`**, a token for the
 liveworkspace account with Workers Scripts and D1 edit rights ([docs/ci.md](../../../../docs/ci.md) "Deploys"). Every
 `wrangler.toml` pins the account, so no account id is passed.
 
