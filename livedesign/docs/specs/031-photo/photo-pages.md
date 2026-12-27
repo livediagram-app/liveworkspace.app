@@ -479,6 +479,8 @@ a Participant or a Viewer.
   photo holds up to 100 layers."; **Photo pages**: at most 10 a tab (photos are heavy).
 - **Memory**: only the photo page in focus holds its layers' pixels; every other photo page shows its preview. A
   phone holds at most one photo's pixels at a time.
+  On the graphics card, an adjustment's table goes when its layer does; pictures go, the longest undrawn first, once
+  past a budget.
 - **Undo** covers the last 50 photo edits of this session ([Photo store](photo-store.md) "Undo").
 
 ## Telemetry
