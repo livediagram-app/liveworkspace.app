@@ -78,7 +78,8 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
    photo" with **Retry**, and the tab's other edits wait with it (the tab stays editable).
 4. The **preview** is remade a moment (3 seconds) after the last commit to a photo: the composite scaled to fit
    2048 px, encoded, uploaded as a pending upload, and its blob id set on the photo (one tab edit that is not an
-   undo step).
+   undo step). It is made though the person has gone on to another page or tab, and again after their own undo or
+   redo of a photo, whose state may never have had one. A change of someone else's is previewed by their editor.
 
 ## Live sync
 

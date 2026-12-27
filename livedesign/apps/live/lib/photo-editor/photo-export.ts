@@ -85,7 +85,7 @@ type PhotoExportOptions = {
 
 /** A session over a photo page's photo, its pixels loaded: the one in focus, or one made for it. */
 export async function loadedSession(
-  tab: Tab,
+  tab: Pick<Tab, 'id' | 'pages' | 'photos'>,
   pageId: string,
   store: PixelsStore,
   inFocus: PhotoSession | null,

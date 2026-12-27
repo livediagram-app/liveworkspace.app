@@ -152,7 +152,7 @@ describe('loadedSession', () => {
     });
     expect(inFocus.loading).toBe(true);
     let answered = false;
-    const pending = loadedSession({ id: 't' } as Tab, 'a', store, inFocus).then((got) => {
+    const pending = loadedSession({ id: 't' }, 'a', store, inFocus).then((got) => {
       answered = true;
       return got;
     });

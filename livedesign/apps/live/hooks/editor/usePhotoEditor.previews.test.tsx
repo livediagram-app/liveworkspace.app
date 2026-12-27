@@ -1,0 +1,220 @@
+// @vitest-environment jsdom
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { layOutPages, newPhotoPage, type Tab } from '@livedesign/design';
+import { PHOTO_PREVIEW_DELAY_MS, photosOf, type Photo } from '@livedesign/photo-engine';
+import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
+import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import { photoUploads } from '@/lib/photo-editor/upload-queue';
+import type { PagesModeView } from './usePagesMode';
+import { usePhotoEditor } from './usePhotoEditor';
+
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+// The encoder's worker stands aside: a preview is named by its first pixel, so a test can say what of.
+vi.mock('@/lib/photo-editor/runtime', async (original) => ({
+  ...(await original<typeof import('@/lib/photo-editor/runtime')>()),
+  encodePreview: async (r: { width: number; height: number; data: Uint8ClampedArray }) => {
+    encodes.push(`${r.width}x${r.height}`);
+    meanwhile?.();
+    return {
+      id: named(r.data[0]!),
+      type: 'image/png',
+      bytes: new Uint8Array([1]),
+    };
+  },
+}));
+const encodes: string[] = [];
+// Something that happens while a preview is being encoded.
+let meanwhile: (() => void) | null = null;
+const named = (v: number) => v.toString(16).padStart(22, '0');
+
+// docs/specs/031-photo/photo-store.md "Previews": what every place off the editor draws a photo from, so it is made
+// again after every change of this person's: also after they leave the page, and after an undo or a redo.
+beforeEach(() => {
+  vi.useFakeTimers();
+  encodes.length = 0;
+  meanwhile = null;
+  vi.spyOn(photoUploads, 'enqueue').mockImplementation(() => {});
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const grey = (v: number) => `#${v.toString(16).padStart(2, '0').repeat(3)}`;
+const filled = (v: number, preview?: string): Photo => ({
+  width: 4,
+  height: 2,
+  layers: [
+    {
+      id: 'ly-0000000f',
+      name: 'Fill',
+      layerKind: 'fill',
+      fill: { kind: 'solid', colour: grey(v) },
+    },
+  ],
+  ...(preview ? { preview } : {}),
+});
+
+async function setup() {
+  let tabs: Tab[] = [
+    {
+      id: 't',
+      elements: [],
+      pages: [newPhotoPage('one'), newPhotoPage('two')],
+      photos: { one: filled(1, named(1)), two: filled(9, named(9)) },
+    } as unknown as Tab,
+  ];
+  let depth = 0;
+  // An edit is a step (its state before kept); a preview's write is none.
+  const past: Tab[][] = [];
+  const future: Tab[][] = [];
+  const chosenPage = createStateStore<string | null>('one');
+  const view = { focusPage: chosenPage.set, chosenPage, edit: {} } as unknown as PagesModeView;
+  const viewport = createViewportStore(1);
+  const laidOut = (tab: Tab) =>
+    layOutPages(tab.pages as never).map((p) => ({ ...p, kind: 'photo' as const }));
+  const scope = { ownerId: 'o', designId: 'd' } as never;
+  const commitTabs = (map: (ts: Tab[]) => Tab[]) => {
+    past.push(tabs);
+    tabs = map(tabs);
+    depth++;
+  };
+  const tickTabs = (map: (ts: Tab[]) => Tab[]) => {
+    tabs = map(tabs);
+  };
+  const fixed = {
+    pagesModeView: view,
+    commitTabs,
+    tickTabs,
+    markCheckpoint: vi.fn(),
+    cancelToCheckpoint: vi.fn(),
+    undo: vi.fn(),
+    redo: vi.fn(),
+    branch: 0,
+    // Both pages in view, so the one gone to is the one in focus.
+    visibleRect: () => ({ x: -1e4, y: -1e4, width: 1e5, height: 1e5 }),
+    viewport,
+    scope,
+    canEdit: true,
+    canInspect: true,
+    presence: { publish: vi.fn(), on: () => [] },
+    toast: { warning: vi.fn(), action: vi.fn(), error: vi.fn() } as never,
+    requestFit: vi.fn(),
+  };
+  const hook = renderHook(
+    ({ tab, at }: { tab: Tab; at: number }) =>
+      usePhotoEditor({ ...fixed, pages: laidOut(tab), activeTab: tab, depth: at }),
+    { initialProps: { tab: tabs[0]!, at: 0 } },
+  );
+  const render = () => hook.rerender({ tab: tabs[0]!, at: depth });
+  const wait = async (ms: number) => {
+    // The state written lands as it is written, as the editor's does.
+    for (let t = 0; t < ms; t += 100) {
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      render();
+    }
+  };
+  // The engine arrives (a real import, so real time).
+  await act(() => vi.dynamicImportSettled());
+  render();
+  const step = (from: Tab[][], to: Tab[][], by: number) => {
+    to.push(tabs);
+    tabs = from.pop()!;
+    depth += by;
+    render();
+  };
+  return {
+    hook,
+    wait,
+    fill: (v: number) => {
+      const s = hook.result.current.photo.session!;
+      act(() => s.commitStack({ ...s.photo, layers: filled(v).layers }, 'Fill'));
+      render();
+    },
+    undo: () => step(past, future, -1),
+    redo: () => step(future, past, 1),
+    // Someone else's change arrives: no step of this person's.
+    peer: (v: number, draw = true) => {
+      const photos = { ...(tabs[0]!.photos as Record<string, Photo>), one: filled(v, named(1)) };
+      tabs = [{ ...tabs[0]!, photos }];
+      if (draw) render();
+    },
+    goTo: (id: string) => {
+      act(() => chosenPage.set(id));
+      act(() => viewport.setOffset({ x: Math.random(), y: 0 }));
+      render();
+      expect(hook.result.current.photo.focusId).toBe(id);
+    },
+    layers: (id: string) => photosOf(tabs[0])[id]?.layers,
+    preview: (id = 'one') => photosOf(tabs[0])[id]?.preview,
+  };
+}
+
+const SOON = PHOTO_PREVIEW_DELAY_MS + 1000;
+
+describe('a photo page’s preview', () => {
+  it('is made again a moment after a change, once', async () => {
+    const e = await setup();
+    e.fill(2);
+    e.fill(3);
+    await e.wait(SOON);
+    expect(e.preview()).toBe(named(3));
+    expect(encodes).toHaveLength(1);
+  });
+
+  it('is made though the person has gone on to another photo page', async () => {
+    const e = await setup();
+    e.fill(2);
+    e.goTo('two');
+    e.fill(8);
+    await e.wait(SOON);
+    expect(e.preview('one')).toBe(named(2));
+    expect(e.preview('two')).toBe(named(8));
+  });
+
+  it('is made again after an undo to a change that never had one, and after its redo', async () => {
+    const e = await setup();
+    e.fill(2);
+    e.fill(3);
+    await e.wait(SOON);
+    e.undo();
+    await e.wait(SOON);
+    expect(e.preview()).toBe(named(2));
+    e.fill(4);
+    e.undo();
+    e.redo();
+    await e.wait(SOON);
+    expect(e.preview()).toBe(named(4));
+  });
+
+  it('is made again after an undo from another page', async () => {
+    const e = await setup();
+    e.fill(2);
+    e.fill(3);
+    await e.wait(SOON);
+    e.goTo('two');
+    e.undo();
+    await e.wait(SOON);
+    expect(e.preview('one')).toBe(named(2));
+  });
+
+  it('is left to whoever made the change when that was someone else', async () => {
+    const e = await setup();
+    e.peer(5);
+    await e.wait(SOON);
+    expect(encodes).toHaveLength(0);
+  });
+
+  it('never lands on a photo someone else changed while it was being made', async () => {
+    const e = await setup();
+    e.fill(2);
+    e.goTo('two');
+    meanwhile = () => e.peer(5, false);
+    await e.wait(SOON);
+    expect(encodes).toHaveLength(1);
+    expect(e.preview('one')).toBe(named(1));
+    expect(e.layers('one')).toEqual(filled(5).layers);
+  });
+});
