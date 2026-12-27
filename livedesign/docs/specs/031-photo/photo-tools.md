@@ -103,14 +103,15 @@ Classical, in the browser, with no model to download:
   Alt about the centre), outside a corner to rotate (Shift in 15° steps), Ctrl/Cmd+handle to distort freely
   (**Perspective** and **Skew** in the options), the options flyout showing **X**, **Y**, **W**, **H** (px or %),
   **Angle** and **Interpolation** (Bicubic, Bilinear, Nearest). Enter or **Commit** resamples once from the
-  original pixels; Escape or **Cancel** drops it. Flip Horizontal and Vertical in its options.
+  original pixels; Escape or **Cancel** drops it. Flip Horizontal and Vertical in its options. A number typed keeps the
+  box's flip, skew and distortion, and a flipped box reads as it stands.
 
 ## Crop
 
 **Crop** (C, or its button) puts a crop box over the photo at once, with its grid (the whole photo at first, or the
 largest box of a fixed Ratio centred in it); no first press is needed. While it is still that first box, a drag on
 the photo draws a new box from the press (held to the Ratio; a click leaves the box whole). After that, drag its edges
-or corners, inside to move, outside to straighten (rotate), with a rule-of-thirds grid inside and the cropped-away part dimmed. Options:
+or corners (one dragged past the edge across from it leaves the photo upright), inside to move, outside to straighten (rotate), with a rule-of-thirds grid inside and the cropped-away part dimmed. Options:
 **Ratio** (**Free**, **Original**, **1:1**, **4:5**, **3:2**, **16:9**, **9:16**, or width x height), **Delete
 Cropped Pixels** (on: pixels outside are dropped; off: layers keep them off the photo's edges), and **Straighten**
 (draw a line that should be level). Choosing a Ratio fits the largest box of that ratio inside the photo, centred as
