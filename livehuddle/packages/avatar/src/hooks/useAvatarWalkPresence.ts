@@ -47,6 +47,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   liftRef,
   waveStartRef,
   reactionRef,
+  toldMotionRef,
   seatedRef,
   setPos,
   drink,
@@ -72,6 +73,8 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   liftRef: RefObject<number>;
   waveStartRef: RefObject<number | null>;
   reactionRef: RefObject<PlayingReaction | null>;
+  /** The last packet the room was sent has the character in motion. */
+  toldMotionRef: RefObject<boolean>;
   seatedRef: RefObject<string | null>;
   setPos: (at: AvatarPoint) => void;
   drink: HeldDrink | null;
@@ -127,7 +130,8 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   const isActive = active && placed;
 
   // An idle snapshot, for the heartbeat and for a change that is not a step (a drink taken or put down).
-  const publishIdle = (at: AvatarPoint, faceTo: AvatarFacing = facingRef.current) =>
+  const publishIdle = (at: AvatarPoint, faceTo: AvatarFacing = facingRef.current) => {
+    toldMotionRef.current = false;
     onPresence?.({
       x: at.x,
       y: at.y,
@@ -142,6 +146,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
       // Only when set: a missing status reads as none, and a walk sends ~30 a second.
       ...(status ? { status } : null),
     });
+  };
   // Take a drink (docs/specs/009-elements/office.md "Using it"): held for DRINK_HOLD_MS, replacing any other,
   // and told to the room at once rather than at the next step.
   // Whether the loop is publishing this frame (walking, airborne, waving, reacting): then it carries the drink in its
@@ -215,10 +220,16 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
     if (!at || targetRef.current || reactionRef.current || liftRef.current > 0) return;
     publishIdle(at);
   });
+  // The tab went out of sight mid-walk, mid-hop or mid-move: its frames stop, and a hidden tab sends no heartbeat, so
+  // the room is told the character stands here rather than left with one hung in the air. Back in view, the loop picks
+  // up where it was.
+  const restHidden = useEffectEvent(() => {
+    if (posRef.current && toldMotionRef.current) publishIdle(posRef.current);
+  });
   useEffect(() => {
     if (!active) return;
     const beat = window.setInterval(() => heartbeat(), AVATAR_HEARTBEAT_MS);
-    const onVisibility = () => heartbeat();
+    const onVisibility = () => (document.visibilityState === 'hidden' ? restHidden() : heartbeat());
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.clearInterval(beat);

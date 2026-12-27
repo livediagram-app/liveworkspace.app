@@ -214,6 +214,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   const waveStartRef = useRef<number | null>(null);
   // Which reaction is playing and when it started (performance.now()).
   const reactionRef = useRef<{ kind: AvatarReactionKind; startedAt: number } | null>(null);
+  // Whether the last packet the room was sent has the character in motion, so the stop still has to be told.
+  const toldMotionRef = useRef(false);
   // Portals (docs/specs/009-elements/portal-element.md): the element the feet were on last frame (so a walk-in
   // fires once, on arrival), and the portal the character was just teleported
   // into — ignored until it steps off, so a portal doesn't ping-pong.
@@ -560,6 +562,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     show,
     onPresence,
     seatFields,
+    toldMotionRef,
     wakeRef,
   });
 
@@ -584,6 +587,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     liftRef,
     waveStartRef,
     reactionRef,
+    toldMotionRef,
     seatedRef,
     setPos,
     drink,
@@ -636,7 +640,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // A jump on this tab is told to the room at once (portal-element.md "Travelling"): nothing else would until the
     // next step or heartbeat, so peers, and the call's hearing, kept the character where it left. Travel says
     // nothing here: the packet would carry the tab being left.
-    if (!travel && activeRef.current) publishIdle(point);
+    if (travel) toldMotionRef.current = false;
+    else if (activeRef.current) publishIdle(point);
   };
 
   // Carried with a seat, and arriving on a piece (useAvatarWalkArrivals.ts).
