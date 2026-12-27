@@ -61,6 +61,28 @@ describe('AvatarSpeechLayer (docs/specs/008-canvas/avatar-mode.md "Speech bubble
     expect(screen.getByText('Sam says: hello <b>there</b>')).toBeTruthy();
   });
 
+  it('reads every message of a render out, and the same words said again', () => {
+    const props = {
+      activeTabId: 't1',
+      zoom: 0.5,
+      view: VIEW,
+      composer: null,
+      self: { name: 'Tom', colour: '#14b8a6' },
+      peers: [...PEERS, { id: 'other', name: 'Priya', color: '#14b8a6' }],
+    };
+    const first = [bubble({ text: 'hi' }), bubble({ id: 'b2', from: 'other', text: 'hi' })];
+    const { container, rerender } = render(<AvatarSpeechLayer {...props} bubbles={first} />);
+    const live = container.querySelector('[aria-live="polite"]')!;
+    expect(live.textContent).toContain('Sam says: hi');
+    expect(live.textContent).toContain('Priya says: hi');
+    rerender(<AvatarSpeechLayer {...props} bubbles={[bubble({ id: 'b3', text: 'hello' })]} />);
+    const said = live.textContent;
+    rerender(<AvatarSpeechLayer {...props} bubbles={[bubble({ id: 'b4', text: 'hello' })]} />);
+    // The same sentence, as a change a live region speaks.
+    expect(live.textContent!.trim()).toBe(said!.trim());
+    expect(live.textContent).not.toBe(said);
+  });
+
   it('draws nothing for another tab, or for someone whose character is not here', () => {
     layer([bubble({ tabId: 't2' }), bubble({ id: 'b2', from: 'stranger', text: 'psst' })]);
     expect(screen.queryByText('hello <b>there</b>')).toBeNull();
