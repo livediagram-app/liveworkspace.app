@@ -54,18 +54,28 @@ export const recentQuestionsStore = {
     }
     return list;
   },
-  /** Keep a chat's turns, at the head of the list (asked in now). Accepted stays accepted. */
+  /** Keep a chat's turns, at the head of the list (asked in now), or where it stands (`inPlace`: an answer rated).
+   *  Accepted stays accepted. */
   save(
     who: KnowledgeCaller,
     documentId: string,
     id: string,
     turns: readonly AskTurnView[],
-    now = Date.now(),
+    { now = Date.now(), inPlace = false }: { now?: number; inPlace?: boolean } = {},
   ): void {
     const first = turns[0];
     if (!first) return;
-    const list = recentQuestionsStore.get(who, documentId);
+    const list = latest(who, documentId);
     const was = list.find((row) => chatIdOf(row) === id);
+    if (inPlace) {
+      const kept = turns.map(savedTurn);
+      write(
+        who,
+        documentId,
+        withChatChanged(list, id, (row) => ({ ...row, turns: kept })),
+      );
+      return;
+    }
     write(
       who,
       documentId,
@@ -83,7 +93,7 @@ export const recentQuestionsStore = {
     write(
       who,
       documentId,
-      withChatChanged(recentQuestionsStore.get(who, documentId), id, (row) => ({
+      withChatChanged(latest(who, documentId), id, (row) => ({
         ...row,
         completedAt: now,
       })),
@@ -91,7 +101,7 @@ export const recentQuestionsStore = {
   },
   /** Reopen: back among the dated groups, asked in now. */
   reopen(who: KnowledgeCaller, documentId: string, id: string, now = Date.now()): void {
-    const list = recentQuestionsStore.get(who, documentId);
+    const list = latest(who, documentId);
     const row = list.find((r) => chatIdOf(r) === id);
     if (!row) return;
     const { completedAt: _done, ...rest } = row;
@@ -99,13 +109,26 @@ export const recentQuestionsStore = {
   },
   /** Delete a chat from this browser. */
   remove(who: KnowledgeCaller, documentId: string, id: string): void {
-    write(who, documentId, withChatRemoved(recentQuestionsStore.get(who, documentId), id));
+    write(who, documentId, withChatRemoved(latest(who, documentId), id));
   },
 };
 
+// Lists this browser would not store: memory alone has them.
+const unstored = new Set<string>();
+
+// The list to change: as it is stored now, since another browser tab may have kept a chat since this one read it.
+function latest(who: KnowledgeCaller, documentId: string): readonly RecentQuestion[] {
+  const store = storage();
+  return store && !unstored.has(keyOf(who, documentId))
+    ? readRecentQuestions(store, who.ownerId, documentId)
+    : recentQuestionsStore.get(who, documentId);
+}
+
 function write(who: KnowledgeCaller, documentId: string, next: readonly RecentQuestion[]) {
-  recents.set(keyOf(who, documentId), next.length > 0 ? next : NO_QUESTIONS);
-  writeRecentQuestions(storage(), who.ownerId, documentId, next);
+  const key = keyOf(who, documentId);
+  recents.set(key, next.length > 0 ? next : NO_QUESTIONS);
+  if (writeRecentQuestions(storage(), who.ownerId, documentId, next)) unstored.delete(key);
+  else unstored.add(key);
   recentListeners.forEach((listener) => listener());
 }
 
@@ -159,11 +182,12 @@ export function askConversationFor(who: KnowledgeCaller, documentId: string): As
       // The key went, or cannot be read: the view should say so, not offer the field.
       if (turn.failure === 'ask_unavailable') void aiSettingsStore.refresh(who, documentId);
     },
+    onRated: () => keep(true),
   });
   // The chat as it stands now, kept in this browser.
-  function keep() {
+  function keep(inPlace = false) {
     const id = conversation.chatId();
-    if (id) recentQuestionsStore.save(who, documentId, id, conversation.getTurns());
+    if (id) recentQuestionsStore.save(who, documentId, id, conversation.getTurns(), { inPlace });
   }
   conversations.set(key, conversation);
   if (conversations.size > KEPT_CONVERSATIONS) {
@@ -179,6 +203,7 @@ export function resetAskSession(): void {
   conversations.forEach((conversation) => conversation.reset());
   conversations.clear();
   recents.clear();
+  unstored.clear();
   askAiChoiceStore.reset();
   askLabelScopeStore.reset();
 }
