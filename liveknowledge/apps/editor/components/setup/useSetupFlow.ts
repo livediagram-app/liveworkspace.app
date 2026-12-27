@@ -11,7 +11,8 @@ import {
   SETUP_MAX_EXISTING_PAGES,
   SETUP_MIN_DESCRIPTION_CHARS,
 } from '@liveknowledge/knowledge';
-import { useEditorChromeStore } from '@/app/document/[id]/EditorContext';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
+import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import type { AskSession } from '@/components/ask/useAskSession';
 import type { ImportProgress, ImportWriteResult } from '@/lib/knowledge-import/write-plan';
 import { landingDepth } from '@/lib/knowledge-setup/run-setup';
@@ -147,7 +148,9 @@ export function useSetupFlow(session: AskSession, mode: SetupMode, onClose: () =
     setStep('describe');
   }, []);
 
-  const where = landing();
+  // The pages can change under the review (a colleague adds some): its limits are counted again.
+  const tabs = useEditorChrome((s) => s.tabs);
+  const where = readAt(tabs, landing);
   const refusal =
     step === 'review'
       ? setupLimitRefusal(pages, {
