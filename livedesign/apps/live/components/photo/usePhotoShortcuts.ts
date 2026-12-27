@@ -68,7 +68,9 @@ export function matchesKeys(
   };
   const mod = e.metaKey || e.ctrlKey;
   if (mod !== want.mod || e.shiftKey !== want.shift || e.altKey !== want.alt) return false;
-  const code = KEY_CODES[key];
+  // A Mac's Option composes a letter into another character (⌥G is ©): then the key's place says which it was.
+  const composed = want.alt && /^[A-Z]$/.test(key) && !/^[a-z]$/i.test(e.key);
+  const code = composed ? `Key${key}` : KEY_CODES[key];
   return e.key.toLowerCase() === key.toLowerCase() || (!!code && e.code === code);
 }
 

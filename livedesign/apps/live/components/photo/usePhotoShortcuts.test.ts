@@ -49,6 +49,19 @@ describe('matchesKeys', () => {
     expect(matchesKeys(e('Backspace'), 'Backspace')).toBe(true);
   });
 
+  it('knows a letter by its place when a Mac’s Option makes it type something else', () => {
+    const at = (key: string, code: string) => ({
+      ...e(key, { metaKey: true, altKey: true }),
+      code,
+    });
+    expect(matchesKeys(at('©', 'KeyG'), 'Mod+Alt+G')).toBe(true);
+    expect(matchesKeys(at('ƒ', 'KeyF'), 'Mod+Alt+F')).toBe(true);
+    expect(matchesKeys(at('Ω', 'KeyZ'), 'Mod+Alt+Z')).toBe(true);
+    expect(matchesKeys(at('©', 'KeyG'), 'Mod+Alt+F')).toBe(false);
+    // A letter that did arrive is itself, wherever its key sits (W on a French layout is where Z is).
+    expect(matchesKeys(at('w', 'KeyZ'), 'Mod+Alt+Z')).toBe(false);
+  });
+
   it('knows the bracket keys by their place, whatever Shift or Alt makes them type', () => {
     const at = (key: string, code: string, m = {}) => ({ ...e(key, m), code });
     expect(
