@@ -4,7 +4,7 @@
 // on a wide desktop, opening a menu of Switch to Meeting (the meeting group your feet decide: a Room's, or the tab's)
 // and Invite to a Meeting… (the picker). Offered to every role in a call; a Viewer's menu has no invite (the room
 // drops a Viewer's invites).
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { lucideLayoutGrid, lucideUsers } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@livehuddle/ui';
 import {
@@ -16,7 +16,7 @@ import { useCallSelf } from '@/lib/calls/calls-store';
 import { switchToMeeting } from '@/lib/meeting/meeting-actions';
 import { sendInvites } from '@/lib/meeting/meeting-invites';
 import { spaceZone } from '@/lib/meeting/meeting-store';
-import { meetingRoster } from '@/lib/meeting/meeting-roster';
+import { useMeetingRoster } from '@/lib/meeting/meeting-roster';
 import { INVITE_TO_MEETING, MEETING_NAME, SWITCH_TO_MEETING } from '@/lib/meeting/meeting-words';
 import { Segment } from '@/components/calls/CallSegment';
 import { MeetingInviteDialog } from './MeetingInviteDialog';
@@ -47,7 +47,6 @@ export function MeetingDockSegment({
   const [inviting, setInviting] = useState(false);
   if (!self.available || !send) return null;
   const close = () => setAnchor(null);
-  const candidates = () => meetingRoster().people.filter((p) => !p.self && p.meeting === null);
   return (
     <>
       <SegmentTrigger open={anchor !== null} onOpen={(el) => setAnchor(anchor ? null : el)} />
@@ -78,8 +77,7 @@ export function MeetingDockSegment({
         </PortalMenu>
       ) : null}
       {inviting ? (
-        <MeetingInviteDialog
-          people={candidates()}
+        <InvitePicker
           onClose={() => setInviting(false)}
           onSend={(ids) => {
             setInviting(false);
@@ -88,6 +86,14 @@ export function MeetingDockSegment({
         />
       ) : null}
     </>
+  );
+}
+
+// Who may be asked, followed while the picker is open: someone who joins a meeting or leaves drops out of it.
+function InvitePicker(props: Omit<ComponentProps<typeof MeetingInviteDialog>, 'people'>) {
+  const { people } = useMeetingRoster();
+  return (
+    <MeetingInviteDialog people={people.filter((p) => !p.self && p.meeting === null)} {...props} />
   );
 }
 
