@@ -169,6 +169,7 @@ export function BoardWidgetView({
           />
           <SavedFilterChips
             setup={setup}
+            counted={ctx.counted}
             palette={palette}
             quick={ctx.quick}
             onQuick={ctx.onQuick}

@@ -3,6 +3,7 @@
 // made for, and what the header's widgets count.
 import { useMemo } from 'react';
 import {
+  donePhase,
   isQuickFilterEmpty,
   projectBoard,
   type Item,
@@ -26,17 +27,26 @@ export function usePlanBoardProjection(
   applied: QuickFilter,
   types: readonly ItemTypeDef[],
   statusNames: ReadonlyMap<string, string> | undefined,
+  // The plan's phases, whose done rule the cards' own Count Done and Children Done read.
+  statusPhases: ReadonlyMap<string, string> | undefined,
 ) {
+  const planDone = useMemo(
+    () => (statusPhases ? donePhase(statusPhases) : undefined),
+    [statusPhases],
+  );
   // The board's cards before the quick filter: what the header's widgets count, and the projection itself while
   // nothing narrows the board (the usual case: one projection, not two).
   const unfiltered = useMemo(
-    () => (setup ? projectBoard(setup, items, undefined, types, statusNames) : null),
-    [setup, items, types, statusNames],
+    () => (setup ? projectBoard(setup, items, undefined, types, statusNames, planDone) : null),
+    [setup, items, types, statusNames, planDone],
   );
   const quickOn = !isQuickFilterEmpty(applied);
   const projection = useMemo(
-    () => (setup && quickOn ? projectBoard(setup, items, applied, types, statusNames) : unfiltered),
-    [setup, items, applied, types, statusNames, quickOn, unfiltered],
+    () =>
+      setup && quickOn
+        ? projectBoard(setup, items, applied, types, statusNames, planDone)
+        : unfiltered,
+    [setup, items, applied, types, statusNames, planDone, quickOn, unfiltered],
   );
   const busy = (projection?.total ?? 0) > PLAN_BUSY_CARDS;
   // The statuses a column can be made for: the boards', any a card is in and the card types' Default States

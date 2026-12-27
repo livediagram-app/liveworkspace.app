@@ -237,6 +237,38 @@ describe('drawPlan', () => {
     expect(out).toContain('Card number 2');
   });
 
+  // docs/specs/026-plan/plan-board.md "All Cards": its rows are named by the plan's other boards, which a picture for a
+  // link confined to its tab never reads.
+  it("names an All Cards board's rows from the plan's other boards", async () => {
+    const boardOf = (id: string, planBoard: unknown) => ({
+      id,
+      type: 'shape',
+      shape: 'plan-board',
+      x: 0,
+      y: 0,
+      width: 900,
+      height: 600,
+      planBoard,
+    });
+    db.getTabBody.mockResolvedValue(
+      stored(JSON.stringify({ elements: [boardOf('b1', presetSetup('all-cards'))] })),
+    );
+    const other = {
+      ...presetSetup('kanban'),
+      columns: [{ id: 'c', status: 'x~ab12', name: 'Brewing Slowly' }],
+    };
+    db.dashboardSourceTabs.mockResolvedValue([
+      { id: 'o1', name: 'Other', elements: [boardOf('b2', other)] },
+    ]);
+    db.listItems.mockResolvedValue([]);
+    db.listSheets.mockResolvedValue([]);
+    const doc = liveDoc({ itemTypes: defaultCatalogue() });
+    expect(await draw(doc)).toContain('Brewing Slowly');
+    db.dashboardSourceTabs.mockClear();
+    expect(await draw(doc, { tabId: 't1' })).not.toContain('Brewing Slowly');
+    expect(db.dashboardSourceTabs).not.toHaveBeenCalled();
+  });
+
   // docs/specs/029-sheets/sheet.md "Exports and images": a named tab's picture is what a link confined to that tab
   // gets, so its card functions read only the cards the tab shows; the first tab's reads every card.
   it("counts only a named tab's own cards in its sheet formulas", async () => {

@@ -156,6 +156,9 @@ export interface PlanBoardSetup {
   // The board's filter (docs/specs/026-plan/board-widgets.md "The board's filter"): what its widgets narrow it to,
   // shared with everyone on it and kept. Absent is none.
   filter?: BoardFilter;
+  // Never stored: the statuses the plan's boards count as done, on an All Cards or Archive board, whose one column holds
+  // every state (withPlanFinished, done-columns.ts).
+  planFinished?: string[];
 }
 
 // The kinds of canvas record a linked board collects (docs/specs/026-plan/linked-boards.md).

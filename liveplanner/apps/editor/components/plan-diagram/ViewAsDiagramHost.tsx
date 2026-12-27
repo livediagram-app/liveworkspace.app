@@ -4,7 +4,7 @@
 // the dialog for the Board tab whose menu asked, with the cards the editor already holds for its preview. Nothing for a
 // session that may not draw (Offline, an embed, Community, a guest). The dialog's code loads on its first open.
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { boardSetupsOfTab } from '@liveplanner/items';
+import { boardSetupsOfTab, withPlanFinished } from '@liveplanner/items';
 import { useOptionalEditorContext } from '@/app/project/[id]/EditorContext';
 import { useConnectHost } from '@/components/connect/useConnectHost';
 import { usePlan } from '@/components/plan/PlanContext';
@@ -25,7 +25,10 @@ export function ViewAsDiagramHost({ enabled }: { enabled: boolean }) {
 
   if (!planId || !tabId || !ctx || !plan) return null;
   const tab = ctx.tabs.find((t) => t.id === tabId);
-  const boards = tab ? boardSetupsOfTab(tab.elements) : [];
+  const boards = (tab ? boardSetupsOfTab(tab.elements) : []).map((b) => ({
+    ...b,
+    setup: withPlanFinished(b.setup, plan.statusPhases),
+  }));
   if (boards.length === 0) return null;
   return (
     <Suspense fallback={null}>

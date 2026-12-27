@@ -1039,7 +1039,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       field whose result is a Date. Count and Count Done read none. The menu lists the fields of the card types
       that link here through the chosen field (any of them for All Linked Cards), each once, by name.
     - A child without the field, or with it empty, is skipped; so is a child whose own worked-out value is an error.
-      With nothing left Sum, Average, Min, Max, Earliest and Latest read no value; Count and Count Done read 0 (Count Done too on a board with no done columns, and wherever no done rule is held: none done).
+      With nothing left Sum, Average, Min, Max, Earliest and Latest read no value; Count and Count Done read 0 (Count Done too in a plan with no done columns, and wherever no done rule is held: none done). A board sorts and lays its swimlanes by the value its cards show, so a child done on another board counts there too.
   - **Lookup** shows one field of the card a Card field links to. Its settings: **Through** (`through`), one of this
     type's own Card fields (required), and **Field** (`source`), any field of the card types that field links to
     that a [Formula](#formula-fields) can read (Title, Number, Type, Estimate, Start and Due Date, Priority,

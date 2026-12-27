@@ -6,7 +6,7 @@
 import { FormBoardStrip } from '@/components/forms/FormBoardStrip';
 import { RoadmapBoardPill } from '@/components/roadmap/RoadmapBoardPill';
 import { cardRefIn } from './card-ref';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useToday } from '@/hooks/ui/useToday';
 import { useKeepOnScreen } from '@/hooks/plan/useKeepOnScreen';
 import {
@@ -20,6 +20,7 @@ import {
   type ItemTypeDef,
   type PlanBoardSetup,
   type QuickFilter,
+  withPlanFinished,
 } from '@liveplanner/items';
 import { lucideGripVertical } from '@liveworkspace/icons/lucide';
 import { ChevronDownIcon, lucideGlyph } from '@liveplanner/ui';
@@ -33,6 +34,7 @@ import { createPortal } from 'react-dom';
 import { typeStatusRefusal } from '@/hooks/plan/status-refusal';
 import type { PlanPalette } from './plan-palette';
 import { BAND_CONTROLS_CLASS, BAND_HEADER_END, bandControlsProps } from './band-controls';
+import { usePlan } from './PlanContext';
 import { useHeaderArrival } from './header-arrival';
 
 // The shared six-dot grip (the article zone bar's), a board's move handle.
@@ -113,8 +115,11 @@ export function PlanBoardHeader({
   // The widgets count by the day (due, overdue, stale): today, moving on at midnight (useToday).
   const today = useToday();
   const widgets = widgetsOf(setup);
+  const statusPhases = usePlan()?.statusPhases;
+  const counted = useMemo(() => withPlanFinished(setup, statusPhases), [setup, statusPhases]);
   const ctx: WidgetContext = {
     setup,
+    counted,
     projection,
     items,
     types,
@@ -133,7 +138,7 @@ export function PlanBoardHeader({
     statusNames,
   };
   // The field widgets' fields, reader, names and For You (use-field-widgets.ts).
-  const fieldWidgets = useFieldWidgets({ setup, items, types, widgets, now: today });
+  const fieldWidgets = useFieldWidgets({ setup: counted, items, types, widgets, now: today });
   const [renaming, setRenaming] = useState(false);
   // In a header band, the title and widgets ride in the menu box (menu-name-slot).
   const nameSlot = useMenuNameSlot();
@@ -178,7 +183,7 @@ export function PlanBoardHeader({
               ctx={{
                 fields: fieldWidgets.everyField,
                 items,
-                setup,
+                setup: counted,
                 palette,
                 now: today,
                 read: fieldWidgets.read,

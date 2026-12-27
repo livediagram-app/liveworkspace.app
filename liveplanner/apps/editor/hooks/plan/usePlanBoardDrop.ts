@@ -11,6 +11,7 @@ import {
   ITEM_TYPES,
   boardAddTypes,
   boardShowsType,
+  donePhase,
   isArchived,
   typeIn,
   type BoardProjection,
@@ -227,7 +228,15 @@ export function usePlanBoardDrop(opts: {
     // A sorted board puts the card where its sort does, so the placeholder shows where it lands.
     place: (itemId: string, slot: PlanDropSlot) =>
       setup && projection
-        ? sortedSlot(setup, projection, items.get(itemId), slot, plan?.types ?? ITEM_TYPES)
+        ? sortedSlot(
+            setup,
+            projection,
+            items.get(itemId),
+            slot,
+            plan?.types ?? ITEM_TYPES,
+            items,
+            plan?.statusPhases ? donePhase(plan.statusPhases) : undefined,
+          )
         : slot,
     // The card's own status is never refused (it may be reordered there or change lanes); a swimlane by type
     // checks the lane's type, the one the card would have.
