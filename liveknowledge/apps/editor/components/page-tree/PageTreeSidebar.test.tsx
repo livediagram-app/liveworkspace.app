@@ -304,7 +304,7 @@ describe('PageTreeSidebar', () => {
     }
   });
 
-  it('opens a folded tree on Pages for Rename Page, with the row’s field ready', () => {
+  it('opens a folded tree on Pages for Rename Page, with the row’s field ready', async () => {
     const setView = vi.fn();
     const views: SidebarViews = { views: ['pages', 'recent'], view: 'pages', setView };
     function Host({ nonce }: { nonce: number }) {
@@ -324,17 +324,16 @@ describe('PageTreeSidebar', () => {
     rerender(<Host nonce={1} />);
     expect(onRevealActive).toHaveBeenCalledOnce();
     expect(setView).toHaveBeenCalledWith('pages');
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' }).value).toBe(
-      'Start Here',
-    );
+    const field = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Page name' });
+    expect(field.value).toBe('Start Here');
   });
 
-  it('opens the phone’s sheet for Rename Page', () => {
+  it('opens the phone’s sheet for Rename Page', async () => {
     const { collapsed: _c, onSetCollapsed: _s, top: _t, joined: _j, menu: _m, ...p } = props();
     const { rerender } = render(<PageTreeSheet {...p} renameNonce={0} />);
     expect(screen.queryByRole('tree')).toBeNull();
     rerender(<PageTreeSheet {...p} renameNonce={1} />);
-    expect(screen.getByRole('textbox', { name: 'Page name' })).toBeTruthy();
+    expect(await screen.findByRole('textbox', { name: 'Page name' })).toBeTruthy();
   });
 
   it('keeps presses and the context menu from reaching the canvas under it', () => {
