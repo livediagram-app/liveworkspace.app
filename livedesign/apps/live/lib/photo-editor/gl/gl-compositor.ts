@@ -157,6 +157,17 @@ export class GlCompositor {
     return tex;
   }
 
+  // The tables of adjustments no longer in the photo.
+  private dropTables(photo: Photo): void {
+    if (this.tables.size === 0) return;
+    const ids = new Set(photo.layers.map((l) => l.id));
+    for (const [id, t] of this.tables) {
+      if (ids.has(id)) continue;
+      this.gl.deleteTexture(t.tex);
+      this.tables.delete(id);
+    }
+  }
+
   /** Drops the textures least recently drawn while over budget. */
   private evict(): void {
     if (this.tileBytes <= this.tileBudget) return;
@@ -557,6 +568,7 @@ export class GlCompositor {
     this.draw();
     this.release(result);
     this.evict();
+    this.dropTables(photo);
   }
 
   dispose(): void {
