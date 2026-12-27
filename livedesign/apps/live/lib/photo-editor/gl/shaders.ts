@@ -1,7 +1,7 @@
 // The GPU compositor's shaders (docs/specs/031-photo/blueprints/photo-engine.md "The GPU compositor"):
 // WebGL 2, every buffer premultiplied. The blend modes' formulas are the CPU's (colour/blend.ts),
 // one for one, so the screen and the exports agree; the parity test holds them together.
-import { BLEND_MODES, HARD_MIX_GIVE } from '@livedesign/photo-engine';
+import { BAYER, BLEND_MODES, DITHER_REACH, HARD_MIX_GIVE } from '@livedesign/photo-engine';
 
 /** The number a blend mode is in the shader. */
 export function modeIndex(mode: string): number {
@@ -167,8 +167,11 @@ export const ADJUST_FS = `#version 300 es
 precision highp float;
 precision highp sampler3D;
 in vec2 v_uv;
+in vec2 v_photo;
 uniform sampler2D u_dst;
 uniform int u_form;       // 0 none, 1 channel table, 2 luma table, 3 3D table
+uniform bool u_dither;    // the luma nudged by the pixel's place first (applyForm)
+uniform vec4 u_view;      // photo px the target shows
 uniform sampler2D u_table; // 256 x 1: a channel table (R, G, B) or a luma table (RGB)
 uniform sampler3D u_cube;
 uniform float u_cubeSize;
@@ -178,13 +181,19 @@ uniform float u_opacity;
 uniform int u_mode;
 out vec4 o;
 ${BLEND_LIB}
+const float BAYER[16] = float[16](${BAYER.map((v) => v.toFixed(5)).join(', ')});
 vec3 adjust(vec3 c) {
   if (u_form == 1) {
     vec3 i = (floor(c * 255.0 + 0.5) + 0.5) / 256.0;
     return vec3(texture(u_table, vec2(i.r, 0.5)).r, texture(u_table, vec2(i.g, 0.5)).g, texture(u_table, vec2(i.b, 0.5)).b);
   }
   if (u_form == 2) {
-    float l = floor(dot(c, vec3(0.299, 0.587, 0.114)) * 255.0 + 0.5);
+    float l = dot(c, vec3(0.299, 0.587, 0.114)) * 255.0;
+    if (u_dither) {
+      ivec2 p = ivec2(floor(u_view.xy + v_photo * u_view.zw)) & 3;
+      l += BAYER[p.y * 4 + p.x] * ${DITHER_REACH.toFixed(1)};
+    }
+    l = clamp(floor(l + 0.5), 0.0, 255.0);
     return texture(u_table, vec2((l + 0.5) / 256.0, 0.5)).rgb;
   }
   if (u_form == 3) {
