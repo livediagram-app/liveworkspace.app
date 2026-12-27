@@ -36,6 +36,7 @@ import {
   type PictureSourceTest,
 } from './article-markdown-pictures';
 import { articleTableText, type ArticleTableBlock } from './article-table';
+import { readFrontMatter } from './front-matter';
 
 /** A page link as Markdown. Brackets and line breaks in a title would end the link early, so they read as spaces. */
 export const pageLinkMarkdown = (title: string): string =>
@@ -44,7 +45,6 @@ export const pageLinkMarkdown = (title: string): string =>
 // The most Markdown one write takes: 5,000 blocks of ~80 characters, far inside a tab's row.
 export const ARTICLE_MARKDOWN_MAX = 400_000;
 
-const FRONT_MATTER = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/;
 const ZONE_LINE = /^\[zone ([^\]\s]{1,64})\]$/;
 const PAGE_BREAK_LINE = /^\\pagebreak$/;
 
@@ -67,12 +67,10 @@ const unquote = (v: string) =>
     .trim();
 
 function frontMatterOf(text: string): { title?: string; subtitle?: string; body: string } {
-  const m = FRONT_MATTER.exec(text);
-  if (!m) return { body: text };
-  const out: { title?: string; subtitle?: string; body: string } = {
-    body: text.slice(m[0].length),
-  };
-  for (const line of m[1]!.split('\n')) {
+  const front = readFrontMatter(text);
+  if (!front) return { body: text };
+  const out: { title?: string; subtitle?: string; body: string } = { body: front.body };
+  for (const line of front.fields) {
     const field = /^\s*(title|subtitle)\s*:\s*(.*)$/i.exec(line);
     if (!field) continue;
     const value = unquote(field[2]!);

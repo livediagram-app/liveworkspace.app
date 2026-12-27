@@ -171,6 +171,7 @@ export * from '@liveworkspace/article/article-markdown';
 export * from '@liveworkspace/article/article-markdown-io';
 export * from '@liveworkspace/article/article-markdown-pictures';
 export * from '@liveworkspace/article/article-pictures';
+export * from '@liveworkspace/article/front-matter';
 export * from './page-pictures';
 export * from '@liveworkspace/article/article-readability';
 export * from './article-markdown-export';
