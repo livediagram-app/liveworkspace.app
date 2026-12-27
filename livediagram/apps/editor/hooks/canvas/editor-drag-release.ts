@@ -181,7 +181,8 @@ export function createDragRelease({
         // Out of the anchor, for placing a tapped quick-connect arrow's free end
         // when there's nothing on that side to attach to.
         const out = anchorOutward(anchor);
-        d.commit((els) =>
+        // Part of the arrow's own step, so one undo takes the tap back whole.
+        d.tick((els) =>
           els.map((el) =>
             el.id !== arrowId || el.type !== 'arrow'
               ? el
