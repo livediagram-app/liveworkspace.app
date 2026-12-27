@@ -24,6 +24,7 @@ import { kindOf } from './element-text';
 import { ROUTE_KEYS, rerouted } from './operations/connect';
 import { sameValue } from '@liveworkspace/edit-operations/equality';
 import { invalidResult } from './rejections';
+import { settleAttached } from './settle-attached';
 import { currentElements, refsOf, replaceElement, type EditState } from './state';
 import type { EditLog } from './types';
 import { ALIAS_FIELDS } from './fields';
@@ -208,6 +209,7 @@ export function containersBehindMembers(elements: readonly Element[]): Element[]
 
 export function finalise(state: EditState, log: EditLog): Tab | EditRejection {
   normaliseTouched(state, log);
+  settleAttached(state);
   const issue = touchedIssue(state);
   if (issue) return issue;
   const landed = [...currentElements(state)];

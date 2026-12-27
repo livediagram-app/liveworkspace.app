@@ -474,6 +474,9 @@ On the working state, in order:
    (`anchorsClearOfBoxes`), and a label another line strikes slides along its line to a clear spot (`labelsOffLines`;
    [mcp-server.md §4.7](../../015-api/mcp-server.md) "A label keeps off other lines", "A line keeps out from behind
    boxes"). A `labelOffset` the changeset gave stays.
+   Then `settleAttached` (`settle-attached.ts`): the badges, step numbers and pointer notes held on what the changeset
+   touched follow their hosts, go with removed ones, or let go when moved away
+   ([Badge](../../009-elements/badge.md) "Agents").
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
