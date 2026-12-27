@@ -36,6 +36,7 @@ import { KnowledgePreview } from './KnowledgePreview';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
 import { recentEditable } from '../send-to/recent-editable';
+import { intoView } from '../../lib/into-view';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 import type {
   KnowledgeCapture,
@@ -437,7 +438,7 @@ export function SendToKnowledgeDialog({
             />
           )}
           {error ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-300">
+            <p ref={intoView} role="alert" className="text-sm text-red-600 dark:text-red-300">
               {error}
             </p>
           ) : null}

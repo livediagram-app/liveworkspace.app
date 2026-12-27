@@ -654,6 +654,7 @@
     "./lib/embed": "./src/lib/embed.ts",
     "./lib/explorer-href": "./src/lib/explorer-href.ts",
     "./lib/offline-carry": "./src/lib/offline-carry.ts",
+    "./lib/into-view": "./src/lib/into-view.ts",
     "./lib/item-command-names": "./src/lib/item-command-names.ts",
     "./lib/shortcut-sections": "./src/lib/shortcut-sections.ts",
     "./lib/explorer-cross-app": "./src/lib/explorer-cross-app.ts",

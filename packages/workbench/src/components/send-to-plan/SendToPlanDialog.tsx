@@ -39,6 +39,7 @@ import { SendPlanList, type PlanList } from './SendPlanList';
 import { chipWords, openSentCard } from './SentChip';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
+import { intoView } from '../../lib/into-view';
 import { useReturnCount } from '@liveworkspace/explorer/return-to-tab';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 
@@ -303,7 +304,7 @@ export function SendToPlanDialog({
           className="grid min-h-0 flex-1 grid-cols-1 content-start gap-x-6 gap-y-5 overflow-y-auto px-6 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
         >
           {existing ? (
-            <div data-already-sent="" ref={showBanner} className="sm:col-span-2">
+            <div data-already-sent="" ref={intoView} className="sm:col-span-2">
               <Callout
                 tone="success"
                 size="md"
@@ -336,7 +337,10 @@ export function SendToPlanDialog({
                 Pick a plan for the card.
               </p>
             ) : target.state === 'refused' ? (
-              <p className="rounded-lg border border-dashed border-amber-300 px-4 py-6 text-center text-sm text-amber-800 dark:border-amber-500/40 dark:text-amber-200">
+              <p
+                ref={focusPickedPlan}
+                className="rounded-lg border border-dashed border-amber-300 px-4 py-6 text-center text-sm text-amber-800 dark:border-amber-500/40 dark:text-amber-200"
+              >
                 You can&apos;t add cards to this plan. Pick one you can edit.
               </p>
             ) : (
@@ -372,7 +376,7 @@ export function SendToPlanDialog({
               />
             )}
             {error ? (
-              <p role="alert" className="text-sm text-red-600 dark:text-red-300">
+              <p ref={intoView} role="alert" className="text-sm text-red-600 dark:text-red-300">
                 {error}
               </p>
             ) : null}
@@ -420,9 +424,14 @@ function refusal(err: unknown): string {
   return "Couldn't send. Check your connection and try again.";
 }
 
-// "Already sent" brought into view when it appears, so a phone's sheet, scrolled down to Send, shows it.
-const showBanner = (el: HTMLDivElement | null) => {
-  if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+// The Title takes the focus as a plan is picked, and goes when the plan then turns out to take no card: back to the
+// plan's row, where another is picked from. Focus anywhere else is left there.
+const focusPickedPlan = (el: HTMLElement | null) => {
+  const now = document.activeElement;
+  if (el && (!now || now === document.body))
+    el.closest('form')
+      ?.querySelector<HTMLElement>('[data-plan-row][aria-pressed="true"]')
+      ?.focus({ preventScroll: true });
 };
 
 function CardFields(props: {

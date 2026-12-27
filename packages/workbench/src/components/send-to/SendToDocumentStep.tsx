@@ -32,6 +32,7 @@ import { WorkbenchAiSource } from '../ai/WorkbenchAiSource';
 import { Dialog } from '../dialogs/Dialog';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
+import { intoView } from '../../lib/into-view';
 import type { SelectionOutline } from './selection-outline';
 
 export type DocumentClient = Pick<
@@ -295,7 +296,7 @@ export function SendToDocumentStep({
                 </div>
               ) : null}
               {error ? (
-                <p role="alert" className="text-sm text-red-600 dark:text-red-300">
+                <p ref={intoView} role="alert" className="text-sm text-red-600 dark:text-red-300">
                   {error}
                 </p>
               ) : null}
