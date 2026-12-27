@@ -133,14 +133,6 @@ export function historyReset(h: History, tabs: Tab[] | ((prev: Tab[]) => Tab[]))
   return { ...clearedStacks<Tab[]>(), present: next };
 }
 
-// Replace the present with content from elsewhere (a resync's fetched tabs, a Q&A board's own
-// write) WITHOUT touching the undo / redo stacks. A peer's op goes through historyApplyRemoteOp
-// instead, so undo never brings back what a peer changed.
-export function historyApplyRemote(h: History, tabs: Tab[] | ((prev: Tab[]) => Tab[])): History {
-  const next = typeof tabs === 'function' ? tabs(h.present) : tabs;
-  return { ...h, present: next };
-}
-
 // A peer's (or an agent's) op, applied to the present AND to every undo and redo snapshot
 // (docs/specs/012-collaboration/realtime-conflict-resolution.md "Undo"): undo then restores the
 // person's own earlier state with the peer's change still in it, so it takes back only their own
@@ -161,7 +153,6 @@ type DocumentHistory = {
   markCheckpoint: () => void;
   cancelToCheckpoint: () => void;
   reset: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
-  applyRemote: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   // A peer's op, into the present and every undo / redo snapshot (historyApplyRemoteOp).
   applyRemoteOp: (apply: (tabs: Tab[]) => Tab[]) => void;
   undo: () => void;
@@ -206,7 +197,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
   // Replace the present tab list with `tabs` and CLEAR history. For
   // genuine context switches (hydrating on mount, opening a different
   // document, loading a tab) where prior undo states no longer apply.
-  // Remote peer merges use `applyRemote` instead, to keep history.
+  // Remote peer merges use `applyRemoteOp` instead, to keep history.
   // Stable identity (setHistory never changes): the per-tab load effect
   // (usePerTabLoad) reaches this through resetTabs, and a fresh function
   // every render once made that effect refetch a failed tab on every
@@ -215,11 +206,6 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     endUndoBursts();
     setHistory((h) => historyReset(h, tabs));
   }, []);
-
-  // Merge a remote peer's change into the present, preserving undo/redo.
-  const applyRemote = (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => {
-    setHistory((h) => historyApplyRemote(h, tabs));
-  };
 
   // Stable: the room's op handler and the changeset feed hold it.
   const applyRemoteOp = useCallback((apply: (tabs: Tab[]) => Tab[]) => {
@@ -235,7 +221,6 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     markCheckpoint,
     cancelToCheckpoint,
     reset,
-    applyRemote,
     applyRemoteOp,
     undo,
     redo,

@@ -36,7 +36,6 @@ export function useEditorProject(
     cancelToCheckpoint: rawCancelToCheckpoint,
     takeBackElement,
     reset: rawResetTabs,
-    applyRemote: applyRemoteTabs,
     applyRemoteOp,
     undo: tabUndo,
     redo: tabRedo,
@@ -259,7 +258,6 @@ export function useEditorProject(
   const previewingRef = useRef(false);
   return {
     applyRemoteOp,
-    applyRemoteTabs,
     canHistoryRedo,
     canHistoryUndo,
     cancelToCheckpoint,

@@ -42,9 +42,9 @@ export function useRoomResync(opts: {
   sessionShareCode: string | null;
   tabsRef: MutableRefObject<Tab[]>;
   loadedTabIdsRef: MutableRefObject<Set<string>>;
-  // Merges into the present WITHOUT clearing undo/redo — the whole point
-  // of re-hydrating rather than reloading.
-  applyRemoteTabs: (updater: (prev: Tab[]) => Tab[]) => void;
+  // A peer's op into the present and every undo / redo snapshot (historyApplyRemoteOp), which is what a resync brings:
+  // Undo then takes back only the person's own edits, never what others changed during the gap.
+  applyRemoteOp: (apply: (prev: Tab[]) => Tab[]) => void;
   // The autosave's baseline. Must move with the fetched content, or the
   // next tick diffs fresh server state against a stale mirror and PUTs
   // the pre-resync tabs straight back over it.
@@ -73,7 +73,7 @@ export function useRoomResync(opts: {
     sessionShareCode,
     tabsRef,
     loadedTabIdsRef,
-    applyRemoteTabs,
+    applyRemoteOp,
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen,
@@ -171,7 +171,7 @@ export function useRoomResync(opts: {
       if (list) closeStartsOnReplacedTabs(savedTabs, list.tabs, startClosedKeys);
       // The list first, as a peer's `document-meta` op is applied (useRoomConnection): a tab added or deleted here
       // and not saved yet stays as it is here.
-      applyRemoteTabs((prev) =>
+      applyRemoteOp((prev) =>
         (list ? applyTabListOnScreen(prev, list, loaded, savedTabs) : prev).map((t) => {
           const next = byId.get(t.id);
           if (!next) return t;
@@ -211,7 +211,7 @@ export function useRoomResync(opts: {
       sessionShareCode,
       tabsRef,
       loadedTabIdsRef,
-      applyRemoteTabs,
+      applyRemoteOp,
       lastSavedTabsRef,
       setTabLoadErrors,
       noteChangesetSeen,
