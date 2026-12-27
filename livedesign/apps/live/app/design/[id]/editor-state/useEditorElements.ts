@@ -257,6 +257,7 @@ export function useEditorElements({
     canInspect: participant.can.photoInspect,
     editable: hydrated && !structureBlocked,
     tabIds: sessionTabScope === null ? tabs.map((t) => t.id) : null,
+    lockedTabIds: tabs.filter((t) => t.locked).map((t) => t.id),
     presence: photoPresence.presence,
     toast,
     requestFit: viewportSlice.requestFit,
