@@ -412,6 +412,15 @@ export function handProp(kind: StatusHandProp): THREE.Object3D {
   return held;
 }
 
+const handTemplates = new Map<StatusHandProp, THREE.Object3D>();
+
+/** A status's hand prop for one character: a clone of the one built for everybody, whose geometry it shares. */
+export function sharedHandProp(kind: StatusHandProp): THREE.Object3D {
+  let t = handTemplates.get(kind);
+  if (!t) handTemplates.set(kind, (t = handProp(kind)));
+  return t.clone();
+}
+
 // --- One character's props -----------------------------------------------------------------------------------------
 
 const templates = new Map<string, THREE.Object3D>();
@@ -544,8 +553,6 @@ const worn = new WeakMap<
   GameFigure,
   { props: StatusProps; carry: THREE.Group; kind: StatusHandProp | null }
 >();
-const handTemplates = new Map<StatusHandProp, THREE.Object3D>();
-
 /**
  * Puts `status`'s signature on a figure posed outside a rig (figure-portraits.ts): its head props held at rest, and its
  * hand prop in the hand. Answers the hand prop, so the caller carries it (or holds the phone up). With no status it
@@ -568,9 +575,7 @@ export function wearStatus(fig: GameFigure, status: AvatarStatus | null): Status
     w.kind = kind;
     w.carry.clear();
     if (kind) {
-      let t = handTemplates.get(kind);
-      if (!t) handTemplates.set(kind, (t = handProp(kind)));
-      w.carry.add(t.clone());
+      w.carry.add(sharedHandProp(kind));
     }
   }
   return kind;
