@@ -28,7 +28,7 @@ export function ModelPagesLayer({
       {pages
         .filter((p) => p.kind === 'model')
         .map((page) => {
-          const live = model.focusId === page.id && !!model.builder;
+          const live = model.focusId === page.id && !!model.builder && !model.failed;
           const preview = model.previews[page.id];
           const count = model.models[page.id]?.parts.length ?? 0;
           return (

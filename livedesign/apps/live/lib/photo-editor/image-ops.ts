@@ -35,6 +35,7 @@ import {
   type Raster,
   type Rect,
   type ResizePlan,
+  type TextLayer,
 } from '@livedesign/photo-engine';
 import { coarsePointer } from './coarse-pointer';
 import { photoWorkers } from './photo-worker-client';
@@ -121,7 +122,7 @@ function reworked(now: PhotoLayer, was: PhotoLayer, next: PhotoLayer): PhotoLaye
   const out = carried(now, was, next);
   // A text's words and its place are changed apart.
   return now.layerKind === 'text' && was.layerKind === 'text' && next.layerKind === 'text'
-    ? { ...now, ...out, text: carried(now.text, was.text, next.text) }
+    ? { ...(out as TextLayer), text: carried(now.text, was.text, next.text) }
     : out;
 }
 
