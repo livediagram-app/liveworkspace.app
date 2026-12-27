@@ -750,6 +750,10 @@ anything ships), and the next plan compares with every attempt since the record 
 failed deploy reached. When an attempt is not in the history of the commit being deployed (a rollback past it), every
 Worker deploys. An attempt that can't be read or written stops the deploy before anything ships.
 
+The attempt is the plan's, so to retry a failed deploy after a newer one has run, use **Re-run all jobs** or start a new
+deploy. **Re-run failed jobs** skips the plan, so it ships the old commit without noting it. The jobs that ship don't
+note it themselves: they install dependencies, and their token stays read only.
+
 - **Why a deployment, not a tag.** Until 2026-11-06 the record was the tag `deployed/<environment>`,
   force-pushed with the workflow's `GITHUB_TOKEN`. GitHub refuses that token a ref update it counts as
   changing a file under `.github/workflows/`, and the token can never hold the `workflows` permission:
