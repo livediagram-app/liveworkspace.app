@@ -114,7 +114,8 @@ describe('a write on its way as the page goes', () => {
       const key = planQueueKey('doc', 'owner-me');
       expect(localStorage.getItem(key)).toBeNull();
       const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-      act(() => void (event === 'pagehide' ? window : document).dispatchEvent(new Event(event)));
+      const page = document;
+      act(() => void (event === 'pagehide' ? window : page).dispatchEvent(new Event(event)));
       const [kept] = (
         JSON.parse(localStorage.getItem(key)!) as { changes: { write: unknown; sendId?: string }[] }
       ).changes;

@@ -21,7 +21,7 @@ const DIRS = [
     .filter((dir) => existsSync(new URL(dir, import.meta.url))),
 ];
 const ALLOW = new Set([
-  // The document's shortcut listener, which leaves a key typed into a field alone.
+  // The page's shortcut listener, which leaves a key typed into a field alone.
   'hooks/canvas/useEditorKeyboardShortcuts.ts',
   // Its option fields are DraftText, which keeps an input method's keys from every caller.
   'components/forms/builder/OptionsEditor.tsx',
@@ -35,7 +35,7 @@ const ALLOW = new Set([
   // Date fields, which no input method composes into.
   'components/plan/DateTimeInput.tsx',
   `${PACKAGES}/ui/src/DateInput.tsx`,
-  // Document listeners, which check isComposing themselves or leave a field's keys alone.
+  // The page's listeners, which check isComposing themselves or leave a field's keys alone.
   `${PACKAGES}/ui/src/voice-input/useVoiceInput.ts`,
   `${PACKAGES}/workbench/src/components/start/useStartEscape.ts`,
   `${PACKAGES}/workbench/src/components/palette/ToolbarStripPopover.tsx`,

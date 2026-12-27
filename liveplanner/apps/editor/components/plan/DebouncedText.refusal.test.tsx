@@ -50,7 +50,8 @@ describe('a debounced text field', () => {
       fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Typed fast' } });
       expect(onSave).not.toHaveBeenCalled();
       const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-      (event === 'visibilitychange' ? document : window).dispatchEvent(new Event(event));
+      const page = document;
+      (event === 'visibilitychange' ? page : window).dispatchEvent(new Event(event));
       hidden.mockRestore();
       expect(onSave).toHaveBeenCalledExactlyOnceWith('Typed fast');
     },
