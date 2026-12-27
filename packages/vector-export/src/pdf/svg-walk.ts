@@ -291,7 +291,8 @@ async function drawBody(ctx: SvgContext, el: Element): Promise<void> {
     const leafAlpha = group ? 1 : opacity;
     const leafBlend = group ? 'Normal' : blend;
     if (container) await drawChildren(ctx, el);
-    else if (SHAPES.has(name)) {
+    // A hidden shape keeps its place and draws nothing (a sketched face's words copy hides its ink this way).
+    else if (SHAPES.has(name) && style('visibility') !== 'hidden') {
       const segs = shapeSegments(el)!;
       await paintPath(
         ctx,

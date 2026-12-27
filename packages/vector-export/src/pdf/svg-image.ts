@@ -25,7 +25,13 @@ export async function drawImage(ctx: SvgContext, el: Element, alpha: number): Pr
   const pagePerUnit = lengthScale(multiply(ctx.rootToPage, ctx.toRoot));
   const maxW = Math.max(1, Math.ceil((port.w * pagePerUnit * IMAGE_MAX_SCALE) / 0.75));
   const maxH = Math.max(1, Math.ceil((port.h * pagePerUnit * IMAGE_MAX_SCALE) / 0.75));
-  const key = `${maxW}x${maxH}|${href}`;
+  // A picture that fills its box by cropping (slice) or stretching (none) shows past the box one way: its pixels
+  // must cover the box, not fit in it.
+  const par = el.getAttribute('preserveAspectRatio');
+  const covers = !!par && (par.includes('slice') || par.trim() === 'none');
+  // A JPEG keeps its own bytes at any size, so one serves both.
+  const more = covers && !href.startsWith('data:image/jpeg') ? '+' : '';
+  const key = `${maxW}x${maxH}${more}|${href}`;
   let img = ctx.images.get(key);
   if (!img) {
     try {
@@ -34,7 +40,7 @@ export async function drawImage(ctx: SvgContext, el: Element, alpha: number): Pr
       let stored: { obj: number; width: number; height: number; orientation?: number } | null =
         jpeg;
       if (!stored) {
-        const px = await loadPixels(href, maxW, maxH);
+        const px = await loadPixels(href, maxW, maxH, covers);
         stored = { obj: putPixels(ctx.file, px), width: px.width, height: px.height };
       }
       img = { ...stored, name: ctx.res.name('XObject', stored.obj) };
@@ -44,11 +50,7 @@ export async function drawImage(ctx: SvgContext, el: Element, alpha: number): Pr
     }
     ctx.images.set(key, img);
   }
-  const fit = viewBoxMatrix(
-    { x: 0, y: 0, w: img.width, h: img.height },
-    port,
-    el.getAttribute('preserveAspectRatio'),
-  );
+  const fit = viewBoxMatrix({ x: 0, y: 0, w: img.width, h: img.height }, port, par);
   const out = ctx.out;
   out.push('q');
   if (alpha < 1) out.push(`/${ctx.res.state(alpha, alpha)} gs`);

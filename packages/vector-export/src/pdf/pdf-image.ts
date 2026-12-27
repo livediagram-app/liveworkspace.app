@@ -145,8 +145,17 @@ export function dataUrlBytes(href: string): { type: string; bytes: Uint8Array } 
   return { type, bytes: new TextEncoder().encode(decodeURIComponent(body)) };
 }
 
-/** A picture loaded and drawn onto a canvas of at most `maxW` x `maxH` pixels (its own size when smaller). */
-export async function loadPixels(href: string, maxW: number, maxH: number): Promise<Pixels> {
+// The most pixels one picture is drawn at (an iOS canvas past 16.7 MP draws nothing).
+const MAX_PICTURE_PIXELS = 16_000_000;
+
+/** A picture loaded and drawn onto a canvas of at most `maxW` x `maxH` pixels (its own size when smaller), or, with
+ *  `covers`, one just big enough to cover them. */
+export async function loadPixels(
+  href: string,
+  maxW: number,
+  maxH: number,
+  covers = false,
+): Promise<Pixels> {
   const img = new Image();
   img.decoding = 'async';
   await new Promise<void>((resolve, reject) => {
@@ -156,7 +165,8 @@ export async function loadPixels(href: string, maxW: number, maxH: number): Prom
   });
   const nw = img.naturalWidth || maxW;
   const nh = img.naturalHeight || maxH;
-  const fit = Math.min(1, maxW / nw, maxH / nh);
+  const asked = covers ? Math.max(maxW / nw, maxH / nh) : Math.min(maxW / nw, maxH / nh);
+  const fit = Math.min(1, asked, Math.sqrt(MAX_PICTURE_PIXELS / (nw * nh)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(nw * fit));
   canvas.height = Math.max(1, Math.round(nh * fit));

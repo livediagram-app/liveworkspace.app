@@ -14,7 +14,7 @@ Word, Canva, Figma, Lucid and draw.io make.
   `<svg>` viewports, clip paths, opacity (a translucent group is a transparency group), CSS blend modes, linear and
   radial gradients (as shading patterns) and user-space tiling patterns (as tiling patterns, their tiles vector too)
   all have their PDF form. A knockout mask (one opaque white shape with opaque black shapes cut out of it, as
-  livediagram cuts a connector under its label) is an even-odd clip.
+  livediagram cuts a connector under its label) is an even-odd clip. A shape with `visibility="hidden"` draws nothing.
 - **Text selects, searches and reads aloud.** Each `<text>` is laid out by the browser in the mounted SVG; its glyphs
   are drawn as outlines in the faces the SVG embeds, with the Logo Kit's outlining code (Work Tracker 860), so the
   page looks exactly as the SVG does with no font in the file. Each glyph of a face is written once and placed
@@ -28,7 +28,8 @@ Word, Canva, Figma, Lucid and draw.io make.
 - **Pictures stay pictures.** A JPEG keeps its own bytes, turned as its Exif Orientation says (a phone's portrait photo
   stands up, as the browser shows it, and in every PNG the platform's renderer draws: an MCP preview, a CLI or MCP
   `export --format png`, a share card, a download's tab pictures); any other picture goes in losslessly with its transparency,
-  at no more than three device pixels per CSS pixel of the size it shows. One picture used on many pages (a deck's
+  at no more than three device pixels per CSS pixel of the size it shows, a cropped or stretched one
+  enough to cover its box. One picture used on many pages (a deck's
   repeated animated background) is stored once.
 - **Link areas** the product hands in (livedocuments' contents entries and links in an article's text,
   [article-pages.md](../../../livedocuments/docs/specs/007-editor/article-pages.md) "Everywhere a page goes") lie over
