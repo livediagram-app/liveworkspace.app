@@ -111,6 +111,19 @@ describe('the photo menus', () => {
     expect(track).toHaveBeenCalledWith('Tab', 'Changed', 'PhotoCropped');
   });
 
+  it('crops to the part of a selection on the photo, never growing it, and refuses one wholly off it', async () => {
+    const e = editor();
+    e.s.selection = createMask({ x: 10, y: -3, width: 20, height: 8 }, 255);
+    e.run('crop-to-selection');
+    await e.s.settled();
+    expect([e.s.photo.width, e.s.photo.height]).toEqual([6, 5]);
+    e.s.selection = createMask({ x: 40, y: 40, width: 5, height: 5 }, 255);
+    e.run('crop-to-selection');
+    await e.s.settled();
+    expect(e.toasts).toEqual(['The selection is off the photo.']);
+    expect([e.s.photo.width, e.s.photo.height]).toEqual([6, 5]);
+  });
+
   it('runs the Select menu, and the Modify rows ask for a selection first', () => {
     const e = editor();
     e.run('grow');

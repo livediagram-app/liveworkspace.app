@@ -39,7 +39,8 @@ export type Applying = {
   haze?: [number, number, number];
 };
 
-const intersect = (a: Rect, b: Rect): Rect | null => {
+/** Where two boxes overlap, or null. */
+export const intersect = (a: Rect, b: Rect): Rect | null => {
   const x = Math.max(a.x, b.x);
   const y = Math.max(a.y, b.y);
   const x1 = Math.min(a.x + a.width, b.x + b.width);
