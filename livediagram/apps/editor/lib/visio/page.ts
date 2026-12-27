@@ -4,11 +4,17 @@
 // there, exactly as it takes a draw.io page.
 
 import { MAX_ELEMENTS_PER_TAB } from '@livediagram/document';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { DrawioCell, DrawioGeometry, DrawioGraph, Pt } from '@livediagram/drawio-import/cells';
 import type { ReportTally } from '@livediagram/drawio-import/notes';
 import { parseStyle } from '@livediagram/drawio-import/style';
 import { inferGeometry, routePoints } from './geometry';
-import { VISIO_MAX_GROUP_DEPTH, VISIO_MAX_IMAGE_BYTES, VISIO_PX_PER_INCH } from './limits';
+import {
+  VISIO_MAX_GROUP_DEPTH,
+  VISIO_MAX_IMAGE_BYTES,
+  VISIO_MAX_TEXT,
+  VISIO_PX_PER_INCH,
+} from './limits';
 import { masterDisplayName, masterStyle } from './master-map';
 import { collectShapes, relIdOf, type VisioMaster } from './masters';
 import type { VisioPackage } from './package';
@@ -224,6 +230,20 @@ export async function visioPageGraph(input: VisioPageInput): Promise<DrawioGraph
     return read.text;
   };
 
+  // A stencil shape's words: its own, then those typed into its parts (a swimlane's heading is a part of it). Only
+  // text the drawing itself holds: the master's own ("Function") is its artwork.
+  const wholeText = (sheet: ShapeSheet, shape: Element) => {
+    const parts = new Map<string, Element>();
+    collectShapes(childrenNamed(shape, 'Shapes')[0], parts);
+    const words = [
+      textOf(sheet),
+      ...[...parts.values()].map((part) => textOf(new ShapeSheet(part, null))),
+    ];
+    const text = words.filter(Boolean).join('\n');
+    if (text.length > VISIO_MAX_TEXT) tally.add('text-truncated');
+    return cutText(text, VISIO_MAX_TEXT);
+  };
+
   const textBox = (sheet: ShapeSheet, own: Frame, text: string) =>
     vertex(sheet, own, 'text', withTextDefaults(textStyle(sheet, colours)), text);
 
@@ -278,7 +298,7 @@ export async function visioPageGraph(input: VisioPageInput): Promise<DrawioGraph
         continue;
       }
 
-      const text = textOf(sheet);
+      const text = master ? wholeText(sheet, shape) : textOf(sheet);
       const width = sheet.num('Width') ?? 0;
       const height = sheet.num('Height') ?? 0;
 
