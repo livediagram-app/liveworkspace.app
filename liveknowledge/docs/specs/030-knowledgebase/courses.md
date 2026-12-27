@@ -192,7 +192,8 @@ who can build a course will mostly take them. The Courses view therefore has two
   cut there, never through an emoji.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
-  suggest).
+  suggest). So it changes and deletes suggestions alone: a question already in the course, and a page that has one, is an
+  Editor's to change or remove in person (`403 forbidden`), as removing it takes every learner's answers.
 
 ## Agents build, people answer
 
