@@ -3,6 +3,7 @@
 // duplicate and the marquee-cluster duplicate (duplicateElements). The host mounts this and
 // folds the two handlers into its return, so callers are unchanged.
 
+import { clearOfOriginal } from '@liveworkspace/element-model/arrow-copy';
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import {
   duplicateElements,
@@ -94,14 +95,14 @@ export function useElementDuplication(deps: {
     if (source.type === 'arrow') {
       // For arrows, shift any free endpoints; pinned endpoints stay attached
       // to the same shape. The duplicate represents an extra arrow with the
-      // same connection pattern as the original.
+      // same connection pattern as the original. The two are drawn side by side
+      // where they share anchors, and slid apart where both ends ride other arrows (clearOfOriginal).
       const shift = (e: typeof source.from) =>
         e.kind === 'free' ? { ...e, x: e.x + offset, y: e.y + offset } : e;
       const copy: ArrowElement = {
         ...source,
         id: crypto.randomUUID(),
-        from: shift(source.from),
-        to: shift(source.to),
+        ...clearOfOriginal({ from: shift(source.from), to: shift(source.to) }, source),
       };
       commit((els) => [...els, copy]);
       trackDuplicated([copy]);

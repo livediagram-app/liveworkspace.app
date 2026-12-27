@@ -57,6 +57,8 @@ threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
   whose target arrow did not land); deleting a target arrow cascade-deletes
   the arrows attached to it, and theirs in turn, a connector a deleted box takes
   included (`withAttachedArrows`, by the delete, the eraser and layer deletion).
+- A duplicate of an arrow alone keeps its ends' places. Pinned to the same anchors, the two are drawn side by side (the
+  fan); with both ends riding other arrows, the copy's slide a tenth along their lines so it never lies over the original.
 - Reveal distance (perpendicular) shows the dots; a tighter threshold connects.
   Drag-snap lives in `apps/editor/hooks/canvas/useEditorDrag.ts`.
 - Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `track('Element', 'Linked', 'ArrowPoint')`, once per drag.
