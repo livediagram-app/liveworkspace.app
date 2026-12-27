@@ -16,6 +16,7 @@ import { lucideChartColumn } from '@liveworkspace/icons/lucide';
 import { usePlan } from '@/components/plan/PlanContext';
 import { useSheetStore } from '@/components/plan/dashboard/useSheetReader';
 import { cardResponses } from './form-responses';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 const ChartIcon = lucideGlyph(lucideChartColumn, 22);
 
@@ -36,12 +37,16 @@ function useSheetRows(form: FormDefinition): Read {
   useEffect(() => {
     if (store && tabId) void store.loadTab(tabId);
   }, [store, tabId]);
-  const sheet = store && at ? store.sheet(at.sheetId) : undefined;
-  // Read again on every draw: the store's version moves with each edit to a sheet it holds, and draws this again.
-  void version;
-  const responses = sheet ? sheetResponses(form, sheet) : null;
+  // Read again at each version of the store: it moves with every edit to a sheet it holds, and as a fetch ends.
+  const { responses, failed } = readAt(version, () => {
+    const sheet = store && at ? store.sheet(at.sheetId) : undefined;
+    return {
+      responses: sheet ? sheetResponses(form, sheet) : null,
+      failed: !!store && !!tabId && store.status(tabId) === 'error',
+    };
+  });
   if (responses) return { state: 'ready', responses };
-  if (store && tabId && store.status(tabId) === 'error')
+  if (store && tabId && failed)
     return { state: 'failed', retry: () => void store.loadTab(tabId, true) };
   return { state: 'loading' };
 }
