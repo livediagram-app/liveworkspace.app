@@ -92,12 +92,17 @@ describe('the options flyout', () => {
     act(() => pressTool('rect-select'));
     await waitFor(() => expect(card()).toBeTruthy());
     const slider = (name: string) => screen.queryByRole('slider', { name });
+    const typed = (name: string, value: string) => {
+      const box = screen.getByRole('textbox', { name: `${name} value` });
+      fireEvent.change(box, { target: { value } });
+      fireEvent.blur(box);
+    };
     expect(slider('Width')).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'Fixed Ratio' }));
-    fireEvent.change(slider('Width')!, { target: { value: '16' } });
-    fireEvent.change(slider('Height')!, { target: { value: '9' } });
+    typed('Width', '16');
+    typed('Height', '9');
     fireEvent.click(screen.getByRole('radio', { name: 'Fixed Size' }));
-    fireEvent.change(slider('Width')!, { target: { value: '320' } });
+    typed('Width', '320');
     expect(photoTools.get().options.select).toMatchObject({
       style: 'size',
       ratioW: 16,
