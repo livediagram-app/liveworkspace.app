@@ -19,7 +19,8 @@ const TITLE_WEIGHT = 10;
 // 3 is a knowledgebase that does not verify pages (a Review Period of Never): no result is marked, none ranked first.
 const TRUST_OF_RANK: readonly ShownTrust[] = ['never-verified', 'review-due', 'verified', 'off'];
 
-/** The words of a query, as the index is asked for them: letters and digits only, lowercased, at most
+/** The words of a query, as the index is asked for them: letters and digits only, with the marks that belong to them
+ *  (Hindi's and Thai's vowel signs, without which a word fell apart into its letters), lowercased, at most
  *  SEARCH_MAX_TERMS from the first SEARCH_MAX_QUERY_CHARS characters. */
 export function searchTerms(query: string): string[] {
   const words =
@@ -27,7 +28,7 @@ export function searchTerms(query: string): string[] {
       .slice(0, SEARCH_MAX_QUERY_CHARS)
       .normalize('NFKC')
       .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? [];
+      .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
   return words.slice(0, SEARCH_MAX_TERMS);
 }
 
@@ -35,7 +36,7 @@ export function searchTerms(query: string): string[] {
  *  column filter or a NEAR group. `all` needs every word (the last as a prefix, for search as you type); `any`
  *  needs one, for a question's words. Undefined when there are no words. */
 export function ftsExpression(terms: readonly string[], mode: 'all' | 'any'): string | undefined {
-  // A term holds letters and digits only (searchTerms), but a caller's own list is quoted safely too.
+  // A term holds letters, digits and their marks only (searchTerms), but a caller's own list is quoted safely too.
   const quoted = terms
     .slice(0, SEARCH_MAX_TERMS)
     .map((t) => t.replace(/"/g, '').trim())
@@ -66,7 +67,9 @@ export function markTerms(text: string, terms: readonly string[]): string {
   const pattern = new RegExp(
     words
       .map((t) =>
-        UNSPACED.test(t) ? escapeRe(t) : `(?<![\\p{L}\\p{N}])${escapeRe(t)}[\\p{L}\\p{N}]*`,
+        UNSPACED.test(t)
+          ? escapeRe(t)
+          : `(?<![\\p{L}\\p{N}\\p{M}])${escapeRe(t)}[\\p{L}\\p{N}\\p{M}]*`,
       )
       .join('|'),
     'giu',

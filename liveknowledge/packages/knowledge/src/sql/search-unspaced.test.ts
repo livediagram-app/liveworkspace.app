@@ -72,6 +72,30 @@ describe('search in Chinese and Japanese', () => {
     expect(search('部署 审核')!.map((f) => f.tab)).toEqual(['zh']);
   });
 
+  // The marks written with a letter (Thai's and Hindi's vowel signs) belong to its word: split at them, a word was
+  // looked for as single letters, and found on pages that do not hold it.
+  it('reads a word with its vowel signs as one word, in Thai and Hindi', () => {
+    const { db, search } = seeded();
+    const add = (tab: string, title: string, body: string) =>
+      db.run(
+        replacePageIndex({
+          tab,
+          title,
+          passages: pagePassages(tab, flowOf(para(body))),
+          links: [],
+          trust: {},
+        }),
+      );
+    add('th', 'ที่จอดรถ', 'ที่จอดรถอยู่ชั้นใต้ดิน');
+    add('hi', 'छुट्टी', 'हिन्दी में छुट्टी के लिए आवेदन करें');
+    add('letters', 'दिन', 'हम न दिन द ह');
+    expect(search('ที่นี่')).toEqual([]);
+    expect(search('ใต้ดิน')!.map((f) => f.snippet)).toEqual([
+      `ที่จอดรถอยู่ชั้น${MATCH_START}ใต้ดิน${MATCH_END}`,
+    ]);
+    expect(search('हिन्दी')!.map((f) => f.tab)).toEqual(['hi']);
+  });
+
   it('keeps a label scope and the bound parameter limit', () => {
     const { db } = seeded();
     const scoped = searchPassages('部署', { now: NOW, reviewEvery: 90, onlyTabs: ['ja'] })!;
