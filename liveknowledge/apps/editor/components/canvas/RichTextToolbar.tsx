@@ -141,6 +141,7 @@ export function RichTextToolbar({
         label="Alignment"
         description="Align the label inside the element."
         menuClassName="w-28 p-1.5"
+        menuRole="dialog"
         trigger={<AlignLinesIcon dir={alignX} />}
       >
         <AlignmentGrid alignX={alignX} alignY={alignY} onChange={onSetAlign} />
