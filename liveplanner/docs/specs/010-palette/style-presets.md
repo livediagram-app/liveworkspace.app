@@ -45,7 +45,7 @@ fill / border to preset:
   Bold darkens its fill so its white label reads, and any other short label is
   walked away from its fill. Twenty looks on a single-accent theme
   (five per group); a multi-colour theme adds its branch cards. The set is
-  deduped on the colour triple but **not capped**: a cap would cut a tier
+  deduped on the whole look (colours and border) but **not capped**: a cap would cut a tier
   short (the old 20-cap dropped Danger on six-branch themes). The standalone weight / pattern /
   radius controls in the **Border** category remain for fine-tuning after a
   preset.

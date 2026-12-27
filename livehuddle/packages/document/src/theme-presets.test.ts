@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { legacyShapeColorPresets, shapeColorPresets, STICKY_PRESETS } from './theme-presets';
+import {
+  legacyShapeColorPresets,
+  rederiveColorPresetForTheme,
+  shapeColorPresets,
+  STICKY_PRESETS,
+} from './theme-presets';
 import { THEMES } from './themes-data';
 import { themeHalf } from './theme-halves';
 import { THEME_TEXT_CONTRAST } from '@liveworkspace/element-model/readable-colour';
@@ -54,6 +59,24 @@ describe('shapeColorPresets', () => {
         contrastRatio(bold.fill, '#ffffff'),
       );
     }
+  });
+
+  // docs/specs/010-palette/style-presets.md "Twenty looks": Mono's Hairline has Theme's three colours and only a thinner
+  // line, so it was dropped as a copy, and a Hairline shape kept the old theme's colours on a switch to Mono.
+  it('offers every look in both halves of every theme, and re-derives each on a theme change', () => {
+    const plain = (theme: Parameters<typeof shapeColorPresets>[0]) =>
+      shapeColorPresets(theme).filter((p) => !p.id.startsWith('branch-'));
+    for (const theme of THEMES) {
+      for (const appearance of ['light', 'dark'] as const) {
+        expect(plain(themeHalf(theme, appearance)), `${theme.id}/${appearance}`).toHaveLength(20);
+      }
+    }
+    const mono = THEMES.find((theme) => theme.id === 'mono')!;
+    const shape = { id: 's', type: 'shape', colorPreset: 'hairline', strokeColor: '#0284c7' };
+    expect(rederiveColorPresetForTheme(shape as never, mono)).toMatchObject({
+      strokeColor: mono.elementStroke,
+      strokeWidth: 'thin',
+    });
   });
 
   it('keeps the same tiles: every id is still offered', () => {
