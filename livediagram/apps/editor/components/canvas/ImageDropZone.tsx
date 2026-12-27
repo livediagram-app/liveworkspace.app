@@ -66,7 +66,10 @@ export function ImageDropZone({
           e.preventDefault();
           setDropActive(true);
         }}
-        onDragLeave={() => setDropActive(false)}
+        onDragLeave={(e) => {
+          // Moving over the area's own children fires a leave too.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropActive(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
           setDropActive(false);

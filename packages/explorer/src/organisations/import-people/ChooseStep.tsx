@@ -113,7 +113,10 @@ export function ChooseStep({
             e.preventDefault();
             setOver(true);
           }}
-          onDragLeave={() => setOver(false)}
+          onDragLeave={(e) => {
+            // Moving over the area's own children fires a leave too.
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+          }}
           onDrop={drop}
           className={`flex flex-col items-center justify-center gap-2.5 rounded-2xl border-[1.5px] border-dashed px-5 py-6 text-center transition ${
             over

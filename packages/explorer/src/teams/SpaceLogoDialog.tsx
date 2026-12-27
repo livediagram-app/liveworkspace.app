@@ -221,7 +221,10 @@ export function SpaceLogoDialog({
               e.preventDefault();
               setOver(true);
             }}
-            onDragLeave={() => setOver(false)}
+            onDragLeave={(e) => {
+              // Moving over the area's own children fires a leave too.
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+            }}
             onDrop={onDrop}
             data-logo-drop=""
             className={`flex items-center gap-4 rounded-xl border border-dashed p-4 transition-colors duration-micro ${
