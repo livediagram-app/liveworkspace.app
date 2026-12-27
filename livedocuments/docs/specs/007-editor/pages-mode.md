@@ -907,7 +907,7 @@ size with a tooltip ("Tidy: align and space what is on this page"), its glyph a 
   of the block it sat in, never moves anything far (only within the nearly-lined-up distance, or
   back inside the margins), never changes the paint order, and never moves a locked element, a
   turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
-  which stays where it is and is kept clear of like any other block. Arrows pinned to what moves
+  which stays where it is and is kept clear of like any other block, a turned one as it is drawn. Arrows pinned to what moves
   follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
 - **Where it shows**: infographic pages only (a slide page lays out from its own layouts, an
   article flows its writing). A locked page shows no

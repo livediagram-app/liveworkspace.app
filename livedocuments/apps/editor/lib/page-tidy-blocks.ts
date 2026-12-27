@@ -1,6 +1,7 @@
 // The blocks an infographic page's Tidy Up moves (docs/specs/007-editor/pages-mode.md "Tidy";
 // lib/page-tidy.ts): the page's elements as a forest, each element carrying what it wholly holds,
 // and the rect arithmetic the steps share.
+import { drawnBounds, rotationOf } from '@liveworkspace/element-model/rotation';
 import { type BoxedElement, type ElementId } from '@livedocuments/document';
 import { rectIndex } from './page-tidy-index';
 
@@ -15,6 +16,9 @@ export type Axis = 'x' | 'y';
 export type Block = {
   id: ElementId;
   rect: Rect;
+  // A turned block's box as drawn, round its turned corners: what others keep clear of. Its lines stay its
+  // own box's, and what holds it either way round is its card, so a turned sticker or label is never left behind.
+  drawn?: Rect;
   // Where it started at this level (the guard's way back).
   start: Rect;
   // May move at this level: unlocked, unrotated, nothing locked inside it, not sent back.
@@ -57,6 +61,7 @@ export const featureOf = (r: Rect, a: Axis, f: Feature) =>
 export function shift(b: Block, dx: number, dy: number) {
   if (dx === 0 && dy === 0) return;
   b.rect = { ...b.rect, x: b.rect.x + dx, y: b.rect.y + dy };
+  if (b.drawn) b.drawn = { ...b.drawn, x: b.drawn.x + dx, y: b.drawn.y + dy };
   for (const c of b.children) shift(c, dx, dy);
 }
 export const shiftAlong = (b: Block, a: Axis, d: number) =>
@@ -68,17 +73,21 @@ const isPinned = (el: BoxedElement, lockedIds: ReadonlySet<ElementId>) =>
 // A shape or sticky whose size may round without distorting it: not a square shape, not
 // aspect-locked. Text (it would rewrap), images and the rest keep theirs.
 // The forest of blocks: each element's parent is the smallest other (non-text) element wholly
-// holding it and strictly larger.
+// holding it (a turned one by its own box or as drawn) and strictly larger.
 // A holder overlaps what it holds (grown by EPS), so each element looks only at the non-text elements a rect index answers
 // near it (lib/page-tidy-index.ts), in index order: the same parent as a scan of them all.
 export function blocksOf(els: BoxedElement[], lockedIds: ReadonlySet<ElementId>): Block[] {
   const rects = els.map(rectOf);
   const near = rectIndex(els.map((el, i) => (el.type === 'text' ? null : rects[i]!)));
+  // A turned element's box as drawn.
+  const drawn = els.map((el) => (rotationOf(el) % 360 === 0 ? undefined : drawnBounds(el)));
+  const holds = (j: number, i: number) =>
+    contains(rects[j]!, rects[i]!) || (!!drawn[i] && contains(rects[j]!, drawn[i]));
   const parent = els.map((_, i) => {
     let best = -1;
     for (const j of near.query(rects[i]!, EPS)) {
       if (j === i) continue;
-      if (area(rects[j]!) <= area(rects[i]!) + SAME || !contains(rects[j]!, rects[i]!)) continue;
+      if (area(rects[j]!) <= area(rects[i]!) + SAME || !holds(j, i)) continue;
       if (best < 0 || area(rects[j]!) < area(rects[best]!)) best = j;
     }
     return best;
@@ -86,6 +95,7 @@ export function blocksOf(els: BoxedElement[], lockedIds: ReadonlySet<ElementId>)
   const blocks: Block[] = els.map((el, i) => ({
     id: el.id,
     rect: rects[i]!,
+    ...(drawn[i] ? { drawn: drawn[i] } : {}),
     start: rects[i]!,
     movable: !isPinned(el, lockedIds),
     children: [],

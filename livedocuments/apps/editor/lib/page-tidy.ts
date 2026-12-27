@@ -37,7 +37,7 @@ import {
   type Block,
   type Rect,
 } from './page-tidy-blocks';
-import { guard, overlapsAt, rectsIn } from './page-tidy-guard';
+import { guard, overlapsAt, reachOf, rectsIn } from './page-tidy-guard';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -313,7 +313,7 @@ function tidyLevel(
   const innerOf = (b: Block) =>
     [
       ...obstacles,
-      ...blocks.filter((o) => o !== b && overlaps(o.rect, b.rect)).flatMap(rectsIn),
+      ...blocks.filter((o) => o !== b && overlaps(reachOf(o), b.rect)).flatMap(rectsIn),
     ].filter((o) => overlaps(o, b.rect));
   // Twins: blocks of one size (the cards of a grid, the columns of a comparison). What is inside
   // them is first lined up together, each in its own block's coordinates, so every card's icon,

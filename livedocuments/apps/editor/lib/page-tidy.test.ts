@@ -142,6 +142,43 @@ describe('tidyPageElements', () => {
     expect(out.get('r')!.x).toBe(-203);
   });
 
+  it('keeps clear of a rotated element as it is drawn', () => {
+    // A label turned a quarter: its own box is x -100..100, y -10..10, drawn it is x -10..10, y -100..100.
+    const side = shape('side', -100, -10, 200, 20, { rotation: 90 });
+    // The card would go 12 px left onto the line of the two above it, over the drawn label.
+    const els = [
+      side,
+      shape('a', 4, -400, 60, 60),
+      shape('b', 4, -300, 60, 60),
+      shape('card', 16, 40, 60, 50),
+    ];
+    const out = byId(tidy(els));
+    expect(out.get('card')).toMatchObject({ x: 16, y: 40 });
+    // Without the label it goes on the line.
+    expect(byId(tidy(els.slice(1))).get('card')).toMatchObject({ x: 4 });
+  });
+
+  it('keeps a turned sticker on the card it sits on, though its corners stand out of it', () => {
+    // On the card's top right corner by its own box; turned, its corners stand out of the card.
+    const card = shape('card', 0, 0, 200, 150);
+    const sticker = shape('sticker', 158, 2, 40, 40, { rotation: 45 });
+    const els = [shape('a', 12, -300, 200, 150), shape('b', 12, 200, 200, 150), card, sticker];
+    const out = byId(tidy(els));
+    expect(out.get('card')).toMatchObject({ x: 0, y: 0 });
+    expect(out.get('sticker')).toMatchObject({ x: 158, y: 2 });
+  });
+
+  it('leaves a card where it is under a label turned up its side', () => {
+    // The label's own box is wider than the card; as drawn it stands inside it.
+    const els = [
+      shape('a', 12, -400, 60, 220),
+      shape('b', 12, 280, 60, 220),
+      shape('card', 0, -100, 60, 220),
+      shape('label', -70, 0, 200, 20, { rotation: 90 }),
+    ];
+    expect(byId(tidy(els)).get('card')).toMatchObject({ x: 0, y: -100 });
+  });
+
   it('never makes two blocks overlap that did not, lining up the other way instead', () => {
     // b wants c's line, which would put it into a; it stays, and c comes to it.
     const a = shape('a', -95, 0);
