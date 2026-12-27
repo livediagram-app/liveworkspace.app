@@ -43,9 +43,9 @@ Scope, by file:
   that the requester runs no other export (`personal` and each team they are admin of, in one status call).
 - **A chunk** (`runChunk`): reads the job, then works phase by phase until `EXPORT_CHUNK_MS` of wall time or
   `EXPORT_CHUNK_SUBREQUESTS` requests are spent, saves what is left of the part buffer, and sets the next alarm now.
-  Listing reads one index page (`LIST_LIMIT_MAX`) per step into the queue, then the images (personal); items take one
+  Listing reads one index page (`LIST_LIMIT_MAX`) per step into the queue, then the images (the person's own gallery, or the team's); items take one
   item per step (file, then each tab's drawing up to `EXPORT_TAB_PICTURES_MAX`, then CSV for liveplanner, then
-  comments, kept in the `comments` table); images one per step; finishing writes the comment files, the profile or
+  comments, kept in the `comments` table); images one per step; finishing first commits what came before it, then writes the comment files, the profile or
   team file, the README, the directory and the end record, completes the upload, marks `ready` with
   `expiresAt = now + EXPORT_LINK_TTL_MS`, tells accounts, and sets the alarm for `expiresAt` to delete the file.
 - **The cap**: before an item, a file that would take the zip past `EXPORT_MAX_BYTES`, or the queue past

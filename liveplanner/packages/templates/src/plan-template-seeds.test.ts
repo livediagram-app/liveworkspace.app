@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATE_CARD_TYPES } from '@liveplanner/items/template-card-types';
-import { itemTitle, readRepeatRule, readItemCreate, type PlanBoardSetup } from '@liveplanner/items';
+import {
+  itemTitle,
+  nextOccurrence,
+  occursOn,
+  readItemCreate,
+  readRepeatRule,
+  repeatCopyFields,
+  type PlanBoardSetup,
+} from '@liveplanner/items';
 import { planTemplateSeedItems, seedDate, seedTimeZone, seedToday } from './plan-template-seeds';
 import { PLAN_TEMPLATE_SEEDS } from './plan-template-seed-data';
 import {
@@ -145,6 +153,20 @@ describe('Plan template example cards', () => {
       [[1, 4], 'rm-todo'],
       [[3], 'rm-todo'],
     ]);
+    // Whatever the day it is made, the card's due day is one of its rule's, and each copy is due the day it comes.
+    for (let n = 0; n < 7; n += 1) {
+      const day = seedDate(TODAY, n);
+      const dated = planTemplateSeedItems('reminders', day, ids).filter((c) => c.fields['repeat']);
+      expect(dated).toHaveLength(2);
+      for (const card of dated) {
+        const kept = readRepeatRule(card.fields['repeat'])!;
+        const due = card.fields['due'] as string;
+        expect(occursOn(kept, due), `${day} ${itemTitle(card)}`).toBe(true);
+        const next = nextOccurrence(kept, kept.from)!;
+        expect(next > due).toBe(true);
+        expect(repeatCopyFields(card, kept, next, undefined)['due'], day).toBe(next);
+      }
+    }
     for (const c of repeating) expect(readRepeatRule(c.fields['repeat'])?.timeZone).toBe('UTC');
     expect(typeof seedTimeZone()).toBe('string');
   });

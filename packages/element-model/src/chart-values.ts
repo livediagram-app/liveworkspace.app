@@ -35,20 +35,25 @@ export const chartValueFontPx = (textSize: ShapeElement['textSize']) =>
 
 // How far a number stands off its mark.
 const GAP = 6;
+// A number's own width is estimated for regular type; it is drawn semibold.
+const BOLD_WIDTH = 1.08;
 // The air kept between two columns' names, in px.
 const CATEGORY_AIR = 4;
 
 // A number read short: 120000 as 120k, 1500000 as 1.5M, at most one decimal. Under 10,000 it reads in full (1,080),
 // since "1.1k" twice told 1,080 from 1,150 not at all, with `decimals` (an axis's fine step asks for more). A value
 // rounding to nothing reads 0, never -0.
-export function shortNumber(v: number, decimals = 1): string {
+// An axis hands its `step` too: past 10,000 its ticks then carry the decimals of their unit that tell one step from the
+// next (12.02k beside 12.04k).
+export function shortNumber(v: number, decimals = 1, step?: number): string {
   const a = Math.abs(v);
   if (a < 1e4)
     return (Number(v.toFixed(decimals)) + 0).toLocaleString('en-US', {
       maximumFractionDigits: decimals,
     });
   // The unit after rounding, so 999,960 reads 1M, not 1000k.
-  const short = (div: number) => Number((v / div).toFixed(1));
+  const short = (div: number) =>
+    Number((v / div).toFixed(step ? Math.max(1, -Math.floor(Math.log10(step / div) + 1e-9)) : 1));
   if (a >= 1e9 || Math.abs(short(1e6)) >= 1000) return `${short(1e9)}B`;
   if (a >= 1e6 || Math.abs(short(1e3)) >= 1000) return `${short(1e6)}M`;
   return `${short(1e3)}k`;
@@ -64,6 +69,22 @@ function fitCategory(text: string, room: number, fontPx: number): string | null 
     if (glyphWidth(cut, fontPx) <= room) return cut;
   }
   return null;
+}
+
+/** The room a bar chart's numbers take past its bars at `fontPx`, the gap off the bar included: right of the values at
+ *  or over zero, and left of those below it (0 on a side with none). Its plot is drawn in by them, so a number never
+ *  runs off the chart or over a bar's name. */
+export function barValueRoom(
+  data: readonly PieSlice[],
+  fontPx: number,
+): { left: number; right: number } {
+  const room = { left: 0, right: 0 };
+  for (const d of data) {
+    const side = d.value < 0 ? 'left' : 'right';
+    const w = glyphWidth(shortNumber(d.value), fontPx) * BOLD_WIDTH + GAP + 2;
+    if (w > room[side]) room[side] = w;
+  }
+  return room;
 }
 
 export function barValueLabels(
@@ -100,7 +121,8 @@ export function barValueLabels(
 
 /** Each bar's name on its axis (pie-chart.md "How a chart is drawn"), always, as a one-hue chart names its bars there
  *  rather than in a key: under a column, below the plot's foot (a row lower when a column hangs to it, its number
- *  taking the first), or left of a bar, right-aligned against the plot. Cut to its room with an ellipsis; dropped
+ *  taking the first), or left of a bar, right-aligned against the plot
+ *  (against the numbers of the bars below zero, when they show). Cut to its room with an ellipsis; dropped
  *  when not one letter fits. */
 export function barCategoryLabels(
   marks: BarMarks,
@@ -121,7 +143,7 @@ export function barCategoryLabels(
     out.push(
       horizontal
         ? {
-            x: marks.floor - GAP,
+            x: marks.nameEdge - GAP,
             y: bar.tip.y + fontPx * 0.35,
             text: name,
             anchor: 'end',

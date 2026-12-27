@@ -420,7 +420,7 @@ a slide of a deleted page can never find a new page under the old id.
   size), arrows' bends with their lines, a table's set column widths and row heights, and a pointer
   note's tip, so a button's words stay inside the button. A badge stays the size of its text. A shape
   that draws its own face (a chart, a card, a web component) keeps its face's type. Nothing is cut
-  off. The pages after it move along. One edit, one undo.
+  off. A turned element is measured as drawn, by its turned corners. The pages after it move along. One edit, one undo.
 - **A picked size is the size**: choosing a Text Size for an element that carries a `textScale`
   (a re-fitted shape or text, a Shift-resized text box) sets the size it draws at and drops the
   scale, so the readout and the drawn words agree again.
@@ -907,11 +907,9 @@ size with a tooltip ("Tidy: align and space what is on this page"), its glyph a 
   of the block it sat in, never moves anything far (only within the nearly-lined-up distance, or
   back inside the margins), never changes the paint order, and never moves a locked element, a
   turned (rotated) one or anything on a locked layer ([Layout cleanup](../008-canvas/layout-cleanup.md#locked-elements-stay-put)),
-  which stays where it is and is kept clear of like any other block. Arrows pinned to what moves
+  which stays where it is and is kept clear of like any other block, a turned one as it is drawn. Arrows pinned to what moves
   follow their ends; a free arrow end stays. Running it twice changes nothing the second time.
-- **Where it shows**: infographic pages only (a slide page lays out from its own layouts, an
-  article flows its writing). A locked page shows no
-  Tidy, like its Background.
+- **Where it never shows**: an article page or a card (their writing flows), and a locked page, like its Background.
 
 | Role        | Tidy                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------- |
@@ -3359,6 +3357,8 @@ The Export dialog exports **pages**, not the tab's content bounds.
   exports white; elements are inked for the page's own surface. An element (an arrow by its
   resolved ends) that reaches onto the page is drawn; the rest are left out of the file.
 - A PDF page is the page's size in print points (CSS px x 0.75: A4 is 595.5 x 842.25 pt).
+- Speaker notes are left out of the PDF, as of every picture of a page and of Print: the PowerPoint export carries them
+  ([PowerPoint and Word export](../020-import-export/office-export.md)).
 - The Background Pattern option is not offered: a page is its own background.
 - There is no Hidden layers option (retired with the Layers panel, [Layers](../006-document/layers.md) "Retired: the
   Layers panel"): a hidden layer's elements stay out of the export as they stay off its canvas.
@@ -3387,7 +3387,7 @@ offered").
 PowerPoint deck or a Word document);
 `UI · Added · PageSlide`; `UI · Used · PresentFromHere`; `UI · Used · PageSwipe` (a short pan or a flick
 turning to the neighbouring page, never the snap itself); `Tab · Aligned · PageTidyUp` (an infographic
-page's Tidy). Never a colour, name or layout content.
+or slide page's Tidy). Never a colour, name or layout content.
 
 ## Into pages
 
@@ -3407,7 +3407,7 @@ onto a page made to fit it instead.
 - **The page made around content** is an infographic page, landscape when the content is more than
   1.1 times wider than tall (`LANDSCAPE_RATIO`), portrait otherwise. It is **A4** when the content
   fits A4's margin box in that orientation, and otherwise **Fit to Content** ("Sizes"): the
-  content's bounds plus the margin all round. Past `FIT_PAGE_MAX_SIDE` the page stops growing and
+  content's bounds (a turned element's as drawn) plus the margin all round. Past `FIT_PAGE_MAX_SIDE` the page stops growing and
   the content runs off its edge, still unscaled.
 - A toast tells the editor: "Put “<tab>” onto a page that fits it. Undo takes the page away." Telemetry:
   `Tab · Changed · PageFitToContent`.

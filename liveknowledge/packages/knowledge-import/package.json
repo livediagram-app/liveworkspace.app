@@ -17,6 +17,7 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
+    "@liveworkspace/article": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:*"
   },
   "devDependencies": {

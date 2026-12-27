@@ -138,5 +138,14 @@ export function barPath(x: number, y: number, w: number, h: number, end: BarEnd)
 // each other's. An element id may hold any character, so only its safe ones are kept, with its length to tell apart
 // two ids that differ only in the dropped ones.
 export function areaFadeId(elementId: string, series: number): string {
-  return `chart-fade-${elementId.replace(/[^A-Za-z0-9_-]/g, '')}-${elementId.length}-${series}`;
+  return `chart-fade-${safeId(elementId)}-${series}`;
+}
+
+// The id of an exported key's clip, unique to its chart the same way.
+export function chartKeyClipId(elementId: string): string {
+  return `chart-key-${safeId(elementId)}`;
+}
+
+function safeId(elementId: string): string {
+  return `${elementId.replace(/[^A-Za-z0-9_-]/g, '')}-${elementId.length}`;
 }

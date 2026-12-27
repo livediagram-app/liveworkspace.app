@@ -250,6 +250,29 @@ describe('the words, on the note', () => {
     expect(texts.get(0)!.text).toBe('Order placed');
   });
 
+  it('lands a note blank when its words are cleared, never with the reading they replaced', () => {
+    const onConfirm = vi.fn();
+    render(
+      <PhotoReviewOverlay
+        review={withWords([sticky(0)], [[0, 'Made up']])}
+        reading={false}
+        onConfirm={onConfirm}
+        onCancel={noop}
+        onRetake={noop}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('note-words-0'));
+    const input = screen.getByDisplayValue<HTMLInputElement>('Made up');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.queryByText('Made up')).toBeNull();
+    // Blank on purpose is not a note the reader could not read.
+    expect(screen.queryByText(/couldn.t be read automatically/)).toBeNull();
+    screen.getByRole('button', { name: /^Add 1 note$/ }).click();
+    const texts = onConfirm.mock.calls[0]![1] as Map<number, { text: string }>;
+    expect(texts.get(0)!.text).toBe('');
+  });
+
   it('puts the words in the tick control’s name, so it can be told apart by ear', () => {
     render(
       <PhotoReviewOverlay

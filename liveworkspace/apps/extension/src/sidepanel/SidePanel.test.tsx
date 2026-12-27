@@ -15,8 +15,8 @@ const rpc = vi.hoisted(() => ({
   item: vi.fn(async (): Promise<unknown> => null),
   preview: vi.fn(async () => null),
   latest: vi.fn(async () => ({ who: 'Sam', what: 'edited it', at: Date.now() - 60_000 })),
-  panelItem: vi.fn(async (): Promise<string | null> => null),
-  takeAsk: vi.fn(async (): Promise<unknown> => null),
+  panelItem: vi.fn(async (_arg: object): Promise<string | null> => null),
+  takeAsk: vi.fn(async (_arg: object): Promise<unknown> => null),
   places: vi.fn(async () => [] as Place[]),
   send: vi.fn(async () => ({
     link: 'https://plan/link',
@@ -296,6 +296,9 @@ describe('SidePanel', () => {
     render(<SidePanel />);
     expect(await screen.findByRole('heading', { name: 'Handbook' })).toBeTruthy();
     expect(rpc.item).toHaveBeenCalledWith({ id: 'k9' });
+    // Both name the panel's own window, so another window's stay where they are.
+    expect(rpc.panelItem).toHaveBeenCalledWith({ windowId: 5 });
+    expect(rpc.takeAsk).toHaveBeenCalledWith({ windowId: 5 });
   });
 
   it('shows where a drag will land and sends the drop there with the page’s title and link, then undoes it', async () => {
@@ -364,6 +367,27 @@ describe('SidePanel', () => {
     fireEvent.dragEnter(document, { dataTransfer: drag });
     fireEvent.drop(await screen.findByTestId('drop-zone'), { dataTransfer: drag });
     expect(await screen.findByText('You can view this plan but not add cards to it')).toBeTruthy();
+    // The column it was for may have gone: the next drop reads where to land again.
+    rpc.places.mockResolvedValue([{ ...column, part: 't1\ndoing\ncard', partName: 'Doing' }]);
+    fireEvent.dragEnter(document, { dataTransfer: drag });
+    fireEvent.drop(await screen.findByTestId('drop-zone'), { dataTransfer: drag });
+    expect(await screen.findByText(/^Added to/)).toBeTruthy();
+    expect(rpc.send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ place: expect.objectContaining({ partName: 'Doing' }) }),
+    );
+  });
+
+  it('stops the answer under way for a new chat, so none of it lands in the next answer', async () => {
+    rpc.takeAsk.mockResolvedValueOnce({ question: 'First?', at: Date.now() });
+    render(<SidePanel />);
+    expect(await screen.findByText('First?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New Chat' }));
+    expect(port.disconnect).toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Ask AI' }), {
+      target: { value: 'Second?' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(chromeStub.runtime.connect).toHaveBeenCalledTimes(2);
   });
 
   it('starts again when another account is signed in on the website, never sending the last one’s questions', async () => {
@@ -450,6 +474,31 @@ describe('SidePanel', () => {
       ),
     );
     expect(await screen.findByText('Summarise this')).toBeTruthy();
+  });
+
+  it('says when finding an item failed, never that nothing matches', async () => {
+    rpc.search.mockRejectedValueOnce(new Error('busy'));
+    render(<SidePanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Find an Item' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Find an item' }), {
+      target: { value: 'launch' },
+    });
+    expect(await screen.findByText('Your search didn’t go through.')).toBeTruthy();
+    expect(screen.queryByText(/Nothing matches/)).toBeNull();
+  });
+
+  it('answers a quick Enter by the words typed, not by the rows before', async () => {
+    rpc.search.mockResolvedValueOnce([item('n1', { title: 'Launch Notes' })]);
+    rpc.search.mockResolvedValue([item('n2', { title: 'Launch Plan' })]);
+    render(<SidePanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin an Item' }));
+    const box = screen.getByRole('combobox', { name: 'Pin an item' });
+    fireEvent.change(box, { target: { value: 'launch' } });
+    expect(await screen.findByText('Launch Notes')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'launch plan' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(rpc.pin).toHaveBeenCalledWith({ id: 'n2', on: true }));
+    expect(rpc.pin).toHaveBeenCalledTimes(1);
   });
 
   it('pins an item found through the plus', async () => {

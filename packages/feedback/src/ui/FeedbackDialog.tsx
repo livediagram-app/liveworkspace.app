@@ -43,8 +43,12 @@ export const REFUSED: Record<Exclude<SendOutcome, 'sent'>, string> = {
     "You've sent feedback a few times in a short while. Please wait a minute and try again.",
   unavailable: "Feedback can't be sent right now. Please try again later.",
   too_large: 'That screenshot is too large to send. Retake a smaller part, or remove it.',
+  timed_out:
+    'That took too long to send. What you wrote is still here: check your connection and try again.',
   failed: "We couldn't send your feedback. Please try again.",
 };
+export const TIMED_OUT_WITH_SCREENSHOT =
+  'That took too long to send. What you wrote is still here: try again, or remove the screenshot first.';
 
 // Two frames: the overlay's removal and the window's return have painted before the page is measured and drawn.
 const afterPaint = () =>
@@ -147,7 +151,9 @@ export function FeedbackDialog({
       setPhase('sent');
       return;
     }
-    setError(REFUSED[outcome]);
+    setError(
+      outcome === 'timed_out' && input.screenshot ? TIMED_OUT_WITH_SCREENSHOT : REFUSED[outcome],
+    );
     setPhase('editing');
   };
 

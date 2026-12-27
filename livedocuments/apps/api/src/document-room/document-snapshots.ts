@@ -31,7 +31,8 @@ export function documentSnapshotDoor(
   documentId: string,
 ): SnapshotDoor {
   return {
-    exportFile: async () => snapshotTextOf(await exportDocumentFile(env, documentId, null)),
+    exportFile: async () =>
+      snapshotTextOf(await exportDocumentFile(env, documentId, null, { keepLinks: true })),
     replaceContent: async (text) => {
       const read = readDocumentFile(text, { keepIds: true });
       if (!read.ok) return read.failure === 'too_large' ? 'too_large' : 'invalid';

@@ -22,7 +22,8 @@ Export keeps the single-page Markdown card and shows no Markdown Folder. An embe
 ## What the zip holds
 
 - **One file a page**, named by the page's title as a file name: lower case, words joined by hyphens, at most 80
-  characters, `page` when nothing is left (`Release Process` is `release-process.md`). A page's subpages sit in a
+  characters, `page` when nothing is left (`Release Process` is `release-process.md`). An accent is dropped from its
+  letter (`Über uns` is `uber-uns.md`), and letters of any script are kept. A page's subpages sit in a
   folder named as its file (`runbooks.md`, `runbooks/deploys.md`). Two pages of one title under one parent take
   `-2`, `-3` in tree order. A page titled Index or README is `index-2.md` or `readme-2.md`, since an import reads
   `index.md` and `README.md` as their folder's own page. The names are the CLI's (`pageFilePaths`), so the same knowledgebase exports to the same

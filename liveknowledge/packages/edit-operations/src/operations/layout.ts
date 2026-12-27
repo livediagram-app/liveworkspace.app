@@ -53,11 +53,14 @@ function laidOut(
 // caller has refused locked boxes; locked arrows keep their ends.
 function layOut(
   state: EditState,
-  boxes: readonly BoxedElement[],
+  selected: readonly BoxedElement[],
   style: LaidOut['style'],
   direction: 'down' | 'right' | undefined,
   operation: number,
 ): void {
+  // A badge, step number or pointer note on a selected box rides on it, never taking a place of its own.
+  const chosen = new Set<ElementId>(selected.map((el) => el.id));
+  const boxes = selected.filter((el) => !('attachedTo' in el && chosen.has(el.attachedTo!)));
   const ids = new Set<ElementId>(boxes.map((el) => el.id));
   const arrows = currentElements(state).filter(
     (el) =>

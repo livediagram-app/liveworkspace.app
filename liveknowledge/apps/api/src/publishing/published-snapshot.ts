@@ -213,7 +213,7 @@ export async function dropSite(env: DocumentEnv): Promise<void> {
   );
 }
 
-type PageRow = { tab: string; address: string; links: string };
+type PageRow = { tab: string; address: string; links: string; title: string };
 
 // The paths a page's writing linked to when it was drawn, by the linked page's tab: null where it was not a link.
 type Links = Record<string, string | null>;
@@ -387,7 +387,7 @@ export async function refreshPublished(
   const tabs = scopePagesOf(outline);
   const scope = publishableScope(tabs, site.root) ?? { pages: [], leftOut: [] };
   const [rowsRes, historyRes, emptyRes] = await db.batch([
-    db.prepare('SELECT tab, address, links FROM published_pages'),
+    db.prepare('SELECT tab, address, links, title FROM published_pages'),
     db.prepare('SELECT address, tab FROM published_addresses'),
     db.prepare('SELECT tab FROM published_empty'),
   ]);
@@ -427,13 +427,23 @@ export async function refreshPublished(
   const final = withoutEmptyPages(scope, empty);
   const finalFront = final.pages[0]?.id;
   const finalPath = pathIn(empty, finalFront);
-  // A page whose links now point elsewhere (a linked page moved, left, came back, or became the front page) is drawn
-  // again.
+  // Renamed since the snapshot: a link shows its page's title, which can change where the address does not (the front
+  // page is read at the site's own, and "FAQ" and "Faq" make one address).
+  const renamed = new Set(
+    [...drawn.values()]
+      .filter((d) => (rows.get(d.tab)?.title ?? d.title) !== d.title)
+      .map((d) => d.tab),
+  );
+  // A page whose links now point elsewhere (a linked page moved, left, came back, or became the front page), or name a
+  // page renamed, is drawn again.
   const relink = final.pages
     .map((p) => p.id)
     .filter((id) => {
-      const links = drawn.get(id)?.links ?? parseLinks(rows.get(id)?.links ?? '{}');
-      return Object.entries(links).some(([tab, to]) => finalPath(tab) !== to);
+      const own = drawn.get(id);
+      const links = own?.links ?? parseLinks(rows.get(id)?.links ?? '{}');
+      return Object.entries(links).some(
+        ([tab, to]) => finalPath(tab) !== to || (!own && to !== null && renamed.has(tab)),
+      );
     });
   await drawPages(env, documentId, relink, finalPath, look, drawn, retry);
 

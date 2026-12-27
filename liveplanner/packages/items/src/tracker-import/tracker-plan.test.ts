@@ -420,7 +420,7 @@ describe('caps', () => {
     expect(trackerDoneMessage(plan.preview, 1)).toBe('Imported 1 card from Linear, 1 left out');
   });
 
-  it('sizes the description with the attachment lines, cut to its limit', () => {
+  it('shortens the description, never the attachment lines, to its limit', () => {
     const links = [{ name: 'a', url: 'https://a.example/' }];
     const plan = planTrackerImport(
       boardOf([
@@ -430,7 +430,52 @@ describe('caps', () => {
       ctx(),
     );
     expect(plan.creates[0]!.fields['description']).toBe('Attachments\n- a: https://a.example/');
-    expect((plan.creates[1]!.fields['description'] as string).length).toBe(10_000);
+    const long = plan.creates[1]!.fields['description'] as string;
+    expect(long.length).toBe(10_000);
+    expect(long).toMatch(/z…\n\nAttachments\n- a: https:\/\/a\.example\/$/);
+    expect(plan.preview.skips.find((s) => s.reason === 'shortened')?.count).toBe(1);
+  });
+
+  it('keeps the attachment lines of a card too large for its fields', () => {
+    const extras = Array.from({ length: 6 }, (_, i) => ({
+      key: `e${i}`,
+      label: `Notes ${i}`,
+      kind: 'text' as const,
+    }));
+    const long = Object.fromEntries(extras.map((e) => [e.key, '€'.repeat(2000)]));
+    const links = [{ name: 'a', url: 'https://a.example/' }];
+    const plan = planTrackerImport(
+      boardOf([blank('Big', 'Todo', { description: '€'.repeat(10_000), extras: long, links })], {
+        extras,
+      }),
+      ctx(),
+    );
+    const text = plan.creates[0]!.fields['description'] as string;
+    expect(text).toMatch(/€…\n\nAttachments\n- a: https:\/\/a\.example\/$/);
+    expect(plan.preview.skips.map((s) => s.reason)).toEqual(['shortened']);
+  });
+
+  it('never cuts a link in half: one with no room is left out and counted', () => {
+    const links = Array.from({ length: 4 }, (_, i) => ({
+      name: `f${i}`,
+      url: `https://a.example/${i}/${'p'.repeat(3000)}`,
+    }));
+    const plan = planTrackerImport(
+      boardOf([blank('Many', 'Todo', { links, description: 'Words' })], {
+        skips: { attachmentLinks: 4 },
+      }),
+      ctx(),
+    );
+    const text = plan.creates[0]!.fields['description'] as string;
+    expect(text.split('\n').filter((l) => l.startsWith('- '))).toEqual(
+      links.slice(0, 3).map((l) => `- ${l.name}: ${l.url}`),
+    );
+    expect(text.startsWith('Words\n\nAttachments\n')).toBe(true);
+    expect(plan.preview.skips.map((s) => [s.reason, s.count])).toEqual([
+      ['attachmentLinks', 3],
+      ['attachmentsOverCap', 1],
+    ]);
+    expect(trackerDoneMessage(plan.preview, 1)).toBe('Imported 1 card from Linear, 1 left out');
   });
 
   it('throws on a board it cannot place, which reading never makes', () => {

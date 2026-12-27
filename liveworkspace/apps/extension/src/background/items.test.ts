@@ -137,6 +137,18 @@ describe('createItems', () => {
     expect(await items.preview({ id: 'b', v: 1, appearance: 'light' })).toBeNull();
   });
 
+  it('asks again for a preview a busy server did not draw, and never for one there is none of', async () => {
+    const { items, raw } = setup();
+    raw.mockClear();
+    raw.mockResolvedValueOnce(new Response('', { status: 503 }));
+    expect(await items.preview({ id: 'q', v: 1, appearance: 'light' })).toBeNull();
+    expect(await items.preview({ id: 'q', v: 1, appearance: 'light' })).toContain('data:image/svg');
+    raw.mockResolvedValueOnce(new Response('', { status: 404 }));
+    expect(await items.preview({ id: 'r', v: 1, appearance: 'light' })).toBeNull();
+    expect(await items.preview({ id: 'r', v: 1, appearance: 'light' })).toBeNull();
+    expect(raw).toHaveBeenCalledTimes(3);
+  });
+
   it('forgets a failed preview so the next look tries again, and keeps a bounded number', async () => {
     const { items, raw } = setup();
     raw.mockRejectedValueOnce(new TypeError('offline'));
@@ -219,6 +231,13 @@ describe('createItems', () => {
         links: [
           { code: 'old', level: 'view', tabId: null, expiresAt: 1, public: false },
           { code: 'tab', level: 'view', tabId: 't1', expiresAt: null, public: false },
+          {
+            code: 'pass',
+            level: 'view',
+            tabId: null,
+            expiresAt: null,
+            connection: { hostItemId: 'h', hostApp: 'liveplanner', hostTitle: 'Plan' },
+          },
           { code: 'live', level: 'view', tabId: null, expiresAt: null, public: false },
         ],
       })),

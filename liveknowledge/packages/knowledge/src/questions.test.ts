@@ -57,6 +57,8 @@ describe('like questions', () => {
     expect(key).toBe('api deploy');
     expect(questionKey('how is the api deployed')).toBe(key);
     expect(questionKey('Deploying APIs: how?')).toBe(key);
+    // A vowel sign belongs to its letter: two Hindi words of the same letters are two questions.
+    expect(questionKey('दिन')).not.toBe(questionKey('दीन'));
     expect(questionKey('How do we deploy the app?')).not.toBe(key);
     expect(questionKey(' ?! ')).toBe('');
   });

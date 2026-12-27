@@ -11,6 +11,7 @@ import type { Env } from '../env';
 import { deleteUnplacedRows } from '../images';
 import { deleteRows } from './store';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 // Ids per call, the accounts door's own limit (MAX_DELETED_TEAM_IDS).
 export const DELETED_TEAMS_CHUNK = 100;
 // Teams asked about per run, at most: fifty calls.
@@ -20,7 +21,7 @@ const ASK_TIMEOUT_MS = 10_000;
 const DOOR_URL = 'https://accounts/api/account/media/teams-deleted';
 // A picture this new is left for the next run: the item it was uploaded for reports it within minutes, or after a
 // failed push within the hour.
-export const NEW_PICTURE_MS = 24 * 60 * 60 * 1000;
+export const NEW_PICTURE_MS = DAY_MS;
 // R2 deletes take at most this many keys a call.
 const R2_DELETE_MAX = 1_000;
 
@@ -28,16 +29,24 @@ type DeletedTeamsOutcome =
   | { skipped: true }
   | { skipped: false; asked: number; teams: number; items: number; pictures: number };
 
-// Every team this service holds a Library item or a gallery picture for, sorted. The gallery owners are read as a
+// The teams this service holds a Library item or a gallery picture for, sorted, at most DELETED_TEAMS_ASK_MAX: with
+// more, each day (`day`, counted from the epoch) asks the next page of them, so every team is asked about in turn. The gallery owners are read as a
 // range ('team:' up to 'team;', the next character) so the owner index serves it.
-export async function heldTeams(env: Env): Promise<string[]> {
+export async function heldTeams(
+  env: Env,
+  day = Math.floor(Date.now() / DAY_MS),
+  max = DELETED_TEAMS_ASK_MAX,
+): Promise<string[]> {
   const { results } = await env.MEDIA_DB.prepare(
-    `SELECT scope_id AS id FROM library_items WHERE scope = 'team'
-     UNION
-     SELECT substr(owner, 6) AS id FROM images WHERE owner >= 'team:' AND owner < 'team;'
-     ORDER BY id LIMIT ?`,
+    `WITH held AS (
+       SELECT scope_id AS id FROM library_items WHERE scope = 'team'
+       UNION
+       SELECT substr(owner, 6) AS id FROM images WHERE owner >= 'team:' AND owner < 'team;'
+     )
+     SELECT id FROM held ORDER BY id
+     LIMIT ?1 OFFSET ?1 * (?2 % MAX(1, ((SELECT COUNT(*) FROM held) + ?1 - 1) / ?1))`,
   )
-    .bind(DELETED_TEAMS_ASK_MAX)
+    .bind(max, day)
     .all<{ id: string }>();
   return results.map((r) => r.id).filter((id) => id.length > 0);
 }

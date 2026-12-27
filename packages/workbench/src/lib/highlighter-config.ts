@@ -24,7 +24,7 @@ export const HIGHLIGHTER_WIDTHS: readonly { id: HighlighterWidthId; label: strin
   ];
 
 // Marker yellow at Medium: where the highlighter starts on every fresh load.
-export const HIGHLIGHTER_COLOR = '#fde047';
+export { HIGHLIGHTER_COLOR } from '@liveworkspace/element-model/pen-colours';
 // The renderers' `penWidth ?? 14` fallback, so a Medium stroke never writes `penWidth`.
 export const HIGHLIGHTER_WIDTH = 14;
 

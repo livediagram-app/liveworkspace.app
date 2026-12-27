@@ -7,6 +7,7 @@ import {
   ARCHIVED_FIELD,
   DONE_FROM_FIELD,
   STATUS_SINCE_FIELD,
+  isItemPerson,
   type Item,
   type ItemFieldValue,
   type ItemPerson,
@@ -84,6 +85,23 @@ export type ItemHistoryTag =
   // A Session tab's outcome (docs/specs/026-plan/session-tabs.md "History").
   | 'session';
 
+// A change as the plan stores it: a field set to a person also keeps `who`, their hashed id, so the name can be told
+// from a namesake's when their account closes. Only the stored row has it: reading a row back leaves it behind.
+export type StoredHistoryChange =
+  ItemHistoryChange | (Extract<ItemHistoryChange, { kind: 'set' }> & { who?: string });
+
+// `changes` as the plan stores them, `after` the card they left.
+export function changesToStore(
+  changes: readonly ItemHistoryChange[],
+  after: Pick<Item, 'fields'>,
+): StoredHistoryChange[] {
+  return changes.map((change) => {
+    if (change.kind !== 'set' || change.value === undefined) return change;
+    const person = after.fields[change.field];
+    return isItemPerson(person) && person.id ? { ...change, who: person.id } : change;
+  });
+}
+
 // An entry as the plan stores it: its author as the card names them (a hashed id, a name, a colour).
 export type StoredHistoryEntry = {
   at: number;
@@ -138,7 +156,8 @@ export function historyValueOf(
     }
     return scalars;
   }
-  // A person (an assignee, a Person field) by name alone: their id never reaches a reader.
+  // A person (an assignee, a Person field) by name alone: their id never reaches a reader (changesToStore keeps it
+  // in the stored row).
   const name = (value as { name?: unknown }).name;
   return typeof name === 'string' ? cut(name, ITEM_HISTORY_VALUE_MAX) : undefined;
 }
@@ -380,14 +399,16 @@ export function readStoredHistory(row: {
     const changes = JSON.parse(row.changes) as unknown;
     if (typeof by.name !== 'string' || typeof by.color !== 'string') return null;
     if (!Array.isArray(changes)) return null;
-    const kept = changes.filter(
-      (c): c is ItemHistoryChange =>
-        !!c &&
-        typeof c === 'object' &&
-        CHANGE_KINDS.has((c as { kind?: string }).kind ?? '') &&
-        sessionChangeReads(c as { kind: string }) &&
-        mergeChangeReads(c as { kind: string }),
-    );
+    const kept = changes
+      .filter(
+        (c): c is StoredHistoryChange =>
+          !!c &&
+          typeof c === 'object' &&
+          CHANGE_KINDS.has((c as { kind?: string }).kind ?? '') &&
+          sessionChangeReads(c as { kind: string }) &&
+          mergeChangeReads(c as { kind: string }),
+      )
+      .map(withoutWho);
     const tag = typeof row.tag === 'string' && TAGS.includes(row.tag) ? row.tag : undefined;
     return {
       at: row.at,
@@ -398,6 +419,13 @@ export function readStoredHistory(row: {
   } catch {
     return null;
   }
+}
+
+// A stored change with the person's id left behind: no reader is ever answered with it.
+function withoutWho(change: StoredHistoryChange): ItemHistoryChange {
+  if (!('who' in change)) return change;
+  const { who: _who, ...read } = change;
+  return read;
 }
 
 // A stored session change reads back only with a session kind and outcome this build knows.

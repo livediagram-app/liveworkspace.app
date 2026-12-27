@@ -90,6 +90,26 @@ describe('chart views', () => {
     expect(container.textContent).toContain('40');
   });
 
+  it('reads a hovered value without a sum’s rounding noise', () => {
+    const { container } = render(
+      <BarChartView
+        element={el('bar-chart', {
+          pieSlices: [
+            { label: 'Sum', value: 0.1 + 0.2 },
+            { label: 'Big', value: 120000 },
+          ],
+        })}
+        textColor="#000"
+      />,
+    );
+    const bars = [...container.querySelectorAll('svg path')];
+    fireEvent.pointerEnter(bars[0]!);
+    expect(container.textContent).toContain('Sum: 0.3');
+    expect(container.textContent).not.toContain('0.30000');
+    fireEvent.pointerEnter(bars[1]!);
+    expect(container.textContent).toContain('Big: 120000');
+  });
+
   it('draws a whole pie as a circle, a whole doughnut as a ring', () => {
     const one = { pieSlices: [{ label: 'All', value: 1 }] };
     expect(

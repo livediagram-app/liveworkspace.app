@@ -42,6 +42,34 @@ describe('anonymiseJson', () => {
     expect(el.name).toBe('Card');
   });
 
+  it('takes their name off an action given to them, and keeps the action’s own and everyone else’s', () => {
+    const action = (userId: string, name: string) => ({
+      id: 'x1',
+      name: 'Confirm the budget',
+      assignee: { userId, memberId: 'm1', name, color: '#2563eb' },
+      assignerId: 'user_b',
+      assignerName: 'Bo',
+      status: 'open',
+    });
+    const { value } = anonymiseJson(
+      [action('user_a', 'Ada'), action('user_c', 'Cy'), { id: 'user_a', name: 'Ada' }],
+      'user_a',
+    );
+    expect(value).toEqual([
+      {
+        ...action('user_a', 'Ada'),
+        assignee: {
+          userId: ANONYMISED_PERSON,
+          memberId: 'm1',
+          name: ANONYMISED_NAME,
+          color: '#2563eb',
+        },
+      },
+      action('user_c', 'Cy'),
+      { id: ANONYMISED_PERSON, name: ANONYMISED_NAME },
+    ]);
+  });
+
   it('takes a mention of them off a comment, its text and its entry, and leaves a namesake alone (Work Tracker 1947)', () => {
     const comment = {
       authorId: 'user_b',

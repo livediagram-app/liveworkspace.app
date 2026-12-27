@@ -313,6 +313,25 @@ describe('CrossPlanCardField', () => {
     await act(() => vi.advanceTimersByTimeAsync(SEARCH_PAUSE_MS));
     expect(screen.getByRole('status').textContent).toBe("Can't reach that plan right now.");
   });
+
+  it('takes the card found on Enter after words are typed, never None', async () => {
+    api.search.mockImplementation((_o: string, _p: string, q: string) =>
+      Promise.resolve(answer(q ? [W2] : ALL)),
+    );
+    const onSave = field('w1', { multiple: false });
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: /^Work Items: / }));
+    await settle();
+    expect(screen.getAllByRole('option')[0]!.textContent).toBe('None');
+    const find = screen.getByRole('searchbox', { name: 'Find a card for Work Items' });
+    fireEvent.change(find, { target: { value: 'ship' } });
+    // The search is still out: nothing to take yet.
+    fireEvent.keyDown(find, { key: 'Enter' });
+    expect(onSave).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_PAUSE_MS));
+    fireEvent.keyDown(find, { key: 'Enter' });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('w2');
+  });
 });
 
 describe('Linked From Other Plans', () => {

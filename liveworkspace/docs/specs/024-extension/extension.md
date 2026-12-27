@@ -80,6 +80,9 @@ browser and read before the first paint. The grid of cards fills whatever width 
 - **Search:** searches every app at once as the person types, the Explorer's search
   ([one-explorer.md](../004-index/one-explorer.md)). Enter opens the first result; Alt L opens the command bar on the
   page instead.
+- **A quick Enter**, pressed before the results of the words typed are in, waits for them and takes the first, here and
+  in every search box of the extension (the command bar, the side panel, the new tab, a place to save to): never a row
+  the words before found. Any further key takes it back, and with no match nothing opens.
 - **Jump Back In, Pinned, Inbox, Shared With Me:** four tabs. The item tabs show a grid of compact cards (as many
   across as fit, up to twelve, scrolling): each card shows the item's real preview (the index's preview, light or dark with the
   browser), its app icon, title and when it changed, and who is editing it now when someone is. Pinned is the
@@ -118,7 +121,8 @@ Alt L (changeable in the browser's shortcuts page), or the popup's search, opens
 ## Side panel
 
 The browser's side panel, beside any page, on the extension's own page. It follows the tab beside it: what it shows
-changes as the person switches tabs or a tab navigates.
+changes as the person switches tabs or a tab navigates. Each browser window has its own panel: an item or a question sent
+to the panel opens in the window it was asked from, never in another window's open panel.
 
 - **Header:** Back (after opening an item from the panel), the liveworkspace mark (it opens the Explorer), Find an
   Item, Settings, then Help and Close in one pill. Find an Item (and Pin an Item) opens a search over the panel whose
@@ -150,8 +154,9 @@ the keyboard's menu key on one, opens its menu at the pointer, kept inside the w
 - **Copy Link**, the item's own address, for people who can already open it.
 - **Copy View Link** and **Copy Edit Link**: a share link at that level to hand someone
   ([sharing in one-explorer-contracts.md](../004-index/one-explorer-contracts.md)). The item's live link at that
-  level for every tab is reused when it has one; otherwise a new one is made, never expiring, as the Share dialog's
-  default. Only someone who may share the item gets one; anyone else sees why.
+  level for every tab is reused when it has one, never a connected tab's pass, which goes with its tab; otherwise a
+  new one is made, never expiring, as the Share dialog's default. Only someone who may share the item gets one; anyone
+  else sees why.
 - **Pin** or **Unpin**.
 - **Move to Trash**, after a confirm in the menu. The menu then says "Moved to the Trash" with **Undo** for a few
   seconds, which brings it back where it was; after that it is restored from the Explorer's Trash.
@@ -215,8 +220,8 @@ From the popup, the command bar, the right-click menu or Alt Shift S.
 - **Mark it up:** Box, Arrow, Text and Blur, drawn on the picture, with Undo.
 - **Save to:** a knowledgebase page (a new section with the picture), a card in a plan (a new card with the picture),
   a design (the picture on the canvas), a diagram (an image node), or a doc (a quote and the page's link, appended to
-  its article, which takes no picture). Each choice shows where it will land, by name, and remembers the last place
-  used for each.
+  its article, which takes no picture). A connected tab is never offered, since it shows another item. Each choice shows where
+  it will land, by name, and remembers the last place used for each.
 - **AI summary and link:** on by default; a short summary of the page goes with the picture, and the page's link
   always does.
 - **Saved:** a toast with Open and Undo; Undo removes what was added.
@@ -303,7 +308,8 @@ The extension's own options page and the popup's Settings: Live links (and the p
 call notifications, the light or dark look (or the browser's), keyboard shortcuts (a link to the browser's page),
 and Sign Out. The new tab, the two notifications and the look can also be changed from liveworkspace's own Settings,
 Browser Extension ("Talking to the sites" above); both write the one synced store, so each shows the other's change. The accounts API refuses a sign-out from the extension's own origin, so Sign Out runs from a
-liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes.
+liveworkspace.app page: an open one, or a small one opened in the background for the moment it takes. There it first
+forgets this browser's phone notifications, as every sign-out does ([push.md](../003-accounts/push.md#signing-out)).
 
 ## First run
 

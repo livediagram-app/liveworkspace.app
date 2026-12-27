@@ -122,11 +122,11 @@ nothing to see.
 
 **Every other shape comes in as a text box** (owner decision, Work Tracker 914): a `text` element in the shape's box
 carrying its text, so no words are lost; a shape without text carries its master's name (or "Shape") so the diagram
-still says what stood there. Counted (`shape-as-text`), the report listing the master names with their counts A stencil shape built as a group is one text box too: its sub-shapes are its artwork and are not read
-separately, and a connector glued to one of them lands on the text box.
+still says what stood there. Counted (`shape-as-text`), the report listing the master names with their counts. A stencil shape built as a group is one text box too: its sub-shapes are its artwork and are not read
+separately, but words the drawing holds in one (a swimlane's heading) join its text, and a connector glued to one of them lands on the text box.
 
 **Groups.** A group whose master maps is that one shape: its sub-shapes are the master's own artwork and are not read
-separately, though a connector glued to one of them lands on the group. Any other group draws itself (when it has
+separately (words typed into one join its label), though a connector glued to one of them lands on the group. Any other group draws itself (when it has
 geometry or text of its own, by the rules above) and then its sub-shapes, each resolved to page coordinates; its own
 outline is otherwise dropped and counted (`group-flattened`), as draw.io's groups are.
 

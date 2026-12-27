@@ -132,13 +132,24 @@ describe('LinkedCardField', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Parent: None' }));
     const filter = screen.getByRole('textbox', { name: 'Find a card for Parent' });
     fireEvent.change(filter, { target: { value: 'hiring' } });
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'None',
-      'P-4Hiring plan',
-    ]);
-    fireEvent.keyDown(filter, { key: 'ArrowDown' });
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['P-4Hiring plan']);
     fireEvent.keyDown(filter, { key: 'Enter' });
     expect(onSave).toHaveBeenCalledWith('c3');
+  });
+
+  it('never clears the link on Enter after words are typed, matched or not', () => {
+    const many = Array.from({ length: LINK_FILTER_FROM + 2 }, (_, i) =>
+      card(`c${i}`, i + 1, `Card ${i + 1}`),
+    );
+    const { onSave } = field('c0', many);
+    fireEvent.click(screen.getByRole('button', { name: 'Parent: P-1 Card 1' }));
+    const filter = screen.getByRole('textbox', { name: 'Find a card for Parent' });
+    fireEvent.change(filter, { target: { value: 'zzz' } });
+    fireEvent.keyDown(filter, { key: 'Enter' });
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.change(filter, { target: { value: 'card 4' } });
+    fireEvent.keyDown(filter, { key: 'Enter' });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith('c3');
   });
 
   it('says no cards match the words when the filter finds none', () => {

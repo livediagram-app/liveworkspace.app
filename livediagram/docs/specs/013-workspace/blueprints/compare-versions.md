@@ -26,7 +26,7 @@ in the spec.
   `removed`; for `~`, each field maps: `moved` to `moved`, `resized` to `resized`, `label` to `relabelled`,
   `restyled` to `restyled`, anything else to `changed` (once). The kinds keep that order.
 - CV3. `compareEntries(from, to)` runs `tabChanges(from, to)` once and gives each entry its box: `to`'s for all but a
-  removal (`from`'s), and `from`'s box too for a move (`fromBox`). An arrow's `route` is its drawn line
+  removal (`from`'s), as drawn (`drawnBounds`, so a turned element's corners are inside it), and `from`'s box too for a move (`fromBox`). An arrow's `route` is its drawn line
   (`arrowRoutePoints`), its mark follows it and its box is the route's bounds, so it pans like any element.
 - CV4. Points resolve to a `Tab` (`usePointRead`, `useComparePoints.ts`): `now` is the live tab (deferred with
   `useDeferredValue`, so a burst of edits redraws once); `change` reads `GET …/changesets/<id>/before`; `snapshot`
@@ -93,7 +93,8 @@ in the spec.
   change in what the raised sheet leaves showing. A move's trail runs edge to edge (`trailOf` in `CompareMarks.tsx`).
 - CV22. Mark colours and badges are the spec's table (`MARK_STYLES` in `compare-marks.ts`), picked by
   `canvasSurface(paper)`; each mark is stroked twice, a halo of the paper 5 px wider first. The picture is
-  `comparePicture` (`compare-picture.ts`): To by `renderTabToSvg` with no pattern, From's removed boxed elements drawn
+  `comparePicture` (`compare-picture.ts`): To by `renderTabToSvg` with no pattern, both tabs through `tabAsSeen` in the
+  viewer's appearance and with their photos (`useExportArt`), From's removed boxed elements drawn
   under it at `GHOST_OPACITY` 0.35; the marks are `CompareMarks` over it in the same coordinates.
 
 ## Accessibility

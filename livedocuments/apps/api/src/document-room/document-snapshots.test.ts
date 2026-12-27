@@ -145,6 +145,32 @@ describe('document snapshots', () => {
     expect(db.sql.prepare('SELECT COUNT(*) AS n FROM tab_named_versions').get()).toEqual({ n: 1 });
   });
 
+  it('puts back the link of a chart that reads from a plan, and undoing the revert does too', async () => {
+    const { env, send } = await arrange();
+    const chartSheetSource = {
+      app: 'liveplanner' as const,
+      itemId: 'plan_1',
+      itemName: 'Budget',
+      readAt: 1,
+      sheetId: 'sheet_1',
+      range: { r1: 'rowaa', c1: 'colaa', r2: 'rowbb', c2: 'colbb' },
+      sheetName: 'Costs',
+      a1: 'A1:B2',
+    };
+    const chart: ShapeElement = { ...box('c'), shape: 'bar-chart', chartSheetSource };
+    await upsertTab(env, 'A', { id: 't1', name: 'One', elements: [chart] }, 0);
+    const linkNow = async () =>
+      ((await getTab(env, 'A', 't1'))?.elements[0] as ShapeElement | undefined)?.chartSheetSource;
+    const taken = await send('POST', '/snapshots', { body: { name: 'Linked' } });
+    const { snapshot } = await taken.json<{ snapshot: { id: string } }>();
+
+    const res = await send('POST', `/snapshots/${snapshot.id}/revert`);
+    expect(await linkNow()).toEqual(chartSheetSource);
+    const { reverted } = await res.json<{ reverted: { safetySnapshotId: string } }>();
+    await send('POST', `/snapshots/${reverted.safetySnapshotId}/revert`);
+    expect(await linkNow()).toEqual(chartSheetSource);
+  });
+
   it('keeps the latest five: a sixth drops the oldest', async () => {
     const { send } = await arrange();
     for (let i = 0; i < 6; i += 1) await send('POST', '/snapshots', { body: { name: `n${i}` } });

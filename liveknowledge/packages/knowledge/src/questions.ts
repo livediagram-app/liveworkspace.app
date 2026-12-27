@@ -32,12 +32,13 @@ export function stemWord(word: string): string {
   return stem;
 }
 
-/** The words of a text, lowercased, punctuation dropped. */
+/** The words of a text, lowercased, punctuation dropped. A mark belongs to the letter before it (search.ts
+ *  `searchTerms`). */
 export const wordsOf = (text: string): string[] =>
   text
     .normalize('NFKC')
     .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu) ?? [];
+    .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
 
 /** A question's words that carry meaning, in order: stop words dropped. A question of stop words alone ("Why?")
  *  keeps them, so it still has words. */

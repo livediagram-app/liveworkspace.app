@@ -140,9 +140,9 @@ export function deriveTextColorForBg(backgroundColor: string): string {
 // tab deliberately stores no element colours, so this IS the colour.
 export type CanvasSurface = 'light' | 'dark';
 
-/** The paper a canvas colour amounts to. Unset / unparseable is the white default. */
+/** The paper a canvas colour amounts to, a named one (`navy`) included. Unset / unparseable is the white default. */
 export function canvasSurface(backgroundColor: string | undefined | null): CanvasSurface {
-  if (!backgroundColor || !backgroundColor.startsWith('#')) return 'light';
+  if (!backgroundColor) return 'light';
   return isLightColor(backgroundColor) ? 'light' : 'dark';
 }
 

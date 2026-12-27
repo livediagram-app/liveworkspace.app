@@ -221,8 +221,8 @@ export function CrossPlanCardField({
   }, [open, query, ownerId, linkPlan, typesKey]);
 
   const found = search.state === 'done' ? search.cards : [];
-  // A single field lists None first, to clear it.
-  const options: (CardBrief | null)[] = multiple ? [...found] : [null, ...found];
+  // A single field lists None first, to clear it, while nothing is typed: Enter on typed words never clears the link.
+  const options: (CardBrief | null)[] = multiple || query.trim() ? [...found] : [null, ...found];
   const held = (c: CardBrief | null) => (c ? chosen.includes(c.id) : !chosen.length);
 
   const close = (refocus = true) => {

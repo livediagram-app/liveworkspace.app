@@ -392,7 +392,8 @@ export function PresentationOverlay({
     }
     if (key === 'g' || key === 'G') {
       handled();
-      toggleJump();
+      // The end card has no HUD, so no list to open: opening one unseen would cost the next Esc or click.
+      if (!atEnd) toggleJump();
       return;
     }
     // Enter and Space on a keyboard-focused control of the deck (a row of the jump list, a setting, Close)
@@ -497,9 +498,10 @@ export function PresentationOverlay({
           job is to point at it. The cost is that click-to-advance goes with the
           catcher, which is the right trade: while you are drawing a laser
           stroke a click means "point", not "next slide". The keys and the HUD
-          buttons still advance. */}
+          buttons still advance. The end card has nothing to point at, so there
+          the click works whatever is armed. */}
       <div
-        className={`absolute inset-0 cursor-default ${pointing ? 'pointer-events-none' : ''}`}
+        className={`absolute inset-0 cursor-default ${pointing && !atEnd ? 'pointer-events-none' : ''}`}
         onClick={onSurfaceClick}
         // Swallowed so nothing underneath ever begins a gesture.
         onPointerDown={(e) => e.preventDefault()}

@@ -6,6 +6,7 @@ import {
   normaliseBoardSetup,
   projectBoard,
   type BoardProjection,
+  type IsDoneStatus,
   type Item,
   type ItemTypeDef,
   type PlanBoardSetup,
@@ -47,6 +48,13 @@ interface PlanLaneSlot {
   colour?: string;
 }
 
+// What a board's picture reads from the plan beside its cards: the names its boards give the statuses, in order (an All
+// Cards board's rows), and the statuses they count as done.
+export interface PlanBoardNames {
+  statusNames?: ReadonlyMap<string, string> | undefined;
+  itemsDone?: IsDoneStatus | undefined;
+}
+
 interface PlanBoardLayout {
   setup: PlanBoardSetup;
   projection: BoardProjection;
@@ -65,10 +73,19 @@ export function planBoardLayout(
   items: ReadonlyMap<string, Item> | undefined,
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   cardHeight: (item: Item, width: number) => number = () => PLAN_CARD_H,
+  // The plan's status names and done rule, as projectBoard takes them.
+  plan: PlanBoardNames = {},
 ): PlanBoardLayout | null {
   const setup = normaliseBoardSetup(el.planBoard);
   if (!setup) return null;
-  const projection = projectBoard(setup, items ?? new Map(), undefined, types);
+  const projection = projectBoard(
+    setup,
+    items ?? new Map(),
+    undefined,
+    types,
+    plan.statusNames,
+    plan.itemsDone,
+  );
   const n = projection.columns.length;
   const colW = (el.width - PLAN_BOARD_PAD * 2 - PLAN_BOARD_GAP * (n - 1)) / n;
   const cardW = colW - 16;

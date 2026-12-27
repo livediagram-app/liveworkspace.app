@@ -104,4 +104,22 @@ describe('one HUD popover at a time', () => {
     fireEvent.click(cog());
     expect(notes()).toBeNull();
   });
+
+  it('closes the jump list on a step or a click outside it, which never advances, and leaves a chord alone', () => {
+    const { container } = render(<Deck />);
+    press('g');
+    press('ArrowRight');
+    expect(jump()).toBeNull();
+    expect(screen.getByText('2 / 3', { exact: false })).toBeTruthy();
+    press('g');
+    fireEvent.click(container.querySelector('[data-presentation-surface] > div')!);
+    expect(jump()).toBeNull();
+    expect(screen.getByText('2 / 3', { exact: false })).toBeTruthy();
+    act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'g', ctrlKey: true, bubbles: true }),
+      );
+    });
+    expect(jump()).toBeNull();
+  });
 });

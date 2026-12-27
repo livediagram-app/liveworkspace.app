@@ -5,7 +5,7 @@
 // pointer crossing into another or a card picked up draws that cell alone; the board drew every card's element of
 // 2,000 each time (plan-board.md "A drag stays smooth").
 import { memo } from 'react';
-import { cardIsFaceDown, type Item } from '@liveplanner/items';
+import { cardIsFaceDown, itemStatus, type Item, type PlanFinished } from '@liveplanner/items';
 import { PlanBoardCard } from './PlanBoardCells';
 import { cardRuns } from './card-runs';
 import { PlanCardRun } from './PlanCardRun';
@@ -31,7 +31,7 @@ export type CellCardsBase = Pick<
   | 'cardVote'
 > & {
   // Null only while the board's set-up can't be read, when no cell is drawn.
-  setup: Parameters<typeof cardIsFaceDown>[1] | null;
+  setup: (Parameters<typeof cardIsFaceDown>[1] & PlanFinished) | null;
   selfId: string;
   presence: ReadonlyMap<string, NonNullable<CardProps['presence']>> | undefined;
   selected: ReadonlySet<string>;
@@ -60,7 +60,7 @@ function cardElement(
       placeholderBefore={gapBefore === item.id ? gapHeight : undefined}
       lifted={liftedId === item.id || carried.has(item.id)}
       selected={selected.has(item.id)}
-      done={done}
+      done={done || !!setup?.planFinished?.includes(itemStatus(item) ?? '')}
       ships={ships}
       faceDown={!!setup && cardIsFaceDown(item, setup, selfId)}
       presence={presence?.get(item.id)}

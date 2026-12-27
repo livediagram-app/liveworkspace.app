@@ -45,7 +45,7 @@ import {
   IN_APP_COPY_ELSEWHERE,
   stripIdentity,
 } from '@/lib/clipboard-payload';
-import { offShutLayers } from '@/lib/shut-layers';
+import { offShutLayers, onOwnLayers } from '@/lib/shut-layers';
 import { landPastedCopies, pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { DROP_NOT_A_SCENE, isExcalidrawFileCandidate } from '@/lib/excalidraw-paste';
@@ -193,8 +193,9 @@ export function useClipboard(deps: ClipboardDeps) {
     // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md), and a container shape
     // what it holds (docs/specs/009-elements/container-shapes.md).
     const copied = withAttached(activeTab.elements, opts?.cut === true ? cutIds() : idSet);
-    const snapshot = activeTab.elements
-      .filter((el) => copied.has(el.id))
+    // Each names the layer it is on, so a paste keeps the base layer of an element drawn before the tab had layers.
+    const taken = activeTab.elements.filter((el) => copied.has(el.id));
+    const snapshot = onOwnLayers(taken, activeTab.layers)
       // Deep clone so a later edit to the originals doesn't bleed
       // into a future paste.
       .map((el) => JSON.parse(JSON.stringify(el)) as Element)

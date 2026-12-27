@@ -142,10 +142,13 @@ function fallbackReason(ctx: SvgContext, el: Element): string | null {
   return null;
 }
 
-/** Collects the text layer's characters inside an element drawn as a picture: its text still reads. */
+/** Collects the text layer's characters inside an element drawn as a picture: its text still reads. Only text the
+ *  picture shows: hidden text is no more read here than where it would be drawn as vectors. */
 function textInside(ctx: SvgContext, el: Element, toRoot: Matrix): void {
+  const style = styleOf(el);
+  if (style('display') === 'none' || parseFloat(style('opacity')) <= 0) return;
   if (el.localName === 'text') {
-    addTextItems(ctx, el as SVGTextContentElement, toRoot);
+    if (style('visibility') !== 'hidden') addTextItems(ctx, el as SVGTextContentElement, toRoot);
     return;
   }
   for (const child of el.children) {
@@ -272,10 +275,12 @@ async function drawBody(ctx: SvgContext, el: Element): Promise<void> {
     ctx.out.push(`${num(x)} ${num(y)} ${num(w)} ${num(h)} re W n`);
   }
   const container = CONTAINERS.has(name);
-  // A translucent group (or a shape both filled and stroked) is drawn whole, then made translucent, as SVG does.
+  // A translucent or blended group (or a shape both filled and stroked) is drawn whole, then made translucent or
+  // blended, as SVG does.
   const spec = container ? null : paintSpecOf(el, 1, 'Normal');
   const both = !!spec && spec.fill.kind !== 'none' && spec.stroke.kind !== 'none';
-  const group = (opacity < 1 && (container || both || !!text)) || (container && blend !== 'Normal');
+  const group =
+    (opacity < 1 && (container || both || !!text)) || (blend !== 'Normal' && (container || both));
   const drawTile = (pattern: Element) => drawChildren(ctx, pattern);
   try {
     // A group drawn on a tagged page gathers the alt texts inside it: its form is one Figure of them.
@@ -291,7 +296,8 @@ async function drawBody(ctx: SvgContext, el: Element): Promise<void> {
     const leafAlpha = group ? 1 : opacity;
     const leafBlend = group ? 'Normal' : blend;
     if (container) await drawChildren(ctx, el);
-    else if (SHAPES.has(name)) {
+    // A hidden shape keeps its place and draws nothing (a sketched face's words copy hides its ink this way).
+    else if (SHAPES.has(name) && style('visibility') !== 'hidden') {
       const segs = shapeSegments(el)!;
       await paintPath(
         ctx,

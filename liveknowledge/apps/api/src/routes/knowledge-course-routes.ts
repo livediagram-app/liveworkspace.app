@@ -6,10 +6,10 @@
 //   DELETE courses/<c>                      (an Editor)
 //   POST   courses/<c>/steps                a page as a step (an Editor)
 //   PUT    courses/<c>/steps/<s>            { check } (an Editor)
-//   DELETE courses/<c>/steps/<s>            (an Editor)
+//   DELETE courses/<c>/steps/<s>            (an Editor; an agent's only while no question on it is live)
 //   POST   courses/<c>/questions            a question (an Editor's is live; an agent's is a suggestion)
 //   PUT    courses/<c>/questions/<q>        change it, or { status: 'live' } to add a suggestion (an Editor in person)
-//   DELETE courses/<c>/questions/<q>        (an Editor)
+//   DELETE courses/<c>/questions/<q>        (an Editor; an agent's a suggestion alone)
 //   POST   courses/<c>/draft                Draft for Me: suggestions from the knowledgebase's AI (an Editor)
 //   POST   courses/<c>/duplicate            a Draft copy: settings, pages, live questions (an Editor)
 //   POST   courses/<c>/answers              the caller's own answer (a person, in person); { preview: true } marks
@@ -30,6 +30,7 @@ import {
   createCourse,
   deleteCourse,
   questionOf,
+  questionsOf,
   removeQuestion,
   removeStep,
   setStepCheck,
@@ -39,7 +40,9 @@ import { COURSES_PUSH_DELAY_MS, settleCourse } from '../knowledge/course-settle'
 import { json, methodNotAllowed } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
 import {
+  LIVE_IS_A_PERSONS,
   addQuestionRoute,
+  agentOnLive,
   changeCourse,
   changeQuestionRoute,
   draftRoute,
@@ -175,6 +178,9 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
         return refused('not_found', { message: 'There is no such page in this knowledgebase.' });
       const check = body?.check === 'read' ? 'read' : 'questions';
       const before = typeof body?.before === 'string' ? body.before : undefined;
+      // A page is in a course once: one already there (a retry, or two people adding it) changes nothing.
+      if ((await stepsOf(ctx.env, course.id)).some((s) => s.tab === tab))
+        return json(await courseAnswer(route, course, true));
       const id = newId();
       if (!(await addStep(ctx.env, { id, course: course.id, tab, check }, before, Date.now())))
         return refused('steps_full');
@@ -194,6 +200,16 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
     if (method === 'DELETE') {
       // A course always keeps one page (courses.md "Making a course").
       if (all.length <= 1) return refused('last_step');
+      // It takes the page's questions and everyone's answers to them, which an agent never does.
+      if (
+        isAgent(ctx) &&
+        (await questionsOf(ctx.env, course.id)).some(
+          (q) => q.step === step.id && q.status === 'live',
+        )
+      )
+        return refused('forbidden', {
+          message: 'An Editor removes a page whose questions are in the course.',
+        });
       await removeStep(ctx.env, step.id);
       await settleCourse(ctx.env, course.id, Date.now());
       return json(await courseAnswer(route, course, true));
@@ -210,6 +226,7 @@ async function courseRoutes(route: KnowledgeRoute): Promise<Response | null> {
   if (!question || question.course !== course.id) return refused('not_found');
   if (method === 'PUT') return changeQuestionRoute(route, course, question);
   if (method === 'DELETE') {
+    if (agentOnLive(route, question)) return refused('forbidden', { message: LIVE_IS_A_PERSONS });
     await removeQuestion(ctx.env, question.id);
     await settleCourse(ctx.env, course.id, Date.now());
     return json({ ok: true });

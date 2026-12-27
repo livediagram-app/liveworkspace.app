@@ -43,7 +43,8 @@ export type ActivityEntry = {
   trashed: boolean;
 };
 
-/** `GET activity`: newest first; `more` when older rows exist (ask again with `before` = the last row's `at`). */
+/** `GET activity`: newest first; `more` when older rows exist (ask again with `before` = the last row's `at` and
+ *  `beforeId` its `id`: many rows may share one moment). */
 export type ActivityResponse = { entries: ActivityEntry[]; more: boolean };
 
 /** How many rows one read answers by default, and at most. */

@@ -420,3 +420,44 @@ describe('importBpmn: a large worst-case file', () => {
     );
   });
 });
+
+describe('what other modelers write', () => {
+  const PAIR = (name: string, prefix = '', loop = '') =>
+    file(
+      `<bpmn:collaboration id="Collab"><bpmn:participant id="A" name="A" />
+       <bpmn:messageFlow id="MF" name="${name}" sourceRef="${prefix}A" targetRef="${prefix}T" /></bpmn:collaboration>
+       <bpmn:process id="P"><bpmn:task id="T" name="Pack">${loop}</bpmn:task></bpmn:process>`,
+      shape(`${prefix}A`, 0, 0, 400, 80) +
+        shape(`${prefix}T`, 100, 200, 100, 80) +
+        edge(`${prefix}MF`, [
+          [150, 80],
+          [150, 200],
+        ]),
+    );
+  const read = (text: string) => {
+    const res = importBpmn(text);
+    if (!res.ok) throw new Error(res.error);
+    return res;
+  };
+  const line = (els: Element[]) => els.find((e): e is ArrowElement => e.type === 'arrow')!;
+
+  it('keeps a message flow’s name', () => {
+    expect(line(read(PAIR('Invoice')).elements).label).toBe('Invoice');
+  });
+
+  it('follows references written with a namespace prefix', () => {
+    const { elements, tally } = read(PAIR('Invoice', 'tns:'));
+    expect(tally.unmatched.size).toBe(0);
+    expect(line(elements)).toMatchObject({
+      label: 'Invoice',
+      from: { kind: 'pinned' },
+      to: { kind: 'pinned' },
+    });
+  });
+
+  it('counts a loop or multi-instance marker it leaves off', () => {
+    expect(read(PAIR('x')).tally.approximated).toBe(0);
+    const loop = '<bpmn:multiInstanceLoopCharacteristics isSequential="true" />';
+    expect(read(PAIR('x', '', loop)).tally.approximated).toBe(1);
+  });
+});

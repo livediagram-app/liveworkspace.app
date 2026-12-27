@@ -112,13 +112,13 @@ ref      := an unquoted word that is not a reserved word and has no ":", "=" or 
 label    := a quoted value
 ```
 
-| Term         | Matches                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| `ref`        | `resolveRef(word, refs)`: the element whose id equals it, else the one id it is a prefix of |
-| `"Label"`    | Elements whose `label`, trimmed, equals it trimmed, compared after `toLowerCase()` (EO11)   |
-| `label~text` | Elements whose `label` contains the text, compared after `toLowerCase()`                    |
-| `type:<v>`   | `kindWordOf(el) === v` or `el.type === v`                                                   |
-| `selected`   | The ids in `options.selected` that exist in the state                                       |
+| Term         | Matches                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `ref`        | `resolveRef(word, refs)`: the element whose id equals it, else the one id it is a prefix of                         |
+| `"Label"`    | Elements whose `label`, trimmed, equals it trimmed, a run of white space as one space, after `toLowerCase()` (EO11) |
+| `label~text` | Elements whose `label` contains the text, compared the same way                                                     |
+| `type:<v>`   | `kindWordOf(el) === v` or `el.type === v`                                                                           |
+| `selected`   | The ids in `options.selected` that exist in the state                                                               |
 
 - All terms of one selector must match (intersection), listed in element order (EO12).
 - `set`, `rm` and `test` need exactly one match; `set` and `rm` accept `all` for one or more. Zero matches is always

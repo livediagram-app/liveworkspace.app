@@ -828,7 +828,7 @@ whole Sheet.
   inside the range and follows moves. A sort keeps it over the same rows on screen, as it keeps a formula's range
   ([Sort](#sort)); deleting rows or columns at its edge shrinks it to what is left (a picked column deleted drops out),
   in the same undo step as the sort or the deletion. Its data is read live: change
-  the cells and the chart changes, for everyone.
+  the cells and the chart changes, for everyone. A series keeps its colour and its axis (Right Axis) by position.
 - The chart sits **in its Sheet**, as a spreadsheet's chart sits over its cells: wherever the Sheet is drawn (on the
   canvas, maximised, filling a Sheet tab, in a Dashboard slot) its charts float over its cells, clipped to the grid,
   and scroll and zoom with the cells (frozen rows and columns do not hold them). Once the Sheet scrolls down, they pass

@@ -57,6 +57,9 @@ export function useLayerRowDrag({
     pressRef.current = { id: layerId, x: e.clientX, y: e.clientY };
   };
   const rowPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    // Let go off the list before it became a drag, so its end was never heard: the pointer coming back over a row is
+    // not that press still going.
+    if (e.buttons === 0 && !dragId) pressRef.current = null;
     const press = pressRef.current;
     if (press && !dragId) {
       if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
@@ -83,6 +86,13 @@ export function useLayerRowDrag({
     setDropTargetId(null);
   };
 
+  // The browser took the pointer (a finger scrolling the list): the drag ends where it began, and restacks nothing.
+  const rowPointerCancel = () => {
+    pressRef.current = null;
+    setDragId(null);
+    setDropTargetId(null);
+  };
+
   // Which edge of the target the insertion line sits on. Rows list top layer first, so a target
   // higher in the stack (a larger data index) sits ABOVE the dragged row on screen, and the row
   // lands above it; a lower target means it lands below.
@@ -93,5 +103,13 @@ export function useLayerRowDrag({
     return to > from ? 'top' : 'bottom';
   })();
 
-  return { dragId, dropTargetId, dropEdge, rowPointerDown, rowPointerMove, rowPointerUp };
+  return {
+    dragId,
+    dropTargetId,
+    dropEdge,
+    rowPointerDown,
+    rowPointerMove,
+    rowPointerUp,
+    rowPointerCancel,
+  };
 }

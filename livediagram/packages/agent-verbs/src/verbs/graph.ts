@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import {
   graphFromMermaid,
+  graphInputNotes,
   graphOverviewNote,
   graphTurnNote,
   type GraphInput,
@@ -24,7 +25,8 @@ import { classifySource, sayPlantUml } from '../source-kind';
 const refuse = (message: string, hint = 'livediagram guide build') =>
   new VerbRefusal({ status: 400, code: 'invalid_value', message, hint });
 
-// The graph a file holds: graph JSON (bare or as a replace), Mermaid or PlantUML (its skipped lines told to `notice`).
+// The graph a file holds: graph JSON (bare or as a replace), Mermaid or PlantUML. Its skipped lines, and what the
+// drawing leaves out (mcp-server.md §4.7 "What a graph leaves out"), are told to `notice`.
 export function graphOfSource(
   text: string,
   named: string,
@@ -36,12 +38,15 @@ export function graphOfSource(
   if (replace?.mermaid !== undefined) {
     const parsed = graphFromMermaid(replace.mermaid);
     if (!parsed.ok) throw refuse(`${named}: ${parsed.error}`);
+    for (const note of [...(parsed.notes ?? []), ...graphInputNotes(parsed.graph)]) notice(note);
     return parsed.graph;
   }
   if (replace?.graph === undefined) throw refuse(`${named} holds no graph or Mermaid`);
   const issue = graphBodyIssue(replace.graph);
   if (issue) throw refuse(`${named}: ${issue}`);
-  return replace.graph as GraphInput;
+  const graph = replace.graph as GraphInput;
+  for (const note of graphInputNotes(graph)) notice(note);
+  return graph;
 }
 
 // The lint of a graph file's text, or its comparison across layout variants. `log` takes the lint's own lines

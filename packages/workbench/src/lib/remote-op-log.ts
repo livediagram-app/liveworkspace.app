@@ -224,6 +224,55 @@ export function stepForward<S>(
   };
 }
 
+/** The history with `settle` applied to the present and to every snapshot it changes: what ends a gesture that lived
+ *  across several steps (a photo import's draft notes), so undo and redo never bring its unfinished state back. A
+ *  snapshot left the same as its neighbour towards the present (`same`) is dropped, so no undo press does nothing.
+ *  Walks each side from the present and stops at the first snapshot `settle` leaves alone, so a draft landed three
+ *  steps ago costs four snapshots, however deep the history. `h` itself when the present has nothing to settle. */
+export function withSettled<S, H extends RebasingHistory<S>>(
+  h: H & RebasingHistory<S>,
+  settle: (state: S) => S,
+  same: (a: S, b: S) => boolean,
+): H {
+  const present = settle(h.present);
+  if (present === h.present) return h;
+  const head = headOf(h.remote);
+  // `stack` nearest the present first.
+  const walk = (stack: S[], at: number[]): { stack: S[]; at: number[] } => {
+    const kept: S[] = [];
+    const keptAt: number[] = [];
+    let next = present;
+    let i = 0;
+    for (; i < stack.length; i++) {
+      const snapshot = caughtUp(h.remote, stack[i]!, at[i]!);
+      const done = settle(snapshot);
+      if (!same(done, next)) {
+        kept.push(done);
+        keptAt.push(head);
+        next = done;
+      }
+      if (done === snapshot) {
+        i++;
+        break;
+      }
+    }
+    return { stack: [...kept, ...stack.slice(i)], at: [...keptAt, ...at.slice(i)] };
+  };
+  const past = walk(h.past.toReversed(), positions(h.pastAt, h.past.length, head).toReversed());
+  const future = walk(h.future, positions(h.futureAt, h.future.length, head));
+  return {
+    ...h,
+    ...settled({
+      past: past.stack.toReversed(),
+      pastAt: past.at.toReversed(),
+      future: future.stack,
+      futureAt: future.at,
+      remote: h.remote,
+    }),
+    present,
+  };
+}
+
 /** The history with `present` as its present, or the very same history when `present` is the one it already has.
  *  A tick that changes no tab (an article settling its layout after a keystroke) then hands React the state it had,
  *  so the editor does not re-render for it. */

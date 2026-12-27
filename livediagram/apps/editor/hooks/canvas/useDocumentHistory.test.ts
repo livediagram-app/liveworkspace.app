@@ -8,6 +8,7 @@ import {
   historyCommit,
   historyMarkCheckpoint,
   historyRedo,
+  historySettleDraft,
   historyReset,
   historyTick,
   historyCancel,
@@ -330,5 +331,73 @@ describe('historyApplyRemoteOp cost', () => {
     const undone = historyUndo(next);
     expect(seen).toHaveLength(2);
     expect(undone.present[0]!.name).toBe('299!');
+  });
+});
+
+// docs/specs/021-event-storming/event-storming.md "The draft and Undo".
+describe('historySettleDraft', () => {
+  // A tab's elements by name; a draft note's name ends in '?'.
+  const board = (...labels: string[]): Tab[] => [
+    {
+      id: 'A',
+      name: 'A',
+      elements: labels.map((label) => ({
+        id: `el-${label.replace('?', '')}`,
+        type: 'text',
+        x: 0,
+        y: 0,
+        width: 50,
+        height: 20,
+        label,
+      })),
+    },
+  ];
+  const labels = (tabs: Tab[]) => tabs[0]!.elements.map((el) => (el as { label: string }).label);
+  const isDraft = (el: Tab['elements'][number]) => (el as { label: string }).label.endsWith('?');
+  const discard = (ts: Tab[]) =>
+    ts.some((t) => t.elements.some(isDraft))
+      ? ts.map((t) => ({ ...t, elements: t.elements.filter((el) => !isDraft(el)) }))
+      : ts;
+  const add = (ts: Tab[]) =>
+    ts.some((t) => t.elements.some(isDraft))
+      ? board(...labels(ts).map((label) => label.replace('?', '')))
+      : ts;
+  // A board, a photo landed on it (checkpoint, then tick), then an edit elsewhere on the board.
+  const landed = () =>
+    historyTick(historyMarkCheckpoint(start(board('a'))), () => board('a', 'n?'));
+  const edited = () => historyCommit(landed(), () => board('a', 'n?', 'mine'));
+
+  it('leaves no trace when nothing else was done', () => {
+    const h = historySettleDraft(landed(), discard);
+    expect(labels(h.present)).toEqual(['a']);
+    expect(h.past).toEqual([]);
+  });
+
+  it('keeps the edits made while the draft was open, and never brings the draft back', () => {
+    const h = historySettleDraft(edited(), discard);
+    expect(labels(h.present)).toEqual(['a', 'mine']);
+    // One step, the author's own edit: the landing's is gone with the draft.
+    expect(h.past.map(labels)).toEqual([['a']]);
+    const undone = historyUndo(h);
+    expect(labels(undone.present)).toEqual(['a']);
+    expect(labels(historyRedo(undone).present)).toEqual(['a', 'mine']);
+  });
+
+  it('takes the draft out of the redo side too', () => {
+    const h = historySettleDraft(historyUndo(edited()), discard);
+    expect(labels(h.present)).toEqual(['a']);
+    expect(labels(historyRedo(h).present)).toEqual(['a', 'mine']);
+  });
+
+  it('keeps added notes added when a later edit is undone, and takes the import back in one more', () => {
+    const h = historySettleDraft(edited(), add);
+    const once = historyUndo(h);
+    expect(labels(once.present)).toEqual(['a', 'n']);
+    expect(labels(historyUndo(once).present)).toEqual(['a']);
+  });
+
+  it('hands back the same history when there is no draft', () => {
+    const h = start(board('a'));
+    expect(historySettleDraft(h, discard)).toBe(h);
   });
 });

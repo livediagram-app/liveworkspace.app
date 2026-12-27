@@ -113,6 +113,14 @@ describe('the copy that is drawn', () => {
     addRedactStyle(document.createTextNode('x'));
   });
 
+  // A gradient clipped to the letters paints them whatever their colour, so the clip goes as well.
+  it('draws no background in the shape of its text', () => {
+    const everything = REDACT_CSS.slice(0, REDACT_CSS.indexOf('}'));
+    expect(everything.startsWith('*, *::before, *::after {')).toBe(true);
+    expect(everything).toContain('; background-clip: border-box !important;');
+    expect(everything).toContain('-webkit-background-clip: border-box !important;');
+  });
+
   it("leaves Send Feedback's own UI out", () => {
     const ui = document.createElement('div');
     ui.setAttribute(FEEDBACK_UI_ATTR, '');

@@ -4,8 +4,9 @@ import type { CourseChange } from '@liveknowledge/api-schema';
 export type Run = <T>(
   action: () => Promise<T>,
   after?: (result: T) => void | Promise<void>,
+  failed?: () => void,
 ) => void;
-export type Change = (c: CourseChange, after?: () => void) => void;
+export type Change = (c: CourseChange, after?: () => void, failed?: () => void) => void;
 
 export const CARD =
   'rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700/70 dark:bg-slate-900';

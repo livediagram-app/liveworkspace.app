@@ -3,7 +3,7 @@
 // Approval in the Page Info rail, under Page Health (docs/specs/030-knowledgebase/approval.md "Where it shows"): the
 // same body as the meta row's popover (ApprovalPanel) in a panel washed in its state's hue, with its actions one press
 // away. Drawn for a page that has an approval, or one the person here may ask about; nothing otherwise.
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import type { PageApproval } from '@liveknowledge/knowledge';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useEditorChrome } from '@/app/document/[id]/EditorContext';
@@ -55,21 +55,43 @@ export function PageHealthApprovalView({
   );
 }
 
-/** The current page's approval panel, from the editor's stores. */
+/** The current page's approval panel, in the rail. */
 export function PageHealthApproval() {
+  return <OpenPageApproval asked={false} />;
+}
+
+/** The first request's modal, once the page's menu or Page Health asks for it: drawn with the page, not in the rail,
+ *  which may be folded to its strip or behind the Page Info button. */
+export function PageApprovalAsk() {
+  const pageId = useEditorChrome((s) => s.activeId);
+  return useApprovalAsked(pageId) ? <PageApprovalAskOpen /> : null;
+}
+
+function PageApprovalAskOpen() {
+  const pageId = useEditorChrome((s) => s.activeId);
+  const stored = useEditorChrome((s) => s.activeTab.knowledge);
+  // Sent, or someone else asked meanwhile: there is nothing left to ask, and the page shows it.
+  const may = usePageApproval(pageId, stored).actions.includes('request');
+  useEffect(() => {
+    if (!may) clearApprovalAsk();
+  }, [may]);
+  return may ? <OpenPageApproval asked /> : null;
+}
+
+function OpenPageApproval({ asked }: { asked: boolean }) {
   const pageId = useEditorChrome((s) => s.activeId);
   const stored = useEditorChrome((s) => s.activeTab.knowledge);
   const page = usePageApproval(pageId, stored);
   const { nameOf } = useKnowledgePeople();
   const now = useRelativeNow();
-  const asked = useApprovalAsked(pageId);
   return (
     <PageHealthApprovalView
       // Keyed by page, so a half-written rejection note never carries to the next page.
       key={pageId}
       asked={asked}
       onPutAway={clearApprovalAsk}
-      approval={page.approval}
+      // Asked again on a page Rejected or Approved: the same confirmation, since the request replaces the record.
+      approval={asked ? undefined : page.approval}
       actions={page.actions}
       nameOf={nameOf}
       self={page.self}

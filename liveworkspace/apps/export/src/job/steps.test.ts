@@ -66,6 +66,20 @@ async function listOnly(t: ReturnType<typeof testContext>) {
   t.ctx.requests = requests;
 }
 
+function image(id: string, originalName: string, bytes: Uint8Array) {
+  return {
+    id,
+    contentType: 'image/png',
+    byteSize: bytes.length,
+    width: 1,
+    height: 1,
+    originalName,
+    createdAt: Date.UTC(2026, 9, 2),
+    app: 'livediagram.app' as const,
+    bytes,
+  };
+}
+
 async function begin(t: ReturnType<typeof testContext>, call = PERSONAL, id = 'ex_1') {
   const started = await startJob(t.ctx, call, id, t.clock.now);
   expect(started.ok).toBe(true);
@@ -322,8 +336,9 @@ describe('livehuddle (Work Tracker #447)', () => {
 });
 
 describe('a team export', () => {
-  it('holds the team’s items and every comment, with no profile or images', async () => {
+  it('holds the team’s items and every comment, and its gallery’s images, with no profile', async () => {
     const t = testContext();
+    t.sources.images = [image('i1', 'plan.png', new Uint8Array([1, 2]))];
     t.sources.items = [
       item('A', { threads: [thread('user_bo', 'theirs'), thread(null, 'gone', 'T2')] }),
     ];
@@ -331,6 +346,8 @@ describe('a team export', () => {
     await runToEnd(t);
     const files = zipOf(t, TEAM);
     expect(files.has('profile.json')).toBe(false);
+    expect(t.sources.imageOwners).toEqual(['team:t1']);
+    expect([...files.get('images/i1 plan.png')!.data]).toEqual([1, 2]);
     expect(JSON.parse(text(files.get('team.json')!.data))).toEqual({ id: 't1', name: 'Design' });
     expect(JSON.parse(text(files.get('comments.json')!.data))).toHaveLength(2);
     expect(t.sources.scopes[0]!.scope).toEqual(TEAM.scope);
@@ -386,6 +403,57 @@ describe('caps', () => {
 });
 
 describe('failures', () => {
+  it('names an image the media service can’t answer, after waiting for it, and finishes', async () => {
+    const t = testContext();
+    t.sources.images = [
+      image('i1', 'bad.png', new Uint8Array([1])),
+      image('i2', 'good.png', new Uint8Array([2])),
+      image('i3', '', new Uint8Array([3])),
+    ];
+    const read = t.sources.imageBytes;
+    t.sources.imageBytes = async (id) => {
+      if (id !== 'i2') throw new Error('media 500');
+      return read(id);
+    };
+    await begin(t);
+    await runToEnd(t);
+    expect(t.store.job()).toMatchObject({ status: 'ready', problems: 2 });
+    const files = zipOf(t);
+    expect(files.has('images/i2 good.png')).toBe(true);
+    const readme = text(files.get('README.txt')!.data);
+    expect(readme).toContain('- images: bad.png (it could not be read)');
+    expect(readme).toContain('- images: i3 (it could not be read)');
+  });
+
+  it('takes the zip as made when R2 completed it and the answer was lost', async () => {
+    const t = testContext();
+    t.sources.items = [item('A', { fileFails: 9 }), item('B')];
+    await begin(t);
+    const resume = t.bucket.resumeMultipartUpload.bind(t.bucket);
+    let lost = 1;
+    t.bucket.resumeMultipartUpload = (key, uploadId) => {
+      const upload = resume(key, uploadId);
+      return {
+        ...upload,
+        complete: async (parts) => {
+          await upload.complete(parts);
+          if (lost-- > 0) throw new Error('connection lost');
+        },
+      };
+    };
+    await runToEnd(t);
+    const zip = t.bucket.objects.get('exports/personal:user_ada/ex_1.zip')!;
+    expect(t.store.job()).toMatchObject({
+      status: 'ready',
+      itemsDone: 2,
+      problems: 1,
+      bytes: zip.length,
+    });
+    // B’s file, the README, the profile and the comments.
+    expect(zipOf(t).size).toBe(5);
+    expect(t.sources.readyCalls.map((c) => c.status)).toEqual(['ready']);
+  });
+
   it('backs off and tries again from the last commit', async () => {
     const t = testContext();
     t.sources.items = [item('A')];

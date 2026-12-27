@@ -33,6 +33,17 @@ describe('planArrowBend', () => {
     if (plan.kind === 'bow') expect(plan.t).toBeCloseTo(0.5);
   });
 
+  it('bows a straight arrow that still holds the bends of the angled line it was', () => {
+    const a = arrow([0, 0], [200, 0], { arrowStyle: 'straight', curvePoints: [{ dx: 0, dy: 60 }] });
+    const plan = planArrowBend(a, [], { x: 100, y: 0 });
+    expect(plan.kind).toBe('bow');
+    const bent = { ...a, ...applyArrowBend(plan, { x: 0, y: 40 }) };
+    expect(bent.arrowStyle).toBe('curved');
+    expect(bent.curveOffset!.dy).toBeCloseTo(80);
+    // Points on a curved arrow are drawn in place of its bow.
+    expect(bent.curvePoints).toBeUndefined();
+  });
+
   it('keeps the grab a little way in from the ends', () => {
     const plan = planArrowBend(arrow([0, 0], [200, 0]), [], { x: 5, y: 0 });
     if (plan.kind !== 'bow') throw new Error('expected a bow');

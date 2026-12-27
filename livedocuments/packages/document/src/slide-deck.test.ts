@@ -7,6 +7,7 @@ import {
   presentableSlides,
   remapPresentationTabs,
   resolveSlide,
+  shownOnSlide,
   slideFrame,
   slideBounds,
   slideName,
@@ -122,6 +123,26 @@ describe('resolveSlide', () => {
       const t = tab('t1', [shape('a'), floating]);
       expect(resolveSlide(slide({ elementIds: ['a'] }), t).map((e) => e.id)).toEqual(['a']);
     });
+  });
+});
+
+// docs/specs/006-document/layers.md "Visibility": a hidden layer is not on the canvas, so not in the show.
+describe('shownOnSlide', () => {
+  it('leaves out what is on a hidden layer, and the slide is framed to the rest', () => {
+    const t: Tab = {
+      ...tab('t1', [shape('a', { x: 0, y: 0 }), shape('b', { x: 3000, y: 0, layerId: 'draft' })]),
+      layers: [
+        { id: 'base', name: 'Base' },
+        { id: 'draft', name: 'Draft', visible: false },
+      ],
+    };
+    const s = slide({ elementIds: ['a', 'b'] });
+    expect(resolveSlide(s, t).map((e) => e.id)).toEqual(['a', 'b']);
+    expect(shownOnSlide(s, t).map((e) => e.id)).toEqual(['a']);
+    expect(slideFrame(s, t)).toEqual({ x: 0, y: 0, w: 100, h: 100 });
+    // Shown again, back on the slide.
+    const shown = { ...t, layers: t.layers!.map((l) => ({ id: l.id, name: l.name })) };
+    expect(shownOnSlide(s, shown).map((e) => e.id)).toEqual(['a', 'b']);
   });
 });
 

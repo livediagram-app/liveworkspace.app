@@ -9,6 +9,7 @@
 // A suggestion changes nothing until it is accepted, and accepting never verifies the page (nor unverifies it). Each
 // of the three tells the open editors and arms the outbox (suggestions-changed.ts), so the page's marks and the
 // owner's Inbox row follow (insights.md "On the page", "In the owner's Inbox").
+import { readFrontMatter } from '@liveknowledge/document';
 import { noteActivity } from '../knowledge/page-activity';
 import { SUGGESTION_ADDED_EVENT } from '@liveknowledge/document/automations';
 import { hearsKnowledge, queueSuggestion } from '../document-room/automations/knowledge-events';
@@ -38,7 +39,7 @@ import {
   type StoredSuggestion,
 } from '../knowledge/suggestions';
 import { getParticipant } from '../person/profiles';
-import { forbidden, json, methodNotAllowed, noContent, notFound } from '../responses';
+import { conflict, forbidden, json, methodNotAllowed, noContent, notFound } from '../responses';
 import type { DocumentDTO } from '../types';
 import { authorOf } from './changesets';
 import { requireOwner } from './context';
@@ -65,14 +66,9 @@ const WOULD_EMPTY =
 /** Whether a page's Markdown holds no writing once a passage is out of it: nothing left but its title's front matter,
  *  headings and blank lines. Read line by line, never with one pattern over the whole. */
 function emptied(markdown: string): boolean {
-  const lines = markdown.split('\n');
-  let at = 0;
-  // The front matter the page's title rides in (`---` to `---`), when the Markdown opens with it.
-  if (lines[0]?.trim() === '---') {
-    const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
-    at = end < 0 ? 0 : end + 1;
-  }
-  return lines.slice(at).every((line) => {
+  // Past the front matter the page's title rides in, when the Markdown opens with it.
+  const lines = (readFrontMatter(markdown)?.body ?? markdown).split('\n');
+  return lines.every((line) => {
     const text = line.trim();
     return text === '' || text.startsWith('#');
   });
@@ -201,12 +197,33 @@ export async function handleSuggest(route: KnowledgeRoute, tab: string): Promise
   );
 }
 
+// How many times an accept works its change out again when the page was saved between its read and its write.
+const ACCEPT_ATTEMPTS = 3;
+
 async function handleAccept(route: KnowledgeRoute, id: string): Promise<Response> {
-  const { ctx, document } = route;
+  const { ctx } = route;
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
-  const suggestion = await readSuggestion(ctx.env, id, Date.now());
-  if (!suggestion) return gone();
+  const author = await authorOf(ctx, owner);
+  for (let attempt = 1; attempt <= ACCEPT_ATTEMPTS; attempt += 1) {
+    // Read again each time: another Editor's accept is one of the saves that may have come between.
+    const suggestion = await readSuggestion(ctx.env, id, Date.now());
+    if (!suggestion) return gone();
+    const answered = await acceptOnce(route, suggestion, owner, author);
+    if (answered) return answered;
+  }
+  return conflict('tab_busy');
+}
+
+/** The suggestion applied to the page as it is now, or null when the page was saved meanwhile. */
+async function acceptOnce(
+  route: KnowledgeRoute,
+  suggestion: StoredSuggestion,
+  owner: string,
+  author: Awaited<ReturnType<typeof authorOf>>,
+): Promise<Response | null> {
+  const { ctx, document } = route;
+  const { id } = suggestion;
   const stale = (message: string) => {
     console.info('[knowledge] suggestion stale', { documentId: document.id, suggestionId: id });
     return refused(409, 'suggestion_stale', message);
@@ -248,10 +265,12 @@ async function handleAccept(route: KnowledgeRoute, id: string): Promise<Response
     document,
     tabId: suggestion.tab,
     request: { article },
-    author: await authorOf(ctx, owner),
+    author,
     tokenId: ctx.token?.id ?? null,
     pictures: storedPictures(ctx.env),
+    baseRev: stored.rev,
   });
+  if ('error' in result.body && result.body.error === 'tab_moved') return null;
   if (result.status !== 200 || !('tab' in result.body))
     return json(result.body, { status: result.status });
   // The words are the agent's, the acceptance the Editor's (verification.md "Made by a person or an agent").

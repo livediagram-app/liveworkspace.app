@@ -153,6 +153,42 @@ describe('PowerPoint export', () => {
     });
   });
 
+  // docs/specs/020-import-export/office-export.md: underline and strikethrough are each run's, as the page draws them.
+  it('underlines and strikes only the runs that are', async () => {
+    const { tab, pages } = slideTab(({ x, y }) => [
+      {
+        ...createText(x + 10, y + 10),
+        label: 'plain under gone',
+        richText: [
+          { text: 'plain ' },
+          { text: 'under', underline: true },
+          { text: ' gone', strikethrough: true },
+        ],
+      },
+      {
+        ...createText(x + 10, y + 400),
+        label: 'all but this',
+        textUnderline: true,
+        richText: [{ text: 'all ' }, { text: 'but this', underline: false }],
+      },
+    ]);
+    const built = await buildDeck({ tab, pages, title: 'T' }, fakeDrawer(), {});
+    const marks = built.slides[0]!.items.map((i) =>
+      i.kind === 'shape' ? i.body!.paragraphs[0]!.runs.map((r) => [r.underline, r.strike]) : [],
+    );
+    expect(marks).toEqual([
+      [
+        [false, false],
+        [true, false],
+        [false, true],
+      ],
+      [
+        [true, false],
+        [false, false],
+      ],
+    ]);
+  });
+
   // docs/specs/008-canvas/text-effects.md "Rendering" and element-shadows.md: effects stay native text.
   it('writes a line that starts right to left as a right-to-left paragraph', async () => {
     const { tab, pages } = slideTab(({ x, y }) => [

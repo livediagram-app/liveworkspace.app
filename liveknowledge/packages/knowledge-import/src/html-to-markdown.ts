@@ -134,23 +134,60 @@ function fence(pre: Element): string {
   return `${ticks}${language}\n${code}\n${ticks}`;
 }
 
+/** One list item's words, and the lines under them: its nested lists, and each code block and table where it stands,
+ *  the words after one a paragraph of their own. Read as words, a step's commands ran together on one line. */
+function listItem(item: Element, depth: number): { text: string; below: string[] } {
+  const below: string[] = [];
+  let text = '';
+  // The words since the last code block or table; null while there has been none.
+  let after: string | null = null;
+  const flush = (): void => {
+    const words = escapeLineStart(squash(after ?? ''));
+    if (words !== '') below.push('', words, '');
+    after = '';
+  };
+  const walk = (node: Node): void => {
+    if (isElement(node)) {
+      if (node.tagName === 'UL' || node.tagName === 'OL') {
+        if (after !== null) flush();
+        below.push(...list(node, depth + 1));
+        return;
+      }
+      if (node.tagName === 'PRE') {
+        flush();
+        for (const line of fence(node).split('\n'))
+          below.push(`${'    '.repeat(depth + 1)}${line}`);
+        return;
+      }
+      if (node.tagName === 'TABLE') {
+        flush();
+        below.push('', ...table(node).split('\n'), '');
+        return;
+      }
+      if (node.querySelector('pre, table')) {
+        for (const child of node.childNodes) walk(child);
+        return;
+      }
+    }
+    if (after === null) text += inline(node);
+    else after += inline(node);
+  };
+  for (const child of item.childNodes) walk(child);
+  if (after !== null) flush();
+  return { text: squash(text), below };
+}
+
 function list(el: Element, depth: number): string[] {
   const lines: string[] = [];
   let number = 0;
   for (const item of el.children) {
     if (item.tagName !== 'LI') continue;
     number++;
-    const nested: Element[] = [];
-    let text = '';
-    for (const child of item.childNodes) {
-      if (isElement(child) && (child.tagName === 'UL' || child.tagName === 'OL'))
-        nested.push(child);
-      else text += inline(child);
-    }
+    const { text, below } = listItem(item, depth);
     lines.push(
-      `${'    '.repeat(depth)}${el.tagName === 'OL' ? `${number}.` : '-'} ${squash(text)}`,
+      `${'    '.repeat(depth)}${el.tagName === 'OL' ? `${number}.` : '-'} ${text}`,
+      ...below,
     );
-    for (const below of nested) lines.push(...list(below, depth + 1));
   }
   return lines;
 }
@@ -160,10 +197,37 @@ function list(el: Element, depth: number): string[] {
 // text's backslashes are escaped already (escapeText), and a code span's are literal and must stay one.
 const cellMarkdown = (markdown: string): string => markdown.split('|').join('\\|');
 
-function table(el: Element): string {
-  const rows = [...el.querySelectorAll('tr')]
+// A cell's `colspan` or `rowspan`, held to what a table can be.
+const spanOf = (cell: Element, name: 'colspan' | 'rowspan', most: number): number =>
+  Math.min(most, Math.max(1, Number.parseInt(cell.getAttribute(name) ?? '1', 10) || 1));
+
+/** The table's rows, each cell under the column it stands in: one that spans columns or rows leaves the others it
+ *  covers empty, so no cell after it moves under another heading. */
+function gridOf(el: Element): string[][] {
+  // How many more rows each column is covered for by a cell above.
+  const covered: number[] = [];
+  return [...el.querySelectorAll('tr')]
     .filter((row) => row.closest('table') === el)
-    .map((row) => [...row.children].map((cell) => cellMarkdown(squash(inline(cell)))));
+    .map((row) => {
+      const cells: string[] = [];
+      const under = covered.map((rows) => rows > 0);
+      covered.forEach((rows, column) => (covered[column] = Math.max(0, rows - 1)));
+      let column = 0;
+      for (const cell of row.children) {
+        while (under[column]) cells[column++] = '';
+        const rows = spanOf(cell, 'rowspan', 500);
+        cells[column] = cellMarkdown(squash(inline(cell)));
+        for (let across = spanOf(cell, 'colspan', 20); across > 0; across--) {
+          cells[column] ??= '';
+          covered[column++] = rows - 1;
+        }
+      }
+      return cells;
+    });
+}
+
+function table(el: Element): string {
+  const rows = gridOf(el);
   const width = Math.max(0, ...rows.map((row) => row.length));
   if (width === 0) return '';
   const line = (row: string[]): string =>

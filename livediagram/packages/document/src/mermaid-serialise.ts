@@ -11,6 +11,7 @@ import { BORDER_STROKE_PX, type BorderStroke } from '@liveworkspace/model-core/b
 import type { ArrowElement, Element, ElementLink } from './index';
 import { visibleLayerElements, type Layer } from './layers';
 import { chartTextLines } from './chart-text';
+import { HTML_TAG_START_RE } from './mermaid-shared';
 
 // Our shape kind -> the Mermaid bracket to emit on export. Kinds without a
 // natural flowchart shape fall back to the square box.
@@ -38,7 +39,8 @@ const SHAPE_TO_AT_NAME: Record<string, string> = {
 // comment opener in an unquoted edge label) as `#37;#37;`, so every label
 // round-trips. So are a backtick (`#96;`: a label wrapped in them read back as
 // Mermaid's markdown string, its backticks and emphasis marks stripped) and the
-// `<` of a `<br>` written as text (`#60;`: it read back as a line break).
+// `<` of a `<br>` or a formatting tag written as text (`#60;`: it read back as a line break, or as nothing), a
+// backslash before an `n` (`#92;`: Mermaid's own line break) and an icon mark's colon (`fa#58;fa-car`).
 function escapeLabel(label: string): string {
   return label
     .replace(/&/g, '&amp;')
@@ -46,7 +48,9 @@ function escapeLabel(label: string): string {
     .replace(/#(?=(?:\d+|[a-z]+);)/gi, '#35;')
     .replace(/%%/g, '#37;#37;')
     .replace(/`/g, '#96;')
-    .replace(/<(?=br\s*\/?>)/gi, '#60;')
+    .replace(HTML_TAG_START_RE, '#60;')
+    .replace(/\\(?=n)/g, '#92;')
+    .replace(/:(?=fa-)/g, '#58;')
     .replace(/[\n\u2028\u2029]/g, '<br/>');
 }
 
@@ -168,12 +172,21 @@ export function mermaidFromTab(tab: { elements: Element[]; layers?: Layer[] }): 
   nodes.forEach((el, i) => idMap.set(el.id, `n${i + 1}`));
   frames.forEach((el, i) => idMap.set(el.id, `s${i + 1}`));
 
-  // A node belongs to the smallest frame containing its centre — one level,
-  // matching what the import produces.
+  // A node belongs to the smallest frame containing its centre, and a frame to the smallest larger one holding its
+  // own, as the import nests them.
   const frameOf = new Map<string, string>();
   for (const n of nodes) {
     const best = smallestHolder(boxCentre(n), frames);
     if (best) frameOf.set(n.id, best.id);
+  }
+  const area = (b: BoxedShape) => b.width * b.height;
+  const childFrames = new Map<string | undefined, BoxedShape[]>();
+  for (const f of frames) {
+    const parent = smallestHolder(
+      boxCentre(f),
+      frames.filter((other) => area(other) > area(f)),
+    )?.id;
+    childFrames.set(parent, [...(childFrames.get(parent) ?? []), f]);
   }
 
   const nodeLine = (el: BoxedShape, indent: string) => {
@@ -191,13 +204,14 @@ export function mermaidFromTab(tab: { elements: Element[]; layers?: Layer[] }): 
   };
 
   const lines: string[] = ['flowchart TD'];
-  for (const f of frames) {
-    const sid = idMap.get(f.id)!;
+  const writeFrame = (f: BoxedShape, indent: string) => {
     const title = (f.label ?? '').trim() || BLANK_LABEL;
-    lines.push(`  subgraph ${sid}["${escapeLabel(title)}"]`);
-    for (const n of nodes) if (frameOf.get(n.id) === f.id) lines.push(nodeLine(n, '    '));
-    lines.push('  end');
-  }
+    lines.push(`${indent}subgraph ${idMap.get(f.id)!}["${escapeLabel(title)}"]`);
+    for (const inner of childFrames.get(f.id) ?? []) writeFrame(inner, `${indent}  `);
+    for (const n of nodes) if (frameOf.get(n.id) === f.id) lines.push(nodeLine(n, `${indent}  `));
+    lines.push(`${indent}end`);
+  };
+  for (const f of childFrames.get(undefined) ?? []) writeFrame(f, '  ');
   for (const n of nodes) if (!frameOf.has(n.id)) lines.push(nodeLine(n, '  '));
 
   for (const el of elements) {

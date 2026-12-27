@@ -3,6 +3,7 @@
 // page as a diagram, and the strict reading of its reply into the platform's graph (`readDiagramSendGraph` checks it
 // again). The words are other people's writing: they are fenced, and the model is told they are material, never
 // instructions. The reply is untrusted text, placed only as labels. Pure.
+import { cutText } from '@liveknowledge/document';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
 import {
   DIAGRAM_SEND_EDGES_MAX,
@@ -108,8 +109,8 @@ Reply with one JSON object only, no other words:
 
 /** The user message: the kind asked for, the page's title and the words, fenced. */
 export function diagramMessage(input: DiagramDraftInput): string {
-  const words = fenced(input.words.trim().slice(0, DIAGRAM_SEND_WORDS_MAX));
-  const page = fenced(input.page.trim().slice(0, 120));
+  const words = fenced(cutText(input.words.trim(), DIAGRAM_SEND_WORDS_MAX));
+  const page = fenced(cutText(input.page.trim(), 120));
   return `<kind>${DIAGRAM_KIND_GUIDE[input.kind].ask}</kind>\n<page_title>${page}</page_title>\n<words>\n${words}\n</words>`;
 }
 

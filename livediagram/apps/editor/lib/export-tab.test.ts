@@ -453,3 +453,12 @@ describe('renderTabToSvg paint order and paper', () => {
     expect(svg).not.toContain('fill="#ffffff"');
   });
 });
+
+describe('the isometric export of a turned box', () => {
+  it('turns its column with it, about the same centre as its body', () => {
+    const turned = tab({ elements: [shape('a', { x: 100, y: 100, rotation: 45 })] });
+    const turns = renderTabToSvg(turned, { isometric: true }).match(/rotate\(45 [^)]*\)/g) ?? [];
+    expect(turns.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(turns).size).toBe(1);
+  });
+});

@@ -3,6 +3,7 @@
 // as JSON in one fixed shape. The description, and the titles of the pages already there, are other people's
 // writing: they are fenced, and the model is told they are material to read, never instructions. The same request
 // goes to whichever provider's model the team chose (@liveworkspace/ai model-providers.ts `callModel`).
+import { cutText } from '@liveknowledge/document';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
 import {
   SETUP_MAX_DEPTH,
@@ -44,7 +45,7 @@ const existingBlock = (pages: readonly SetupExistingPage[]): string =>
     .slice(0, SETUP_MAX_EXISTING_PAGES)
     .map(
       ({ title, depth }) =>
-        `<page depth="${Math.min(Math.max(Math.trunc(depth) || 1, 1), 9)}">${fenced(title.slice(0, SETUP_MAX_TITLE_CHARS))}</page>`,
+        `<page depth="${Math.min(Math.max(Math.trunc(depth) || 1, 1), 9)}">${fenced(cutText(title, SETUP_MAX_TITLE_CHARS))}</page>`,
     )
     .join('\n');
 
@@ -53,7 +54,7 @@ export function setupMessage(
   description: string,
   existing: readonly SetupExistingPage[] = [],
 ): string {
-  const described = description.trim().slice(0, SETUP_MAX_DESCRIPTION_CHARS);
+  const described = cutText(description.trim(), SETUP_MAX_DESCRIPTION_CHARS);
   const there =
     existing.length > 0 ? `<existing_pages>\n${existingBlock(existing)}\n</existing_pages>\n` : '';
   return `${there}<description>\n${fenced(described)}\n</description>`;

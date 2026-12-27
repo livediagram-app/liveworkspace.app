@@ -22,6 +22,7 @@ import {
   type ThemeDefinition,
   rederiveColorPresetForTheme,
   shapeColorPresets,
+  linkFromText,
 } from '@livedesign/design';
 import { fillValue, isHexColour, resolveColourValue } from './colours';
 import { kindOf } from './element-text';
@@ -30,6 +31,7 @@ import { invalidValue, unknownField } from './rejections';
 import type { FieldValue, Fields } from './types';
 import { PROTOTYPE_KEYS } from './vocabulary';
 import { iconsLike, isIconId } from '@liveworkspace/icons/search';
+import { settleTextRuns } from '@liveworkspace/edit-operations/text-runs';
 
 // The spec's names, then the style keys the views print (`STYLE_KEYS`), so a printed `key=value` writes back
 // unchanged; `font` is a stored field name already.
@@ -64,6 +66,8 @@ const FORMER_FIELDS: Readonly<Partial<Record<Element['type'], readonly string[]>
 const SESSION_FIELDS: ReadonlySet<string> = new Set(['componentEditBy', 'componentMember']);
 const SESSION_HINT =
   'a main changes through component set; detach makes an instance plain elements';
+const LINK_HINT =
+  'write its address (https://…), or the link as an object: {"kind":"tab","tabId":"…"}';
 const LIVE_HINT = "comments go through the comment commands; responses and ideas are people's";
 
 const hasField = (el: Element, field: string) => isElementFieldName(el.type, field);
@@ -187,6 +191,14 @@ export function writeFieldsOnto<T extends Element>(
           : 'Name the thing it shows in plain words (a heart, a clock, a server) and pick an icon id like it.',
       );
     }
+    // A link is written as a view prints it, by its address; text that is no address would be stored and never followed.
+    if (key === 'link' && typeof value === 'string') {
+      const link = linkFromText(value);
+      if (!link)
+        return invalidValue(operation, key, value, 'is not a web or mail address', LINK_HINT);
+      patch[key] = link;
+      continue;
+    }
     patch[key] = value;
   }
   let capped = false;
@@ -211,6 +223,8 @@ export function writeFieldsOnto<T extends Element>(
   let merged = mergeElementUpdate(el, set);
   for (const [key, v] of Object.entries(patch))
     if (v === null || v === undefined) delete merged[key];
+  // The words and their per-range formatting stay in step: the canvas draws the runs.
+  merged = settleTextRuns(el, merged);
   // A shape's preset is its look in the tab's theme (docs/specs/010-palette/style-presets.md): its colours are the
   // preset's, as picking it in the editor sets them, then any colour this write names itself. Stored alone, the id
   // drew nothing of it.

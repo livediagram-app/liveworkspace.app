@@ -97,6 +97,7 @@ export type TrackerSkipReason =
   | 'commentsOverCap'
   | 'attachmentLinks'
   | 'attachmentsNoLink'
+  | 'attachmentsOverCap'
   | 'otherColumn'
   | 'shortened'
   | 'invalidCards';

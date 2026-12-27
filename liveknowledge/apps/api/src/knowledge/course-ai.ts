@@ -71,10 +71,7 @@ export async function pageTextOf(env: DocumentEnv, tab: string): Promise<string>
     env,
     sqlOf('SELECT text FROM passages WHERE tab = ? AND ordinal >= 0 ORDER BY ordinal', tab),
   );
-  return rows
-    .map((r) => r.text)
-    .join('\n\n')
-    .slice(0, PAGE_CHARS_MAX);
+  return cutText(rows.map((r) => r.text).join('\n\n'), PAGE_CHARS_MAX);
 }
 
 const DRAFT_SYSTEM = `You write short questions that check someone understood a page from their team's knowledgebase.

@@ -5,7 +5,7 @@ import { betterAuth } from 'better-auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseSync } from 'node:sqlite';
 import { createVerifier, localKeySet } from '@liveworkspace/auth-client';
-import { ACCESS_TOKEN_TTL_SECONDS, authOptions } from './auth-options.ts';
+import { ACCESS_TOKEN_TTL_SECONDS, authOptions, REFRESH_REPLAY_SECONDS } from './auth-options.ts';
 import type { Auth } from './auth.ts';
 import { registerClient } from './clients.ts';
 import {
@@ -344,6 +344,48 @@ describe('access tokens already handed out (accounts.md "Tokens already handed o
     // ...and refuse it once 15 minutes are up.
     vi.setSystemTime(issuedAt + (ACCESS_TOKEN_TTL_SECONDS + 5) * 1000);
     for (const [i, [, token]] of checks.entries()) expect(await apis[i]!(token)).toBeNull();
+  });
+
+  // accounts.md "Two tabs refreshing at once": a laptop that sleeps mid-refresh asks again with the old token.
+  it('answers a refresh whose answer was lost for five minutes, and never once signed out', async () => {
+    const refresh = (token: string) =>
+      tokenRequest(diagram, {
+        grant_type: 'refresh_token',
+        refresh_token: token,
+        resource: diagram.resource,
+      });
+    expect(REFRESH_REPLAY_SECONDS).toBe(300);
+    const first = await signInToApp(diagram, await signIn());
+    const start = Date.now();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const lost = (await (await refresh(first)).json()) as { refresh_token: string };
+      vi.setSystemTime(start + (REFRESH_REPLAY_SECONDS - 10) * 1000);
+      const again = await refresh(first);
+      expect(again.status).toBe(200);
+      const body = (await again.json()) as { refresh_token: string; expires_in: number };
+      expect(body.refresh_token).toBe(lost.refresh_token);
+      // What it hands back still works for most of its life.
+      expect(body.expires_in).toBeGreaterThan(ACCESS_TOKEN_TTL_SECONDS / 2);
+      vi.setSystemTime(start + (REFRESH_REPLAY_SECONDS + 10) * 1000);
+      expect((await refresh(first)).status).toBe(400);
+
+      vi.setSystemTime(start);
+      const other = await signInToApp(planner, await signIn('bea@example.com'));
+      const spend = () =>
+        tokenRequest(planner, {
+          grant_type: 'refresh_token',
+          refresh_token: other,
+          resource: planner.resource,
+        });
+      const { refresh_token: current } = (await (await spend()).json()) as {
+        refresh_token: string;
+      };
+      expect((await fromApp(planner, current)).status).toBe(200);
+      expect((await spend()).status).toBe(400);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('costs a bounded number of D1 statements per refresh', async () => {

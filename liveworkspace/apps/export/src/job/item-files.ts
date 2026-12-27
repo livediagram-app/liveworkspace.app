@@ -1,7 +1,7 @@
 // What one queued row adds to an export (steps.ts): an item's files (its envelope, each tab's pictures, its
 // comments) or one image, each read tried twice before it counts as a problem.
 
-import { EXPORT_TAB_PICTURES_MAX } from '@liveworkspace/data-export';
+import { EXPORT_FAILURES_MAX, EXPORT_TAB_PICTURES_MAX } from '@liveworkspace/data-export';
 import type { ExportThread } from '@liveworkspace/index-app';
 import {
   APP_EXTENSION,
@@ -124,8 +124,17 @@ export function imageName(row: Pick<QueueRow, 'ref' | 'name' | 'contentType'>): 
   return `images/${safeName(row.ref, 'image')} ${base}.${ext}`;
 }
 
-export async function imageFiles(ctx: RunContext, row: QueueRow): Promise<Made> {
-  const bytes = await ctx.sources.imageBytes(row.ref);
+/** An image's file. One the media service can't answer fails the chunk, to be tried again after a wait, and on the
+ *  export's last try but one it is named in the README instead, so one unreadable image never costs the download. */
+export async function imageFiles(ctx: RunContext, job: Job, row: QueueRow): Promise<Made> {
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await twice(() => ctx.sources.imageBytes(row.ref));
+  } catch (err) {
+    if (job.failures < EXPORT_FAILURES_MAX - 1) throw err;
+    const problem = { app: null, name: row.name || row.ref, reason: 'it could not be read' };
+    return { files: [], comments: [], problems: [problem] };
+  }
   if (!bytes) return { files: [], comments: [], problems: [] };
   // Stored as uploaded: an image is already compressed.
   return {

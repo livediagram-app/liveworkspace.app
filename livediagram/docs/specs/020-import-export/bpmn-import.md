@@ -28,7 +28,8 @@ home, so the import is a mapping rather than an approximation.
   element)." Unreadable XML: "Couldn't read this BPMN file."
 - **The layout**: the first `BPMNDiagram`'s `BPMNPlane`. Each `BPMNShape` draws its `bpmnElement` in its `Bounds`
   (a negative width or height is the same box measured from its other corner);
-  each `BPMNEdge` draws its flow along its `waypoint`s. A file with no diagram (no BPMNShape) is refused: "This BPMN
+  each `BPMNEdge` draws its flow along its `waypoint`s. A reference written with a namespace prefix
+  (`tns:Task_1`) names the element after the prefix. A file with no diagram (no BPMNShape) is refused: "This BPMN
   file has no diagram layout to draw. Open it in a modeler and save it with its diagram." A file with more than one
   diagram draws the first and says so.
 - **Names**: the semantic element's `name`, its line breaks kept. A text annotation's `text`.
@@ -53,11 +54,12 @@ home, so the import is a mapping rather than an approximation.
 | `textAnnotation`                                                                                             | a `text` element                                                                                            |
 | `group`                                                                                                      | a dashed `frame` titled with its category value's name                                                      |
 | `sequenceFlow`                                                                                               | an arrow (the default look), its name as the label                                                          |
-| `messageFlow`                                                                                                | an arrow in the message flow look                                                                           |
+| `messageFlow`                                                                                                | an arrow in the message flow look, its name as the label                                                    |
 | `association`, `dataInputAssociation`, `dataOutputAssociation`                                               | an arrow in the association look; a data association or a directed association keeps a line head at its end |
 
 **Approximated**, each counted in the report: an event with a marker v1 does not draw (signal, escalation,
-compensation, conditional, link) becomes its position's plain event; a call activity, ad hoc sub-process or
+compensation, conditional, link) becomes its position's plain event; a task or sub-process with a loop or
+multi-instance marker comes without it; a call activity, ad hoc sub-process or
 transaction drawn collapsed becomes the sub-process; an expanded sub-process becomes a frame; a vertical pool or
 lane keeps its title across the top.
 

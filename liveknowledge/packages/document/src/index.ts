@@ -171,6 +171,7 @@ export * from '@liveworkspace/article/article-markdown';
 export * from '@liveworkspace/article/article-markdown-io';
 export * from '@liveworkspace/article/article-markdown-pictures';
 export * from '@liveworkspace/article/article-pictures';
+export * from '@liveworkspace/article/front-matter';
 export * from './page-pictures';
 export * from '@liveworkspace/article/article-readability';
 export * from './article-markdown-export';
@@ -351,6 +352,7 @@ export {
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   DOCUMENT_TEXT_PX_MAX,
@@ -487,3 +489,4 @@ export * from '@liveworkspace/model-core/drawn-count';
 // The a / an rule for copy built around a name, shared with every package above this one.
 export { indefiniteArticle, withArticle } from '@liveworkspace/model-core/indefinite-article';
 export * from './version-changes';
+export { linkFromText } from '@liveworkspace/element-model/link-text';

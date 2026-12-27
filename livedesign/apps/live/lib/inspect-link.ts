@@ -22,17 +22,23 @@ export type InspectableLink = {
   tabId: string | null;
   expiresAt: number | null;
   public?: boolean;
+  // Set on a connected tab's pass (index-client ShareLink).
+  connection?: unknown;
 };
 
 /** The design's live Viewer link to hand a builder: one for every tab first, else this tab's; never a Community
- *  post's public link or one that has run out. Null when there is none. */
+ *  post's public link, a connected tab's pass (it goes with its tab) or one that has run out. Null when there is none. */
 export function inspectViewLink<T extends InspectableLink>(
   links: readonly T[],
   tabId: string,
   now: number,
 ): T | null {
   const live = links.filter(
-    (l) => l.level === 'view' && l.public !== true && (l.expiresAt === null || l.expiresAt > now),
+    (l) =>
+      l.level === 'view' &&
+      l.public !== true &&
+      !l.connection &&
+      (l.expiresAt === null || l.expiresAt > now),
   );
   return live.find((l) => l.tabId === null) ?? live.find((l) => l.tabId === tabId) ?? null;
 }

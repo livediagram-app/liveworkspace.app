@@ -29,9 +29,11 @@ export function useDrawBox(opts: {
 
   const point = (e: PointerEvent<HTMLDivElement>) => {
     const rect = opts.pictureRef.current!.getBoundingClientRect();
+    // Held to the picture: a note at its edge is drawn round by letting go past it.
+    const share = (at: number, size: number) => Math.min(100, Math.max(0, (at / size) * 100));
     return {
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
+      x: share(e.clientX - rect.left, rect.width),
+      y: share(e.clientY - rect.top, rect.height),
     };
   };
 
@@ -43,7 +45,10 @@ export function useDrawBox(opts: {
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, input')) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button, input')) return;
+    // So the drag is still ours when it is let go off the picture: its end was never heard there, the box was lost,
+    // and its outline followed the pointer until the next press.
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     dragStart.current = { x: e.clientX, y: e.clientY };
     const p = point(e);
     drawingRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
@@ -86,5 +91,9 @@ export function useDrawBox(opts: {
     });
   };
 
-  return { drawing, cancel, handlers: { onPointerDown, onPointerMove, onPointerUp } };
+  return {
+    drawing,
+    cancel,
+    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: cancel },
+  };
 }

@@ -5,9 +5,18 @@
 // none (the card keeps Offline's picture). Loaded on its own, off the editor's first load (offline-preview-keeper.ts).
 
 import { drawnCount, migrateStoredTab, tabKindOf, type Appearance } from '@liveplanner/project';
-import { cardSourceOf, legacyCatalogue, readItemTypeCatalogue, typesOf } from '@liveplanner/items';
+import {
+  cardSourceOf,
+  donePhase,
+  legacyCatalogue,
+  readItemTypeCatalogue,
+  statusColumnsOfSetups,
+  statusPhasesOf,
+  typesOf,
+} from '@liveplanner/items';
 import { renderModelsForTab, sheetFramesOf } from '@liveplanner/sheets';
 import type { ThisBrowserDrawing } from '@liveworkspace/explorer/this-browser-previews';
+import { boardSetupsIn } from '@/hooks/plan/usePlanStatusNames';
 import { tabAsSeen } from '../export-as-seen';
 import { renderTabDrawingSvg } from '../tab-drawing';
 import type { OfflineProjectRecord } from './offline-store';
@@ -27,6 +36,8 @@ export function drawOfflinePlanIn(
   const types = typesOf(
     legacyCatalogue(readItemTypeCatalogue(rec.itemTypes ?? null), items.size > 0),
   );
+  // The plan's boards name the states an All Cards board's rows are, and say which are done (plan-board.md "All Cards").
+  const setups = rec.tabs.flatMap((t) => boardSetupsIn(t.elements ?? []));
   const frames = sheetFramesOf(tab.elements);
   const sheetIds = new Set(frames.map((f) => f.sheetId));
   const sheets = frames.length
@@ -38,7 +49,14 @@ export function drawOfflinePlanIn(
     : undefined;
   return renderTabDrawingSvg(tabAsSeen(tab, appearance), {
     pattern: false,
-    ...(items.size ? { items, itemTypes: types } : {}),
+    ...(items.size
+      ? {
+          items,
+          itemTypes: types,
+          statusNames: new Map(statusColumnsOfSetups(setups)),
+          itemsDone: donePhase(statusPhasesOf(setups)),
+        }
+      : {}),
     ...(sheets?.size ? { sheets } : {}),
   });
 }

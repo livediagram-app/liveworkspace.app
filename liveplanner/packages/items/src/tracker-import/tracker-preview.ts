@@ -90,6 +90,7 @@ const SKIP_LABELS: Readonly<Record<TrackerSkipReason, string>> = {
   commentsOverCap: 'Comments past the cap',
   attachmentLinks: 'Attachments, kept as links in the description',
   attachmentsNoLink: 'Attachments with no link',
+  attachmentsOverCap: 'Attachments past the description limit',
   otherColumn: 'Cards whose status is folded into Other',
   shortened: 'Cards shortened to fit',
   invalidCards: "Cards that couldn't be read",

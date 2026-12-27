@@ -48,8 +48,8 @@ export interface RowFieldContext {
   palette: PlanPalette;
   // The card's number as people see it ("WI-12").
   refOf: (card: { key: number; type: string }) => string;
-  // A status's column name.
-  statusName: (status: string) => string;
+  // A status's column name, or null for one no board names (No status: plan-board.md "A state no board names").
+  statusName: (status: string) => string | null;
   // The plan's phases, for a Calculated field's done counts.
   statusPhases?: CalculatedPlan['statusPhases'] | undefined;
 }

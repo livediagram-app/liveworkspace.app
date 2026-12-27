@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layOutPages, pagesOf, withArticleFlow } from '@liveknowledge/document';
+import { articlesOf, layOutPages, pagesOf, withArticleFlow } from '@liveknowledge/document';
 import { readDocx, type DocxBlock as ReadBlock } from '../office-import/docx';
 import { openOfficePackage } from '@liveworkspace/office-files/package';
 import { openZip } from '@liveworkspace/office-files/zip';
@@ -208,6 +208,43 @@ describe('Word export', () => {
     const xml = (await partsOf(bytes)).get('word/document.xml')!;
     expect(xml).toContain('<wp:inline');
     expect(xml).toContain('<wp:wrapSquare wrapText="right"/>');
+  });
+
+  it('draws a picture wider or taller than the paper’s text down to fit, in proportion', async () => {
+    const { tab, pages } = everyBlockArticle();
+    const page = pages[0]!;
+    const flow = articlesOf(tab)['flow-1']!;
+    const sizes = async (z1: { width: number; height: number }) => {
+      const blocks = flow.blocks.map((b) => (b.id === 'z1' ? { ...b, ...z1 } : b));
+      const wide = [{ ...page, size: 'fit' as const, rect: { ...page.rect, width: 1056 } }];
+      const doc = await buildDocx(
+        {
+          tab: withArticleFlow(tab, 'flow-1', { blocks }),
+          pages: wide,
+          title: 'T',
+          themeAccent: '#000',
+        },
+        fakeDrawer(),
+        {},
+      );
+      const room = doc.page.widthPx - 2 * doc.page.marginPx;
+      const tall = doc.page.heightPx - doc.page.topMarginPx - doc.page.marginPx;
+      return { room, tall, images: doc.blocks.flatMap((b) => (b.type === 'image' ? [b] : [])) };
+    };
+    const wide = await sizes({ width: 900, height: 450 });
+    expect(wide.images[0]).toMatchObject({
+      widthPx: wide.room,
+      heightPx: Math.round(wide.room / 2),
+    });
+    // The wrapped one leaves the text beside it the share it had on the page.
+    expect(wide.images[1]!.widthPx).toBeLessThan(400);
+    const tall = await sizes({ width: 300, height: 3000 });
+    expect(tall.images[0]!.heightPx).toBe(tall.tall);
+    expect(tall.images[0]!.widthPx).toBeLessThan(300);
+    expect((await sizes({ width: 300, height: 200 })).images[0]).toMatchObject({
+      widthPx: 300,
+      heightPx: 200,
+    });
   });
 
   // docs/specs/009-elements/images.md "Alt text": a zone's pictures describe it in Word's Alt Text.

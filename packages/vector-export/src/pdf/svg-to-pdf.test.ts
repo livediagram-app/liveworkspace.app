@@ -167,6 +167,32 @@ describe('shapes and paint', () => {
     expect(pdf.find('/Type /ExtGState').some((g) => g.dict.includes('/ca 0.5'))).toBe(true);
   });
 
+  it('paints a translucent stroke over the fill, never cutting the fill away beneath it', async () => {
+    const pdf = await write(
+      svg(`<rect width="10" height="10" fill="#f00" stroke="#00f" stroke-opacity="0.5"/>
+      <rect width="10" height="10" fill="#0f0" fill-rule="evenodd" stroke="rgba(0, 0, 255, 0.25)"/>`),
+    );
+    const d = drawing(pdf);
+    // Fill and stroke in one operator is a knockout group (ISO 32000-2, 11.7.4.4).
+    expect(d).not.toMatch(/\nB\*?\n/);
+    expect(d).toMatch(/\nf\n[^]*\nS\n[^]*\nf\*\n[^]*\nS\n/);
+    const states = pdf.find('/Type /ExtGState').map((g) => g.dict);
+    expect(states.some((s) => s.includes('/ca 1 /CA 0.5'))).toBe(true);
+    expect(states.some((s) => s.includes('/ca 1 /CA 0.25'))).toBe(true);
+  });
+
+  it('blends a filled and stroked shape whole, its stroke never blended with its own fill', async () => {
+    const pdf = await write(
+      svg(`<rect width="10" height="10" fill="#f00" stroke="#00f" stroke-opacity="0.5"
+        style="mix-blend-mode: multiply"/>`),
+    );
+    const [form] = pdf.find('/Subtype /Form');
+    expect(form!.dict).toContain('/Group << /S /Transparency');
+    const states = pdf.find('/Type /ExtGState').map((g) => g.dict);
+    expect(states.some((s) => s.includes('/CA 0.5') && s.includes('/BM /Normal'))).toBe(true);
+    expect(states.some((s) => s.includes('/ca 1 /CA 1 /BM /Multiply'))).toBe(true);
+  });
+
   it('makes a translucent group a transparency group, and a blend mode its graphics state', async () => {
     const pdf = await write(
       svg(`<g opacity="0.5" transform="translate(5 5)"><rect width="10" height="10" fill="red"/></g>
@@ -258,6 +284,17 @@ describe('shapes and paint', () => {
     expect(dom.drawn.filter((s) => s.startsWith('data:image/svg+xml')).length).toBe(11);
   });
 
+  it('draws nothing of a hidden shape, as a sketched face hides its ink under its words', async () => {
+    const pdf = await write(
+      svg(`<rect visibility="hidden" width="11" height="12" fill="#ff0000"/>
+      <g visibility="hidden"><path d="M1 2 L3 4" stroke="#00ff00"/><rect visibility="visible" width="13" height="14" fill="#0000ff"/></g>`),
+    );
+    const d = drawing(pdf);
+    expect(d).not.toContain('1 0 0 rg');
+    expect(d).not.toContain('0 1 0 RG');
+    expect(d).toContain('0 0 1 rg');
+  });
+
   it('clips by clip paths, nested viewports and knockout masks, and pictures soft masks', async () => {
     const pdf = await write(
       svg(`<defs>
@@ -331,10 +368,24 @@ describe('pictures', () => {
     );
     const imgs = images(pdf);
     expect(imgs.filter((i) => i.dict.includes('/DCTDecode'))).toHaveLength(1);
-    expect(imgs.length).toBe(4);
+    // The cropped PNG is kept at a size of its own, bigger than the same one fitted.
+    expect(imgs.length).toBe(5);
     const d = drawing(pdf);
     expect(d.match(/\/X0 Do/g)).toHaveLength(2);
     expect(d).toContain('re W n');
+  });
+
+  it('keeps a cropped or stretched picture sharp: its pixels cover the box, not fit in it', async () => {
+    // 4 x 2 px shown in a 1 px square, kept at three device pixels per px.
+    const at = async (par: string) => {
+      const pdf = await write(
+        svg(`<image href="data:image/png;base64,AAAA" width="1" height="1"${par}/>`),
+      );
+      return images(pdf)[0]!.dict;
+    };
+    expect(await at('')).toContain('/Width 3 /Height 2');
+    expect(await at(' preserveAspectRatio="xMidYMid slice"')).toContain('/Width 4 /Height 2');
+    expect(await at(' preserveAspectRatio="none"')).toContain('/Width 4 /Height 2');
   });
 
   it('turns a JPEG as its Exif Orientation says, which a PDF reader does not read', async () => {
@@ -447,6 +498,29 @@ describe('text', () => {
     const cmap = [...pdf.objects.values()].find((o) => o.stream?.includes('beginbfchar'))!.stream!;
     expect(cmap).toContain('<20AC>');
     expect(cmap).toContain('<0053>');
+  });
+
+  it('keeps hidden text inside a picture out of the text layer', async () => {
+    const pdf = await write(
+      svg(
+        `<defs><filter id="f"/></defs>
+         <g filter="url(#f)"><text x="1" y="10" font-family="Body">A</text>
+           <text x="1" y="20" font-family="Body" style="visibility: hidden">B</text>
+           <text x="1" y="30" font-family="Body" style="display: none">C</text>
+           <g style="display: none"><text x="1" y="40" font-family="Body">D</text></g>
+           <g opacity="0"><text x="1" y="50" font-family="Body">E</text></g>
+           <g style="visibility: hidden"><text x="1" y="60" font-family="Body" style="visibility: visible">F</text></g>
+         </g>
+         <text x="1" y="70" font-family="system-ui" style="visibility: hidden">G</text>`,
+        undefined,
+        `@font-face { font-family: 'Body'; src: url(${FACE_DATA}); }`,
+      ),
+    );
+    const cmap = [...pdf.objects.values()].find((o) => o.stream?.includes('beginbfchar'))!.stream!;
+    const read = [...'ABCDEFG'].filter((c) =>
+      cmap.includes(`<${c.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()}>`),
+    );
+    expect(read).toEqual(['A', 'F']);
   });
 
   it('loads fontkit only when a page has text and faces', async () => {

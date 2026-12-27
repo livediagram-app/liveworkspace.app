@@ -14,7 +14,8 @@ Word, Canva, Figma, Lucid and draw.io make.
   `<svg>` viewports, clip paths, opacity (a translucent group is a transparency group), CSS blend modes, linear and
   radial gradients (as shading patterns) and user-space tiling patterns (as tiling patterns, their tiles vector too)
   all have their PDF form. A knockout mask (one opaque white shape with opaque black shapes cut out of it, as
-  livediagram cuts a connector under its label) is an even-odd clip.
+  livediagram cuts a connector under its label) is an even-odd clip. A shape with `visibility="hidden"` draws nothing.
+  A translucent stroke lies over its shape's fill, as on the canvas, and a shape with a blend mode blends whole.
 - **Text selects, searches and reads aloud.** Each `<text>` is laid out by the browser in the mounted SVG; its glyphs
   are drawn as outlines in the faces the SVG embeds, with the Logo Kit's outlining code (Work Tracker 860), so the
   page looks exactly as the SVG does with no font in the file. Each glyph of a face is written once and placed
@@ -26,8 +27,10 @@ Word, Canva, Figma, Lucid and draw.io make.
   baseline joined into lines with their spaces, each line stretched to the width its outlines span. A reader selects,
   copies and finds the text, and a screen reader reads it, in reading order.
 - **Pictures stay pictures.** A JPEG keeps its own bytes, turned as its Exif Orientation says (a phone's portrait photo
-  stands up, as the browser shows it); any other picture goes in losslessly with its transparency,
-  at no more than three device pixels per CSS pixel of the size it shows. One picture used on many pages (a deck's
+  stands up, as the browser shows it, and in every PNG the platform's renderer draws: an MCP preview, a CLI or MCP
+  `export --format png`, a share card, a download's tab pictures); any other picture goes in losslessly with its transparency,
+  at no more than three device pixels per CSS pixel of the size it shows, a cropped or stretched one
+  enough to cover its box. One picture used on many pages (a deck's
   repeated animated background) is stored once.
 - **Link areas** the product hands in (livedocuments' contents entries and links in an article's text,
   [article-pages.md](../../../livedocuments/docs/specs/007-editor/article-pages.md) "Everywhere a page goes") lie over
@@ -55,7 +58,7 @@ Word, Canva, Figma, Lucid and draw.io make.
   `<foreignObject>`, a `<use>`, a marker, a clip PDF can't take (text in it, a clip on a clip), a translucent gradient
   stop, a reflected or repeated gradient, a pattern in bounding-box units, and a text whose letters the embedded faces
   don't hold (a script outside the embedded Latin subsets, or a system face when Inter can't be fetched, offline). Text inside such a picture still goes into
-  the text layer.
+  the text layer, unless it is hidden (`display: none`, `visibility: hidden` or an opacity of 0).
 - A page the vector path can't draw at all (anything throws) is drawn by the product's raster path instead, a picture
   of the page laid on white, exactly as every PDF was drawn before. No export comes out worse than it did.
 

@@ -208,6 +208,21 @@ describe('the activity log', () => {
     expect(last.more).toBe(false);
   });
 
+  it('pages through rows of one moment, a page deleted with its subpages, skipping none', async () => {
+    const tabs = ['deploys', 'a', 'b', 'c', 'd'];
+    await noteActivity(kit.db.env, { tabs, kind: 'deleted', who: { id: OWNER }, now: clock });
+    const seen: string[] = [];
+    let query = '?limit=2';
+    for (let more = true; more;) {
+      const page = await activity('editor', query);
+      seen.push(...page.entries.map((e) => e.tab));
+      const last = page.entries.at(-1)!;
+      query = `?limit=2&before=${last.at}&beforeId=${last.id}`;
+      more = page.more;
+    }
+    expect(seen).toEqual([...tabs].reverse());
+  });
+
   it('is closed to a link confined to one page, and answers only GET', async () => {
     expect((await kit.call('page-link', 'GET', '/api/documents/kb/activity')).status).toBe(403);
     expect((await kit.call('editor', 'POST', '/api/documents/kb/activity')).status).toBe(405);

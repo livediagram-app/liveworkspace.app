@@ -131,6 +131,16 @@ describe('chart types (docs/specs/009-elements/pie-chart.md "Chart types")', () 
     });
   });
 
+  it('keeps a line chart’s values when its data names no categories', () => {
+    const line = { shape: 'line-chart', lineSeries: [{ name: 'Sales', values: [7, -2, 9, 4] }] };
+    expect(chartTypeChange(line, 'column')?.pieSlices).toEqual([
+      { label: 'Jan', value: 7 },
+      { label: 'Feb', value: -2 },
+      { label: 'Mar', value: 9 },
+      { label: 'Apr', value: 4 },
+    ]);
+  });
+
   it('validates and normalises the stored variant', () => {
     const pie = { ...createShape('pie-chart', 0, 0), chartVariant: 'doughnut' as const };
     expect(shapeValidationIssue(pie)).toBeNull();

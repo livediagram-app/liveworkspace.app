@@ -106,7 +106,7 @@ export function LinkedCardField({
   const missing = !!linkedId && !linked;
   const name = linked ? `${refOf(linked)} ${itemTitle(linked)}` : missing ? 'Missing card' : 'None';
 
-  // None first, then the candidates matching the filter (by number or title, ignoring case).
+  // None first (while nothing is typed: Enter on typed words never clears the link), then the candidates matching the filter (by number or title, ignoring case).
   const options = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^#/, '');
     const list = q
@@ -117,7 +117,7 @@ export function LinkedCardField({
             itemTitle(c).toLowerCase().includes(q),
         )
       : candidates;
-    return (multiple ? list : [undefined, ...list]) as (Item | undefined)[];
+    return (multiple || q ? list : [undefined, ...list]) as (Item | undefined)[];
   }, [candidates, query, multiple, types]);
 
   const close = (refocus = true) => {
@@ -180,7 +180,7 @@ export function LinkedCardField({
       setActive((a) => Math.min(options.length - 1, Math.max(0, a + step)));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      pick(options[active]);
+      if (active < options.length) pick(options[active]);
     } else if (e.key === 'Tab') close(false);
   };
 
@@ -438,7 +438,7 @@ export function LinkedCardField({
                   </li>
                 );
               })}
-              {options.length === (multiple ? 0 : 1) && query ? (
+              {options.length === 0 && query ? (
                 <li role="presentation">
                   <NoMatches things="cards" query={query} />
                 </li>

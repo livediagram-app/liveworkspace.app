@@ -3,6 +3,7 @@
 // after each change, and folded away on Done. The session is data on the tab (`componentEditBy` on the instance,
 // `componentMember` on each member), so it survives a reload, reaches peers and moves with undo. Pure.
 import type { Endpoint } from './arrow-types';
+import { detachChip } from '@liveworkspace/element-model/attachment';
 import { endpointPosition, elementIndexFor } from '@liveworkspace/element-model/geometry';
 import type { Element, ShapeElement } from './index';
 import {
@@ -148,7 +149,11 @@ export function deriveComponentFromSession(
     return end;
   };
   const unscale = (v: { dx: number; dy: number }) => ({ dx: v.dx / sx, dy: v.dy / sy });
-  const derived: Element[] = members.map((m) => {
+  const derived: Element[] = members.map((member) => {
+    // A badge or pointer note put on something outside the session is let go, as Make Component lets one go: a main
+    // naming a tab element put it on that element in the next session, and so moved it in every instance.
+    const on = (member as { attachedTo?: unknown }).attachedTo;
+    const m = typeof on === 'string' && !toMain.has(on) ? detachChip(member) : member;
     const bare = { ...(m as Record<string, unknown>) };
     for (const f of ['componentMember', 'layerId', 'locked', 'commentThread', 'addedBy'])
       delete bare[f];

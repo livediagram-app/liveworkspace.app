@@ -83,7 +83,8 @@ frame turns with it (the iPhone's Dynamic Island and the Android camera then sit
 - **Browser toolbar**: a browser page's toolbar is part of the frame, above the screen: the traffic
   lights, back and forward, a reload, the address field (a lock and the page's address) and a
   menu. The address is `example.com` on an unnamed page and `example.com/<the page's name, in lower
-case with dashes>` on a named one, so naming the page names the screen.
+case with dashes>` on a named one, so naming the page names the screen (at most 40
+  characters of it, never ending in a dash).
 - **Safe area**: the screen less the shown system bars, then a gutter each side: phone 16 px, tablet
   24, computer 32, watch 12. Snapping offers the screen's edges and centre lines in place of the
   sheet's, and the safe area in place of the margin.
@@ -421,8 +422,8 @@ inspect it." With one, under the element's name (its kind, and its words when it
   with Inspect on when its tab is a wireframe tab; on any other tab it is ignored.
 - **Copy Inspect Link**, at the foot of the panel: a visitor copies the link they came in on, with
   `inspect`. The owner (and anyone who may share the design) copies the design's live **Viewer** link
-  (one for every tab, or this tab's; never a Community post's public link) with `inspect`; with no
-  Viewer link yet the Share dialog opens so one can be made, with the note "Make a Viewer link, then
+  (one for every tab, or this tab's; never a Community post's public link, nor a connected tab's pass, which
+  goes with its tab) with `inspect`; with no Viewer link yet the Share dialog opens so one can be made, with the note "Make a Viewer link, then
   copy the Inspect link." A design kept Offline has no link to copy, so no button.
 
 ## Clickable prototypes

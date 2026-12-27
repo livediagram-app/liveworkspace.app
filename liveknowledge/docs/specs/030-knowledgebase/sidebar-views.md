@@ -74,12 +74,16 @@ What changed in the knowledgebase, newest first, from its activity log (below), 
   a page deleted for good drops out of the log.
 - It loads 40 rows, and **Show More** at its foot the next 40. It refreshes when it is shown, when the window takes
   the focus and every minute while shown; new rows arrive at the top without moving what is under the pointer.
+  When more is new than one read holds, the list starts over from the newest, so no change between the two is missed.
+- Until a first read succeeds it says "Recent could not load. It tries again in a minute.", never that nothing changed;
+  a Show More that fails says so in a toast.
 - Empty: "Nothing has changed here in the last 30 days." Under a filter: "Nothing from agents in the last 30 days."
 
 ## The rail and the peek
 
 Folded to its rail, the rail holds Show Pages, Search, New Page and the Trash. Resting a mouse on the rail slides the
-view last chosen out over the page (the peek). The peek's foot holds Keep Pages Open as today.
+view last chosen out over the page (the peek). The peek's foot holds Keep Pages Open as today. It slides back once the
+pointer has left it, but not while a menu opened from it is open or a name is being typed in it.
 
 ## On a phone
 
@@ -102,8 +106,9 @@ Recent reads the knowledgebase's own log, kept in its Durable Object (`page_acti
 
 ## The api
 
-- `GET /api/documents/:id/activity?before=<at>&limit=<n>` (every role, the whole knowledgebase only): the log's rows,
-  newest first, `limit` at most 100 (default 40), with `more` when older ones exist. Each row: `tab`, `title`, `kind`,
+- `GET /api/documents/:id/activity?before=<at>&beforeId=<id>&limit=<n>` (every role, the whole knowledgebase only): the log's rows,
+  newest first, from under the row `before` and `beforeId` name (a page deleted with its subpages notes them all at one
+  moment, so the time alone skips rows), `limit` at most 100 (default 40), with `more` when older ones exist. Each row: `tab`, `title`, `kind`,
   `count`, `at`, `actor` (`{ name, agent, owner?, color? }`: the name the change was made under; for an agent, `owner`
   is the name of the person it acted for; `color` is the person's colour preference, an agent's its owner's, where
   they set one), `mine` (the caller's own) and `trashed`. No person's id is sent. The names and colours come from one

@@ -43,7 +43,7 @@ async function pullPath(io: CliIo, dir: string, document: { id: string; name: st
 
 // A pull never drops edits not yet pushed (CLI27a): the file there, changed since its pull, is refused unless
 // `--force` says to drop them. The hint names `push` only when push would send something: a file whose only changes
-// are ones push never sends (a tab's name, theme or background, a tab gone, CLI28) named `push`, which answered
+// are ones push never sends (a tab's name, writing, theme or background, a tab gone, CLI28) named `push`, which answered
 // "nothing to push" and left the pull refused until `--force`.
 async function refuseUnpushed(path: string, file: PullFile | null, input: PullInput) {
   if (!file || input.force) return;
@@ -60,7 +60,7 @@ async function refuseUnpushed(path: string, file: PullFile | null, input: PullIn
     code: 'unpushed_changes',
     message: pushable
       ? `${path} changed here and is not pushed; not overwritten`
-      : `${path} changed here (a tab's name, theme or background, or a tab removed), which push does not send; not overwritten`,
+      : `${path} changed here (a tab's name, writing, theme or background, or a tab removed), which push does not send; not overwritten`,
     hint: pushable
       ? `send it: liveknowledge push ${path}, or drop it: ${drop}`
       : `drop those changes: ${drop}`,

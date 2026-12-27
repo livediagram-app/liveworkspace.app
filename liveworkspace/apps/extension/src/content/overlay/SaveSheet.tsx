@@ -11,8 +11,9 @@ import { readSettings, writeSettings } from '../../shared/settings';
 import type { Appearance } from '../../shared/types';
 import { AppIcon } from '../../ui/AppIcon';
 import { Button } from '../../ui/Button';
-import { useDebounced, useLoad } from '../../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad } from '../../ui/hooks';
 import { rpc } from '../../ui/rpc';
+import { Failed } from '../../ui/SignedOut';
 import { ChevronDownIcon, LinkIcon, QuoteIcon, SearchIcon, SparklesIcon } from './icons';
 import { intentOf, moveIndex, trapTab } from './keys';
 import { HelpClose } from '../../ui/HelpClose';
@@ -197,6 +198,13 @@ export function SaveSheet({
           <span className="flex-1">Sign in to liveworkspace in this browser to save here.</span>
           <Button tone="primary" size="sm" onClick={() => void rpc.signIn()}>
             Sign In
+          </Button>
+        </div>
+      ) : places.error && !offered.length && !place ? (
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-[13px] text-slate-700 dark:border-slate-700 dark:text-slate-300">
+          <span className="flex-1">Your {info.plural} didn’t load.</span>
+          <Button size="sm" onClick={places.reload}>
+            Try Again
           </Button>
         </div>
       ) : (
@@ -407,16 +415,23 @@ function PlaceList({
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim(), 140);
   const found = useLoad(() => rpc.places({ kind, q: q || undefined }), [kind, q]);
-  const list = found.data ?? [];
+  const list = found.error ? [] : (found.data ?? []);
   // The highlighted row starts at the top for each search.
   const [pick, setPick] = useState({ q, active: 0 });
   const active = pick.q === q ? pick.active : 0;
   const setActive = (next: (a: number) => number) => setPick({ q, active: next(active) });
+  const enter = useEnterWhenFound(
+    { words: query.trim(), settled: q, loading: found.loading },
+    () => {
+      if (list[0]) onPick(list[0]);
+    },
+  );
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
 
   const onKeyDown = (e: KeyboardEvent) => {
     const intent = intentOf(e.nativeEvent);
+    if (intent) enter.drop();
     if (intent === 'close') {
       // Escape closes the list, not the whole sheet.
       e.preventDefault();
@@ -425,7 +440,8 @@ function PlaceList({
     } else if (intent === 'insert') {
       e.preventDefault();
       const pick = list[active];
-      if (pick) onPick(pick);
+      if (enter.waiting) enter.ask(null);
+      else if (pick) onPick(pick);
     } else if (intent && intent !== 'open') {
       e.preventDefault();
       setActive((a) => moveIndex(a, intent, list.length));
@@ -460,6 +476,8 @@ function PlaceList({
       >
         {found.loading && !list.length ? (
           <p className="px-2.5 py-2 text-xs text-slate-600 dark:text-slate-400">Looking…</p>
+        ) : found.error ? (
+          <Failed message={`Your ${info.plural} didn’t load.`} onRetry={found.reload} />
         ) : !list.length ? (
           <p className="px-2.5 py-2 text-xs text-slate-600 dark:text-slate-400">
             {q ? `No ${info.plural} match “${q}”.` : `No ${info.plural} yet.`}

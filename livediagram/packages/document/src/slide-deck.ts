@@ -15,6 +15,7 @@
 // Everything here is pure — `(Deck, Tab[]) -> ...` with no React — so the
 // editor, the api and the MCP package can all reach for the same answers.
 
+import { visibleLayerElements } from './layers';
 import { contentBounds } from './svg-render';
 import type { Element, ElementId, Tab, TabId } from './index';
 
@@ -97,6 +98,15 @@ export function resolveSlide(slide: Slide, tab: Tab | undefined): Element[] {
   return tab.elements.filter((el) => all.has(el.id));
 }
 
+/**
+ * What of a slide the canvas draws: its elements less those on a hidden layer (docs/specs/006-document/layers.md
+ * "Visibility"). What a show frames, builds and names a slide by, so nothing the room cannot see moves the camera,
+ * takes a press of Next or gives the slide its name. Which elements are ON a slide stays resolveSlide's.
+ */
+export function shownOnSlide(slide: Slide, tab: Tab | undefined): Element[] {
+  return visibleLayerElements(resolveSlide(slide, tab), tab?.layers);
+}
+
 function endpointOn(end: { kind: string; elementId?: string; arrowId?: string }, ids: Set<string>) {
   if (end.kind === 'pinned') return end.elementId !== undefined && ids.has(end.elementId);
   if (end.kind === 'on-arrow') return end.arrowId !== undefined && ids.has(end.arrowId);
@@ -134,7 +144,7 @@ export function slideFrame(
   slide: Slide,
   tab: Tab | undefined,
 ): { x: number; y: number; w: number; h: number } | null {
-  return slideBounds(resolveSlide(slide, tab));
+  return slideBounds(shownOnSlide(slide, tab));
 }
 
 /**

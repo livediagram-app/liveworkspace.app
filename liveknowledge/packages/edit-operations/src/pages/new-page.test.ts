@@ -23,6 +23,28 @@ describe('withTitleFrontMatter', () => {
     expect(withTitleFrontMatter('Other', own)).toBe(own);
   });
 
+  it('says the title over a divider, and in front matter that has none', () => {
+    const words = (markdown: string) => {
+      const made = newPageFromMarkdown({ id: 'p1', title: 'Deploys', markdown });
+      if ('refusal' in made) throw new Error(made.refusal.message);
+      return flowOf(made.tab).blocks.map((b) =>
+        'runs' in b ? b.runs.map((r) => r.text).join('') : b.type,
+      );
+    };
+    expect(words('---\n\nRead first.\n\n---\n\nThen this.')).toEqual([
+      'Deploys',
+      'divider',
+      'Read first.',
+      'divider',
+      'Then this.',
+    ]);
+    expect(words('---\r\nsubtitle: How\r\ntitle:\r\n---\r\nBody.')).toEqual([
+      'Deploys',
+      'How',
+      'Body.',
+    ]);
+  });
+
   it('writes a quoted title and a footnote mark so they read back as given', () => {
     expect(withTitleFrontMatter('"Quoted"', 'x')).toContain(`title: '"Quoted"'`);
     expect(withTitleFrontMatter("'Quoted'", 'x')).toContain(`title: "'Quoted'"`);

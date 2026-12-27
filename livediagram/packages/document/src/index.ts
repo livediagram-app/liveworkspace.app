@@ -276,6 +276,7 @@ export * from './event-storming-photo';
 export * from '@liveworkspace/element-model/whiteboard';
 export * from './whiteboard-stroke';
 export * from './graph-authoring';
+export * from './member-type';
 export * from './mermaid';
 // PlantUML import (docs/specs/020-import-export/plantuml-import.md).
 export {
@@ -362,6 +363,7 @@ export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './min
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   SKETCH_ART_FILTER_ID,
@@ -576,3 +578,4 @@ export {
 // Whether an Icons glyph acts as a shape (docs/specs/004-interface-design/iconography.md "Acts as a shape").
 export * from '@liveworkspace/model-core/icon-mode';
 export * from '@liveworkspace/element-model/icon-mode';
+export { linkFromText } from '@liveworkspace/element-model/link-text';

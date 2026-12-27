@@ -167,6 +167,45 @@ describe('Popup', () => {
     expect((box as HTMLInputElement).value).toBe('');
   });
 
+  it('answers Enter by the words typed, never by the rows of the words before', async () => {
+    let answer = (_rows: unknown[]) => {};
+    rpc.search
+      .mockResolvedValueOnce([item('x', { title: 'Flow one' })])
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      .mockResolvedValue([item('z', { title: 'Plan' })]);
+    render(<Popup />);
+    const box = await screen.findByRole('combobox', { name: 'Search everything' });
+    fireEvent.change(box, { target: { value: 'flow' } });
+    expect(await screen.findByText('Flow one')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'flow two' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(rpc.open).not.toHaveBeenCalled();
+    await waitFor(() => expect(rpc.search).toHaveBeenLastCalledWith({ q: 'flow two', team: null }));
+    expect(rpc.open).not.toHaveBeenCalled();
+    await act(async () => answer([item('y', { title: 'Flow two' })]));
+    expect(rpc.open).toHaveBeenCalledTimes(1);
+    expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.livediagram.app/d/y' });
+    // Typing on takes the Enter back.
+    fireEvent.change(box, { target: { value: 'pla' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    fireEvent.change(box, { target: { value: 'plan' } });
+    expect(await screen.findByText('Plan')).toBeTruthy();
+    expect(rpc.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('says when a search failed, never that nothing matches', async () => {
+    rpc.search.mockRejectedValue(new Error('busy'));
+    render(<Popup />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), {
+      target: { value: 'plan' },
+    });
+    expect(await screen.findByText('Your search didn’t go through.')).toBeTruthy();
+    expect(screen.queryByText(/Nothing matches/)).toBeNull();
+    rpc.search.mockResolvedValue([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByText('Nothing matches “plan”.')).toBeTruthy();
+  });
+
   it('says when nothing matches', async () => {
     render(<Popup />);
     fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), {

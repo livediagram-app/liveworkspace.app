@@ -8,6 +8,8 @@ import { useDeferredValue, useId, useMemo, useRef, useState, type KeyboardEvent 
 import type { RevertResponse } from '@livediagram/api-schema';
 import type { Tab } from '@livediagram/document';
 import { Button, ConfirmPopover, HeaderCloseWell, Select } from '@liveworkspace/ui';
+import { useAppearance } from '@/hooks/ui/useAppearance';
+import { useExportArt, type ImageSource } from '@/hooks/ui/useExportArt';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { changeCount, compareEntries, type CompareEntry } from './compare-model';
@@ -28,6 +30,8 @@ export type CompareViewProps = {
   // The tab as the editor shows it now, live.
   tab: Tab;
   source: PointsSource | null;
+  // Where the tab's photos are read from; none leaves their placeholders.
+  images?: ImageSource | null;
   // From; null picks the newest point the tab has (CV6).
   from: ComparePoint | null;
   to?: ComparePoint;
@@ -123,6 +127,7 @@ function StageMessage({
 export function CompareView({
   tab,
   source,
+  images = null,
   from: askedFrom,
   to: askedTo = NOW,
   canRevert,
@@ -157,11 +162,19 @@ export function CompareView({
   );
   // A selection the pair on show no longer holds counts as none.
   const selectedId = pickedId && entries.some((e) => e.id === pickedId) ? pickedId : null;
+  // Both versions' photos: a photo that was removed is drawn as a ghost.
+  const bothTabs = useMemo(
+    () =>
+      fromTab && toTab ? { ...toTab, elements: [...fromTab.elements, ...toTab.elements] } : null,
+    [fromTab, toTab],
+  );
+  const art = useExportArt(bothTabs, images);
+  const { appearance } = useAppearance();
   const picture = useMemo(() => {
     if (!fromTab || !toTab) return null;
     const removed = new Set(entries.filter((e) => e.op === '-').map((e) => e.id));
-    return comparePicture(fromTab, toTab, removed);
-  }, [fromTab, toTab, entries]);
+    return comparePicture(fromTab, toTab, removed, { appearance, images: art.images });
+  }, [fromTab, toTab, entries, appearance, art]);
 
   // Options the pickers list: a point asked for but not (yet) among them still shows.
   const pickerOptions = useMemo(() => {
@@ -203,7 +216,8 @@ export function CompareView({
   const changeId = fromPoint.kind === 'change' ? fromPoint.id : null;
   const [confirmAt, setConfirmAt] = useState<HTMLElement | null>(null);
   const [reverting, setReverting] = useState(false);
-  const [revertNote, setRevertNote] = useState<string | null>(null);
+  // What the last revert answered, shown while the change it answered for is still From.
+  const [revertNote, setRevertNote] = useState<{ id: string; words: string } | null>(null);
   // Changes reverted from this view; with the list's own (a later changeset that reverted it), never reverted twice.
   const [revertedHere, setRevertedHere] = useState<ReadonlySet<string>>(() => new Set());
   const alreadyReverted =
@@ -215,11 +229,12 @@ export function CompareView({
     setConfirmAt(null);
     setReverting(true);
     setRevertNote(null);
+    const note = (words: string) => setRevertNote({ id: changeId, words });
     try {
       const answer = await onRevert(changeId);
       setRevertedHere((done) => new Set(done).add(changeId));
       onReverted?.();
-      setRevertNote(
+      note(
         answer.reverted === 0
           ? 'Nothing to revert: every element changed since.'
           : answer.kept.length > 0
@@ -230,7 +245,7 @@ export function CompareView({
       console.warn('[compare] revert-failed', {
         status: err && typeof err === 'object' && 'status' in err ? err.status : null,
       });
-      setRevertNote('Couldn’t revert this change. Try again.');
+      note('Couldn’t revert this change. Try again.');
     } finally {
       setReverting(false);
     }
@@ -374,9 +389,9 @@ export function CompareView({
                 </Button>
               ) : null}
             </div>
-            {revertNote ? (
+            {revertNote && revertNote.id === changeId ? (
               <p role="status" className="text-xs text-slate-600 dark:text-slate-300">
-                {revertNote}
+                {revertNote.words}
               </p>
             ) : null}
           </div>

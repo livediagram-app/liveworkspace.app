@@ -14,6 +14,7 @@ import {
   isoDepthShift,
   isoWallSteps,
   isoPivot,
+  isoShiftInTurn,
   isoTransform,
 } from './isometric';
 
@@ -202,5 +203,18 @@ describe('isoWallSteps', () => {
       expect(steps[i]!.depthPx).toBeGreaterThan(steps[i - 1]!.depthPx);
       expect(steps[i]!.brightness).toBeLessThan(steps[i - 1]!.brightness);
     }
+  });
+});
+
+describe('isoShiftInTurn', () => {
+  it('lands where the depth does once the element’s turn is put back on', () => {
+    const shift = isoDepthShift(ISO_TILT_DEG.z, ISO_TILT_DEG.x);
+    for (const deg of [30, 90, 200]) {
+      const local = isoShiftInTurn(shift, deg);
+      const r = (deg * Math.PI) / 180;
+      expect(local.x * Math.cos(r) - local.y * Math.sin(r)).toBeCloseTo(shift.x, 9);
+      expect(local.x * Math.sin(r) + local.y * Math.cos(r)).toBeCloseTo(shift.y, 9);
+    }
+    expect(isoShiftInTurn(shift, 0)).toBe(shift);
   });
 });

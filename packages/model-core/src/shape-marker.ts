@@ -14,3 +14,10 @@ export const SHAPE_MARKERS: readonly ShapeMarker[] = [
   'checkbox-unchecked',
   'checkbox-checked',
 ];
+
+/** The traffic-light dots' fixed fills; a checkbox takes the element's text colour. */
+export const SHAPE_MARKER_FILL: Partial<Record<ShapeMarker, string>> = {
+  'green-circle': '#22c55e',
+  'orange-circle': '#f59e0b',
+  'red-circle': '#ef4444',
+};

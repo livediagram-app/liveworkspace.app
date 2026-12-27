@@ -643,8 +643,8 @@ holds for that person:
   nothing). It then
   sends each app `POST /api/internal/people/:id/purge {items, guests}` with the app's key, at most 100 items a
   call. The app drops what it keeps for the person and takes their name off each item: their id becomes
-  `deleted` and the name kept beside it becomes "Deleted account" (`@liveworkspace/index-app`,
-  `anonymiseJson`), and their comment reactions (found by the reaction person each one stores) read "Deleted
+  `deleted` and the name kept beside it becomes "Deleted account", an action's or a card's assignee included
+  (`@liveworkspace/index-app`, `anonymiseJson`), and their comment reactions (found by the reaction person each one stores) read "Deleted
   account" too. A comment that `@`-mentions them (its `mentions` list naming their id) loses the mention: each whole
   `@<name>` or `@<handle>` of that entry in its text reads `@Deleted account` or `@deleted-account`, and the entry
   takes that name and handle (`scrubMentions` in `@liveworkspace/model-core/comment-mentions`, the scanner the

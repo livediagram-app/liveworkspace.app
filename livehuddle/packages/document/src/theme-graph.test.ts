@@ -135,3 +135,17 @@ describe('wrapper logs', () => {
     expect(info).not.toHaveBeenCalled();
   });
 });
+
+// The branches move when the tab changes after it is painted; its colours are still the theme's, not choices.
+describe('switching a multi-colour tab that changed after it was painted', () => {
+  it('moves every element to the new theme once one is deleted, keeping a colour set by hand', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const painted = recolourElementsForTheme([box('a'), box('b'), box('c')], theme('rainbow'));
+    const rest = painted
+      .filter((el) => el.id !== 'a')
+      .map((el) => (el.id === 'c' ? { ...el, fillColor: '#123456' } : el));
+    const out = switchThemeElements(rest, theme('rainbow'), theme('ocean'));
+    expect(fillOf(out, 'b')).toBe(theme('ocean').elementFill);
+    expect(fillOf(out, 'c')).toBe('#123456');
+  });
+});

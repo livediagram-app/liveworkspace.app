@@ -76,6 +76,20 @@ const placeButton = () =>
   screen.getByRole('button', { expanded: false, name: /Q1 Launch Plan|Finding|No |Market/ });
 
 describe('SaveSheet', () => {
+  it('says when the places didn’t load, never that there are none, and tries again', async () => {
+    rpc.places.mockRejectedValueOnce(new RpcError('failed', 'busy'));
+    setup();
+    expect(await screen.findByText('Your plans didn’t load.')).toBeTruthy();
+    expect(screen.queryByText(/No plans/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByText('Q1 Launch Plan › To do')).toBeTruthy();
+    // The list itself, searched.
+    rpc.places.mockRejectedValue(new RpcError('offline', 'offline'));
+    fireEvent.click(placeButton());
+    expect(await screen.findByText('Your plans didn’t load.')).toBeTruthy();
+    expect(screen.queryByText(/No plans/)).toBeNull();
+  });
+
   it('offers every kind of place with its app, starting on the first place of the kind', async () => {
     setup();
     expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
@@ -171,7 +185,7 @@ describe('SaveSheet', () => {
     await screen.findByText('Q1 Launch Plan › To do');
     rpc.places.mockRejectedValue(new RpcError('failed', 'down'));
     fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
-    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
+    expect(await screen.findByText('Your designs didn’t load.')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
@@ -188,6 +202,18 @@ describe('SaveSheet', () => {
     fireEvent.keyDown(screen.getByRole('combobox', { name: 'Find a card' }), { key: 'Escape' });
     expect(screen.queryByRole('combobox', { name: 'Find a card' })).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('answers a quick Enter in the list by the words typed', async () => {
+    setup();
+    await screen.findByText('Q1 Launch Plan › To do');
+    fireEvent.click(placeButton());
+    const find = screen.getByRole('combobox', { name: 'Find a card' });
+    await screen.findByRole('option', { name: /Doing/ });
+    fireEvent.change(find, { target: { value: 'doing' } });
+    fireEvent.keyDown(find, { key: 'Enter' });
+    expect(screen.getByRole('combobox', { name: 'Find a card' })).toBeTruthy();
+    expect(await screen.findByText('Q1 Launch Plan › Doing')).toBeTruthy();
   });
 
   it('says why a save failed and lets the person try again', async () => {

@@ -636,6 +636,40 @@ describe('every surface', () => {
     ]);
   });
 
+  // A Roadmap's cards are done on another board: it sorts and lanes by the Count Done its cards show.
+  it('sorts and lanes a board by the plan’s done rule', () => {
+    const roadmap = {
+      columns: [{ status: 'doing', name: 'Now' }],
+      swimlaneBy: 'field',
+      swimlaneField: 'f-kids-done',
+      sortBy: [{ field: 'f-kids-done', dir: 'desc' }],
+    } as PlanBoardSetup;
+    const counting: ItemTypeDef = {
+      ...project,
+      fields: [...project.fields, 'f-kids-done'],
+      custom: [
+        ...project.custom!,
+        {
+          id: 'f-kids-done',
+          label: 'Finished',
+          kind: 'calculated',
+          calculation: 'rollup',
+          aggregate: 'countDone',
+          result: 'number',
+        },
+      ],
+    };
+    const cat = types.map((t) => (t.id === project.id ? counting : t));
+    const a = item({ title: 'None yet', status: 'doing' }, { type: 'project' });
+    const b = item({ title: 'One done', status: 'doing' }, { type: 'project' });
+    const kid = item({ title: 'K', status: 'done', parent: b.id });
+    const cards = new Map([a, b, kid].map((i) => [i.id, i]));
+    const lanes = (rule?: typeof isDone) =>
+      projectBoard(roadmap, cards, undefined, cat, undefined, rule).lanes.map((l) => l.label);
+    expect(lanes(isDone)).toEqual(expect.arrayContaining(['0', '1']));
+    expect(lanes()).not.toContain('1');
+  });
+
   it('lays read-only swimlanes by a Rollup or Lookup, never by a Currency', () => {
     const lanes = laneFieldsOf(types);
     expect(lanes.find((f) => f.id === 'f-points')).toMatchObject({

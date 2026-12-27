@@ -19,6 +19,9 @@ export type ImageExportOpts = {
   pattern?: boolean;
   hiddenLayers?: boolean;
   images?: ExportImageMap;
+  // False draws no paper behind the tab, for a drawing laid over another on the same paper (Compare Versions' ghosts);
+  // its inks still follow the tab's own. SVG only.
+  paper?: boolean;
   // Embedded @font-face rules for the faces this tab uses (docs/specs/004-interface-design/fonts.md), from
   // embeddedFontFaceCss. Absent = the SVG falls back to declaring the
   // Google stylesheet by @import, which only a browser opening the file

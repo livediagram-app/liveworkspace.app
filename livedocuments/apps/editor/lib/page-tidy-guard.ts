@@ -3,8 +3,32 @@
 import { overlaps, sameRect, shift, type Block, type Rect } from './page-tidy-blocks';
 import { rectIndex } from './page-tidy-index';
 
-// Every rect in a block and inside it, the block's own first.
-export const rectsIn = (b: Block): Rect[] => [b.rect, ...b.children.flatMap(rectsIn)];
+// Every rect in a block and inside it, the block's own first; a turned one as drawn.
+export const rectsIn = (b: Block): Rect[] => [b.drawn ?? b.rect, ...b.children.flatMap(rectsIn)];
+
+// The box round everything a block draws: its own rect, grown by any turned part whose corners stand out of it.
+export function reachOf(b: Block): Rect {
+  let out = b.drawn ?? b.rect;
+  for (const c of b.children) {
+    const r = reachOf(c);
+    if (c.drawn || r !== c.rect) out = union(out, r);
+  }
+  return out;
+}
+const union = (a: Rect, b: Rect): Rect => {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  };
+};
+
+// A block as the checks read it: every rect in it, and the box round them all (the cheap reject).
+type Deep = { rects: Rect[]; reach: Rect };
+const deepOf = (b: Block): Deep => ({ rects: rectsIn(b), reach: reachOf(b) });
 
 // How far a block is from where it started at this level (0 when it is there).
 const moved = (b: Block) =>
@@ -22,15 +46,15 @@ const moved = (b: Block) =>
 // so a card's text running into a badge that only overlapped the card's edge counts.
 type Overlaps = Set<string>;
 
-// Whether two blocks' rects overlap anywhere (outer rects first, the cheap reject), each overlap
+// Whether two blocks' rects overlap anywhere (their reaches first, the cheap reject), each overlap
 // added to `out` when given; with `before`, only an overlap not in it counts.
 function deepOverlap(
-  p: Rect[],
-  q: Rect[],
+  { rects: p, reach: pr }: Deep,
+  { rects: q, reach: qr }: Deep,
   key: string,
   { out, before }: { out?: Overlaps; before?: Overlaps },
 ): boolean {
-  if (!overlaps(p[0]!, q[0]!)) return false;
+  if (!overlaps(pr, qr)) return false;
   let found = false;
   for (let a = 0; a < p.length; a++)
     for (let b = 0; b < q.length; b++) {
@@ -44,17 +68,19 @@ function deepOverlap(
   return found;
 }
 
-// A pair of blocks whose own rects do not overlap has no overlap within them either (deepOverlap's first check), so
+// A pair of blocks whose reaches do not overlap has no overlap within them either (deepOverlap's first check), so
 // each block is checked against the blocks a rect index answers near it (lib/page-tidy-index.ts), in index order: the
 // same pairs, in the same order, as every pair, without the n² of a page of a thousand cards.
 export function overlapsAt(blocks: Block[], obstacles: readonly Rect[]): Overlaps {
   const out: Overlaps = new Set();
-  const deep = blocks.map(rectsIn);
-  const near = rectIndex(blocks.map((b) => b.rect));
+  const deep = blocks.map(deepOf);
+  const near = rectIndex(deep.map((d) => d.reach));
   for (let i = 0; i < blocks.length; i++) {
-    for (const j of near.query(blocks[i]!.rect))
+    for (const j of near.query(deep[i]!.reach))
       if (j > i) deepOverlap(deep[i]!, deep[j]!, `${i}|${j}`, { out });
-    obstacles.forEach((o, k) => deepOverlap(deep[i]!, [o], `${i}|o${k}`, { out }));
+    obstacles.forEach((o, k) =>
+      deepOverlap(deep[i]!, { rects: [o], reach: o }, `${i}|o${k}`, { out }),
+    );
   }
   return out;
 }
@@ -71,19 +97,20 @@ export function guard(blocks: Block[], obstacles: readonly Rect[], before: Overl
   let reverted = false;
   for (let again = true; again;) {
     again = false;
-    const deep = blocks.map(rectsIn);
+    const deep = blocks.map(deepOf);
     const away = blocks.map(moved);
-    const near = rectIndex(blocks.map((b) => b.rect));
+    const near = rectIndex(deep.map((d) => d.reach));
     const back = (i: number) => {
       sendBack(blocks[i]!);
-      deep[i] = rectsIn(blocks[i]!);
-      near.move(i, blocks[i]!.rect);
+      const d = deepOf(blocks[i]!);
+      deep[i] = d;
+      near.move(i, d.reach);
       away[i] = 0;
       again = reverted = true;
     };
     for (let i = 0; i < blocks.length; i++) {
       // The blocks after i near it, ascending; asked again from where it got to when i itself goes back.
-      const after = (from: number) => near.query(blocks[i]!.rect).filter((j) => j > from);
+      const after = (from: number) => near.query(deep[i]!.reach).filter((j) => j > from);
       let next = after(i);
       for (let c = 0; c < next.length; c++) {
         const j = next[c]!;
@@ -99,7 +126,8 @@ export function guard(blocks: Block[], obstacles: readonly Rect[], before: Overl
       }
       if (away[i] === 0) continue;
       for (let k = 0; k < obstacles.length; k++) {
-        if (!deepOverlap(deep[i]!, [obstacles[k]!], `${i}|o${k}`, { before })) continue;
+        const o = obstacles[k]!;
+        if (!deepOverlap(deep[i]!, { rects: [o], reach: o }, `${i}|o${k}`, { before })) continue;
         back(i);
         break;
       }

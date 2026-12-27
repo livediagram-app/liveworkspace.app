@@ -12,7 +12,7 @@ import {
   type WriteFlags,
 } from '@liveknowledge/agent-verbs';
 import type { ChangesetResponse, DocumentResponse } from '@liveknowledge/api-schema';
-import type { Tab } from '@liveknowledge/document';
+import { articlesOf, type Tab } from '@liveknowledge/document';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { CliError, formatError } from '../output/cli-error';
 import { PRODUCT } from '../product';
@@ -39,6 +39,14 @@ async function readPullFile(io: CliIo, path: string): Promise<PullFile> {
   return parsed.file;
 }
 
+// Whether a tab holds writing of its own, which a tab made from its elements alone comes out without.
+const holdsWriting = (tab: Tab): boolean =>
+  Object.values(articlesOf(tab)).some((flow) =>
+    flow.blocks?.some((b) =>
+      'runs' in b ? b.runs.some((r) => r.text.trim() !== '') : b.type !== 'zone',
+    ),
+  );
+
 type TabPlan = { tab: Tab; create: boolean; hashes: { hash: string; settingsHash: string } };
 
 // What the file asks for, tab by tab; notices for everything that does not travel.
@@ -50,7 +58,9 @@ async function planOf(ctx: VerbContext, file: PullFile, onServer: Set<string>): 
     const was = pulled[tab.id];
     const create = !was || !onServer.has(tab.id);
     if (was && hashes.settingsHash !== was.settingsHash)
-      ctx.notice(`not pushed: the name, theme or background of tab ${quoted(tab.name)}`);
+      ctx.notice(`not pushed: the name, writing, theme or background of tab ${quoted(tab.name)}`);
+    if (create && holdsWriting(tab))
+      ctx.notice(`not pushed: the writing of tab ${quoted(tab.name)}, which is made without it`);
     if (create || hashes.hash !== was.hash) plans.push({ tab, create, hashes });
   }
   const inFile = new Set(file.document.tabs.map((t) => t.id));

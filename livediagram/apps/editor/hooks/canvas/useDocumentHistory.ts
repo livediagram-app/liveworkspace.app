@@ -9,6 +9,7 @@ import {
   stepForward,
   withPresent,
   withRemoteOp,
+  withSettled,
   type RebasingHistory,
 } from '@liveworkspace/workbench/lib/remote-op-log';
 import { endUndoBursts } from '@liveworkspace/workbench/lib/undo-bursts';
@@ -137,6 +138,14 @@ export function historyCancel(h: History): History {
   };
 }
 
+// End a photo import's draft (docs/specs/021-event-storming/event-storming.md "The draft and Undo"): `settle` takes
+// the draft notes off the tab (Discard) or drops their flag (Add), on screen and in every step taken while the draft
+// was open. Not a cancel: the newest snapshot is the landing's only while nothing else was done, so cancelling to it
+// took back the person's last other edit and left the draft where it was.
+export function historySettleDraft(h: History, settle: (tabs: Tab[]) => Tab[]): History {
+  return withSettled(h, settle, sameTabs);
+}
+
 export function historyRedo(h: History): History {
   if (h.future.length === 0) return h;
   const { snapshot, stacks } = stepForward(h, HISTORY_LIMIT);
@@ -179,6 +188,8 @@ type DocumentHistory = {
   tick: (mapTabs: (tabs: Tab[]) => Tab[]) => void;
   markCheckpoint: () => void;
   cancelToCheckpoint: () => void;
+  // End a photo draft, on screen and in the undo steps (historySettleDraft).
+  settleDraft: (settle: (tabs: Tab[]) => Tab[]) => void;
   reset: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   applyRemote: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   // A peer's op, into the present and every undo / redo snapshot (historyApplyRemoteOp).
@@ -217,6 +228,10 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     setHistory(historyCancel);
   };
 
+  const settleDraft = (settle: (tabs: Tab[]) => Tab[]) => {
+    setHistory((h) => historySettleDraft(h, settle));
+  };
+
   const redo = () => {
     endUndoBursts();
     setHistory(historyRedo);
@@ -253,6 +268,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     tick,
     markCheckpoint,
     cancelToCheckpoint,
+    settleDraft,
     reset,
     applyRemote,
     applyRemoteOp,

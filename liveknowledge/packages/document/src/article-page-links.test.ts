@@ -204,6 +204,14 @@ describe('a Markdown export to files', () => {
     expect(pageFilePaths([{ id: 'a', name: '!!!' }]).get('a')).toBe('page.md');
   });
 
+  it('names a file by its title in any script, an accent dropped from its letter', () => {
+    const fileOf = (name: string) => pageFilePaths([{ id: 'a', name }]).get('a');
+    expect(fileOf('Über uns: Résumé')).toBe('uber-uns-resume.md');
+    expect(fileOf('ガイド 한국어')).toBe('ガイド-한국어.md');
+    expect(fileOf('हिन्दी में')).toBe('हिन्दी-में.md');
+    expect(fileOf(`${'a'.repeat(79)} b`)).toBe(`${'a'.repeat(79)}.md`);
+  });
+
   it('never names a page index.md or README.md, which an import reads as a folder page', () => {
     const files = pageFilePaths([
       { id: 'i', name: 'Index' },

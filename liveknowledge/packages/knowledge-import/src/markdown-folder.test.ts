@@ -102,10 +102,58 @@ describe('Markdown Folder', () => {
   });
 
   it('reads a front matter title unquoted only when its quotes close', () => {
-    expect(frontMatterTitle("title: 'open")).toBe("'open");
-    expect(frontMatterTitle("title: '")).toBe("'");
-    expect(frontMatterTitle('title: open"')).toBe('open"');
-    expect(frontMatterTitle('owner: "Ana"')).toBeNull();
+    expect(frontMatterTitle(["title: 'open"])).toBe("'open");
+    expect(frontMatterTitle(["title: '"])).toBe("'");
+    expect(frontMatterTitle(['title: open"'])).toBe('open"');
+    expect(frontMatterTitle(['owner: "Ana"'])).toBeNull();
+  });
+
+  it('keeps the writing between two dividers at the top of a page: only fields are front matter', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '# Guide\n\n---\n\nRead this first.\n\n---\n\nThen this.',
+        'b.md': '---\nRead this first.\n\n---\n\nThen this.',
+        'c.md': '---\r\n# a note\r\ntitle: Fields\r\ntags:\r\n  - ops\r\n---\r\nBody.',
+        'd.md': '---\n\ntitle: a gap\n\n---',
+      }),
+    );
+    expect(plan.pages.map((p) => [p.title, p.markdown])).toEqual([
+      ['Guide', '***\n\nRead this first.\n\n---\n\nThen this.'],
+      ['b', '***\nRead this first.\n\n---\n\nThen this.'],
+      ['Fields', 'Body.'],
+      ['d', '***\n\ntitle: a gap\n\n---'],
+    ]);
+  });
+
+  it('names a page by its heading’s words, its marks and address gone and its picture kept in the writing', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '# **Alpha** `useThing` for snake_case_names\n\nSee [[Beta]].',
+        'b.md': '# [Beta](https://example.com) ![Build](logo.png)\n\nHi.',
+        'c.md': '# ![Gamma](logo.png)\n\nHi.',
+        'd.md': '# ![](logo.png)\n\n# Delta\n\nHi.',
+        'logo.png': 4,
+      }),
+    );
+    expect(plan.pages.map((p) => [p.title, p.markdown])).toEqual([
+      ['Alpha useThing for snake_case_names', 'See [Beta](knowledgebase-page:p2).'],
+      ['Beta', '![Build](knowledgebase-picture:0)\n\nHi.'],
+      ['Gamma', '![Gamma](knowledgebase-picture:0)\n\nHi.'],
+      ['Delta', '# ![](knowledgebase-picture:0)\n\n# Delta\n\nHi.'],
+    ]);
+  });
+
+  it('reads a wiki link’s bar written escaped, as a table’s cell needs it', async () => {
+    const plan = await planImport(
+      'markdown-folder',
+      archiveOf({
+        'a.md': '# A\n\n| Page |\n| --- |\n| [[Setup\\|how to start]] |',
+        'setup.md': '# Setup\n\nHi.',
+      }),
+    );
+    expect(plan.pages[0]!.markdown).toContain('| [how to start](knowledgebase-page:p2) |');
   });
 
   it('keeps a title’s own closing # and drops only a spaced closing run (CommonMark)', async () => {

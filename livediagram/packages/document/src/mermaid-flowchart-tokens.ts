@@ -3,7 +3,7 @@
 // label. mermaid.ts parses statements from them.
 
 import type { GraphEdge, GraphNode } from './graph-authoring';
-import { readInlineLabel, readTightInlineLabel } from './mermaid-scan';
+import { readInlineLabel, readTightInlineLabel, type Unclosed } from './mermaid-scan';
 import { decodeLabel } from './mermaid-shared';
 
 // --- Shape mapping -------------------------------------------------------
@@ -139,15 +139,16 @@ export function readNodeDef(
 }
 
 // The v11.3 attribute form: `@{ shape: cyl, label: "Store" }`. Only the
-// shape + label keys are read; anything else is ignored.
+// shape + label keys are read; anything else is ignored. A key may start a line of its own, and a quoted label may
+// hold a `}`.
 export function readAtDef(
   s: string,
 ): { label?: string; shape?: GraphNode['shape']; rest: string } | null {
-  const m = /^@\{([^}]*)\}/.exec(s);
+  const m = /^@\{((?:"[^"]*"|[^"}])*)\}/.exec(s);
   if (!m) return null;
   const body = m[1]!;
-  const shapeM = /(?:^|,)\s*shape\s*:\s*([A-Za-z0-9-]+)/.exec(body);
-  const labelM = /(?:^|,)\s*label\s*:\s*("(?:[^"]*)"|[^,}]+)/.exec(body);
+  const shapeM = /(?:^|[,\n])\s*shape\s*:\s*"?([A-Za-z0-9-]+)/.exec(body);
+  const labelM = /(?:^|[,\n])\s*label\s*:\s*("(?:[^"]*)"|[^,}\n]+)/.exec(body);
   return {
     ...(shapeM ? { shape: AT_SHAPE_NAMES[shapeM[1]!.toLowerCase()] ?? 'square' } : {}),
     ...(labelM ? { label: decodeLabel(labelM[1]!) } : {}),
@@ -190,9 +191,9 @@ function opAttrs(
 
 // Read one connection operator (with its label, inline or `|piped|`) off the
 // front of `s`, or null when the segment isn't an edge.
-export function readEdgeOp(s: string): { op: EdgeOp; rest: string } | null {
+export function readEdgeOp(s: string, unclosed?: Unclosed): { op: EdgeOp; rest: string } | null {
   {
-    const m = readInlineLabel(s) ?? readTightInlineLabel(s);
+    const m = readInlineLabel(s, unclosed) ?? readTightInlineLabel(s, unclosed);
     if (m) {
       const label = decodeLabel(m.label);
       // The inline forms draw the stroke their opener implies; the markers either side decide the
@@ -211,7 +212,8 @@ export function readEdgeOp(s: string): { op: EdgeOp; rest: string } | null {
   if (!m) return null;
   let rest = s.slice(m[0].length);
   const attrs = opAttrs(m[1], m[2]!, m[3]);
-  const piped = /^\s*\|([^|]*)\|/.exec(rest);
+  // A quoted label holds its own `|` (`-->|"a | b"|`).
+  const piped = /^\s*\|(\s*"[^"]*"\s*)\|/.exec(rest) ?? /^\s*\|([^|]*)\|/.exec(rest);
   let label: string | undefined;
   if (piped) {
     label = decodeLabel(piped[1]!);

@@ -11,6 +11,7 @@ import {
   type ArticlePageLinkRun,
   type ArticleRun,
 } from '@liveworkspace/article/article-flow';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Tab } from './tab-type';
 import { isConnectedRow, pageParents, pageTreeRows, type TreePage } from './page-tree';
 
@@ -295,14 +296,19 @@ export function pageTitleIn(pages: readonly LinkablePage[]): (tab: string) => st
 // The file names an import reads as their folder's own page.
 const FOLDER_PAGE_STEM = /^(?:readme|index)$/;
 
-// A title as a file or folder name: lower case, words joined by hyphens, never empty.
+// A title as a file or folder name: lower case, words joined by hyphens, never empty. An accent is dropped from its
+// letter ("Über uns" is `uber-uns`); letters of any script are kept, so a page titled in Japanese is found by its name.
 const slug = (title: string): string =>
-  title
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || 'page';
+  cutText(
+    title
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
+      .replace(/^-/, ''),
+    80,
+  ).replace(/-$/, '') || 'page';
 
 /** Each page's file in a Markdown export of the knowledgebase, from its root: a page's subpages sit in a folder of
  *  its name (`runbooks.md`, `runbooks/deploys.md`). Two siblings of one title take `-2`, `-3` in tree order. */

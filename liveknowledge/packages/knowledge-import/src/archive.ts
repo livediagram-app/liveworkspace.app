@@ -90,3 +90,37 @@ export function zipEntries(zip: ZipReader, maxEntryBytes: number): ArchiveEntry[
     };
   });
 }
+
+// A file some source reads as a page (or a database): an archive with one of its own is no wrapper.
+const isWriting = (name: string): boolean => /\.(?:md|markdown|csv|html?)$/i.test(name);
+
+/**
+ * A zip's entries, those of the zips inside it when they are all it holds: Notion hands its export over as a `.zip`
+ * of `ExportBlock-...-Part-1.zip`s. Each inner zip is read whole (at most `maxZipBytes`) and opened by `open`; what is
+ * unpacked from all of them together stops at `maxUnpackedBytes`.
+ */
+export async function unwrappedZipEntries(
+  zip: ZipReader,
+  open: (bytes: Uint8Array) => ZipReader | Promise<ZipReader>,
+  limits: { maxEntryBytes: number; maxZipBytes: number; maxUnpackedBytes: number },
+): Promise<ArchiveEntry[]> {
+  const names = zip.names().filter((name) => !isJunk(name));
+  const zips = names.filter((name) => /\.zip$/i.test(name));
+  if (zips.length === 0 || names.some(isWriting)) return zipEntries(zip, limits.maxEntryBytes);
+  const entries: ArchiveEntry[] = [];
+  for (const name of zips) {
+    const bytes = await zip.read(name, limits.maxZipBytes);
+    if (bytes) entries.push(...zipEntries(await open(bytes), limits.maxEntryBytes));
+  }
+  let unpacked = 0;
+  return entries.map((entry) => ({
+    ...entry,
+    read: async () => {
+      if (unpacked >= limits.maxUnpackedBytes)
+        throw new ImportSizeError(entry.path, limits.maxUnpackedBytes);
+      const bytes = await entry.read();
+      unpacked += bytes.byteLength;
+      return bytes;
+    },
+  }));
+}

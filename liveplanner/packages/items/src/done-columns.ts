@@ -45,7 +45,11 @@ export function isDoneName(name: string): boolean {
   return DONE_NAME_SET.has(doneNameKey(name));
 }
 
-type DoneSetup = Pick<PlanBoardSetup, 'columns' | 'doneColumnId'>;
+// The statuses the plan's boards count as done, on an All Cards or Archive board, whose one column holds every state
+// (withPlanFinished). Worked out for reading, never stored, so no part of a set-up the api takes or answers.
+export type PlanFinished = { planFinished?: string[] };
+
+type DoneSetup = Pick<PlanBoardSetup, 'columns' | 'doneColumnId'> & PlanFinished;
 
 // An older board: no column carries a flag, and its done column is one of its columns. Its index, else -1.
 function olderDoneAt(setup: DoneSetup): number {
@@ -76,9 +80,21 @@ export function firstDoneColumn(setup: DoneSetup): PlanColumn | undefined {
 }
 
 // The statuses a board counts as finished (docs/specs/026-plan/board-widgets.md "Not done"): every done column's.
-// None without a done column, when every card is not done.
+// None without a done column, when every card is not done; the plan's on an All Cards or Archive board that has them.
 export function finishedStatuses(setup: DoneSetup): string[] {
-  return doneColumnsOf(setup).map((c) => c.status);
+  return setup.planFinished ?? doneColumnsOf(setup).map((c) => c.status);
+}
+
+// An All Cards or Archive board's set-up as its cards are drawn and counted (plan-board.md "Done columns"): its one
+// column holds every state, so the plan's phases (statusPhasesOf) say which are done. Any other board as it is. For
+// reading only: never write it back.
+export function withPlanFinished<T extends PlanBoardSetup>(
+  setup: T,
+  phases: ReadonlyMap<string, string> | undefined,
+): T & PlanFinished {
+  if (!phases || (!setup.allCards && !setup.archive)) return setup;
+  const planFinished = [...phases].flatMap(([status, phase]) => (phase === 'done' ? [status] : []));
+  return { ...setup, planFinished };
 }
 
 // A set-up as written (docs/specs/026-plan/blueprints/plan-board.md "Done columns"): each column flagged as it counts.

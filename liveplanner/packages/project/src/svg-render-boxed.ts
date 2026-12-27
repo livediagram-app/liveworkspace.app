@@ -156,7 +156,15 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
     // a plan view as its labelled box (plan-views.md).
     const body =
       el.shape === 'plan-board'
-        ? svgPlanBoard(el, opts.items, surface, opts.itemTypes, opts.itemsDone, opts.viewerId)
+        ? svgPlanBoard(
+            el,
+            opts.items,
+            surface,
+            opts.itemTypes,
+            opts.itemsDone,
+            opts.viewerId,
+            opts.statusNames,
+          )
         : el.shape === 'plan-card'
           ? svgPlanCard(el, opts.items, surface, opts.itemTypes, opts.itemsDone)
           : (opts.resolvePlanArt?.(el) ?? svgPlanView(el, surface));
@@ -288,8 +296,14 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
     !selfLabelled(el)
       ? opts.resolveIconArt?.(el.iconId)
       : undefined;
+  // A status marker hugs the label the same way (docs/specs/009-elements/shape-markers.md).
+  const drawsMarker =
+    el.type === 'shape' &&
+    !!el.marker &&
+    (shape.kind === 'rect' || shape.kind === 'ellipse' || shape.kind === 'diamond') &&
+    !selfLabelled(el);
   const inline =
-    iconArt && el.type === 'shape'
+    el.type === 'shape' && (iconArt || drawsMarker)
       ? inlineIconLayout(el, label, iconArt, labelColor, el.textSize ?? 'scale')
       : null;
   if (inline) label = inline.label;

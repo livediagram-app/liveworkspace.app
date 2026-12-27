@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element } from './element';
+import { HIGHLIGHTER_COLOR } from './pen-colours';
 import { resetElementColours, type ResetTheme } from './reset-colours';
 
 // "Reset to Theme" (each product's docs/specs/008-canvas/canvas-and-palette.md, the Colours category): every
@@ -69,6 +70,23 @@ describe('resetElementColours', () => {
       chartPalette: 'sunset',
     });
     expect(out.chartPalette).toBeUndefined();
+  });
+
+  // The Colours section's Heading row sets it, so the section's reset clears it, as it does for a table.
+  it('drops a lane’s heading colour', () => {
+    const out = reset(
+      {
+        id: 'l',
+        type: 'shape',
+        shape: 'lane',
+        ...box,
+        fillColor: '#eeeeee',
+        headerFill: '#ff0000',
+      },
+      themed,
+    );
+    expect(out.headerFill).toBeUndefined();
+    expect(out.fillColor).toBe('#123456');
   });
 
   it('drops a text box’s named text colour, fill and border', () => {
@@ -142,6 +160,45 @@ describe('resetElementColours', () => {
     expect(out).toMatchObject({ strokeColor: '#234567', textColor: '#345678' });
     for (const field of ['fillColor', 'headerFill', 'headerTextColor', 'tablePreset']) {
       expect(out[field], field).toBeUndefined();
+    }
+  });
+
+  // Every kind with a Colours section carries the button, so it does something on each.
+  it('hands a pen stroke back to Ink, a highlight to its yellow and a sketch to the theme', () => {
+    const drawn = { id: 'f', type: 'freehand', ...box, packedPoints: '', strokeColor: '#ff0000' };
+    const pen = reset({ ...drawn, penWidth: 4, penColour: 'red' }, themed);
+    expect(pen.strokeColor).toBeUndefined();
+    expect(pen.penColour).toBeUndefined();
+    expect(reset({ ...drawn, pen: 'highlighter', penWidth: 9 }, themed).strokeColor).toBe(
+      HIGHLIGHTER_COLOR,
+    );
+    expect(reset({ ...drawn, closed: true, fillColor: '#ff0000' }, themed)).toMatchObject({
+      fillColor: '#123456',
+      strokeColor: '#234567',
+    });
+    expect(reset({ ...drawn, closed: false }, themed).fillColor).toBeUndefined();
+  });
+
+  it('hands a path back to the theme’s line, unfilled', () => {
+    const out = reset(
+      { id: 'p', type: 'path', ...box, nodes: [], fillColor: '#ff0000', strokeSwatch: 2 },
+      themed,
+    );
+    expect(out.strokeColor).toBe('#234567');
+    expect(out.fillColor).toBeUndefined();
+    expect(out.strokeSwatch).toBeUndefined();
+  });
+
+  it('gives an annotation the theme’s colours, and a link card and a video their own', () => {
+    const red = { ...box, fillColor: '#ff0000', strokeColor: '#ff0000', textColor: '#ff0000' };
+    expect(reset({ id: 'a', type: 'annotation', ...red }, themed)).toMatchObject({
+      fillColor: '#123456',
+      strokeColor: '#234567',
+    });
+    for (const type of ['link-card', 'video']) {
+      const out = reset({ id: 'l', type, ...red }, themed);
+      for (const field of ['fillColor', 'strokeColor', 'textColor'])
+        expect(out[field], `${type} ${field}`).toBeUndefined();
     }
   });
 

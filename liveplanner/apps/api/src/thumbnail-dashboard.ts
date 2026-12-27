@@ -11,8 +11,11 @@ import {
   type Tab,
 } from '@liveplanner/project';
 import {
+  donePhase,
+  normaliseBoardSetup,
   statusColumnsOfSetups,
   statusPhasesOf,
+  type IsDoneStatus,
   type Item,
   type ItemTypeDef,
 } from '@liveplanner/items';
@@ -35,6 +38,25 @@ const boardSetupsOf = (tab: Tab): unknown[] =>
   tab.elements.flatMap((el) =>
     el.type === 'shape' && el.shape === 'plan-board' ? [el.planBoard] : [],
   );
+
+// What an All Cards or Archive board on `tab` reads of the plan's other boards (docs/specs/026-plan/plan-board.md "All
+// Cards"): the names they give the statuses, in tab order, and the ones that count as done. Null with neither board,
+// when no other tab is read.
+export async function boardNamesOf(
+  env: PlanEnv,
+  projectId: string,
+  tab: Tab,
+): Promise<{ statusNames: ReadonlyMap<string, string>; itemsDone: IsDoneStatus } | null> {
+  const own = boardSetupsOf(tab).map((raw) => normaliseBoardSetup(raw));
+  if (!own.some((s) => s?.allCards || s?.archive)) return null;
+  const read = await dashboardSourceTabs(env, projectId, [], DASHBOARD_IMAGE_TABS_MAX);
+  // The open tab's boards name first, as on the editor's canvas.
+  const setups = [tab, ...read.filter((t) => t.id !== tab.id)].flatMap(boardSetupsOf);
+  return {
+    statusNames: new Map(statusColumnsOfSetups(setups)),
+    itemsDone: donePhase(statusPhasesOf(setups)),
+  };
+}
 
 /** The Dashboard `tab` of project `projectId` laid out for an image, or null when it lays out nothing. */
 // `seen`: how each tab it reads is drawn; a Community visitor's image passes the redaction (community-redact.ts).

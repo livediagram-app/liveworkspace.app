@@ -94,7 +94,8 @@ an agent labels pages with the rules a person has ([Page labels](../030-knowledg
 - **`label_page`** takes the page, `add` and `remove` (names). `add` puts each label on the page, making any the
   knowledgebase does not have yet; `remove` takes each off (a name the knowledgebase does not have is refused,
   naming the labels it has). A page carries at most 10 labels: an `add` past it is refused in words ("A page carries
-  at most 10 labels. "Dinner" has 9, and this adds 2: take one off first.") and nothing is written, no label made.
+  at most 10 labels. "Dinner" has 9, and this adds 2: take one off first.", counting only the labels it does not carry yet) and nothing is
+  written, no label made.
   The page's writing, verification and Updated stay as they were.
 - **`create_page`, `write_page` and `create_document`** take `labels` (names) for each page they write, making any
   label that does not exist yet, with the same rules. `create_document` makes the knowledgebase's labels with its

@@ -236,6 +236,13 @@ describe('a duplicate with riders on a hidden or locked layer', () => {
     const copies = run([shape('h', { layerId: 'open' }), badge], 'h', []);
     expect(copies.map((c) => c.layerId)).toEqual(['open', 'open']);
   });
+
+  it('keeps what was drawn before the tab had layers on the base layer, box or arrow', () => {
+    const { layerId: _none, ...loose } = connector('a', 'open') as Element & { layerId: string };
+    const elements = [shape('x'), shape('y'), loose as Element];
+    for (const id of ['x', 'a']) expect(run(elements, id, [])[0]!.layerId).toBe('open');
+    expect(run(elements, null, ['x', 'y']).map((c) => c.layerId)).toEqual(['open', 'open', 'open']);
+  });
 });
 
 // docs/specs/009-elements/container-shapes.md "What a container shape does": a container shape's copy takes what it

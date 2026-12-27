@@ -141,6 +141,8 @@ Web](publishing.md)): its "public site", never its "Public".
   - Typing in the Title renames the page in the tree as each key lands; the stored name follows when the writing
     commits (the typing pauses), so the breadcrumb, links, search, Home and Insights follow then, one write with
     the Title.
+  - Rename Page in the command palette, and Rename in the page's own menu, open the tree where it is folded, on Pages
+    (on a phone, the sheet), with the page's row on screen, and rename it there.
   - Renaming the page in the tree (F2, a double click, Rename) rewrites its Title; a page whose writing has not
     loaded yet is opened first, and renamed as soon as it has.
   - A Title emptied leaves the page unnamed, shown as "Untitled Page" everywhere a name shows. A page whose Title

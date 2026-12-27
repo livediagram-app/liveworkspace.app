@@ -3,10 +3,13 @@
 // error code. A 5xx or a request that never completed is reported through `onFailure`; a 4xx, or a request the
 // caller cancelled through its own signal, is the caller's to handle, never reported.
 
+import { heldRequest } from './held-request';
+
 type ApiClientOptions = {
   // Where the api answers: `https://livediagram-api/api` (or its sibling's) over the MCP's binding, the host's api base for the CLI.
   baseUrl: string;
-  fetch: (request: Request) => Promise<Response>;
+  // `body` is what the request sends, as given: a Request never says how much that is.
+  fetch: (request: Request, body?: RequestInit['body']) => Promise<Response>;
   // Authorization, the client header, a share code when addressed by a link.
   headers: () => Record<string, string>;
   // `Http503`, `Internal`: 5xx answers and requests that never completed (timeouts included, the caller's
@@ -78,6 +81,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       timeout && init.signal ? AbortSignal.any([timeout, init.signal]) : (timeout ?? init.signal);
     return options.fetch(
       new Request(`${options.baseUrl}${path}`, { ...init, headers, ...(signal ? { signal } : {}) }),
+      init.body,
     );
   };
   const ok = async (path: string, init?: RequestInit) => {
@@ -117,16 +121,18 @@ export async function postEvents(
   // Abandons the send, as the CLI does after TELEMETRY_FLUSH_TIMEOUT_MS.
   signal?: AbortSignal,
 ): Promise<void> {
+  const url = `${baseUrl}/events`;
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...extraHeaders },
+    body: JSON.stringify({ events }),
+  };
+  const held = signal ? heldRequest(url, { ...init, signal }) : null;
   try {
-    await fetch(
-      new Request(`${baseUrl}/events`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...extraHeaders },
-        body: JSON.stringify({ events }),
-        ...(signal ? { signal } : {}),
-      }),
-    );
+    await fetch(held?.request ?? new Request(url, init));
   } catch {
     // Telemetry never fails a command or a tool.
+  } finally {
+    held?.release();
   }
 }

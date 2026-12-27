@@ -25,6 +25,7 @@ import { SearchField } from '@/components/knowledge/SearchField';
 import { DescribeToSetUpButton } from '@/components/setup/DescribeToSetUpButton';
 import { PAGE_TREE_RAIL_WIDTH } from './page-tree-view';
 import { usePageTreeWidth } from './page-tree-width';
+import { useRenameReveal } from './useRenameReveal';
 import { SidebarResizeHandle } from '@liveworkspace/workbench/components/canvas/SidebarResizeHandle';
 import { useSlideOut } from '@/lib/ui/use-slide-out';
 import { PageTrashRailButton, PageTrashRow } from '@/components/page-trash/PageTrashRow';
@@ -124,6 +125,13 @@ export function PageTreeSidebar({
     setPeek(false);
     onSetCollapsed(next);
   };
+  // Rename Page: the tree opens where it is folded, on Pages, with the page's row on screen.
+  const renameNonce = useRenameReveal(tree.renameNonce ?? 0, () => {
+    if (!tree.canEdit) return;
+    if (collapsed) setTreeCollapsed(false);
+    views?.setView('pages');
+    tree.onRevealActive?.();
+  });
   const startPeek = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     clearTimer();
@@ -132,11 +140,14 @@ export function PageTreeSidebar({
   const endPeek = useCallback((e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     clearTimer();
-    timer.current = window.setTimeout(() => {
-      // A menu opened from the peek (the knowledgebase's, a row's) holds it open until it closes.
-      if (peekRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
-      setPeek(false);
-    }, PEEK_CLOSE_MS);
+    const close = () => {
+      // A menu opened from the peek (the knowledgebase's, a row's), or a name being typed in it, holds it open until
+      // it is done: looked at again until then, as the pointer is already away.
+      if (peekRef.current?.querySelector('[aria-haspopup][aria-expanded="true"], input:focus'))
+        timer.current = window.setTimeout(close, PEEK_CLOSE_MS);
+      else setPeek(false);
+    };
+    timer.current = window.setTimeout(close, PEEK_CLOSE_MS);
   }, []);
   const shell = (
     width: number,
@@ -329,7 +340,7 @@ export function PageTreeSidebar({
             <RecentView touch={coarse} now={now} />
           ) : (
             <>
-              <PageTree {...tree} touch={tree.touch || coarse} />
+              <PageTree {...tree} renameNonce={renameNonce} touch={tree.touch || coarse} />
               {trash ? <PageTrashRow /> : null}
             </>
           )}

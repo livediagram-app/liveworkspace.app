@@ -25,6 +25,7 @@ import {
   senderWindow,
   signInUrl,
   signOut,
+  takeForPanel,
   takePanelItem,
 } from './open';
 
@@ -102,19 +103,17 @@ export const handlers = {
     const windowId = senderWindow(sender) ?? (await actingTab(sender))?.windowId;
     if (windowId !== undefined) await openPanel(windowId, arg.itemId);
   },
-  panelItem: async () => takePanelItem(),
+  panelItem: async (arg: { windowId?: number } | undefined) => takePanelItem(arg?.windowId),
   /** Ask AI about a page or a selection: the side panel opens on Ask with it as context. */
   openAsk: async (arg: { question?: string; context?: AskContext }, sender) => {
-    const hold = () =>
-      chrome.storage.session.set({ [ASK_PENDING_KEY]: { ...arg, at: Date.now() } });
     const windowId = senderWindow(sender) ?? (await actingTab(sender))?.windowId;
+    const held: PendingAsk = { ...arg, at: Date.now(), windowId };
+    const hold = () => chrome.storage.session.set({ [ASK_PENDING_KEY]: held });
     if (windowId !== undefined) await openPanel(windowId, undefined, hold);
     else await hold();
   },
-  takeAsk: async () => {
-    const held = (await chrome.storage.session.get(ASK_PENDING_KEY))[ASK_PENDING_KEY] as
-      PendingAsk | undefined;
-    if (held) await chrome.storage.session.remove(ASK_PENDING_KEY);
+  takeAsk: async (arg: { windowId?: number } | undefined) => {
+    const held = await takeForPanel<PendingAsk>(ASK_PENDING_KEY, arg?.windowId);
     return held && Date.now() - held.at < 60_000 ? held : null;
   },
   joinCall: async (arg: { link: string }) => {

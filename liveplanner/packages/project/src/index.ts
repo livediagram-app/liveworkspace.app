@@ -271,6 +271,7 @@ export {
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   SKETCH_ART_FILTER_ID,

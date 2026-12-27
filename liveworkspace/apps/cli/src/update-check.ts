@@ -8,6 +8,7 @@ import { debugLog } from '@liveworkspace/cli-kit/debug';
 import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { configDir } from '@liveworkspace/cli-kit/paths';
 import { envSetting, type CliProduct } from '@liveworkspace/cli-kit/product';
+import { heldRequest } from '@liveworkspace/cli-kit/transport';
 import { isBelow } from '@liveworkspace/cli-kit/version';
 
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -79,12 +80,11 @@ const writeStored = (io: CliIo, path: string, stored: Stored) =>
 const stale = (at: number, now: number) => at > now || now - at >= UPDATE_CHECK_INTERVAL_MS;
 
 async function fetchLatest(io: CliIo, npmPackage: string): Promise<string | null> {
-  const response = await io.fetch(
-    new Request(registryUrl(npmPackage), {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(UPDATE_CHECK_TIMEOUT_MS),
-    }),
-  );
+  const { request } = heldRequest(registryUrl(npmPackage), {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(UPDATE_CHECK_TIMEOUT_MS),
+  });
+  const response = await io.fetch(request);
   if (!response.ok) return null;
   const body = (await response.json()) as { latest?: unknown } | null;
   return typeof body?.latest === 'string' && SEMVER.test(body.latest) ? body.latest : null;

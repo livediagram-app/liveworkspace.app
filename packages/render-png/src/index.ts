@@ -10,6 +10,7 @@
 
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import { statedSize } from './stated-size';
+import { uprightPictures } from './upright';
 
 // Read without the wasm from @liveworkspace/render-png/stated-size (an export's size in a test that cannot load it).
 export { statedSize };
@@ -47,7 +48,8 @@ export function createPngRenderer(loaders: PngLoaders): {
 } {
   let fonts: Promise<Uint8Array[]> | null = null;
   return {
-    async renderPng(svg, scale = 1, maxSide, extraFonts = []) {
+    async renderPng(given, scale = 1, maxSide, extraFonts = []) {
+      const svg = uprightPictures(given);
       await ensureWasm(loaders.wasm);
       if (!fonts) {
         const loading = Promise.all([loaders.font(), loaders.bold()]).then((all) =>

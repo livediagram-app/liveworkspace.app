@@ -5588,6 +5588,9 @@ importers:
 
   liveknowledge/packages/knowledge-import:
     dependencies:
+      '@liveworkspace/article':
+        specifier: workspace:*
+        version: link:../../../packages/article
       '@liveworkspace/trusted-types':
         specifier: workspace:*
         version: link:../../../packages/trusted-types
@@ -9755,6 +9758,9 @@ importers:
 
   packages/help-registry:
     dependencies:
+      '@liveworkspace/model-core':
+        specifier: workspace:*
+        version: link:../model-core
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites
@@ -10217,6 +10223,9 @@ importers:
 
   packages/render-png:
     dependencies:
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../media
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_TYPES, presetSetup, projectBoard, type Item } from '@liveplanner/items';
+import {
+  ITEM_TYPES,
+  presetSetup,
+  projectBoard,
+  type Item,
+  type ItemTypeDef,
+} from '@liveplanner/items';
 import {
   boardMoveFor,
   canvasDropWrite,
@@ -145,6 +151,31 @@ describe('a sorted board', () => {
     expect(sortedSlot(setup, p, undefined, slot, ITEM_TYPES)).toBe(slot);
     // A cell the board does not draw has no card to go before.
     expect(sortedSlot(setup, p, high, { ...slot, status: 'gone' }, ITEM_TYPES).beforeId).toBeNull();
+  });
+
+  it('reads a calculated field from the plan’s cards, as the board’s own sort does', () => {
+    const task = ITEM_TYPES.find((t) => t.id === 'task')!;
+    const count = {
+      id: 'f-kids',
+      label: 'Kids',
+      kind: 'calculated',
+      calculation: 'rollup',
+      aggregate: 'count',
+      result: 'number',
+    };
+    const link = { id: 'f-in', label: 'In', kind: 'card', linkType: 'task' };
+    const types = [
+      { ...task, fields: [...task.fields, 'f-kids', 'f-in'], custom: [count, link] },
+    ] as ItemTypeDef[];
+    const two = item('doing', 'a');
+    const none = item('doing', 'b');
+    const one = item('todo', 'c');
+    const kids = [two, two, one].map((p) => item('done', 'k', { 'f-in': p.id }));
+    const setup = { ...threeColumns(), sortBy: [{ field: 'f-kids', dir: 'desc' as const }] };
+    const items = mapOf(two, none, one, ...kids);
+    const p = projectBoard(setup, items, undefined, types);
+    const slot = { status: 'doing', laneKey: '', beforeId: null };
+    expect(sortedSlot(setup, p, one, slot, types, items).beforeId).toBe(none.id);
   });
 
   it('applies the row’s field first: rows by priority sort by the row the card lands in', () => {

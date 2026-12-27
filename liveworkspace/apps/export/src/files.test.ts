@@ -164,13 +164,17 @@ describe('readme', () => {
       items: 1,
       comments: 3,
       leftOut: 1,
-      problems: [{ app: 'liveplanner', name: 'Board', reason: 'its file could not be read' }],
+      problems: [
+        { app: 'liveplanner', name: 'Board', reason: 'its file could not be read' },
+        { app: null, name: 'holiday.png', reason: 'it could not be read' },
+      ],
     });
     expect(text).toContain('Everything the Design team owned');
-    expect(text).toContain('1 item, 3 comments.');
+    expect(text).toContain('1 item, 3 comments and 1 image.');
     expect(text).toContain('team.json');
     expect(text).toContain('1 item was left out');
     expect(text).toContain('- liveplanner: Board (its file could not be read)');
+    expect(text).toContain('- images: holiday.png (it could not be read)');
     expect(readme({ ...base, kind: 'team', teamName: null, leftOut: 3, images: 2 })).toContain(
       '3 items were left out',
     );

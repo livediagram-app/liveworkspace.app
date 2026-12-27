@@ -5,7 +5,7 @@
 
 import type { DiagramGraph, GraphNode } from './graph-authoring';
 import type { EntityField } from './data-shapes';
-import { readElementNote } from './plantuml-class';
+import { FloatingNotes, readElementNote } from './plantuml-class';
 import { edgeOf, linkLabel, PlantUmlGraph, readLink } from './plantuml-links';
 import {
   blockLines,
@@ -15,6 +15,7 @@ import {
   readEnclosed,
   readName,
   skipSpaces,
+  skipStyle,
   stereotypeOf,
   withoutDecoration,
 } from './plantuml-scan';
@@ -68,8 +69,8 @@ const ELEMENT_WORDS = new Set([
 ]);
 const STATE_STEREOTYPES: Record<string, Omit<GraphNode, 'id'>> = {
   choice: { label: '', shape: 'diamond' },
-  fork: { label: '', shape: 'square' },
-  join: { label: '', shape: 'square' },
+  fork: { label: '', shape: 'bar' },
+  join: { label: '', shape: 'bar' },
   start: { label: '', shape: 'circle' },
   end: { label: '', shape: 'final-state' },
 };
@@ -110,7 +111,7 @@ function readEnd(s: string, i: number): { end: End; next: number } | null {
     const id = s.slice(j, close).trim();
     let k = close;
     while (s[k] === '=') k += 1;
-    return { end: { id: `bar:${id}`, make: box(''), declared: true }, next: k };
+    return { end: { id: `bar:${id}`, make: box('', 'bar'), declared: true }, next: k };
   }
   if (c === '[') {
     const inner = readEnclosed(s, at, '[', ']');
@@ -166,6 +167,10 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
   // What each `}` closes, innermost last: a frame, a `together` (no frame) or an object's body.
   const open: ('frame' | 'together')[] = [];
   let direction: 'down' | 'right' = 'down';
+  // A state diagram's states are stadiums however they are first named, in a link or on their own.
+  const states = lines.some((l) => firstWord(l) === 'state' || l.includes('[*]'));
+  // A floating note by its alias (`note "text" as N`), until a link pins it to an element.
+  const floating = new FloatingNotes(skipped);
 
   // A pseudo state's node: `[*]` and `(*)` start where a link leaves them and end where one arrives, a pair per frame.
   const star = (kind: 'start' | 'end') => {
@@ -179,8 +184,11 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
     );
     return id;
   };
-  const place = (end: End, side: 'start' | 'end') =>
-    end.star ? star(side) : g.node(end.id, end.make, end.declared).id;
+  const place = (end: End, side: 'start' | 'end') => {
+    if (end.star) return star(side);
+    const make = states && !end.declared ? () => ({ ...end.make(), shape: 'stadium' }) : end.make;
+    return g.node(end.id, make, end.declared).id;
+  };
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i]!;
@@ -202,7 +210,7 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
       i = note.next - 1;
       const id = note.target;
       if (id !== null && g.nodes.has(id)) g.note(id, note.text);
-      else skipped.push(line);
+      else floating.add(line, note);
       continue;
     }
 
@@ -211,8 +219,14 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
     const link = from ? readLink(line, from.next) : null;
     const to = link ? readEnd(line, link.end) : null;
     if (from && link && to) {
-      const at = skipSpaces(line, to.next);
+      const at = skipSpaces(line, skipStyle(line, to.next));
       if (at >= line.length || line[at] === ':') {
+        const noted = floating.pin(from.end.id, to.end.id);
+        if (noted) {
+          const about = noted.to === to.end.id ? to.end : from.end;
+          g.note(place(about, 'end'), noted.text);
+          continue;
+        }
         // A `[hidden]` link draws no line, but both its ends are still drawn, as PlantUML draws them.
         const a = place(from.end, 'start');
         const b = place(to.end, 'end');
@@ -288,6 +302,9 @@ export function readPlantUmlComponent(lines: readonly string[]): PlantUmlCompone
     }
     skipped.push(line);
   }
+  // A bar lies across the flow: upright when it runs to the right.
+  if (direction === 'right')
+    for (const n of g.nodes.values()) if (n.shape === 'bar') n.shape = 'bar-upright';
   const done = g.finish();
   return {
     graph: {
@@ -312,6 +329,26 @@ type Element = {
   text?: string;
 };
 
+// The colon that starts an element's text: never one inside a quoted name (`node "db: 5432" as D`), a short form or a
+// `#back:red` style.
+const CLOSERS: Record<string, string> = { '"': '"', '[': ']', '(': ')' };
+function textColon(s: string): number {
+  // The marks nothing closes from here on: not looked for again, so a line of openers costs one search, not one each.
+  const unclosed = new Set<string>();
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i]!;
+    if (c === ':') return i;
+    const closer = unclosed.has(c) ? undefined : CLOSERS[c];
+    const close = closer === undefined ? -1 : s.indexOf(closer, i + 1);
+    if (closer !== undefined && close === -1) unclosed.add(c);
+    if (close !== -1) i = close + 1;
+    else if (c === '#') i = skipStyle(s, i);
+    else i += 1;
+  }
+  return -1;
+}
+
 // `component "Long name" as C <<stereo>> #color {`, `state S : text`, `usecase (Login) as L`, `node N [`.
 function readElement(line: string, word: string): Element | null {
   let rest = line.slice(word.length).trim();
@@ -323,7 +360,9 @@ function readElement(line: string, word: string): Element | null {
   if (description) rest = rest.slice(0, -1).trim();
   const stereo = stereotypeOf(rest)?.toLowerCase();
   let text: string | undefined;
-  const colon = rest.indexOf(':');
+  // `Person(alice, "Alice")`: a C4 macro's call, not an element PlantUML draws of itself.
+  if (word === 'person' && rest.startsWith('(') && rest.includes(',')) return null;
+  const colon = textColon(rest);
   // A colon outside a short form (`:Actor:`) starts the element's text.
   if (colon > 0 && !rest.startsWith(':')) {
     text = plainText(rest.slice(colon + 1));

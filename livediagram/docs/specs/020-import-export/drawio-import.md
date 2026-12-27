@@ -283,8 +283,8 @@ When the cell has no label, the box is labelled with the stencil's readable name
   transparent when absent). A pool is a swimlane of swimlanes: every level becomes a lane.
 - **Class and entity stacks.** A swimlane with `childLayout=stackLayout` whose children are all text
   rows or separator lines is a UML class or an entity box: it becomes an `entity`, its title the
-  swimlane's label and its rows the `entityFields` (a row `name: type` splits at the last colon; a
-  separator line is dropped). Connections to a row attach to the entity. Rows beyond
+  swimlane's label and its rows the `entityFields` (one for each line of a row's text; `name: type`
+  splits at the first colon outside brackets that is not half of a `::`; a separator line is dropped). Connections to a row attach to the entity. Rows beyond
   `ENTITY_MAX_FIELDS`, and text beyond `ENTITY_MAX_TEXT`, are cut and counted (`text-truncated`).
 - **Tables** (`shape=table` with `shape=tableRow` children) become a `table`: one row per row, one
   cell per cell, the row heights and the first row's column widths carried over, and each cell's fill,

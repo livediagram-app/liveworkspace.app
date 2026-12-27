@@ -3,10 +3,11 @@
 // this editor shows, or it opens on a page being edited, this editor enters edit mode too and watches the typing live.
 // Only a newcomer pulls: after Cancel, the people still editing never pull again until someone else starts.
 
-/** The first person in `now` who was not editing in `before`, or null. Pure: ids in, the newcomer out. */
-export function newEditorOf<T extends { id: string }>(
+/** The first person in `now` who was not editing in `before`, or null: someone back after their connection dropped
+ *  (`was`, the id they had) is no newcomer. Pure: ids in, the newcomer out. */
+export function newEditorOf<T extends { id: string; was?: string }>(
   before: readonly string[],
   now: readonly T[],
 ): T | null {
-  return now.find((p) => !before.includes(p.id)) ?? null;
+  return now.find((p) => !before.includes(p.id) && !(p.was && before.includes(p.was))) ?? null;
 }

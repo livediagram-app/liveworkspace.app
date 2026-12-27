@@ -27,7 +27,7 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   (header row = series names, first column = category labels). The chart +
   legend redraw live from the data.
 - Hovering a mark (slice / bar / line point) shows a readout with its label +
-  value, regardless of the legend toggle.
+  value (a sum's rounding noise left off: 0.3, never 0.30000000000000004), regardless of the legend toggle.
 - A **Chart** context-menu category holds display options: a **Legend**
   placement picker: **Off / Top / Left / Right / Below** (glyph-over-label
   tiles). Picking a side both turns the legend on and positions it (setting
@@ -41,7 +41,8 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   vertical strip for a left/right legend or a horizontal band for a top/bottom
   one, and the chart body fills the remaining `area`; `ChartLegend` stacks in a
   column on the side, or wraps in a centred row on top/bottom. A name longer than the strip is cut with an
-  ellipsis inside it, on the canvas and in an export alike, so a long name never runs past the chart.
+  ellipsis inside it, on the canvas and in an export alike, so a long name never runs past the chart. A key with more names than its strip
+  holds is cut to the strip in both.
 - Under the placement tiles (while the legend is on), **Text Size** (the one
   [Text Size](../004-interface-design/fonts.md#text-size) slider, 6 to 48 px, without Scale) sets the
   key's row size. It writes the element's ordinary `textSize` (a chart has no label, so the Text
@@ -52,7 +53,9 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   each mark's number on the chart: above a column, after a bar, above each point of a line, area or scatter series, and
   inside a pie's or doughnut's wedge, as typed (a count is never guessed to be a percentage). A column chart with values also
   names each column under its baseline, so its legend can be turned off; a name wider than its column's share is cut
-  with an ellipsis, and dropped when not one letter fits, so neighbours never overprint. Numbers read short from
+  with an ellipsis, and dropped when not one letter fits, so neighbours never overprint. A bar chart's
+  plot leaves its numbers their room, so the longest bar's is never cut by the chart's edge, nor one below zero set over
+  its bar's name. Numbers read short from
   10,000 up: 120000 as 120k, 1500000 as 1.5M, at most one decimal, in the unit the rounded number reads in (999,960 is
   1M, not 1000k); under that in full (1,080). A small value that rounds to nothing reads 0, never -0. A wedge's number takes the ink that reads on its colour; the rest take the chart's text
   colour, at the key's size. The editor's toggle fires `Element·Changed·ChartValues`. It is a display option of the
@@ -62,7 +65,8 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   times a power of ten, four or five of them, the range widened to the next round value past the largest and
   smallest, zero always in it; a flat range, or one only a rounding apart such as 0.3 beside 0.1 + 0.2, widened to a round span) and a faint gridline across the plot at each, the plot drawn in from the side the
   labels take. A column or line chart labels its left side; a bar chart its bottom. Numbers read as Show Values'
-  do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04). The
+  do (120k, 1.5M), with as many decimals as a step under one needs, so no two ticks read the same (0.02, 0.04; past 10,000 over
+  a narrow range, 12.02k, 12.04k). The
   toggle fires `Element·Changed·ChartAxis`; the gating is Show Values'.
 - **A second axis**: a line, area or scatter series marked `axis: "right"` is drawn against a scale of its own,
   worked out from the right-hand series alone, so a series in the thousands and one in the tens both read (signups
@@ -227,7 +231,8 @@ groups all three (they're all in `isSelfDrawingShape` too).
   or as tab-separated text imports rather than reading as one column and doing nothing. A value reads as the number a
   spreadsheet wrote it as: a thousands separator (`"1,234"`, or `1.234,5` and `1.234` in a `;` file), a currency
   sign before or after the number (`$10`, `10 €`; `$`, `€`, `£`, `¥`) and a trailing `%` are formatting, not a reason
-  to read 0. Anything else non-numeric reads 0.
+  to read 0. A comma that cannot be a thousands separator is a decimal point in any file (`12,5`, `0,125`), and lakhs (`1,23,456`) read whole; `1,234`
+  is 1234, but 1.234 in a `;` file. Anything else non-numeric reads 0.
 - Setters in `useChartSetters.ts`, exposed through `useElementStyle.ts`: `setPieDataSelected(slices)` (pie / bar),
   `setLineDataSelected(categories, series)` (line), + `setChartLegendSelected` /
   `setChartLegendPositionSelected` / `setPieAnim*Selected`, all gated to chart
@@ -255,7 +260,7 @@ signal) is [liveworkspace sheet-sources.md](../../../../liveworkspace/docs/specs
   categories and the series it draws, or why it cannot: "That is not a range."). A pie, doughnut, column or bar draws the first series
   alone, so its preview shows that column and says the rest are left out ("A column chart draws the first series.");
   a line, area or scatter shows every series it draws (Work Tracker 1212). **Link** writes the read onto the chart (its
-  slices, or its categories and series, keeping colours by position) with the source, as one undo step. The dialog
+  slices, or its categories and series, keeping colours and the right axis by position) with the source, as one undo step. The dialog
   notes that the values are saved in the canvas, so people who can't open the plan still see them.
 - **The source** (`chartSheetSource`, `@liveworkspace/element-model/chart-sheet-source`) names the plan, the sheet and
   the range by stable row and column ids (so rows inserted inside it are read, and moves are followed), with the

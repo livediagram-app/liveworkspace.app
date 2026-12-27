@@ -118,6 +118,32 @@ describe('CommandBar', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('answers a quick Enter by the words typed, never by the last rows or a page action', async () => {
+    const { onInsert, onAsk } = setup();
+    await screen.findByText('Q1 Launch Plan', { selector: 'div' });
+    fireEvent.change(search(), { target: { value: 'checkout' } });
+    fireEvent.keyDown(search(), { key: 'Enter' });
+    expect(onInsert).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    expect(onInsert).toHaveBeenCalledTimes(1);
+    expect(onInsert).toHaveBeenCalledWith(flow);
+    // Nothing matched the words before: the page action standing first is not what Enter means.
+    rpc.search.mockResolvedValueOnce([]);
+    fireEvent.change(search(), { target: { value: 'zebra' } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    fireEvent.change(search(), { target: { value: 'inc' } });
+    fireEvent.keyDown(search(), { key: 'Enter' });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    expect(onAsk).not.toHaveBeenCalled();
+    expect(onInsert).toHaveBeenCalledTimes(2);
+  });
+
   it('runs a page action on Enter', async () => {
     const { onCapture, onMakeCard, onAsk } = setup();
     await typeQuery('checkout');

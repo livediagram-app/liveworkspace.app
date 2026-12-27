@@ -122,8 +122,8 @@ export type ShapeColorPreset = {
 //   4. Status — semantic colours, the same under every theme: Info, Success,
 //      Warning, Danger, Highlight.
 // Filled variants pick a contrasting label colour (white on dark, a deep
-// shade on light) so text stays readable. Deduped on the exact
-// fill+stroke+text triple; not capped, so no group is ever cut short (a
+// shade on light) so text stays readable. Deduped on the whole
+// look (colours and border); not capped, so no group is ever cut short (a
 // six-branch theme shows 26 tiles).
 export function shapeColorPresets(theme: ThemeDefinition): ShapeColorPreset[] {
   return buildShapeColorPresets(theme, true);
@@ -283,8 +283,7 @@ function buildShapeColorPresets(theme: ThemeDefinition, readable: boolean): Shap
     // ── Border: line treatments ──
     {
       // The accent as a thin line and the label in the same colour: a line
-      // drawing. Its text is the accent itself (Outline's is a shade of it), so
-      // the two never dedupe into one.
+      // drawing.
       id: 'hairline',
       name: 'Hairline',
       fill: lineFill,
@@ -387,7 +386,8 @@ function buildShapeColorPresets(theme: ThemeDefinition, readable: boolean): Shap
     const p = readable
       ? { ...preset, text: reachContrast(preset.text, preset.fill, THEME_TEXT_CONTRAST) }
       : preset;
-    const key = `${p.fill}|${p.stroke}|${p.text}`.toLowerCase();
+    // The border is part of the look: on Mono, Hairline has Theme's three colours and only a thinner line.
+    const key = `${p.fill}|${p.stroke}|${p.text}|${p.borderStroke}|${p.borderStyle}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(p);

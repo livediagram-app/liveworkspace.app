@@ -8,7 +8,7 @@ vi.mock('./image-result', () => ({
 
 import { toolsHarness } from './tools-harness';
 import { untangleStep } from '@livediagram/agent-verbs/mcp';
-import { nextCallNotes } from './untangle-step';
+import { changesetNotes, nextCallNotes } from './untangle-step';
 
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3).
 
@@ -301,5 +301,15 @@ describe('untangleStep for elements', () => {
       tidied: false,
       notes: [],
     });
+  });
+});
+
+describe('changesetNotes', () => {
+  it("names each of the api's notes by its tab, leaving out what this server already said", () => {
+    const answer = { notes: ['1 edge left out', 'drawn down, not right as asked'] };
+    expect(changesetNotes('Flow', answer, ['1 edge left out'])).toEqual([
+      'Tab "Flow": drawn down, not right as asked',
+    ]);
+    expect(changesetNotes('Flow', {})).toEqual([]);
   });
 });

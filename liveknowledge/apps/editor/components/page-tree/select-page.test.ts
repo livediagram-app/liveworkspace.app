@@ -128,4 +128,14 @@ describe('selectPage', () => {
     expect(e.loadAllTabs).not.toHaveBeenCalled();
     expect(e.setActiveId).toHaveBeenCalledWith('b');
   });
+
+  it('stays on the open page when it is pressed while another is on its way', async () => {
+    let arrive!: () => void;
+    const e = unopened(() => new Promise<void>((r) => (arrive = r)));
+    selectPage(e, 'b');
+    selectPage(e, 'a');
+    arrive();
+    await new Promise((r) => setTimeout(r));
+    expect(e.setActiveId).not.toHaveBeenCalled();
+  });
 });

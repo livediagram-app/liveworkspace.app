@@ -44,11 +44,12 @@ describe('the Viewer link Copy Inspect Link hands over', () => {
     expect(inspectViewLink([link('tab', { tabId: 't2' })], 't1', NOW)).toBeNull();
   });
 
-  it('never hands over an edit link, a public link or one that has run out', () => {
+  it('never hands over an edit link, a public link, a connected tab’s pass or one that has run out', () => {
     const links = [
       link('edit', { level: 'edit' }),
       link('public', { public: true }),
       link('old', { expiresAt: NOW }),
+      link('pass', { connection: { hostItemId: 'p' } }),
     ];
     expect(inspectViewLink(links, 't1', NOW)).toBeNull();
     expect(inspectViewLink([link('live', { expiresAt: NOW + 1 })], 't1', NOW)?.code).toBe('live');

@@ -3,6 +3,7 @@ import {
   hasRichFormatting,
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
   type IconPosition,
   type ShapeElement,
   type ShapeMarker,
@@ -150,11 +151,10 @@ export function ShapeInlineIconLayout({
   // The marker (docs/specs/009-elements/shape-markers.md) sits immediately left of the label, sized from its
   // own bucket: 'scale' tracks the label's font size (capped to the box), the
   // fixed buckets are small / medium / large dots.
-  const markerPx = marker
-    ? markerSize === 'scale'
-      ? Math.max(10, Math.min(fontSize * 1.1, elementIconSize))
-      : MARKER_FIXED_PX[markerSize]
-    : 0;
+  const { size: markerPx, gap: markerGap } = inlineMarkerMetrics(markerSize, {
+    fontSize,
+    elementIconSize,
+  });
   const markerGlyph = marker ? (
     <span className="shrink-0" style={{ width: markerPx, height: markerPx, lineHeight: 0 }}>
       <ShapeMarkerGlyph marker={marker} size={markerPx} color={textColor} />
@@ -163,10 +163,7 @@ export function ShapeInlineIconLayout({
   // Marker + label form one inline group so the marker hugs the text and the
   // pair stays centred together (or the marker centres alone when no label).
   const content = markerGlyph ? (
-    <div
-      className="flex min-w-0 items-center"
-      style={{ gap: Math.max(4, Math.round(markerPx * 0.4)) }}
-    >
+    <div className="flex min-w-0 items-center" style={{ gap: markerGap }}>
       {markerGlyph}
       {slot}
     </div>
@@ -191,14 +188,6 @@ export function ShapeInlineIconLayout({
     </div>
   );
 }
-
-// Fixed marker sizes (px) for the small / medium / large buckets; 'scale'
-// tracks the label font size instead (see above).
-const MARKER_FIXED_PX: Record<Exclude<TextSizePreset, 'scale'>, number> = {
-  sm: 12,
-  md: 18,
-  lg: 26,
-};
 
 // Cross-axis flex mapping for the horizontal text alignment (the label-style
 // ALIGN_ITEMS table covers the vertical one).

@@ -394,6 +394,13 @@ describe('labels on a page by name', () => {
       'page_label_limit',
       `A page carries at most ${MAX_PAGE_LABELS} labels. "Holidays" has 1, and this adds ${MAX_PAGE_LABELS}: take one off first.`,
     ]);
+    // One it carries already adds nothing, and one taken off is said.
+    expect((await refusal({ add: ['People', ...many] }))[2]).toContain(
+      `"Holidays" has 1, and this adds ${MAX_PAGE_LABELS}: take one off first.`,
+    );
+    expect((await refusal({ remove: ['People'], add: [...many, 'More', 'Most'] }))[2]).toContain(
+      `"Holidays" has 1, and this takes off 1 and adds ${MAX_PAGE_LABELS + 2}: take 2 off first.`,
+    );
     expect(
       (await kit.call('agent', 'POST', `/api/documents/kb/pages/holidays/labels`, {})).status,
     ).toBe(405);

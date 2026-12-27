@@ -14,6 +14,7 @@
 // rendering.
 
 import {
+  rotationOf,
   type CanvasSurface,
   iconActsAsShape,
   shade,
@@ -39,7 +40,13 @@ import {
   type ExportShape,
 } from '@livediagram/document';
 import { MIND_NODE_RADIUS_PX, cornerRadiusPx } from '@liveworkspace/model-core/border-style';
-import { isoDepthLayers, isoExtrudes, isoLayerBrightness, ISO_TILT_DEG } from './isometric';
+import {
+  isoDepthLayers,
+  isoExtrudes,
+  isoLayerBrightness,
+  isoShiftInTurn,
+  ISO_TILT_DEG,
+} from './isometric';
 
 // Shared options for the image exports (PNG / SVG / PDF). `isometric` tilts
 // the rendered scene into the editor's isometric projection (docs/specs/008-canvas/isometric-view.md / 48),
@@ -109,10 +116,18 @@ export function drawBoxedExtrusion(
   const accent = shape.kind === 'image' ? EXPORT_IMAGE_STROKE : shape.stroke;
   const az = (ISO_TILT_DEG.z * Math.PI) / 180;
   const k = Math.tan((ISO_TILT_DEG.x * Math.PI) / 180);
-  const ox = Math.sin(az);
-  const oy = Math.cos(az);
+  // The column turns with its element, as the canvas draws it.
+  const rotation = rotationOf(el);
+  const { x: ox, y: oy } = isoShiftInTurn({ x: Math.sin(az), y: Math.cos(az) }, rotation);
   const layers = isoDepthLayers();
   ctx.save();
+  if (rotation) {
+    const cx = el.x + el.width / 2;
+    const cy = el.y + el.height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
   ctx.globalAlpha = opacity * alpha;
   // Deepest (floor) first so nearer, brighter copies paint over it.
   for (let i = layers.length - 1; i >= 0; i--) {

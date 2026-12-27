@@ -146,17 +146,25 @@ export function CourseBuild({
   }, [load]);
 
   // Runs one change, the view busy meanwhile; a failure says why. Never awaited by a control.
-  const run: Run = (action, after) => {
+  const run: Run = (action, after, failed) => {
     setBusy(true);
     action()
       .then(async (result) => {
         await after?.(result);
       })
-      .catch((err: unknown) => toast.error(courseFailureText(err)))
+      .catch((err: unknown) => {
+        toast.error(courseFailureText(err));
+        failed?.();
+        // What someone else changed meanwhile is the likeliest reason: show the course as it is now, so trying again
+        // works on that. Quiet, as the failure is already said.
+        void apiCourse(who, documentId, courseId, true)
+          .then(setData)
+          .catch(() => undefined);
+      })
       .finally(() => setBusy(false));
   };
 
-  const change: Change = (c, after) =>
+  const change: Change = (c, after, failed) =>
     run(
       () => apiChangeCourse(who, documentId, courseId, c),
       (d) => {
@@ -164,6 +172,7 @@ export function CourseBuild({
         onChanged();
         after?.();
       },
+      failed,
     );
 
   if (!data && failed)

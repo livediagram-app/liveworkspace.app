@@ -339,6 +339,22 @@ describe('applyReplace: a graph drawn the other way', () => {
     ]);
   });
 
+  // mcp-server.md §4.7 "What a graph leaves out": the api's own callers heard none of it.
+  it('notes what the drawing left out, for a graph and for Mermaid', () => {
+    const lossy = {
+      nodes: [{ id: 'a', label: 'A', shape: 'database' }],
+      edges: [{ from: 'a', to: 'ghost' }],
+    };
+    expect(applied(applyReplace(null, { graph: lossy }, options)).notes).toEqual([
+      '1 edge left out, naming no node or group: a → ghost',
+      '1 node drawn as a square, the shape asked naming none: a asked "database" (use "cylinder")',
+    ]);
+    const mermaid = `graph TD\n  a[${'word '.repeat(60)}] --> b`;
+    expect(applied(applyReplace(null, { mermaid }, options)).notes).toEqual([
+      expect.stringContaining('1 node label over 200 characters shortened'),
+    ]);
+  });
+
   it('notes nothing for a graph drawn as asked', () => {
     expect(applied(applyReplace(null, { graph }, options))).not.toHaveProperty('notes');
   });

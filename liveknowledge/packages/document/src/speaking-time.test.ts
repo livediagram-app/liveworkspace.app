@@ -10,6 +10,8 @@ describe('speaking time', () => {
   it('counts words, keeping an apostrophe or hyphen inside one', () => {
     expect(spokenWordCount('')).toBe(0);
     expect(spokenWordCount("Don't over-think it, twice.")).toBe(4);
+    // A vowel sign belongs to its letter.
+    expect(spokenWordCount('हिन्दी में छुट्टी')).toBe(3);
   });
 
   it('says the words at a steady pace, rounded up', () => {

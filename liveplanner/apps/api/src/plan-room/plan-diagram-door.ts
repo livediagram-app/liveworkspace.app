@@ -32,12 +32,14 @@ import {
   sentFromValue,
   statusEntryRefusal,
   statusExcluded,
+  statusPhasesOf,
   statusRefusal,
   TRASH_STATUS,
   TRASHED_FROM_FIELD,
   typeIn,
   typesOf,
   withDefaultStatuses,
+  withPlanFinished,
   type Item,
   type ItemTypeCatalogue,
   type PlanBoardSetup,
@@ -76,9 +78,12 @@ export async function readBoard(env: PlanEnv, planId: string, boardId: string) {
     readPlanOutline(env, planId),
     planTabs({ env }, planId, null),
   ]);
-  for (const tab of tabs)
-    for (const b of boardSetupsOfTab(tab.elements))
-      if (b.elementId === boardId) return { setup: b.setup, head, title: head.meta?.name ?? '' };
+  const boards = tabs.flatMap((tab) => boardSetupsOfTab(tab.elements));
+  const found = boards.find((b) => b.elementId === boardId);
+  if (found) {
+    const setup = withPlanFinished(found.setup, statusPhasesOf(boards.map((b) => b.setup)));
+    return { setup, head, title: head.meta?.name ?? '' };
+  }
   return null;
 }
 

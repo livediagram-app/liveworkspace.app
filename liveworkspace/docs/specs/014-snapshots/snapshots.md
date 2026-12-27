@@ -39,6 +39,9 @@ tab ("Save points of one part of an item" below).
   livediagram's, livedocuments', livedesign's and livehuddle's envelopes from their `export*File`. Every tab with its
   folder, and whatever else that app's file carries (cards, card types and Sheets in a plan; the slide deck where an
   app has one; a design's component library).
+  One thing differs from the mirror's file: a chart or a table linked to a plan
+  ([live-data.md](../004-index/live-data.md)) keeps its link. A file that leaves the item freezes the values and names no
+  plan; a snapshot never leaves it, so a revert, and undoing one, gives the link back.
 - A **name**: what the person typed, trimmed, at most 80 characters, or none. The list shows a snapshot without a
   name by its time.
 - **When** it was taken and **who** took it (their name and colour as the item shows them; their id is kept only to

@@ -71,6 +71,7 @@ export function CompareHost() {
       key={`${request.tabId}:${request.from ? request.from.kind : 'newest'}:${request.from && 'id' in request.from ? request.from.id : ''}`}
       tab={tab}
       source={source}
+      images={ctx.imageContext}
       from={request.from}
       to={request.to}
       canRevert={can.level === 'edit' && !isReadOnly}
