@@ -88,6 +88,16 @@ that keeps them and leaves the rest as plain React.
   showed a framed question mark on every node. `hooks/ui/useIconCatalogs.guard.test.ts` fails on
   a call that drops the value, since Vitest runs without the compiler.
 
+- **How a render reads a value React does not hold.** A value beside its subscription (`useStore();` then `store.name()`)
+  is kept as surely as one with none, and `void version;` protects nothing: the compiler deletes it. In order of
+  preference: the value is the subscription's own snapshot (`useSyncExternalStore(subscribe, () => store.name())`);
+  the call takes the version it depends on; or, for a drawing whose renderer reads module state,
+  `readAt(version, () => draw(tab))` (`@liveworkspace/workbench/lib/read-at`). A memo is keyed again on what its body
+  names, so a dependency listed but not named is dropped. The clock reads through `useRelativeNow` or `useNow`, and
+  the window's size through `useIsMobileViewport` or `useMediaQuery`.
+- **An effect's or a memo's suppressed dependencies** (`oxlint-disable-next-line react/exhaustive-deps`) make the
+  compiler skip the whole component or hook around them, so it runs as written.
+
 ### Tests that run the compiler
 
 Vitest runs source uncompiled, so a render-time read the compiler freezes in production passes every ordinary test. A

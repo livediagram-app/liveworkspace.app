@@ -13,6 +13,7 @@ import { useExportArt, type ImageSource } from '@/hooks/ui/useExportArt';
 import { tabAsSeen } from '@/lib/export-as-seen';
 import { renderTabToSvg } from '@/lib/export-tab';
 import type { ExportImageMap } from '@/lib/export-tab-images';
+import { readAt } from '@liveworkspace/workbench/lib/read-at';
 
 // The outline sits this far outside a touched box.
 const OUTLINE_PAD_PX = 6;
@@ -64,7 +65,7 @@ export function AiDrawPreview({
   const drawn = useMemo(() => ({ ...tab, elements: draft.preview }), [tab, draft]);
   const art = useExportArt(drawn, images);
   const svg = useMemo(
-    () => previewSvg(tab, draft, { appearance, images: art.images }),
+    () => readAt(art.iconsReady, () => previewSvg(tab, draft, { appearance, images: art.images })),
     [tab, draft, appearance, art],
   );
   const words =
