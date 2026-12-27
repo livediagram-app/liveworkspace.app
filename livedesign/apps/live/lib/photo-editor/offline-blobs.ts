@@ -15,7 +15,17 @@ function open(): Promise<IDBDatabase> {
     opening = new Promise((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const db = req.result;
+        // A connection the browser closes (Safari does to a page in the background) is opened again on the next
+        // call: kept, every read and write after it failed until the page was loaded again.
+        db.onversionchange = () => {
+          db.close();
+          opening = null;
+        };
+        db.onclose = () => (opening = null);
+        resolve(db);
+      };
       req.onerror = () => {
         opening = null;
         reject(req.error ?? new Error('photo blobs: could not open'));
