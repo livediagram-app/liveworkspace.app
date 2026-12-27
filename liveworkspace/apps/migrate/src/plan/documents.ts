@@ -209,10 +209,13 @@ export async function documentPass(ctx: PlanContext, deps: DocumentPassDeps): Pr
     // Who hid the document from Recent: their open row says so, and someone who hid it without ever opening it
     // gets a row with no open (last_opened_at 0), as the index's own hide makes.
     const hiders = hiddenFromRecent.get(d.id);
-    const openRows = (opens.all(d.id) as Row[]).map((o) => ({
-      person: ctx.owners.ownerOf(String(o.owner_id)),
-      at: Number(o.last_opened_at),
-    }));
+    // One row a person: two old ids that are one person now (a guest folded into an account) keep the later open.
+    const latest = new Map<string, number>();
+    for (const o of opens.all(d.id) as Row[]) {
+      const person = ctx.owners.ownerOf(String(o.owner_id));
+      latest.set(person, Math.max(latest.get(person) ?? 0, Number(o.last_opened_at)));
+    }
+    const openRows = [...latest].map(([person, at]) => ({ person, at }));
     for (const person of [...(hiders ?? [])].sort()) {
       if (!openRows.some((o) => o.person === person)) openRows.push({ person, at: 0 });
     }

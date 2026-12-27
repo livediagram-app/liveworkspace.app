@@ -355,8 +355,13 @@ What `plan` decides for you (all reported in `report.json`):
 - **Onboarding emails**: every stage already due at the snapshot is stamped as sent, so the new lifecycle sweep
   doesn't send old accounts a welcome. New-side accounts with no old row keep their own series.
 - **Settings**: a first run only fills keys the person doesn't have yet on the new side.
-- **Share links**: each goes to the part holding its tab, else to the part that kept the old id. People it was
-  shared with see every part; a part with no link of its own gets a generated one (`shared_with` needs a link).
+- **Two old ids, one person** (a guest folded into an account, two accounts matched to one): one `opens` and one
+  `shared_with` row each, with the later time, and settings where the account's own values stand and the guest's fill
+  the rest.
+- **Share links**: a tab's link goes to the part holding its tab (one whose tab is gone is reported and skipped),
+  any other to the part that kept the old id. People it was shared with see every part; a part with no link of its own
+  gets a generated one (`shared_with` needs a link). Someone it shared one tab with sees only the part holding that
+  tab, through a link to that tab.
   Codes that differ only in case are reported (the new side stores them upper case).
 - **History**: no old event is imported (step 2), so none shows in a History or the event log as `imp:<old id>`.
 - **Shape libraries**: one `MigrationPersonPayload` per person who had any, sent to livediagram's person migration
