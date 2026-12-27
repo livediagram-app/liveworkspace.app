@@ -773,7 +773,8 @@ own SQLite, read one card at a time.
 null }` | `{ kind: 'trashed' }` | `{ kind: 'untrashed' }` | `{ kind: 'archived' }` | `{ kind: 'unarchived' }` |
   `{ kind: 'flagged' }` | `{ kind: 'unflagged' }` | `{ kind: 'type', from, to }` | `{ kind: 'set', field, value? }` |
   `{ kind: 'cleared', field }`; `ItemHistoryTag` = `'ai' | 'undo' | 'form'`; `StoredHistoryEntry = { at, by:
-ItemPerson, tag?, changes }`; `ItemHistoryEntry = { at, by: { name, color }, mine?: true, tag?, changes }` (the wire).
+ItemPerson, tag?, changes }`; `StoredHistoryChange` = an `ItemHistoryChange`, a `set` to a person with `who?` too (the
+  row only); `ItemHistoryEntry = { at, by: { name, color }, mine?: true, tag?, changes }` (the wire).
 - `historyChangesOf(before: Item | null, after: Item)`: `created` (with the status) for no `before`; else, in order, the
   status (`trash` in or out reads `trashed` / `untrashed`, any other change `moved`), `archived`, `flagged`, the type,
   then every other key of either `fields` whose JSON differs, skipping `status`, `trashedFrom`, `archived`, `flagged`,
@@ -846,8 +847,12 @@ history.retention` with the count.
   person, so a row an older anonymising wrote reads Deleted account, not Someone.
 - The people a card's `fields` hold and a Session tab's presenters are people by hashed id too: `anonymisePeopleText`
   (`plan-room/anonymise-people.ts`) puts the Deleted account person in place of each, once in a list, and in a Time
-  Spent field's `people` and rows. A Votes field's dots carry no name and stay, and a history entry's value keeps the
-  name it was set to, since no id stands beside it to tell a namesake by.
+  Spent field's `people` and rows. A Votes field's dots carry no name and stay.
+- A history change that sets a field to a person is stored with `who`, their hashed id, beside the name
+  (`changesToStore`); `readStoredHistory` leaves it behind, so no reader is answered with it. `anonymisePlan` renames
+  each change whose `who` is theirs, in one `UPDATE` (`who` then reads `deleted`). A change stored before `who` has
+  only a name, which a namesake shares: it is renamed only when it is the last one on its card to say that field was
+  set, to that name, and the field still holds the person. Any other keeps the name until it ages out (180 days).
 - A card thread's resolver and its comments' reactions are found by hashed id too: `resolved_by_id` (schema step
   V17, null on a thread resolved before it) is `itemPersonId` of whoever resolved it, set and cleared with
   `resolved_by` (the route's `resolve` change carries `byId`), and a reaction keeps `person` (the route stamps it;

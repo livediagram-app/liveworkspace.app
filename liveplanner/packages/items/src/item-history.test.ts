@@ -4,6 +4,7 @@ import {
   ITEM_HISTORY_GROUP_MS,
   ITEM_HISTORY_LIST_MAX,
   ITEM_HISTORY_VALUE_MAX,
+  changesToStore,
   groupHistory,
   historyChangesOf,
   historyForReader,
@@ -344,6 +345,19 @@ describe('readStoredHistory', () => {
       by: { id: '', name: 'A', color: '#000' },
       changes: [{ kind: 'flagged' }],
     });
+  });
+
+  it('keeps a person’s id beside their name in the stored row alone', () => {
+    const changes = [
+      { kind: 'set' as const, field: 'assignee', value: ALI.name },
+      { kind: 'set' as const, field: 'title', value: 'Ship' },
+      { kind: 'cleared' as const, field: 'size' },
+    ];
+    const stored = changesToStore(changes, { fields: { assignee: ALI, title: 'Ship' } });
+    expect(stored).toEqual([{ ...changes[0], who: ALI.id }, changes[1], changes[2]]);
+    expect(readStoredHistory({ ...row, changes: JSON.stringify(stored) })!.changes).toEqual(
+      changes,
+    );
   });
 
   // docs/specs/026-plan/session-tabs.md "History": a session outcome reads back only as one this build knows.

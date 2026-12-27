@@ -1016,7 +1016,10 @@ Each entry is **tagged** by how it was made:
   but the plan.
 - **Author ids** follow the comment redaction ([Writes](#writes)): an entry names its author by name and colour, and
   carries their id only to the author themselves (who reads "You").
-- A closed account's entries read **Deleted account**, as their cards and comments do.
+- A closed account's entries read **Deleted account**, as their cards and comments do, and so does a field an entry
+  says was set to them ("Alex set Assignee to Deleted account"): the plan keeps their hashed id beside that name, and
+  never answers a reader with it. An older entry holds the name alone: it is renamed only where the card's field still
+  holds them from that change, since a namesake reads the same, and otherwise stays until it ages out.
 
 ### Where it shows
 
