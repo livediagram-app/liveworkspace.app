@@ -297,7 +297,8 @@ in its own app at the right place. The platform's half (the text door, the index
   folder, it goes to the Trash, or the index no longer counts it as a source (a `404`). Each read is work the room's
   alarm owes (`knowledge_work` kind `source`: key `~sync` the look at the set, any other key one source's read),
   never done on a request, three a turn. A daily look reads the set of sources again, so a missed signal costs a day
-  at most.
+  at most; a look the index could not answer is tried again within the hour. A read whose app does not answer is tried
+  three times, 15 minutes apart, and three times again after the source's next change or the next daily look.
 - **Answering.** A question searches the pages as before, then the source chunks with the same words (at most
   `ASK_MAX_SOURCE_PASSAGES` (6) chunks, 8,000 of the 24,000 characters), and only those of items **the asker can open
   themselves** are kept: the room asks the index once per question for the items the search found

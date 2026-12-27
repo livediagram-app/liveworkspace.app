@@ -61,6 +61,9 @@ export function oweSourceWork(sql: ItemSql, key: string, dueAt: number): void {
   oweWork(sql, { kind: 'source', key, dueAt, payload: '' });
 }
 
+// A fresh reason to read a source starts its tries again: the ones an outage used up are not held against it.
+const FRESH_TRIES = 'UPDATE source_items SET tries = 0 WHERE item_id = ?';
+
 /** The index's signal (knowledge-sources.md "Keeping in step"): a source gone is dropped now; one changed is read
  *  again after the settle; an item the knowledgebase does not read yet sends it to look at its set. Answers when the
  *  alarm should next wake, or null when nothing was owed. */
@@ -78,6 +81,7 @@ export function takeSourceChange(
     sql.exec("DELETE FROM knowledge_work WHERE kind = 'source' AND key = ?", change.itemId);
     return null;
   }
+  if (known) sql.exec(FRESH_TRIES, change.itemId);
   const dueAt = now + (known ? SOURCE_REFRESH_SETTLE_MS : SOURCE_SYNC_SOON_MS);
   oweSourceWork(sql, known ? change.itemId : SOURCE_SYNC_KEY, dueAt);
   return dueAt;
@@ -159,7 +163,10 @@ async function syncSources(
     if (source.updatedAt > was.updatedAt || was.state !== 'read') owed.push(source.itemId);
   });
   await runAll(env, statements);
-  for (const itemId of owed) oweSourceWork(sql, itemId, now);
+  for (const itemId of owed) {
+    sql.exec(FRESH_TRIES, itemId);
+    oweSourceWork(sql, itemId, now);
+  }
   console.info('[knowledge] sources synced', {
     documentId,
     listed: listed.length,
