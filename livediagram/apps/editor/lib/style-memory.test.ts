@@ -333,7 +333,7 @@ describe('a stock colour in memory on a theme that paints', () => {
     expect(drawn.penColour).toBe('red');
     expect(drawn.strokeColor).toBeUndefined();
     const words = applyStyleMemory(
-      { id: 't', type: 'text', x: 0, y: 0, width: 9, height: 9, textColor: '#112233' } as Element,
+      { id: 't', type: 'text', x: 0, y: 0, width: 9, height: 9, textColor: '#112233' },
       { text: { penTextColour: 'red' } },
       forest,
     ) as { textColor?: string };

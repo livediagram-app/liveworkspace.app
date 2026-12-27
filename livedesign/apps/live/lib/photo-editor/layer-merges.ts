@@ -97,7 +97,7 @@ async function mergeDownNow(s: PhotoSession): Promise<string | null> {
   const { effects: _e, ...bare } = plain(lower) as PhotoLayer & { effects?: LayerEffects };
   void _e;
   const pair = [
-    bare as PhotoLayer,
+    bare,
     ...s.photo.layers.filter((l) => upperIds.includes(l.id) && l.id !== upper.id),
     top as PhotoLayer,
   ];

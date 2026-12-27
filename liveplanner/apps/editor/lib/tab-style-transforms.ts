@@ -18,7 +18,7 @@ const carriesText = (el: Element) => isBoxed(el) || el.type === 'arrow';
 // The size the words draw at, so a Shift-resized text's own scale goes.
 function atTextSize(el: Element, size: TextSize): Element {
   const { textScale: _scale, ...rest } = el as Element & { textScale?: number };
-  return { ...rest, textSize: size } as Element;
+  return { ...rest, textSize: size };
 }
 
 /** The tab's text at `size`: the size new text takes, and every text-bearing element at it. */

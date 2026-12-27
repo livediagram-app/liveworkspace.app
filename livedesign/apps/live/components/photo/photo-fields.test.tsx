@@ -9,7 +9,7 @@ import { NumberField } from './PhotoSizeDialogs';
 // docs/specs/031-photo/photo-adjustments.md "The adjustments" Curves, "Filters" Custom; photo-pages.md "Image Size".
 afterEach(() => cleanup());
 
-const field = () => screen.getByRole('spinbutton') as HTMLInputElement;
+const field = () => screen.getByRole<HTMLInputElement>('spinbutton');
 
 it('keeps what is typed in a kernel cell while a minus sign waits for its number', () => {
   const Cell = () => {
