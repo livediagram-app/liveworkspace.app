@@ -358,7 +358,10 @@ describe('SendToPlanDialog', () => {
       await act(async () => {});
     };
     await press(1);
+    expect(screen.getByRole('alert').textContent).toMatch(/Couldn't make the plan/);
     await press(2);
+    // Made this time, so nothing says it failed.
+    expect(screen.queryByRole('alert')).toBeNull();
     await press(3);
     const [first, again, next] = newPlanForSend.mock.calls.map((c) => c[1] as string);
     expect(again).toBe(first);
