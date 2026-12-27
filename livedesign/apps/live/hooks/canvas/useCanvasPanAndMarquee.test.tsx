@@ -266,3 +266,62 @@ describe('useCanvasPanAndMarquee pointercancel', () => {
     expect(d.onDeselect).not.toHaveBeenCalled();
   });
 });
+
+// A pinch takes over from the press its first finger began: docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)".
+describe('useCanvasPanAndMarquee under a pinch', () => {
+  function pinchSetup() {
+    const isPinchingRef = { current: false };
+    const deps = {
+      viewportZoom: 1,
+      setViewportOffset: vi.fn(),
+      elements: [],
+      wrapperRef: {
+        current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
+      } as never,
+      onDeselect: vi.fn(),
+      onSelectMarquee: vi.fn(),
+      isPinchingRef,
+    };
+    const { result } = renderHook(() => useCanvasPanAndMarquee(deps));
+    const pointer = (type: string, x: number) =>
+      act(() => {
+        window.dispatchEvent(Object.assign(new Event(type), { clientX: x, clientY: x }));
+      });
+    return { deps, result, pointer, isPinchingRef };
+  }
+
+  it('ends a pan, which never writes its old view over the pinch', () => {
+    const { deps, result, pointer, isPinchingRef } = pinchSetup();
+    act(() =>
+      result.current.setPan({
+        startClientX: 10,
+        startClientY: 10,
+        startOffsetX: 0,
+        startOffsetY: 0,
+        movedRef: { current: false },
+      }),
+    );
+    pointer('pointermove', 30);
+    isPinchingRef.current = true;
+    pointer('pointermove', 60);
+    deps.setViewportOffset.mockClear();
+    // One finger lifts and the other moves on before it does.
+    isPinchingRef.current = false;
+    pointer('pointermove', 80);
+    pointer('pointerup', 80);
+    expect(deps.setViewportOffset).not.toHaveBeenCalled();
+    expect(deps.onDeselect).not.toHaveBeenCalled();
+    expect(result.current.pan).toBeNull();
+  });
+
+  it('ends a marquee with the selection as it was', () => {
+    const { deps, result, pointer, isPinchingRef } = pinchSetup();
+    act(() => result.current.setMarquee({ startX: 0, startY: 0, currentX: 0, currentY: 0 }));
+    isPinchingRef.current = true;
+    pointer('pointermove', 60);
+    pointer('pointerup', 60);
+    expect(deps.onSelectMarquee).not.toHaveBeenCalled();
+    expect(deps.onDeselect).not.toHaveBeenCalled();
+    expect(result.current.marquee).toBe(false);
+  });
+});
