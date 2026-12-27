@@ -1,16 +1,19 @@
 // The selection's state for the page toolbar (docs/specs/007-editor/article-pages.md "The page toolbar"):
 // which formats and block style it has, and whether its table has a header row. Re-exported from
 // article-commands.ts.
-import type { Mark } from 'prosemirror-model';
+import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, type EditorState } from 'prosemirror-state';
 import { isInTable } from 'prosemirror-tables';
 import type { ArticleAlign, ArticleListKind, ArticleParagraphStyle } from '@liveknowledge/document';
+import { readsRightToLeft } from '@liveworkspace/article/article-lines';
 import { CODE, LIST, PARAGRAPH, S, isTextBlock, selectedBlocks } from './article-block-commands';
 
 /** Which formats and block style the selection has, for the toolbar's pressed states. */
 export type ArticleSelectionState = {
   style: ArticleParagraphStyle | 'code' | 'list' | null;
   list: ArticleListKind | null;
+  // The side its text is drawn on: a block with no alignment set starts from its own side, so right-to-left text
+  // reads as right.
   align: ArticleAlign | null;
   marks: Set<string>;
   link: string | null;
@@ -62,6 +65,12 @@ export function tableHasHeader(state: EditorState): boolean {
   return false;
 }
 
+// 'left' is what a block with nothing set holds, and is drawn at the block's start (dir="auto").
+const drawnAlign = (block: PMNode): ArticleAlign => {
+  const align = block.attrs.align as ArticleAlign;
+  return align === 'left' && readsRightToLeft(block.textContent) ? 'right' : align;
+};
+
 export function selectionStateOf(state: EditorState): ArticleSelectionState {
   const blocks = selectedBlocks(state);
   const first = blocks[0]?.node;
@@ -108,7 +117,7 @@ export function selectionStateOf(state: EditorState): ArticleSelectionState {
       !state.selection.empty &&
       state.doc.textBetween(state.selection.from, state.selection.to).trim() !== '',
     list: first?.type === LIST ? (first.attrs.list as ArticleListKind) : null,
-    align: first && isTextBlock(first) ? (first.attrs.align as ArticleAlign) : null,
+    align: first && isTextBlock(first) ? drawnAlign(first) : null,
     marks,
     link,
     color,
