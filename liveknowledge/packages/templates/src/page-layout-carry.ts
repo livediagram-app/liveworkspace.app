@@ -33,6 +33,7 @@ const SHAPE_CONTENT = [
   'pieSlices',
   'lineCategories',
   'lineSeries',
+  'chartSheetSource',
   'legendItems',
   'conceptRows',
   'sankeyFlows',
@@ -47,7 +48,17 @@ const IMAGE_CONTENT = [
   'naturalHeight',
   'credit',
   'alt',
+  'originalImageId',
 ] as const satisfies readonly (keyof ImageElement)[];
+
+// What a person fastened to an element, which goes wherever its words, picture or data go.
+const ATTACHED = [
+  'link',
+  'note',
+  'noteRich',
+  'commentThread',
+  'action',
+] as const satisfies readonly (keyof TextElement & keyof ShapeElement & keyof ImageElement)[];
 
 // Type at least this large (px, its size times its scale) reads as a large line, and the most
 // prominent such words as the title: the large text size.
@@ -126,7 +137,8 @@ export function carryPageContent(
   const frames = bySize(placed.filter((el): el is ImageElement => el.type === 'image'));
   pictures.forEach((el, i) => {
     const frame = frames[i];
-    if (frame) put({ ...frame, ...pick(el, IMAGE_CONTENT), objectFit: 'cover' });
+    if (frame)
+      put({ ...frame, ...pick(el, IMAGE_CONTENT), ...pick(el, ATTACHED), objectFit: 'cover' });
   });
 
   // A shape's data, into the next shape of its kind.
@@ -154,7 +166,7 @@ export function carryPageContent(
       delete content.label;
       delete content.richText;
     }
-    put({ ...slot, ...content });
+    put({ ...slot, ...content, ...pick(el, ATTACHED) });
   }
   return out;
 }
@@ -219,7 +231,7 @@ function byRole(
 // The slot with the words carried in, shrunk (never grown) when they would overflow it.
 function withWords(slot: TextElement, from: TextElement): TextElement {
   const label = from.label ?? '';
-  const carried: TextElement = { ...slot, label };
+  const carried: TextElement = { ...slot, label, ...pick(from, ATTACHED) };
   if (from.richText) carried.richText = from.richText;
   else delete carried.richText;
   return fitWords(carried, { floor: MIN_SHRINK });

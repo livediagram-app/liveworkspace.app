@@ -130,6 +130,27 @@ describe('carryPageContent', () => {
     expect(carryPageContent(prev, placed)).toEqual(placed);
   });
 
+  it('takes a link, note, comments and assigned action with the words, picture or data they are on', () => {
+    const attached = {
+      link: { kind: 'url', url: 'https://example.com' },
+      note: 'Check this',
+      commentThread: { comments: [] },
+      action: { id: 'act', text: 'Check', done: false },
+    };
+    const stats = [{ value: '9', caption: 'Mine' }];
+    const out = carryPageContent(
+      [
+        { ...text(0, 'Written here'), ...attached },
+        { ...image(100, 100, 100, 'cut'), ...attached, originalImageId: 'whole' },
+        { ...createShape('stat-row', 0, 300), stats, ...attached },
+      ] as unknown as Element[],
+      [text(0, 'Your words'), image(90, 50, 50, null), createShape('stat-row', 0, 200)],
+    );
+    expect(out.map((el) => el.type)).toEqual(['text', 'image', 'shape']);
+    for (const el of out) expect(el).toMatchObject(attached);
+    expect(out[1]).toMatchObject({ imageId: 'cut', originalImageId: 'whole' });
+  });
+
   it('carries the largest picture into the largest place, empty placeholders not at all', () => {
     const prev = [image(0, 100, 100, 'small'), image(0, 400, 400, 'big'), image(0, 900, 900, null)];
     const placed = [image(0, 50, 50, null), image(0, 600, 300, null)];
