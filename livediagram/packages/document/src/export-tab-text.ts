@@ -1,9 +1,10 @@
 // Text serialisation of a Tab: the non-visual export formats (JSON snapshot and Markdown outline), shared by the
 // editor's Export dialog and the CLI's export. They share nothing with a rasteriser beyond the Tab data model.
 
+import { elementKindLabel } from './element-kind-label';
 import { isBoxed, type ArrowElement, type BoxedElement, type Tab } from './index';
 import { visibleLayerElements } from './layers';
-import { chartTextLines } from './chart-text';
+import { chartTextLines, type ChartText } from './chart-text';
 
 // ---------------------------------------------------------------------
 // File (JSON)
@@ -48,6 +49,27 @@ export function tabToJsonText(tab: Tab): string {
 // Markdown
 // ---------------------------------------------------------------------
 
+// A label on one line: a list item's text ends at a blank line, so a note of two paragraphs would fall out of its item.
+const oneLine = (text: string | undefined): string => (text ?? '').replace(/\s+/g, ' ').trim();
+
+// What an element holds beside its label, a line each: a chart's data, a table's rows, an entity's fields. Null for
+// one that holds nothing but its label.
+function contentLines(el: BoxedElement): ChartText | null {
+  if (el.type === 'table') {
+    const rows = el.cells.map((row) => row.map(oneLine)).filter((row) => row.some(Boolean));
+    return rows.length > 0
+      ? { heading: elementKindLabel(el), rows: rows.map((r) => r.join(' | ')) }
+      : null;
+  }
+  if (el.type === 'shape' && el.shape === 'entity') {
+    const rows = (el.entityFields ?? [])
+      .map((f) => [oneLine(f.name), oneLine(f.type)].filter(Boolean).join(': '))
+      .filter(Boolean);
+    return rows.length > 0 ? { heading: elementKindLabel(el), rows } : null;
+  }
+  return chartTextLines(el);
+}
+
 // Extracts every labelled boxed element + every labelled arrow into
 // a tree-like markdown document. Reading order: top-to-bottom by y,
 // then left-to-right by x. That matches how a person would scan the
@@ -81,17 +103,18 @@ export function tabToMarkdownText(tab: Tab): string {
       e.type === 'arrow' && !pinnedToHidden(e.from) && !pinnedToHidden(e.to),
   );
   // A chart, legend or Sankey diagram has no label: it is listed by what it shows, its type over its rows
-  // (docs/specs/009-elements/pie-chart.md), so a tab holding only charts is not "no labelled content".
-  const listed = boxed.filter((b) => (b.label && b.label.trim().length > 0) || chartTextLines(b));
+  // (docs/specs/009-elements/pie-chart.md), and so are a table and an entity, so a tab holding only those is not
+  // "no labelled content".
+  const listed = boxed.filter((b) => oneLine(b.label) || contentLines(b));
   listed.sort((a, b) => a.y - b.y || a.x - b.x);
   if (listed.length > 0) {
     lines.push('## Elements');
     lines.push('');
     for (const b of listed) {
       const tag = b.type === 'shape' ? `(${b.shape})` : `(${b.type})`;
-      const chart = chartTextLines(b);
-      lines.push(`- **${b.label?.trim() || chart?.heading}** ${tag}`);
-      for (const row of chart?.rows ?? []) lines.push(`  - ${row}`);
+      const content = contentLines(b);
+      lines.push(`- **${oneLine(b.label) || content?.heading}** ${tag}`);
+      for (const row of content?.rows ?? []) lines.push(`  - ${row}`);
     }
     lines.push('');
   }
@@ -102,15 +125,14 @@ export function tabToMarkdownText(tab: Tab): string {
       (a.from.kind === 'pinned' && a.to.kind === 'pinned'),
   );
   if (connections.length > 0) {
+    const byId = new Map(boxed.map((b) => [b.id, b]));
     lines.push('## Connections');
     lines.push('');
     for (const a of connections) {
-      const fromLabel = endpointLabel(a.from, boxed);
-      const toLabel = endpointLabel(a.to, boxed);
-      const label = a.label?.trim();
-      lines.push(
-        label ? `- *${a.label}*: ${fromLabel} → ${toLabel}` : `- ${fromLabel} → ${toLabel}`,
-      );
+      const fromLabel = endpointLabel(a.from, byId);
+      const toLabel = endpointLabel(a.to, byId);
+      const label = oneLine(a.label);
+      lines.push(label ? `- *${label}*: ${fromLabel} → ${toLabel}` : `- ${fromLabel} → ${toLabel}`);
     }
     lines.push('');
   }
@@ -121,11 +143,13 @@ export function tabToMarkdownText(tab: Tab): string {
   return lines.join('\n');
 }
 
-function endpointLabel(endpoint: ArrowElement['from'], boxed: BoxedElement[]): string {
+function endpointLabel(
+  endpoint: ArrowElement['from'],
+  boxed: ReadonlyMap<string, BoxedElement>,
+): string {
   if (endpoint.kind === 'pinned') {
-    const target = boxed.find((b) => b.id === endpoint.elementId);
-    if (target && target.label) return target.label;
-    return '?';
+    const target = boxed.get(endpoint.elementId);
+    return (target && (oneLine(target.label) || contentLines(target)?.heading)) || '?';
   }
   if (endpoint.kind === 'on-arrow') return '(arrow)';
   return `(${Math.round(endpoint.x)}, ${Math.round(endpoint.y)})`;

@@ -131,7 +131,8 @@ solve a _different_ problem:
   tree-from-indentation is a genuinely different input from a node/edge
   graph. Different source, different shape → distinct value.
 - **Markdown export: keep, repositioned.** It emits a flat, human-
-  readable **summary** (`## Elements`, the _labelled_ elements, and `## Connections`, every arrow that joins two
+  readable **summary** (`## Elements`, the _labelled_ elements, each on one line with what it holds
+  under it: a chart's data, a table's rows, an entity's fields; and `## Connections`, every arrow that joins two
   elements: a labelled one as `- *label*: A → B`, an unlabelled one as `- A → B`, since on a flowchart the
   unlabelled arrows are the main path; a free line with no label stays out), sorted for reading, to drop into a
   doc, PR, or notes. It is deliberately **lossy** (no nesting, unlabelled elements omitted) because it's a summary,
