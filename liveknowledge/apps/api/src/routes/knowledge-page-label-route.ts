@@ -14,7 +14,7 @@ import {
   pageLabelsOf,
   withTabLabels,
   type KnowledgeLabel,
-  type PageLabelEditRefusal,
+  type PageLabelEditResult,
 } from '@liveknowledge/document';
 import type { PageLabelsResponse } from '@liveknowledge/api-schema';
 import { changeKnowledgeLabels } from '../document-room/document-content';
@@ -44,23 +44,22 @@ function namesOf(value: unknown): string[] | null {
 
 /** The refusal of an edit, in words naming what it stopped at. */
 function refusalOf(
-  refusal: PageLabelEditRefusal,
-  name: string | undefined,
+  refused: Extract<PageLabelEditResult, { refusal: string }>,
   title: string,
-  counts: { carries: number; removes: number; adds: number } | undefined,
   known: readonly string[],
 ): Response {
-  if (refusal === 'page_label_limit' && counts) {
-    const { carries, removes, adds } = counts;
+  if (refused.refusal === 'page_label_limit') {
+    const { carries, removes, adds } = refused.counts;
     const over = carries - removes + adds - MAX_PAGE_LABELS;
     return json(
       {
-        error: refusal,
+        error: refused.refusal,
         message: `A page carries at most ${MAX_PAGE_LABELS} labels. "${title}" has ${carries}, and this ${removes ? `takes off ${removes} and ` : ''}adds ${adds}: take ${over === 1 ? 'one' : over} off first.`,
       },
       { status: 409 },
     );
   }
+  const { refusal, name } = refused;
   const message =
     refusal === 'unknown_label'
       ? known.length
@@ -110,10 +109,8 @@ export async function handlePageLabels(route: KnowledgeRoute, tab: string): Prom
         code: result.refusal,
       });
       return refusalOf(
-        result.refusal,
-        result.name,
+        result,
         stored.tab.name,
-        result.counts,
         (document.knowledgeSettings.labels ?? []).map((l) => l.name),
       );
     }

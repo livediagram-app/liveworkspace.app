@@ -278,11 +278,12 @@ export type PageLabelEditResult =
       /** The ids the page carries now, in its order then the order added. */
       ids: string[];
     }
+  | { refusal: LabelRefusal; name?: string }
   | {
-      refusal: PageLabelEditRefusal;
-      name?: string;
-      /** For `page_label_limit`: what the page carries, and how many the edit takes off and puts on it. */
-      counts?: { carries: number; removes: number; adds: number };
+      refusal: 'page_label_limit';
+      name?: undefined;
+      /** What the page carries, and how many labels the edit takes off and puts on it. */
+      counts: { carries: number; removes: number; adds: number };
     };
 
 const labelNamed = (labels: readonly KnowledgeLabel[], value: string) => {
