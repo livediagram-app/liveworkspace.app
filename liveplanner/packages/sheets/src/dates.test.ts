@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dateFromSerial,
+  isoFromSerial,
   localeDayFirst,
   parseDateText,
   parseTimeText,
@@ -14,6 +15,11 @@ describe('serials', () => {
     expect(serialFromDate(1900, 1, 1)).toBe(2);
     expect(serialFromDate(2026, 10, 8)).toBe(46303);
     expect(serialFromMs(Date.UTC(2026, 9, 8, 12))).toBeCloseTo(46303.5);
+  });
+  // A date's cell takes any number: one past the calendar threw while the card table drew it.
+  it('writes a serial as an ISO day, or null past the four-figure years', () => {
+    expect(isoFromSerial(46303.75)).toBe('2026-10-08');
+    expect([3_000_000, 1e12, -1e12, -800_000].map(isoFromSerial)).toEqual([null, null, null, null]);
   });
   it('round trips with time and leap days', () => {
     expect(dateFromSerial(serialFromDate(2024, 2, 29))).toMatchObject({ y: 2024, m: 2, d: 29 });

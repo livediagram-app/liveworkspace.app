@@ -357,7 +357,8 @@ export function pasteCut(
 }
 
 // HTML or text from elsewhere (Google Sheets, Excel, a web page): each value read as if typed, with the formats
-// the HTML carried.
+// the HTML carried. `fresh`: the cells are cleared with it (Import CSV replacing the sheet), so none is read by the
+// format it had.
 export function pasteExternal(
   wb: Workbook,
   sheetId: string,
@@ -366,6 +367,7 @@ export function pasteExternal(
   mode: PasteMode,
   rand: Rand = Math.random,
   out: LeftOut = NONE_LEFT_OUT,
+  fresh = false,
 ): PasteResult | null {
   const sheet = wb.sheet(sheetId);
   if (!sheet || rows.length === 0) return null;
@@ -385,7 +387,7 @@ export function pasteExternal(
       const raw = rows[i % rows.length]![j % width];
       const cell: PastedCell = typeof raw === 'string' ? { text: raw } : (raw ?? { text: '' });
       const ch: CellChange = { r: rowId, c: colId };
-      const current = sheet.cells.get(cellKey(rowId, colId))?.format;
+      const current = fresh ? undefined : sheet.cells.get(cellKey(rowId, colId))?.format;
       if (mode !== 'formats') {
         const read = readTypedInput(cell.text, wb.locale, toCtx, current?.nf === 'text');
         ch.i =

@@ -164,7 +164,7 @@ function draftOf(
     v === undefined
       ? ''
       : rule.is === 'date' && typeof v === 'number'
-        ? isoFromSerial(v)
+        ? (isoFromSerial(v) ?? '')
         : typeof v === 'number'
           ? numberDraft(v, c.locale)
           : v;

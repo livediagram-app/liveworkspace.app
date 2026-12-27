@@ -243,7 +243,7 @@ function ActiveCellChoice({ c, plan }: { c: SheetController; plan: PlanContextVa
           tabIndex={-1}
           className="pointer-events-none absolute opacity-0"
           style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-          value={typeof value === 'number' ? isoFromSerial(value) : undefined}
+          value={typeof value === 'number' ? (isoFromSerial(value) ?? undefined) : undefined}
           onCommit={commitDate}
         />
       ) : null}

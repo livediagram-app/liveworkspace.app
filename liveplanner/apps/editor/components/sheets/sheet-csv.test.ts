@@ -180,6 +180,18 @@ describe('importCsvText', () => {
     expect(track).toHaveBeenCalledWith('Sheet', 'Imported', 'Csv');
   });
 
+  it('reads each value by its own shape when it replaces, never by the format the cell had', async () => {
+    const store = await makeStore();
+    const { rows, cols } = store.sheet(ID)!.layout;
+    const f = (c: number, nf: 'text' | 'currency') => ({ r: rows[0]!, c: cols[c]!, f: { nf } });
+    store.write(ID, { kind: 'cells', cells: [f(0, 'text'), f(1, 'currency')] });
+    const { c } = controller(store, single({ r: 0, c: 0 }));
+    importCsvText(c, '12,5%', 'replace');
+    expect([value(store, 0, 0), value(store, 0, 1)]).toEqual([12, 0.05]);
+    const shown = store.sheet(ID)!.cells.get(`${rows[0]}:${cols[1]}`)?.format;
+    expect(shown).toEqual({ nf: 'percent' });
+  });
+
   it('inserts at the last selected range, keeping the other cells', async () => {
     const store = await makeStore();
     type(store, 0, 0, 'keep');

@@ -76,6 +76,7 @@ export function conditionValueOf(typed: string, op: FilterCondition['op'], local
   const d = readDateText(typed, locale);
   if (!d) return typed;
   const day = isoFromSerial(d.serial);
+  if (!day) return typed;
   if (!d.hasTime) return day;
   const t = displayValue(d.serial, { nf: 'custom', nc: 'hh:mm:ss' }, 'en-GB').text;
   return `${day} ${t}`;

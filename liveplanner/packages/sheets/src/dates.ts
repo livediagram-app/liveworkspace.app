@@ -209,9 +209,12 @@ export function localMs(ms: number): number {
   return ms - new Date(ms).getTimezoneOffset() * 60_000;
 }
 
-// A serial's date as YYYY-MM-DD (a Plan card's date field): its whole day, the time of day dropped.
-export function isoFromSerial(serial: number): string {
-  return new Date(EPOCH_MS + Math.floor(serial) * MS_PER_DAY).toISOString().slice(0, 10);
+// A serial's date as YYYY-MM-DD (a Plan card's date field): its whole day, the time of day dropped. Null for a
+// number no four-figure year holds (any number may stand in a date's cell).
+export function isoFromSerial(serial: number): string | null {
+  const day = new Date(EPOCH_MS + Math.floor(serial) * MS_PER_DAY);
+  const year = day.getUTCFullYear();
+  return year >= 1 && year <= 9999 ? day.toISOString().slice(0, 10) : null;
 }
 
 // A YYYY-MM-DD date's serial, or null when it is not one.
