@@ -337,12 +337,16 @@ describe('push', () => {
       f.document.tabs[0]!.articles = writing('Edited here');
       f.document.tabs.push({ id: 'fresh', name: 'Fresh', elements: [], articles: writing('Hi') });
       f.document.tabs.push({ id: 'bare', name: 'Bare', elements: [], articles: writing('') });
+      // A block without words counts as writing too.
+      const ruled = { a: { blocks: [{ id: 'd', type: 'divider' as const }] } };
+      f.document.tabs.push({ id: 'ruled', name: 'Ruled', elements: [], articles: ruled });
     });
     const { code, err } = await cli(['push', path], h.route, io);
     expect(code).toBe(0);
     expect(err).toBe(
       'not pushed: the name, writing, theme or background of tab "Main"\n' +
-        'not pushed: the writing of tab "Fresh", which is made without it\n',
+        'not pushed: the writing of tab "Fresh", which is made without it\n' +
+        'not pushed: the writing of tab "Ruled", which is made without it\n',
     );
   });
 
