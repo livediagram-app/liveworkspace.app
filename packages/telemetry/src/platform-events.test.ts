@@ -9,6 +9,7 @@ import {
   PLATFORM_OWN_TELEMETRY_EVENTS,
   WORKSPACE_TELEMETRY_PICKS,
 } from './platform-events';
+import { TELEMETRY_APPS } from './apps';
 import { TELEMETRY_TYPE_PATTERN } from './wire';
 
 describe("liveworkspace.app's own events", () => {
@@ -107,6 +108,18 @@ describe("the All Apps help's events", () => {
       { category: 'Help', action: 'Changed', type: 'Scope.livediagram' },
     ])
       expect(isPlatformOwnTelemetryEvent(event), JSON.stringify(event)).toBe(true);
+  });
+
+  it('takes a switch to every app the help centre serves, and to All Apps', () => {
+    for (const scope of [...TELEMETRY_APPS.map((app) => app.replace('.app', '')), 'all'])
+      expect(
+        isPlatformOwnTelemetryEvent({
+          category: 'Help',
+          action: 'Changed',
+          type: `Scope.${scope}`,
+        }),
+        scope,
+      ).toBe(true);
   });
 
   it('refuses anything else, never a query or a free word', () => {
