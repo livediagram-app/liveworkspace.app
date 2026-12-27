@@ -51,6 +51,10 @@ type PagesArgs = {
   // Where the gallery pictures an article write's Markdown places come from (knowledge/page-pictures.ts): the
   // caller's gallery, or for an accepted suggestion the store. Without it, only pictures the page shows are placed.
   pictures?: PictureLookup;
+  // The revision the request's writing was worked out from: a whole page's Markdown with one passage changed (an
+  // accepted suggestion). The tab at any other is answered `tab_moved` and nothing is written, or the change saved
+  // since would be undone.
+  baseRev?: number;
 };
 
 type PagesResult = {
@@ -112,6 +116,11 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
       agentWrite ? readRoomHolds(env, document.id, tabId) : null,
     ]);
     if (!stored) return { status: 404, body: { error: 'not_found', message: 'No such tab.' } };
+    if (args.baseRev !== undefined && stored.rev !== args.baseRev)
+      return {
+        status: 409,
+        body: { error: 'tab_moved', message: 'The page changed meanwhile. Read it again.' },
+      };
     // The page changes, or the write and which article it made or wrote.
     let out: PageChangesOutcome;
     let wrote: { flow: string; created: boolean } | null = null;
