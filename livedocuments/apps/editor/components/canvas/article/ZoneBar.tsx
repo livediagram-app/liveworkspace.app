@@ -22,9 +22,10 @@ import { lucideGlyph, Tooltip, TrashIcon } from '@livedocuments/ui';
 import type { ArticleZoneAlign, ArticleZoneWrap, PageRect } from '@livedocuments/document';
 
 const I = (g: Parameters<typeof lucideGlyph>[0]) => lucideGlyph(g, 16);
-// A grip's keyboard step, canvas px, and its focus ring.
+// A grip's keyboard step, canvas px, and its focus ring and finger's reach.
 const GRIP_KEY_STEP = 8;
-const GRIP_FOCUS = 'rounded-full focus-visible:outline-2 focus-visible:outline-brand-600';
+const GRIP_FOCUS =
+  'touch-none touch-target rounded-full focus-visible:outline-2 focus-visible:outline-brand-600';
 const Inline = I(lucideRows2);
 const WrapLeft = I(lucidePanelLeft);
 const WrapRight = I(lucidePanelRight);
