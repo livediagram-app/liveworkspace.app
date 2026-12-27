@@ -75,7 +75,12 @@ export function useAsk() {
     [turns, connect],
   );
 
-  const clear = useCallback(() => setTurns([]), []);
+  // A new chat closes the port, which stops the answer under way: none of it reaches the next question's.
+  const clear = useCallback(() => {
+    port.current?.disconnect();
+    port.current = null;
+    setTurns([]);
+  }, []);
   const busy = turns.at(-1)?.state === 'streaming';
   return { turns, ask, clear, busy };
 }

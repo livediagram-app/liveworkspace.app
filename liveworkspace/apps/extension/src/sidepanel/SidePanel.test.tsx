@@ -367,6 +367,27 @@ describe('SidePanel', () => {
     fireEvent.dragEnter(document, { dataTransfer: drag });
     fireEvent.drop(await screen.findByTestId('drop-zone'), { dataTransfer: drag });
     expect(await screen.findByText('You can view this plan but not add cards to it')).toBeTruthy();
+    // The column it was for may have gone: the next drop reads where to land again.
+    rpc.places.mockResolvedValue([{ ...column, part: 't1\ndoing\ncard', partName: 'Doing' }]);
+    fireEvent.dragEnter(document, { dataTransfer: drag });
+    fireEvent.drop(await screen.findByTestId('drop-zone'), { dataTransfer: drag });
+    expect(await screen.findByText(/^Added to/)).toBeTruthy();
+    expect(rpc.send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ place: expect.objectContaining({ partName: 'Doing' }) }),
+    );
+  });
+
+  it('stops the answer under way for a new chat, so none of it lands in the next answer', async () => {
+    rpc.takeAsk.mockResolvedValueOnce({ question: 'First?', at: Date.now() });
+    render(<SidePanel />);
+    expect(await screen.findByText('First?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'New Chat' }));
+    expect(port.disconnect).toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Ask AI' }), {
+      target: { value: 'Second?' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(chromeStub.runtime.connect).toHaveBeenCalledTimes(2);
   });
 
   it('starts again when another account is signed in on the website, never sending the last one’s questions', async () => {

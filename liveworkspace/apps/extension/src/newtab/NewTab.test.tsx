@@ -238,6 +238,24 @@ describe('the new tab', () => {
     });
   });
 
+  it('says when the Inbox didn’t load, never that it is clear', async () => {
+    await writeSettings({ newTab: true });
+    answer({
+      session: { signedIn: true, sub: 'me', email: null, teams: [] },
+      home: { recent: [], pins: [], live: [], editing: 0 },
+      dueCards: [],
+    });
+    render(<NewTab />);
+    expect(await screen.findByText('Your Inbox didn’t load.')).toBeTruthy();
+    expect(screen.queryByText('You’re all caught up.')).toBeNull();
+    answer({
+      session: { signedIn: true, sub: 'me', email: null, teams: [] },
+      inbox: { count: 0, rows: [] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    await waitFor(() => expect(screen.queryByText('Your Inbox didn’t load.')).toBeNull());
+  });
+
   it('asks a signed-out person to sign in', async () => {
     await writeSettings({ newTab: true });
     answer({ session: { signedIn: false } });
