@@ -212,9 +212,11 @@ export function useEditorImages(deps: EditorImagesDeps) {
     commitPicture((els) =>
       els.map((el) => {
         if (el.id !== elementId || !isBoxed(el) || el.type !== 'image') return el;
+        // The crop named a part of the old picture (picture-crop-and-mask.md "A new picture starts whole").
         // A cut-out's original belonged to the old picture (liveworkspace/docs/specs/011-workbench/remove-background.md).
-        const { credit: _old, originalImageId: _original, ...rest } = el;
+        const { credit: _old, crop: _crop, originalImageId: _original, ...rest } = el;
         void _old;
+        void _crop;
         void _original;
         return {
           ...rest,
@@ -243,12 +245,14 @@ export function useEditorImages(deps: EditorImagesDeps) {
           naturalWidth: _w,
           naturalHeight: _h,
           credit: _c,
+          crop: _crop,
           originalImageId: _original,
           ...rest
         } = el;
         void _w;
         void _h;
         void _c;
+        void _crop;
         void _original;
         return { ...rest, imageId: null };
       }),
