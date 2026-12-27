@@ -10,13 +10,13 @@ import { lucideArrowUpRight } from '@liveworkspace/icons/lucide';
 import { Button, CountBadge, lucideGlyph } from '@livehuddle/ui';
 import type { VoiceLevel } from '@livehuddle/api-schema';
 import {
+  handSpeaking,
   levelNow,
   micOn,
   useCallHands,
   useCallMedia,
   useCallPeers,
   useCallSelf,
-  type CallHand,
   type CallSelf,
 } from '@/lib/calls/calls-store';
 import { useMiniKnock, type MiniKnock } from '@/lib/mini-view/mini-view-knock';
@@ -37,11 +37,6 @@ export const ALONE_TEXT = 'Nobody else is here yet.';
 
 function selfHand(self: CallSelf): MiniHand {
   return self.hand === 'down' ? null : self.hand;
-}
-
-function peerHand(hand: CallHand | undefined, tabId: string): MiniHand {
-  if (!hand || hand.tabId !== tabId) return null;
-  return hand.letSpeak ? 'speaking' : 'raised';
 }
 
 function selfLevel(self: CallSelf): VoiceLevel {
@@ -82,7 +77,7 @@ function MiniViewBody({
 }) {
   const self = useCallSelf();
   const peers = useCallPeers();
-  const { hands } = useCallHands();
+  const hands = useCallHands();
   const knock = useMiniKnock();
   // The received cameras: changes only when one arrives or goes, so a level tick never re-picks the tiles.
   const media = useCallMedia();
@@ -93,8 +88,11 @@ function MiniViewBody({
     if (person.self) return selfLevel(self);
     return doNotDisturb ? 0 : levelNow(peers.get(person.id));
   };
-  const handOf = (person: MiniPerson): MiniHand =>
-    person.self ? selfHand(self) : peerHand(hands.get(person.id), tabId);
+  const handOf = (person: MiniPerson): MiniHand => {
+    if (person.self) return selfHand(self);
+    if (hands.hands.get(person.id)?.tabId !== tabId) return null;
+    return handSpeaking(hands, person.id) ? 'speaking' : 'raised';
+  };
   return (
     <div className="flex h-screen flex-col bg-white font-sans text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <header

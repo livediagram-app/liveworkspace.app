@@ -270,7 +270,9 @@ eyes, its scary"): a character and everything it holds or wears as a prop are dr
 material is, each face lit by its own normal. The Space's projection mirrors the screen, so a one-sided material
 showed only its inner faces there (the inside of the far side of the head, and from behind the face through it); the
 depth test now keeps the near, outer surface under the Space's projection and a plain camera (the model sheet, the
-portraits) alike. Shadows are cast as before.
+portraits) alike. Shadows are cast as before. The same holds for whatever else the scene draws: a moment's bits, a lit
+lamp, a Poster's picture and the faint shadow under a character's feet each say which of their sides are drawn and are
+lit on the side the camera sees (`both-sides.test.ts` keeps it so).
 
 - the pack by gender;
 - the body, legs and shoes nearest its outfit (a T-shirt and jeans, a hoodie, a suit, a vest and board shorts, a
@@ -390,7 +392,8 @@ closed in a fist; **Point** holds the right arm straight out ahead, the index fi
 drinks (small, life-sized, low-poly, lit by the scene) and made the first time a character wears them: head props on
 an anchor at the head bone, kept in the character's own axes as the head was when dressed and scaled to sprite px, so
 they turn and bob with the head; hand props in the hand like a drink, the arm carrying them at the waist (the
-sandwich, the bottle) or raised to the ear (the phone). A drink, a Behaviour or a raised hand takes the hand first.
+sandwich, the bottle) or raised to the ear (the phone). Each prop's shape is built once and shared by everybody who
+wears it, so people coming and going leave nothing behind on the graphics card. A drink, a Behaviour or a raised hand takes the hand first.
 Their motion (twinkle, bob, steam, confetti, thought dots, a bite) is worked from the frame's clock and holds still
 under reduced motion. They change nothing of the model itself (its parts, materials, colours, face or clips): a
 character with no status is drawn exactly as it was.
@@ -461,6 +464,9 @@ character the scene draws, rendered from the same model:
 - **While the pack loads** (the first time, before the scene has drawn a character of that gender) a tile shows a
   quiet placeholder of its own size, never the old sprite; if the pack or WebGL fails, the tile falls back to the
   sprite, so there is always a picture.
+- **A context the browser takes away** (a GPU reset, a laptop waking) costs no picture: what was being drawn is never
+  kept blank but drawn again by a new renderer, tried three times further and further apart (1, 2, then 3 s) before
+  a tile falls back to its sprite, and a tile that did is drawn as soon as a later picture is.
 
 ## Grass
 
@@ -682,7 +688,9 @@ hardened browser), or take it away for a while.
   drawn floor draw again by themselves as soon as the browser hands the graphics back, a still Space too, and the
   page's own floor shows meanwhile.
 - **The scene's GPU memory**: leaving a Space gives its graphics memory back at once, never when the browser gets
-  round to it, and so does a character who leaves (its skeleton, its drink).
+  round to it, and so does a character who leaves (its skeleton, its drink). A renderer let go (the scene's, or the
+  palette portraits' after its 15 s) is let go by the materials it shared too: three.js has each one hold every renderer
+  that drew it, so those kept for the page kept every old renderer and its canvas (`shared-materials.ts`).
 
 ## Rollout
 

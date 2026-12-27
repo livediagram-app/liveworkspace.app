@@ -363,6 +363,25 @@ describe('rug types', () => {
     expect(rugParts(0, 0, 'persian').length).toBeGreaterThan(0);
   });
 
+  // office.md "Rug types": a rug can be resized down to 20 px, where a border is wider than the rug.
+  it('leaves out what a small rug has no room for', () => {
+    for (const v of RUG_VARIANTS.slice(1))
+      for (const [w, h] of [
+        [20, 20],
+        [30, 200],
+        [200, 30],
+        [42, 42],
+      ] as const) {
+        const parts = rugParts(w, h, v);
+        expect(parts.some((p) => p.role === 'panel')).toBe(true);
+        for (const p of parts) {
+          if (p.tag === 'path') continue;
+          const [across, up] = p.tag === 'rect' ? [p.w, p.h] : [p.rx, p.ry];
+          expect(Math.min(across, up), `${v} ${w}x${h} ${p.role}`).toBeGreaterThan(0);
+        }
+      }
+  });
+
   it('draws a patterned rug in the export at its size, the Oval scaled as before', () => {
     const kilim = { ...applyShapeVariant(createShape('rug', 0, 0), 'kilim') } as Parameters<
       typeof svgBehaviourFace

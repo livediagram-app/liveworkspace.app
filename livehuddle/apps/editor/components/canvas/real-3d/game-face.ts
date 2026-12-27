@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { markFigure } from './figure-mark';
+import { sharedMaterial } from './shared-materials';
 
 /** A feature's place on the face, in the head mesh's own (geometry) space. */
 type Spot = { at: THREE.Vector3; normal: THREE.Vector3 };
@@ -88,7 +89,7 @@ function mat(colour: string): THREE.MeshLambertMaterial {
         polygonOffsetUnits: -2,
       }),
     );
-    mats.set(colour, m);
+    mats.set(colour, sharedMaterial(m));
   }
   return m;
 }

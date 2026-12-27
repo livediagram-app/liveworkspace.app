@@ -30,7 +30,7 @@ import {
   poseGestures,
   type Gestures,
 } from './figure-gestures';
-import { handProp, StatusProps, statusHandProp, type StatusHandProp } from './status-props';
+import { sharedHandProp, StatusProps, statusHandProp, type StatusHandProp } from './status-props';
 
 /** Regular's walk in sprite px a second (walk.ts AVATAR_SPEED over Regular's sprite pixel), for a walking pose with
  *  no real motion (the model sheet). */
@@ -276,7 +276,7 @@ export class CharacterRig {
     let want: THREE.Object3D | null = null;
     if (kind) {
       want = this.carried.get(kind) ?? null;
-      if (!want) this.carried.set(kind, (want = handProp(kind)));
+      if (!want) this.carried.set(kind, (want = sharedHandProp(kind)));
     }
     if ((this.carry.children[0] ?? null) === want) return;
     this.carry.clear();
@@ -528,7 +528,7 @@ function flagProp(): THREE.Object3D {
   pole.position.set(0, 0, -3.5);
   const cloth = new THREE.Mesh(
     new THREE.PlaneGeometry(5, 3.4, 6, 1),
-    new THREE.MeshLambertMaterial({ color: 0xf43f5e, side: THREE.DoubleSide }),
+    ownNormals(new THREE.MeshLambertMaterial({ color: 0xf43f5e, side: THREE.DoubleSide })),
   );
   cloth.rotation.x = Math.PI / 2;
   cloth.position.set(-2.6, 0, -7.6);

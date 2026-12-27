@@ -20,6 +20,7 @@ import {
   still,
   type MomentAct,
   type MomentCtx,
+  ringMaterial,
 } from './moment-fx-kit';
 
 /** The upper half of a thin torus, about its middle in its own plane: the jukebox's arch of light. */
@@ -271,7 +272,7 @@ const pingPong: MomentAct = {
     const n = hops.length;
     hops.forEach((hop, i) => {
       if (hop.z1 !== TABLE_TOP) return;
-      const rm = glowMaterial(0xffffff);
+      const rm = ringMaterial(0xffffff);
       const ring = new THREE.Mesh(RING_GEO, rm);
       const at = c.p(hop.x1, Math.sin(hop.x1 / 18) * 6);
       const land = RALLY[0] + ((i + 1) / n) * (RALLY[1] - RALLY[0]);

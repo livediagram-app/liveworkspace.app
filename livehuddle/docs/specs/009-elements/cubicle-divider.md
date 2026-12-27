@@ -38,7 +38,7 @@ In the [furniture's style](furniture-art-style.md), the same drawing on the canv
 
 - **Running across**, seen front on: a fabric panel the run's whole length, a slim aluminium rail along its top and
   down both ends, a stitched seam along its middle, and under it two short aluminium legs, each on a foot that lies
-  across the panel, with a soft shadow on the floor.
+  across the panel, with a soft shadow on the floor. However deep it is dragged, its feet stay inside its box.
 - **Running down**, seen from above: the panel's narrow fabric top down the middle under its rail, a foot across each
   end, and the near end's face showing at the bottom.
 - **In Real 3D** ([3D engine](../008-canvas/3d-engine.md) "Block models"): a thin fabric panel about 1.4 m tall

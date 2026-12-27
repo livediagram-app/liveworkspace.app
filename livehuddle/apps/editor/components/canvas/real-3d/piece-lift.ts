@@ -3,7 +3,6 @@
 // what the lift returns puts them back. useLiftedPieces draws the lifted pieces on their own meanwhile.
 
 import * as THREE from 'three';
-import type { ContactShadows } from './contact-shadows';
 
 type Built = {
   ranges: ReadonlyMap<string, { from: number; to: number }>;
@@ -43,7 +42,8 @@ function collapse(mesh: THREE.Object3D | undefined, from: number, to: number): (
 export function pieceLifter(
   group: THREE.Group,
   built: Built,
-  grounding: Pick<ContactShadows, 'hide'>,
+  // What is drawn for a piece apart from the geometry and hides with it: its contact shadow, its lit screen.
+  besides: readonly { hide: (id: string) => () => void }[],
   mats: Mats,
 ): (id: string) => () => void {
   const meshOf = (mat: THREE.Material) =>
@@ -54,7 +54,9 @@ export function pieceLifter(
   const solidMesh = meshOf(mats.solid);
   const glassMesh = meshOf(mats.glass);
   const lineMesh = meshOf(mats.line);
-  const lifted = new Set<string>();
+  // How many hold each piece lifted (a cut-down wall, a moment, a clock's minute, a drag may at once), with what puts it
+  // back: the first lifts it and the last to let go puts it back, in whatever order they do.
+  const lifted = new Map<string, { holders: number; back: (() => void)[] }>();
   const showFrozen = () => {
     group.visible = lifted.size < built.ranges.size;
   };
@@ -62,19 +64,29 @@ export function pieceLifter(
     const range = built.ranges.get(id);
     const span = built.spans.get(id);
     if (!range) return () => {};
-    const back = [
-      grounding.hide(id),
-      collapse(solidMesh, range.from * 3, range.to * 3),
-      collapse(glassMesh, span?.glass[0] ?? 0, span?.glass[1] ?? 0),
-      collapse(lineMesh, span?.lines[0] ?? 0, span?.lines[1] ?? 0),
-    ];
-    lifted.add(id);
-    showFrozen();
+    let held = lifted.get(id);
+    if (held) held.holders += 1;
+    else {
+      held = {
+        holders: 1,
+        back: [
+          ...besides.map((b) => b.hide(id)),
+          collapse(solidMesh, range.from * 3, range.to * 3),
+          collapse(glassMesh, span?.glass[0] ?? 0, span?.glass[1] ?? 0),
+          collapse(lineMesh, span?.lines[0] ?? 0, span?.lines[1] ?? 0),
+        ],
+      };
+      lifted.set(id, held);
+      showFrozen();
+    }
+    const mine = held;
     let done = false;
     return () => {
       if (done) return;
       done = true;
-      back.forEach((f) => f());
+      mine.holders -= 1;
+      if (mine.holders > 0) return;
+      mine.back.forEach((f) => f());
       lifted.delete(id);
       showFrozen();
     };

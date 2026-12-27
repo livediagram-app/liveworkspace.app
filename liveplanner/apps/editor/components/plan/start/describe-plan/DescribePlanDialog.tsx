@@ -20,6 +20,7 @@ import {
 import { Button, DialogFooter, SparkleIcon } from '@liveplanner/ui';
 import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
+import { focusWhenReady } from '@liveworkspace/ui/focus-when-ready';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { WorkbenchAiSource } from '@liveworkspace/workbench/components/ai/WorkbenchAiSource';
 import type { AiSourceLine } from '@liveworkspace/settings-ui/ai-source';
@@ -136,7 +137,7 @@ export function DescribePlanDialog({
       setMakeSaid(null);
       setChecking(drafted.draft);
       // The preview's heading takes focus, so a screen reader hears the step change.
-      requestAnimationFrame(() => heading.current?.focus());
+      focusWhenReady(() => heading.current);
     } catch (error) {
       if (mine !== asking.current) return;
       setKeyFailure(error instanceof PlanDraftRefusal ? error.aiKey : null);
@@ -157,7 +158,7 @@ export function DescribePlanDialog({
 
   const back = () => {
     setChecking(null);
-    requestAnimationFrame(() => box.current?.focus());
+    focusWhenReady(() => box.current);
   };
 
   const make = () => {

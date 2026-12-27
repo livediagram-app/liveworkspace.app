@@ -220,8 +220,8 @@ export function SignInFlow({ flow }: { flow: Flow }) {
     if (!result.ok) {
       setBusy(null);
       setDigits(EMPTY_CODE);
-      // After the render that enables the boxes again: a disabled box takes no focus.
-      requestAnimationFrame(() => digitBoxes.current?.focus());
+      // Once the boxes are enabled again (CodeDigits waits for it).
+      digitBoxes.current?.focus();
       return setError(
         result.data.code === 'TOO_MANY_ATTEMPTS'
           ? 'Too many wrong codes. Request a new one.'
@@ -312,9 +312,9 @@ export function SignInFlow({ flow }: { flow: Flow }) {
       setDigits(EMPTY_CODE);
     }
     // Back to the first box, as after a wrong code, so the new code can be typed straight away: the boxes and the
-    // Resend button were disabled while it sent, which left focus on the page body. After the render that enables
-    // them again (a disabled box takes no focus).
-    requestAnimationFrame(() => digitBoxes.current?.focus());
+    // Resend button were disabled while it sent, which left focus on the page body. CodeDigits
+    // waits until they are enabled again.
+    digitBoxes.current?.focus();
   }
 
   async function google(given: SignInOptions | null = options) {

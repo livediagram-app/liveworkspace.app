@@ -1,6 +1,7 @@
 'use client';
 
 import { useImperativeHandle, useRef, type Ref } from 'react';
+import { focusWhenReady } from './focus-when-ready';
 
 // The six boxes an emailed code is typed into: the sign-in page's (liveworkspace/apps/site SignInFlow) and the
 // Delete Account dialog's (packages/workbench DeleteAccountDialog), drawn once. Typing a digit moves on to the next box,
@@ -11,7 +12,8 @@ export const CODE_DIGITS = 6;
 export const EMPTY_CODE: readonly string[] = Object.freeze(Array<string>(CODE_DIGITS).fill(''));
 
 export interface CodeDigitsHandle {
-  // Focuses the first box: when the step opens, and after a wrong code empties them.
+  // Focuses the first box: when the step opens, and after a wrong code empties them. Boxes still disabled take it once
+  // they are enabled again.
   focus: () => void;
 }
 
@@ -44,7 +46,7 @@ export function CodeDigits({
   ref,
 }: CodeDigitsProps) {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
-  useImperativeHandle(ref, () => ({ focus: () => boxes.current[0]?.focus() }), []);
+  useImperativeHandle(ref, () => ({ focus: () => focusWhenReady(() => boxes.current[0]) }), []);
 
   function fill(text: string, from: number) {
     const clean = text.replace(/\D/g, '').slice(0, CODE_DIGITS - from);

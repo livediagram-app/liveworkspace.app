@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { InlineRenameInput } from './InlineRenameInput';
+import { focusNearby, InlineRenameInput } from './InlineRenameInput';
 
 const rename = () => {
   const onCommit = vi.fn();
@@ -30,5 +30,25 @@ describe('InlineRenameInput', () => {
     fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
     expect(onCommit).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
+  });
+});
+
+describe('focusNearby', () => {
+  // A save that answered on a busy page: the frame came before React had taken the field away.
+  it('hands focus on when the field leaves some frames later', () => {
+    vi.useFakeTimers();
+    const row = document.createElement('div');
+    const field = document.createElement('input');
+    const button = document.createElement('button');
+    row.append(field, button);
+    document.body.append(row);
+    field.focus();
+    focusNearby(field);
+    vi.advanceTimersByTime(100);
+    field.remove();
+    vi.advanceTimersByTime(20);
+    vi.useRealTimers();
+    expect(document.activeElement).toBe(button);
+    row.remove();
   });
 });

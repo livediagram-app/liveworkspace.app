@@ -63,8 +63,8 @@ import {
   FEET_Y,
   fadeGroup,
   MAX_RATIO,
+  poseRoof,
   REGROW_DELAY_MS,
-  ROOF_LIFT,
   ROOF_MS,
   SEAT_CAP,
   seatMemo,
@@ -164,13 +164,20 @@ export default function Real3DLayer({
   const staticRef = useRef<SceneState>(emptySceneState());
   const screensRef = useRef<DeskScreens | null>(null);
   // The pieces hung on each wall, which go with it when it is cut down (wall-held-pieces.ts), and those hidden now
-  // with what puts each back. Found from the board the pieces were built from, so drags never search the walls again.
+  // (hung-away.ts). Found from the board the pieces were built from, so drags never search the walls again.
   const heldOnWalls = useMemo(() => wallHeldPieces(walls, pieceBase), [walls, pieceBase]);
   const heldRef = useRef(heldOnWalls);
-  const hiddenHeld = useRef(new Map<string, () => void>());
   useEffect(() => {
     heldRef.current = heldOnWalls;
   }, [heldOnWalls]);
+  useEffect(
+    () =>
+      staticRef.current.away.follow((ids) => {
+        posters.hide(ids);
+        idleRef.current?.hide(ids);
+      }),
+    [posters, idleRef],
+  );
   /** The pieces' geometry, for the seat under a sitter (seat-surface.ts). */
   const seatsRef = useRef<{
     mesh: PiecesTriangles;
@@ -214,7 +221,15 @@ export default function Real3DLayer({
       lit.dispose();
       if (screensRef.current === lit) screensRef.current = null;
     });
-    disposers.push(installScenePicking(e.camera, canvas, piecesBuilt, () => elementsRef.current));
+    disposers.push(
+      installScenePicking(
+        e.camera,
+        canvas,
+        piecesBuilt,
+        () => elementsRef.current,
+        staticRef.current.away,
+      ),
+    );
     // A Door's and a Window's opening stand in for a model, so the selection toolbar sits above the opening rather than
     // on it (lib/real-3d/opening-bounds.ts).
     setReal3DModels(
@@ -222,10 +237,10 @@ export default function Real3DLayer({
     );
     disposers.push(() => setReal3DModels(new Map()));
     // A piece a gesture changes is lifted out of this geometry (piece-lift.ts).
-    const lift = pieceLifter(pieces.group, piecesBuilt, grounding, e.mats);
+    const lift = pieceLifter(pieces.group, piecesBuilt, [grounding, lit], e.mats);
     // A new geometry shows every piece: the cut-away pass hides the hung ones again on its next frame.
-    hiddenHeld.current = new Map();
     const st = staticRef.current;
+    st.away.reset();
     st.boundsById = new Map(piecesBuilt.bounds.map((b) => [b.id, b]));
     st.lift = lift;
     st.byId = new Map(elements.map((el) => [el.id, el] as const));
@@ -258,7 +273,7 @@ export default function Real3DLayer({
   );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
   // The Focus Lights' domes and the Room Signs' lamps, each written when a status changes (useSceneFocusLights.ts).
-  useSceneStatusLights(engineRef, pieceBase);
+  useSceneStatusLights(engineRef, staticRef, elements, pieceBase);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
   const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey, wallMoved);
   // The birds, pigeons, butterflies and ducks out of doors (wildlife.md), found again only when their places change.
@@ -304,7 +319,7 @@ export default function Real3DLayer({
         if ((seenSeq.get(id) ?? 0) >= p.seq) continue;
         seenSeq.set(id, p.seq);
         const el = s.byId.get(id);
-        if (!el || el.type !== 'shape' || !hasMoment(el.shape)) continue;
+        if (!el || el.type !== 'shape' || !hasMoment(el.shape) || s.away.ids.has(id)) continue;
         fx.start(
           el,
           el.shape,
@@ -318,6 +333,8 @@ export default function Real3DLayer({
         stir();
       }
     });
+    // A moment playing on a wall ends as the wall is cut down (hung-away.ts).
+    const unfollow = staticRef.current.away.follow((ids) => ids.forEach((id) => fx.stop(id)));
     const shadowGeo = new THREE.CircleGeometry(1, 16);
     let lastSize = '';
     const head = new THREE.Vector3();
@@ -636,23 +653,7 @@ export default function Real3DLayer({
         const hang = new Set<string>();
         for (const [id, w] of s.walls)
           if (w.cut >= 0.5) for (const p of heldRef.current.get(id) ?? []) hang.add(p);
-        const shown = hiddenHeld.current;
-        let changed = false;
-        for (const [id, back] of shown)
-          if (!hang.has(id)) {
-            back();
-            shown.delete(id);
-            changed = true;
-          }
-        for (const id of hang)
-          if (!shown.has(id)) {
-            shown.set(id, s.lift(id));
-            changed = true;
-          }
-        if (changed) {
-          posters.hide(new Set(shown.keys()));
-          idleRef.current?.hide(new Set(shown.keys()));
-        }
+        s.away.set(hang, s.lift);
         // The roof over you is lifted off, and so is any roof standing between the camera and you, so a turn never
         // leaves you behind a building.
         const hidden = new Set<string>();
@@ -667,22 +668,16 @@ export default function Real3DLayer({
           const want = hidden.has(id) ? 1 : 0;
           if (r.lift === want) continue;
           stir();
+          if (r.lift === 0) e.warmup.touch();
           r.lift = want > r.lift ? Math.min(1, r.lift + roofStep) : Math.max(0, r.lift - roofStep);
-          const t = r.lift * r.lift * (3 - 2 * r.lift);
-          r.group.position.z = ROOF_LIFT * t;
-          r.group.visible = r.lift < 1;
-          for (const m of r.mats) {
-            m.transparent = t > 0;
-            m.opacity = 1 - t;
-            m.depthWrite = t === 0;
-          }
+          poseRoof(r.group, r.lift);
         }
       }
       screensRef.current?.update(seatedFeet);
       // An idle Screen's logo turns at its own calm pace, redrawn only when due and in view (idle-screens.ts).
       idleRef.current?.tick(now, e.camera.projectionMatrix);
       // The live wall screens follow the camera; one whose wall is cut away shows its still.
-      wallScreens.update(e.camera.projectionMatrix.elements, w, h, hiddenHeld.current, shown);
+      wallScreens.update(e.camera.projectionMatrix.elements, w, h, s.away.ids, shown);
       // Every door any character drawn here stands near opens, and shuts behind them (door-motion.ts).
       const standing = [...figures.values()]
         .filter((f) => f.group.visible)
@@ -756,6 +751,7 @@ export default function Real3DLayer({
       }
       kit.dispose();
       unsubscribe();
+      unfollow();
       fx.dispose();
       dogs.dispose();
       movers.dispose();

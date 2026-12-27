@@ -38,6 +38,9 @@ export const PORTRAIT_FIGURE_CAP = 24;
 export const PORTRAIT_FRAME_BUDGET_MS = 6;
 /** With nothing to draw this long, the renderer and its WebGL context are let go. */
 export const PORTRAIT_IDLE_RELEASE_MS = 15_000;
+/** How many times a lost context is tried again before the tiles fall back, each wait this much longer. */
+export const PORTRAIT_CONTEXT_TRIES = 3;
+export const PORTRAIT_CONTEXT_RETRY_MS = 1000;
 /** The camera's vertical field of view, narrow, so a portrait is not distorted. */
 export const PORTRAIT_FOV_DEG = 20;
 /** The camera turned off straight on, so the figure has depth. */
@@ -182,6 +185,13 @@ export function putPortrait(key: string, url: string): void {
     images.delete(oldest);
     revoke(old);
   }
+  for (const l of listeners) l();
+}
+
+/** Forgets a picture that failed, so a tile showing its sprite asks for it again. */
+export function forgetPortrait(key: string): void {
+  if (images.get(key) !== PORTRAIT_FAILED) return;
+  images.delete(key);
   for (const l of listeners) l();
 }
 

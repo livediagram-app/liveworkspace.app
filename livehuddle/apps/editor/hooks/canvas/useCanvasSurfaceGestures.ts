@@ -206,12 +206,12 @@ export function useCanvasSurfaceGestures({
   //  - Select tool → drag draws a marquee for multi-select.
   const startPan = (e: ReactPointerEvent, onTap?: () => void) =>
     setPan({
+      pointerId: e.pointerId,
       startClientX: e.clientX,
       startClientY: e.clientY,
       ...panStartOffset(readViewportOffset()),
       movedRef: { current: false },
       ...(onTap ? { onTap } : {}),
-      ...(typeof e.pointerId === 'number' ? { pointerId: e.pointerId } : {}),
     });
 
   const routePanOrMarquee = (e: ReactPointerEvent) => {
@@ -220,6 +220,7 @@ export function useCanvasSurfaceGestures({
       startPan(e);
     } else {
       setMarquee({
+        pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         currentX: e.clientX,
@@ -398,6 +399,7 @@ export function useCanvasSurfaceGestures({
         e.preventDefault();
         e.stopPropagation();
         setMarquee({
+          pointerId: e.pointerId,
           startX: e.clientX,
           startY: e.clientY,
           currentX: e.clientX,
@@ -419,6 +421,7 @@ export function useCanvasSurfaceGestures({
       e.preventDefault();
       e.stopPropagation();
       setPan({
+        pointerId: e.pointerId,
         startClientX: e.clientX,
         startClientY: e.clientY,
         ...panStartOffset(readViewportOffset()),

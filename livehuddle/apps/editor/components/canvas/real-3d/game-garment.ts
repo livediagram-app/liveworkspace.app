@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { GameLook } from '@/lib/real-3d/game-look';
 import { garmentKey, PRINT_CENTRE, type Garment } from '@/lib/real-3d/game-garments';
 import { markFigure } from './figure-mark';
+import { sharedMaterial } from './shared-materials';
 
 /** What a garment's paint is laid on: the top, the body's bare skin (arms, a neckline) or the head (its neck). */
 const MODE = { top: 0, skin: 1, head: 2 } as const;
@@ -225,7 +226,7 @@ function paint(
   const k = `${src.uuid}/${key}`;
   const have = painted.get(k);
   if (have) return have;
-  const m = markFigure(src.clone());
+  const m = sharedMaterial(markFigure(src.clone()));
   // The figure mark's own set-up (both sides, the ink pass's alpha), run first.
   const figure = m.onBeforeCompile.bind(m);
   const u = uniforms();
@@ -251,7 +252,9 @@ function paint(
 function plainMaterial(colour: string): THREE.Material {
   let m = plain.get(colour);
   if (!m) {
-    m = markFigure(new THREE.MeshLambertMaterial({ color: colour, name: 'Garment' }));
+    m = sharedMaterial(
+      markFigure(new THREE.MeshLambertMaterial({ color: colour, name: 'Garment' })),
+    );
     plain.set(colour, m);
   }
   return m;

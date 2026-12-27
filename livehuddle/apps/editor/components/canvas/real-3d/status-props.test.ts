@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { Bone, Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import {
+  Bone,
+  Box3,
+  BoxGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  type Object3D,
+  Vector3,
+} from 'three';
 import { AVATAR_CALL_STATUSES } from '@livehuddle/avatar/status';
-import { handProp, headPropsOf, StatusProps, statusHandProp } from './status-props';
+import { handProp, headPropsOf, sharedHandProp, StatusProps, statusHandProp } from './status-props';
 import type { GameFigure } from './game-figure';
 import { anyGesture, easeGestures, gestureTakesHand, NO_GESTURES } from './figure-gestures';
 
@@ -28,6 +37,23 @@ describe('status signatures', () => {
     expect(headPropsOf('celebrating')).toEqual(['party-hat', 'confetti']);
     expect(headPropsOf('sick')).toEqual(['ice-pack', 'sweat']);
     expect(headPropsOf(null)).toEqual([]);
+  });
+
+  it("shares one hand prop's geometry between everybody who carries it", () => {
+    const geometries = (o: Object3D) => {
+      const out: unknown[] = [];
+      o.traverse((c) => {
+        if (c instanceof Mesh) out.push(c.geometry);
+      });
+      return out;
+    };
+    for (const kind of ['sandwich', 'bottle', 'phone'] as const) {
+      const [mine, theirs] = [sharedHandProp(kind), sharedHandProp(kind)];
+      expect(mine).not.toBe(theirs);
+      const had = geometries(mine);
+      expect(had.length, kind).toBeGreaterThan(0);
+      geometries(theirs).forEach((g, i) => expect(g, kind).toBe(had[i]));
+    }
   });
 
   it('builds each hand prop life-sized (under half a head across, about a hand tall)', () => {

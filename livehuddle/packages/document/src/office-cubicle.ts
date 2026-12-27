@@ -39,7 +39,8 @@ function frontOn(L: number, H: number): FurniturePart[] {
   const cap = Math.min(2.5, L * 0.03);
   const inset = Math.min(Math.max(8, L * 0.12), L / 3);
   const legW = Math.max(1.4, Math.min(3, L * 0.02));
-  const footW = Math.min(Math.max(8, H * 0.7), L / 3);
+  // No wider than reaches the panel's end: a deep divider's feet stay inside its box.
+  const footW = Math.min(Math.max(8, H * 0.7), L / 3, 2 * inset);
   const parts: FurniturePart[] = [
     ellipse('shadow', n(L / 2), n(H - footH), n(L / 2 - 2), n(footH * 0.9)),
   ];

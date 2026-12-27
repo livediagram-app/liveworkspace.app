@@ -24,6 +24,7 @@ import {
   WING_GEO,
   type MomentAct,
   type MomentCtx,
+  ringMaterial,
 } from './moment-fx-kit';
 
 /** Where the piece itself stands: the middle of its footprint, not of its box. */
@@ -138,7 +139,7 @@ function tossIn(c: MomentCtx) {
     coin ? 'coin' : 'pebble',
   );
   for (let i = 0; i < 2; i++) {
-    const rm = glowMaterial(0xffffff);
+    const rm = ringMaterial(0xffffff);
     const ring = new THREE.Mesh(RING_GEO, rm);
     c.add(ring, rm, (t, o) => {
       const u = (t - 0.5 - i * 0.14) / 0.42;

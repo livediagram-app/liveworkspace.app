@@ -70,6 +70,9 @@ permissions:
   packages: read
 
 env:
+  # A checkout whose connection stalls gives up after a minute and tries again (docs/ci.md "A stalled checkout").
+  GIT_HTTP_LOW_SPEED_LIMIT: '1'
+  GIT_HTTP_LOW_SPEED_TIME: '60'
   BUILD_SKIP_TYPECHECK: '1'
   # An unset value is production's Community (www.liveworkspace.app): every E2E build would call it from
   # each test's template picker. Same-origin, the e2e stack's api answers 404 (no Community tiles).

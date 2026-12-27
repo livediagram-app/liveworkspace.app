@@ -88,6 +88,21 @@ describe('deskScreens', () => {
     lit.dispose();
   });
 
+  // The dragged desk is drawn on its own, dark: its screen stayed lit in the air where the desk had stood.
+  it('keeps a lifted desk dark, and lights it again once it is put back', () => {
+    const lit = deskScreens(screens, mesh.positions, mesh.bounds);
+    const obj = lit.object as THREE.Mesh;
+    const at = [{ x: desk.f.cx, y: desk.f.cy }];
+    lit.update(at);
+    const back = lit.hide('desk');
+    lit.update(at);
+    expect(obj.visible).toBe(false);
+    back();
+    lit.update(at);
+    expect(obj.visible).toBe(true);
+    lit.dispose();
+  });
+
   it('has nothing to light without screens', () => {
     const lit = deskScreens(new Map(), mesh.positions, mesh.bounds);
     lit.update([{ x: desk.f.cx, y: desk.f.cy }]);
