@@ -16,6 +16,7 @@ import {
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import type { TextAlignX, TextAlignY, TextSize } from '@liveworkspace/model-core/basics';
 import { ALIGN_ITEMS, TEXT_ALIGN } from './label-align';
+import { useFontEpoch } from './useFontEpoch';
 
 /** As much of a label's typography as these renderers read (each editor's label-style LabelTextStyle). */
 export type LabelViewStyle = {
@@ -135,6 +136,7 @@ export function createLabelViews<Style extends LabelViewStyle, Plan>({
     animClass?: string;
   }) {
     const textRef = useRef<SVGTextElement>(null);
+    const fontEpoch = useFontEpoch();
     const [bbox, setBBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
     useLayoutEffect(() => {
@@ -142,8 +144,19 @@ export function createLabelViews<Style extends LabelViewStyle, Plan>({
       if (!node) return;
       const b = node.getBBox();
       setBBox({ x: b.x, y: b.y, w: b.width || 1, h: b.height || 1 });
-      // Tracking, weight and case change the glyphs' extent too.
-    }, [text, style?.letterSpacing, style?.weight, style?.uppercase, style?.lowercase]);
+      // The font, weight, slant, tracking and case change the glyphs' extent too, and so does a webfont landing
+      // after first paint: a box measured in the fallback face leaves the words too small or past the edge.
+    }, [
+      text,
+      fontEpoch,
+      style?.fontFamily,
+      style?.bold,
+      style?.italic,
+      style?.letterSpacing,
+      style?.weight,
+      style?.uppercase,
+      style?.lowercase,
+    ]);
 
     const viewBox = bbox ? `${bbox.x} ${bbox.y} ${bbox.w} ${bbox.h}` : '0 0 100 24';
     const svgRef = useRef<SVGSVGElement>(null);
