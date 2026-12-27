@@ -149,3 +149,52 @@ describe('onFlyoutArrowKey with a closed group', () => {
     expect(document.activeElement).toBe(items[2]);
   });
 });
+
+// Shapes and Icons: a search, and the editor's own tiles in the rail's pane.
+describe('onFlyoutArrowKey in a gallery', () => {
+  function gallery() {
+    const { el, items } = body();
+    const pane = document.createElement('div');
+    pane.setAttribute('data-rail-entries', '');
+    for (const item of items) item.removeAttribute('data-flyout-item');
+    pane.append(...items);
+    const search = document.createElement('div');
+    search.setAttribute('data-rail-search', '');
+    const field = document.createElement('input');
+    search.append(field);
+    el.append(search, pane);
+    return { el, items, field };
+  }
+
+  it('goes from the search to the entries with Down, walks them, and back with Up from the top row', () => {
+    const { el, items, field } = gallery();
+    field.focus();
+    const down = key('ArrowDown');
+    onFlyoutArrowKey(down.e, el);
+    expect(document.activeElement).toBe(items[0]);
+    expect(down.preventDefault).toHaveBeenCalled();
+    onFlyoutArrowKey(key('ArrowRight').e, el);
+    expect(document.activeElement).toBe(items[1]);
+    onFlyoutArrowKey(key('End').e, el);
+    expect(document.activeElement).toBe(items[2]);
+    onFlyoutArrowKey(key('ArrowUp').e, el);
+    expect(document.activeElement).toBe(items[0]);
+    onFlyoutArrowKey(key('ArrowUp').e, el);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('leaves the caret keys to the search, and Down when nothing matches', () => {
+    const { el, items, field } = gallery();
+    field.focus();
+    for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Home', 'End']) {
+      const press = key(k);
+      onFlyoutArrowKey(press.e, el);
+      expect(press.preventDefault).not.toHaveBeenCalled();
+    }
+    for (const item of items) item.remove();
+    const down = key('ArrowDown');
+    onFlyoutArrowKey(down.e, el);
+    expect(down.preventDefault).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(field);
+  });
+});

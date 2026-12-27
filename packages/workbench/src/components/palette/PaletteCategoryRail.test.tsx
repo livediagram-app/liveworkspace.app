@@ -56,6 +56,13 @@ const railButtons = () =>
   }));
 
 describe('the rail’s pane', () => {
+  // category-flyout-keys.ts finds them by these.
+  it('marks its search and its entries for the arrow keys', () => {
+    rail();
+    expect(document.querySelector('[data-rail-search] input')).toBeTruthy();
+    expect(document.querySelector('[data-rail-entries] [data-entries]')).toBeTruthy();
+  });
+
   it('keeps the catalogues’ fixed height by default', () => {
     rail();
     expect(pane().dataset.railPane).toBe('fixed');

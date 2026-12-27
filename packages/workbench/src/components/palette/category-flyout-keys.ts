@@ -2,6 +2,7 @@
 // tile's side panel"), every editor's one copy: the arrows walk the flyout's items by position across its groups, and
 // ArrowRight on a tile with a side panel enters the panel, as it enters a submenu.
 import type { KeyboardEvent } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 
 // An item's place in the flyout, for arrow-key moves: the centre of its box.
 type FlyoutPoint = { x: number; y: number };
@@ -48,22 +49,42 @@ export function flyoutKeyTarget(
   }
 }
 
-/** Arrow keys walk the flyout's items (`data-flyout-item`) by position, across its groups. A closed group's tiles
- *  sit in an inert body (livediagram's optional BPMN group), so they are skipped and its header is the stop. */
-export function onFlyoutArrowKey(e: KeyboardEvent<HTMLElement>, body: HTMLElement | null): void {
-  const items = [...(body?.querySelectorAll<HTMLElement>('[data-flyout-item]') ?? [])].filter(
+// Every stop the arrows walk: the flyout's own items, and a gallery's or a catalogue's entries (PaletteCategoryRail's
+// pane, whose tiles are each editor's own buttons).
+const ITEMS = '[data-flyout-item], [data-rail-entries] button:not(:disabled)';
+
+/** The flyout's items in reading order. A closed group's tiles sit in an inert body (livediagram's optional BPMN
+ *  group), as a gallery's sizing copies do, so they are skipped and the group's header is the stop. */
+export function flyoutItems(body: HTMLElement | null): HTMLElement[] {
+  return [...(body?.querySelectorAll<HTMLElement>(ITEMS) ?? [])].filter(
     (el) => !el.closest('[inert]'),
   );
-  const index = items.indexOf(document.activeElement as HTMLElement);
+}
+
+/** Arrow keys walk the flyout's items by position, across its groups. Down from a gallery's search enters its first
+ *  entry, and Up from the top row goes back to the search. */
+export function onFlyoutArrowKey(e: KeyboardEvent<HTMLElement>, body: HTMLElement | null): void {
+  const search = body?.querySelector<HTMLInputElement>('[data-rail-search] input') ?? null;
+  const active = document.activeElement as HTMLElement;
+  if (search && active === search) {
+    const first = e.key === 'ArrowDown' && !isComposingKey(e) ? flyoutItems(body)[0] : undefined;
+    if (!first) return;
+    e.preventDefault();
+    first.focus();
+    return;
+  }
+  const items = flyoutItems(body);
+  const index = items.indexOf(active);
   if (index < 0) return;
   const points = items.map((el) => {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
   const next = flyoutKeyTarget(e.key, index, points);
-  if (next === null) return;
+  const to = next !== null ? items[next]! : e.key === 'ArrowUp' ? search : null;
+  if (!to) return;
   e.preventDefault();
-  items[next]!.focus();
+  to.focus();
 }
 
 /** The side panel's tile under the focus when ArrowRight is pressed: the arrow enters its panel (spec "A tile's side
