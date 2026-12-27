@@ -371,3 +371,26 @@ describe('a tab-scoped whole-tab save', () => {
     expect(db.sql.prepare("SELECT id FROM tabs WHERE id = 't1'").get()).toBeUndefined();
   });
 });
+
+// docs/specs/006-document/delta-saves.md "A save over a newer copy".
+describe('a save that names the copy it was made over', () => {
+  it('is refused once someone else has saved since, and nothing is written', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await documentWith([box('a')]);
+    const read = String(revOf(db));
+    expect((await save(db, [box('a'), box('theirs')])).status).toBe(200);
+    const res = await save(db, [box('mine')], { 'X-Tab-Base-Rev': read });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'stale_base' });
+    expect(stored(db).map((e) => e.id)).toEqual(['a', 'theirs']);
+  });
+
+  it('is stored over the copy it names, and with no or an unreadable revision as before', async () => {
+    const db = await documentWith([box('a')]);
+    const now = { 'X-Tab-Base-Rev': String(revOf(db)) };
+    expect((await save(db, [box('b')], now)).status).toBe(200);
+    expect((await save(db, [box('c')], { 'X-Tab-Base-Rev': 'x' })).status).toBe(200);
+    expect((await save(db, [box('d')])).status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['d']);
+  });
+});

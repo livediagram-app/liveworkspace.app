@@ -38,6 +38,8 @@ Six shared causes. Most element bugs are one of these showing through.
    [A save that wrote over a peer's change writes again](#a-save-that-wrote-over-a-peers-change-writes-again).
    The page list merges by id since two Editors adding a page in the same second kept only one (Work Tracker #669),
    see [A save is merged with the stored tab](#a-save-is-merged-with-the-stored-tab).)
+   An autosave made over an older copy than the stored one is refused and made again over it
+   ([A save over a newer copy](../006-design/delta-saves.md#a-save-over-a-newer-copy)).
 6. **Whole-tab fallbacks.** A cleared tab field (a reset background) or a
    change of more than 20 elements travels as a whole `tab` op, which
    replaces every element on receivers, wiping their unsaved presses.

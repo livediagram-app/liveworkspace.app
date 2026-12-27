@@ -19,5 +19,8 @@ export function useTabRevisions(seen: ReadonlyMap<string, number>) {
     (tabId: string) => Math.max(seen.get(tabId) ?? 0, savedRef.current.get(tabId) ?? 0),
     [seen],
   );
-  return { revOf, noteSaved, savedRevOf };
+  // Reads one tab again and puts the unsaved edits here on top (useRoomResync), true once it is on screen: filled by
+  // the resync, which is composed after the autosave that calls it when a save is refused for a newer stored copy.
+  const catchUpRef = useRef<((tabId: string) => Promise<boolean>) | null>(null);
+  return { revOf, noteSaved, savedRevOf, catchUpRef };
 }

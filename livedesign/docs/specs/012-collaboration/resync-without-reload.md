@@ -80,9 +80,14 @@ Three details it has to get right:
 - **`lastSavedTabsRef` moves with it.** Otherwise the next autosave tick diffs
   fresh server content against a stale baseline and PUTs the pre-resync tabs
   straight back over it.
-- **Total fetch failure is a no-op.** If every request fails it's almost
-  certainly the same outage that broke the socket, so local state is the better
-  copy; `usePerTabLoad`'s retry path owns recovery from there.
+- **A tab that can't be read is read again.** The room says `resync` once per gap, so a tab whose read failed would
+  stay as it was before the gap. What is on screen stays, as the better copy for now, and the tabs (and the tab list)
+  that could not be read are read again after 2 seconds, then 4, 8 and so on up to a minute, until they are
+  (`useResyncRetry` in `@liveworkspace/workbench`).
+- **A peer's change that lands during the read is kept.** The copy may have been read before it was stored, so each
+  element op that arrived since the read began goes onto it (`withElementOpsSince`, `save-baseline.ts`).
+- **A refused autosave reads one tab this way too**
+  ([A save over a newer copy](../006-design/delta-saves.md#a-save-over-a-newer-copy)).
 - **A copy older than this editor's own save is not applied.** A save from here
   can land between a tab's fetch and the apply. The baseline then already holds
   the edit, so the fetched pre-save copy looks unedited: it would replace the

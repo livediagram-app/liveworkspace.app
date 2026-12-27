@@ -72,6 +72,20 @@ export function baselineAfterSave(
   return { tabs, name };
 }
 
+// A tab read from the api while these ops arrived, with each peer's element change since `mark` put on it: the copy may
+// have been read before the change was stored (resync-without-reload.md). An op it already holds changes nothing.
+export function withElementOpsSince(
+  entries: RemoteOpJournal['entries'],
+  mark: number,
+  tab: Tab,
+): Tab {
+  let tabs = [tab];
+  for (const { n, op } of entries) {
+    if (n > mark && op.kind === 'el' && op.tabId === tab.id) tabs = applyRoomOpToTabs(tabs, op);
+  }
+  return tabs[0] ?? tab;
+}
+
 // How long a save's window stays open after it lands (docs/specs/012-collaboration/collab-race-hardening.md "A save
 // that wrote over a peer's change writes again"). A peer's element op is sent only after their own write lands, so
 // it can reach us a round trip after ours did. Safe range: 500 ms to 5 s; longer only costs a few journal entries.

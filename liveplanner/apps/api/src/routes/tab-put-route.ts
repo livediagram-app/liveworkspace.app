@@ -3,6 +3,11 @@
 // PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
+import {
+  TAB_BASE_REV_HEADER,
+  TAB_STALE_BASE,
+  saveIsStale,
+} from '@liveworkspace/api-schema/tab-delta';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import {
   CHANGESET_MERGE_WINDOW_MS,
@@ -123,6 +128,12 @@ export async function writeTabSave(
       mergeUnseenChangesets(ctx, incoming, seen),
       fetchRoomLedger(env, id, tabId, request.headers.get('X-Room-Cursor')),
     ]);
+    // Someone else saved since the copy this save was made over (docs/specs/006-project/delta-saves.md "A save over a
+    // newer copy"): the editor reads the tab again and puts its edits on top, rather than write over theirs.
+    if (saveIsStale(request.headers.get(TAB_BASE_REV_HEADER), existingTab?.rev)) {
+      console.info('[tab-save] stale-base', { tabId, attempt });
+      return conflict(TAB_STALE_BASE);
+    }
     // A tab-scoped link writes its own tab and never makes one (docs/specs/013-workspace/tab-scoped-share-links.md
     // "Structure"): its tab gone is a 404, so an open editor's autosave racing the owner's delete cannot bring it back.
     if (scope && !existingTab) return notFound();

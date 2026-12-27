@@ -26,6 +26,8 @@ Six shared hazards, each answered below. Most element bugs would be one of these
    [The store keeps multi-writer fields](#the-store-keeps-multi-writer-fields); element content is written again by
    the saver that may have landed last, see
    [A save that wrote over a peer's change writes again](#a-save-that-wrote-over-a-peers-change-writes-again).)
+   An autosave made over an older copy than the stored one is refused and made again over it
+   ([A save over a newer copy](../006-project/delta-saves.md#a-save-over-a-newer-copy)).
 6. **Whole-tab fallbacks.** A cleared field (Clear Timer, Clear Vote) or a change of more than 20 elements travels as
    a whole `tab` op, which replaces every element on receivers, so it must not wipe their unsaved presses.
 

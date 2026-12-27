@@ -143,6 +143,8 @@ export function useAutosave(opts: {
   changesetSeen: ReadonlyMap<string, number>;
   // Told the revision each tab save wrote (useTabRevisions), for the selection reference.
   noteTabRevision?: (tabId: string, rev: number) => void;
+  // Reads a tab again under the unsaved edits here, for a save refused for a newer stored copy (useTabRevisions).
+  catchUpRef?: MutableRefObject<((tabId: string) => Promise<boolean>) | null>;
   // A Participant (docs/specs/013-workspace/share-roles.md): its saves are element ops to the room, never a
   // tab PUT, a tab delete or the document's metadata.
   participant?: boolean;
