@@ -39,7 +39,6 @@ const boardSetupsOf = (tab: Tab): unknown[] =>
     el.type === 'shape' && el.shape === 'plan-board' ? [el.planBoard] : [],
   );
 
-/** The Dashboard `tab` of project `projectId` laid out for an image, or null when it lays out nothing. */
 // What an All Cards or Archive board on `tab` reads of the plan's other boards (docs/specs/026-plan/plan-board.md "All
 // Cards"): the names they give the statuses, in tab order, and the ones that count as done. Null with neither board,
 // when no other tab is read.
@@ -59,6 +58,7 @@ export async function boardNamesOf(
   };
 }
 
+/** The Dashboard `tab` of project `projectId` laid out for an image, or null when it lays out nothing. */
 // `seen`: how each tab it reads is drawn; a Community visitor's image passes the redaction (community-redact.ts).
 export async function dashboardImageOf(
   env: PlanEnv,
