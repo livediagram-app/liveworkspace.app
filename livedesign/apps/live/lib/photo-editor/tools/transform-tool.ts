@@ -18,7 +18,7 @@ import {
   type Matrix,
   type TransformMode,
 } from '@livedesign/photo-engine';
-import { dropLift, lift, putDown, type Lifted } from './lift';
+import { dropLift, floatOf, lift, putDown, type Lifted } from './lift';
 import type { ToolCtx } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 import { shakeLock } from '../lock-shake';
@@ -62,14 +62,7 @@ export function useFreeTransform(): TransformState | null {
 /** The lifted picture's px to the photo's, as the box draws it. */
 const boxMatrix = (t: TransformState): Matrix => chain(translate(t.lifted.x, t.lifted.y), t.matrix);
 
-const showFloat = (ctx: ToolCtx, t: TransformState) =>
-  ctx.setOverlay({
-    kind: 'float',
-    raster: t.lifted.raster,
-    x: t.lifted.x,
-    y: t.lifted.y,
-    matrix: t.matrix,
-  });
+const showFloat = (ctx: ToolCtx, t: TransformState) => ctx.setOverlay(floatOf(t.lifted, t.matrix));
 
 /** Starts a Free Transform of the active layer (or the selection's pixels on it). */
 export function beginTransform(ctx: ToolCtx): boolean {

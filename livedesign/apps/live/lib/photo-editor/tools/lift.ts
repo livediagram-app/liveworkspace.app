@@ -18,12 +18,16 @@ import {
 } from '@livedesign/photo-engine';
 import type { PhotoSession } from '../session';
 import { cutFill, cutPixel } from '../layer-pixels';
-import { offsetOf, targetOffset } from './tool-context';
+import { offsetOf, targetOffset, type ToolOverlay } from './tool-context';
 
 export type Lifted = {
   layerId: string;
   // The lifted picture and where its top-left sat in the photo.
   raster: Raster;
+  // The same as it is shown on its way: without what a mask carried with it hides.
+  seen: Raster;
+  // The layer's own opacity, shown at it.
+  opacity: number;
   x: number;
   y: number;
   // The selection it was lifted by (photo px), carried with it; null for a whole layer.
@@ -90,8 +94,41 @@ export function lift(
     );
   }
   s.changed();
-  return { layerId: layer.id, raster: pic, x: rect.x, y: rect.y, selection, before };
+  return {
+    layerId: layer.id,
+    raster: pic,
+    seen: selection ? pic : masked(s, layer, pic, rect),
+    opacity: layer.opacity ?? 1,
+    x: rect.x,
+    y: rect.y,
+    selection,
+    before,
+  };
 }
+
+const carriesMask = (layer: PixelLayer): boolean => !!layer.mask && layer.mask.linked !== false;
+
+/** `pic` (at `rect` of the photo) through the layer's linked mask, as the canvas draws it; `pic` itself with none. */
+function masked(s: PhotoSession, layer: PixelLayer, pic: Raster, rect: Rect): Raster {
+  if (!carriesMask(layer) || layer.mask?.enabled === false) return pic;
+  const o = targetOffset(layer, 'mask');
+  const shows = s
+    .raster(layer.id, 'mask')
+    .readChannel({ ...rect, x: rect.x - o.x, y: rect.y - o.y });
+  const data = new Uint8ClampedArray(pic.data);
+  for (let i = 0; i < shows.length; i++) data[i * 4 + 3] = (data[i * 4 + 3]! * shows[i]!) / 255;
+  return { ...pic, data };
+}
+
+/** The floating pixels as the overlay draws them, moved by `matrix`. */
+export const floatOf = (t: Lifted, matrix: Matrix): ToolOverlay => ({
+  kind: 'float',
+  raster: t.seen,
+  opacity: t.opacity,
+  x: t.x,
+  y: t.y,
+  matrix,
+});
 
 /** A mask carried through `t` (photo px to photo px). */
 function transformMask(m: Mask8, t: Matrix): Mask8 | null {
@@ -191,12 +228,11 @@ export function putDown(
         }
       : transformMask(lifted.selection, matrix);
   }
-  const masked =
-    !lifted.selection && !!layer.mask && layer.mask.linked !== false && carryMask(s, layer, matrix);
+  const carried = !lifted.selection && carriesMask(layer) && carryMask(s, layer, matrix);
   s.changed();
   s.commitPixels(label, [
     { layerId: layer.id, target: 'layer' },
-    ...(masked ? [{ layerId: layer.id, target: 'mask' as const }] : []),
+    ...(carried ? [{ layerId: layer.id, target: 'mask' as const }] : []),
   ]);
 }
 

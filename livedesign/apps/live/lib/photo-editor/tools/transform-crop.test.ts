@@ -84,6 +84,26 @@ describe('the Free Transform', () => {
     }
   });
 
+  it('shows the layer on its way as it is drawn: through its mask, at its opacity', async () => {
+    const h = harness(photoOf(30, 10), { a: solid(10, 10, [0, 0, 255, 255]) });
+    h.s.selection = { x: 0, y: 0, width: 5, height: 10, data: new Uint8Array(50).fill(255) };
+    addMask(h.s, 'a', 'selection');
+    await h.s.settled();
+    h.s.selection = null;
+    h.s.commitStack(setLayer(h.s.photo, 'a', { opacity: 0.4 }), 'Opacity');
+    beginTransform(h.ctx);
+    const o = h.overlays.at(-1)!;
+    if (o.kind !== 'float') throw new Error('nothing afloat');
+    expect(o.opacity).toBe(0.4);
+    expect([o.raster.data[(5 * 10 + 2) * 4 + 3], o.raster.data[(5 * 10 + 7) * 4 + 3]]).toEqual([
+      255, 0,
+    ]);
+    // The pixels put down are still whole: the mask is a setting, never drawn into them.
+    commitTransform(h.ctx);
+    await h.s.settled();
+    expect(h.s.raster('a').readChannel({ x: 7, y: 5, width: 1, height: 1 }, 3)[0]).toBe(255);
+  });
+
   it('keeps a skew when a number is typed', () => {
     const h = block();
     beginTransform(h.ctx);
