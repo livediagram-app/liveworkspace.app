@@ -414,7 +414,8 @@ export const articleSchema = new Schema({
       toDOM: (): DOMOutputSpec => ['s', 0],
     },
     code: {
-      excludes: '_',
+      // Every other look, never a note: turning commented words into code would take the comment off them.
+      excludes: 'code link bold italic underline strike sup sub color highlight',
       parseDOM: [{ tag: 'code' }],
       toDOM: (): DOMOutputSpec => ['code', { class: 'article-inline-code' }, 0],
     },

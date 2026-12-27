@@ -84,13 +84,14 @@ export const setTextColor = (color: string | null): Command =>
 export const setHighlight = (color: string | null): Command =>
   setAttrMark(S.marks.highlight, color && safeMarkColor(color) ? { color } : null);
 
-/** Every mark off the selection. */
+/** Every format off the selection. A comment or an action on the words is no format, and stays. */
 export const clearFormatting: Command = (state, dispatch) => {
   const { from, to, empty } = state.selection;
   if (empty) return false;
   if (dispatch) {
     const tr = state.tr;
-    for (const type of Object.values(S.marks)) tr.removeMark(from, to, type);
+    for (const type of Object.values(S.marks))
+      if (type !== S.marks.note) tr.removeMark(from, to, type);
     dispatch(tr);
   }
   return true;

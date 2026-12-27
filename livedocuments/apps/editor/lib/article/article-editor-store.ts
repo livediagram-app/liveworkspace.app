@@ -64,14 +64,18 @@ export type ArticleEditorHandle = {
   // is that page's).
   blocksByPage: () => string[][];
   // A margin note put on the selected text (a `note` mark naming marker `id`), the writing so far
-  // taken as written: its blocks, and where the text's first line is. Null with nothing selected.
+  // taken as written: its blocks, and where the text's first line is. Null with nothing selected; the note already on
+  // the text (`held`) where every word of it belongs to one (placeNote).
   markNote: (
     id: string,
     kind: 'comment' | 'action',
-  ) => {
-    blocks: import('@livedocuments/document').ArticleBlock[];
-    place: import('@livedocuments/document').ArticleNotePlace;
-  } | null;
+  ) =>
+    | {
+        blocks: import('@livedocuments/document').ArticleBlock[];
+        place: import('@livedocuments/document').ArticleNotePlace;
+      }
+    | { held: import('@liveworkspace/article/article-note-marks').HeldNote }
+    | null;
   // The block boundary nearest a canvas point (never beside the block `skipId`): its position in
   // the writing, and the drop caret for it, a line across the column in canvas px.
   boundaryNear: (

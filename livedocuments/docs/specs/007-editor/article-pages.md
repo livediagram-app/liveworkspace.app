@@ -609,7 +609,9 @@ due dates, Activity, email), because it lives on an element: a **margin note**.
   reads on a dark page): a comment with a solid underline, an action with a dashed one, so the two
   differ in the writing without colour too. A marker (`articleNote`, 32 px) appears in the page's
   right margin, centred in the margin and level with the text's first line; the comment thread
-  opens on it, or the Assign Action dialog. One edit.
+  opens on it, or the Assign Action dialog. One edit. A stretch of text carries one note: text picked over a whole
+  noted stretch and more puts the new note on the rest, and text that all belongs to a note opens that note, so a new
+  note never takes another's words and thread. Clear Formatting and Inline Code leave the notes on the text.
 - **Two looks, told apart by more than colour.** A comment and an action differ in colour, in the
   marker's outline and in its glyph, so either still reads at a small zoom, in greyscale and to a
   colour-blind eye:

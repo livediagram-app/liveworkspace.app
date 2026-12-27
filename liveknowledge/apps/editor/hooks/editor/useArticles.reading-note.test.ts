@@ -92,6 +92,14 @@ describe('a note put on words while reading', () => {
     expect(track).toHaveBeenCalledWith('Element', 'Added', 'ArticleComment');
   });
 
+  it('opens the note the words already belong to, writing nothing', () => {
+    handle.markNote.mockReturnValue({ held: { id: 'old', kind: 'action' } });
+    const { view, commitTabs, openNote } = setup(page());
+    expect(view.addReadingNote('a', 'comment')).toBe(true);
+    expect(commitTabs).not.toHaveBeenCalled();
+    expect(openNote).toHaveBeenCalledWith('old', 'action');
+  });
+
   it('is refused while editing the locked lens, as every edit is', () => {
     const { view } = setup(page());
     act(() => view.addNote('a', 'action'));
