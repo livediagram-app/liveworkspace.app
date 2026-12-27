@@ -392,7 +392,8 @@ closed in a fist; **Point** holds the right arm straight out ahead, the index fi
 drinks (small, life-sized, low-poly, lit by the scene) and made the first time a character wears them: head props on
 an anchor at the head bone, kept in the character's own axes as the head was when dressed and scaled to sprite px, so
 they turn and bob with the head; hand props in the hand like a drink, the arm carrying them at the waist (the
-sandwich, the bottle) or raised to the ear (the phone). A drink, a Behaviour or a raised hand takes the hand first.
+sandwich, the bottle) or raised to the ear (the phone). Each prop's shape is built once and shared by everybody who
+wears it, so people coming and going leave nothing behind on the graphics card. A drink, a Behaviour or a raised hand takes the hand first.
 Their motion (twinkle, bob, steam, confetti, thought dots, a bite) is worked from the frame's clock and holds still
 under reduced motion. They change nothing of the model itself (its parts, materials, colours, face or clips): a
 character with no status is drawn exactly as it was.
