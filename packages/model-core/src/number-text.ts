@@ -7,6 +7,8 @@ const DOT_GROUPS_COMMA = /^[+-]?\d+(?:\.\d{3})+,\d*$/;
 // A leading zero is never a thousands group: `0,125` is an eighth, not 125.
 const COMMA_GROUPS = /^[+-]?[1-9]\d{0,2}(?:,\d{3})+$/;
 const DOT_GROUPS = /^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/;
+// Lakhs and crores, grouped in twos before the last three: `1,23,456`, `12,34,567.5`.
+const INDIAN_GROUPS = /^[+-]?[1-9]\d?(?:,\d{2})+,\d{3}(?:\.\d*)?$/;
 const DECIMAL_COMMA = /^[+-]?(?:\d+,\d*|,\d+)$/;
 
 /**
@@ -16,6 +18,7 @@ const DECIMAL_COMMA = /^[+-]?(?:\d+,\d*|,\d+)$/;
  * round when `decimalComma` says the text comes from where the comma is the decimal mark. Anything else is unchanged.
  */
 export function plainNumberText(text: string, decimalComma = false): string {
+  if (INDIAN_GROUPS.test(text)) return text.replace(/,/g, '');
   const comma = text.lastIndexOf(',');
   const dot = text.lastIndexOf('.');
   if (comma >= 0 && dot >= 0) {

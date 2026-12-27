@@ -224,7 +224,7 @@ groups all three (they're all in `isSelfDrawingShape` too).
   or as tab-separated text imports rather than reading as one column and doing nothing. A value reads as the number a
   spreadsheet wrote it as: a thousands separator (`"1,234"`, or `1.234,5` and `1.234` in a `;` file), a currency
   sign before or after the number (`$10`, `10 €`; `$`, `€`, `£`, `¥`) and a trailing `%` are formatting, not a reason
-  to read 0. A comma that cannot be a thousands separator is a decimal point in any file (`12,5`, `0,125`); `1,234`
+  to read 0. A comma that cannot be a thousands separator is a decimal point in any file (`12,5`, `0,125`), and lakhs (`1,23,456`) read whole; `1,234`
   is 1234, but 1.234 in a `;` file. Anything else non-numeric reads 0.
 - Setters in `useChartSetters.ts`, exposed through `useElementStyle.ts`: `setPieDataSelected(slices)` (pie / bar),
   `setLineDataSelected(categories, series)` (line), + `setChartLegendSelected` /
