@@ -19,6 +19,8 @@ const forgetRecent = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('@/lib/recent-designs-snapshot', () => ({ forgetRecentDesigns: forgetRecent }));
 // The last seen copies a cloud design warm-opens from are the account's (offline-mode.md "Warm open of a cloud design").
 const forgetAll = vi.hoisted(() => vi.fn(async () => {}));
+const forgetPreviews = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/photo-editor/owed-previews-key', () => ({ forgetOwedPreviews: forgetPreviews }));
 vi.mock('@/lib/last-seen', () => ({ lastSeenCopies: { forgetAll } }));
 
 const { AccountsBridge, namesOf, resetAccountsSessionForTests } = await import('./AccountsBridge');
@@ -43,6 +45,7 @@ function signedIn(token: string, expiresInMs = 3_600_000) {
 
 beforeEach(() => {
   forgetAll.mockClear();
+  forgetPreviews.mockClear();
   resetAccountsSessionForTests();
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
@@ -141,6 +144,7 @@ describe('AccountsBridge', () => {
     expect(await mount()).toMatchObject({ authLoaded: true, isSignedIn: false });
     expect(forgetAll).toHaveBeenCalledOnce();
     expect(forgetRecent).toHaveBeenCalledOnce();
+    expect(forgetPreviews).toHaveBeenCalledOnce();
     expect(forgetAll.mock.invocationCallOrder[0]).toBeLessThan(
       retrySilentSignIn.mock.invocationCallOrder[0]!,
     );
@@ -158,6 +162,7 @@ describe('AccountsBridge', () => {
     expect(await mount()).toMatchObject({ isSignedIn: true });
     expect(forgetAll).not.toHaveBeenCalled();
     expect(forgetRecent).not.toHaveBeenCalled();
+    expect(forgetPreviews).not.toHaveBeenCalled();
   });
 
   it('lets the silent sign-in look again when the first answer finds the hinted session gone, and only then', async () => {
@@ -273,6 +278,7 @@ describe('AccountsBridge', () => {
     );
     expect(assign).toHaveBeenCalledWith('/explorer');
     expect(forgetAll).toHaveBeenCalledTimes(1);
+    expect(forgetPreviews).toHaveBeenCalledTimes(1);
     // The held token went with the session.
     fetchMock.mockResolvedValueOnce(new Response('{"signedIn":false}', { status: 401 }));
     expect(await state.getToken()).toBeNull();

@@ -3,12 +3,18 @@
 // The previews remade after this person's changes (docs/specs/031-photo/photo-store.md "Previews"): a moment after the
 // last change to a photo, its composite scaled down, uploaded and named on the photo. Kept by page, not by the page in
 // focus: one owed is made though the person has gone on to another page, and an undo or a redo owes one too (the state
-// it brings back may never have had its own).
+// it brings back may never have had its own). One still owed as the design closes is remembered in this browser
+// (owed-previews.ts) and owed again when the tab is next open for editing.
 import { useEffect, useRef } from 'react';
 import { photosOf, withPhoto, type Tab } from '@livedesign/design';
 import { diffPhoto, PHOTO_PREVIEW_DELAY_MS, type Photo } from '@livedesign/photo-engine';
 import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import type { PixelsStore } from '@/lib/photo-editor/pixels-store';
+import {
+  forgetOwedPreview,
+  rememberOwedPreview,
+  takeOwedPreviews,
+} from '@/lib/photo-editor/owed-previews';
 import type { PhotoRuntime } from '@/lib/photo-editor/runtime';
 import type { PhotoSession } from '@/lib/photo-editor/session';
 import { photoUploads } from '@/lib/photo-editor/upload-queue';
@@ -38,6 +44,9 @@ export function usePhotoPreviews({
   store,
   rt,
   sessionNow,
+  designId,
+  resume,
+  tabIds,
 }: {
   activeTab: Tab;
   // The undo steps behind the tab: moved by this person's edits, undos and redos, never by someone else's change.
@@ -47,10 +56,15 @@ export function usePhotoPreviews({
   rt: PhotoRuntime | null;
   // The session of the page in focus, at its newest.
   sessionNow: () => PhotoSession | null;
+  designId: string | null;
+  // The tab has landed and this person may change it now (an Editor, the tab not locked).
+  resume: boolean;
+  // The design's tabs, or null when this person sees only some of them.
+  tabIds: readonly string[] | null;
 }): (tabId: string, pageId: string, photo: Photo) => void {
   // By tab and page; an entry replaced or gone makes the one being made moot.
   const owed = useRef(new Map<string, Owed>());
-  const { make, owe } = useStableCallbacks({
+  const { make, owe, resumeOwed } = useStableCallbacks({
     owe: (tabId: string, pageId: string, photo: Photo) => {
       const key = `${tabId} ${pageId}`;
       const was = owed.current.get(key);
@@ -62,6 +76,16 @@ export function usePhotoPreviews({
         timer: setTimeout(() => void make(key, next), PHOTO_PREVIEW_DELAY_MS),
       };
       owed.current.set(key, next);
+      if (designId) rememberOwedPreview(designId, tabId, pageId, photo.preview);
+    },
+    resumeOwed: () => {
+      if (!designId) return;
+      const photos = rawPhotos(activeTab);
+      for (const pageId of takeOwedPreviews(designId, activeTab, tabIds)) {
+        const photo = photos[pageId];
+        if (photo && !owed.current.has(`${activeTab.id} ${pageId}`))
+          owe(activeTab.id, pageId, photo);
+      }
     },
     make: async (key: string, mine: Owed) => {
       const { tabId, pageId } = mine;
@@ -77,7 +101,11 @@ export function usePhotoPreviews({
         const drawn = session.photo;
         const r = moot() ? null : await rt.previewRaster(drawn, session.lookup(), moot);
         const entry = r && !moot() ? await rt.encodePreview(r) : null;
-        if (!r || !entry || moot() || entry.id === drawn.preview) return;
+        if (!r || !entry || moot()) return;
+        if (entry.id === drawn.preview) {
+          if (designId) forgetOwedPreview(designId, tabId, pageId);
+          return;
+        }
         const blob = new Blob([entry.bytes as Uint8Array<ArrayBuffer>], { type: entry.type });
         store.put(entry.id, r.data, blob);
         photoUploads.enqueue(tabId, [entry]);
@@ -117,6 +145,11 @@ export function usePhotoPreviews({
       if (before && now && !samePicture(before, now)) owe(activeTab.id, pageId, photo);
     }
   }, [activeTab, depth, owe]);
+
+  const tabId = activeTab.id;
+  useEffect(() => {
+    if (resume) resumeOwed();
+  }, [resume, designId, tabId, resumeOwed]);
 
   useEffect(() => {
     const all = owed.current;

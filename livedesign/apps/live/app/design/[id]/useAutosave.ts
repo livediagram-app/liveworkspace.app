@@ -33,6 +33,7 @@ import {
 import { createTabSaveQueue } from '@liveworkspace/workbench/lib/tab-save-queue';
 import { useUnloadFlush } from './useUnloadFlush';
 import { sampleSaveTiming, startEditorTiming } from '@/lib/timing';
+import { owedPreviewsSaved } from '@/lib/photo-editor/owed-previews';
 import { noteTabSaved } from '@liveworkspace/workbench/lib/tab-saved';
 
 type Room = ReturnType<typeof connectRoom>;
@@ -104,7 +105,11 @@ const DEPS: AutosaveDeps<
   beforeTabPut: (tabId) => (photoUploads.pending(tabId) ? photoUploads.whenSettled(tabId) : null),
   notesRevisions: true,
   // A sheet made on this tab may be waiting for it to exist on the server (@liveworkspace/workbench/lib/tab-saved.ts).
-  noteTabSaved: (id, tabId) => noteTabSaved(id, tabId),
+  // A photo's new preview is owed no more once a save has carried it (lib/photo-editor/owed-previews.ts).
+  noteTabSaved: (id, tabId, tab) => {
+    noteTabSaved(id, tabId);
+    owedPreviewsSaved(id, tab);
+  },
 };
 
 // Per-tab autosave (docs/specs/006-design/per-tab-storage.md), lifted out of editor-page.tsx. Two effects:

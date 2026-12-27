@@ -51,6 +51,8 @@ function setup({ canEdit = true, addPhotoPage = true } = {}) {
         scope: null,
         canEdit,
         canInspect: canEdit,
+        editable: true,
+        tabIds: null,
         presence: { publish: vi.fn(), on: () => [] },
         toast: { warning: vi.fn(), action: vi.fn() } as never,
         requestFit: vi.fn(),

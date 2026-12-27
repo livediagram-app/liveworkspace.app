@@ -70,6 +70,7 @@ export function useEditorElements({
   const {
     embedMode,
     workbenchMode,
+    tabs,
     historyDepth,
     historyBranch,
     undoHistory,
@@ -81,6 +82,7 @@ export function useEditorElements({
   } = designSlice;
   const {
     activeId,
+    sessionTabScope,
     readSelection,
     setSelectedId,
     setEditingId,
@@ -97,6 +99,7 @@ export function useEditorElements({
     setUserPreferences,
     toast,
     designId,
+    hydrated,
     isReadOnly,
     participant,
   } = sessionSlice;
@@ -252,6 +255,8 @@ export function useEditorElements({
     scope: imageContext ?? null,
     canEdit: participant.can.photoEdit && !isReadOnly,
     canInspect: participant.can.photoInspect,
+    editable: hydrated && !structureBlocked,
+    tabIds: sessionTabScope === null ? tabs.map((t) => t.id) : null,
     presence: photoPresence.presence,
     toast,
     requestFit: viewportSlice.requestFit,

@@ -162,8 +162,8 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
   beforeTabPut?: (tabId: string) => Promise<unknown> | null;
   // A save's revision is told to the caller (noteTabRevision).
   notesRevisions?: boolean;
-  // Told once a tab's save landed (a sheet waiting on the tab to exist on the server).
-  noteTabSaved?: (itemId: string, tabId: string) => void;
+  // Told once a tab's save landed (a sheet waiting on the tab to exist on the server), with the tab it wrote.
+  noteTabSaved?: (itemId: string, tabId: string, tab: Tab) => void;
 };
 
 export type AutosaveOptions<Tab, R, J, Writes, S> = {
@@ -590,7 +590,7 @@ export function useAutosaveCore<
           moveStored();
           if (!deps.notesRevisions) return;
           if (rev !== null) noteRevision(t.id, rev);
-          deps.noteTabSaved?.(itemId, t.id);
+          deps.noteTabSaved?.(itemId, t.id, t);
         });
         writes.push(write);
         if (!savedIds.has(t.id)) newTabWrites.push(write);
