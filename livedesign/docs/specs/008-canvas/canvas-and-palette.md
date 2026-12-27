@@ -1141,8 +1141,9 @@ The painted field lists live in `apps/live/lib/format-painter.ts` (`paintableBox
 Between two **boxed** elements (shape, text, sticky, table, image, polygon, link-card):
 
 - `width`, `height`, `aspectLocked`, `opacity`.
-- `fillColor`, `strokeColor`, `textColor`.
-- All **label text styling**: `textSize`, `textAlignX`, `textAlignY`, `textBold`, `textItalic`, `textUnderline`, `textStrikethrough`, `font`, `padding`.
+- `fillColor`, `strokeColor`, `textColor`, and a stock colour stored by name (`penColour`, `penTextColour`): by name
+  where the target stores one, else as its light-paper hex.
+- All **label text styling**: `textSize` (with the source's `textScale`, never the target's own), `textAlignX`, `textAlignY`, `textBold`, `textItalic`, `textUnderline`, `textStrikethrough`, `font`, `padding`.
 - `headerFill` (a table's header row), and a table's `headerTextColor`.
 - Border presets (shape / table / polygon): `strokeWidth`, `strokeStyle`, and (shape / polygon) `borderRadius`.
 - Drop shadow (shape / sticky / image / link-card / video): `shadow`.
@@ -1151,7 +1152,7 @@ Between two **boxed** elements (shape, text, sticky, table, image, polygon, link
 
 **Whole-label rich-text collapse.** Selecting all of a label and bolding it stores the formatting as a single attributed `richText` run, not the element-level `textBold` flag (see [rich text](#text-size) / `hasRichFormatting`). The painter therefore reads the **effective** whole-label value: an attribute every run agrees on (uniform bold / colour / size) is painted onto the target's element-level field; a partially-styled label (runs disagree) has no single value, so that attribute falls back to the element field. `richText` itself is never painted: its runs are bound to the **source's** characters, not the target's.
 
-Between two **arrows** (arrow → arrow): stroke colour / width / pattern, arrowhead colour (`arrowheadColor`), opacity, arrow ends, arrowhead size + shape, line style, route-behind, flow animation, **and** the same label text styling (`textSize` / `textColor` / bold / italic / underline / strikethrough / `font`) plus the label's backing plate (`labelFill`). Boxed → arrow and arrow → boxed paints are no-ops (the kinds share almost no formattable fields).
+Between two **arrows** (arrow → arrow): stroke colour (a stock colour by name too) / width / pattern, arrowhead colour (`arrowheadColor`), opacity, arrow ends, arrowhead size + shape, line style, route-behind, flow animation, **and** the same label text styling (`textSize` / `textColor` / bold / italic / underline / strikethrough / `font`) plus the label's backing plate (`labelFill`). Boxed → arrow and arrow → boxed paints are no-ops (the kinds share almost no formattable fields).
 
 **A default on the source is painted too.** Most style fields are optional, and absent means "the default" (the theme's arrow colour, no shadow, a solid line). The target ends up looking like the source, so a field the source leaves on its default **clears** that field on the target rather than leaving the target's own override in place: painting a theme-coloured arrow onto a red one makes it theme-coloured. This only applies to fields the source's kind actually carries: a text element has no border presets, so painting it onto a shape leaves the shape's border alone rather than resetting it.
 

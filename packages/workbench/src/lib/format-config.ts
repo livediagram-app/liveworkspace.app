@@ -55,6 +55,7 @@ const FIELD_GROUP: Record<string, FormatGroup> = {
   // Border — and, for an arrow, the whole line look: an arrowhead is to a
   // connector what a corner radius is to a box.
   strokeColor: 'border',
+  penColour: 'border',
   strokeSwatch: 'border',
   strokeWidth: 'border',
   strokeStyle: 'border',
@@ -70,9 +71,11 @@ const FIELD_GROUP: Record<string, FormatGroup> = {
   routeBehind: 'border',
   // Text.
   textColor: 'text',
+  penTextColour: 'text',
   textSwatch: 'text',
   themeLockText: 'text',
   textSize: 'text',
+  textScale: 'text',
   textAlignX: 'text',
   textAlignY: 'text',
   textBold: 'text',
