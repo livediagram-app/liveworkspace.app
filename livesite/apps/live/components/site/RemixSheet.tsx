@@ -2,6 +2,7 @@
 // Remix the Look (docs/specs/030-site/theme-studio.md "Shuffle and Remix"): on a phone, a carousel of six fresh takes
 // on the theme, each the site's home page drawn at Phone width in that take with its name. Swiping moves between them,
 // Keep applies the one in view as one undo step, Shuffle draws six more. The Keep While Shuffling chips sit under it.
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { lucideChevronLeft, lucideChevronRight, lucideShuffle } from '@liveworkspace/icons/lucide';
 import { Button, HoverCard, lucideGlyph } from '@livesite/ui';
@@ -63,7 +64,10 @@ export function RemixSheet() {
     const el = scroller.current;
     const next = Math.max(0, Math.min(takes.length - 1, i));
     setIndex(next);
-    el?.scrollTo({ left: next * (CARD_WIDTH + GAP), behavior: 'smooth' });
+    el?.scrollTo({
+      left: next * (CARD_WIDTH + GAP),
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
   const reshuffle = () => {
     setDraw({ seed: newSeed(), base: site.theme });
