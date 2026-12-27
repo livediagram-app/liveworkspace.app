@@ -51,6 +51,9 @@ Stored on the element, shared by everyone, undone like any element edit:
 - <a id="done-columns"></a>**Done columns**: any of a board's columns can **count as done** (Done, Won't Do and
   Cancelled all close a card). Their cards draw muted, count as finished in the header's progress, Completion,
   Points and the dashboards, and are never overdue or stale. A board may have none, one or several.
+  - **On an All Cards or Archive board**, whose one column holds every state, the plan's boards say which cards are
+    done: a card in a state they count as done (the first board to name it decides) draws muted, or struck through in
+    Rows, is never overdue or stale, and its points count as done.
   - **Found by name**: a column added or set up with a done-like name counts as done without anyone saying so:
     **Done**, **Won't Do**, **Won't Fix**, **Cancelled** (or Canceled), **Completed**, **Complete**, **Closed**,
     **Resolved**, **Shipped**, **Fixed**, **Released**, **Published**, **Delivered**, **Finished**, **Rejected**,
@@ -534,7 +537,7 @@ id), so a field added to a type (a Project's **Customer**) can set the rows stra
   archived, whatever its status, in its one column, a **swimlane per status**. A status row is named by the
   column that has it on a board of the project (the open tab's boards first, then each other tab's, in board
   and column order), else by the status itself; every status
-  a board names has a row, empty or not. Cards with no status sit under "No status". It opens in Rows, a section per
+  a board names has a row, empty or not, in images and exports too. Cards with no status sit under "No status". It opens in Rows, a section per
   status as its swimlanes are ([The Rows presets](board-layouts.md#the-set-up)).
 - With no cards and no statuses yet it shows a single "No status" row, never a nameless one; with every row shut,
   the spare height goes to an empty row after them.

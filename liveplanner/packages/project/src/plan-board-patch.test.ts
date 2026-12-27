@@ -65,9 +65,9 @@ describe('planBoardPatch', () => {
     expect(applyPlanBoardPatch(app, planBoardPatch(app, list)).swimlaneField).toBe('f-list');
   });
 
-  // Every set-up field travels: a field added to the set-up and not to the patch never reaches a teammate live.
+  // Every stored set-up field travels (planFinished is never stored): a field added to the set-up and not to the patch never reaches a teammate live.
   it('carries every field of the set-up', () => {
-    const every: Record<Exclude<keyof PlanBoardSetup, 'columns'>, true> = {
+    const every: Record<Exclude<keyof PlanBoardSetup, 'columns' | 'planFinished'>, true> = {
       title: true,
       layout: true,
       rows: true,

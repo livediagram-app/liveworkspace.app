@@ -115,6 +115,9 @@ export function projectBoard(
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   // Status names from the tab's boards' columns, in order: an All Cards board's status rows.
   statusNames?: ReadonlyMap<string, string>,
+  // The plan's done rule, which a Rollup's Count Done and a Children Done read on the card, so a board sorts and lanes
+  // by the value it shows (a child is often done on another board); the board's own done columns without it.
+  planDone?: IsDoneStatus,
 ): BoardProjection {
   const byStatus = new Map<string, PlanColumn>(setup.columns.map((c) => [c.status, c]));
   const scoped: Item[] = [];
@@ -143,8 +146,7 @@ export function projectBoard(
   scoped.sort(byRank);
   // Sort Cards: stable, so rank still orders the cards each level ties.
   const sorted = !!setup.sortBy?.length;
-  // The board's done columns, for a Rollup's Count Done and a Children Done it sorts or lanes by.
-  const isDone = boardIsDone(setup);
+  const isDone = planDone ?? boardIsDone(setup);
   if (sorted) scoped.sort(boardSortComparator(setup.sortBy!, types, items, isDone));
   unplaced.sort((a, b) => a.key - b.key);
 

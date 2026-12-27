@@ -143,11 +143,11 @@ export function boardCsvRows(
     ],
   ];
   const byColumn = setup.archive === true || setup.allCards === true;
-  const projection = projectBoard(setup, items, undefined, types, statusNames);
+  const projection = projectBoard(setup, items, undefined, types, statusNames, isDone);
   // Each column's cards in their order on it: by rank, then by the board's Sort Cards (stable, as the board sorts
   // them), each card once although a field holding several values puts it in several swimlanes.
   const sortCards = setup.sortBy?.length
-    ? boardSortComparator(setup.sortBy, types, items, boardIsDone(setup))
+    ? boardSortComparator(setup.sortBy, types, items, isDone ?? boardIsDone(setup))
     : null;
   for (const col of projection.columns) {
     const cards = [...new Set(col.lanes.flatMap((l) => l.items))].sort(byRank);

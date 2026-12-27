@@ -24,6 +24,7 @@ import {
   normaliseBoardSetup,
   rowsDrawnSetup,
   todayNumber,
+  withPlanFinished,
   type Item,
   type LaneHead,
   boardAddTypes,
@@ -136,7 +137,12 @@ export function PlanBoardView({
   );
   // The same without its filter, one object while nothing else changes (useDrawnSetup): what the cards are projected,
   // counted and drawn from, so a filter change (a teammate's too) makes only the filtered projection again.
-  const drawnFull = useDrawnSetup(fullSetup);
+  const kept = useDrawnSetup(fullSetup);
+  const statusPhases = plan?.statusPhases;
+  const drawnFull = useMemo(
+    () => (kept ? withPlanFinished(kept, statusPhases) : kept),
+    [kept, statusPhases],
+  );
   // A Rows board is projected by its sections, never its swimlanes (docs/specs/026-plan/board-layouts.md "Sections";
   // rowsDrawnSetup), so its lanes are its field sections; a slot board's simplified past that, as any slot board is.
   const drawnSetup = useMemo(() => {
@@ -205,6 +211,7 @@ export function PlanBoardView({
     shownFilter,
     types,
     statusNames,
+    statusPhases,
   );
   // Selected (alone or with others): the header shows its move handle.
   const selected = useSelectionOf(
