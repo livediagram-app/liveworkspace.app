@@ -478,3 +478,70 @@ describe('useCanvasPanAndMarquee under a pinch', () => {
     expect(result.current.marquee).toBe(false);
   });
 });
+
+// A gesture is its own pointer's: another finger resting on a panel, or taken back by the system, leaves it be.
+describe('useCanvasPanAndMarquee and another pointer', () => {
+  function twoPointers() {
+    const setViewportOffset = vi.fn();
+    const onSelectMarquee = vi.fn();
+    const deps = {
+      viewportZoom: 1,
+      setViewportOffset,
+      elements: [],
+      wrapperRef: {
+        current: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 500 }) },
+      } as never,
+      onDeselect: vi.fn(),
+      onSelectMarquee,
+    };
+    const { result } = renderHook(() => useCanvasPanAndMarquee(deps as never));
+    // A move lands on the next animation frame, so each event waits for one.
+    const pointer = (type: string, pointerId: number, at: number) =>
+      act(async () => {
+        window.dispatchEvent(
+          Object.assign(new Event(type), { pointerId, clientX: at, clientY: at }),
+        );
+        await new Promise((done) => requestAnimationFrame(done));
+      });
+    return { result, pointer, setViewportOffset, onSelectMarquee };
+  }
+  const OTHERS = ['pointermove', 'pointerup', 'pointercancel'];
+
+  it('keeps a pan', async () => {
+    const { result, pointer, setViewportOffset } = twoPointers();
+    act(() =>
+      result.current.setPan({
+        pointerId: 1,
+        startClientX: 10,
+        startClientY: 10,
+        startOffsetX: 0,
+        startOffsetY: 0,
+        movedRef: { current: false },
+      }),
+    );
+    for (const type of OTHERS) {
+      await pointer(type, 2, 200);
+      expect(result.current.pan, type).not.toBeNull();
+    }
+    expect(setViewportOffset).not.toHaveBeenCalled();
+    await pointer('pointermove', 1, 30);
+    expect(setViewportOffset).toHaveBeenCalled();
+    await pointer('pointercancel', 1, 30);
+    expect(result.current.pan).toBeNull();
+  });
+
+  it('keeps a marquee', async () => {
+    const { result, pointer } = twoPointers();
+    act(() =>
+      result.current.setMarquee({ pointerId: 1, startX: 0, startY: 0, currentX: 0, currentY: 0 }),
+    );
+    for (const type of OTHERS) {
+      await pointer(type, 2, 200);
+      expect(result.current.marqueeStore.get(), type).toMatchObject({ currentX: 0, currentY: 0 });
+    }
+    await pointer('pointermove', 1, 30);
+    expect(result.current.marqueeStore.get()).toMatchObject({ currentX: 30, currentY: 30 });
+    await pointer('pointercancel', 1, 30);
+    expect(result.current.marqueeStore.get()).toBeNull();
+  });
+});
