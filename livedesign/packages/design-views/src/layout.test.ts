@@ -38,6 +38,17 @@ describe('layoutView (R17)', () => {
     );
   });
 
+  it('names the origin of a tab with no revision too: one new in a pulled file', () => {
+    const offline = buildViewModel({
+      id: 'tab-1',
+      name: 'T',
+      elements: [shapeAt('square', 'a', 40, 20)],
+    });
+    expect(layoutView(offline).text.split('\n')[0]).toMatch(
+      /origin 40,20: stored = shown \+ origin$/,
+    );
+  });
+
   it('prints one subtree and the arrows touching it with only', () => {
     const exact = layoutView(checkout(), { only: CHECKOUT_IDS.data }).text.split('\n').slice(1);
     expect(exact).toEqual([
