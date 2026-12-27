@@ -170,6 +170,9 @@ export default defineConfig({
     'liveworkspace/disable-reason': 'error',
     'liveworkspace/no-native-title': 'error',
     'liveworkspace/no-raw-icon-svg': 'error',
+    // A subscription whose value is dropped, so the React Compiler keeps what is read beside it
+    // (./dropped-subscription.ts). Tests render uncompiled, so they may.
+    'liveworkspace/no-dropped-subscription': 'error',
     // A store's .get() while a component or hook renders, which the React Compiler keeps at its first value
     // (./store-get-in-render.ts). Tests render uncompiled, so they may.
     'liveworkspace/no-store-get-in-render': 'error',
@@ -258,7 +261,10 @@ export default defineConfig({
     {
       // Tests render uncompiled, and their harness components read a store to assert on it.
       files: TEST_FILES,
-      rules: { 'liveworkspace/no-store-get-in-render': 'off' },
+      rules: {
+        'liveworkspace/no-dropped-subscription': 'off',
+        'liveworkspace/no-store-get-in-render': 'off',
+      },
     },
     {
       // Art keeps its own paint; only the title rule applies there.

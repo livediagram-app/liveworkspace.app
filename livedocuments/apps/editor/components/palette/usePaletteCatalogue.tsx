@@ -9,7 +9,6 @@ import type { PaletteTileActions } from '@/components/palette/PaletteTileGrid';
 import { getLineArtIconCatalog } from '@liveworkspace/workbench/lib/icons';
 import { searchStickers } from '@liveworkspace/workbench/lib/stickers';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
-import { useBrandIcons } from '@liveworkspace/workbench/hooks/ui/useBrandIcons';
 import type { CanvasTool, PaletteProps } from './palette.types';
 import { buildCanvasToolOptions } from './canvas-tool-options';
 import { paletteCategoryTabs } from './palette-category-tabs';
@@ -166,9 +165,7 @@ export function usePaletteCatalogue({
   // looks through both catalogues, so the same query finds them.
   const stickerResults = searchStickers(iconQuery);
   // The Tech and Brands marks are the Icons category's Tech and Brands sides (IconsCategoryTab), searched there with
-  // the same query. Subscribed to the Brands chunk without fetching, so the palette re-renders when the marks land
-  // (the strip's groups for the Brands side among them) while only that side, or a search, fetches them.
-  useBrandIcons(false);
+  // the same query.
 
   // Ordered by band (docs/specs/010-palette/palette-top-level-categories.md): the category bar draws a divider
   // where the band changes, so the array IS the bar's order.

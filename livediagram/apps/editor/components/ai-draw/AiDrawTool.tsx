@@ -30,7 +30,7 @@ import { connectionOf } from '@liveworkspace/workbench/components/connect/tab-co
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { track } from '@/lib/telemetry';
 import { AiDrawPreview } from './AiDrawPreview';
-import { aiDrawOutcome, aiDrawThread, subscribeAiDraw } from './ai-draw-thread';
+import { aiDrawOutcome, aiDrawOutcomes, aiDrawThread, subscribeAiDraw } from './ai-draw-thread';
 import { useAiDrawRun } from './useAiDrawRun';
 
 type Provider = Parameters<typeof answeredBy>[0];
@@ -146,12 +146,8 @@ function AiDrawSession({ documentId }: { documentId: string }) {
     () => aiDrawThread(tabId),
     () => aiDrawThread(tabId),
   );
-  // Outcomes change beside the turns (a preview accepted); read on every store change.
-  useSyncExternalStore(
-    subscribeAiDraw,
-    () => outcomeStamp(tabId),
-    () => outcomeStamp(tabId),
-  );
+  // Outcomes change beside the turns (a preview accepted).
+  const outcomes = useSyncExternalStore(subscribeAiDraw, aiDrawOutcomes, aiDrawOutcomes);
   const aiScope = useEditorAiScope();
   const choice = useAskAiChoice();
   const newest = turns[turns.length - 1];
@@ -219,7 +215,7 @@ function AiDrawSession({ documentId }: { documentId: string }) {
           />
         ) : (
           turns.map((turn) => {
-            const outcome = aiDrawOutcome(tabId, turn.id);
+            const outcome = aiDrawOutcome(tabId, turn.id, outcomes);
             const waiting = outcome?.state === 'preview' || outcome?.state === 'applying';
             return (
               <AiTurn
@@ -313,11 +309,4 @@ function AiDrawSession({ documentId }: { documentId: string }) {
       </div>
     </div>
   );
-}
-
-// A stamp of the tab's outcomes, so the view re-renders when one changes and the turns do not.
-function outcomeStamp(tabId: string): string {
-  return aiDrawThread(tabId)
-    .map((t) => `${t.id}:${aiDrawOutcome(tabId, t.id)?.state ?? ''}`)
-    .join('|');
 }

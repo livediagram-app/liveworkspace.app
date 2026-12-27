@@ -93,6 +93,11 @@ that keeps them and leaves the rest as plain React.
   `readAt(version, () => draw(tab))` (`@liveworkspace/workbench/lib/read-at`). A memo is keyed again on what its body
   names, so a dependency listed but not named is dropped. The clock reads through `useRelativeNow` or `useNow`, and
   the window's size through `useIsMobileViewport` or `useMediaQuery`.
+- **What lint can catch, and what review must.** `liveworkspace/no-dropped-subscription` refuses a value hook called as
+  a statement and `void version;` ([Linting](linting.md)). A call that reads module state through its own closure looks
+  the same as one that reads a constant: a sweep of the six editors found over two thousand, nearly all of them of
+  something fixed for the page's life or already keyed by an argument, so no check refuses those. Whoever adds a
+  function that reads a store, the clock or the window gives it the version or the instant as an argument.
 - **An effect's or a memo's suppressed dependencies** (`oxlint-disable-next-line react/exhaustive-deps`) make the
   compiler skip the whole component or hook around them, so it runs as written.
 
