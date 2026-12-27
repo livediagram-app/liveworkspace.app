@@ -31,7 +31,8 @@ export interface Sources {
     requestedBy: string,
     cursor: string | null,
   ): Promise<{ items: ListedItem[]; nextCursor: string | null }>;
-  listImages(personId: string): Promise<MediaImage[]>;
+  /** The gallery of a media owner: a person's own, or a team's (`teamGalleryOwner`). */
+  listImages(owner: string): Promise<MediaImage[]>;
   /** An image's bytes, or null when it is gone. */
   imageBytes(id: string): Promise<Uint8Array | null>;
   doors: Pick<AppDoors, 'exportFile' | 'exportSvg' | 'exportTables' | 'exportComments'>;
@@ -109,8 +110,8 @@ export function createSources(env: Env, count: () => void = () => {}): Sources {
       return { items, nextCursor: typeof body.nextCursor === 'string' ? body.nextCursor : null };
     },
 
-    async listImages(personId) {
-      const res = await media(`/api/media/app/images?owner=${encodeURIComponent(personId)}`, {
+    async listImages(owner) {
+      const res = await media(`/api/media/app/images?owner=${encodeURIComponent(owner)}`, {
         headers: mediaHeaders(),
       });
       if (!res.ok) {

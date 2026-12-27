@@ -181,7 +181,7 @@ export type ReadmeFacts = {
   images: number;
   comments: number;
   leftOut: number;
-  problems: readonly { app: App; name: string; reason: string }[];
+  problems: readonly { app: App | null; name: string; reason: string }[];
 };
 
 export function readme(facts: ReadmeFacts): string {
@@ -192,7 +192,7 @@ export function readme(facts: ReadmeFacts): string {
     '=======================',
     '',
     `Everything ${whose} owned in livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge on`,
-    `${iso(facts.madeAt).slice(0, 10)}: ${facts.items} item${facts.items === 1 ? '' : 's'}, ${facts.comments} comment${facts.comments === 1 ? '' : 's'}${facts.kind === 'personal' ? ` and ${facts.images} image${facts.images === 1 ? '' : 's'}` : ''}.`,
+    `${iso(facts.madeAt).slice(0, 10)}: ${facts.items} item${facts.items === 1 ? '' : 's'}, ${facts.comments} comment${facts.comments === 1 ? '' : 's'} and ${facts.images} image${facts.images === 1 ? '' : 's'}.`,
     '',
     'What is where',
     '-------------',
@@ -209,8 +209,8 @@ export function readme(facts: ReadmeFacts): string {
       : "comments.json, comments.csv\n    Every comment in the team's items, with its author, item, tab and time.",
     '',
     facts.kind === 'personal'
-      ? 'profile.json\n    Your account: your name, email, colour, teams and settings.\n\nimages/\n    Every image you uploaded, in any app, as you uploaded it.'
-      : "team.json\n    The team's name and id.",
+      ? "profile.json\n    Your account: your name, email, colour, teams and settings.\n\nimages/\n    Every image you uploaded, in any app, as you uploaded it. One added to a team's item is the\n    team's, and is in the team's download."
+      : "team.json\n    The team's name and id.\n\nimages/\n    Every image in the team's gallery, in any app, as it was uploaded.",
     '',
     'Bringing an item back',
     '---------------------',
@@ -239,7 +239,7 @@ export function readme(facts: ReadmeFacts): string {
       'These items could not be read when this was made:',
       '',
     );
-    for (const p of facts.problems) lines.push(`- ${p.app}: ${p.name} (${p.reason})`);
+    for (const p of facts.problems) lines.push(`- ${p.app ?? 'images'}: ${p.name} (${p.reason})`);
   }
   return lines.join('\n') + '\n';
 }
