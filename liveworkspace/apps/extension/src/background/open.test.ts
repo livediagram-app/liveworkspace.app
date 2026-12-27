@@ -121,7 +121,7 @@ describe('open', () => {
   it('forgets this browser’s phone notifications before the session ends, as the site’s sign-out does', async () => {
     const order: string[] = [];
     const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-      order.push(`${init?.method} ${String(url)} ${String(init?.body)}`);
+      order.push(`${init?.method} ${url as string} ${init?.body as string}`);
       return new Response('{}');
     });
     const device = {
