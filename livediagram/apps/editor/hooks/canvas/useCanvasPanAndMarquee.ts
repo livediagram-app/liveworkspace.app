@@ -211,14 +211,17 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       rafId = null;
       if (pending) depsRef.current.setViewportOffset(pending);
     };
+    // A second finger made it a pinch, which owns the view from there
+    // (docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)"): the pan ends, never a tap,
+    // and never writes the view it had worked out before the pinch.
+    const endedByPinch = () => {
+      if (!depsRef.current.isPinchingRef?.current) return false;
+      setPanState(null);
+      return true;
+    };
     const onMove = (e: PointerEvent) => {
+      if (endedByPinch()) return;
       const d = depsRef.current;
-      // Pinch zoom is active — let the pinch hook own viewportOffset.
-      // A second finger turned the press into a pinch, so its release is never a tap.
-      if (d.isPinchingRef?.current) {
-        pan.movedRef.current = true;
-        return;
-      }
       // The click-vs-pan judgment is a HAND-motion question, so it uses
       // raw screen px (like the marquee's click test below) — judging
       // the zoom-divided delta made jitter read as a pan at low zoom
@@ -236,6 +239,7 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
     const onUp = () => {
+      if (endedByPinch()) return;
       // Land on the final pointer position even if it arrived in the
       // same frame as a pending rAF (which the cleanup cancels).
       if (pending) depsRef.current.setViewportOffset(pending);
@@ -276,11 +280,19 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       const pos = pending;
       if (pos) marqueeStore.set((m) => (m ? { ...m, currentX: pos.x, currentY: pos.y } : null));
     };
+    // A pinch ends the marquee too, with the selection as it was.
+    const endedByPinch = () => {
+      if (!depsRef.current.isPinchingRef?.current) return false;
+      setMarquee(null);
+      return true;
+    };
     const onMove = (e: PointerEvent) => {
+      if (endedByPinch()) return;
       pending = { x: e.clientX, y: e.clientY };
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
     const onUp = () => {
+      if (endedByPinch()) return;
       const base = marqueeStore.get();
       if (!base) return;
       // Land on the final pointer position even if it's still pending
