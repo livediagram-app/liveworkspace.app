@@ -153,6 +153,7 @@ export function PresentationOverlay({
       // Advancing closes what is open, so the next slide starts clean.
       setNotesOpen(false);
       setSettingsOpen(false);
+      setJumpOpen(false);
       setDetail(null);
       if (next < 0 && step === undefined) return;
       // Every slide change while the deck runs comes through here (the host
@@ -318,6 +319,9 @@ export function PresentationOverlay({
       else onExit();
       return;
     }
+    // A chord is the browser's or the system's (Cmd/Ctrl+G finds the next match, Alt+Left goes back), never the
+    // deck's single-key G, S, L or arrows.
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     // The pointing tools (docs/specs/012-collaboration/presentation-mode.md). Neither touches the document, and the
     // laser was built for exactly this room — docs/specs/008-canvas/laser-panel.md opens by calling it
     // "the presenting tool". Pressing the same key again puts the pointer
@@ -334,7 +338,8 @@ export function PresentationOverlay({
     }
     if (key === 'g' || key === 'G') {
       handled();
-      toggleJump();
+      // The end card has no HUD, so no list to open: opening one unseen would cost the next Esc or click.
+      if (!atEnd) toggleJump();
       return;
     }
     // Enter and Space on a keyboard-focused control of the deck (a row of the jump list, a setting, Close)
@@ -388,6 +393,10 @@ export function PresentationOverlay({
       setSettingsOpen(false);
       return;
     }
+    if (jumpOpen) {
+      setJumpOpen(false);
+      return;
+    }
     if (atEnd) {
       onExit();
       return;
@@ -428,9 +437,10 @@ export function PresentationOverlay({
           job is to point at it. The cost is that click-to-advance goes with the
           catcher, which is the right trade: while you are drawing a laser
           stroke a click means "point", not "next slide". The keys and the HUD
-          buttons still advance. */}
+          buttons still advance. The end card has nothing to point at, so there
+          the click works whatever is armed. */}
       <div
-        className={`absolute inset-0 cursor-default ${pointing ? 'pointer-events-none' : ''}`}
+        className={`absolute inset-0 cursor-default ${pointing && !atEnd ? 'pointer-events-none' : ''}`}
         onClick={onSurfaceClick}
         // Swallowed so nothing underneath ever begins a gesture.
         onPointerDown={(e) => e.preventDefault()}

@@ -83,6 +83,23 @@ describe('PresentationOverlay', () => {
     expect(budget()).toBe('0:07 / 1:00');
   });
 
+  it('leaves the end card on one click or Esc, with a pointing tool armed or G pressed', () => {
+    const onExit = vi.fn();
+    const { container } = render(<Deck onExit={onExit} canvasTool="laser" />);
+    const catcher = () => container.querySelector('[data-presentation-surface] > div')!;
+    expect(catcher().className).toContain('pointer-events-none');
+    press('ArrowRight');
+    press('ArrowRight');
+    expect(screen.getByText('End of the deck')).toBeTruthy();
+    expect(catcher().className).not.toContain('pointer-events-none');
+    press('g');
+    press('Escape');
+    expect(onExit).toHaveBeenCalledTimes(1);
+    press('g');
+    act(() => (catcher() as HTMLElement).click());
+    expect(onExit).toHaveBeenCalledTimes(2);
+  });
+
   it('steps through the deck from the keys', () => {
     render(<Deck />);
     expect(screen.getByText('1 / 2', { exact: false })).toBeTruthy();
