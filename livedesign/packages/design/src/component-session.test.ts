@@ -9,8 +9,12 @@ import {
   startComponentEdit,
   sessionChangeOnto,
   stampSessionMembers,
+  withSessionsAsDrawn,
+  withSessionsFolded,
 } from './component-session';
 import { applyComponentPatch } from './component-patch';
+import { duplicateElements } from './duplicate';
+import { pageCopySet } from './page-content';
 import { arrow, box, instanceOf, navMain } from './components.test.fixtures';
 import {
   createShape,
@@ -250,5 +254,60 @@ describe('the edit session', () => {
     const saved = sessionChangeOnto(fromPeer, main, derived, 7)!;
     expect((saved.elements[0] as ShapeElement).fillColor).toBe('#ff0000');
     expect((saved.elements[1] as ShapeElement).x).toBe((second as ShapeElement).x + 10);
+  });
+
+  it('copies an open session as its instance alone, so the component is never doubled', () => {
+    const started = startComponentEdit([instanceOf(main)], 'inst', main, 'me');
+    const all = new Set(started.map((e) => e.id));
+    const { newElements } = duplicateElements(started, all, 500, 0);
+    expect(newElements).toHaveLength(1);
+    expect(isEditedInstance(newElements[0]!)).toBe(false);
+    // The members alone are still copied, to join the session as new ones.
+    const members = new Set(sessionMembers(started, 'inst').map((e) => e.id));
+    expect(duplicateElements(started, members, 5, 5).newElements).toHaveLength(3);
+    // A page's copy takes the same.
+    expect([...pageCopySet(started, all)]).toEqual(['inst']);
+    const folded = withSessionsFolded(started);
+    expect(folded).toEqual([instanceOf(main)]);
+    expect(withSessionsFolded(folded)).toBe(folded);
+  });
+
+  it('keeps an open session read from a file as it was drawn', () => {
+    const started = startComponentEdit([instanceOf(main)], 'inst', main, 'me');
+    const line = arrow(
+      'line',
+      { kind: 'pinned', elementId: 'inst', anchor: 'w' },
+      { kind: 'free', x: 0, y: 0 },
+    );
+    const drawn = withSessionsAsDrawn([...started, line]);
+    expect(drawn.map((e) => e.id)).toEqual(['inst-bar', 'inst-brand', 'inst-icon', 'line']);
+    expect(drawn.some((e) => e.componentMember)).toBe(false);
+    expect(drawn[3]).toMatchObject({ from: { kind: 'free', x: 100, y: 70 } });
+    expect(withSessionsAsDrawn(drawn)).toBe(drawn);
+  });
+
+  it('lets go of what others put on a member once the session is done', () => {
+    const started = startComponentEdit([instanceOf(main)], 'inst', main, 'me');
+    const line = arrow(
+      'line',
+      { kind: 'free', x: 0, y: 0 },
+      { kind: 'pinned', elementId: 'inst-icon', anchor: 'n' },
+    );
+    const badge = { ...createShape('badge', 260, 50), id: 'badge' } as ShapeElement;
+    const held = { ...badge, attachedTo: 'inst-icon', attachAt: 'top-left' } as ShapeElement;
+    const before = [...started, line, held];
+    const done = finishComponentEdit(before, 'inst');
+    expect(done.map((e) => e.id)).toEqual(['inst', 'line', 'badge']);
+    // Freed where it was drawn: the icon's top middle.
+    expect((done[1] as ArrowElement).to).toEqual({ kind: 'free', x: 280, y: 60 });
+    // Still there after the settle that follows every commit, where a deleted host's marks go with it.
+    expect(settleChips(before, done).some((e) => e.id === 'badge')).toBe(true);
+    // Deleting the members ends the session the same way.
+    const members = new Set(sessionMembers(before, 'inst').map((e) => e.id));
+    const ended = endBrokenSessions(
+      before,
+      before.filter((e) => !members.has(e.id)),
+    );
+    expect(ended.map((e) => e.id)).toEqual(['line', 'badge']);
   });
 });

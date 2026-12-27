@@ -18,7 +18,13 @@
 // drag setState all still belong to the caller and are passed in, so the
 // React-shaped parts stay where React can see them.
 
-import { duplicateElements, type ArrowElement, type Element, type Tab } from '@livedesign/design';
+import {
+  duplicateElements,
+  freshCopyFields,
+  type ArrowElement,
+  type Element,
+  type Tab,
+} from '@livedesign/design';
 import { offShutLayers } from '@/lib/shut-layers';
 import { translateBoxedSelection } from './boxed-drag-resolve';
 import type { DragState } from '@/lib/canvas';
@@ -107,6 +113,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
       if (!from && !to) continue;
       boundaryArrows.push({
         ...el,
+        ...freshCopyFields(el),
         id: crypto.randomUUID(),
         from: from ?? el.from,
         to: to ?? el.to,

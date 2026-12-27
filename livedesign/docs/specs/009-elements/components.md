@@ -131,7 +131,7 @@ type ComponentOverride = {
 3. They are edited with every ordinary tool: move, restyle, retype, delete, draw new ones. An element the session's person
    adds on that tab during the session joins it (it is marked as it lands); what anyone else adds stays theirs. One edit, one undo step, as always. A copy of a
    member (Duplicate, or Copy and Paste) never carries its mark: made during the session it joins as a new member
-   (a new element of the main), and made after it is a plain element. A copy of the hidden instance is shown.
+   (a new element of the main), and made after it is a plain element. A copy of the hidden instance is shown. An instance copied together with its members (Select All, its page or its tab duplicated, a Bulk Create run) is copied alone, since its copy draws the main they stand for. A tab's file made during a session is imported as it was drawn: the members as plain elements, without the hidden instance.
 4. **Live**: after each change the main is derived from the members (positions back into the frame's space, at the
    instance's scale) and saved, so every other instance redraws as the members change. A badge, step number or pointer
    note put on an element outside the session is let go in the main, as Make Component lets one go. Only the screen that opened
@@ -139,7 +139,8 @@ type ComponentOverride = {
    a time, and deriving from that half-arrived session would write a main with members missing. A session seen on
    any other screen (after a reload, or on a second device) is derived once, on Done.
 5. **Done** (the session bar, Escape with nothing selected, or Edit Component on another instance) derives the main a
-   last time, removes the members and shows the instance again. Its box and frame are unchanged.
+   last time, removes the members and shows the instance again. What stays on the tab and
+   was put on a member lets go of it: an arrow end is freed where it was drawn, a badge stays where it is. Its box and frame are unchanged.
 
 The session bar sits centred under the category bar, clear of the header: "Editing <name> · changes reach every
 instance" (the second half from 640px wide) with **Done**. The session's person sees it on every screen they have the
@@ -222,7 +223,7 @@ Detaching never changes the main.
   same id, the later `updatedAt` winning (at most 8 MB of mains per body; any past it draw as missing there until a
   later body carries them). After that each design's library is its own.
 - **A copy of a design** copies its library (a one-tab copy, the mains that tab uses), and so does the design's Drive
-  file (`components` beside its tabs). **An offline design** keeps its library in the browser with its tabs.
+  file (`components` beside its tabs); a link to a tab on a main's element is re-pointed at the copy's tab, as the tabs' own are. **An offline design** keeps its library in the browser with its tabs.
 - **Clipboard**: copied instances carry their mains; a paste into a design without one adds it to that library. Only a paste
   that lands adds them: one refused (a locked tab, a hidden or locked active layer) leaves the library as it was.
 

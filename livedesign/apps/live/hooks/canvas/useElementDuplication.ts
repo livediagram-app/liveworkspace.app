@@ -110,6 +110,7 @@ export function useElementDuplication(deps: {
         e.kind === 'free' ? { ...e, x: e.x + offset, y: e.y + offset } : e;
       const copy: ArrowElement = {
         ...source,
+        ...freshCopyFields(source),
         id: crypto.randomUUID(),
         from: shift(source.from),
         to: shift(source.to),
