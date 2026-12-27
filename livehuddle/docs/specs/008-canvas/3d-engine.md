@@ -298,6 +298,9 @@ tiles must not repeat), without changing the packs' models:
   - **modelled** where a shape is the garment: a hood lying round the back of the neck, a skirt or coat tails from the
     waist. Each is skinned to the figure's own skeleton (a skirt's hem follows the thighs), built once per body and
     shared by everyone wearing it;
+  - **bare shins** under the women's ripped jeans and shorts when low shoes are worn (Hoodie, Polo, Hawaiian): the
+    pack's own stop at the calf, where its boots begin, so the dress's bare legs show below them and no foot stands
+    apart from its leg;
   - **a high neck** painted up the neck to the jaw.
 
   | Option     | What makes it read as its name                                                        | Man's legs and shoes         | Woman's legs and shoes       |
@@ -316,7 +319,7 @@ tiles must not repeat), without changing the packs' models:
   | Lab coat   | the pack's suit jacket in white, with white tails to mid-thigh, open at the front     | suit trousers, shoes         | suit trousers, heels         |
   | Hawaiian   | a bold print of blooms and leaves (white on a dark shirt, pink on a light one)        | sand shorts, flip-flops      | sand shorts, flats           |
   | Varsity    | long white sleeves, a block letter on the chest, a striped hem, collar and cuffs      | jeans, trainers              | jeans, shoes                 |
-  | Turtleneck | long sleeves; a ribbed high neck up to the jaw                                        | grey trousers, shoes         | grey trousers, boots         |
+  | Turtleneck | long sleeves; a ribbed high neck up to the jaw                                        | grey trousers, shoes         | grey trousers, heels         |
   | Apron      | a long white apron on a neck strap from the chest to the knees, ties at the waist     | cargo trousers, safety boots | cargo trousers, safety boots |
 
 - **Hair** (the owner, 2026-11-28: "Make some of the hair styles more distinct please, and bald isn't bald", "the
