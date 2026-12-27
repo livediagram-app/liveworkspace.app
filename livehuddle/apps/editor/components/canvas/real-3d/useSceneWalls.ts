@@ -22,6 +22,7 @@ import {
   buildGroup,
   disposeFades,
   fadeGroup,
+  poseRoof,
   type SceneState,
   type StaticScene,
 } from './real3d-scene-kit';
@@ -39,7 +40,9 @@ export function useSceneWalls(
   // cut down cut down, rather than standing it back up for the frame loop to fade down again (QA 2026-11-29: the front
   // wall of a room being resized stood up over it for the whole drag).
   const lastCut = useRef(new Map<string, { cut: number; want: number; seen: number }>());
-  // The walls and roofs: rebuilt only when they change, not on every board change (each wall clones its materials).
+  // And how far each roof was lifted off, for the same reason: a room being resized kept its roof on over it.
+  const lastLift = useRef(new Map<string, number>());
+  // The walls and roofs: rebuilt only when they change, not on every board change.
   useEffect(() => {
     const e = engineRef.current;
     const canvas = canvasRef.current;
@@ -91,17 +94,11 @@ export function useSceneWalls(
     const roofMap: StaticScene['roofs'] = new Map();
     for (const r of roofs) {
       const built = buildGroup(roofMesh(r, palette).rise(WALL_RISE), e.mats);
-      // Its own materials (a roof is a handful of meshes), so it fades on its own as it lifts off.
-      const mats: THREE.Material[] = [];
-      built.group.traverse((o) => {
-        if (!(o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) return;
-        const m = (o.material as THREE.Material).clone();
-        o.material = m;
-        mats.push(m);
-      });
+      const lift = lastLift.current.get(r.id) ?? 0;
+      poseRoof(built.group, lift);
       root.add(built.group);
-      roofMap.set(r.id, { group: built.group, lift: 0, mats });
-      disposers.push(built.dispose, () => mats.forEach((m) => m.dispose()));
+      roofMap.set(r.id, { group: built.group, lift });
+      disposers.push(built.dispose, () => disposeFades(built.group));
     }
     e.scene.add(root);
     const st = staticRef.current;
@@ -109,7 +106,10 @@ export function useSceneWalls(
     st.roofs = roofMap;
     st.doors = doorMotion;
     const cuts = lastCut.current;
+    const lifts = lastLift.current;
     return () => {
+      lifts.clear();
+      for (const [id, r] of roofMap) if (r.lift > 0) lifts.set(id, r.lift);
       cuts.clear();
       for (const [id, w] of wallMap)
         if (w.cut > 0) cuts.set(id, { cut: w.cut, want: w.want, seen: w.seen });

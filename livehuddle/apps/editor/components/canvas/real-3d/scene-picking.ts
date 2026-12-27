@@ -15,6 +15,8 @@ export function installScenePicking(
   canvas: HTMLCanvasElement,
   piecesBuilt: PiecesTriangles & { bounds: readonly PieceBounds[] },
   board: () => readonly Element[],
+  // The pieces hidden with their wall (hung-away.ts): a press goes through where one hung to what is seen there.
+  away: { readonly ids: ReadonlySet<string> } = { ids: new Set() },
 ): () => void {
   // A press is traced from the screen into the scene through the camera this frame drew with.
   const near = new THREE.Vector3();
@@ -39,7 +41,10 @@ export function installScenePicking(
     const sign = dir.z > 0 ? -1 : 1;
     const o = { x: from.x, y: from.y, z: from.z };
     const d = { x: dir.x * sign, y: dir.y * sign, z: dir.z * sign };
-    const hit = pickPiece(piecesBuilt.bounds, o, d, piecesBuilt);
+    const shown = away.ids.size
+      ? piecesBuilt.bounds.filter((b) => !away.ids.has(b.id))
+      : piecesBuilt.bounds;
+    const hit = pickPiece(shown, o, d, piecesBuilt);
     // Editing, a Door, a Window or a fence, built as a wall rather than as a model, is met by its box
     // (lib/real-3d/opening-bounds.ts); the nearer of it and a piece takes the press. Walking, a press through a
     // doorway still lands on the floor beyond it (your own figure stands on the floor only while you walk).
