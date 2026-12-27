@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PhotoLayersTab, useRestingCommit } from './PhotoLayersTab';
+import { setLayer } from '@livedesign/photo-engine';
 import { photoView } from './photo-view-test-utils';
 
 // docs/specs/031-photo/photo-layers.md "The Layers tab": "Reordering ... works by touch too".
@@ -45,6 +46,21 @@ describe('a setting still resting as the panel closes', () => {
     act(() => void window.dispatchEvent(new Event('pagehide')));
     expect(commits.map((c) => c.label)).toEqual(['Opacity']);
     window.dispatchEvent(new Event('pageshow'));
+  });
+
+  it('is kept, with what someone else changed before it rested', () => {
+    const { view, commits } = photoView();
+    const s = view.session!;
+    const [a, b] = s.photo.layers;
+    const peer = setLayer(s.photo, b!.id, { opacity: 0.7 });
+    const { unmount } = renderHook(() =>
+      useRestingCommit(view)((p) => setLayer(p, a!.id, { opacity: 0.2 }), 'Opacity'),
+    );
+    act(() => s.setPhoto(peer));
+    expect(s.layer(a!.id)?.opacity).toBe(0.2);
+    unmount();
+    const made = commits.at(-1)!.photo.layers;
+    expect(made.map((l) => l.opacity)).toEqual([0.2, 0.7]);
   });
 });
 

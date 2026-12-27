@@ -282,7 +282,8 @@ export function ganttLanes(
 // Where each entry sits, top down: a lane's header (when it has a name) then its rows, unless it is collapsed.
 type GanttLayoutEntry =
   | { kind: 'lane'; lane: LaneHead; count: number; collapsed: boolean; top: number }
-  | { kind: 'row'; row: GanttRow; top: number };
+  // `inLane`: the key of the lane it is drawn in, as a card in several lanes has a row in each.
+  | { kind: 'row'; row: GanttRow; inLane: string; top: number };
 
 export function ganttLayout(
   lanes: readonly GanttLane[],
@@ -300,7 +301,7 @@ export function ganttLayout(
     }
     if (shut) continue;
     for (const row of rows) {
-      entries.push({ kind: 'row', row, top });
+      entries.push({ kind: 'row', row, inLane: lane?.key ?? '', top });
       top += rowH;
     }
   }

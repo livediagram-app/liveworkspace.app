@@ -77,7 +77,7 @@ describe.each(TARGETS)('$name', ({ root, dirs }) => {
   it('keeps every code file under the line limit', () => {
     const long = dirs
       .flatMap((d) => sources(root, d, /\.(tsx?|css)$/))
-      .filter((f) => !DATA.has(f))
+      .filter((f) => !DATA.has(f) && !GENERATED.test(f))
       .map((f) => [f, readFileSync(join(root, f), 'utf8').split('\n').length] as const)
       .filter(([, lines]) => lines > LINE_LIMIT);
     expect(long).toEqual([]);
@@ -90,6 +90,8 @@ const FAINT_CARD =
   /(?=[^"'`]*\brounded)(?=[^"'`]*\bborder\b)[^"'`]*dark:border-slate-800\b[^"'`]*dark:bg-slate-900\b/;
 const BARE_LOOP = /(?<![\w:-])animate-(?:ping|pulse|spin|bounce)\b/g;
 const LINE_LIMIT = 650;
+// Written by a tool, never split by hand (livehuddle's 3D hero floor), as the repository's file size guard exempts.
+const GENERATED = /\.generated\.(?:tsx?|css)$/;
 const DATA = new Set(['lib/landing-content.tsx', 'lib/alternatives.ts', 'lib/faq-content.tsx']);
 
 describe('the marketing guards', () => {

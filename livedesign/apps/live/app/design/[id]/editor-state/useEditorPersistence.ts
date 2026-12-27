@@ -159,6 +159,7 @@ export function useEditorPersistence({
     onDesignTrashed: () => designTrashed.setDesignTrashed(true),
     changesetSeen: realtime.changesetSeen.seen,
     noteTabRevision: tabRevisions.noteSaved,
+    catchUpRef: tabRevisions.catchUpRef,
   });
   // Sync Design from the Share dialog, with no reload (docs/specs/006-design/offline-mode.md "Syncing
   // in place").

@@ -8,7 +8,6 @@ import {
   hairline,
   muted,
   onAccent,
-  onAccentQuiet,
   outlined,
   tinted,
 } from './slide-layout-kit';
@@ -206,7 +205,7 @@ function quadrantWords(
   const [letter, name, where, points] = SWOT.quadrants[i]!;
   const solid = i === SWOT.lead_quadrant;
   const ink = <E extends Element>(el: E) => (solid ? onAccent(el) : el);
-  const quiet = <E extends Element>(el: E) => (solid ? onAccentQuiet(el) : muted(el));
+  const quiet = <E extends Element>(el: E) => (solid ? onAccent(el) : muted(el));
   // Inline (a square, a landscape page): the letter at the left with inside or outside over the name beside it, and the
   // points under both across the quadrant, so the quadrant's width carries the words its height can't.
   // The letter stays under the page's title in size, so the title is the page's heading (its `title` slot).
@@ -222,7 +221,7 @@ function quadrantWords(
   const nm = inline
     ? ink(block(k, cx, below(k, wh), cw, name, bold(k, units)))
     : ink(block(k, x, below(k, lt), w, name, bold(k, units * 1.1)));
-  const els: Element[] = [lt, solid ? onAccentQuiet(wh) : wh, nm];
+  const els: Element[] = [lt, solid ? onAccent(wh) : wh, nm];
   // Inline, the points run the quadrant's full width under the letter and the name, so each keeps to a line or two.
   const start = inline ? Math.max(below(k, nm), below(k, lt)) + u * 1.4 : below(k, nm) + u * 1.5;
   const px = inline ? x : cx;

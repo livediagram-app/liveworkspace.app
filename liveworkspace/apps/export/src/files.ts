@@ -227,7 +227,7 @@ export function readme(facts: ReadmeFacts): string {
       'Left out',
       '--------',
       '',
-      `This download reached its size limit, so ${facts.leftOut} item${facts.leftOut === 1 ? ' was' : 's were'} left out.`,
+      `This download reached its size limit, so ${facts.leftOut} ${facts.leftOut === 1 ? 'item or image was' : 'items or images were'} left out.`,
       'Download the rest from each app with Export, or ask for a new download once you have tidied up.',
     );
   }

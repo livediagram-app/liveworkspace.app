@@ -96,6 +96,36 @@ export function movedLayers(photo: Photo, ids: ReadonlySet<string>, dx: number, 
   };
 }
 
+type Places = ReadonlyMap<string, { x: number; y: number }>;
+
+/** Where each of these layers sits: a pixel layer's offset, a text layer's place. */
+const placesOf = (photo: Photo, ids: ReadonlySet<string>): Places =>
+  new Map(
+    photo.layers.flatMap((l) =>
+      !ids.has(l.id)
+        ? []
+        : l.layerKind === 'pixel'
+          ? [[l.id, offsetOf(l)] as const]
+          : l.layerKind === 'text'
+            ? [[l.id, l.text.at] as const]
+            : [],
+    ),
+  );
+
+/** The photo with these layers at their places plus a drag's distance. */
+const placedAt =
+  (from: Places, dx: number, dy: number) =>
+  (photo: Photo): Photo => ({
+    ...photo,
+    layers: photo.layers.map((l) => {
+      const at = from.get(l.id);
+      if (!at) return l;
+      const to = { x: at.x + dx, y: at.y + dy };
+      if (l.layerKind === 'pixel') return { ...l, offset: to };
+      return l.layerKind === 'text' ? { ...l, text: { ...l.text, at: to } } : l;
+    }),
+  });
+
 /** The layer and everything a group holds. */
 function movingIds(photo: Photo, layer: PhotoLayer): Set<string> {
   return new Set(
@@ -145,8 +175,8 @@ const handIds = (photo: Photo, hand: readonly string[]): Set<string> =>
 
 export function moveTool(ctx: ToolCtx): ToolHandler {
   let start: { x: number; y: number } | null = null;
-  let base: Photo | null = null;
-  let ids: Set<string> | null = null;
+  // Where the layers a drag moves sat at its start.
+  let from: Places | null = null;
   let floating: Lifted | null = null;
   // The layer an Alt drag copied and the copy, both in one checkpoint until the drag ends.
   let copied: { of: string; made: string } | null = null;
@@ -162,8 +192,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
   };
   const reset = () => {
     start = null;
-    base = null;
-    ids = null;
+    from = null;
     floating = null;
     copied = null;
     delta = { x: 0, y: 0 };
@@ -224,9 +253,8 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         layer = s.layer(s.active) ?? layer;
       }
       start = { x: p.x, y: p.y };
-      base = s.photo;
       // The chosen layers move together (an Alt copy alone).
-      ids = handIds(base, copied ? [layer.id] : s.inHand());
+      from = placesOf(s.photo, handIds(s.photo, copied ? [layer.id] : s.inHand()));
       return true;
     },
     move(p) {
@@ -242,7 +270,7 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         });
         return;
       }
-      if (base && ids) ctx.session.preview(movedLayers(base, ids, delta.x, delta.y));
+      if (from) ctx.session.showing(placedAt(from, delta.x, delta.y));
     },
     up(p) {
       if (!start) return;
@@ -254,10 +282,14 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
         if (!delta.x && !delta.y && !p.alt)
           s.restorePixels(floating.layerId, 'layer', floating.before);
         else putDown(s, floating, translate(delta.x, delta.y), 'Move');
-      } else if (base && ids) {
-        const next = movedLayers(base, ids, delta.x, delta.y);
-        if (next !== base) s.commitStack(next, 'Move', copied ? { undoable: false } : undefined);
-        else s.preview(base);
+      } else if (from) {
+        if (from.size && (delta.x || delta.y))
+          s.commitStack(
+            placedAt(from, delta.x, delta.y)(s.photo),
+            'Move',
+            copied ? { undoable: false } : undefined,
+          );
+        else s.showing(null);
         // The copy and its move were one step.
         if (copied) s.endGesture();
       }
@@ -297,12 +329,12 @@ export function moveTool(ctx: ToolCtx): ToolHandler {
       if (floating) {
         ctx.setOverlay({ kind: 'none' });
         s.restorePixels(floating.layerId, 'layer', floating.before);
-      } else if (base && copied) {
+      } else if (from && copied) {
         // The copy goes with its move, and the step they shared.
         s.active = copied.of;
-        s.commitStack(removeLayers(base, [copied.made]), 'Duplicate', { undoable: false });
+        s.commitStack(removeLayers(s.photo, [copied.made]), 'Duplicate', { undoable: false });
         s.cancelCheckpoint();
-      } else if (base) s.preview(base);
+      } else if (from) s.showing(null);
       reset();
     },
   };

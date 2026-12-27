@@ -288,7 +288,7 @@ const APP_COPY: Record<Exclude<HelpScope, 'all'>, AppCopy> = {
       lede: 'Something not working? Start here.',
     },
   },
-  // liveknowledge has no Tips and Tricks or Supported Devices landing: neither category holds an article for it yet.
+  // liveknowledge has no Tips and Tricks landing: the category holds no article for it yet.
   liveknowledge: {
     about: {
       title: 'About liveknowledge',
@@ -324,6 +324,12 @@ const APP_COPY: Record<Exclude<HelpScope, 'all'>, AppCopy> = {
       description:
         'How your data is handled, what liveknowledge collects, and how share links are protected.',
       lede: 'How your data is handled and how to keep your knowledgebases safe.',
+    },
+    'supported-devices': {
+      title: 'Supported Devices',
+      description:
+        'How liveknowledge works on a computer, a tablet, and a phone, and what to expect on each.',
+      lede: 'liveknowledge runs in the browser on any device. Pick yours to see what works and what to expect.',
     },
     troubleshooting: {
       title: 'Troubleshooting',

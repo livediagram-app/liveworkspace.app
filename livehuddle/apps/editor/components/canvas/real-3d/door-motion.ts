@@ -87,7 +87,8 @@ export function createDoorMotion(
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   return {
     update(feet, now, dtMs) {
-      const reduced = reduce?.matches === true;
+      const reduced =
+        reduce?.matches === true || document.documentElement.classList.contains('reduce-motion');
       let awake = false;
       for (const d of doors) {
         const next = stepDoor(d.state, someoneNear(d.a, d.b, feet), now, dtMs, reduced);

@@ -37,6 +37,7 @@ export type ParseResult = { ok: true; ast: Node } | { ok: false; reason: ParseFa
 
 const CELL_RE = /^(\$?)([A-Za-z]{1,4})(\$?)([0-9]{1,7})$/;
 const COL_RE = /^(\$?)([A-Za-z]{1,4})$/;
+const ROW_RE = /^(\$?)([0-9]{1,7})$/;
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_.]*$/;
 
 // Thrown from anywhere in the descent and caught once, in parseFormula, which answers it as a refusal.
@@ -171,14 +172,12 @@ class Parser {
       }
       const col = COL_RE.exec(t.v);
       if (col) return { kind: 'col', c: columnIndex(col[2]!), abs: col[1] === '$' };
-      return null;
     }
-    if (t.k === 'num' && /^\d{1,7}$/.test(t.v)) {
-      const r = Number(t.v) - 1;
-      return r < 0 ? null : { kind: 'row', r, abs: false };
-    }
-    if (t.k === 'op' && t.v === '$') return null;
-    return null;
+    // A row is a number (`2`), or held with a `$`, which the tokens read as a word (`$2`).
+    const row = t.k === 'num' || t.k === 'ident' ? ROW_RE.exec(t.v) : null;
+    if (!row) return null;
+    const r = Number(row[2]) - 1;
+    return r < 0 ? null : { kind: 'row', r, abs: row[1] === '$' };
   }
 
   // A reference at the cursor: an optional sheet prefix, a cell / column / row, a `:` and its other end, and a
@@ -265,6 +264,7 @@ class Parser {
     if (a.kind === 'row' && b?.kind === 'row') {
       ref.r1 = a.r;
       ref.r2 = b.r;
+      ref.a |= (a.abs ? 1 : 0) | (b.abs ? 4 : 0);
       return ref;
     }
     throw new Fail('bad_reference', at);

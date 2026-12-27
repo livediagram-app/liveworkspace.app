@@ -90,4 +90,24 @@ describe('duplicating a tab', () => {
     expect(copy.elements[0]).not.toHaveProperty('commentThread');
     expect(noted).toHaveProperty('action');
   });
+
+  // docs/specs/009-elements/components.md "Editing the main": the open session stays on the source tab.
+  it('shows the instance of a component being edited, without its members laid over it', () => {
+    const instance = {
+      ...square,
+      id: 'i1',
+      shape: 'instance',
+      componentId: 'c1',
+      componentEditBy: 'me',
+    };
+    const member = { ...square, id: 'm1', componentMember: { instanceId: 'i1', elementId: 'x' } };
+    const copy = duplicate({
+      id: 't1',
+      name: 'Plans',
+      elements: [square, instance, member],
+    } as unknown as Tab);
+    expect(copy.elements).toHaveLength(2);
+    expect(copy.elements[1]).toMatchObject({ shape: 'instance', componentId: 'c1' });
+    expect(copy.elements[1]).not.toHaveProperty('componentEditBy');
+  });
 });

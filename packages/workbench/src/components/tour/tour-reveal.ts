@@ -6,6 +6,8 @@
 // never `scrollIntoView`, which also nudges the page under the fixed header.
 
 // The room kept between a revealed target and its scroller's edge: the ring's pad plus a little air.
+import { prefersReducedMotion } from '../../lib/motion-preference';
+
 export const REVEAL_MARGIN_PX = 16;
 
 export type RevealBlock = 'center' | 'start';
@@ -37,7 +39,7 @@ function visibleBox(node: Element): Box {
 // Scrolls `el` into view within each scrolling ancestor, innermost first, then the page if it scrolls. Returns whether
 // anything moved. Smooth unless motion is reduced; the engine's tracker re-measures, so the ring follows the scroll.
 export function revealInScrollers(el: HTMLElement, block: RevealBlock = 'center'): boolean {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduce = prefersReducedMotion();
   const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
   const r = el.getBoundingClientRect();
   // Where the target will be once the scrolls so far have run: a smooth scroll has not moved it yet.

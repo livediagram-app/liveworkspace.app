@@ -97,6 +97,24 @@ describe('relayParticipantChanges', () => {
     await expect(relayParticipantChanges(tab([a]), tab([b]), () => null)).rejects.toThrow();
   });
 
+  it('fails while the socket is down, whether saving or leaving, and sends nothing', async () => {
+    vi.useFakeTimers();
+    try {
+      const room = { send: vi.fn(), sequence: vi.fn(async () => false), cursor: () => null };
+      const change = [tab([a]), tab([{ ...a, label: 'A' }])] as const;
+      const saving = expect(
+        relayParticipantChanges(...change, () => room, createOwnElementWrites()),
+      ).rejects.toThrow();
+      await vi.runAllTimersAsync();
+      await saving;
+      await expect(relayParticipantChanges(...change, () => room)).rejects.toThrow();
+      expect(room.send).not.toHaveBeenCalled();
+      expect(room.sequence).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('derives nothing for an unchanged tab', () => {
     expect(participantElementOps(tab([a]), tab([a]))).toEqual([]);
   });
@@ -174,10 +192,10 @@ describe('a save holding its elements', () => {
       send: vi.fn(),
       sequence: vi.fn(() => new Promise<boolean>((resolve) => (confirm = resolve))),
     };
-    await relayParticipantChanges(tab(0), tab(40), () => room, writes);
+    const saved = relayParticipantChanges(tab(0), tab(40), () => room, writes);
     expect(isSupersededByOwnWrite(writes, peerMove(90))).toBe(true);
     confirm(false);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(saved).rejects.toThrow();
     expect(writes.held.size).toBe(0);
   });
 });
@@ -230,10 +248,10 @@ describe('a save holding its writing', () => {
       send: vi.fn(),
       sequence: vi.fn(() => new Promise<boolean>((resolve) => (confirm = resolve))),
     };
-    await relayParticipantChanges(article('was'), article('ours'), () => room, writes);
+    const saved = relayParticipantChanges(article('was'), article('ours'), () => room, writes);
     expect(withoutSupersededArticleOps(writes, peerPut)).toBeNull();
-    confirm(false);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    confirm(true);
+    await saved;
     expect(writes.held.size).toBe(0);
   });
 });

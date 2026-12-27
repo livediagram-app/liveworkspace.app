@@ -1332,7 +1332,7 @@ the browser on to the Explorer with the panel open ([Your account](#your-account
   - **Your Data** is a row with the export's state: **Download All My Data** with none; a progress bar and what it is
     doing ("Adding items: 12 of 48", "Adding images", "Finishing") while it is built, with the line that an email
     follows; ready, its size, when it was made and when the link lapses, with **Download** and **New Export**;
-    failed, why in a red note with **Try Again**; capped, an amber note of how many items were left out.
+    failed, why in a red note with **Try Again**; capped, an amber note of how many items and images were left out.
   - **Your Teams**, for someone who runs a team: one row per team they are an admin of, the same states, with
     **Download Team Data**. A section only someone who runs a team sees.
   - It reads `GET /api/account/data-export` when first shown, and again every 3 seconds while an export is being

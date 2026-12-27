@@ -78,6 +78,8 @@ export function InlineTextLine({
   animated?: { node: ReactNode; className: string; style: CSSProperties };
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The words the line held when its edit began.
+  const openedRef = useRef<string | null>(null);
   const [editing, setEditing] = useState(false);
   const showAnimated = animated !== undefined && !editing && value.length > 0;
 
@@ -93,8 +95,10 @@ export function InlineTextLine({
   const commit = () => {
     setEditing(false);
     const next = cutText((ref.current?.textContent ?? '').replace(/\s+/g, ' ').trim(), maxLength);
-    if (next !== value) onCommit(next);
-    if (ref.current) ref.current.textContent = next;
+    // Left as it was opened: the line keeps what it says now, which somebody else may have changed meanwhile.
+    const untouched = next === openedRef.current;
+    if (!untouched && next !== value) onCommit(next);
+    if (ref.current) ref.current.textContent = untouched ? value : next;
   };
   // The page going fires no blur: commit what was typed before the unload flush reads it.
   useCommitOnLeave(editing, commit);
@@ -114,7 +118,10 @@ export function InlineTextLine({
         // Not focusable at all while inert: the element around it is one `img`, and a focusable
         // line inside it (even at -1) is a control nested in another (axe nested-interactive).
         tabIndex={editable ? 0 : undefined}
-        onFocus={() => setEditing(true)}
+        onFocus={() => {
+          if (!editing) openedRef.current = value;
+          setEditing(true);
+        }}
         onBlur={commit}
         // While editing, a press is the field's (the caret, a selection of its words). Before that, a press is
         // the element's: it reaches the element (which drags it if it moves), and the browser neither focuses

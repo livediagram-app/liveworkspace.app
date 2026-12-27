@@ -200,6 +200,26 @@ describe('the help Worker', () => {
     });
   });
 
+  it('keeps a page asked for with more than one leading slash on this address', () => {
+    for (const path of ['//tabs/using', '///tabs/using'])
+      expect(answer(manifest, 'livediagram', path, '?q=x')).toEqual({
+        kind: 'redirect',
+        location: '/tabs/using/?q=x',
+      });
+    expect(answer(manifest, 'all', '/help//tabs/using', '')).toEqual({
+      kind: 'redirect',
+      location: '/help/tabs/using/',
+    });
+  });
+
+  it('answers a path named like an object’s own members as a page it does not hold', () => {
+    for (const path of ['/constructor/', '/hasOwnProperty/'])
+      expect(answer(manifest, 'livediagram', path, '')).toEqual({
+        kind: 'asset',
+        path: `/livediagram${path}`,
+      });
+  });
+
   it('serves the help home, a slashed page, a file and /_next as they are, so nothing loops', () => {
     for (const [scope, path] of [
       ['all', '/help'],

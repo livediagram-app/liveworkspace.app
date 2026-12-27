@@ -5,7 +5,7 @@
 // (lib/required-reading/read-again.ts) and, when on, this registers who asks the api; leaving edit mode turns it
 // off. A page drawn without the editor's store (the bar's own tests) shows none.
 import { useContext, useEffect } from 'react';
-import { HoverCard, Switch } from '@liveknowledge/ui';
+import { HoverCard, SwitchRow } from '@liveknowledge/ui';
 import {
   EditorChromeContext,
   useEditorChrome,
@@ -39,19 +39,19 @@ export function ReadAgainSwitch({
       title="Ask Everyone to Read Again"
       description="Saving clears every confirmation of this page, so everyone asked confirms again. Leave it off for a small fix."
     >
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
+      {/* The short name at every width; the hover card and the switch's own name say it in full. */}
+      <SwitchRow
+        checked={on}
+        onChange={onChange}
+        size="xs"
+        track="start"
+        layout={PILL}
+        className={on ? ON : ''}
         aria-label="Ask Everyone to Read Again"
         data-read-again={on ? 'on' : 'off'}
-        onClick={() => onChange(!on)}
-        className={`${PILL} ${on ? ON : ''}`}
       >
-        <Switch presentational checked={on} size="xs" />
-        {/* The short name at every width; the hover card and the switch's own name say it in full. */}
-        <span>Read Again</span>
-      </button>
+        Read Again
+      </SwitchRow>
     </HoverCard>
   );
 }

@@ -118,4 +118,24 @@ describe('NameEditor', () => {
     expect(document.activeElement).toBe(other);
     other.remove();
   });
+
+  it('left as it was, never puts the old name back over one somebody else gave it', () => {
+    const onCommit = vi.fn();
+    const field = (initial: string) => (
+      <NameEditor
+        label="Tab name"
+        initial={initial}
+        onCommit={onCommit}
+        onCancel={() => {}}
+        className=""
+      />
+    );
+    const { rerender } = render(field('Plan'));
+    rerender(field('Theirs'));
+    fireEvent.blur(screen.getByRole('textbox'));
+    expect(onCommit).toHaveBeenLastCalledWith('Theirs');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Mine' } });
+    fireEvent.blur(screen.getByRole('textbox'));
+    expect(onCommit).toHaveBeenLastCalledWith('Mine');
+  });
 });

@@ -60,6 +60,9 @@ export function useAvatarCamera({
   const readOverview = useCallback(() => overviewRef.current?.() ?? null, [overviewRef]);
   const intro = useArrivalIntro({ viewport, canvasMainRef, overview: readOverview });
   const stopIntro = intro.stop;
+  const introResized = intro.resized;
+  // How far a change of the canvas's size has moved the view since the glide began: added to each of its frames.
+  const glideMoved = useRef<Point>({ x: 0, y: 0 });
   const stopGlide = useCallback(() => {
     glideRef.current?.();
     glideRef.current = null;
@@ -84,12 +87,14 @@ export function useAvatarCamera({
       stopGlide();
       if (arrive && playIntro(to, at)) return true;
       if (glideMs > 0) {
+        glideMoved.current = { x: 0, y: 0 };
         glideRef.current = glideViewport(
           viewport.get(),
           to,
           {
             zoom: (zoom) => viewport.setZoom(zoom),
-            offset: (offset) => viewport.setOffset(offset),
+            offset: ({ x, y }) =>
+              viewport.setOffset({ x: x + glideMoved.current.x, y: y + glideMoved.current.y }),
           },
           glideMs,
         );
@@ -149,10 +154,13 @@ export function useAvatarCamera({
       if (dx === 0 && dy === 0) return;
       const { offset } = viewport.get();
       viewport.setOffset({ x: offset.x + dx, y: offset.y + dy });
+      // An arrival or a glide still on its way was aimed at the old size: it ends as far over.
+      introResized(dx, dy);
+      glideMoved.current = { x: glideMoved.current.x + dx, y: glideMoved.current.y + dy };
     });
     watch.observe(node);
     return () => watch.disconnect();
-  }, [walking, canvasMainRef, viewport]);
+  }, [walking, canvasMainRef, viewport, introResized]);
 
   // Leaving the mode: the walk was close up on the character, so building opens on the whole tab. Only a change of
   // `walking` on the same tab counts (the first render, a reload or a tab change never fits here).

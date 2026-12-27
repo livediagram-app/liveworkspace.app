@@ -7,6 +7,7 @@
 import {
   TAB_DELTA_REFUSED,
   TAB_DELTA_SEGMENT,
+  TAB_STALE_BASE,
   elementsDigest,
   planTabDelta,
   planTabDeltaSync,
@@ -14,6 +15,7 @@ import {
   type TabDeltaPlan,
 } from '@liveworkspace/api-schema/tab-delta';
 import { debugLog } from '../debug-log';
+import { TabStaleError } from './tab-stale';
 
 /** The tabs whose base copies the editor holds, the most recently used. Safe range: 4 to 64. */
 export const TAB_DELTA_BASES_MAX = 16;
@@ -33,6 +35,7 @@ async function refusalOf(res: Response): Promise<string | null> {
   if (res.status !== 409) return null;
   try {
     const body = (await res.clone().json()) as { error?: unknown; reason?: unknown };
+    if (body.error === TAB_STALE_BASE) return TAB_STALE_BASE;
     if (body.error !== TAB_DELTA_REFUSED) return null;
     return typeof body.reason === 'string' ? body.reason : 'unknown';
   } catch {
@@ -62,10 +65,25 @@ export function createTabDeltaSaves<E extends El>(deps: {
   const max = deps.max ?? TAB_DELTA_BASES_MAX;
   // Insertion order is recency: a hold moves its tab to the end, and the first key is the least recently used.
   const bases = new Map<string, Base<E>>();
+  // The newest revision each tab was read, saved or adopted at here, kept when its base copy is dropped: what a whole
+  // save says it was made over.
+  const revs = new Map<string, number>();
   const keyOf = (itemId: string, tabId: string) => `${itemId}␟${tabId}`;
+
+  /** The tab is on screen at `rev`, or was saved at it. */
+  function noteRev(itemId: string, tabId: string, rev: number): void {
+    const key = keyOf(itemId, tabId);
+    if ((revs.get(key) ?? -1) < rev) revs.set(key, rev);
+  }
+
+  /** The newest revision this editor's copy of the tab includes, or null when it was never read or saved here. */
+  function revOf(itemId: string, tabId: string): number | null {
+    return revs.get(keyOf(itemId, tabId)) ?? null;
+  }
 
   /** Hold `elements` as the tab's stored copy at `rev`, unless the copy held is for a newer revision. */
   function hold(itemId: string, tabId: string, rev: number, elements: E[], digest?: string): void {
+    noteRev(itemId, tabId, rev);
     const key = keyOf(itemId, tabId);
     const held = bases.get(key);
     if (held && held.rev > rev) return;
@@ -114,16 +132,20 @@ export function createTabDeltaSaves<E extends El>(deps: {
     elements: E[],
     res: Response,
     quiet = false,
+    refuseStale = false,
   ): Promise<'refused' | 'failed' | { rev: number | null }> {
     const reason = await refusalOf(res);
     if (reason) {
       debugLog('[tab-delta] refused', { tabId, reason });
+      // The base copy stays: a save queued behind this one must be refused too, not sent whole.
+      if (refuseStale && reason === TAB_STALE_BASE) throw new TabStaleError(tabId);
       if (base(itemId, tabId) === sentOver) drop(itemId, tabId);
       return 'refused';
     }
     if (quiet && !res.ok) return 'failed';
     await deps.expectOkVoid(res, 'save tab');
     const answer = await answerOf(res);
+    if (answer.rev !== null) noteRev(itemId, tabId, answer.rev);
     // The store holds exactly the elements sent only when its digest is theirs; otherwise the next save is whole.
     if (answer.rev !== null && answer.digest === plan.digest) {
       hold(itemId, tabId, answer.rev, elements, plan.digest);
@@ -134,13 +156,15 @@ export function createTabDeltaSaves<E extends El>(deps: {
   }
 
   /** One delta save of `tab` (as the whole save would send it) to `${url}/delta` with the whole save's headers.
-   *  Answers the revision written, or null to save the tab whole. Any other failure throws, as the whole save's. */
+   *  Answers the revision written, or null to save the tab whole. Any other failure throws, as the whole save's; with
+   *  `refuseStale`, a tab saved by someone else since the base copy throws TabStaleError. */
   async function send(args: {
     itemId: string;
     tabId: string;
     url: string;
     tab: { elements: E[] };
     headers: Headers;
+    refuseStale?: boolean;
   }): Promise<{ rev: number | null } | null> {
     const { itemId, tabId } = args;
     const plan = await planTabDelta({ base: base(itemId, tabId), tab: args.tab, diff: deps.diff });
@@ -154,7 +178,16 @@ export function createTabDeltaSaves<E extends El>(deps: {
       // A hung save would hold every later save of this tab behind it, as the whole save's.
       signal: deps.saveTimeoutSignal(plan.body),
     });
-    const settled = await settle(itemId, tabId, sentOver, plan, args.tab.elements, res);
+    const settled = await settle(
+      itemId,
+      tabId,
+      sentOver,
+      plan,
+      args.tab.elements,
+      res,
+      false,
+      args.refuseStale,
+    );
     // Not quiet, so a failure has thrown: only a refusal or a revision reaches here.
     return typeof settled === 'string' ? null : settled;
   }
@@ -192,6 +225,28 @@ export function createTabDeltaSaves<E extends El>(deps: {
     };
   }
 
+  /** `elements` as changed here since the base copy, put onto `stored`, a newer copy of the tab: what was added or
+   *  changed here goes on, what was deleted here goes, and everything else is as stored (an element deleted there
+   *  stays deleted). Null with no base copy to tell what changed. For the unload flush's refused save, which has no
+   *  editor left to put the edits back on top. */
+  function onto(
+    base: { elements: E[] } | null,
+    elements: readonly E[],
+    stored: readonly E[],
+  ): E[] | null {
+    if (!base) return null;
+    const was = new Map(base.elements.map((el) => [el.id, JSON.stringify(el)] as const));
+    const mine = new Map(elements.map((el) => [el.id, el] as const));
+    const there = new Set(stored.map((el) => el.id));
+    const kept = stored
+      .filter((el) => mine.has(el.id) || !was.has(el.id))
+      .map((el) => {
+        const own = mine.get(el.id);
+        return own && was.get(el.id) !== JSON.stringify(own) ? own : el;
+      });
+    return [...kept, ...elements.filter((el) => !there.has(el.id) && !was.has(el.id))];
+  }
+
   /** What a save of `tabId` that wrote `rev` announces to the room: the digest of the elements stored at `rev`, from
    *  the base copy held at exactly that revision (in any item: the revision is the tab's own), or null when none is
    *  held. The digest is taken once and kept on the copy. */
@@ -227,5 +282,5 @@ export function createTabDeltaSaves<E extends El>(deps: {
     return true;
   }
 
-  return { hold, holdEcho, drop, base, send, planUnload, stampOf, adopt };
+  return { hold, holdEcho, noteRev, revOf, drop, base, send, planUnload, onto, stampOf, adopt };
 }

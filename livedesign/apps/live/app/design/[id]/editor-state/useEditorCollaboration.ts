@@ -157,6 +157,8 @@ export function useEditorCollaboration({
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
     savedRevOf: persistenceSlice.tabRevisions.savedRevOf,
+    catchUpRef: persistenceSlice.tabRevisions.catchUpRef,
+    remoteOpJournalRef,
     setDesignName,
     lastSavedNameRef,
   });

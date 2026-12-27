@@ -9,7 +9,6 @@ import {
   labelPx,
   muted,
   onAccent,
-  onAccentQuiet,
   outlined,
   tinted,
 } from './slide-layout-kit';
@@ -106,7 +105,7 @@ function outcomeCard(k: Kit, i: number, x: number, y: number, w: number, s: numb
 function answerCard(k: Kit, x: number, y: number, w: number, s: number, lines: number): Card {
   const pad = k.u * 3.5;
   const t = onAccent(block(k, x + pad, y + pad, w - pad * 2, FLOW.answer[0], bold(k, s * 1.3)));
-  const l = onAccentQuiet(
+  const l = onAccent(
     block(k, x + pad, below(k, t) + k.u, w - pad * 2, FLOW.answer[1], type(k, s * 0.85), lines),
   );
   const h = below(k, l) - y + pad;

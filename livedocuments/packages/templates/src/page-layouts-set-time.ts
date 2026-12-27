@@ -9,7 +9,6 @@ import {
   milestoneDiamond,
   muted,
   onAccent,
-  onAccentQuiet,
   outlined,
   tinted,
 } from './slide-layout-kit';
@@ -81,7 +80,7 @@ function phaseBlock(
   const pad = u * BLOCK_PAD;
   const kick = kicker(k, x + pad, y + pad * 0.8, w - pad * 2, n);
   const nm = block(k, x + pad, y + pad * 0.8 + u * 5, w - pad * 2, name, bold(k, units));
-  return [shape, now ? onAccentQuiet(kick) : kick, now ? onAccent(nm) : nm];
+  return [shape, now ? onAccent(kick) : kick, now ? onAccent(nm) : nm];
 }
 
 /** A phase's dates in bold and its line, quieter, from (x, y) across `w`. Returns them and where they end. */

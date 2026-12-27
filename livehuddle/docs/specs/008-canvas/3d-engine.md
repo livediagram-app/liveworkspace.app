@@ -183,7 +183,8 @@ camera it matches its flat front drawing.
   extent over the floor, pinned to the models by a test) never leaves the box; a model built at one size whatever its
   box (a Bar, a Chair, a Podium) keeps that size and is only placed. A piece with a back (anything not made
   to be sat on) stands its model's back on its box's back edge, so a turned Fridge or Fish Tank snapped to a wall is
-  flush on it; a seat keeps its model's middle where its sitters are. Facing front or back, and a piece whose turned
+  flush on it; a seat keeps its model's middle where its sitters are; a Podium and a Phone Booth stand on the floor
+  their front stands on, so their speaker and sitter are never outside them. Facing front or back, and a piece whose turned
   box is its front's box turned (a Rug, a Road, a Bed), its model fills its box as before. The walk's footprint, the
   wall snap's back and the templates all read the same frame, so what you see is what blocks you on every side.
 - <a id="wall-pieces-sit-on-their-wall"></a>**Wall pieces sit on their wall** (the owner, 2026-11-27: "room signs
@@ -298,6 +299,9 @@ tiles must not repeat), without changing the packs' models:
   - **modelled** where a shape is the garment: a hood lying round the back of the neck, a skirt or coat tails from the
     waist. Each is skinned to the figure's own skeleton (a skirt's hem follows the thighs), built once per body and
     shared by everyone wearing it;
+  - **bare shins** under the women's ripped jeans and shorts when low shoes are worn (Hoodie, Polo, Hawaiian): the
+    pack's own stop at the calf, where its boots begin, so the dress's bare legs show below them and no foot stands
+    apart from its leg;
   - **a high neck** painted up the neck to the jaw.
 
   | Option     | What makes it read as its name                                                        | Man's legs and shoes         | Woman's legs and shoes       |
@@ -316,7 +320,7 @@ tiles must not repeat), without changing the packs' models:
   | Lab coat   | the pack's suit jacket in white, with white tails to mid-thigh, open at the front     | suit trousers, shoes         | suit trousers, heels         |
   | Hawaiian   | a bold print of blooms and leaves (white on a dark shirt, pink on a light one)        | sand shorts, flip-flops      | sand shorts, flats           |
   | Varsity    | long white sleeves, a block letter on the chest, a striped hem, collar and cuffs      | jeans, trainers              | jeans, shoes                 |
-  | Turtleneck | long sleeves; a ribbed high neck up to the jaw                                        | grey trousers, shoes         | grey trousers, boots         |
+  | Turtleneck | long sleeves; a ribbed high neck up to the jaw                                        | grey trousers, shoes         | grey trousers, heels         |
   | Apron      | a long white apron on a neck strap from the chest to the knees, ties at the waist     | cargo trousers, safety boots | cargo trousers, safety boots |
 
 - **Hair** (the owner, 2026-11-28: "Make some of the hair styles more distinct please, and bald isn't bald", "the
@@ -664,6 +668,21 @@ is the Space as it stands, never a floor that fills in.
   and smoothing both packs, measured 2026-11-30 at about 120 ms of the 520 ms a blank Space's open takes in headless
   Chromium, several times that on CI's shared cores, which pushed the two-person and drawn specs past their budget).
   A character still loads its pack the first time it is drawn, as it did before the prefetch.
+
+## Without WebGL
+
+A browser can give a page no WebGL (hardware acceleration switched off with no software fallback, a blocked driver, a
+hardened browser), or take it away for a while.
+
+- **None at all**: the Space still opens, at once. Each piece shows its own flat drawing on the floor where its model
+  would stand, and is picked, dragged and edited there; each character is
+  its flat sprite, walking and sitting as ever. Before, the whole canvas was
+  replaced by "Something went wrong in the canvas", with a Try Again that could only fail again.
+- **Taken away and given back** (a driver reset, a laptop waking, a phone back from another app): the scene and the
+  drawn floor draw again by themselves as soon as the browser hands the graphics back, a still Space too, and the
+  page's own floor shows meanwhile.
+- **The scene's GPU memory**: leaving a Space gives its graphics memory back at once, never when the browser gets
+  round to it, and so does a character who leaves (its skeleton, its drink).
 
 ## Rollout
 

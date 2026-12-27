@@ -1,6 +1,7 @@
 // Search over a knowledgebase's passages (docs/specs/030-knowledgebase/search-and-ask.md "Search"): the person's
 // words made into a safe FTS5 expression, and the query that ranks page titles first, verified pages before the
 // rest, then by bm25.
+import { cutText } from '@liveknowledge/document';
 import { reviewDays, verificationOn, type ReviewEvery, type ShownTrust } from '../trust';
 import type { SqlStatement, SqlValue } from './statement';
 
@@ -79,13 +80,16 @@ export function markTerms(text: string, terms: readonly string[]): string {
 
 /** How much of a passage a found-by-characters result shows round its first match. */
 const SNIPPET_CHARS = 160;
+const isLowSurrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff;
 
 /** The lines of `text` round the first of `terms`, cut with an ellipsis, the words marked. */
 export function snippetAround(text: string, terms: readonly string[]): string {
   const lower = text.toLowerCase();
   const first = Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0));
-  const from = Number.isFinite(first) ? Math.max(0, first - 40) : 0;
-  const cut = text.slice(from, from + SNIPPET_CHARS);
+  const start = Number.isFinite(first) ? Math.max(0, first - 40) : 0;
+  // Neither end lands between the two halves of an emoji, which would draw as a replacement box.
+  const from = start > 0 && isLowSurrogate(text.charCodeAt(start)) ? start + 1 : start;
+  const cut = cutText(text.slice(from), SNIPPET_CHARS);
   return markTerms(
     `${from > 0 ? '…' : ''}${cut}${from + SNIPPET_CHARS < text.length ? '…' : ''}`,
     terms,

@@ -150,6 +150,7 @@ export function useEditorPersistence(
     onProjectTrashed: () => projectTrashed.setProjectTrashed(true),
     changesetSeen: realtime.changesetSeen.seen,
     noteTabRevision: tabRevisions.noteSaved,
+    catchUpRef: tabRevisions.catchUpRef,
   });
   // Sync Project from the Share dialog, with no reload (docs/specs/006-project/offline-mode.md "Syncing
   // in place").
@@ -273,6 +274,8 @@ export function useEditorPersistence(
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
     savedRevOf: tabRevisions.savedRevOf,
+    catchUpRef: tabRevisions.catchUpRef,
+    remoteOpJournalRef,
     setProjectName,
     lastSavedNameRef,
   });

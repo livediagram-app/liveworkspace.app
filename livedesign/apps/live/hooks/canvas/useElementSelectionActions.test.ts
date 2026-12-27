@@ -6,7 +6,7 @@ import type { ArrowElement, Element, ShapeElement, Tab } from '@livedesign/desig
 import { useElementSelectionActions as buildSelectionActions } from './useElementSelectionActions';
 
 // track() fires telemetry over the network; stub it out for the unit test.
-vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
+vi.mock('@/lib/telemetry', () => ({ track: () => {}, titleCaseType: (s: string) => s }));
 
 const shape = (id: string, overrides: Partial<ShapeElement> = {}): ShapeElement => ({
   id,
@@ -237,5 +237,49 @@ describe('deleting a container', () => {
     actions.deleteMultiSelected();
     expect(ids(getResult())).toEqual(['out']);
     expect(getCommits()).toBe(1);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Quick add": Duplicate takes what the element holds, as the menu's does.
+describe('quick add Duplicate', () => {
+  it('copies a container with what it holds, clear of the original', () => {
+    const box = shape('box', { shape: 'frame', width: 300, height: 200 });
+    const inside = shape('inside', { x: 20, y: 60, label: 'kept' });
+    const s = setup([box, inside], { selection: ['box'] });
+    s.actions.spawnConnectSelected('right', 'duplicate');
+    const made = s.getResult()!.slice(2) as ShapeElement[];
+    expect(made.map((el) => [el.shape, el.x, el.label])).toEqual([
+      ['frame', 340, undefined],
+      ['square', 360, 'kept'],
+    ]);
+  });
+});
+
+describe('spawnConnectSelected duplicate', () => {
+  it('takes the badges on the element, as a Duplicate does', () => {
+    const badge = shape('badge', {
+      shape: 'badge',
+      attachedTo: 'a',
+      attachAt: 'top-right',
+      x: 88,
+      y: -12,
+      width: 24,
+      height: 24,
+    });
+    const { actions, getResult } = setup([shape('a'), badge], { selection: ['a'] });
+    actions.spawnConnectSelected('right', 'duplicate');
+    const [host, mark] = getResult()!.slice(2) as ShapeElement[];
+    expect(getResult()).toHaveLength(4);
+    expect(mark).toMatchObject({ shape: 'badge', attachedTo: host!.id });
+    expect(mark!.x - 88).toBe(host!.x);
+  });
+
+  it('takes what a container holds', () => {
+    const frame = shape('a', { container: true, width: 300, height: 300 });
+    const { actions, getResult } = setup([frame, shape('in', { x: 50, y: 50 })], {
+      selection: ['a'],
+    });
+    actions.spawnConnectSelected('right', 'duplicate');
+    expect(getResult()).toHaveLength(4);
   });
 });

@@ -28,7 +28,13 @@ function boot(host: string, stored: Record<string, string>, osDark = false): str
   return classes;
 }
 
-const OTHER_APPS = ['livehuddle', 'liveplanner', 'livedocuments', 'livedesign'] as const;
+const OTHER_APPS = [
+  'livehuddle',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'liveknowledge',
+] as const;
 
 describe('each app keeps its own key', () => {
   it.each(Object.keys(APP_APPEARANCE_KEYS) as AppName[])(

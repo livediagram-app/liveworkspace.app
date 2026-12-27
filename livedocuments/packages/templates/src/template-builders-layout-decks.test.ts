@@ -235,7 +235,7 @@ describe('accent shapes in the decks (Work Tracker 1729)', () => {
     for (const kind of kinds) {
       for (const el of buildLayoutDeck(kind)) {
         if (el.type !== 'shape') continue;
-        if (el.shape === 'icon' && el.iconId === 'check' && el.strokeColor === '#fbfcfd')
+        if (el.shape === 'icon' && el.iconId === 'check' && el.strokeColor === '#fffffe')
           ticks += 1;
         if (el.colorPreset === 'bold') {
           expect(el.fillColor, `${kind} ${el.label}`).toBeUndefined();

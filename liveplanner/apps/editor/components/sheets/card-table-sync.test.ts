@@ -283,6 +283,10 @@ describe('rows to cards', () => {
     expect(save(before, [{ r: R[2]!, c: C[4]!, i: { s: 'Nope' } }], R[2]!)).toMatchObject({
       kind: 'refused',
     });
+    // A number no calendar holds is refused, never thrown on.
+    expect(save(before, [{ r: R[2]!, c: C[3]!, i: { n: 1e12 } }], R[2]!)).toMatchObject({
+      kind: 'refused',
+    });
     // Nothing changed (an empty Type cell is left as it is): nothing to write.
     expect(save(before, [], R[2]!)).toEqual({ kind: 'none' });
   });

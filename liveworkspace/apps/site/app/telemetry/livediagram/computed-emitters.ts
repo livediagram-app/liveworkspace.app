@@ -354,6 +354,7 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
       'Scope.livedocuments',
       'Scope.livedesign',
       'Scope.livehuddle',
+      'Scope.liveknowledge',
       'Scope.all',
     ],
   },

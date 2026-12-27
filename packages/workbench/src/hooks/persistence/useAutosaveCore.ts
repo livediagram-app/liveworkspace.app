@@ -10,8 +10,10 @@ import {
   type SetStateAction,
 } from 'react';
 import { debugLog } from '../../lib/debug-log';
+import { useTabCatchUp } from './useTabCatchUp';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
+import { TabStaleError } from '../../lib/api/tab-stale';
 import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
 import {
   forgetDeckRefusal,
@@ -79,6 +81,7 @@ export type AutosaveDeps<Tab, Prepared, R, J extends Journal, Writes, S> = {
       roomCursor: { epoch: string; seq: number } | null;
       saveChanges?: string | null;
       changesetSeen?: number;
+      refuseStale?: boolean;
     },
   ) => Promise<number | null>;
   apiDeleteTab: (
@@ -194,6 +197,9 @@ export type AutosaveOptions<Tab, R, J, Writes, S> = {
   // The changeset revision each tab holds, committed with the `tabs` of this render.
   changesetSeen: ReadonlyMap<string, number>;
   noteTabRevision?: (tabId: string, rev: number) => void;
+  // Reads a tab again under the unsaved edits here (useTabRevisions `catchUpRef`), for a save refused because someone
+  // else saved the tab since this editor last had it. Absent, a save goes over whatever is stored.
+  catchUpRef?: MutableRefObject<((tabId: string) => Promise<boolean>) | null>;
   // A Participant's saves are element ops to the room, never a tab PUT, a tab delete or the item's metadata.
   participant?: boolean;
   // Told once the newest save landed, with the baseline it left and the revision each tab PUT wrote: the last seen
@@ -230,6 +236,7 @@ export function useAutosaveCore<
     onItemTrashed,
     changesetSeen,
     noteTabRevision,
+    catchUpRef,
     participant = false,
     onSaveLanded,
   } = opts;
@@ -409,6 +416,23 @@ export function useAutosaveCore<
   // this one lacks.
   const preparedTabsRef = useRef(new Map<string, Tab>());
 
+  const retryLater = useCallback(() => {
+    if (retryTimerRef.current !== null) return;
+    const delay = saveRetryDelayMs(retryAttemptsRef.current++);
+    retryTimerRef.current = window.setTimeout(() => {
+      retryTimerRef.current = null;
+      setRetryTick((t) => t + 1);
+    }, delay);
+  }, []);
+
+  // A save refused because someone else saved the tab since ("A save over a newer copy"): the tab is read again and the
+  // save goes over it. One that can't be read is a failed save, told and retried as any other.
+  const catchUp = useTabCatchUp(catchUpRef, () => {
+    setSaveStatus('error' as S);
+    noteSaveFailing(true);
+    retryLater();
+  });
+
   useEffect(() => {
     if (!hydrated || !itemId) return;
     if (isReadOnly) return;
@@ -420,11 +444,19 @@ export function useAutosaveCore<
     if (previewingRef?.current) return;
     // No "was that a remote update?" skip here: a peer's op is folded into the baseline as well as the screen, so
     // it simply isn't a difference.
+    const delay = catchUp.saveAtOnce() ? 0 : saveDelayMs();
     const handle = window.setTimeout(() => {
+      if (catchUp.reading()) return;
+      catchUp.saveStarts();
       if (remoteOpJournalRef.current.next !== opsInRender) return;
       // Bail if the item was just deleted (the debounce can still be pending when the delete fires) so we don't
       // re-create it.
       if (deps.isItemDeleted(itemId)) return;
+      // A Participant's save waits for the one in flight: its ops are what changed since the last one landed.
+      if (participant && savesInFlightRef.current > 0) {
+        undoneInFlightRef.current = true;
+        return;
+      }
       const { changedTabs, deletedIds, orderChanged, nameChanged, hasChanges } = computeTabSaveDiff(
         savedWithStrays(tabs),
         tabs,
@@ -506,8 +538,12 @@ export function useAutosaveCore<
           ? deps.prepareTabSave(before, t, ownWrites, preparedTabsRef.current.get(t.id))
           : deps.prepareTabSave(before, t, ownWrites);
         if (deps.trackPrevious) preparedTabsRef.current.set(t.id, t);
-        const put = () =>
-          deps.apiSaveTab(selfId, itemId, t, sessionShareCode, {
+        const guard = catchUp.guardOf(t.id);
+        const put = async () => {
+          // Queued before the tab was read again: what this save holds is the older tab.
+          if (guard?.overtaken()) throw new TabStaleError(t.id);
+          return deps.apiSaveTab(selfId, itemId, t, sessionShareCode, {
+            ...(guard ? { refuseStale: true } : {}),
             // A loaded tab's content is authoritative, so an empty body is an intentional clear (reset-canvas /
             // delete-all) the server backstop should accept; an unloaded placeholder is never in the set, so it
             // can't authorise its own wipe.
@@ -517,6 +553,7 @@ export function useAutosaveCore<
             // From the same render as `t`, never ahead of it (useChangesetSeen).
             ...(changesetSeen.has(t.id) ? { changesetSeen: changesetSeen.get(t.id) } : {}),
           });
+        };
         const beforeTabPut = deps.beforeTabPut;
         const queued = saveQueueRef.current!.run(t.id, () =>
           deps.saveTabAndRelay(
@@ -600,7 +637,10 @@ export function useAutosaveCore<
             lastSavedNameRef.current = next.name;
             tellLanded({ tabs: next.tabs, name: next.name, revs });
             // Written since any older save failed over them.
-            for (const id of savedTabIds) resaveTabIdsRef.current.delete(id);
+            for (const id of savedTabIds) {
+              resaveTabIdsRef.current.delete(id);
+              catchUp.landed(id);
+            }
             for (const id of [...savedTabIds, ...deletedIds]) strayTabIdsRef.current.delete(id);
             if (writeMeta) resaveMetaRef.current = false;
             failedRef.current = false;
@@ -635,6 +675,12 @@ export function useAutosaveCore<
           for (const id of [...savedTabIds, ...deletedIds]) resaveTabIdsRef.current.add(id);
           if (writeMeta) resaveMetaRef.current = true;
           failedRef.current = true;
+          if (err instanceof TabStaleError) {
+            // Nothing of it was stored, and what it held is judged again once the tab is read.
+            resaveTabIdsRef.current.delete(err.tabId);
+            void catchUp.run(err.tabId);
+            return;
+          }
           if (deps.isItemTrashedError(err)) {
             writesForbiddenRef.current = true;
             reportTrashed();
@@ -654,16 +700,8 @@ export function useAutosaveCore<
           noteTabTooLarge(status === 'tooLarge');
           noteSignInLapsed(status === 'unauthenticated' && signedIn);
           // A lapsed sign-in too: the session can come back with nothing edited since.
-          const retry = () => {
-            if (retryTimerRef.current !== null) return;
-            const delay = saveRetryDelayMs(retryAttemptsRef.current++);
-            retryTimerRef.current = window.setTimeout(() => {
-              retryTimerRef.current = null;
-              setRetryTick((t) => t + 1);
-            }, delay);
-          };
           const mayLand = (s: string) => s === 'error' || s === 'unauthenticated';
-          if (mayLand(status)) retry();
+          if (mayLand(status)) retryLater();
           // One tab too big to save stops no other: a write beside it that failed goes again.
           else if (status === 'tooLarge') {
             void Promise.allSettled(writes).then((all) => {
@@ -673,7 +711,7 @@ export function useAutosaveCore<
                   (w) => w.status === 'rejected' && mayLand(deps.saveFailureStatus(w.reason)),
                 )
               )
-                retry();
+                retryLater();
             });
           }
         })
@@ -686,7 +724,7 @@ export function useAutosaveCore<
             setResaveTick((t) => t + 1);
           }
         });
-    }, saveDelayMs());
+    }, delay);
     return () => window.clearTimeout(handle);
     // `deps` is the product's module constant: the same object every render, so it never re-arms the save.
   }, [
@@ -702,6 +740,8 @@ export function useAutosaveCore<
     retryTick,
     resaveTick,
     hiddenTick,
+    catchUp,
+    retryLater,
     changesetSeen,
     lastSavedTabsRef,
     lastSavedNameRef,

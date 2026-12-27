@@ -77,7 +77,8 @@ The autosave sends deltas, and so does the unload flush (below, [Unload](#unload
 
 - An Editor's save of a tab it holds a base copy for sends a delta when the delta is small: at most 500 ops and a
   body at most half the size of the elements sent whole. Otherwise, and for a new tab, it sends the whole tab.
-- A `409 delta_refused` is answered at once with the whole-tab save, in the same save. Any other failure is a failed
+- A `409 delta_refused` is answered at once with the whole-tab save, in the same save, except `stale_base`
+  ([A save over a newer copy](#a-save-over-a-newer-copy)). Any other failure is a failed
   save, retried as today ([Per-tab storage](per-tab-storage.md#a-refused-save-stops-a-failed-save-doesnt)). The
   whole save's own refusals (`409 empty_tab_overwrite_blocked`, `409 tab_busy`, `403`, `413`) reach the editor from
   a delta exactly as from the whole save.
@@ -106,7 +107,7 @@ page (Work Tracker 589).
   `keepalive` while it fits and as a plain request past that.
 - **A refused delta** (`409 delta_refused`) stores nothing. Where the page lives on (the editor unmounted for another
   page of the app, or the page kept in the back-forward cache), the whole tab follows as soon as the refusal answers,
-  as the autosave's fallback does. A landed delta whose digest matches is the tab's next base copy.
+  as the autosave's fallback does, never over a newer copy ([A save over a newer copy](#a-save-over-a-newer-copy)). A landed delta whose digest matches is the tab's next base copy.
 - An offline document, a Participant (whose changes go to the room) and a refused or deleted document flush exactly as
   before.
 
@@ -144,6 +145,27 @@ to the room, and a peer moves its base copy forward when it can prove it holds w
 - **Ordering.** `tab-saved` is a mutation op: the room sequences it after the save's element ops, logs it for a
   reconnecting peer's catch-up (an older revision is ignored there), and relays it only from an Editor. It changes no
   content and the room's ledger does not track it.
+
+## A save over a newer copy
+
+An editor can miss what someone else saved: it was offline or asleep, its room was reconnecting, or they saved between
+this editor's load of the tab and its joining the room. Its next save was refused as a delta (`stale_base`) and then
+sent whole, over their work, which was gone from the store with nobody told. So every autosave says which copy it was
+made over, and one made over an older copy than the stored one is never written:
+
+- **The save names its copy.** The delta and the whole-tab save carry `X-Tab-Base-Rev`: the newest revision this
+  editor loaded, saved or took from a peer's save. The api answers `409 stale_base`, writing nothing, when the stored
+  tab is newer. Without the header (an editor from before it) the save is stored as sent.
+- **The editor reads the tab again** (`catchUpRef`, the resync narrowed to that tab, [Resync without a
+  reload](../012-collaboration/resync-without-reload.md)): what is stored comes on screen, the unsaved edits here go
+  back on top, and the save goes again at once. The header shows Saving throughout. An element both people changed is
+  this editor's, as it always was.
+- **A tab that can't be read** is a failed save: the header and the banner say so, and it is tried again as any failed
+  save is. It is never written over the copy this editor could not see.
+- **Never for good.** After four refusals in a row (`STALE_SAVES_MAX`), people saving the tab without a pause, the save
+  goes over what is stored, as every save once did; the people in the room write again what it lost.
+- **The unload flush** names its copy too. Refused where the page lives on, it reads the stored tab, puts what changed
+  here since its base copy onto it, and saves that. Where the page is gone, the draft tells of it on the next load.
 
 ## A save asking for a refetch
 

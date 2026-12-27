@@ -8,7 +8,7 @@ import { button, escapeHtml, frame, paragraph, workspaceBrand } from './email-la
 import { whenIn } from './email-when.ts';
 import { sendEmail } from './email.ts';
 import type { Env } from './env.ts';
-import { DEFAULT_TIME_ZONE } from './send-window.ts';
+import { DEFAULT_TIME_ZONE, readerTimeZone } from './send-window.ts';
 import type { ApiToken } from './tokens.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -65,18 +65,20 @@ export function tokenCreatedEmail(
  *  address and no name, and never fails the token. */
 export async function sendTokenCreated(env: Env, owner: string, token: Made): Promise<void> {
   try {
-    // The hour's tokens, this one and any revoked since included, by the account's index.
+    // The hour's tokens up to this one, any revoked since included, by the account's index. Never those made after it:
+    // several made at once are all in before the first is counted, and the first five are still told.
     const row = await env.AUTH_DB.prepare(
       `SELECT u.email, u.timeZone,
-         (SELECT COUNT(*) FROM api_token t WHERE t.userId = u.id AND t.createdAt > ?) AS made
+         (SELECT COUNT(*) FROM api_token t WHERE t.userId = u.id AND t.createdAt > ?
+           AND (t.createdAt < ? OR (t.createdAt = ? AND t.id <= ?))) AS made
        FROM "user" u WHERE u.id = ? AND u.emailVerified = 1`,
     )
-      .bind(token.createdAt - HOUR_MS, owner)
+      .bind(token.createdAt - HOUR_MS, token.createdAt, token.createdAt, token.id, owner)
       .first<{ email: string; timeZone: string | null; made: number }>();
     if (!row || row.made > TOKEN_CREATED_EMAILS_PER_HOUR) return;
     await sendEmail(env, {
       to: row.email,
-      ...tokenCreatedEmail(env.BASE_URL, token, row.timeZone ?? DEFAULT_TIME_ZONE),
+      ...tokenCreatedEmail(env.BASE_URL, token, readerTimeZone(env, row.timeZone)),
     });
   } catch {
     console.error('[tokens] new token email failed', { source: token.source });

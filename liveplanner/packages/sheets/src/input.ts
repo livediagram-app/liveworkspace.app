@@ -1,7 +1,8 @@
 // What a typed input becomes, for everything but formulas (docs/specs/029-sheets/formulas.md "What a typed input
 // becomes"; blueprint sheets-engine.md "Typed input"). Read once when saved, and stored as what it means, so every
 // viewer reads it the same whatever their locale. Formulas are read by typed-input.ts, which adds the parser.
-import { localeDayFirst, parseDateText, parseTimeText } from './dates';
+import { parseTimeText } from './dates';
+import { plainDigits, readDateText, readShownDate } from './shown-dates';
 import type { CellInput, NumberFormatKind } from './sheet';
 
 export const CURRENCY_SYMBOLS = [
@@ -63,7 +64,7 @@ const withPlainMinus = (text: string) => text.replace(/\u2212/g, '-');
 // threes, so "1,2" in en is not a number (it reads as text, as Sheets does); a locale that groups in twos above the
 // thousands (en-IN) reads them as it shows them too ("12,34,567").
 export function parseLocaleNumber(typed: string, locale: string): number | null {
-  const text = withPlainMinus(typed);
+  const text = withPlainMinus(plainDigits(typed, locale)).trim();
   const { group, decimal, lakh } = localeSeparators(locale);
   // A no-break space group (fr) also accepts a plain space.
   const g = group === ' ' || group === ' ' ? '[\\s  ]' : escapeRegExp(group);
@@ -88,13 +89,24 @@ export function parsePlainNumber(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// `₺`-style signs before the figure, a percent sign on either side of it (`%12` in tr), and brackets for a negative
+// (`(1,234.50)`, `£ (12.00)`), as Accounting shows one and other spreadsheets write it.
 function readNumberish(text: string, locale: string): LiteralRead | null {
-  let t = withPlainMinus(text);
+  let t = withPlainMinus(plainDigits(text, locale)).trim();
   let sign = '';
   if (t.startsWith('-') || t.startsWith('+')) {
     sign = t[0]!;
     t = t.slice(1).trimStart();
   }
+  const unbracket = () => {
+    if (sign || !t.startsWith('(') || !t.endsWith(')')) return;
+    // Nothing but the figure inside: a sign of its own, or another bracket, is no number.
+    const inner = t.slice(1, -1).trim();
+    if (inner.startsWith('-') || inner.startsWith('+') || inner.startsWith('(')) return;
+    t = inner;
+    sign = '-';
+  };
+  unbracket();
   let cur: string | undefined;
   for (const sym of CURRENCY_SYMBOLS) {
     if (t.startsWith(sym)) {
@@ -104,10 +116,15 @@ function readNumberish(text: string, locale: string): LiteralRead | null {
     }
   }
   if (!cur && t.startsWith('-')) return null;
+  if (cur) unbracket();
   let percent = false;
-  if (t.endsWith('%')) {
+  if (/[%\u066A]$/.test(t)) {
     percent = true;
     t = t.slice(0, -1).trimEnd();
+  } else if (t.startsWith('%')) {
+    percent = true;
+    t = t.slice(1).trimStart();
+    if (t.startsWith('-')) return null;
   }
   if (cur && percent) return null;
   const n = parseLocaleNumber(`${sign === '-' ? '-' : ''}${t}`, locale);
@@ -123,6 +140,11 @@ export function readNumberText(text: string, locale: string): number | null {
   return read?.kind === 'value' && 'n' in read.input ? read.input.n : null;
 }
 
+function shownTime(text: string, locale: string): number | null {
+  const shown = readShownDate(text, locale);
+  return shown?.kind === 'time' ? shown.serial : null;
+}
+
 // A typed input that is not a formula, read in `locale`. `asText` is the cell's Plain Text format.
 export function readLiteralInput(text: string, locale: string, asText = false): LiteralRead {
   if (asText) return text === '' ? { kind: 'clear' } : { kind: 'value', input: { s: text } };
@@ -134,9 +156,9 @@ export function readLiteralInput(text: string, locale: string, asText = false): 
     return { kind: 'value', input: { b: lower === 'true' } };
   const num = readNumberish(t, locale);
   if (num) return num;
-  const time = parseTimeText(t);
+  const time = parseTimeText(plainDigits(t, locale)) ?? shownTime(t, locale);
   if (time !== null) return { kind: 'value', input: { n: time }, hint: { nf: 'time' } };
-  const date = parseDateText(t, localeDayFirst(locale));
+  const date = readDateText(t, locale);
   if (date)
     return {
       kind: 'value',

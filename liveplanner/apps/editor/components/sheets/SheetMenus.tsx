@@ -10,6 +10,9 @@ import {
   CONDITION_OPS,
   columnLetters,
   columnValueCounts,
+  conditionValueOf,
+  conditionValues,
+  conditionValueText,
   type FilterCondition,
   type SortKey,
 } from '@liveplanner/sheets';
@@ -247,18 +250,29 @@ function FilterMenu({
     [c.workbook, c.sheet.id, colId, c.version], // oxlint-disable-line react/exhaustive-deps -- version says when a value may have changed in place
   );
   const [kept, setKept] = useState<Set<string>>(
-    () => new Set(current?.values ?? values.map((v) => v.text)),
+    () =>
+      new Set([
+        // Values kept though no row shows them now, when they are written as this person's list is.
+        ...((current?.valuesIn ?? c.locale) === c.locale ? (current?.values ?? []) : []),
+        ...values.filter((v) => v.kept).map((v) => v.text),
+      ]),
   );
   const [search, setSearch] = useState('');
   const [op, setOp] = useState<FilterCondition['op'] | ''>(current?.op ?? '');
-  const [a, setA] = useState(current?.a ?? '');
-  const [b, setB] = useState(current?.b ?? '');
+  const [a, setA] = useState(conditionValueText(current?.a ?? '', current?.op, c.locale));
+  const [b, setB] = useState(conditionValueText(current?.b ?? '', current?.op, c.locale));
   const shown = values.filter((v) => v.text.toLowerCase().includes(search.toLowerCase()));
   const apply = () => {
-    const all = kept.size === values.length;
+    const all = values.every((v) => kept.has(v.text));
+    // A condition still missing a value it takes is no condition: it would hide every row.
+    const takes = op ? conditionValues(op) : 0;
+    const whole = op && (takes < 1 || a.trim()) && (takes < 2 || b.trim());
+    const value = (typed: string) => conditionValueOf(typed, op || undefined, c.locale);
     const cond: FilterCondition = {
-      ...(all ? {} : { values: [...kept] }),
-      ...(op ? { op, ...(a ? { a } : {}), ...(op === 'between' && b ? { b } : {}) } : {}),
+      ...(all ? {} : { values: [...kept], valuesIn: c.locale }),
+      ...(whole
+        ? { op, ...(takes >= 1 ? { a: value(a) } : {}), ...(takes === 2 ? { b: value(b) } : {}) }
+        : {}),
     };
     actions.setFilter(colId, Object.keys(cond).length ? cond : null);
     onClose();

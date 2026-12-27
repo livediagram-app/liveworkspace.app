@@ -24,6 +24,9 @@ type ElementLinksDeps = {
   currentSelectionIds: () => Set<string>;
   // History-aware element mutator (snapshots + emits the log).
   commit: (mapElements: (els: Element[]) => Element[]) => void;
+  // A change that is no edit of the person's (a link card's fetched preview): into the tabs and every undo and redo
+  // step alike, never a step of its own (historyApplyRemoteOp).
+  applyToEveryStep: (apply: (tabs: Tab[]) => Tab[]) => void;
   // Open tabs — followLink only switches to a tab that still exists.
   tabs: Tab[];
   setActiveId: (id: string) => void;
@@ -37,6 +40,7 @@ export function useElementLinks(deps: ElementLinksDeps) {
   const {
     currentSelectionIds,
     commit,
+    applyToEveryStep,
     tabs,
     setActiveId,
     setSelectedId,
@@ -88,25 +92,27 @@ export function useElementLinks(deps: ElementLinksDeps) {
       const url = link.url;
       void apiUnfurl(url).then((meta) => {
         if (!meta) return;
-        commit((els) =>
-          els.map((el) =>
-            ids.has(el.id) &&
-            el.type === 'link-card' &&
-            el.link?.kind === 'url' &&
-            el.link.url === url
-              ? // Key the cached meta to the REQUESTED url (the one on the
-                // element's link), not the server's final post-redirect url —
-                // otherwise a redirect (trailing slash / https / www, which is
-                // most URLs) makes meta.url !== link.url and LinkCardView
-                // discards the preview, so the card looks like it lost its link.
-                // Cache ONLY the rendered fields — the unfurl response
-                // also carries siteName/description the card never draws,
-                // and spreading them here persisted them into every document.
-                {
-                  ...el,
-                  meta: { url, title: meta.title, image: meta.image, favicon: meta.favicon },
+        // Keyed by the url asked for (the one on the element's link), not the server's final one after a redirect
+        // (a trailing slash, https, www): LinkCardView drops a preview whose url is not the link's. Only the fields
+        // the card draws are kept; the response carries more.
+        const preview = { url, title: meta.title, image: meta.image, favicon: meta.favicon };
+        const waits = (el: Element) =>
+          ids.has(el.id) &&
+          el.type === 'link-card' &&
+          el.link?.kind === 'url' &&
+          el.link.url === url;
+        // Whichever tab is open by now, and not an undo step: one undo takes the link and its preview together, and a
+        // preview arriving after an undo leaves the redo alone.
+        applyToEveryStep((all) =>
+          all.map((t) =>
+            t.elements.some(waits)
+              ? {
+                  ...t,
+                  elements: t.elements.map((el): Element =>
+                    waits(el) && el.type === 'link-card' ? { ...el, meta: preview } : el,
+                  ),
                 }
-              : el,
+              : t,
           ),
         );
         track('Element', 'Changed', 'LinkUnfurled');

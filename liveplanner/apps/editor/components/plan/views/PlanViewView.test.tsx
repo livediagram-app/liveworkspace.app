@@ -412,4 +412,18 @@ describe('the Gantt chart’s card types and drags', () => {
     fireEvent.click(row);
     expect(plan.openItem).toHaveBeenCalledWith(p.id);
   });
+
+  it('moves no date on a press that slips a pixel or two', () => {
+    // A long plan opens on the Year scale, where one pixel is more than half a day.
+    const p = item({ title: 'Launch', start: '2026-03-01', due: '2026-12-20' }, 'project');
+    const patchItem = vi.fn();
+    draw('gantt', planWith([p], { patchItem }));
+    const track = document.querySelector('[data-own-wheel-x]') as HTMLElement;
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 350, 300));
+    const bar = document.querySelector('[data-gantt-handle="bar"]') as HTMLElement;
+    fireEvent.pointerDown(bar, { button: 0, clientX: 100 });
+    fireEvent.pointerMove(window, { clientX: 102 });
+    fireEvent.pointerUp(window, { clientX: 102 });
+    expect(patchItem).not.toHaveBeenCalled();
+  });
 });

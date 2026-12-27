@@ -33,4 +33,32 @@ describe('PresentationHud', () => {
     expect(region.textContent).toContain('1 / 6');
     expect(region.textContent).toContain('Customer Support, Q3');
   });
+
+  it('faded for an idle pointer, shows again while the keyboard is on one of its controls', () => {
+    render(
+      <PresentationHud
+        position={1}
+        total={6}
+        name="Customer Support, Q3"
+        notes={undefined}
+        notesOpen={false}
+        onToggleNotes={() => {}}
+        settingsOpen={false}
+        onToggleSettings={() => {}}
+        showPosition
+        slides={[]}
+        jumpOpen={false}
+        onToggleJump={() => {}}
+        onJump={() => {}}
+        elapsedMs={null}
+        budget={null}
+        onNext={() => {}}
+        onClose={() => {}}
+        hidden
+      />,
+    );
+    const region = screen.getByRole('region', { name: 'Presentation controls' });
+    expect(region.className).toContain('opacity-0');
+    expect(region.className).toContain('has-[:focus-visible]:opacity-100');
+  });
 });

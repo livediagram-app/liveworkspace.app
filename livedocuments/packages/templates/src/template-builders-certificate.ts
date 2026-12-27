@@ -28,7 +28,7 @@ import { pageKits, templatePage } from './template-page-kit';
 
 const NAVY = '#1b2a4a';
 const GOLD = '#c9a54e';
-const GOLD_DEEP = '#9a7a2e';
+const GOLD_DEEP = '#856a27';
 const PAPER = '#fdfaf2';
 const INK = '#1b2a4a';
 const MUTED = '#5b6474';

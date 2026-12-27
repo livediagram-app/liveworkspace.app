@@ -27,6 +27,7 @@ export function modelView(parts: Model['parts'], canEdit = true) {
     runtime: null,
     builder: null,
     failed: false,
+    fail: vi.fn(),
     press: vi.fn(),
     edit,
     settle: vi.fn(),

@@ -43,6 +43,7 @@
         "$TURBO_ROOT$/livedesign/packages/**",
         "$TURBO_ROOT$/liveknowledge/packages/**",
         "$TURBO_ROOT$/livesite/packages/**",
+        "$TURBO_ROOT$/livehuddle/packages/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",
@@ -130,6 +131,16 @@
         "$TURBO_ROOT$/liveknowledge/packages/**",
         "$TURBO_ROOT$/livesite/apps/**",
         "$TURBO_ROOT$/livesite/packages/**",
+        "$TURBO_ROOT$/livehuddle/apps/**",
+        "$TURBO_ROOT$/livehuddle/packages/**",
+        "$TURBO_ROOT$/liveworkspace/packages/*/package.json",
+        "$TURBO_ROOT$/liveworkspace/packages/app-doors/src/**",
+        "$TURBO_ROOT$/liveworkspace/packages/help-site/src/**",
+        "$TURBO_ROOT$/liveworkspace/apps/*/package.json",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/**",
+        "$TURBO_ROOT$/liveworkspace/apps/media/scripts/e2e-media.mjs",
+        "$TURBO_ROOT$/*/scripts/e2e-stack.mjs",
+        "$TURBO_ROOT$/scripts/e2e-stack/stack.mjs",
         "$TURBO_ROOT$/liveworkspace/apps/accounts/src/**",
         // Its style guards (dark-pair, hover-tie) read the classes of every shared package the site draws from.
         "$TURBO_ROOT$/packages/**",
@@ -156,6 +167,9 @@
         "$TURBO_ROOT$/livedesign/apps/**/*.tsx",
         "$TURBO_ROOT$/livesite/apps/**/*.tsx",
         "$TURBO_ROOT$/livehuddle/apps/**/*.tsx",
+        "$TURBO_ROOT$/liveknowledge/apps/**/*.tsx",
+        "$TURBO_ROOT$/packages/**/*.ts",
+        "$TURBO_ROOT$/packages/tailwind-config/theme.css",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",
@@ -197,12 +211,617 @@
         "$TURBO_ROOT$/livedesign/apps/marketing/**",
         "$TURBO_ROOT$/liveknowledge/apps/marketing/**",
         "$TURBO_ROOT$/livesite/apps/marketing/**",
+        "$TURBO_ROOT$/livehuddle/apps/marketing/**",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/**",
+        "$TURBO_ROOT$/liveworkspace/apps/media/scripts/**",
+        "$TURBO_ROOT$/liveworkspace/apps/site/app/**",
         "!$TURBO_ROOT$/**/node_modules/**",
         "!$TURBO_ROOT$/**/.next*/**",
         "!$TURBO_ROOT$/**/out/**",
         "!$TURBO_ROOT$/**/generated/**",
         "!$TURBO_ROOT$/**/.turbo/**",
         "!$TURBO_ROOT$/**/.wrangler/**"
+      ]
+    },
+    // The editors' guards (dark-mode coverage, the light palette, browser globals, names) read the rest of their own
+    // product from disk: its apis, its marketing site and its packages. A pull request that only changes those runs them.
+    "@livediagram/editor#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/*/src/**",
+        "$TURBO_ROOT$/livediagram/apps/marketing/app/**",
+        "$TURBO_ROOT$/livediagram/apps/marketing/components/**",
+        "$TURBO_ROOT$/livediagram/apps/marketing/lib/**",
+        "$TURBO_ROOT$/livediagram/packages/*/src/**",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/layout.tsx",
+        "$TURBO_ROOT$/packages/*/src/**/*.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@liveplanner/editor#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveplanner/apps/*/src/**",
+        "$TURBO_ROOT$/liveplanner/apps/marketing/app/**",
+        "$TURBO_ROOT$/liveplanner/apps/marketing/components/**",
+        "$TURBO_ROOT$/liveplanner/apps/marketing/lib/**",
+        "$TURBO_ROOT$/liveplanner/packages/*/src/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@livedesign/live#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedesign/apps/*/src/**",
+        "$TURBO_ROOT$/livedesign/apps/marketing/app/**",
+        "$TURBO_ROOT$/livedesign/apps/marketing/components/**",
+        "$TURBO_ROOT$/livedesign/apps/marketing/lib/**",
+        "$TURBO_ROOT$/livedesign/packages/*/src/**",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@livedocuments/editor#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedocuments/apps/*/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/marketing/app/**",
+        "$TURBO_ROOT$/livedocuments/apps/marketing/components/**",
+        "$TURBO_ROOT$/livedocuments/apps/marketing/lib/**",
+        "$TURBO_ROOT$/livedocuments/packages/*/src/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@livehuddle/editor#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livehuddle/apps/*/src/**",
+        "$TURBO_ROOT$/livehuddle/apps/marketing/app/**",
+        "$TURBO_ROOT$/livehuddle/apps/marketing/components/**",
+        "$TURBO_ROOT$/livehuddle/apps/marketing/lib/**",
+        "$TURBO_ROOT$/livehuddle/packages/*/src/**",
+        "$TURBO_ROOT$/livehuddle/docs/specs/008-canvas/3d-engine.md",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    "@liveknowledge/editor#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveknowledge/apps/*/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/marketing/app/**",
+        "$TURBO_ROOT$/liveknowledge/apps/marketing/components/**",
+        "$TURBO_ROOT$/liveknowledge/apps/marketing/lib/**",
+        "$TURBO_ROOT$/liveknowledge/packages/*/src/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    // The product apis check their routes and limits against the callers and the documents that state them.
+    "@livediagram/api#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/cli/src/**",
+        "$TURBO_ROOT$/livediagram/apps/mcp/src/**",
+        "$TURBO_ROOT$/livediagram/apps/router/src/**",
+        "$TURBO_ROOT$/livediagram/apps/editor/src/**",
+        "$TURBO_ROOT$/livediagram/docs/specs/015-api/api.md",
+        "$TURBO_ROOT$/livediagram/docs/specs/009-elements/images.md",
+        "$TURBO_ROOT$/livediagram/docs/specs/021-event-storming/note-reader.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/palette/tools/images/page.mdx"
+      ]
+    },
+    "@livedesign/api#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedesign/apps/cli/src/**",
+        "$TURBO_ROOT$/livedesign/apps/mcp/src/**",
+        "$TURBO_ROOT$/livedesign/apps/router/src/**",
+        "$TURBO_ROOT$/livedesign/apps/live/src/**",
+        "$TURBO_ROOT$/livedesign/docs/specs/009-elements/images.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/palette/tools/images/page.mdx"
+      ]
+    },
+    "@livedocuments/api#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedocuments/apps/cli/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/mcp/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/router/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/editor/src/**",
+        "$TURBO_ROOT$/livedocuments/docs/specs/015-api/api.md",
+        "$TURBO_ROOT$/livedocuments/docs/specs/009-elements/images.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/palette/tools/images/page.mdx"
+      ]
+    },
+    "@livehuddle/api#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livehuddle/apps/router/src/**",
+        "$TURBO_ROOT$/livehuddle/apps/editor/src/**",
+        "$TURBO_ROOT$/livehuddle/docs/specs/015-api/api.md",
+        "$TURBO_ROOT$/livehuddle/docs/specs/009-elements/images.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/explorer/image-gallery/page.mdx"
+      ]
+    },
+    "@liveknowledge/api#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveknowledge/apps/cli/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/mcp/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/router/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/editor/src/**",
+        "$TURBO_ROOT$/liveknowledge/docs/specs/015-api/api.md",
+        "$TURBO_ROOT$/liveknowledge/docs/specs/009-elements/images.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/palette/tools/images/page.mdx"
+      ]
+    },
+    // Each CLI's commands are held to its spec, and its version to the one CLI that is published.
+    "@livediagram/cli#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
+        "$TURBO_ROOT$/livediagram/docs/specs/015-api/cli.md",
+        "$TURBO_ROOT$/liveworkspace/apps/help/app/developers/repositories/page.mdx"
+      ]
+    },
+    "@liveplanner/cli#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
+        "$TURBO_ROOT$/liveplanner/docs/specs/015-api/cli.md"
+      ]
+    },
+    "@livedesign/cli#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
+        "$TURBO_ROOT$/livedesign/docs/specs/015-api/cli.md"
+      ]
+    },
+    "@livedocuments/cli#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
+        "$TURBO_ROOT$/livedocuments/docs/specs/015-api/cli.md"
+      ]
+    },
+    "@liveknowledge/cli#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/cli/package.json",
+        "$TURBO_ROOT$/liveknowledge/docs/specs/015-api/cli.md"
+      ]
+    },
+    // The routers are held to the paths their spec lists.
+    "@livediagram/router#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/docs/specs/016-platform/router-app.md"
+      ]
+    },
+    "@livehuddle/router#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livehuddle/docs/specs/016-platform/router-app.md"]
+    },
+    // Each product's shared pieces are checked where its two pages load them.
+    "@livediagram/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/editor/app/layout.tsx",
+        "$TURBO_ROOT$/livediagram/apps/marketing/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "@liveplanner/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveplanner/apps/editor/app/layout.tsx",
+        "$TURBO_ROOT$/liveplanner/apps/marketing/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "@livedesign/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedesign/apps/live/app/layout.tsx",
+        "$TURBO_ROOT$/livedesign/apps/marketing/app/layout.tsx",
+        "$TURBO_ROOT$/livedesign/apps/*/package.json",
+        "$TURBO_ROOT$/livedesign/packages/*/package.json",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "@livedocuments/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedocuments/apps/editor/app/layout.tsx",
+        "$TURBO_ROOT$/livedocuments/apps/marketing/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "@livehuddle/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livehuddle/apps/editor/app/layout.tsx",
+        "$TURBO_ROOT$/livehuddle/apps/marketing/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    "@liveknowledge/ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveknowledge/apps/editor/app/layout.tsx",
+        "$TURBO_ROOT$/liveknowledge/apps/marketing/app/layout.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**"
+      ]
+    },
+    // The marketing hero's 3D matches the editor's own.
+    "@livehuddle/marketing#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livehuddle/apps/editor/lib/space-3d/**"]
+    },
+    // The marketing copy names the tools the agent package has.
+    "@liveknowledge/marketing#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/liveknowledge/packages/agent-verbs/src/**"]
+    },
+    // The compact views are held to the document that defines their format.
+    "@livediagram/document-views#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/docs/research/agent-cli/compact-representations.md"
+      ]
+    },
+    "@liveknowledge/document-views#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveknowledge/docs/research/agent-cli/compact-representations.md"
+      ]
+    },
+    "@livedocuments/document-views#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedocuments/docs/research/agent-cli/compact-representations.md"
+      ]
+    },
+    "@livedesign/design-views#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedesign/docs/research/agent-cli/compact-representations.md"
+      ]
+    },
+    "@liveplanner/project-views#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveplanner/docs/research/agent-cli/compact-representations.md"
+      ]
+    },
+    // The layout slots are held to the table in their spec.
+    "@livedocuments/edit-operations#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livedocuments/docs/specs/024-agents/layout-slots.md"
+      ]
+    },
+    "@livedesign/edit-operations#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livedesign/docs/specs/024-agents/layout-slots.md"]
+    },
+    // The templates' avatar pads follow the spec.
+    "@livehuddle/templates#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/livehuddle/docs/specs/009-elements/avatar-pad.md"]
+    },
+    // The formulas are held to the list in their spec.
+    "@liveplanner/sheets#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/liveplanner/docs/specs/029-sheets/formulas.md"]
+    },
+    // The server move's tables are read from each Worker's migrations and settings.
+    "@liveworkspace/migrate#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/accounts/migrations/**",
+        "$TURBO_ROOT$/liveworkspace/apps/index/migrations/**",
+        "$TURBO_ROOT$/liveworkspace/apps/media/migrations/**",
+        "$TURBO_ROOT$/liveworkspace/apps/community/migrations/**",
+        "$TURBO_ROOT$/liveworkspace/apps/accounts/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/index/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/media/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/community/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/mcp/wrangler.toml"
+      ]
+    },
+    // Every Worker that checks its tokens is given the same local settings.
+    "@liveworkspace/accounts#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/index/.dev.vars.example",
+        "$TURBO_ROOT$/livediagram/apps/api/.dev.vars.example",
+        "$TURBO_ROOT$/liveplanner/apps/api/.dev.vars.example",
+        "$TURBO_ROOT$/livedesign/apps/api/.dev.vars.example",
+        "$TURBO_ROOT$/livedocuments/apps/api/.dev.vars.example",
+        "$TURBO_ROOT$/livehuddle/apps/api/.dev.vars.example",
+        "$TURBO_ROOT$/liveknowledge/apps/api/.dev.vars.example"
+      ]
+    },
+    // The Workers bound to it, and the team limits it shares with accounts.
+    "@liveworkspace/subscription-service#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/liveworkspace/apps/index/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/drive/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/community/wrangler.toml",
+        "$TURBO_ROOT$/liveworkspace/apps/accounts/src/teams/shared.ts"
+      ]
+    },
+    // The model list is the workbench's.
+    "@liveworkspace/media-service#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/workbench/media-models.json"]
+    },
+    // Its picture fixture is the media Worker's.
+    "@liveworkspace/media#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/liveworkspace/apps/media/src/fixtures/**"]
+    },
+    // Every editor's Ask AI goes through this package's one hook.
+    "@liveworkspace/ask#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/editor/components/panels/useAskAi.ts",
+        "$TURBO_ROOT$/liveplanner/apps/editor/components/panels/useAskAi.ts",
+        "$TURBO_ROOT$/livedesign/apps/live/components/panels/useAskAi.ts",
+        "$TURBO_ROOT$/livedocuments/apps/editor/components/panels/useAskAi.ts",
+        "$TURBO_ROOT$/livehuddle/apps/editor/components/panels/useAskAi.ts"
+      ]
+    },
+    // Each app's colours are the ones its theme declares.
+    "@liveworkspace/brand#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/livediagram/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/liveplanner/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/livedesign/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/livedocuments/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/livehuddle/packages/tailwind-config/theme.css",
+        "$TURBO_ROOT$/liveknowledge/packages/tailwind-config/theme.css"
+      ]
+    },
+    // Its scans (stagger, optical and touch-target utilities, each product's palette) read every stylesheet and
+    // component.
+    "@liveworkspace/tailwind-config#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/**/*.css",
+        "$TURBO_ROOT$/**/*.ts",
+        "$TURBO_ROOT$/**/*.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**"
+      ]
+    },
+    // Every editor's page shows a Community item the same way.
+    "@liveworkspace/community-ui#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/editor/app/**/EditorView.tsx",
+        "$TURBO_ROOT$/liveplanner/apps/editor/app/**/EditorView.tsx",
+        "$TURBO_ROOT$/livedesign/apps/live/app/**/EditorView.tsx",
+        "$TURBO_ROOT$/livedocuments/apps/editor/app/**/EditorView.tsx",
+        "$TURBO_ROOT$/livehuddle/apps/editor/app/**/EditorView.tsx",
+        "$TURBO_ROOT$/liveknowledge/apps/editor/app/**/EditorView.tsx",
+        "!$TURBO_ROOT$/**/.next*/**"
+      ]
+    },
+    // Every editor's Explorer panel is this package's.
+    "@liveworkspace/explorer#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/liveplanner/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/livedesign/apps/live/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/livedocuments/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/livehuddle/apps/editor/components/panels/Explorer.tsx",
+        "$TURBO_ROOT$/liveknowledge/apps/editor/components/panels/Explorer.tsx"
+      ]
+    },
+    // Every product api answers the index's calls.
+    "@liveworkspace/index-app#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/api/src/**",
+        "$TURBO_ROOT$/liveplanner/apps/api/src/**",
+        "$TURBO_ROOT$/livedesign/apps/api/src/**",
+        "$TURBO_ROOT$/livedocuments/apps/api/src/**",
+        "$TURBO_ROOT$/livehuddle/apps/api/src/**",
+        "$TURBO_ROOT$/liveknowledge/apps/api/src/**"
+      ]
+    },
+    // Every product's licence overrides name a text that is here.
+    "@liveworkspace/licences#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/packages/licences/src/**",
+        "$TURBO_ROOT$/liveplanner/packages/licences/src/**",
+        "$TURBO_ROOT$/livedesign/packages/licences/src/**",
+        "$TURBO_ROOT$/livedocuments/packages/licences/src/**",
+        "$TURBO_ROOT$/livehuddle/packages/licences/src/**",
+        "$TURBO_ROOT$/liveknowledge/packages/licences/src/**",
+        "$TURBO_ROOT$/liveworkspace/apps/site/lib/licences/**",
+        "$TURBO_ROOT$/packages/vector-export/package.json"
+      ]
+    },
+    // Its outlines are checked on two of the repository's fonts.
+    "@liveworkspace/vector-export#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/render-png/fonts/**",
+        "$TURBO_ROOT$/livedesign/apps/marketing/public/fonts/**"
+      ]
+    },
+    // The structure guide lists what this package offers.
+    "@liveworkspace/source-ast#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/structure.md"]
+    },
+    // Two small checks on what the editors keep to themselves. A scan of whole editors goes in
+    // @liveworkspace/next-config, never here: this suite is minutes long, and every editor change would run it.
+    "@liveworkspace/workbench#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/livediagram/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/liveplanner/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/livedesign/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/livedocuments/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/livehuddle/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/liveknowledge/apps/*/components/dialogs/shortcut-sections.ts",
+        "$TURBO_ROOT$/livediagram/apps/editor/app/face-finish.css",
+        "$TURBO_ROOT$/livehuddle/apps/editor/app/face-finish.css"
+      ]
+    },
+    // Its headers check (src/security.test.ts) reads every tracked file, and the picture check every app.
+    "@liveworkspace/sites#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/**",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/**/.next*/**",
+        "!$TURBO_ROOT$/**/out/**",
+        "!$TURBO_ROOT$/**/dist/**",
+        "!$TURBO_ROOT$/**/coverage/**",
+        "!$TURBO_ROOT$/**/.turbo/**",
+        "!$TURBO_ROOT$/**/.wrangler/**",
+        "!$TURBO_ROOT$/**/test-results*/**",
+        "!$TURBO_ROOT$/**/playwright-report*/**",
+        "!$TURBO_ROOT$/.git/**"
       ]
     },
     // The one help centre's guards (repo paths and spec links quoted in docs and code, each app's UI labels and

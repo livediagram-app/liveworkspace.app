@@ -10,20 +10,28 @@ export const SEND_TITLE_MAX = 120;
 const READ_MAX = 4000;
 
 const MONTHS = [
-  'jan',
-  'feb',
-  'mar',
-  'apr',
+  'january',
+  'february',
+  'march',
+  'april',
   'may',
-  'jun',
-  'jul',
-  'aug',
-  'sep',
-  'oct',
-  'nov',
-  'dec',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
 ] as const;
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+const WEEKDAYS = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+] as const;
 
 type Token = { text: string; start: number; end: number };
 
@@ -78,19 +86,23 @@ function monthDay(s: string): number | null {
   return n >= 1 && n <= 31 ? n : null;
 }
 
-const monthOf = (s: string): number | null => {
+// Which name a word is, whole or cut to three letters or more ("Dec", "Sept", "Thurs"): never a longer word that only
+// starts like one ("monitor", "wedding", "5 marbles").
+function nameAt(names: readonly string[], s: string): number | null {
+  if (s.length < 3) return null;
   const lower = s.toLowerCase();
-  if (lower.length < 3) return null;
-  const i = MONTHS.findIndex((m) => lower.startsWith(m));
-  return i >= 0 && lower.length <= 9 ? i : null;
-};
+  const i = names.findIndex((name) => name.startsWith(lower));
+  return i >= 0 ? i : null;
+}
+const monthOf = (s: string): number | null => nameAt(MONTHS, s);
+const weekdayOf = (s: string): number | null => nameAt(WEEKDAYS, s);
 
-const weekdayOf = (s: string): number | null => {
-  const lower = s.toLowerCase();
-  if (lower.length < 3) return null;
-  const i = WEEKDAYS.findIndex((w) => lower.startsWith(w));
-  return i >= 0 && lower.length <= 9 ? i : null;
-};
+// A year written after a day and its month ("1 Dec 2027"), or null.
+function yearOf(s: string | undefined): number | null {
+  if (s === undefined || s.length !== 4 || !isDigits(s)) return null;
+  const n = Number(s);
+  return n >= 1900 && n < 2200 ? n : null;
+}
 
 function realDay(year: number, month: number, day: number): string | null {
   const d = new Date(year, month, day);
@@ -126,17 +138,23 @@ function dateAt(
     return { due: dayOf(t), to: i };
   }
   const next = list[i + 1]?.text;
+  // A day and its month, either first, in this year unless one is written after them.
+  const year = yearOf(list[i + 2]?.text);
+  const inYear = (month: number, day: number) => {
+    const due = realDay(year ?? today.getFullYear(), month, day);
+    return due ? { due, to: year === null ? i + 1 : i + 2 } : null;
+  };
   const day = monthDay(word);
   const monthAfter = next !== undefined ? monthOf(next) : null;
   if (day !== null && monthAfter !== null) {
-    const due = realDay(today.getFullYear(), monthAfter, day);
-    if (due) return { due, to: i + 1 };
+    const hit = inYear(monthAfter, day);
+    if (hit) return hit;
   }
   const month = monthOf(word);
   const dayAfter = next !== undefined ? monthDay(next) : null;
   if (month !== null && dayAfter !== null) {
-    const due = realDay(today.getFullYear(), month, dayAfter);
-    if (due) return { due, to: i + 1 };
+    const hit = inYear(month, dayAfter);
+    if (hit) return hit;
   }
   // A weekday: the next one, a week on when it is today.
   const weekday = weekdayOf(word);

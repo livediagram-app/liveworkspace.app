@@ -20,6 +20,7 @@ import { pointingTargetFor } from './sheet-pointing';
 import { useSheetController } from './sheet-controller';
 import type { Hit } from './sheet-geometry';
 import type { SheetActions } from './useSheetActions';
+import { focusOpenEdit } from './focus-open-edit';
 import { useSheetPan } from './useSheetPan';
 import { openHyperlink } from '@/lib/open-hyperlink';
 import { useSheetTouch } from './useSheetTouch';
@@ -58,6 +59,8 @@ export function useSheetPointer(
   viewportRef: React.RefObject<HTMLDivElement | null>,
   actions: SheetActions,
   pointRef: PointRef,
+  // Saves the open edit where it is; false, with the reason under the editor, when it cannot be saved.
+  save: () => boolean,
 ) {
   const c = useSheetController();
   const latest = useLatest(c);
@@ -295,6 +298,16 @@ export function useSheetPointer(
     [listeners],
   );
 
+  // Whether no edit is left open by this press: an open one is saved, or, when it cannot be, keeps the caret and says
+  // why under it, and the press does nothing.
+  const saved = (e: { preventDefault: () => void }): boolean => {
+    const cc = latest.current;
+    if (!cc.editing || save()) return true;
+    e.preventDefault();
+    focusOpenEdit(cc.sheet.id);
+    return false;
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const cc = latest.current;
     if (!cc.interactive) return;
@@ -306,6 +319,7 @@ export function useSheetPointer(
     if (e.button === 2) return;
     const { x, y } = local(e.clientX, e.clientY);
     if (onHandle(x, y)) {
+      if (!saved(e)) return;
       e.preventDefault();
       const source = cc.selectionNow().ranges[cc.selectionNow().ranges.length - 1]!;
       begin({ kind: 'fill', source, target: source, copy: e.ctrlKey || e.altKey }, e);
@@ -326,10 +340,7 @@ export function useSheetPointer(
         begin({ kind: 'point', from: { r: h.r, c: h.c } }, e);
         return;
       }
-      if (cc.editing) {
-        const r = actions.commitEdit('none');
-        if (!r.ok) return;
-      }
+      if (!saved(e)) return;
       e.preventDefault();
       cc.focusGrid();
       // Ctrl/⌘ and a click on a HYPERLINK opens it in a new tab (formulas.md "Text"); on any other cell it adds to
@@ -358,6 +369,8 @@ export function useSheetPointer(
       begin({ kind: 'select', additive: e.metaKey || e.ctrlKey }, e);
       return;
     }
+    // The headers and the frozen edge change what is selected or the sheet itself: the edit is saved first.
+    if (h.kind !== 'none' && !saved(e)) return;
     const freezeAxis = freezeEdgeAt(x, y);
     if (freezeAxis) {
       e.preventDefault();
@@ -468,6 +481,7 @@ export function useSheetPointer(
     // A right drag that panned opens nothing; a right press still deciding (the menu arrives on press on a Mac)
     // opens the menu when it is released unmoved.
     if (pan.swallowContextMenu()) return;
+    if (!saved(e)) return;
     const { clientX, clientY } = e;
     if (pan.rightPending()) {
       pan.afterRightClick(() => openMenu(clientX, clientY));
@@ -563,7 +577,7 @@ export function useSheetPointer(
     const { x, y } = local(e.clientX, e.clientY);
     const h = hitAt(x, y);
     if (h.kind === 'none') return;
-    if (cc.editing) actions.commitEdit('none');
+    if (!saved(e)) return;
     // A tap on a checkbox's box toggles it, and on a chip or a dropdown's arrow opens its options, as a click does
     // (data-validation.md "Using a dropdown", "Using a checkbox"). Read before the selection moves: a Plain Text
     // dropdown's arrow shows on the active cell alone.

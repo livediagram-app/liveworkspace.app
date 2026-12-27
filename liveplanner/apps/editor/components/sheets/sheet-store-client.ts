@@ -176,8 +176,11 @@ export class SheetStore extends SheetStoreBase {
     asMadeEdits: readonly { sheetId: string; write: SheetWrite }[],
     opts: WriteOpts = {},
   ): SheetRejection | null {
-    // An undo or redo replays writes that already carry their readers' rewrites.
-    const edits = opts.undo ? asMadeEdits : withReaders(this.entries, asMadeEdits);
+    // An undo or redo replays writes that already carry their readers' rewrites. One of its sheets deleted since has
+    // nothing to put back into; the rest of the change is still undone.
+    const edits = opts.undo
+      ? asMadeEdits.filter((e) => this.entries.has(e.sheetId))
+      : withReaders(this.entries, asMadeEdits);
     const now = Date.now();
     const checked = !opts.undo && !opts.unchecked && opts.undoable !== false;
     const flags: SheetWriteFlags = {

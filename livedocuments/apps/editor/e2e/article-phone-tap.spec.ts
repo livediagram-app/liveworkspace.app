@@ -60,9 +60,22 @@ test.describe('article on a phone', () => {
     const title = writing.locator('> *:first-child');
     await expect.poll(() => caretBlock(page)).toBe(await indexOf(title));
     const paragraph = writing.locator('> *:nth-child(2)');
-    // The view settles after the glide to the new page; tap the paragraph's part on screen.
-    await expect.poll(async () => (await paragraph.boundingBox())?.x ?? 999).toBeLessThan(380);
-    const box = (await paragraph.boundingBox())!;
+    // Measured once the view has come to rest on the new page: measured mid-glide, the tap lands where the paragraph
+    // was. At rest and unmoved over a few looks, as the view is framed again while the caret settles.
+    const place = () =>
+      paragraph.evaluate((p) => {
+        const r = p.getBoundingClientRect();
+        const rest = !!document.querySelector('[data-view-at-rest]');
+        return { x: r.x, y: r.y, width: r.width, height: r.height, rest };
+      });
+    let box = await place();
+    await expect(async () => {
+      const before = box;
+      box = await place();
+      expect(box.rest).toBe(true);
+      expect(box.x).toBeLessThan(380);
+      expect(box).toEqual(before);
+    }).toPass({ intervals: [200], timeout: 10_000 });
     await page.touchscreen.tap(Math.max(box.x, 0) + 8, box.y + box.height / 2);
     await expect.poll(() => caretBlock(page)).toBe(await indexOf(paragraph));
     await page.keyboard.type('QQ');

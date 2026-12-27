@@ -147,7 +147,8 @@ export function PresentationHud({
         role="region"
         aria-label="Presentation controls"
         className={`pointer-events-auto fixed right-4 top-4 z-[65] flex items-center gap-2 rounded-xl bg-slate-900/70 px-3 py-1.5 backdrop-blur transition-opacity duration-long ${
-          hidden ? 'opacity-0' : 'opacity-100'
+          // Faded, it still shows for the keyboard: a Tab would otherwise land on a control nobody can see.
+          hidden ? 'opacity-0 has-[:focus-visible]:opacity-100' : 'opacity-100'
         }`}
         // Hidden means hidden: an invisible HUD must not eat a click meant for
         // the slide underneath it.

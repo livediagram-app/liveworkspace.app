@@ -22,8 +22,8 @@ export const COLUMN_STAT_NAMES: Record<ColumnStat, string> = {
   count: 'Count',
 };
 
-// The most rows a column read takes, and the most suggestions offered: a figure stays cheap on a huge sheet.
-const METRIC_ROWS_MAX = 2000;
+// The most suggestions offered. A column is read to its last filled row (a sheet's own cap, SHEET_ROWS_MAX, bounds
+// it): a total that stopped short would be a wrong figure with nothing to say so.
 const FIGURE_SUGGESTIONS_MAX = 24;
 
 const isNumber = (v: Value): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -124,11 +124,7 @@ export function figureSuggestions(
     if (n.r1 === n.r2 && n.c1 === n.c2) add({ r: n.r1, c: n.c1 });
   const named = out.length;
   const { rows, cols } = wb.filled(sheet.id);
-  for (
-    let r = Math.min(rows, METRIC_ROWS_MAX) - 1;
-    r >= 0 && out.length < FIGURE_SUGGESTIONS_MAX;
-    r--
-  )
+  for (let r = rows - 1; r >= 0 && out.length < FIGURE_SUGGESTIONS_MAX; r--)
     for (let c = 0, labelled = false; c < cols; c++) {
       const v = wb.value(sheet.id, r, c);
       if (typeof v === 'string' && v.trim()) labelled = true;
@@ -150,7 +146,7 @@ type SheetColumn = {
   c: string;
   // Its header (the text over its numbers), else its letters.
   label: string;
-  // Its numbers below the header, top to bottom, hidden rows and a total row left out (at most METRIC_ROWS_MAX).
+  // Its numbers below the header, top to bottom, hidden rows and a total row left out.
   values: number[];
   // The first of its number cells, whose format a summary borrows.
   first: SheetCellRef | null;
@@ -187,7 +183,7 @@ export function sheetColumn(
     if (run.values.length > 0) runs.push(run);
     run = { header: null, values: [], first: null };
   };
-  for (let r = 0; r < Math.min(rows, METRIC_ROWS_MAX); r++) {
+  for (let r = 0; r < rows; r++) {
     const rowId = sheet.layout.rows[r]!;
     if (ix.hiddenRows.has(rowId) || filtered.has(rowId)) continue;
     const v = wb.value(sheet.id, r, c);

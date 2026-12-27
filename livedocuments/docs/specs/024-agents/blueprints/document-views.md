@@ -455,10 +455,12 @@ reserved words of edit operations are (EO10); an element whose id is `selected` 
 cells, checklist item text, a Sankey's node names (field `node`), code and comment text, and a printed arrow's label, each
 NFKC-normalised and lower-cased, as a substring. Each match prints its container chain (each ancestor as
 `<kindWord> <ref> <label>`, indented by depth, printed once for siblings) and then its own outline line; a matching
-arrow prints as an own-line arrow under its source's chain. The closing line (kept at any budget, before the
+arrow prints as an own-line arrow under its source's chain. An article whose writing (its text, footnotes, code and
+table cells) holds `q` prints last as `article <flow> <title> <n> blocks (view pages)`, field `article`: its writing is in
+no element. The closing line (kept at any budget, before the
 elision line) is
 `<n> matches: <count> <field>[s], …` with fields `label`, `note`, `edge`, `cell`, `field`, `item`, `code`,
-`comment`. No match prints `0 matches`.
+`comment`, `article`. No match prints `0 matches`.
 
 **`diff`** (`VW36`): `diffView(before, after)` compares by element id.
 
@@ -475,6 +477,8 @@ the root), a summary `<a> → <b>`, an attribute `<key> <a> → <b>`, `comments 
 `to <a> → <b>`, `moved +dx,+dy`, `resized +dw,+dh`, `rotated`, `restyled` (any style attribute), `+<n> other fields`.
 A missing label, summary or attribute prints `none` and a flag attribute `on` (`VW63`); a summary change prints the
 two summaries alone. Each change speaks for the stored fields behind it; the others that differ are the other fields.
+Pages and articles come last: `+ page <id> <name>`, `- page …`, `~ page <id> <name> changed (view pages)`, and the same for
+`article <flow> <title>`, a changed one reading `writing changed (view pages)`.
 Removed lines come first in the before tab's order; added and changed follow in the after tab's order.
 The two reads have two ref tables, and one added id can lengthen another's ref (`0bcd` becomes `0bcd1`), so `in`,
 `from` and `to` compare ids (the container's id, each end's element, arrow or free point); refs are only how a

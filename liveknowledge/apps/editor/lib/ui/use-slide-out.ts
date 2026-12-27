@@ -4,6 +4,7 @@
 // while `on` turns false it stays drawn for one slide, `leaving` set so it can take its off-screen place, then goes.
 // Coming back is the panel's own `starting:` style. With reduced motion it goes at once.
 import { useEffect, useState } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 /** How long a sidebar's slide takes (ms): `duration-200`. */
 export const SLIDE_MS = 200;
@@ -11,7 +12,7 @@ export const SLIDE_MS = 200;
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  prefersReducedMotion();
 
 export function useSlideOut(on: boolean): { drawn: boolean; leaving: boolean } {
   const [was, setWas] = useState(on);

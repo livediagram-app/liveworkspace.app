@@ -75,6 +75,24 @@ export function isInstance(el: Element | undefined | null): el is InstanceElemen
   );
 }
 
+/** What a copy of `ids` takes when some are an open edit session's (docs/specs/009-elements/components.md "Editing the
+ *  main"): an instance copied with its members leaves them behind, since its copy draws the main they stand for.
+ *  Copied too, they joined the session as new elements of the main, and every instance drew the component twice.
+ *  Members copied without their instance are taken. The same set when nothing is left behind. */
+export function withoutHeldMembers(
+  elements: readonly Element[],
+  ids: ReadonlySet<string>,
+): ReadonlySet<string> {
+  let sessions: Set<string> | null = null;
+  for (const el of elements)
+    if (isInstance(el) && el.componentEditBy && ids.has(el.id)) (sessions ??= new Set()).add(el.id);
+  if (!sessions) return ids;
+  const out = new Set(ids);
+  for (const el of elements)
+    if (el.componentMember && sessions.has(el.componentMember.instanceId)) out.delete(el.id);
+  return out;
+}
+
 /** Whether an element may go into a main: everything but images, videos and embeds, link cards, tab windows and
  *  instances (an instance in a selection is detached first). Their content lives outside the tab. */
 export function mayGoInComponent(el: Element): boolean {

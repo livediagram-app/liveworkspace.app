@@ -102,7 +102,6 @@ export function useSeatCamera(input: {
         return;
       }
       const main = l.mainRef && 'current' in l.mainRef ? l.mainRef.current : null;
-      const view = main ? { width: main.offsetWidth, height: main.offsetHeight } : null;
       const from = { zoom: l.viewportZoom, offset: l.readViewportOffset() };
       // Back to the zoom you sat with, centred on your feet as they are on each frame: the walk that stood you up
       // carries on under it, so the way out never fights the walking camera.
@@ -110,7 +109,10 @@ export function useSeatCamera(input: {
         const pos = latest.current.poseStore.get().pos;
         return {
           zoom: home,
-          offset: pos && view ? centredOn(pos, view) : latest.current.readViewportOffset(),
+          offset:
+            pos && main
+              ? centredOn(pos, { width: main.offsetWidth, height: main.offsetHeight })
+              : latest.current.readViewportOffset(),
         };
       };
       stopRef.current = easeSeatView(from, to, set, done);
@@ -141,12 +143,8 @@ export function useSeatCamera(input: {
       if (seatCameraSkips(seat?.type === 'shape' ? seat.shape : null, now.following)) return;
       const screen = screenAhead(pose.pos, pose.facing, screensInYourRoom(now.elements));
       // Measured from the zoom you sat down with, so a sit that stopped a way out partway lands where a fresh one does.
-      const to = seatCameraView(
-        pose.pos,
-        screen,
-        { width: main.offsetWidth, height: main.offsetHeight },
-        home,
-      );
+      const size = { width: main.offsetWidth, height: main.offsetHeight };
+      const to = seatCameraView(pose.pos, screen, size, home);
       if (!to) return;
       const eased = { set: to.zoom, landed: false, seat: seatKey };
       inRef.current = eased;
@@ -154,7 +152,14 @@ export function useSeatCamera(input: {
       stopRef.current();
       stopRef.current = easeSeatView(
         { zoom: now.viewportZoom, offset: now.readViewportOffset() },
-        () => to,
+        // A canvas that changes size on the way (a phone turned) keeps the same spot in its middle.
+        () => ({
+          zoom: to.zoom,
+          offset: {
+            x: to.offset.x + (main.offsetWidth - size.width) / 2,
+            y: to.offset.y + (main.offsetHeight - size.height) / 2,
+          },
+        }),
         set,
         () => {
           eased.landed = true;

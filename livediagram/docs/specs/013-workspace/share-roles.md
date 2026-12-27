@@ -161,6 +161,11 @@ and moves stay with the owner and joined team members. No level grants any of th
 - **Content goes through the server.** A Participant never saves a whole tab and never relays element changes over
   its socket: it sends them to the server, which applies the rule, stores the result, and relays what it accepted
   to everyone.
+- **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
+  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
+  the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
+  shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser. Its own
+  add sent again is an update of the element it added.
 - **A Participant's answers persist without an editor.** Each content write also folds the room's recorded answers
   (dots, responses, ideas) into the stored tab, and the editor flushes one after an answer.
 - **The adder is stamped by the server**, never read from the request, from the caller's identity on the document.

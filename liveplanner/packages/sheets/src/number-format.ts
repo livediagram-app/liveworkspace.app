@@ -5,6 +5,7 @@ import { formatCodeText } from './format-codes';
 import type { CellFormat } from './sheet';
 import { DEFAULT_WHY, isArray, isError, numberText, scalarOf, type Value } from './formula/values';
 import { localeSeparators } from './input';
+import { DATE_SHOWN } from './shown-dates';
 
 type DisplayText = {
   text: string;
@@ -107,23 +108,11 @@ export function formatNumber(n: number, format: CellFormat | undefined, locale: 
       return `${m!.replace('.', decimal)}E${exp < 0 ? '-' : '+'}${pad2(Math.abs(exp))}`;
     }
     case 'date':
-      return dateText(n, locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return dateText(n, locale, DATE_SHOWN.date);
     case 'time':
-      return dateText(n, locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23',
-      });
+      return dateText(n, locale, DATE_SHOWN.time);
     case 'datetime':
-      return dateText(n, locale, {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      });
+      return dateText(n, locale, DATE_SHOWN.datetime);
     case 'duration': {
       const total = Math.round(Math.abs(n) * 86_400);
       const h = Math.floor(total / 3600);

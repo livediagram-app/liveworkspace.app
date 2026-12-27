@@ -124,44 +124,45 @@ function elementsOnPage(tab: Tab, page: LaidOutPage): Element[] {
   });
 }
 
-/** The SVG of the page's elements alone, the page's own paint left out, or null when none is on it. `fontCss`
+/** The SVG of the page's elements (or of just `ids`) alone, the page's own paint left out, or null when none is on it. `fontCss`
  *  carries the typefaces inside the markup (an SVG drawn as an image loads nothing from outside). */
 export function elementsSvg(
   tab: Tab,
   page: LaidOutPage,
   images?: ExportImageMap,
   fontCss?: string,
+  ids?: ReadonlySet<string>,
 ): string | null {
-  const on = elementsOnPage(tab, page);
-  if (!on.length) return null;
+  const only = ids ?? new Set(elementsOnPage(tab, page).map((el) => el.id));
+  if (!only.size) return null;
   // Without `elementsOnly` the page's paint came too: the photo's preview (at most 2048 px, so a larger photo came
   // out soft) or, with no preview to hand, its checkerboard, laid over the full-size composite.
-  return renderTabToSvg(
-    { ...tab, elements: on },
-    {
-      page,
-      transparentPaper: true,
-      elementsOnly: true,
-      ...(images ? { images } : {}),
-      ...(fontCss !== undefined ? { fontCss } : {}),
-    },
-  );
+  return renderTabToSvg(tab, {
+    page,
+    transparentPaper: true,
+    elementsOnly: true,
+    only,
+    ...(images ? { images } : {}),
+    ...(fontCss !== undefined ? { fontCss } : {}),
+  });
 }
 
-/** The page's elements drawn at the photo's size (over the composite in an export), or null. */
+/** The page's elements (or just `ids`) drawn at the photo's size, over the composite in an export; null for none, or
+ *  when the browser cannot draw them. */
 export async function elementsImage(
   tab: Tab,
   page: LaidOutPage,
   images?: ExportImageMap,
+  ids?: ReadonlySet<string>,
 ): Promise<HTMLImageElement | null> {
-  const on = elementsOnPage(tab, page);
+  const on = ids ? tab.elements.filter((el) => ids.has(el.id)) : elementsOnPage(tab, page);
   if (!on.length) return null;
   // The faces travel inside the SVG, as the PNG export's fragments carry them: drawn as an image, the SVG's
   // Google Fonts @import never loaded, and every webfont came out in the fallback face.
   const fontCss = await embeddedFontFaceCss(exportFontIds(on, tab.font, tab.finish)).catch(
     () => '',
   );
-  const svg = elementsSvg(tab, page, images, fontCss);
+  const svg = elementsSvg(tab, page, images, fontCss, ids);
   if (!svg) return null;
   return new Promise((resolve) => {
     const img = new Image();

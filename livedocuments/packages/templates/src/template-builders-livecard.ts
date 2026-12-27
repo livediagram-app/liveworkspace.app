@@ -27,7 +27,7 @@ const NOTES: Note[] = [
     name: 'Priya',
     initials: 'PS',
     paper: '#fef08a',
-    badge: '#ca8a04',
+    badge: '#a16207',
   },
   {
     message: 'Another lap round the sun and still the calmest person in every incident.',

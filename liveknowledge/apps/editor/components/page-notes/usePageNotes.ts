@@ -8,10 +8,9 @@ import { useCallback, useMemo } from 'react';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { noteMarkStyles, pageNotesOf, type PageNote } from '@/lib/page-notes/page-notes';
 import { track } from '@/lib/telemetry';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // Read in a press's handler, never in render.
-const reducedMotion = () =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /** The page's notes holding a comment or an action, and what opening one does. */
 export function usePageNotes(): { notes: PageNote[]; open: (note: PageNote) => void } {
@@ -23,7 +22,10 @@ export function usePageNotes(): { notes: PageNote[]; open: (note: PageNote) => v
     (note: PageNote) => {
       track('UI', 'Used', 'OpenNoteFromComments');
       const words = document.querySelector(`.article-flow [data-note-id="${CSS.escape(note.id)}"]`);
-      words?.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      words?.scrollIntoView({
+        block: 'center',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
       store.get().pagesMode.articles?.openNote(note.id, note.kind);
     },
     [store],

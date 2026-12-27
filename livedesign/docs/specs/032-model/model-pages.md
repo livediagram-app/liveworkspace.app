@@ -111,7 +111,9 @@ red, Y green, Z blue). The label never flickers as the camera moves: it is drawn
 A model page is **in focus** for a person when it is the page they are on, as for a photo page
 ([Photo pages](../031-photo/photo-pages.md) "Working on a photo page"). Only the page in focus is live (its own WebGL
 view, at the screen's resolution); every other model page draws its last rendered picture, or its sketch while it
-has none ("Exports" below). While a page is in focus, presses on its sheet are the viewport's, never the canvas's:
+has none ("Exports" below). A viewport left gives its graphics memory back at once; one whose graphics the browser took
+away and gave back (a driver reset, a laptop waking) draws again by itself. In a browser with no WebGL the page says
+**The 3D view could not load** and the rest of the editor, the Parts tab included, works as ever. While a page is in focus, presses on its sheet are the viewport's, never the canvas's:
 
 | Gesture                                     | Does                                                                                               |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |

@@ -88,7 +88,7 @@ function dish(k: Kit): Element[] {
       textColor: TERRACOTTA,
     }),
     { ...k.title(0, u * 5, W, u * 11, 'Roast Tomato and'), textColor: INK },
-    { ...k.title(0, u * 16, W, u * 11, 'Butter Bean Bake'), textColor: TOMATO },
+    { ...k.title(0, u * 16, W, u * 11, 'Butter Bean Bake'), textColor: TERRACOTTA },
     k.text(0, u * 29, W * 0.9, u * 8, 'Sweet tomatoes, creamy beans and a crunchy lemon crumb.', {
       textScale: 1.2,
       textColor: MUTED,

@@ -25,7 +25,8 @@ the sheet's, seen by everyone, and worked out in every browser that shows it, as
     **Text Contains**, **Text Does Not Contain**, **Text Starts With**, **Text Ends With**, **Text Is Exactly**,
     **Date Is Before**, **Date Is After**, **Date Is**, **Greater Than**, **Greater Than or Equal To**, **Less Than**,
     **Less Than or Equal To**, **Is Between**, **Is Equal To**, **Is Not Equal To**, and **Custom Formula Is**. Each
-    reads the cell's value as the filter does (text case aside, as shown).
+    reads the cell's value as the filter does (text case aside, as shown), and a number or date is typed as the person
+    writes it (`1,5` in de) and means the same to everyone.
   - **Custom Formula Is**: a formula written for the range's top-left cell (`=$C2>100`, `=ISODD(ROW())`), read for
     every other cell with its relative references moved by that cell's offset, as a fill moves them; the cell meets
     the condition when the formula's value is TRUE or a number other than 0. A formula that cannot be read is not

@@ -202,6 +202,11 @@ type Photo = {
   (`loadSource`) checks, once its picture arrives, that the layer's loaded pixels (`loadedMaps`) still name the
   same source blob, and slices it only into the places their tile map (not the one it started with) leaves empty;
   a stale load slices nothing and still reports its end, so `whenLoaded` resolves.
+- **Shown before it is committed**: the session keeps the photo as last landed (`base`) apart from what it shows
+  (`photo`): the stack changes of commits still encoding (`pending`), then what a gesture shows (`showing`, a function
+  that sets values, never adds to them). Whatever lands mid-gesture (a peer's photo, a stroke's tiles, the preview by
+  `commitPreview`) becomes the new `base`, with the rest drawn over it again, so it neither loses nor carries half a
+  gesture.
 - **Commit** (`commitPixels`): from the dirty tiles, encode each (worker), compute blob ids, build the new tile maps,
   produce the next `Photo` (`rev + 1`), hand the new blobs to the `PhotoUploadQueue`, and call the editor's
   `commitTabs` with the tab's `photos[pageId]` replaced (one undo step, labelled for History).

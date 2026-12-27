@@ -32,6 +32,8 @@ Six shared causes; an element that loses a press shows one of these. Each is clo
    landed last. (Multi-writer fields merge, see [The store does not overwrite multi-writer fields](#the-store-does-not-overwrite-multi-writer-fields); element content is
    written again by the saver that may have landed last, see
    [A save that wrote over a peer's change writes again](#a-save-that-wrote-over-a-peers-change-writes-again).)
+   An autosave made over an older copy than the stored one is refused and made again over it
+   ([A save over a newer copy](../006-document/delta-saves.md#a-save-over-a-newer-copy)).
 6. **Whole-tab fallbacks.** A cleared field (Clear Timer) or a
    change of more than 20 elements travels as a whole `tab` op, which
    replaces every element on receivers, wiping their unsaved presses.

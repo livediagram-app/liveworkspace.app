@@ -220,6 +220,7 @@ export function SendToPlanDialog({
   const [attempt] = useState(newAttempt);
   const makePlan = async (name: string) => {
     setCreating(true);
+    setError(null);
     try {
       const { item } = await client.newPlanForSend(name, attempt.id());
       attempt.done();

@@ -170,7 +170,10 @@ export function ImageFieldControl({
           aria-describedby={hintId}
           onClick={choose}
           onDragOver={dragOver}
-          onDragLeave={() => setOver(false)}
+          onDragLeave={(e) => {
+            // Moving over the area's own children fires a leave too.
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+          }}
           onDrop={drop}
           className={`flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-3 py-4 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 disabled:cursor-not-allowed motion-reduce:transition-none ${
             over

@@ -1,6 +1,7 @@
 import { diffToElementOps, type ElementOp, type Tab } from '@livediagram/document';
 import type { RoomOp, RoomOutgoing } from '@livediagram/api-schema';
 import { placedImageIds } from '@liveworkspace/media';
+import { openRoom, relayInSteps } from '@liveworkspace/workbench/lib/participant-relay';
 import { announceTabSave, opsWithinRelay } from '@liveworkspace/workbench/lib/api/tab-saved';
 import { tabBroadcastOps } from './tab-broadcast-ops';
 import { holdOwnWrites, type OwnElementWrites } from './own-element-writes';
@@ -10,6 +11,8 @@ import { holdOwnWrites, type OwnElementWrites } from './own-element-writes';
 export type SaveRoom = {
   send: (msg: RoomOutgoing) => void;
   sequence: (op: RoomOp) => Promise<boolean>;
+  // Null while the socket is down.
+  cursor?: () => unknown;
 };
 
 // Save one tab and tell the room what changed (docs/specs/012-collaboration/collab-race-hardening.md).
@@ -105,25 +108,38 @@ export async function relayParticipantChanges(
   writes?: OwnElementWrites,
   claimImages?: (imageIds: string[]) => Promise<void>,
 ): Promise<null> {
-  let live = room();
-  if (!live) throw new Error(ROOM_CLOSED);
+  if (!room()) throw new Error(ROOM_CLOSED);
   const ops = participantElementOps(before, tab);
   const release = writes ? holdOwnWrites(writes, tab.id, ops) : null;
   const imageIds = claimImages ? placedImageIds(ops) : [];
   if (imageIds.length > 0) {
     await claimImages!(imageIds);
-    live = room();
-    if (!live) {
+    if (!room()) {
       release?.();
       throw new Error(ROOM_CLOSED);
     }
   }
-  relay(
+  await sendParticipantOps(
     ops.map((op) => ({ kind: 'el', tabId: tab.id, op })),
-    live,
+    room,
     release,
   );
   return null;
+}
+
+// A save's ops go a step at a time and it settles once the room has answered, so one the room never read is a failed
+// save. The page going (no `release`: nothing is held) sends them all at once, as there is no waiting then.
+async function sendParticipantOps(
+  ops: RoomOp[],
+  room: () => SaveRoom | null,
+  release: (() => void) | null,
+): Promise<void> {
+  if (!release) return relay(ops, openRoom(room()), null);
+  try {
+    await relayInSteps(ops, room);
+  } finally {
+    release();
+  }
 }
 
 const ROOM_CLOSED = 'participant save: the room is not open';

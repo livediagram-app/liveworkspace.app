@@ -14,6 +14,7 @@ export * from './format';
 export * from './number-format';
 export { formatCodeReads } from './format-codes';
 export * from './cards';
+export * from './shown-rows';
 export * from './sort';
 export * from './fill';
 export * from './csv';

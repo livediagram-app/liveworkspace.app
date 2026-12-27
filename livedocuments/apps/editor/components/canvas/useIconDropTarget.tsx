@@ -29,7 +29,10 @@ export function useIconDropTarget(
       : iconDropSide(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
     setDropSide((prev) => (prev === side ? prev : side));
   };
-  const handleIconDragLeave = () => setDropSide(null);
+  const handleIconDragLeave = (e: ReactDragEvent) => {
+    // Moving over the element's own children fires a leave too.
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropSide(null);
+  };
   const handleIconDrop = (e: ReactDragEvent) => {
     if (!acceptsIconDrop) return;
     const iconId = e.dataTransfer.getData(ICON_DND_MIME);

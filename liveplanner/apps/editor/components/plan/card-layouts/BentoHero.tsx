@@ -31,6 +31,7 @@ import { InboxMoved, movedMark } from './StatusTrack';
 import { DateStripView, PresenceDiscs } from './TimeParts';
 import type { CardParts } from './card-parts';
 import { useInboxFocus } from '../inbox-focus';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const UsersIcon = lucideGlyph(lucideUsers, 13);
 const ChatIcon = lucideGlyph(lucideMessageSquare, 13);
@@ -266,7 +267,7 @@ export function DescriptionTile({ parts }: { parts: CardParts }) {
     requestAnimationFrame(() =>
       document
         .getElementById(`item-${parts.item.id}-panel-${id}`)
-        ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+        ?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
     );
   };
   const openWords = words ? 'Open Description' : 'Open Pictures';

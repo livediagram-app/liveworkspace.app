@@ -45,8 +45,9 @@ export type ModelEditorView = {
   locked: boolean;
   runtime: ModelRuntime | null;
   builder: ModelBuilder | null;
-  // The kernel failed to load: the page says so.
+  // The kernel failed to load, or this browser gives no WebGL (`fail`): the page says so.
   failed: boolean;
+  fail: () => void;
   /** Takes a page into focus (a press on it). */
   press: (pageId: string) => void;
   /** One edit of the model in focus, one undo step; null or the same model changes nothing. `event` is the
@@ -119,6 +120,7 @@ export function useModelEditor<V extends PagesModeView>({
       live = false;
     };
   }, [hasModelPage, rt]);
+  const fail = useCallback(() => setFailed(true), []);
   useEffect(() => () => builder?.dispose(), [builder]);
 
   // The page last gone to or pressed (pages mode's chosen page, shared with photo pages): going to a page through
@@ -337,6 +339,7 @@ export function useModelEditor<V extends PagesModeView>({
       runtime: rt,
       builder,
       failed,
+      fail,
       press: setPressed,
       edit,
       settle,
@@ -358,6 +361,7 @@ export function useModelEditor<V extends PagesModeView>({
       rt,
       builder,
       failed,
+      fail,
       edit,
       settle,
       previews,

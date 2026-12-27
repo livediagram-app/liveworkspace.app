@@ -120,20 +120,20 @@ export function webSocketMessage(
       key: sender.key,
     });
     if (gate.kind === 'drop') return;
-    if (placesForeignMain(room, session.tabScope ?? null, msg.op)) return;
+    const foreignMain = placesForeignMain(room, session.tabScope ?? null, msg.op);
     if (gate.kind === 'participant-content') {
-      void room.participantWrites.applyContentOp(
-        {
-          ws,
-          presenceId: sender.id,
-          designId: session.designId ?? null,
-          adderKey: session.adderKey ?? null,
-        },
-        msg.op,
-        msg.ref,
-      );
+      const writer = {
+        ws,
+        presenceId: sender.id,
+        designId: session.designId ?? null,
+        adderKey: session.adderKey ?? null,
+      };
+      // Their save waits for an answer to each op, a dropped one too.
+      if (foreignMain) room.participantWrites.refuse(writer, msg.ref);
+      else void room.participantWrites.applyContentOp(writer, msg.op, msg.ref);
       return;
     }
+    if (foreignMain) return;
     if (namesForeignPicture(room, session.tabScope ?? null, sender.role, msg.op)) return;
     // An Editor's element op the validator refuses goes nowhere; its sender alone hears why
     // (docs/specs/012-collaboration/realtime-conflict-resolution.md "An invalid element").

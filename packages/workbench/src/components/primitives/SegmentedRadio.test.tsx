@@ -57,6 +57,17 @@ describe('SegmentedRadio', () => {
     expect(checked()).toBe('Beta');
   });
 
+  it('is one Tab stop: the chosen segment, or the first when none is', () => {
+    const stops = () =>
+      screen.getAllByRole('radio').flatMap((r) => (r.tabIndex === 0 ? [r.textContent] : []));
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Beta' }));
+    expect(stops()).toEqual(['Beta']);
+    cleanup();
+    render(<SegmentedRadio label="Letter" options={OPTIONS} value="z" onChange={() => {}} />);
+    expect(stops()).toEqual(['Alpha']);
+  });
+
   it('leaves other keys alone and does not re-choose the chosen one', () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);

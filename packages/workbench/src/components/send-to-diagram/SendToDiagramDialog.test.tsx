@@ -140,6 +140,30 @@ describe('SendToDiagramDialog', () => {
     expect(open).toHaveBeenLastCalledWith('https://ld/document/D', '_blank', 'noopener');
   });
 
+  it.each([
+    [false, 'smooth'],
+    [true, 'auto'],
+  ])(
+    'brings the preview into view, with Reduce Motion %s by a scroll that is %s',
+    async (reduce, behavior) => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      vi.stubGlobal('matchMedia', () => ({
+        matches: reduce,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      try {
+        setup();
+        fireEvent.click(button('Preview'));
+        await waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: 'nearest', behavior }));
+      } finally {
+        vi.unstubAllGlobals();
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      }
+    },
+  );
+
   it('records the send for the chips', async () => {
     setDiagramSendSource('kb', null, { diagramSends: vi.fn().mockResolvedValue({ sends: [] }) });
     const { onClose } = setup();

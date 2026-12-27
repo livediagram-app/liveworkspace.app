@@ -1,3 +1,5 @@
+import { useStoreSlice } from '@liveworkspace/workbench/hooks/ui/useStoreSlice';
+import { sceneMissing } from '@/lib/real-3d/scene-missing';
 import { canvasIsBusy } from '@liveworkspace/workbench/lib/tab-style-ease';
 import { imageBackingInsetAttribute } from '@livehuddle/document';
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
@@ -368,6 +370,8 @@ function CanvasView(props: CanvasProps) {
   const spaceTurn = useSpace3DTurn();
   const spaceTilt = useSpace3DTilt();
   const spaceTurned = space3DTurned(spaceTurn);
+  // No WebGL: the pieces show their own drawings (3d-engine.md "Without WebGL").
+  const noScene = useStoreSlice(sceneMissing, Boolean);
   // While editing, a press on a model goes to its piece (3d-view.md "Editing in 3D"; the scene is WebGL, 3d-engine.md).
   useScenePresses(canvasTool !== 'avatar', mainRef);
   const offscreenContent = useOffscreenContent(
@@ -447,7 +451,7 @@ function CanvasView(props: CanvasProps) {
         data-canvas-busy={canvasIsBusy(elements.length) ? '' : undefined}
         data-space-view=""
         data-space-turned={spaceTurned}
-        data-real-3d=""
+        data-real-3d={noScene ? undefined : ''}
         onContextMenuCapture={surface.onContextMenuCapture}
         onContextMenu={surface.onContextMenu}
         onPointerUp={surface.onContextMenuPointerUp}

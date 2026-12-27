@@ -2,9 +2,11 @@
 // another item, and delete (each product's docs/specs/006-*/per-tab-storage.md). Every editor's lib/api/tabs.ts binds
 // this once with its api core, its item path (`documents`, `designs`, `projects`), its offline store and the few
 // places its copy had drifted, and keeps only its own extra calls.
+import { TAB_BASE_REV_HEADER, TAB_STALE_BASE } from '@liveworkspace/api-schema/tab-delta';
 import { dedupeInFlight } from '../dedupe';
 import { createTabDeltaSaves, type TabDeltaConfig } from './tab-delta-save';
 import { createTabDrafts, type TabDraftEvent, type TabDraftStore } from './tab-drafts';
+import { TabStaleError } from './tab-stale';
 
 type ApiHeaders = (
   ownerId: string,
@@ -148,6 +150,20 @@ export function createUnloadHeaders(deps: {
   };
 }
 
+/** A tab as the editor shows it and the revision stored; `hold`, for a load asked not to, makes it the copy the next
+ *  save is made over. */
+export type LoadedTab<Tab> = { tab: Tab; rev: number; hold?: () => void };
+
+// Whether a guarded whole save was refused for a newer stored copy.
+async function isStaleRefusal(res: Response): Promise<boolean> {
+  if (res.status !== 409) return false;
+  try {
+    return ((await res.clone().json()) as { error?: unknown }).error === TAB_STALE_BASE;
+  } catch {
+    return false;
+  }
+}
+
 // The revision a save wrote and the elements it stored, from the tab the api echoes; null when the answer names none.
 async function savedEchoOf(
   res: Response,
@@ -192,8 +208,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     itemId: string,
     tabId: string,
     shareCode: string | null,
-    opts: { open?: boolean; draft?: boolean } = {},
-  ): Promise<{ tab: Tab; rev: number } | null> {
+    opts: { open?: boolean; draft?: boolean; hold?: boolean } = {},
+  ): Promise<LoadedTab<Tab> | null> {
     if (await offline.isOfflineId(itemId)) {
       if (opts.open) void offline.recordOpen(itemId, Date.now());
       const tab = await offline.loadTab(itemId, tabId);
@@ -215,10 +231,14 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     void _ua;
     const clientTab = rest as unknown as Tab;
     const stored = clientTab.elements;
-    // The base copy is the elements as stored, so it is taken before the load's own fixes below.
-    if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
-      deltas.hold(itemId, tabId, rev, stored as DeltaElement[]);
-    }
+    // The base copy is the elements as stored, so it is taken before the load's own fixes below. With `hold: false`
+    // the caller holds it once the copy is on screen: until then a save is still made over the older one.
+    const hold = () => {
+      if (deltas && typeof rev === 'number' && Array.isArray(stored)) {
+        deltas.hold(itemId, tabId, rev, stored as DeltaElement[]);
+      }
+    };
+    if (opts.hold !== false) hold();
     // Coerce on load: this is the single boundary where stored elements enter the editor, so a legacy or
     // hand-edited row cannot reach the renderer and break it. A no-op for the common case.
     const normalizeTab = (tab: Tab): Tab => {
@@ -243,22 +263,32 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       );
     }
     // An api older than tab revisions answers none: nothing held, so every changeset is news.
-    return { tab: shown, rev: typeof rev === 'number' ? rev : 0 };
+    return {
+      tab: shown,
+      rev: typeof rev === 'number' ? rev : 0,
+      ...(opts.hold === false ? { hold } : {}),
+    };
   }
   const loadTabDeduped = dedupeInFlight<
     Parameters<typeof loadTabRevisioned>,
-    { tab: Tab; rev: number } | null
+    LoadedTab<Tab> | null
   >(
     loadTabRevisioned,
     // The open marker is part of the key: an unmarked load already in flight must not swallow the editor's marked
     // one, or the open would never be recorded.
     (ownerId, itemId, tabId, shareCode, opts) =>
-      `${ownerId}␟${itemId}␟${tabId}␟${shareCode ?? ''}␟${opts?.open ? 'open' : ''}␟${opts?.draft ? 'draft' : ''}`,
+      `${ownerId}␟${itemId}␟${tabId}␟${shareCode ?? ''}␟${opts?.open ? 'open' : ''}␟${opts?.draft ? 'draft' : ''}␟${opts?.hold === false ? 'unheld' : ''}`,
   );
 
   // The tab alone, for callers that need no revision (a duplicate, Take Offline, the Drive mirror).
+  // Never the copy a save is made over: what it reads is not what the editor shows.
   async function loadTab(...args: Parameters<typeof loadTabRevisioned>): Promise<Tab | null> {
-    return (await loadTabDeduped(...args))?.tab ?? null;
+    const [ownerId, itemId, tabId, shareCode, opts] = args;
+    const loaded = await loadTabDeduped(ownerId, itemId, tabId, shareCode, {
+      ...opts,
+      hold: false,
+    });
+    return loaded?.tab ?? null;
   }
 
   // Upsert a single tab: the active edit path. `allowEmpty` opts into overwriting a stored tab that has content
@@ -275,6 +305,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       roomCursor?: { epoch: string; seq: number } | null;
       changesetSeen?: number;
       saveChanges?: string | null;
+      // Throw TabStaleError rather than write over a copy someone else saved since the one on screen here.
+      refuseStale?: boolean;
     } = {},
   ): Promise<number | null> {
     if (await offline.isOfflineId(itemId)) {
@@ -292,6 +324,8 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
     if (opts.saveChanges && config.saveChangesHeader) {
       headers.set(config.saveChangesHeader, opts.saveChanges);
     }
+    const baseRev = opts.refuseStale ? (deltas?.revOf(itemId, tab.id) ?? null) : null;
+    if (baseRev !== null) headers.set(TAB_BASE_REV_HEADER, String(baseRev));
     const wire = core.tabForWire(tab);
     const url = `${core.API_BASE}/${itemPath}/${itemId}/tabs/${tab.id}`;
     // A draft kept before this save started is in what it sends, so it goes once the save lands.
@@ -308,6 +342,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
         url,
         tab: wire as { elements: DeltaElement[] },
         headers,
+        refuseStale: opts.refuseStale,
       });
       if (sent) return landed(sent.rev);
     }
@@ -319,8 +354,10 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       // A hung save would hold every later save of this tab behind it (saveTimeoutMs).
       signal: core.saveTimeoutSignal(body),
     });
+    if (baseRev !== null && (await isStaleRefusal(res))) throw new TabStaleError(tab.id);
     await core.expectOkVoid(res, 'save tab');
     const echo = await savedEchoOf(res);
+    if (echo.rev !== null) deltas?.noteRev(itemId, tab.id, echo.rev);
     // The echo is what the api stored, merges and all: the next delta's base copy.
     if (deltas && echo.rev !== null && echo.elements) {
       deltas.holdEcho(
@@ -421,16 +458,42 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
       if (!base) continue;
       const startedAt = drafts?.saveStarted() ?? 0;
       const landed = () => drafts?.saveLanded(args.ownerId, args.itemId, t.id, startedAt);
+      const heldBase = deltas?.base(args.itemId, t.id) ?? null;
+      const knownRev = heldBase?.rev ?? null;
+      const put = (body: string, over: number | null, keepalive: boolean) =>
+        core.apiFetch(
+          url,
+          {
+            method: 'PUT',
+            headers: over === null ? headers : { ...headers, [TAB_BASE_REV_HEADER]: String(over) },
+            body,
+            keepalive,
+          },
+          config.noGrantWait,
+        );
+      // Someone else saved the tab since the copy these edits were made over ("A save over a newer copy"): where the
+      // page lives on, the edits go onto the copy stored now, rather than over it. A copy that can't be read leaves
+      // the draft to tell of it on the next load.
+      const ontoStored = async () => {
+        const read = await core.apiFetch(url, { headers: base }, config.noGrantWait);
+        if (!read.ok) return;
+        const stored = ((await read.json()) as { tab?: { rev?: unknown; elements?: unknown } }).tab;
+        if (typeof stored?.rev !== 'number' || !Array.isArray(stored.elements)) return;
+        const elements = deltas?.onto(
+          heldBase,
+          (wire as { elements: DeltaElement[] }).elements,
+          stored.elements as DeltaElement[],
+        );
+        if (!elements) return;
+        const res = await put(JSON.stringify({ ...(wire as object), elements }), stored.rev, false);
+        if (res.ok) landed();
+      };
       const whole = () => {
         const body = bodyOf();
-        void core
-          .apiFetch(
-            url,
-            { method: 'PUT', headers, body, keepalive: keepaliveFor(body) },
-            config.noGrantWait,
-          )
-          .then((res) => {
+        void put(body, knownRev, keepaliveFor(body))
+          .then(async (res) => {
             if (res.ok) landed();
+            else if (knownRev !== null && (await isStaleRefusal(res))) await ontoStored();
           })
           .catch(() => {});
       };
@@ -443,6 +506,7 @@ export function createTabCalls<Tab extends TabBase, NoGrant, Summary>(
           )
           .then((res) => delta.settle(res))
           .then((settled) => {
+            // A copy newer than the base goes through the whole save's own check, and onto it.
             if (settled === 'refused') whole();
             else if (settled === 'saved') landed();
           })

@@ -88,7 +88,7 @@ where it stopped.
 - **One export at a time per account.** A person may not start a second export, personal or a team's, while one they
   started is still being built (`409 export_running`). Starting a new one when an earlier one is ready replaces it.
 - **A size cap.** An export stops adding files at `EXPORT_MAX_BYTES` (2 GiB), or at `EXPORT_MAX_ITEMS` items, and the
-  README and Settings say how many items were left out. A single item whose file the app refuses or can't answer is
+  README and Settings say how many items and images were left out. A single item whose file the app refuses or can't answer is
   left out and named in the README, and the export carries on.
 - **Bounded memory.** The zip is written as it goes: each file is compressed (`deflate`, not for pictures or images,
   which are stored) and appended to a buffer that is uploaded to R2 as a multipart upload part whenever it reaches
@@ -132,7 +132,7 @@ beside API Tokens, for a signed-in person only.
   total, then images, then finishing) and says the email will follow; Settings asks again every few seconds while it
   is open and the export is running, and not otherwise.
 - Ready, the row shows the size, when it was made and when the link lapses, with **Download** (the same signed link)
-  and **New Export**. Failed, it says so with **Try Again**. Capped, it says how many items were left out.
+  and **New Export**. Failed, it says so with **Try Again**. Capped, it says how many items and images were left out.
 - **Your Teams** lists the teams the person is an admin of, each with the same row and **Download Team Data**.
 - On an app's own address and in each editor, the category links to liveworkspace.app's Settings, as API Tokens do.
 - Arriving from a refused link (`?settings=data&export=expired|other-account|missing`), the category opens and says

@@ -99,6 +99,15 @@ describe('carryPageContent', () => {
     ]);
   });
 
+  it('leaves a text that is only a mark alone, so a carried title lands in the words under it', () => {
+    const placed = [
+      text(0, '\u201c', { textSize: 'lg', textScale: 6 }),
+      text(200, 'The words', { textSize: 'lg', textScale: 2 }),
+    ];
+    const prev = [text(0, 'My title', { textSize: 'lg', textScale: 3 })];
+    expect(labels(carryPageContent(prev, placed))).toEqual(['\u201c', 'My title']);
+  });
+
   it('keeps figures for figures', () => {
     const prev = [text(0, 'Headline words', { textSize: 'lg', textScale: 2 }), text(100, '42%')];
     const placed = [text(0, '73%', { textSize: 'lg', textScale: 5 }), text(200, 'slot')];
@@ -191,6 +200,14 @@ describe('carryPageContent', () => {
     const page = relabel(build('title'), 'Your big headline', 'Q3 Results');
     const slide = carryPageContent(page, pageLayoutById('slide-title').build(TALL));
     expect(labels(slide)).toContain('Q3 Results');
+  });
+
+  it('shrinks a carried word that is too long for its narrow place, so it never breaks in two', () => {
+    const slot = text(0, 'Role', { textBold: true, textScale: 2, width: 220, height: 200 });
+    const [out] = carryPageContent([text(0, 'Internationalisation')], [slot]) as TextElement[];
+    // About 10 em of bold letters across 220 px: at the place's own size the word ran well past its width.
+    expect(out!.textScale).toBeLessThan(1.4);
+    expect(out!.textScale).toBeGreaterThan(0.8);
   });
 
   it('stays within budget: placeholders warm in under 400 ms, a carry in under 20 ms', () => {

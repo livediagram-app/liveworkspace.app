@@ -30,6 +30,7 @@ import { DiagramWhere, type DiagramWhereChoice } from './DiagramWhere';
 import type { DiagramDrafter, DiagramSendRequest } from './send-to-diagram-entry';
 import { LinkTabsOption } from '../link-tabs/LinkTabsOption';
 import { useLinkTabs } from '../link-tabs/useLinkTabs';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 type Client = Pick<typeof indexClient, 'sendToDiagram' | 'listItems' | 'linkedTabs' | 'linkTabs'>;
 
@@ -149,7 +150,10 @@ export function SendToDiagramDialog({
       setPhase('idle');
       workbench.track('UI', 'Used', 'SendToDiagram');
       requestAnimationFrame(() =>
-        previewRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
+        previewRef.current?.scrollIntoView?.({
+          block: 'nearest',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        }),
       );
     } catch (err) {
       workbench.track('UI', 'Refused', 'SendToDiagram');

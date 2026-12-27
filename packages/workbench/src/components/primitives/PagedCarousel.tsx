@@ -19,13 +19,10 @@ import {
 } from 'react';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideChevronLeft, lucideChevronRight } from '@liveworkspace/icons/lucide';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 const PrevIcon = lucideGlyph(lucideChevronLeft, 16);
 const NextIcon = lucideGlyph(lucideChevronRight, 16);
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 /** A dots move under way: the page it left and the page it is sliding to. */
 export type Slide = { from: number; to: number };

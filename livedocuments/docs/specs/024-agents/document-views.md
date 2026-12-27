@@ -71,9 +71,9 @@ The example is abridged; a real outline prints every element.
 | `layout`       | Where do things sit?            | Rounded geometry per element from the content origin (the header names the origin when it is not 0,0: stored = shown + origin), or `--coarse` rows and columns |
 | `comments`     | What are people saying?         | Open threads with their element's ref and label, every comment in full                                                                                         |
 | `show <ref>`   | Everything about one element    | Every field, plus its arrows in and out and its container; or `selected`                                                                                       |
-| `find <text>`  | Where is this?                  | Matching elements with their containers                                                                                                                        |
+| `find <text>`  | Where is this?                  | Matching elements with their containers, then the articles whose writing holds it                                                                              |
 | `lint`         | Is the drawing sound?           | The [lint](diagram-lint.md) findings, refs first                                                                                                               |
-| `diff --since` | What changed since I last read? | Added, removed, changed and moved elements since a revision                                                                                                    |
+| `diff --since` | What changed since I last read? | Added, removed, changed and moved elements since a revision, then the pages and articles added, removed and changed                                            |
 | `pages`        | What pages does this tab have?  | Its pages, each article as Markdown, the layouts on offer ([Pages for agents](pages-for-agents.md#reading-the-pages-view))                                     |
 
 Every view opens with a header line naming the tab, its counts and its `rev`, so a later write can carry it as a

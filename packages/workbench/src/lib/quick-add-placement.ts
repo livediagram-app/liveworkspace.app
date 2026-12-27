@@ -17,7 +17,7 @@ export function quickAddPlacement({
   elements: Element[];
   // The source selection (the whole group when the source is grouped) —
   // excluded from both the gap scan and the overlap test.
-  ids: Set<string>;
+  ids: ReadonlySet<string>;
   baseBounds: Rect;
   direction: QuickConnectDirection;
   // The least gap to leave (canvas px), whatever the neighbours keep: a connected next step needs room for a

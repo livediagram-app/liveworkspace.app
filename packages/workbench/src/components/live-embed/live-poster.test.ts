@@ -179,6 +179,27 @@ describe('freshLivePoster', () => {
     expect(capture).toHaveBeenCalledTimes(2);
   });
 
+  it('asks again for a picture that failed, once a minute has passed', async () => {
+    forgetFreshLivePosters();
+    vi.useFakeTimers();
+    try {
+      const capture = vi
+        .fn<() => Promise<string | null>>()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValue('data:image/webp;base64,x');
+      expect(await freshLivePoster('d3', 'light', capture)).toBeNull();
+      vi.advanceTimersByTime(59_000);
+      expect(await freshLivePoster('d3', 'light', capture)).toBeNull();
+      expect(capture).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1_000);
+      expect(await freshLivePoster('d3', 'light', capture)).toBe('data:image/webp;base64,x');
+      await freshLivePoster('d3', 'light', capture);
+      expect(capture).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('answers null for a read that throws', async () => {
     forgetFreshLivePosters();
     await expect(

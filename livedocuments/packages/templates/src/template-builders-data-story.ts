@@ -23,6 +23,8 @@ import { themeGradientBackground } from './template-backgrounds';
 const TEAL = '#134e4a';
 const SEA = '#0d9488';
 const CORAL = '#f97316';
+// Coral as words: deep enough to read on the white cards.
+const CORAL_INK = '#c2410c';
 const INK = '#0f172a';
 const MUTED = '#475569';
 const PAPER = '#ffffff';
@@ -178,13 +180,13 @@ function thenAndNow(k: Kit, x: number, w: number): Element[] {
     k.text(thenX, headTop, u * 9, u * 4, THEN_YEAR, {
       textSize: 'sm',
       textBold: true,
-      textColor: EMPTY_INK,
+      textColor: MUTED,
       textAlignX: 'right',
     }),
     k.text(nowX, headTop, colW, u * 4, NOW_YEAR, {
       textSize: 'sm',
       textBold: true,
-      textColor: CORAL,
+      textColor: CORAL_INK,
       textAlignX: 'right',
     }),
   ];
@@ -208,7 +210,7 @@ function thenAndNow(k: Kit, x: number, w: number): Element[] {
       }),
       k.text(nowX, mid, colW, u * 4, now, {
         textBold: true,
-        textColor: CORAL,
+        textColor: CORAL_INK,
         textAlignX: 'right',
       }),
     );

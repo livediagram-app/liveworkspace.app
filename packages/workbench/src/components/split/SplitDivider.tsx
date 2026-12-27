@@ -59,6 +59,11 @@ export function SplitDivider({
         setDragging(false);
       }}
       onPointerCancel={() => {
+        const g = grab.current;
+        if (!g) return;
+        // Taken over by the system (a gesture, a second finger): the divider goes back to where it was.
+        cancelAnimationFrame(frame.current);
+        onResize(g.startWidth);
         grab.current = null;
         setDragging(false);
       }}

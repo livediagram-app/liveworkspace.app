@@ -14,6 +14,8 @@ export const GANTT_ARROW_HEAD = 5;
 interface RowAt {
   row: GanttRow;
   top: number;
+  // The lane it is drawn in (ganttLayout's row entry).
+  inLane?: string;
 }
 
 export interface GanttArrow {

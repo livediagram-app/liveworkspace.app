@@ -3,6 +3,8 @@
 // mark is a CSS Custom Highlight (app/course-passage.css); a browser without the API marks nothing, and Show Me
 // still scrolls to the words.
 
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
+
 type HighlightRegistry = {
   set: (name: string, h: unknown) => void;
   delete: (name: string) => void;
@@ -70,6 +72,6 @@ export function markPassage(range: Range | null, tone: PassageTone = 'right'): v
 export function showPassage(range: Range): void {
   const el = range.startContainer.parentElement;
   if (!el) return;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
 }

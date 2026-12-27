@@ -194,7 +194,11 @@ export function SheetFormatRuleList({
       c.canShape ? NO_FORMAT_RULES_HINT : undefined,
     );
   const lineOf = (r: FormatRule) =>
-    formatRuleLine(r, r.fx ? renderFormula(r.fx, c.workbook.ctxFor(c.sheet.id)) : undefined);
+    formatRuleLine(
+      r,
+      r.fx ? renderFormula(r.fx, c.workbook.ctxFor(c.sheet.id)) : undefined,
+      c.locale,
+    );
   return (
     <RuleRows
       rules={rules}

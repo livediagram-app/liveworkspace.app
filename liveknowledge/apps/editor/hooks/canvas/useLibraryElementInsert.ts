@@ -37,7 +37,9 @@ export function useLibraryElementInsert(d: LibraryElementInsertDeps): InsertLibr
     setSelectedId: d.setSelectedId,
     setMultiSelectedIds: d.setMultiSelectedIds,
     getViewportCenter: d.getViewportCenter,
-    duplicate: (elements, ids, dx, dy) => duplicateElements(elements, ids, dx, dy).newElements,
+    // A link between two of the item's elements names the tab it lands on.
+    duplicate: (elements, ids, dx, dy) =>
+      duplicateElements(elements, ids, dx, dy, undefined, d.activeTab.id).newElements,
     bounds: (elements) => contentBounds(elements),
   });
 }

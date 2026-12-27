@@ -2,6 +2,7 @@
 // last filled cell, each value as shown (@liveplanner/sheets sheetCsvText, which the api's data export writes too);
 // Import CSV reads a file into the sheet (replacing it, or at the selection), each value read as typed.
 import {
+  NONE_LEFT_OUT,
   parseCsv,
   pasteExternal,
   sheetCsvText,
@@ -48,6 +49,8 @@ export function csvWrites(
   sheetId: string,
   at: { r: number; c: number },
   text: string,
+  // The cells are cleared first (importing over the sheet).
+  replacing = false,
 ): { writes: SheetWrite[]; truncated: boolean } | null {
   const parsed = parseCsv(text);
   if (parsed.rows.length === 0) return null;
@@ -57,6 +60,9 @@ export function csvWrites(
     { r1: at.r, c1: at.c, r2: at.r, c2: at.c },
     parsed.rows,
     'all',
+    Math.random,
+    NONE_LEFT_OUT,
+    replacing,
   );
   if (!result) return null;
   return {
@@ -69,7 +75,7 @@ export function csvWrites(
 export function importCsvText(c: SheetController, text: string, mode: 'replace' | 'insert'): void {
   const g = c.selectionNow().ranges[c.selectionNow().ranges.length - 1]!;
   const at = mode === 'replace' ? { r: 0, c: 0 } : { r: g.r1, c: g.c1 };
-  const made = csvWrites(c.workbook, c.sheet.id, at, text);
+  const made = csvWrites(c.workbook, c.sheet.id, at, text, mode === 'replace');
   if (!made) return c.toast(CSV_EMPTY);
   const all: GridRange = {
     r1: 0,

@@ -5,6 +5,7 @@ import type { Element, Tab } from '@liveplanner/project';
 import { commentHosts, commentsView, threadListingLines } from './comments';
 import { diffView } from './diff';
 import { cellThreadsOf } from './fields';
+import { findView } from './find';
 import { buildViewModel } from './model';
 import { showView, shownFields } from './show';
 
@@ -54,6 +55,11 @@ describe('cell threads in the views', () => {
     expect(json.threads.map((t) => t.cell)).toEqual([C2, B4]);
     expect(text).toContain(`cell ${B4} · open · 1`);
     expect(text).not.toContain('user_secret');
+  });
+
+  it('finds a Sheet by what a comment on one of its cells says', () => {
+    const { json } = findView(buildViewModel(tab(el)), 'check THIS');
+    expect(json.matches.map((m) => [m.label, m.field])).toEqual([['Budget', 'comment']]);
   });
 
   it('prints a cell thread in show, with its author id omitted', () => {

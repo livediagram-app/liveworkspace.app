@@ -133,6 +133,33 @@ describe('the new-token email', () => {
     expect(sent).toHaveLength(TOKEN_CREATED_EMAILS_PER_HOUR + 1);
   });
 
+  it('tells of the first five when more are made at once, before any is counted', async () => {
+    const made = [];
+    for (let i = 0; i < 8; i++)
+      made.push(
+        (await mintApiToken(env.AUTH_DB, 'user_ada', { name: `x${i}`, readOnly: false }, NOW))!,
+      );
+    await Promise.all(made.map((token) => sendTokenCreated(env, 'user_ada', token)));
+    expect(sent).toHaveLength(TOKEN_CREATED_EMAILS_PER_HOUR);
+  });
+
+  it('is in the deployment’s own time zone when the owner’s isn’t one the runtime knows', async () => {
+    Object.assign(env, { EMAIL_DEFAULT_TIME_ZONE: 'Asia/Tokyo', EMAIL_SEND_WINDOW: 'always' });
+    for (const zone of [null, 'Mars/Olympus']) {
+      await env.AUTH_DB.prepare('UPDATE "user" SET timeZone = ? WHERE id = ?')
+        .bind(zone, 'user_ada')
+        .run();
+      const token = (await mintApiToken(
+        env.AUTH_DB,
+        'user_ada',
+        { name: 'x', readOnly: false },
+        NOW,
+      ))!;
+      await sendTokenCreated(env, 'user_ada', token);
+      expect(sent.pop()!.text).toMatch(/6:05\sPM GMT\+9\./);
+    }
+  });
+
   it('sends nothing to an unverified address', async () => {
     const token = (await mintApiToken(env.AUTH_DB, 'user_bea', { name: 'x', readOnly: false }))!;
     await sendTokenCreated(env, 'user_bea', token);

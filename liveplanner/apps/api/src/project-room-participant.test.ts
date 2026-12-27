@@ -31,6 +31,7 @@ vi.mock('./db', async (orig) => ({
   },
 }));
 
+import { RoomScopedStructure } from './room-scoped-structure';
 import { PlanRoom } from './plan-room/plan-room';
 import { ANSWERS_FLUSH_MS } from './room-participant';
 
@@ -193,6 +194,29 @@ describe('PlanRoom: a Participant adds and writes', () => {
     expect(ops(part)).toEqual([]);
   });
 
+  it('answers a picture from another tab it kept out, so the save is not tried for ever', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { room, join } = newRoom();
+    const scoped = new RoomScopedStructure(
+      async () => null,
+      async (_plan, _scope, ids) => ids.includes('foreign'),
+    );
+    Object.assign(room, { scopedStructure: scoped });
+    const editor = join('E', 'edit');
+    const part = join('P', 'participate', ME);
+    part.attachment = { ...(part.attachment as object), tabScope: 't1' };
+    const element = { ...sticky('n'), type: 'image', imageId: 'foreign' };
+    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'add', element, at: 2 } }, 9);
+    await scoped.settled();
+    expect(store.writes).toBe(0);
+    expect(ops(editor)).toEqual([]);
+    // Answered first, so the save is done with it, then what is stored comes back.
+    expect(frames(part).map((f) => [f.kind, f.ref ?? f.resync])).toEqual([
+      ['cursor', 9],
+      ['catchup', true],
+    ]);
+  });
+
   it('re-hydrates the sender when the element is not saved yet', async () => {
     const { room, join } = newRoom();
     const part = join('P', 'participate', ME);
@@ -208,7 +232,7 @@ describe('PlanRoom: a Participant adds and writes', () => {
     const { room, join } = newRoom();
     const editor = join('E', 'edit');
     const part = join('P', 'participate', ME);
-    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } });
+    await send(room, part, { kind: 'el', tabId: 't1', op: { kind: 'remove', id: 'ed' } }, 8);
     expect(store.writes).toBe(0);
     expect(ops(editor)).toEqual([]);
     expect(ops(part)).toEqual([
@@ -218,6 +242,8 @@ describe('PlanRoom: a Participant adds and writes', () => {
         op: { kind: 'el', tabId: 't1', op: { kind: 'add', element: sticky('ed'), at: 1 } },
       },
     ]);
+    // Answered, so the sender's save is done with it.
+    expect(frames(part)).toContainEqual(expect.objectContaining({ kind: 'cursor', ref: 8 }));
   });
 
   it('re-hydrates the sender when the tab is gone', async () => {

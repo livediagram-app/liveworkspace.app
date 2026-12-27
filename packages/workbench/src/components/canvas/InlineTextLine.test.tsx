@@ -114,6 +114,28 @@ describe('InlineTextLine', () => {
     expect(onCommit).toHaveBeenCalledWith('Payments にほん');
   });
 
+  it('left as it was, never puts its old words back over what somebody else wrote', () => {
+    const onCommit = vi.fn();
+    const line = (value: string) => (
+      <InlineTextLine
+        value={value}
+        placeholder="Title"
+        editable
+        onCommit={onCommit}
+        zoom={1}
+        maxLength={80}
+        ariaLabel="Card title"
+      />
+    );
+    const { rerender } = render(line('Mine'));
+    const field = screen.getByRole('textbox', { name: 'Card title' });
+    fireEvent.focus(field);
+    rerender(line('Theirs'));
+    fireEvent.blur(field);
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(field.textContent).toBe('Theirs');
+  });
+
   it('follows the zoom only while it is being edited', () => {
     const at = (zoom: number) => (
       <InlineTextLine

@@ -22,10 +22,15 @@ export type UploadedImage = {
  *  `centre` (canvas coords), filled with the uploaded picture. */
 export function placedImage(image: UploadedImage, centre: { x: number; y: number }): ImageElement {
   const ratio = image.width / image.height;
+  // At least a pixel each way, so a long thin strip never lands with no height.
   const width =
-    image.width >= image.height ? PLACED_IMAGE_MAX_PX : Math.round(PLACED_IMAGE_MAX_PX * ratio);
+    image.width >= image.height
+      ? PLACED_IMAGE_MAX_PX
+      : Math.max(1, Math.round(PLACED_IMAGE_MAX_PX * ratio));
   const height =
-    image.height >= image.width ? PLACED_IMAGE_MAX_PX : Math.round(PLACED_IMAGE_MAX_PX / ratio);
+    image.height >= image.width
+      ? PLACED_IMAGE_MAX_PX
+      : Math.max(1, Math.round(PLACED_IMAGE_MAX_PX / ratio));
   return {
     ...createImage(centre.x - width / 2, centre.y - height / 2),
     width,

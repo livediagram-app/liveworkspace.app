@@ -11,6 +11,7 @@ import { lucideFile, lucideLayers, lucideRefreshCw } from '@liveworkspace/icons/
 import { Spinner } from '../palette/template-picker-icons';
 import { liveTabWords as words } from './live-embed-words';
 import { useLiveItemTabs, type loadLiveItemTabs } from './live-embed-tabs';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 const WholeGlyph = lucideGlyph(lucideLayers, 14);
 const TabGlyph = lucideGlyph(lucideFile, 14);
@@ -52,7 +53,7 @@ export function LiveEmbedTabList({
   // opens and again once its tabs are in, only as far as it needs (nearest), and at once under reduced motion.
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = prefersReducedMotion();
     ref.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }, [tabs.state]);
 

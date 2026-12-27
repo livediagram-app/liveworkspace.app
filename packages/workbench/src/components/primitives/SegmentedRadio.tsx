@@ -2,9 +2,11 @@
 
 // A row of equal segments, one chosen, its highlight sliding between them (SegmentSlider): a
 // radiogroup of short choices (a guide strength, a number of copies). The arrow keys move the choice, as a radio
-// group's do (Left and Up back, Right and Down on, wrapping; Home and End to the ends), focus following it. A `locked`
+// group's do (Left and Up back, Right and Down on, wrapping; Home and End to the ends), focus following it. The
+// group is one Tab stop, the chosen segment (the first open one when none is), as a radio group is. A `locked`
 // choice (one the plan doesn't include, wearing its mark in `aside`) is never chosen: the arrow keys pass over it, and a
-// click, Enter or Space on it calls `onLocked`, which opens the way to it (Reader Insights' longer ranges on Free).
+// click, Enter or Space on it calls `onLocked`, which opens the way to it (Reader Insights' longer ranges on Free), so it
+// keeps a Tab stop of its own.
 import type { KeyboardEvent, ReactNode } from 'react';
 import { ACTIVE_SEGMENT, SEGMENT_REST, SEGMENT_TRACK } from '@liveworkspace/ui';
 import { SegmentSlider } from './SegmentSlider';
@@ -52,6 +54,8 @@ export function SegmentedRadio<T extends string | number>({
     radios[next]?.focus();
     if (next !== at) onChange(options[next]!.id);
   };
+  const chosen = options.find((o) => o.id === value && !o.locked);
+  const tabStop = (chosen ?? options.find((o) => !o.locked))?.id;
   return (
     <div
       role="radiogroup"
@@ -73,6 +77,7 @@ export function SegmentedRadio<T extends string | number>({
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={o.locked || o.id === tabStop ? 0 : -1}
             data-locked={o.locked || undefined}
             onClick={() => (o.locked ? onLocked?.(o.id) : onChange(o.id))}
             className={`relative z-10 cursor-pointer rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${size === 'lg' ? 'h-full px-3 text-[13px]' : 'py-1 text-xs'} ${

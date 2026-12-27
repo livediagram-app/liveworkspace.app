@@ -547,6 +547,8 @@ export function createMovablePanel<HelpKey extends string>({
             'grid transition-[grid-template-rows] duration-short ease-out ' +
             (collapsible && collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')
           }
+          // Inert too: hidden from a screen reader alone, its controls stayed Tab stops nobody could see.
+          inert={collapsible && collapsed}
           aria-hidden={collapsible && collapsed ? true : undefined}
         >
           <div

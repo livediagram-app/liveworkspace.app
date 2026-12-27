@@ -23,9 +23,9 @@ export const LECTERN_SEATS_BACK: SeatGrid = {
   seats: [{ u: 0.5, v: 104 / 88 }],
 };
 
-/** On its side (facing Left, mirrored for Right): at its right, at its foot's depth, clear of the foot, facing left. */
+/** On its side (facing Left, mirrored for Right): at its right, level with its foot, clear of it, facing left. */
 export const LECTERN_SEATS_SIDE: SeatGrid = {
   width: 44,
   height: 88,
-  seats: [{ u: 58 / 44, v: 80 / 88 }],
+  seats: [{ u: 58 / 44, v: 66 / 88 }],
 };

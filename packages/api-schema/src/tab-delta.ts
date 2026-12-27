@@ -19,6 +19,20 @@ export const TAB_DELTA_MAX_SHARE = 0.5;
 /** The error a refused delta answers, beside its `reason`. */
 export const TAB_DELTA_REFUSED = 'delta_refused';
 
+/** The revision an editor's save was made over, on the whole save and the delta (delta-saves.md "A save over a newer
+ *  copy"): the api refuses the save `409 stale_base` when the stored tab is newer, rather than write over what
+ *  someone else saved. Absent (an unload flush, an editor from before it), the save is stored as sent. */
+export const TAB_BASE_REV_HEADER = 'X-Tab-Base-Rev';
+
+/** The error a save made over an older copy answers. */
+export const TAB_STALE_BASE = 'stale_base';
+
+/** Whether the stored tab moved past the revision `header` names. An absent or unreadable header never refuses. */
+export function saveIsStale(header: string | null, storedRev: number | undefined): boolean {
+  if (header === null || storedRev === undefined || !/^\d{1,15}$/.test(header)) return false;
+  return storedRev > Number(header);
+}
+
 export type TabDeltaRefusal = 'too_many_ops' | 'no_base' | 'stale_base' | 'digest_mismatch';
 
 export type TabDeltaOp<E> =

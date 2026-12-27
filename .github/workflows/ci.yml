@@ -16,9 +16,9 @@ on:
 permissions:
   contents: read
 
-# One run per branch: a newer push, to a pull request or to main, cancels the older run. A push to main
-# plans against the last commit this workflow passed there, so a cancelled run's commits are still
-# checked. A run started by hand gets a group of its own (docs/ci.md "Runs on main").
+# One run per branch: a newer push to a pull request cancels the older run; on main a started run finishes and the
+# newest push waits behind it, in place of any other waiting. A push to main plans against the last commit this
+# workflow passed there, so a replaced run's commits are still checked. A run started by hand gets a group of its own (docs/ci.md "Runs on main").
 concurrency:
   group: ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

@@ -349,7 +349,8 @@ export class SheetStoreBase {
       return;
     }
     if (op.created) {
-      if (!entry && this.tabStatus.get(op.tabId) === 'ready') void this.refetchSheet(op.sheetId);
+      // While the tab is still loading too: its answer may have been read before the sheet was made.
+      if (!entry && this.tabStatus.has(op.tabId)) void this.refetchSheet(op.sheetId);
       return;
     }
     if (!entry) return;

@@ -13,7 +13,6 @@ import {
   muted,
   ON_ACCENT,
   onAccent,
-  onAccentQuiet,
   labelPx,
   tagPill,
   tinted,
@@ -111,7 +110,7 @@ function planWords(
   const [name, price, who, includes] = PRICING.plans[i]!;
   const pick = i === PRICING.pick;
   const ink = <E extends Element>(el: E) => (pick ? onAccent(el) : el);
-  const quiet = <E extends Element>(el: E) => (pick ? onAccentQuiet(el) : muted(el));
+  const quiet = <E extends Element>(el: E) => (pick ? onAccent(el) : muted(el));
   const lw = split ? w * 0.5 : w;
   const els: Element[] = [];
   const nm = ink(block(k, x, y, lw, name, bold(k, units * 1.15)));

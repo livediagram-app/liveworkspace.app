@@ -6,6 +6,7 @@
 // first, under the lists, before anything is saved.
 import { useId, useState } from 'react';
 import { Button, DialogFooter } from '@liveknowledge/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { pagePickerHeroArt } from '@/components/ask/PagePickerHeroArt';
@@ -47,16 +48,13 @@ export function CoursePagesDialog({
       />
       <CoursePagesStep picked={picked} onChange={setPicked} />
       {losing.length ? (
-        <p
-          role="status"
-          className="mx-6 -mt-1 mb-1 rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] leading-snug text-amber-900 dark:bg-amber-400/10 dark:text-amber-100"
-        >
+        <Callout as="p" tone="warning" role="status" className="mx-6 -mt-1 mb-1">
           {losing.map(titleOf).join(', ')} {losing.length === 1 ? 'leaves' : 'leave'} with{' '}
           {losing.reduce((n, t) => n + questionsOn(t), 0) === 1
             ? 'its question'
             : `${losing.reduce((n, t) => n + questionsOn(t), 0)} questions`}{' '}
           and everyone’s answers to them.
-        </p>
+        </Callout>
       ) : null}
       <DialogFooter>
         <Button variant="secondary" onClick={onClose}>

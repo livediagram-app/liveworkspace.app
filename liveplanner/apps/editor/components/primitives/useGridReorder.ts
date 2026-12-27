@@ -15,7 +15,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { prefersReducedMotion } from './useHandleReorder';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // How far a pointer travels before a press becomes a drag.
 const GRID_DRAG_THRESHOLD_PX = 4;

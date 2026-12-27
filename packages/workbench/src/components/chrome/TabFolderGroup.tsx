@@ -9,6 +9,7 @@ import {
   FOLDER_SHELF_CLASS,
   FolderStackGlyph,
 } from '@liveworkspace/ui/tab-folder';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 // One tab folder in the strip (docs/specs/006-document/tab-folders.md "Tab bar rendering"), the same in every editor.
 // It stands on its shelf, a tinted container shaped like a tab. Its chip, the folder's header, comes first: a folder
@@ -88,7 +89,7 @@ export function TabFolderGroup<T extends { id: string; folderColor?: string }>({
       expanded && !holdsOpen
         ? () => groupRef.current && onOpened?.(groupRef.current)
         : () => onClosed?.();
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     const timer = window.setTimeout(then, still ? 0 : COLLAPSE_WIDTH_MS + 20);
     return () => window.clearTimeout(timer);
   }, [expanded, holdsOpen, onOpened, onClosed]);
@@ -100,6 +101,17 @@ export function TabFolderGroup<T extends { id: string; folderColor?: string }>({
     spring.current = null;
   };
   useEffect(() => cancelSpring, []);
+  // Only a shut folder springs, and one holding the open tab is never shut.
+  const armSpring =
+    readOnly || expanded
+      ? undefined
+      : () => {
+          if (spring.current != null) return;
+          spring.current = window.setTimeout(() => {
+            spring.current = null;
+            onToggle();
+          }, SPRING_OPEN_MS);
+        };
 
   const hidden = expanded ? [] : tabs.filter((t) => t.id !== activeId).map((t) => t.id);
   const count = `${tabs.length} ${tabs.length === 1 ? 'tab' : 'tabs'}`;
@@ -145,28 +157,22 @@ export function TabFolderGroup<T extends { id: string; folderColor?: string }>({
             data-folder-chip=""
             onClick={toggle}
             onDoubleClick={readOnly ? undefined : () => setEditing(true)}
-            onDragEnter={
-              readOnly || expanded
-                ? undefined
-                : () => {
-                    if (spring.current == null)
-                      spring.current = window.setTimeout(() => {
-                        spring.current = null;
-                        // Only a shut folder springs, and one holding the open tab is never shut.
-                        onToggle();
-                      }, SPRING_OPEN_MS);
-                  }
-            }
+            onDragEnter={armSpring}
             onDragOver={
               readOnly
                 ? undefined
                 : (e) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = 'move';
+                    // A browser that never says what the pointer left for (Safari) starts the rest again here.
+                    armSpring?.();
                     if (!dropOver) setDropOver(true);
                   }
             }
-            onDragLeave={() => {
+            onDragLeave={(e) => {
+              // Crossing from the chip's edge onto its glyph or name is no leaving: the drag still rests here.
+              if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))
+                return;
               cancelSpring();
               if (dropOver) setDropOver(false);
             }}

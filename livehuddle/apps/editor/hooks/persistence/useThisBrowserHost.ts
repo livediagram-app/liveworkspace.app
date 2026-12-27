@@ -5,6 +5,7 @@ import { useThisBrowserList, type ThisBrowserHost } from '@liveworkspace/explore
 import { thisBrowserNewHref } from '@liveworkspace/explorer/this-browser';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useAppNavigation';
+import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { removeThisBrowserItem } from '@liveworkspace/workbench/lib/this-browser-remove';
 import { offlineDeleteDocument } from '@/lib/offline/offline-store';
 import { markDocumentDeleted } from '@liveworkspace/workbench/lib/document-tombstones';
@@ -30,7 +31,10 @@ export function useThisBrowserHost(
       helpHref: '/help/privacy-and-security/offline-mode/',
       open: (item) => router.push(`/document/${encodeURIComponent(item.id)}`),
       // New in Offline: /new keeps it in this browser and files it in that local folder (one-explorer.md "New in Offline").
-      create: (folderId, variant) => router.push(thisBrowserNewHref('/new', folderId, variant)),
+      // A full page load, as every other New: an editor opened in place by /new is that page still, so a move to it there
+      // would change the address and leave this item open under it.
+      create: (folderId, variant) =>
+        assignAppLocation(thisBrowserNewHref('/new', folderId, variant)),
       ...(signedIn
         ? {
             sync: (item) =>

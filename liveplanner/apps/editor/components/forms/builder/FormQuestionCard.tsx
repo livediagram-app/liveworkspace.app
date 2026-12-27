@@ -51,6 +51,7 @@ import { growBetween, leaveThen } from './question-motion';
 import { PlaceholderField, takesPlaceholder } from './PlaceholderField';
 import { AnswerArea } from './DefaultAnswer';
 import { targetLabel } from './target-label';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const GripIcon = lucideGlyph(lucideGripVertical, 16);
 
@@ -111,7 +112,10 @@ export function FormQuestionCard({
   useEffect(() => {
     if (b.focusId !== q.id || !selected) return;
     promptRef.current?.focus();
-    cardRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    cardRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
     b.clearFocus();
   }, [b, q.id, selected]);
 

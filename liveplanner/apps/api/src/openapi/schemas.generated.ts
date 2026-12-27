@@ -6986,6 +6986,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "string"
         },
         "type": "array"
+      },
+      "valuesIn": {
+        "type": "string"
       }
     },
     "type": "object"

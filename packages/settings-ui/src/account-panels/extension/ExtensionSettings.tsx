@@ -38,11 +38,19 @@ export function ExtensionSettings({
   // The newest change: an older one's answer arriving after it would put back a value the person has since changed.
   const latest = useRef(0);
   const live = useRef(true);
+  // What the extension last said it holds: a refusal puts that back, whichever changes were still on their way.
+  const held = useRef<Settings | null>(null);
+  // The change `held` answers, so an older answer arriving late never replaces a newer one.
+  const heldTurn = useRef(0);
+  // The newest change was refused: an older one's yes, still on its way then, is what the panel should show.
+  const refused = useRef(false);
 
   useEffect(() => {
     live.current = true;
     void read().then((found) => {
-      if (live.current) setSettings(found);
+      if (!live.current) return;
+      held.current = found;
+      setSettings(found);
     });
     return () => {
       live.current = false;
@@ -52,18 +60,21 @@ export function ExtensionSettings({
   if (!settings || settings.schema.length === 0) return null;
 
   const set = (key: string, value: ExtensionSettingValue) => {
-    const before = settings.values[key];
     const turn = ++latest.current;
+    refused.current = false;
     setFailed(false);
     setSettings((s) => s && { ...s, values: { ...s.values, [key]: value } });
     void change(key, value).then((now) => {
-      if (!live.current || turn !== latest.current) return;
-      if (now) {
-        setSettings(now);
-        return;
+      if (!live.current) return;
+      if (now && turn > heldTurn.current) {
+        held.current = now;
+        heldTurn.current = turn;
       }
-      setSettings((s) => s && { ...s, values: { ...s.values, [key]: before! } });
-      setFailed(true);
+      if (turn === latest.current) {
+        refused.current = !now;
+        setFailed(!now);
+      } else if (!refused.current) return;
+      setSettings(held.current);
     });
   };
 

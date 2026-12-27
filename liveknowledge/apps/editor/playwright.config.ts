@@ -18,7 +18,7 @@ const SIGNED_IN_PORTS = { live: '3615', api: '9315', marketing: '3616', index: '
 // (liveworkspace/docs/specs/011-workbench/workbench.md), so the suite also needs liveworkspace's accounts Worker and site, which the
 // stack does not start yet: until it does, the suite stops at its first mint.
 const workbench = process.env.E2E_WORKBENCH === '1';
-const WORKBENCH_PORTS = { live: '3321', api: '8321', marketing: '3322', index: '8318' };
+const WORKBENCH_PORTS = { live: '3621', api: '9321', marketing: '3622', index: '9318' };
 const BASE_URL =
   process.env.E2E_BASE_URL ??
   (signedIn

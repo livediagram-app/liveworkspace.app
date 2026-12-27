@@ -2,6 +2,7 @@
 // The grid's menus (docs/specs/029-sheets/sheet.md "Cell menu", "Rows and columns", "Filter", "Sort"): the cell menu,
 // a header's menu, a filter column's values and condition, and Custom Sort, each acting on the selection.
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import { typeInto } from '@liveplanner/sheets';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpenMenu } from './sheet-controller';
 import {
@@ -439,7 +440,22 @@ describe('the filter menu', () => {
     expect((box('pear') as HTMLInputElement).checked).toBe(false);
     fireEvent.click(box('pear'));
     fireEvent.click(btn('OK'));
-    expect(cond()).toEqual({ values: ['pear'] });
+    expect(cond()).toEqual({ values: ['pear'], valuesIn: 'en-GB' });
+  });
+
+  it('keeps a value ticked off when one kept before has left the column', async () => {
+    await open();
+    fireEvent.click(box('apple'));
+    fireEvent.click(btn('OK'));
+    const { id, tabId } = h.ctl().sheet;
+    act(() => {
+      const t = typeInto(h.store.workbook(tabId), id, { r: 2, c: 0 }, 'apple');
+      if (t?.ok) h.store.write(id, t.write);
+    });
+    reopen();
+    // 'pear' is kept still, though gone, and as many are kept as there are values: that is not everything kept.
+    fireEvent.click(btn('OK'));
+    expect(cond()?.values?.sort()).toEqual(['', 'pear']);
   });
 
   it('filters by a condition with one value, two, or none', async () => {
@@ -463,8 +479,14 @@ describe('the filter menu', () => {
     fireEvent.change(screen.getByLabelText('Condition'), { target: { value: 'notEmpty' } });
     expect(screen.queryByLabelText('Value')).toBeNull();
     fireEvent.click(btn('OK'));
-    // The value typed for the earlier condition goes with it.
-    expect(cond()).toEqual({ op: 'notEmpty', a: '1' });
+    // The value typed for the earlier condition is no part of it.
+    expect(cond()).toEqual({ op: 'notEmpty' });
+    reopen();
+    // One still missing its value would hide every row: it is no condition yet.
+    fireEvent.change(screen.getByLabelText('Condition'), { target: { value: 'gt' } });
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: ' ' } });
+    fireEvent.click(btn('OK'));
+    expect(cond()).toBeUndefined();
     reopen();
     fireEvent.change(screen.getByLabelText('Condition'), { target: { value: '' } });
     fireEvent.click(btn('OK'));

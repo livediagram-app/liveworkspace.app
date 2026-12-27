@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { MOTION_MS } from '@liveworkspace/style-guards/motion';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 // The open tab's card, one for the whole strip, that slides from the tab you left to the tab you opened
 // (docs/specs/007-editor/editor-app.md "How a tab looks"). It lives in the strip's toolbar, under every tab, so it scrolls
@@ -48,9 +49,6 @@ export function measureSlot(list: HTMLElement, tab: HTMLElement, settled: boolea
   }
   return { x, y: t.top - l.top, w, h: t.height + TAB_SLIDER_FOOT_PX };
 }
-
-const reducedMotion = () =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 const OPEN_TAB = '[data-tab][data-active]';
 
@@ -120,7 +118,7 @@ export function useTabSlider(
   // The open tab changed (slide) or the strip's order did (jump).
   useLayoutEffect(() => {
     const changed = shownFor.current !== null && shownFor.current !== activeId;
-    const slide = changed && !reducedMotion();
+    const slide = changed && !prefersReducedMotion();
     shownFor.current = activeId;
     place.current(slide);
     if (!slide) return;

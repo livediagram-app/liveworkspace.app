@@ -104,6 +104,12 @@ survive), and rendering re-checks with `isSafeFollowUrl`, so a payload that
 arrived by some other path still cannot execute. Links open in a new tab with
 `rel="noopener noreferrer"`.
 
+### Saving
+
+A click outside and Cmd-Enter save the note; Esc does not. A note still open when the page goes (a reload, a closed
+browser tab) or when following someone moves to another tab is saved first, as a label being typed is. A note opened
+and left as it was writes nothing, so it never puts its old words back over somebody else's.
+
 ## Rendering
 
 One renderer, `NoteRichText`, draws a note wherever a note is shown:

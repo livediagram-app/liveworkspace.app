@@ -146,6 +146,20 @@ export function historySettleDraft(h: History, settle: (tabs: Tab[]) => Tab[]): 
   return withSettled(h, settle, sameTabs);
 }
 
+// An arrow whose drawing was called off (Escape): off the tab, and out of the step that added it, so Undo never
+// brings back a line nobody finished (docs/specs/008-canvas/canvas-and-palette.md "Escape").
+export function historyTakeBackElement(h: History, id: string): History {
+  const without = (tabs: Tab[]) => {
+    if (!tabs.some((t) => t.elements.some((el) => el.id === id))) return tabs;
+    return tabs.map((t) =>
+      t.elements.some((el) => el.id === id)
+        ? { ...t, elements: t.elements.filter((el) => el.id !== id) }
+        : t,
+    );
+  };
+  return withSettled(h, without, sameTabs);
+}
+
 export function historyRedo(h: History): History {
   if (h.future.length === 0) return h;
   const { snapshot, stacks } = stepForward(h, HISTORY_LIMIT);
@@ -188,6 +202,8 @@ type DocumentHistory = {
   tick: (mapTabs: (tabs: Tab[]) => Tab[]) => void;
   markCheckpoint: () => void;
   cancelToCheckpoint: () => void;
+  // Take back an element whose drawing was called off (historyTakeBackElement).
+  takeBackElement: (id: string) => void;
   // End a photo draft, on screen and in the undo steps (historySettleDraft).
   settleDraft: (settle: (tabs: Tab[]) => Tab[]) => void;
   reset: (tabs: Tab[] | ((prev: Tab[]) => Tab[])) => void;
@@ -226,6 +242,10 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
   // Abort-to-checkpoint for Escape during a drag (see historyCancel).
   const cancelToCheckpoint = () => {
     setHistory(historyCancel);
+  };
+
+  const takeBackElement = (id: string) => {
+    setHistory((h) => historyTakeBackElement(h, id));
   };
 
   const settleDraft = (settle: (tabs: Tab[]) => Tab[]) => {
@@ -268,6 +288,7 @@ export function useDocumentHistory(initialTabs: Tab[]): DocumentHistory {
     tick,
     markCheckpoint,
     cancelToCheckpoint,
+    takeBackElement,
     settleDraft,
     reset,
     applyRemote,

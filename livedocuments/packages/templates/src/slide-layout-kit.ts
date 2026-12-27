@@ -166,9 +166,10 @@ export function bleedPanel(k: Kit, x: number, y: number, w: number, h: number): 
 // ---------- The Intro layouts' parts (Work Tracker 1728): a second, quieter ink, hairlines, labelled facts and the
 // accent carried by a shape, all from the theme, so a theme change or a dark page re-inks them.
 
-/** How strongly secondary words are drawn: the theme's own ink at this opacity reads as a quieter grey in every theme
- *  and both halves (about 6:1 on white and on slate-900), where a grey of the layout's own would not follow the theme. */
-export const MUTED_INK = 0.66;
+/** How strongly secondary words are drawn: the theme's own ink at this opacity reads as a quieter grey in every theme,
+ *  where a grey of the layout's own would not follow the theme. The least that holds a coloured ink (Cream's brown,
+ *  Olive's green) to the 4.5:1 text floor on white paper, on a dark page and on the Soft tint alike. */
+export const MUTED_INK = 0.82;
 // A hairline: a filled sliver of a neutral slate this strong, this many units thick. A mid grey part see-through reads
 // as a faint line on a light page and on a dark one alike, in every theme, where the theme's own ink or fill would
 // vanish on one half (the Default scheme binds no preset, so an inked one draws as the pale plain fill).
@@ -385,8 +386,10 @@ export function outlined(
 
 // ---------- The Steps layouts' parts (Work Tracker 1734).
 
-/** Near white: a line icon's ink over the solid accent, which a theme keeps dark enough for it on both halves. */
-export const ON_ACCENT = '#fbfcfd';
+/** Near white: a line icon's ink over the solid accent, which a theme keeps just dark enough for white words on both
+ *  halves (4.5:1, no more on a dark one), so this is white but for a hair: white itself is a colour a theme paints, and
+ *  a dark view would re-ink it. */
+export const ON_ACCENT = '#fffffe';
 
 /** A tick in an accent disc: a solid circle and a bold check in near white (ON_ACCENT) over it, `size` of the disc. */
 export function accentTick(k: Kit, x: number, y: number, d: number, size = 0.6): Element[] {
@@ -476,9 +479,12 @@ export function milestoneDiamond(
 // ---------- The Design layouts' parts (Work Tracker 1736): words over the solid accent, a tinted shape and a link.
 
 /** Words set over the solid accent (a quadrant, a roof, a result tile): drawn in near white (ON_ACCENT), which the
- *  accent keeps dark enough for on both halves, where the theme's ink would be re-inked on a dark one. */
+ *  accent keeps dark enough for on both halves, where the theme's ink would be re-inked on a dark one. At full strength
+ *  whatever the words were drawn at: a dark half's accent leaves no room for a quieter ink, so size and weight carry
+ *  what is secondary. */
 export function onAccent<E extends Element>(el: E): E {
-  return { ...el, textColor: ON_ACCENT };
+  const { opacity: _quiet, ...solid } = el;
+  return { ...solid, textColor: ON_ACCENT } as unknown as E;
 }
 
 /** A shape in the theme's Soft preset: its tint and its own thin border, so its edge holds on a dark page too (a
@@ -582,21 +588,13 @@ export function posterFigure(
 
 /** An accent field: a panel in the theme's accent, solid (Bold), square-cornered and borderless, set to the page's
  *  edges on the sides it touches (`x`, `y`, `w`, `h` may reach past the box by its bleed). It carries the accent where
- *  a photo layout carries a picture; its words are near white (`onAccent`, `onAccentQuiet`). */
+ *  a photo layout carries a picture; its words are near white (`onAccent`). */
 export function accentField(k: Kit, x: number, y: number, w: number, h: number): ShapeElement {
   return accentShape(k, 'square', x, y, w, h, { borderRadius: 'none', strokeWidth: 'none' });
 }
 
-// Secondary words over the solid accent: near white at this strength, which keeps them readable on every theme's
-// accent, where the page's quieter ink (MUTED_INK) would fade into it.
-export const ON_ACCENT_QUIET = 0.84;
 // A rule over the solid accent: near white this strong, a faint line on every theme's accent.
 const ON_ACCENT_RULE_OPACITY = 0.45;
-
-/** Secondary words over the solid accent: near white (ON_ACCENT), a little quieter (ON_ACCENT_QUIET). */
-export function onAccentQuiet<E extends Element>(el: E): E {
-  return { ...el, textColor: ON_ACCENT, opacity: ON_ACCENT_QUIET };
-}
 
 /** A rule over the solid accent: a hairline in near white, part see-through, doing a job (over who said it). */
 export function onAccentRule(k: Kit, x: number, y: number, w: number): Element {

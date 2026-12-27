@@ -19,7 +19,7 @@ import {
 import { lucideFileText, lucideSearch } from '@liveworkspace/icons/lucide';
 import { matches } from '@liveworkspace/icons';
 import { indexClient } from '../../lib/index-client';
-import { normaliseUrl } from '../../lib/url-safety';
+import { normaliseUrl, UNUSABLE_ADDRESS } from '../../lib/url-safety';
 import { useRecentFiles } from '../connect/useRecentFiles';
 
 const FileGlyph = lucideGlyph(lucideFileText, 20);
@@ -212,6 +212,7 @@ export function ResourceLinkPanel({
   onPick: (pick: ResourceLinkPick) => void;
 }) {
   const [typed, setTyped] = useState(current.url ?? '');
+  const [refused, setRefused] = useState(false);
   if (mode === 'tab')
     return (
       <PickList
@@ -235,6 +236,7 @@ export function ResourceLinkPanel({
   const save = () => {
     const url = normaliseUrl(typed);
     if (url) onPick({ kind: 'url', url });
+    else setRefused(true);
   };
   return (
     <div className="flex flex-col gap-2" data-resource-link-url="">
@@ -251,15 +253,30 @@ export function ResourceLinkPanel({
         autoFocus
         value={typed}
         placeholder="https://example.com"
-        onChange={(e) => setTyped(e.target.value)}
+        aria-invalid={refused}
+        aria-describedby="resource-link-url-note"
+        onChange={(e) => {
+          setTyped(e.target.value);
+          setRefused(false);
+        }}
         onKeyDown={(e) => {
           if (e.key !== 'Enter' || isComposingKey(e)) return;
           e.preventDefault();
           save();
         }}
       />
-      <p className="text-[13px] text-slate-500 dark:text-slate-400">
-        Opens in a new tab. We&apos;ll add https:// if you leave off the scheme.
+      <p
+        id="resource-link-url-note"
+        role={refused ? 'alert' : undefined}
+        className={
+          refused
+            ? 'text-[11px] font-medium text-rose-600 dark:text-rose-400'
+            : 'text-[13px] text-slate-500 dark:text-slate-400'
+        }
+      >
+        {refused
+          ? UNUSABLE_ADDRESS
+          : "Opens in a new tab. We'll add https:// if you leave off the scheme."}
       </p>
       <Button onClick={save} disabled={!typed.trim()} className="mt-2 self-start">
         Save Link

@@ -2,6 +2,7 @@
 // toolbar's commands, the zone and note edits that write the writing and its objects in one step,
 // and the reads that turn the writing's boxes on screen into canvas points (snapshots, the drop
 // caret, the Map's bars). Built once per writing by ArticleEditor, over its refs.
+import { placeNote } from '@liveworkspace/article/article-note-marks';
 import type { MutableRefObject } from 'react';
 import { NodeSelection, Selection, TextSelection, type Command } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
@@ -344,7 +345,9 @@ export function createArticleHandle({
       const { from, to } = picked;
       if (from >= to) return null;
       const mark = articleSchema.marks.note.create({ id, kind });
-      view.dispatch(view.state.tr.addMark(from, to, mark));
+      const put = placeNote(view.state, from, to, mark);
+      if (!put || 'held' in put) return put;
+      view.dispatch(put.tr);
       const { frame, root, z } = scale();
       const el = view.dom.querySelector<HTMLElement>(`[data-note-id="${CSS.escape(id)}"]`);
       const r = el?.getClientRects()[0];

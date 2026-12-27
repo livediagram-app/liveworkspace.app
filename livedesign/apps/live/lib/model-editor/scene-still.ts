@@ -28,11 +28,10 @@ export function renderStill(
     scene.setSize(width, height, 1);
     scene.setModel(model, builder);
     scene.view('home', false);
-    return scene.snapshot();
+    return scene.stillNow();
   } catch {
     return null;
   } finally {
     scene?.dispose();
-    scene?.renderer.forceContextLoss();
   }
 }

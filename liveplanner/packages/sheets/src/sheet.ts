@@ -100,7 +100,15 @@ export type ConditionOp =
   | 'neq';
 
 // A column's filter: the displayed values kept (Filter by Values) and/or a condition (Filter by Condition).
-export type FilterCondition = { values?: string[]; op?: ConditionOp; a?: string; b?: string };
+export type FilterCondition = {
+  values?: string[];
+  // The locale `values` are written in, as the person who chose them saw them: read by it for everyone. Absent in one
+  // stored before it was, read in each viewer's own.
+  valuesIn?: string;
+  op?: ConditionOp;
+  a?: string;
+  b?: string;
+};
 
 export type SheetFilter = IdRange & { conds: Record<string, FilterCondition> };
 

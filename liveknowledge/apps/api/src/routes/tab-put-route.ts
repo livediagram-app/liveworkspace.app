@@ -3,6 +3,11 @@
 // PUT"). A token is refused; the save is merged with every recorded changeset its editor had not
 // seen and with the room's collaboration ledger, then written at the revision it read.
 
+import {
+  TAB_BASE_REV_HEADER,
+  TAB_STALE_BASE,
+  saveIsStale,
+} from '@liveworkspace/api-schema/tab-delta';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { foreignImageIds, withoutImageIds } from '@liveworkspace/api-kit/image-refs';
 import { imageOwners } from '../db/image-grants';
@@ -158,6 +163,12 @@ export async function writeTabSave(
       mergeUnseenChangesets(ctx, incoming, seen),
       fetchRoomLedger(env, id, tabId, request.headers.get('X-Room-Cursor')),
     ]);
+    // Someone else saved since the copy this save was made over (docs/specs/006-document/delta-saves.md "A save over a
+    // newer copy"): the editor reads the tab again and puts its edits on top, rather than write over theirs.
+    if (saveIsStale(request.headers.get(TAB_BASE_REV_HEADER), existingTab?.rev)) {
+      console.info('[tab-save] stale-base', { tabId, attempt });
+      return conflict(TAB_STALE_BASE);
+    }
     // A page in the Trash saved again (an Undo, or a peer still writing in it): linked back first, and read again as
     // stored (knowledgebases-and-pages.md "The page Trash").
     if (!existingTab && !scoped && (await relinkTrashedTab(env, id, tabId))) {

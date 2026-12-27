@@ -8,6 +8,7 @@ import {
   pasteClip,
   removeValidation,
   setValidationRule,
+  shownRanges,
   toggleCheckboxes,
   validationRuleAt,
   type FormatRule,
@@ -29,7 +30,7 @@ export function sheetRuleActions(c: SheetController) {
     // Space or a press on a box: false when no checkbox cell is selected (Space then types a space).
     toggleCheckboxes(ranges: readonly GridRange[] = c.selectionNow().ranges): boolean {
       if (!c.canEdit) return false;
-      const w = toggleCheckboxes(c.workbook, c.sheet.id, ranges);
+      const w = toggleCheckboxes(c.workbook, c.sheet.id, shownRanges(layout(), ranges, c.filtered));
       if (!w) return false;
       c.write(w, 'Cell');
       return true;
@@ -113,7 +114,7 @@ export function sheetRuleActions(c: SheetController) {
     },
     // ---- Paint Format (an Editor's, as the toolbar is) ----
     paintStart(keep: boolean): void {
-      const clip = clipFromRange(c.workbook, c.sheet.id, primary(c));
+      const clip = clipFromRange(c.workbook, c.sheet.id, primary(c), false, c.filtered);
       if (clip) c.rules.setPaint({ clip, keep });
     },
     paintStop(): void {
@@ -123,7 +124,15 @@ export function sheetRuleActions(c: SheetController) {
     paintApply(range: GridRange): void {
       const paint = c.rules.paint;
       if (!paint) return;
-      const made = pasteClip(c.workbook, c.sheet.id, range, paint.clip, 'formats');
+      const made = pasteClip(
+        c.workbook,
+        c.sheet.id,
+        range,
+        paint.clip,
+        'formats',
+        Math.random,
+        c.filtered,
+      );
       if (made?.edits.length) c.writeAll(made.edits, 'Format');
       if (!paint.keep) c.rules.setPaint(null);
     },

@@ -155,6 +155,8 @@ export function SquareLogoCropper({
     if (!stage) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      // A sideways swipe zooms neither way.
+      if (e.deltaY === 0) return;
       const { picture, crop, onCrop } = latest.current;
       const box = stage.getBoundingClientRect();
       const at = { x: e.clientX - box.left, y: e.clientY - box.top };

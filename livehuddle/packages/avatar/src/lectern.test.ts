@@ -114,12 +114,12 @@ describe('the podium as a place to speak from', () => {
     const expected: Record<SeatFacing, { x: number; y: number; facing: string }> = {
       // Behind it, up the canvas, just above its top, facing down.
       n: { x: 128, y: 70, facing: 'down' },
-      // At its right, at its foot's depth, facing left.
-      e: { x: 158, y: 130, facing: 'left' },
+      // At its right, level with its middle, facing left.
+      e: { x: 158, y: 116, facing: 'left' },
       // Below its foot, nearest the camera, facing up.
       s: { x: 128, y: 154, facing: 'up' },
       // The side mirrored: at its left, facing right.
-      w: { x: 86, y: 130, facing: 'right' },
+      w: { x: 86, y: 116, facing: 'right' },
     };
     for (const turns of [0, 1, 2, 3]) {
       const facing = turnFacing('n', turns);
@@ -224,10 +224,10 @@ describe('one speaker at a time', () => {
     });
     // On its side: down the canvas, beside the speaker at the podium's right.
     const side = podium('e');
-    const sideSpeaker = { ...speaker, x: 158, y: 130 };
+    const sideSpeaker = { ...speaker, x: 158, y: 116 };
     expectNear(stopOf(seatOnArrival(side, { x: 160, y: 100 }, [sideSpeaker])), {
       x: 158,
-      y: 130 - LECTERN_ASIDE,
+      y: 116 - LECTERN_ASIDE,
     });
     // A presence with no claim (an older client) still holds the spot it stands on.
     expect(

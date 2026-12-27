@@ -149,9 +149,9 @@ describe('each Detail slide', () => {
         'Branded PDFs',
         'Client portal',
       ]);
-      for (const t of onIt) expect(t.textColor).toBe('#fbfcfd');
+      for (const t of onIt) expect(t.textColor).toBe('#fffffe');
       const pill = labelled(els, 'MOST POPULAR')[0]!;
-      expect(pill.textColor).toBe('#fbfcfd');
+      expect(pill.textColor).toBe('#fffffe');
       expect(pill.y).toBeGreaterThanOrEqual(plan.y);
       // The price the largest words on each card after the headline.
       const price = texts(els).find((t) => t.label === '£12')!;

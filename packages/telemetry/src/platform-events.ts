@@ -6,6 +6,7 @@
 // One list for the three that must agree: the site's emitter (it sends nothing else in these categories), the
 // service's ingest (liveworkspace.app's vocabulary), and the All apps view's Project Kits chart.
 
+import { TELEMETRY_APPS } from './apps';
 import type { TelemetryWireEvent } from './wire';
 
 // Each kit's token, the catalogue's ids (@liveworkspace/index-client KITS) in the dashboards' casing.
@@ -122,8 +123,11 @@ const TYPES = PLATFORM_OWN_TELEMETRY_EVENTS as Record<string, readonly (string |
 // `Searched` the outcome ('Results' | 'NoResults'), never the query; `Changed` the app switch's move
 // ('Scope.<scope>').
 const HELP_SEARCH_TYPES: readonly string[] = ['Results', 'NoResults'];
-const HELP_SCOPE_TYPE =
-  /^Scope\.(all|livediagram|liveplanner|livedocuments|livedesign|livehuddle)$/;
+// Every app's help and All Apps, from the app list itself, so a new app's switch is counted from the start.
+const HELP_SCOPE_TYPES: readonly string[] = [
+  ...TELEMETRY_APPS.map((app) => `Scope.${app.slice(0, -'.app'.length)}`),
+  'Scope.all',
+];
 const HELP_ARTICLE_TYPE = /^[a-z0-9-]{1,40}$/;
 
 /** Whether the All Apps help could have sent this event: a Help action with its own kind of token. */
@@ -134,7 +138,7 @@ export function isPlatformHelpTelemetryEvent(event: TelemetryWireEvent): boolean
     case 'Searched':
       return type !== null && HELP_SEARCH_TYPES.includes(type);
     case 'Changed':
-      return type !== null && HELP_SCOPE_TYPE.test(type);
+      return type !== null && HELP_SCOPE_TYPES.includes(type);
     case 'View':
     case 'Helpful':
     case 'Unhelpful':

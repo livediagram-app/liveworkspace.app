@@ -11,6 +11,7 @@ import { scalarOf } from './formula/values';
 import { formatReplacing } from './format';
 import type { CellChange, LayoutChange, SheetWrite } from './store';
 import type { Workbook } from './engine/workbook';
+import { NONE_LEFT_OUT, type LeftOut } from './shown-rows';
 import { currentRegion, type Grid } from './selection';
 import {
   CARD_TABLE_SORT_REFUSAL,
@@ -58,15 +59,18 @@ export function appendAxis(
   return insertAxis(sheet, axis, list.length - 1, count, 'after', rand);
 }
 
-// Delete positions r1..r2 (or c1..c2). The last row or column of a sheet is kept: a sheet always has a cell.
+// Delete positions r1..r2 (or c1..c2), the rows a filter leaves out (`out`) kept. The last row or column of a sheet is kept: a sheet always has a cell.
 export function deleteAxis(
   sheet: Sheet,
   axis: 'r' | 'c',
   from: number,
   to: number,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
   const list = axis === 'r' ? sheet.layout.rows : sheet.layout.cols;
-  let ids = list.slice(Math.max(0, from), Math.min(list.length, to + 1));
+  let ids = list
+    .slice(Math.max(0, from), Math.min(list.length, to + 1))
+    .filter((id) => axis === 'c' || !out.has(id));
   if (ids.length >= list.length) ids = ids.slice(0, list.length - 1);
   if (ids.length === 0) return null;
   return { kind: 'layout', changes: [{ k: axis === 'r' ? 'deleteRows' : 'deleteCols', ids }] };
@@ -78,9 +82,10 @@ export function hideAxis(
   from: number,
   to: number,
   hidden: boolean,
+  out: LeftOut = NONE_LEFT_OUT,
 ): SheetWrite | null {
   const list = axis === 'r' ? sheet.layout.rows : sheet.layout.cols;
-  const ids = list.slice(Math.max(0, from), to + 1);
+  const ids = list.slice(Math.max(0, from), to + 1).filter((id) => axis === 'c' || !out.has(id));
   return ids.length ? { kind: 'layout', changes: [{ k: 'hide', axis, ids, hidden }] } : null;
 }
 

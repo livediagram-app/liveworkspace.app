@@ -4,7 +4,7 @@ import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { linkPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-picker';
 import { Button, CompactEmptyState, TextInput, Glyph } from '@livehuddle/ui';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
-import { normaliseUrl } from '@liveworkspace/workbench/lib/url-safety';
+import { normaliseUrl, UNUSABLE_ADDRESS } from '@liveworkspace/workbench/lib/url-safety';
 import type { ElementLink } from '@livehuddle/document';
 import { DialogFooter } from '@liveworkspace/workbench/components/dialogs/DialogFooter';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
@@ -69,6 +69,8 @@ export function LinkPickerDialog({
           : 'url'),
   );
   const [urlInput, setUrlInput] = useState(currentLink?.kind === 'url' ? currentLink.url : '');
+  // Save was pressed on something that is no web address: said until the field changes.
+  const [refused, setRefused] = useState(false);
   const typed = urlInput.trim();
 
   const commit = (link: ElementLink | null) => {
@@ -78,7 +80,10 @@ export function LinkPickerDialog({
 
   const saveUrl = () => {
     const url = normaliseUrl(urlInput);
-    if (!url) return;
+    if (!url) {
+      setRefused(true);
+      return;
+    }
     commit({ kind: 'url', url });
   };
 
@@ -173,7 +178,12 @@ export function LinkPickerDialog({
               autoFocus
               value={urlInput}
               placeholder="https://example.com"
-              onChange={(e) => setUrlInput(e.target.value)}
+              aria-invalid={refused}
+              aria-describedby="link-picker-url-note"
+              onChange={(e) => {
+                setUrlInput(e.target.value);
+                setRefused(false);
+              }}
               onKeyDown={(e) => {
                 if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
@@ -182,8 +192,17 @@ export function LinkPickerDialog({
                 }
               }}
             />
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Opens in a new tab. We&apos;ll add https:// if you leave off the scheme.
+            <p
+              id="link-picker-url-note"
+              className={
+                refused
+                  ? 'text-[11px] font-medium text-rose-600 dark:text-rose-400'
+                  : 'text-[11px] text-slate-500 dark:text-slate-400'
+              }
+            >
+              {refused
+                ? UNUSABLE_ADDRESS
+                : "Opens in a new tab. We'll add https:// if you leave off the scheme."}
             </p>
             <Button
               size="xs"

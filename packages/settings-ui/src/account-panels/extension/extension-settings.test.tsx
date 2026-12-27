@@ -167,6 +167,54 @@ describe('Extension Settings in the panel', () => {
     expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('puts back every change when two on their way are both refused', async () => {
+    const answers: ((s: ExtensionSettings | null) => void)[] = [];
+    await renderPanel({
+      detect: installed(true),
+      readSettings: () => Promise.resolve(SETTINGS),
+      changeSetting: () => new Promise((resolve) => answers.push(resolve)),
+    });
+    await act(async () => toggle().click());
+    await act(async () => radio('Dark').click());
+    await act(async () => answers[0]!(null));
+    await act(async () => answers[1]!(null));
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+    expect(radio('System').getAttribute('aria-checked')).toBe('true');
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('keeps a change the extension took when the one after it is refused', async () => {
+    const answers: ((s: ExtensionSettings | null) => void)[] = [];
+    await renderPanel({
+      detect: installed(true),
+      readSettings: () => Promise.resolve(SETTINGS),
+      changeSetting: () => new Promise((resolve) => answers.push(resolve)),
+    });
+    await act(async () => toggle().click());
+    await act(async () => radio('Dark').click());
+    await act(async () => answers[0]!(withValues({ newTab: true })));
+    await act(async () => answers[1]!(null));
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    expect(radio('System').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows a change the extension took when its yes lands after a newer one was refused', async () => {
+    const answers: ((s: ExtensionSettings | null) => void)[] = [];
+    await renderPanel({
+      detect: installed(true),
+      readSettings: () => Promise.resolve(SETTINGS),
+      changeSetting: () => new Promise((resolve) => answers.push(resolve)),
+    });
+    await act(async () => toggle().click());
+    await act(async () => radio('Dark').click());
+    await act(async () => answers[1]!(null));
+    await act(async () => answers[0]!(withValues({ newTab: true })));
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    expect(radio('System').getAttribute('aria-checked')).toBe('true');
+    // The refusal is still said.
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
   it('keeps the newest change when an older answer lands after it', async () => {
     const answers: ((s: ExtensionSettings | null) => void)[] = [];
     await renderPanel({

@@ -249,8 +249,9 @@ export function useEditorImages(deps: EditorImagesDeps) {
     const centre = at ?? getViewportCenter();
     const max = 240;
     const ratio = image.width / image.height;
-    const w = image.width >= image.height ? max : Math.round(max * ratio);
-    const h = image.height >= image.width ? max : Math.round(max / ratio);
+    // At least a pixel each way, so a long thin strip never lands with no height.
+    const w = image.width >= image.height ? max : Math.max(1, Math.round(max * ratio));
+    const h = image.height >= image.width ? max : Math.max(1, Math.round(max / ratio));
     const placed = {
       ...createImage(centre.x - w / 2, centre.y - h / 2),
       width: w,

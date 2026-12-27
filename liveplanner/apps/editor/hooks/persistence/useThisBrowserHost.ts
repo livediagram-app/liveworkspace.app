@@ -5,6 +5,7 @@ import { useThisBrowserList, type ThisBrowserHost } from '@liveworkspace/explore
 import { thisBrowserNewHref } from '@liveworkspace/explorer/this-browser';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useAppNavigation } from '@liveworkspace/workbench/hooks/navigation/useAppNavigation';
+import { assignAppLocation } from '@liveworkspace/workbench/lib/app-location';
 import { removeThisBrowserItem } from '@liveworkspace/workbench/lib/this-browser-remove';
 import { offlineDeleteProject } from '@/lib/offline/offline-store';
 import { drawOfflinePreview } from '@/lib/offline/offline-preview-keeper';
@@ -31,7 +32,10 @@ export function useThisBrowserHost(
       helpHref: '/help/privacy-and-security/offline-mode/',
       open: (item) => router.push(`/project/${encodeURIComponent(item.id)}`),
       // New in Offline: /new keeps it in this browser and files it in that local folder (one-explorer.md "New in Offline").
-      create: (folderId, variant) => router.push(thisBrowserNewHref('/new', folderId, variant)),
+      // A full page load, as every other New: an editor opened in place by /new is that page still, so a move to it there
+      // would change the address and leave this item open under it.
+      create: (folderId, variant) =>
+        assignAppLocation(thisBrowserNewHref('/new', folderId, variant)),
       // Each plan's preview, drawn here from the stored plan when its card finds none kept, or an older one
       // (docs/specs/013-workspace/explorer-home.md "Previews").
       drawPreview: (item) => drawOfflinePreview(item.id),

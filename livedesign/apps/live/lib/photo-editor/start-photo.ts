@@ -162,7 +162,9 @@ export function startFromPsd(s: PhotoSession, psd: Extract<ReadPicture, { kind: 
   }
   s.preview(psd.photo);
   s.choose(psd.photo.layers.at(-1)?.id ?? null);
-  s.commitPixels('Open PSD', targets, () => psd.photo);
+  s.commitPixels('Open PSD', targets, (p) =>
+    p.layers.some((l) => l.id === psd.photo.layers[0]?.id) ? p : psd.photo,
+  );
 }
 
 // 'white', 'transparent', or a colour's #rrggbb.

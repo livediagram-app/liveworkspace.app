@@ -130,6 +130,10 @@ room's pieces the way anyone in a room would. What a Space holds is the host's.
 - **Its earlier stickies and text stay as they are.** A Space that holds stickies or text a Participant added before
   this change loads and draws them unchanged, still signed with that Participant's adder key. The Participant can no
   longer write on, move, recolour or remove them (nor anything else on the canvas); an Editor can.
+- **A Participant's save is stored or says it is not.** The room answers every element change it dealt with, a refused
+  one included, and the save settles on those answers, sent at most 32 at a time (`PARTICIPANT_STEP_MAX`, half of what
+  the room lets one session have waiting). With the connection down, or a change left unanswered, the save fails, is
+  shown as a failed save and is tried again: work is never marked Saved while it only waits in the browser.
 - **The room holds the same line.** The participant content rule (`packages/document/src/participant-content.ts`)
   refuses every add and every remove from a Participant, and on an update keeps every field as stored except a
   Notice Board's or a Calendar Wall's notes it signs. Doors open on their own for every role and store no state

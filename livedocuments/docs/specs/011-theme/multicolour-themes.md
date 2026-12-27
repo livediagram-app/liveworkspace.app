@@ -41,6 +41,9 @@ The walk is a pure function over the element list, so it is unit-tested without 
 Multi-colour assignment needs the **whole element list** (to see the arrow graph), unlike the single-colour path which is per-element. So `../packages/element-model/src/theme-graph.ts` exposes graph-aware wrappers alongside the per-element helpers in `packages/document/src/themes.ts`:
 
 - `recolourElementsForTheme(elements, theme)`: used when a template or Markdown import is painted with a theme.
+  A template's words and glyphs on a fill of its own (`themeLockFill`: a poster's night band, a month's coloured pill)
+  keep the ink it gave them where the theme's would not read on that fill
+  (`../packages/element-model/src/locked-fill-ink.ts`).
 - `switchThemeElements(elements, prev, next)`: the Theme accordion / welcome picker "apply a theme" path. Preserves a field the user hand-customised away from the previous theme, same per-field rule as the single-colour `switchThemeElement`.
 - `resetThemeElementsToTheme(elements, theme)`: the hard reset a theme pick takes when the tab's old theme no longer resolves; force-repaints every branch from the palette, overwriting customs.
 

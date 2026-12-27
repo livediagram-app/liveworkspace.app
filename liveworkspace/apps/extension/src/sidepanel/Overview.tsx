@@ -199,7 +199,10 @@ function Row({
           e.dataTransfer.dropEffect = 'copy';
           setOver(true);
         }}
-        onDragLeave={() => setOver(false)}
+        onDragLeave={(e) => {
+          // Moving over the area's own children fires a leave too.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        }}
         onDrop={(e) => {
           if (!takes) return;
           e.preventDefault();

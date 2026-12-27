@@ -243,11 +243,14 @@ export function usePagesMode<
   };
   const frameFor = (m: M, page?: Page, read = false, at?: { x: number; y: number }) =>
     kit.frameFor(m, page, read, activeTab, at);
-  const glideTo = (to: ViewPose) => {
+  // Where a glide under way is going, and to which page.
+  const heading = useRef<{ to: ViewPose; pageId: string | undefined } | null>(null);
+  const glideTo = (to: ViewPose, pageId?: string, from: ViewPose = deps.getViewport()) => {
     stopGlide();
     motion.current.gliding = true;
+    heading.current = { to, pageId };
     markRest();
-    glide.current = glideViewport(deps.getViewport(), to, {
+    glide.current = glideViewport(from, to, {
       zoom: deps.setViewportZoom,
       offset: deps.setViewportOffset,
       landed: () => {
@@ -299,6 +302,41 @@ export function usePagesMode<
       { width: canvas.offsetWidth, height: canvas.offsetHeight },
       kit.sideInsets(canvas),
     );
+
+  // A page put in or taken out before the page in view (a colleague's, or an article finding it needs another page)
+  // moves that page along the row: the view goes with it, a glide on its way there too, so what is being read or
+  // written never slides off the screen (pages-mode.md "Getting around the pages"). A page moved along the row by hand
+  // is not followed, and a stack shows its card in front wherever it stands.
+  const keepPageInView = useEffectEvent((before: readonly Page[]) => {
+    const canvas = canvasMainRef.current;
+    if (!canvas || cardStage) return;
+    const had = new Set(before.map((p) => p.id));
+    if (before.length === pages.length && pages.every((p) => had.has(p.id))) return;
+    const view = deps.getViewport();
+    const going = motion.current.gliding ? heading.current : null;
+    const id =
+      going?.pageId ??
+      pageInView(
+        before,
+        view,
+        { width: canvas.offsetWidth, height: canvas.offsetHeight },
+        kit.sideInsets(canvas),
+      );
+    const was = before.find((p) => p.id === id)?.rect;
+    const now = pages.find((p) => p.id === id)?.rect;
+    if (!was || !now || (was.x === now.x && was.y === now.y)) return;
+    const along = (o: ViewPose['offset']) => ({ x: o.x + was.x - now.x, y: o.y + was.y - now.y });
+    const from = { zoom: view.zoom, offset: along(view.offset) };
+    deps.setViewportOffset(from.offset);
+    if (going) glideTo({ zoom: going.to.zoom, offset: along(going.to.offset) }, id, from);
+    debugLog('[page] view kept on its page', { tabId, page: id });
+  });
+  const rowBefore = useRef({ tabId, pages });
+  useLayoutEffect(() => {
+    const before = rowBefore.current;
+    rowBefore.current = { tabId, pages };
+    if (before.tabId === tabId && before.pages !== pages) keepPageInView(before.pages);
+  }, [tabId, pages]);
 
   // A tab that comes to stand as a stack however it does (Stack Pages, its undo or redo, a peer's switch) brings the
   // page in view to the front, so the view, still on that page's place in the row, never rests on an empty canvas; one
@@ -368,7 +406,7 @@ export function usePagesMode<
     written.current = read && page ? { page, zoom } : null;
     stopGlide();
     if (glides && !flips) {
-      glideTo({ zoom, offset });
+      glideTo({ zoom, offset }, page?.id);
     } else {
       deps.setViewportZoom(zoom);
       deps.setViewportOffset(offset);
@@ -414,7 +452,7 @@ export function usePagesMode<
       // heading to a page: a rest snap timed from before it began gives way, or it would stop that glide short and
       // leave the page under the sidebar. The snap runs again once the glide lands and the view rests.
       if (motion.current.gliding) return;
-      glideTo(to);
+      glideTo(to, pageId);
     },
     cancelGlide: stopGlide,
     suspended: deps.snapSuspended ?? (() => false),

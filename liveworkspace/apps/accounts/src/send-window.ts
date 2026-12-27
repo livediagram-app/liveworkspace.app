@@ -131,6 +131,14 @@ export function sendWindowOf(env: SendWindowEnv): SendWindow | null {
   return windows.get(key) ?? null;
 }
 
+/** The zone an email writes its times in: the recipient's stored one, or the deployment's default when none is stored or
+ *  the runtime no longer knows it (a formatter would throw, and the email with it). */
+export function readerTimeZone(env: SendWindowEnv, stored: string | null): string {
+  if (stored && knownTimeZones().has(stored)) return stored;
+  // Not the window's own zone: a deployment that sends at any hour (`always`) has no window, and still a default zone.
+  return parseTimeZone(env.EMAIL_DEFAULT_TIME_ZONE) ?? DEFAULT_TIME_ZONE;
+}
+
 // A due query's part of the window: `sql` goes into its WHERE (one `?`), `bind` is that `?`'s value.
 export type WindowFilter = { sql: string; bind: string };
 

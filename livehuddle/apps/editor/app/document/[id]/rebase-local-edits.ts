@@ -104,3 +104,18 @@ export function rebaseLocalEdits(fetched: Tab, screen: Tab, baseline: Tab | unde
   for (const key of cleared) delete out[key];
   return out;
 }
+
+/** A peer's whole-tab op on screen: `applied` is `prev` with the op, and `savedBefore` the save baseline from before it.
+ *  The op is the peer's tab as they saved it, so what was edited here and not saved yet is put back on top, or a paste
+ *  of many elements would take it off the screen and, the baseline moving too, out of every save. */
+export function keepUnsavedEdits(
+  prev: Tab[],
+  applied: Tab[],
+  savedBefore: readonly Tab[],
+  tabId: string,
+): Tab[] {
+  const mine = prev.find((t) => t.id === tabId);
+  const saved = savedBefore.find((t) => t.id === tabId);
+  if (!mine || !saved || mine === saved) return applied;
+  return applied.map((t) => (t.id === tabId ? rebaseLocalEdits(t, mine, saved) : t));
+}

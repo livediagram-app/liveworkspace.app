@@ -6,6 +6,7 @@
 // mount, with no React render; cards out of view, and everyone with reduced motion, simply show. A board with no size
 // yet as its cards arrive (a reload, before the page is laid out, Work Tracker 741) waits for its first size.
 import { useEffect, useRef, type RefObject } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const DURATION_MS = 520;
 const COLUMN_STEP_MS = 70;
@@ -42,11 +43,7 @@ export function useCardFanIn(
     done.current = true;
     if (performance.now() - readyAt.current > WINDOW_MS) return;
     if (count > FAN_IN_MAX_BOARD_CARDS) return;
-    if (
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
+    if (prefersReducedMotion()) return;
     const start = () => {
       // A busy board builds its near runs' cards in the render after it mounts (PlanCardRun), which can follow this
       // effect: with none built yet they are read in the next frame, before it is drawn.

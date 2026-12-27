@@ -72,7 +72,8 @@ elements, its snapshots, its changesets or its room.
 - **Delete**: removes the sheet and its cells. **Delete when unreferenced** (the editor's, with its element) removes
   them now if nothing references the sheet, or else as soon as nothing does ([Deleting a sheet](#deleting-a-sheet)).
 - Every write answers with what is stored: the changed cells, the layout if it changed, and the sheet rev.
-- A write the server could not take for now (no answer, a timeout, a rate limit, a server error) is kept, still
+- A write the server could not take for now (no answer, a timeout, a rate limit, a server error, or `sheet_busy`: others
+  were writing the same sheet at that moment) is kept, still
   shown and still ahead of the sheet's later writes, and sent again after a wait that doubles from half a second
   up to 30 seconds, until it lands or the room confirms it. Only a refusal (any other answer) drops it, with a
   toast, and fetches the sheet again. While it waits it is kept in the plan's queue of waiting changes, so a reload
@@ -161,6 +162,7 @@ Sheets follow the project's access ([Auth and guest access](../014-identity/auth
 - Undoing a row or column move moves those lines back, each after the line it followed, so named ranges, rules,
   the filter and formula ranges over them stay as they were. It is never undone as a reorder: a reorder keeps ranges
   on their places, as a sort does ([Sort](sheet.md#sort)), while a move carries them with its lines.
+- An undo of a change that reached several sheets still puts the others back when one of them has been deleted since.
 - Like canvas undo, an undo writes the old value back even over a later change someone else made to that cell.
 
 ## Offline projects

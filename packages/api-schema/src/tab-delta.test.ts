@@ -5,6 +5,7 @@ import {
   parseTabDelta,
   planTabDelta,
   planTabDeltaSync,
+  saveIsStale,
   tabSavedIsWellFormed,
   type TabDeltaOp,
 } from './tab-delta';
@@ -170,5 +171,20 @@ describe('planTabDeltaSync', () => {
     const base = { rev: 1, elements: [{ id: 'a' }, { id: 'b' }] };
     const changed = base.elements.map((e) => ({ ...e, label: 'changed' }));
     expect(planTabDeltaSync({ base, tab: { elements: changed }, diff: updates })).toBeNull();
+  });
+});
+
+describe('saveIsStale', () => {
+  it('refuses only a save made over an older revision than the one stored', () => {
+    expect(saveIsStale('3', 4)).toBe(true);
+    expect(saveIsStale('4', 4)).toBe(false);
+    expect(saveIsStale('5', 4)).toBe(false);
+  });
+
+  it('never refuses without a revision to compare', () => {
+    expect(saveIsStale(null, 4)).toBe(false);
+    expect(saveIsStale('3', undefined)).toBe(false);
+    for (const bad of ['', '-1', '1.5', 'x', '9'.repeat(16)])
+      expect(saveIsStale(bad, 4)).toBe(false);
   });
 });

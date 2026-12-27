@@ -9,7 +9,14 @@ import { describe, expect, it } from 'vitest';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
 
-const PRODUCTS = ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'];
+const PRODUCTS = [
+  'livediagram',
+  'liveplanner',
+  'livedocuments',
+  'livedesign',
+  'livehuddle',
+  'liveknowledge',
+];
 // Every Next app, found rather than listed, so a new one is held to the same rule.
 const APPS = [...PRODUCTS, 'liveworkspace'].flatMap((folder) =>
   readdirSync(`${root}${folder}/apps`)
@@ -22,6 +29,8 @@ const EDITORS = [
   'liveplanner/apps/editor',
   'livedocuments/apps/editor',
   'livedesign/apps/live',
+  'livehuddle/apps/editor',
+  'liveknowledge/apps/editor',
 ];
 const SHARED_KEYS = [
   'output',

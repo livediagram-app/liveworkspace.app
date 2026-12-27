@@ -5,7 +5,7 @@ import type { Element } from '@liveplanner/project';
 import { fitLines, fitOf, type ViewLine, type ViewResult } from './budget';
 import { LABEL_CUT_CHARS } from './constants';
 import { ownLineText, type ViewEdge } from './edges';
-import { arrayField, listOf, stringField, textField, threadOf } from './fields';
+import { arrayField, cellThreadsOf, listOf, stringField, textField, threadOf } from './fields';
 import { headerLine, viewHeader } from './header';
 import type { ViewModel } from './model';
 import { outlineLine } from './outline';
@@ -25,12 +25,16 @@ function searchedTexts(el: Element): [FindField, string[]][] {
   const strings = (values: readonly unknown[]) =>
     values.filter((v): v is string => typeof v === 'string');
   const rows = arrayField(el, 'cells').flatMap(listOf);
-  const thread = threadOf(el);
+  // The element's own thread, then those on a Sheet's cells.
+  const comments: readonly object[] = [
+    ...(threadOf(el)?.comments ?? []),
+    ...cellThreadsOf(el).flatMap((t) => t.comments),
+  ];
   return [
     ['label', strings([textField(el, 'label')])],
     ['note', strings([textField(el, 'note')])],
     ['cell', strings(rows)],
-    ['comment', strings((thread?.comments ?? []).map((c) => stringField(c, 'text')))],
+    ['comment', strings(comments.map((c) => stringField(c, 'text')))],
   ];
 }
 

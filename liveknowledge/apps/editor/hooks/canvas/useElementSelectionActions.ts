@@ -16,6 +16,7 @@ import {
   DEFAULT_TEXT_PRESET,
   duplicateElements,
   isBoxed,
+  withAttached,
   withAttachedArrows,
   type Element,
   type Tab,
@@ -229,7 +230,11 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
     if (!selectedId) return;
     const source = activeTab.elements.find((el) => el.id === selectedId);
     if (!source || !isBoxed(source)) return;
-    const ids = new Set([selectedId]);
+    // A Duplicate takes the element's badges and step numbers (docs/specs/009-elements/badge.md), as ⌘D does.
+    const ids =
+      kind === 'duplicate'
+        ? withAttached(activeTab.elements, new Set([selectedId]))
+        : new Set([selectedId]);
     const baseBounds = { x: source.x, y: source.y, width: source.width, height: source.height };
     // Nearest in-line gap matching + step-until-clear placement — pure
     // geometry, lifted to lib/quick-add-placement.ts.

@@ -24,6 +24,7 @@ import { buildViewModel, type ViewContext, type ViewModel } from './model';
 import { stateAttributeOf } from './state-attribute';
 import { attrValue, jsonString, plural } from '@liveworkspace/document-views/text';
 import type { ViewAttribute } from '@liveworkspace/document-views/view-attribute';
+import { pageChanges } from './writing';
 
 type DiffContext = { since: number; rev: number; tabIds?: readonly string[] };
 type DiffOptions = { budget?: number; door?: ViewDoor };
@@ -292,6 +293,17 @@ export function diffView(
         changes.map(({ field, before: b, after: a }) => ({ field, before: b, after: a })),
       ),
     );
+  }
+
+  for (const { op, ref, kind, label, text, field } of pageChanges(beforeTab, afterTab)) {
+    lines.push({ text, noun: CHANGE });
+    entries.push({
+      op,
+      ref,
+      kind,
+      label,
+      changes: op === '~' ? [{ field, before: null, after: null }] : [],
+    });
   }
 
   const facts = after.facts;
