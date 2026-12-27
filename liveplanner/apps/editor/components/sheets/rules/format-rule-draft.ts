@@ -3,8 +3,12 @@
 // SheetFormatRules.tsx.
 import {
   compileFormula,
+  conditionValueOf,
   conditionValues,
+  conditionValueText,
   formatRange,
+  localeSeparators,
+  parseLocaleNumber,
   parseRangeText,
   posRangeOf,
   renderFormula,
@@ -76,25 +80,31 @@ export type Draft = {
   max: Point;
 };
 
-function pointDraft(p: ScalePoint | undefined, fallback: Point): Point {
-  return p ? { c: p.c, at: p.at, v: p.v === undefined ? '' : String(p.v) } : fallback;
+// A rule's number as its form shows it, with the locale's decimal mark, so saving it unread keeps it.
+export function numberDraft(n: number, locale: string): string {
+  return String(n).replace('.', localeSeparators(locale).decimal);
+}
+
+function pointDraft(p: ScalePoint | undefined, fallback: Point, locale: string): Point {
+  return p ? { c: p.c, at: p.at, v: p.v === undefined ? '' : numberDraft(p.v, locale) } : fallback;
 }
 
 export function draftOf(c: SheetController, rule: FormatRule | null, id: string): Draft {
   const sel = c.selection.ranges[c.selection.ranges.length - 1]!;
   const p = rule ? posRangeOf(c.sheet.layout, rule) : null;
+  const whenOp = rule?.op === 'formula' ? undefined : rule?.op;
   return {
     id,
     range: formatRange(p ?? sel),
     is: rule?.is ?? 'when',
     op: rule?.op ?? 'notEmpty',
-    a: rule?.a ?? '',
-    b: rule?.b ?? '',
+    a: conditionValueText(rule?.a ?? '', whenOp, c.locale),
+    b: conditionValueText(rule?.b ?? '', whenOp, c.locale),
     fx: rule?.fx ? renderFormula(rule.fx, c.workbook.ctxFor(c.sheet.id)) : '=',
     style: rule?.style ?? NEW_RULE_STYLE,
-    min: pointDraft(rule?.min, { c: SCALE_ENDS.white, at: 'min', v: '' }),
-    mid: rule?.mid ? pointDraft(rule.mid, { c: '#ffd666', at: 'pctile', v: '50' }) : null,
-    max: pointDraft(rule?.max, { c: SCALE_ENDS.green, at: 'max', v: '' }),
+    min: pointDraft(rule?.min, { c: SCALE_ENDS.white, at: 'min', v: '' }, c.locale),
+    mid: rule?.mid ? pointDraft(rule.mid, { c: '#ffd666', at: 'pctile', v: '50' }, c.locale) : null,
+    max: pointDraft(rule?.max, { c: SCALE_ENDS.green, at: 'max', v: '' }, c.locale),
   };
 }
 
@@ -111,8 +121,8 @@ export function ruleOf(
   if (d.is === 'scale') {
     const point = (p: Point, name: string): ScalePoint | string => {
       if (p.at === 'min' || p.at === 'max') return { c: p.c, at: p.at };
-      const v = Number(p.v);
-      if (p.v.trim() === '' || !Number.isFinite(v)) return `Enter the ${name}'s value`;
+      const v = parseLocaleNumber(p.v, c.locale);
+      if (v === null) return `Enter the ${name}'s value`;
       if ((p.at === 'pct' || p.at === 'pctile') && (v < 0 || v > 100))
         return `The ${name}'s percent is 0 to 100`;
       return { c: p.c, at: p.at, v };
@@ -157,8 +167,8 @@ export function ruleOf(
       ...ids,
       is: 'when',
       op: d.op,
-      ...(n >= 1 ? { a: d.a.trim() } : {}),
-      ...(n === 2 ? { b: d.b.trim() } : {}),
+      ...(n >= 1 ? { a: conditionValueOf(d.a.trim(), d.op, c.locale) } : {}),
+      ...(n === 2 ? { b: conditionValueOf(d.b.trim(), d.op, c.locale) } : {}),
       style: d.style,
     },
   };

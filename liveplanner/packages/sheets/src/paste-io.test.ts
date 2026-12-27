@@ -6,10 +6,17 @@ import { pasteClip, pasteCut, pasteExternal } from './commands-paste';
 import { readRange, writeRows } from './a1-io';
 import { serialFromDate } from './dates';
 import { findMatches, replaceAll } from './find';
-import { columnValueCounts, conditionMatches, filteredOutRows } from './filter';
+import {
+  columnValueCounts,
+  conditionMatches,
+  conditionValueOf,
+  conditionValueText,
+  filteredOutRows,
+  isFilterCondition,
+} from './filter';
 import { renderWindow } from './engine/render';
 import { inputAsText, readTypedInput } from './typed-input';
-import { cellKey } from './sheet';
+import { cellKey, type FilterCondition } from './sheet';
 import { Workbook } from './engine/workbook';
 
 const ctx = { now: 1, by: { id: '', name: '', color: '#000000' } };
@@ -617,14 +624,14 @@ describe('find, filter and render', () => {
     });
     expect([...filteredOutRows(b.wb, s.id)]).toEqual([r[1], r[3]]);
     expect(columnValueCounts(b.wb, s.id, c[0]!)).toEqual([
-      { text: 'a', count: 1 },
-      { text: 'b', count: 1 },
-      { text: 'c', count: 1 },
+      { text: 'a', count: 1, kept: true },
+      { text: 'b', count: 1, kept: true },
+      { text: 'c', count: 1, kept: true },
     ]);
     expect(columnValueCounts(b.wb, s.id, c[1]!)).toEqual([
-      { text: '5', count: 1 },
-      { text: '9', count: 1 },
-      { text: '', count: 1 },
+      { text: '5', count: 1, kept: true },
+      { text: '9', count: 1, kept: true },
+      { text: '', count: 1, kept: true },
     ]);
     expect(columnValueCounts(b.wb, s.id, 'gone')).toEqual([]);
     expect(columnValueCounts(b.wb, 'nope', c[0]!)).toEqual([]);
@@ -637,6 +644,68 @@ describe('find, filter and render', () => {
       changes: [{ k: 'filterCond', col: c[0]!, cond: { values: 5, a: 7 } as never }],
     });
     expect(filteredOutRows(b.wb, s.id).size).toBe(0);
+    expect(columnValueCounts(b.wb, s.id, c[0]!).every((v) => v.kept)).toBe(true);
+  });
+  // sheet.md "Filter": the same rows for everyone, whatever locale each reads numbers and dates in.
+  it('keeps the same rows in every locale for a filter one person made', () => {
+    const b = book({
+      A1: 'Due',
+      A2: '8/10/2026',
+      A3: '10/8/2026',
+      B1: 'Cost',
+      B2: '1.5',
+      B3: '1234',
+    });
+    const s = b.sheets[0]!;
+    const [r, c] = [s.layout.rows, s.layout.cols];
+    const filter = (conds: Record<string, FilterCondition>) => {
+      apply(b, s.id, {
+        kind: 'layout',
+        changes: [{ k: 'filter', filter: { r1: r[0]!, c1: c[0]!, r2: r[2]!, c2: c[1]!, conds } }],
+      });
+      return ['en-GB', 'en-US', 'de-DE', 'ja-JP'].map((locale) => {
+        const wb = new Workbook({ sheets: b.sheets, locale });
+        return [...filteredOutRows(wb, s.id)];
+      });
+    };
+    // Someone in the US ticks 8 October, as they see it.
+    for (const out of filter({ [c[0]!]: { values: ['10/08/2026'], valuesIn: 'en-US' } }))
+      expect(out).toEqual([r[2]]);
+    const jp = new Workbook({ sheets: b.sheets, locale: 'ja-JP' });
+    expect(columnValueCounts(jp, s.id, c[0]!)).toEqual([
+      { text: '2026/08/10', count: 1, kept: false },
+      { text: '2026/10/08', count: 1, kept: true },
+    ]);
+    const typed = (op: FilterCondition['op'], text: string, locale: string) => {
+      const a = conditionValueOf(text, op, locale);
+      return { a, out: filter({ [op === 'gt' ? c[1]! : c[0]!]: { op, a } }) };
+    };
+    const de = typed('gt', '1.234,5', 'de-DE');
+    expect(de.a).toBe('1234.5');
+    for (const out of de.out) expect(out).toEqual([r[1], r[2]]);
+    const more = typed('gt', '1,5', 'de-DE');
+    for (const out of more.out) expect(out).toEqual([r[1]]);
+    const on = typed('dateOn', '10/8/2026', 'en-US');
+    expect(on.a).toBe('2026-10-08');
+    for (const out of on.out) expect(out).toEqual([r[2]]);
+  });
+  it('shows a stored condition value as its reader writes it, and keeps it when saved again', () => {
+    for (const [op, stored, de] of [
+      ['gt', '1.234', '1,234'],
+      ['dateOn', '2026-10-08', '08.10.2026'],
+      ['dateOn', '2026-10-08 14:30:00', '08.10.2026, 14:30'],
+      ['dateOn', '2026-10-08 14:30:15', '2026-10-08 14:30:15'],
+      ['eq', 'Done', 'Done'],
+      ['contains', '1.234', '1.234'],
+      [undefined, '1.5', '1.5'],
+    ] as const) {
+      expect(conditionValueText(stored, op, 'de-DE')).toBe(de);
+      expect(conditionValueOf(de, op, 'de-DE')).toBe(stored);
+    }
+    // One stored as typed, before it was kept plain, still reads in the viewer's locale.
+    expect(conditionMatches({ op: 'gt', a: '1,000' }, 1500, '1500', 'en-GB')).toBe(true);
+    expect(isFilterCondition({ values: ['a'], valuesIn: 'en-GB' })).toBe(true);
+    expect(isFilterCondition({ values: ['a'], valuesIn: 'not a locale' })).toBe(false);
   });
   it.each([
     [{ values: ['a'] }, 'a', 'a', true],

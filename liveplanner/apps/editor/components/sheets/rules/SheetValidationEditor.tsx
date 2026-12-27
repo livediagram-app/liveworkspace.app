@@ -29,6 +29,7 @@ import { ColourSwatchButton } from '@/components/colour/ColourSwatchButton';
 import { noColour, standardGroup } from '@liveworkspace/workbench/components/colour/colour-options';
 import { GREY_PEN_COLOUR, INK_PEN_COLOUR, standardColours } from '@liveplanner/project';
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { numberDraft } from './format-rule-draft';
 import { useSheetController, type SheetController } from '../sheet-controller';
 import type { SheetActions } from '../useSheetActions';
 
@@ -164,7 +165,9 @@ function draftOf(
       ? ''
       : rule.is === 'date' && typeof v === 'number'
         ? isoFromSerial(v)
-        : String(v);
+        : typeof v === 'number'
+          ? numberDraft(v, c.locale)
+          : v;
   return {
     range: rangeText(c, rule),
     is: rule.is,

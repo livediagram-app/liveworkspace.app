@@ -192,6 +192,7 @@ export function SheetFormatRules({
                   const line = formatRuleLine(
                     rule,
                     rule.fx ? renderFormula(rule.fx, c.workbook.ctxFor(c.sheet.id)) : undefined,
+                    c.locale,
                   );
                   return (
                     <li

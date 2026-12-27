@@ -670,7 +670,10 @@ coloured in one theme reads in the other (`@liveplanner/project` `cellColours`):
 - Rows that do not match every column's filter are hidden; a filtered column's button is filled. Row numbers of
   the visible rows stay as they are, so a gap shows rows are filtered. A filtered-out row draws no **Show Row**
   arrow: those are only for rows someone hid, and the filter is what brings filtered rows back.
-- The filter is the sheet's, seen by everyone, as in a spreadsheet; turning it off shows every row again.
+- The filter is the sheet's, seen by everyone, as in a spreadsheet; turning it off shows every row again. It keeps the
+  same rows for everyone, whatever locale they read numbers and dates in: the values ticked are kept as the person who
+  ticked them saw them, with their locale (`valuesIn`), and a condition's number or date is read as its writer typed it
+  (`1,5` in de) and stored as a plain number or an ISO date. A condition still missing its value filters nothing.
 - Functions over a filtered range still read the hidden rows, as in a spreadsheet; the status bar's Sum reads the
   visible ones.
 

@@ -4,7 +4,7 @@
 // the Conditional Formatting popover, the Custom Number Format popover, the Sheet Settings sections, and who may.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { posRangeOf, formatRange } from '@liveplanner/sheets';
+import { emptyLayout, formatRange, posRangeOf, single } from '@liveplanner/sheets';
 import { SheetRuleLayer } from './SheetRuleLayer';
 import {
   NO_FORMAT_RULES,
@@ -16,6 +16,8 @@ import {
   validationRuleShortLine,
 } from './SheetRuleSettings';
 import { settingsOf } from './SheetValidationEditor';
+import { draftOf, ruleOf, type Draft } from './format-rule-draft';
+import type { SheetController } from '../sheet-controller';
 import {
   makeSheet,
   renderSheet,
@@ -59,6 +61,42 @@ async function open(cells: Record<string, string> = {}, opts: { canShape?: boole
 beforeAll(async () => {
   await Promise.all([import('./SheetFormatRules'), import('./SheetCustomFormat')]);
 }, 60_000);
+
+// conditional-formatting.md "Rules": a rule's numbers and dates are typed as the person writes them, and read the same
+// by everyone.
+describe('a rule written by someone in another locale', () => {
+  const rule = (locale: string, over: Partial<Draft>) => {
+    const c = { locale, sheet: { layout: emptyLayout(Math.random, 9, 4) } } as SheetController;
+    const d = {
+      ...draftOf({ ...c, selection: single({ r: 0, c: 0 }) } as SheetController, null, 'r1'),
+      range: 'A1',
+      ...over,
+    };
+    const made = ruleOf(
+      c,
+      d as Draft,
+      { rangeIds: () => ({ r1: 'a', c1: 'a', r2: 'a', c2: 'a' }) } as never,
+    );
+    if (!made.ok) throw new Error(made.why);
+    const back = draftOf(
+      { ...c, selection: single({ r: 0, c: 0 }) } as SheetController,
+      made.rule,
+      'r1',
+    );
+    return { rule: made.rule, back };
+  };
+  it('keeps a condition’s number and date plain, and shows them as typed', () => {
+    const over = rule('de-DE', { op: 'gt', a: '1.234,5' });
+    expect([over.rule.a, over.back.a]).toEqual(['1234.5', '1234,5']);
+    const by = rule('de-DE', { op: 'dateBefore', a: '08.10.2026' });
+    expect([by.rule.a, by.back.a]).toEqual(['2026-10-08', '08.10.2026']);
+  });
+  it('reads a scale’s number with the locale’s decimal mark', () => {
+    const made = rule('de-DE', { is: 'scale', min: { c: '#ffffff', at: 'num', v: '1,234' } });
+    expect(made.rule.min?.v).toBe(1.234);
+    expect(made.back.min.v).toBe('1,234');
+  });
+});
 
 describe('the Data Validation editor', () => {
   it('moves the typing to the option Enter adds', async () => {

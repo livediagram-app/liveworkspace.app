@@ -2,7 +2,7 @@
 // a cell, and with what. The first rule in list order whose range covers the cell and whose condition it meets wins;
 // a colour scale meets every number it covers. Worked out per drawn cell, with what is costly (a scale's numbers, a
 // custom formula moved to a cell) kept until the workbook's next recalculation.
-import { conditionMatcher } from '../filter';
+import { conditionMatcher, conditionValueText } from '../filter';
 import { posRangeOf } from '../layout';
 import { shiftForCopy } from '../formula/stored';
 import { isArray, isError, scalarOf, type Value } from '../formula/values';
@@ -226,14 +226,16 @@ export function conditionValues(op: ConditionOp | 'formula'): 0 | 1 | 2 {
 }
 
 // The rule's line in the list: "Greater Than 100", "Is Between 1 and 5", "Custom Formula Is =$C2>100",
-// "Colour Scale". `formulaText` is the custom formula as the person reads it.
-export function formatRuleLine(rule: FormatRule, formulaText?: string): string {
+// "Colour Scale". `formulaText` is the custom formula as the person reads it, `locale` how their numbers and dates are
+// written.
+export function formatRuleLine(rule: FormatRule, formulaText?: string, locale?: string): string {
   if (rule.is === 'scale') return 'Colour Scale';
   const op = rule.op ?? 'notEmpty';
   const label = FORMAT_CONDITION_LABELS[op];
   if (op === 'formula') return `${label} ${formulaText ?? ''}`.trim();
   const n = conditionValues(op);
   if (n === 0) return label;
-  if (n === 2) return `${label} ${rule.a ?? ''} and ${rule.b ?? ''}`;
-  return `${label} ${rule.a ?? ''}`.trim();
+  const value = (v = '') => (locale ? conditionValueText(v, op, locale) : v);
+  if (n === 2) return `${label} ${value(rule.a)} and ${value(rule.b)}`;
+  return `${label} ${value(rule.a)}`.trim();
 }
