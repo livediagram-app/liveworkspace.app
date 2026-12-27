@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ActivityEntry } from '@liveknowledge/api-schema';
 import { automaticPresenceColour } from '@liveworkspace/settings/presence';
 import { apiActivity } from '@/lib/api/knowledge';
@@ -15,6 +15,8 @@ vi.mock('@/app/document/[id]/EditorContext', () => ({
   useEditorChromeStore: () => ({ get: () => chrome }),
 }));
 vi.mock('@/components/page-tree/select-page', () => ({ selectPage: vi.fn() }));
+const toast = vi.hoisted(() => ({ error: vi.fn() }));
+vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const entries = vi.hoisted(() => ({ list: [] as ActivityEntry[] }));
 vi.mock('@/lib/api/knowledge', async (original) => ({
@@ -79,5 +81,48 @@ describe('Show More', () => {
     render(<RecentView now={NOW} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Show More' }));
     expect(vi.mocked(apiActivity).mock.lastCall?.[2]).toEqual({ before: entries.list[0] });
+  });
+
+  it('says so when older rows could not be read', async () => {
+    entries.list = [row('1', { name: 'Ada Lovelace', agent: false })];
+    vi.mocked(apiActivity).mockResolvedValueOnce({ entries: entries.list, more: true });
+    render(<RecentView now={NOW} />);
+    vi.mocked(apiActivity).mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show More' }));
+    await act(async () => {});
+    expect(toast.error).toHaveBeenCalledWith('Older changes could not load. Try again.');
+  });
+});
+
+describe('Reading again', () => {
+  const focus = () =>
+    act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+  it('says it could not load however often that fails, never that nothing changed', async () => {
+    vi.mocked(apiActivity).mockRejectedValueOnce(new Error('offline'));
+    render(<RecentView now={NOW} />);
+    expect(await screen.findByText(/Recent could not load/)).toBeTruthy();
+    vi.mocked(apiActivity).mockRejectedValueOnce(new Error('offline'));
+    await focus();
+    expect(screen.getByText(/Recent could not load/)).toBeTruthy();
+    expect(screen.queryByText(/Nothing has changed/)).toBeNull();
+  });
+
+  it('starts over from the newest when more is new than one read holds', async () => {
+    const ada = { name: 'Ada Lovelace', agent: false };
+    vi.mocked(apiActivity).mockResolvedValueOnce({ entries: [row('9', ada)], more: false });
+    render(<RecentView now={NOW} />);
+    await screen.findByRole('button', { name: /Page 9/ });
+    // Pages 3 to 8 changed too, and are not in this read.
+    vi.mocked(apiActivity).mockResolvedValueOnce({
+      entries: [row('1', ada), row('2', ada)],
+      more: true,
+    });
+    await focus();
+    expect(screen.getByRole('button', { name: /Page 2/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Page 9/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show More' })).toBeTruthy();
   });
 });
