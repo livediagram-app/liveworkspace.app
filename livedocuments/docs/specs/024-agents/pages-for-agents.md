@@ -269,7 +269,8 @@ Writes an article's text from **Markdown**.
   same way, its cells' bars escaped. A line holding only `[TOC]` is a contents block (its depth written as `[TOC 2]`
   when it lists fewer than three levels).
 - **Front matter** sets the title and subtitle: a first line `---`, then `title: ...` and `subtitle: ...` lines, then
-  `---`. They become the article's `title` and `subtitle` blocks, first. Without front matter the text is written as
+  `---`. Only fields are front matter: a first line `---` with writing under it is a divider, and the
+  writing is kept. They become the article's `title` and `subtitle` blocks, first. Without front matter the text is written as
   given (a replace keeps no old title). An append's front matter sets the article's own title and subtitle where
   they are (a missing one goes first, a subtitle after the title), never a title block after the last block.
 - **Zones** (objects and drawings in the text) are written as a line `[zone <id>]`, as the `pages` view prints them.

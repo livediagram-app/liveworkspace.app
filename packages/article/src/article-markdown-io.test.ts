@@ -60,6 +60,31 @@ describe('Markdown into an article', () => {
     ]);
   });
 
+  it('reads only fields as front matter: writing between two dividers at the top is kept', () => {
+    const texts = (markdown: string) =>
+      blocksOf(markdown).map((b) => ('runs' in b ? b.runs.map((r) => r.text).join('') : b.type));
+    expect(texts('---\n\nRead this first.\n\n---\n\nThen this.')).toEqual([
+      'divider',
+      'Read this first.',
+      'divider',
+      'Then this.',
+    ]);
+    expect(texts('---\nRead this first.\n\nhttps://example.com\n\n---\nThen this.')).toEqual([
+      'divider',
+      'Read this first.',
+      'https://example.com',
+      'divider',
+      'Then this.',
+    ]);
+    // Everything YAML writes in one is still front matter.
+    expect(
+      texts(
+        '---\n# a note\ntitle: Plan\ntags:\n- ops\n  - more\n"a key": 1\nlist: [\n  a\n]\n\nurl: https://x.test\n---\nBody',
+      ),
+    ).toEqual(['Plan', 'Body']);
+    expect(texts('---\n# only a note\n---\nBody')).toContain('only a note');
+  });
+
   it('reads \\pagebreak lines as page breaks, never inside a code fence', () => {
     const blocks = blocksOf('One\n\n\\pagebreak\n\nTwo\n\n```\n\\pagebreak\n```');
     expect(shape(blocks)).toEqual([
