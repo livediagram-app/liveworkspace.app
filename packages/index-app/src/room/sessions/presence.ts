@@ -90,7 +90,8 @@ export function noteFollow<S extends PresenceSession>(
  * recognise it. The holder drops the selection and re-broadcasts its own `select`, which clears the lock everywhere
  * through the path that already exists.
  *
- * Only an Editor may ask; a Viewer cannot select or edit, so it cannot free an editor's hold. Silent on every refusal:
+ * Only someone who may edit elements may ask (`may`: an Editor, unless the product says who else); a Viewer cannot
+ * select or edit, so it cannot free an editor's hold. Silent on every refusal:
  * a room that answered would be telling a peer which presence ids are live.
  */
 export function releaseSelectionLock(
@@ -98,8 +99,9 @@ export function releaseSelectionLock(
   session: PresenceSession,
   target: unknown,
   elementId: unknown,
+  may: boolean = session.verifiedRole === 'edit',
 ): void {
-  if (session.verifiedRole !== 'edit') return;
+  if (!may) return;
   const asker = session.presence?.id ?? session.presenceId;
   if (typeof target !== 'string' || target === asker) return;
   if (typeof elementId !== 'string' || elementId.length === 0) return;

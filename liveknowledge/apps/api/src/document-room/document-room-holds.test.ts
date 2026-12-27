@@ -229,3 +229,18 @@ describe('paragraph holds in the room', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('freeing a held element', () => {
+  it('is an Editor’s and a Participant’s, never a Viewer’s', () => {
+    const { room } = newRoom();
+    const holder = connect(room, 'h', 'edit');
+    const ask = (role: 'edit' | 'participate' | 'view') => {
+      const asker = connect(room, role, role);
+      holder.ws.sent.length = 0;
+      const frame = { kind: 'facilitator', action: 'unlock', target: holder.id, elementId: 'el' };
+      room.webSocketMessage(asWs(asker.ws), JSON.stringify(frame));
+      return frames(holder.ws).filter((f) => f.kind === 'selection-released').length;
+    };
+    expect([ask('edit'), ask('participate'), ask('view')]).toEqual([1, 1, 0]);
+  });
+});
