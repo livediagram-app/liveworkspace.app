@@ -21,6 +21,7 @@ import { SkyLight, weathered } from './sky-light';
 import { cloudNoise, WeatherLayers } from './weather-mesh';
 import { WindowViews } from './window-view-mesh';
 import { FLICKER_TIME } from './glow-spots';
+import { wakeSceneFrames } from './frame-end';
 import type { Real3DEngine } from './useReal3DEngine';
 
 /**
@@ -90,6 +91,8 @@ export function useSceneSky(
       darkPaper,
       stale: true,
     };
+    // A still scene sleeps: the change draws at once, wherever it was made (Tab settings, someone else's screen).
+    wakeSceneFrames();
   }, [spaceId, weatherSetting, timeOfDay, grassFloor, darkPaper]);
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export function useSceneSky(
         always = next;
         opts.current.stale = true;
       }
+      wakeSceneFrames();
     };
     window.addEventListener(PREFERENCES_CHANGED_EVENT, onPrefs);
     let lastRefresh = -Infinity;
@@ -122,10 +126,12 @@ export function useSceneSky(
       },
       update(now, focus) {
         const o = opts.current;
-        if (o.stale || now - lastRefresh >= SKY_REFRESH_MS) {
+        // Reduced motion stops the rain and snow the moment it is turned on, not at the next refresh.
+        const still = prefersReducedMotion();
+        if (o.stale || still !== reduced || now - lastRefresh >= SKY_REFRESH_MS) {
           o.stale = false;
           lastRefresh = now;
-          reduced = prefersReducedMotion();
+          reduced = still;
           const look = skyLookAt(
             skyHour({
               pinned: pinned.hour,
