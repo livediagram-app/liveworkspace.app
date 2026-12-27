@@ -144,7 +144,8 @@ describe('useAvatarWalk walls moved onto a character', () => {
     chair.x = 300 - seat.x;
     chair.y = 200 - seat.y;
     act(() => result.current.sitOn('chair', { x: 300, y: 200 }, 'down'));
-    rerender({ elements: [roomAt(285), chair] });
+    // A wall inside a standing body's reach of the seat, outside a sitter's.
+    rerender({ elements: [roomAt(282), chair] });
     act(() => {
       vi.advanceTimersByTime(FENCE_SETTLE_MS);
     });
