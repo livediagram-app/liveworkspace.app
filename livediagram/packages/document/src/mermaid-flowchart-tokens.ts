@@ -3,7 +3,7 @@
 // label. mermaid.ts parses statements from them.
 
 import type { GraphEdge, GraphNode } from './graph-authoring';
-import { readInlineLabel, readTightInlineLabel } from './mermaid-scan';
+import { readInlineLabel, readTightInlineLabel, type Unclosed } from './mermaid-scan';
 import { decodeLabel } from './mermaid-shared';
 
 // --- Shape mapping -------------------------------------------------------
@@ -191,9 +191,9 @@ function opAttrs(
 
 // Read one connection operator (with its label, inline or `|piped|`) off the
 // front of `s`, or null when the segment isn't an edge.
-export function readEdgeOp(s: string): { op: EdgeOp; rest: string } | null {
+export function readEdgeOp(s: string, unclosed?: Unclosed): { op: EdgeOp; rest: string } | null {
   {
-    const m = readInlineLabel(s) ?? readTightInlineLabel(s);
+    const m = readInlineLabel(s, unclosed) ?? readTightInlineLabel(s, unclosed);
     if (m) {
       const label = decodeLabel(m.label);
       // The inline forms draw the stroke their opener implies; the markers either side decide the

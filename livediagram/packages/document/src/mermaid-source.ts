@@ -45,15 +45,19 @@ function withoutDirectives(body: string): string {
   if (!body.includes('%%{')) return body;
   let out = '';
   let at = 0;
+  // Whether the text from `at` is still at its line's start: a line of a thousand directives never looks back.
+  let fresh = true;
   for (;;) {
     const open = body.indexOf('%%{', at);
     const close = open === -1 ? -1 : body.indexOf('}%%', open + 3);
     if (close === -1) return out + body.slice(at);
-    const lineStart = body.lastIndexOf('\n', open) + 1;
+    const before = body.slice(at, open);
+    const lineStart = before.lastIndexOf('\n') + 1;
     // Only one that opens its line: `%%{` inside a label is the label's.
-    const opens = lineStart >= at ? body.slice(lineStart, open).trim() === '' : false;
+    const opens = (lineStart > 0 || fresh) && before.slice(lineStart).trim() === '';
     out += body.slice(at, opens ? open : close + 3);
     at = close + 3;
+    fresh = false;
   }
 }
 
