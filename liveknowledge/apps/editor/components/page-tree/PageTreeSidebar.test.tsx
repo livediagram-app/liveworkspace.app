@@ -3,6 +3,7 @@
 // The page tree's sidebar and its phone sheet (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The page
 // tree"): the knowledgebase's name, New Page at the foot, the collapse to a rail, the brand tint's contrast.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -266,6 +267,74 @@ describe('PageTreeSidebar', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('keeps the peek out while a page is being renamed in it, and slides it back once that is done', () => {
+    vi.useFakeTimers();
+    try {
+      const p = props({ collapsed: true, joined: false });
+      render(<PageTreeSidebar {...p} />);
+      fireEvent.pointerEnter(document.querySelector('[data-page-tree="rail"]')!, {
+        pointerType: 'mouse',
+      });
+      act(() => {
+        vi.advanceTimersByTime(PEEK_OPEN_MS);
+      });
+      const peek = document.querySelector<HTMLElement>('[data-page-tree-over="peek"]')!;
+      fireEvent.doubleClick(within(peek).getByRole('treeitem', { name: 'Release Process' }));
+      const field = within(peek).getByRole('textbox', { name: 'Page name' });
+      fireEvent.change(field, { target: { value: 'Releases' } });
+      fireEvent.pointerLeave(peek, { pointerType: 'mouse' });
+      for (const ms of [PEEK_CLOSE_MS, PEEK_CLOSE_MS, SLIDE_MS])
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      expect(field.isConnected).toBe(true);
+      fireEvent.keyDown(field, { key: 'Enter' });
+      expect(p.actions.onRename).toHaveBeenCalledWith('b', 'Releases');
+      act(() => {
+        vi.advanceTimersByTime(PEEK_CLOSE_MS);
+      });
+      act(() => {
+        vi.advanceTimersByTime(SLIDE_MS);
+      });
+      expect(document.querySelector('[data-page-tree-over="peek"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens a folded tree on Pages for Rename Page, with the row’s field ready', () => {
+    const setView = vi.fn();
+    const views: SidebarViews = { views: ['pages', 'recent'], view: 'pages', setView };
+    function Host({ nonce }: { nonce: number }) {
+      const [collapsed, setCollapsed] = useState(true);
+      return (
+        <PageTreeSidebar
+          {...props({ onRevealActive, views })}
+          collapsed={collapsed}
+          onSetCollapsed={setCollapsed}
+          renameNonce={nonce}
+        />
+      );
+    }
+    const onRevealActive = vi.fn();
+    const { rerender } = render(<Host nonce={0} />);
+    expect(screen.queryByRole('tree')).toBeNull();
+    rerender(<Host nonce={1} />);
+    expect(onRevealActive).toHaveBeenCalledOnce();
+    expect(setView).toHaveBeenCalledWith('pages');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' }).value).toBe(
+      'Start Here',
+    );
+  });
+
+  it('opens the phone’s sheet for Rename Page', () => {
+    const { collapsed: _c, onSetCollapsed: _s, top: _t, joined: _j, menu: _m, ...p } = props();
+    const { rerender } = render(<PageTreeSheet {...p} renameNonce={0} />);
+    expect(screen.queryByRole('tree')).toBeNull();
+    rerender(<PageTreeSheet {...p} renameNonce={1} />);
+    expect(screen.getByRole('textbox', { name: 'Page name' })).toBeTruthy();
   });
 
   it('keeps presses and the context menu from reaching the canvas under it', () => {

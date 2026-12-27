@@ -28,8 +28,9 @@ function pageReady(editor: EditorContextValue, id: string): Promise<void> | null
 }
 
 export function selectPage(editor: EditorContextValue, id: string): void {
-  if (id === editor.activeId) return;
+  // The open page pressed while another is on its way: that one is let go.
   const ask = ++wanted;
+  if (id === editor.activeId) return;
   // A page being edited with unsaved changes is saved first, or stays open (leavePageThen).
   leavePageThen(id, () => {
     const change = () => {
