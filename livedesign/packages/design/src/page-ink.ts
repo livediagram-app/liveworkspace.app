@@ -28,6 +28,7 @@ import {
   inkKindOf,
   INK_ROLE_CONTRAST,
   keptCover,
+  presetSurface,
   type InkField,
   type InkRole,
 } from '@liveworkspace/element-model/page-ink-rules';
@@ -319,6 +320,12 @@ function inkPass(
     index: number,
     patch: Patch,
   ) => {
+    if (presetSurface(el)) {
+      // Filled by a theme preset (Work Tracker 1729): its colours are the theme's, resolved for each half when drawn,
+      // so its tone is not known here. Left as it is, and what is on it too (an accent disc's tick, a pill's words).
+      covers.push({ box, tone: null });
+      return;
+    }
     const fill = boxFill(el, surface);
     if (!fill) {
       // Unfilled: an outline and a label straight on the ground.
