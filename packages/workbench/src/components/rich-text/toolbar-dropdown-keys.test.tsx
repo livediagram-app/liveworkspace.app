@@ -39,7 +39,7 @@ function Dropdown({ role = 'listbox' }: { role?: 'listbox' | 'dialog' }) {
                 aria-selected={choice ? i === 1 : undefined}
                 aria-pressed={choice ? undefined : i === 1}
                 disabled={i === 2 && role === 'listbox'}
-                onClick={() => onPick(name)}
+                onClick={() => void onPick(name)}
                 ref={(el) => {
                   // Two columns, for the grid.
                   if (el)
