@@ -10,6 +10,7 @@ import {
   type EsSide,
   type EventStormingNoteKind,
 } from '@livediagram/document';
+import type { Rect } from '@liveworkspace/model-core/geometry-primitives';
 import { travellingIdsFrom, type InsertionSlot } from '@/lib/insert-between';
 
 // Where a next note goes, and what has to stand aside for it (docs/specs/021-event-storming/event-storming.md
@@ -19,6 +20,12 @@ import { travellingIdsFrom, type InsertionSlot } from '@/lib/insert-between';
 // The board OPENS rather than refusing: if the note's footprint lands on
 // something, the shipped insertion ripple makes room in the same commit, so
 // the author sees the board behave exactly as the Alt gesture taught them.
+
+const holds = (outer: Rect, inner: Rect): boolean =>
+  outer.x <= inner.x &&
+  outer.y <= inner.y &&
+  outer.x + outer.width >= inner.x + inner.width &&
+  outer.y + outer.height >= inner.y + inner.height;
 
 type NextNotePlan = {
   kind: EventStormingNoteKind;
@@ -46,17 +53,30 @@ export function planNextNote(
   const beside = nextNoteBounds(from, side, kind);
   const bounds = { ...beside, y: nearestLaneTop(beside) };
 
-  const collides = elements.some(
-    (el) => isBoxed(el) && el.id !== fromId && !inertIds.has(el.id) && rectsIntersect(bounds, el),
-  );
-  if (!collides) return { kind, bounds, ripple: null };
+  // What the note would land on. A box the note it is added from sits inside (a frame round the row) is what the row
+  // stands on, not something in the way.
+  const inTheWay = elements
+    .filter(isBoxed)
+    .filter(
+      (el) =>
+        el.id !== fromId && !inertIds.has(el.id) && rectsIntersect(bounds, el) && !holds(el, from),
+    );
+  if (inTheWay.length === 0) return { kind, bounds, ripple: null };
 
   // Where the board splits. AFTER, the new note's own spot is the point, and
   // the note it is added from stays put. BEFORE, the point is that note's left
   // edge: it and everything after it travel, vacating exactly the width +
   // gutter the new note needs, and whatever sits to its left is left alone.
-  const atX = side === 'before' ? from.x : bounds.x;
-  const shiftDx = bounds.width + ES_NOTE_GAP;
+  // AFTER, a note standing closer than a gutter begins short of that spot: the
+  // board splits at its left edge, and opens by that much more.
+  const atX =
+    side === 'before'
+      ? from.x
+      : Math.min(
+          bounds.x,
+          ...inTheWay.filter((el) => el.locked !== true && el.x > from.x).map((el) => el.x),
+        );
+  const shiftDx = bounds.width + ES_NOTE_GAP + (side === 'before' ? 0 : bounds.x - atX);
   const shiftedIds = [...travellingIdsFrom(elements, atX)];
   if (shiftedIds.length === 0) return { kind, bounds, ripple: null };
 
