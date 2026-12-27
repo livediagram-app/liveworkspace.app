@@ -8,17 +8,20 @@ type EdgeLine = NonNullable<GraphEdge['line']>;
 
 const isSpace = (ch: string | undefined) => ch !== undefined && /\s/.test(ch);
 
-// A flowchart header, `flowchart` or `graph` with an optional two-letter direction, as
+// A flowchart header, `flowchart` (or `flowchart-elk`) or `graph` with an optional two-letter direction or one of
+// Mermaid's older arrows for one (`graph >`), as
 // `^\s*(?:flowchart|graph)\b\s*([A-Za-z]{2})?\s*$`/i read it (its two `\s*` around the optional
 // direction backtracked quadratically). The direction, '' for none, or null for no header.
 export function readFlowchartHeader(line: string): string | null {
   const text = line.trim();
-  const word = /^(?:flowchart|graph)/i.exec(text)?.[0];
+  const word = /^(?:flowchart(?:-elk)?|graph)/i.exec(text)?.[0];
   if (!word) return null;
   const rest = text.slice(word.length);
   if (rest !== '' && !isSpace(rest[0])) return null;
   const direction = rest.trim();
   if (direction === '') return '';
+  if (direction === '>' || direction === '<') return 'LR';
+  if (direction === '^' || direction === 'v') return 'TB';
   return /^[A-Za-z]{2}$/.test(direction) ? direction : null;
 }
 

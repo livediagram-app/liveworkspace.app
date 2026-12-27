@@ -1045,7 +1045,7 @@ describe('mermaidFromTab frame membership', () => {
     label: string,
   ) => ({ id, type: 'shape', shape: kind, x, y, width: w, height: h, label }) as Element;
 
-  it('puts a node in the smallest frame holding its centre, the earlier on a tie, edges inclusive', () => {
+  it('puts a node in the smallest frame holding its centre, the earlier on a tie, edges inclusive, a frame in its own', () => {
     const text = mermaidFromTab({
       elements: [
         shape('outer', 'frame', 0, 0, 1000, 1000, 'Outer'),
@@ -1061,13 +1061,13 @@ describe('mermaidFromTab frame membership', () => {
       [
         'flowchart TD',
         '  subgraph s1["Outer"]',
-        '  end',
-        '  subgraph s2["Inner"]',
-        '    n1["A"]',
-        '    n2["On the edge"]',
-        '    n3["Bigger than its frame"]',
-        '  end',
-        '  subgraph s3["Twin"]',
+        '    subgraph s2["Inner"]',
+        '      n1["A"]',
+        '      n2["On the edge"]',
+        '      n3["Bigger than its frame"]',
+        '    end',
+        '    subgraph s3["Twin"]',
+        '    end',
         '  end',
         '  n4["Outside"]',
         '',

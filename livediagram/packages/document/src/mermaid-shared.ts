@@ -5,6 +5,7 @@
 // re-exported from the package index — the public surface is parseMermaid.
 
 import type { DiagramGraph, GraphCluster } from './graph-authoring';
+import { joinOpenLines } from './mermaid-source';
 
 export type MermaidDirection = 'TB' | 'LR';
 
@@ -41,9 +42,20 @@ export function cleanLine(rawLine: string): string {
 
   const trimmed = body.trim();
   let end = trimmed.length;
-  while (end > 0 && trimmed.charCodeAt(end - 1) === SEMICOLON) end -= 1;
+  while (end > 0 && trimmed.charCodeAt(end - 1) === SEMICOLON && !endsEntity(trimmed, end - 1))
+    end -= 1;
   return trimmed.slice(0, end).trim();
 }
+
+// Whether the `;` at `at` closes one of Mermaid's entity codes (`#35;`, `#quot;`) rather than a statement.
+function endsEntity(s: string, at: number): boolean {
+  let i = at - 1;
+  while (i >= 0 && at - i <= ENTITY_MAX && /[a-z\d]/i.test(s[i]!)) i -= 1;
+  return i < at - 1 && s[i] === '#';
+}
+const ENTITY_MAX = 12;
+// A styling statement: its `#f9f;` is a colour and the statement's end, never an entity code.
+const STYLING_RE = /^\s*(?:style|classDef|linkStyle)\s/;
 
 const SEMICOLON = ';'.charCodeAt(0);
 
@@ -54,10 +66,13 @@ export const withoutSeparators = (text: string): string => text.replace(/[\u2028
 
 // The statements of a Mermaid text, one a line. Mermaid ends a statement at a newline or a `;`, so
 // `graph TD; A-->B; B-->C;` (the form its own docs often use) is three lines here. A `;` inside a label (quoted, in a
-// node's brackets or an edge's `|…|`) is label text and never splits: our own export writes `#35;124;` there.
+// node's brackets or an edge's `|…|`) is label text and never splits: our own export writes `#35;124;` there. Nor does one
+// closing an entity code in unbracketed text (`A --> B : say #quot;hi#quot;`). A quoted label or an `id@{ … }` body
+// written over several lines is one statement (mermaid-source.ts).
 export function mermaidStatements(text: string): string[] {
   const out: string[] = [];
-  for (const raw of withoutSeparators(text).split('\n')) {
+  for (const raw of joinOpenLines(withoutSeparators(text).split('\n'))) {
+    const styling = STYLING_RE.test(raw);
     let start = 0;
     let quoted = false;
     let piped = false;
@@ -69,7 +84,7 @@ export function mermaidStatements(text: string): string[] {
       if (c === '|') piped = !piped;
       else if (c === '[' || c === '(' || c === '{') depth += 1;
       else if (c === ']' || c === ')' || c === '}') depth = Math.max(0, depth - 1);
-      else if (c === ';' && !piped && depth === 0) {
+      else if (c === ';' && !piped && depth === 0 && (styling || !endsEntity(raw, i))) {
         out.push(raw.slice(start, i));
         start = i + 1;
       }
@@ -126,18 +141,61 @@ const NAMED_ENTITIES: Record<string, string> = {
   hearts: '\u2665',
 };
 
-// Label text -> element label: strip surrounding quotes, turn <br> line
-// breaks into real newlines, decode the entities the export emits.
+// The HTML a Mermaid label carries for its looks. Mermaid renders these, so they are never the label's words.
+const INLINE_TAGS = 'b|i|u|s|em|strong|small|big|sub|sup|code|span|font|center|mark|del|ins';
+const BLOCK_TAGS = 'p|div|h[1-6]';
+const TAG_RE = new RegExp(`<(/?)(${INLINE_TAGS}|${BLOCK_TAGS})(?:\\s[^<>]*)?>`, 'g');
+const BLOCK_RE = new RegExp(`^(?:${BLOCK_TAGS})$`);
+
+// Formatting tags dropped, a block's end a line break. Only a tag the label also closes: `List<b>` keeps its words.
+function withoutHtmlTags(label: string): string {
+  if (!label.includes('</')) return label;
+  const closed = new Set<string>();
+  for (const m of label.matchAll(TAG_RE)) if (m[1]) closed.add(m[2]!);
+  return label
+    .replace(TAG_RE, (tag, slash: string, name: string) =>
+      !closed.has(name) ? tag : slash && BLOCK_RE.test(name) ? '\n' : '',
+    )
+    .trim();
+}
+
+// Mermaid's icon marks (`fa:fa-car Car`), drawn as a glyph there: dropped, or the icon's own name when the label is
+// nothing else.
+function withoutIconMarks(label: string): string {
+  if (!label.includes(':fa-')) return label;
+  const words = label.replace(/\bfa[a-z]?:fa-[\w-]+[ \t]*/g, '').trim();
+  return (
+    words || label.replace(/\bfa[a-z]?:fa-([\w-]+)/g, (_, name: string) => name.replace(/-/g, ' '))
+  );
+}
+
+// The entities HTML writes in a label, `&lt;` and `&#39;` alike; `&amp;` is left for last, so `&amp;lt;` reads `&lt;`.
+function decodeHtmlEntities(s: string): string {
+  return s.replace(/&(?:#(\d{1,7})|([a-z]{2,6}));/gi, (code, digits?: string, name?: string) => {
+    if (digits !== undefined) return decodeEntityCode(code, digits);
+    const known = name!.toLowerCase();
+    return known === 'amp' ? code : (NAMED_ENTITIES[known] ?? code);
+  });
+}
+
+/** What the export writes as `#60;` so the label reads back as typed: the `<` of a tag the import would drop. */
+export const HTML_TAG_START_RE = new RegExp(
+  `<(?=br\\s*/?>|/?(?:${INLINE_TAGS}|${BLOCK_TAGS})(?:\\s[^<>]*)?>)`,
+  'gi',
+);
+
+// Label text -> element label: strip surrounding quotes, turn line breaks (`<br>`, or Mermaid's `\n` written out)
+// into real newlines, drop formatting tags and icon marks, decode the entities the export emits.
 export function decodeLabel(s: string): string {
   let t = s.trim();
   if (t.startsWith('"') && t.endsWith('"') && t.length >= 2) t = t.slice(1, -1);
   // A blank quoted label (`n1[" "]`, how the export writes an unlabelled node) is no label.
   if (!t.trim()) return '';
-  return decodeEntities(
-    plainMarkdownString(t)
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/&quot;/g, '"'),
-  ).replace(/&amp;/g, '&');
+  const broken = plainMarkdownString(t).replace(/<br\s*\/?>|\\n/gi, '\n');
+  return decodeEntities(decodeHtmlEntities(withoutIconMarks(withoutHtmlTags(broken)))).replace(
+    /&amp;/g,
+    '&',
+  );
 }
 
 // Mermaid's entity codes in `s`, numeric (`#124;`) and named (`#quot;`), decoded.
@@ -153,9 +211,11 @@ export function decodeEntities(s: string): string {
 // Mermaid allows in a bare id). Letters and digits in any script, as Mermaid's
 // own ids take them (`Ä --> Ö`, `开始 --> 结束`): ASCII only cut `node_é` to `node_`
 // and dropped its edge. A `-` joins words of an id (`api-gateway`), as Mermaid's NODE_STRING takes one not followed
-// by `-`, `>` or `.`, so the dashes of an edge (`a-->b`, `a-.->b`, `a---b`) still end it. Returns null if none.
+// by `-`, `>` or `.`, so the dashes of an edge (`a-->b`, `a-.->b`, `a---b`) still end it. A `.` or `/` joins words
+// of one too (`src/app.ts`), never ends it. Returns null if none.
 export function readId(s: string): { id: string; rest: string } | null {
-  const m = /^\s*([\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_]|-(?=[^>\-.\s]))*)/u.exec(s);
+  const m =
+    /^\s*([\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_]|-(?=[^>\-.\s])|[./](?=[\p{L}\p{N}_]))*)/u.exec(s);
   return m ? { id: m[1]!, rest: s.slice(m[0].length) } : null;
 }
 

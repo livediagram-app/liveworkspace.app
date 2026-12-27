@@ -4,6 +4,7 @@
 // untrusted (any API token's changeset reaches it).
 
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { mermaidHeaderLine, mermaidSource } from './mermaid-source';
 import { accessibilityLine, decodeEntities, withoutSeparators } from './mermaid-shared';
 
 export type SequenceParticipant = { id: string; label: string; actor?: boolean; icon?: string };
@@ -75,10 +76,13 @@ function splitWord(text: string): [string, string] {
 function readDeclared(line: string): { actor: boolean; name: string; alias?: string } | null {
   const [kind, rest] = splitWord(line);
   if ((kind !== 'participant' && kind !== 'actor') || !rest) return null;
-  const [name, tail] = splitWord(rest);
-  if (!tail) return { actor: kind === 'actor', name };
-  const [as, alias] = splitWord(tail);
-  return as === 'as' && alias ? { actor: kind === 'actor', name, alias } : null;
+  // A name may hold spaces (`participant Web App`), so the alias starts at the word `as`; Mermaid's `@{ … }` after a
+  // name is its looks.
+  const at = rest.search(/\sas\s/);
+  const name = (at < 0 ? rest : rest.slice(0, at)).replace(/@\{[^}]*\}$/, '').trim();
+  const alias = at < 0 ? '' : rest.slice(at + 4).trim();
+  if (!name) return null;
+  return { actor: kind === 'actor', name, ...(alias ? { alias } : {}) };
 }
 
 const NOTE_PLACES = [
@@ -104,7 +108,7 @@ function readNote(
 }
 
 export function isSequenceDiagram(text: string): boolean {
-  return /^\s*(?:---[\s\S]*?---\s*)?sequenceDiagram\b/.test(text);
+  return /^sequenceDiagram\b/.test(mermaidHeaderLine(mermaidSource(text).body));
 }
 
 export function parseSequenceDiagram(
@@ -130,26 +134,17 @@ export function parseSequenceDiagram(
     return key;
   };
   const items: SequenceItem[] = [];
-  let title: string | undefined;
+  const source = mermaidSource(text);
+  let title = source.title === undefined ? undefined : clip(source.title);
   let autonumber = false;
   let started = false;
-  let inFrontMatter = false;
   const accessibility = { block: false };
   // The blocks open, innermost last: a fragment, whose `end` closes it, or a `rect` / `box` grouping the drawing skips,
   // whose `end` must not close the fragment round it.
   const blocks: ('fragment' | 'skipped')[] = [];
-  for (const raw of withoutSeparators(text).split(/\r?\n/)) {
+  for (const raw of withoutSeparators(source.body).split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('%%')) continue;
-    if (line === '---') {
-      inFrontMatter = !inFrontMatter;
-      continue;
-    }
-    if (inFrontMatter) {
-      const t = afterWord(line, 'title', ':');
-      if (t) title = clip(t.replace(/^["']|["']$/g, ''));
-      continue;
-    }
     if (!started) {
       if (/^sequenceDiagram\b/.test(line)) started = true;
       continue;
@@ -164,12 +159,13 @@ export function parseSequenceDiagram(
       title = clip(titled);
       continue;
     }
-    const declared = readDeclared(line);
+    // `create participant B` brings one in part way down; the drawing gives it its lifeline from the top.
+    const declared = readDeclared(afterWord(line, 'create', ' \t') ?? line);
     if (declared) {
       meet(declared.name, declared.alias, declared.actor);
       continue;
     }
-    const activation = /^(activate|deactivate)\s+([^\s]+)$/.exec(line);
+    const activation = /^(activate|deactivate)\s+(\S.*)$/.exec(line);
     if (activation) {
       items.push({ kind: activation[1] as 'activate' | 'deactivate', who: meet(activation[2]!) });
       continue;
@@ -279,6 +275,6 @@ function readMessage(line: string): {
     deactivate = true;
     to = to.slice(1).trim();
   }
-  if (!from || !to || /\s/.test(from) || /\s/.test(to)) return null;
+  if (!from || !to) return null;
   return { from, to, label, style: best.style, activate, deactivate, both };
 }
