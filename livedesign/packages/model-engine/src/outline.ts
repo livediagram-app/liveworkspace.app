@@ -70,8 +70,8 @@ function arcPoints(
 }
 
 /** Path data's contours, each a closed list of points (curves flattened). Open subpaths are closed, as a fill
- *  closes them. Unknown commands end the read. */
-export function flattenPath(d: string): Pt[][] {
+ *  closes them. Unknown commands end the read. `finer` cuts the curves as if the path were that many times larger. */
+export function flattenPath(d: string, finer = 1): Pt[][] {
   const t = tokens(d);
   const contours: Pt[][] = [];
   let ring: Pt[] = [];
@@ -146,7 +146,9 @@ export function flattenPath(d: string): Pt[][] {
           const c2: Pt = [ox + num(), oy + num()];
           const to: Pt = [ox + num(), oy + num()];
           const n = pieces(
-            Math.hypot(to[0] - cur[0], to[1] - cur[1]) + Math.hypot(c2[0] - c1[0], c2[1] - c1[1]),
+            finer *
+              (Math.hypot(to[0] - cur[0], to[1] - cur[1]) +
+                Math.hypot(c2[0] - c1[0], c2[1] - c1[1])),
           );
           for (let k = 1; k <= n; k++) {
             const s = k / n;
@@ -175,7 +177,7 @@ export function flattenPath(d: string): Pt[][] {
                 ? [2 * cur[0] - lastQuad[0], 2 * cur[1] - lastQuad[1]]
                 : cur;
           const to: Pt = [ox + num(), oy + num()];
-          const n = pieces(Math.hypot(to[0] - cur[0], to[1] - cur[1]));
+          const n = pieces(finer * Math.hypot(to[0] - cur[0], to[1] - cur[1]));
           for (let k = 1; k <= n; k++) {
             const s = k / n;
             const u = 1 - s;
@@ -268,6 +270,27 @@ function thin(ring: Pt[], tol: number): Pt[] {
   return out.length >= 3 ? out : ring;
 }
 
+// The size curves are flattened at: a path drawn smaller (in a 24 or a 1 unit box) has its curves cut as finely as if
+// it were this many units across, so its rounds stay round when it is extruded.
+const FLATTEN_SIDE = 200;
+
+/** How much finer than its own units a path's curves are cut. */
+function finerFor(d: string): number {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const ring of flattenPath(d))
+    for (const [x, y] of ring) {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+  const side = Math.max(maxX - minX, maxY - minY);
+  return side > 0 ? Math.max(1, FLATTEN_SIDE / side) : 1;
+}
+
 /** SVG paths (in SVG space, y down, each with an optional transform) as an outline in the unit square (y up), with
  *  the aspect its drawing had (width / height). Null when nothing closed with area is drawn. */
 export function outlineFromPaths(
@@ -276,7 +299,7 @@ export function outlineFromPaths(
 ): { outline: Outline; aspect: number } | null {
   let rings: Pt[][] = [];
   for (const p of paths)
-    for (const ring of flattenPath(p.d))
+    for (const ring of flattenPath(p.d, finerFor(p.d)))
       rings.push(p.transform ? ring.map((q) => applyAffine(p.transform!, q)) : ring);
   rings = rings.filter((r) => Math.abs(ringArea(r)) > 1e-9);
   if (rings.length === 0) return null;
