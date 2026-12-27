@@ -58,7 +58,7 @@ quote or brace never closed within 40 lines, or closed where no label can end, i
   `LR`/`RL` → left-to-right; `BT` folds to TB; the older `>` `<` `^` `v` likewise). Missing header still parses as
   a top-down graph.
 - **Nodes**: a bare id (`A`, letters and digits in any script and `_`, as Mermaid's own: `Ä`, `日本`, joined by a `-`
-  that no `-`, `>` or `.` follows: `api-gateway`, or by a `.` or `/`: `src/app.ts`) is a box
+  that no `-`, `>` or `.` follows: `api-gateway`, or by a `.` or `/`: `web/api`) is a box
   labelled with its id; a bracketed def
   sets the label + shape. Shape brackets map to the shape vocabulary:
   `["…"]` square · `(…)` / `([…])` stadium · `{…}` diamond · `((…))` /

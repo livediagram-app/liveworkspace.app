@@ -61,7 +61,7 @@ describe('shapeColorPresets', () => {
     }
   });
 
-  // docs/specs/010-palette/style-presets.md "Twenty looks": Mono's Hairline has Theme's three colours and only a thinner
+  // livediagram/docs/specs/010-palette/style-presets.md "Twenty looks": Mono's Hairline has Theme's three colours and only a thinner
   // line, so it was dropped as a copy, and a Hairline shape kept the old theme's colours on a switch to Mono.
   it('offers every look in both halves of every theme, and re-derives each on a theme change', () => {
     const plain = (theme: Parameters<typeof shapeColorPresets>[0]) =>
