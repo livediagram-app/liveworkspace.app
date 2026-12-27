@@ -11,6 +11,7 @@ import { Tooltip } from '@liveknowledge/ui';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { MakerDisc } from '@/components/knowledge/PageMakersStack';
 import { selectPage } from '@/components/page-tree/select-page';
+import { useToast } from '@/hooks/ui/useToast';
 import { apiActivity } from '@/lib/api/knowledge';
 import {
   activityLine,
@@ -42,6 +43,12 @@ const FILTERS: { id: RecentFilter; label: string }[] = [
 type Feed = { entries: ActivityEntry[]; more: boolean; loaded: boolean; failed: boolean };
 const START: Feed = { entries: [], more: false, loaded: false, failed: false };
 
+/** Whether a newer read reaches down to the rows already held. */
+const joins = (fresh: readonly ActivityEntry[], held: readonly ActivityEntry[]) => {
+  const ids = new Set(held.map((e) => e.id));
+  return held.length === 0 || fresh.some((e) => ids.has(e.id));
+};
+
 function useActivityFeed() {
   const documentId = useEditorChrome((s) => s.documentId);
   const ownerId = useEditorChrome((s) => s.selfParticipant.id);
@@ -53,6 +60,7 @@ function useActivityFeed() {
     setFeedFor(documentId);
     setFeed(START);
   }
+  const toast = useToast();
   const [loadingMore, setLoadingMore] = useState(false);
   const busy = useRef(false);
 
@@ -63,13 +71,22 @@ function useActivityFeed() {
       .then((body) =>
         setFeed((held) => ({
           // The first read is the list; a later one adds what is new to what is held (Show More's rows stay).
-          entries: held.loaded ? mergeActivity(body.entries, held.entries) : body.entries,
-          more: held.loaded && held.entries.length > body.entries.length ? held.more : body.more,
+          // More new rows than one read holds, so none of these is among those held: the list starts over from them,
+          // since rows between the two would be missing without a word. Show More reads on from there.
+          ...(!held.loaded || (body.more && !joins(body.entries, held.entries))
+            ? { entries: body.entries, more: body.more }
+            : {
+                entries: mergeActivity(body.entries, held.entries),
+                more: held.entries.length > body.entries.length ? held.more : body.more,
+              }),
           loaded: true,
           failed: false,
         })),
       )
-      .catch(() => setFeed((held) => ({ ...held, loaded: true, failed: !held.loaded })))
+      // Nothing read yet is a failure however many times it is tried, never an empty Recent.
+      .catch(() =>
+        setFeed((held) => ({ ...held, loaded: true, failed: !held.loaded || held.failed })),
+      )
       .finally(() => {
         busy.current = false;
       });
@@ -88,9 +105,9 @@ function useActivityFeed() {
           more: body.more,
         })),
       )
-      .catch(() => undefined)
+      .catch(() => toast.error('Older changes could not load. Try again.'))
       .finally(() => setLoadingMore(false));
-  }, [documentId, ownerId, shareCode, feed.entries, loadingMore]);
+  }, [documentId, ownerId, shareCode, feed.entries, loadingMore, toast]);
 
   useEffect(() => {
     refresh();
