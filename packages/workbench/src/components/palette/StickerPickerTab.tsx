@@ -4,6 +4,7 @@ import { STICKER_CATEGORIES, stickersInCategory } from '../../lib/stickers';
 import { useTabFinish } from '../canvas/CanvasFinishContext';
 import type { BrowserCategory, CategoryBrowser } from './category-browser-types';
 import { paletteFinishClass } from './palette-tile-finish';
+import { readAt } from '../../lib/read-at';
 
 // What an editor hands the Stickers tab: its sticker drag type (beside its ICON_DND_MIME in `lib/icons.ts`), its
 // sticker artwork and its category browse.
@@ -119,7 +120,7 @@ export function createStickerPickerTab({
     // empty then, so show a loading note rather than a false "no matches".
     loading?: boolean;
   }) {
-    const categories = stickerBrowseGroups();
+    const categories = readAt(loading, stickerBrowseGroups);
     return (
       <PaletteCategoryBrowser
         root="Stickers"
