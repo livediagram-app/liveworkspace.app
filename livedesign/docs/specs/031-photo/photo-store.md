@@ -83,7 +83,7 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
    One still owed as the design closes is **remembered in this browser** (`livedesign:v2:owed-previews`: the design,
    tab and page ids and the previews out of date; at most 40 pages, for 30 days), until a save has carried the new
    one. The next time that tab is open for editing (an Editor, the tab loaded and not locked) it is made then, again
-   with no undo step. It is forgotten when the page has another preview by then (someone else's), when the page or
+   with no undo step. One owed as the tab is locked waits for its unlock the same way. It is forgotten when the page has another preview by then (someone else's), when the page or
    its tab has gone, and at sign-out.
 
 ## Live sync

@@ -91,6 +91,8 @@ export function usePhotoPreviews({
       const { tabId, pageId } = mine;
       const photo = read(pageId, mine.photo);
       const moot = () => owed.current.get(key) !== mine;
+      // Locked meanwhile, or this person's editing taken away: it stays remembered, owed again once they may edit.
+      if (tabId === activeTab.id && !resume) return void owed.current.delete(key);
       const s = sessionNow();
       // One still fetching its tiles may be let go before they come: the photo gets a session of its own then.
       const inFocus = s?.tabId === tabId && s.pageId === pageId && !s.loading ? s : null;
