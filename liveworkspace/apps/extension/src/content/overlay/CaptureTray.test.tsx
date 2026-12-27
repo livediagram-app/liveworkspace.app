@@ -66,6 +66,19 @@ describe('CaptureTray keys', () => {
     expect(undo().disabled).toBe(false);
   });
 
+  it('keeps the label being typed when the next one is started elsewhere', () => {
+    const first = label('Too slow');
+    fireEvent.pointerDown(screen.getByLabelText(/^The capture\./), {
+      button: 0,
+      clientX: 90,
+      clientY: 40,
+    });
+    const second = screen.getByLabelText<HTMLInputElement>('Label text');
+    expect(second).not.toBe(first);
+    expect(second.value).toBe('');
+    expect(undo().disabled).toBe(false);
+  });
+
   it('leaves Escape to the word in a label, then drops the label and never the capture', () => {
     const field = label('価格');
     fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
