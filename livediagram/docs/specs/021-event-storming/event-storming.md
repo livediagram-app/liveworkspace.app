@@ -935,7 +935,8 @@ Decisions from the operator:
     box, never up over the handwriting. Confidence is not shown: a note's box is one line of small text
     wide, and the number was the least actionable thing on it.
   - **click-to-edit, in place.** The words become an input over the photo;
-    Enter or blur commits, Escape reverts.
+    Enter or blur commits, Escape reverts. Cleared words stay cleared: the note
+    lands blank and is not read again.
   - **a tick** at its corner, on by default, which dims the box when cleared.
     Its accessible name carries the note's words, so the boxes can be told
     apart by ear as well as by eye.
@@ -1105,7 +1106,8 @@ Decisions from the operator:
   start, hidden until its turn. Drawn (manual) boxes appear at once.
 - **Drawing a box around an undetected sticky adds that note directly.** The box
   IS the detection: the paper colour under it decides the kind, and a blank note
-  is the fallback. It is not a re-run of the detector.
+  is the fallback. It is not a re-run of the detector. A drag let go past the
+  photo's edge draws up to the edge.
 - **The reader is PLUGGABLE, and the import needs no key either way.** Two
   readers behind one interface (`apps/editor/lib/reading/`), chosen by what the
   deployment HAS rather than by what the author asks for: a model configured on
