@@ -205,6 +205,10 @@ const OUTBOX_MAX = 500;
 // goes ahead unconfirmed rather than hold the person's work back. Safe range: 500 ms to 10 s.
 export const ROOM_SEQUENCE_ACK_TIMEOUT_MS = 2_000;
 const RECONNECT_BASE_MS = 500;
+// The ops that say where this person is rather than what they did. The room keeps them on the socket, so a new socket
+// is told them again. `page-editing` is liveknowledge's (editing.md "Edit mode"): without it a person whose connection
+// blinked read as no longer editing, and a collaborator's Cancel discarded the draft they were still writing.
+const SAID_AGAIN: ReadonlySet<string> = new Set(['select', 'tab-focus', 'page-editing']);
 // The keepalive (docs/specs/012-collaboration/realtime-conflict-resolution.md "Keepalive"). A socket can die
 // without a close event (a laptop asleep, a NAT or proxy that dropped an idle connection): it reads OPEN while
 // nothing arrives, so collaborators' changes silently stop until a reload. After ROOM_KEEPALIVE_IDLE_MS with
@@ -259,7 +263,7 @@ export function connectRoomClient<
   // Null until the first ticket is minted and the first socket made.
   let ws: WebSocket | null = null;
   const isOpen = () => ws?.readyState === WebSocket.OPEN;
-  // The latest selection and tab focus we told the room, said again on every new socket (see send).
+  // The latest selection, tab focus and page being edited we told the room (SAID_AGAIN), said again on every new socket (see send).
   const lastSaid = new Map<string, { kind: string }>();
   let closed = false; // the caller called close(): never reconnect after that
   let opened = false; // we've had at least one successful session (so reconnects sync)
@@ -599,7 +603,7 @@ export function connectRoomClient<
     // (docs/specs/012-collaboration/collab-race-hardening.md). One choke point for every send path.
     const msg = isOpFrame(raw) ? { ...raw, op: wire.opForTheWire(raw.op) } : raw;
     // State, not events: only the latest of each counts, so it is kept to say again on the next socket.
-    if (isOpFrame(msg) && (msg.op.kind === 'select' || msg.op.kind === 'tab-focus')) {
+    if (isOpFrame(msg) && SAID_AGAIN.has(msg.op.kind)) {
       lastSaid.set(msg.op.kind, msg);
     }
     if (ws && isOpen()) ws.send(JSON.stringify(msg));

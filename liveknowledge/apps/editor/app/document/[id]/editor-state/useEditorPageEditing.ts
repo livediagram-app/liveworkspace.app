@@ -19,6 +19,7 @@ import { articleHandleOf } from '@/lib/article/article-editor-store';
 import { mayEditPage } from '@/lib/page-edit/page-edit-roles';
 import { pageEditDirty, withTypedWriting } from '@/lib/page-edit/page-edit-dirty';
 import {
+  editorDropped,
   onPeerSaved,
   pageEditorsOf,
   setMyEditingPage,
@@ -296,7 +297,11 @@ export function useEditorPageEditing({
     const seen = seenEditors.current;
     const before = seen.tabId === activeId ? seen.ids : [];
     const newcomer = newEditorOf(before, editorsHere);
-    seenEditors.current = { tabId: activeId, ids: editorsHere.map((p) => p.id) };
+    // Someone whose connection dropped is kept as seen, so their coming back pulls nobody who left with Cancel.
+    seenEditors.current = {
+      tabId: activeId,
+      ids: [...editorsHere.map((p) => p.id), ...before.filter(editorDropped)],
+    };
     if (!newcomer || !mayEdit || editingTabId === activeId) return;
     debugLog('[page-edit] joining', { tabId: activeId, with: newcomer.id });
     track('Tab', 'Started', 'EditJoined');

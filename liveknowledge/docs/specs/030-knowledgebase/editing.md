@@ -66,7 +66,9 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
   editing a page, everyone else on that page who may edit (Editor, Participant) enters edit mode with them, and sees
   their typing live, with a note "Priya started editing “Release Process”. You're editing with them." Opening a page someone is editing
   joins them the same way. A Viewer or link visitor stays reading the saved page. Only a newcomer pulls: after Cancel,
-  the people still editing never pull you back until someone else starts.
+  the people still editing never pull you back until someone else starts. A connection that drops and comes back (within
+  two minutes) is the same person still editing: the room is told again, so nobody's Cancel discards what they are
+  writing, and they pull nobody back.
 - The page title is part of the draft: a renamed title reaches the page tree when the draft is saved.
 - The top of the page shows the draft bar: who is editing (discs), "Unsaved changes" once the draft differs from the
   saved page, then **Cancel** and **Save** (primary). `Mod-S` saves; `Escape` with the caret not in a menu asks to

@@ -8,6 +8,7 @@ import {
   leavePageThen,
   setLeaveGuard,
   clearPageEditors,
+  editorDropped,
   myEditingPage,
   notePageEditors,
   notePeerSaved,
@@ -19,6 +20,7 @@ import {
   useMyEditingSince,
   usePageEditors,
 } from './page-edit-store';
+import { newEditorOf } from './follow-editors';
 
 // docs/specs/030-knowledgebase/editing.md "Edit mode": who is editing which page is presence.
 
@@ -54,6 +56,25 @@ describe('who is editing', () => {
     act(() => clearPageEditors());
     expect(result.current).toEqual([]);
     clearPageEditors();
+  });
+
+  it('knows an editor whose connection dropped and came back under a new id', () => {
+    const priya = { name: 'Priya', color: '#f00', key: 'k1' };
+    notePageEditors([{ id: 'p1', ...priya, editing: 't1' }], 0);
+    notePageEditors([], 1_000);
+    expect(editorDropped('p1')).toBe(true);
+    // The room greets them before it hears what they are editing.
+    notePageEditors([{ id: 'p2', ...priya }], 2_000);
+    notePageEditors([{ id: 'p2', ...priya, editing: 't1' }], 2_100);
+    expect(newEditorOf(['p1'], pageEditorsOf('t1'))).toBeNull();
+    expect(editorDropped('p1')).toBe(false);
+    // Stopping and starting again is starting, and so is coming back much later.
+    notePageEditors([{ id: 'p2', ...priya }], 3_000);
+    expect(editorDropped('p2')).toBe(false);
+    notePageEditors([{ id: 'p2', ...priya, editing: 't1' }], 4_000);
+    notePageEditors([], 5_000);
+    notePageEditors([{ id: 'p3', ...priya, editing: 't1' }], 500_000);
+    expect(newEditorOf(['p2'], pageEditorsOf('t1'))?.id).toBe('p3');
   });
 
   it("keeps this editor's own mode", () => {
