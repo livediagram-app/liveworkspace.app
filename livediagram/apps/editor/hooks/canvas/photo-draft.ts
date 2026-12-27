@@ -105,12 +105,11 @@ export type PhotoDraftDeps = {
   // and, with Pro on, whose read on built-in AI is charged, so only theirs asks first ("What the editor shows").
   signedIn: boolean;
   createBlocked: boolean;
-  // The gesture's three history verbs, exactly as the eraser and the drag use
-  // them: arm one checkpoint, write through `tick`, and either leave the step
-  // standing or cancel back to it.
+  // The landing arms one checkpoint and writes through `tick`; Add and Discard end the draft on screen and in every
+  // undo step taken while it was open.
   tick: (mapElements: (els: Element[]) => Element[]) => void;
   markCheckpoint: () => void;
-  cancelToCheckpoint: () => void;
+  settleDraft: (mapElements: (els: Element[]) => Element[]) => void;
   setSelectedId: (id: string | null) => void;
   setMultiSelectedIds: (ids: Set<string>) => void;
   // Frame a rectangle of canvas (the viewport's own helper). The draft calls
@@ -121,6 +120,7 @@ export type PhotoDraftDeps = {
     opts?: { maxZoom?: number },
   ) => void;
   toastError: (message: string) => void;
+  toastInfo: (message: string) => void;
 };
 
 export type PhotoDraftApi = {
@@ -180,6 +180,13 @@ export const REREAD_FAILED_TOAST =
 
 export const NO_NOTES_TOAST =
   'No stickies found in this photo. Fill the frame with the wall, shoot straight on, and give it good light.';
+
+// Every note in the photo was on the board already: nothing lands, and the board says so.
+export const allMatchedToast = (differences: number): string => {
+  const line = 'Every note in this photo is already on the board.';
+  if (differences === 0) return line;
+  return `${line} ${differences === 1 ? 'One reads' : `${differences} read`} differently in the photo.`;
+};
 
 // Every draft note is minted through the ONE builder, then takes the position
 // the reconciliation worked out.

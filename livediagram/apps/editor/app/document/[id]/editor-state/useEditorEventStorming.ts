@@ -7,6 +7,7 @@ import { usePhotoDraft } from '@/hooks/canvas/usePhotoDraft';
 import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useEffect } from 'react';
 import { setReadTarget } from '@/lib/reading/read-credits';
+import { patchTab } from '../editor-page-helpers';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
@@ -48,12 +49,12 @@ export function useEditorEventStorming({
   useEffect(() => {
     setReadTarget({ documentId, shareCode: sessionShareCode });
   }, [documentId, sessionShareCode]);
-  const { cancelGesture, markCheckpoint, photoDraftOpenRef } = fromHistory;
+  const { markCheckpoint, photoDraftOpenRef, settleDraft } = fromHistory;
   const { activeId, setMultiSelectedIds, setSelectedId } = fromSelection;
   const { activeTab } = fromComments;
   const { fitToBounds } = fromViewport;
   const { aiCapable } = fromFollowing;
-  const { commit } = fromEditing;
+  const { commit, editsBlocked } = fromEditing;
   const { addBoxedAt, createBlocked, esBoard, layerInertIds, tick } = fromLayers;
 
   // Photo import (docs/specs/021-event-storming/event-storming.md Phase 8): reads a photographed wall, reconciles it
@@ -68,13 +69,20 @@ export function useEditorEventStorming({
     createBlocked,
     tick,
     markCheckpoint,
-    // The draft OWNS the gesture, so it cancels it directly rather than
-    // through the guard that keeps everyone else out of its checkpoint.
-    cancelToCheckpoint: cancelGesture,
+    settleDraft: (mapElements) => {
+      if (editsBlocked) return;
+      settleDraft((ts) => {
+        const tab = ts.find((t) => t.id === activeId);
+        const elements = tab ? mapElements(tab.elements) : undefined;
+        // The same tabs when this tab holds no draft: a snapshot from before it is left alone.
+        return elements === tab?.elements || !elements ? ts : patchTab(ts, activeId, { elements });
+      });
+    },
     setSelectedId,
     setMultiSelectedIds,
     fitToBounds,
     toastError: toast.error,
+    toastInfo: toast.info,
   });
   // The hidden file input the palette row and the command-palette entry open.
   // Keep the history-ownership ref (declared beside `commit`) in step with

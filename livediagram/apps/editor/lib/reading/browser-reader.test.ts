@@ -125,6 +125,22 @@ describe('when the model will not start', () => {
     expect(result.failure).toBeUndefined();
   });
 
+  it('does not start over for a review that was left meanwhile', async () => {
+    const controller = new AbortController();
+    const made: ReturnType<typeof fakeWorker>[] = [];
+    const make = () => {
+      const w = fakeWorker((req, reply) => {
+        if (req.type !== 'read') return;
+        controller.abort();
+        reply({ type: 'failed', id: req.id, detail: 'webgpu: no fp16', backend: 'webgpu' });
+      });
+      made.push(w);
+      return w;
+    };
+    await readCropsInBrowser(crops, { signal: controller.signal }, make);
+    expect(made).toHaveLength(1);
+  });
+
   it('says so — with the reason — when the processor cannot either', async () => {
     const make = () =>
       fakeWorker((req, reply) => {
