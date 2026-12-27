@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createViewportStore } from '../../lib/viewport-store';
+import { registerOpenEdit } from '../../lib/open-edit';
 import { createStateStore } from '../../lib/state-store';
 import { useFollowMe, type RemoteViewport } from './useFollowMe';
 
@@ -200,5 +201,26 @@ describe('useFollowMe', () => {
     expect(unnamed.args.onNotice).toHaveBeenCalledWith(
       "Someone is following you, so you can't follow them back.",
     );
+  });
+
+  // follow-me-viewport.md: the tab takes its open field away, and a field that goes with its tab hears no blur.
+  it('saves what is being typed before the followed person takes you to another tab', () => {
+    const order: string[] = [];
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.addEventListener('blur', () => order.push('field saved'));
+    const unregister = registerOpenEdit(() => order.push('label saved'));
+    const { hook, args } = setup({ onFollowTab: (id) => order.push(`to ${id}`) });
+    input.focus();
+    act(() => hook.result.current.startFollowing('p1'));
+    expect(order).toEqual([]);
+    act(() =>
+      (args.remoteViewports as ReturnType<typeof peers>).set(
+        new Map([['p1', { tabId: 'tab2', pan: { x: 0, y: 0 }, zoom: 1 }]]),
+      ),
+    );
+    expect(order.slice(0, 3)).toEqual(['label saved', 'field saved', 'to tab2']);
+    unregister();
+    input.remove();
   });
 });

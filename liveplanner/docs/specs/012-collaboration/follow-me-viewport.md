@@ -55,7 +55,8 @@ it unchanged):
 - **Any gesture of your own breaks it** at once and silently: a scroll of the board or sheet, a pan or zoom of a
   canvas, Fit, the arrow keys.
 - Following follows their **tab**, as in livediagram: the `viewport` names it, and a tab this session cannot open (a
-  tab-scoped link) is not followed onto.
+  tab-scoped link) is not followed onto. Anything being
+  typed where you were is saved before the tab changes, as leaving its field saves it.
 - It ends when the person followed leaves, with one line saying so.
 
 ## Rules

@@ -75,7 +75,8 @@ recognise itself in a peer's message.
   survives it would be a fight the user cannot win. No confirmation, no toast:
   it ends the moment you move, and the pill going away says so.
 - Following also **follows their tab**: the presenter's existing `tab-focus` op
-  switches you with them, so "look at this" works when the this is on tab 3.
+  switches you with them, so "look at this" works when the this is on tab 3. Anything being
+  typed where you were is saved before the tab changes, as leaving its field saves it.
 - A follow ends by itself when the person you're following **leaves the room**,
   with a one-line notice so the sudden freedom is explained.
 
