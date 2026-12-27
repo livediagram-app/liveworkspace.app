@@ -544,6 +544,7 @@
     "./hooks/ui/useFlipList": "./src/hooks/ui/useFlipList.ts",
     "./hooks/ui/useFloatingKeyboardAvoidance": "./src/hooks/ui/useFloatingKeyboardAvoidance.ts",
     "./hooks/ui/useFocusReturn": "./src/hooks/ui/useFocusReturn.ts",
+    "./hooks/ui/useKeepFocusIn": "./src/hooks/ui/useKeepFocusIn.ts",
     "./hooks/ui/useFollowingDraft": "./src/hooks/ui/useFollowingDraft.ts",
     "./hooks/ui/useRowMotion": "./src/hooks/ui/useRowMotion.ts",
     "./hooks/ui/useGraceHover": "./src/hooks/ui/useGraceHover.ts",
