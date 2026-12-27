@@ -17,8 +17,8 @@ export function sameFill<I extends { kind: 'image' }>(
     return a.color.toLowerCase() === b.color.toLowerCase();
   if (a.kind === 'gradient' && b.kind === 'gradient') {
     return (
-      a.from === b.from &&
-      a.to === b.to &&
+      a.from.toLowerCase() === b.from.toLowerCase() &&
+      a.to.toLowerCase() === b.to.toLowerCase() &&
       a.angle === b.angle &&
       a.motion === b.motion &&
       (a.speed ?? 1) === (b.speed ?? 1)
