@@ -5,6 +5,9 @@
 // eats the hover that drives it or the element's drag. Independent of the
 // legend toggle — it's the only way to read values when the legend is off.
 
+// A datum in full, less the noise a sum leaves in a float (0.1 + 0.2 reads 0.3): twelve significant digits.
+const readoutNumber = (v: number) => (Number.isInteger(v) ? v : Number(v.toPrecision(12)));
+
 export function ChartReadout({
   leftPct,
   topPct,
@@ -33,7 +36,7 @@ export function ChartReadout({
       className={`pointer-events-none absolute z-[var(--z-panel)] ${shift} -translate-y-full whitespace-nowrap rounded-md bg-slate-900/95 px-1.5 py-0.5 text-[11px] font-medium text-white shadow-lg dark:bg-slate-700`}
       style={{ left: `${leftPct}%`, top: `${topPct}%` }}
     >
-      {label || '—'}: {value}
+      {label || '—'}: {typeof value === 'number' ? readoutNumber(value) : value}
     </div>
   );
 }

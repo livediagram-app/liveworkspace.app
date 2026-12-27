@@ -26,7 +26,7 @@ the same 1-D data model, while the line chart carries a 2-D dataset (see Model).
   (header row = series names, first column = category labels). The chart +
   legend redraw live from the data.
 - Hovering a mark (slice / bar / line point) shows a readout with its label +
-  value, regardless of the legend toggle.
+  value (a sum's rounding noise left off: 0.3, never 0.30000000000000004), regardless of the legend toggle.
 - A **Chart** context-menu category holds display options: a **Legend**
   placement picker: **Off / Top / Left / Right / Below** (glyph-over-label
   tiles). Picking a side both turns the legend on and positions it (setting
