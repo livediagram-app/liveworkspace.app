@@ -26,6 +26,18 @@ describe('reachContrast', () => {
     }
   });
 
+  // Agents write `#eee` and `navy` (docs/specs/011-theme/light-and-dark.md "Colours an agent writes").
+  it('walks a shorthand or named colour like the same colour in full', () => {
+    expect(reachContrast('#eee', '#fff', THEME_TEXT_CONTRAST)).toBe(
+      reachContrast('#eeeeee', '#ffffff', THEME_TEXT_CONTRAST),
+    );
+    expect(contrastRatio(reachContrast('navy', '#000', 3), '#000')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('leaves a see-through colour alone, as its contrast is that of what lies under it', () => {
+    expect(reachContrast('#eee8', '#ffffff', THEME_TEXT_CONTRAST)).toBe('#eee8');
+  });
+
   it('leaves an unparseable colour alone', () => {
     expect(reachContrast('transparent', '#ffffff', THEME_TEXT_CONTRAST)).toBe('transparent');
   });
