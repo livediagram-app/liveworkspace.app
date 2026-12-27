@@ -88,6 +88,7 @@ describe('a send to a knowledgebase', () => {
         title: 'Payments',
         link: `${appSiteOrigin(h.db.env, 'livediagram')}/document/${diagram.id}#t=t1&el=e1`,
       },
+      known: [],
     });
   });
 
@@ -138,6 +139,21 @@ describe('a send to a knowledgebase', () => {
     expect(doorCalls()[0]!.body).toMatchObject({
       place: { newPage: { title: 'Payments', parent: null } },
     });
+  });
+
+  it('names the sends on record to the door, so one whose answer was lost is not written twice', async () => {
+    const { ada, diagram, kb } = await world();
+    const known = () => (doorCalls().at(-1)!.body as { known?: string[] }).known;
+    const answer = h.appAnswer;
+    h.appAnswer = () => new Response(null, { status: 504 });
+    expect((await send(ada.auth, ask(kb.id, diagram.id))).status).toBe(503);
+    expect(known()).toEqual([]);
+    h.appAnswer = answer;
+    const made = await send(ada.auth, ask(kb.id, diagram.id));
+    expect(made.status).toBe(201);
+    const page = (await body<{ send: KnowledgeSend }>(made)).send.page.id;
+    expect((await send(ada.auth, ask(kb.id, diagram.id))).status).toBe(201);
+    expect(known()).toEqual([page]);
   });
 
   it("passes on the door's refusal and its failure", async () => {
@@ -272,6 +288,16 @@ describe('the chips on both sides', () => {
     // A knowledgebase put away shows no chip.
     h.db.sql.prepare('UPDATE items SET trashed_at = 1 WHERE id = ?').run(kb.id);
     expect(await sendsOf(ada.auth, diagram.id)).toEqual([]);
+  });
+
+  it('shows someone whose link opens one page only what was sent to that page', async () => {
+    const { ada, ben, diagram, kb } = await world();
+    await send(ada.auth, ask(kb.id, diagram.id));
+    h.appAnswer = () => Response.json({ ok: true, page: { id: 'page-2', title: 'Salaries' } });
+    await send(ada.auth, ask(kb.id, diagram.id, { place: { page: 'page-2' } }));
+    await visit(ada.auth, diagram.id, ben.auth, 'view');
+    await visit(ada.auth, kb.id, ben.auth, 'view', 'page-1');
+    expect((await sendsOf(ben.auth, diagram.id)).map((s) => s.page.title)).toEqual(['Checkout']);
   });
 
   it("hides the page's chip from a reader who cannot open the source", async () => {

@@ -3,7 +3,7 @@
 // A form link's page (docs/specs/030-forms/forms.md "Filling in a form"): the form, on its tab theme's backdrop and
 // canvas style, with nothing of the editor around it: no sign-in, no project, no Explorer. Loading, not found, closed
 // and the form itself are the page's four states; the form's own flow is FormFill.
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useBrowserTabTitle } from '@liveworkspace/workbench/hooks/editor/useBrowserTabTitle';
 import dynamic from 'next/dynamic';
 import type { PublicFormResponse } from '@liveplanner/api-schema';
@@ -37,6 +37,8 @@ type PageState =
 
 export function FormRespondPage() {
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
+  // This response's own id, sent with each try until one is taken, so a try whose answer was lost makes one card.
+  const sendId = useRef<string | null>(null);
   // Loads the form named by the address; every state is set once the answer is in.
   const load = () => {
     const code = formCodeFromPath(window.location.pathname);
@@ -146,8 +148,12 @@ export function FormRespondPage() {
               initial={page.prefill}
               footer={<FormFooter code={page.code} />}
               submit={async (state): Promise<SubmitOutcome> => {
-                const r = await sendFormResponse(page.code, state);
-                if (r.kind === 'sent') return { kind: 'sent' };
+                sendId.current ??= crypto.randomUUID();
+                const r = await sendFormResponse(page.code, { ...state, sendId: sendId.current });
+                if (r.kind === 'sent') {
+                  sendId.current = null;
+                  return { kind: 'sent' };
+                }
                 if (r.kind === 'offline')
                   return {
                     kind: 'failed',

@@ -8,7 +8,9 @@ import { useCallback } from 'react';
 import {
   callFallbackWords,
   itemCallTabName,
+  newAttempt,
   readCallPlace,
+  type Attempt,
   type CallPlace,
   type CallSpaceFallback,
   type ItemCall,
@@ -22,6 +24,10 @@ import { openCallChooser, setCallStarting, useCallChooser } from './call-chooser
 import { refreshItemCalls, useItemCalls, type CallSource } from './item-call-store';
 
 type Starter = Pick<typeof indexClient, 'startItemCall'>;
+
+// An item's start still unanswered, by item: pressed again, the index finds the Space an unheard try made
+// (attempt.ts).
+const starts = new Map<string, Attempt>();
 
 /** Starts the item's call (or joins the live one) in the call's own tab, opened in the press so nothing blocks it: in
  *  the person's Calls Space when they chose one (item-calls.md "Your Calls Space"), as a new Meeting when that is their
@@ -38,8 +44,16 @@ export async function startCall(
     tab.focus();
     return 'opened';
   }
+  const attempt = starts.get(source.id) ?? newAttempt();
+  starts.set(source.id, attempt);
   try {
-    const { call, fallback } = await starter.startItemCall(source.id, source.share, place);
+    const { call, fallback } = await starter.startItemCall(
+      source.id,
+      source.share,
+      place,
+      attempt.id(),
+    );
+    starts.delete(source.id);
     sendTab(tab, call.link);
     return fallback ? { fallback } : 'opened';
   } catch {

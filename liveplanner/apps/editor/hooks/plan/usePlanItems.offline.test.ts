@@ -99,6 +99,44 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('a write on its way as the page goes', () => {
+  // docs/specs/007-editor/offline-changes.md "As the page goes": a page that closes never hears its last write fail.
+  it.each(['pagehide', 'visibilitychange'])(
+    'is kept in the browser on %s until answered',
+    async (event) => {
+      const { result } = mount();
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      let answer = (_: unknown) => {};
+      api.writeItem.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      let written: Promise<boolean> = Promise.resolve(false);
+      act(() => void (written = result.current.write(retitle('Last words'))));
+      await waitFor(() => expect(api.writeItem).toHaveBeenCalled());
+      const key = planQueueKey('doc', 'owner-me');
+      expect(localStorage.getItem(key)).toBeNull();
+      const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      const page = document;
+      act(() => void (event === 'pagehide' ? window : page).dispatchEvent(new Event(event)));
+      const [kept] = (
+        JSON.parse(localStorage.getItem(key)!) as { changes: { write: unknown; sendId?: string }[] }
+      ).changes;
+      const sent = api.writeItem.mock.calls[0]![3] as { sendId?: string };
+      // Kept under the name it was sent with, so the next open's send counts it once.
+      expect(kept!.write).toEqual(retitle('Last words'));
+      expect(kept!.sendId).toBe(sent.sendId);
+      // One made with the page hidden is kept as it is made.
+      act(() => void result.current.write(retitle('And more')));
+      await waitFor(() => expect(localStorage.getItem(key)).toContain('And more'));
+      await act(async () => {
+        answer({ upserts: [], removed: [], rev: 2 });
+        await written;
+      });
+      await waitFor(() => expect(localStorage.getItem(key)).toBeNull());
+      hidden.mockRestore();
+      window.dispatchEvent(new Event('pageshow'));
+    },
+  );
+});
+
 describe('usePlanItems offline', () => {
   it('keeps an Editor’s change made offline, shows it, and sends it when the connection is back', async () => {
     const { result } = mount();
@@ -214,6 +252,23 @@ describe('usePlanItems offline', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('keeps a waiting change shown when someone else’s edit of the card arrives', async () => {
+    const { result } = mount();
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    // The session has ended: the change waits, while the room, already joined, still brings others' edits.
+    api.writeItem.mockRejectedValue(new SessionTokenUnavailableError());
+    await act(async () => {
+      await result.current.write(retitle('Mine'));
+    });
+    const theirs = { ...card(), rev: 2, fields: { title: 'A', status: 'done' } };
+    act(() => result.current.receive({ kind: 'items', rev: 2, upserts: [theirs], removed: [] }));
+    expect(result.current.items.get('item-one')?.fields).toMatchObject({
+      title: 'Mine',
+      status: 'done',
+    });
+    expect(waitingChangeCount()).toBe(1);
+  });
+
   it('reads the board again on reconnect when nothing waits', async () => {
     const { result } = mount();
     await waitFor(() => expect(result.current.status).toBe('ready'));
@@ -321,7 +376,7 @@ describe('usePlanItems offline, by role', () => {
       expect.anything(),
       { kind: 'delete', id: 'item-one' },
       expect.anything(),
-      { confirmRemoval: true },
+      { confirmRemoval: true, sendId: expect.any(String) },
     );
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { APP_SITES } from './index';
 import { ACCOUNTS_ISSUER, BARE_WWW_TRANSITION, sameSiteOrigin, withWwwTwin, wwwTwin } from './www';
 
 describe('wwwTwin', () => {
@@ -59,6 +60,13 @@ describe('sameSiteOrigin', () => {
 });
 
 describe('BARE_WWW_TRANSITION', () => {
+  it('leaves out only the apps that opened on www. after the move, which have no old names to keep', () => {
+    const outside = APP_SITES.map((site) => site.id).filter(
+      (id) => !BARE_WWW_TRANSITION.domains.includes(id),
+    );
+    expect(outside).toEqual(['livehuddle.app', 'liveknowledge.app']);
+  });
+
   it('outlives a year-long guest token minted on the day of the move', () => {
     const move = Date.parse('2026-10-26T00:00:00Z');
     const keep = Date.parse(`${BARE_WWW_TRANSITION.keepUntil}T00:00:00Z`);

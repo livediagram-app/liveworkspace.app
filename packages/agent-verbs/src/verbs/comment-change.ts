@@ -32,6 +32,7 @@ const NOT_FOUND = new Set([
   'comment_ambiguous',
   'ref_ambiguous',
   'tab_unknown',
+  'tab_ambiguous',
 ]);
 const FORBIDDEN = new Set(['not_ai_comment']);
 

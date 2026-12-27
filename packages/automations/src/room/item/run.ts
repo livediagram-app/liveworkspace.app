@@ -52,7 +52,12 @@ import { WAIT_CONDITIONS, WAIT_RULE_CHANGED, holdRun, waitFullWords } from '../a
 import { SHARED_RUNNERS } from './actions';
 import { chainOf } from '../../cross-app/chain';
 import { fillCrossAppStep, runCrossAppStep } from '../cross-app';
-import { isCrossAppKind, type CrossAppChain, type CrossAppStep } from '@liveworkspace/index-client';
+import {
+  ANONYMISED_PERSON,
+  isCrossAppKind,
+  type CrossAppChain,
+  type CrossAppStep,
+} from '@liveworkspace/index-client';
 import { runSummarise, type AiCount } from './ai';
 import type { ItemActionContext, ItemDeps, ItemSource } from './kit';
 import { ITEM_TELEMETRY_ACTION, tallyItemRun } from './telemetry';
@@ -414,7 +419,8 @@ export async function runItemRule(
             app: kit.crossApp?.app ?? 'livediagram',
             itemId: kit.itemId,
             rule: { id: rule.id, name: rule.name, timeZone: rule.timeZone },
-            author: rule.edited.by.id,
+            // A closed account is nobody to act as: the rule waits for someone to take it over.
+            author: rule.edited.by.id === ANONYMISED_PERSON ? null : rule.edited.by.id,
             from: { title: outline.name, url: tab?.url ?? outline.url },
             chain: cross,
             key: `${id}:${i}`,

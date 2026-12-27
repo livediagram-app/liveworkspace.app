@@ -156,6 +156,25 @@ describe('image rm', () => {
     expect(imageRm.exitCode!(out)).toBe(1);
   });
 
+  it('names the one that could not be deleted beside the ones that went', async () => {
+    const out = await imageRm.run!(
+      contextOf(
+        fakeApi({
+          '/images': { images: [image('a1', 1, 'Logo.png', 9), image('b2', 2, 'Hero.png', 9)] },
+          '/images/usage': { usage: {} },
+          '/images/a1': { ok: true },
+          '/images/b2': () => Response.json({ error: 'internal' }, { status: 500 }),
+        }),
+      ),
+      imageRm.input.parse({ ids: ['a1', 'b2'] }),
+    );
+    expect(imageRm.text!(out)).toEqual([
+      'deleted a1',
+      'failed b2: it could not be deleted; run it again',
+    ]);
+    expect(imageRm.exitCode!(out)).toBe(1);
+  });
+
   it('removes a placed one when forced, saying where it was used', async () => {
     const out = await imageRm.run!(
       contextOf(api()),

@@ -6,12 +6,13 @@
 // its rule: whoever may open the space's Trash may restore from it). A row opens the Trash; Delete Forever stays there.
 // Under them, how long the Trash keeps things and when the next go, at the daily clean-up.
 
-import { memo } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { CompactEmptyState, Tooltip } from '@liveworkspace/ui';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { ShownItem } from '../../data/overlay';
 import { FOCUS_RING } from '../../ui/classes';
 import { RestoreIcon, TrashIcon } from '../../ui/icons';
+import { rowKeys, useFocusAfterRemoval } from '../../ui/useFocusAfterRemoval';
 import type { ExplorerView } from '../../views';
 import { AppMark } from '../badges';
 import { useExplorer } from '../context';
@@ -69,13 +70,7 @@ export function TrashCard({
         />
       ) : (
         <>
-          <ul className="m-0 flex list-none flex-col p-0">
-            {items.map((item) => (
-              <li key={item.id} className="min-w-0">
-                <TrashRow item={item} now={now!} to={to} />
-              </li>
-            ))}
-          </ul>
+          <TrashRows items={items} now={now!} to={to} />
           {trash.nextAt !== null ? (
             <p className="m-0 mt-2.5 border-t border-slate-200 px-1.5 pt-2.5 text-xs leading-[17px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
               {`${keptForLabel(days)}. ${nextWords(trash.nextAt, now!)}`}
@@ -84,6 +79,33 @@ export function TrashCard({
         </>
       )}
     </DashCard>
+  );
+}
+
+/** The rows, focus going to the next one's Restore when the one it was on leaves (one-explorer.md "Focus when a row
+ *  leaves"). */
+function TrashRows({
+  items,
+  now,
+  to,
+}: {
+  items: readonly ShownItem[];
+  now: number;
+  to: ExplorerView;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  useFocusAfterRemoval(
+    list,
+    useMemo(() => rowKeys([], items), [items]),
+  );
+  return (
+    <ul ref={list} className="m-0 flex list-none flex-col p-0">
+      {items.map((item) => (
+        <li key={item.id} className="min-w-0">
+          <TrashRow item={item} now={now} to={to} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

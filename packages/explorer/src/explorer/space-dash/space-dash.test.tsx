@@ -528,11 +528,17 @@ describe('the Trash on a space’s Dashboard (Work Tracker 1687)', () => {
     });
     renderDash({ kind: 'dashboard' }, index, { onHome });
     const card = await region('Trash');
-    fireEvent.click(await within(card).findByRole('button', { name: 'Restore Old Brief' }));
+    const restore = await within(card).findByRole('button', { name: 'Restore Old Brief' });
+    restore.focus();
+    fireEvent.click(restore);
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
     expect(index.calls.find((c) => c.method === 'restoreItem')?.args).toEqual(['item-1']);
     expect(await screen.findByText('“⁨Old Brief⁩” restored.')).toBeTruthy();
     await waitFor(() => expect(within(card).queryByText('Old Brief')).toBeNull());
+    // The keyboard goes to the next row's Restore, not the page's body.
+    expect(document.activeElement).toBe(
+      within(card).getByRole('button', { name: 'Restore Old Map' }),
+    );
     expect(await screen.findByRole('link', { name: /^Trash: 1,/ })).toBeTruthy();
     fireEvent.click(within(card).getByRole('link', { name: /^Old Map/ }));
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Trash');
@@ -606,8 +612,12 @@ describe('Shared by Link on a space’s Dashboard (Work Tracker 1687)', () => {
     );
     expect(rows[0]!.getAttribute('href')).toBe('/p/item-2');
     // The rest the read holds unfold in place.
-    fireEvent.click(within(card).getByRole('button', { name: '+1 more' }));
-    expect(await within(card).findByRole('link', { name: 'Doc 6, Viewer link' })).toBeTruthy();
+    const more = within(card).getByRole('button', { name: '+1 more' });
+    more.focus();
+    fireEvent.click(more);
+    const sixth = await within(card).findByRole('link', { name: 'Doc 6, Viewer link' });
+    // The keyboard goes on to the first row it unfolded.
+    expect(document.activeElement).toBe(sixth);
     expect(within(card).queryByRole('button', { name: /more/ })).toBeNull();
     fireEvent.click(rows[0]!);
     expect(onHome).toHaveBeenLastCalledWith('Selected', 'Dashboard.Links');

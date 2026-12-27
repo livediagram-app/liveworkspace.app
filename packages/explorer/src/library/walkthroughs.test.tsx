@@ -119,6 +119,19 @@ describe('Walkthroughs in the Library', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Couldn’t play it');
   });
 
+  it('reads the media again when Play is pressed after a failure', async () => {
+    const h = host([entry(1)]);
+    h.media.mockRejectedValueOnce(new Error('gone'));
+    page(h);
+    const play = await screen.findByRole('button', { name: 'Play Walk 1' });
+    await act(async () => fireEvent.click(play));
+    await screen.findByRole('alert');
+    await act(async () => fireEvent.click(play));
+    expect(await screen.findByRole('dialog', { name: 'Walk 1' })).toBeTruthy();
+    expect(h.media).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('deletes one after its confirm', async () => {
     const h = host([entry(1), entry(2)]);
     page(h);

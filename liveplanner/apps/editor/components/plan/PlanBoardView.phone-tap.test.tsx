@@ -111,6 +111,8 @@ const tap = (el: HTMLElement) => {
   fireEvent.pointerDown(el, {
     button: 0,
     pointerId: 1,
+    // As a browser's first finger; without it the press reads as a second one, which takes nothing.
+    isPrimary: true,
     pointerType: 'touch',
     clientX: 10,
     clientY: 10,

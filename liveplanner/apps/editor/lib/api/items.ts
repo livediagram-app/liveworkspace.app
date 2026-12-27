@@ -20,8 +20,13 @@ import { isOfflineId } from '../offline/offline-store';
 import { refusedFieldOf, type RefusedField } from './refused-field';
 import { heldWhyOf, type HeldWhy } from '../offline-queue/removal-held';
 import { offlineFetchItems, offlineWriteItem } from '../offline/offline-items';
-import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk } from './core';
+import { API_BASE, apiDelete, apiFetch, apiHeaders, expectOk, saveTimeoutSignal } from './core';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { outliving } from '@liveworkspace/workbench/lib/page-leave';
+
+// A time write sent this long after it was made says so (`ago`); sooner, the moment it lands is the moment it was made.
+// Safe range 1..30 seconds: entries and timers count whole minutes.
+const TIME_WAITED_MS = 5000;
 
 export type ItemsScope = {
   ownerId: string;
@@ -35,6 +40,11 @@ export type ItemsScope = {
 // answer does not say; the room's op carries it).
 export type ItemWriteAnswer = { upserts: Item[]; removed: string[]; rev: number };
 
+// `confirmRemoval`: a held removal the person confirmed. `sendId`: the write's name, the same each time it is sent, so
+// the api takes it once (docs/specs/015-api/api.md "Storage"); a write without one is never sent again where that
+// would count twice (a tally).
+export type ItemSendOptions = { confirmRemoval?: boolean; sendId?: string };
+
 // A write that failed after part of it landed (a many-item change, docs/specs/026-plan/blueprints/item-store.md
 // "Interfaces and contracts: REST"): what landed, so the editor keeps it and can undo it. `code` is the refusal's.
 export class ItemWritePartlyLanded extends Error {
@@ -42,11 +52,16 @@ export class ItemWritePartlyLanded extends Error {
   readonly landed: ItemWriteAnswer;
   readonly field?: string;
   readonly limit?: FieldLimit;
-  constructor(landed: ItemWriteAnswer, failure: unknown) {
+  // Why the rest did not land, where all of it may be sent again (a later part that got no answer waits for the
+  // connection, docs/specs/007-editor/offline-changes.md "What waits"); absent for a tally with no name (`sendId`),
+  // which would count twice.
+  readonly resendable?: unknown;
+  constructor(landed: ItemWriteAnswer, failure: unknown, resendable = false) {
     super(failure instanceof Error ? failure.message : String(failure));
     this.name = 'ItemWritePartlyLanded';
     this.code = (failure as { code?: string } | null)?.code ?? null;
     this.landed = landed;
+    if (resendable) this.resendable = failure;
     Object.assign(this, refusedFieldOf(failure));
   }
 }
@@ -128,12 +143,19 @@ async function post<T>(
   body: unknown,
   action: string,
   confirm = false,
+  // An import's parts take as long as they take: the last one lands every card at once.
+  bounded = true,
 ): Promise<T> {
+  const text = JSON.stringify(body);
   for (let attempt = 1; ; attempt += 1) {
     const res = await apiFetch(itemsUrl(scope, rest, confirm), {
       method: 'POST',
       headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-      body: JSON.stringify(body),
+      body: text,
+      // A write left hanging on a stalled connection says nothing and holds its card's later writes: given up, it
+      // waits in the queue as any other with no answer does (offline-changes.md "What waits").
+      ...(bounded ? { signal: saveTimeoutSignal(text) } : {}),
+      ...outliving(text),
     });
     if (
       res.status === 409 &&
@@ -174,19 +196,27 @@ async function postInChunks(
   confirm = false,
   // What only the first request carries (a merge, which names the cards its first part holds).
   firstExtra: Record<string, unknown> = {},
+  sendId?: string,
 ): Promise<ItemWriteAnswer> {
   const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
+  // A tally adds what it is sent, so one with no name is never sent again.
+  const resendable = path !== '/tally' || sendId !== undefined;
+  const named = sendId ? entries.map((e) => ({ sendId, ...e })) : entries;
   let first = true;
-  for (const items of createBatches(entries)) {
+  for (const items of createBatches(named)) {
     const own = first ? firstExtra : {};
     first = false;
-    const res = await apiFetch(itemsUrl(scope, path, confirm), {
-      method: 'POST',
-      headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
-      body: JSON.stringify(undoBody({ items, ...extra, ...own }, undo)),
-    });
-    const partial = res.ok ? null : await landedOf(res);
+    const text = JSON.stringify(undoBody({ items, ...extra, ...own }, undo));
+    let partial: ItemsResponse | null = null;
     try {
+      const res = await apiFetch(itemsUrl(scope, path, confirm), {
+        method: 'POST',
+        headers: await apiHeaders(scope.ownerId, { share: scope.shareCode, body: true }),
+        body: text,
+        ...(resendable ? { signal: saveTimeoutSignal(text) } : {}),
+        ...outliving(text),
+      });
+      partial = res.ok ? null : await landedOf(res);
       const r = await expectItemsOk<ItemsResponse>(res, action);
       answer.upserts.push(...r.items);
       answer.rev = r.rev;
@@ -196,7 +226,7 @@ async function postInChunks(
         answer.rev = partial.rev;
       }
       if (answer.upserts.length === 0) throw err;
-      throw new ItemWritePartlyLanded(answer, err);
+      throw new ItemWritePartlyLanded(answer, err, resendable);
     }
   }
   return answer;
@@ -213,7 +243,14 @@ async function importWhole(
 ): Promise<ItemWriteAnswer> {
   const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
   for (const part of importParts(crypto.randomUUID(), creates)) {
-    const r = await post<ItemsResponse | ItemsImportStaged>(scope, '/import', part, 'items import');
+    const r = await post<ItemsResponse | ItemsImportStaged>(
+      scope,
+      '/import',
+      part,
+      'items import',
+      false,
+      false,
+    );
     if ('items' in r) {
       answer.upserts = r.items;
       answer.rev = r.rev;
@@ -233,11 +270,13 @@ export async function writeItem(
   scope: ItemsScope,
   write: ItemWrite,
   by: ItemPerson,
-  opts: { confirmRemoval?: boolean } = {},
+  opts: ItemSendOptions = {},
 ): Promise<ItemWriteAnswer> {
   if (await isOfflineId(scope.projectId)) return offlineWriteItem(scope.projectId, write, by);
   const id = 'id' in write ? `/${encodeURIComponent(write.id)}` : '';
   const confirm = opts.confirmRemoval === true;
+  const { sendId } = opts;
+  const name = sendId ? { sendId } : {};
   switch (write.kind) {
     case 'create': {
       if (write.whole) return importWhole(scope, write.creates);
@@ -245,15 +284,31 @@ export async function writeItem(
         return one(await post(scope, '', write.creates[0], 'item create'));
       const answer: ItemWriteAnswer = { upserts: [], removed: [], rev: -1 };
       // A request per ITEM_BULK_MAX cards, each under the api's request cap (an import's cards carry their threads).
+      let there: Error | null = null;
       for (const items of createBatches(write.creates)) {
-        const r = await post<ItemsResponse>(scope, '/bulk', { items }, 'items create');
-        answer.upserts.push(...r.items);
-        answer.rev = r.rev;
+        try {
+          const r = await post<ItemsResponse>(scope, '/bulk', { items }, 'items create');
+          answer.upserts.push(...r.items);
+          answer.rev = r.rev;
+        } catch (err) {
+          // Sent again after a later part got no answer: this part is there already, the ones after it may not be.
+          if ((err as { code?: unknown } | null)?.code !== 'item_exists') throw err;
+          there = err as Error;
+        }
       }
+      if (there && answer.upserts.length === 0) throw there;
       return answer;
     }
     case 'patch':
-      return one(await post(scope, id, undoBody(write.patch, write.undo), 'item change', confirm));
+      return one(
+        await post(
+          scope,
+          id,
+          { ...undoBody(write.patch, write.undo), ...name },
+          'item change',
+          confirm,
+        ),
+      );
     case 'tally':
       // A session vote's tally, as its host ends it, in the Votes field it counts in (session-tools.md "Count In").
       return postInChunks(
@@ -263,23 +318,37 @@ export async function writeItem(
         'items tally',
         undefined,
         write.field ? { field: write.field } : {},
+        false,
+        {},
+        sendId,
       );
     case 'patches':
       // A type's or a removed column's cards to the Trash.
       return postInChunks(
         scope,
         '/patches',
-        write.patches.map(({ id: itemId, patch }) => ({ id: itemId, ...patch })),
+        write.patches.map(({ id: itemId, patch, sendId: own }) => ({
+          id: itemId,
+          ...patch,
+          ...(own ? { sendId: own } : {}),
+        })),
         'items change',
         write.undo,
         {},
         confirm,
         // A merge (docs/specs/026-plan/items.md "Merging cards"): the api moves the threads and records it.
         write.merge ? { merge: write.merge } : {},
+        sendId,
       );
     case 'move':
       return one(
-        await post(scope, `${id}/move`, undoBody(write.move, write.undo), 'item move', confirm),
+        await post(
+          scope,
+          `${id}/move`,
+          { ...undoBody(write.move, write.undo), ...name },
+          'item move',
+          confirm,
+        ),
       );
     case 'moves':
       // A group of cards moved together, in order (docs/specs/026-plan/items.md "Move many"): a chunk's first move names
@@ -292,15 +361,29 @@ export async function writeItem(
         write.undo,
         {},
         confirm,
+        {},
+        sendId,
       );
     // A time write to a Time Spent field (docs/specs/026-plan/item-types.md "Time Spent"); a no-op answers rev -1.
-    case 'time':
-      return one(await post(scope, `${id}/time`, { field: write.field, ...write.op }, 'item time'));
+    // One that waited to be sent (offline) says how long ago it was made, so a timer stopped offline stops then.
+    case 'time': {
+      const ago = Math.round(Date.now() - (write.at ?? Date.now()));
+      const waited = ago >= TIME_WAITED_MS ? { ago } : {};
+      return one(
+        await post(
+          scope,
+          `${id}/time`,
+          { field: write.field, ...write.op, ...waited, ...name },
+          'item time',
+        ),
+      );
+    }
     case 'delete': {
       await apiDelete(itemsUrl(scope, id, confirm), scope.ownerId, {
         action: 'item delete',
         share: scope.shareCode,
         allow404: false,
+        signal: saveTimeoutSignal(''),
       });
       return { upserts: [], removed: [write.id], rev: -1 };
     }

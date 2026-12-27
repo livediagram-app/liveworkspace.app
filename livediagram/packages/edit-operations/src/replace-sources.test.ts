@@ -106,4 +106,16 @@ describe('a replace with sources', () => {
     expect(rejection).toMatchObject({ code: 'invalid_value' });
     expect(rejection.details[0]).toMatch(/^replace\.sources: /);
   });
+
+  it("refuses a record its reader was handed without the files' text", () => {
+    expect(
+      refused(
+        applyReplace(
+          null,
+          { graph },
+          { ...options, sources: { bridge: 'infra', files, heldBack: true } },
+        ),
+      ),
+    ).toMatchObject({ code: 'invalid_value' });
+  });
 });

@@ -18,7 +18,7 @@ import {
   type ShareLink,
   type ShareLinkExpiry,
 } from '@liveworkspace/index-client';
-import { linkAccess, loadItem } from './access';
+import { linkAccess, loadItem, ownAccess } from './access';
 import { archivedRefusal, isArchived } from './archive';
 import { callApp } from './app-calls';
 import { scopesOf } from './auth';
@@ -49,15 +49,7 @@ import {
   type SignInColumns,
 } from './share-sign-in';
 import { eventStatements } from './events';
-import {
-  decorate,
-  directAccess,
-  getItemRow,
-  ITEM_COLUMNS,
-  LIVE_LINK,
-  type Access,
-  type ItemRow,
-} from './rows';
+import { decorate, getItemRow, ITEM_COLUMNS, LIVE_LINK, type Access, type ItemRow } from './rows';
 
 type LinkRow = {
   code: string;
@@ -441,7 +433,7 @@ async function resolveShare(ctx: RouteContext, code: string): Promise<Response> 
   if (person?.app && person.app !== row.app) return notFound();
   // A public link (a Community post's) opens at its own level for everyone, its author and their team included
   // (access.ts accessTo).
-  let access: Access | Response | null = link.public ? null : directAccess(row, person);
+  let access: Access | Response | null = link.public ? null : await ownAccess(env, row, person);
   if (!access) {
     // The code is in the path, so the password header may come alone.
     const password = ctx.request.headers.get(SHARE_PASSWORD_HEADER) || null;

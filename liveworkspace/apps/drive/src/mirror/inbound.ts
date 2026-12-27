@@ -96,14 +96,21 @@ async function applyEffect(
       // A copy: trashing an item changes the map underneath.
       for (const item of Array.from(snap.items.values())) {
         if (item.folderId === null || !subtree.has(item.folderId)) continue;
-        await applyEffect(state, { kind: 'trash-item', id: item.id }, change, queue);
+        // One gone meanwhile is skipped, never the rest of the folder with it.
+        if (!(await applyGuarded(state, { kind: 'trash-item', id: item.id }, change, queue)))
+          continue;
         // Drive binned the file with its folder: the row says so, so outbound leaves it binned and restoring the
         // folder restores it.
         const row = snap.rows.get(rowKey('item', item.id));
         if (row) state.record({ ...row, trashed: true });
       }
       for (const folderId of [...subtree].reverse()) {
-        await index.deleteFolder(folderId);
+        try {
+          await index.deleteFolder(folderId);
+        } catch (err) {
+          if (!(err instanceof IndexError && err.status === 404)) throw err;
+          driveWarn('inbound-missing', { effect: 'bin-folder', id: folderId });
+        }
         snap.folders.delete(folderId);
         state.drop('folder', folderId);
       }
@@ -193,6 +200,10 @@ async function applyDecision(
 // (BudgetSpent): the next pass reads the change again and finishes it.
 const INBOUND_CHANGE_COST = 4;
 
+// What takes something of the person's away. A file under a binned root reads as binned (or deleted) itself, and Drive may
+// say so before it says so of the root, so none of these is applied until the root is read as live now.
+const TAKES_AWAY = new Set<InboundEffect['kind']>(['trash-item', 'bin-folder', 'purge-item']);
+
 export type InboundRun = {
   // Effects that reached liveworkspace.
   applied: number;
@@ -202,8 +213,11 @@ export type InboundRun = {
 
 /** Apply one read of changes, folders first, at most DRIVE_PASS_MAX_INBOUND of them with an effect. A run that stops
  *  short leaves the page token where it was: the next pass reads the same changes again, and the ones applied here
- *  read as echoes, since each recorded its row. */
-export async function applyInbound(state: PassState, changes: DriveChange[]): Promise<InboundRun> {
+ *  read as echoes, since each recorded its row. `root-gone` when the root turned out to be, with nothing taken away. */
+export async function applyInbound(
+  state: PassState,
+  changes: DriveChange[],
+): Promise<InboundRun | 'root-gone'> {
   const queue = orderChanges(changes, state.snapshot);
   const { meter } = state.rt;
   let applied = 0;
@@ -216,6 +230,8 @@ export async function applyInbound(state: PassState, changes: DriveChange[]): Pr
         driveLog('inbound-batch', { applied: changed, left: queue.length });
         return { applied, complete: false };
       }
+      if (decision.effects.some((e) => TAKES_AWAY.has(e.kind)) && !(await state.rootLive()))
+        return 'root-gone';
       changed += 1;
     }
     queue.shift();

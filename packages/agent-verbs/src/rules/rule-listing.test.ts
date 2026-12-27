@@ -156,6 +156,24 @@ describe('naming a rule and a tab', () => {
     });
   });
 
+  it('never picks one of two tabs or two people that share a name', () => {
+    const twins = [...TABS, { id: 't3', name: 'Retro ' }];
+    expect(resolveRuleTab('retro', twins)).toEqual({
+      ok: false,
+      code: 'tab_ambiguous',
+      message: '"retro" names 2 tabs: t2 "Retro"; t3 "Retro ". Give its id.',
+    });
+    expect(resolveRuleTab('t3', twins)).toEqual({ ok: true, value: twins[2] });
+    const people = [
+      { id: 'u1', name: 'Ana' },
+      { id: 'u2', name: 'Ana' },
+    ];
+    expect(namedRuleBody({ person: 'ana', tab: 'Retro' }, { tabs: twins, people })).toEqual({
+      person: 'ana',
+      tab: 'Retro',
+    });
+  });
+
   it('puts a body’s tabs and people back to ids, keeping what the item lacks as written', () => {
     const body = {
       trigger: { kind: 'edited', minutes: 30, tab: 'Overview' },

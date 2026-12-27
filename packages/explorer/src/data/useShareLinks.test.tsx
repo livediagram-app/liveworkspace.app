@@ -88,6 +88,18 @@ describe('useShareLinks', () => {
     expect(hook.result.current.links[0]!.level).toBe('edit');
   });
 
+  it.each([[[0, 1]], [[1, 0]]])(
+    'two refused edits to one field go back to what the index holds (settling %j)',
+    async (order) => {
+      const { hook, updates } = setup([link('a')]);
+      await waitFor(() => expect(hook.result.current.loading).toBe(false));
+      act(() => void hook.result.current.update('a', { level: 'edit' }));
+      act(() => void hook.result.current.update('a', { level: 'participate' }));
+      for (const i of order) await act(async () => updates[i]!.reject(new Error('no')));
+      expect(hook.result.current.links[0]!.level).toBe('view');
+    },
+  );
+
   it('an older answer that lands after the newer one does not undo it', async () => {
     const { hook, updates } = setup([link('a')]);
     await waitFor(() => expect(hook.result.current.links).toHaveLength(1));

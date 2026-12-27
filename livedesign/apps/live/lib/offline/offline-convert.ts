@@ -10,6 +10,7 @@ import { apiLoadDesign, apiLoadTab } from '@/lib/api-client';
 import { apiLoadComponents } from '@/lib/api/components';
 import { DESIGN_CONVERSION_HEADER } from '@livedesign/api-schema';
 import { isSignInLapsedError } from '@liveworkspace/workbench/lib/api/sign-in-lapsed';
+import { steadyCopy } from '@liveworkspace/workbench/lib/offline/steady-copy';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
@@ -65,15 +66,19 @@ export function takeCloudOffline(
   designId: string,
   ownerId: string,
   shareCode: string | null = null,
+  // Whether the editor it is open in still has a save of it on the way.
+  saving: () => boolean = () => false,
 ): Promise<void> {
-  return oneAtATime(designId, () => downloadAndRemoveCloudCopy(designId, ownerId, shareCode));
+  return oneAtATime(designId, () =>
+    downloadAndRemoveCloudCopy(designId, ownerId, shareCode, saving),
+  );
 }
 
-async function downloadAndRemoveCloudCopy(
+async function downloadCloudCopy(
   designId: string,
   ownerId: string,
   shareCode: string | null,
-): Promise<void> {
+): Promise<{ rec: OfflineDesignRecord; savedAt: number | undefined }> {
   const liveDoc = await apiLoadDesign(ownerId, designId);
   if (!liveDoc) throw new Error('design not found');
   const fetchedTabs = (
@@ -127,6 +132,22 @@ async function downloadAndRemoveCloudCopy(
     tabs,
     ...(components.length > 0 ? { components } : {}),
   };
+  return { rec, savedAt: liveDoc.savedAt };
+}
+
+async function downloadAndRemoveCloudCopy(
+  designId: string,
+  ownerId: string,
+  shareCode: string | null,
+  saving: () => boolean,
+): Promise<void> {
+  // Made again when anything was saved while it was made: the server's copy, deleted below, held it alone.
+  const { rec } = await steadyCopy({
+    copy: () => downloadCloudCopy(designId, ownerId, shareCode),
+    savedAtNow: async () => (await apiLoadDesign(ownerId, designId))?.savedAt,
+    saving,
+    refuse: () => new SyncStillSavingError(),
+  });
   await offlinePutRecord(rec);
   // Raw server delete — the id is now in the offline index, so the dispatching
   // apiDeleteDesign would target the local store instead of the server.

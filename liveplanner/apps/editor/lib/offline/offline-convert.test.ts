@@ -89,9 +89,12 @@ const {
   ConversionInProgressError,
   conversionInProgress,
   saveOfflineToCloud,
+  SyncStillSavingError,
   syncFailureMessage,
   takeCloudOffline,
 } = await import('./offline-convert');
+
+const { planQueueKey } = await import('../offline-queue/plan-queue');
 
 beforeEach(() => {
   calls.length = 0;
@@ -228,6 +231,17 @@ describe('saveOfflineToCloud (offline -> cloud)', () => {
     warn.mockRestore();
   });
 
+  it('uploads again when a comment was written during the upload', async () => {
+    // A thread write moves neither the save time nor the cards' revision.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const thread = { id: 'th-1', rev: 0, updatedAt: 5, cards: [], comments: [] };
+    const commented = { id: 'd1', name: 'Roadmap', tabs: [], threads: [thread] };
+    states.push(commented, commented);
+    await saveOfflineToCloud('d1', 'owner');
+    expect(apiClient.apiCreateProject).toHaveBeenCalledTimes(2);
+    expect(calls.at(-1)).toBe('offlineDeleteProject');
+  });
+
   it('gives up, keeping the local copy, when the project changes during every upload', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const at = (savedAt: number) => ({ id: 'd1', name: 'Roadmap', tabs: [], savedAt });
@@ -272,6 +286,56 @@ describe('saveOfflineToCloud (offline -> cloud)', () => {
 });
 
 describe('takeCloudOffline (cloud -> offline)', () => {
+  // docs/specs/006-project/offline-mode.md "Take offline": the server's copy is deleted, so it must hold nothing the copy here does not.
+  it('makes the copy again when something was saved while it was made', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const load = vi.mocked(apiClient.apiLoadProject);
+    for (const savedAt of [1, 2, 2, 2])
+      load.mockResolvedValueOnce({
+        id: 'd1',
+        name: `Saved ${savedAt}`,
+        tabs: [{ id: 't1' }],
+        savedAt,
+      } as never);
+    await takeCloudOffline('d1', 'owner');
+    expect(calls).toEqual(['offlinePutRecord', 'apiDelete']);
+    expect(vi.mocked(store.offlinePutRecord).mock.calls[0]![0]).toMatchObject({ name: 'Saved 2' });
+    warn.mockRestore();
+  });
+
+  it('refuses while the project keeps saving, deleting nothing', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const taken = expect(takeCloudOffline('d1', 'owner', null, () => true)).rejects.toThrow(
+        'Try again in a moment',
+      );
+      await vi.advanceTimersByTimeAsync(5_000);
+      await taken;
+      expect(calls).toEqual([]);
+    } finally {
+      warn.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('refuses while a card change still waits in this browser, deleting nothing', async () => {
+    const change = { id: 'w1', seq: 1, store: 'items', write: { kind: 'delete', id: 'i1' } };
+    const kept = new Map([
+      [planQueueKey('d1', 'owner'), JSON.stringify({ v: 1, changes: [change] })],
+    ]);
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null });
+    try {
+      await expect(takeCloudOffline('d1', 'owner')).rejects.toBeInstanceOf(SyncStillSavingError);
+      expect(calls).toEqual([]);
+      kept.clear();
+      await takeCloudOffline('d1', 'owner');
+      expect(calls).toEqual(['offlinePutRecord', 'apiDelete']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps the personal folder on the offline record', async () => {
     vi.mocked(apiClient.apiLoadProject).mockResolvedValueOnce({
       id: 'd1',

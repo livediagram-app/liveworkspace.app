@@ -130,7 +130,9 @@ Apps with comment threads (livediagram, livedocuments, livedesign; liveplanner h
 | **Action Assigned**      | an action gets a new assignee             | none             |
 | **Action Done**          | an action is turned done                  | none             |
 
-A rule's own comments start no rule.
+A rule's own comments start no rule. The room looks a moment after a save, so several comments may have come since it last
+looked: **each starts the rule once**, with its own author and text, up to the newest 20 of one thread. Of a thread that
+came to the tab whole (an element pasted or moved in), its latest comment and those written in the last hour count.
 
 ### An Incoming Webhook call
 
@@ -151,6 +153,11 @@ signature, a wrong one, a stale or missing timestamp, a replay, a wrong or old s
 trigger or never given a secret) is the same **401** `webhook_unauthorized`, after the same work, so a caller learns
 nothing of what exists. The item remembers the signatures it took for 10 minutes, at most 600 a rule (the rule's 60 a
 minute), and nothing else of a call.
+
+An accepted call is answered **202** `{queued: n}`. One the item's queue (500 waiting) has no room for is refused with
+**429** `automation_queue_full` and `Retry-After: 60`: nothing of it ran, the Audit Trail logs one Skipped line for the
+calls and triggers turned away, and the same call may be sent again. A call never reads as accepted when its run was
+dropped.
 
 ### Conditions every app has
 
@@ -356,6 +363,38 @@ Each app's spec holds its own tables; in short:
 Each app also ships its own **Templates** (ready-made rules, opened in the builder to finish and save) and the
 pictures on its trigger and step tiles.
 
+## Two Editors saving one rule
+
+The later save stands whole: a rule is saved as one thing, never merged step by step. Nobody's version goes unsaid:
+
+- The builder saves with the moment the version it opened was saved. When someone saved a newer one meanwhile, the
+  rule keeps whose it was and when, until the next save.
+- The person who saved over it is told at once: "Saved the rule “Tidy Up” over Ana Costa’s newer version".
+- The rule itself says it to everyone, the earlier Editor first of all: "Saved over Ana Costa’s version from 4 min
+  ago, which it does not include.", above its steps in the builder until the next save, and in the Rules list for a
+  week.
+- An agent's change is made to the rule as it reads it that moment, so it says nothing. A duplicate, a copy and an
+  export carry none of this.
+
+## When an account closes
+
+An item outlives the people who left it, and its rules with it. When an account closes, in every app:
+
+- Each rule reads **Made by**, **Edited by** and the version it was saved over as **Deleted account**. The rule stays
+  as it is, on or off, and keeps running its steps on its own item.
+- **No step acts as a closed account.** A rule they last saved has no author, so its first [step in another
+  app](#steps-in-other-apps) pauses it with **Take Over Rule**; whoever takes it over is the author from then on.
+- Their triggers still queued, or held by a Wait, run as Deleted account's, and an action given to them reads as given
+  to Deleted account.
+- An Audit Trail run they started names Deleted account where it named them, in the trigger's line and the others.
+- A condition or an email that names them reads as naming someone who's gone, and never matches anyone else's closed
+  account.
+- Closing the account is nobody's change to the item: it starts no rule, not as an edit and not as an action given to
+  someone new.
+
+What the platform keeps of a person elsewhere is in
+[Closing an account](../004-index/one-explorer-contracts.md).
+
 ## Steps in other apps
 
 A rule's steps above act on its own item, yet the rules people want cross apps: a card Done writes the release note
@@ -487,7 +526,8 @@ livedocuments and livedesign share one set, built once over the item engine's ro
   the ones before it: `add {rule}`, `set {rule, name?, trigger?, conditions?, steps?, chain?, timeZone?}` (each
   part given replaces the saved one), `on`, `off`, `duplicate` and `delete {rule}`, `test {rule, tab?}` (Test Rule:
   a saved rule or a whole body, nothing changed or logged) and `run {rule, tab?}` (Run Rule). A rule is named by
-  its id or exact name; a tab and a person in a body, and `tab`, by id or name. An added rule names no time zone:
+  its id or exact name; a tab and a person in a body, and `tab`, by id or name (a name two share is
+  taken for neither). An added rule names no time zone:
   UTC. A body read back from `list_rules` writes back (its id, on and stamps are ignored). Every rule a token saves
   is stamped as an agent's.
 - **`rule`** in the CLI: `ls`, `get`, `add` and `set` (a JSON file, or stdin), `on`, `off`, `rm`, `duplicate`,

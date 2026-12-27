@@ -137,6 +137,11 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
     timer.current = setTimeout(() => void saveName(value), NAME_SAVE_DELAY_MS);
   }
 
+  const saveNameRef = useRef(saveName);
+  useLayoutEffect(() => {
+    saveNameRef.current = saveName;
+  });
+
   // A name still waiting when the page goes (or the panel closes) is sent on the way out, so nothing typed is lost.
   useEffect(() => {
     const leave = () => {
@@ -148,9 +153,16 @@ export function ProfileEditor({ initial, host }: { initial: Profile | null; host
       if (clean === settled) return;
       hostRef.current.saveOnLeave?.({ name: clean });
     };
+    // Hidden (a phone may never run the page again): saved as the pause would have.
+    const hide = () => {
+      if (document.visibilityState === 'hidden' && pending.current !== null)
+        void saveNameRef.current(pending.current);
+    };
     window.addEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', hide);
     return () => {
       window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', hide);
       if (timer.current) clearTimeout(timer.current);
       leave();
     };

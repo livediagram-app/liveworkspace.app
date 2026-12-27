@@ -320,7 +320,7 @@ function WalkthroughCard({
 
   // The media is read once, when first played, and its object URL let go when the card goes.
   useEffect(() => {
-    if (!playing || url) return;
+    if (!playing || url || failed) return;
     const ac = new AbortController();
     host
       .media(entry, ac.signal)
@@ -329,7 +329,7 @@ function WalkthroughCard({
         if (!ac.signal.aborted) setFailed(true);
       });
     return () => ac.abort();
-  }, [playing, url, host, entry]);
+  }, [playing, url, failed, host, entry]);
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
   const initial = firstCharacter(entry.author ?? 'Y').toUpperCase() || 'Y';
@@ -368,6 +368,8 @@ function WalkthroughCard({
             type="button"
             onClick={() => {
               setDeleteFailed(false);
+              // Pressed again after it failed: a fresh read, as the message offers.
+              setFailed(false);
               onPlay(true);
             }}
             aria-label={`Play ${entry.title}`}

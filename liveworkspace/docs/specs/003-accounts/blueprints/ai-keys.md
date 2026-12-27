@@ -78,8 +78,10 @@ check). Null for any other path.
 - `GET ai-key`: two reads, `readAccountKey` (primary key) and `readTeamKeys` (the person's joined, undeleted teams left
   joined to their `ai_key` rows, one query, at most 50 teams).
 - `PUT`: secrets (else `503`), the write limiter (`write:<user id>`, else `429`), body checks, the provider check
-  (`checkProviderKey`, 8 s, through `providerFetch`), then `saveAiKey` (an upsert) and, for a team, the audit event in
-  the same batch. Then the email, after the answer (`waitUntil`).
+  (`checkProviderKey`, 8 s, through `providerFetch`), then `saveAiKeyStatement` (an upsert that writes only
+  while `mayHoldKey` holds: the account exists, or the person may still manage the undeleted team) and, for a team, the
+  audit event in the same batch, written only if the key was. Unsaved: `404 not_found` or `403 admin_only`, no email.
+  Then the email, after the answer (`waitUntil`).
 - `PATCH { model }`: `isProviderModel(stored provider, model)` else `400 invalid_model`; no provider call; a team's
   audit event `model`.
 - `DELETE`: the row goes (`404 no_key` with none), the audit event and the email.

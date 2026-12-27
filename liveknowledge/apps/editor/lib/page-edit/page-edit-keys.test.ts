@@ -29,6 +29,12 @@ afterEach(() => {
 });
 
 describe('the edit keys', () => {
+  it('leaves an input method its own Escape: the word goes, the page stays in edit', () => {
+    expect(pageEditKeyAction(key('Escape', { isComposing: true }), editing)).toBeNull();
+    expect(pageEditKeyAction(key('Escape', { keyCode: 229 }), editing)).toBeNull();
+    expect(pageEditKeyAction(key('Escape'), editing)).toBe('cancel');
+  });
+
   it('E edits while reading, never in a field, with a modifier, held, or over a dialog', () => {
     expect(pageEditKeyAction(key('e'), reading)).toBe('edit');
     expect(pageEditKeyAction(key('E'), reading)).toBe('edit');

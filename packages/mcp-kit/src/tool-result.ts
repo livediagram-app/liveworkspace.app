@@ -79,6 +79,15 @@ export function afterMade(made: string): (err: unknown) => never {
 }
 export const afterTabMade = afterMade('The tab');
 
+// The same for a change to something there already: the read that follows it failed, and the change sent again would be
+// made twice (an `add` op, a new label). For a `.catch`.
+export function afterChanged(err: unknown): never {
+  console.warn('[mcp] failed after changing', err);
+  throw new ToolInputError(
+    'The change was made, but the api failed before it could be read back. Read it before going on; never send the same change again.',
+  );
+}
+
 // Three behaviours cover every tool (a verb's `behaviour`). The split mirrors docs/specs/015-api/mcp-server.md §4.11's
 // read-only-token boundary: what a `read_only = 1` token can still reach is exactly what `read` annotates, so the hint
 // a client sees and the rule the api enforces can't drift apart.

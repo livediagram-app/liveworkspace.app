@@ -342,6 +342,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
+      "replaced": {
+        "$ref": "#/components/schemas/AutomationStamp"
+      },
       "stats": {
         "$ref": "#/components/schemas/AutomationWireStats"
       },
@@ -1033,7 +1036,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "properties": {
       "at": {
-        "description": "The last burst's time, on its sender's clock.",
+        "description": "The last burst's time, by the room's clock (room-clock.ts).",
         "type": "number"
       },
       "ids": {

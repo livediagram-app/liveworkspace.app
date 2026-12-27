@@ -321,7 +321,7 @@ export function AddTeamDialog({
     >
       {choices.length === 0 ? (
         <p className="m-0 text-[13px] text-slate-500 dark:text-slate-400">
-          You’re in no team outside this organisation.
+          You run no team outside this organisation.
         </p>
       ) : (
         <div>

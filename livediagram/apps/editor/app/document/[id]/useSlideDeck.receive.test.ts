@@ -81,6 +81,16 @@ describe('useSlideDeck receiveSlides', () => {
     expect(parseStoredPresentation(doc.server.stored)?.decks[0]?.slides[0]?.name).toBe('Intro');
   });
 
+  it('saves a deck still waiting when the page is hidden, which a phone may never show again', () => {
+    const doc = documentOpenIn();
+    act(() => doc.editor.result.current.renameSlide('mine', 'Intro'));
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    hidden.mockRestore();
+    expect(doc.saveDeck).toHaveBeenCalledTimes(1);
+    expect(parseStoredPresentation(doc.server.stored)?.decks[0]?.slides[0]?.name).toBe('Intro');
+  });
+
   it('puts the slides into a deck save still waiting to go', () => {
     const doc = documentOpenIn();
     act(() => doc.editor.result.current.renameSlide('mine', 'Intro'));

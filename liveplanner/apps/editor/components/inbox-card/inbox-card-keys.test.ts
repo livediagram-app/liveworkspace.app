@@ -49,6 +49,8 @@ describe('inboxCardKeyAction', () => {
         Object.defineProperty(target, 'isContentEditable', { value: true });
       expect(inboxCardKeyAction(key('e'), target, false)).toBeNull();
       expect(inboxCardKeyAction(key('Escape'), target, false)).toEqual({ kind: 'blur' });
+      const composing = { ...key('Escape'), isComposing: true };
+      expect(inboxCardKeyAction(composing, target, false)).toBeNull();
     }
   });
 

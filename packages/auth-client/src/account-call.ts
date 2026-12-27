@@ -28,13 +28,14 @@ export function deadlineSignal(ms: number): AbortSignal {
   return controller.signal;
 }
 
-/** An account call that got no answer in time. `unconfirmed`: it was a write that isn't safe to repeat, and it may
- *  have gone through, so the caller must say so rather than answer as if it can simply be tried again. */
+/** An account call that got no answer in time, or (`ms` null) whose connection was lost. `unconfirmed`: it was a write
+ *  that isn't safe to repeat, and it may have gone through, so the caller must say so rather than answer as if it can
+ *  simply be tried again. */
 export class AccountCallTimeout extends Error {
   readonly unconfirmed: boolean;
-  constructor(path: string, ms: number, unconfirmed: boolean) {
+  constructor(path: string, ms: number | null, unconfirmed: boolean) {
     super(
-      `account call ${path} got no answer in ${ms} ms${unconfirmed ? '; it may have gone through' : ''}`,
+      `account call ${path} ${ms === null ? 'lost its connection' : `got no answer in ${ms} ms`}${unconfirmed ? '; it may have gone through' : ''}`,
     );
     this.name = 'AccountCallTimeout';
     this.unconfirmed = unconfirmed;
@@ -46,7 +47,7 @@ interface CallInit {
   body?: unknown;
   // ACCOUNT_CALL_TIMEOUT_MS unless given.
   timeoutMs?: number;
-  // A write that isn't safe to repeat: its timeout is `unconfirmed`.
+  // A write that isn't safe to repeat: sent once, never again over the public route, and with no answer `unconfirmed`.
   notRepeatable?: boolean;
 }
 
@@ -61,7 +62,7 @@ export async function call(
   const timeoutMs = init.timeoutMs ?? ACCOUNT_CALL_TIMEOUT_MS;
   const signal = deadlineSignal(timeoutMs);
   try {
-    return await accountsFetch(credentials.accounts, fetcher)(
+    return await accountsFetch(credentials.accounts, fetcher, { once: init.notRepeatable })(
       `${withoutTrailingSlashes(credentials.accountsUrl)}${ACCOUNT_PATH}${path}`,
       {
         method: init.method,
@@ -76,6 +77,10 @@ export async function call(
     );
   } catch (err) {
     if (signal.aborted) throw new AccountCallTimeout(path, timeoutMs, init.notRepeatable === true);
+    if (init.notRepeatable && credentials.accounts) {
+      console.warn('[account-call] write_unconfirmed', { path, error: String(err) });
+      throw new AccountCallTimeout(path, null, true);
+    }
     throw err;
   }
 }

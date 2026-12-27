@@ -157,7 +157,12 @@ export function forgetAutomations(): void {
 
 export type AutomationsApi = AutomationsState & {
   reload: () => void;
-  save: (id: string | null, body: AutomationRuleBody) => Promise<AutomationListedRule>;
+  // `base`: when the version it was changed from was saved.
+  save: (
+    id: string | null,
+    body: AutomationRuleBody,
+    base?: number,
+  ) => Promise<AutomationListedRule>;
   toggle: (id: string, enabled: boolean) => Promise<AutomationListedRule>;
   duplicate: (id: string) => Promise<AutomationListedRule>;
   remove: (id: string) => Promise<void>;
@@ -211,9 +216,9 @@ export function useAutomations(
       reload: () => {
         if (client && scope) void readAutomations(client, scope);
       },
-      save: async (id, body) => {
+      save: async (id, body, base) => {
         const s = need();
-        const { rule } = id ? await api().update(s, id, body) : await api().create(s, body);
+        const { rule } = id ? await api().update(s, id, body, base) : await api().create(s, body);
         change(s, put(rule));
         return rule;
       },

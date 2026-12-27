@@ -350,6 +350,25 @@ describe('a call', () => {
     expect((await hook(rule.id, { headers: bearer(secret) })).status).toBe(202);
   });
 
+  it('refuses a call whole when the queue has no room for every card it names', async () => {
+    const [a, b] = [await w.make('A', { title: 'A' }), await w.make('A', { title: 'B' })];
+    const rule = await incoming();
+    const { secret } = await secretOf(rule.id);
+    const insert = plan().db.prepare("INSERT INTO automation_queue (event, at) VALUES ('{}', ?)");
+    // One place left, two cards named.
+    for (let i = 0; i < 499; i += 1) insert.run(Date.now());
+    const res = await hook(rule.id, {
+      headers: bearer(secret),
+      body: JSON.stringify({ cards: [a.key, b.key] }),
+    });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('60');
+    expect(await res.json()).toEqual({ error: 'automation_queue_full' });
+    expect(plan().db.prepare('SELECT COUNT(*) AS n FROM automation_queue').get()).toEqual({
+      n: 499,
+    });
+  });
+
   it('answers 429 until midnight once the plan’s day is spent', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 10, 11, 23, 0, 0) });
     const rule = await incoming();

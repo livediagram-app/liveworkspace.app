@@ -36,6 +36,7 @@ import { APP_ITEMS } from '@liveworkspace/sites';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { loadItem } from './access';
 import { callAppForJson, eachLimited } from './app-calls';
+import { makeOnce } from './attempts';
 import type { Caller, Person } from './auth';
 import { isId } from './codec';
 import { APP_CALL_TIMEOUT_MS, KIT_CREATE_TIMEOUT_MS } from './config';
@@ -133,7 +134,7 @@ function refused(res: { ok: false; error: string }): Response {
   return fail(503, 'plan_unavailable');
 }
 
-type LiveSend = { ref: string; card_id: string };
+type LiveSend = { ref: string; card_id: string; kind: string };
 
 /** POST /items/:id/plan-makes: Make Plan Cards into the plan `planId`. */
 async function makePlanCards(ctx: RouteContext, planId: string): Promise<Response> {
@@ -164,15 +165,16 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
     text: '',
   });
   // The diagram's live cards in this plan, by the shape's ref: a shape with one updates it.
-  const live =
+  const sent =
     (
       await env.INDEX_DB.prepare(
-        `SELECT ref, card_id FROM plan_sends
-         WHERE plan_id = ? AND source_id = ? AND gone = 0 AND kind = 'element' ORDER BY at DESC`,
+        `SELECT ref, card_id, kind FROM plan_sends
+         WHERE plan_id = ? AND source_id = ? AND gone = 0 ORDER BY at DESC`,
       )
         .bind(planId, source.row.id)
         .all<LiveSend>()
     ).results ?? [];
+  const live = sent.filter((r) => r.kind === 'element');
   const cardOfRef = new Map<string, string>();
   for (const r of live) if (!cardOfRef.has(r.ref)) cardOfRef.set(r.ref, r.card_id);
   // A card several shapes share (One Card with a Checklist) is no one shape's to overwrite: those make cards of their
@@ -205,6 +207,7 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
     board: ask.board,
     column: ask.column,
     trash: ask.trash ?? [],
+    known: [...new Set(sent.map((r) => r.card_id))],
     cards: ask.cards.map((card) => {
       const place = { ...placeOf(card.element), text: card.text };
       const link = placeLink(env, place);
@@ -275,17 +278,16 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
 }
 
 // livediagram's door: a new diagram, or a tab redrawn. Its answer's ids, or why not.
+const callDraw = (env: Env, draw: PlanDiagramDraw) =>
+  callAppForJson(env, DIAGRAM_APP, '/items/plan-diagram', draw, KIT_CREATE_TIMEOUT_MS);
+
 async function drawDiagram(
   env: Env,
   draw: PlanDiagramDraw,
+  // How the door is asked: once, unless the caller tries an attempt's names.
+  call: (draw: PlanDiagramDraw) => ReturnType<typeof callDraw> = (d) => callDraw(env, d),
 ): Promise<{ ok: true; id: string; tabId: string } | { ok: false; gone: boolean }> {
-  const res = await callAppForJson(
-    env,
-    DIAGRAM_APP,
-    '/items/plan-diagram',
-    draw,
-    KIT_CREATE_TIMEOUT_MS,
-  );
+  const res = await call(draw);
   if (!res.ok) {
     console.warn('[index] plan diagram not drawn', { error: res.error });
     return { ok: false, gone: res.error === 'status_404' };
@@ -321,13 +323,27 @@ async function viewAsDiagram(ctx: RouteContext, planId: string): Promise<Respons
     console.warn('[index] plan graph refused', { code: read.body.code });
     return fail(read.body.code === 'target_gone' ? 404 : 503, 'plan_unavailable');
   }
-  const drawn = await drawDiagram(env, {
-    owner: person.id,
-    name: ask.name,
-    graph,
-    caption: planCaption(plan.row.title, graph),
-    link: planBoardLink(env, planId),
-  });
+  const drawn = await drawDiagram(
+    env,
+    {
+      owner: person.id,
+      name: ask.name,
+      graph,
+      caption: planCaption(plan.row.title, graph),
+      link: planBoardLink(env, planId),
+    },
+    async (draw) =>
+      (
+        await makeOnce(
+          env,
+          person,
+          DIAGRAM_APP,
+          ['plan-view', planId, ask.board, filtered, ask.name],
+          ask.attempt,
+          (named) => callDraw(env, { ...draw, ...named }),
+        )
+      ).answer,
+  );
   if (!drawn.ok) return fail(503, 'plan_diagram_unavailable');
   const watched = await callDoor(env, planId, grant, {
     op: 'watch',

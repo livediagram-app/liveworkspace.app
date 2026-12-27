@@ -1,6 +1,11 @@
 import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId, type NudgeOp } from '@livehuddle/api-schema';
 import { imageIdsNamedByOp, namesForeignImage } from '@liveworkspace/api-kit/image-refs';
-import { opForTheWire, stampCommentAuthor, stampSenderName } from '@livehuddle/document';
+import {
+  boundPlayOp,
+  opForTheWire,
+  stampCommentAuthor,
+  stampSenderName,
+} from '@livehuddle/document';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/index-app/room/sessions/order';
 import { noteFollow } from '@liveworkspace/index-app/room/sessions/presence';
@@ -102,6 +107,8 @@ export function roomMessage(
       format: DOCUMENT_FORMAT,
       ...(build ? { build } : {}),
       leanAvatars: true,
+      // The room's time, which the gathering pieces go by (docs/specs/009-elements/gathering-pieces.md "Whose clock").
+      now: Date.now(),
     });
     // A repeat hello that changes nothing on the roster sends nobody a new one, so one socket cannot make the
     // room rebuild every roster at the frame-rate cap. Nobody new is present either, so no multiplayer note.
@@ -302,10 +309,13 @@ export function roomMessage(
       const scoped = scopedTabOp(msg.op, session.tabScope ?? null, (tabId) =>
         storedTabName(room, tabId),
       );
-      const op = stampSenderName(
+      const named = stampSenderName(
         stampCommentAuthor(opForTheWire(scoped), sender, session.reactionPerson ?? null),
         sender.name,
       );
+      // A gathering piece's act stamped well ahead of the room's clock (a device's wrong one) is kept and passed on
+      // at the room's time (docs/specs/009-elements/gathering-pieces.md "Whose clock").
+      const op = boundPlayOp(named, Date.now());
       const seq = room.sequenceMutation(sender.id, op, ws);
       // The relay skips the sender, so tell it the seq its op took: its own
       // ops are already applied, and a reconnect must not replay them. The

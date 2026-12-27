@@ -162,6 +162,27 @@ describe('a send to a plan', () => {
     ]);
   });
 
+  it('names the cards on record to the door, so one whose answer was lost comes back rather than a second', async () => {
+    const { ada, plan, doc } = await world();
+    const known = () => (doorCalls().at(-1)!.body as { known?: string[] }).known;
+    h.appAnswer = () => new Response(null, { status: 504 });
+    expect((await send(ada.auth, plan.id, ask(doc.id))).status).toBe(503);
+    expect(known()).toEqual([]);
+    h.appAnswer = made(['card1']);
+    expect((await send(ada.auth, plan.id, ask(doc.id))).status).toBe(201);
+    const other = ask(doc.id, {
+      cards: [{ title: 'Other', places: [place(doc.id, { elementId: 'e2' })] }],
+    });
+    // The door gives back card1 for another ask that raced this one: one row a card and place, never two.
+    expect((await send(ada.auth, plan.id, other)).status).toBe(201);
+    expect(known()).toEqual(['card1']);
+    h.db.sql.prepare("UPDATE plan_sends SET ref = 'element:t1:e1:' WHERE ref LIKE '%e2%'").run();
+    // Send Again asks for a second card, so it names none.
+    expect((await send(ada.auth, plan.id, ask(doc.id, { again: true }))).status).toBe(201);
+    expect(known()).toBeUndefined();
+    expect(await sends(ada.auth, doc.id)).toHaveLength(2);
+  });
+
   it('answers what the plan refused, and a plan that could not be reached', async () => {
     const { ada, plan, doc } = await world();
     h.appAnswer = () => Response.json({ ok: false, code: 'target_gone', reason: 'No board' });
@@ -244,6 +265,11 @@ describe("a source's chips", () => {
     expect(await sends(ben.auth, doc.id)).toEqual([]);
     await visit(ada.auth, plan.id, ben.auth, 'view');
     expect(await sends(ben.auth, doc.id)).toHaveLength(1);
+    // A link to one tab of the plan: the card may be on another, so its title and progress stay unsaid.
+    const dev = await person('user_dev');
+    await visit(ada.auth, doc.id, dev.auth, 'view');
+    await visit(ada.auth, plan.id, dev.auth, 'edit', 'tab-1');
+    expect(await sends(dev.auth, doc.id)).toEqual([]);
     // No read on the source: nothing at all.
     const cara = await person('user_cara');
     expect((await call(`/items/${doc.id}/plan-sends`, { auth: cara.auth })).status).toBe(404);

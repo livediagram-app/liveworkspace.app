@@ -12,6 +12,7 @@ import { createDestinations } from './destinations';
 import { serveExternal } from './external';
 import { createInbox } from './inbox';
 import { createItems, previewStore } from './items';
+import { keepFor } from './kept';
 import { createLinks, syncLinks } from './links';
 import { notificationAction, notifyCall, notifyInbox, paintBadge as paint } from './notify';
 import { actingTab, showOverlay } from './overlay';
@@ -30,7 +31,7 @@ import {
 export const POLL_ALARM = 'poll';
 export const POLL_MINUTES = 1;
 
-const auth = createAuth();
+const auth = createAuth({ keepFor });
 const api = createApi(auth);
 // Who is signed in, so an item's latest change by them reads as "You".
 const me = async () => {
@@ -159,7 +160,9 @@ chrome.runtime.onConnect.addListener((port) => {
 const paintBadge = (count: number | null) => paint(count, calls.inCall());
 
 async function refreshBadge() {
-  const session = await auth.session().catch(() => ({ signedIn: false }) as const);
+  const session = await auth.session().catch(() => null);
+  // No answer (offline, a busy server) says nothing about who is signed in: the button stays as it was.
+  if (!session) return;
   if (!session.signedIn) {
     await chrome.action.setBadgeText({ text: '' });
     await chrome.action.setTitle({ title: 'liveworkspace: sign in' });
@@ -171,12 +174,16 @@ async function refreshBadge() {
 }
 
 calls.onChange(() => void paintBadge(inbox.last()?.count ?? null));
-auth.onChange(() => void refreshBadge());
+auth.onChange(() => {
+  lastLive = [];
+  void refreshBadge();
+});
 
 // --- Polling and notifications -----------------------------------------------------------------------------------
 
 async function poll() {
-  const session = await auth.session().catch(() => ({ signedIn: false }) as const);
+  const session = await auth.session().catch(() => null);
+  if (!session) return;
   if (!session.signedIn) return refreshBadge();
   const settings = await readSettings();
   const view = await inbox.read().catch(() => null);

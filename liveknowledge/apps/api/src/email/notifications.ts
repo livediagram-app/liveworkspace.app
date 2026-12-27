@@ -17,6 +17,7 @@ import type {
 import { MENTIONS_MAX, type Comment } from '@liveknowledge/document';
 import { ownerEmail } from '../person/account-app';
 import {
+  askRecipients,
   claimOwnerMilestone,
   notifyRecipients,
   documentsMadeBy,
@@ -104,11 +105,17 @@ const notifier = createNotifier<Env, RenderedEmail>({
 
 // The Knowledgebase Reviews notices (docs/specs/030-knowledgebase/verification.md "Reminders"; liveworkspace
 // accounts.md "An app's own notices"): each account its own email, at its verified address, unless it turned
-// Knowledgebase Reviews off. Answers the ids emailed.
-export const notifyKnowledgeReviews = (
+// Knowledgebase Reviews off. Answers the ids emailed, or null when accounts could not be asked who they are, so
+// nobody is marked as told.
+export async function notifyKnowledgeReviews(
   env: Env,
   emails: ReadonlyMap<string, RenderedEmail>,
-): Promise<string[]> => notifier.notifyAccounts(env, { setting: 'notifyKnowledgeReviews', emails });
+): Promise<string[] | null> {
+  if (!emailEnabled(env) || emails.size === 0) return [];
+  const setting = 'notifyKnowledgeReviews';
+  const addresses = await askRecipients(env, [...emails.keys()], setting);
+  return addresses && notifier.notifyAccounts(env, { setting, emails, addresses });
+}
 
 // The Daily Digest of Watched Pages (docs/specs/030-knowledgebase/watching.md "The daily digest email"): each account
 // its own email, at its verified address, only when it turned the digest on (a switch off by default: `optIn`).

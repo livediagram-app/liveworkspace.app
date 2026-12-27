@@ -12,6 +12,7 @@ import {
   ROADMAP_MY_IDEAS_MAX,
   onRoadmap,
   roadmapColumnColor,
+  sha256Hex,
   type RoadmapIdeaResponse,
   type RoadmapMyIdea,
   type RoadmapMyIdeasResponse,
@@ -24,9 +25,11 @@ import {
   itemTitle,
   itemVoteTotal,
   readItemCreate,
+  type Item,
   type ItemPerson,
 } from '@liveplanner/items';
 import { readItems } from '../db';
+import { readItem } from '../db/items';
 import { appendItemHistory } from '../db/item-history';
 import { createMany } from '../routes/item-routes';
 import { relay } from '../routes/item-route-kit';
@@ -85,6 +88,14 @@ async function ideaBodyOf(request: Request): Promise<IdeaBody | null> {
   return { title: t, details: d, browser, website };
 }
 
+// The card id an idea makes (spec "Suggest an Idea on the page"): the same for the same words from the same browser, so
+// an idea sent again because its answer was lost is one card. Hashed with the roadmap's code and the voter, so what a
+// visitor sends never picks a card.
+async function ideaCardId(code: string, voter: string, body: IdeaBody): Promise<string> {
+  const text = JSON.stringify([code, voter, body.title, body.details]);
+  return `ri${(await sha256Hex(new TextEncoder().encode(text))).slice(0, 30)}`;
+}
+
 const ideaLog = (result: string) => console.info('[roadmap] idea', { result });
 
 /** POST: an idea made into a card in the roadmap's Ideas column, carrying this browser's vote. */
@@ -117,6 +128,25 @@ export async function sendIdea(
 
   const now = Date.now();
   const voter = await publicVoterId(planId, body.browser);
+  const answered = (item: Item) => {
+    const answer: RoadmapIdeaResponse = {
+      id: item.id,
+      title: itemTitle(item),
+      shown: onRoadmap(roadmap.settings, board.setup, item, types),
+    };
+    return publicAnswer(answer, 201);
+  };
+  const id = await ideaCardId(roadmap.code, voter, body);
+  // Sent before, its answer lost: the card is there already, whatever the hour holds.
+  const again = async () => {
+    const made = await readItem(ctx.env, planId, id);
+    if (!made) return null;
+    await recordRoadmapIdea(ctx.env, roadmap.code, id, voter, now);
+    ideaLog('again');
+    return answered(made);
+  };
+  const there = await again();
+  if (there) return there;
   const hour = await roadmapIdeasThisHour(ctx.env, roadmap.code, voter, now);
   if (hour.mine >= ROADMAP_IDEAS_PER_BROWSER_HOUR) {
     ideaLog('limit');
@@ -128,6 +158,7 @@ export async function sendIdea(
   }
 
   const create = readItemCreate({
+    id,
     type,
     fields: { title: body.title, ...(body.details ? { description: body.details } : {}) },
     place: { status: ideas.status },
@@ -140,6 +171,9 @@ export async function sendIdea(
   const by = roadmapPerson(roadmap);
   const made = await createMany(ctx, { projectId: planId, owner: by.id }, [create], { by });
   if (made instanceof Response) {
+    // The same idea, taken by a try that raced this one.
+    const raced = made.status === 409 ? await again() : null;
+    if (raced) return raced;
     // A full plan, or a write that kept racing: the roadmap is not taking ideas right now.
     ideaLog(made.status === 413 ? 'full' : 'busy');
     return roadmapMissed('ideas_off');
@@ -154,12 +188,7 @@ export async function sendIdea(
   const { env } = ctx;
   ctx.waitUntil?.(reportServerEvent(env, 'Plan', 'Sent', 'Idea'));
   ideaLog('made');
-  const answer: RoadmapIdeaResponse = {
-    id: item.id,
-    title: itemTitle(item),
-    shown: onRoadmap(roadmap.settings, board.setup, item, types),
-  };
-  return publicAnswer(answer, 201);
+  return answered(item);
 }
 
 /** GET: this browser's ideas on the roadmap, newest first, and where each is now. */

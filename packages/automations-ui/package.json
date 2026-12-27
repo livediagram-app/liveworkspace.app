@@ -67,6 +67,7 @@
     "./tier/automations-tier": "./src/tier/automations-tier.tsx",
     "./tier/tier-words": "./src/tier/tier-words.ts",
     "./tile-picker/TilePicker": "./src/tile-picker/TilePicker.tsx",
+    "./template-start": "./src/template-start.ts",
     "./use-automations": "./src/use-automations.ts",
     "./use-automations-gate": "./src/use-automations-gate.ts",
     "./value-groups": "./src/value-groups.ts",

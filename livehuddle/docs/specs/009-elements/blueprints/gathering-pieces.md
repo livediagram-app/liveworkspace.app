@@ -32,7 +32,7 @@ Derived from [Gathering pieces](../gathering-pieces.md). Implementation detail o
 - Chess Table: `{ piece: 'board', game: BoardGame }`. `moves` are coordinate strings: chess `e2e4`, `e7e8q` (a
   promotion's piece letter last); draughts every square the man lands on in order, `c3d4`, `c3e5g7`. `white` and
   `black` are `{ by, name }` (left seat and right seat; draughts' Dark and Light). `end` is `{ winner: 'white' |
-'black' | null, why: 'mate' | 'stalemate' | 'resign' | 'no-moves' }`. `at` is the last act's sender clock.
+'black' | null, why: 'mate' | 'stalemate' | 'resign' | 'no-moves' }`. `at` is the last act's time, by the room's clock.
 - Balloons: `{ piece: 'balloons', seq, at, message?, ids }`; `ids` the last 8 burst ids.
 - Karaoke Mic: `{ piece: 'karaoke', song: { title, lines } | null, startedAt, by }`.
 - Team Garden: `{ piece: 'garden', minutes, lastVisit, lastWater, ids }`; `ids` the last 16 visit and water ids.
@@ -70,6 +70,13 @@ WATER_BONUS_MINUTES`, `lastWater = at`, `lastVisit = max`.
   `play` too, but only acts past `playSince`: `RoomParticipantWrites` (`apps/api/src/room-participant.ts`) notes the
   room's position at a tab's first Participant answer since waking (`playFloor`) and passes the higher of it and the
   last landed write, so a write after a wake never replays a visit the stored garden counted and whose id it dropped.
+- `room-clock.ts` (`packages/document/src`) holds the room's time on a screen: the `format` frame carries `now`,
+  `noteRoomTime` keeps the offset, and `roomNow()` stamps and reads every act (in the room, and before one has spoken,
+  it is `Date.now()`). `boundPlayOp` (`room-message.ts`) brings an act's `at` or `startedAt` more than
+  `ROOM_CLOCK_SLACK_MS` ahead back to the room's now before it is sequenced; `isAheadOfRoom` is how `applyPlayAct`, the
+  faces and the layer read a stored one as past.
+- `play-replay.ts` `uncountedActs` leaves out of a replay an act whose id a full `ids` list has dropped (it stands
+  before the oldest id kept), and a burst or watering sequenced before the last one counted.
 - `element-deltas.ts` `mergeIncomingElement` keeps the local `piecePlay`, and `withoutDeltaFields` drops it, as a
   Timer's `pieceTimer` is.
 
@@ -126,6 +133,7 @@ WATER_BONUS_MINUTES`, `lastWater = at`, `lastVisit = max`.
 | `WATER_BONUS_MINUTES`  | 30                    | fixed       | spec                               |
 | `WATER_GAP_MS`         | 600000                | fixed       | spec                               |
 | `GARDEN_WILT_MS`       | 604800000             | fixed       | spec "a week"                      |
+| `ROOM_CLOCK_SLACK_MS`  | 5000                  | 2 to 30 s   | a frame's travel, far under a gap  |
 | `PLAY_LEDGER_MAX`      | 64                    | 32 to 256   | acts a save can lag by             |
 
 ## Performance and limits

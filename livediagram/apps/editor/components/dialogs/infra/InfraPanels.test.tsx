@@ -174,7 +174,7 @@ describe('the From Its Files card and the update', () => {
     expect(within(row('wrangler.toml')).getByText('Kept')).toBeTruthy();
     expect(within(row('infra/main.tf')).getByText('Needed')).toBeTruthy();
     expect(
-      screen.getByText('Choose infra/main.tf again, or remove it: it was too large to remember.'),
+      screen.getByText("Choose infra/main.tf again, or remove it: this tab doesn't hold its text."),
     ).toBeTruthy();
     const update = screen.getByRole<HTMLButtonElement>('button', { name: 'Update Diagram' });
     expect(update.disabled).toBe(true);

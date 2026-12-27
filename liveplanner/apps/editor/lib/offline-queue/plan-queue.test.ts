@@ -7,6 +7,7 @@ import {
   PlanQueue,
   forgetPlanQueues,
   nextSeq,
+  planChangesWait,
   planQueue,
   planQueueKey,
   readStoredChanges,
@@ -292,5 +293,51 @@ describe('the page queues', () => {
     } finally {
       Reflect.deleteProperty(globalThis, 'localStorage');
     }
+  });
+});
+
+describe('changes on their way as the page goes', () => {
+  // docs/specs/007-editor/offline-changes.md "As the page goes".
+  it('are stored for the next open, and neither counted nor sent from here', () => {
+    const storage = new MemoryStorage();
+    const queue = new PlanQueue('k', storage);
+    expect(queue.park([item(2, 'sent')])).toBe(true);
+    expect(queue.count()).toBe(0);
+    queue.add(item(3, 'waits'));
+    expect(readStoredChanges(storage, 'k').map((c) => c.id)).toEqual(['i2', 'i3']);
+    // The next open holds both, in the order they were made.
+    expect(new PlanQueue('k', storage).changes('items').map((c) => c.id)).toEqual(['i2', 'i3']);
+  });
+
+  it('go once answered, or join the queue when no answer came', () => {
+    const storage = new MemoryStorage();
+    const queue = new PlanQueue('k', storage);
+    queue.park([item(1), item(2)]);
+    queue.answered('i1');
+    expect(readStoredChanges(storage, 'k').map((c) => c.id)).toEqual(['i2']);
+    queue.add(item(2));
+    queue.answered('i2');
+    expect(queue.count()).toBe(1);
+    expect(readStoredChanges(storage, 'k').map((c) => c.id)).toEqual(['i2']);
+    queue.remove(['i2']);
+    expect(storage.getItem('k')).toBeNull();
+  });
+
+  it('are not claimed as kept by a browser that can store nothing', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const storage = new MemoryStorage();
+    storage.failWrites = true;
+    expect(new PlanQueue('k', storage).park([item(1)])).toBe(false);
+    warn.mockRestore();
+  });
+
+  it('keep Take Offline waiting until they are answered', () => {
+    vi.stubGlobal('localStorage', new MemoryStorage());
+    const queue = planQueue('doc', 'me');
+    expect(planChangesWait('doc', 'me')).toBe(false);
+    queue.sent('i1');
+    expect(planChangesWait('doc', 'me')).toBe(true);
+    queue.answered('i1');
+    expect(planChangesWait('doc', 'me')).toBe(false);
   });
 });

@@ -14,15 +14,12 @@ import {
 import type { AccessLevel, ItemsRoomOp } from '@liveplanner/api-schema';
 import {
   EMPTY_ITEM_STORE,
-  ITEMS_MAX,
-  ITEM_TITLE_MAX,
-  PLAN_FIELDS_BYTES,
   applyItemWrite,
-  fieldLimitWords,
   fieldNamer,
   asUndoWrite,
   inverseItemWrites,
   itemPersonId,
+  itemIdsNamedBy,
   itemIdsOfWrite,
   itemTitle,
   mergeItemChanges,
@@ -37,8 +34,8 @@ import {
   type ItemWrite,
 } from '@liveplanner/items';
 import { fetchItems, writeItem, type ItemWriteAnswer, type ItemsScope } from '@/lib/api/items';
-import { refusedFieldOf } from '@/lib/api/refused-field';
 import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { isPageLeaving, onLeaveKeep } from '@liveworkspace/workbench/lib/page-leave';
 import { getOnline } from '@liveworkspace/workbench/lib/online-status';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import {
@@ -55,8 +52,9 @@ import {
   isRemovalHeld,
   type HeldWhy,
 } from '@/lib/offline-queue/removal-held';
+import { refusalMessage, writeFailureMessage } from './item-refusal-messages';
 import type { ItemUndoStep } from './item-undo-journal';
-import { useItemQueue, withWaitingItems, withWritesLaid } from './useItemQueue';
+import { useItemQueue, withWaitingItems, withWaitingOver, withWritesLaid } from './useItemQueue';
 import {
   addPracticeItems,
   applyPracticeWrite,
@@ -64,6 +62,9 @@ import {
   splitPracticeWrite,
   withoutPracticeItems,
 } from './practice-items';
+
+// What a refused write says lives in item-refusal-messages.ts; this entry keeps its exports.
+export { PLAN_FULL_MESSAGE, refusalMessage, writeFailureMessage } from './item-refusal-messages';
 
 // A change of this many items or more (a plan's cards read as it opens, an import's cards) draws as a transition
 // (docs/specs/026-plan/plan-board.md "A big board's first draw"): React builds the board between frames and shows
@@ -124,8 +125,6 @@ export type PlanItems = {
 // "Editor slice"): loaded once the project is, written optimistically through the same pure
 // transitions the api applies, kept live by the room's `items` op, and refetched on a revision gap,
 // a reconnect or a resync. Every write but a vote is undoable through `pushUndo`.
-// What a refused change says, by its reason (the store's or the api's), so a too-long field is named, not a
-// generic failure.
 type PracticeCreate = Extract<ItemWrite, { kind: 'create' }>['creates'][number];
 export type PracticeCapture = (create: PracticeCreate) => boolean;
 
@@ -139,61 +138,6 @@ function titlesIn(state: ItemStoreState, ids: readonly string[]): string[] {
   const byId = new Map<string, string>();
   for (const item of state.items) if (named.has(item.id)) byId.set(item.id, itemTitle(item));
   return heldTitles(ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])));
-}
-
-// `card` is what the generic line names: the card's quoted title or "3 cards" (absent: "that card").
-export function refusalMessage(code: string, card?: string | null): string {
-  switch (code) {
-    case 'title_too_long':
-      return `That title is too long: a card title holds up to ${ITEM_TITLE_MAX} characters`;
-    case 'title_required':
-      return 'A card needs a title';
-    case 'fields_too_large':
-      return 'That card is too large to save: shorten its description or fields';
-    case 'fields_too_many':
-      return 'That card has too many fields to save';
-    case 'status_excluded':
-      return 'That card’s type doesn’t use that state';
-    // A state's Entry Rules (docs/specs/026-plan/card-conditions.md); the board and status bar refuse it first,
-    // naming the rule, so this is a race (someone changed the card or the rules meanwhile).
-    case 'status_condition':
-      return 'That card doesn’t meet the state’s Entry Rules yet';
-    case 'field_required':
-      return 'That field is required on this card type';
-    case 'field_value_invalid':
-      return 'That value is too long or isn’t one this field takes';
-    // A Blocked By link that closes a loop (docs/specs/026-plan/item-types.md "Blocked By"); the card panel refuses
-    // it first, naming the chain, so this is a race or an undo.
-    case 'blocks_cycle':
-      return 'Those cards would block each other in a loop';
-    // A mass removal the server held where no queue can keep it (offline-changes.md "Held for review").
-    case 'removal_held':
-      return 'That would remove too many cards at once, so it was held';
-    default:
-      return `Couldn’t save the change to ${card ?? 'that card'}`;
-  }
-}
-
-// A write past the plan fields budget (docs/specs/026-plan/items.md "Limits").
-export const PLAN_FULL_MESSAGE =
-  `This plan's cards are full: they hold ${PLAN_FIELDS_BYTES / 1024 / 1024} MB together, the most a plan can. ` +
-  'Shorten long descriptions, empty or delete cards, or start another plan';
-
-// What a failed or refused write says (a full plan, a named refusal, or the generic line). A value refused past a
-// limit names its field as the card shows it (`nameOf`) and the limit it broke (items.md "Limits").
-export function writeFailureMessage(
-  err: unknown,
-  nameOf: (field: string) => string = (field) => field,
-  card?: string | null,
-): string {
-  const code = (err as { code?: string } | null)?.code;
-  if (code === 'items_full')
-    return `This plan already holds ${ITEMS_MAX.toLocaleString('en-GB')} cards, the most it can`;
-  if (code === 'plan_full') return PLAN_FULL_MESSAGE;
-  const { field, limit } = refusedFieldOf(err);
-  if (code === 'field_value_invalid' && field && limit)
-    return fieldLimitWords(nameOf(field), limit);
-  return refusalMessage(code ?? '', card);
 }
 
 // The undo of a card's delete carries the threads the card was on, as they were when it went.
@@ -221,6 +165,8 @@ export type WriteOptions = {
   onUndo?: (step: ItemUndoStep) => void;
   onStep?: (step: ItemUndoStep) => void;
 };
+
+type InFlight = { write: ItemWrite; answered: Promise<void>; change: QueuedChange | null };
 
 export function usePlanItems(opts: {
   projectId: string | null;
@@ -291,8 +237,10 @@ export function usePlanItems(opts: {
   // Items whose last write was refused or failed: the next load takes the server's copy of them as it is.
   const unconfirmedRef = useRef(new Set<string>());
   // The writes sent and not yet answered, by their sequence number: a read of the store that lands meanwhile was taken
-  // before them, so they are laid back over it (blueprint item-store.md "Optimistic").
-  const inFlightRef = useRef(new Map<number, ItemWrite>());
+  // before them, so they are laid back over it (blueprint item-store.md "Optimistic"). `answered` settles once the
+  // write has landed, been taken back or joined the queue: a later write naming one of its cards waits for it.
+  // `change`: the write as the queue would hold it, when it may wait at all.
+  const inFlightRef = useRef(new Map<number, InFlight>());
   // The newest load, for a read that comes back older than the store it would replace to ask again.
   const loadRef = useRef<() => Promise<void>>(async () => {});
   // The practice cards on this screen (practice-items.ts): the ref for writes, the state for drawing.
@@ -349,7 +297,7 @@ export function usePlanItems(opts: {
         void loadRef.current();
         return;
       }
-      const flying = [...inFlightRef.current.values()];
+      const flying = [...inFlightRef.current.values()].map((f) => f.write);
       serverRevRef.current = fetched.rev;
       unconfirmed.forEach((id) => unconfirmedRef.current.delete(id));
       // What waits for the connection is laid back over the server's copy.
@@ -422,9 +370,19 @@ export function usePlanItems(opts: {
     (op: ItemsRoomOp) => {
       const gap = op.rev > serverRevRef.current + 1;
       serverRevRef.current = Math.max(serverRevRef.current, op.rev);
+      const queue = queueOf();
+      // Laid over the op's copies, their revs run ahead of the server's: the replay's reload takes its copies as they are.
+      if (queue && queue.count('items') > 0)
+        for (const u of op.upserts) unconfirmedRef.current.add(u.id);
       bigStoreChange(
         setStore,
-        (prev) => mergeItemChanges(prev, op.upserts, op.removed, op.rev),
+        (prev) =>
+          withWaitingOver(
+            mergeItemChanges(prev, op.upserts, op.removed, op.rev),
+            queue,
+            op.upserts,
+            layBy(),
+          ),
         op.upserts.length + op.removed.length,
       );
       // A tab-scoped session hears the rev without the items; anyone may have missed one.
@@ -433,7 +391,7 @@ export function usePlanItems(opts: {
         refetch();
       }
     },
-    [refetch],
+    [refetch, queueOf, layBy],
   );
 
   // Folds an api answer in: a room op newer than it already landed, so an item that op removed stays removed.
@@ -490,6 +448,14 @@ export function usePlanItems(opts: {
     loaded: status === 'ready',
   });
 
+  // The page goes, or is hidden, with writes on their way: nothing here would hear one fail, so each is kept in the
+  // browser until it is answered, and the next open sends what never landed (offline-changes.md "As the page goes").
+  const keepInFlight = useCallback(() => {
+    if (inFlightRef.current.size === 0) return;
+    queueOf()?.park([...inFlightRef.current.values()].flatMap((f) => f.change ?? []));
+  }, [queueOf]);
+  useEffect(() => onLeaveKeep(keepInFlight), [keepInFlight]);
+
   // Applies, sends and settles one write; false when it was refused (the store is refetched). `made` is what the api
   // stored; a write refused after part of it landed (ItemWritePartlyLanded) is not ok, with the part in `made`.
   const send = useCallback(
@@ -523,7 +489,13 @@ export function usePlanItems(opts: {
       const seq = nextSeq();
       const change: QueuedChange | null =
         queue && itemWriteMayWait(levelRef.current, write)
-          ? { id: `i${seq.toString(36)}`, seq, store: 'items', write }
+          ? {
+              id: `i${seq.toString(36)}`,
+              seq,
+              store: 'items',
+              write,
+              sendId: crypto.randomUUID(),
+            }
           : null;
       if (queue && change && (!getOnline() || queue.waiting('items') > 0)) {
         if (queue.add(change) === 'full') {
@@ -537,9 +509,37 @@ export function usePlanItems(opts: {
       }
       storeRef.current = local.state;
       bigStoreChange(setStore, local.state, write.kind === 'create' ? write.creates.length : 0);
-      inFlightRef.current.set(seq, write);
+      const named = new Set(itemIdsNamedBy(write));
+      const earlier = [...inFlightRef.current.values()].filter((f) =>
+        itemIdsNamedBy(f.write).some((id) => named.has(id)),
+      );
+      let answered = () => {};
+      inFlightRef.current.set(seq, {
+        write,
+        answered: new Promise((resolve) => (answered = resolve)),
+        change,
+      });
+      queue?.sent(`i${seq.toString(36)}`);
+      // Made as the page goes or while it is hidden: kept in the browser until it is answered.
+      if (isPageLeaving()) keepInFlight();
       try {
-        const answer = await writeItem(s, write, by);
+        // One card's writes go in the order they were made ("Sending them"): sent beside an earlier one, this could
+        // land first, and the earlier one, sent again after a dropped connection, would put the older value back.
+        if (earlier.length > 0) {
+          await Promise.all(earlier.map((f) => f.answered));
+          // The earlier one waits for the connection now, so this one waits behind it.
+          if (queue && change && queue.waiting('items') > 0 && queue.add(change) === 'ok') {
+            inFlightRef.current.delete(seq);
+            itemQueue.kick();
+            return { ok: true, made: [] };
+          }
+        }
+        const answer = await writeItem(
+          s,
+          write,
+          by,
+          change?.store === 'items' && change.sendId ? { sendId: change.sendId } : {},
+        );
         inFlightRef.current.delete(seq);
         settle(answer);
         return { ok: true, made: answer.upserts };
@@ -548,8 +548,10 @@ export function usePlanItems(opts: {
         console.warn('[items] items.write.failed', { kind: write.kind, error: String(err) });
         // ItemWritePartlyLanded carries what landed before the failure.
         const landed = (err as { landed?: ItemWriteAnswer } | null)?.landed ?? null;
-        // No answer at all: the change waits for the connection instead, still shown.
-        if (queue && change && !landed && isConnectionFailure(err) && queue.add(change) === 'ok') {
+        // No answer (to the whole of it, or to a later part of a many-card one, whose parts are safe to send again):
+        // the change waits for the connection instead, still shown.
+        if (queue && change && isConnectionFailure(err) && queue.add(change) === 'ok') {
+          if (landed) settle(landed);
           itemQueue.kick();
           return { ok: true, made: [] };
         }
@@ -570,9 +572,23 @@ export function usePlanItems(opts: {
         if (!silent) callbacks.current.onError(failureMessage(err, write));
         void load();
         return { ok: false, made: landed?.upserts ?? [] };
+      } finally {
+        queue?.answered(`i${seq.toString(36)}`);
+        answered();
       }
     },
-    [load, settle, callbacks, scopeRef, selfRef, queueOf, levelRef, itemQueue, failureMessage],
+    [
+      load,
+      settle,
+      callbacks,
+      scopeRef,
+      selfRef,
+      queueOf,
+      levelRef,
+      itemQueue,
+      failureMessage,
+      keepInFlight,
+    ],
   );
 
   const practise = useCallback(
@@ -705,7 +721,7 @@ export function usePlanItems(opts: {
   // Whether a write to this item is on its way to the api: the card lock keeps a card held until its change lands
   // (docs/specs/012-collaboration/README.md "The card lock"). Read when asked, never on a render.
   const isWriting = useCallback((itemId: string) => {
-    for (const w of inFlightRef.current.values()) {
+    for (const { write: w } of inFlightRef.current.values()) {
       if (itemIdsOfWrite(w).includes(itemId)) return true;
     }
     return false;

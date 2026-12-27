@@ -792,7 +792,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      "Save a rule's trigger, conditions, actions and details. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.",
+      "Save a rule's trigger, conditions, actions and details. ?base= is the edited.at of the version it was changed from: a newer one it is saved over stays named on the rule as replaced. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.",
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationRuleBody',
@@ -840,7 +840,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'hooks',
     tag: 'Automations',
     summary:
-      "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveplanner-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `cards` names up to 10 cards by number. 60 calls a minute a rule. Every wrong secret, unknown rule or rule turned off answers the same 401.",
+      "Another tool starts an Incoming Webhook rule. Prove the rule's secret with Authorization: Bearer lwh_… or X-Liveplanner-Signature: sha256=<hex HMAC-SHA256 of the raw body, keyed with the secret>. JSON only, at most 16 KB; `cards` names up to 10 cards by number. 60 calls a minute a rule; 429 automation_queue_full, with Retry-After, while too many runs wait. Every wrong secret, unknown rule or rule turned off answers the same 401.",
     auth: 'public',
     requestSchema: 'AutomationHookRequest',
     responseSchema: 'AutomationHookAccepted',

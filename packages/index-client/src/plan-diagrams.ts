@@ -3,7 +3,8 @@
 // changes a drawn diagram offers back, and the doors each app opens to the index for them. Shapes and their readers
 // only, every reader a capped walk; the routes are the index's, the doors liveplanner's and livediagram's.
 
-import { isPlanDay, type PlanSend, type SentFrom } from './plan-sends';
+import { readAttempt } from './attempt';
+import { isPlanDay, PLAN_SENDS_PER_SOURCE_MAX, type PlanSend, type SentFrom } from './plan-sends';
 
 // The spec's Limits.
 export const PLAN_MAKE_CARDS_MAX = 500;
@@ -87,6 +88,8 @@ export type PlanViewAsk = {
   // Only the cards the board's own filter shows.
   filtered?: boolean;
   name: string;
+  // This attempt's id (attempt.ts).
+  attempt?: string;
 };
 
 export type PlanViewAnswer = {
@@ -118,6 +121,8 @@ export type PlanDiagramDoorCall =
         sentFrom: SentFrom;
       })[];
       trash: string[];
+      // This diagram's cards in the plan the index has on record (plan-sends.ts `known`).
+      known?: string[];
     }
   | { op: 'graph'; person: string; board: string; filtered: boolean }
   | {
@@ -160,6 +165,8 @@ export type PlanDiagramDraw = {
   link: string;
   itemId?: string;
   tabId?: string;
+  // A new diagram's id, one attempt's (attempt.ts).
+  newId?: string;
 };
 
 /** One live view liveplanner asks the index to redraw: the diagram's tab, its maker, the board's graph now. */
@@ -273,7 +280,14 @@ export function readPlanViewAsk(raw: unknown): PlanViewAsk | null {
   if (!isRecord(raw) || !id(raw.board) || !text(raw.name, NAME_MAX) || !raw.name.trim())
     return null;
   if (raw.filtered !== undefined && typeof raw.filtered !== 'boolean') return null;
-  return { board: raw.board, name: raw.name.trim(), ...(raw.filtered ? { filtered: true } : {}) };
+  const attempt = readAttempt(raw.attempt);
+  if (attempt === null) return null;
+  return {
+    board: raw.board,
+    name: raw.name.trim(),
+    ...(raw.filtered ? { filtered: true } : {}),
+    ...(attempt ? { attempt } : {}),
+  };
 }
 
 function readEdit(v: unknown): PlanEdit | null {
@@ -354,6 +368,7 @@ export function readPlanDiagramDraw(raw: unknown): PlanDiagramDraw | null {
   if (!graph) return null;
   if ((raw.itemId === undefined) !== (raw.tabId === undefined)) return null;
   if (raw.itemId !== undefined && (!id(raw.itemId) || !id(raw.tabId))) return null;
+  if (raw.newId !== undefined && (raw.itemId !== undefined || !id(raw.newId))) return null;
   return {
     owner: raw.owner,
     name: raw.name.trim(),
@@ -361,6 +376,7 @@ export function readPlanDiagramDraw(raw: unknown): PlanDiagramDraw | null {
     caption: raw.caption,
     link: raw.link,
     ...(raw.itemId ? { itemId: raw.itemId as string, tabId: raw.tabId as string } : {}),
+    ...(raw.newId ? { newId: raw.newId as string } : {}),
   };
 }
 
@@ -422,5 +438,14 @@ export function readPlanDiagramDoorCall(
       sentFrom,
     });
   }
-  return { op: 'make', person, board: raw.board, column: raw.column, cards, trash: raw.trash };
+  if (raw.known !== undefined && !idList(raw.known, PLAN_SENDS_PER_SOURCE_MAX)) return null;
+  return {
+    op: 'make',
+    person,
+    board: raw.board,
+    column: raw.column,
+    cards,
+    trash: raw.trash,
+    ...(raw.known ? { known: raw.known } : {}),
+  };
 }

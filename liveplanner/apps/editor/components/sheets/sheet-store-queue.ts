@@ -7,6 +7,7 @@ import type { PlanQueue, QueuedChange, SheetWriteFlags } from '@/lib/offline-que
 import { sheetOpMayWait, type SheetQueueRights } from '@/lib/offline-queue/queue-roles';
 import { waitOrReconnect } from '@/lib/offline-queue/reconnect';
 import { SHEET_WRITE_RETRY_MAX_MS, sheetWriteRetryMs } from './sheet-write-retry';
+import type { Pending } from './sheet-store-types';
 
 export type SheetChange = Extract<QueuedChange, { store: 'sheets' }>;
 
@@ -16,12 +17,28 @@ export type SheetQueueDeps = { queue?: PlanQueue | null; rights?: SheetQueueRigh
 type PlannedSheetWrite = {
   sheetId: string;
   parts: SheetWrite[];
-  ids: { wid: string; seq: number }[];
+  ids: { wid: string; seq: number; sendId: string }[];
 };
+
+/** A pending write as the queue holds it. */
+export const waitingWrite = (
+  sheetId: string,
+  { wid, seq, write, flags, sendId }: Pending,
+): SheetChange => ({
+  id: wid,
+  seq,
+  store: 'sheets',
+  op: 'write',
+  sheetId,
+  write,
+  flags,
+  ...(sendId ? { sendId } : {}),
+});
 
 export class SheetQueueKeeper {
   private readonly deps: () => SheetQueueDeps;
   private readonly wait: (ms: number) => Promise<void>;
+  private readonly onTheirWay = new Map<string, SheetChange>();
 
   constructor(deps: () => SheetQueueDeps, wait: (ms: number) => Promise<void>) {
     this.deps = deps;
@@ -37,11 +54,33 @@ export class SheetQueueKeeper {
   /** Keeps a change in the queue when this session may (its role); false only when the queue is full. A change the
    *  role may not keep still goes from this tab's memory. */
   keep(change: SheetChange): boolean {
-    const { queue, rights } = this.deps();
-    if (!queue) return true;
+    const { queue } = this.deps();
+    return !queue || !this.mayWait(change) || queue.add(change) === 'ok';
+  }
+
+  /** A new sheet or a deletion on its way; it is until `forget`. */
+  sending(change: SheetChange): void {
+    this.onTheirWay.set(change.id, change);
+    this.sent(change.id);
+  }
+
+  /** A write goes to the server, until `forget`. */
+  sent(id: string): void {
+    this.deps().queue?.sent(id);
+  }
+
+  /** The page goes, or is hidden: what is on its way (`writes` with the new sheets and deletions) is kept in the
+   *  browser until it is answered (offline-changes.md "As the page goes"). */
+  park(writes: readonly SheetChange[]): void {
+    const { queue } = this.deps();
+    if (!queue) return;
+    queue.park([...this.onTheirWay.values(), ...writes].filter((c) => this.mayWait(c)));
+  }
+
+  private mayWait(change: SheetChange): boolean {
     const write = change.op === 'write' ? change.write : undefined;
-    if (!sheetOpMayWait(rights ?? { cells: false, shape: false }, change.op, write)) return true;
-    return queue.add(change) === 'ok';
+    const rights = this.deps().rights ?? { cells: false, shape: false };
+    return sheetOpMayWait(rights, change.op, write);
   }
 
   /** Every part of a change into the queue, or none of them. */
@@ -49,21 +88,12 @@ export class SheetQueueKeeper {
     const kept: string[] = [];
     for (const { sheetId, parts, ids } of plan) {
       for (let i = 0; i < parts.length; i++) {
-        const { wid, seq } = ids[i]!;
-        const change: SheetChange = {
-          id: wid,
-          seq,
-          store: 'sheets',
-          op: 'write',
-          sheetId,
-          write: parts[i]!,
-          flags,
-        };
+        const change = waitingWrite(sheetId, { ...ids[i]!, write: parts[i]!, flags });
         if (!this.keep(change)) {
           this.deps().queue?.remove(kept);
           return false;
         }
-        kept.push(wid);
+        kept.push(change.id);
       }
     }
     return true;
@@ -71,6 +101,7 @@ export class SheetQueueKeeper {
 
   /** A change settled (stored, refused, or confirmed by the room): it waits no more. O(1) when nothing waits. */
   forget(id: string): void {
+    this.onTheirWay.delete(id);
     this.deps().queue?.remove([id]);
   }
 

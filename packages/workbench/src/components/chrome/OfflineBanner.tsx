@@ -1,11 +1,12 @@
 'use client';
 
 import { useOnline } from '@liveworkspace/workbench/hooks/ui/useOnline';
-import { useSaveFailing } from '@liveworkspace/workbench/lib/save-health';
+import { useSaveFailing, useSaveRefusal } from '@liveworkspace/workbench/lib/save-health';
 import {
   SessionBanner,
   useSessionTrouble,
 } from '@liveworkspace/workbench/components/chrome/SessionBanner';
+import { SaveRefusedBanner } from '@liveworkspace/workbench/components/chrome/SaveRefusedBanner';
 import {
   TopCenterBanner,
   TopCenterRow,
@@ -18,8 +19,11 @@ import {
 export function OfflineBanner({ readOnly }: { readOnly: boolean }) {
   const online = useOnline();
   const saveFailing = useSaveFailing();
+  const refusal = useSaveRefusal();
   const trouble = useSessionTrouble();
   if (online && trouble && !readOnly) return <SessionBanner trouble={trouble} />;
+  // A viewer too: only someone whose edit was refused has one, and losing the right to edit is why.
+  if (online && refusal) return <SaveRefusedBanner refusal={refusal} />;
   if (online && (readOnly || !saveFailing)) return null;
   return (
     <TopCenterRow across>

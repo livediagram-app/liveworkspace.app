@@ -227,6 +227,9 @@ describe('the new tab', () => {
     expect(screen.getByRole('combobox', { name: 'Search or ask' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Ask AI/ }));
     expect(screen.getByRole('combobox', { name: 'Ask AI' })).toBeTruthy();
+    // Enter that finishes an input method's word asks nothing yet.
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(mock(chrome.sidePanel.open)).not.toHaveBeenCalled();
     fireEvent.keyDown(box, { key: 'Enter' });
     // The panel opens in the key press itself (Chrome refuses it later), with the question held for it.
     expect(mock(chrome.sidePanel.open)).toHaveBeenCalledWith({ windowId: 5 });
@@ -244,11 +247,12 @@ describe('the new tab', () => {
 
   it('lays out Continue, Pinned and the widgets, each item once', async () => {
     await writeSettings({ newTab: true });
+    const opened = { ...item, openedAt: Date.now() - 5 * 60_000 };
     const second = { ...item, id: 'def456', title: 'Roadmap' };
     const pinned = { ...item, id: 'pin1', title: 'Team Wiki', app: 'liveknowledge' as const };
     answer({
       session: { signedIn: true, sub: 'me', email: null, teams: [] },
-      home: { recent: [pinned, item, second], pins: [pinned], live: [], editing: 0 },
+      home: { recent: [pinned, opened, second], pins: [pinned], live: [], editing: 0 },
       dueCards: [],
       inbox: { count: 0, rows: [] },
       preview: null,
@@ -257,6 +261,8 @@ describe('the new tab', () => {
     const cont = await screen.findByRole('region', { name: 'Continue' });
     // Continue skips the pinned item; Recent leaves out what Continue shows.
     expect(within(cont).getByRole('heading', { name: 'Checkout Flow' })).toBeTruthy();
+    // When the person opened it, not its last change.
+    expect(within(cont).getByText(/^Opened 5\s?m/)).toBeTruthy();
     const pins = screen.getByRole('region', { name: 'Pinned' });
     expect(within(pins).getByRole('button', { name: 'Team Wiki' })).toBeTruthy();
     expect(within(pins).getByText('1 of 6')).toBeTruthy();

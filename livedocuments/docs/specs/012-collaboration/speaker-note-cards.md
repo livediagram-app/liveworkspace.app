@@ -177,6 +177,10 @@ A save that failed for the connection, the server or a lapsed sign-in **goes aga
 ([Per-tab storage](../006-document/per-tab-storage.md) "Retrying a failed save"): it says so once, the banner stays up
 until it lands, and leaving asks first.
 
+A save **refused** for good (too big, editing withdrawn, or any other refusal) is not sent again: a red banner stays up
+saying so until a later deck saves, and leaving asks first
+([Load recovery](../007-editor/load-recovery.md) "A refused save stays on screen").
+
 The next save is still built on the deck that was last **stored**, not on the one that failed, so the cards in a failed
 save are sent again as this editor's changes rather than read as someone else's removals. For that, an editor's deck
 saves go **one at a time**: a save asked for while another is on its way waits for it and is built on how it ended

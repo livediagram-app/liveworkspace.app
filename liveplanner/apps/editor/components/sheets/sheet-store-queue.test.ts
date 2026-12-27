@@ -19,6 +19,12 @@ import { signalReconnect } from '@/lib/offline-queue/reconnect';
 import type { SheetQueueRights } from '@/lib/offline-queue/queue-roles';
 import { SheetStore, forgetSheetStores, sheetStoreFor, sheetStoreOf } from './sheet-store-client';
 
+// What the stores keep as the page goes, called here as page-leave would.
+const leave = vi.hoisted(() => ({ keeps: [] as (() => void)[] }));
+vi.mock('@liveworkspace/workbench/lib/page-leave', () => ({
+  isPageLeaving: () => false,
+  onLeaveKeep: (keep: () => void) => leave.keeps.push(keep),
+}));
 const offlineProject = vi.hoisted(() => ({ is: false }));
 vi.mock('@/lib/offline/offline-store', async (original) => ({
   ...(await original<typeof import('@/lib/offline/offline-store')>()),
@@ -130,7 +136,94 @@ afterEach(async () => {
   forgetSheetStores();
 });
 
+describe('changes on their way as the page goes', () => {
+  // docs/specs/007-editor/offline-changes.md "As the page goes".
+  it('are kept until answered, and one the api took already is read, not added again', async () => {
+    const store0 = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store0.get(k) ?? null,
+      setItem: (k: string, v: string) => void store0.set(k, v),
+      removeItem: (k: string) => void store0.delete(k),
+    } as unknown as Storage;
+    leave.keeps.length = 0;
+    const store = make(srv, new PlanQueue('k', storage));
+    await store.loadTab('t1');
+    // The api stores it, but the page goes before the answer comes.
+    let answer = () => {};
+    const stored = srv.api.writeSheet.getMockImplementation()!;
+    srv.api.writeSheet.mockImplementationOnce(async (...args) => {
+      const res = await stored(...args);
+      await new Promise<void>((resolve) => (answer = resolve));
+      return res;
+    });
+    store.write('sheet0001', set(0, 0, 5));
+    await tick();
+    expect(store0.size).toBe(0);
+    leave.keeps.forEach((keep) => keep());
+    const [kept] = (JSON.parse(store0.get('k')!) as { changes: { sendId?: string }[] }).changes;
+    const sent = srv.api.writeSheet.mock.calls[0]![2] as { sendId?: string };
+    expect(kept!.sendId).toBe(sent.sendId);
+
+    // Opened again: sent under the same name, answered as taken.
+    srv.api.writeSheet.mockImplementationOnce(async () => ({
+      applied: { kind: 'cells', cells: [] } as SheetWrite,
+      rev: srv.sheet.rev,
+      cells: [],
+      again: true,
+    }));
+    const next = make(srv, new PlanQueue('k', storage));
+    await next.loadTab('t1');
+    await next.settle();
+    expect((srv.api.writeSheet.mock.calls[1]![2] as { sendId?: string }).sendId).toBe(sent.sendId);
+    expect(next.sheet('sheet0001')!.cells.size).toBe(1);
+    expect(store0.size).toBe(0);
+    // And in the first page, the answer lets it go too.
+    answer();
+    await store.settle();
+    expect(store0.size).toBe(0);
+  });
+});
+
 describe('the sheet store, offline', () => {
+  it('keeps the writes made behind one that then gets no answer, so a reload loses none', async () => {
+    const queue = new PlanQueue('k', null);
+    const s = make(srv, queue);
+    await s.loadTab('t1');
+    let fail: (e: unknown) => void = () => {};
+    srv.api.writeSheet.mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = reject)) as never,
+    );
+    s.write('sheet0001', set(0, 0, 1));
+    s.write('sheet0001', set(1, 0, 2));
+    s.write('sheet0001', set(2, 0, 3));
+    await tick();
+    expect(queue.count('sheets')).toBe(0);
+    srv.down(true);
+    fail(offline);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(queue.count('sheets')).toBe(3);
+    srv.down(false);
+    signalReconnect();
+    await s.settle();
+    expect(queue.count('sheets')).toBe(0);
+    expect(srv.sheet.cells.size).toBe(3);
+  });
+
+  it('keeps a new sheet the server had made, though its answer was lost', async () => {
+    const toast = vi.fn();
+    const s = make(srv, new PlanQueue('k', null), { toast });
+    await s.loadTab('t1');
+    srv.api.createSheet
+      .mockRejectedValueOnce(offline)
+      .mockRejectedValueOnce(new ApiError('sheet create', 409, 'sheet_exists'));
+    s.create({ id: 'sheet0002', tabId: 't1', title: 'Two', layout: emptyLayout(rand, 2, 2) });
+    await s.settle();
+    expect(s.sheet('sheet0002')).toBeTruthy();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it('keeps a write made offline in the queue, shows it, and sends it when the connection is back', async () => {
     const queue = new PlanQueue('k', null);
     const s = make(srv, queue);
@@ -339,13 +432,11 @@ describe('the sheet store, offline', () => {
       sheetId: 'n1',
       create: { id: 'n1', tabId: 't1', title: 'Taken' },
     });
-    srv.api.createSheet.mockRejectedValueOnce(
-      new ApiError('sheet create', 409, 'sheet_title_taken'),
-    );
+    srv.api.createSheet.mockRejectedValueOnce(new ApiError('sheet create', 413, 'sheets_full'));
     const toast = vi.fn();
     const s = make(srv, queue, { toast });
     await s.settle();
-    expect(toast).toHaveBeenCalledWith('Another sheet on this tab is called that');
+    expect(toast).toHaveBeenCalledWith('This plan holds the most sheets it can');
     expect(s.sheet('n1')).toBeUndefined();
     expect(queue.count()).toBe(0);
   });

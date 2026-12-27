@@ -100,6 +100,35 @@ describe('a verb that finishes after the choice moved on', () => {
     expect(within(pane()).getByRole('alert')).toBeTruthy();
   });
 
+  it('keeps words typed while a reply is on its way', async () => {
+    const { out, fn } = held();
+    renderInbox(twoThreads(), { inbox: { actions: host(['reply'], { reply: fn }) } });
+    await screen.findByRole('listbox');
+    const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reply' });
+    fireEvent.change(field(), { target: { value: 'Halve it.' } });
+    fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+    await waitFor(() => expect(fn).toHaveBeenCalledTimes(1));
+    fireEvent.change(field(), { target: { value: 'And ask Venue.' } });
+    await act(async () => out[0]!.ok());
+    expect(field().value).toBe('And ask Venue.');
+  });
+
+  it('gives a reply back when its row was left and chosen again before it failed', async () => {
+    const { out, fn } = held();
+    renderInbox(twoThreads(), { inbox: { actions: host(['reply'], { reply: fn }) } });
+    await screen.findByRole('listbox');
+    const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reply' });
+    fireEvent.change(field(), { target: { value: 'Halve it.' } });
+    fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+    await waitFor(() => expect(fn).toHaveBeenCalledTimes(1));
+    fireEvent.keyDown(listbox(), { key: 'j' });
+    fireEvent.keyDown(listbox(), { key: 'k' });
+    expect(field().value).toBe('');
+    await act(async () => out[0]!.no());
+    expect(field().value).toBe('Halve it.');
+    expect(within(pane()).getByRole('alert')).toBeTruthy();
+  });
+
   it('keeps the row chosen while a resolve was out, and its failure off other rows', async () => {
     const { out, fn } = held();
     renderInbox(twoThreads(), { inbox: { actions: host(['resolve'], { resolve: fn }) } });

@@ -9,6 +9,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { uiUnscaleStyle } from '../../lib/ui-scale';
 import type { FlyoutKit, FlyoutTile } from './category-flyout-kit';
 import { CardList, InfoFooter } from './category-flyout-items';
@@ -171,7 +172,8 @@ export function CategoryFlyoutSide<T extends FlyoutTile<T>, A, P>({
   const back = useEffectEvent(onBack);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape' || !panelRef.current?.contains(document.activeElement)) return;
+      if (e.key !== 'Escape' || isComposingKey(e)) return;
+      if (!panelRef.current?.contains(document.activeElement)) return;
       e.stopPropagation();
       e.preventDefault();
       back();

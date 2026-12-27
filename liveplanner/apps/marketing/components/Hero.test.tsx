@@ -140,6 +140,10 @@ describe('the hero', () => {
     expect(document.activeElement).toBe(box);
     fireEvent.submit(box.form!);
     expect(assign).toHaveBeenCalledWith('/new?template=kanban&via=Home.HeroSearch');
+    // An input method's own Escape drops a word, never the search.
+    const typed = box.value;
+    fireEvent.keyDown(box, { key: 'Escape', isComposing: true });
+    expect(box.value).toBe(typed);
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(box.value).toBe('');
   });

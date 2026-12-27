@@ -7,6 +7,7 @@
 import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   IndexError,
+  newAttempt,
   planSendRef,
   type AutomationTargetDescription,
   type Item,
@@ -215,10 +216,13 @@ export function SendToPlanDialog({
       : null;
   const ready = !!plan && target.state === 'ready' && !!board && !!column && !sending;
 
+  // One plan however often New Plan is tried again (attempt.ts).
+  const [attempt] = useState(newAttempt);
   const makePlan = async (name: string) => {
     setCreating(true);
     try {
-      const { item } = await client.newPlanForSend(name);
+      const { item } = await client.newPlanForSend(name, attempt.id());
+      attempt.done();
       setExtraPlans((was) => [item, ...was]);
       setPlan({ id: item.id, title: item.title });
       setQuery('');

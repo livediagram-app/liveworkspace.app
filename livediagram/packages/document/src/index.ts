@@ -454,7 +454,10 @@ export * from './stored-tab';
 export { settleTabFields } from './tab-fields';
 export {
   remapSourceIds,
+  restoreHeldBackSources,
+  sourcesWithoutText,
   tabSourcesOf,
+  tabWithSourcesHeldBack,
   type DiagramSourceFile,
   type DiagramSourceNode,
   type DiagramSources,

@@ -10,6 +10,7 @@ import type { InboxResponse, IndexClient } from '@liveworkspace/index-client';
 import {
   actionKey,
   callKey,
+  cardNoticeKey,
   courseKey,
   noticeKey,
   signOffKey,
@@ -282,7 +283,17 @@ export function inboxWatchFor(client: IndexClient): InboxWatch {
   return watch;
 }
 
-/** The rows an answer lists, each by key and time: two answers with one signature list the same Inbox. */
+// The person's read state as an answer carries it: a row read, done or snoozed in another app or on another device.
+function readSignature(read: NonNullable<InboxResponse['read']>): string {
+  const marks = (rows: Readonly<Record<string, number>> | undefined) =>
+    Object.entries(rows ?? {})
+      .map(([key, at]) => `${key}=${at}`)
+      .sort();
+  return JSON.stringify([read.before, marks(read.at), marks(read.done), marks(read.snoozed)]);
+}
+
+/** The rows an answer lists, each by key and time, and which of them are read, done or snoozed: two answers with one
+ *  signature show the same Inbox. */
 export function inboxSignature(data: InboxResponse): string {
   const mine = <T>(rows: readonly T[] | undefined): readonly T[] => rows ?? [];
   const parts: string[] = [];
@@ -298,5 +309,7 @@ export function inboxSignature(data: InboxResponse): string {
   for (const n of mine(data.notices)) parts.push(`${noticeKey(n)}@${n.at}`);
   for (const c of mine(data.courses)) parts.push(`${courseKey(c)}@${c.askedAt}:${c.done}`);
   for (const o of mine(data.signOffs)) parts.push(`${signOffKey(o)}@${o.askedAt}`);
+  for (const m of mine(data.cardNotices)) parts.push(`${cardNoticeKey(m)}@${m.at}`);
+  if (data.read) parts.push(readSignature(data.read));
   return parts.sort().join('|');
 }

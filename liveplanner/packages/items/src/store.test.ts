@@ -4,6 +4,7 @@ import {
   applyItemWrite,
   asUndoWrite,
   inverseItemWrites,
+  itemIdsNamedBy,
   itemIdsOfWrite,
   mergeItemChanges,
   nextCardNumber,
@@ -375,6 +376,23 @@ describe('itemIdsOfWrite', () => {
     expect(itemIdsOfWrite({ kind: 'tally', tallies: [{ id: 't', votes: { p: 1 } }] })).toEqual([
       't',
     ]);
+  });
+});
+
+describe('itemIdsNamedBy', () => {
+  it('names the cards a write touches and those it places them beside', () => {
+    expect(
+      itemIdsNamedBy({
+        kind: 'create',
+        creates: [{ id: 'x', type: 't', fields: {}, place: { after: 'a', before: 'b' } }],
+      }),
+    ).toEqual(['x', 'a', 'b']);
+    expect(itemIdsNamedBy({ kind: 'move', id: 'm', move: { before: 'n' } })).toEqual(['m', 'n']);
+    expect(itemIdsNamedBy({ kind: 'moves', moves: [{ id: 'p', move: { after: 'q' } }] })).toEqual([
+      'p',
+      'q',
+    ]);
+    expect(itemIdsNamedBy({ kind: 'delete', id: 'd' })).toEqual(['d']);
   });
 });
 

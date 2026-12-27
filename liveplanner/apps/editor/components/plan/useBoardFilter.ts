@@ -15,6 +15,7 @@ import {
   type QuickFilter,
 } from '@liveplanner/items';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSaveOnLeave } from '@liveworkspace/workbench/hooks/ui/useSaveOnLeave';
 import { readOwnBoardFilter, writeOwnBoardFilter } from './board-filter-own';
 
 // Whether `next` differs from `now` only in its words: the change typing makes.
@@ -125,6 +126,11 @@ export function useBoardFilter({
       if (q) writeRef.current(boardFilterFrom(q));
     };
   }, [writeRef]);
+
+  // So does a page that goes, or is hidden.
+  useSaveOnLeave(() => {
+    if (timer.current !== null) flush();
+  });
 
   return { quick, setQuick, showAll };
 }

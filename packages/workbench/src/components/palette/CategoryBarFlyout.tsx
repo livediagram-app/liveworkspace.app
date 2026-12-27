@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { StripPopover } from './ToolbarStripPopover';
 import { HOVER_CLOSE_MS, flyoutWidthClass, type CategoryBarState } from './CategoryBar';
 import { CategoryFlyout } from './CategoryFlyout';
@@ -130,7 +131,7 @@ export function CategoryBarFlyout<
           {...surface}
           onKeyDown={(e) => {
             // Escape closes it (the popover's own listener) and hands the focus back to its button.
-            if (e.key === 'Escape') bar.close(true);
+            if (e.key === 'Escape' && !isComposingKey(e)) bar.close(true);
           }}
         >
           <CategoryFlyout

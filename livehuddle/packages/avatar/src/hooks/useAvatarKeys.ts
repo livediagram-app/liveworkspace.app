@@ -104,8 +104,9 @@ export function useAvatarKeys({
       if (dir) {
         if (e.metaKey) return;
         e.preventDefault();
-        // A held key repeats: only a new arrow steers afresh, so holding two never stutters the walk.
-        if (!pressed.has(dir)) liveRef.current.onSteer();
+        // A held key repeats: only a new arrow steers afresh, so holding two never stutters the walk. One whose hold a
+        // portal, a seat or a push dropped counts as new at its next repeat, or the sleeping loop would never walk it.
+        if (!pressed.has(dir) || !heldRef.current[planDir(dir)]) liveRef.current.onSteer();
         pressed.add(dir);
         heldRef.current = heldFrom(pressed, run, heldRef.current);
         return;

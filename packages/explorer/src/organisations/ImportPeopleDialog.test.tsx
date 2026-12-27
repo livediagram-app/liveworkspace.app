@@ -203,6 +203,33 @@ describe('Import From CSV', () => {
     expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'people-template.csv');
   });
 
+  it('says a file that can’t be read, and keeps the one there was', async () => {
+    const host = fakeHost('admin');
+    page(people, host);
+    const dialog = await openImport();
+    const gone = csvFile(GOOD, 'moved.csv');
+    gone.text = async () => {
+      throw new DOMException('gone', 'NotFoundError');
+    };
+    choose(dialog, gone);
+    expect((await within(dialog).findByRole('alert')).textContent).toBe(
+      'Couldn’t read moved.csv. Check it’s still there, then choose it again.',
+    );
+    choose(dialog, csvFile(GOOD));
+    expect(await within(dialog).findByText(/^3 rows/)).toBeTruthy();
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    choose(dialog, gone);
+    expect(await within(dialog).findByRole('alert')).toBeTruthy();
+    expect(within(dialog).getByText('new-starters.csv')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Check File' }));
+    await waitFor(() =>
+      expect(host.checkPeopleImport).toHaveBeenCalledWith(
+        ORG,
+        expect.objectContaining({ fileName: 'new-starters.csv' }),
+      ),
+    );
+  });
+
   it('checks the file, reports in the future tense, creates a missing team from its row, and imports', async () => {
     const host = fakeHost('admin');
     const onNavigate = page(people, host);

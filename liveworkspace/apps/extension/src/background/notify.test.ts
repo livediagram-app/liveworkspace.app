@@ -75,6 +75,13 @@ describe('notifyInbox', () => {
     );
   });
 
+  it('notifies a thread again when someone writes in it again', async () => {
+    await notifyInbox([row('t', { at: 1 })]);
+    expect(await notifyInbox([row('t', { at: 1 })])).toEqual([]);
+    expect((await notifyInbox([row('t', { at: 2 })])).map((r) => r.at)).toEqual([2]);
+    expect(await notifyInbox([row('t', { at: 2 })])).toEqual([]);
+  });
+
   it('never notifies the person’s own move, such as a card they assigned themselves (inbox-notices.md)', async () => {
     await notifyInbox([]);
     expect(await notifyInbox([row('mine', { kind: 'action', own: true })])).toEqual([]);

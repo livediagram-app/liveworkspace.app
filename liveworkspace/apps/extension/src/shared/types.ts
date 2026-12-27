@@ -9,6 +9,8 @@ export type ItemView = {
   url: string;
   teamId: string | null;
   updatedAt: number;
+  /** When the person last opened it, where the read says; an answer kept by an older version has none. */
+  openedAt?: number | null;
   summary: string | null;
   /** Who edited it within the last hour, by name, when the index knows (Home's Live Now). */
   editor: string | null;

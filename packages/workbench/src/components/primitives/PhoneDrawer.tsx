@@ -8,6 +8,7 @@
 // through it, so all of them behave as one. The children lay out as a column: a header fixed, a body scrolling.
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Portal, SheetHandle, safeInset, useFocusTrap, useSheetDrag } from '@liveworkspace/ui';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { announceToastFloorChange, TOAST_FLOOR_POPOVER } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
 
@@ -54,6 +55,8 @@ export function PhoneDrawer({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const now = latest.current;
+      // An input method's Escape drops its word in the drawer's field, never the drawer.
+      if (isComposingKey(e)) return;
       if (e.key !== 'Escape' || e.defaultPrevented || now.hidden || now.passEscape?.()) return;
       // A listening microphone in the drawer keeps its Escape: it stops listening only (voice-input.md "Stopping").
       if (voiceInputListening()) return;

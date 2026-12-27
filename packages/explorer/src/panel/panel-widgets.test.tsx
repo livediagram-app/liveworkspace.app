@@ -1,9 +1,10 @@
 // The editors' panel's widgets about the open item, and its Recent and Live Now (liveworkspace/docs/specs/004-index/
 // one-explorer.md "The editors' panel: a mini dashboard", Work Tracker 1858): each a space Dashboard's own card.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InboxAction, InboxThread, Item } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
+import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
 import { ExplorerPanel } from './ExplorerPanel';
 import { panelLayoutKey } from './usePanelLayout';
 import {
@@ -82,13 +83,17 @@ function panel(
       onOpenExplorer={vi.fn()}
       viewerId="user_me"
       current={current}
+      open
       currentId={current?.id ?? null}
     />,
   );
 }
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  leaveReturnClock();
+});
 
 describe('Comments Here', () => {
   it("lists the open threads and actions on the open item, newest first, and none of another item's", async () => {
@@ -180,6 +185,10 @@ describe('Here Now', () => {
     expect(join.className).toContain('pointer-coarse:h-11');
     expect(await screen.findByText('Sam Lee edited')).toBeTruthy();
     expect(index.calls.find((c) => c.method === 'itemCalls')?.args).toEqual(['item-1']);
+    // Back on the page after the call ended: asked again.
+    delete index.itemCalls['item-1'];
+    act(() => comeBackToPage());
+    await waitFor(() => expect(screen.queryByText('In a call')).toBeNull());
   });
 
   it('says nobody else is here when there is no call and only the reader edited it', async () => {

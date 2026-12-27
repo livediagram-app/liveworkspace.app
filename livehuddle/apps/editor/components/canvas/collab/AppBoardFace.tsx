@@ -9,7 +9,14 @@
 // nothing of the file reaches them. Pressing it opens the file large in the Screen's file overlay; pressing an idle one, an
 // Editor opens Show on the <Board> to make or attach its file (app-boards.md "The face"). In Real 3D the frame, or the
 // still with its lock, is laid on the board's face on its wall instead (WallScreenSlot); the flat face stays hidden.
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import {
   APP_BOARD_APP,
   appBoardFile,
@@ -368,7 +375,11 @@ function LiveFile({
     frameLayout: true,
     colourScheme: 'light',
   });
+  // Opened large with no file to show (Try Again and Request Access are there), the wall asks afresh as it closes.
+  const { retry } = frame;
   const done = settledWithoutFrame(frame);
+  const readingWithout = paused && done;
+  useEffect(() => (readingWithout ? retry : undefined), [readingWithout, retry]);
   if (done !== settled) setSettled(done);
   const state = appBoardState(file, frame);
   const slotted = useWallScreenSlotted(elementId);

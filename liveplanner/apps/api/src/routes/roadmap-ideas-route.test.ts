@@ -116,6 +116,20 @@ describe('an idea suggested on the page', () => {
     expect(JSON.stringify(await (await w.read(r.code)).json())).not.toContain('Dark mode please');
   });
 
+  it('takes the same idea sent again from one browser once, past its hourly limit too', async () => {
+    const r = await publishWithIdeas();
+    const before = (await w.items('A')).length;
+    const first = await (await sendIdea(r.code)).json<RoadmapIdeaResponse>();
+    for (let i = 1; i < ROADMAP_IDEAS_PER_BROWSER_HOUR; i++)
+      await sendIdea(r.code, { title: `Idea ${i}` });
+    const again = await sendIdea(r.code);
+    expect(again.status).toBe(201);
+    expect(await again.json()).toEqual(first);
+    // Someone else's same words are their own idea.
+    await sendIdea(r.code, { browser: 'another-browser-1' });
+    expect((await w.items('A')).length).toBe(before + ROADMAP_IDEAS_PER_BROWSER_HOUR + 1);
+  });
+
   it('shows at once when the Ideas column is a shown one', async () => {
     const r = await publishWithIdeas('todo');
     const made = await (await sendIdea(r.code)).json<RoadmapIdeaResponse>();

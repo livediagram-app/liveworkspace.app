@@ -558,6 +558,7 @@ export * from './office-whiteboard';
 // games and their rules, the karaoke songs and the garden's growth.
 export * from './gathering-kinds';
 export * from './piece-play';
+export * from './room-clock';
 export * from './board-game';
 export * from './board-rules/chess';
 export * from './board-rules/draughts';

@@ -68,11 +68,17 @@ async function viewLink(owner: string, spaceId: string, visitor: string) {
   return link.code;
 }
 
-async function visit(owner: string, itemId: string, visitor: string, level = 'view') {
+async function visit(
+  owner: string,
+  itemId: string,
+  visitor: string,
+  level = 'view',
+  tabId?: string,
+) {
   const res = await call(`/items/${itemId}/share`, {
     method: 'POST',
     auth: owner,
-    body: { level },
+    body: { level, ...(tabId ? { tabId } : {}) },
   });
   const { link } = await body<{ link: { code: string } }>(res);
   expect((await call(`/share/${link.code}`, { auth: visitor })).status).toBe(200);
@@ -323,6 +329,22 @@ describe('the summary', () => {
       title: 'Retro, 23 Nov',
       link: 'https://www.liveknowledge.app/k/p1',
     });
+    // Its page's name goes only to who can open the whole knowledgebase: not to a guest of the call who can't, nor to
+    // someone whose link opens one page of it, in the item's Meetings and in the Space alike.
+    const ben = await person('user_ben');
+    await visit(ada.auth, doc.id, ben.auth);
+    await visit(ada.auth, space.id, ben.auth, 'participate');
+    const seen = async (auth: string) => [
+      (await calls(auth, doc.id)).meetings[0]!.summary?.title,
+      (await body<{ call: SpaceCall }>(await call(`/items/${space.id}/call`, { auth }))).call
+        .summary?.title,
+    ];
+    expect(await seen(ben.auth)).toEqual([undefined, undefined]);
+    await visit(ada.auth, kb.id, ben.auth, 'view', 'page-1');
+    expect(await seen(ben.auth)).toEqual([undefined, undefined]);
+    await visit(ada.auth, kb.id, ben.auth, 'view');
+    expect(await seen(ben.auth)).toEqual(['Retro, 23 Nov', 'Retro, 23 Nov']);
+    expect(await seen(ada.auth)).toEqual(['Retro, 23 Nov', 'Retro, 23 Nov']);
   });
 
   it('is the host alone, to a knowledgebase, and a refusal is 422 with its reason', async () => {

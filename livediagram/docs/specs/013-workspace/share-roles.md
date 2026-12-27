@@ -278,6 +278,11 @@ reader's than the owner id is ([Auth + guest access](../014-identity/auth-and-gu
 - **One rule.** `@liveworkspace/api-kit/hidden-people` (`hidePeople`, `restoreHiddenPeople`, `copyWithoutPeople`,
   `frameForViewer`) is every product's; this product's api calls it at each of the doors above.
 
+### The files a tab was drawn from
+
+Only an Editor reads the text of the files a tab was drawn from; everyone else reads their names and fingerprints
+([Diagram sources](../027-repositories/diagram-sources.md#who-reads-the-files-text)).
+
 ## Moving to three levels
 
 - **Edit links stay Editor; view links stay Viewer, which now only looks.** A view link handed out before this

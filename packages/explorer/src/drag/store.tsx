@@ -45,14 +45,31 @@ function createDragStore(): DragStore {
 
 const DragCtx = createContext<DragStore | null>(null);
 
-/** Holds the drag in progress for one Explorer; a drag ends on dragend at its source, or on a drop anywhere. */
+/** Holds the drag in progress for one Explorer; a drag ends on dragend at its source, or on a drop anywhere. A source
+ *  that left the page meanwhile (its list scrolled its row out, or read again) sends its dragend where the page can't
+ *  hear it: the pointer moving again, which no browser reports during a drag, ends that one. */
 export function DragProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createDragStore);
   useEffect(() => {
-    const end = () => store.set(null);
+    let source: Node | null = null;
+    const start = (e: Event) => {
+      source = e.target instanceof Node ? e.target : null;
+    };
+    const end = () => {
+      source = null;
+      store.set(null);
+    };
+    const moved = () => {
+      if (source && !source.isConnected) end();
+    };
+    // On the way down, before the row's own handler sets the drag.
+    window.addEventListener('dragstart', start, true);
+    window.addEventListener('mousemove', moved, true);
     window.addEventListener('dragend', end);
     window.addEventListener('drop', end);
     return () => {
+      window.removeEventListener('dragstart', start, true);
+      window.removeEventListener('mousemove', moved, true);
       window.removeEventListener('dragend', end);
       window.removeEventListener('drop', end);
     };

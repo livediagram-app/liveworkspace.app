@@ -450,9 +450,21 @@ describe('the sheet store client', () => {
     srv.api.createSheet.mockRejectedValueOnce(
       new ApiError('sheet create', 409, 'sheet_title_taken'),
     );
+    // A title someone took meanwhile: the sheet takes the next free one, never dropped with what it holds.
     s.create({ id: 'sheet0003', tabId: 't1', title: 'Sheet 1', layout: emptyLayout(rand, 2, 2) });
     await s.settle();
-    expect(s.sheet('sheet0003')).toBeUndefined();
+    expect(srv.api.createSheet).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: 'sheet0003', title: 'Sheet 1 2' }),
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(s.sheet('sheet0003')!.title).toBe('Sheet 1 2');
+    // Any other refusal takes it away.
+    srv.api.createSheet.mockRejectedValueOnce(new ApiError('sheet create', 413, 'sheets_full'));
+    s.create({ id: 'sheet0004', tabId: 't1', title: 'More', layout: emptyLayout(rand, 2, 2) });
+    await s.settle();
+    expect(s.sheet('sheet0004')).toBeUndefined();
   });
   it('waits for a new tab to be saved: a create refused as tab_not_found is tried again', async () => {
     vi.useFakeTimers();
@@ -469,6 +481,26 @@ describe('the sheet store client', () => {
         tabMayBeUnsaved: true,
       });
       expect(s.sheet('sheet0004')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('holds what is typed on a new sheet until its tab, then the sheet, are saved', async () => {
+    vi.useFakeTimers();
+    try {
+      srv.api.createSheet.mockRejectedValueOnce(new ApiError('sheet create', 404, 'tab_not_found'));
+      const layout = emptyLayout(rand, 2, 2);
+      s.create({ id: 'sheet0005', tabId: 't9', title: 'New', layout });
+      s.write('sheet0005', {
+        kind: 'cells',
+        cells: [{ r: layout.rows[0]!, c: layout.cols[0]!, i: { n: 5 } }],
+      });
+      await vi.advanceTimersByTimeAsync(100);
+      // Sent now, it would be refused: the server holds no such sheet yet.
+      expect(srv.api.writeSheet).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(srv.api.createSheet).toHaveBeenCalledTimes(2);
+      expect(srv.api.writeSheet).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }

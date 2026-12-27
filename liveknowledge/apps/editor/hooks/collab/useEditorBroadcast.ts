@@ -59,7 +59,8 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
   // flick lands inside one, and dropping it left peers seeing the cursor parked short of where it stopped.
-  const pendingCursorRef = useRef<{ x: number; y: number } | null>(null);
+  // Held as its own send, so it names the tab it was made on, never the one shown when the window opened.
+  const pendingCursorRef = useRef<(() => void) | null>(null);
   const cursorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -68,6 +69,14 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     [],
   );
   const lastViewportSentRef = useRef(0);
+  const pendingViewportRef = useRef<(() => void) | null>(null);
+  const viewportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (viewportTimerRef.current) clearTimeout(viewportTimerRef.current);
+    },
+    [],
+  );
 
   const broadcastCursor = (pos: { x: number; y: number } | null) => {
     if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
@@ -81,12 +90,12 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     };
     const wait = BROADCAST_THROTTLE_MS - (performance.now() - lastCursorSentRef.current);
     if (pos && wait > 0) {
-      pendingCursorRef.current = pos;
+      pendingCursorRef.current = () => send(pos);
       cursorTimerRef.current ??= setTimeout(() => {
         cursorTimerRef.current = null;
         const pending = pendingCursorRef.current;
         pendingCursorRef.current = null;
-        if (pending) send(pending);
+        pending?.();
       }, wait);
       return;
     }
@@ -120,13 +129,28 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   ) => {
     if (!deps.hydrated || !deps.documentId || (!deps.documentShareable && !deps.documentTeamId))
       return;
-    const now = performance.now();
-    if (now - lastViewportSentRef.current < VIEWPORT_THROTTLE_MS) return;
-    lastViewportSentRef.current = now;
-    deps.roomRef.current?.send({
-      kind: 'op',
-      op: { kind: 'viewport', tabId: deps.activeId, pan, zoom, size },
-    });
+    const send = () => {
+      lastViewportSentRef.current = performance.now();
+      deps.roomRef.current?.send({
+        kind: 'op',
+        op: { kind: 'viewport', tabId: deps.activeId, pan, zoom, size },
+      });
+    };
+    const wait = VIEWPORT_THROTTLE_MS - (performance.now() - lastViewportSentRef.current);
+    if (wait > 0) {
+      // Held back and sent as the window ends, so the last view of a pan, a pinch or an eased zoom always goes out
+      // and a follower never stops short of where we stopped (liveworkspace/docs/specs/011-workbench/smooth-zoom.md).
+      pendingViewportRef.current = send;
+      viewportTimerRef.current ??= setTimeout(() => {
+        viewportTimerRef.current = null;
+        const pending = pendingViewportRef.current;
+        pendingViewportRef.current = null;
+        pending?.();
+      }, wait);
+      return;
+    }
+    pendingViewportRef.current = null;
+    send();
   };
 
   return {

@@ -350,6 +350,13 @@ export function InboxPane({
     if (e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
     const t = e.target as HTMLElement;
     if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    // A menu or dialog opened from the pane is drawn over the page, though React hands its keys on to here: they are
+    // its own, so a letter pressed in it never acts on the row beneath.
+    if (
+      !rootRef.current?.contains(t) &&
+      t.closest('[role="menu"], [role="dialog"], [role="alertdialog"]')
+    )
+      return;
     if (e.key === 'Escape' && paneStands) {
       e.preventDefault();
       closePane();

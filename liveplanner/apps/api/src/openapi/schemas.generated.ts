@@ -1599,6 +1599,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "object"
       },
+      "replaced": {
+        "$ref": "#/components/schemas/AutomationStamp"
+      },
       "stats": {
         "$ref": "#/components/schemas/AutomationRuleStats"
       },
@@ -7782,6 +7785,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "additionalProperties": {},
         "type": "object"
       },
+      "sendId": {
+        "type": "string"
+      },
       "website": {
         "type": "string"
       }
@@ -9136,6 +9142,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         },
         "type": "array"
       },
+      "sendId": {
+        "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
+        "type": "string"
+      },
       "set": {
         "$ref": "#/components/schemas/ItemFields"
       },
@@ -9161,6 +9171,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "string"
         },
         "type": "array"
+      },
+      "sendId": {
+        "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
+        "type": "string"
       },
       "set": {
         "$ref": "#/components/schemas/ItemFields"
@@ -9349,11 +9363,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "field": {
             "type": "string"
           },
           "op": {
             "const": "start",
+            "type": "string"
+          },
+          "sendId": {
+            "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
             "type": "string"
           },
           "timer": {
@@ -9370,6 +9392,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9378,6 +9404,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "op": {
             "const": "stop",
+            "type": "string"
+          },
+          "sendId": {
+            "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
             "type": "string"
           },
           "timer": {
@@ -9395,6 +9425,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9406,6 +9440,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "op": {
             "const": "add",
+            "type": "string"
+          },
+          "sendId": {
+            "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
             "type": "string"
           }
         },
@@ -9420,6 +9458,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "type": "string"
           },
@@ -9428,6 +9470,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "op": {
             "const": "remove",
+            "type": "string"
+          },
+          "sendId": {
+            "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
             "type": "string"
           }
         },
@@ -9441,6 +9487,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "ago": {
+            "description": "How long ago the write was made, in milliseconds, when it waited to be sent (made offline): it is recorded at that moment.",
+            "type": "number"
+          },
           "entry": {
             "additionalProperties": false,
             "properties": {
@@ -9491,6 +9541,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               "color"
             ],
             "type": "object"
+          },
+          "sendId": {
+            "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
+            "type": "string"
           }
         },
         "required": [
@@ -9991,6 +10045,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "id": {
               "type": "string"
             },
+            "sendId": {
+              "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
+              "type": "string"
+            },
             "set": {
               "$ref": "#/components/schemas/ItemFields"
             },
@@ -10033,6 +10091,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
               "type": "array"
             },
             "id": {
+              "type": "string"
+            },
+            "sendId": {
+              "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
               "type": "string"
             },
             "set": {
@@ -10128,6 +10190,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "additionalProperties": false,
           "properties": {
             "id": {
+              "type": "string"
+            },
+            "sendId": {
+              "description": "Names this write (a UUID), so one sent again counts once. Kept 30 days.",
               "type": "string"
             },
             "votes": {
@@ -14642,6 +14708,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SheetWriteRequest": {
     "additionalProperties": false,
     "properties": {
+      "sendId": {
+        "description": "Names this write (a UUID): sent again under the same name, it changes nothing and is answered `again`.",
+        "type": "string"
+      },
       "unchecked": {
         "type": "boolean"
       },
@@ -14663,6 +14733,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SheetWriteResponse": {
     "additionalProperties": false,
     "properties": {
+      "again": {
+        "const": true,
+        "type": "boolean"
+      },
       "applied": {
         "$ref": "#/components/schemas/SheetWrite"
       },

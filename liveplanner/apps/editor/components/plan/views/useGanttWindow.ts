@@ -89,12 +89,17 @@ export function useGanttWindow({
       const width = track.getBoundingClientRect().width;
       let panning = false;
       const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== e.pointerId) return;
         const dx = ev.clientX - startX;
         if (!panning && Math.abs(dx) <= PAN_SLOP_PX) return;
         panning = true;
         setStart(f - ganttDayShift(w, dx, width));
       };
-      const onUp = () => {
+      const onUp = (ev: PointerEvent) => {
+        // A second finger's lift does not end this one's pan.
+        if (ev.pointerId === e.pointerId) stopPan();
+      };
+      const stopPan = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
@@ -106,7 +111,7 @@ export function useGanttWindow({
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
-      endPan.current = onUp;
+      endPan.current = stopPan;
     };
     track.addEventListener('pointerdown', onDown);
     return () => track.removeEventListener('pointerdown', onDown);

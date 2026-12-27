@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ITEMS_MAX, type Item, type RepeatRule } from '@liveplanner/items';
+import { REPEAT_ROW_RETRY_MS } from './card-repeats';
 import { createPlan, endRepeatWorld, repeatWorld, type RepeatWorld } from './test-repeat-world';
 
 // Repeating cards when the store pushes back (docs/specs/026-plan/items.md "Repeating cards", blueprint
@@ -111,7 +112,7 @@ describe('a repeating card when the store pushes back', () => {
     expect(copy?.key).toBe(source.key + 1);
   });
 
-  it('reads the store again after a refused write, and parks the card once the retries run out', async () => {
+  it('reads the store again after a refused write, and tries the card again an hour later once the retries run out', async () => {
     const source = await repeating('Retried');
     push.insertFails = 1;
     await wakeAt('2026-11-03T00:00:00Z');
@@ -120,25 +121,26 @@ describe('a repeating card when the store pushes back', () => {
     await wakeAt('2026-11-04T00:00:00Z');
     expect(copiesOf(await w.items('A'), source)).toHaveLength(1);
     expect(warned('[repeats] failed')).toBe(true);
-    // Parked: no wake asks for it again until its card changes.
-    expect(rows()).toMatchObject([{ last_made: '2026-11-03', next_at: null, dirty: 0 }]);
-    expect(schedule().at).toBeNull();
+    // Put off an hour, the day still owed; a change to its card brings it sooner.
+    const later = at('2026-11-04T00:00:00Z') + REPEAT_ROW_RETRY_MS;
+    expect(rows()).toMatchObject([{ last_made: '2026-11-03', next_at: later, dirty: 0 }]);
+    expect(schedule().at).toBe(later);
     push.insertFails = 0;
     await w.send('POST', `/api/projects/A/items/${source.id}`, {
       set: { repeat: { ...RULE, every: 'weekday' } },
     });
-    // Changed, it resumes: the parked day (Wednesday) comes once, then Thursday on time.
+    // Changed, it resumes: the owed day (Wednesday) comes once, then Thursday on time.
     await plan().room.alarm();
     expect(copiesOf(await w.items('A'), source)).toHaveLength(2);
     await wakeAt('2026-11-05T00:00:00Z');
     expect(copiesOf(await w.items('A'), source)).toHaveLength(3);
   });
 
-  it('parks a changed rule whose card cannot be read', async () => {
+  it('tries a changed rule whose card cannot be read again an hour later', async () => {
     await w.make('A', { title: 'Unread', repeat: RULE });
     push.readFails = true;
     await plan().room.alarm();
-    expect(rows()).toMatchObject([{ next_at: null, dirty: 0 }]);
+    expect(rows()).toMatchObject([{ next_at: Date.now() + REPEAT_ROW_RETRY_MS, dirty: 0 }]);
     expect(warned('[repeats] failed')).toBe(true);
   });
 

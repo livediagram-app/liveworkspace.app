@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createShape, type ElementDelta, type ShapeElement } from '@livehuddle/document';
+import {
+  createShape,
+  setRoomClockOffset,
+  type ElementDelta,
+  type ShapeElement,
+} from '@livehuddle/document';
 
 // docs/specs/009-elements/gathering-pieces.md "Share roles": the pills each role sees on the gathering pieces, and the
 // acts their presses send.
@@ -74,6 +79,22 @@ describe('the gathering faces', () => {
     const burst = { piecePlay: { piece: 'balloons', seq: 1, at: Date.now(), ids: ['x'] } };
     render(<GatheringFace element={piece('balloons', burst)} />);
     expect((pill(/Celebrate/) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  // docs/specs/009-elements/gathering-pieces.md "Whose clock".
+  it('waits by the room time, and never on a stamp far ahead', () => {
+    asRole('participate');
+    const burst = (at: number) => ({ piecePlay: { piece: 'balloons', seq: 1, at, ids: ['x'] } });
+    const held = () => (pill(/Celebrate/) as HTMLButtonElement).disabled;
+    // This device is an hour fast: a burst just now by the room is an hour ago here.
+    render(<GatheringFace element={piece('balloons', burst(Date.now() - 3_600_000))} />);
+    expect(held()).toBe(false);
+    act(() => setRoomClockOffset(-3_600_000));
+    expect(held()).toBe(true);
+    act(() => setRoomClockOffset(0));
+    cleanup();
+    render(<GatheringFace element={piece('balloons', burst(Date.now() + 86_400_000))} />);
+    expect(held()).toBe(false);
   });
 
   it('offers Sing only to whoever holds the mic and takes part, and Stop while a song is on', () => {

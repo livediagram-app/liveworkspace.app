@@ -90,6 +90,25 @@ describe('anonymiseRoom', () => {
     ).toBe(0);
   });
 
+  it('writes its one batch inside `quietly`, when a product gives one', async () => {
+    const { db, raw } = open();
+    const byT1 = () => String(raw.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!['data']);
+    const seen: string[] = [];
+    await anonymiseRoom({
+      db,
+      clearSnapshotAuthors: vi.fn(async () => 0),
+      itemId: 'doc',
+      personId: 'user_a',
+      quietly: async (write) => {
+        seen.push(byT1());
+        const done = await write();
+        seen.push(byT1());
+        return done;
+      },
+    });
+    expect(seen).toEqual(['{"by":"user_a"}', '{"by":"anon"}']);
+  });
+
   it("adds the product's own rows to the batch, and the versions' authors and bodies, then its own versions last", async () => {
     const { db, raw } = open();
     const order: string[] = [];

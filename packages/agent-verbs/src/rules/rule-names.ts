@@ -1,6 +1,7 @@
 // A rule body as an agent writes it (liveworkspace/docs/specs/018-automations/automations.md "Agents"): a tab or a
 // person may be named by its id or by its name, as list_rules lists them; the body sent to the api names them by id.
-// A name the item lacks is kept as written, so the rule saves and list_rules says it needs attention. Pure.
+// A name the item lacks, or one two tabs or two people share, is kept as written, so the rule saves and list_rules says
+// it needs attention. Pure.
 import { mapRefs } from '@liveworkspace/automations/item';
 import { findNamed } from './rule-listing';
 import type { ItemRulesList } from './rule-state';

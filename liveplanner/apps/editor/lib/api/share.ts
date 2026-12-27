@@ -3,7 +3,7 @@
 // the plan is then read with that grant. A Community post's link (docs/specs/025-community/community.md "Viewing a
 // post's plan") also carries its post, which the api says on `GET /api/share/<code>`. Managing links is the shared
 // Explorer's Share dialog (@liveworkspace/explorer `ShareDialog`), straight to the index.
-import { IndexError } from '@liveworkspace/index-client';
+import { isIndexRefusal } from '@liveworkspace/index-client';
 import {
   parseStoredLevel,
   type CommunityShareInfo,
@@ -13,7 +13,7 @@ import {
 // barrel's state store uses a React hook.
 import { readCommunityShareInfo } from '@/lib/community-editor/share-info';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
-import { shareGateOf } from '@liveworkspace/workbench/lib/share-restriction';
+import { shareGateOf, shareGateOfGrant } from '@liveworkspace/workbench/lib/share-restriction';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import {
   API_BASE,
@@ -39,14 +39,17 @@ async function _apiLoadShared(
     try {
       planId = (await indexClient.resolveShare(code, password)).item.id;
     } catch (err) {
-      if (err instanceof IndexError) return shareGateOf(err.code, err.domains);
+      if (isIndexRefusal(err)) return shareGateOf(err.code, err.domains);
       throw err;
     }
   }
   const share = { code, password };
   const grant = await planGrant(planId, share, { fresh: true });
   if (!grant)
-    return shareGateOf(planGrantRefusal(planId, share), planGrantRefusalDomains(planId, share));
+    return shareGateOfGrant(
+      planGrantRefusal(planId, share),
+      planGrantRefusalDomains(planId, share),
+    );
   // A community link is a view link to every tab, so only such a link can be one: its post is asked beside the read.
   const maybeCommunity = grant.level === 'view' && grant.tabId === null;
   const [res, community] = await Promise.all([

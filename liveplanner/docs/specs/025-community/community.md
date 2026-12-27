@@ -121,7 +121,8 @@ describes, in liveplanner's words:
   block, and the actions: **Make a Copy** and **Open Plan** side by side, then Like, the copy count and Report;
   **More Like This** below. A missing, removed or hidden post shows a friendly not-found.
 - **Search engines**: the small Worker in front of the pages gives each post's page its own title, description,
-  canonical and JSON-LD, answers a missing post 404, and serves `/community/sitemap.xml`.
+  canonical and JSON-LD, answers a missing post 404, and serves `/community/sitemap.xml`,
+  listed in the origin's `robots.txt`.
 
 ## Viewing a post's plan
 

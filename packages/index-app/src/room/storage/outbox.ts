@@ -377,6 +377,8 @@ export type RoomCollabWatch<Rows> = {
     rows: Rows | null,
     now: number,
     sole: () => Promise<RoomPerson | null>,
+    // The tab's stored body, for the comments of a thread that gained several.
+    data?: string,
   ): Promise<unknown>;
 };
 
@@ -469,8 +471,12 @@ export async function drainRoomOutbox<Rows extends CollabRows>(
         // The comment and action triggers read the same rows: nothing but a Set lookup unless a rule that is on
         // hears one.
         if (inbox.watch?.watching())
-          await inbox.watch.note(tabId, tab ? found : null, now, () =>
-            soleEditorPerson(soleEditor, (id) => inbox.participant(id)),
+          await inbox.watch.note(
+            tabId,
+            tab ? found : null,
+            now,
+            () => soleEditorPerson(soleEditor, (id) => inbox.participant(id)),
+            tab?.data,
           );
         return capCollabPush(
           collabPushOf(found.threads, found.actions, {

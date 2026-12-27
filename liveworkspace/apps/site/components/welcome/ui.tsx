@@ -5,7 +5,7 @@
 // stage, near-black on the daybreak one. Every target is at least 44 px tall on a phone.
 
 import { useId, useState, type ReactNode } from 'react';
-import { Switch, useCopiedFlash } from '@liveworkspace/ui';
+import { Switch, isComposingKey, useCopiedFlash } from '@liveworkspace/ui';
 import { safeDestination } from './destinations';
 import { CheckIcon, CopyIcon } from './icons';
 
@@ -157,7 +157,7 @@ export function GlassField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={onCommit}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') onCommit?.();
+            if (e.key === 'Enter' && !isComposingKey(e)) onCommit?.();
           }}
           className={`h-full min-w-0 flex-1 scroll-mb-40 bg-transparent text-base outline-none placeholder:text-slate-500 sm:text-[15px] dark:placeholder:text-slate-400 ${INK} ${mono ? 'font-mono text-sm' : 'font-medium'}`}
         />

@@ -103,7 +103,14 @@ export async function addBoard(
         ...(project.itemTypesRev !== undefined ? { rev: project.itemTypesRev } : {}),
       },
       state.plan.statuses.map((s) => s.status),
-    );
+    ).catch((err: unknown) => err as Error);
+    // The board is on its tab by now: said with the failure, or the call sent again would place a second.
+    if (brought instanceof Error)
+      return {
+        ok: false,
+        code: 'board_types_failed',
+        message: `The board "${placed.board.planBoard.title}" (${placed.board.id}) was added, but its card types were not saved to the plan: ${apiRefusalOf(brought)?.message ?? 'the api failed.'} Never add it again: add the card types with change_card_types.`,
+      };
     // Named as the project names them, else as the ready-made type it just gained (a board's types are always one
     // or the other).
     const known = [...state.plan.types, ...READY_MADE_CARD_TYPES];

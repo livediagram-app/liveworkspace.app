@@ -157,6 +157,14 @@ export class FakeGoogle {
     this.store.setTrashed(this.file(id), true);
   }
 
+  // Google bins a folder's files with it but may put their entries in the change log well before the folder's own:
+  // the folder is binned now, its files' changes are there to read, and its own waits for the call this returns.
+  userTrashFolderReportedLast(id: string): () => void {
+    const folder = this.file(id);
+    this.store.setTrashedUnreported(folder);
+    return () => this.store.report(folder);
+  }
+
   userRestore(id: string): void {
     this.store.setTrashed(this.file(id), false);
   }
@@ -253,6 +261,15 @@ export class FakeGoogle {
 
   fail(failure: Failure): void {
     this.failures.push({ times: 1, ...failure });
+  }
+
+  clearFailures(): void {
+    this.failures.length = 0;
+  }
+
+  // The page token a feed read to its end now would hold.
+  pageTokenNow(): string {
+    return this.store.startPageToken();
   }
 
   // ---- HTTP ------------------------------------------------------------------

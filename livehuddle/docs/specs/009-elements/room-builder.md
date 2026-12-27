@@ -37,6 +37,7 @@ A click-to-place tool, armed from its tile like any drawing tool (`PendingDraw` 
   disarms the tool.
 - A room needs **three corners**; finishing with fewer is a cancel, never a degenerate room.
 - **On touch**, a tap places a corner and a tap on the first corner closes the room, as the Polygon tool's taps do.
+  A finger acts as it lifts, or once it has moved 8 px: two that land as a pinch place nothing.
 - Banner: "Click to place corners, click the start to close" ("Tap to place corners" on a phone).
 
 The tool commits one Room element, selects it and goes back to the tool it came from, one history entry.
@@ -259,7 +260,8 @@ A click-to-place tool like the Room Builder, armed from the **Wall** tile in Roo
 - A wall shorter than a wall's thickness (`ROOM_WALL`, 10 canvas px) is a cancel: nothing is placed and the tool stays
   armed for another start.
 - **Escape** with a start placed clears it (staying armed); a second Escape disarms the tool.
-- **On touch**, a tap on a wall starts it and a second tap ends it.
+- **On touch**, a tap on a wall starts it and a second tap ends it, each as the finger lifts (or once it has moved 8 px,
+  for a drag). A pinch starts no wall, and one that begins as a wall is being dragged out drops it.
 - Banner: "Press on a wall, then click where the new wall ends" ("Tap a wall, then tap where the new wall ends" on a
   phone).
 - The tool commits **one** Wall element, selects it and goes back to the tool it came from: one history entry.

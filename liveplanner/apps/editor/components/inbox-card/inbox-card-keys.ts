@@ -2,6 +2,7 @@
 // workspace/workbench-embeds.md "The card page"): while no field of the card has the keyboard, J, K, E, H, U, Enter
 // and Escape are the Inbox's, handed up to it as `card-keys`; R is the card's own (its reply box). In a field every key
 // is the field's, but Escape, which lets the field go so the next key is the Inbox's again.
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import { INBOX_CARD_KEYS, type InboxCardKey } from '@liveplanner/api-schema';
 
 export type InboxCardKeyAction =
@@ -24,11 +25,14 @@ export function takesTyping(el: Element | null): boolean {
 
 /** What a key pressed in the card page does: the Inbox's, the card's reply box, letting a field go, or nothing. */
 export function inboxCardKeyAction(
-  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'defaultPrevented'>,
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'defaultPrevented'> &
+    Partial<Pick<KeyboardEvent, 'isComposing' | 'keyCode'>>,
   target: Element | null,
   inMenu: boolean,
 ): InboxCardKeyAction {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return null;
+  // An input method's keys are its own, Escape too.
+  if (isComposingKey(e)) return null;
   if (takesTyping(target)) return e.key === 'Escape' ? { kind: 'blur' } : null;
   // An open menu or dialog keeps its own keys (its Escape closes it).
   if (inMenu) return null;

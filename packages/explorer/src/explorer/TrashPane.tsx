@@ -10,6 +10,7 @@
 
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
+import { firstControl, useFocusHandOver } from '../ui/useFocusHandOver';
 import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
@@ -261,6 +262,16 @@ export function TrashPane({
     useMemo(() => rowKeys([], items), [items]),
   );
 
+  // The last page takes Show more with it: the keyboard goes on to the first row that page brought
+  // (the last there is, when it failed).
+  const from = useRef(0);
+  const handOver = useFocusHandOver(hasMore && !moreFailed, () => {
+    const id = items[Math.min(from.current, items.length - 1)]?.id;
+    return id
+      ? firstControl(list.current?.querySelector(`[data-trash-row="${CSS.escape(id)}"]`))
+      : null;
+  });
+
   if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
     // The pane's whole width at every size (Work Tracker 1913): the cards add columns, the rows stand in columns.
@@ -316,7 +327,16 @@ export function TrashPane({
       </section>
       {hasMore && !moreFailed ? (
         <div className="flex justify-center">
-          <Button variant="secondary" size="sm" onClick={onLoadMore} busy={loadingMore}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              from.current = items.length;
+              handOver();
+              onLoadMore();
+            }}
+            busy={loadingMore}
+          >
             {loadingMore ? 'Loading…' : 'Show more'}
           </Button>
         </div>

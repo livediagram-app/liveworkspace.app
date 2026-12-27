@@ -217,6 +217,8 @@ describe('options', () => {
     expect(pastedOptions(['A'], 0, 'one line')).toBeNull();
     const many = Array.from({ length: 19 }, (_, i) => `O${i}`);
     expect(pastedOptions(many, 18, 'x\ny\nz')).toHaveLength(20);
+    // A long line is cut to what an option holds, as the field it is mapped to takes no more.
+    expect(pastedOptions(['A'], 0, `${'x'.repeat(140)}\nB`)![1]).toHaveLength(100);
   });
 });
 

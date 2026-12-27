@@ -4,7 +4,8 @@
 // with the reader's own access, the item app's workbench page framed with it, and this page answering that frame as its
 // workbench: `<app>:hello` with `<app>:hello-ack`, `<app>:renew` with a fresh ticket (asked again, so a reader who lost
 // access loses the frame), `<app>:ended` taken as its reason. Only the frame's own window at the item app's origin is
-// heard. An answer that needs no frame (no access, gone) is kept until the item changes or Try Again. A host that keeps
+// heard. An answer that needs no frame (no access, gone) is kept until the item changes or Try Again;
+// a failure also until the browser is back online or the page is shown again. A host that keeps
 // a tab asks the frame to open on it (`tabId`), and hears which tab the frame shows (`<app>:ready` and `<app>:tab`,
 // live-embeds.md "Which tab").
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -173,7 +174,8 @@ export function useLiveEmbedFrame({
       } else if (type === 'renew') {
         void ask(requestRef.current, item, tabRef.current).then((ticket) => {
           if (ticket.ok) post({ type: `${prefix}ticket`, v: 1, ticket: ticket.ticket });
-          else setHeld({ key: asked, outcome: outcomeOf(ticket) });
+          // No answer just now is not a refusal: the session has time left and the frame asks again until it runs out.
+          else if (ticket.reason !== 'failed') setHeld({ key: asked, outcome: outcomeOf(ticket) });
         });
       } else if (type === 'ended') {
         const reason = typeof data.reason === 'string' ? data.reason : 'expired';
@@ -198,6 +200,21 @@ export function useLiveEmbedFrame({
   }, [item, key, attempt, readyNow, scheme, frameRef]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // A failure is a passing one: the browser back online, or this page shown again (a computer waking), asks afresh, so
+  // a face with no Try Again of its own (a wall) never stays failed for good.
+  const failed = outcome?.state === 'failed';
+  useEffect(() => {
+    if (!failed) return;
+    const onShown = () => {
+      if (document.visibilityState === 'visible') retry();
+    };
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', onShown);
+    return () => {
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', onShown);
+    };
+  }, [failed, retry]);
   if (!item) return { state: 'idle', retry };
   if (outcome?.state === 'live') {
     const asked = `${key}#${attempt}`;

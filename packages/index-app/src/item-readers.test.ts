@@ -107,6 +107,28 @@ describe('createItemReaders', () => {
     expect(teamPeople).toHaveBeenCalledOnce();
     expect(indexGrants).toHaveBeenCalledTimes(2);
   });
+
+  it('tells a no from no answer, for a caller that settles on it', async () => {
+    const ids = ['user_a', 'user_gone', 'user_boom'];
+    const { readers } = setup([person('user_a')]);
+    expect(await readers.check({ name: 'a' }, teamItem, ids)).toEqual({
+      readers: ['user_a'],
+      unsure: ['user_boom'],
+    });
+    // With the team unread nobody is a sure no, only whoever the index grants by a link a sure yes.
+    const away = createItemReaders<Env>({
+      teamPeople: async () => {
+        throw new Error('accounts down');
+      },
+      indexGrants: async (_env, _item, id) => id === 'user_link',
+    });
+    const asked = ['user_a', 'user_link'];
+    expect(await away.check({ name: 'a' }, teamItem, asked)).toEqual({
+      readers: ['user_link'],
+      unsure: ['user_a'],
+    });
+    expect(await away.readers({ name: 'a' }, teamItem, asked)).toEqual(['user_link']);
+  });
 });
 
 describe('cachedTeamPeople', () => {

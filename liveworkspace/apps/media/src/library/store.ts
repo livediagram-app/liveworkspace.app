@@ -224,10 +224,13 @@ export async function copiedLegacy(env: Env, owner: string): Promise<Set<string>
   return new Set(results.map((r) => r.legacy));
 }
 
-export const markCopiedStatement = (env: Env, owner: string, legacy: string) =>
+// Marks a shape library copied, in the batch that copies it, only where its last row went in: insertRows takes a partial
+// copy back, and a library marked with no copy would be listed nowhere.
+export const markCopiedStatement = (env: Env, owner: string, legacy: string, lastRowId: string) =>
   env.MEDIA_DB.prepare(
-    'INSERT OR IGNORE INTO library_legacy_copies (owner, legacy, copied_at) VALUES (?, ?, ?)',
-  ).bind(owner, legacy, Date.now());
+    `INSERT OR IGNORE INTO library_legacy_copies (owner, legacy, copied_at)
+     SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM library_items WHERE id = ?)`,
+  ).bind(owner, legacy, Date.now(), lastRowId);
 
 // A guest signed up: their Personal items, and the shape libraries they had copied, move to the account.
 export async function mergeOwnerItems(env: Env, from: string, to: string): Promise<number> {

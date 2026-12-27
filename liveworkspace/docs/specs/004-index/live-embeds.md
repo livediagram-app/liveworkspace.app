@@ -217,7 +217,8 @@ session, at the view level, whatever the address says.
 
 The host answers the frame's messages as its workbench: `<app>:hello` with `<app>:hello-ack` (named after the host
 app), and `<app>:renew` with a fresh ticket (`<app>:ticket`), minted again with the reader's own access, so a reader
-who loses access loses the frame at the next renewal at the latest. Messages from any other origin, or any other frame,
+who loses access loses the frame at the next renewal at the latest. A renewal that gets no answer (a moment offline)
+keeps the frame: it asks again until its session runs out. Messages from any other origin, or any other frame,
 are ignored. The frame takes no pointer until the reader turns on **Use the file**, so the host's canvas still drags,
 selects and pans over it. The frame is sandboxed without top navigation, so it can never move the host's tab.
 

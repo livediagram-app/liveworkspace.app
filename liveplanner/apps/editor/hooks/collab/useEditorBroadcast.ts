@@ -66,7 +66,8 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
   const lastCursorSentRef = useRef(0);
   // The cursor position a throttle window held back, sent when the window ends: the last move of a quick drag or
   // flick lands inside one, and dropping it left peers seeing the cursor parked short of where it stopped.
-  const pendingCursorRef = useRef<SentCursor | null>(null);
+  // Held as its own send, so it names the tab it was made on, never the one shown when the window opened.
+  const pendingCursorRef = useRef<(() => void) | null>(null);
   const cursorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -114,12 +115,12 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     };
     const wait = BROADCAST_THROTTLE_MS - (performance.now() - lastCursorSentRef.current);
     if (pos && wait > 0) {
-      pendingCursorRef.current = pos;
+      pendingCursorRef.current = () => send(pos);
       cursorTimerRef.current ??= setTimeout(() => {
         cursorTimerRef.current = null;
         const pending = pendingCursorRef.current;
         pendingCursorRef.current = null;
-        if (pending) send(pending);
+        pending?.();
       }, wait);
       return;
     }

@@ -124,6 +124,7 @@ export const AUTOMATION_HOOK_ERRORS = [
   'webhook_json_only',
   'webhook_rate_limited',
   'automation_budget_spent',
+  'automation_queue_full',
   'automation_runs_used',
 ] as const;
 export type AutomationHookError = (typeof AUTOMATION_HOOK_ERRORS)[number];

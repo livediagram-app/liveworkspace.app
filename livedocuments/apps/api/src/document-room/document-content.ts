@@ -365,8 +365,7 @@ export async function copiedPageSlidesStatement(
 // Sent as one RPC message, so a document past the 32 MiB a message may carry cannot be copied this
 // way (the follow-up is to stream it in pages).
 export type DocumentCopy = {
-  // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one,
-  // and from a Drive file's import, which names the document as it starts it.
+  // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one.
   name?: string;
   tabs: {
     id: string;

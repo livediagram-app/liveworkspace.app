@@ -23,6 +23,8 @@ export type DiagramSources = {
   nodes: Record<string, DiagramSourceNode>;
   // By edge key (`from>to`, source keys): the arrow it became.
   edges: Record<string, string>;
+  // On the record as a reader who cannot edit is handed it (sourcesForReader): never stored.
+  heldBack?: true;
 };
 
 const TRACKED = ['label', 'note', 'iconId'] as const;
@@ -77,4 +79,68 @@ export function remapSourceIds(
   const edges: Record<string, string> = {};
   for (const [key, id] of Object.entries(sources.edges)) edges[key] = ids.get(id) ?? id;
   return { ...sources, nodes, edges };
+}
+
+// A node's drawn values that the element it became still shows; the rest are left out.
+function shownValues(
+  node: DiagramSourceNode,
+  el: { id: string; label?: unknown; note?: unknown; iconId?: unknown } | undefined,
+): DiagramSourceNode {
+  const shown: DiagramSourceNode = { el: node.el };
+  for (const f of TRACKED) if (node[f] !== undefined && el?.[f] === node[f]) shown[f] = node[f];
+  return shown;
+}
+
+/**
+ * The record without what only the files say (diagram-sources.md "Who reads the files' text"): each file by name,
+ * format and fingerprint, and of a node's drawn values only those its element still shows in `elements`. A re-read
+ * merges over it as over the whole record: a value left out differs from the tab's either way, so it reads as edited.
+ */
+export function sourcesWithoutText(
+  sources: DiagramSources,
+  elements: readonly { id: string }[],
+): DiagramSources {
+  const byId = new Map(elements.map((el) => [el.id, el]));
+  const nodes: Record<string, DiagramSourceNode> = {};
+  for (const [key, node] of Object.entries(sources.nodes))
+    nodes[key] = shownValues(node, byId.get(node.el));
+  return {
+    ...sources,
+    files: sources.files.map(({ name, format, hash }) => ({ name, format, hash })),
+    nodes,
+  };
+}
+
+/**
+ * A tab (or a tab's fields) as a reader who cannot edit it is handed it: its sources record without the files' text,
+ * marked `heldBack` so a save made from it never replaces the stored one. A record that does not read is left out.
+ * The same reference back when there is none.
+ */
+export function tabWithSourcesHeldBack<T extends object>(
+  tab: T,
+  elements: readonly { id: string }[] = [],
+): T {
+  const held = tab as T & { sources?: unknown };
+  if (held.sources === undefined || held.sources === null) return tab;
+  const { sources: _whole, ...rest } = held;
+  const read = tabSourcesOf(held);
+  if (!read) return rest as unknown as T;
+  return {
+    ...rest,
+    sources: { ...sourcesWithoutText(read, elements), heldBack: true },
+  } as unknown as T;
+}
+
+/**
+ * A whole-tab write with a held-back record put right: the stored tab's own record (none when it has none by now), or,
+ * for a tab with nothing stored, the record as sent without its mark. The same reference back for any other write.
+ */
+export function restoreHeldBackSources<T extends object>(
+  incoming: T,
+  stored: { sources?: unknown } | null,
+): T {
+  const { sources, ...rest } = incoming as T & { sources?: unknown };
+  if (!isRecord(sources) || sources.heldBack !== true) return incoming;
+  const back = stored ? stored.sources : (tabSourcesOf({ sources }) ?? undefined);
+  return { ...rest, ...(back !== undefined ? { sources: back } : {}) } as unknown as T;
 }

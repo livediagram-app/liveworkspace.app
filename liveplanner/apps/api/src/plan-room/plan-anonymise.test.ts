@@ -6,7 +6,7 @@ import { appendItemHistory } from '../db/item-history';
 import { listItems } from '../db/items';
 import { readSheetHead } from '../db/sheets';
 import { listHomeThreads } from '../db/card-threads';
-import { anonymisePlan, anonymiseRun } from './plan-anonymise';
+import { anonymisePlan } from './plan-anonymise';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // A closed account's name off a plan that outlives them (plan-anonymise.ts): here, the card history they wrote
@@ -336,6 +336,7 @@ describe('anonymisePlan', () => {
                  VALUES ('P', 'user_kept', 'Plan', 0, 1, 1)`);
     const gone = { id: await itemPersonId('user_gone'), name: 'Gone Person', color: '#2563eb' };
     const kept = { id: await itemPersonId('user_kept'), name: 'Kept Person', color: '#dc2626' };
+    const accountOf = (by: object) => (by === gone ? 'user_gone' : 'user_kept');
     const rule = (id: string, made: object, edited: object) =>
       db.sql
         .prepare('INSERT INTO automation_rules (id, body, enabled, position) VALUES (?, ?, 1, 0)')
@@ -344,8 +345,9 @@ describe('anonymisePlan', () => {
           JSON.stringify({
             id,
             name: id,
-            made: { by: made, at: 1 },
-            edited: { by: edited, at: 2 },
+            made: { by: made, at: 1, account: accountOf(made) },
+            edited: { by: edited, at: 2, account: accountOf(edited) },
+            replaced: { by: made, at: 1, account: accountOf(made) },
           }),
         );
     rule('r1', gone, kept);
@@ -387,6 +389,12 @@ describe('anonymisePlan', () => {
       [ANONYMISED_NAME, 'Kept Person'],
       ['Kept Person', ANONYMISED_NAME],
     ]);
+    // Nor the account itself, which a step in another app would act as.
+    const rules = all('SELECT body FROM automation_rules')
+      .map((r) => r.body)
+      .join();
+    expect(rules).not.toContain('user_gone');
+    expect(rules).toContain('"account":"user_kept"');
     const lines = all('SELECT body FROM automation_runs ORDER BY id').map((r) =>
       (JSON.parse(r.body) as { steps: { text: string }[] }).steps.map((l) => l.text),
     );
@@ -400,33 +408,6 @@ describe('anonymisePlan', () => {
       );
     expect(JSON.stringify(all('SELECT * FROM automation_runs'))).not.toContain(gone.id);
     expect(await anonymisePlan(db.env, 'P', 'user_gone')).toBe(0);
-  });
-
-  it('renames the person as whole words only, never letters inside another word or a longer name', () => {
-    const run = {
-      steps: [
-        { kind: 'trigger', text: 'Al moved it', by: { id: 'h1', name: 'Al' } },
-        { text: 'Assign Al' },
-        { text: 'Already assigned Alan, not Al.' },
-        { text: 'Mention (Al) and Al-Smith' },
-      ],
-    };
-    const out = anonymiseRun(JSON.stringify(run), ['h1']);
-    expect(out.changed).toBe(true);
-    expect((JSON.parse(out.value) as typeof run).steps.map((l) => l.text)).toEqual([
-      `${ANONYMISED_NAME} moved it`,
-      `Assign ${ANONYMISED_NAME}`,
-      `Already assigned Alan, not ${ANONYMISED_NAME}.`,
-      `Mention (${ANONYMISED_NAME}) and ${ANONYMISED_NAME}-Smith`,
-    ]);
-    // A name with characters a pattern reads specially is matched as written.
-    const odd = anonymiseRun(
-      JSON.stringify({ steps: [{ text: 'J. (Jo) moved it', by: { id: 'h1', name: 'J. (Jo)' } }] }),
-      ['h1'],
-    );
-    expect((JSON.parse(odd.value) as typeof run).steps[0]!.text).toBe(
-      `${ANONYMISED_NAME} moved it`,
-    );
   });
 
   // What the plan keeps of them by raw id, as the other apps' stores drop it (docs/specs/015-api/api.md "Owner-keyed
@@ -450,23 +431,5 @@ describe('anonymisePlan', () => {
     expect(db.sql.prepare('SELECT person_id FROM known_people').all()).toEqual([
       { person_id: 'user_kept' },
     ]);
-  });
-
-  it('leaves a run it cannot read, or one with no line of theirs, as it is', () => {
-    for (const text of ['{not json h1', '{"id": "h1"}', '{"steps": [null, {"text": "h1"}]}'])
-      expect(anonymiseRun(text, ['h1'])).toEqual({ value: text, changed: false });
-    expect(anonymiseRun('{"steps": []}', ['h1'])).toEqual({
-      value: '{"steps": []}',
-      changed: false,
-    });
-    // A line of theirs with no name, beside lines with no text to rename.
-    const odd = anonymiseRun('{"steps": [null, {"by": {"id": "h1"}}, {"text": 5}]}', ['h1']);
-    expect(JSON.parse(odd.value)).toEqual({
-      steps: [
-        null,
-        { by: { id: 'deleted', name: ANONYMISED_NAME, color: '#94a3b8' } },
-        { text: 5 },
-      ],
-    });
   });
 });

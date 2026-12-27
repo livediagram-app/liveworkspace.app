@@ -2,7 +2,8 @@
 // page raised, kept in this browser per document (a list per scope, the page's path unless the top provider names
 // one), the last TOAST_HISTORY_LIMIT of each, at most TOAST_HISTORY_SCOPES lists. A module store, so the footer's bell
 // reads it without sitting inside the toast provider (the Explorer's bottom bar is the page's, not the Explorer's).
-// The list in memory is the truth; each change writes the scope's list through to localStorage, a few KB at most.
+// The list in memory is the truth; each change writes the scope's list through to localStorage, a few KB at most, and
+// a change another tab of the browser writes is taken in, so neither tab's next write drops the other's toasts.
 
 import type { ToastTone } from './toast-queue';
 
@@ -79,6 +80,31 @@ function storage(): Storage | null {
   }
 }
 
+// Another tab wrote a list this one holds: its list, with this tab's own toasts still up as they are here. One on
+// screen there is neither missed nor up here, so it lights no dot; that tab writes it again when it leaves.
+function onStoredElsewhere(e: StorageEvent): void {
+  if (!e.key?.startsWith(PREFIX) || e.key === INDEX_KEY) return;
+  const scope = e.key.slice(PREFIX.length);
+  const held = memory.get(scope);
+  if (!held) return;
+  const mine = (r: ToastRecord) => r.state === 'live' && r.id.startsWith(`${SESSION}-`);
+  const live = new Map(held.filter(mine).map((r) => [r.id, r]));
+  const theirs = parseToastRecords(e.newValue).map((r): ToastRecord => {
+    const own = live.get(r.id);
+    live.delete(r.id);
+    return own ?? (r.state === 'live' ? { ...r, state: 'seen' } : r);
+  });
+  memory.set(scope, [...theirs, ...live.values()].slice(-TOAST_HISTORY_LIMIT));
+  emit();
+}
+
+let listening = false;
+function listenElsewhere(): void {
+  if (listening || typeof window === 'undefined') return;
+  listening = true;
+  window.addEventListener('storage', onStoredElsewhere);
+}
+
 /** What is kept of a stored list: well-formed records only, the newest TOAST_HISTORY_LIMIT. Pure, for the test. */
 export function parseToastRecords(raw: string | null): readonly ToastRecord[] {
   if (!raw) return EMPTY;
@@ -121,6 +147,7 @@ export function readToastHistory(scope: string = scopeOf()): readonly ToastRecor
     records = records.map((r) => (r.state === 'live' ? { ...r, state: 'missed' } : r));
   }
   memory.set(scope, records);
+  listenElsewhere();
   return records;
 }
 

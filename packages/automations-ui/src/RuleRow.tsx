@@ -14,6 +14,7 @@ import { AUTOMATION_FAILURES_TO_PAUSE } from '@liveworkspace/automations';
 import { Button, Switch, Tooltip, lucideGlyph } from '@liveworkspace/ui';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { useAutomationsKit } from './kit-context';
+import { ReplacedNote } from './ReplacedNote';
 import { SentenceChips } from './SentenceChips';
 import type { ValueLabels } from './value-labels';
 import { RuleMenu, RunIcon } from './RuleMenu';
@@ -193,6 +194,9 @@ export function RuleRow({
     rule.enabled && rule.stats.nextAt ? `Next: ${nextRunWords(rule.stats.nextAt, now)}` : null;
   const tone = quiet ? 'text-slate-500 dark:text-slate-400' : 'text-slate-700 dark:text-slate-200';
   const paused = !!rule.paused;
+  const over = rule.replaced ? (
+    <ReplacedNote replaced={rule.replaced} now={now} for={rule.edited.at} />
+  ) : null;
   const surface = paused ? 'rounded-lg bg-amber-50 dark:bg-amber-500/10' : '';
   // Off, and the item over its tier's rules: the switch stays off and says why (never a press the api refuses).
   const held = !rule.enabled && actions.switchOnOff ? actions.switchOnOff : null;
@@ -232,6 +236,7 @@ export function RuleRow({
             <>
               <SentenceChips parts={sentence.trigger(rule.trigger, outline)} labels={labels} />
               <NeedsNote attention={attention} />
+              {over}
               <span className={`text-[12px] ${tone}`}>
                 {rule.stats.lastRunAt === null
                   ? 'Never run'
@@ -273,6 +278,7 @@ export function RuleRow({
         )}
         <SentenceChips parts={sentence.rule(rule, outline)} labels={labels} />
         <NeedsNote attention={attention} />
+        {over}
         <PausedNote
           rule={rule}
           onResume={() => actions.onToggle(true)}

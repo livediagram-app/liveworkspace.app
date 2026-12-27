@@ -25,9 +25,14 @@ async function boundWorkerMissing(response: Response): Promise<boolean> {
  *
  * A `Request` goes to the binding whole (its method, headers, body and signal, with `init` laid over them), never
  * as its URL alone. One with a body keeps a clone for local dev's fallback, and a throw on it is not retried: the
- * binding may have read the body, and a write must not go twice.
+ * binding may have read the body, and a write must not go twice. `once` says the same of a call made by URL: a throw
+ * on the binding is the answer, never a second send.
  */
-export function accountsFetch(via?: KeysFetcher, fallback: typeof fetch = fetch): typeof fetch {
+export function accountsFetch(
+  via?: KeysFetcher,
+  fallback: typeof fetch = fetch,
+  { once = false }: { once?: boolean } = {},
+): typeof fetch {
   if (!via) return fallback;
   return async (input, init) => {
     if (input instanceof Request) {
@@ -48,7 +53,7 @@ export function accountsFetch(via?: KeysFetcher, fallback: typeof fetch = fetch)
     try {
       response = await via.fetch(url, init);
     } catch (err) {
-      if (init?.signal?.aborted) throw err;
+      if (once || init?.signal?.aborted) throw err;
       return fallback(input, init);
     }
     if (await boundWorkerMissing(response)) return fallback(input, init);

@@ -38,6 +38,11 @@ export class IndexError extends Error {
   }
 }
 
+/** Whether `err` is the index's answer about what was asked. Not one that says nothing of it: a rate limit, or a server
+ *  error (the index down, or its app's router unable to reach it), which the same request may get past a moment later. */
+export const isIndexRefusal = (err: unknown): err is IndexError =>
+  err instanceof IndexError && err.status < 500 && err.status !== 429;
+
 // The refusals whose body says more than its code (IndexError `detail`).
 const DETAILED = new Set(['already_sent', 'plan_refused', 'write_up_refused', 'knowledge_refused']);
 

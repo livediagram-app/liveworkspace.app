@@ -155,7 +155,10 @@ export function createPreferencesStore<P extends object>(
         const job = waiting;
         waiting = null;
         if (preferencesKeptLocally(job.ownerId)) continue;
-        const base = server?.ownerId === job.ownerId ? server.prefs : null;
+        // Before this page's load answers, or after one failed, the copy agreed last time is the base: the whole
+        // object would put back what another device changed since.
+        const known = server?.ownerId === job.ownerId ? server : readAgreed(config.serverKey);
+        const base = known?.ownerId === job.ownerId ? known.prefs : null;
         const patch = preferencesPatch(base, job.prefs);
         const result: PreferencesSaveResult =
           Object.keys(patch).length === 0 ? 'saved' : await config.put(job.ownerId, patch);

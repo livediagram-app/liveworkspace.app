@@ -35,12 +35,15 @@ export function useOptionDrag(
   const [mark, setMark] = useState<OptionDropMark | null>(null);
   const markRef = useRef<OptionDropMark | null>(null);
   const fromRef = useRef<number | null>(null);
+  // The pointer that took hold of the grip.
+  const pointerRef = useRef<number | null>(null);
 
   const end = useCallback(
     (commit: boolean) => {
       const at = fromRef.current;
       const m = markRef.current;
       fromRef.current = null;
+      pointerRef.current = null;
       markRef.current = null;
       setFrom(null);
       setMark(null);
@@ -52,6 +55,7 @@ export function useOptionDrag(
   useEffect(() => {
     if (from === null) return;
     const move = (e: globalThis.PointerEvent) => {
+      if (e.pointerId !== pointerRef.current) return;
       const list = listRef.current;
       if (!list) return;
       const base = list.getBoundingClientRect().top;
@@ -67,8 +71,13 @@ export function useOptionDrag(
       markRef.current = next;
       setMark((m) => (m && m.gap === gap && m.top === top ? m : next));
     };
-    const up = () => end(true);
-    const cancel = () => end(false);
+    // Another finger's lift is not this drag's.
+    const up = (e: globalThis.PointerEvent) => {
+      if (e.pointerId === pointerRef.current) end(true);
+    };
+    const cancel = (e: globalThis.PointerEvent) => {
+      if (e.pointerId === pointerRef.current) end(false);
+    };
     // Caught before the question's own Escape, which would close the question under the drag.
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -88,10 +97,11 @@ export function useOptionDrag(
   }, [from, end, listRef]);
 
   const grab = useCallback((e: PointerEvent, index: number) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || pointerRef.current !== null) return;
     // No text selection as the pointer travels; the grip keeps its focus for Escape and the arrow keys.
     e.preventDefault();
     (e.currentTarget as HTMLElement).focus?.();
+    pointerRef.current = e.pointerId;
     fromRef.current = index;
     setFrom(index);
   }, []);

@@ -54,6 +54,23 @@ describe('JoinPage', () => {
     expect(bdi?.parentElement?.textContent).toBe('\u202Eevil org · 3 members');
   });
 
+  it('lets Join go when Back brings the page out of the browser’s cache', async () => {
+    act(() => root.render(<JoinPage />));
+    await act(async () => new Promise((r) => setTimeout(r, 0)));
+    const join = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Join'),
+    )!;
+    await act(async () => {
+      join.click();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(join.getAttribute('aria-busy')).toBe('true');
+    const back = new Event('pageshow');
+    Object.defineProperty(back, 'persisted', { value: true });
+    act(() => void window.dispatchEvent(back));
+    expect(join.getAttribute('aria-busy')).not.toBe('true');
+  });
+
   it('breaks a long organisation and team name anywhere, so a name with no spaces wraps inside the card', async () => {
     act(() => root.render(<JoinPage />));
     await act(async () => new Promise((r) => setTimeout(r, 0)));

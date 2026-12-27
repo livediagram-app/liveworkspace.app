@@ -157,7 +157,7 @@ export function ContinuePanel({
           <ul className="mt-3 flex flex-col gap-1.5 text-[13px] text-slate-600 dark:text-slate-400">
             <li className="flex items-center gap-2">
               <ClockIcon />
-              Opened {ago(item.updatedAt)}
+              {item.openedAt ? `Opened ${ago(item.openedAt)}` : `Changed ${ago(item.updatedAt)}`}
             </li>
             {item.summary && (
               <li className="flex items-center gap-2">

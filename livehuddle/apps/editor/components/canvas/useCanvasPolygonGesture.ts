@@ -3,6 +3,10 @@ import { snap45 } from '@livehuddle/document';
 import { pointerToCanvas } from '@/lib/canvas';
 import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useSingleFingerPress } from '@liveworkspace/workbench/hooks/ui/useSingleFingerPress';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 
 // Screen-space distance (px) within which a click on the FIRST corner
 // closes the loop: corners are placed deliberately, so it is tight.
@@ -88,8 +92,9 @@ export function useCanvasPolygonGesture({
   // vertex (or closes the loop on the start vertex). Returns true when
   // it claimed the press so callers stop there, mirroring
   // beginPendingDrawGesture's contract.
-  const beginPolygonPoint = (e: React.PointerEvent): boolean => {
-    if (!polygonArmed) return false;
+  const placePoint = (
+    e: Pick<React.PointerEvent, 'clientX' | 'clientY' | 'metaKey' | 'ctrlKey'>,
+  ): boolean => {
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (!rect) return false;
     const raw = pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom);
@@ -110,6 +115,14 @@ export function useCanvasPolygonGesture({
     // A corner after the first runs at 45 degrees from the last.
     setPolygonVertices([...vertices, placeAt(raw, e.metaKey || e.ctrlKey)]);
     return true;
+  };
+
+  // A finger's press is held until it is known not to be a pinch's first (docs/specs/009-elements/room-builder.md).
+  const placeRef = useLatest(placePoint);
+  const oneFinger = useSingleFingerPress(polygonArmed);
+  const beginPolygonPoint = (e: React.PointerEvent): boolean => {
+    if (!polygonArmed) return false;
+    return oneFinger(e, () => void placeRef.current(e)) || placePoint(e);
   };
 
   // Double-click closes the room. Returns true when consumed so Canvas skips the add-text
@@ -173,6 +186,8 @@ export function useCanvasPolygonGesture({
   // The handler is an effect event, so it reads the newest vertices and
   // commit handler while the listener stays attached for the whole gesture.
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // A field or a dialog opened mid-shape keeps its keys: Backspace there takes a character, never a corner.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     const vertices = verticesRef.current;
     if (e.key === 'Enter' && vertices.length >= 3) {
       e.preventDefault();

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Chip, HoverCard } from '@livehuddle/ui';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { spacePlaces, type PlaceKind, type WayPerson } from '@/lib/wayfinding';
+import { useFloorsOnOpen } from './useFloorsOnOpen';
 import { useWayfindingSelect, type Wayfinding } from './wayfinding-store';
 import {
   LazyWayfindingPopover,
@@ -97,7 +98,11 @@ export function DirectoryList({
     }
     return map;
   }, [people]);
-  const anyPlace = groups.some((g) => g.places.length > 0);
+  // Floors nobody has opened yet are fetched on opening (directory.md "Floors not opened yet"); until one is here its
+  // rooms are not known, so it never reads as a floor without any.
+  const anyLoading = tabs.some((t) => t.loaded === false);
+  const waited = useFloorsOnOpen(anyLoading, wayfinding);
+  const anyRows = anyLoading || groups.some((g) => g.places.length > 0);
   return (
     <div>
       <WayfindingHeader
@@ -105,7 +110,7 @@ export function DirectoryList({
         line="Every room in this space, and who is in it now."
         onClose={onDone}
       />
-      {!anyPlace ? (
+      {!anyRows ? (
         <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
             <svg
@@ -126,7 +131,7 @@ export function DirectoryList({
           </p>
         </div>
       ) : null}
-      {anyPlace
+      {anyRows
         ? groups.map(({ tab, places }) => {
             const here = tab.id === activeTabId;
             const around = byPlace.get(`around:${tab.id}`) ?? [];
@@ -141,8 +146,15 @@ export function DirectoryList({
                   ) : null}
                 </h3>
                 {places.length === 0 ? (
-                  <p className="px-1.5 py-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    No rooms on this floor
+                  <p
+                    role={tab.loaded === false ? 'status' : undefined}
+                    className="px-1.5 py-1 text-[11px] text-slate-500 dark:text-slate-400"
+                  >
+                    {tab.loaded !== false
+                      ? 'No rooms on this floor'
+                      : waited
+                        ? "Couldn't load this floor"
+                        : 'Loading this floor'}
                   </p>
                 ) : null}
                 <ul className="flex flex-col">

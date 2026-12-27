@@ -3,6 +3,7 @@
 // the queue's wake, the Audit Trail, Waits, Incoming Webhook secrets, sends, typed-in addresses, AI asks and the
 // wake's tally, each on the item's own SQLite with the app's clients handed in.
 export * from './sql';
+export * from './anonymise-run';
 export * from './automation-schema';
 export * from './automation-store';
 export * from './automation-queue';

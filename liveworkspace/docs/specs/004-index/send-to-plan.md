@@ -69,6 +69,7 @@ Plan art.
    under it): once the cards are made, the source gets a connected tab that opens the plan, and with Both ways the
    plan one back ([Add as a connected tab](connected-tabs.md#linked-from-a-send-to)). Sending again
    between the same two files adds no tab.
+   A **New Plan** tried again after an answer that never came is the same plan ([Trying again](send-to.md#trying-again)).
 5. **Send to Plan** makes the card(s) and closes; a toast says "Sent to <plan>" with **Open Card**.
 
 The plan, board and column are **remembered per source item** in this browser (local storage, one entry per item, the
@@ -107,6 +108,11 @@ A place already sent to a card that is not in the Trash offers the card instead:
 <plan>" with **Open Card** first and **Send Again** beside it (a second card, a second send). The index refuses a second
 send of the same place to the same plan unless it asks again (`again: true`), so two clicks never make two cards.
 
+A send that failed for the person though its card was written (the plan answered too late, or the connection went) is
+sent again as the same send: the index names the source's cards it has on record (`known`), and liveplanner's door gives
+back a live card with the same title from the same place that is not among them, rather than making a second. Make Plan
+Cards does the same for a shape's card.
+
 ## The chip
 
 Beside each sent place, in every app that shows it, a small chip: the plan's logo, the card's column and the plan's
@@ -116,7 +122,8 @@ Trash shows no chip, and the place may be sent again. A place sent to several ca
 
 - **Only for those who may see the card.** A reader of the source sees a send's chip only when they can open its plan
   themselves; to anyone else the place shows nothing, so the plan's name and the card's progress never reach a reader
-  who could not open them. The sender always can.
+  who could not open them. A link to one tab of the plan is not enough: the card may be on another. The sender always
+  can.
 - **Live, never polled.** liveplanner tells the index when a sent card's title, column, done state or Trash changes,
   gathered for `PLAN_CARDS_SETTLE_MS` (1.5 s), as one call (`POST /app/items/:id/plan-cards`, at most
   `PLAN_CARDS_CHANGED_MAX` cards; a burst of more goes as several calls, so none is dropped). The index updates the sends and tells each source item whose send changed (at most

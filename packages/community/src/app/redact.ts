@@ -24,7 +24,9 @@
 // - a shape following a plan's row or card (`dataLink`, livediagram/docs/specs/009-elements/data-links.md) keeps its
 //   colours and loses the link, for the same reason;
 // - a live embed (`liveItem`, liveworkspace/docs/specs/004-index/live-embeds.md) keeps its snapshot and loses the link,
-//   for the same reason.
+//   for the same reason;
+// - a tab drawn from files (`sources`, livediagram/docs/specs/027-repositories/diagram-sources.md) keeps its drawing
+//   and loses the record of the files, which holds their text.
 //
 // The placeholders are per card, so a count, an average or a "3 people voted" reads the same, and
 // nothing ties one card's "p1" to another's.
@@ -185,6 +187,8 @@ type TabPeople = {
   elements?: object[];
   vote?: { votes?: Record<string, string[]>; startedBy?: string };
   dashboard?: DashboardSlots;
+  // livediagram's record of the files a tab was drawn from.
+  sources?: unknown;
 };
 
 // A Dashboard with every slot's Embed File link dropped, its snapshot kept (live-embeds.md "Snapshots", Work Tracker
@@ -208,9 +212,10 @@ function redactDashboard(dashboard: DashboardSlots): DashboardSlots {
   };
 }
 
-// A whole tab (the read's DTO or the stored body): its elements, and its dot vote.
+// A whole tab (the read's DTO or the stored body): its elements, its dot vote and the files it was drawn from.
 export function redactTabForCommunity<T extends TabPeople>(tab: T): T {
   const out: T = { ...tab };
+  delete out.sources;
   if (Array.isArray(tab.elements)) out.elements = redactElementsForCommunity(tab.elements);
   if (tab.dashboard && typeof tab.dashboard === 'object')
     out.dashboard = redactDashboard(tab.dashboard);
@@ -232,7 +237,10 @@ export function redactTabDataForCommunity(data: string): { data: string; element
   try {
     const parsed = JSON.parse(data) as TabPeople;
     if (!Array.isArray(parsed.elements)) {
-      return { data: JSON.stringify({ ...parsed, elements: [] }), elements: [] };
+      return {
+        data: JSON.stringify(redactTabForCommunity({ ...parsed, elements: [] })),
+        elements: [],
+      };
     }
     const redacted = redactTabForCommunity(parsed);
     return { data: JSON.stringify(redacted), elements: redacted.elements ?? [] };

@@ -24,7 +24,8 @@ export function importDesignFileFor(
     INDEX_APP,
     input,
     {
-      read: readDesignFile,
+      read: (file, newTabId) => readDesignFile(file, { newTabId }),
+      tabIds: async (id) => (await designRoom(env, id).outline()).tabs.map((t) => t.id),
       title: (name) => capStoredName(name, null, 'design') || 'Untitled',
       write: async (id, { copy, photoFiles }, name) => {
         const blobs = photoFiles ? await sourcePhotoFiles(env, input.owner, photoFiles) : [];

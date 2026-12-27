@@ -252,11 +252,13 @@ export function SignInMethodsRows({
 /** A browser and system from a user agent, in words ("Chrome on macOS"). */
 export function deviceName(userAgent: string | null): string {
   const ua = userAgent ?? '';
-  const browser = /Edg\//.test(ua)
+  // On iOS every browser says Safari, and Edge, Firefox and Chrome name themselves EdgiOS, FxiOS and CriOS; Edge on
+  // Android is EdgA.
+  const browser = /Edg(?:iOS|A)?\//.test(ua)
     ? 'Edge'
-    : /Firefox\//.test(ua)
+    : /(?:Firefox|FxiOS)\//.test(ua)
       ? 'Firefox'
-      : /Chrome\//.test(ua)
+      : /(?:Chrome|CriOS)\//.test(ua)
         ? 'Chrome'
         : /Safari\//.test(ua)
           ? 'Safari'

@@ -13,7 +13,13 @@ import { debugLog } from '../../lib/debug-log';
 import { tabListChanges } from '../../lib/peer-tab-list';
 import { metaTabEntries } from '../../lib/api/tab-calls';
 import { lastTokenAnswer, onSessionMayBeBack } from '../../lib/api/token-answer-note';
-import { noteSaveFailing, noteSignInLapsed, noteTabTooLarge } from '../../lib/save-health';
+import {
+  forgetDeckRefusal,
+  noteSaveFailing,
+  noteSaveForbidden,
+  noteSignInLapsed,
+  noteTabTooLarge,
+} from '../../lib/save-health';
 
 // Per-tab autosave (each product's docs/specs/006-*/per-tab-storage.md). Two effects: a debounced (600ms) save and
 // the unload flush (the product's useUnloadFlush), so a fast edit then reload doesn't lose changes. Both diff via
@@ -316,12 +322,14 @@ export function useAutosaveCore<
     };
   }, []);
   const retryTimerRef = useRef<number | null>(null);
-  useEffect(
-    () => () => {
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
   // Back online, a save waiting on its retry timer goes at once rather than up to a minute later
   // (docs/specs/007-editor/load-recovery.md "Offline").
   useEffect(() => {
@@ -355,7 +363,10 @@ export function useAutosaveCore<
     noteSaveFailing(false);
     noteTabTooLarge(false);
     noteSignInLapsed(false);
+    noteSaveForbidden(false);
     return () => {
+      forgetDeckRefusal();
+      noteSaveForbidden(false);
       noteSaveFailing(false);
       noteTabTooLarge(false);
       noteSignInLapsed(false);
@@ -631,7 +642,10 @@ export function useAutosaveCore<
           }
           deps.reportSaveFailure(err);
           const status = deps.saveFailureStatus(err);
-          if (status === 'forbidden') writesForbiddenRef.current = true;
+          if (status === 'forbidden') {
+            writesForbiddenRef.current = true;
+            noteSaveForbidden(true);
+          }
           setSaveStatus(status);
           // A failure the retry may fix keeps the banner up and the leave prompt armed (lib/save-health.ts).
           // A guest has no sign-in to go back to: their refused save is a failing one like any other.
@@ -640,15 +654,27 @@ export function useAutosaveCore<
           noteTabTooLarge(status === 'tooLarge');
           noteSignInLapsed(status === 'unauthenticated' && signedIn);
           // A lapsed sign-in too: the session can come back with nothing edited since.
-          if (
-            (status === 'error' || status === 'unauthenticated') &&
-            retryTimerRef.current === null
-          ) {
+          const retry = () => {
+            if (retryTimerRef.current !== null) return;
             const delay = saveRetryDelayMs(retryAttemptsRef.current++);
             retryTimerRef.current = window.setTimeout(() => {
               retryTimerRef.current = null;
               setRetryTick((t) => t + 1);
             }, delay);
+          };
+          const mayLand = (s: string) => s === 'error' || s === 'unauthenticated';
+          if (mayLand(status)) retry();
+          // One tab too big to save stops no other: a write beside it that failed goes again.
+          else if (status === 'tooLarge') {
+            void Promise.allSettled(writes).then((all) => {
+              if (!mounted.current || gen !== saveGenRef.current) return;
+              if (
+                all.some(
+                  (w) => w.status === 'rejected' && mayLand(deps.saveFailureStatus(w.reason)),
+                )
+              )
+                retry();
+            });
           }
         })
         .finally(() => {

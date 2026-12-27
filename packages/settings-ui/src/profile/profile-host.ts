@@ -66,6 +66,13 @@ export function requestProfileHost(
   let reading: Promise<ProfileResult<Profile | null>> | null = null;
   const line = createWriteLine();
   const newest = new Map<string, Promise<ProfileResult<Profile | null>>>();
+  const announce = (patch: ProfilePatch, saved: Profile | null) =>
+    announceProfileSaved({
+      patch,
+      name: saved?.name ?? null,
+      color: saved?.color ?? null,
+      showPicture: saved?.showPicture ?? true,
+    });
   const send = async (field: string, patch: ProfilePatch) => {
     const wait = line.turn(field);
     const mine = typeof wait === 'string' ? wait : await wait;
@@ -79,14 +86,7 @@ export function requestProfileHost(
         ...(mine === 'leaving' ? [{ keepalive: true }] : []),
       ).finally(() => line.sent(field)),
     );
-    if (result.ok) {
-      announceProfileSaved({
-        patch,
-        name: result.data?.name ?? null,
-        color: result.data?.color ?? null,
-        showPicture: result.data?.showPicture ?? true,
-      });
-    }
+    if (result.ok) announce(patch, result.data);
     return result;
   };
   return {
@@ -106,7 +106,11 @@ export function requestProfileHost(
       return saving;
     },
     saveOnLeave: (patch) => {
-      void request('/profile', 'PATCH', patch, { keepalive: true }).catch(() => {});
+      // The panel closing sends this too, with the page still here: it hears of the save as of any other.
+      void request<{ profile?: Profile | null }>('/profile', 'PATCH', patch, { keepalive: true })
+        .then(profileOf)
+        .then((result) => result.ok && announce(patch, result.data))
+        .catch(() => {});
     },
   };
 }

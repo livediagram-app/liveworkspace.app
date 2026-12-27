@@ -19,6 +19,7 @@ import {
 } from '@liveplanner/items';
 import { listItemPlaces } from '../db';
 import { badRequest, forbidden, json } from '../responses';
+import { sendIdOf } from '../plan-room/taken-writes';
 import { readBody, type PlanRouteContext } from './context';
 import {
   blockersRefused,
@@ -58,7 +59,8 @@ function readMoves(raw: unknown, bounds?: ItemWriteBounds): ItemMoveOf[] | Respo
     const { id, ...body } = entry as Record<string, unknown> & { id: string };
     const move = readItemMove(body, bounds);
     if (typeof move === 'string') return rejectedRead(move, body.set, 'patch', id, bounds);
-    out.push({ id, move });
+    const sendId = sendIdOf(body.sendId);
+    out.push({ id, move, ...(sendId ? { sendId } : {}) });
   }
   return out;
 }

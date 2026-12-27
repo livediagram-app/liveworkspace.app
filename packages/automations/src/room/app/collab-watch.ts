@@ -10,7 +10,7 @@
 // (the baseline, a few tabs a wake on the room's alarm), so they start nothing and the first comment after does.
 // When the last such rule goes (off, deleted, the item put away) the table is emptied, so a rule turned on later
 // never answers what was written while nobody listened.
-import { collabEvents, type CollabSummary } from '../../item';
+import { collabEvents, type CollabComment, type CollabSummary } from '../../item';
 import type { AutomationPerson } from '../../types';
 import type { ItemEngine } from '../item/engine';
 import { queueItemEvent } from '../item/intake';
@@ -138,6 +138,26 @@ export function tabElements(data: string): unknown[] {
   }
 }
 
+/** Each thread's comments in a stored tab body, by its element: the body is read on the first ask, and only then. */
+export function tabComments(data: string): (elementId: string) => readonly CollabComment[] {
+  let byElement: Map<string, readonly CollabComment[]> | null = null;
+  return (elementId) => {
+    byElement ??= new Map(
+      tabElements(data).flatMap((el) => {
+        const { id, commentThread } = (el ?? {}) as {
+          id?: unknown;
+          commentThread?: { comments?: unknown } | null;
+        };
+        const comments = commentThread?.comments;
+        return typeof id === 'string' && Array.isArray(comments)
+          ? [[id, comments.filter((c) => typeof (c as CollabComment | null)?.text === 'string')]]
+          : [];
+      }),
+    );
+    return byElement.get(elementId) ?? [];
+  };
+}
+
 export interface CollabWatchInput {
   engine: () => ItemEngine;
   sql: () => Sql;
@@ -231,13 +251,15 @@ export class CollabWatch {
 
   /** A changed tab as the outbox just read it (`null`: the tab is gone): the events between what was kept and
    *  what is there now are queued, and what is there now is kept. A tab seen for the first time makes none.
-   *  `sole`: whoever alone saved since the last drain, asked for only when an event would name them. Answers how
-   *  many events it queued. */
+   *  `sole`: whoever alone saved since the last drain, asked for only when an event would name them. `data`: the
+   *  tab's stored body, read only when a thread gained several comments, so each is an event. Answers how many events
+   *  it queued. */
   async note(
     tabId: string,
     rows: CollabRows | null,
     now: number,
     sole: () => Promise<AutomationPerson | null>,
+    data?: string,
   ): Promise<number> {
     if (!this.input.ready() || !this.watching()) return 0;
     const sql = this.input.sql();
@@ -253,12 +275,17 @@ export class CollabWatch {
     if (kept && kept['summary'] === next) return 0;
     const seen = kept ? parseSeen(kept['summary']) : null;
     const before = seen ? summaryOfSeen(seen) : null;
-    let events = collabEvents(before, after, { tab: tabId, at: now });
+    const about = {
+      tab: tabId,
+      at: now,
+      ...(data === undefined ? {} : { comments: tabComments(data) }),
+    };
+    let events = collabEvents(before, after, about);
     // A thread resolved, an action assigned or done: by whoever alone saved since the last drain, when there was
     // one person (as the Inbox names them). A comment names its own author.
     if (events.some((e) => e.kind !== 'comment_added')) {
       const by = await sole();
-      if (by) events = collabEvents(before, after, { tab: tabId, at: now, by });
+      if (by) events = collabEvents(before, after, { ...about, by });
     }
     this.keep(sql, tabId, next);
     const engine = this.input.engine();

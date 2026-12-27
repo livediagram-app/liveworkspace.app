@@ -28,7 +28,7 @@ export async function handleEmailRoutes(route: KnowledgeRoute): Promise<Response
   // passing guest.
   if (!writesPages(grant) || ctx.token || !ctx.accountUserId) return forbidden();
   const now = Date.now();
-  let result: KnowledgeEmailResult;
+  let result: KnowledgeEmailResult | null;
   if (remind) result = await remindOwners(env, document, now);
   else {
     const conflict = (await openConflicts(env, document.knowledgeSettings.reviewEvery, now)).find(
@@ -41,6 +41,8 @@ export async function handleEmailRoutes(route: KnowledgeRoute): Promise<Response
       );
     result = await askConflictOwners(env, document, conflict, now);
   }
+  // Nobody could be asked about: a failed press, never "the owners turned the emails off".
+  if (!result) return json({ error: 'accounts_unavailable' }, { status: 503 });
   console.info('[knowledge] email asked', {
     documentId: document.id,
     kind: remind ? 'remind' : 'ask',

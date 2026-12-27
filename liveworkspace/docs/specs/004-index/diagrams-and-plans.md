@@ -32,7 +32,8 @@ chip, every Sent From row, the Trash rules and the purges hold as they do for a 
 - **Both ways**: the card's Sent From opens the diagram at the shape (`#t=<tab>&el=<element>`); the shape's chip
   opens the card.
 - **Making again** matches by the shape's ref: a shape that already has a live card (not in the Trash) in the chosen
-  plan updates that card, never makes a second.
+  plan updates that card, never makes a second. So does one whose card was made but whose answer never reached the
+  index ([Sending again](send-to-plan.md#sending-again)).
 - A diagram drawn by View As Diagram links the other way: each box is the card's own address
   (`<liveplanner>/project/<plan>#item=<card>`), so pressing a box's link opens the card.
 
@@ -61,14 +62,15 @@ close a loop.
 
 ## View As Diagram: the routes
 
-`POST /items/:plan/plan-views` (`PlanViewAsk`: `board`, `filter?`, `name`), an account in person:
+`POST /items/:plan/plan-views` (`PlanViewAsk`: `board`, `filter?`, `name`, `attempt?`), an account in person:
 
 1. The person's **read on the whole plan** (any level, any link they opened that is not confined to one tab: a board
    is drawn, watched and redrawn on a grant for the whole plan, so a tab-scoped link is refused, 403); the per-person
    limit (`plan-view:<person>`).
 2. liveplanner's door draws the board's **graph** (`op: 'graph'`, the grant at the person's own level).
 3. livediagram's door makes a **new diagram of the person's own** at the top of their library, named `name`, drawn
-   from the graph.
+   from the graph. Tried again after an answer that never came, it is the same diagram
+   ([Trying again](send-to.md#trying-again)).
 4. liveplanner's door **watches** it (`op: 'watch'`): the plan remembers the diagram, its tab, the board, the filter
    and who made it, at most `PLAN_VIEWS_PER_PLAN_MAX` a plan (the oldest goes).
 5. The answer, `201 {diagram: {id, title, tabId, link}, cards, links, critical}`, is what the editor needs to put the
@@ -109,8 +111,8 @@ Each is opened by the index alone (the app's key), and each checks the person's 
   - `op: 'graph'` (any level): the board's graph (below).
   - `op: 'watch'` (any level): remembers a view.
   - `op: 'edit'` (Editor, whole plan): applies the edits above, each checked as the card panel checks it.
-- **livediagram**, `POST /api/internal/items/plan-diagram` (`{owner, name, graph, caption, link, itemId?, tabId?}`):
-  without `itemId`, a new diagram of `owner`'s; with them, the tab redrawn as `owner`'s changeset. The graph is laid
+- **livediagram**, `POST /api/internal/items/plan-diagram` (`{owner, name, graph, caption, link, itemId?, tabId?, newId?}`):
+  without `itemId`, a new diagram of `owner`'s (`newId`: its id, one attempt's); with them, the tab redrawn as `owner`'s changeset. The graph is laid
   out by livediagram's own auto layout (`style: 'lanes'`, the flow left to right), its caption linked to the board.
 
 ## The graph

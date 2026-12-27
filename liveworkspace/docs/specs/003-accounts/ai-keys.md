@@ -120,7 +120,8 @@ cannot be pointed at an internal service.
 provider }`, in the same batch as the change.
 - Each change of a key (set, replaced, removed; not a model change) is emailed, after the answer: a personal key to
   the account's own verified address, a team key to each of the team's joined admins with a verified address. **Your
-  AI Key Was Changed**: what changed, the provider, who did it and when, and "If this wasn't you, remove the key in
+  AI Key Was Changed**: what changed, the provider, who did it and when (in the
+  reader's own time zone, named), and "If this wasn't you, remove the key in
   Settings and revoke it with the provider". No email holds any part of a key, its hint included. These are account
   messages: they cannot be turned off.
 - Writes are limited to 10 a minute per account and 10 a minute per network range across accounts
@@ -270,6 +271,9 @@ Losing the secret makes every stored key unreadable: each person and team saves 
 - **Leaving or being removed** from a team ends the person's use of its key at once (above). A team key the person
   set goes with them, in the same batch, written to the audit log as removed: their provider bills it, and once out
   of the team they could no longer remove it. A key another admin set stays.
+- **While the provider is asked about a new key**, the team may be deleted, its admin removed or made a member, or the
+  account closed: the write checks again that the person may set it, and a key that may no longer be set is not kept,
+  logged or emailed about.
 - **Download Your Data** never includes a key, sealed or not, nor its hint ([data-export.md](data-export.md)).
 
 ## Never readable

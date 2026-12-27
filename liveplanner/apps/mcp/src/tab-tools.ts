@@ -13,7 +13,7 @@ import {
 } from '@liveplanner/templates';
 import { apiJson, clientFor } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
+import { afterChanged, afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
 import { bringBoardCardTypes, imageIdIssue } from '@liveplanner/agent-verbs';
 import { dashboardLeftOffNote, dashboardRowsLeftOff, projectDashboard } from './dashboard-tabs';
 import { deepLink, errorResult, loadTab, requireToken } from './tool-helpers';
@@ -212,7 +212,7 @@ export function registerTabTools(server: McpServer, env: Env): void {
       env,
       token,
       `/projects/${encodeURIComponent(args.projectId)}/tabs/${encodeURIComponent(tabId)}`,
-    );
+    ).catch(afterChanged);
     return imageResult(
       {
         id: args.projectId,

@@ -192,7 +192,10 @@ describe('TableView comparison tables', () => {
       </EditorContext.Provider>,
     );
     act(() => {
-      fireEvent.pointerDown(screen.getAllByRole('cell')[3]!, { pointerType: 'touch' });
+      fireEvent.pointerDown(screen.getAllByRole('cell')[3]!, {
+        isPrimary: true,
+        pointerType: 'touch',
+      });
     });
     act(() => {
       vi.advanceTimersByTime(LONG_PRESS_MS);

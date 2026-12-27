@@ -448,9 +448,71 @@ describe('Shape Libraries', () => {
     fireEvent.change(input, { target: { value: 'Infra' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByText('You already have a library called that.')).toBeTruthy();
+    // The field was never disabled while it saved, so the keyboard is still in it.
+    expect(host.rename).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: 'Infra 2' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByRole('heading', { name: 'Infra 2' })).toBeTruthy();
+    // Done, it goes to the library's own buttons, not the page's body.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename Infra 2' })),
+    );
+  });
+
+  it('keeps a deleted shape gone when a rename asked before it answers after', async () => {
+    let renamed = () => {};
+    const host = shapesHost([library()], {
+      rename: vi.fn(
+        () => new Promise<{ ok: true }>((done) => (renamed = () => done({ ok: true }))),
+      ),
+    });
+    page({ kind: 'shape-libraries' }, { shapeLibraries: host });
+    fireEvent.click(await screen.findByRole('button', { name: 'Show shapes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Network' }));
+    const input = screen.getByRole('textbox', { name: 'Library name' });
+    fireEvent.change(input, { target: { value: 'Infra' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Router' }));
+    expect(await screen.findByText('1 shape')).toBeTruthy();
+    renamed();
+    expect(await screen.findByRole('heading', { name: 'Infra' })).toBeTruthy();
+    expect(screen.getByText('1 shape')).toBeTruthy();
+    expect(screen.queryByText('Router')).toBeNull();
+    expect(host.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads again after a change that a read began before', async () => {
+    let renamed = () => {};
+    const stored = { ...library() };
+    const host = shapesHost([], {
+      list: vi.fn(async () => [{ ...stored }]),
+      rename: vi.fn(
+        () =>
+          new Promise<{ ok: true }>((done) => {
+            renamed = () => {
+              stored.name = 'Infra';
+              done({ ok: true });
+            };
+          }),
+      ),
+      removeShape: vi.fn(async () => {
+        throw new Error('offline');
+      }),
+    });
+    page({ kind: 'shape-libraries' }, { shapeLibraries: host });
+    fireEvent.click(await screen.findByRole('button', { name: 'Show shapes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Network' }));
+    const input = screen.getByRole('textbox', { name: 'Library name' });
+    fireEvent.change(input, { target: { value: 'Infra' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    // Refused: the libraries are read again, before the new name is in.
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Router' }));
+    await waitFor(() => expect(host.list).toHaveBeenCalledTimes(2));
+    renamed();
+    expect(await screen.findByRole('heading', { name: 'Infra' })).toBeTruthy();
+    await waitFor(() => expect(host.list).toHaveBeenCalledTimes(3));
+    expect(screen.getByText('2 shapes')).toBeTruthy();
   });
 
   it('deletes a library after asking, and shows plain tiles without a drawing', async () => {

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ASK_PORT } from '../background/ask';
 import type { AskContext, AskQuestion, AskReply, AskSourceChip } from '../shared/ask';
 
+const STOPPED = 'The answer stopped. Ask again.';
+
 export type Turn = {
   question: string;
   answer: string;
@@ -39,7 +41,7 @@ export function useAsk() {
     // The background restarted: the next question opens a new port, and the one in flight says it stopped.
     opened.onDisconnect.addListener(() => {
       port.current = null;
-      onReply({ type: 'error', message: 'The answer stopped. Ask again.' });
+      onReply({ type: 'error', message: STOPPED });
     });
     port.current = opened;
     return opened;
@@ -60,8 +62,11 @@ export function useAsk() {
       const history = turns
         .filter((t) => t.state === 'done')
         .map((t) => ({ question: t.question, answer: t.answer }));
+      // A question asked while one is being answered stops that answer (background/ask.ts serveAsk).
       setTurns((all) => [
-        ...all,
+        ...all.map((t) =>
+          t.state === 'streaming' ? { ...t, state: 'error' as const, error: STOPPED } : t,
+        ),
         { question: q, answer: '', sources: [], state: 'streaming', error: null },
       ]);
       const message: AskQuestion = { question: q, context, history };

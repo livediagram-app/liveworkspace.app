@@ -9,6 +9,7 @@ import type {
   writeSheet,
   SheetsScope,
 } from '@/lib/api/sheets';
+import type { SheetWriteFlags } from '@/lib/offline-queue/plan-queue';
 import type { SheetQueueDeps } from './sheet-store-queue';
 
 // How a write is made: `undoable` false for an undo or redo itself (`undo` true then); `alongside`, a change outside
@@ -44,8 +45,15 @@ export type SheetStoreDeps = {
   // offline-changes.md); absent, nothing is kept past the tab, as for an Offline Mode project.
 } & SheetQueueDeps;
 
-// `seq`: when it was made, which orders it in the queue of waiting changes.
-export type Pending = { wid: string; write: SheetWrite; seq: number };
+// `seq`: when it was made, which orders it in the queue of waiting changes. `sendId`: its name to the api, which takes
+// it once however often it is sent (docs/specs/015-api/api.md "Storage"); `wid` names it to the room alone.
+export type Pending = {
+  wid: string;
+  write: SheetWrite;
+  seq: number;
+  flags: SheetWriteFlags;
+  sendId?: string;
+};
 // One sheet's part of an undo step; a deletion's also keeps the layout it was made on and what it did, to be undone
 // against the sheet as it is at the undo.
 export type Inverse = {

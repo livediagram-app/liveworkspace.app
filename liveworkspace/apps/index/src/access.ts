@@ -99,7 +99,7 @@ export async function linkAccess(
 
 // What the caller may do with a row. A trashed item is reached only by its owner and team.
 export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<Access | Response> {
-  const own = await ownAccess(env, row, caller);
+  const own = await ownAccess(env, row, caller.person);
   // The owner's and a member's own access, unless the request comes in through a public link (a Community post's):
   // that is a viewing surface for everyone, its author and their team included, so it opens at the link's level as
   // any visitor's does (one-explorer-contracts.md "Sharing and access"). Only a request that names a code asks.
@@ -123,11 +123,15 @@ export async function accessTo(env: Env, row: ItemRow, caller: Caller): Promise<
 }
 
 // The owner's or a joined member's access, or null for anyone else.
-async function ownAccess(env: Env, row: ItemRow, caller: Caller): Promise<Access | null> {
-  const direct = directAccess(row, caller.person);
+export async function ownAccess(
+  env: Env,
+  row: Pick<ItemRow, 'owner_id' | 'team_id'>,
+  person: Person | null,
+): Promise<Access | null> {
+  const direct = directAccess(row, person);
   if (direct) return direct;
-  // A team made or joined since their token was minted (fresh-teams.ts).
-  if (row.team_id && caller.person && (await inTeamNow(env, caller.person, row.team_id))) {
+  // A team made, joined or entered since their token was minted (fresh-teams.ts).
+  if (row.team_id && person && (await inTeamNow(env, person, row.team_id))) {
     return { level: 'edit', tabId: null, via: 'team', code: null };
   }
   return null;

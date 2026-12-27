@@ -93,9 +93,9 @@ export const deleteImageOutput = {
       z.object({
         id: z.string().describe('The image id asked for.'),
         outcome: z
-          .enum(['deleted', 'in_use', 'not_found'])
+          .enum(['deleted', 'in_use', 'not_found', 'failed'])
           .describe(
-            'deleted: gone from the gallery. in_use: kept, because the items in usedIn place it, or for reason (force removes it). not_found: not in the user’s gallery (another person’s, or already gone).',
+            'deleted: gone from the gallery. in_use: kept, because the items in usedIn place it, or for reason (force removes it). not_found: not in the user’s gallery (another person’s, or already gone). failed: the delete did not go through though others did; call again for it.',
           ),
         name: z.string().optional().describe('The picture’s name.'),
         usedIn: z
@@ -114,5 +114,5 @@ export const deleteImageOutput = {
     )
     .describe('One per id asked for, in order.'),
   deleted: z.number().describe('How many were removed.'),
-  kept: z.number().describe('How many were not (in use, or not found).'),
+  kept: z.number().describe('How many were not (in use, not found or failed).'),
 };

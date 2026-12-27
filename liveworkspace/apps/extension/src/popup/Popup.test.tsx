@@ -156,6 +156,9 @@ describe('Popup', () => {
     fireEvent.change(box, { target: { value: 'flow' } });
     expect(await screen.findByText('Flow two')).toBeTruthy();
     expect(rpc.search).toHaveBeenCalledWith({ q: 'flow', team: null });
+    // Enter that finishes an input method's word opens nothing.
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(rpc.open).not.toHaveBeenCalled();
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(rpc.open).toHaveBeenCalledWith({ url: 'https://www.livediagram.app/d/y' });
@@ -235,6 +238,19 @@ describe('Popup', () => {
     expect(rpc.markRead).toHaveBeenCalledWith({ key: 'k1', at: row.at });
     fireEvent.click(screen.getByRole('button', { name: 'Mark All Read' }));
     await waitFor(() => expect(rpc.markAllRead).toHaveBeenCalled());
+  });
+
+  it('leaves Escape in a reply to an input method’s word, then puts the reply away', async () => {
+    render(<Popup />);
+    fireEvent.click(await screen.findByRole('tab', { name: /Inbox/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }));
+    const field = screen.getByRole('textbox', { name: 'Reply to Priya Shah' });
+    fireEvent.change(field, { target: { value: '了解' } });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    expect(screen.getByRole('textbox', { name: 'Reply to Priya Shah' })).toBe(field);
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: 'Reply to Priya Shah' })).toBeNull();
+    expect(close).not.toHaveBeenCalled();
   });
 
   it('says when a reply did not send', async () => {

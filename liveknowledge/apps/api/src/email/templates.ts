@@ -65,10 +65,10 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
     html: shell(env, {
       heading: 'Your account has been deleted',
       intro:
-        'This confirms that your liveknowledge documents and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
+        'This confirms that your liveknowledge knowledgebases and your liveworkspace account have been permanently removed, as you requested. The account is closed for every liveworkspace app. There’s nothing left for you to do.',
       outro:
         'If this wasn’t you, or you change your mind, you’re always welcome back. liveknowledge is free and needs no account to start.',
-      ctaText: 'Start a new document',
+      ctaText: 'Start a new knowledgebase',
       ctaHref: `${base}/new`,
       footer:
         'This is a one-time confirmation of your account deletion. We won’t send any further email to this address.',
@@ -83,27 +83,26 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
 // presence / the Shared list); null falls back to "Someone".
 export function documentJoinedEmail(
   env: Env,
-  documentName: string,
+  document: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'your document';
+  const named = document.name.trim() ? escapeHtml(document.name.trim()) : 'your knowledgebase';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'DocumentJoined',
-    subject: `${whoText} opened one of your documents`,
+    subject: `${whoText} opened one of your knowledgebases`,
     html: shell(env, {
-      heading: 'Someone joined your document',
-      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a document you shared. They can collaborate on it with the access you granted.`,
+      heading: 'Someone joined your knowledgebase',
+      intro: `<strong>${who}</strong> just opened <strong>${named}</strong>, a knowledgebase you shared. They can collaborate on it with the access you granted.`,
       outro:
-        'Join notifications are on by default for documents you share. You can turn them off any time in your notification settings.',
-      ctaText: 'Open the document',
-      ctaHref: `${base}/explorer`,
+        'Join notifications are on by default for knowledgebases you share. You can turn them off any time in your notification settings.',
+      ctaText: 'Open the knowledgebase',
+      ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
       footer: manageNotificationsFooter(
         env,
-        'You’re receiving this because someone opened a document you shared.',
+        'You’re receiving this because someone opened a knowledgebase you shared.',
       ),
     }),
     unsubscribeUrl: profilePath(env),
@@ -134,7 +133,7 @@ export function actionAssignedEmail(
   const whoText =
     assignerName && assignerName.trim() ? escapeText(assignerName.trim()) : 'A teammate';
   const liveDoc =
-    document && document.name.trim() ? escapeHtml(document.name.trim()) : 'a shared document';
+    document && document.name.trim() ? escapeHtml(document.name.trim()) : 'a shared knowledgebase';
   const action = escapeHtml(actionName.trim());
   const detail = description?.trim()
     ? escapeHtml(
@@ -147,7 +146,7 @@ export function actionAssignedEmail(
   const dueText = dueDay ? `, due <strong>${dueDay}</strong>` : '';
   const intro = document
     ? `<strong>${who}</strong> assigned you an action on <strong>${liveDoc}</strong>: <strong>${action}</strong>${dueText}.`
-    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its document yet, so ask them to share it with you.`;
+    : `<strong>${who}</strong> assigned you an action: <strong>${action}</strong>${dueText}. You can’t open its knowledgebase yet, so ask them to share it with you.`;
   return {
     kind: 'ActionAssigned',
     subject: `${whoText} assigned you an action`,
@@ -157,7 +156,7 @@ export function actionAssignedEmail(
       ...(detail ? { outro: detail } : {}),
       ...(document
         ? {
-            ctaText: 'Open the document',
+            ctaText: 'Open the knowledgebase',
             ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
           }
         : { ctaText: 'Open liveknowledge', ctaHref: `${base}/explorer` }),
@@ -181,8 +180,8 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
   const who = name ? escapeHtml(name) : 'A teammate';
   const whoText = name ? escapeText(name) : 'A teammate';
   const title = input.item.name.trim();
-  const item = title ? escapeHtml(title) : 'a shared document';
-  const itemText = title ? escapeText(title) : 'a document';
+  const item = title ? escapeHtml(title) : 'a shared knowledgebase';
+  const itemText = title ? escapeText(title) : 'a knowledgebase';
   const due = input.due ? APPROVAL_DUE.format(new Date(`${input.due}T00:00:00Z`)) : null;
   const note = input.note?.trim()
     ? escapeHtml(
@@ -198,7 +197,7 @@ export function approvalRequestedEmail(env: Env, input: ApprovalEmailInput): Ren
       heading: 'Your approval is requested',
       intro: `<strong>${who}</strong> asked you to approve <strong>${item}</strong>${due ? ` by <strong>${due}</strong>` : ''}. Open it to approve it or request changes.`,
       ...(note ? { outro: note } : {}),
-      ctaText: 'Review the document',
+      ctaText: 'Review the knowledgebase',
       ctaHref: `${base}/document/${encodeURIComponent(input.item.id)}`,
       footer: manageNotificationsFooter(
         env,
@@ -229,9 +228,11 @@ export function mentionedEmail(
   const who = authorName && authorName.trim() ? escapeHtml(authorName.trim()) : 'A teammate';
   const whoText = authorName && authorName.trim() ? escapeText(authorName.trim()) : 'A teammate';
   const liveDoc =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'a shared document';
+    documentName && documentName.trim()
+      ? escapeHtml(documentName.trim())
+      : 'a shared knowledgebase';
   const documentText =
-    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'a document';
+    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'a knowledgebase';
   return {
     kind: 'Mentioned',
     subject: `${whoText} mentioned you in ${documentText}`,
@@ -239,7 +240,7 @@ export function mentionedEmail(
       heading: 'You were mentioned',
       intro: `<strong>${who}</strong> mentioned you in a comment on <strong>${liveDoc}</strong>:`,
       outro: `“${escapeHtml(mentionQuote(commentText))}”`,
-      ctaText: 'Open the document',
+      ctaText: 'Open the knowledgebase',
       ctaHref: docHref,
       footer: manageNotificationsFooter(
         env,
@@ -272,21 +273,21 @@ export function commentNotificationEmail(
   const whoText =
     commenterName && commenterName.trim() ? escapeText(commenterName.trim()) : 'Someone';
   const nameText =
-    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'your document';
+    documentName && documentName.trim() ? escapeText(documentName.trim()) : 'your knowledgebase';
   const who = commenterName && commenterName.trim() ? escapeHtml(commenterName.trim()) : 'Someone';
   const name =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'your document';
+    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'your knowledgebase';
   return {
     kind: 'CommentNotification',
     subject: `${whoText} commented on ${nameText}${ai ? ' (Generated by AI)' : ''}`,
     html: shell(env, {
-      heading: 'New comment on your document',
-      intro: `<strong>${who}</strong> left a comment on <strong>${name}</strong>. ${ai ? 'The comment is marked <strong>Generated by AI</strong>: an AI assistant wrote it with their access. ' : ''}Open the document to read it and reply.`,
-      ctaText: 'Open the document',
+      heading: 'New comment on your knowledgebase',
+      intro: `<strong>${who}</strong> left a comment on <strong>${name}</strong>. ${ai ? 'The comment is marked <strong>Generated by AI</strong>: an AI assistant wrote it with their access. ' : ''}Open the knowledgebase to read it and reply.`,
+      ctaText: 'Open the knowledgebase',
       ctaHref: `${base}/document/${encodeURIComponent(documentId)}`,
       footer: manageNotificationsFooter(
         env,
-        'You’re receiving this because someone commented on a document you own.',
+        'You’re receiving this because someone commented on a knowledgebase you own.',
       ),
     }),
     unsubscribeUrl: profilePath(env),
@@ -299,10 +300,10 @@ export function milestoneEmail(env: Env, count: number): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'Milestone',
-    subject: `You’ve made ${count} documents on liveknowledge`,
+    subject: `You’ve made ${count} knowledgebases on liveknowledge`,
     html: shell(env, {
-      heading: `That’s ${count} documents`,
-      intro: `Nice work, you’ve created <strong>${count}</strong> documents on liveknowledge. Thanks for building with us.`,
+      heading: `That’s ${count} knowledgebases`,
+      intro: `Nice work, you’ve created <strong>${count}</strong> knowledgebases on liveknowledge. Thanks for building with us.`,
       outro: 'Here’s to the next one.',
       ctaText: 'Open your Explorer',
       ctaHref: `${base}/explorer`,
@@ -321,19 +322,19 @@ export function firstShareEmail(env: Env): RenderedEmail {
   const base = appBaseUrl(env);
   return {
     kind: 'FirstShare',
-    subject: 'You shared your first document',
+    subject: 'You shared your first knowledgebase',
     html: shell(env, {
-      heading: 'Your first shared document',
+      heading: 'Your first shared knowledgebase',
       preheader: 'Anyone with the link can open it now, and you stay in control.',
       intro:
-        'Nice work, you just shared a document for the first time. Anyone with the link can open it, and you stay in control:',
+        'Nice work, you just shared a knowledgebase for the first time. Anyone with the link can open it, and you stay in control:',
       points: [
         'Hand out a <strong>view-only</strong> or an <strong>editor</strong> link, whichever fits.',
         'Set a link to <strong>expire</strong> after a week, a month, or six months.',
         'Revoke a link any time from the Share dialog, and it stops working instantly.',
       ],
       outro:
-        'Collaboration needs no account, so whoever you share with can jump straight into the document.',
+        'Collaboration needs no account, so whoever you share with can jump straight into the knowledgebase.',
       ctaText: 'Open your Explorer',
       ctaHref: `${base}/explorer`,
       footer: manageNotificationsFooter(
@@ -348,7 +349,7 @@ export function firstShareEmail(env: Env): RenderedEmail {
 // Request Access (liveworkspace/docs/specs/004-index/request-access.md "The emails"), worded once
 // (@liveworkspace/email/access-request) in this app's look: someone asked for access to a document the recipient manages
 // (opt-out with the join switch), and a manager shared it with the person who asked (no switch: they asked for it).
-const ACCESS_WORDS = { noun: 'document', escape: xmlEscape };
+const ACCESS_WORDS = { noun: 'knowledgebase', escape: xmlEscape };
 
 export function accessRequestedEmail(env: Env, input: AccessRequestedEmailInput): RenderedEmail {
   const inbox = `${appBaseUrl(env)}/explorer/inbox?at=${encodeURIComponent(`r:${input.requestId}`)}`;

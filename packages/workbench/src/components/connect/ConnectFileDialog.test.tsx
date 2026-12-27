@@ -415,6 +415,35 @@ describe('the name and template step', () => {
 });
 
 describe('when making fails', () => {
+  const tabs = () => {
+    let n = 0;
+    return () => `tab-${(n += 1)}`;
+  };
+
+  it('tries again with the same tab, so a file made unheard is found', async () => {
+    const { client, props } = setup({ newTabId: tabs() });
+    client.makeBeside.mockRejectedValueOnce(new IndexError(503, 'unavailable'));
+    await toNameStep();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Slide Deck' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try Again' }));
+    await waitFor(() => expect(props.onConnected).toHaveBeenCalledWith('tab-1', DECK));
+    expect(client.makeBeside.mock.calls[1]).toEqual(client.makeBeside.mock.calls[0]);
+  });
+
+  it('closed before an answer that never comes, asks once more and bins the file', async () => {
+    const { client, props } = setup({ newTabId: tabs() });
+    let fail: (e: unknown) => void = () => {};
+    client.makeBeside.mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+    await toNameStep();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Slide Deck' }));
+    await screen.findByRole('status');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await act(async () => fail(new IndexError(503, 'unavailable')));
+    await waitFor(() => expect(client.deleteItem).toHaveBeenCalledWith('d1', { permanent: false }));
+    expect(client.makeBeside.mock.calls[1]).toEqual(client.makeBeside.mock.calls[0]);
+    expect(props.addTab).not.toHaveBeenCalled();
+  });
+
   it('returns to the name step and says so, offering Try Again', async () => {
     const { client, props } = setup();
     client.makeBeside.mockRejectedValueOnce(new IndexError(503, 'unavailable'));

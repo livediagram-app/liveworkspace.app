@@ -1639,7 +1639,7 @@ session and the `all` scope. Help's "Set Up liveworkspace" article and Settings 
   (`@liveworkspace/explorer/new-team`, not a whole barrel), through that package's files, and fails when one of them
   has a `dark:` class the sheet never emits.
 - The front door, Organisations, Comparison, the dashboard, Status and the privacy policy and terms are indexable: title, description, canonical,
-  Open Graph, `robots.txt` and `sitemap.xml`. Every other page's title names the page and then the site
+  Open Graph, `robots.txt` (which also points at the help centre's own sitemap) and `sitemap.xml`. Every other page's title names the page and then the site
   (`Status · liveworkspace`), the same in its Open Graph and X cards, so a search result or a tab never reads
   "Status" alone.
 

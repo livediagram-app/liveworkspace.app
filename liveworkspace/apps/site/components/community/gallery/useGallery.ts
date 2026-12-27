@@ -27,9 +27,10 @@ import {
 } from '../lib/url-search';
 
 // The gallery's state. Filters are read from the URL
-// and written back to it; the first page of posts loads whenever they change; Load More appends the
-// next page in memory. A result remembers which filters it answered, so "loading" is derived (the
-// result is for other filters) rather than set by hand, and a slow answer for stale filters is
+// and written back to it; the first page of posts loads whenever they, or whose posts these are (the app's or All
+// Apps), change; Load More appends the
+// next page in memory. A result remembers which posts and filters it answered, so "loading" is derived (the
+// result is for others) rather than set by hand, and a slow answer for stale filters is
 // dropped. With `is:mine` in the search (My Shares) the posts come from the signed-in author's own list
 // instead, once `session` says who that is; signed out, the status is `signed-out` and nothing loads.
 
@@ -89,7 +90,7 @@ export function useGallery(session: CommunitySession | null): Gallery {
   const [reload, setReload] = useState(0);
   const key =
     filters && sessionReady && !signedOut
-      ? `${writeQueryState(filters)}#${reload}${mine ? `#mine:${session?.userId ?? ''}` : ''}`
+      ? `${scope}${writeQueryState(filters)}#${reload}${mine ? `#mine:${session?.userId ?? ''}` : ''}`
       : null;
 
   const loadPage = useCallback(

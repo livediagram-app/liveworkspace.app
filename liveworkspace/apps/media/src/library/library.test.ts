@@ -1,12 +1,13 @@
 // The Library over HTTP (liveworkspace/docs/specs/006-media/libraries.md): who may save, place and tidy (Personal is its
 // owner's, a team's members add, its admins tidy), kinds an app lacks, pictures copied under the team's grant, the old
 // shape libraries read in place and copied on first write, and an owner's items through merge and delete.
-import type {
-  LibraryItemSummary,
-  LibraryListResponse,
-  LibraryPlaceResponse,
-  MediaUploadResponse,
-  MediaUsageResponse,
+import {
+  LIBRARY_ITEMS_PER_SCOPE_MAX,
+  type LibraryItemSummary,
+  type LibraryListResponse,
+  type LibraryPlaceResponse,
+  type MediaUploadResponse,
+  type MediaUsageResponse,
 } from '@liveworkspace/media';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
@@ -317,6 +318,44 @@ describe('the old shape libraries, read in place', () => {
     ).json()) as LibraryListResponse;
     expect(after.items.map((i) => i.title).sort()).toEqual(['Bucket', 'Lambda']);
     expect(after.items.every((i) => !i.id.startsWith('legacy~'))).toBe(true);
+  });
+
+  it('still lists a shape library whose copy lost its room to a save made meanwhile', async () => {
+    const env = withHuddle();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(LEGACY)),
+    );
+    const list = async () =>
+      (
+        (await (await lib('list', { actor: actor('user_a') }, env)).json()) as LibraryListResponse
+      ).items.map((i) => i.title);
+    expect(await list()).toEqual(['Lambda', 'S3']);
+    // The copy counts the scope, then another save takes the last places before its batch.
+    const first = db.env.MEDIA_DB.batch.bind(db.env.MEDIA_DB);
+    const batch = vi.spyOn(db.env.MEDIA_DB, 'batch').mockImplementationOnce(async (statements) => {
+      await db.env.MEDIA_DB.prepare(
+        `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+         INSERT INTO library_items (id, scope, scope_id, folder, title, width, height, kinds, elements, images, app,
+           created_by, created_at, updated_at)
+         SELECT 'full' || i, 'personal', 'user_a', '', 'Full', 1, 1, '[]', '[]', '[]', 'livediagram.app', 'user_a', 1, 1
+           FROM n`,
+      )
+        .bind(LIBRARY_ITEMS_PER_SCOPE_MAX - 1)
+        .run();
+      return first(statements);
+    });
+    const listed = (await (
+      await lib('list', { actor: actor('user_a') }, env)
+    ).json()) as LibraryListResponse;
+    const renamed = await lib(
+      'rename',
+      { actor: actor('user_a'), id: listed.items[0]!.id, title: 'Bucket' },
+      env,
+    );
+    expect(batch).toHaveBeenCalled();
+    expect(renamed.status).toBe(409);
+    expect((await list()).filter((title) => title !== 'Full').sort()).toEqual(['Lambda', 'S3']);
   });
 
   it('never asks the caller’s own app, and reads nothing for a guest', async () => {

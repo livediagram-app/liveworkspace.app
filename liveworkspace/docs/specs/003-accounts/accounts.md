@@ -403,7 +403,9 @@ Each event names its team (`detail.teamId`) and is written to the outbox (`index
 batch as its change, so a change is never recorded without its event, and an event is never recorded for a change
 that didn't happen (a second answer to one invitation). After the response, a request's events go to the index in
 one call (`POST /internal/events`, with the merge key, at most 100 a call). The 15-minute cron sends again whatever is still waiting, up to 10 calls a run. An event's id is stable, so
-sending it twice changes nothing; one the index keeps refusing is dropped after 96 tries. At most 5,000
+sending it twice changes nothing. A call the index refuses (400, 413 or 422) is halved until the event at fault is
+alone, so the others go on their way; that one is left to the cron and dropped after 96 refusals. A try with no
+answer, or any other, counts for none. At most 5,000
 events wait: each cron run first drops the oldest beyond that, so with no index configured, or one down for
 days, the outbox stays bounded (`trimEventOutbox`). An event carries the name of the person who acted, and for a
 member's event their name or address, so the audit log can say who without asking accounts.
@@ -878,8 +880,9 @@ so none can hang a page the way the token answer did:
   requests do. Each gives up after
   10 s (`ACCOUNT_CALL_TIMEOUT_MS`), and the caller treats it as accounts being out of reach, as it already treats a
   network error. The two writes that would make something twice if repeated (minting an API token, making a team)
-  wait 20 s (`ACCOUNT_WRITE_TIMEOUT_MS`), and their timeout says the outcome is unknown rather than failed
-  (`AccountCallTimeout`, `unconfirmed`): New Team answers **504** `{ "error": "team_create_unconfirmed" }`, never
+  wait 20 s (`ACCOUNT_WRITE_TIMEOUT_MS`) and are sent once: a binding that throws is not followed by the public
+  route, since it may have done the write. Their timeout, or that throw, says the outcome is unknown rather
+  than failed (`AccountCallTimeout`, `unconfirmed`): New Team answers **504** `{ "error": "team_create_unconfirmed" }`, never
   the 503 that reads as safe to repeat.
   The Explorer's New Team (its dialog, and the Move dialog's tile) says so in words when that, or the router's own
   **504** for the same request, comes back: "The team may have been made. Refresh to check.", with **Refresh**,
@@ -1214,7 +1217,9 @@ until 2026-11, 45 days since); access tokens, an hour then and 15 minutes now, h
 Every check of a liveworkspace token (`@liveworkspace/auth-client` `createVerifier` and `createPersonVerifier`, in
 each app's API, the index, Drive and this Worker's own bearer check) accepts the issuer it is configured with and its
 twin on the other host, and the same for each audience. The twins are one named constant,
-`BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. The key
+`BARE_WWW_TRANSITION` in `@liveworkspace/sites/www`, with the date before which they must not be dropped. It lists
+liveworkspace.app and the four apps that were live before the move: livehuddle and liveknowledge opened on `www.`, so
+no token, file or origin of theirs from before it exists to keep working. The key
 set is the same on both hosts, so a check fetches it from wherever its `ACCOUNTS_URL` points. Two places check tokens
 inside Better Auth, which only knows its own issuer: the account API's `vouchedPerson` and closing an account both
 introspect an app's access token. Only an access token can reach them, and those last an hour, so for the hour after
@@ -1225,8 +1230,9 @@ named a host; CLI logins and MCP connectors, which hold those, keep working unto
 **Audiences stay as registered.** An audience is a name, not an address: each app's client is bound to its resource
 (`https://liveplanner.app/api`, `https://livediagram.app/api`), and every refresh token to the resources it was
 granted for. Asking for a `www.` resource with one of those refresh tokens is refused, which would sign everyone
-out, so `RESOURCES` and each app's `API_RESOURCE` stay as they are. Verification already accepts the `www.` twin, so
-a later move needs only the clients' resources re-bound.
+out, so `RESOURCES` and each app's `API_RESOURCE` stay as they are. Verification already accepts the `www.` twin of
+the apps in the transition, so a later move needs only their clients' resources re-bound (livehuddle and
+liveknowledge would join the list first).
 
 **Every client holds its app's resource.** Each client is bound to its app's API as `RESOURCES` names it for that
 environment; a host move re-binds its resources with its redirect URIs, never one without the other. A client whose
@@ -1686,7 +1692,8 @@ the devices, the `push…` switches and the VAPID key, and sends what an app han
   each a `notify…` key), which answers just those keys for each owner, in the `all` scope and the
   calling app's (`{ settings: { [owner]: { all, app } } }`, an owner with nothing stored left out). One
   query over the settings' primary key and their JSON, so a mention of twenty people costs what one
-  does. A switch read that fails counts as on; an address read that fails reaches nobody. Guests are
+  does. A switch read that fails counts as on; an address read that fails reaches nobody, and a caller that
+  marks people as told can ask to hear of it (`throwUnread`). Guests are
   dropped first: they have no address.
 - **A team's people.** `POST /api/account/internal/teams/members` `{ teamId }` (`readTeamPeople`)
   answers the team's name and its joined and invited people (`{ id, userId, email, name, role, status, color }`,

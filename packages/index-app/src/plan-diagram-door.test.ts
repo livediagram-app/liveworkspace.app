@@ -155,6 +155,17 @@ describe("livediagram's plan-diagram door", () => {
     expect((await draw({ ...DRAW, itemId: 'd1', tabId: 't1' }, run)).status).toBe(200);
   });
 
+  it("takes a new diagram's id from an attempt, and says a taken one moved on", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const newId = '0d5f1f0e-7c1b-8a55-9b1e-1a2b3c4d5e6f';
+    const run = vi.fn(async () => ({ status: 'ok' as const, id: newId, tabId: 't1' }));
+    expect((await draw({ ...DRAW, newId }, run)).status).toBe(201);
+    expect(run).toHaveBeenCalledWith({ ...DRAW, newId });
+    expect((await draw({ ...DRAW, newId: 'nope' }, run)).status).toBe(400);
+    expect((await draw({ ...DRAW, newId, itemId: 'd1', tabId: 't1' }, run)).status).toBe(400);
+    expect((await draw({ ...DRAW, newId }, async () => ({ status: 'moved_on' }))).status).toBe(409);
+  });
+
   it('says why it would not draw', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});

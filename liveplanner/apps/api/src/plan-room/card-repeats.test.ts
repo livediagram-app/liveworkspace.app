@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { repeatCopyId, type Item, type RepeatRule } from '@liveplanner/items';
-import { REPEAT_COPIES_PER_WAKE, REPEAT_MORE_MS } from './card-repeats';
+import { REPEAT_COPIES_PER_WAKE, REPEAT_MORE_MS, REPEAT_ROW_RETRY_MS } from './card-repeats';
 import { createPlan, endRepeatWorld, repeatWorld, type RepeatWorld } from './test-repeat-world';
 
 // Repeating cards from the plan's own alarm (docs/specs/026-plan/items.md "Repeating cards"), end to end: the real
@@ -209,6 +209,21 @@ describe('a repeating card', () => {
     expect(await w.items('A')).toHaveLength(n + REPEAT_COPIES_PER_WAKE);
     await wakeAt('2026-11-03T00:00:01Z');
     expect(await w.items('A')).toHaveLength(2 * n);
+  });
+
+  it('tries a failed turn again an hour later, so one bad read never stops a repeat', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const source = await w.make('A', { title: 'Standup notes', repeat: rule() });
+    await plan().room.alarm();
+    const read = vi.spyOn(schedule() as unknown as { read: () => Promise<never> }, 'read');
+    read.mockRejectedValueOnce(new Error('storage reset'));
+    await wakeAt('2026-11-03T00:00:00Z');
+    expect(copiesOf(await w.items('A'), source)).toHaveLength(0);
+    expect(schedule().at).toBe(at('2026-11-03T00:00:00Z') + REPEAT_ROW_RETRY_MS);
+    await wakeAt('2026-11-03T01:00:00Z');
+    expect(copiesOf(await w.items('A'), source).map((c) => c.id)).toEqual([
+      repeatCopyId(source.id, '2026-11-03'),
+    ]);
   });
 
   it('a duplicated plan starts its own copies from the day it sees the rule, never catching up', async () => {

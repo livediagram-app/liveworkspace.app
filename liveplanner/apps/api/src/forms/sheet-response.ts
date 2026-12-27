@@ -23,12 +23,14 @@ import {
   usedSheetRows,
 } from '../db';
 import type { PlanEnv } from '../types';
+import type { TakenPart } from '../plan-room/taken-writes';
 import type { PlanRouteContext } from '../routes/context';
 import { SHEET_WRITE_RETRIES } from '../routes/sheet-route-kit';
 import { storeSheetWrite } from '../routes/sheet-write-route';
 import { sheetOnItsTab } from './form-tab';
 
-type SheetRowOutcome = 'written' | 'missing' | 'full' | 'busy';
+// `again`: the same response was taken before (its `sendId`, plan-room/taken-writes.ts), so nothing was written.
+type SheetRowOutcome = 'written' | 'again' | 'missing' | 'full' | 'busy';
 
 // Whether the sheet a form sends its responses to is still there, on its tab in the project (form-tab.ts).
 export async function sheetThere(
@@ -38,6 +40,9 @@ export async function sheetThere(
 ): Promise<boolean> {
   return sheetOnItsTab(ctx.env, projectId, sheet);
 }
+
+/** How a response's row is noted as taken. */
+export const sentResponse = (sentId: string): TakenPart => ({ sendId: sentId, part: 'form' });
 
 export async function writeResponseRow(
   ctx: PlanRouteContext,
@@ -49,10 +54,13 @@ export async function writeResponseRow(
     number: number | null;
     preview: boolean;
     by: SheetPerson;
+    // The response's name, the same for the same answers sent again; absent for one that gave none.
+    sentId?: string | undefined;
   },
 ): Promise<SheetRowOutcome> {
   const { env } = ctx;
   const { projectId, sheet } = input;
+  const taken = input.sentId ? sentResponse(input.sentId) : undefined;
   if (!(await planHasTab(env, projectId, sheet.tabId))) return 'missing';
   // Planned against the sheet as stored and stored only at that rev; a sheet that moved on meanwhile is read and
   // planned again, so the row never lands on rows or columns that are no longer where the plan put them.
@@ -91,11 +99,12 @@ export async function writeResponseRow(
       { write, unchecked: true },
       input.by,
       null,
-      { atRev: head.rev },
+      { atRev: head.rev, taken },
     );
     if (res.ok) {
       // Every planned cell landed, or the row is not there to see: say so rather than thank anyone for it.
       const stored = await res.json<SheetWriteResponse>();
+      if (stored.again) return 'again';
       const planned = cellsOf(write).length;
       const landed = cellsOf(stored.applied).length;
       if (landed === planned) return 'written';

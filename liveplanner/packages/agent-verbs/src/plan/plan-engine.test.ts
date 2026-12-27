@@ -956,6 +956,18 @@ describe('addBoard', () => {
     expect((put.body as { expectedRev: number }).expectedRev).toBe(3);
   });
 
+  it('says the board is there when its card types could not be saved, so it is never added twice', async () => {
+    const { api: a, seen } = api({
+      [`/projects/${D}/item-types`]: () => new Response('', { status: 502 }),
+    });
+    const r = await addBoard(a, D, { preset: 'sprint' }, 'mcp');
+    expect(seen.filter((s) => s.path.endsWith('/changesets'))).toHaveLength(1);
+    expect(r).toMatchObject({ ok: false, code: 'board_types_failed' });
+    expect(!r.ok && r.message).toMatch(
+      /was added, but its card types were not saved.*Never add it/,
+    );
+  });
+
   it('takes a tab, and refuses an unknown tab, type or preset', async () => {
     const { api: a } = api();
     expect(await addBoard(a, D, { tabId: 't2', preset: 'todo' }, 'cli')).toMatchObject({
@@ -1110,6 +1122,16 @@ describe('change lines', () => {
 });
 
 describe('changeBoard', () => {
+  it('says the board changed when its card types could not take its columns', async () => {
+    const { api: a, seen } = api({
+      [`/projects/${D}/item-types`]: () => new Response('', { status: 502 }),
+    });
+    const r = await changeBoard(a, D, { board: 'Sprint', columns: ['To Do', 'Review'] }, 'mcp');
+    expect(seen.filter((s) => s.path.endsWith('/changesets'))).toHaveLength(1);
+    expect(r).toMatchObject({ ok: false, code: 'board_types_failed' });
+    expect(!r.ok && r.message).toMatch(/^The board changed, but/);
+  });
+
   it('reshapes the board as one changeset, by title', async () => {
     const { api: a, seen } = api();
     const r = await changeBoard(

@@ -42,7 +42,7 @@ import { ApiError, apiFetch, apiJson, clientFor, reportApiFailure } from './api'
 import { READ_ONLY_TOKEN_CODE } from '@liveworkspace/api-client';
 import { readDocument } from './read-document';
 import type { Env } from '@liveworkspace/mcp-kit/env';
-import { afterMade, afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
+import { afterChanged, afterMade, afterTabMade } from '@liveworkspace/mcp-kit/tool-result';
 import { deleteRefusal, searchDocuments } from '@livediagram/agent-verbs';
 import {
   deepLink,
@@ -650,7 +650,7 @@ export function registerTools(server: McpServer, env: Env): void {
         env,
         token,
         `/documents/${encodeURIComponent(args.documentId)}/tabs/${encodeURIComponent(tabId)}`,
-      );
+      ).catch(afterChanged);
       // An edit that changed nothing records no changeset and so carries no lint: the tab's own lint is read instead, so
       // the answer still says what is wrong with it rather than "lint unavailable".
       const lint =

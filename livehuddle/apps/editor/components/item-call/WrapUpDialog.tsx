@@ -51,6 +51,7 @@ export function WrapUpDialog({
 }) {
   const titleId = useId();
   const summaryId = useId();
+  const overId = useId();
   const toast = useToast();
   const draft = useMemo(
     () => summaryDraft(call, call.names, tabs as unknown as readonly NoteTab[]),
@@ -147,8 +148,8 @@ export function WrapUpDialog({
     }
   };
 
-  const ready =
-    !!kb && title.trim() !== '' && body.trim() !== '' && body.length <= ITEM_CALL_SUMMARY_MAX;
+  const over = body.length - ITEM_CALL_SUMMARY_MAX;
+  const ready = !!kb && title.trim() !== '' && body.trim() !== '' && over <= 0;
 
   return (
     <Dialog open onClose={onClose} ariaLabel="Wrap Up" size="xl" className="max-h-[90vh]">
@@ -190,8 +191,19 @@ export function WrapUpDialog({
             onChange={(e) => setBody(e.target.value)}
             rows={12}
             readOnly={writing}
+            aria-invalid={over > 0 || undefined}
+            aria-describedby={over > 0 ? overId : undefined}
             className={`${FIELD} font-mono text-xs leading-relaxed`}
           />
+          {over > 0 ? (
+            <div id={overId} className="mt-2">
+              <Callout tone="warning" role="status" as="p">
+                The summary is {over.toLocaleString('en-GB')}{' '}
+                {over === 1 ? 'character' : 'characters'} too long to send. It can hold{' '}
+                {ITEM_CALL_SUMMARY_MAX.toLocaleString('en-GB')}.
+              </Callout>
+            </div>
+          ) : null}
         </div>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">

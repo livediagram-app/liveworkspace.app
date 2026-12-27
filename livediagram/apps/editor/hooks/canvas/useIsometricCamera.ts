@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { clampElevation, ISO_TILT_DEG } from '@/lib/isometric';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 // Isometric camera (docs/specs/008-canvas/isometric-view.md): the orbit-able angle of the isometric view.
 // Local view state — like the spotlight / viewport, it never persists and is
@@ -29,6 +30,7 @@ export function useIsometricCamera() {
     let lastX = startClientX;
     let lastY = startClientY;
     const onMove = (e: PointerEvent) => {
+      if (isSecondFinger(e)) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
@@ -39,12 +41,15 @@ export function useIsometricCamera() {
       setAzimuth((a) => a + dx * AZIMUTH_DEG_PER_PX);
       setElevation((el) => clampElevation(el - dy * ELEVATION_DEG_PER_PX));
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (isSecondFinger(e)) return;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   // The caller builds the CSS transform via isoTransform(azimuth, elevation,

@@ -38,8 +38,9 @@ import {
 
 /** How many organisations the hourly sweep keeps in step a run. */
 export const ORGANISATION_SYNCS_PER_SWEEP = 20;
-/** How long an organisation goes unread before the sweep reads it again. */
-export const ORGANISATION_SYNC_EVERY_MS = 60 * 60 * 1000;
+/** How long an organisation goes unread before the sweep reads it again: under the hourly cron's own hour, so a run a
+ *  moment early never leaves one for the next. */
+export const ORGANISATION_SYNC_EVERY_MS = 30 * 60 * 1000;
 /** An organisation's most teams (accounts' MAX_TEAMS_PER_ORGANISATION). */
 const TEAMS_MAX = 200;
 /** Owners a statement reads at once: D1 binds no more than 100. */

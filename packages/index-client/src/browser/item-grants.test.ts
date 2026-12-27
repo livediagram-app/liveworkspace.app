@@ -166,6 +166,32 @@ describe('grant', () => {
     expect((await grants.grant('d1'))?.grant).toBe('g');
   });
 
+  it('takes a server error or a rate limit as no answer: nothing remembered, no refusal, asked again', async () => {
+    for (const [i, err] of [
+      new IndexError(503, 'unknown'),
+      new IndexError(429, 'rate_limited'),
+    ].entries()) {
+      index.grant.mockRejectedValueOnce(err).mockResolvedValueOnce(grantOf(`g${i}`));
+      expect(await grants.grant(`d${i}`)).toBeNull();
+      expect(grants.refusal(`d${i}`)).toBeNull();
+      expect((await grants.grant(`d${i}`))?.grant).toBe(`g${i}`);
+    }
+  });
+
+  it('forgets an older refusal once the index could not be reached, and keeps a grant still held', async () => {
+    index.grant
+      .mockRejectedValueOnce(new IndexError(401, 'password_required', null, 'CODE'))
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(grantOf('g'))
+      .mockRejectedValueOnce(new IndexError(502, 'unknown'));
+    await grants.grant('d1');
+    await grants.grant('d1', null, { fresh: true });
+    expect(grants.refusal('d1')).toBeNull();
+    expect((await grants.grant('d1'))?.grant).toBe('g');
+    expect(await grants.grant('d1', null, { fresh: true })).toBeNull();
+    expect(grants.held('d1')).toBe('g');
+  });
+
   it("takes a seeded grant (the create's), and the one the page asked for before its code loaded", async () => {
     grants.seed('d1', grantOf('seeded'));
     expect((await grants.grant('d1'))?.grant).toBe('seeded');
@@ -205,6 +231,7 @@ it('keepFresh tries a renewal the network failed again, and stops on a refusal',
   index.grant
     .mockResolvedValueOnce(grantOf('g1'))
     .mockRejectedValueOnce(new TypeError('offline'))
+    .mockRejectedValueOnce(new IndexError(503, 'unknown'))
     .mockResolvedValueOnce(grantOf('g2'))
     .mockRejectedValueOnce(new IndexError(403, 'forbidden'));
   const stop = grants.keepFresh('d1');
@@ -212,11 +239,13 @@ it('keepFresh tries a renewal the network failed again, and stops on a refusal',
   expect(index.grant).toHaveBeenCalledTimes(2);
   await vi.advanceTimersByTimeAsync(GRANT_RETRY_MS);
   expect(index.grant).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(GRANT_RETRY_MS);
+  expect(index.grant).toHaveBeenCalledTimes(4);
   expect(grants.held('d1')).toBe('g2');
   await vi.advanceTimersByTimeAsync(TEN_MIN);
-  expect(index.grant).toHaveBeenCalledTimes(4);
+  expect(index.grant).toHaveBeenCalledTimes(5);
   await vi.advanceTimersByTimeAsync(TEN_MIN);
-  expect(index.grant).toHaveBeenCalledTimes(4);
+  expect(index.grant).toHaveBeenCalledTimes(5);
   stop();
 });
 

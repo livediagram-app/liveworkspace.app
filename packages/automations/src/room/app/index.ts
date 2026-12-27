@@ -2,6 +2,7 @@
 // helpers, the comment triggers' watch, rules in files and copies, where the item stands, the room's and the
 // Worker's public doors, the kit's sends and snapshots, the routes' caller, the manifest's operations and a rule's
 // email. An app writes only what is its own: its kinds, its outline, text and templates, and its call sites.
+export * from './anonymise';
 export * from './host';
 export * from './collab-watch';
 export * from './rules-file';

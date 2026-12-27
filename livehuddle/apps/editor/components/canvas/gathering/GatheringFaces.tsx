@@ -14,12 +14,14 @@ import {
   gardenStage,
   gardenWilted,
   piecePlayOf,
+  roomNow,
   WATER_GAP_MS,
   type ShapeElement,
 } from '@livehuddle/document';
 import { pieceControlProps } from '@/lib/piece-control';
 import { sendPieceDelta, usePieceEditor, useTimerTakePart } from '@/lib/timer-piece-controls';
 import { useMicHolder } from '@/lib/gathering/mic-holders';
+import { deviceTimeAfter, useRoomClockOffset } from '@/lib/gathering/use-room-clock';
 import { useWaitUntil } from '@/lib/gathering/use-wait-until';
 import { useMinuteNow } from '@/lib/minute-clock';
 import { useGameSeats } from '@/lib/table-games/table-game-scene';
@@ -161,11 +163,12 @@ function BalloonsFace({ element }: { element: ShapeElement }) {
   const [editing, setEditing] = useState(false);
   const play = piecePlayOf(element, 'balloons');
   const lastAt = play.piece === 'balloons' && play.seq > 0 ? play.at : -Infinity;
+  const offset = useRoomClockOffset();
   // Celebrate may be pressed again ten seconds after a burst: one timer re-renders it when the gap is over.
-  const wait = useWaitUntil(lastAt + BURST_GAP_MS);
+  const wait = useWaitUntil(deviceTimeAfter(lastAt, BURST_GAP_MS, offset));
   if (!takePart) return null;
   const celebrate = () => {
-    const at = Date.now();
+    const at = roomNow();
     if (sendPieceDelta(element.id, { do: 'celebrate', id: newId(), at }))
       track('Canvas', 'Used', 'Celebrate');
   };
@@ -240,14 +243,18 @@ function GardenBedFace({ element }: { element: ShapeElement }) {
   const garden = play.piece === 'garden' ? play : null;
   const lastWater = garden?.lastWater ?? 0;
   // Watered just now until its ten minutes are up: one timer re-renders it then.
-  const watered = useWaitUntil(lastWater > 0 ? lastWater + WATER_GAP_MS : 0);
-  // Wilting is a week's matter: the shared minute clock is fine enough.
-  const minute = useMinuteNow();
+  const offset = useRoomClockOffset();
+  const watered = useWaitUntil(
+    lastWater > 0 ? deviceTimeAfter(lastWater, WATER_GAP_MS, offset) : 0,
+  );
+  // Wilting is a week's matter: the shared minute clock is fine enough to look again by. The room's time itself is
+  // read, since a watering inside this minute is ahead of the minute's start.
+  useMinuteNow();
   if (!garden) return null;
   const stage = GARDEN_STAGE_NAMES[gardenStage(garden.minutes)];
-  const wilted = garden.lastVisit > 0 && gardenWilted(garden.lastVisit, minute);
+  const wilted = garden.lastVisit > 0 && gardenWilted(garden.lastVisit, roomNow());
   const water = () => {
-    const at = Date.now();
+    const at = roomNow();
     if (sendPieceDelta(element.id, { do: 'garden-water', id: newId(), at }))
       track('Canvas', 'Used', 'WaterGarden');
   };

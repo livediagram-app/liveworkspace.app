@@ -56,7 +56,13 @@ describe('holding a card', () => {
   it('opens its menu at the finger, the press still reaching the drag', () => {
     const onLongPress = vi.fn();
     const { onPress, el } = card(onLongPress);
-    fireEvent.pointerDown(el, { pointerType: 'touch', button: 0, clientX: 30, clientY: 40 });
+    fireEvent.pointerDown(el, {
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: 30,
+      clientY: 40,
+    });
     expect(onPress).toHaveBeenCalledOnce();
     act(() => {
       vi.advanceTimersByTime(LONG_PRESS_MS + 10);
@@ -74,7 +80,13 @@ describe('holding a card', () => {
     expect(onLongPress).not.toHaveBeenCalled();
     cleanup();
     const { el: bare } = card();
-    fireEvent.pointerDown(bare, { pointerType: 'touch', button: 0, clientX: 30, clientY: 40 });
+    fireEvent.pointerDown(bare, {
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: 30,
+      clientY: 40,
+    });
     act(() => {
       vi.advanceTimersByTime(LONG_PRESS_MS + 10);
     });

@@ -37,10 +37,12 @@ A watcher hears of a page's **changes**, each by who made it:
   has threads), Verify, a request for approval, a rename alone in the tree (a rename is a save of the page's name,
   so it is Edited), or watching itself.
 - **Your own changes never notify you.** A row made only of your changes is not yours; one where someone else
-  changed the page too is, and names them.
+  changed the page too is, and names them. A review that came due is nobody's change, so a row holding one is yours
+  too.
 - **Only while you can read it.** A watcher who loses access to the knowledgebase (left the team, a share revoked,
   a link expired) stops hearing at once in the Inbox, which lists only what they reach, and their watch is removed
-  at the next daily check, so it stops counting and they get no email.
+  at the next daily check, so it stops counting and they get no email. A check that gets no answer (accounts or the
+  index away) removes nobody's watch; they are asked about again the next day.
 
 ## In the Inbox: one row a page an hour
 

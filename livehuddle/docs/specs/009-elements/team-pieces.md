@@ -90,7 +90,8 @@ centred and never mirrored, at every facing.
 - **Up to 200 notes a box.** A full box refuses a drop (**The box is full. An Editor can empty it.**). A box never
   closes otherwise.
 - **Where notes go**: deleting the box leaves its notes unread (undo brings the box back with them); they go with
-  the tab or the Space. Removing a note removes it for good.
+  the tab or the Space. Removing a note removes it for good. One that
+  could not be removed goes back in its own place, whatever else came or went meanwhile.
 - **A Space saved Offline** has nobody else to collect from: the box says **Share this Space to collect
   suggestions.** and drops nothing.
 
@@ -221,7 +222,7 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
     "You don't have access to this plan." Never the plan's name or any of its titles, on the wall or opened large.
     Opened large it offers **Request Access** (signed in) and **Open in liveplanner**, as every live embed does.
   - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
-    large.
+    large, asked again as a Screen's is.
   - **No plan chosen**: the liveplanner logo on the white face ([App boards "The face"](app-boards.md#the-face)), for
     everyone. An Editor's press, walking or editing, opens Show on the Plan Board to make a plan or attach one (the
     face reads only whether the session is an Editor's, never the editor's context). A Participant's or a Viewer's

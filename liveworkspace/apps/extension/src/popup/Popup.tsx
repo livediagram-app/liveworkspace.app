@@ -2,6 +2,7 @@
 // live previews, Live Now beside them while a call is on, and Capture, Open Side Panel and New File at the foot. The
 // browser caps it at 800 by 600.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { AppName } from '@liveworkspace/sites';
 import type { ItemView } from '../shared/types';
 import { explorerUrl } from '../shared/env';
@@ -163,7 +164,7 @@ function Body({
   const failed = tab === 'recent' ? home.error : lists.error;
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (!searching) return;
+    if (!searching || isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelected((s) => Math.min(s + 1, found.length - 1));

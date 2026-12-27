@@ -423,7 +423,7 @@ curl -X POST '<address>' \
 
 A signed call is refused if its timestamp is more than five minutes away from now, either way, or if the same signed call already reached the rule in the last ten minutes, so a call someone copies can't be sent again. Make a fresh timestamp and signature for each call. A call answered `429` or `400` wasn't taken, so it can be sent again as it is.
 
-Name a <TabWord /> in `tab`, by its name or its id, to run the rule on that <TabWord />; with none, it runs once on the <Noun /> alone. Anything else in the body is yours to read with **Webhook Field…** values (`{{webhook.version}}`). The tool hears back `202` with how many runs were queued. A wrong or old secret, a missing or stale timestamp, a call sent twice, or a rule that is off or deleted, answers `401`; a call not sent as JSON `415`; a body over 16 KB `413`; more than 60 calls a minute, or a <Noun /> past its runs for the day, `429`. **Regenerate** makes a new secret and stops the old one at once.
+Name a <TabWord /> in `tab`, by its name or its id, to run the rule on that <TabWord />; with none, it runs once on the <Noun /> alone. Anything else in the body is yours to read with **Webhook Field…** values (`{{webhook.version}}`). The tool hears back `202` with how many runs were queued. A wrong or old secret, a missing or stale timestamp, a call sent twice, or a rule that is off or deleted, answers `401`; a call not sent as JSON `415`; a body over 16 KB `413`; more than 60 calls a minute, a <Noun /> with too many runs still waiting, or one past its runs for the day, `429` with when to try again (`Retry-After`). **Regenerate** makes a new secret and stops the old one at once.
 
 ## Revert to Snapshot
 
@@ -457,7 +457,7 @@ A snapshot a rule took, and the safety snapshot its revert takes first, show in 
 
 Each text box takes values with **Insert a Value**, and the **Preview** under it shows what will land as you type. A rule holds up to 5 of these steps, at its top level.
 
-**Who it acts as.** A step in another app acts as the person who last saved the rule, and only on items they can edit: the picker shows the rest as **View Only**, with a lock. The rule's side panel says **Runs As**, what it **Reaches** and its **Limits**. If that person loses access, the run stops with **Stopped: no access**, and the rule pauses. Anyone who can edit the <Noun />'s rules can press **Take Over Rule**, on its row or in the Audit Trail: the rule is saved as theirs and turned back on.
+**Who it acts as.** A step in another app acts as the person who last saved the rule, and only on items they can edit: the picker shows the rest as **View Only**, with a lock. The rule's side panel says **Runs As**, what it **Reaches** and its **Limits**. If that person loses access, the run stops with **Stopped: no access**, and the rule pauses. It pauses the same way at its next step in another app if they close their account. Anyone who can edit the <Noun />'s rules can press **Take Over Rule**, on its row or in the Audit Trail: the rule is saved as theirs and turned back on.
 
 **Limits.** A rule makes up to 100 of these steps a day, and a person's rules up to 500 a day across every app. A rule in another app that a step starts is part of the same chain: the chain stops after 3 hops, and the same rule never fires twice in one chain (**Skipped: would loop back to this rule**). AI steps keep their own daily allowance: at it, only the AI steps wait.
 

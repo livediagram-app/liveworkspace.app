@@ -51,6 +51,7 @@ import { useRelativeNow } from '@/lib/relative-time';
 import { isAutomationAuthor } from '@/components/automations/AutomationAuthor';
 import { BoltIcon } from '@/components/automations/automation-glyphs';
 import { TimelineDisc, TimelineTime, railClass } from './timeline-parts';
+import { threadFieldKey } from './refused-thread-comments';
 import { ThreadSharedChip } from './ThreadSharedChip';
 import { ThreadTitleEditor } from './ThreadTitleEditor';
 import { ANNOUNCE, commentCount, deleteThreadMessage, resolvedByLabel } from './thread-words';
@@ -192,7 +193,7 @@ export function ThreadTile({
         ...(mentions.length ? { mentions } : {}),
       })
       .then(async (ok) => {
-        if (ok === false) return;
+        if (ok === false) return draft.refused();
         draft.clear();
         const done = await threads.act({ kind: 'resolve', threadId: thread.id, resolved: true });
         announce(done === false ? ANNOUNCE.replied : ANNOUNCE.repliedAndResolved);
@@ -424,6 +425,7 @@ export function ThreadTile({
             <CommentComposer
               density="comfortable"
               rail
+              fieldKey={threadFieldKey(thread.id)}
               self={ctx.self}
               placeholder="Reply…"
               fieldLabel={`Reply to “${title}”`}

@@ -71,13 +71,12 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
 // presence / the Shared list); null falls back to "Someone".
 export function documentJoinedEmail(
   env: Env,
-  documentName: string,
+  document: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named =
-    documentName && documentName.trim() ? escapeHtml(documentName.trim()) : 'your document';
+  const named = document.name.trim() ? escapeHtml(document.name.trim()) : 'your document';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'DocumentJoined',
@@ -88,7 +87,7 @@ export function documentJoinedEmail(
       outro:
         'Join notifications are on by default for documents you share. You can turn them off any time in your notification settings.',
       ctaText: 'Open the document',
-      ctaHref: `${base}/explorer`,
+      ctaHref: `${base}/document/${encodeURIComponent(document.id)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because someone opened a document you shared.',

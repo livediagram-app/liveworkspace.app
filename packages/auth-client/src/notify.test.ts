@@ -106,6 +106,14 @@ describe('notificationRecipients', () => {
         )
       ).size,
     ).toBe(0);
+    // A caller that marks people as told hears of it instead.
+    await expect(
+      notificationRecipients(
+        CREDENTIALS,
+        { ...request, ids: ['user_0'], throwUnread: true },
+        emailsDown.fetcher,
+      ),
+    ).rejects.toThrow();
   });
 
   it('asks nothing for guests alone', async () => {

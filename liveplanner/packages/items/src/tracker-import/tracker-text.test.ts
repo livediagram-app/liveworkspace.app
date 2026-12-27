@@ -28,6 +28,7 @@ describe('cleanText', () => {
     expect(cutText('ab cd', 4)).toBe('ab…');
     expect(cutText('abc', 3)).toBe('abc');
     expect(cutText('abc', 0)).toBe('…');
+    expect(cutText('ab🎉cd', 4)).toBe('ab…');
   });
 });
 

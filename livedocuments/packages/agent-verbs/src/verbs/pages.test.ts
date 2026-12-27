@@ -752,6 +752,15 @@ describe('tab style and style_document', () => {
     const done = await styleTabs(api, DOC_A, 'extra', { font: 'inter' }, 'cli');
     expect(done).toMatchObject({ ok: true, tabs: [{ tabId: 'extra', name: 'extra' }] });
   });
+
+  it('says a document with no tab it can reach has none, never an empty answer', async () => {
+    const api = fakeApi({ [`/documents/${DOC_A}`]: { document: { id: DOC_A, tabs: [] } } });
+    expect(await styleTabs(api, DOC_A, undefined, { font: 'inter' }, 'mcp')).toEqual({
+      ok: false,
+      code: 'tab_needed',
+      message: 'This document has no tab you can reach.',
+    });
+  });
 });
 
 // Work Tracker 1767: the CLI's list_layouts, one category of a kind's layouts with when to use each, no api call.

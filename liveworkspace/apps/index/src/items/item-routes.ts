@@ -90,6 +90,15 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
   return fail(503, 'storage_unavailable');
 }
 
+// The item's public links (a Community post's), when it is `ownerId`'s now.
+const dropPublicLinks = (db: D1Database, itemId: string, ownerId: string): D1PreparedStatement =>
+  db
+    .prepare(
+      `DELETE FROM share_links WHERE item_id = ?1 AND public = 1
+         AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND owner_id = ?2)`,
+    )
+    .bind(itemId, ownerId);
+
 type Placed = Pick<
   ItemRow,
   'title' | 'owner_id' | 'team_id' | 'scope' | 'folder_id' | 'updated_at' | 'archived_at'
@@ -222,6 +231,9 @@ async function tryUpdate(
       ...(!teamId && (row.team_id || archived) && moving
         ? [personalCourseStatement(db, JSON.stringify([id]))]
         : []),
+      // Now someone else's: a Community post was its author's to make, so its public link goes with them
+      // (007-community/community.md "Keeping in step"). Only once the move has landed.
+      ...(ownerId !== row.owner_id ? [dropPublicLinks(db, id, ownerId)] : []),
       // Renamed or moved: a Space made by Call is its owner's own now, kept when its call ends (item-calls.md).
       ...(events.length > 0 ? [keepMadeSpace(db, id)] : []),
     ]);
@@ -427,15 +439,22 @@ async function copyItem(ctx: RouteContext, id: string): Promise<Response> {
     archived_at: null,
   };
   await insertItem(env, row, { copiedFrom: from.title });
-  // A link scoped to one tab copies only that tab. The app hears who copies and the link they came in by, so the
-  // copy carries only what they may read, the address they copy from, for what it counts per network (a
+  // A link scoped to one tab copies only that tab. The app hears who copies, the link they came in by and their level, so
+  // the copy carries only what they may read, the address they copy from, for what it counts per network (a
   // Community post's copies), and the row's title, so the copy opens with the name the Explorer lists.
   const copied = await callApp(
     env,
     from.app,
     'POST',
     `/items/${encodeURIComponent(from.id)}/copy-to/${encodeURIComponent(row.id)}`,
-    { tabId: access.tabId, by: person.id, code: access.code, ip: clientIpOf(request, env), title },
+    {
+      tabId: access.tabId,
+      by: person.id,
+      code: access.code,
+      level: access.level,
+      ip: clientIpOf(request, env),
+      title,
+    },
   );
   if (!copied.ok) {
     await env.INDEX_DB.prepare('DELETE FROM items WHERE id = ?').bind(row.id).run();

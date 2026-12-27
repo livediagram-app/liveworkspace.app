@@ -1,6 +1,7 @@
 // Every value of an import is untrusted text (docs/specs/026-plan/tracker-import.md "Reading the file"): read as the
 // characters it is, never as markup, cleaned of control characters and cut to its field's limit. Dates, priorities and
 // estimates are read from the forms the four tools write.
+import { cutText as cutWhole } from '@liveworkspace/model-core/text-cut';
 import { cardDateOf } from '../board-csv';
 import type { Priority } from '../fields';
 import { isEmailAddress } from '../item-types';
@@ -27,10 +28,10 @@ function withoutControls(s: string): string {
   return out;
 }
 
-// `text` cut to `max` characters, the last an ellipsis when it was cut.
+// `text` cut to `max` characters, the last an ellipsis when it was cut; an emoji is never cut in half.
 export function cutText(text: string, max: number): string {
   if (text.length <= max) return text;
-  return `${text.slice(0, Math.max(0, max - 1)).trimEnd()}${ELLIPSIS}`;
+  return `${cutWhole(text, Math.max(0, max - 1)).trimEnd()}${ELLIPSIS}`;
 }
 
 // A value as clean text: a string (a number as its text, anything else empty), line breaks as \n, control

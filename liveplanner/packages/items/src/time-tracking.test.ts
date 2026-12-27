@@ -10,6 +10,7 @@ import {
   elapsedClock,
   inverseTimeOp,
   MINUTE_MS,
+  readTimeAgo,
   readTimeOp,
   readTimeValue,
   runningTimerOf,
@@ -324,6 +325,27 @@ describe('the store', () => {
     });
   });
 
+  it('applies one that waited at the moment it was made, never in the future', () => {
+    const run = (state: ItemStoreState, op: TimeOp, made: number, now: number) => {
+      const r = applyItemWrite(state, { ...write(op), at: T0 + made } as ItemWrite, at(now));
+      if (!r.ok) throw new Error(r.error);
+      return r;
+    };
+    const HOUR = 60 * MINUTE_MS;
+    const started = run(state, { op: 'start', timer: 'timer001' }, 0, 16 * HOUR);
+    const stopped = run(
+      started.state,
+      { op: 'stop', timer: 'timer001', entry: 'entry001' },
+      90 * MINUTE_MS,
+      16 * HOUR,
+    );
+    expect(readTimeValue(stopped.upserts[0]!.fields[FIELD]).entries).toMatchObject([
+      { minutes: 90 },
+    ]);
+    const ahead = run(state, { op: 'start', timer: 'timer002' }, 5 * MINUTE_MS, 0);
+    expect(readTimeValue(ahead.upserts[0]!.fields[FIELD]).running[0]!.start).toBe(T0);
+  });
+
   it('refuses a time write a full field can’t hold, and one to a card that is gone', () => {
     const entries = Array.from({ length: TIME_ENTRIES_MAX }, (_, i) => ({
       id: `entry${String(i).padStart(3, '0')}`,
@@ -442,6 +464,12 @@ describe('write checks', () => {
 });
 
 describe('cost', () => {
+  it('reads how long ago a waiting write was made, refusing a moment that never was', () => {
+    expect(readTimeAgo(undefined, 1000)).toBe(0);
+    expect(readTimeAgo(400, 1000)).toBe(400);
+    for (const bad of [1001, -1, 'soon']) expect(readTimeAgo(bad, 1000)).toBe('time_invalid');
+  });
+
   // A field at its most, written a hundred times over: each write reads and re-sorts the whole value.
   it('stays cheap at the most entries a field holds', () => {
     let card = item({}, { type: 'work' });

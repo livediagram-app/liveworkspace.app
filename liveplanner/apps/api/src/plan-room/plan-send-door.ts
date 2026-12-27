@@ -14,6 +14,7 @@ import {
   sentFromValue,
   typesOf,
   withDefaultStatuses,
+  type Item,
   type ItemFields,
 } from '@liveplanner/items';
 import { tellSourceChanged } from '@liveworkspace/index-app';
@@ -31,6 +32,7 @@ import { automationDeps } from './automations/plan-room-automations';
 import { readPlanOutline } from './plan-content';
 import type { PlanRoom } from './plan-room';
 import { bindStoredPlan } from './plan-room-content';
+import { unrecordedCards } from './unrecorded-cards';
 
 // The room's side of the `source-changed` door: bind the plan, then tell every open session.
 export function sourceChangedHere(room: PlanRoom, planId: string, change: SourceChange): void {
@@ -67,10 +69,16 @@ export async function planSendHere(
   if (!type) return { ok: false, code: 'invalid', reason: 'The board takes no card type' };
   const items = await listItems(env, planId);
   const storeHead = await getItemStoreHead(env, planId);
-  if (storeHead.count + call.cards.length > ITEMS_MAX)
+  // A card an earlier send made and the index never heard of is that send's, not a second to make.
+  const take = unrecordedCards(items, call.known);
+  const standing = call.cards.map((card) =>
+    take(card.sentFrom, (held) => held.fields['title'] === card.title),
+  );
+  const toMake = call.cards.filter((_, i) => !standing[i]);
+  if (toMake.length > 0 && storeHead.count + toMake.length > ITEMS_MAX)
     return { ok: false, code: 'full', reason: 'The plan holds as many cards as it may' };
   const creates = withDefaultStatuses(
-    call.cards.map((card) => {
+    toMake.map((card) => {
       const fields: ItemFields = { title: card.title };
       if (card.description) fields['description'] = card.description;
       const named = card.assignee
@@ -98,21 +106,32 @@ export async function planSendHere(
     place.add(item);
     return item;
   });
-  const rev = await insertItems(env, planId, made);
-  deps.relay(made, rev);
-  await appendItemHistory(
-    env,
-    planId,
-    made.map((after) => ({ before: null, after })),
-  );
-  console.info('[plan] send to plan', { cards: made.length });
+  if (made.length > 0) {
+    const rev = await insertItems(env, planId, made);
+    deps.relay(made, rev);
+    await appendItemHistory(
+      env,
+      planId,
+      made.map((after) => ({ before: null, after })),
+    );
+  }
+  console.info('[plan] send to plan', {
+    cards: made.length,
+    standing: call.cards.length - made.length,
+  });
+  const columnOf = (item: Item) =>
+    board.columns.find((c) => c.status === item.fields['status'])?.name ?? '';
+  const fresh = made.values();
   return {
     ok: true,
-    cards: made.map((m) => ({
-      id: m.id,
-      title: typeof m.fields['title'] === 'string' ? m.fields['title'] : '',
-      column: column?.name ?? '',
-      done: plan.isDone(typeof m.fields['status'] === 'string' ? m.fields['status'] : undefined),
-    })),
+    cards: standing.map((held) => {
+      const m = held ?? fresh.next().value!;
+      return {
+        id: m.id,
+        title: typeof m.fields['title'] === 'string' ? m.fields['title'] : '',
+        column: held ? columnOf(held) : (column?.name ?? ''),
+        done: plan.isDone(typeof m.fields['status'] === 'string' ? m.fields['status'] : undefined),
+      };
+    }),
   };
 }

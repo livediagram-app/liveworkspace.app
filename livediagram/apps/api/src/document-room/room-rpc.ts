@@ -9,6 +9,7 @@ import {
   type ExportResult,
   putAwayGate,
   itemAgentOf,
+  type Copier,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-client';
 import { tellSourceChanged } from '@liveworkspace/index-app';
@@ -241,6 +242,9 @@ export async function retainedImagesOf(
   return retainedImages(room.requireEnv(), documentId, ids);
 }
 
+// Who copies, as this room reads it (internal-contract.ts Copier; an older index names no level).
+export type CopierAs = Pick<Copier, 'by' | 'code' | 'level'>;
+
 // The source side of a copy, for whoever copies (the index names them and the link they came through): anyone
 // but the owner takes the comments as the tab read serves them to them; a copy through the canvas's open
 // Community post's link takes it without its comments or the people on its actions (docs/specs/025-community/
@@ -249,7 +253,7 @@ export async function exportCopy(
   room: DocumentRoom,
   documentId: string,
   onlyTabId: string | null,
-  copier: { by: string | null; code: string | null } | null,
+  copier: CopierAs | null,
 ): Promise<{ copy: DocumentCopy; community: boolean } | null> {
   room.bindDocument(documentId);
   if (!room.hasSchema()) return null;
@@ -269,6 +273,8 @@ export async function exportCopy(
     by !== null && by !== meta.ownerId ? by : null,
     community,
     withRules,
+    // The text of the files a tab was drawn from is an Editor's; an index that names no level says nobody edits.
+    by === meta.ownerId || copier?.level === 'edit',
   );
   return copy ? { copy, community } : null;
 }

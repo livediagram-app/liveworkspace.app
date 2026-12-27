@@ -85,6 +85,28 @@ describe('another Google account', () => {
     );
   });
 
+  it('keeps the new account when a pass was still asking for the old one’s token', async () => {
+    h.index.addItem({ name: 'Flow' });
+    h.clock.advance(50 * 60_000);
+    await h.connect('bob-google');
+    // The pass starts on a lapsed token, and the switch is confirmed while Google is answering it.
+    h.clock.advance(15 * 60_000);
+    const google = h.google.fetch.bind(h.google);
+    let switched = false;
+    vi.spyOn(h.google, 'fetch').mockImplementation(async (input, init) => {
+      if (!switched && String(init?.body).includes('grant_type=refresh_token')) {
+        switched = true;
+        expect(await h.mirror.confirmSwitch(PERSON)).toBe(true);
+      }
+      return google(input, init);
+    });
+    await h.pass();
+    await h.runDue();
+    expect(switched).toBe(true);
+    expect(h.mirror.connectionSummary(PERSON)).toMatchObject({ connected: true, status: 'ok' });
+    expect(h.google.appFiles('bob-google').length).toBeGreaterThan(0);
+  });
+
   it('drops the switch on cancel, keeping the connected account', async () => {
     await h.connect('bob-google');
     expect(await h.mirror.cancelSwitch(PERSON)).toBe(true);

@@ -19,11 +19,7 @@ import {
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { localClock, useMinuteNow } from '@/lib/minute-clock';
 import { pieceControlProps } from '@/lib/piece-control';
-import {
-  toggleJukeboxListening,
-  useJukeboxFailed,
-  useJukeboxListening,
-} from '@/lib/jukebox-listening';
+import { pressJukebox, useJukeboxFailed, useJukeboxListening } from '@/lib/jukebox-listening';
 import { ArcadeFace } from './ArcadeFace';
 import { PieceBubblePortal } from '../PieceBubbleLayer';
 import { PingPongGame } from './PingPongGame';
@@ -406,7 +402,7 @@ function JukeboxFace({ element }: { element: ShapeElement }) {
           onClick={(e) => {
             e.stopPropagation();
             // Applied inside this press: the gesture a browser needs before it lets a page play sound.
-            toggleJukeboxListening();
+            pressJukebox(source);
           }}
         >
           <span aria-hidden>{listening === 'on' && !failed ? '♪' : '▶'}</span>

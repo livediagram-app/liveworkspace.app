@@ -28,13 +28,14 @@ import {
   type FormQuestion,
 } from '@liveplanner/forms';
 import type { DashboardContent, DashboardLayout } from '@liveplanner/project';
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { columnLetters, readRange, type Workbook } from '@liveplanner/sheets';
 
 /** One value cut short for the read. */
 const VALUE_MAX = 160;
 const DESCRIPTION_MAX = 200;
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+const cut = (s: string, max: number) => (s.length > max ? `${cutText(s, max - 1)}…` : s);
 
 // A field's value as words: a person by name, a list joined, a flag as yes; anything else (a structure) left out.
 export function valueText(value: unknown, items?: ReadonlyMap<string, Item>): string | null {

@@ -110,7 +110,7 @@ export function useGanttDrag({
           : null,
       );
     };
-    stop.current = followWindowDrag(onMove, (commit) => {
+    stop.current = followWindowDrag(e, onMove, (commit) => {
       stop.current = null;
       setPreview(null);
       if (moved.current) swallowNextClick();

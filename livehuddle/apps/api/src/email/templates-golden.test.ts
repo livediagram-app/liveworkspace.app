@@ -31,9 +31,9 @@ const FIXTURES: Record<string, unknown[][]> = {
   ],
   accountDeletedEmail: [[]],
   documentJoinedEmail: [
-    ['Q3 <plan> & "x"', 'Ann'],
-    ['', null],
-    ['  ', '  '],
+    [{ id: 'a b', name: 'Q3 <plan> & "x"' }, 'Ann'],
+    [{ id: 'x', name: '' }, null],
+    [{ id: 'x', name: '  ' }, '  '],
   ],
   actionAssignedEmail: [
     ['Bo <b>', { id: 'a b', name: 'N<' }, 'Do it', 'desc & more'],
@@ -58,14 +58,14 @@ const FIXTURES: Record<string, unknown[][]> = {
 const EXPECTED: Record<string, string> = {
   accessRequestedEmail: '78ab436e76323183445a1f78381b04e6f250cc15019a82b902361db31eadb298',
   accessGrantedEmail: 'ebe62f4926d44801ca44a28a4ad1aaf3820f18db1f85dd598e66c975f6744654',
-  accountDeletedEmail: 'be280ad9d2030912e275eb18daa3be536650c180d2b4a5a6a382290f0268a37d',
-  actionAssignedEmail: '4b0e1703f6e836b6e86aebca77e41e1665e612fce2e44683ca6d0f0aa3155015',
+  accountDeletedEmail: 'd83bf1b62a8a6b3f9bc8f6a75d36d84d17201b186d5e4a05180378842b63fd60',
+  actionAssignedEmail: '38a6b5927ded6483d67d760a2e677cf3ac70b26374fa15dc05acb09c2b7d1790',
   callsBudgetEmail: 'fd3baf5c60a12764b3ddbf89b1cebe95586b0f5e90643d8c25f52fe0a3c485a3',
-  documentJoinedEmail: 'd6869259fc2a455ea6c9ee1bbe3cdea593331dec95e4cd612295aa1d78764c68',
-  firstShareEmail: '75250c23815d831dd8a88ffb5d1c1ab8a101b66c2cb340c19b5e581c2c4cbe9b',
+  documentJoinedEmail: '91ae07395ae86ca2fbe953b1e539a31743766ec4f1d84d44859f6abddb78adcb',
+  firstShareEmail: 'f96a029a89ce84ddae2fc8d6cbb36b88b705ab2531b36c81eb877b77f5eace3f',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
-  mentionedEmail: '2cd80eaebc581b5a0ced67e5535a2e7ded4f050af56424a9ef1092548527070e',
-  milestoneEmail: 'b45062b3d00495c480898408a302b951a518f8392e1022e73671e5006ba52e79',
+  mentionedEmail: '7ecd985631347c0ce3c96c96f1ff545559afd47b0832a026a4ae5f79a7b02d54',
+  milestoneEmail: '41b849ee1c9d4cb9486a5d31560afb4dea831e1bcc4ea844ffeeee5a61964cfc',
 };
 
 function renders(): Record<string, string> {

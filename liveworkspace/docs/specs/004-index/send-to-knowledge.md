@@ -149,12 +149,19 @@ page's history, Updated, the page's watchers told, never verified by it):
 - A verified page or one due a review is written as any Editor's write is: the person decides, and their write takes
   no tick away (an agent's write is bounded by AI Editing, below).
 
+**Sending again.** A send that failed for the person though its section was written (the knowledgebase answered too
+late, or the connection went) is answered with the page that holds it when they press Insert again: the index names
+the sends of that place it has on record (`known`), and the door writes nothing when the same section, word for word,
+stands on the page (or on a page of that title in that place) more often than they account for. Changed words are a
+section of their own.
+
 ## The chips
 
 - **On the source**: each sent element shows liveknowledge's logo among its [indicators](send-to-plan.md#the-chip),
   its hover naming the page and knowledgebase ("On Onboarding · Team Wiki"), and a press opens the page in a new tab.
   Read with the source's sends (`GET /items/:id/knowledge-sends`) when the item opens and after each send; only for a
-  reader who can open the knowledgebase themselves, so its name never reaches anyone who could not.
+  reader who can open the knowledgebase themselves, so its name never reaches anyone who could not. A link to one page
+  of it shows the sends to that page alone.
 - **On the page**: the Sent From line shows a chip after its words: the source app's logo and the source's **current
   name**, read live from the index (`GET /items/:kb/knowledge-sends?received=1`) when the page opens, for a reader who
   can open the source; to anyone else the line stays plain words and its link, which opens at whatever their own

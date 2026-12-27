@@ -70,12 +70,12 @@ export function accountDeletedEmail(env: Env): RenderedEmail {
 // presence / the Shared list); null falls back to "Someone".
 export function designJoinedEmail(
   env: Env,
-  designName: string,
+  design: { id: string; name: string },
   joinerName: string | null,
 ): RenderedEmail {
   const base = appBaseUrl(env);
   const who = joinerName && joinerName.trim() ? escapeHtml(joinerName.trim()) : 'Someone';
-  const named = designName && designName.trim() ? escapeHtml(designName.trim()) : 'your design';
+  const named = design.name.trim() ? escapeHtml(design.name.trim()) : 'your design';
   const whoText = joinerName && joinerName.trim() ? escapeText(joinerName.trim()) : 'Someone';
   return {
     kind: 'DesignJoined',
@@ -86,7 +86,7 @@ export function designJoinedEmail(
       outro:
         'Join notifications are on by default for designs you share. You can turn them off any time in your notification settings.',
       ctaText: 'Open the design',
-      ctaHref: `${base}/explorer`,
+      ctaHref: `${base}/design/${encodeURIComponent(design.id)}`,
       footer: manageNotificationsFooter(
         env,
         'You’re receiving this because someone opened a design you shared.',

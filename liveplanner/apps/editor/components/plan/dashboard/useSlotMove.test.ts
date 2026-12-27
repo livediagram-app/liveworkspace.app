@@ -13,13 +13,13 @@ function setup() {
   const hook = renderHook(() =>
     useSlotMove({ pageRef: { current: page }, allowMove: () => () => true, onMove }),
   );
-  act(() => hook.result.current.beginMove('s', { clientX: 10, clientY: 10 }));
+  act(() => hook.result.current.beginMove('s', { clientX: 10, clientY: 10, pointerId: 1 }));
   return { ...hook, onMove };
 }
 
 const pointer = (type: string) => {
   const e = new Event(type) as Event & { clientX: number; clientY: number };
-  Object.assign(e, { clientX: 20, clientY: 20 });
+  Object.assign(e, { clientX: 20, clientY: 20, pointerId: 1 });
   return e;
 };
 
@@ -101,13 +101,13 @@ describe('a slot carried near the page’s edge', () => {
     const hook = renderHook(() =>
       useSlotMove({ pageRef: { current: page }, allowMove: () => () => true, onMove: vi.fn() }),
     );
-    act(() => hook.result.current.beginMove('s', { clientX: 10, clientY: 10 }));
+    act(() => hook.result.current.beginMove('s', { clientX: 10, clientY: 10, pointerId: 1 }));
     const run = () => act(() => frames.shift()?.(0));
     run();
     // Near the top already scrolled to 0: nothing moves.
     expect(top).toBe(0);
     const near = new Event('pointermove') as Event & { clientX: number; clientY: number };
-    Object.assign(near, { clientX: 10, clientY: 498 });
+    Object.assign(near, { clientX: 10, clientY: 498, pointerId: 1 });
     act(() => {
       window.dispatchEvent(near);
     });

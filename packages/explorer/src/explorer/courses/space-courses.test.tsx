@@ -2,10 +2,11 @@
 // page while its knowledgebases have a course, its badge counting the reader's courses still to do; the list grouped
 // To Do, Passed and Not Assigned to You; the open course with its link into the knowledgebase; an admin's progress and
 // Results; who a people course is for; and a read that failed, with Try Again. An organisation's page lists its own.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IndexError, type SpaceCourse } from '@liveworkspace/index-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrganisationPage, TeamDetails, TeamsHost } from '../../data/teams';
+import { comeBackToPage, leaveReturnClock } from '../../data/return-to-tab-testing';
 import { createFakeIndex, type FakeIndex } from '../../test/fakeClient';
 import type { LinkProps, WorkspaceTelemetry } from '../../types';
 import type { ExplorerView } from '../../views';
@@ -234,6 +235,20 @@ describe('a team’s Courses tab', () => {
         .getByRole('link', { name: /Look Back/ })
         .getAttribute('href'),
     ).toBe('/p/kb1?view=courses&course=c3');
+  });
+
+  it('goes back to the list when the picked course closes, never to another in its place', async () => {
+    const courses = [...COURSES];
+    page({ kind: 'team', id: 't1', tab: 'courses' }, { index: createFakeIndex({ courses }) });
+    await screen.findByRole('navigation', { name: 'Courses' });
+    fireEvent.click(within(group('To Do')).getByRole('button', { name: /Security/ }));
+    // A narrow pane shows the picked course alone, its list hidden.
+    expect(list().className).toContain('max-sm:hidden');
+    courses.splice(1, 1);
+    act(() => comeBackToPage());
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Security/ })).toBeNull());
+    expect(list().className).not.toContain('max-sm:hidden');
+    leaveReturnClock();
   });
 
   it('shows an admin the team’s progress with a Results link', async () => {

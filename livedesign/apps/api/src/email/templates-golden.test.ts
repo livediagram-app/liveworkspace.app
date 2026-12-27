@@ -31,9 +31,9 @@ const FIXTURES: Record<string, unknown[][]> = {
   ],
   accountDeletedEmail: [[]],
   designJoinedEmail: [
-    ['Q3 <plan> & "x"', 'Ann'],
-    ['', null],
-    ['  ', '  '],
+    [{ id: 'a b', name: 'Q3 <plan> & "x"' }, 'Ann'],
+    [{ id: 'x', name: '' }, null],
+    [{ id: 'x', name: '  ' }, '  '],
   ],
   approvalRequestedEmail: [
     [
@@ -73,7 +73,7 @@ const EXPECTED: Record<string, string> = {
   accountDeletedEmail: '4ce0910a35c300a161568447d49348301607cbfdc25c57b9ceef59808743665b',
   actionAssignedEmail: 'e8a719c8e1792c3cfeb8b662920d281c0819f08b7c11a11a36b33ca9aff58cbe',
   commentNotificationEmail: '0ffa42d594ef62c8c941b0f06933a8f16aa428ee77a22df3a99f1c6e4f6531b5',
-  designJoinedEmail: '224b75f60e33eff2d8354707fd2b0d88de0171071f4af66a66e12c7795fcb182',
+  designJoinedEmail: '11de2c27ba6fa2a2c3bb18b47920fbfa32e7cd0c954a9a1f248ac33b6d29a27c',
   firstShareEmail: 'fbcc4fbc8e609c3856840f3f037ed3ee2ed4d2ad3d89e59573f2413faf53e9fd',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
   mentionedEmail: '952d4b2596dbd7cad4fd61ef7ea4fb0b7de1dbb6abc46159075c1e2b86163b11',

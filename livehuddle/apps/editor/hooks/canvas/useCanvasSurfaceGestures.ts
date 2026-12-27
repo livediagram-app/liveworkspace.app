@@ -44,6 +44,7 @@ import { frontFacing, frontWalkPoint } from '@/lib/front-walk-point';
 import { onPaintedText, walkPressCounts, walkPressTarget } from '@/lib/avatar-press-target';
 import { avatarMomentPress, replayMoment } from '@/lib/avatar-moment-press';
 import type { Element as CanvasElement } from '@livehuddle/document';
+import { isSecondFinger } from '@liveworkspace/workbench/lib/second-finger';
 
 type PanAndMarquee = ReturnType<typeof useCanvasPanAndMarquee>;
 
@@ -423,6 +424,11 @@ export function useCanvasSurfaceGestures({
         ...panStartOffset(readViewportOffset()),
         movedRef: { current: false },
       });
+      return;
+    }
+    // A second finger is a pinch, never a press of the tool in hand (an erase, a node, a new draw).
+    if (isSecondFinger(e) && pendingDraw) {
+      e.stopPropagation();
       return;
     }
     // Draw-to-size intercept must run in the capture phase so a

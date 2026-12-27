@@ -3,6 +3,7 @@
 // editors' button, pill and Meetings.
 
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { readAttempt } from './attempt';
 import type { App } from './constants';
 
 /** How often a Space's room tells the index who is in its call: one push per settle of changes. */
@@ -77,7 +78,8 @@ export type ItemCallsRead = { live: ItemCall | null; meetings: ItemMeeting[] };
 export type CallSpaceFallback = 'unavailable' | 'busy';
 export type ItemCallStart = { call: ItemCall; started: boolean; fallback?: CallSpaceFallback };
 /** A start's body: the person's Calls Space, when they chose one, or a new Meeting. Never both. */
-export type ItemCallAsk = { space?: string; meeting?: true };
+// `attempt`: this press's id, kept while the person tries again (attempt.ts).
+export type ItemCallAsk = { space?: string; meeting?: true; attempt?: string };
 
 /** A Space's call, as livehuddle's editor shows it. `summaryDefault` is the host's alone. */
 export type SpaceCall = {
@@ -135,12 +137,15 @@ export function readItemCallAsk(raw: unknown): ItemCallAsk | null {
   if (raw === null || raw === undefined) return {};
   if (!isRecord(raw)) return null;
   const { space, meeting } = raw;
+  const attempt = readAttempt(raw.attempt);
+  if (attempt === null) return null;
+  const named = attempt ? { attempt } : {};
   // '' is Default as the setting stores it (readCallSpaceSetting), so it asks for no Space.
   const none = space === undefined || space === null || space === '';
   if (meeting !== undefined && meeting !== null)
-    return meeting === true && none ? { meeting } : null;
-  if (none) return {};
-  return isId(space) ? { space } : null;
+    return meeting === true && none ? { meeting, ...named } : null;
+  if (none) return named;
+  return isId(space) ? { space, ...named } : null;
 }
 
 /** The person's Calls Space from their preferences (the `all` scope's `callSpace`), or null for Default. */

@@ -1,6 +1,7 @@
 'use client';
 
 import { haptic } from '../../lib/haptics';
+import { isSecondFinger } from '../../lib/second-finger';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useLatest } from './useLatest';
@@ -107,7 +108,8 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
   );
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    if (e.pointerType !== 'touch') return;
+    // A second finger is a pinch: it holds nothing itself, and lets go of the first finger's hold (below).
+    if (e.pointerType !== 'touch' || isSecondFinger(e)) return;
     const native = e.nativeEvent as Event | undefined;
     if (native) {
       if (CLAIMED.has(native)) return;
@@ -123,16 +125,22 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
       )
         cleanup();
     };
+    // A pinch often keeps its first finger still: the hold ends as the second one lands, wherever it lands.
+    const cancelOnPinch = (ev: PointerEvent) => {
+      if (isSecondFinger(ev)) cleanup();
+    };
     const cleanup = () => {
       armed.current = null;
       clearTimers();
       setPressPoint(null);
+      window.removeEventListener('pointerdown', cancelOnPinch, true);
       window.removeEventListener('pointermove', cancelOnMove);
       window.removeEventListener('pointerup', cleanup);
       window.removeEventListener('pointercancel', cleanup);
     };
     armed.current?.();
     armed.current = cleanup;
+    window.addEventListener('pointerdown', cancelOnPinch, true);
     window.addEventListener('pointermove', cancelOnMove);
     window.addEventListener('pointerup', cleanup);
     window.addEventListener('pointercancel', cleanup);

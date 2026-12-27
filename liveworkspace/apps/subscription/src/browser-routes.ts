@@ -36,7 +36,14 @@ import { mediaUsage, withMediaUsage } from './media-usage';
 import { readOwners } from './meters/usage';
 import { safeReturnTo } from './origins';
 import { withinBudget } from './rate';
-import { accountName, enteredTeamNow, teamMemberNow, teamMembers, teamsMembers } from './seats';
+import {
+  accountName,
+  enteredTeamNow,
+  teamAdminNow,
+  teamMemberNow,
+  teamMembers,
+  teamsMembers,
+} from './seats';
 import { teamBillingRefusal } from './team-billing';
 import { recordTeamRequest, teamRequestsFrom, teamRequestStatements } from './team-requests';
 import { entitlementAt, summaryAt, tierAt } from './subscriptions/entitlement';
@@ -373,8 +380,16 @@ async function endedDismiss(
   const owner = (await readObject(request))?.owner;
   if (!isOwnerScope(owner)) return badRequest();
   if (!(await withinBudget(env, `account:${caller.userId}`))) return refusal('rate_limited');
-  if (standingOf(caller, owner) === 'billing')
-    await dismissEnded(env.SUBSCRIPTION_DB, owner, Date.now());
+  const now = Date.now();
+  const team = parseOwnerScope(owner);
+  let may = standingOf(caller, owner) === 'billing';
+  // A team the token doesn't name may be one its organisation's admin entered: shown its ending, theirs to dismiss.
+  if (!may && team?.kind === 'team' && !caller.teams.some((claim) => claim.id === team.id)) {
+    const admin = await teamAdminNow(env, team.id, caller.userId, now);
+    if (admin === 'unknown') return refusal('accounts_unavailable', { 'Retry-After': '5' });
+    may = admin === 'admin';
+  }
+  if (may) await dismissEnded(env.SUBSCRIPTION_DB, owner, now);
   return json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }
 

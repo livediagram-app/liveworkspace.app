@@ -60,6 +60,7 @@ import { automationDeps } from './automations/plan-room-automations';
 import { readPlanOutline, setPlanItemTypes } from './plan-content';
 import type { PlanRoom } from './plan-room';
 import { bindStoredPlan } from './plan-room-content';
+import { unrecordedCards } from './unrecorded-cards';
 
 type MakeCall = Extract<PlanDiagramDoorCall, { op: 'make' }>;
 type GraphCall = Extract<PlanDiagramDoorCall, { op: 'graph' }>;
@@ -181,7 +182,16 @@ async function makeHere(
     const it = id ? byId.get(id) : undefined;
     return !!it && !isTrashed(it) && !isArchived(it);
   };
-  const fresh = call.cards.filter((c) => !live(c.cardId)).length;
+  // A shape's card an earlier make wrote and the index never heard of is updated as its own. A card with a checklist is
+  // several shapes', and no one shape's to overwrite.
+  const take = unrecordedCards(items, call.known);
+  const cards = call.cards.map((c) => {
+    if (live(c.cardId)) return { ...c, unrecorded: false };
+    const held = take(c.sentFrom, (card) => !card.fields['checklist']);
+    return { ...c, cardId: held?.id, unrecorded: !!held };
+  });
+  const unrecorded = new Set(cards.flatMap((c) => (c.unrecorded ? [c.cardId!] : [])));
+  const fresh = cards.filter((c) => !c.cardId).length;
   if (storeHead.count + fresh > ITEMS_MAX)
     return { ok: false, code: 'full', reason: 'The plan holds as many cards as it may' };
 
@@ -191,8 +201,8 @@ async function makeHere(
     columns: board.setup.columns.map((c) => ({ status: c.status, name: c.name })),
     column: call.column,
     type,
-    cards: call.cards.map((c) => {
-      const made = !live(c.cardId);
+    cards: cards.map((c) => {
+      const made = !c.cardId;
       const sentFrom = sentFromValue(c.sentFrom);
       return {
         element: c.element,
@@ -305,7 +315,8 @@ async function makeHere(
         title: typeof c.fields['title'] === 'string' ? c.fields['title'] : '',
         column: (status && columnName.get(status)) ?? '',
         done: !!status && doneStatus.has(status),
-        made: c.made,
+        // The index keeps a send for each card made, and it has none for one it never heard of.
+        made: c.made || unrecorded.has(c.id),
       };
     }),
     trashed,
