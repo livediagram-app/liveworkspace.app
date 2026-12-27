@@ -62,6 +62,30 @@ describe('dropUnsafeColours', () => {
     });
   });
 
+  it('drops an unsafe or malformed colour on a table cell, and on a row after a plain value', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = {
+      id: 't',
+      type: 'table',
+      cells: [
+        ['url(words)', 'b'],
+        ['c', 'd'],
+      ],
+      cellStyles: [
+        [null, { bg: 'url(//e.example/x)', bold: true }],
+        [{ bg: '#fff', textColor: 5 }, null],
+      ],
+      rows: [0, { color: 'url(//e.example/y)', text: 'x' }],
+    } as unknown as Element;
+    const [clean] = dropUnsafeColours([el]) as unknown as Record<string, unknown>[];
+    expect(clean!.cellStyles).toEqual([
+      [null, { bold: true }],
+      [{ bg: '#fff' }, null],
+    ]);
+    expect(clean!.rows).toEqual([0, { text: 'x' }]);
+    expect(clean!.cells).toBe((el as unknown as Record<string, unknown>).cells);
+  });
+
   it('hands back the same list when nothing needed dropping', () => {
     const els = [
       {
