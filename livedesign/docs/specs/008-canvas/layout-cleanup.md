@@ -232,7 +232,7 @@ through the fewest boxes:
 - An arrow pinned to a shape inside a unit routes from that shape. The result is ordinary arrow
   data: angled arrows threaded through their corners (`curvePoints`), with any dragged elbow,
   curve or label position cleared, since it fitted the old route. The mindmap keeps its straight
-  spokes.
+  spokes, with the old elbow, curve and bends cleared the same way.
 
 ### A tidy never trashes the work
 

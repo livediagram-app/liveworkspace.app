@@ -177,12 +177,14 @@ export function reanchorArrow<A extends ArrowElement>(
   } else {
     [fromA, toA] = dx >= 0 ? ['e', 'w'] : ['w', 'e'];
   }
+  // Bends and bows made for the old route go with it, as in auto-layout-route.ts.
+  const { curvePoints: _points, curveOffset: _curve, elbowOffset: _elbow, ...rest } = a;
   return {
-    ...a,
+    ...rest,
     from: { kind: 'pinned', elementId: a.from.elementId, anchor: fromA },
     to: { kind: 'pinned', elementId: a.to.elementId, anchor: toA },
     arrowStyle: 'straight',
-  };
+  } as unknown as A;
 }
 
 const fieldOf = (end: ArrowElement['from']): number | undefined =>
