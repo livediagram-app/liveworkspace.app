@@ -29,7 +29,9 @@ describe('unknownShapesNote', () => {
   });
 
   it('counts the rest past five', () => {
-    expect(unknownShapesNote(graph(Array(8).fill('gizmo')))).toMatch(/^8 nodes .* and 3 more$/);
+    expect(unknownShapesNote(graph(Array.from({ length: 8 }, () => 'gizmo')))).toMatch(
+      /^8 nodes .* and 3 more$/,
+    );
   });
 
   it('says nothing of a kind, a word for a plain box, or a style with shapes of its own', () => {
