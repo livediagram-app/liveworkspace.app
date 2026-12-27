@@ -41,14 +41,17 @@ const CATEGORY_AIR = 4;
 // A number read short: 120000 as 120k, 1500000 as 1.5M, at most one decimal. Under 10,000 it reads in full (1,080),
 // since "1.1k" twice told 1,080 from 1,150 not at all, with `decimals` (an axis's fine step asks for more). A value
 // rounding to nothing reads 0, never -0.
-export function shortNumber(v: number, decimals = 1): string {
+// An axis hands its `step` too: past 10,000 its ticks then carry the decimals of their unit that tell one step from the
+// next (12.02k beside 12.04k).
+export function shortNumber(v: number, decimals = 1, step?: number): string {
   const a = Math.abs(v);
   if (a < 1e4)
     return (Number(v.toFixed(decimals)) + 0).toLocaleString('en-US', {
       maximumFractionDigits: decimals,
     });
   // The unit after rounding, so 999,960 reads 1M, not 1000k.
-  const short = (div: number) => Number((v / div).toFixed(1));
+  const short = (div: number) =>
+    Number((v / div).toFixed(step ? Math.max(1, -Math.floor(Math.log10(step / div) + 1e-9)) : 1));
   if (a >= 1e9 || Math.abs(short(1e6)) >= 1000) return `${short(1e9)}B`;
   if (a >= 1e6 || Math.abs(short(1e3)) >= 1000) return `${short(1e6)}M`;
   return `${short(1e3)}k`;
