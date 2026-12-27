@@ -711,7 +711,9 @@ the pointer).
   pans. Each notch eases to its step, as a Ctrl-wheel's does ([Smooth zoom](../../../../liveworkspace/docs/specs/011-workbench/smooth-zoom.md)).
   Outside the mode a plain wheel pans as before.
 - **A resize keeps you centred.** The view changing size while walking (a window resized, a phone turned) keeps the
-  same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`).
+  same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`). So does a
+  move the camera is making as it happens (the arrival's zoom, the glide into Walk, a seat's ease): it ends with you
+  in the middle of the new size, and standing up from a game puts the view back over the same spot.
 - **Settling into a seat brings you closer, and standing up eases you back** (the owner, 2026-11-30: "When sitting
   zoom in a bit more - smoothly, then zoom back out to my previous zoom when getting up from the chair"; 2026-12-01:
   "When I sit on a sofa it seems to suddenly zoom me in right away, and getting up causes a screen flicker ... when I

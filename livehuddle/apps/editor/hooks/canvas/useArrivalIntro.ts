@@ -26,6 +26,11 @@ const MAX_FRAME_MS = 34;
 // What a hand does: each one stops the overview where it is. Captured on the window, so nothing can swallow it first.
 const STOP_EVENTS = ['pointerdown', 'wheel', 'keydown', 'touchstart', 'gesturestart'] as const;
 
+const shifted = (view: ViewPose, by: Point): ViewPose => ({
+  zoom: view.zoom,
+  offset: { x: view.offset.x + by.x, y: view.offset.y + by.y },
+});
+
 export function useArrivalIntro({
   viewport,
   canvasMainRef,
@@ -37,6 +42,12 @@ export function useArrivalIntro({
   overview: () => ViewPose | null;
 }) {
   const stopRef = useRef<(() => void) | null>(null);
+  // How far a change of the canvas's size has moved the view since the overview began (half the change), so it still
+  // ends with the character in the middle (avatar-mode.md "A resize keeps you centred").
+  const movedRef = useRef<Point>({ x: 0, y: 0 });
+  const resized = useCallback((dx: number, dy: number) => {
+    movedRef.current = { x: movedRef.current.x + dx, y: movedRef.current.y + dy };
+  }, []);
   const stop = useCallback(() => {
     stopRef.current?.();
     stopRef.current = null;
@@ -58,6 +69,7 @@ export function useArrivalIntro({
       if (!introWorthPlaying(start, to)) return false;
       const size = { width: node.offsetWidth, height: node.offsetHeight };
       // The overview first, then the walls layer is told: it chooses its area for the whole Space, and holds it.
+      movedRef.current = { x: 0, y: 0 };
       viewport.setView(start);
       arrivalIntroPlaying.set(true);
       // Its own clock, on painted frames, each counting at most MAX_FRAME_MS: a long task (the scene's first draw
@@ -78,9 +90,10 @@ export function useArrivalIntro({
         last = now;
         if (elapsed >= INTRO_HOLD_MS) {
           // From wherever the view is as the hold ends: a Map that showed in the hold re-fits it.
-          from ??= viewport.get();
+          const moved = movedRef.current;
+          from ??= shifted(viewport.get(), { x: -moved.x, y: -moved.y });
           const k = (elapsed - INTRO_HOLD_MS) / INTRO_ZOOM_MS;
-          viewport.setView(introPose(from, to, target, size, k));
+          viewport.setView(shifted(introPose(from, to, target, size, k), moved));
           if (k >= 1) {
             end();
             return;
@@ -104,5 +117,5 @@ export function useArrivalIntro({
     [canvasMainRef, overview, stop, viewport],
   );
 
-  return { play, stop };
+  return { play, stop, resized };
 }
