@@ -4193,7 +4193,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "item",
       "node",
       "code",
-      "comment"
+      "comment",
+      "article"
     ],
     "type": "string"
   },
