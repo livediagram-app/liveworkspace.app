@@ -13,6 +13,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 export const HANDLE_TOUCH = 'touch-none select-none';
 
@@ -36,10 +37,6 @@ export function reorderSlot(mids: readonly number[], from: number, dy: number): 
   });
   return slot;
 }
-
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 export function useHandleReorder(
   ids: readonly string[],

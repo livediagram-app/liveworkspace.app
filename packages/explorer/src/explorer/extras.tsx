@@ -20,6 +20,7 @@ import type { ExplorerAccounts } from '../data/accounts';
 import { usePeopleStore, type PeopleStore } from '../data/usePeople';
 import { useSharedCount } from '../data/useSharedCount';
 import { useOptionalExplorer } from './context';
+import { prefersReducedMotion } from '@liveworkspace/ui';
 
 export type ViewModeTelemetry = 'ExplorerViewList' | 'ExplorerViewCard' | 'ExplorerViewDetails';
 
@@ -98,7 +99,7 @@ export function PeopleProvider({
 
 function reducedMotion(): boolean {
   try {
-    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    return prefersReducedMotion();
   } catch {
     return false;
   }

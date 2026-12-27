@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { glideEase, TOUR_DIM, TOUR_GLIDE_MS } from './tour-motion';
 import type { TourTargetRect } from './useTourEngine';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 // The hole's corner: a soft rectangle, never rounder than half its height (a slim toolbar reads as a pill).
 const HOLE_RADIUS = 10;
@@ -28,10 +29,6 @@ const lerp = (a: Box, b: Box, t: number): Box => ({
   w: a.w + (b.w - a.w) * t,
   h: a.h + (b.h - a.h) * t,
 });
-
-// Read only from an effect, so always in the browser.
-const prefersReducedMotion = () =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
 // The spotlight around a step's target (docs/specs/007-editor/editor-tour.md "Motion"): the screen dimmed around
 // the target, the target itself clear, with no outline drawn round it. pointer-events-none, so whatever is highlighted

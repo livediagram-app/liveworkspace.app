@@ -7,6 +7,7 @@
 // the current section is set only when it changes (React drops an equal one), so a scroll never re-renders per event.
 // A new search (`resetOn`) starts the list at its top, on its first section.
 import { useEffect, useState, type RefObject } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const SECTION = '[data-gallery-section]';
 
@@ -49,7 +50,7 @@ export function useGallerySpy(
     const el = box?.querySelector<HTMLElement>(`[data-gallery-section="${key}"]`);
     if (!box || !el) return;
     const top = sectionTop(box, el);
-    const smooth = !instant && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const smooth = !instant && !prefersReducedMotion();
     if (box.scrollTo) box.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else box.scrollTop = top;
     setCurrent(key);

@@ -2,6 +2,8 @@
 // column (`data-page-scroller`), not by panning the canvas, so a heading is brought to the top of that column, under
 // the sticky top row with a little room. Smooth, or a jump under reduced motion.
 
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
+
 /** Room left above the heading once it lands (px). */
 const HEADING_LANDING_GAP = 24;
 
@@ -35,7 +37,7 @@ export function scrollToHeading(
     heading.getBoundingClientRect().top,
     inset,
   );
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduced = prefersReducedMotion();
   scroller.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   return true;
 }

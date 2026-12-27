@@ -24,6 +24,7 @@ import {
 import { LaserOverlay } from '../canvas/LaserOverlay';
 import { ToolOptionRow } from './ToolOptionRow';
 import { CanvasSurfaceProvider } from '../canvas/CanvasSurfaceContext';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 type Row = 'width' | 'trail' | 'effect';
 
@@ -54,7 +55,7 @@ function PenPreview({ config, colour }: { config: LaserConfig; colour: string })
   useEffect(() => {
     if (settings === shown.current) return;
     shown.current = settings;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
     const start = performance.now();
     let raf = 0;
     const tick = () => {

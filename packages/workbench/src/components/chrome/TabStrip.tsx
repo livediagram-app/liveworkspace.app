@@ -30,6 +30,7 @@ import { useTabSlider } from './useTabSlider';
 import { useStripRoving } from './useStripRoving';
 import { TabFolderGroup, type TabFolderGroupProps } from './TabFolderGroup';
 import { foldersOpenOnLoad } from './tab-folder-start';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 // The footer's tab strip, shared by every editor (docs/specs/007-editor/editor-app.md "Tab bar", "How a tab looks";
 // docs/specs/006-document/tab-folders.md "Tab bar rendering"): the scroller, the `toolbar` of tabs and folders, Add
@@ -57,7 +58,7 @@ export type TabStripProps<T extends { id: string; folderColor?: string }> = {
   folderPresence?: (tabIds: string[]) => ReactNode;
 };
 
-const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+const still = () => prefersReducedMotion();
 const coarse = () => window.matchMedia?.('(pointer: coarse)')?.matches === true;
 
 // A tab dragged over a scroll button pages the strip once per this long, so a held drag walks the row at a pace the

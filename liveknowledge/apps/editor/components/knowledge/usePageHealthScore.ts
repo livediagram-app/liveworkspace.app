@@ -14,12 +14,10 @@ import { pageHealthFacts, pageShapeOf, sameShape } from '@/lib/knowledge/page-he
 import { track } from '@/lib/telemetry';
 import { showInsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { useHeldUntilRead } from './held-until-read';
-
-const reducedMotion = () =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 import type { PageHealthFixes } from './PageHealthScore';
 import type { KnowledgePerson, PageKnowledgeView } from './usePageKnowledge';
 import { ownerOptionsOf } from './owner-options';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 /** How many frames Add a Heading waits for the writing to open for editing. */
 const HANDLE_FRAMES = 30;
@@ -99,15 +97,17 @@ export function usePageHealthScore(
       },
       comments: () => {
         track('UI', 'Used', 'HealthShowComments');
-        document
-          .querySelector<HTMLElement>('[data-page-comments]')
-          ?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+        document.querySelector<HTMLElement>('[data-page-comments]')?.scrollIntoView({
+          block: 'start',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
       },
       suggestions: () => {
         track('UI', 'Used', 'HealthShowSuggestions');
-        document
-          .querySelector<HTMLElement>('[data-page-rail-suggestions]')
-          ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+        document.querySelector<HTMLElement>('[data-page-rail-suggestions]')?.scrollIntoView({
+          block: 'nearest',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
       },
     }),
     [

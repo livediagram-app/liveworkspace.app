@@ -8,6 +8,7 @@
 // cards beyond both stay still and the cell keeps its height (plan-board.md "A steady drag"). Web Animations, no React
 // render; reduced motion shows and hides.
 import { useEffectEvent, useLayoutEffect, type RefObject } from 'react';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // One length and one easing both ways: the closing gap's room and the opening one's are complements at every frame.
 export const GAP_MOTION_MS = 180;
@@ -15,10 +16,7 @@ export const GAP_MOTION_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const EASE = GAP_MOTION_EASE;
 
 function still(): boolean {
-  return (
-    typeof window.matchMedia !== 'function' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  return typeof window.matchMedia !== 'function' || prefersReducedMotion();
 }
 
 // A list the gap opens into empty (or leaves empty) is hidden while empty, so it appearing or going would add or take

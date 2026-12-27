@@ -36,6 +36,7 @@ import {
   stepsLength,
   useOfferTour,
 } from '@liveworkspace/workbench/components/tour/tour-offer';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 const FORM_TOUR_COPY = {
   helpHref: '/help/plan/forms/',
@@ -100,9 +101,10 @@ export function FormTourHost() {
       card?.querySelector<HTMLButtonElement>('button[aria-label^="Edit question"]')?.click();
       // Opened, it grows in place at the foot of the form: brought to the middle of the view so all of it shows.
       requestAnimationFrame(() =>
-        document
-          .querySelector(`[data-form-question="${id}"]`)
-          ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+        document.querySelector(`[data-form-question="${id}"]`)?.scrollIntoView({
+          block: 'center',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        }),
       );
     },
     questionId: () => questionRef.current,

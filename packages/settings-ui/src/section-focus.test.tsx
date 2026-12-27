@@ -44,4 +44,24 @@ describe('a section Settings was opened on', () => {
     const other = document.getElementById(`settings-section-${settingsSectionId('Your Account')}`)!;
     expect(other).not.toBe(document.activeElement);
   });
+
+  it('goes to its heading without gliding when motion is reduced, in the app or by the device', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    document.documentElement.classList.add('reduce-motion');
+    try {
+      renderWithKit(
+        <SettingsCategoryPane
+          category={{ id: 'profile', label: 'Profile', rows: [row('googleDrive', 'Cloud Sync')] }}
+          isMobile={false}
+          focusSectionId={settingsSectionId('Cloud Sync')}
+        />,
+      );
+      await waitFor(() =>
+        expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' }),
+      );
+    } finally {
+      document.documentElement.classList.remove('reduce-motion');
+    }
+  });
 });

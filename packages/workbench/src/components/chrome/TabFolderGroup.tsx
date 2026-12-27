@@ -9,6 +9,7 @@ import {
   FOLDER_SHELF_CLASS,
   FolderStackGlyph,
 } from '@liveworkspace/ui/tab-folder';
+import { prefersReducedMotion } from '../../lib/motion-preference';
 
 // One tab folder in the strip (docs/specs/006-document/tab-folders.md "Tab bar rendering"), the same in every editor.
 // It stands on its shelf, a tinted container shaped like a tab. Its chip, the folder's header, comes first: a folder
@@ -88,7 +89,7 @@ export function TabFolderGroup<T extends { id: string; folderColor?: string }>({
       expanded && !holdsOpen
         ? () => groupRef.current && onOpened?.(groupRef.current)
         : () => onClosed?.();
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     const timer = window.setTimeout(then, still ? 0 : COLLAPSE_WIDTH_MS + 20);
     return () => window.clearTimeout(timer);
   }, [expanded, holdsOpen, onOpened, onClosed]);

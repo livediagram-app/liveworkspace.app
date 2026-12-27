@@ -56,6 +56,7 @@ import { formLookProps } from './form-look';
 import { formDestinationOf, planBoardsOf, setupsOf } from './form-destination';
 import { summaryOffered } from './summary/form-responses';
 import { CANVAS_ROOT_SELECTOR } from '@liveworkspace/workbench/lib/canvas-selectors';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 // The Summary (docs/specs/030-forms/forms.md "The Summary"), fetched only when it is opened.
 const FormSummary = dynamic(() => import('./summary/FormSummary').then((m) => m.FormSummary), {
@@ -288,9 +289,10 @@ export function FormPage({
       setSummary(false);
       if ('questionId' in p && p.questionId) select(p.questionId, true);
       else if (p.kind === 'broken_rule')
-        document
-          .querySelector(`[data-form-section-id="${p.sectionId}"]`)
-          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        document.querySelector(`[data-form-section-id="${p.sectionId}"]`)?.scrollIntoView({
+          block: 'center',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
     },
     [select],
   );

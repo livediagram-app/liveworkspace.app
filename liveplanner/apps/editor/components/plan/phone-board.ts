@@ -5,6 +5,7 @@
 // space gliding that column to the centre. Pure but for the tap's scroll.
 import type { BoardLayout, CardSize, QuickFilter } from '@liveplanner/items';
 import type { BoardColumnLayout } from './plan-board-columns';
+import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
 export type BoardPlace = {
   // Below the phone breakpoint (useIsMobileViewport).
@@ -203,9 +204,7 @@ function centreColumn(id: string, body: HTMLElement, columnAttr: string): boolea
     { left: c.left, width: c.width },
   );
   if (left === body.scrollLeft) return true;
-  const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduce = prefersReducedMotion();
   body.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
   return true;
 }
