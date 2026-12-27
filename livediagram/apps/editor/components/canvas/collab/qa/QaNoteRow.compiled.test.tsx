@@ -22,6 +22,6 @@ it('says how long ago as the minutes pass', () => {
   );
   const said = () => screen.getByRole('listitem').textContent;
   const before = said();
-  act(() => vi.advanceTimersByTime(5 * 60_000));
+  act(() => void vi.advanceTimersByTime(5 * 60_000));
   expect(said()).not.toBe(before);
 });

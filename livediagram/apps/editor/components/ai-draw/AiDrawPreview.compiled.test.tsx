@@ -4,7 +4,7 @@
 import { render, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { AiDrawDraft } from '@livediagram/api-schema';
-import { createShape, type Tab } from '@livediagram/document';
+import { createShape } from '@livediagram/document';
 
 const { AiDrawPreview } = await vi.importActual<typeof import('./AiDrawPreview')>(
   './AiDrawPreview?compiled',
@@ -19,7 +19,7 @@ it('draws its icons once the catalogues are in', async () => {
   } as unknown as AiDrawDraft;
   const { container } = render(
     <AiDrawPreview
-      tab={{ id: 't', name: 'Flow', elements: [] } as Tab}
+      tab={{ id: 't', name: 'Flow', elements: [] }}
       draft={draft}
       images={null}
       busy={false}
