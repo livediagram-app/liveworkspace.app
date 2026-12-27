@@ -78,6 +78,21 @@ describe('useImageSearch', () => {
     expect(search).toHaveBeenCalledTimes(2);
   });
 
+  it('asks for the next page again after it failed', async () => {
+    search.mockResolvedValueOnce(page(1, 2, ['a']));
+    const { hook } = setup();
+    act(() => hook.result.current.submit('cats'));
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'));
+    search.mockRejectedValueOnce(new OpenverseSearchError('failed'));
+    act(() => hook.result.current.loadMore());
+    await waitFor(() => expect(hook.result.current.status).toBe('error'));
+    expect(hook.result.current.hasMore).toBe(true);
+    search.mockResolvedValueOnce(page(2, 2, ['b']));
+    act(() => hook.result.current.loadMore());
+    await waitFor(() => expect(hook.result.current.status).toBe('ready'));
+    expect(hook.result.current.results.map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
   it('says why a search failed, and drops an answer a newer search overtook', async () => {
     const { hook } = setup();
     search.mockRejectedValueOnce(new OpenverseSearchError('rate-limited', 429));
