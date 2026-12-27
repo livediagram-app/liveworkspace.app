@@ -32,8 +32,9 @@ on:
         type: boolean
         default: false
     secrets:
+      # The job's environment holds it; a caller's own copy is only the fallback (docs/ci.md "The deploy token").
       CLOUDFLARE_API_TOKEN:
-        required: true
+        required: false
 
 permissions:
   contents: read

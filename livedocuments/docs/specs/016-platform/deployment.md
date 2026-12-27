@@ -123,7 +123,7 @@ profile**.
 
 ## Credentials
 
-The workflows hold one credential, the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
+The workflows hold one credential, the environment secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
 account with Workers Scripts edit rights (and Workers Routes edit on `livedocuments.app` to change a hostname).
 
 The api's and mcp's secrets (`ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET`,
