@@ -2,7 +2,13 @@
 // CV2, CV3): the CLI tab diff's entries (`tabChanges`, @livediagram/document-views), each classified into the kinds the
 // view marks, with the box it sits in and its words for the list. Pure, so the list, the marks and the tests read one
 // computation.
-import { arrowRoutePoints, isBoxed, type Element, type Tab } from '@livediagram/document';
+import {
+  arrowRoutePoints,
+  drawnBounds,
+  isBoxed,
+  type Element,
+  type Tab,
+} from '@livediagram/document';
 import { tabChanges, type TabChange, type TabFieldChange } from '@livediagram/document-views';
 
 /** The kinds a change is marked as, in the order an element wears its badges. */
@@ -132,9 +138,10 @@ function entryWords(change: TabChange): string[] {
   return change.changes.map(fieldWords);
 }
 
+// The box around it as it is drawn, so a turned element's ring goes round it.
 function boxOf(el: Element | undefined): Box | null {
   if (!el || el.type === 'arrow') return null;
-  if (isBoxed(el)) return { x: el.x, y: el.y, width: el.width, height: el.height };
+  if (isBoxed(el)) return drawnBounds(el);
   const b = el as { x?: unknown; y?: unknown; width?: unknown; height?: unknown };
   return typeof b.x === 'number' &&
     typeof b.y === 'number' &&

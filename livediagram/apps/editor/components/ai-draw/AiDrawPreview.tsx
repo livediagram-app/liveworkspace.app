@@ -6,22 +6,36 @@
 import { useMemo } from 'react';
 import { sanitizedHtml } from '@liveworkspace/trusted-types/sanitize';
 import { Button, htmlProps } from '@livediagram/ui';
-import { isBoxed, type Tab } from '@livediagram/document';
+import { isBoxed, rotationOf, type Appearance, type Tab } from '@livediagram/document';
 import type { AiDrawDraft } from '@livediagram/api-schema';
+import { useAppearance } from '@/hooks/ui/useAppearance';
+import { useExportArt, type ImageSource } from '@/hooks/ui/useExportArt';
+import { tabAsSeen } from '@/lib/export-as-seen';
 import { renderTabToSvg } from '@/lib/export-tab';
+import type { ExportImageMap } from '@/lib/export-tab-images';
 
 // The outline sits this far outside a touched box.
 const OUTLINE_PAD_PX = 6;
 
-/** The preview's picture: the tab with the draft's elements, the touched boxes outlined. Exported for tests. */
-export function previewSvg(tab: Tab, draft: AiDrawDraft): string {
-  const svg = renderTabToSvg({ ...tab, elements: draft.preview });
+/** The preview's picture: the tab with the draft's elements as the viewer's canvas will draw them, the touched boxes
+ *  outlined. Exported for tests. */
+export function previewSvg(
+  tab: Tab,
+  draft: AiDrawDraft,
+  opts: { appearance?: Appearance; images?: ExportImageMap } = {},
+): string {
+  const seen = tabAsSeen({ ...tab, elements: draft.preview }, opts.appearance);
+  const svg = renderTabToSvg(seen, { images: opts.images });
   const touched = new Set(draft.touched);
   const outlines = draft.preview
     .filter((el) => touched.has(el.id) && isBoxed(el))
     .map((el) => {
       const box = el as { x: number; y: number; width: number; height: number };
-      return `<rect x="${box.x - OUTLINE_PAD_PX}" y="${box.y - OUTLINE_PAD_PX}" width="${box.width + OUTLINE_PAD_PX * 2}" height="${box.height + OUTLINE_PAD_PX * 2}" rx="8" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 5"/>`;
+      const turn = rotationOf(el);
+      const turned = turn
+        ? ` transform="rotate(${turn} ${box.x + box.width / 2} ${box.y + box.height / 2})"`
+        : '';
+      return `<rect x="${box.x - OUTLINE_PAD_PX}" y="${box.y - OUTLINE_PAD_PX}" width="${box.width + OUTLINE_PAD_PX * 2}" height="${box.height + OUTLINE_PAD_PX * 2}" rx="8" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 5"${turned}/>`;
     })
     .join('');
   const end = svg.lastIndexOf('</svg>');
@@ -31,6 +45,7 @@ export function previewSvg(tab: Tab, draft: AiDrawDraft): string {
 export function AiDrawPreview({
   tab,
   draft,
+  images,
   busy,
   onAccept,
   onTryAgain,
@@ -38,12 +53,20 @@ export function AiDrawPreview({
 }: {
   tab: Tab;
   draft: AiDrawDraft;
+  // Where the tab's photos are read from.
+  images: ImageSource | null | undefined;
   busy: boolean;
   onAccept: () => void;
   onTryAgain: () => void;
   onDiscard: () => void;
 }) {
-  const svg = useMemo(() => previewSvg(tab, draft), [tab, draft]);
+  const { appearance } = useAppearance();
+  const drawn = useMemo(() => ({ ...tab, elements: draft.preview }), [tab, draft]);
+  const art = useExportArt(drawn, images);
+  const svg = useMemo(
+    () => previewSvg(tab, draft, { appearance, images: art.images }),
+    [tab, draft, appearance, art],
+  );
   const words =
     draft.mode === 'create'
       ? 'The new drawing, as it would land'

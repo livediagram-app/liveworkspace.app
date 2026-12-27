@@ -4,6 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import { tabChanges } from '@livediagram/document-views';
 import { changeCount, classifyChange, compareEntries, fieldWords } from './compare-model';
+import type { Element } from '@livediagram/document';
+import { tabAsSeen } from '@/lib/export-as-seen';
+import { renderTabToSvg } from '@/lib/export-tab';
 import { comparePicture, GHOST_OPACITY } from './compare-picture';
 import { MARK_STYLES, markColour } from './compare-marks';
 import { pointKey, pointOfKey } from './compare-store';
@@ -110,6 +113,19 @@ describe('compareEntries (CV3)', () => {
   });
 });
 
+describe('a turned element', () => {
+  it('is ringed as it is drawn, not as its unturned box', () => {
+    const from = tabOf([shapeAt('a', 0, 0, { rotation: 90, label: 'x' })]);
+    const to = tabOf([shapeAt('a', 0, 0, { rotation: 90, label: 'y' })]);
+    const box = compareEntries(from, to)[0]!.box!;
+    // 120 by 60 about (60, 30), on its end.
+    expect(box.x).toBeCloseTo(30, 6);
+    expect(box.y).toBeCloseTo(-30, 6);
+    expect(box.width).toBeCloseTo(60, 6);
+    expect(box.height).toBeCloseTo(120, 6);
+  });
+});
+
 describe('comparePicture (CV22)', () => {
   it('draws To with the removed elements as faint ghosts, in one picture wide enough for both', () => {
     const from = tabOf([
@@ -132,6 +148,39 @@ describe('comparePicture (CV22)', () => {
     expect(picture.surface).toBe('dark');
     expect(picture.svg).not.toContain('data-compare-ghosts');
     expect(markColour('added', picture.surface)).toBe(MARK_STYLES.added.dark);
+  });
+
+  it('is drawn in the viewer’s half of the theme, ghosts included, as the canvas is', () => {
+    const to = tabOf([shapeAt('a', 0, 0)]);
+    const from = tabOf([shapeAt('a', 0, 0), shapeAt('b', 0, 200, { label: 'Gone' })]);
+    const dark = comparePicture(from, to, new Set(['b']), { appearance: 'dark' });
+    const seen = tabAsSeen(from, 'dark');
+    expect(dark.surface).toBe('dark');
+    expect(dark.paper).toBe(seen.backgroundColor);
+    // The ghost carries the dark half's ink and no paper of its own.
+    const ghost = dark.svg.slice(dark.svg.indexOf('data-compare-ghosts'));
+    const alone = renderTabToSvg({ ...seen, elements: [seen.elements[1]!] }, { pattern: false });
+    const inks = (svg: string) =>
+      [...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)].map((m) => m[1]);
+    expect(inks(ghost)).toEqual(inks(alone).slice(1));
+    expect(comparePicture(from, to, new Set(['b']), { appearance: 'light' }).surface).toBe('light');
+  });
+
+  it('draws the tab’s photos, a removed one as a ghost', () => {
+    const photo = (id: string, x: number): Element =>
+      ({ id, type: 'image', x, y: 0, width: 80, height: 80, imageId: id }) as Element;
+    const images = new Map([
+      ['kept', { href: 'data:image/png;base64,a2VwdA==' }],
+      ['lost', { href: 'data:image/png;base64,bG9zdA==' }],
+    ]);
+    const { svg } = comparePicture(
+      tabOf([photo('kept', 0), photo('lost', 200)]),
+      tabOf([photo('kept', 0)]),
+      new Set(['lost']),
+      { images },
+    );
+    expect(svg).toContain('a2VwdA==');
+    expect(svg.slice(svg.indexOf('data-compare-ghosts'))).toContain('bG9zdA==');
   });
 });
 

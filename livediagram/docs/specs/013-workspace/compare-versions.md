@@ -44,7 +44,8 @@ A screen over the editor (on a phone, the whole screen), named "Compare Versions
 - **The header**: the tab's name, the **From** and **To** pickers with an arrow between them, a **Swap** button,
   and Close. The pickers name each point by kind and time ("Before “add fraud check” · 15 Nov, 14:32", or its credit
   where a change has no summary, "Snapshot · Before launch · 12 Nov, 09:10", "Now").
-- **The picture**: To drawn as the export draws the tab (its theme, finish and paper; no backdrop pattern), with the
+- **The picture**: To drawn as the export draws the tab (its theme, in the viewer's half
+  ([Light and dark](../011-theme/light-and-dark.md)), its finish, paper and photos; no backdrop pattern), with the
   differences drawn over it. It pans (drag, or the wheel and two fingers) and zooms (Ctrl or Cmd with the wheel, a
   pinch, and the + and − buttons), and **Fit** shows all of it. It opens fitted.
 - **The change list** beside the picture (a bottom sheet on a phone, which its handle raises and lowers):
@@ -80,7 +81,7 @@ hue.
 | Restyled   | A ring                                                                                                                                                  | `#be185d`   | `#f9a8d4`  | ◐     |
 | Changed    | Anything else (a note, contents, a field, rotation, an arrow's ends): a ring                                                                            | `#334155`   | `#cbd5e1`  | •     |
 
-An element with several changes (moved and relabelled) wears one ring in its first kind's colour and every badge. An
+A ring goes round the element as it is drawn, so round a turned element's corners. An element with several changes (moved and relabelled) wears one ring in its first kind's colour and every badge. An
 arrow's mark follows its line rather than a box.
 
 ## Share roles

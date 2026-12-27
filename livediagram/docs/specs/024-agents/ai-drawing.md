@@ -60,10 +60,11 @@ answers questions about a canvas and changes nothing; Draw with AI changes it.
   - **a small edit** (at most `AI_DRAW_PREVIEW_MIN_CHANGES - 1` elements added, changed or removed) is written at once:
     the **Changes** box lists what changed (a line an element: "Added Square “Retry”", "Changed Arrow “Pay → Ship”:
     label", "Removed Square “Old step”", at most 12 lines, then "and 7 more changes") with **Undo**;
-  - **a create, or a larger edit**, waits as a **preview**: a picture of the tab as the change would leave it, the
-    elements it adds and changes outlined in the brand colour, the Changes box under it, and **Accept**, **Try Again**
-    and **Discard**. Accept writes it, Try Again asks again with the same prompt (another turn's worth of AI), Discard
-    drops it. A preview never changes the canvas.
+  - **a create, or a larger edit**, waits as a **preview**: a picture of the tab as the change would leave it, drawn
+    as the viewer's canvas will draw it (its half of the theme, its photos), the elements it adds and changes outlined
+    in the brand colour, the Changes box under it, and **Accept**, **Try Again** and **Discard**. Accept writes it,
+    Try Again asks again with the same prompt (another turn's worth of AI), Discard drops it. A preview never changes
+    the canvas.
 - **Undo** on the newest written turn reverts its changeset (the same revert as a changeset toast's Undo); the box then reads
   **Undone** with its lines struck through. Cmd/Ctrl+Z is the person's own history and, as for every changeset, never
   reverts it ([Agent changesets](agent-changesets.md#revert), locked decision 1); the turn's Undo and the toast's are

@@ -2,8 +2,16 @@
 // as the export draws it (renderTabToSvg, the backdrop pattern off, as Draw with AI's preview), with the elements From
 // had and To lost drawn faint behind the marks as ghosts. One SVG string per pair of points, never live elements; the
 // marks are a second SVG over it in the same coordinates (CompareMarks).
-import { canvasSurface, EXPORT_BG, xmlEscape, type Tab } from '@livediagram/document';
+import {
+  canvasSurface,
+  EXPORT_BG,
+  xmlEscape,
+  type Appearance,
+  type Tab,
+} from '@livediagram/document';
+import { tabAsSeen } from '@/lib/export-as-seen';
 import { renderTabToSvg } from '@/lib/export-tab';
+import type { ExportImageMap } from '@/lib/export-tab-images';
 
 /** The picture's coordinates: the tab's own, the union of both drawings. */
 export type ViewBox = { x: number; y: number; width: number; height: number };
@@ -43,21 +51,27 @@ function placed(svg: string, box: ViewBox): string {
   return svg.replace(/^<svg\b/, `<svg x="${box.x}" y="${box.y}"`);
 }
 
-/** The picture for To, with From's lost elements as ghosts. Arrows lost are drawn by the marks along their route. */
+/** The picture for To, with From's lost elements as ghosts, both in the viewer's half of their theme and with the
+ *  photos in `images`. Arrows lost are drawn by the marks along their route. */
 export function comparePicture(
-  from: Tab,
-  to: Tab,
+  storedFrom: Tab,
+  storedTo: Tab,
   removedIds: ReadonlySet<string>,
+  opts: { appearance?: Appearance; images?: ExportImageMap } = {},
 ): ComparePicture {
+  const { appearance, images } = opts;
+  const to = tabAsSeen(storedTo, appearance);
   const paper = to.backgroundColor ?? EXPORT_BG;
-  const main = renderTabToSvg(to, { pattern: false });
+  const main = renderTabToSvg(to, { pattern: false, images });
   let box = viewBoxOf(main);
-  const ghosts = from.elements.filter((el) => removedIds.has(el.id) && el.type !== 'arrow');
+  const isGhost = (el: Tab['elements'][number]) => removedIds.has(el.id) && el.type !== 'arrow';
   let ghostSvg = '';
-  if (ghosts.length > 0) {
+  if (storedFrom.elements.some(isGhost)) {
+    const from = tabAsSeen(storedFrom, appearance);
     const drawn = renderTabToSvg(
-      { ...from, elements: ghosts, backgroundColor: 'transparent' },
-      { pattern: false },
+      // On To's paper, so what has no colour of its own takes the ink that reads there.
+      { ...from, elements: from.elements.filter(isGhost), backgroundColor: paper },
+      { pattern: false, paper: false, images },
     );
     const ghostBox = viewBoxOf(drawn);
     box = union(box, ghostBox);

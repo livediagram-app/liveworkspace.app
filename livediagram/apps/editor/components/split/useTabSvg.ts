@@ -1,13 +1,12 @@
 'use client';
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import type { Tab } from '@livediagram/document';
 import { tabAsSeen } from '@/lib/export-as-seen';
-import { loadTabImages, renderTabToSvg } from '@/lib/export-tab';
-import { tabImageKey, type ExportImageMap } from '@/lib/export-tab-images';
-import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
+import { renderTabToSvg } from '@/lib/export-tab';
 import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
+import { useExportArt } from '@/hooks/ui/useExportArt';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 
 type TabSvg = {
@@ -32,43 +31,19 @@ export function useTabSvg(tab: Tab | undefined): TabSvg | null {
   const { imageContext } = useEditorContext();
   const { appearance } = useAppearance();
   const deferredTab = useDeferredValue(tab);
-  const [iconsReady, setIconsReady] = useState(false);
-  const [images, setImages] = useState<{ key: string; map: ExportImageMap } | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    void ensureIconCatalogs().then(() => live && setIconsReady(true));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const wantedImages = deferredTab ? tabImageKey(deferredTab) : '';
-  useEffect(() => {
-    if (!deferredTab || !wantedImages || !imageContext) return;
-    let live = true;
-    void loadTabImages(deferredTab, imageContext).then(
-      (map) => live && setImages({ key: wantedImages, map }),
-    );
-    return () => {
-      live = false;
-    };
-    // oxlint-disable-next-line react/exhaustive-deps -- keyed on the ids, not the tab: the bitmaps only change when the set of photos does
-  }, [wantedImages, imageContext]);
+  const art = useExportArt(deferredTab, imageContext);
 
   return useMemo(() => {
     if (!deferredTab) return null;
-    // `iconsReady` re-renders once the glyph catalogues land, so icons replace their placeholders.
-    void iconsReady;
     const seen = tabAsSeen(deferredTab, appearance);
     const markup = renderTabToSvg(seen, {
       pattern: false,
-      images: images?.map,
+      images: art.images,
     });
     return {
       markup,
       ...svgFrameOf(markup),
       background: seen.backgroundColor ?? '#ffffff',
     };
-  }, [deferredTab, appearance, images, iconsReady]);
+  }, [deferredTab, appearance, art]);
 }
