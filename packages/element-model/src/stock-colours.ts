@@ -42,3 +42,10 @@ export function resolveStockColours<T extends Element>(el: T, surface: CanvasSur
   if (!line && !text && !area) return el;
   return { ...el, ...line, ...text, ...area };
 }
+
+/** An element's three colours for the Format panel's swatch (docs/specs/008-canvas/format-panel.md), a stock colour
+ *  held by name in its light version, as the swatch is white. */
+export function brushColours(el: Element): { fill?: string; stroke?: string; textColor?: string } {
+  const { fillColor, strokeColor, textColor } = resolveStockColours(el, 'light') as Named;
+  return { fill: fillColor, stroke: strokeColor, textColor };
+}

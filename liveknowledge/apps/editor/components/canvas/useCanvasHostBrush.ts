@@ -1,5 +1,6 @@
 'use client';
 
+import { brushColours } from '@liveknowledge/document';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { describeOne } from '@/lib/element-names';
@@ -19,9 +20,7 @@ export function useCanvasHostBrush(): Pick<CanvasProps, 'formatBrushSource'> {
     formatBrushSource: formatSource
       ? {
           name: describeOne(formatSource),
-          fill: 'fillColor' in formatSource ? formatSource.fillColor : undefined,
-          stroke: 'strokeColor' in formatSource ? formatSource.strokeColor : undefined,
-          textColor: 'textColor' in formatSource ? formatSource.textColor : undefined,
+          ...brushColours(formatSource),
         }
       : null,
   };

@@ -1,3 +1,4 @@
+import { brushColours } from '@livedesign/design';
 import { useEditorContext } from '@/app/design/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { describeOne } from '@/lib/element-names';
@@ -74,9 +75,7 @@ export function usePanelCanvasProps() {
       : formatSource
         ? {
             name: describeOne(formatSource),
-            fill: 'fillColor' in formatSource ? formatSource.fillColor : undefined,
-            stroke: 'strokeColor' in formatSource ? formatSource.strokeColor : undefined,
-            textColor: 'textColor' in formatSource ? formatSource.textColor : undefined,
+            ...brushColours(formatSource),
           }
         : null,
     formatPanelPosition: formatPanelPosition,
