@@ -1,6 +1,6 @@
 // The filter (docs/specs/029-sheets/sheet.md "Filter"): which rows of the filtered range every column's condition
 // keeps. A column filters by the displayed values kept and/or a condition.
-import { localeDayFirst, parseDateText } from './dates';
+import { readDateText } from './shown-dates';
 import { parsePlainNumber } from './input';
 import { displayValue } from './number-format';
 import { layoutIndex, posRangeOf } from './layout';
@@ -52,7 +52,7 @@ function asNumber(text: string | undefined, locale: string): number | null {
   if (text === undefined) return null;
   const n = parsePlainNumber(text);
   if (n !== null) return n;
-  const d = parseDateText(text, localeDayFirst(locale));
+  const d = readDateText(text, locale);
   return d ? d.serial : null;
 }
 

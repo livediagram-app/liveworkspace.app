@@ -88,7 +88,7 @@ function monthFromName(name: string): number {
   return full.startsWith(lower) || (i === 8 && lower === 'sept') ? i + 1 : 0;
 }
 
-function validDate(y: number, m: number, d: number): boolean {
+export function validDate(y: number, m: number, d: number): boolean {
   if (m < 1 || m > 12 || d < 1 || y < 1 || y > 9999) return false;
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return d <= days;
@@ -139,7 +139,7 @@ export function parseTimeText(text: string): number | null {
   return (h * 3600 + min * 60 + s) / 86_400;
 }
 
-type ParsedDate = { serial: number; hasTime: boolean };
+export type ParsedDate = { serial: number; hasTime: boolean };
 
 // A time after a date starts at its first non-space, so the space before it and the time never compete (linear).
 const ISO_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]\s*(\S.*))?$/;

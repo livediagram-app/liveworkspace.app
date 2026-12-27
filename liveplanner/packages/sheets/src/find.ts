@@ -4,7 +4,7 @@ import { displayValue } from './number-format';
 import { layoutIndex } from './layout';
 import { cellKey, splitCellKey, type CellInput } from './sheet';
 import { escapeRegExp } from './input';
-import { inputAsText, readTypedInput } from './typed-input';
+import { cellReplaceText, readTypedInput } from './typed-input';
 import type { CellChange } from './store';
 import type { Workbook } from './engine/workbook';
 import type { CellPos } from './address';
@@ -38,7 +38,7 @@ export function findMatches(
     const c = ix.colPos.get(colId);
     if (r === undefined || c === undefined) continue;
     const shown = displayValue(wb.value(sheetId, r, c), cell.format, wb.locale).text;
-    const typed = opts.inFormulas ? inputAsText(cell.input, ctx, wb.locale) : '';
+    const typed = opts.inFormulas ? (cellReplaceText(cell, ctx, wb.locale) ?? '') : '';
     if (test(shown) || (opts.inFormulas && test(typed))) out.push({ r, c });
   }
   // A spilled cell shows a value too, with nothing typed in it.
@@ -74,8 +74,8 @@ export function replaceAll(
     if (!input) continue;
     const isFormula = 'f' in input;
     if (isFormula && !opts.inFormulas) continue;
-    const typed = inputAsText(input, ctx, wb.locale);
-    if (!test(typed)) continue;
+    const typed = cellReplaceText(cell, ctx, wb.locale);
+    if (typed === null || !test(typed)) continue;
     const next = replaceIn(typed, query, by, opts);
     if (next === typed) continue;
     const asText = cell.format?.nf === 'text' || 's' in input;

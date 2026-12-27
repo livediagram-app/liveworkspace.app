@@ -69,9 +69,15 @@ as what it means, never as the text typed, so everyone reads it the same whateve
 - Separators are read in the typist's locale (`1.234,5` is a number to someone whose locale writes it so; `12,34,567`
   in one that groups so, en-IN), and a minus sign `−` (as sv shows negatives) reads as `-` wherever a number is
   typed, after a currency symbol, in an exponent, a filter or a rule's bounds included. A date's time may follow a
-  comma (`08/10/2026, 14:30`, as a Date Time cell shows it). So whatever a cell shows reads back as its value.
-- The formula bar shows a stored number unformatted (`0.12`, or the date in the locale's short form), with the
-  locale's decimal mark (`0,12` in de), so an edit saved unchanged keeps the number; Replace reads a number so too.
+  comma (`08/10/2026, 14:30`, as a Date Time cell shows it). Dates and times read in the locale's own order and marks
+  (`08. 10. 2026` in cs, `12.00.00` in fi), its digits (`٨`) and its calendar (2569 in th is 2026); a year from 1900
+  to 2199 is always the common calendar's. A percent sign may lead (`%12`), and brackets read as a negative
+  (`(1,234.50)`, `£ (5.00)`), as Accounting shows one. So whatever a cell shows reads back as its value.
+- Three numbers between dots without a full year (`1.2.3`, `10.4.12`) are a version or an outline number and stay text,
+  except where dates are written with dots, where two digits are a year (`8.10.26` in de).
+- The formula bar shows a stored number unformatted (`0.12`; a Date, Date Time or Time cell as it is shown), with the
+  locale's decimal mark (`0,12` in de), so an edit saved unchanged keeps the number; Replace changes that same text, so
+  `3` replaced in `03/03/2026` gives another day of that year and never a digit of the date's stored number.
   Text that would read as something else (`00123`, `=1+1` or `TRUE` kept as text) shows its leading `'` there and in
   the cell's editor, so an edit saved unchanged keeps it text; the cell itself never shows it.
 

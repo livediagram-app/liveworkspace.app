@@ -6,7 +6,8 @@ import type { Node } from './formula/ast';
 import { localeSeparators, readLiteralInput, type FormatHint } from './input';
 import { numberText } from './formula/values';
 import { FORMULA_MAX, INPUT_MAX } from './limits';
-import type { CellInput, NumberFormatKind } from './sheet';
+import { displayValue } from './number-format';
+import type { Cell, CellInput, NumberFormatKind } from './sheet';
 
 export type TypedRead =
   | { kind: 'clear' }
@@ -86,4 +87,37 @@ export function inputToEdit(
   if (!input || !('s' in input) || asText) return text;
   const back = readTypedInput(text, locale, ctx);
   return back.kind === 'value' && 's' in back.input && back.input.s === text ? text : `'${text}`;
+}
+
+const DATE_KINDS: ReadonlySet<string> = new Set(['date', 'datetime', 'time']);
+
+// A number in a Date, Date Time or Time format as the cell shows it, when that reads back as the same number (a time
+// with seconds a Date Time does not show does not); null for anything else.
+function shownDate(cell: Cell, ctx: SheetsCtx, locale: string): string | null {
+  const { input, format } = cell;
+  if (!input || !('n' in input) || !format?.nf || !DATE_KINDS.has(format.nf)) return null;
+  const text = displayValue(input.n, { nf: format.nf }, locale).text;
+  const back = readTypedInput(text, locale, ctx);
+  return back.kind === 'value' && 'n' in back.input && Math.abs(back.input.n - input.n) < 1e-9
+    ? text
+    : null;
+}
+
+// What an edit of a cell starts from and the formula bar shows (formulas.md "What a typed input becomes"): the input as
+// typed, a date as a date and never as its serial number, text that would read as something else led by a '.
+export function cellEditText(cell: Cell | undefined, ctx: SheetsCtx, locale: string): string {
+  if (!cell) return '';
+  return (
+    shownDate(cell, ctx, locale) ?? inputToEdit(cell.input, ctx, locale, cell.format?.nf === 'text')
+  );
+}
+
+// What Find and Replace changes in a cell: what an edit of it starts from, without that leading '. Null for a date
+// with no such text: only its serial number is left, and a digit replaced in that makes another date.
+export function cellReplaceText(cell: Cell, ctx: SheetsCtx, locale: string): string | null {
+  const { input, format } = cell;
+  const date = shownDate(cell, ctx, locale);
+  if (date !== null) return date;
+  if (input && 'n' in input && format?.nf && DATE_KINDS.has(format.nf)) return null;
+  return inputAsText(input, ctx, locale);
 }

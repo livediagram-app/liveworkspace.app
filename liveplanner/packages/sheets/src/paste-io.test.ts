@@ -4,6 +4,7 @@ import { applySheetWrite, type SheetWrite } from './store';
 import { clipFromRange, clipToHtml, clipToTsv, readPastedHtml, readPastedText } from './clipboard';
 import { pasteClip, pasteCut, pasteExternal } from './commands-paste';
 import { readRange, writeRows } from './a1-io';
+import { serialFromDate } from './dates';
 import { findMatches, replaceAll } from './find';
 import { columnValueCounts, conditionMatches, filteredOutRows } from './filter';
 import { renderWindow } from './engine/render';
@@ -552,6 +553,38 @@ describe('find, filter and render', () => {
       { r: b.sheets[0]!.layout.rows[1]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: 1.7 } },
       { r: b.sheets[0]!.layout.rows[3]!, c: b.sheets[0]!.layout.cols[0]!, i: { n: -2.7 } },
     ]);
+  });
+
+  it('replaces in a date as it is shown, never in its serial number', () => {
+    const b = book({ A1: '8/10/2026', A2: '3/3/2026', A3: '8/10/2026 14:30', A4: '46303' });
+    const id = b.sheets[0]!.id;
+    const change = (query: string, by: string) => {
+      const r = replaceAll(b.wb, id, query, by);
+      apply(b, id, { kind: 'cells', cells: r.cells });
+      return r.count;
+    };
+    expect(change('3', '5')).toBe(3);
+    expect(['A1', 'A2', 'A3', 'A4'].map((a1) => b.v(a1))).toEqual([
+      serialFromDate(2026, 10, 8),
+      serialFromDate(2026, 5, 5),
+      serialFromDate(2026, 10, 8) + (14 * 60 + 50) / 1440,
+      46505,
+    ]);
+    expect(change('2026', '2027')).toBe(3);
+    expect(b.v('A1')).toBe(serialFromDate(2027, 10, 8));
+    // With seconds a Date Time does not show, only the serial is left: no digit of it is replaced.
+    apply(b, id, {
+      kind: 'cells',
+      cells: [
+        {
+          r: b.sheets[0]!.layout.rows[0]!,
+          c: b.sheets[0]!.layout.cols[0]!,
+          i: { n: 46303.123456 },
+          f: { nf: 'datetime' },
+        },
+      ],
+    });
+    expect(replaceAll(b.wb, id, '4630', '1').count).toBe(0);
   });
 
   it('filters rows by values and conditions', () => {
