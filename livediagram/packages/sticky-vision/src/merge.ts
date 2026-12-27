@@ -2,7 +2,7 @@
 // sticky into several same-colour blobs, and this puts them back together while the result still looks like paper,
 // keeping the pieces so fitBoxes can hand them back.
 
-import { fillRatio, type Box } from './boxes';
+import type { Box } from './boxes';
 
 // Two same-colour boxes this close (relative to the note size) are one note
 // the handwriting split in half.
