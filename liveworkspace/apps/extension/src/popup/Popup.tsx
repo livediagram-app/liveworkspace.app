@@ -157,7 +157,8 @@ function Body({
   };
 
   const searching = query.trim().length > 0;
-  const found = results.data ?? [];
+  // A search that failed is never "nothing matches", nor the last one's matches.
+  const found = results.error ? [] : (results.data ?? []);
   const calls = home.data?.live ?? [];
   const unread = inbox.data?.count ?? 0;
   const loading = tab === 'recent' ? home.loading : lists.loading;
@@ -254,7 +255,10 @@ function Body({
               onContextMenu={menu.onContextMenu(item)}
             />
           ))}
-          {!results.loading && found.length === 0 && (
+          {results.error && (
+            <Failed message="Your search didn’t go through." onRetry={results.reload} />
+          )}
+          {!results.loading && !results.error && found.length === 0 && (
             <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nothing matches “{query.trim()}”.
             </p>

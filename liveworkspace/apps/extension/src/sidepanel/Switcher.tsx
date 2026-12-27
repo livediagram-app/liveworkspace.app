@@ -9,6 +9,7 @@ import { useDebounced, useLoad } from '../ui/hooks';
 import { SearchIcon } from '../ui/icons';
 import { ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
+import { Failed } from '../ui/SignedOut';
 
 type Props = {
   mode: 'open' | 'pin';
@@ -24,7 +25,9 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
     () => (q.trim() ? rpc.search({ q }) : Promise.resolve([])),
     [q],
   );
-  const list = query.trim() ? (found.data ?? []) : recent;
+  // A search that failed is never "nothing matches", nor the last one's matches.
+  const failed = Boolean(query.trim() && found.error);
+  const list = failed ? [] : query.trim() ? (found.data ?? []) : recent;
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
@@ -100,7 +103,8 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
             onHover={() => setAt(i)}
           />
         ))}
-        {query.trim() && !found.loading && list.length === 0 && (
+        {failed && <Failed message="Your search didn’t go through." onRetry={found.reload} />}
+        {query.trim() && !failed && !found.loading && list.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Nothing matches “{query.trim()}”.
           </p>

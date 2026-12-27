@@ -476,6 +476,17 @@ describe('SidePanel', () => {
     expect(await screen.findByText('Summarise this')).toBeTruthy();
   });
 
+  it('says when finding an item failed, never that nothing matches', async () => {
+    rpc.search.mockRejectedValueOnce(new Error('busy'));
+    render(<SidePanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Find an Item' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Find an item' }), {
+      target: { value: 'launch' },
+    });
+    expect(await screen.findByText('Your search didn’t go through.')).toBeTruthy();
+    expect(screen.queryByText(/Nothing matches/)).toBeNull();
+  });
+
   it('pins an item found through the plus', async () => {
     rpc.search.mockResolvedValue([item('n1', { app: 'livedocuments', title: 'Launch Notes' })]);
     render(<SidePanel />);

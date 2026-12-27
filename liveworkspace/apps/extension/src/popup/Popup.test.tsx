@@ -167,6 +167,19 @@ describe('Popup', () => {
     expect((box as HTMLInputElement).value).toBe('');
   });
 
+  it('says when a search failed, never that nothing matches', async () => {
+    rpc.search.mockRejectedValue(new Error('busy'));
+    render(<Popup />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), {
+      target: { value: 'plan' },
+    });
+    expect(await screen.findByText('Your search didn’t go through.')).toBeTruthy();
+    expect(screen.queryByText(/Nothing matches/)).toBeNull();
+    rpc.search.mockResolvedValue([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByText('Nothing matches “plan”.')).toBeTruthy();
+  });
+
   it('says when nothing matches', async () => {
     render(<Popup />);
     fireEvent.change(await screen.findByRole('combobox', { name: 'Search everything' }), {

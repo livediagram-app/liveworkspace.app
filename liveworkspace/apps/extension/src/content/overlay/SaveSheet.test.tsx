@@ -76,6 +76,20 @@ const placeButton = () =>
   screen.getByRole('button', { expanded: false, name: /Q1 Launch Plan|Finding|No |Market/ });
 
 describe('SaveSheet', () => {
+  it('says when the places didn’t load, never that there are none, and tries again', async () => {
+    rpc.places.mockRejectedValueOnce(new RpcError('failed', 'busy'));
+    setup();
+    expect(await screen.findByText('Your plans didn’t load.')).toBeTruthy();
+    expect(screen.queryByText(/No plans/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByText('Q1 Launch Plan › To do')).toBeTruthy();
+    // The list itself, searched.
+    rpc.places.mockRejectedValue(new RpcError('offline', 'offline'));
+    fireEvent.click(placeButton());
+    expect(await screen.findByText('Your plans didn’t load.')).toBeTruthy();
+    expect(screen.queryByText(/No plans/)).toBeNull();
+  });
+
   it('offers every kind of place with its app, starting on the first place of the kind', async () => {
     setup();
     expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
@@ -162,7 +176,7 @@ describe('SaveSheet', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Knowledge Page' }));
     expect(await screen.findByText('Market › Competitors')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
-    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
+    expect(await screen.findByText('Your designs didn’t load.')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
@@ -171,7 +185,7 @@ describe('SaveSheet', () => {
     await screen.findByText('Q1 Launch Plan › To do');
     rpc.places.mockRejectedValue(new RpcError('failed', 'down'));
     fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
-    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
+    expect(await screen.findByText('Your designs didn’t load.')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
