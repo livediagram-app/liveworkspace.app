@@ -225,6 +225,8 @@ export function useSheetControllerState(opts: {
     setEditing,
     selectionNow,
     setSelection,
+    marquee,
+    setMarquee,
     toast: opts.toast,
     takeOwnLayout,
   });

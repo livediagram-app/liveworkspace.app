@@ -395,7 +395,9 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   caret at the end.
 - **Enter** saves and moves down, **Shift+Enter** up, **Tab** right, **Shift+Tab** left; after a run of Tabs,
   Enter goes back to the column the run started in, one row down. **Escape** throws the edit away. A click
-  elsewhere saves.
+  elsewhere saves, and so do opening another tab and closing the page. An edit that cannot be saved (a formula missing
+  its bracket, a sheet that is full) stays open with its text and says why; if its tab is left, a toast says it was not
+  saved.
 - **Alt+Enter** (⌥ Enter) adds a line break inside the cell.
 - A character the keyboard composes with Alt types like any other: a Mac's Option (⌥3 is `£` on a UK layout, ⌥⇧2
   is `€`) and AltGr on Windows and Linux (`€` is AltGr+E on a German layout, reported as Ctrl+Alt) start typing over
@@ -461,10 +463,12 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - **Copy** puts the selection on the clipboard three ways: as the sheet's own cells (inputs and formats), as
   tab-separated text, and as an HTML table, so pasting into Google Sheets, Excel, a project or an email keeps its
   rows and columns. **Copy** and **Cut** mark the range with a dashed border, kept while the selection moves,
-  until Escape, an edit, or (for a cut) the paste.
+  until Escape, an edit, or (for a cut) the paste. Rows or columns that move meanwhile, by anyone, take the outline
+  and what is pasted with them: a paste reads the cells that were copied or cut, never the ones now in their place.
 - **Paste** of the sheet's own cells puts the inputs and formats at the active cell, and formulas' relative
   references shift with them (`=A1` copied one row down becomes `=A2`). A paste of a cut moves the cells: their
-  old place is cleared and every formula pointing at them follows them. A cut moves once: pasted again, it lands as
+  old place is cleared and every formula pointing at them follows them. A formula cut to another sheet of the tab
+  goes on reading the cells it read. A cut moves once: pasted again, it lands as
   a copy of what was cut (moved again, its emptied old place erased the cells it landed on). A paste refused (a full
   sheet, a cell's rule) moves nothing, and the cut still stands to paste elsewhere.
 - **Paste** of cells copied on another tab, or in another project, reads their formulas as typed, so they shift as
@@ -509,6 +513,10 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
 - Rows and columns can be dragged by their selected headers to a new place. A drag that would split a merge (moving part of one, or dropping into the middle of one) is refused with "Unmerge the cells first: moving these rows would split merged cells." (columns likewise).
 - Inserting, deleting and moving keep every formula right: references move with their cells, a reference to a
   deleted cell becomes `#REF!`, and a range shrinks or grows with what is inside it.
+- **Insert Cells** and **Delete Cells** keep formulas right the same way, for the cells they move: with A2 inserted,
+  `=SUM(A1:A3)` reads A1:A4; with A2 deleted it reads A1:A2, and `=A2` becomes `#REF!` rather than the cell that moved
+  in. A range wider than the cells that move stays where it is. An insert that would push filled cells past the
+  largest grid moves nothing and says so, as those cells would be lost.
 
 ### Cell menu
 

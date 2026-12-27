@@ -28,7 +28,16 @@ export type SheetClip = {
   // so `=A1*2` arrives shifted rather than as `=#REF!*2`.
   formulas?: (string | null)[][];
   // Where it came from: a paste of the sheet's own cells shifts formulas by the distance moved.
-  from: { sheetId: string; r: number; c: number; range: string };
+  // Its lines by id too: rows or columns inserted, deleted, moved or sorted since (by anyone) leave `r` and `c`
+  // naming other cells.
+  from: {
+    sheetId: string;
+    r: number;
+    c: number;
+    range: string;
+    rowIds?: string[];
+    colIds?: string[];
+  };
   cut?: true;
 };
 
@@ -83,7 +92,14 @@ export function clipFromRange(
     values,
     raw,
     ...(anyFormula ? { formulas } : {}),
-    from: { sheetId, r: range.r1, c: range.c1, range: formatRange(range) },
+    from: {
+      sheetId,
+      r: range.r1,
+      c: range.c1,
+      range: formatRange(range),
+      rowIds: sheet.layout.rows.slice(range.r1, range.r2 + 1),
+      colIds: sheet.layout.cols.slice(range.c1, range.c2 + 1),
+    },
     ...(cut ? { cut: true as const } : {}),
   };
 }

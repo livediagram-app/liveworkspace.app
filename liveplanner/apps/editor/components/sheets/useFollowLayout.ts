@@ -63,12 +63,25 @@ export function clampSelection(sel: Selection, rows: number, cols: number): Sele
   };
 }
 
+// The copied range's outline moved with its lines, as the clip is (a paste reads its cells by id); null, no outline,
+// once one of its ends is gone.
+export function followOutline(g: GridRange, from: SheetLayout, to: SheetLayout): GridRange | null {
+  const r1 = follow(from.rows, to.rows, g.r1);
+  const r2 = follow(from.rows, to.rows, g.r2);
+  const c1 = follow(from.cols, to.cols, g.c1);
+  const c2 = follow(from.cols, to.cols, g.c2);
+  if (r1 === null || r2 === null || c1 === null || c2 === null) return null;
+  return r1 <= r2 && c1 <= c2 ? { r1, r2, c1, c2 } : null;
+}
+
 export function useFollowLayout({
   layout,
   editing,
   setEditing,
   selectionNow,
   setSelection,
+  marquee,
+  setMarquee,
   toast,
   takeOwnLayout,
 }: {
@@ -77,6 +90,8 @@ export function useFollowLayout({
   setEditing: (e: Editing | null) => void;
   selectionNow: () => Selection;
   setSelection: (s: Selection) => void;
+  marquee: { range: GridRange; cut: boolean } | null;
+  setMarquee: (m: { range: GridRange; cut: boolean } | null) => void;
   toast: (message: string) => void;
   // Whether the change seen was this person's own (read once).
   takeOwnLayout: () => boolean;
@@ -86,19 +101,23 @@ export function useFollowLayout({
     const from = seen.current;
     seen.current = layout;
     if (from === layout || (from.rows === layout.rows && from.cols === layout.cols)) return;
-    if (takeOwnLayout()) {
+    if (marquee) {
+      const range = followOutline(marquee.range, from, layout);
+      setMarquee(range && { ...marquee, range });
+    }
+    const own = takeOwnLayout();
+    if (own) {
       const now = selectionNow();
       const held = clampSelection(now, layout.rows.length, layout.cols.length);
       if (held !== now) setSelection(held);
-      return;
-    }
-    setSelection(followSelection(selectionNow(), from, layout));
+    } else setSelection(followSelection(selectionNow(), from, layout));
+    // The edit stays with its cell whoever moved it (the toolbar and the menus work while a cell is typed in).
     if (!editing) return;
     const r = follow(from.rows, layout.rows, editing.r);
     const c = follow(from.cols, layout.cols, editing.c);
     if (r === null || c === null) {
       setEditing(null);
-      toast(r === null ? EDIT_LOST : EDIT_LOST_COLUMN);
+      if (!own) toast(r === null ? EDIT_LOST : EDIT_LOST_COLUMN);
     } else if (r !== editing.r || c !== editing.c) setEditing({ ...editing, r, c });
-  }, [layout]); // oxlint-disable-line react/exhaustive-deps -- follows a layout change only; the selection and edit are read as they stand
+  }, [layout]); // oxlint-disable-line react/exhaustive-deps -- follows a layout change only; the selection, outline and edit are read as they stand
 }

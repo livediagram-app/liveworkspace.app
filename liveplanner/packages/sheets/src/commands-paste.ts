@@ -5,6 +5,7 @@ import type { GridRange } from './address';
 import type { Rand } from './ids';
 import { makeAxisIds } from './ids';
 import { SHEET_COLS_MAX, SHEET_ROWS_MAX } from './limits';
+import { layoutIndex } from './layout';
 import { cellKey, type CellFormat, type CellInput, type Sheet, type StoredRef } from './sheet';
 import { compileFormula, mapFormulaRefs, shiftForCopy, type SheetsCtx } from './formula/stored';
 import { readTypedInput } from './typed-input';
@@ -99,6 +100,12 @@ function foreignSource(sheetId: string, to: SheetsCtx): SheetsCtx {
   return { ...to, own: { id: sheetId, title: '', layout } };
 }
 
+// Where a clip's row or column `i` is now: by its id, wherever its line has gone since the copy (undefined once
+// deleted); by position for a clip without ids.
+function lineNow(ids: readonly string[] | undefined, at: number, now: ReadonlyMap<string, number>) {
+  return (i: number): number | undefined => (ids ? now.get(ids[i] ?? '') : at + i);
+}
+
 // The sheet's own cells, copied (not cut): formulas shift by the distance moved; Paste Values Only puts the
 // values as they show, typed; Paste Formatting Only, formats.
 export function pasteClip(
@@ -115,8 +122,12 @@ export function pasteClip(
   const g = grow(sheet, { r: sel.r1, c: sel.c1 }, size.rows, size.cols, rand);
   const to = wb.ctxFor(sheetId);
   // Copied on another tab or in another project: its row and column ids are not this tab's.
-  const foreign = !wb.sheet(clip.from.sheetId) && clip.formulas !== undefined;
-  const from = foreign ? foreignSource(clip.from.sheetId, to) : wb.ctxFor(clip.from.sheetId);
+  const src = wb.sheet(clip.from.sheetId);
+  let foreign: SheetsCtx | null = null;
+  const from = wb.ctxFor(clip.from.sheetId);
+  const ix = src && layoutIndex(src.layout);
+  const rowNow = ix && lineNow(clip.from.rowIds, clip.from.r, ix.rowPos);
+  const colNow = ix && lineNow(clip.from.colIds, clip.from.c, ix.colPos);
   // The destination's layout after growing, so a formula shifted onto a new row encodes against it.
   const toCtx = g.changes.length
     ? { ...to, own: { ...to.own, layout: { ...to.own.layout, rows: g.rowIds, cols: g.colIds } } }
@@ -129,21 +140,40 @@ export function pasteClip(
       const rowId = g.rowIds[r];
       const colId = g.colIds[c];
       if (!rowId || !colId) continue;
-      const src = clip.cells[i % clip.rows]![j % clip.cols];
+      const ci = i % clip.rows;
+      const cj = j % clip.cols;
+      const cell = clip.cells[ci]![cj];
       const ch: CellChange = { r: rowId, c: colId };
       if (mode === 'values') {
-        ch.i = pastedValue(clip, i % clip.rows, j % clip.cols, wb.locale, to);
+        ch.i = pastedValue(clip, ci, cj, wb.locale, to);
       } else if (mode === 'all') {
-        const input = src?.input;
-        const dr = r - (clip.from.r + (i % clip.rows));
-        const dc = c - (clip.from.c + (j % clip.cols));
-        const typed = foreign ? clip.formulas?.[i % clip.rows]?.[j % clip.cols] : null;
-        const compiled = typed ? compileFormula(typed, from) : null;
-        const stored = compiled?.ok ? compiled.formula : input && 'f' in input ? input.f : null;
-        ch.i = stored ? { f: shiftForCopy(stored, dr, dc, from, toCtx) } : (input ?? null);
+        const input = cell?.input;
+        const atRow = rowNow?.(ci);
+        const atCol = colNow?.(cj);
+        const typed = clip.formulas?.[ci]?.[cj];
+        if (typed && (atRow === undefined || atCol === undefined)) {
+          // No longer on this tab (another tab's or project's cells, or its line deleted since): read as typed.
+          foreign ??= foreignSource(clip.from.sheetId, to);
+          const compiled = compileFormula(typed, foreign);
+          ch.i = compiled.ok
+            ? {
+                f: shiftForCopy(
+                  compiled.formula,
+                  r - (clip.from.r + ci),
+                  c - (clip.from.c + cj),
+                  foreign,
+                  toCtx,
+                ),
+              }
+            : (input ?? null);
+        } else if (input && 'f' in input) {
+          const dr = r - (atRow ?? clip.from.r + ci);
+          const dc = c - (atCol ?? clip.from.c + cj);
+          ch.i = { f: shiftForCopy(input.f, dr, dc, from, toCtx) };
+        } else ch.i = input ?? null;
       }
       if (mode !== 'values')
-        ch.f = formatReplacing(sheet.cells.get(cellKey(rowId, colId))?.format, src?.format);
+        ch.f = formatReplacing(sheet.cells.get(cellKey(rowId, colId))?.format, cell?.format);
       cells.push(ch);
     }
   return {
@@ -153,49 +183,63 @@ export function pasteClip(
   };
 }
 
+// Where a move takes a reference into its own sheet, given the grid as the move leaves it: the reference itself when
+// it does not move, null when its cells are gone (#REF!).
+export type RefMove = (
+  ref: StoredRef,
+  grid: { rowIds: readonly string[]; colIds: readonly string[] },
+) => StoredRef | null;
+
 // Cut cells pasted: they move (no shift), their old place empties, and every formula on the tab that read a moved
 // cell (or a range wholly inside the moved block) reads it at its new place. A formula the move lands on, or one in
 // `gone` (cells the caller clears with the move), is not followed: it would be written back over what took its place.
+// `refMove` takes the place of that rule for references (commands-shift.ts, where ranges grow and shrink).
 export function pasteCut(
   wb: Workbook,
   sheetId: string,
   at: { r: number; c: number },
-  clip: SheetClip,
+  clip: Pick<SheetClip, 'from' | 'rows' | 'cols'>,
   rand: Rand = Math.random,
-  gone?: ReadonlySet<string>,
+  { gone, refMove }: { gone?: ReadonlySet<string>; refMove?: RefMove } = {},
 ): PasteResult | null {
-  const src = wb.sheet(clip.from.sheetId);
+  const fromId = clip.from.sheetId;
+  const src = wb.sheet(fromId);
   const dest = wb.sheet(sheetId);
   if (!src || !dest) return null;
   const g = grow(dest, at, clip.rows, clip.cols, rand);
   // Old ids -> new ids, cell by cell.
   const moved = new Map<string, { r: string; c: string }>();
+  const ix = layoutIndex(src.layout);
+  const rowNow = lineNow(clip.from.rowIds, clip.from.r, ix.rowPos);
+  const colNow = lineNow(clip.from.colIds, clip.from.c, ix.colPos);
   for (let i = 0; i < clip.rows; i++)
     for (let j = 0; j < clip.cols; j++) {
-      const a = { r: src.layout.rows[clip.from.r + i], c: src.layout.cols[clip.from.c + j] };
+      const a = { r: src.layout.rows[rowNow(i) ?? -1], c: src.layout.cols[colNow(j) ?? -1] };
       const b = { r: g.rowIds[at.r + i], c: g.colIds[at.c + j] };
       if (a.r && a.c && b.r && b.c) moved.set(cellKey(a.r, a.c), { r: b.r, c: b.c });
     }
-  const follow = (ref: StoredRef, ownId: string): StoredRef => {
-    const target = ref.s ?? (ref.st === undefined ? ownId : undefined);
-    if (target !== clip.from.sheetId || ref.r1 === undefined || ref.c1 === undefined) return ref;
+  const byCell: RefMove = (ref) => {
+    if (ref.r1 === undefined || ref.c1 === undefined) return ref;
     const a = moved.get(cellKey(ref.r1, ref.c1));
-    const isRange = ref.r2 !== undefined || ref.c2 !== undefined;
-    if (!isRange) return a ? retarget(ref, ownId, a, undefined) : ref;
+    if (!a) return ref;
+    if (ref.r2 === undefined && ref.c2 === undefined) return { ...ref, r1: a.r, c1: a.c };
     if (ref.r2 === undefined || ref.c2 === undefined) return ref;
     const b = moved.get(cellKey(ref.r2, ref.c2));
-    return a && b ? retarget(ref, ownId, a, b) : ref;
+    return b ? { ...ref, r1: a.r, c1: a.c, r2: b.r, c2: b.c } : ref;
   };
-  const retarget = (
-    ref: StoredRef,
-    ownId: string,
-    a: { r: string; c: string },
-    b?: { r: string; c: string },
-  ): StoredRef => {
-    const out: StoredRef = { ...ref, r1: a.r, c1: a.c, ...(b ? { r2: b.r, c2: b.c } : {}) };
-    if (sheetId === ownId) delete out.s;
-    else out.s = sheetId;
-    return out;
+  const move = refMove ?? byCell;
+  // A formula's reference after the move, for one written on `ownId` that ends up on `newOwnId`: a formula cut to
+  // another sheet goes on reading the cells it read, by their sheet.
+  const follow = (ref: StoredRef, ownId: string, newOwnId = ownId): StoredRef | null => {
+    if (ref.st !== undefined) return ref;
+    const target = ref.s ?? ownId;
+    const next = target === fromId ? move(ref, g) : ref;
+    if (!next) return null;
+    const on = next === ref ? target : sheetId;
+    const s = on === newOwnId ? undefined : on;
+    if (next === ref && s === ref.s) return ref;
+    const { s: _was, ...parts } = next;
+    return s === undefined ? parts : { ...parts, s };
   };
   const bySheet = new Map<string, CellChange[]>();
   // Appended in place: copying the list per cell made a 10,000-cell cut quadratic (about 390 ms).
@@ -207,16 +251,16 @@ export function pasteCut(
   // Clear the old place (unless the new place covers it), then put the moved cells down.
   const landing = new Set([...moved.values()].map((x) => cellKey(x.r, x.c)));
   for (const key of moved.keys())
-    if (!(clip.from.sheetId === sheetId && landing.has(key))) {
+    if (!(fromId === sheetId && landing.has(key))) {
       const [r, c] = key.split(':') as [string, string];
-      push(clip.from.sheetId, { r, c, i: null, f: null });
+      push(fromId, { r, c, i: null, f: null });
     }
   for (const [key, to] of moved) {
     const cell = src.cells.get(key);
     const input = cell?.input;
     const i =
       input && 'f' in input
-        ? { f: mapFormulaRefs(input.f, (ref) => follow(ref, clip.from.sheetId)) }
+        ? { f: mapFormulaRefs(input.f, (ref) => follow(ref, fromId, sheetId)) }
         : (input ?? null);
     // Over the landing cell's own format (a moved-from cell landed on keeps its own until it is replaced).
     const under = dest.cells.get(cellKey(to.r, to.c))?.format;
@@ -225,7 +269,7 @@ export function pasteCut(
   // Formulas elsewhere on the tab that read the moved cells.
   for (const sheet of wb.sheetList()) {
     for (const [key, cell] of sheet.cells) {
-      if (sheet.id === clip.from.sheetId && moved.has(key)) continue;
+      if (sheet.id === fromId && moved.has(key)) continue;
       if (sheet.id === sheetId && (landing.has(key) || gone?.has(key))) continue;
       const input = cell.input;
       if (!input || !('f' in input)) continue;

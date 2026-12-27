@@ -220,6 +220,58 @@ describe('copy and paste', () => {
     for (const e of pasteCut(b.wb, id, { r: 0, c: 1 }, clip)!.edits) apply(b, id, e.write);
     expect([b.v('A1'), b.v('B1'), b.v('C1')]).toEqual([null, 5, 5]);
   });
+  it('keeps a formula cut to another sheet reading the cells it read', () => {
+    const b = book({
+      'Sheet 1': { A1: '5', A2: '6', B1: '=A1+SUM(A1:A2)+Other!A1', B2: '=B1' },
+      Other: { A1: '100' },
+    });
+    const id = b.sheets[0]!.id;
+    const other = b.sheets[1]!.id;
+    const clip = clipFromRange(b.wb, id, { r1: 0, c1: 1, r2: 1, c2: 1 }, true)!;
+    for (const e of pasteCut(b.wb, other, { r: 0, c: 3 }, clip)!.edits)
+      apply(b, e.sheetId, e.write);
+    expect([b.v('D1', 'Other'), b.v('D2', 'Other')]).toEqual([116, 116]);
+    const at = b.sheets[1]!;
+    const text = (r: number) =>
+      inputAsText(
+        at.cells.get(cellKey(at.layout.rows[r]!, at.layout.cols[3]!))!.input,
+        b.wb.ctxFor(at.id),
+      );
+    expect(text(0)).toBe("='Sheet 1'!A1+SUM('Sheet 1'!A1:A2)+A1");
+    expect(text(1)).toBe('=D1');
+  });
+  it('pastes the cells that were cut or copied after rows move under them', () => {
+    const start = () => book({ A1: '1', A2: '2', A3: '=A2*10', A5: 'keep' });
+    const insertAbove = (b: ReturnType<typeof start>) =>
+      apply(b, b.sheets[0]!.id, {
+        kind: 'layout',
+        changes: [{ k: 'insertRows', after: null, ids: ['new'] }],
+      });
+    const range = { r1: 1, c1: 0, r2: 2, c2: 0 };
+    const cut = start();
+    const id = cut.sheets[0]!.id;
+    const clip = clipFromRange(cut.wb, id, range, true)!;
+    insertAbove(cut);
+    for (const e of pasteCut(cut.wb, id, { r: 0, c: 2 }, clip)!.edits) apply(cut, id, e.write);
+    expect([cut.v('C1'), cut.v('C2')]).toEqual([2, 20]);
+    expect([cut.v('A2'), cut.v('A3'), cut.v('A4'), cut.v('A6')]).toEqual([1, null, null, 'keep']);
+    const copied = start();
+    const copy = clipFromRange(copied.wb, id, range)!;
+    insertAbove(copied);
+    const paste = (r: number) => {
+      const at = { r1: r, c1: 1, r2: r, c2: 1 };
+      for (const e of pasteClip(copied.wb, id, at, copy, 'all')!.edits) apply(copied, id, e.write);
+    };
+    paste(2);
+    expect([copied.v('B3'), copied.v('B4')]).toEqual([2, 20]);
+    // Its row deleted since: the formula as it was copied, one below the cell it read.
+    apply(copied, id, {
+      kind: 'layout',
+      changes: [{ k: 'deleteRows', ids: copy.from.rowIds! }],
+    });
+    paste(6);
+    expect([copied.v('B7'), copied.v('B8')]).toEqual([2, 20]);
+  });
   it('pastes overlapping cut moves without losing cells', () => {
     const b = book({ A1: '1', A2: '2' });
     const id = b.sheets[0]!.id;
