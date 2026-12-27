@@ -621,6 +621,12 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
         required: false,
         description: "Only rows older than this time (ms): the last row's `at`, for the next page.",
       },
+      {
+        name: 'beforeId',
+        required: false,
+        description:
+          "With `before`: the last row's `id`, so rows of that same moment are not skipped.",
+      },
       { name: 'limit', required: false, description: 'How many rows, 1 to 100; 40 when absent.' },
     ],
     responseSchema: 'ActivityResponse',
