@@ -38,11 +38,15 @@ export function ExtensionSettings({
   // The newest change: an older one's answer arriving after it would put back a value the person has since changed.
   const latest = useRef(0);
   const live = useRef(true);
+  // What the extension last said it holds: a refusal puts that back, whichever changes were still on their way.
+  const held = useRef<Settings | null>(null);
 
   useEffect(() => {
     live.current = true;
     void read().then((found) => {
-      if (live.current) setSettings(found);
+      if (!live.current) return;
+      held.current = found;
+      setSettings(found);
     });
     return () => {
       live.current = false;
@@ -52,18 +56,15 @@ export function ExtensionSettings({
   if (!settings || settings.schema.length === 0) return null;
 
   const set = (key: string, value: ExtensionSettingValue) => {
-    const before = settings.values[key];
     const turn = ++latest.current;
     setFailed(false);
     setSettings((s) => s && { ...s, values: { ...s.values, [key]: value } });
     void change(key, value).then((now) => {
-      if (!live.current || turn !== latest.current) return;
-      if (now) {
-        setSettings(now);
-        return;
-      }
-      setSettings((s) => s && { ...s, values: { ...s.values, [key]: before! } });
-      setFailed(true);
+      if (!live.current) return;
+      if (now) held.current = now;
+      if (turn !== latest.current) return;
+      setSettings(held.current);
+      setFailed(!now);
     });
   };
 

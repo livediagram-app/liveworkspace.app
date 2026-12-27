@@ -309,6 +309,10 @@ describe('<SquareLogoCropper>', () => {
     fireEvent.wheel(stage, { deltaY: 100, clientX: 0, clientY: 0 });
     // Past edge to edge: the wheel zooms out below the fit, as far as the slider goes.
     expect(onCrop.mock.lastCall![0].zoom).toBeCloseTo(1 / 1.08);
+    // A sideways swipe leaves the zoom alone, and still never scrolls the page behind.
+    const calls = onCrop.mock.calls.length;
+    expect(fireEvent.wheel(stage, { deltaX: 40, deltaY: 0, clientX: 0, clientY: 0 })).toBe(false);
+    expect(onCrop).toHaveBeenCalledTimes(calls);
     const slider = screen.getByRole<HTMLInputElement>('slider', { name: 'Zoom' });
     expect(slider.min).toBe('0.5');
     fireEvent.change(slider, { target: { value: '3' } });

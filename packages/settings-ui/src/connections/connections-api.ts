@@ -221,7 +221,9 @@ export function deliveryLine(d: WebhookDelivery): string {
   if (d.state === 'delivered') return d.status !== null ? `Delivered (${d.status})` : 'Delivered';
   const failure = failureOf(d);
   if (d.state === 'failed') return failure ? `Failed: ${failure}` : 'Failed';
-  return d.attempts > 0 ? `Retrying${failure ? ` after it ${failure}` : ''}` : 'Waiting to send';
+  if (d.attempts === 0) return 'Waiting to send';
+  if (!failure) return 'Retrying';
+  return d.status !== null ? `Retrying after it ${failure}` : `Retrying: ${failure}`;
 }
 
 /** "2 hours ago" (every list's shared wording), or the date past a week. */
