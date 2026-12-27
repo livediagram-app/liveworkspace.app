@@ -80,8 +80,9 @@ There is one Tab stop: focus lives on one item at a time and the arrow keys move
   and Down Arrow or Up Arrow opens its presets.
 - Opening never takes focus from a live text edit: a menu opened beside a label being edited
   leaves the caret where it is.
-- While focus is inside a menu of either kind the canvas's shortcuts stand down: an arrow in a menu
-  never nudges the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
+- While focus is inside a menu of either kind (the page toolbar's colours, link field and AI panel
+  included) the canvas's shortcuts stand down: an arrow in a menu never turns the page or nudges
+  the selection, and Delete, Escape or Tab in one never deletes, deselects or walks
   the canvas.
 
 ## Control menus

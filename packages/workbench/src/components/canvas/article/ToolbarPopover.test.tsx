@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { isInMenuSurface } from '@liveworkspace/ui';
 import { ToolbarPopover } from './ToolbarPopover';
 
 // docs/specs/007-editor/article-pages.md "The page toolbar", "Its menus" (livedocuments and liveknowledge).
@@ -110,5 +111,15 @@ describe('a page toolbar popover', () => {
     screen.getByTestId('writing').focus();
     second.open();
     expect(document.activeElement).toBe(screen.getByTestId('writing'));
+  });
+
+  // Down on the AI panel's Sign In went to the next page.
+  it('keeps the canvas’s keys away while the focus is in one that holds controls', () => {
+    render(
+      <ToolbarPopover anchor="ai" label="AI" onClose={onClose} onLeave={onLeave}>
+        <a href="/sign-in">Sign In</a>
+      </ToolbarPopover>,
+    );
+    expect(isInMenuSurface(screen.getByRole('link', { name: 'Sign In' }))).toBe(true);
   });
 });
