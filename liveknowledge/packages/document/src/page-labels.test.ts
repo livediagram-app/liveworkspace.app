@@ -308,6 +308,14 @@ describe('a page’s labels edited by name', () => {
     const ten = full.slice(0, MAX_PAGE_LABELS).map((l) => l.id);
     expect(applyPageLabelEdit(full, ten, { add: ['L50'] })).toEqual({
       refusal: 'page_label_limit',
+      counts: { carries: 10, removes: 0, adds: 1 },
+    });
+    // A label already there, named twice or taken off is counted as what it changes.
+    expect(
+      applyPageLabelEdit(full, ten, { add: ['L1', 'L50', 'l50', 'L51'], remove: ['L0'] }),
+    ).toEqual({
+      refusal: 'page_label_limit',
+      counts: { carries: 10, removes: 1, adds: 2 },
     });
     expect(applyPageLabelEdit(full, ten, { add: ['L50'], remove: ['L0'] })).toMatchObject({
       made: [],
