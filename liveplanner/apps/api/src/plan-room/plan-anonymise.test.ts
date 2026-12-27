@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ANONYMISED_NAME, anonymiseReactionsText } from '@liveworkspace/index-app';
 import { itemPersonId, type Item } from '@liveplanner/items';
 import { sqliteD1 } from '../test-sqlite-d1';
-import { appendItemHistory } from '../db/item-history';
+import { appendItemHistory, readItemHistory } from '../db/item-history';
 import { listItems } from '../db/items';
 import { readSheetHead } from '../db/sheets';
 import { listHomeThreads } from '../db/card-threads';
@@ -44,6 +44,81 @@ describe('anonymisePlan', () => {
       .map((r) => r.name);
     expect(names).toEqual([ANONYMISED_NAME, 'Kept Person']);
     expect(JSON.stringify(db.sql.prepare('SELECT by FROM item_history').all())).not.toContain(
+      gone.id,
+    );
+  });
+
+  // A field set to them (Assignee, a Person field) keeps their hashed id beside the name in the stored row, so the
+  // name goes with the account and a namesake's stays; the row read back never carries the id.
+  it('names a closed account Deleted account where a card’s history says a field was set to them', async () => {
+    const db = sqliteD1();
+    db.sql.exec(`INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at)
+                 VALUES ('P', 'user_kept', 'Plan', 0, 1, 1)`);
+    const gone = { id: await itemPersonId('user_gone'), name: 'Sam Lee', color: '#2563eb' };
+    const namesake = { id: await itemPersonId('user_kept'), name: 'Sam Lee', color: '#dc2626' };
+    const card = (id: string, at: number, fields: Item['fields']): Item => ({
+      id,
+      type: 'task',
+      key: at,
+      rank: 'i',
+      fields,
+      rev: at,
+      createdAt: 0,
+      updatedAt: at,
+      createdBy: namesake,
+      updatedBy: namesake,
+    });
+    const add = (id: string, key: number, fields: Item['fields']) =>
+      db.sql
+        .prepare(
+          `INSERT INTO items (plan_id, id, type, item_key, rank, fields, rev, created_at, updated_at, created_by,
+                              updated_by) VALUES ('P', ?, 'task', ?, 'i', ?, 1, 0, 0, '{}', '{}')`,
+        )
+        .run(id, key, JSON.stringify(fields));
+    add('card-0001', 1, { assignee: gone });
+    // Rows from before a change kept the id: the last one to set a field that still holds them is theirs.
+    add('card-old1', 2, { assignee: gone, reviewer: namesake });
+    const old = (item: string, changes: unknown[]) =>
+      db.sql
+        .prepare(
+          "INSERT INTO item_history (plan_id, item_id, at, by, changes) VALUES ('P', ?, ?, ?, ?)",
+        )
+        .run(item, Date.now(), JSON.stringify(namesake), JSON.stringify(changes));
+    old('card-old1', [{ kind: 'set', field: 'assignee', value: 'Sam Lee' }]);
+    old('card-old1', [
+      { kind: 'moved', from: 'todo', to: 'doing' },
+      { kind: 'set', field: 'assignee', value: 'Sam Lee' },
+      { kind: 'set', field: 'reviewer', value: 'Sam Lee' },
+    ]);
+    const now = Date.now();
+    await appendItemHistory(db.env, 'P', [
+      {
+        before: card('card-0001', now, { title: 'A' }),
+        after: card('card-0001', now + 1, { title: 'B', assignee: gone, reviewer: namesake }),
+      },
+    ]);
+
+    await anonymisePlan(db.env, 'P', 'user_gone');
+    await anonymisePlan(db.env, 'P', 'user_gone');
+
+    const changesOf = async (id: string) =>
+      (await readItemHistory(db.env, 'P', id, now)).map((e) => e.changes);
+    expect(await changesOf('card-0001')).toEqual([
+      [
+        { kind: 'set', field: 'title', value: 'B' },
+        { kind: 'set', field: 'assignee', value: ANONYMISED_NAME },
+        { kind: 'set', field: 'reviewer', value: 'Sam Lee' },
+      ],
+    ]);
+    expect(await changesOf('card-old1')).toEqual([
+      [
+        { kind: 'moved', from: 'todo', to: 'doing' },
+        { kind: 'set', field: 'assignee', value: ANONYMISED_NAME },
+        { kind: 'set', field: 'reviewer', value: 'Sam Lee' },
+      ],
+      [{ kind: 'set', field: 'assignee', value: 'Sam Lee' }],
+    ]);
+    expect(JSON.stringify(db.sql.prepare('SELECT * FROM item_history').all())).not.toContain(
       gone.id,
     );
   });
