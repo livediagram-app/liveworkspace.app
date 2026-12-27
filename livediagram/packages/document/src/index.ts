@@ -276,6 +276,7 @@ export * from './event-storming-photo';
 export * from '@liveworkspace/element-model/whiteboard';
 export * from './whiteboard-stroke';
 export * from './graph-authoring';
+export * from './member-type';
 export * from './mermaid';
 // PlantUML import (docs/specs/020-import-export/plantuml-import.md).
 export {

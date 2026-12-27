@@ -54,6 +54,32 @@ describe('entities', () => {
     expect(elements[0]).toMatchObject({ entityFields: [{ name: 'n'.repeat(79) }] });
   });
 
+  it('gives every line of a cell its own row, and never splits inside a parameter list', () => {
+    const { elements } = convert(
+      vertex(
+        'c',
+        'swimlane;childLayout=stackLayout;',
+        'width="160" height="120"',
+        'parent="1" value="Account"',
+      ) +
+        row(
+          'r0',
+          'c',
+          '+ name: String&#xa;+ url: String = http://a.b&#xa;&#xa;- id: std::string',
+          26,
+        ) +
+        row('r1', 'c', '+ pay(to: Account, sum: Money)', 78),
+    );
+    expect(elements[0]).toMatchObject({
+      entityFields: [
+        { name: '+ name', type: 'String' },
+        { name: '+ url', type: 'String = http://a.b' },
+        { name: '- id', type: 'std::string' },
+        { name: '+ pay(to: Account, sum: Money)' },
+      ],
+    });
+  });
+
   it('keeps a row with no colon as a name', () => {
     const { elements } = convert(
       vertex(

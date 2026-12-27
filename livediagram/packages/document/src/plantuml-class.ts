@@ -2,6 +2,7 @@
 // each class an Entity element with its members as rows, as an ER import's tables are, its relations arrows whose
 // decorated end (a triangle, a diamond) is the arrow's end, packages and namespaces as frames.
 
+import { memberTypeColon } from './member-type';
 import { entityKeyOf } from '@liveworkspace/element-model/entity-fields';
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { EntityField } from './data-shapes';
@@ -47,19 +48,6 @@ const SEPARATORS = ['--', '..', '==', '__'];
 
 const MODIFIER_RE = /\{(?:static|abstract|classifier|field|method)\} ?/gi;
 
-// The colon between a member's name and its type: the first outside brackets, so a parameter's own type
-// (`login(user: string): bool`) is never taken for the member's.
-function typeColon(text: string): number {
-  let depth = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text[i]!;
-    if (c === '(' || c === '[' || c === '{') depth += 1;
-    else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth - 1);
-    else if (c === ':' && depth === 0) return i;
-  }
-  return -1;
-}
-
 // An entity's row, `*id : number <<generated>>` or `email : text <<FK>>`: the `*` that marks it mandatory goes, and a
 // PK, FK or UK stereotype is the row's key.
 function entityRow(member: string): EntityField | null {
@@ -78,9 +66,9 @@ function fieldOf(member: string): EntityField | null {
   let text = member.replace(MODIFIER_RE, '').trim();
   if (!text || SEPARATORS.some((s) => text.startsWith(s))) return null;
   text = cutText(text, ROW_MAX);
-  const colon = typeColon(text);
+  const colon = memberTypeColon(text);
   // A method's return type (`+name() : int`) and a field's type (`id : UUID`) both sit after the colon.
-  if (colon > 0 && !text.includes('::')) {
+  if (colon > 0) {
     const name = text.slice(0, colon).trim();
     const type = text.slice(colon + 1).trim();
     if (name && type) return { name, type };
