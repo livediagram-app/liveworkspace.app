@@ -530,7 +530,8 @@ exporting. Linking the element again, or clearing its link, mends it.
 - A share link with `prototype` (`/design/shared?s=<code>&prototype=1`) opens straight into Prototype mode when its
   tab is a wireframe tab; on any other tab it is ignored. The editor reads the flag once as the design opens, as it
   reads `inspect`; the link is an ordinary share link and nothing about it is stored. Closing the player leaves the
-  visitor in the editor with the link's role.
+  visitor in the editor with the link's role. A screen's icons and component instances are drawn as they load, however
+  early the player opened.
 - **Copy Prototype Link** in the player's bar copies a link with `prototype`, as Copy Inspect Link does: a visitor the
   link they came in on; the owner (and anyone who may share) the design's live **Viewer** link (no Viewer link yet
   opens the Share dialog with "Make a Viewer link, then copy the Prototype link."); a design kept Offline has
