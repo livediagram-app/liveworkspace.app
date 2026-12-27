@@ -188,6 +188,16 @@ describe("a deleted team's Library", () => {
     expect(galleryOf('team:team_2')).toHaveLength(1);
   });
 
+  it('asks about the next page of teams each day when it holds more than a run asks for', async () => {
+    await saved('team_2', 42);
+    for (const n of [3, 4]) await uploaded(`team:team_${n}`, 40 + n);
+    const day = (n: number) => heldTeams(db.env, n, 2);
+    expect(await day(0)).toEqual(['team_2', 'team_3']);
+    expect(await day(1)).toEqual(['team_4']);
+    expect(await day(2)).toEqual(['team_2', 'team_3']);
+    expect(await heldTeams(db.env, 7)).toEqual(['team_2', 'team_3', 'team_4']);
+  });
+
   it('keeps the pictures its items place, and each goes once the last item placing it does', async () => {
     await saved('team_1', 20);
     const [inLibrary] = galleryOf('team:team_1');

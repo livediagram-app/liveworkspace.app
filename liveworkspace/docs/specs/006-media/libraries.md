@@ -261,7 +261,7 @@ Library chart.
   later run, and one from before team galleries began is left to the unused-image sweep, which waits for every app's
   report ([media.md](media.md#references)). The media Worker's daily run finds them: it
   lists the teams it holds items or pictures for and asks accounts which of them are deleted (`POST
-/api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`). Only a
+/api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`, at most 5,000 teams a run, the next 5,000 the day after). Only a
   team accounts answers as deleted is touched: a live team, a team accounts doesn't know, or no answer at all leaves
   everything as it is, and the next day's run asks again. A member leaving, or being removed, deletes nothing; the
   team keeps its Library. Deleting a team's Library twice changes nothing.
