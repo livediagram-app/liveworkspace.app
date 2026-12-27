@@ -71,7 +71,7 @@ describe('PrototypeScreen', () => {
       name: 'Header',
       width: 200,
       height: 50,
-      elements: [{ ...createShape('square', 0, 0), label: 'Acme' } as Element],
+      elements: [{ ...createShape('square', 0, 0), label: 'Acme' }],
       updatedAt: 1,
     };
     act(() => setComponentRegistry(new Map([[main.id, main]])));

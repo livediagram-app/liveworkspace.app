@@ -158,12 +158,13 @@ describe('the Image category', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Replace Image' }));
     act(() => pane.props!.onPreview!(result));
-    expect(onPreview.mock.lastCall![0].fill).toMatchObject({
-      preview: result.thumbnail,
-      blur: 0.4,
+    expect(onPreview.mock.lastCall![0]).toMatchObject({
+      fill: { preview: result.thumbnail, blur: 0.4 },
     });
     await act(async () => pane.props!.onPicked({ id: 'img-2' } as PickedImage, result));
-    expect(onBackground.mock.lastCall![0].fill).toMatchObject({ imageId: 'img-2', blur: 0.4 });
+    expect(onBackground.mock.lastCall![0]).toMatchObject({
+      fill: { imageId: 'img-2', blur: 0.4 },
+    });
   });
 
   it('changes the overlay, its tint from the theme accent, and the position, one edit each', () => {

@@ -433,7 +433,7 @@ describe('layer operations', () => {
   it('duplicates a layer with the stroke still being saved', async () => {
     const h = halves();
     h.s.selection = createMask({ x: 0, y: 0, width: 4, height: 2 }, 255);
-    fillSelection(
+    void fillSelection(
       h.s,
       { contents: 'foreground' },
       { foreground: '#0000ff', background: '#ffffff' },

@@ -2,8 +2,16 @@ import type { Element, Tab } from '@liveknowledge/document';
 import { describe, expect, it } from 'vitest';
 import { withTabTextSize } from './tab-style-transforms';
 
-const text = (id: string, extra: object): Element =>
-  ({ id, type: 'text', x: 0, y: 0, width: 90, height: 30, label: 'Words', ...extra }) as Element;
+const text = (id: string, extra: object): Element => ({
+  id,
+  type: 'text',
+  x: 0,
+  y: 0,
+  width: 90,
+  height: 30,
+  label: 'Words',
+  ...extra,
+});
 
 // docs/specs/011-theme/canvas-and-theme-dialog.md: a size picked for the tab is the size its words draw at.
 describe('withTabTextSize', () => {
