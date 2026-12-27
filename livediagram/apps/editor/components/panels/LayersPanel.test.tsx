@@ -68,6 +68,16 @@ describe('LayersPanel', () => {
     expect(screen.getByRole('button', { name: 'Delete Layer' })).toHaveProperty('disabled', true);
   });
 
+  it('drags by the grip under a finger, which scrolls the list anywhere else on the row', () => {
+    renderPanel([
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+    ]);
+    const row = document.querySelector<HTMLElement>('[data-layer-id="a"]')!;
+    expect(row.querySelector('.cursor-grab')!.classList.contains('touch-none')).toBe(true);
+    expect(row.classList.contains('touch-none')).toBe(false);
+  });
+
   it('merges the active layer from the labelled footer', () => {
     const p = renderPanel(
       [
