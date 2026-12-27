@@ -2,7 +2,13 @@
 // ai-keys.md "The apps' model calls"): the drafts (Describe a Plan, a Form, a Rule) already build a Workers AI request
 // and read its `{ response }`, so on a key the same request goes through `callModel` and comes back in that shape,
 // and every reader stays as it is. A failure throws the provider's ModelCallError, whose words hold no key.
-import type { ModelEffort, ModelMessage, ModelPart, ModelRequest } from './model-request';
+import {
+  KEYED_MIN_TOKENS,
+  type ModelEffort,
+  type ModelMessage,
+  type ModelPart,
+  type ModelRequest,
+} from './model-request';
 import { callModel } from './model-providers';
 import type { KeyCaller } from './own-key';
 
@@ -12,9 +18,6 @@ export type WorkersAiAsk = {
   response_format?: { type: string; json_schema?: { schema?: unknown } };
   max_tokens?: number;
 };
-
-/** The least a keyed ask may write: the providers' models think before they answer, and the thinking counts. */
-export const KEYED_MIN_TOKENS = 4000;
 
 const asText = (content: unknown): string =>
   typeof content === 'string' ? content : content == null ? '' : JSON.stringify(content);

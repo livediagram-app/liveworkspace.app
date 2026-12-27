@@ -17,6 +17,11 @@ export type ModelRequest = {
   effort: ModelEffort;
 };
 
+/** The least a call on a key may write: the providers' models think before they answer, and the thinking counts. A
+ *  ceiling set for built-in AI, which does not think, would end the answer before it began, and OpenAI refuses one
+ *  under 16. The key's owner pays for what is written, not for the ceiling. */
+export const KEYED_MIN_TOKENS = 4000;
+
 /** Untrusted text made safe to put inside a fence: the characters that could close a tag or open one are written
  *  as entities, so no writing and no question can end its own fence or start another. */
 export const fenced = (text: string): string =>
