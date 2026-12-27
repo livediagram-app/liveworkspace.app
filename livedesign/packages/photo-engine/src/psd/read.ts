@@ -223,6 +223,9 @@ export function readPsd(bytes: Uint8Array, { maxSide = MAX_SIDE } = {}): PsdDesi
             rec.section = r.u32();
             // A group's own blend mode: its record says Normal for one that passes through.
             if (len >= 12 && r.ascii(4) === '8BIM') rec.blend = r.ascii(4);
+          } else if (key === 'iOpa' && len >= 1) {
+            // Fill Opacity: a second opacity for the layer's own pixels, all this layer draws here.
+            rec.opacity *= r.u8() / 255;
           } else if (key === 'Lr16' || key === 'Lr32') {
             throw new PsdError('depth', 'This PSD has layers of more than 8 bits a channel.');
           }
