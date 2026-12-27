@@ -4,6 +4,7 @@
 // pieces of the answer, then one `done` with the sources, what was found but not used and the gaps; or one `error`.
 // A signed-in Editor, Participant or Viewer may ask (an API token asks for its account); a guest or a visitor
 // through a share link may not, since it would spend the team's key or liveknowledge's built-in AI for strangers.
+import { cutText } from '@liveknowledge/document';
 import type { KnowledgeAiCredits } from '@liveknowledge/api-schema';
 import {
   BUILT_IN_CEILING,
@@ -120,8 +121,8 @@ function turnsOf(value: unknown): AskTurn[] {
     const { question, answer } = (turn ?? {}) as Partial<AskTurn>;
     if (typeof question !== 'string' || typeof answer !== 'string') continue;
     turns.push({
-      question: question.slice(0, ASK_MAX_QUESTION_CHARS),
-      answer: answer.slice(0, ASK_MAX_TURN_ANSWER_CHARS),
+      question: cutText(question, ASK_MAX_QUESTION_CHARS),
+      answer: cutText(answer, ASK_MAX_TURN_ANSWER_CHARS),
     });
   }
   return turns;

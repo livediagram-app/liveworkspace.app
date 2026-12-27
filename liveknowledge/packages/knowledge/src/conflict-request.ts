@@ -1,6 +1,7 @@
 // The model's part of a conflict check (docs/specs/030-knowledgebase/insights.md "Pages that disagree"): one
 // request that asks, of each candidate pair, whether the two passages state opposite facts, and the reading of
 // its verdicts. Same call as Ask (@liveworkspace/ai model-providers.ts `callModel`), same fencing of other people's writing.
+import { cutText } from '@liveknowledge/document';
 import { fenced, type ModelRequest } from '@liveworkspace/ai';
 import { conflictId, type Conflict, type ConflictCandidate } from './conflicts';
 
@@ -49,7 +50,7 @@ export function parseConflictVerdicts(
     /<pair\s+number="(\d{1,3})"\s+verdict="conflict"\s*>([^<]*)<\/pair>/g,
   )) {
     const candidate = byNumber.get(Number(match[1]));
-    const question = match[2]!.replace(/\s+/g, ' ').trim().slice(0, MAX_CONFLICT_QUESTION_CHARS);
+    const question = cutText(match[2]!.replace(/\s+/g, ' ').trim(), MAX_CONFLICT_QUESTION_CHARS);
     if (!candidate || !question) continue;
     byNumber.delete(candidate.number);
     const { changed, other } = candidate;
