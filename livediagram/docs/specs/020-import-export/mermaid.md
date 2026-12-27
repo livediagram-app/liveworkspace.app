@@ -43,13 +43,22 @@ theme owns colours; Mermaid styling is skipped, never an error). The export writ
 `RL` / `BT` layouts (`RL` folds to LR, `BT` to TB; the graph is identical,
 only the sweep direction differs).
 
+## What wraps the text
+
+Text is read as it is found. A Markdown code fence round it (` ```mermaid `, `::: mermaid`) is taken off and
+only the first block read; YAML front matter gives its `title:`; `%%{init: { … }}%%` directives, on one line or
+several, are Mermaid's own settings and are dropped without a word. The header is the first line past those and any
+`%%` comments, for every dialect, a sequence diagram's too (`mermaid-source.ts`). A quoted label
+(``A["`Line 1`` … ``Line 3`"]``) or an `id@{ … }` body written over several lines is one statement, its breaks kept; a
+quote or brace never closed within 40 lines, or closed where no label can end, is a stray, and its line is read alone.
+
 ## Flowchart syntax coverage
 
-- **Header**: `graph`/`flowchart` + a direction (`TD`/`TB` → top-to-bottom,
-  `LR`/`RL` → left-to-right; `BT` folds to TB). Missing header still parses as
+- **Header**: `graph`/`flowchart` (or `flowchart-elk`) + a direction (`TD`/`TB` → top-to-bottom,
+  `LR`/`RL` → left-to-right; `BT` folds to TB; the older `>` `<` `^` `v` likewise). Missing header still parses as
   a top-down graph.
 - **Nodes**: a bare id (`A`, letters and digits in any script and `_`, as Mermaid's own: `Ä`, `日本`, joined by a `-`
-  that no `-`, `>` or `.` follows: `api-gateway`) is a box
+  that no `-`, `>` or `.` follows: `api-gateway`, or by a `.` or `/`: `src/app.ts`) is a box
   labelled with its id; a bracketed def
   sets the label + shape. Shape brackets map to the shape vocabulary:
   `["…"]` square · `(…)` / `([…])` stadium · `{…}` diamond · `((…))` /
@@ -79,7 +88,10 @@ only the sweep direction differs).
   animating one edge) is read past, so the edge lands, and the `e1@{ animate: true }` line that styles it is
   skipped rather than drawn as a box named `e1`.
 
-- **Labels**: `<br/>` (any spelling) becomes a newline in the element label
+- **Labels**: the formatting tags Mermaid draws (`<b>`, `<small>`, `<span …>`, …) are dropped where the label closes
+  them (`List<b>` alone keeps its words), a `</p>` or `</div>` is a line break, and an icon mark (`fa:fa-car Car`) goes,
+  its name standing in when the label is nothing else. HTML entities (`&lt;`, `&#39;`) decode.
+  `<br/>` (any spelling), or Mermaid's `\n` written out, becomes a newline in the element label
   and newlines export back as `<br/>`; `&quot;` / `&amp;` are decoded on
   import and `"` re-escapes as `&quot;` on export, so quoted labels
   round-trip. Mermaid's numeric entity codes (`#124;` is `|`, `#37;` is `%`)
@@ -90,7 +102,8 @@ only the sweep direction differs).
   as a comment), a `#` that would read as an entity code (numeric or named) is written
   `#35;`, a backtick `#96;` (a label wrapped in backticks would read back as a
   markdown string, its marks stripped) and the `<` of a `<br>` typed as text
-  `#60;` (it would read back as a line break), so every label round-trips losslessly. A Unicode line separator (U+2028,
+  `#60;` (it would read back as a line break), as is a formatting tag's, a `\` before an `n` `#92;` and an icon
+  mark's colon `#58;`, so every label round-trips losslessly. A Unicode line separator (U+2028,
   U+2029, as pasted text may hold) ends no statement: it reads as a space in every dialect, sequence diagrams too, and
   exports as `<br/>`.
 - **Subgraphs → frames**: a top-level `subgraph id[Title] … end` block imports
@@ -100,6 +113,7 @@ only the sweep direction differs).
   A node belongs to the **first subgraph that mentions it** (matching
   Mermaid), wherever it was first written: `A --> C` above a `subgraph Kitchen` whose block uses `C` still puts
   `C` in Kitchen; mentions outside every subgraph claim nothing. Edges may reference a subgraph id: the arrow pins to the frame.
+  A `subgraph` with no title is a frame with none.
   An empty subgraph draws no frame; an edge to it keeps a box of its own, labelled with the subgraph's title.
   A subgraph opened again by the same id carries on the first one (one frame, the members of both). A node written
   out with a subgraph's id (`a[Real node]` beside `subgraph a`) keeps the id, so edges naming it reach the node, and
@@ -109,7 +123,8 @@ only the sweep direction differs).
   graph input's nested groups ([MCP server](../015-api/mcp-server.md) §4.7 `groups`). A subgraph deeper than that
   folds into its third-level ancestor; through the MCP the reply says so (`notes`: "1 subgraph nested deeper than
   3 folded into its outer group"), and the editor's import report does too, rather than dropping the nesting
-  silently. An edge naming a folded subgraph's id points at the frame it folded into, rather than a stray box of the id (a node written out under that id stays a
+  silently. The export nests them the same way: a frame whose centre sits in a larger one is a `subgraph` inside its.
+  An edge naming a folded subgraph's id points at the frame it folded into, rather than a stray box of the id (a node written out under that id stays a
   node, as does the box when the outer subgraph holds nothing else). On export, each frame becomes a `subgraph` block containing
   the boxed nodes whose centre sits inside it (a node inside several frames
   belongs to the smallest).
@@ -135,10 +150,11 @@ only the sweep direction differs).
   "None of this flowchart could be read", naming the first unread line, rather than drawn as the stray box a
   half-read line left. The editor's report also says the nested subgraphs that folded, as the MCP's `notes` do.
 - **Keywords are case-sensitive**, as in Mermaid: `class`, `style`, `end` and the other diagram types' headers
-  (`journey`, `pie`, `timeline`, ...) are keywords only in lowercase, so `Class --> Student`, `Journey --> Checkout`
+  (`journey`, `pie`, `timeline`, ...) are keywords only in lowercase and on their own (`style-guide --> page` is an edge), so `Class --> Student`, `Journey --> Checkout`
   and a node called `End` (Mermaid's own advice for naming a node end) import as nodes.
 - **Statements** end at a newline or a `;`, as in Mermaid: `graph TD; A-->B; B-->C;` is three statements. A `;`
-  inside a label (quoted, in a node's brackets or an edge's `|…|`) is label text.
+  inside a label (quoted, in a node's brackets or an edge's `|…|`) is label text, and so is one closing an entity code
+  (`A --> B : say #quot;hi#quot;`). A quoted edge label may hold a `|` (`-->|"a | b"|`).
 - **Markdown strings** (``A["`**Bold** text`"]``) keep their words: the backticks and the `**` / `__` / `*` / `_`
   emphasis marks are dropped. A `%%` inside a
   double-quoted label is label text, not a comment.
@@ -149,7 +165,7 @@ only the sweep direction differs).
 LR` line sets the layout direction (TB default).
 - **States**: rounded boxes (stadium). Declared via transitions, bare ids,
   `state "Long description" as s1`, or `s1 : description` (the description
-  becomes the label). `<<choice>>` states render as diamonds; `<<fork>>` /
+  becomes the label, a second one a further line of it). `<<choice>>` (or `[[choice]]`) states render as diamonds; `<<fork>>` /
   `<<join>>` as squares.
 - **Start / end**: each `[*]` becomes an empty-label node ("Node boxes and text" below): a start node when it's a
   transition source, a small solid dot (a circle); an end node when it's a target, a bullseye (`final-state`, a ring
@@ -168,7 +184,7 @@ hours` or `state "Working hours" as Active` beside `state Active { … }`) keeps
 - A class on a state (`Crash:::badBadEvent --> [*]`, `[*] --> Still:::notMoving`, as Mermaid's own documentation
   writes them) is styling and skipped: the transition lands and the class never reads as a label. State ids take
   letters and digits in any script (`开始 --> 结束`), as flowchart ids do.
-- Notes, concurrency separators (`--`), history states, `classDef` / `class` lines and the accessibility lines
+- Notes (a floating `note "text" as N1` too, on its one line), concurrency separators (`--`), history states, `classDef` / `class` lines and the accessibility lines
   (`accTitle: …`, `accDescr: …`, `accDescr { … }`) are skipped; `accTitle` and `accDescr` are never states.
 
 ## ER diagram coverage (import)
@@ -181,7 +197,8 @@ hours` or `state "Working hours" as Active` beside `state Active { … }`) keeps
   key (`PK` primary, `FK` foreign, both `PK FK`, `UK` unique, and a name starting `*` primary, as Mermaid's docs allow
   (`string *id`); [The entity](../009-elements/entity.md) "Keys"), drawn in the key gutter as the ER template's are; comments are dropped. A block may sit on one line
   (`CUSTOMER { string name int id PK }`) or close on an attribute's line, as Mermaid reads it, and a type may be
-  generic (`List~string~ tags`) or hold a hyphen (`string-ish`). The box is sized to its rows (a title band plus a row
+  generic (`List~string~ tags`), hold a hyphen (`string-ish`) or list arguments (`decimal(10,2)`). Names and types take
+  letters in any script (`CAFÉ`), and an `accDescr { … }` block is never an entity. The box is sized to its rows (a title band plus a row
   each). This replaced square boxes whose label held the name and every
   attribute on its own line, which read as a paragraph and did not survive a
   label cap (the MCP's, [MCP server](../015-api/mcp-server.md) §4.7, flattened
@@ -217,7 +234,8 @@ author]`, `a["Customer account"]`), wherever the entity is named (its block, a r
 The MCP's `mermaid` input (and graph input's `style: "sequence"`, [MCP server](../015-api/mcp-server.md) §4.7) takes
 a `sequenceDiagram` and draws it the way the sequence diagram template does.
 
-- **Syntax**: `participant A` / `participant A as Label`, `actor A` (a UML stick figure with its name beneath);
+- **Syntax**: `participant A` / `participant A as Label` (a name may hold spaces, `participant Web App`; `create
+participant C` declares one), `actor A` (a UML stick figure with its name beneath);
   participants appear in the order declared, then first mentioned. Messages `A->>B: text` (a call: solid, filled
   head), `A-)B: text` (async: solid, open head), `A-->>B: text` and `A-->B: text` (a reply: dashed, open head),
   `A->B` and `A-xB` (calls); `A->>A` is a self-call; `A<<->>B` (and the dashed `A<<-->>B`) is a two-way message,
