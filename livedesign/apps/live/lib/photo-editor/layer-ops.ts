@@ -182,7 +182,7 @@ export function stepActive(s: PhotoSession, by: 1 | -1): void {
   const from = [s.active, ...(s.active ? ancestorIds(all, s.active) : [])].find(
     (id) => id && listed.includes(id),
   );
-  const next = s.layer(from ? listed[listed.indexOf(from) - by] : listed[0]);
+  const next = s.layer((from ? listed[listed.indexOf(from) - by] : listed[0]) ?? null);
   if (!next) return;
   s.chosen = new Set();
   s.choose(next.id, 'layer');
