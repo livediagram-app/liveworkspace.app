@@ -63,7 +63,6 @@ text.
   and the menu's `commitMarker` / `commitMarkerSize` (`useStylePreview.ts`) apply to
   the selected shape(s) in one history step.
 - Telemetry ([Telemetry + public transparency dashboard](../017-telemetry/telemetry.md)): `track('Element', 'Changed', 'Marker' | 'MarkerSize')`.
-- Image export (PNG / SVG / PDF) drawing the marker beside the label is a
-  **follow-up** (`lib/export-tab.ts`): the export positions labels
-  independently of the canvas flex layout, so faithfully placing the marker
-  left of the wrapped label is its own change, tracked separately.
+- Every export and preview (SVG, PNG, PDF, thumbnails, live images) draws the marker where the canvas does:
+  `inlineIconLayout` in `../packages/element-model/src/svg-render-inline-icon.ts` lays out the icon, marker and label as
+  one group, at the sizes `inlineMarkerMetrics` gives both. A shape with a marker rasterises from its SVG in a PNG or PDF.

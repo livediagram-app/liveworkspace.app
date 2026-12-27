@@ -208,4 +208,63 @@ describe('inlineIconLayout', () => {
     );
     expect(top.label!.y).toBeGreaterThan(bottom.label!.y);
   });
+
+  // docs/specs/009-elements/shape-markers.md: a status dot was on the canvas and in no export.
+  const dotAt = (svg: string) => {
+    const [, x, y, scale] = /translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)/.exec(svg)!;
+    return { x: Number(x), y: Number(y), size: Number(scale) * 24 };
+  };
+  const marked = (over: object = {}) =>
+    ({ ...box(), marker: 'red-circle', markerSize: 'md', ...over }) as ShapeElement;
+
+  it('draws a status marker just left of the label, the two centred together', () => {
+    const out = inlineIconLayout(marked(), line, undefined, '#000', 'md');
+    const dot = dotAt(out.icon);
+    expect(out.icon).toContain('fill="#ef4444"');
+    expect(dot).toMatchObject({ size: 18, y: 51 });
+    const textLeft = out.label!.x - out.label!.maxWidth / 2;
+    expect(textLeft - (dot.x + dot.size)).toBeCloseTo(7, 1);
+    expect((dot.x + out.label!.x + out.label!.maxWidth / 2) / 2).toBeCloseTo(line.x, 1);
+  });
+
+  it('keeps the marker on the text beside an icon, and centres it alone without a label', () => {
+    for (const iconPosition of ['left', 'right', 'above', 'below'] as const) {
+      const out = inlineIconLayout(marked({ iconPosition }), line, art, '#000', 'md');
+      const dot = dotAt(out.icon.slice(out.icon.lastIndexOf('<g transform="translate')));
+      expect(out.label!.x - out.label!.maxWidth / 2 - (dot.x + 18)).toBeCloseTo(7, 1);
+      expect(dot.y + 9).toBeCloseTo(out.label!.y, 1);
+      expect(inlineIconLayout(marked({ iconPosition }), null, art, '#000', 'md').label).toBeNull();
+    }
+    const alone = dotAt(inlineIconLayout(marked(), null, undefined, '#000', 'md').icon);
+    expect(alone).toMatchObject({ x: 61, y: 51 });
+  });
+
+  it('centres the marker on a wrapped label hung from the top or bottom', () => {
+    const long = { ...line, text: 'Hello there everyone', maxWidth: 80 };
+    const top = inlineIconLayout(marked(), { ...long, valign: 'top' }, undefined, '#000', 'md');
+    const foot = inlineIconLayout(marked(), { ...long, valign: 'bottom' }, undefined, '#000', 'md');
+    expect(dotAt(top.icon).y + 9).toBeGreaterThan(line.y);
+    expect(dotAt(foot.icon).y + 9).toBeLessThan(line.y);
+  });
+
+  it('sizes a scale marker by the label, and draws a checkbox in the text colour', () => {
+    const open = inlineIconLayout(
+      marked({ marker: 'checkbox-unchecked', markerSize: undefined }),
+      line,
+      undefined,
+      '#123456',
+      'sm',
+    ).icon;
+    expect(open).toContain('fill="none" stroke="#123456"');
+    expect(dotAt(open).size).toBeGreaterThanOrEqual(10);
+    const done = inlineIconLayout(
+      marked({ marker: 'checkbox-checked' }),
+      line,
+      undefined,
+      '#123456',
+      'sm',
+    );
+    expect(done.icon).toContain('fill="#123456"');
+    expect(done.icon).toContain('stroke="#ffffff"');
+  });
 });

@@ -363,6 +363,7 @@ export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './min
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   SKETCH_ART_FILTER_ID,
