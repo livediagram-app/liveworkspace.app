@@ -147,7 +147,11 @@ describe('a Sign-off', () => {
     expect(
       (await mark('participant', id, { question: q.id, ask: key, mark: 'right' })).status,
     ).toBe(200);
-    expect((await seen('viewer', id, q.id)).mine?.mark).toBe('right');
+    const signed = await seen('viewer', id, q.id);
+    expect(signed.mine?.mark).toBe('right');
+    // Signed off, it still names its signer to a learner by name alone.
+    expect(signed.body).toMatchObject({ signerName: 'Priya' });
+    expect(JSON.stringify(signed)).not.toContain('user_p');
   });
 
   it('declines with a note the learner reads, who asks again; then signing off finishes the page and passes', async () => {
