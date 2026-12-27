@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
+import { isInMenuSurface } from '@liveworkspace/ui';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { commentFieldKey, keepRefusedComment } from '@liveworkspace/workbench/lib/refused-comments';
 import { CommentThreadPopover, commentPopoverBox } from './CommentThreadPopover';
@@ -54,6 +55,13 @@ describe('CommentThreadPopover', () => {
     addAnchor('a');
     renderPopover('a');
     expect(document.activeElement).toBe(screen.getByPlaceholderText('Add a comment…'));
+  });
+
+  // Backspace on Close or Resolve deleted the element, and its thread with it.
+  it('holds the canvas shortcuts off while focus is on one of its buttons', () => {
+    addAnchor('a');
+    renderPopover('a');
+    for (const button of screen.getAllByRole('button')) expect(isInMenuSurface(button)).toBe(true);
   });
 
   // Portalled to the body, its header was a second page banner, and the dialog had no name.
