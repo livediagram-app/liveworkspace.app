@@ -31,6 +31,7 @@ import {
   outboxRetrySchema,
   PARKED_RETRY_MS,
   pushFailureOf,
+  claimOutbox,
   readOutbox,
   recordItemEditor,
   RETRY_MAX_MS,
@@ -380,7 +381,7 @@ describe('when a push fails', () => {
     );
     const now = 1_000_000;
     const drainAt = async (at: number) => {
-      const rows = dueOutboxRows(await readOutbox(box.db, PLAN_OUTBOX, 'P'), at);
+      const rows = dueOutboxRows(await claimOutbox(box.db, PLAN_OUTBOX, 'P', at), at);
       const outcome = await drainIndexOutbox('P', rows, client, source);
       await settleOutbox(box.db, PLAN_OUTBOX, 'P', rows, outcome, at);
     };
@@ -396,6 +397,38 @@ describe('when a push fails', () => {
     await drainAt(now + wait);
     expect(calls.summary).toHaveLength(1);
     expect(box.stored()).toEqual([]);
+  });
+
+  it('keeps a key written again while its push is out, though it takes the id of the row it replaces', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const fails of [false, true]) {
+      const box = appOutbox();
+      box.raw.exec(outboxRetrySchema(['outbox']));
+      const written = (kind: string, key = '') => {
+        box.raw.prepare('DELETE FROM outbox WHERE kind = ? AND key = ?').run(kind, key);
+        return box.insert(kind, key);
+      };
+      const ids = [written('tab', 't1'), written('summary')];
+      const { client } = fakeIndex(() => (fails ? new IndexError(503, 'unavailable') : null));
+      const again: number[] = [];
+      const now = 1_000_000;
+      const rows = dueOutboxRows(await claimOutbox(box.db, PLAN_OUTBOX, 'P', now), now);
+      const outcome = await drainIndexOutbox('P', rows, client, {
+        ...source,
+        // The next save lands while the pushes are out.
+        summary: async () => {
+          box.raw.exec('DELETE FROM outbox');
+          again.push(box.insert('tab', 't1'), box.insert('summary'));
+          return source.summary();
+        },
+      });
+      expect(again).toEqual(ids);
+      await settleOutbox(box.db, PLAN_OUTBOX, 'P', rows, outcome, now);
+      expect(box.stored()).toEqual([
+        { id: ids[0], kind: 'tab', attempts: 0, retry_at: 0 },
+        { id: ids[1], kind: 'summary', attempts: 0, retry_at: 0 },
+      ]);
+    }
   });
 
   it('reads a key stored before the retry columns as never tried', async () => {
@@ -433,7 +466,7 @@ describe('when a push fails', () => {
             : null,
     );
     const now = Date.now();
-    const rows = dueOutboxRows(await readOutbox(box.db, PLAN_OUTBOX, 'P'), now);
+    const rows = dueOutboxRows(await claimOutbox(box.db, PLAN_OUTBOX, 'P', now), now);
     const outcome = await drainIndexOutbox('P', rows, client, source);
     expect(await settleOutbox(box.db, PLAN_OUTBOX, 'P', rows, outcome, now)).toEqual({
       retried: 1,
@@ -477,7 +510,7 @@ describe('when a push fails', () => {
     for (let at = outboxDueAt(box.sql); at !== null && at < 86_400_000; at = outboxDueAt(box.sql)) {
       vi.setSystemTime(Math.max(at, Date.now()));
       const now = Date.now();
-      const rows = dueOutboxRows(await readOutbox(box.db, PLAN_OUTBOX, 'P'), now);
+      const rows = dueOutboxRows(await claimOutbox(box.db, PLAN_OUTBOX, 'P', now), now);
       const outcome = await drainIndexOutbox('P', rows, client, source);
       pushes += outcome.pushes;
       await settleOutbox(box.db, PLAN_OUTBOX, 'P', rows, outcome, now);
@@ -532,6 +565,7 @@ describe('when a push fails', () => {
     const box = appOutbox();
     box.raw.exec(outboxRetrySchema(['outbox']));
     const id = box.insert('media');
+    await claimOutbox(box.db, PLAN_OUTBOX, 'P', 5);
     await settleOutbox(
       box.db,
       PLAN_OUTBOX,

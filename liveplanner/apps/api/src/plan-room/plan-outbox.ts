@@ -23,7 +23,7 @@ import {
   drainIndexOutbox,
   dueOutboxRows,
   editedOf,
-  readOutbox,
+  claimOutbox,
   settleOutbox,
   tendParkedOutbox,
 } from '@liveworkspace/index-app';
@@ -255,7 +255,7 @@ export async function drainOutbox(
   client: IndexAppClient | null = indexAppClient(env),
 ): Promise<DrainResult> {
   const now = Date.now();
-  const all = dueOutboxRows(await readOutbox(env.PLAN_DB, PLAN_OUTBOX, planId), now);
+  const all = dueOutboxRows(await claimOutbox(env.PLAN_DB, PLAN_OUTBOX, planId, now), now);
   // The pictures the cards hold go to the media service (image-refs.ts), the rest to the index.
   const imageRows = all.filter((r) => r.kind === IMAGES_OUTBOX_KIND);
   const imageKeys = imageRows.map((r) => r.id);

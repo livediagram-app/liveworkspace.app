@@ -424,6 +424,24 @@ describe('a tab shared between items', () => {
     ]);
   });
 
+  it('sends a change made while an earlier one was on its way, not only the earlier one', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    await w.save('A', '{"v":"two"}');
+    const slow = async (to: string, messages: ShareMessage[]) => {
+      await w.save('A', '{"v":"three"}');
+      return w.send('A')(to, messages);
+    };
+    await shares.drain(w.get('A').db, 'A', slow);
+    expect(w.dataOf('B')).toBe('{"v":"two"}');
+    expect(w.owed('A')).toBe(1);
+    await w.drain('A');
+    expect(w.dataOf('B')).toBe('{"v":"three"}');
+    expect(w.owed('A')).toBe(0);
+  });
+
   it('sends at most DRAIN_SHARES messages a drain, and says there are more', async () => {
     const w = world();
     withTab(w, 'A');

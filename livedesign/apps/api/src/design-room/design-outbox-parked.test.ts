@@ -98,16 +98,40 @@ describe("a design's parked outbox keys", () => {
     expect(stored(db)).toEqual([]);
   });
 
+  it('queues a fresh summary key for a Community change over a parked one, and one in a push', () => {
+    const db = item();
+    for (const change of [
+      `INSERT INTO community_post (share_code, author_id, post_id, title)
+         VALUES ('CODE2345', 'owner', 'post1', 'P')`,
+      'UPDATE community_post SET hidden_at = 7',
+      'DELETE FROM community_post',
+    ])
+      for (const attempts of [OUTBOX_MAX_ATTEMPTS, 0]) {
+        db.sql.exec('DELETE FROM outbox; DELETE FROM community_post');
+        if (!change.startsWith('INSERT'))
+          db.sql.exec(`INSERT INTO community_post (share_code, author_id, post_id, title)
+                       VALUES ('CODE2345', 'owner', 'post1', 'P')`);
+        // Parked, or claimed by the push that is out (claimOutbox).
+        db.sql.exec(`DELETE FROM outbox;
+                     INSERT INTO outbox (design_id, kind, key, attempts, retry_at)
+                     VALUES ('P', 'summary', '', ${attempts}, ${T0})`);
+        db.sql.exec(change);
+        expect(db.sql.prepare('SELECT kind, attempts, retry_at FROM outbox').all()).toEqual([
+          { kind: 'summary', attempts: 0, retry_at: 0 },
+        ]);
+      }
+  });
+
   it('adds parked_at to an old room and parks the rows already at the attempt cap', () => {
     const raw = new DatabaseSync(':memory:');
     const sql = nodeItemSql(raw);
     const exec = (q: string) => sql.exec(q);
     migrateDesignSchema(exec);
-    // A room one step behind: no parked_at, its due index on the older columns.
+    // A room from just before the parking step: no parked_at, its due index on the older columns.
     raw.exec('DROP INDEX outbox_due');
     raw.exec('ALTER TABLE outbox DROP COLUMN parked_at');
     raw.exec('CREATE INDEX outbox_due ON outbox (retry_at)');
-    raw.exec(`UPDATE _design_schema SET version = ${DESIGN_SCHEMA_VERSION - 1}`);
+    raw.exec(`UPDATE _design_schema SET version = ${DESIGN_SCHEMA_VERSION - 2}`);
     raw.exec(`INSERT INTO outbox (design_id, kind, key, attempts)
               VALUES ('P', 'summary', '', ${OUTBOX_MAX_ATTEMPTS}), ('P', 'tab', 't1', 2)`);
     expect(() => raw.prepare('SELECT parked_at FROM outbox').all()).toThrow();

@@ -333,6 +333,32 @@ describe("a document's content lives in its own Durable Object", () => {
     expect(indexCalls).toEqual([]);
   });
 
+  it('sends a save made while a push is out, and records who made it', async () => {
+    const w = world({ INDEX_KEY: 'index-key' });
+    await createDocument(w, 'A');
+    const item = w.documents.get('A')!;
+    const save = (label: string) =>
+      w.send('PUT', '/api/documents/A/tabs/t1', {
+        id: 't1',
+        name: 'Board',
+        elements: [box('a', label)],
+      });
+    const answer = globalThis.fetch;
+    let late: Response | null = null;
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const summary = new Request(input, init).url.endsWith('/app/items/A/summary');
+      if (summary && !late) late = await save('Late');
+      return answer(input, init);
+    });
+    await item.room.drain();
+    expect(late!.status).toBe(200);
+    const owed = item.db.prepare('SELECT DISTINCT kind FROM outbox').all();
+    expect(owed.map((r) => r.kind)).toEqual(expect.arrayContaining(['tab', 'summary', 'edit']));
+    await item.room.drain();
+    expect(count(item.db, 'outbox')).toBe(0);
+    expect(indexCalls).toContain('PUT /api/index/app/items/A/events');
+  });
+
   it('records no editor for the create: the making is no edit, so a bulk import counts no use day', async () => {
     const w = world({ INDEX_KEY: 'index-key' });
     await createDocument(w, 'A');
