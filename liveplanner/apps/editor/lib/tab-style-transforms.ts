@@ -15,14 +15,20 @@ export { withTabFinish, withTabFont } from '@liveplanner/project';
 // Every element that carries text of its own (a font or a size): boxed elements and arrows.
 const carriesText = (el: Element) => isBoxed(el) || el.type === 'arrow';
 
+// The size the words draw at, so a Shift-resized text's own scale goes.
+function atTextSize(el: Element, size: TextSize): Element {
+  const { textScale: _scale, ...rest } = el as Element & { textScale?: number };
+  return { ...rest, textSize: size } as Element;
+}
+
 /** The tab's text at `size`: the size new text takes, and every text-bearing element at it. */
 export function withTabTextSize(tab: Tab, size: TextSize): Tab {
   return {
     ...tab,
     defaultTextSize: size,
     elements: tab.elements.map((el) =>
-      carriesText(el) && (el as { textSize?: TextSize }).textSize !== size
-        ? { ...el, textSize: size }
+      carriesText(el) && ((el as { textSize?: TextSize }).textSize !== size || 'textScale' in el)
+        ? atTextSize(el, size)
         : el,
     ),
   };
