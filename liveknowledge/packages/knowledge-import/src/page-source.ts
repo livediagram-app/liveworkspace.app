@@ -1,6 +1,8 @@
 // Reading one page's source text, and a Markdown page's title
 // (docs/specs/020-import-export/blueprints/knowledgebase-import.md "Titles").
 
+import { parseInline } from '@liveworkspace/article/article-markdown';
+import { readFrontMatter } from '@liveworkspace/article/front-matter';
 import { ImportSizeError, readText, type ArchiveFile } from './archive';
 import type { ReadContext } from './draft';
 import { proseLines } from './markdown-scan';
@@ -25,7 +27,6 @@ export async function readPageSource(
   }
 }
 
-const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 const HEADING_OPEN = /^#\s+/;
 const CLOSING_RUN = /(?:^|\s)#+$/;
 
@@ -43,6 +44,20 @@ export function headingTitle(line: string): string | null {
   return (closing ? words.slice(0, closing.index).trimEnd() : words).replace(/\\(?=#+$)/, '');
 }
 
+// A picture in a heading (a README's logo or badge): no word of the title.
+const HEADING_PICTURE = /!\[([^[\]]*)\]\([^()\s]*\)/g;
+
+/** A heading's words as a page's name, which holds no Markdown: `**Deploys**`, `` `useThing` `` and `[Guide](x.md)`
+ *  are "Deploys", "useThing" and "Guide". A heading that is a picture alone is its description. */
+function plainTitle(heading: string): string {
+  const words =
+    heading.replace(HEADING_PICTURE, '').trim() || heading.replace(HEADING_PICTURE, '$1');
+  return parseInline(words)
+    .map((run) => run.text)
+    .join('')
+    .trim();
+}
+
 type TitledMarkdown = {
   title: string | null;
   markdown: string;
@@ -54,23 +69,28 @@ type TitledMarkdown = {
 
 /**
  * A Markdown page's title and its writing: the first `#` heading outside code, which leaves the writing when it
- * opens it (it becomes the page's Title block). Front matter is dropped, but for the fields named here. No heading: a
- * null title.
+ * opens it (it becomes the page's Title block); a picture in it stays, first. Front matter is dropped, but for the
+ * fields named here. No heading: a null title.
  */
 export function titleOfMarkdown(source: string): TitledMarkdown {
-  const front = FRONT_MATTER.exec(source)?.[0] ?? '';
+  const text = source.replace(/\r\n?/g, '\n');
+  const read = readFrontMatter(text);
+  const front = read?.fields ?? [];
   const cover = frontMatterValue(front, 'cover');
   const subtitle = frontMatterValue(front, 'subtitle');
   const more = { ...(cover ? { cover } : {}), ...(subtitle ? { subtitle } : {}) };
   const said = frontMatterTitle(front);
-  const lines = source.slice(front.length).replace(/\r\n?/g, '\n').split('\n');
+  const lines = (read?.body ?? text).split('\n');
   for (const [index, line] of proseLines(lines)) {
     const title = headingTitle(line);
     if (!title) continue;
-    if (lines.slice(0, index).every((before) => before.trim() === '')) lines.splice(0, index + 1);
+    const plain = plainTitle(title);
+    if (!plain) continue;
+    if (lines.slice(0, index).every((before) => before.trim() === ''))
+      lines.splice(0, index + 1, ...(title.match(HEADING_PICTURE) ?? []));
     // The front matter's title when the heading is that title: a heading loses an ending ` #`, the field keeps it.
     const same = said !== null && (said === title || headingTitle(`# ${said}`) === title);
-    return { title: same ? said : title, markdown: lines.join('\n').trim(), ...more };
+    return { title: same ? said : plain, markdown: lines.join('\n').trim(), ...more };
   }
   // No heading: the front matter's `title`, as an export written by liveknowledge before it wrote the heading, Hugo
   // and Obsidian say it (knowledgebase-import.md "Titles").
@@ -78,11 +98,12 @@ export function titleOfMarkdown(source: string): TitledMarkdown {
 }
 
 /** The `title:` of a page's front matter, unquoted; null when it has none or an empty one. */
-export const frontMatterTitle = (front: string): string | null => frontMatterValue(front, 'title');
+export const frontMatterTitle = (front: readonly string[]): string | null =>
+  frontMatterValue(front, 'title');
 
 /** One top-level field of a page's front matter, unquoted; null when it has none or an empty one. */
-function frontMatterValue(front: string, field: string): string | null {
-  for (const line of front.split(/\r?\n/)) {
+function frontMatterValue(front: readonly string[], field: string): string | null {
+  for (const line of front) {
     if (!line.startsWith(`${field}:`)) continue;
     let value = line.slice(field.length + 1).trim();
     if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {

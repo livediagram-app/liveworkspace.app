@@ -56,7 +56,8 @@ export type QueueRow = {
   contentType: string | null;
 };
 
-export type Problem = { app: App; name: string; reason: string };
+/** What could not be read: an item, or an image (no app). */
+export type Problem = { app: App | null; name: string; reason: string };
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS export_job (
@@ -386,7 +387,7 @@ export class JobStore {
     for (const p of problems) {
       this.sql.exec(
         'INSERT INTO export_problems (app, name, reason) VALUES (?, ?, ?)',
-        p.app,
+        p.app ?? '',
         p.name,
         p.reason,
       );
@@ -397,6 +398,10 @@ export class JobStore {
     return this.sql
       .exec('SELECT app, name, reason FROM export_problems ORDER BY seq')
       .toArray()
-      .map((r) => ({ app: r.app as App, name: String(r.name), reason: String(r.reason) }));
+      .map((r) => ({
+        app: (r.app as App | '') || null,
+        name: String(r.name),
+        reason: String(r.reason),
+      }));
   }
 }

@@ -6,6 +6,7 @@
 // page and never scaled (withPageSplit). Pure: tab in, tab out, one edit.
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import { elementIndexFor, endpointPosition } from '@liveworkspace/element-model/geometry';
+import { drawnBounds } from '@liveworkspace/element-model/rotation';
 import {
   pageAt,
   pagesOf,
@@ -32,7 +33,11 @@ const LANDSCAPE_RATIO = 1.1;
 type Box = { x: number; y: number; r: number; b: number };
 
 function boundsOf(el: Element, elements: Element[]): Box {
-  if (isBoxed(el)) return { x: el.x, y: el.y, r: el.x + el.width, b: el.y + el.height };
+  if (isBoxed(el)) {
+    // As drawn: a turned element's turned corners.
+    const { x, y, width, height } = drawnBounds(el);
+    return { x, y, r: x + width, b: y + height };
+  }
   const a = endpointPosition(el.from, elements);
   const c = endpointPosition(el.to, elements);
   return {

@@ -185,8 +185,13 @@ export function learnerQuestion(
             tries: answer.tries,
             at: answer.at,
             // The key comes once they have it right, to show what they chose was right; never a Short Answer's
-            // model. A wrong answer gets no key, so Try Again is a real try.
-            ...(answer.mark === 'right' && q.body.style !== 'short_answer' ? { key: q.body } : {}),
+            // model, nor a Sign-off's body, which holds its signer's account id. A wrong answer gets no key, so Try
+            // Again is a real try.
+            ...(answer.mark === 'right' &&
+            q.body.style !== 'short_answer' &&
+            q.body.style !== 'sign_off'
+              ? { key: q.body }
+              : {}),
             // A declined Sign-off says what still needs doing, in the signer's words.
             ...(answer.mark === 'wrong' && answer.note ? { note: answer.note } : {}),
           },

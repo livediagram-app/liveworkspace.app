@@ -97,6 +97,15 @@ async function course(who: Who = 'editor', open = true) {
   return { id, deploys: deploys!, holidays: holidays!, q };
 }
 
+it('holds a page once, however often it is added', async () => {
+  const { id, deploys, holidays } = await course();
+  const again = await kit.call('editor', 'POST', `${base}/${id}/steps`, { tab: 'deploys' });
+  expect((await again.json<CourseResponse>()).steps.map((s) => s.id)).toEqual([
+    deploys.id,
+    holidays.id,
+  ]);
+});
+
 describe('marking', () => {
   it('marks each style, and Short Answer and Sign-off wait', () => {
     expect(markAnswer(MC, { style: 'multiple_choice', picked: ['b'] })).toBe('right');
@@ -205,6 +214,40 @@ describe('building', () => {
     expect((await kit.call('editor', 'PUT', `${base}/${id}`, { state: 'open' })).status).toBe(200);
   });
 
+  it('lets an agent change and delete suggestions alone, never a question in the course or its page', async () => {
+    const { id, deploys, holidays, q } = await course();
+    await kit.call('viewer', 'POST', `${base}/${id}/answers`, {
+      question: q.id,
+      answer: { style: 'multiple_choice', picked: ['b'] },
+    });
+    for (const [method, path, body] of [
+      ['PUT', `questions/${q.id}`, { prompt: 'Least a head?' }],
+      ['DELETE', `questions/${q.id}`, undefined],
+      ['DELETE', `steps/${deploys.id}`, undefined],
+    ] as const)
+      expect(await errorOf(await kit.call('agent', method, `${base}/${id}/${path}`, body))).toBe(
+        'forbidden',
+      );
+    const kept = await (
+      await kit.call('editor', 'GET', `${base}/${id}/results`)
+    ).json<CourseResultsResponse>();
+    expect(kept.questions.map((k) => k.prompt)).toEqual(['Most a head?']);
+    expect(kept.rows.some((r) => r.answers[q.id]?.mark === 'right')).toBe(true);
+    const mine = await (
+      await kit.call('agent', 'POST', `${base}/${id}/questions`, {
+        step: holidays.id,
+        prompt: 'And?',
+        body: MC,
+      })
+    ).json<BuilderQuestion>();
+    const path = `${base}/${id}/questions/${mine.id}`;
+    expect((await kit.call('agent', 'PUT', path, { prompt: 'And then?' })).status).toBe(200);
+    expect((await kit.call('agent', 'DELETE', path)).status).toBe(200);
+    expect((await kit.call('agent', 'DELETE', `${base}/${id}/steps/${holidays.id}`)).status).toBe(
+      200,
+    );
+  });
+
   it('refuses a question whose body does not store, and a course with no pages opening', async () => {
     const made = await (
       await kit.call('editor', 'POST', base, { title: 'Empty' })
@@ -307,7 +350,12 @@ describe('learning', () => {
       name: 'Priya',
       done: 0,
     });
-    const csv = await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).text();
+    const file = new Uint8Array(
+      await (await kit.call('editor', 'GET', `${base}/${id}/results?format=csv`)).arrayBuffer(),
+    );
+    // The byte order mark a spreadsheet reads UTF-8 by, so an accented name is not garbled.
+    expect([...file.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const csv = new TextDecoder().decode(file);
     expect(csv.split('\n')[0]).toBe(
       'Name,Email,Assigned,Started,Passed,Score,Pages done,Deploys,Holidays',
     );

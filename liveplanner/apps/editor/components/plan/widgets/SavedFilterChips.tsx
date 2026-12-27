@@ -48,6 +48,7 @@ type Naming = { at: HTMLElement; id?: string; initial?: string };
 
 export function SavedFilterChips({
   setup,
+  counted = setup,
   palette,
   quick,
   onQuick,
@@ -58,6 +59,8 @@ export function SavedFilterChips({
   onSetup,
 }: {
   setup: PlanBoardSetup;
+  // The set-up a due narrowing's done cards are read from (withPlanFinished); absent is `setup`.
+  counted?: PlanBoardSetup | undefined;
   palette: PlanPalette;
   quick: QuickFilter;
   onQuick: (q: QuickFilter) => void;
@@ -80,12 +83,12 @@ export function SavedFilterChips({
   const today = todayNumber(now);
   // Each saved filter as it means for this viewer today, and the one the board shows now.
   const resolved = useMemo(() => {
-    const finished = finishedStatuses(setup);
+    const finished = finishedStatuses(counted);
     return (saved ?? []).map((f) => ({
       filter: f,
       quick: resolveSavedFilter(f, { mine, today, soonDays: DUE_SOON_DAYS, finished }),
     }));
-  }, [saved, setup, mine, today]);
+  }, [saved, counted, mine, today]);
   const nowKey = quickKey(quick);
   const active = resolved.find((r) => quickKey(r.quick) === nowKey)?.filter.id ?? null;
   const narrows = quickNarrows(quick);

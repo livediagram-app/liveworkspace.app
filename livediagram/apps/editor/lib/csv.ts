@@ -11,10 +11,11 @@
 // The field parser handles quoted cells, escaped quotes (""), separators inside
 // quotes, and CR/LF line endings. The separator is whichever of `,` `;` and tab
 // the header uses most. A value keeps the number a spreadsheet formatted
-// (`"1,234"`, `$10`, `25%`, `1.234,5` in a `;` file); anything else non-numeric
+// (`"1,234"`, `12,5`, `$10`, `25%`); anything else non-numeric
 // falls back to 0. Returns null when there's nothing usable (no header + at
 // least one data row).
 
+import { plainNumberText } from '@liveworkspace/model-core/number-text';
 import type { LineSeries } from '@livediagram/document';
 
 // Soft caps so a pasted spreadsheet can't mint a pathologically huge chart.
@@ -66,18 +67,15 @@ function separatorOf(text: string): Separator {
 }
 
 // A value cell as the number a spreadsheet wrote it as. Spaces, a currency sign before or after the number (`$10`,
-// `10 €`) and a trailing `%` are formatting; a `,` is a thousands separator, or, in a file `;` separates, the decimal
-// point (its `.`s the thousands, so `1.234` there is 1234). Blank or anything else non-numeric reads 0.
+// `10 €`) and a trailing `%` are formatting; plainNumberText tells a thousands separator from a decimal comma, `1,234`
+// being 1234 but in a file `;` separates, where it is 1.234. Blank or anything else non-numeric reads 0.
 function cellNumber(cell: string, decimalComma: boolean): number {
-  let s = cell
+  const s = cell
     .replace(/[\s\u00a0\u202f]/g, '')
     .replace(/^([+-]?)[$€£¥]/, '$1')
     .replace(/%$/, '')
     .replace(/(\d)[$€£¥]$/, '$1');
-  if (decimalComma && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  else if (decimalComma && /^[+-]?\d{1,3}(?:\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
-  else if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
-  const n = Number(s);
+  const n = Number(plainNumberText(s, decimalComma));
   return Number.isFinite(n) ? n : 0;
 }
 

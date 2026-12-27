@@ -31,6 +31,8 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   them as one word, so a word typed in one of these scripts is looked for inside each title and passage instead, every
   word needed as before. Those results keep the order (titles, then verified pages) but have no ranking beyond it, and
   the words are marked wherever they appear. Ask and the conflict check still look in the index alone.
+  In every script the marks written with a letter (Hindi's and Thai's vowel signs and tones) belong to its word, so a
+  word is never looked for as its single letters.
 - Search needs no model and no key. It works for every role, signed in or through a share link, and Offline knowledgebases
   search in the browser over the same passages.
 - **Bounds:** a query is at most 200 characters, returns at most 20 passages, and is rate-limited per caller. Indexing
@@ -295,7 +297,8 @@ in its own app at the right place. The platform's half (the text door, the index
   folder, it goes to the Trash, or the index no longer counts it as a source (a `404`). Each read is work the room's
   alarm owes (`knowledge_work` kind `source`: key `~sync` the look at the set, any other key one source's read),
   never done on a request, three a turn. A daily look reads the set of sources again, so a missed signal costs a day
-  at most.
+  at most; a look the index could not answer is tried again within the hour. A read whose app does not answer is tried
+  three times, 15 minutes apart, and three times again after the source's next change or the next daily look.
 - **Answering.** A question searches the pages as before, then the source chunks with the same words (at most
   `ASK_MAX_SOURCE_PASSAGES` (6) chunks, 8,000 of the 24,000 characters), and only those of items **the asker can open
   themselves** are kept: the room asks the index once per question for the items the search found
@@ -382,7 +385,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 - **A chat** is one conversation: its first question names it, and pressing it opens it in the conversation with
   its answers as they were, to read or to continue. Chats are kept in this browser, per person and knowledgebase
   (`localStorage`, beside where recent questions were kept): each chat's turns with their answers and sources,
-  50 chats at most, the oldest going first, and never more than about 1.5 MB in all.
+  50 chats at most, the oldest going first, and never more than about 1.5 MB in all. An answer stopped, or left for
+  another chat, keeps what had arrived; a rating is kept with its answer; and two browser tabs on one knowledgebase
+  keep each other's chats.
 - **Accept Answer** (owner, 2026-11-21: "always let me choose Accept Answer to move the chat into a collapsed
   Completed Questions category"): the latest answer of a chat, once it has ended with an answer, always offers
   **Accept Answer** in its footer, calm and first. Accepting moves the chat out of the dated groups into

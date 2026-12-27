@@ -1024,13 +1024,19 @@ dropped without a word and never a reason to refuse the whole diagram:
   **an edge label over it** is shortened. The note says which and what each now reads. A shorter label is never
   cut. A sequence message and an event-storming note stay whole. A C4 card's `description` over 120 characters is
   shortened on the card with its whole text in the note, and the note says which nodes.
+- **A shape that names none** (`database`, `Cylinder`, `person`) is drawn as a square, and the note names the node,
+  what was asked and the kind that draws it where one does (`db asked "database" (use "cylinder")`), up to five and a
+  count of the rest. A word for a plain box (`rectangle`, `box`, `rounded`) is a square as asked, and a style that
+  sets every node's shape itself (`mindmap`, `c4`, `storm`, `sequence`) says nothing (`graph-shape-note.ts`).
 - **An icon that names none** is left off its node, and the note names the node, what was asked and the icons like
   it, with the edit that sets one (`set <node> iconId=<id>`). An icon is decoration: a guessed id ("envelope" for
   `mail`) used to refuse the whole diagram, a second call of the same graph for one glyph. `iconId` on a raw
   element is still refused, where the caller wrote the element by hand.
 
 The same holds for a graph given as Mermaid (`graphInputNotes`, `../packages/document/src/graph-input.ts`;
-`graphInputOf`, `apps/mcp/src/graph-input-of.ts`).
+`graphInputOf`, `apps/mcp/src/graph-input-of.ts`), and at the api's own `replace`, whose answer carries the same
+sentences as `notes` ([Agent changesets](../024-agents/agent-changesets.md)): the MCP says each once, and the CLI
+prints them, `document create` on stderr. There an icon that names none is refused instead.
 
 #### A Mermaid type that is not read
 

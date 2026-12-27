@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import type { CourseResponse } from '@liveknowledge/api-schema';
 import { chromeValue, renderInEditor } from '@/components/ask/test-chrome';
 import { Learners } from './CourseLearners';
@@ -64,6 +64,15 @@ describe('Learners', () => {
     expect(await screen.findByRole('searchbox', { name: 'Find a person' })).toBeTruthy();
     expect(change).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('radio', { name: 'Everyone in the Team' }));
-    expect(change).toHaveBeenCalledWith({ audience: 'everyone' });
+    expect(change.mock.calls[0]![0]).toEqual({ audience: 'everyone' });
+  });
+
+  it('goes back to who it is for now when the choice could not be saved', () => {
+    const change = show(data());
+    fireEvent.click(screen.getByRole('radio', { name: 'Everyone in the Team' }));
+    act(() => (change.mock.calls[0]![2] as () => void)());
+    expect(screen.getByRole('radio', { name: 'Chosen People' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 });

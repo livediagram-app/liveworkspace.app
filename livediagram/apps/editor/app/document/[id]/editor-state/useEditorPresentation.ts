@@ -2,7 +2,7 @@
 
 import type { View } from '@liveworkspace/workbench/lib/viewport-store';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useEffectEvent } from 'react';
-import { resolveSlide, slideFrame } from '@livediagram/document';
+import { shownOnSlide, slideFrame } from '@livediagram/document';
 import { commitUserPreferences } from '@/lib/user-preferences';
 import { deckSaveQueue, type DeckSaveQueue } from '../deck-save';
 import { useSlideDeck } from '../useSlideDeck';
@@ -112,7 +112,7 @@ export function useEditorPresentation({
   // The slide's elements, resolved fresh every render so an edit landing
   // underneath a presentation shows through (references, never copies).
   const presentingElements = useMemo(
-    () => (presentingStep ? resolveSlide(presentingStep.slide, presentingStep.tab) : null),
+    () => (presentingStep ? shownOnSlide(presentingStep.slide, presentingStep.tab) : null),
     [presentingStep],
   );
 

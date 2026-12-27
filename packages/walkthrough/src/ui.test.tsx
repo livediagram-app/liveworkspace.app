@@ -186,6 +186,9 @@ function Harness({
   return (
     <>
       <span data-testid="tab">{tab}</span>
+      <button type="button" onClick={() => setTab('t3')}>
+        Tab bar t3
+      </button>
       <ChromeToolsMenu items={[]} />
       <WalkthroughsTools walkthroughs={walkthroughs} />
       <div id="canvas-root" style={{ position: 'relative' }}>
@@ -501,6 +504,24 @@ describe('playing', () => {
     expect(await screen.findByText('Paused. Look around, then Resume.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
     expect(screen.queryByText('Paused. Look around, then Resume.')).toBeNull();
+  });
+
+  it('pauses when the viewer goes to another tab, and Resume goes back to the recording’s', async () => {
+    render(<Harness server={{ list: [W], canRecord: false, requests: [] }} />);
+    await openWalkthroughs();
+    fireEvent.click(screen.getByText('Tour'));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t2'));
+    const audio = document.querySelector('audio')!;
+    fireEvent.play(audio);
+    await screen.findByRole('button', { name: 'Pause' });
+    vi.mocked(audio.pause).mockClear();
+    fireEvent.click(screen.getByText('Tab bar t3'));
+    expect(audio.pause).toHaveBeenCalled();
+    fireEvent.pause(audio);
+    expect(await screen.findByText('Paused. Look around, then Resume.')).toBeTruthy();
+    expect(screen.getByTestId('tab').textContent).toBe('t3');
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(screen.getByTestId('tab').textContent).toBe('t2'));
   });
 
   it('plays sound alone with the small voice chip, never a camera-sized frame', async () => {

@@ -11,6 +11,14 @@ import {
 } from '@livediagram/document';
 import { getPhotoDraftView, setPhotoDraftView } from '@/lib/photo-draft-preview';
 import { usePhotoDraft, type PhotoReview } from './usePhotoDraft';
+import {
+  historyCommit,
+  historyMarkCheckpoint,
+  historySettleDraft,
+  historyTick,
+  historyUndo,
+  type History,
+} from './useDocumentHistory';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 vi.mock('@/lib/reading/select', () => ({ selectReader: vi.fn() }));
@@ -127,10 +135,21 @@ function harness(
     signedIn?: boolean;
   } = {},
 ) {
-  let elements = opts.elements ?? [];
-  // The editor's real history semantics, minimally: a checkpoint pushes a
-  // snapshot, ticks mutate without one, cancel restores and pops.
-  const snapshots: Element[][] = [];
+  // The editor's own history, over one tab.
+  const tabWith = (elements: Element[]): Tab => ({
+    id: 't1',
+    name: 'Wall',
+    kind: 'event-storming',
+    elements,
+  });
+  let history: History = { past: [], present: [tabWith(opts.elements ?? [])], future: [] };
+  const mapped =
+    (map: (els: Element[]) => Element[]) =>
+    (ts: Tab[]): Tab[] => {
+      const elements = map(ts[0]!.elements);
+      return elements === ts[0]!.elements ? ts : [tabWith(elements)];
+    };
+  const notices: string[] = [];
   const toasts: string[] = [];
   const framed: { x: number; y: number; w: number; h: number }[] = [];
   let selection = new Set<string>();
@@ -138,7 +157,7 @@ function harness(
   const view = renderHook(() =>
     usePhotoDraft({
       get activeTab() {
-        return { id: 't1', name: 'Wall', kind: 'event-storming', elements } as Tab;
+        return history.present[0]!;
       },
       activeId: 't1',
       ownerId: 'owner-1',
@@ -146,14 +165,13 @@ function harness(
       signedIn: opts.signedIn === true,
       createBlocked: opts.createBlocked === true,
       tick: (map) => {
-        elements = map(elements);
+        history = historyTick(history, mapped(map));
       },
       markCheckpoint: () => {
-        snapshots.push(elements);
-        return snapshots.length;
+        history = historyMarkCheckpoint(history);
       },
-      cancelToCheckpoint: () => {
-        elements = snapshots.pop() ?? elements;
+      settleDraft: (map) => {
+        history = historySettleDraft(history, mapped(map));
       },
       setSelectedId: () => {},
       setMultiSelectedIds: (ids) => {
@@ -161,17 +179,23 @@ function harness(
       },
       fitToBounds: (bbox) => framed.push(bbox),
       toastError: (m) => toasts.push(m),
+      toastInfo: (m) => notices.push(m),
     }),
   );
 
   return {
     api: () => view.result.current,
-    elements: () => elements,
-    drafts: () => elements.filter((el) => (el as StickyElement).esDraft === true),
-    steps: () => snapshots.length,
+    elements: () => history.present[0]!.elements,
+    drafts: () =>
+      history.present[0]!.elements.filter((el) => (el as StickyElement).esDraft === true),
+    steps: () => history.past.length,
     undoOnce: () => {
-      elements = snapshots.pop() ?? elements;
+      history = historyUndo(history);
     },
+    commit: (map: (els: Element[]) => Element[]) => {
+      history = historyCommit(history, mapped(map));
+    },
+    notices,
     toasts,
     selection: () => selection,
     framed,
@@ -391,6 +415,7 @@ describe('landing a draft', () => {
 
   it('records what the photo read when it differs from the board', async () => {
     vi.mocked(readCrops).mockResolvedValue(read([{ id: 0, text: 'Order plaeced' }]));
+    vi.mocked(detectAndCrop).mockResolvedValue(detection([sticky(), sticky({ id: 1, x: 600 })]));
     await landed({ elements: [esNote('a', 'Order placed')] });
     expect(getPhotoDraftView()?.differences.get('a')).toBe('Order plaeced');
   });
@@ -551,6 +576,70 @@ describe('Discard', () => {
     });
     act(() => h.api().discard());
     expect(h.elements().map((el) => el.id)).toEqual(['a']);
+  });
+});
+
+// docs/specs/021-event-storming/event-storming.md "The draft and Undo", "Everything already there", "Add stops the
+// reading".
+describe('a draft that shares the board with other work', () => {
+  it('discards the draft and keeps an edit made elsewhere meanwhile', async () => {
+    const h = await landed({ elements: [esNote('a', 'Kept', 900)] });
+    h.commit((els) => [...els, esNote('mine', 'Written meanwhile', 1400)]);
+    h.rerender();
+    act(() => h.api().discard());
+    expect(h.elements().map((el) => el.id)).toEqual(['a', 'mine']);
+    h.undoOnce();
+    expect(h.elements().map((el) => el.id)).toEqual(['a']);
+  });
+
+  it('frees an arrow drawn to a draft note where it was drawn', async () => {
+    const h = await landed();
+    const note = h.drafts()[0] as StickyElement;
+    h.commit((els) => [
+      ...els,
+      {
+        id: 'arrow',
+        type: 'arrow',
+        from: { kind: 'free', x: 0, y: 0 },
+        to: { kind: 'pinned', elementId: note.id, anchor: 'n' },
+      },
+    ]);
+    h.rerender();
+    act(() => h.api().discard());
+    expect(h.elements()).toMatchObject([{ id: 'arrow', to: { kind: 'free' } }]);
+  });
+
+  it('ends the fade when Undo takes the landing back', async () => {
+    const h = await landed();
+    expect(getPhotoDraftView()).not.toBeNull();
+    h.undoOnce();
+    h.rerender();
+    expect(getPhotoDraftView()).toBeNull();
+    expect(h.api().state.stage).toBe('idle');
+  });
+
+  it('lands nothing, and says so, when every note is on the board already', async () => {
+    vi.mocked(readCrops).mockResolvedValue(read([{ id: 0, text: 'Order plaeced' }]));
+    const h = await landed({ elements: [esNote('a', 'Order placed')] });
+    expect(h.notices).toEqual([
+      'Every note in this photo is already on the board. One reads differently in the photo.',
+    ]);
+    expect(h.framed).toHaveLength(1);
+    expect(getPhotoDraftView()).toBeNull();
+    expect(h.api().state.stage).toBe('idle');
+    expect(h.steps()).toBe(0);
+  });
+
+  it('stops the read still going when the notes are added, and gives the photo back', async () => {
+    let signal: AbortSignal | undefined;
+    vi.mocked(readCrops).mockImplementation((_crops, opts) => {
+      signal = opts?.signal;
+      return new Promise(() => {});
+    });
+    const h = await landed();
+    expect(h.drafts()).toHaveLength(1);
+    expect(signal?.aborted).toBe(true);
+    expect(revoked).toHaveLength(1);
   });
 });
 

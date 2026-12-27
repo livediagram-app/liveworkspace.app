@@ -21,12 +21,14 @@ liveworkspace/packages/app-doors             @liveworkspace/app-doors: the calls
   tokens do ([accounts.md "Every account setting in every app"](accounts.md#every-account-setting-in-every-app)); an
   API token, a guest or no session is refused. The emailed download link still needs the liveworkspace session.
 - **What I own, never what is shared with me.** A personal export holds the person's own items (the index's personal
-  scope, in every app), the comments they wrote **inside those items**, their profile and the images they uploaded.
+  scope, in every app), the comments they wrote **inside those items**, their profile and the images in their own
+  gallery (My Work): the ones they uploaded, but for those added to a team's item, which are the team's
+  ([media.md "Team galleries"](../006-media/media.md#team-galleries)).
   An item someone else owns, shared with them through a link or a team, is never in it, and nor is a comment they
   wrote in one.
-- **A team admin, for the team.** A team export holds every item the team owns and every comment in those items, and
-  the team's name and id. It holds no one's profile and no images: an image belongs to whoever uploaded it, so each
-  member's own export carries theirs. Only a team's admins may start one or download it, checked against accounts'
+- **A team admin, for the team.** A team export holds every item the team owns and every comment in those items,
+  every image in the team's gallery (they are the team's, so no member's own export has them), and the team's name and
+  id. It holds no one's profile. Only a team's admins may start one or download it, checked against accounts'
   own records (never a token's claim) when it starts, again when it finishes and again at the download.
 - **Still an admin when it finishes.** A team export's ready (or failed) email goes to whoever started it only if they
   are still one of the team's admins when it finishes. Someone removed as an admin, removed from the team, or whose
@@ -48,7 +50,7 @@ livediagram/<Name> (<id>)/          one folder per item, by app (liveplanner/, l
   <Name>.livediagram                the item's whole file, JSON, exactly as the Drive mirror writes it
   01 <Tab>.png                      a picture of each tab, in order (up to EXPORT_TAB_PICTURES_MAX)
   <Board or Sheet>.csv              liveplanner only: each Board tab's cards and each Sheet's cells
-images/<id> <name>                  a personal export: every image and PDF the person uploaded, in every app,
+images/<id> <name>                  every image and PDF in the person's own gallery, or the team's, in every app,
                                     named with its type's extension (.pdf for a PDF)
 ```
 
@@ -75,7 +77,7 @@ once; the object's alarm does the work in chunks, each well inside a Worker invo
 where it stopped.
 
 1. **List.** The object reads the scope's items from the index, a page at a time, as the person or the team
-   ([Contracts > The index](#the-index)), and the person's images from the media service.
+   ([Contracts > The index](#the-index)), and the images of the person's own gallery, or the team's, from the media service.
 2. **Items.** For each item it asks the item's app through its internal door
    ([Contracts > The apps](#the-apps)) for the file, then each tab's drawing, then (liveplanner) the CSV, then the
    comments; it draws the pictures and appends each file to the zip.
@@ -94,7 +96,9 @@ where it stopped.
   chunks is kept in its storage. The zip's directory is kept in storage and written last.
 - **Failures.** A door, the index or R2 failing is tried again with back-off; after `EXPORT_FAILURES_MAX` failures in
   a row the export fails, its upload is aborted and accounts emails to say so. A chunk the runtime stops part way
-  counts as a failure too, so no export is left running for ever.
+  counts as a failure too, so no export is left running for ever. An image the media service still can't answer on the
+  last try but one is named in the README, and the export carries on without it. A zip R2 completed without its answer
+  coming back is taken as it is, never built or failed again.
 
 ## The link
 
@@ -174,8 +178,8 @@ the person is ever in them. A guest id answers `403`, a wrong key `401`.
 
 ### The media service
 
-`X-Media-App: export` with `Authorization: Bearer <MEDIA_KEY_EXPORT>` opens two routes alone: the owner's gallery
-(`GET /api/media/app/images?owner=`) and an image's bytes (`GET /api/media/app/images/<id>/bytes`).
+`X-Media-App: export` with `Authorization: Bearer <MEDIA_KEY_EXPORT>` opens two routes alone: an owner's gallery
+(`GET /api/media/app/images?owner=`, the owner an account id or a team's `team:<teamId>`) and an image's bytes (`GET /api/media/app/images/<id>/bytes`).
 
 ### The apps
 

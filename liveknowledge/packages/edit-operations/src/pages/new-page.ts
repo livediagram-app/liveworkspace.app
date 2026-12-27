@@ -4,6 +4,7 @@
 import {
   buildTab,
   newKnowledgebasePageContent,
+  readFrontMatter,
   withPageTitle,
   type Tab,
 } from '@liveknowledge/document';
@@ -20,13 +21,16 @@ export type NewPage = {
   parent?: string;
 };
 
-// The title as the writing's front matter, so the page opens with it; Markdown that brings its own is kept. A title
+// The title as the writing's front matter, so the page opens with it; Markdown whose own front matter says a title is
+// kept, and front matter that says none takes it. An opening divider is no front matter (readFrontMatter). A title
 // in quotes is quoted again and a `[^` escaped, as the Markdown writer does, so it reads back as it was given.
 export function withTitleFrontMatter(title: string, markdown: string): string {
-  if (/^---\s*\n/.test(markdown)) return markdown;
+  const text = markdown.replace(/\r\n?/g, '\n');
+  const own = readFrontMatter(text);
+  if (own?.fields.some((field) => /^\s*title\s*:\s*\S/i.test(field))) return markdown;
   const line = title.replace(/\s+/g, ' ').trim().replace(/\[\^/g, '\\[^');
   const value = /^(["']).*\1$/.test(line) ? (line[0] === '"' ? `'${line}'` : `"${line}"`) : line;
-  return `---\ntitle: ${value}\n---\n\n${markdown}`;
+  return `---\ntitle: ${value}\n${own ? text.slice(text.indexOf('\n') + 1) : `---\n\n${markdown}`}`;
 }
 
 /** The page as a tab, each `[[Title]]` in its Markdown a link to the page `links` finds and, given `pictures`, each

@@ -11,12 +11,13 @@ import {
   boardShowsTicks,
   cardIsFaceDown,
   drawnRowFields,
-  isDoneColumn,
+  finishedStatuses,
   isTicked,
   itemTitle,
   rowFieldLabel,
   tickMove,
   untickMove,
+  withPlanFinished,
   type Item,
 } from '@liveplanner/items';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -65,8 +66,8 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
   const ticks = boardShowsTicks(setup);
   const grid = useMemo(() => rowGrid(fields, addTypes, ticks), [fields, addTypes, ticks]);
   const done = useMemo(
-    () => new Set(setup.columns.filter((c) => isDoneColumn(setup, c)).map((c) => c.status)),
-    [setup],
+    () => new Set(finishedStatuses(withPlanFinished(setup, plan?.statusPhases))),
+    [setup, plan?.statusPhases],
   );
   const latest = useLatest({
     plan,
@@ -88,7 +89,8 @@ export function PlanBoardRows({ v }: { v: PlanBoardViewValues }) {
       palette,
       refOf: cardRefIn(plan?.types),
       statusName: (s) =>
-        setup.columns.find((c) => c.status === s)?.name ?? statusNames?.get(s) ?? s,
+        setup.columns.find((c) => c.status === s)?.name ??
+        (statusNames ? (statusNames.get(s) ?? null) : s),
       statusPhases,
     }),
     [types, palette, plan?.types, setup.columns, statusNames, statusPhases],

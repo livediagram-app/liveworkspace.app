@@ -3,6 +3,7 @@
 // (whom a card holds, the owner and the team's joined members, each by the hashed id cards carry), read once per wake
 // or per request. The people from accounts are best-effort: without the accounts Worker they are the cards' alone.
 import {
+  boardSetupsOfTab,
   isItemPerson,
   isIdentityPersonId,
   isTrashed,
@@ -11,6 +12,8 @@ import {
   planOutline,
   doneStatusesOf,
   finishedStatuses,
+  statusPhasesOf,
+  withPlanFinished,
   typesOf,
   AUTOMATION_PERSON_ID,
   type AutomationOutline,
@@ -72,13 +75,20 @@ function savedFiltersOf(
   tabs: readonly { id: string; elements: readonly unknown[] }[],
 ): AutomationSavedFilter[] {
   const out: AutomationSavedFilter[] = [];
+  const phases = statusPhasesOf(
+    tabs.flatMap((t) => boardSetupsOfTab(t.elements).map((b) => b.setup)),
+  );
   for (const tab of tabs) {
     for (const raw of tab.elements) {
       const el = raw as { shape?: unknown; planBoard?: unknown } | null;
       if (el?.shape !== 'plan-board') continue;
       const setup = normaliseBoardSetup(el.planBoard);
       for (const filter of setup?.savedFilters ?? [])
-        out.push({ tab: tab.id, filter, finished: finishedStatuses(setup!) });
+        out.push({
+          tab: tab.id,
+          filter,
+          finished: finishedStatuses(withPlanFinished(setup!, phases)),
+        });
     }
   }
   return out;

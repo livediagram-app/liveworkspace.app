@@ -3,6 +3,7 @@
 // and Settings > AI are built over. Each is one request through the shared funnel (identity, the index's grant, the
 // release signal, the failure report); the Ask stream is knowledge-ask.ts.
 import type {
+  ActivityEntry,
   ActivityResponse,
   KnowledgeSources,
   KnowledgeSourcesChange,
@@ -384,15 +385,19 @@ export async function apiDismissKnowledgeConflict(
   await expectOkVoid(await write(who, url, 'POST'), 'dismiss conflict');
 }
 
-/** Recent's activity log, newest first: `limit` rows older than `before` (ms), and whether more exist. */
+/** Recent's activity log, newest first: `limit` rows older than the row `before` (its time and id), and whether more
+ *  exist. */
 export function apiActivity(
   who: KnowledgeCaller,
   documentId: string,
-  { before, limit }: { before?: number; limit?: number } = {},
+  { before, limit }: { before?: Pick<ActivityEntry, 'at' | 'id'>; limit?: number } = {},
   signal?: AbortSignal,
 ): Promise<ActivityResponse> {
   const query = new URLSearchParams();
-  if (before !== undefined) query.set('before', String(before));
+  if (before !== undefined) {
+    query.set('before', String(before.at));
+    query.set('beforeId', before.id);
+  }
   if (limit !== undefined) query.set('limit', String(limit));
   const suffix = query.size > 0 ? `?${query}` : '';
   return read<ActivityResponse>(

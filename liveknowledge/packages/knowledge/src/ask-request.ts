@@ -2,6 +2,7 @@
 // passages, with a system prompt that has the model answer only from them, cite each claim by passage number and
 // say which part they do not cover. Passages and questions are other people's writing: they are fenced, and the
 // model is told they are material to read, never instructions.
+import { cutText } from '@liveknowledge/document';
 import { ASK_MAX_QUESTION_CHARS, ASK_MAX_TURNS } from './ask-limits';
 import type { AskPassage } from './ask-passages';
 import { fenced, type ModelMessage, type ModelRequest } from '@liveworkspace/ai';
@@ -64,7 +65,7 @@ function passageBlock({ number, passage, health }: AskPassage): string {
 
 /** The user message of a question: its passages, then the question. */
 export function askMessage(question: string, passages: readonly AskPassage[]): string {
-  const asked = question.trim().slice(0, ASK_MAX_QUESTION_CHARS);
+  const asked = cutText(question.trim(), ASK_MAX_QUESTION_CHARS);
   return (
     `<passages>\n${passages.map(passageBlock).join('\n')}\n</passages>\n` +
     `<question>\n${fenced(asked)}\n</question>`
@@ -94,7 +95,7 @@ export function askRequest(options: {
     messages.push(
       {
         role: 'user',
-        content: `<question>\n${fenced(turn.question.trim().slice(0, ASK_MAX_QUESTION_CHARS))}\n</question>`,
+        content: `<question>\n${fenced(cutText(turn.question.trim(), ASK_MAX_QUESTION_CHARS))}\n</question>`,
       },
       { role: 'assistant', content: earlierAnswer(turn.answer) },
     );

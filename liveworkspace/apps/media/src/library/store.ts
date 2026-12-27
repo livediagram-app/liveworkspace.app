@@ -119,11 +119,14 @@ const refStatement = (env: Env, id: string, images: readonly string[]) =>
   ).bind(LIBRARY_REF_APP, id, JSON.stringify(images));
 
 // Inserts rows into one scope, all or none, only while the scope then holds at most LIBRARY_ITEMS_PER_SCOPE_MAX: the
-// cap is checked inside the statement, so saves racing each other can't together pass it. False when full.
+// cap is checked inside the statement, so saves racing each other can't together pass it. False when full. With
+// `unlessCopied` (an old shape library, '<app>~<libraryId>') only while that library is not marked copied, so two first
+// writes at once copy it once; false then too.
 export async function insertRows(
   env: Env,
   rows: readonly NewRow[],
   extra: D1PreparedStatement[] = [],
+  unlessCopied: string | null = null,
 ): Promise<boolean> {
   const first = rows[0];
   if (!first) return true;
@@ -142,7 +145,9 @@ export async function insertRows(
           `INSERT INTO library_items (id, scope, scope_id, folder, title, width, height, kinds, elements, images,
              preview, app, created_by, legacy_ref, created_at, updated_at)
            SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?15
-           WHERE (SELECT COUNT(*) FROM library_items WHERE scope = ?2 AND scope_id = ?3) < ?16`,
+           WHERE (SELECT COUNT(*) FROM library_items WHERE scope = ?2 AND scope_id = ?3) < ?16
+             AND (?17 IS NULL OR NOT EXISTS
+               (SELECT 1 FROM library_legacy_copies WHERE owner = ?3 AND legacy = ?17))`,
         )
         .bind(
           row.id,
@@ -162,6 +167,7 @@ export async function insertRows(
           // Kept in the rows' order: the first is the newest.
           now - i,
           LIBRARY_ITEMS_PER_SCOPE_MAX,
+          unlessCopied,
         ),
       refStatement(env, row.id, rowImages(row)),
     );
@@ -169,7 +175,7 @@ export async function insertRows(
   const results = await db.batch([...statements, ...extra]);
   const inserted = results.filter((r, i) => i % 2 === 0 && i < rows.length * 2 && r.meta.changes);
   if (inserted.length === rows.length) return true;
-  // A racing save filled the scope between the count and the batch: take back what landed.
+  // A racing save filled the scope (or a racing copy came first) between the count and the batch: take back what landed.
   await deleteRows(
     env,
     rows.map((r) => r.id),

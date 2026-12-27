@@ -7,6 +7,7 @@ import type { ChangesetRequest } from '@livediagram/api-schema';
 import { VerbRefusal, type VerbContext } from './define';
 import {
   isRecord,
+  isSequenceDiagram,
   plantUmlNotes,
   readPlantUml,
   startsWithMermaidHeader,
@@ -57,7 +58,8 @@ export function classifySource(text: string): ClassifiedSource {
       notes: plantUmlNotes(read),
     };
   }
-  if (startsWithMermaidHeader(text))
+  // A sequence diagram too: the graph input draws one, though the editor's import does not.
+  if (startsWithMermaidHeader(text) || isSequenceDiagram(text))
     return { kind: 'mermaid', body: { replace: { mermaid: text } } };
   return { kind: 'operations', body: { operations: text } };
 }

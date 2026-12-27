@@ -10,3 +10,4 @@ export {
   type ApiClient,
 } from './client';
 export { createCapabilitiesClient, type CapabilitiesClient } from './capabilities';
+export { heldRequest } from './held-request';

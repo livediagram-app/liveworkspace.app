@@ -5,13 +5,14 @@
 // (each product's images spec, "External-URL images"), so a colour that could is refused once, at the door,
 // rather than at each of the sinks. The element then paints with that colour's default, as if it had none.
 
-// The fields that hold a colour, wherever they sit in an element (on it, or on one of its rows, series or notes).
+// The fields that hold a colour, wherever they sit in an element (on it, or on one of its rows, series, cells or notes).
 const COLOUR_FIELDS = new Set([
   'accent',
   'accentEdgeColor',
   'arrowheadColor',
   'authorColor',
   'backgroundColor',
+  'bg',
   'color',
   'colour',
   'fill',
@@ -56,8 +57,8 @@ const MAX_DEPTH = 4;
 function withoutUnsafeColours<T>(value: T, depth: number): T {
   if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) return value;
   if (Array.isArray(value)) {
-    // A list of numbers or points (a stroke's) holds no colour: skipped without a walk.
-    if (value.length === 0 || typeof value[0] !== 'object' || Array.isArray(value[0])) return value;
+    // A list of plain values (a table's words, a chart's numbers) holds no colour: handed back as it is.
+    if (!value.some((item) => typeof item === 'object' && item !== null)) return value;
     let changed = false;
     const next = value.map((item: unknown) => {
       const clean = withoutUnsafeColours(item, depth + 1);

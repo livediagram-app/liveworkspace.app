@@ -147,7 +147,8 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
 
     /**
      * A share link at `level` to hand someone (extension.md "Item menu"): one of the item's live links at that level
-     * for its every tab when there is one, else a new one. Only someone who may share the item gets one.
+     * for its every tab when there is one, else a new one. Never a connected tab's pass: that goes with its tab, and
+     * would take everyone it was handed to with it. Only someone who may share the item gets one.
      */
     async shareLink(arg: { id: string; level: 'view' | 'edit' }): Promise<string> {
       const { links } = await api.index.listShareLinks(arg.id).catch(fromIndex);
@@ -157,6 +158,7 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
           l.level === arg.level &&
           l.tabId === null &&
           !l.public &&
+          !l.connection &&
           (l.expiresAt === null || l.expiresAt > now),
       );
       const link =
@@ -200,7 +202,11 @@ export function createItems(api: Api, me: () => Promise<string | null> = async (
         const kept = await previewStore.get(url);
         if (kept !== null) return toDataUrl(kept);
         const res = await api.raw(url);
-        if (!res.ok) return null;
+        if (!res.ok) {
+          // None to draw is kept; a busy or failing server is asked again at the next look.
+          if (res.status === 429 || res.status >= 500) previews.delete(key);
+          return null;
+        }
         const svg = await res.text();
         void previewStore.put(url, svg);
         return toDataUrl(svg);

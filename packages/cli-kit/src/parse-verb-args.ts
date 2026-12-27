@@ -20,6 +20,14 @@ export type ParsableVerb = {
 
 // The arrow an edit operation draws between two elements (`connect a -> b`): a word, never a flag.
 const ARROW = '->';
+// A word that starts with a dash and can be no flag: a negative number (`-5`), a Markdown list (`- one`), front matter
+// (`---`), or a sentence (`--force is on`). It is what the person wrote, for a flag or in its place among the words.
+const DASHED_VALUE = /^(?:-[\s\d.]|--[\s-]|--[^=\s]*\s)/;
+// Marks a word parseArgs must not read as a flag; no argument can hold a NUL of its own.
+const LITERAL = '\0';
+const asLiteral = (word: string) =>
+  word === ARROW || DASHED_VALUE.test(word) ? `${LITERAL}${word}` : word;
+const asWritten = (word: string) => (word.startsWith(LITERAL) ? word.slice(1) : word);
 // A list flag's next words while they are `key=value` pairs: `--fields a=1 b=2` is `--fields a=1 --fields b=2`.
 const PAIR = /^[^-=\s][^=\s]*=/;
 
@@ -52,8 +60,8 @@ function flagError(
   );
 }
 
-// The words as parseArgs should read them: each list flag's trailing `key=value` pairs given the flag again, and the
-// arrow passed after `--` so it stays a positional in its place.
+// The words as parseArgs should read them: each list flag's trailing `key=value` pairs given the flag again, and each
+// word that only looks like a flag (the arrow, DASHED_VALUE) marked so it stays in its place.
 function normalised(words: readonly string[], listFlags: ReadonlySet<string>): string[] {
   const out: string[] = [];
   for (let i = 0; i < words.length; i++) {
@@ -62,9 +70,9 @@ function normalised(words: readonly string[], listFlags: ReadonlySet<string>): s
       out.push(...words.slice(i));
       break;
     }
-    out.push(word === ARROW ? `\0${ARROW}` : word);
+    out.push(asLiteral(word));
     if (listFlags.has(word) && i + 1 < words.length) {
-      out.push(words[++i]!);
+      out.push(asLiteral(words[++i]!));
       while (i + 1 < words.length && PAIR.test(words[i + 1]!)) out.push(word, words[++i]!);
     }
   }
@@ -115,7 +123,7 @@ export function parseVerbArgs(cli: string, verb: ParsableVerb, words: readonly s
   } catch (err) {
     throw flagError(cli, verb, fields, err);
   }
-  const given = parsed.positionals.map((p) => (p === `\0${ARROW}` ? ARROW : p));
+  const given = parsed.positionals.map(asWritten);
   if (!rest && given.length > positionals.length)
     throw usage(cli, verb, `unexpected "${given[positionals.length]}"`);
   const input: Record<string, unknown> = {};
@@ -126,7 +134,12 @@ export function parseVerbArgs(cli: string, verb: ParsableVerb, words: readonly s
   });
   for (const field of fields) {
     const value = parsed.values[flagOf(field.key).slice(2)];
-    if (value !== undefined) input[field.key] = value;
+    if (value === undefined) continue;
+    input[field.key] = Array.isArray(value)
+      ? value.map((v) => asWritten(String(v)))
+      : typeof value === 'string'
+        ? asWritten(value)
+        : value;
   }
   for (const [key, at] of off) {
     const on = words.lastIndexOf(flagOf(key));

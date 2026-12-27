@@ -23,6 +23,7 @@ import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { readFlowchartHeader } from './mermaid-scan';
 import { parseErDiagram } from './mermaid-er';
 import { ClusterNest } from './mermaid-nesting';
+import { mermaidHeaderLine, mermaidSource } from './mermaid-source';
 import {
   accessibilityLine,
   cleanLine,
@@ -46,7 +47,8 @@ export type { MermaidDirection, ParseMermaidResult } from './mermaid-shared';
 // --- Statement parsing ---------------------------------------------------
 
 // Case-sensitive, as Mermaid's keywords are: `Class --> Student` and `Style --> Theme` are edges between nodes.
-const SKIP_RE = /^\s*(?:classDef|class|style|linkStyle|%%|direction)\b/;
+// Each is followed by a space or stands alone: `style-guide --> page` and `class-a --> b` are edges too.
+const SKIP_RE = /^(?:classDef|class|style|linkStyle|direction)(?=\s|$)/;
 // `:::name` after a node: words of letters, digits and `_`, joined by single `-`s.
 const CLASS_SUFFIX_RE = /^:::[\p{L}\p{M}\p{N}_]+(?:-[\p{L}\p{M}\p{N}_]+)*/u;
 // An edge's id before its operator (`A e1@--> B`), Mermaid's handle for styling or animating that edge.
@@ -65,10 +67,8 @@ export const MERMAID_UNSUPPORTED_ERROR =
 // Whether the first meaningful line is a header the importer reads as a graph: a flowchart, a state diagram or an
 // ER diagram. The CLI tells a Mermaid file from edit operations by it (docs/specs/015-api/blueprints/cli.md CLI71).
 export function startsWithMermaidHeader(text: string): boolean {
-  const first = mermaidStatements(text)
-    .map(cleanLine)
-    .find((line) => line !== '');
-  if (first === undefined) return false;
+  const first = cleanLine(mermaidStatements(mermaidHeaderLine(mermaidSource(text).body))[0] ?? '');
+  if (first === '') return false;
   return (
     readFlowchartHeader(first) !== null || STATE_HEADER_RE.test(first) || ER_HEADER_RE.test(first)
   );
@@ -83,7 +83,7 @@ export function parseMermaid(text: string): ParseMermaidResult {
 }
 
 function parseMermaidDialect(text: string): ParseMermaidResult {
-  const lines = mermaidStatements(text);
+  const lines = mermaidStatements(mermaidSource(text).body);
 
   // Dispatch on the diagram-type header: the state + ER dialects get their
   // own parsers (they're still node/edge graphs); non-graph types get a
@@ -124,6 +124,8 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
   // Edge ids (`A e1@--> B`): their `e1@{ … }` styling lines are skipped, never boxes.
   const edgeIds = new Set<string>();
   const accessibility = { block: false };
+  // Subgraphs opened with no title (`subgraph` alone), each a frame of its own.
+  let untitled = 0;
   const touch = (id: string) => {
     if (!nodes.has(id)) {
       nodes.set(id, { id, label: id, shape: 'square' });
@@ -207,19 +209,24 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
 
     // `click A "https://…"` (or `click A href "…"`) links the node; the
     // callback form has no code to call, so it's skipped.
-    const click = /^click\s+([\p{L}\p{M}\p{N}_]+)\s+(?:href\s+)?"([^"]+)"/iu.exec(line);
+    const click = /^click\s+([\p{L}\p{M}\p{N}_./-]+)\s+(?:href\s+)?"([^"]+)"/iu.exec(line);
     if (click) {
       touch(click[1]!).link = click[2]!;
       continue;
     }
-    if (/^click\b/i.test(line)) continue;
+    if (/^click(?=\s|$)/.test(line)) continue;
 
     // `(\S.*)` not `(.+)`: `\s+` and `.` both match a space, so `\s+(.+)` lets
     // the engine split a run of spaces many ways and backtrack quadratically.
+    if (line === 'subgraph') {
+      untitled += 1;
+      nest.open(`subgraph ${untitled}`, '');
+      continue;
+    }
     const sub = /^subgraph\s+(\S.*)$/i.exec(line);
     if (sub) {
       const spec = sub[1]!.trim();
-      const idTitle = /^([\p{L}\p{M}\p{N}_-]+)\s*\[(.*)\]$/u.exec(spec);
+      const idTitle = /^([\p{L}\p{M}\p{N}_./-]+)\s*\[(.*)\]$/su.exec(spec);
       // A subgraph opened again by its id carries on the first: two clusters of one id became two frames under one
       // element id, and the second (with its members' frame) was lost.
       nest.open(idTitle ? idTitle[1]! : spec, decodeLabel(idTitle ? idTitle[2]! : spec));
@@ -242,10 +249,11 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
       continue;
     }
     let s = group.rest;
+    const unclosed = new Set<string>();
     for (;;) {
       const edgeId = EDGE_ID_RE.exec(s);
       if (edgeId) edgeIds.add(edgeId[1]!);
-      const e = readEdgeOp(edgeId ? s.slice(edgeId[0].length) : s);
+      const e = readEdgeOp(edgeId ? s.slice(edgeId[0].length) : s, unclosed);
       if (!e) break;
       const next = readNodeGroup(e.rest);
       if (!next) break;

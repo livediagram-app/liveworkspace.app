@@ -94,6 +94,10 @@ A blocked plan has `pages: []`, the skips found so far and `blocked` set.
 - No heading: the file's name without its extension; for `README.md` or `index.md`, its folder's name (the top one
   keeps its file's name); for Notion, the name with its id removed (`stripNotionId`: an optional space or hyphen and
   32 hex digits at the end).
+- A heading's words are read without their marks (`plainTitle`, the article reader's `parseInline`); a picture in it is
+  no word of the title and opens the writing. Front matter is what `readFrontMatter` (`@liveworkspace/article`) takes:
+  fields alone, never writing between two dividers. A page whose writing opens with a divider has it as `***` in the
+  plan, so nothing after reads it as front matter.
 - Confluence: the index's link text, else `#title-text` without the space's name before `:`, else the file's
   name with a trailing `_<digits>` or `-<digits>` removed and `-`, `_`, `+` read as spaces.
 
@@ -145,7 +149,7 @@ length on the line). An escaped character (`\x`) is copied. It recognises:
   title's brackets); the address may hold parentheses one deep, spaces, angle brackets (`<a b.md>`) and a quoted
   title, which is dropped.
 - `[![alt](address)](address)`: one picture token, with the outer address as its `link`.
-- `[[Target]]`, `[[Target|Label]]` and `![[picture]]`.
+- `[[Target]]`, `[[Target|Label]]` (its bar written `\|` in a table too) and `![[picture]]`.
 
 The visitor answers the replacement, or null to keep the text as written. Each search for a closing mark (`]`,
 `]]`, `)`, a backtick run of one length) is remembered for the line, so a line of unclosed brackets is searched once
@@ -193,24 +197,24 @@ package's tests under jsdom, so no stand-in adapter was needed; `html-document.t
 
 `htmlToMarkdown(element)` walks the element's children into blocks joined by a blank line:
 
-| HTML                                                                          | Markdown                                                                                                 |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `h1`..`h6`                                                                    | `#`..`######` and its inline text                                                                        |
-| `p`                                                                           | Its inline text                                                                                          |
-| `ul`, `ol`                                                                    | `-` and `1.` items, nested lists indented four spaces a level                                            |
-| `table`                                                                       | A pipe table, its first row the header, cells' text with `\|` for `                                      | `   |
-| `pre` (Confluence's code macro)                                               | A fence, its language from `brush: x` or a `language-x` class; four backticks when the code holds three  |
-| `.confluence-information-macro` (`-information`, `-note`, `-warning`, `-tip`) | A quote opening with **Info**, **Note**, **Warning** or **Tip**; an unknown kind reads as **Note**       |
-| `blockquote`                                                                  | A quote                                                                                                  |
-| `hr`                                                                          | `---`                                                                                                    |
-| `div`, `section` and the other containers                                     | Their own blocks                                                                                         |
-| `a[href]`                                                                     | `[text](address)`, the address %-escaped where it would end the link early                               |
-| `a.user-mention`, `a.confluence-userlink`, `a` with no address                | Its text                                                                                                 |
-| `img[src]`                                                                    | `![alt](address)`; `img.emoticon` and an `img` with no address: its alt                                  |
-| `strong`, `b`; `em`, `i`; `del`, `s`; `code`, `tt`                            | `**`, `*`, `~~` (a space at the edge kept outside), a code span one backtick longer than its longest run |
-| `br`                                                                          | A space                                                                                                  |
-| `script`, `style`, `noscript`, `template`, `iframe`, `object`, `embed`        | Nothing                                                                                                  |
-| Anything else                                                                 | Its text                                                                                                 |
+| HTML                                                                          | Markdown                                                                                                                                  |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `h1`..`h6`                                                                    | `#`..`######` and its inline text                                                                                                         |
+| `p`                                                                           | Its inline text                                                                                                                           |
+| `ul`, `ol`                                                                    | `-` and `1.` items, nested lists indented four spaces a level; a `pre` or `table` in an item under it, the words after it a paragraph     |
+| `table`                                                                       | A pipe table, its first row the header, a cell that spans columns or rows leaving the others it covers empty, cells' text with `\|` for ` | `   |
+| `pre` (Confluence's code macro)                                               | A fence, its language from `brush: x` or a `language-x` class; four backticks when the code holds three                                   |
+| `.confluence-information-macro` (`-information`, `-note`, `-warning`, `-tip`) | A quote opening with **Info**, **Note**, **Warning** or **Tip**; an unknown kind reads as **Note**                                        |
+| `blockquote`                                                                  | A quote                                                                                                                                   |
+| `hr`                                                                          | `---`                                                                                                                                     |
+| `div`, `section` and the other containers                                     | Their own blocks                                                                                                                          |
+| `a[href]`                                                                     | `[text](address)`, the address %-escaped where it would end the link early                                                                |
+| `a.user-mention`, `a.confluence-userlink`, `a` with no address                | Its text                                                                                                                                  |
+| `img[src]`                                                                    | `![alt](address)`; `img.emoticon` and an `img` with no address: its alt                                                                   |
+| `strong`, `b`; `em`, `i`; `del`, `s`; `code`, `tt`                            | `**`, `*`, `~~` (a space at the edge kept outside), a code span one backtick longer than its longest run                                  |
+| `br`                                                                          | A space                                                                                                                                   |
+| `script`, `style`, `noscript`, `template`, `iframe`, `object`, `embed`        | Nothing                                                                                                                                   |
+| Anything else                                                                 | Its text                                                                                                                                  |
 
 Text is text: its `\`, `` ` ``, `*`, `_`, `~`, `[` and `]` are escaped, and a paragraph opening as a heading, quote, list
 item or divider (`# of users`, `2. Second`, `- not a list`) is escaped there, so no page's words are read as marks.
@@ -287,11 +291,11 @@ the CPU budget).
 `open()` lists the archive afresh each time it is planned (a plan is made again when the destination changes), and
 `bytes` is the size known before anything is opened (`planImport`'s `archiveBytes`).
 
-| Picked                                  | Function                       | Listing                                                                                                   |
-| --------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| A `.zip` (the picker, or one dropped)   | `zipArchive(file)`             | `openZipFile` (below), names as written, through the package's `zipEntries`; `bytes` is the file's size   |
-| A folder from `<input webkitdirectory>` | `inputFolderArchive(files)`    | Each `File` under its `webkitRelativePath`                                                                |
-| A folder, or loose files, dropped       | `droppedArchive(dataTransfer)` | `webkitGetAsEntry` walked breadth first with a queue, `readEntries` called until it answers an empty page |
+| Picked                                  | Function                       | Listing                                                                                                                                                         |
+| --------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `.zip` (the picker, or one dropped)   | `zipArchive(file)`             | `openZipFile` (below), names as written, through the package's `unwrappedZipEntries` (a zip that holds only zips is what they hold); `bytes` is the file's size |
+| A folder from `<input webkitdirectory>` | `inputFolderArchive(files)`    | Each `File` under its `webkitRelativePath`                                                                                                                      |
+| A folder, or loose files, dropped       | `droppedArchive(dataTransfer)` | `webkitGetAsEntry` walked breadth first with a queue, `readEntries` called until it answers an empty page                                                       |
 
 - **A folder is the archive's root.** `folderArchive` drops the folder's own name from every path when they all
   start with it, so its `README.md` is the top page listed first, as the spec says; the name is kept as the

@@ -28,6 +28,7 @@ import {
 import type { SidebarViews } from '@/components/sidebar-views/useSidebarViews';
 import { useRelativeNow } from '@/lib/relative-time';
 import type { PagesQuick } from './usePageTreeModel';
+import { useRenameReveal } from './useRenameReveal';
 
 export function PageTreeSheet({
   name,
@@ -57,6 +58,13 @@ export function PageTreeSheet({
   const close = useCallback(() => setOpen(false), []);
   // A page's label pill pressed: the sheet opens on the filtered tree (page-surface.md "Page labels").
   useLabelFilterReveal(() => setOpen(true));
+  // Rename Page: the sheet opens on Pages, with the page's row on screen to rename in.
+  const renameNonce = useRenameReveal(tree.renameNonce ?? 0, () => {
+    if (!tree.canEdit) return;
+    setOpen(true);
+    views?.setView('pages');
+    tree.onRevealActive?.();
+  });
   const [renaming, setRenaming] = useState<HeadRename | null>(null);
   const shownName = name.trim() || 'Untitled Knowledgebase';
   const { actions } = tree;
@@ -89,6 +97,23 @@ export function PageTreeSheet({
           }
         : undefined,
     [connected],
+  );
+  // So do Request Approval and Require Reading, which open the page and ask over it.
+  const { knowledge } = tree;
+  const sheetKnowledge = useMemo(
+    () =>
+      knowledge && {
+        ...knowledge,
+        onRequestApproval: (id: string) => {
+          setOpen(false);
+          knowledge.onRequestApproval?.(id);
+        },
+        onRequireReading: (id: string) => {
+          setOpen(false);
+          knowledge.onRequireReading?.(id);
+        },
+      },
+    [knowledge],
   );
   // Escape closes the sheet (BottomSheet leaves Escape to its caller; sweep 2026-11-21: nothing closed it), but not
   // over a row's menu or while a name is being typed: those take their own Escape first.
@@ -223,6 +248,8 @@ export function PageTreeSheet({
                   {...tree}
                   actions={sheetActions}
                   connected={sheetConnected}
+                  knowledge={sheetKnowledge}
+                  renameNonce={renameNonce}
                   touch
                   className="px-2"
                 />

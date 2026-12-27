@@ -13,6 +13,7 @@ import { migrateStoredElements } from './stored-elements';
 import type { Element as DocElement, ShapeKind } from './index';
 import { isRecord } from '@liveworkspace/model-core/is-record';
 import { isRetiredElement } from './retired-kinds';
+import { withLinkObject } from '@liveworkspace/element-model/link-text';
 
 type Raw = Record<string, unknown>;
 
@@ -35,7 +36,7 @@ export function normaliseElement(el: unknown): unknown {
   if (isRetiredElement(el as { type: string; shape?: unknown })) return el;
   // Every stored-element migration runs first, as on a load (./stored-elements).
   const [current] = migrateStoredElements([el] as unknown as DocElement[]) as unknown as Raw[];
-  return normaliseContent(withFactoryDefaults(withTextLabel(current!)));
+  return normaliseContent(withFactoryDefaults(withTextLabel(withLinkObject(current!))));
 }
 
 // A label is text. An agent's number or yes/no (a step labelled 5) is written as its text; anything else is left for

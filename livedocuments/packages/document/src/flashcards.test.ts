@@ -8,6 +8,7 @@ import {
   flashcardSpeakingSeconds,
   flashcardWordCount,
   speakingTimeLabel,
+  spokenWordCount,
   withFlashcardAdded,
   withFlashcardSplit,
 } from './flashcards';
@@ -176,6 +177,8 @@ describe('speaking time', () => {
       ],
     };
     expect(flashcardWordCount(flow)).toBe(2 + 6 + 2);
+    // A vowel sign belongs to its letter.
+    expect(spokenWordCount('हिन्दी में छुट्टी')).toBe(3);
   });
 
   it('takes the words at 130 a minute, rounded up, and keeps the count per writing', () => {

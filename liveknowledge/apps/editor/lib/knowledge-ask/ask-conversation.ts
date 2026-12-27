@@ -84,6 +84,8 @@ export function createAskConversation(deps: {
   /** Told when a question is sent (to remember it) and when a turn ends. */
   onAsked?: (question: string) => void;
   onEnded?: (turn: AskTurnView) => void;
+  /** Told when an ended turn is rated, or its rating taken back. */
+  onRated?: () => void;
   /** The labels the next question is answered from (Answer From), read as it is asked; none for every page. */
   labels?: () => readonly string[];
 }): AskConversation {
@@ -196,6 +198,17 @@ export function createAskConversation(deps: {
     return true;
   };
 
+  // The answer on its way, ended by the person: what arrived is kept, in the conversation and by whoever keeps it.
+  const stop = () => {
+    if (!live) return;
+    const { id, abort } = live;
+    const arrived = endLive();
+    abort.abort();
+    patch(id, { status: 'stopped', text: arrived });
+    const ended = turns.find((turn) => turn.id === id);
+    if (ended) deps.onEnded?.(ended);
+  };
+
   return {
     subscribe: (listener) => {
       listeners.add(listener);
@@ -214,23 +227,15 @@ export function createAskConversation(deps: {
       setTurns(turns.map((t) => (t.id === turnId ? { ...rest, status: 'streaming' } : t)));
       run(turnId, turn.question, earlier, turn.labels);
     },
-    stop: () => {
-      if (!live) return;
-      const { id, abort } = live;
-      const arrived = endLive();
-      abort.abort();
-      patch(id, { status: 'stopped', text: arrived });
-    },
+    stop,
     reset: () => {
-      live?.abort.abort();
-      endLive();
+      stop();
       chat = null;
       if (turns.length > 0) setTurns([]);
     },
     chatId: () => chat,
     open: (chatId, kept) => {
-      live?.abort.abort();
-      endLive();
+      stop();
       chat = chatId;
       setTurns(kept);
     },
@@ -239,6 +244,7 @@ export function createAskConversation(deps: {
       if (!turn || turn.feedback === feedback) return;
       const { feedback: _was, ...rest } = turn;
       setTurns(turns.map((t) => (t.id === turnId ? (feedback ? { ...rest, feedback } : rest) : t)));
+      deps.onRated?.();
     },
     watchStream: (turnId, onText) => {
       if (live?.id !== turnId) return () => {};

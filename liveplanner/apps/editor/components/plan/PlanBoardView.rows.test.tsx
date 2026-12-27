@@ -274,3 +274,46 @@ describe('Rows column settings and focus', () => {
     expect(now.closest('[data-plan-section]')!.getAttribute('data-plan-section')).toBe('c:done');
   });
 });
+
+// docs/specs/026-plan/plan-board.md "Done columns": on an All Cards board the plan's boards say which cards are done.
+describe('done cards on an All Cards board', () => {
+  const allCards = (layout: 'rows' | undefined) => ({
+    ...presetSetup('all-cards'),
+    widgets: ['due' as const],
+    ...(layout ? { layout } : { layout: undefined }),
+  });
+  const cards = [
+    item('a', 1, 'todo', { due: '2020-01-01' }),
+    item('b', 2, 'done', { due: '2020-01-01' }),
+  ];
+  const value = () =>
+    plan(cards, {
+      statusNames: new Map([
+        ['todo', 'To Do'],
+        ['done', 'Done'],
+      ]),
+      statusPhases: new Map([
+        ['todo', 'todo'],
+        ['done', 'done'],
+      ]),
+    });
+
+  it('strikes the done row through, and counts only the other overdue', async () => {
+    draw(value(), allCards('rows'));
+    expect((await screen.findByText('Card 2')).style.textDecorationLine).toBe('line-through');
+    expect(screen.getByText('Card 1').style.textDecorationLine).toBe('');
+    expect(screen.getByRole('button', { name: /overdue/ }).textContent).toBe('1overdue');
+  });
+
+  // plan-board.md "A state no board names": the row's Status reads nothing, never the raw id.
+  it('never shows the raw id of a state no board names', async () => {
+    const lost = plan([...cards, item('c', 3, 'gone~ab12')], {
+      statusNames: value().statusNames,
+      statusPhases: value().statusPhases,
+    });
+    draw(lost, { ...allCards('rows'), rows: { fields: ['status'] } });
+    expect(await screen.findByText('Card 3')).toBeTruthy();
+    expect(screen.getAllByText('To Do').length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain('gone~ab12');
+  });
+});

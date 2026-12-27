@@ -30,6 +30,8 @@ export const WIDGET_PILL_SHRINKS = `${PILL_SHAPE} min-w-0 shrink`;
 
 export type WidgetContext = {
   setup: PlanBoardSetup;
+  // The set-up its done cards are counted by (withPlanFinished); absent is `setup`.
+  counted?: PlanBoardSetup;
   projection: BoardProjection;
   // The items the board shows (status is one of its columns), unfiltered.
   items: readonly Item[];

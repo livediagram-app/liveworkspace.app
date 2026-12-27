@@ -68,6 +68,7 @@ export function LayerRow({
   rowPointerDown,
   rowPointerMove,
   rowPointerUp,
+  rowPointerCancel,
   openRowMenu,
   onSelectLayer,
   onToggleVisibility,
@@ -91,6 +92,7 @@ export function LayerRow({
   rowPointerDown: (id: string) => (e: ReactPointerEvent<HTMLElement>) => void;
   rowPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
   rowPointerUp: (e: ReactPointerEvent<HTMLElement>) => void;
+  rowPointerCancel: () => void;
   openRowMenu: (id: string, anchor: HTMLElement) => void;
   onSelectLayer: (id: string) => void;
   onToggleVisibility: (id: string) => void;
@@ -113,7 +115,7 @@ export function LayerRow({
       onPointerDown={rowPointerDown(layer.id)}
       onPointerMove={rowPointerMove}
       onPointerUp={rowPointerUp}
-      onPointerCancel={rowPointerUp}
+      onPointerCancel={rowPointerCancel}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -139,10 +141,11 @@ export function LayerRow({
           }
         />
       ) : null}
-      {/* In the row's leading padding, so it costs the name no width. */}
+      {/* In the row's leading padding, so it costs the name no width. `touch-none`: a finger on it drags the row, where
+          one on the rest of the row scrolls the list. */}
       <span
         aria-hidden
-        className={`absolute left-0.5 top-1/2 flex w-3.5 -translate-y-1/2 cursor-grab justify-center text-slate-400 dark:text-slate-400 ${active ? '' : REVEAL}`}
+        className={`absolute inset-y-0 left-0 flex w-4 cursor-grab touch-none items-center justify-center text-slate-400 dark:text-slate-400 ${active ? '' : REVEAL}`}
       >
         <GripIcon />
       </span>

@@ -19,7 +19,7 @@ const rpc = vi.hoisted(() => ({ preview: vi.fn(), session: vi.fn(), signIn: vi.f
 vi.mock('./rpc', () => ({ rpc }));
 
 import { Avatar, colourOf, initialsOf } from './Avatar';
-import { forgetCached, useDebounced, useLoad, useSession } from './hooks';
+import { forgetCached, useDebounced, useEnterWhenFound, useLoad, useSession } from './hooks';
 import { ItemRow, liveLine } from './ItemCard';
 import { Preview } from './Preview';
 import { Failed } from './SignedOut';
@@ -216,6 +216,29 @@ describe('hooks', () => {
     expect(result.current.data).toBe('second');
     act(() => result.current.reload());
     await waitFor(() => expect(result.current.error?.code).toBe('failed'));
+  });
+
+  it('keeps an Enter for the results of the words typed, until they are in or another key drops it', () => {
+    const answer = vi.fn();
+    const { result, rerender } = renderHook((p) => useEnterWhenFound<string>(p, answer), {
+      initialProps: { words: 'ab', settled: 'a', loading: false },
+    });
+    expect(result.current.waiting).toBe(true);
+    result.current.ask('open');
+    rerender({ words: 'ab', settled: 'ab', loading: true });
+    expect(answer).not.toHaveBeenCalled();
+    rerender({ words: 'ab', settled: 'ab', loading: false });
+    expect(answer).toHaveBeenCalledExactlyOnceWith('open');
+    // Dropped by the next key, or by typing on, even back to the same words.
+    rerender({ words: 'abc', settled: 'ab', loading: false });
+    result.current.ask('open');
+    result.current.drop();
+    rerender({ words: 'abc', settled: 'abc', loading: false });
+    rerender({ words: 'abcd', settled: 'abc', loading: false });
+    result.current.ask('open');
+    rerender({ words: 'abc', settled: 'abc', loading: false });
+    rerender({ words: 'abcd', settled: 'abcd', loading: false });
+    expect(answer).toHaveBeenCalledTimes(1);
   });
 
   it('settles a value after a pause', async () => {

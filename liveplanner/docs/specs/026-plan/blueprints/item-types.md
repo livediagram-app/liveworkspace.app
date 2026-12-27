@@ -598,8 +598,8 @@ index, through?)` filters without a second pass. A Lookup reads the first live l
     trashed skipped, archived read); lists read as text. `calculatedReaderOf(items, types, isDone?)` gives the
     surfaces one reader (`CalculatedRead`) per items map.
   - Surfaces: `board-sort.ts` sorts any `hasResult` field by its result; `board.ts` adds read-only `calculated`
-    swimlane fields (`CALCULATED_LANE_KINDS`, `laneDropPatch` answers `{}`), and `projectBoard` builds `isDone`
-    from the board's done columns; `board-csv.ts` and `card-source.ts` read through `calculatedReaderOf`;
+    swimlane fields (`CALCULATED_LANE_KINDS`, `laneDropPatch` answers `{}`), and `projectBoard` takes
+    the plan's done rule (`planDone`), else builds `isDone` from the board's done columns; `board-csv.ts` and `card-source.ts` read through `calculatedReaderOf`;
     `type-change-rollups.ts` resolves `through`, `aggregate` and `source` by name on `custom`/`editCustom`
     (`resolveRollups`, after `resolveFormulas`) with refusals in `type-change-refused.ts`; `plan-listing.ts` lists
     `through`, `aggregate`, `source`, `result`, `currency` and `error`; the api passes the plan's types to

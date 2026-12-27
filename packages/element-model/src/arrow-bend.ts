@@ -72,7 +72,8 @@ export function planArrowBend(arrow: ArrowElement, elements: Element[], grab: Pt
     return { kind: 'slide', mid, route, segment, dir, grab };
   }
 
-  if (points.length > 0 || chord < 1e-6) {
+  // A straight line draws no bend points, so any it still holds (from the angled or curved line it was) play no part.
+  if ((style === 'curved' && points.length > 0) || chord < 1e-6) {
     const anchors = [from, ...curveAnchorPoints(from, to, points), to];
     return { kind: 'insert', mid, points, index: nearestSegment(anchors, grab), grab };
   }
@@ -124,7 +125,12 @@ export function applyArrowBend(plan: BendPlan, delta: Pt): BendPatch {
       };
       const mx = (from.x + to.x) / 2;
       const my = (from.y + to.y) / 2;
-      return { arrowStyle: 'curved', curveOffset: { dx: c.x - mx, dy: c.y - my } };
+      return {
+        arrowStyle: 'curved',
+        curveOffset: { dx: c.x - mx, dy: c.y - my },
+        // Points left from another style would be drawn in place of the bow.
+        curvePoints: undefined,
+      };
     }
     case 'insert': {
       const next = plan.points.slice();

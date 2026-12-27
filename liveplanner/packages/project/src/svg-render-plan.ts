@@ -94,8 +94,8 @@ function boardFaceCtx(
     ...(setupOf
       ? {
           size: setupOf.cardSize ?? 'detailed',
-          // Its own done columns, for a Calculated field's Children Done.
-          isDone: ownDone,
+          // The plan's done statuses, for a Calculated field's Children Done; its own done columns without them.
+          isDone: itemsDone ?? ownDone,
           faceDown: (item: Item) => cardIsFaceDown(item, setupOf, viewerId ?? ''),
         }
       : {}),
@@ -118,14 +118,17 @@ export function planBoardFitHeight(
   types: readonly ItemTypeDef[] = ITEM_TYPES,
   // The plan-wide done statuses, for the blocked badge (as svgPlanBoard).
   itemsDone?: IsDoneStatus,
+  statusNames?: ReadonlyMap<string, string>,
 ): number {
-  if (isRowsBoard(el)) return planRowsFitHeight(el, items, types);
+  const plan = { itemsDone, statusNames };
+  if (isRowsBoard(el)) return planRowsFitHeight(el, items, types, plan);
   const open = { ...el, height: PLAN_BOARD_FIT_PROBE_H };
   const layout = planBoardLayout(
     open,
     items,
     types,
     measured(boardFaceCtx(el, items, surface, types, itemsDone)),
+    plan,
   );
   if (!layout) return el.height;
   const cardsEnd = Math.max(
@@ -152,9 +155,12 @@ export function svgPlanBoard(
   // Who the picture is made for: their own cards show on a board that hides writing. Without one, every card is
   // face-down there.
   viewerId?: string,
+  // The names the plan's boards give the statuses, in order: an All Cards board's rows.
+  statusNames?: ReadonlyMap<string, string>,
 ): string {
+  const plan = { itemsDone, statusNames };
   // A Rows board draws as its sections of rows (svg-render-plan-rows.ts).
-  const rows = isRowsBoard(el) ? svgPlanBoardRows(el, items, surface, types, viewerId) : null;
+  const rows = isRowsBoard(el) ? svgPlanBoardRows(el, items, surface, types, viewerId, plan) : null;
   if (rows !== null) return inFont(rows);
   const p = planPalette(surface, ownColours(el));
   const parts = [
@@ -162,7 +168,7 @@ export function svgPlanBoard(
   ];
   // Each card as tall as its type's Display needs at the board's card size (svg-render-plan-card.ts).
   const faceCtx = boardFaceCtx(el, items, surface, types, itemsDone, viewerId);
-  const layout = planBoardLayout(el, items, types, measured(faceCtx));
+  const layout = planBoardLayout(el, items, types, measured(faceCtx), plan);
   if (!layout) return inFont(parts.join(''));
   const { setup, projection } = layout;
   parts.push(

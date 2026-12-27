@@ -8,6 +8,7 @@
 // Blank lines and lines starting with // or ' (SankeyMATIC's comment mark) are skipped. A header row such
 // as "from,to,value" is skipped because its value is not a number.
 
+import { plainNumberText } from '@liveworkspace/model-core/number-text';
 import {
   cleanSankeyName,
   SANKEY_MAX_FLOWS,
@@ -74,16 +75,17 @@ const isNumberEnd = (c: string) => (c >= '0' && c <= '9') || c === '.';
 // One way only to read each digit, so the check is linear.
 const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
-/** A typed number: "3,200", "£3,200", "3200.5", "12 %" all read; anything else is NaN. */
+/** A typed number: "3,200", "£3,200", "12,5", "3200.5", "12 %" all read; anything else is NaN. */
 export function readSankeyNumber(raw: string): number {
   if (raw.length > SANKEY_LINE_MAX) return NaN;
-  const bare = raw.replace(/[,\s_]/g, '');
+  const bare = raw.replace(/[\s_]/g, '');
   // A currency mark before and a unit after are dropped: "£3,200", "12 %".
   let start = 0;
   while (start < bare.length && !isNumberStart(bare[start]!)) start++;
   let end = bare.length;
   while (end > start && !isNumberEnd(bare[end - 1]!)) end--;
-  const t = bare.slice(start, end);
+  // A decimal comma reads as one (`12,5`); any other comma is a thousands separator.
+  const t = plainNumberText(bare.slice(start, end)).replace(/,/g, '');
   if (!NUMBER.test(t)) return NaN;
   return Number(t);
 }

@@ -11,7 +11,7 @@ import {
   pagesOf,
   presentedBuild,
   LABEL_FONT_PX,
-  resolveSlide,
+  shownOnSlide,
   type Slide,
   type Tab,
   type TextSize,
@@ -35,7 +35,7 @@ function sizeWeight(size: TextSize | undefined): number {
 export function slideHeadline(slide: Slide, tab: Tab | undefined): string | null {
   if (!tab) return null;
   let best: { label: string; size: number; y: number } | null = null;
-  for (const el of presentedBuild(resolveSlide(slide, tab), 0).shown) {
+  for (const el of presentedBuild(shownOnSlide(slide, tab), 0).shown) {
     if (el.type !== 'text') continue;
     const label = (el.label ?? '').replace(/\s+/g, ' ').trim();
     if (!label) continue;
@@ -62,7 +62,7 @@ export function presentedSlideTitle(slide: Slide, tab: Tab | undefined): string 
   if (page) {
     const named = page.page.name?.trim();
     if (named) return named;
-    return pageTitleOf(resolveSlide(slide, tab)) ?? null;
+    return pageTitleOf(shownOnSlide(slide, tab)) ?? null;
   }
   const headline = slideHeadline(slide, tab);
   if (headline) return headline;

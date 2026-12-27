@@ -66,6 +66,12 @@ describe('RowFieldCell', () => {
     expect(cell('status', item).textContent).toBe('To Do');
   });
 
+  // plan-board.md "A state no board names": never its raw id.
+  it('draws nothing for a state no board names', () => {
+    const none = { ...ctx, statusName: () => null };
+    expect(rowFieldText('status', card({ status: 'todo~ab12' }), none)).toBeNull();
+  });
+
   it('draws custom fields by their kind, and nothing for a field with no value', () => {
     const item = card({
       'f-app': 'web',

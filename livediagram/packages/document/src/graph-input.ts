@@ -75,9 +75,9 @@ import { layoutMindmapGraph } from './graph-mindmap';
 import { layoutStormGraph } from './graph-storm';
 import { C4_DESCRIPTION_MAX, layoutC4Graph } from './graph-c4';
 import { MERMAID_UNSUPPORTED_ERROR, parseMermaid, unreadMermaidLines } from './mermaid';
+import { mermaidSource } from './mermaid-source';
 import { turnBack } from './er-hub-first';
 import {
-  afterWord,
   isSequenceDiagram,
   parseSequenceDiagram,
   SEQUENCE_MAX_ITEMS,
@@ -137,6 +137,7 @@ export type GraphInput = {
 export { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { cutText } from '@liveworkspace/model-core/text-cut';
+import { unknownShapesNote } from './graph-shape-note';
 // Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
 // fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
@@ -535,15 +536,8 @@ export function graphFromMermaid(
       : read;
   }
   // Mermaid's front matter (`---` / `title: …` / `---`) heads the diagram, as `title` does on a graph.
-  const front = /^\s*---\r?\n([\s\S]*?)\r?\n---\s*\r?\n/.exec(text);
-  const title = front
-    ? front[1]!
-        .split(/\r?\n/)
-        .map((l) => afterWord(l.trim(), 'title', ':'))
-        .find((t) => !!t)
-        ?.replace(/^["']|["']$/g, '')
-    : undefined;
-  const parsed = parseMermaid(front ? text.slice(front[0].length) : text);
+  const { title } = mermaidSource(text);
+  const parsed = parseMermaid(text);
   if (!parsed.ok) return parsed;
   const notes = [
     ...(parsed.folded
@@ -690,6 +684,8 @@ export function graphInputNotes(graph: GraphInput): string[] {
     );
   // A sequence message stays whole, and an event-storming note holds its whole text.
   if (graph.style === 'sequence' || graph.style === 'storm') return notes;
+  const shapes = unknownShapesNote(graph);
+  if (shapes) notes.push(shapes);
   const headed = graph.nodes.filter((n) => n.label && capLabel(n.label).cut);
   if (headed.length)
     notes.push(

@@ -108,7 +108,7 @@ export function wipWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Eleme
 }
 
 export function dueWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Element {
-  const { setup } = ctx;
+  const setup = ctx.counted ?? ctx.setup;
   const { overdue, soon } = keptStat(
     ctx.items,
     `due|${todayNumber(ctx.now)}|${doneKey(setup)}`,
@@ -161,7 +161,8 @@ export function dueWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Eleme
 }
 
 export function pointsWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Element {
-  const { palette, setup } = ctx;
+  const { palette } = ctx;
+  const setup = ctx.counted ?? ctx.setup;
   const { done, total, estimated } = keptStat(ctx.items, `points|${doneKey(setup)}`, () =>
     boardPoints(setup, ctx.items),
   );
@@ -348,7 +349,8 @@ export function topVotedWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.
 }
 
 export function staleWidget(ctx: WidgetContext, pill: WidgetPill): React.JSX.Element {
-  const { palette, setup } = ctx;
+  const { palette } = ctx;
+  const setup = ctx.counted ?? ctx.setup;
   const n = keptStat(ctx.items, `stale|${ctx.now.getTime()}|${doneKey(setup)}`, () =>
     staleCount(setup, ctx.items, ctx.now),
   );

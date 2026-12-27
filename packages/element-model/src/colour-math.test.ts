@@ -79,7 +79,11 @@ describe('tint, shade and lightness', () => {
     expect(isLightColor('#000000')).toBe(false);
     expect(isLightColor('nope')).toBe(true);
     expect(canvasSurface(undefined)).toBe('light');
-    expect(canvasSurface('red')).toBe('light');
+    expect(canvasSurface('transparent')).toBe('light');
+    expect(canvasSurface('nope')).toBe('light');
+    // A colour an agent wrote by name (docs/specs/011-theme/light-and-dark.md "Colours an agent writes").
+    expect(canvasSurface('navy')).toBe('dark');
+    expect(canvasSurface('White')).toBe('light');
     expect(canvasSurface('#0d121a')).toBe('dark');
   });
 });

@@ -172,8 +172,8 @@ In order of precedence:
   refused, naming `push`, and kept; `--force` drops those edits and pulls anyway.
 - `push <file>` sends each changed tab as a changeset based on the pulled revision. A tab changed on the server
   since is refused as a conflict, naming it; the person pulls again. Nothing is overwritten blindly. Only elements
-  are pushed: a changed tab name, theme or background, and a tab gone from the file, are named as not pushed, and
-  nothing on the server is deleted.
+  are pushed: a changed tab name, writing, theme or background, and a tab gone from the file, are named as not pushed, and
+  nothing on the server is deleted. A tab made from the file has no writing: when the file's has some, it is named too.
 - `export --all` writes every document, read-only, for backups and docs. A tab's `md` is what the editor's Markdown
   export writes ([Markdown import](../020-import-export/markdown-import.md) "Markdown export"): an article's writing,
   any other tab's outline.

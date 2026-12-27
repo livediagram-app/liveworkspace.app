@@ -118,11 +118,14 @@ export function ambiguous(
   };
 }
 
+// White space reads as one space: a label broken over lines is named as it reads, `"Sign in"`.
+const asRead = (text: string) => text.replace(/\s+/g, ' ').toLowerCase();
+
 function labelMatches(el: Element, text: string, partial: boolean): boolean {
-  const label = labelOf(el)?.trim().toLowerCase();
+  const label = labelOf(el);
   if (label === undefined) return false;
-  const wanted = text.trim().toLowerCase();
-  return partial ? label.includes(text.toLowerCase()) : label === wanted;
+  const [has, wanted] = [asRead(label.trim()), asRead(text)];
+  return partial ? has.includes(wanted) : has === wanted.trim();
 }
 
 // The ids a term keeps of `candidates`, or its refusal.

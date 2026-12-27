@@ -7,9 +7,12 @@
 //
 // Overrides are cleared by writing `undefined` (not by deleting the key) so a commit's diff sees the field cleared.
 import type { Element } from './element';
+import { HIGHLIGHTER_COLOR } from './pen-colours';
 import type { ThemeDefinition } from './themes';
 
 export type ResetTheme = Pick<ThemeDefinition, 'elementFill' | 'elementStroke' | 'elementText'>;
+
+type DrawnLine = { type: string; pen?: string; penWidth?: number; closed?: boolean };
 
 export type ResetColoursOptions<E> = {
   /** An element the product keeps exactly as stored (livehuddle's retired kinds): a reset skips it. */
@@ -40,6 +43,8 @@ export function resetElementColours<E extends Element>(
       // A chart's palette is its colours (docs/specs/009-elements/pie-chart.md): Reset to Default under its
       // Presets grid hands it back to the theme's ramp.
       chartPalette: undefined,
+      // The Heading row beside Background: a lane's title gutter goes back to its default.
+      headerFill: undefined,
     };
   }
   if (el.type === 'text') {
@@ -93,5 +98,38 @@ export function resetElementColours<E extends Element>(
       arrowheadColor: undefined,
     };
   }
+  if (el.type === 'freehand' || el.type === 'path') return { ...el, ...drawnReset(el, theme) };
+  // An annotation's marker takes the theme as a shape does; a link card and a video keep their own look on every theme
+  // (THEME_COLOUR_FIELDS), so theirs is what comes back.
+  if (el.type === 'annotation' || el.type === 'link-card' || el.type === 'video') {
+    const themed = el.type === 'annotation';
+    return {
+      ...el,
+      fillColor: (themed && theme.elementFill) || undefined,
+      strokeColor: (themed && theme.elementStroke) || undefined,
+      textColor: undefined,
+    };
+  }
   return el;
+}
+
+// A drawn line's colours as it lands with none picked: a pen stroke in Ink on every theme and a highlight in the
+// stock yellow, a pencil or Polygon-tool outline in the theme (its fill only where it closes), a path in the theme's
+// line and no fill (it closes over an open bowl).
+function drawnReset(el: DrawnLine, theme: ResetTheme): Record<string, string | undefined> {
+  const cleared = {
+    fillColor: undefined,
+    strokeColor: undefined,
+    textColor: undefined,
+    penColour: undefined,
+    strokeSwatch: undefined,
+    fillSwatch: undefined,
+  };
+  if (el.pen === 'highlighter') return { ...cleared, strokeColor: HIGHLIGHTER_COLOR };
+  if (el.penWidth !== undefined) return cleared;
+  return {
+    ...cleared,
+    strokeColor: theme.elementStroke ?? undefined,
+    fillColor: (el.type === 'freehand' && el.closed && theme.elementFill) || undefined,
+  };
 }

@@ -8,6 +8,7 @@
 import {
   ITEM_HISTORY_MAX,
   ITEM_HISTORY_MAX_AGE_MS,
+  changesToStore,
   historyChangesOf,
   readStoredHistory,
   type Item,
@@ -65,7 +66,7 @@ export async function appendItemHistory(
       i: after.id,
       a: after.updatedAt,
       b: JSON.stringify(by),
-      c: JSON.stringify(changes),
+      c: JSON.stringify(changesToStore(changes, after)),
     });
     for (const change of changes) {
       if (change.kind !== 'moved') continue;

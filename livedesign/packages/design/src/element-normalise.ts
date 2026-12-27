@@ -41,6 +41,7 @@ import {
   type ConceptShape,
 } from '@liveworkspace/element-model/concept';
 import { cutText } from './text-cut';
+import { withLinkObject } from '@liveworkspace/element-model/link-text';
 
 type Raw = Record<string, unknown>;
 
@@ -134,7 +135,9 @@ export function normaliseElement(el: unknown): unknown {
   const [current] = migrateStoredElementsUnsettled([
     el,
   ] as unknown as DocElement[]) as unknown as Raw[];
-  return normaliseContent(withFactoryDefaults(withTextLabel(withPicturePlace(current!))));
+  return normaliseContent(
+    withFactoryDefaults(withTextLabel(withLinkObject(withPicturePlace(current!)))),
+  );
 }
 
 // An image with no picture named is a placeholder the person fills in the editor, as the element format says: stored

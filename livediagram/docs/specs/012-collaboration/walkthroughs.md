@@ -100,8 +100,8 @@ Pressing a walkthrough in the Walkthroughs panel plays it.
 - **The player bar** at the bottom centre: play and pause, a scrubber you can drag or click (with a mark at each tab
   change and slide step), the time (`1:02 / 3:24`), the speed (1x, 1.5x, 2x), and close. `Space` plays and
   pauses, `←` and `→` skip five seconds, `Esc` closes.
-- **Pause, pan and resume.** Any pan, zoom or press of your own on the canvas pauses it and leaves the view with
-  you; the bar says "Paused. Look around, then Resume." **Resume** puts the view back on the recording's and plays
+- **Pause, pan and resume.** Any pan, zoom or press of your own on the canvas, or going to another tab, pauses it
+  and leaves the view with you; the bar says "Paused. Look around, then Resume." **Resume** puts the tab and the view back on the recording's and plays
   on.
 - **Edited since recording.** When the canvas has changed since it was recorded (any tab it visits), a line above the
   bar says "Edited since recording. It plays over the canvas as it is now." It still plays; an element that has gone

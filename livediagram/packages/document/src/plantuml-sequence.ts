@@ -20,6 +20,7 @@ import {
   readAlias,
   readName,
   skipSpaces,
+  skipStyle,
   withoutDecoration,
 } from './plantuml-scan';
 
@@ -62,6 +63,11 @@ function readArrow(s: string, i: number): { arrow: Arrow; end: number } | null {
     } else break;
   }
   if (!body.includes('-')) return null;
+  // A slanted message's drop, `->(10)`: how far it slopes, never drawn here.
+  if (s[j] === '(') {
+    const close = s.indexOf(')', j);
+    if (close !== -1 && /^\d+$/.test(s.slice(j + 1, close))) j = close + 1;
+  }
   // A lost message (`->x`) or a circle head (`->o`), when a space or the end follows it.
   if ((s[j] === 'x' || s[j] === 'o') && (j + 1 >= s.length || s[j + 1] === ' ')) j += 1;
   const right = body.endsWith('>') || body.endsWith('\\') || body.endsWith('/');
@@ -92,7 +98,8 @@ function readMessage(line: string): Message | null {
   let i = skipSpaces(line, to.end);
   let marks = '';
   while (i < line.length && '+-*!'.includes(line[i]!)) marks += line[i++];
-  i = skipSpaces(line, i);
+  // The bar's colour after `++` (`A -> B ++ #gold : hi`).
+  i = skipSpaces(line, skipStyle(line, i));
   if (i < line.length && line[i] !== ':') return null;
   const label = i < line.length ? plainText(line.slice(i + 1)) : '';
   const [a, b] = arrow.arrow.reversed ? [to.name, from.name] : [from.name, to.name];
@@ -135,6 +142,13 @@ function readDeclaration(line: string): { id: string; label: string; actor: bool
     }
   }
   return { id, label: plainText(label), actor: kind === 'actor' };
+}
+
+// A fragment's or section's guard, its `#colour`s dropped (`alt#Gold #LightBlue Found`).
+function guardText(rest: string): string {
+  let i = 0;
+  for (let next = skipStyle(rest, i); next !== i; next = skipStyle(rest, i)) i = next;
+  return clip(plainText(rest.slice(i)));
 }
 
 const NOTE_WORDS = new Set(['note', 'hnote', 'rnote']);
@@ -203,7 +217,8 @@ export function readPlantUmlSequence(lines: readonly string[]): PlantUmlSequence
   let last: { from: string; to: string } | null = null;
 
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i]!;
+    // `& A -> B`, a message drawn level with the one before it: the drawing gives it a row of its own.
+    const line = lines[i]!.startsWith('& ') ? lines[i]!.slice(2).trim() : lines[i]!;
     const word = firstWord(line);
 
     if (word === 'autonumber') {
@@ -314,12 +329,12 @@ export function readPlantUmlSequence(lines: readonly string[]): PlantUmlSequence
       items.push({
         kind: 'fragment',
         op: word === 'par2' ? 'par' : word,
-        label: clip(plainText(line.slice(word.length))),
+        label: guardText(line.slice(word.length)),
       });
       continue;
     }
     if (word === 'else' || word === 'also') {
-      items.push({ kind: 'else', label: clip(plainText(line.slice(word.length))) });
+      items.push({ kind: 'else', label: guardText(line.slice(word.length)) });
       continue;
     }
     const message = readMessage(line);

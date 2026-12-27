@@ -100,10 +100,9 @@ export function useWalkthroughHost(input: WalkthroughHostInput): WalkthroughHost
     return found.elements && found.elements.length > 0 ? fingerprintOf(found.elements) : undefined;
   }, []);
   const selection = useCallback(() => [...latest.current.selection()], []);
-  const elements = useCallback(
-    () => latest.current.tabs.find((t) => t.id === latest.current.activeTab)?.elements ?? [],
-    [],
-  );
+  // Every tab's, since what is hidden may be picked on several: read from the showing tab alone, a pick on the second
+  // tab brought back the arrows hidden with an element on the first.
+  const elements = useCallback(() => latest.current.tabs.flatMap((t) => t.elements ?? []), []);
   return {
     itemId: input.itemId,
     api,

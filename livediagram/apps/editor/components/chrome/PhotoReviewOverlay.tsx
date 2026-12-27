@@ -211,10 +211,8 @@ export function PhotoReviewOverlay({
 
   const editText = (id: number, value: string) => {
     setEdited((prev) => {
-      const next = new Map(prev);
-      if (value.trim() === '') next.delete(id);
-      else next.set(id, value);
-      return next;
+      // Words taken off a note stay off: a reader can make some up, and falling back to its reading put them back.
+      return new Map(prev).set(id, value.trim() === '' ? '' : value);
     });
   };
 
@@ -250,10 +248,11 @@ export function PhotoReviewOverlay({
   // THE UNREAD TIP. Counted over the notes the READER was given — the
   // detector's boxes still on the photo; a box the author drew or reopened
   // from a label was never sent — once it has finished, and not when it
-  // failed outright (that has its own note). Words the author typed count.
+  // failed outright (that has its own note). Words the author typed count, and
+  // so does a note they left blank on purpose.
   const [tipDismissed, setTipDismissed] = useState(false);
   const sentToReader = notes.filter((s) => s.id >= 0);
-  const unread = sentToReader.filter((s) => textOf(s.id).trim() === '').length;
+  const unread = sentToReader.filter((s) => !edited.has(s.id) && textOf(s.id).trim() === '').length;
   const showUnreadTip =
     !!onRetake &&
     !reading &&
@@ -372,7 +371,7 @@ export function PhotoReviewOverlay({
                 note={s}
                 frame={frame}
                 text={textOf(s.id)}
-                reading={reading}
+                reading={reading && !edited.has(s.id)}
                 ticked={edits.ticked.has(s.id)}
                 // A box the author DREW appears at once; only the detector's own
                 // are revealed one at a time.

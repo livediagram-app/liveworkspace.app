@@ -595,7 +595,8 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     at the field's end, the whole "#1 Title" in a tooltip), a chevron, and an open arrow at its end (inside the
     same border, tooltip "Open #1 Title") that opens the linked card in the panel. Empty, it reads **None**,
     muted; a link whose card is gone reads **Missing card**. Pressing it (or Enter, Space or an arrow key) drops
-    a list under it: **None**, then the live cards of every linked type in number order (never the card itself, nor
+    a list under it: **None** (while nothing is typed, so Enter after typing takes the first match and never clears the
+    link), then the live cards of every linked type in number order (never the card itself, nor
     a trashed or archived card), each with its glyph, number and title; with more than 8 a filter leads the list
     (by number or title). The list is drawn over the page, never clipped by the side column: at least 20rem (320 px)
     wide, wider when the field is, never wider than the window less a 8 px gutter each side (so on a phone it spans
@@ -1039,7 +1040,7 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
       field whose result is a Date. Count and Count Done read none. The menu lists the fields of the card types
       that link here through the chosen field (any of them for All Linked Cards), each once, by name.
     - A child without the field, or with it empty, is skipped; so is a child whose own worked-out value is an error.
-      With nothing left Sum, Average, Min, Max, Earliest and Latest read no value; Count and Count Done read 0 (Count Done too on a board with no done columns, and wherever no done rule is held: none done).
+      With nothing left Sum, Average, Min, Max, Earliest and Latest read no value; Count and Count Done read 0 (Count Done too in a plan with no done columns, and wherever no done rule is held: none done). A board sorts and lays its swimlanes by the value its cards show, so a child done on another board counts there too.
   - **Lookup** shows one field of the card a Card field links to. Its settings: **Through** (`through`), one of this
     type's own Card fields (required), and **Field** (`source`), any field of the card types that field links to
     that a [Formula](#formula-fields) can read (Title, Number, Type, Estimate, Start and Due Date, Priority,

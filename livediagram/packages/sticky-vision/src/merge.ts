@@ -2,7 +2,7 @@
 // sticky into several same-colour blobs, and this puts them back together while the result still looks like paper,
 // keeping the pieces so fitBoxes can hand them back.
 
-import { fillRatio, type Box } from './boxes';
+import type { Box } from './boxes';
 
 // Two same-colour boxes this close (relative to the note size) are one note
 // the handwriting split in half.
@@ -48,6 +48,52 @@ function union(a: Box, b: Box): Box {
   };
 }
 
+// How solid the union of two boxes would be, without building it: asked of every pair within reach.
+function unionFill(a: Box, b: Box): number {
+  const w = Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x);
+  const h = Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y);
+  return (a.pixels + b.pixels) / Math.max(1, w * h);
+}
+
+// The smallest square of the index below: a note size of nothing still gets cells worth having.
+const MIN_CELL_PX = 8;
+// More squares than a side of any working image has, so a colour, a row and a column make one number.
+const CELL_SPAN = 1 << 16;
+
+// The boxes near a place, by a grid of squares per colour. A grainy or busy photograph (a dark room, foliage, a
+// patterned cloth) breaks into tens of thousands of fragments, and asking each about every other froze the page for
+// minutes; only the ones within reach can join.
+function nearIndex(reach: number) {
+  const cell = Math.max(MIN_CELL_PX, reach);
+  const cells = new Map<number, number[]>();
+  const eachCell = (box: Box, margin: number, visit: (key: number) => void) => {
+    const x1 = Math.floor((box.x + box.w + margin) / cell);
+    const y1 = Math.floor((box.y + box.h + margin) / cell);
+    for (let cy = Math.floor((box.y - margin) / cell); cy <= y1; cy += 1)
+      for (let cx = Math.floor((box.x - margin) / cell); cx <= x1; cx += 1)
+        visit((box.classId * CELL_SPAN + cy + 1) * CELL_SPAN + cx + 1);
+  };
+  return {
+    // A box that grew is added again under its own index; the squares it already stood in are still right.
+    add(index: number, box: Box) {
+      eachCell(box, 0, (key) => {
+        const held = cells.get(key);
+        if (!held) cells.set(key, [index]);
+        else if (!held.includes(index)) held.push(index);
+      });
+    },
+    // The lowest index within reach of `box` that `joins`, or -1: what a search of the whole list in order finds.
+    first(box: Box, joins: (index: number) => boolean): number {
+      let best = -1;
+      eachCell(box, reach, (key) => {
+        for (const index of cells.get(key) ?? [])
+          if ((best === -1 || index < best) && joins(index)) best = index;
+      });
+      return best;
+    },
+  };
+}
+
 // A piece at least this thick (in notes) is a WHOLE note already, not a
 // fragment of one: two such pieces are never merged. A line of handwriting or
 // a shadow cuts a note into pieces thinner than half a note, while two narrow
@@ -78,7 +124,7 @@ export function mergeFragments(boxes: Box[], noteSize: number): Box[] {
     if (isWholeNote(a, noteSize) && isWholeNote(b, noteSize)) return false;
     const between = gapBetween(a, b);
     if (between > reach) return false;
-    const fill = fillRatio(union(a, b));
+    const fill = unionFill(a, b);
     return between <= gap ? fill >= MERGE_MIN_FILL : fill >= MERGE_REACH_MIN_FILL;
   };
   let out: Box[] = boxes.map((b) => ({ ...b }));
@@ -89,10 +135,13 @@ export function mergeFragments(boxes: Box[], noteSize: number): Box[] {
   // the count.
   for (let pass = 0; pass < MAX_MERGE_PASSES; pass += 1) {
     const next: Box[] = [];
+    const near = nearIndex(reach);
     for (const box of out) {
-      const hit = next.findIndex((o) => joins(o, box));
+      const hit = near.first(box, (i) => joins(next[i]!, box));
       if (hit === -1) next.push({ ...box });
       else next[hit] = union(next[hit]!, box);
+      const at = hit === -1 ? next.length - 1 : hit;
+      near.add(at, next[at]!);
     }
     if (next.length === out.length) return next;
     out = next;

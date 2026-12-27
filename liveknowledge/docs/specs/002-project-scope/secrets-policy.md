@@ -12,7 +12,7 @@ This is non-negotiable. The same rule applies to README examples, test fixtures,
 | ---------------------- | ----------------------------------------------------------------- |
 | Local development      | `.env.local` (gitignored) per app/worker                          |
 | Cloudflare Workers     | `corepack pnpm keys install`, never in `wrangler.toml`            |
-| CI / Deploy            | The monorepo's GitHub repository secret, below                    |
+| CI / Deploy            | The monorepo's deploy token, below                                |
 | Client-side JS bundles | **Only** values prefixed `NEXT_PUBLIC_*` that are safe to publish |
 
 ### GitHub Actions secrets

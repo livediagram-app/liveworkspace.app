@@ -133,7 +133,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "ActivityResponse": {
     "additionalProperties": false,
-    "description": "`GET activity`: newest first; `more` when older rows exist (ask again with `before` = the last row's `at`).",
+    "description": "`GET activity`: newest first; `more` when older rows exist (ask again with `before` = the last row's `at` and `beforeId` its `id`: many rows may share one moment).",
     "properties": {
       "entries": {
         "items": {

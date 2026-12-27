@@ -21,7 +21,7 @@ import {
 } from '@livediagram/document';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { PASTE_OFFSET } from '@/lib/paste-placement';
-import { offShutLayers } from '@/lib/shut-layers';
+import { offShutLayers, onOwnLayers } from '@/lib/shut-layers';
 
 // The copy's offset from its original. On an event-storming board a copy
 // holding a workshop note STAGGERS along its lane: 24px right, no lower, and
@@ -121,7 +121,7 @@ export function useElementDuplication(deps: {
       if (!made || !isBoxed(made)) return;
       // A copy of a badge, step number or pointer note on its own is let go of the host (detachChip), as a copy made
       // with others is: still attached, settling would centre it straight back over the original.
-      const copy: BoxedElement = detachChip(made);
+      const copy: BoxedElement = onOwnLayers([detachChip(made)], activeTab.layers)[0]!;
       commit((els) => landCopies(els, [copy], lanes));
       trackDuplicated([copy]);
       setSelectedId(copy.id);
@@ -133,12 +133,13 @@ export function useElementDuplication(deps: {
       // same connection pattern as the original.
       const shift = (e: typeof source.from) =>
         e.kind === 'free' ? { ...e, x: e.x + offset, y: e.y + offset } : e;
-      const copy: ArrowElement = {
+      const made: ArrowElement = {
         ...source,
         id: crypto.randomUUID(),
         from: shift(source.from),
         to: shift(source.to),
       };
+      const copy = onOwnLayers([made], activeTab.layers)[0]!;
       commit((els) => [...els, copy]);
       trackDuplicated([copy]);
       setSelectedId(copy.id);

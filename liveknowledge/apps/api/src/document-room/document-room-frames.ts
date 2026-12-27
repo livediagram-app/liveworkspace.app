@@ -114,7 +114,10 @@ export function webSocketMessage(
   }
   if (msg.kind === 'facilitator') {
     // The baton went with the session tools; freeing a held element is all this frame still asks.
-    if (msg.action === 'unlock') releaseSelectionLock(room, session, msg.target, msg.elementId);
+    // A Participant writes a knowledgebase's pages as an Editor does, so the hold is theirs to free too.
+    const may = levelAtLeast(parseStoredLevel(session.verifiedRole), 'participate');
+    if (msg.action === 'unlock')
+      releaseSelectionLock(room, session, msg.target, msg.elementId, may);
     return;
   }
   if (msg.kind === 'sync') {

@@ -73,7 +73,7 @@ function headingAt(headings: readonly MarkdownHeading[], heading: string): numbe
   const path: { level: number; key: string }[] = [];
   return headings.findIndex(({ level, text }) => {
     while (path.length && path[path.length - 1]!.level >= level) path.pop();
-    path.push({ level, key: headingKey(text.slice(0, MAX_HEADING_PATH_CHARS)) });
+    path.push({ level, key: headingKey(cutText(text, MAX_HEADING_PATH_CHARS)) });
     const under = path.filter((p) => p.key);
     return (
       path[path.length - 1]!.key !== '' &&

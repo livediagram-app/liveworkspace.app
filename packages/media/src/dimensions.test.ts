@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { imageDimensions, sniffImageType } from './index';
+import { orientationSegment } from './orientation';
 
 const bytes = (...parts: (number[] | string)[]) =>
   new Uint8Array(
@@ -72,7 +73,51 @@ describe('imageDimensions', () => {
     );
     const size = imageDimensions(photo, sniffImageType(photo.slice(0, 16))!);
     expect(size?.width).toBeGreaterThan(0);
-    expect(size?.height).toBeGreaterThan(0);
+    // Stored on its side with Orientation 6, shown standing up: the size a browser gives.
+    expect(size!.height).toBeGreaterThan(size!.width);
+  });
+
+  it('turns the size of a picture whose Orientation stands it on its side, and no other', () => {
+    const frame = [
+      0xff,
+      0xc0,
+      ...be16(17),
+      8,
+      ...be16(480),
+      ...be16(640),
+      3,
+      1,
+      0x22,
+      0,
+      2,
+      0x11,
+      1,
+      3,
+      0x11,
+      1,
+    ];
+    const scan = [0xff, 0xda, ...be16(8), 0, 0, 0, 0, 0, 0];
+    const jpeg = (orientation: number) =>
+      bytes([0xff, 0xd8], orientationSegment(orientation), frame, scan);
+    const lying = { width: 640, height: 480 };
+    const standing = { width: 480, height: 640 };
+    for (const o of [1, 2, 3, 4]) expect(imageDimensions(jpeg(o), 'image/jpeg')).toEqual(lying);
+    for (const o of [5, 6, 7, 8]) expect(imageDimensions(jpeg(o), 'image/jpeg')).toEqual(standing);
+    // A PNG says it in an eXIf chunk, without the JPEG's identifier.
+    const exif = orientationSegment(6).slice(10);
+    const plain = png(640, 480);
+    const turnedPng = bytes(
+      [...plain],
+      [0, 0, 0, 0],
+      be32(exif.length),
+      'eXIf',
+      exif,
+      [0, 0, 0, 0],
+    );
+    expect(imageDimensions(turnedPng, 'image/png')).toEqual(standing);
+    // One whose chunk runs past the file keeps the size its header gives.
+    const cut = bytes([...plain], [0, 0, 0, 0], be32(9999), 'eXIf', exif);
+    expect(imageDimensions(cut, 'image/png')).toEqual(lying);
   });
 
   it('refuses a JPEG with no frame header, a broken marker or a bad length', () => {

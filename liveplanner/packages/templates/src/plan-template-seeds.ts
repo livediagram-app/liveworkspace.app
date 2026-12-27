@@ -38,6 +38,21 @@ export function seedDate(today: string, days: number): string {
   return at.toISOString().slice(0, 10);
 }
 
+// A repeating example's rule (plan-templates.md "Example cards"): set today, in its maker's time zone. One due later
+// stands for its due day, so the first copy is the next one after it and each is due on the day it comes.
+function seedRepeat(card: SeedCard, today: string, timeZone: string): RepeatRule {
+  const { daysFromToday, ...rule } = card.repeat!;
+  const days = daysFromToday
+    ?.map((d) => new Date(`${seedDate(today, d)}T00:00:00Z`).getUTCDay())
+    .sort((a, b) => a - b);
+  return {
+    ...rule,
+    ...(days ? { days } : {}),
+    from: seedDate(today, Math.max(0, card.due ?? 0)),
+    timeZone,
+  };
+}
+
 function fieldsOf(
   card: SeedCard,
   today: string,
@@ -60,11 +75,8 @@ function fieldsOf(
   for (const [field, days] of Object.entries(card.dates ?? {}))
     fields[field] = seedDate(today, days);
   if (card.archived) fields['archived'] = true;
-  // A repeating example (plan-templates.md "Example cards"): set today, in its maker's time zone.
-  if (card.repeat) {
-    const rule: RepeatRule = { ...card.repeat, from: today, timeZone };
-    fields[REPEAT_FIELD] = rule as unknown as ItemFields[string];
-  }
+  if (card.repeat)
+    fields[REPEAT_FIELD] = seedRepeat(card, today, timeZone) as unknown as ItemFields[string];
   // What Clear on the example cards toast finds them by (docs/specs/026-plan/items.md "Example cards").
   fields[EXAMPLE_FIELD] = true;
   return fields;

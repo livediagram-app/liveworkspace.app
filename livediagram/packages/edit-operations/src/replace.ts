@@ -20,6 +20,7 @@ import {
   isValidTab,
   landWorkshopArrivals,
   normaliseElements,
+  graphInputNotes,
   resolveGraphInput,
   retiredCreateRefusal,
   tabFontOf,
@@ -63,13 +64,20 @@ const invalidBody = (detail: string, hint?: string): EditRejection => ({
 // The elements a replace writes onto an existing tab are built exactly as a new tab's are, themed included: a
 // graph's tones and a template's presets are colour presets the theme resolves, and an existing tab took them
 // unresolved, so a replace drew every toned node plain.
-function fromGraph(graph: GraphInput, themeId: string | undefined): Built {
+function fromGraph(
+  graph: GraphInput,
+  themeId: string | undefined,
+  // What the drawing leaves out of what was asked (§4.7 "What a graph leaves out").
+  leftOut: readonly string[] = graphInputNotes(graph),
+): Built {
   const tab = (tabId: string, name: string) => buildGraphTab(tabId, name, graph, themeId);
   const { elements } = tab('graph', 'graph');
   // Drawn the other way because that crosses clearly fewer lines (graph-turn.ts): known once laid out, never again.
   const turned = graphTurnNote(graph);
   // Too dense to read at its opening zoom: says so, and how to split it (graph-overview-hint.ts).
-  const notes = [turned, graphOverviewNote(graph, elements)].filter((n): n is string => n !== null);
+  const notes = [...leftOut, turned, graphOverviewNote(graph, elements)].filter(
+    (n): n is string => n !== null,
+  );
   return { elements, tab, ...(notes.length ? { notes } : {}) };
 }
 
@@ -172,7 +180,7 @@ function build(
       if (typeof mermaid !== 'string') return invalidBody('mermaid: expected a string');
       const resolved = resolveGraphInput({ mermaid });
       return resolved.graph
-        ? fromGraph(resolved.graph, themeId)
+        ? fromGraph(resolved.graph, themeId, resolved.notes)
         : { code: 'parse_error', details: [resolved.error!] };
     }
     case 'template': {

@@ -22,7 +22,8 @@ import {
 
 const HEADER_RE = /^stateDiagram(?:-v2)?$/i;
 // A state id: letters and digits in any script (`开始`, as flowchart ids take them), `_` and `-`.
-const ID = String.raw`[\p{L}\p{M}\p{N}_-]+`;
+// A `.` or `/` joins words of one (`Order.Placed`).
+const ID = String.raw`[\p{L}\p{M}\p{N}_-]+(?:[./][\p{L}\p{M}\p{N}_-]+)*`;
 // A class on a state (`Crash:::badBadEvent`), styling the tab theme owns: skipped. Words joined by single `-`s, so
 // the dashes of a `-->` right after it are the transition's.
 const CLASS = String.raw`(?::::[\p{L}\p{M}\p{N}_]+(?:-[\p{L}\p{M}\p{N}_]+)*)?`;
@@ -38,8 +39,11 @@ const TRANSITION_RE = new RegExp(
 );
 // `state "Long description" as s1` (optionally opening a composite `{`).
 const STATE_AS_RE = new RegExp(String.raw`^state\s+"([^"]*)"\s+as\s+(${ID})\s*(\{)?$`, 'iu');
-// `state s1 <<choice>>` / `<<fork>>` / `<<join>>`.
-const STEREOTYPE_RE = new RegExp(String.raw`^state\s+(${ID})\s*<<(choice|fork|join)>>$`, 'iu');
+// `state s1 <<choice>>` / `<<fork>>` / `<<join>>`, or in Mermaid's square brackets (`[[fork]]`).
+const STEREOTYPE_RE = new RegExp(
+  String.raw`^state\s+(${ID})\s*(?:<<|\[\[)(choice|fork|join)(?:>>|\]\])$`,
+  'iu',
+);
 // `state Composite {` — a plain composite state block.
 const COMPOSITE_RE = new RegExp(String.raw`^state\s+(${ID})\s*\{$`, 'iu');
 // `s1 : description text`. Same `\S.*` treatment as TRANSITION_RE.
@@ -66,6 +70,14 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
   // The open composites, innermost last: nested ones nest as clusters up to GROUP_NEST_MAX deep, deeper ones fold.
   const nest = new ClusterNest(clusters);
   let inNote = false;
+  // States given their text by a description: a second one is a further line of it, as Mermaid draws them.
+  const described = new Set<string>();
+  const describe = (id: string, text: string) => {
+    const n = touch(id);
+    n.label = described.has(id) ? `${n.label}\n${text}` : text;
+    described.add(id);
+    implicit.delete(id);
+  };
   const accessibility = { block: false };
 
   const touch = (id: string) => {
@@ -104,7 +116,8 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
       continue;
     }
     if (/^note\b/i.test(line)) {
-      if (!/:/.test(line)) inNote = true;
+      // A floating note, `note "text" as N1`, is one line too.
+      if (!/:/.test(line) && !/^note\s+"/i.test(line)) inNote = true;
       continue;
     }
 
@@ -139,9 +152,7 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
       continue;
     }
     if (stateAs) {
-      const n = touch(stateAs[2]!);
-      n.label = decodeLabel(stateAs[1]!);
-      implicit.delete(stateAs[2]!);
+      describe(stateAs[2]!, decodeLabel(stateAs[1]!));
       continue;
     }
     if (line === '}') {
@@ -162,9 +173,7 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
 
     const description = DESCRIPTION_RE.exec(line);
     if (description) {
-      const n = touch(description[1]!);
-      n.label = decodeLabel(description[2]!);
-      implicit.delete(description[1]!);
+      describe(description[1]!, decodeLabel(description[2]!));
       continue;
     }
 

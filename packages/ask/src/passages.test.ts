@@ -34,6 +34,8 @@ describe('the words of a question', () => {
       'provider',
       'times',
     ]);
+    // A vowel sign belongs to its letter: Hindi's words are not cut at each one.
+    expect(contentWords('हिन्दी में छुट्टी')).toEqual(['हिन्दी', 'में', 'छुट्टी']);
     expect(contentWords('')).toEqual([]);
     expect(contentWords('a to it')).toEqual([]);
   });

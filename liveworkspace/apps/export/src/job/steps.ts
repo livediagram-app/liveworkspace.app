@@ -1,5 +1,5 @@
 // One export, a chunk at a time (liveworkspace/docs/specs/003-accounts/data-export.md "How it is built"): list the
-// scope's items (and a person's images), add each item's files, then each image, then finish the zip. A chunk works
+// scope's items (and the images it owns), add each item's files, then each image, then finish the zip. A chunk works
 // until its wall time or its requests run out and is committed in one go at its end; a chunk that fails commits
 // nothing but its failure, and the next tries again from the last commit, so a part uploaded again is the same part.
 
@@ -16,6 +16,7 @@ import {
   exportRetryDelay,
   type StartExportCall,
 } from '@liveworkspace/data-export';
+import { teamGalleryOwner } from '@liveworkspace/media';
 import { commentsCsv, commentsJson, readme, type CommentRow } from '../files';
 import type { Sources } from '../sources';
 import { PartWriter, type PartSink, type UploadedPart } from '../upload';
@@ -41,6 +42,7 @@ export interface ExportBucket {
     uploadId: string,
   ): PartSink & { complete(parts: UploadedPart[]): Promise<unknown>; abort(): Promise<void> };
   delete(key: string): Promise<void>;
+  head(key: string): Promise<{ size: number } | null>;
 }
 
 /** An SVG drawn as a PNG, or null when it can't be. */
@@ -246,7 +248,8 @@ async function work(
       continue;
     }
     lastSeq = row.seq;
-    const made = row.kind === 'item' ? await itemFiles(ctx, job, row) : await imageFiles(ctx, row);
+    const made =
+      row.kind === 'item' ? await itemFiles(ctx, job, row) : await imageFiles(ctx, job, row);
     if (!fits(made.files)) {
       cap();
       break;
@@ -260,11 +263,11 @@ async function work(
   }
 
   if (!ctx.store.isCurrent(job)) return STOPPED;
-  if (job.phase === 'finishing') return finish(ctx, job, writer, upload, pending);
-
+  const finishing = job.phase === 'finishing';
   job.bytes = writer.offset;
   job.nextPart = writer.nextPart;
-  job.failures = 0;
+  // The finish still has to come through, so it keeps the count of its tries.
+  if (!finishing) job.failures = 0;
   job.problems += pending.problems.length;
   const tail = writer.tail();
   ctx.transaction(() => {
@@ -276,6 +279,7 @@ async function work(
     ctx.store.saveTail(tail);
     ctx.store.save(job);
   });
+  if (finishing) return finish(ctx, job, writer, upload);
   ctx.log('chunk', {
     id: job.id,
     phase: job.phase,
@@ -287,7 +291,7 @@ async function work(
 }
 
 // One index page into the queue, up to the item cap; past it, items are only counted as left out. The last page
-// moves on to the images (a person's) and then the items.
+// moves on to the images (a person's own, or the team's gallery) and then the items.
 async function listStep(ctx: RunContext, job: Job): Promise<void> {
   const page = await ctx.sources.listItems(job.scope, job.requestedBy, job.cursor);
   const room = Math.max(0, EXPORT_MAX_ITEMS - job.itemsTotal);
@@ -304,19 +308,19 @@ async function listStep(ctx: RunContext, job: Job): Promise<void> {
     contentType: null,
   }));
   if (page.nextCursor === null) {
-    if (job.scope.kind === 'personal') {
-      const images = await ctx.sources.listImages(job.scope.personId);
-      job.imagesTotal = images.length;
-      for (const image of images) {
-        rows.push({
-          kind: 'image',
-          app: null,
-          ref: image.id,
-          name: image.originalName ?? '',
-          updatedAt: image.createdAt,
-          contentType: image.contentType,
-        });
-      }
+    const images = await ctx.sources.listImages(
+      job.scope.kind === 'personal' ? job.scope.personId : teamGalleryOwner(job.scope.teamId),
+    );
+    job.imagesTotal = images.length;
+    for (const image of images) {
+      rows.push({
+        kind: 'image',
+        app: null,
+        ref: image.id,
+        name: image.originalName ?? '',
+        updatedAt: image.createdAt,
+        contentType: image.contentType,
+      });
     }
     job.phase = 'items';
   }
@@ -329,17 +333,64 @@ async function listStep(ctx: RunContext, job: Job): Promise<void> {
 
 // ---------- Finishing -------------------------------------------------------------------------------------------
 
+// Everything before it is committed, so each try starts from the same place. A try whose completion R2 did, with its
+// answer or its commit lost, has made the zip already: the next takes it as it is, since a completed upload takes no
+// more parts.
 async function finish(
   ctx: RunContext,
   job: Job,
   writer: PartWriter,
   upload: ReturnType<ExportBucket['resumeMultipartUpload']>,
-  pending: Pending,
 ): Promise<{ alarmAt: number | null }> {
   const now = ctx.now();
-  const comments = [...ctx.store.comments(), ...pending.comments];
-  const problems = [...ctx.store.problems(), ...pending.problems];
+  const comments = ctx.store.comments();
+  const problems = ctx.store.problems();
+  const made = job.failures > 1 ? await ctx.bucket.head(objectKey(job.key, job.id)) : null;
+  const bytes = made?.size ?? (await writeEnd(ctx, job, writer, upload, comments, problems, now));
+  if (!ctx.store.isCurrent(job)) {
+    await ctx.bucket.delete(objectKey(job.key, job.id));
+    return STOPPED;
+  }
+
+  job.status = 'ready';
+  job.phase = null;
+  job.bytes = bytes;
+  job.finishedAt = now;
+  job.expiresAt = now + EXPORT_LINK_TTL_MS;
+  job.failures = 0;
+  job.notifyPending = true;
+  ctx.transaction(() => {
+    ctx.store.clearWork();
+    ctx.store.save(job);
+  });
+  ctx.log('ready', {
+    id: job.id,
+    kind: job.scope.kind,
+    items: job.itemsDone,
+    images: job.imagesDone,
+    comments: comments.length,
+    bytes: job.bytes,
+    leftOut: job.leftOut,
+    problems: job.problems,
+  });
+  const retryAt = await notify(ctx, job);
+  return { alarmAt: retryAt ?? job.expiresAt };
+}
+
+// The zip's last files, its directory and its end, then the upload completed. Answers the zip's size.
+async function writeEnd(
+  ctx: RunContext,
+  job: Job,
+  writer: PartWriter,
+  upload: ReturnType<ExportBucket['resumeMultipartUpload']>,
+  comments: readonly CommentRow[],
+  problems: readonly Problem[],
+  now: number,
+): Promise<number> {
   const scope = job.scope;
+  const entries = ctx.store.entries();
+  // The parts of this chunk that are committed already: only what the end adds joins them.
+  const committed = writer.uploaded.length;
   const own: ZipFile[] = [
     await zipFile(
       'README.txt',
@@ -372,46 +423,16 @@ async function finish(
     await zipFile('comments.csv', encoder.encode(commentsCsv(comments)), { at: now }),
   ];
   for (const file of own) {
-    pending.entries.push({ ...file.entry, offset: writer.offset });
+    entries.push({ ...file.entry, offset: writer.offset });
     await writer.append(file.bytes);
   }
-  const entries = [...ctx.store.entries(), ...pending.entries];
   const directoryOffset = writer.offset;
   const directory = entries.map(centralHeader);
   const directorySize = directory.reduce((n, d) => n + d.length, 0);
   await writer.append([...directory, endRecord(entries.length, directorySize, directoryOffset)]);
   await writer.finish();
-  await upload.complete([...ctx.store.parts(), ...writer.uploaded]);
-  if (!ctx.store.isCurrent(job)) {
-    await ctx.bucket.delete(objectKey(job.key, job.id));
-    return STOPPED;
-  }
-
-  job.status = 'ready';
-  job.phase = null;
-  job.bytes = writer.offset;
-  job.nextPart = writer.nextPart;
-  job.finishedAt = now;
-  job.expiresAt = now + EXPORT_LINK_TTL_MS;
-  job.failures = 0;
-  job.problems = problems.length;
-  job.notifyPending = true;
-  ctx.transaction(() => {
-    ctx.store.clearWork();
-    ctx.store.save(job);
-  });
-  ctx.log('ready', {
-    id: job.id,
-    kind: scope.kind,
-    items: job.itemsDone,
-    images: job.imagesDone,
-    comments: comments.length,
-    bytes: job.bytes,
-    leftOut: job.leftOut,
-    problems: job.problems,
-  });
-  const retryAt = await notify(ctx, job);
-  return { alarmAt: retryAt ?? job.expiresAt };
+  await upload.complete([...ctx.store.parts(), ...writer.uploaded.slice(committed)]);
+  return writer.offset;
 }
 
 async function fail(ctx: RunContext, job: Job): Promise<{ alarmAt: number | null }> {

@@ -259,6 +259,7 @@ function AiDrawSession({ documentId }: { documentId: string }) {
                     <AiDrawPreview
                       tab={tab}
                       draft={outcome.draft}
+                      images={ctx.imageContext}
                       busy={outcome.state === 'applying'}
                       onAccept={() => run.accept(turn.id)}
                       onTryAgain={() => {

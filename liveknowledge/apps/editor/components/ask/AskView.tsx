@@ -112,6 +112,8 @@ function AskReady({ session }: { session: AskSession }) {
   // A kept chat opens with its answers; a question kept before chats were is asked again.
   const openChat = (row: RecentQuestion) => {
     setRecentOpen(false);
+    // Already showing, perhaps still answering: opening it again would stop it.
+    if (chatIdOf(row) === currentId) return;
     if (row.turns?.length) conversation.open(chatIdOf(row), chatTurns(row));
     else askNew(row.question);
   };
@@ -143,8 +145,9 @@ function AskReady({ session }: { session: AskSession }) {
     const id = chatIdOf(deleting);
     setDeleting(null);
     track('UI', 'Removed', 'AskChat');
-    recentQuestionsStore.remove(who, documentId, id);
+    // Closed before it is removed: closing one still answering keeps what had arrived.
     if (conversation.chatId() === id) conversation.reset();
+    recentQuestionsStore.remove(who, documentId, id);
   };
 
   return (

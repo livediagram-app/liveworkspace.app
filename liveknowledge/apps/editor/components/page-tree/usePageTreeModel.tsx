@@ -15,7 +15,8 @@ import { agentsBeneathClosed, type TreeShape } from '@/lib/knowledge/agents-bene
 import { useToast } from '@/hooks/ui/useToast';
 import { track } from '@/lib/telemetry';
 import { appHrefOfPlace } from '@/lib/workbench/workspace-place';
-import { firstPageOf } from '@/lib/page-tree-open';
+import { firstPageOf, openParentsOf } from '@/lib/page-tree-open';
+import { labelFilterStore } from '@/lib/page-labels/label-selection-store';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { useReviewEvery } from '@/components/knowledge-settings/useReviewEvery';
 import { useKnowledgeActions } from '@/components/knowledge/usePageKnowledge';
@@ -292,9 +293,17 @@ export function usePageTreeModel(): PageTreeModel {
     [filter, sets, documentId],
   );
 
+  const onRevealActive = useCallback(() => {
+    if (!documentId) return;
+    openParentsOf(documentId, chrome.get().tabs, [activeId]);
+    if (labelOnly && !labelOnly.has(activeId)) labelFilterStore.clear(documentId);
+    if (quickSet && !quickSet.has(activeId)) sidebarViewStore.setPagesFilter(documentId, 'all');
+  }, [chrome, documentId, activeId, labelOnly, quickSet]);
+
   return {
     tabs,
     activeId,
+    onRevealActive,
     connected,
     connectDialog,
     only,

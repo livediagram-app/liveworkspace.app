@@ -34,6 +34,11 @@ export const UNUSED_CODE_PATHS = [
 // still works; the app's refresh renews it a minute before it lapses.
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
+// How long a rotated refresh token still gets the answer it was rotated for. A laptop that sleeps, or a connection that
+// drops, in the middle of a refresh never hears that answer, and asks again with the old token when it is back: past
+// this it is signed out. It stays well inside the access token's own life, so every replayed answer has most of it left.
+export const REFRESH_REPLAY_SECONDS = 5 * 60;
+
 // Longer names are cut to this on the way in; it keeps a name from swamping the apps' layouts.
 export const NAME_MAX_LENGTH = 80;
 
@@ -226,7 +231,7 @@ export function authOptions(config: AuthConfig, database: BetterAuthOptions['dat
         // Refresh tokens rotate on every use. Two tabs of the same app refreshing at once would
         // otherwise race, and the loser would be signed out; within this window a rotated token
         // replays the same response instead.
-        refreshTokenReuseInterval: 30,
+        refreshTokenReuseInterval: REFRESH_REPLAY_SECONDS,
         // The apps' Teams features match invites against a verified email, and every
         // request carries the access token, so the email rides in it rather than costing
         // a /userinfo call.

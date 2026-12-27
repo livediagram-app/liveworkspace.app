@@ -48,7 +48,8 @@ Scope, by file:
 **Apply** (`applyArrowBend(plan, delta)`), pure, from the start snapshot:
 
 - `bow`: `P = grab + delta`; control `C = (P - (1-t)²·from - t²·to) / (2t(1-t))`;
-  `curveOffset = C - chordMid`; `arrowStyle: 'curved'`.
+  `curveOffset = C - chordMid`; `arrowStyle: 'curved'`; `curvePoints` left from another style
+  (a straight line draws none) are dropped.
 - `insert`: `curvePoints` = start points with `grab + delta - chordMid` spliced in at the index.
 - `slide`: `d` = `delta` minus its component along the segment. Segment ends move by `d`; an end
   that is the route's `from` / `to` stays and the moved copy is inserted beside it. Interior vertices

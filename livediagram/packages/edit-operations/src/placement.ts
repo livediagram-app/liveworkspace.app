@@ -324,8 +324,7 @@ export function resolvePlacement(
     }
     default: {
       const side = placement.rel === 'after' ? sideAfter(state, ref, refBox) : placement.rel;
-      const among =
-        placement.rel === 'after' || !growsFrame ? null : frameOccupiers(state, ref, moving);
+      const among = growsFrame ? frameOccupiers(state, ref, moving) : null;
       let start = beside(refBox, side, size, gap);
       // `below:<frame> align:<x>`: beside the reference, centred on x across the side.
       if (placement.alignTo !== undefined) {

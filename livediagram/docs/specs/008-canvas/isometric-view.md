@@ -184,6 +184,9 @@ Like Pan / Select, repeated re-selection isn't re-tracked.
   cylinder `50% / 12%` elliptical caps). Shapes without an entry and non-shape
   boxed elements (sticky / image / table / …) keep the rounded
   rectangle.
+- **A turned element's column turns with it**, on screen and in the export: the
+  copies are drawn in the element's own turned axes, with the depth shift turned
+  back by as much, so depth still falls the same way on screen.
 
 ## Isometric export
 

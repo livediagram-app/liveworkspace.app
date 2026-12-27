@@ -27,6 +27,7 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     tick: historyTick,
     markCheckpoint: rawMarkCheckpoint,
     cancelToCheckpoint: rawCancelToCheckpoint,
+    settleDraft,
     reset: rawResetTabs,
     applyRemote: applyRemoteTabs,
     applyRemoteOp,
@@ -117,19 +118,13 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
   // Escape-cancel for an in-flight drag: restore the gesture's
   // checkpoint and DISCARD the step (no redo entry, a cancelled drag
   // never happened).
-  // Restore the armed checkpoint and DISCARD the step. The photo draft's own
-  // Discard calls this directly: it is the gesture's owner, so it is the one
-  // caller that always means it.
-  const cancelGesture = () => {
-    rawCancelToCheckpoint();
-  };
   const cancelToCheckpoint = () => {
     // Inside a draft there is no per-gesture checkpoint for anyone ELSE to go
     // back to — the draft's own is the only one, and popping it because a drag
     // was cancelled would take the whole import with it. The dragged note
     // simply stays where it was let go; Discard is how you undo the import.
     if (photoDraftOpenRef.current) return;
-    cancelGesture();
+    rawCancelToCheckpoint();
   };
 
   // Stable id + name projection of the tabs for link-badge hover cards
@@ -163,13 +158,13 @@ export function useEditorUndoState({ fromDocument }: { fromDocument: EditorDocum
     applyRemoteTabs,
     canHistoryRedo,
     canHistoryUndo,
-    cancelGesture,
     cancelToCheckpoint,
     commitTabs,
     markCheckpoint,
     photoDraftOpenRef,
     redoHistory,
     resetTabs,
+    settleDraft,
     tabs,
     tickTabs,
     undoHistory,

@@ -229,8 +229,11 @@ function Stage({ base, shown, scale, tool, shapes, onShape }: StageProps) {
     if (e.button !== 0) return;
     const p = toCrop(e);
     if (tool === 'text') {
-      // Let the open field's blur commit first, then start a new one here.
+      // Let the open field's blur commit first, then start a new one here. Asked for here: React hears no blur from a
+      // field it is taking away, and the label being typed would go with it.
       e.preventDefault();
+      const root = canvas.current?.getRootNode() as Document | ShadowRoot | undefined;
+      if (typing) (root?.activeElement as HTMLElement | null)?.blur();
       const box = canvas.current?.getBoundingClientRect();
       setTyping({
         at: p,

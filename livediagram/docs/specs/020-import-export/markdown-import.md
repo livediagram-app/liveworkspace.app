@@ -22,20 +22,23 @@ Input is treated as a hierarchical outline:
 - **ATX headings** (`#`..`######`): depth = number of `#`. A deeper
   heading nests under the nearest shallower one. A closing `#` run after a space is dropped
   (`## Section ##` reads "Section"), while a `#` ending a word stays (`## C#`), by the shared
-  `atxHeadingText` (`packages/document/src/markdown-heading.ts`), a scan linear in the line.
+  `atxHeadingText` (`packages/document/src/markdown-heading.ts`), a scan linear in the line. A line underlined with
+  `===` is a `#` heading.
 - **List items** (`-`, `*`, `+`, `1.`, `1)`), nested by indentation
   (tabs normalised to spaces). Lists attach under the current heading;
   nested items attach under their parent item. Task-list checkboxes
-  (`- [ ]` / `- [x]`) are stripped to their text.
+  (`- [ ]` / `- [x]`) are stripped to their text. A line set in to an item's text is the item's: its next line joins
+  its label, and one past a blank line is a leaf beneath it.
 - **GFM pipe tables** (a header row followed by a `---|---` delimiter of as many cells,
   as GFM reads them, so `Pros | cons` over a lone `---` rule stays prose) become a `table` element. Cells split on unescaped pipes; an escaped `\|` stays in its cell as `|`.
 - **Prose lines** become leaf nodes under the current heading (so content
   isn't silently dropped), and end the current list.
-- **Skipped:** fenced code blocks (``` / ~~~) and their contents,
+- **Skipped:** a front matter block (`---` … `---`) opening the file, HTML comments, fenced code blocks (``` / ~~~) and their contents,
   horizontal rules, and blockquote markers (`>` is stripped).
 - **Inline formatting** in labels is flattened to plain text: bold,
-  italic, strikethrough, inline code, links (→ link text), images
-  (→ alt text), and raw HTML tags are removed. As CommonMark reads emphasis, an underscore inside a
+  italic, strikethrough, inline code, links (→ link text), wiki links (`[[Page|Shown]]` → Shown), images
+  (→ alt text), and raw HTML tags are removed (a `<` with no letter after it is prose, `x < 5`, and an address in
+  angle brackets its own text). A code span and an escaped mark (`\*`) keep their characters whole. As CommonMark reads emphasis, an underscore inside a
   word marks nothing (`snake_case_name`, `my__private__helper` stay as written), and an asterisk with a space
   inside it marks nothing (`2 * 3 * 4` stays). Long labels are capped.
 
@@ -128,7 +131,8 @@ solve a _different_ problem:
   tree-from-indentation is a genuinely different input from a node/edge
   graph. Different source, different shape → distinct value.
 - **Markdown export: keep, repositioned.** It emits a flat, human-
-  readable **summary** (`## Elements`, the _labelled_ elements, and `## Connections`, every arrow that joins two
+  readable **summary** (`## Elements`, the _labelled_ elements, each on one line with what it holds
+  under it: a chart's data, a table's rows, an entity's fields; and `## Connections`, every arrow that joins two
   elements: a labelled one as `- *label*: A → B`, an unlabelled one as `- A → B`, since on a flowchart the
   unlabelled arrows are the main path; a free line with no label stays out), sorted for reading, to drop into a
   doc, PR, or notes. It is deliberately **lossy** (no nesting, unlabelled elements omitted) because it's a summary,

@@ -59,12 +59,16 @@ to the team." and, with the switch on, "We may reply to <address>.", then **Done
 board or the project (owner: "Don't show sent with liveplanner or the project"). A refusal keeps everything as it was
 and says why in one line under the form:
 
-| Answer                 | What it says                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| 429                    | "You've sent feedback a few times in a short while. Please wait a minute and try again." |
-| 503                    | "Feedback can't be sent right now. Please try again later."                              |
-| 413                    | "That screenshot is too large to send. Retake a smaller part, or remove it."             |
-| anything else, or none | "We couldn't send your feedback. Please try again."                                      |
+| Answer                 | What it says                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 429                    | "You've sent feedback a few times in a short while. Please wait a minute and try again."                                                                            |
+| 503                    | "Feedback can't be sent right now. Please try again later."                                                                                                         |
+| 413                    | "That screenshot is too large to send. Retake a smaller part, or remove it."                                                                                        |
+| no answer in time      | "That took too long to send. What you wrote is still here: check your connection and try again." With a screenshot: "…: try again, or remove the screenshot first." |
+| anything else, or none | "We couldn't send your feedback. Please try again."                                                                                                                 |
+
+A send ends by itself after 30 seconds, plus what a slow line (about 320 kbit/s) needs to carry the screenshot, so a
+stalled connection never holds the window open.
 
 **The page address and the app** go with every report and are never shown in the window. The address is the page's
 origin and path, without its query or fragment (a share link's code or a grant never leaves).
@@ -88,7 +92,8 @@ The window steps aside (closed, its state kept) and a dimmed overlay covers the 
 **Redaction, on the device, before anything is sent.** The capture is drawn from the page itself (never the
 screen), with every piece of text painted transparent in the copy being drawn, so no letter is ever in its pixels:
 text nodes in HTML and SVG (`text`, `tspan`, `textPath`), generated content, inputs', textareas' and selects' values
-and placeholders, and a broken image's alt text. Where each line of text stood, a rounded skeleton bar is drawn
+and placeholders, a broken image's alt text, and text painted with a gradient (its background is drawn whole, never
+clipped to the letters). Where each line of text stood, a rounded skeleton bar is drawn
 (slate 300 on a light page, slate 600 on a dark one), so the layout reads. Pictures, videos, canvases, frames and
 inline background pictures may hold text no page knows of, so they are pixelated in 16 px blocks, which no glyph
 survives. The window's own UI and the overlay are never drawn. The preview is an object URL of the encoded bytes

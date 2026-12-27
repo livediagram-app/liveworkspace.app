@@ -133,7 +133,8 @@ type ComponentOverride = {
    member (Duplicate, or Copy and Paste) never carries its mark: made during the session it joins as a new member
    (a new element of the main), and made after it is a plain element. A copy of the hidden instance is shown.
 4. **Live**: after each change the main is derived from the members (positions back into the frame's space, at the
-   instance's scale) and saved, so every other instance redraws as the members change. Only the screen that opened
+   instance's scale) and saved, so every other instance redraws as the members change. A badge, step number or pointer
+   note put on an element outside the session is let go in the main, as Make Component lets one go. Only the screen that opened
    the session derives live: a peer, and the same person on another device, receive a start or a Done one element at
    a time, and deriving from that half-arrived session would write a main with members missing. A session seen on
    any other screen (after a reload, or on a second device) is derived once, on Done.

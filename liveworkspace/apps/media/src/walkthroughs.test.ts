@@ -376,6 +376,34 @@ describe('deleting', () => {
     expect(await client().read(id)).toBeNull();
   });
 
+  it('keeps no bytes of one deleted while its media or poster was arriving', async () => {
+    const put = db.env.MEDIA!.put.bind(db.env.MEDIA);
+    const deletedMidway = () =>
+      vi.spyOn(db.env.MEDIA!, 'put').mockImplementationOnce((async (
+        ...args: Parameters<typeof put>
+      ) => {
+        await client().purge('doc-1');
+        return put(...args);
+      }) as typeof put);
+    const started = await startOne({ screen: true });
+    const id = started.ok ? started.value.walkthrough.id : '';
+    deletedMidway();
+    const late = await client().upload('user_1', id, {
+      body: WEBM.slice().buffer,
+      type: 'video/webm',
+      length: WEBM.byteLength,
+    });
+    expect(late.ok ? 0 : late.status).toBe(404);
+    expect([...db.objects.keys()]).toEqual([]);
+    const second = await ready({ screen: true });
+    deletedMidway();
+    const poster = await client().uploadPoster('user_1', second, {
+      body: new Uint8Array([0xff, 0xd8, 0xff, 0xe0]).buffer,
+    });
+    expect(poster.ok ? 0 : poster.status).toBe(404);
+    expect([...db.objects.keys()]).toEqual([]);
+  });
+
   it('logs and keeps going when R2 will not delete', async () => {
     const id = await ready();
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -479,6 +507,23 @@ describe('sharing a screen recording', () => {
     const off = await client().share(id, { owner: 'user_1' }, false);
     expect(off.ok && off.value.walkthrough.shareCode).toBeNull();
     expect((await shared(code!)).status).toBe(404);
+  });
+
+  it('answers the one code it keeps when two people turn the link on at once', async () => {
+    const id = await ready({ screen: true });
+    // The other's press lands between this one's read of the row and its write.
+    const prepare = db.env.MEDIA_DB.prepare.bind(db.env.MEDIA_DB);
+    const theirs = 'A'.repeat(22);
+    vi.spyOn(db.env.MEDIA_DB, 'prepare').mockImplementation((sql) => {
+      if (sql.startsWith('UPDATE walkthroughs SET share_code'))
+        db.sql.prepare('UPDATE walkthroughs SET share_code = ?').run(theirs);
+      return prepare(sql);
+    });
+    const mine = await client().share(id, { owner: 'user_1' }, true);
+    const code = mine.ok ? mine.value.walkthrough.shareCode : null;
+    expect(code).toBe(theirs);
+    vi.mocked(db.env.MEDIA_DB.prepare).mockRestore();
+    expect((await shared(code!)).status).toBe(200);
   });
 
   it('answers the public page with what it shows, privately, and nothing else', async () => {

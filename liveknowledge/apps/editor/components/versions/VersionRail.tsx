@@ -161,7 +161,17 @@ function VersionRow({
   onRename: (name: string | null) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState<'idle' | 'busy' | 'failed'>('idle');
   const named = version.name !== null;
+  const removeName = async () => {
+    setRemoving('busy');
+    try {
+      await onRename(null);
+      setRemoving('idle');
+    } catch {
+      setRemoving('failed');
+    }
+  };
   if (editing) {
     return (
       <div className={`${ROW} ${ROW_ON} cursor-default`}>
@@ -215,11 +225,21 @@ function VersionRow({
             {named ? 'Rename' : 'Name'}
           </Button>
           {named ? (
-            <Button variant="ghost" size="xs" onClick={() => void onRename(null)}>
+            <Button
+              variant="ghost"
+              size="xs"
+              busy={removing === 'busy'}
+              onClick={() => void removeName()}
+            >
               Remove Name
             </Button>
           ) : null}
         </div>
+      ) : null}
+      {on && removing === 'failed' ? (
+        <Callout tone="error" role="alert" className="mt-1 w-full">
+          The name could not be removed. Try again.
+        </Callout>
       ) : null}
     </div>
   );

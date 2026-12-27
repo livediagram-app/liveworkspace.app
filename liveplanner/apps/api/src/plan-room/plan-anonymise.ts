@@ -18,14 +18,23 @@ import {
   mentionsAnySql,
 } from '@liveworkspace/index-app';
 import { anonymiseRun } from '@liveworkspace/automations/room';
-import { itemPersonId } from '@liveplanner/items';
+import { historyValueOf, isItemPerson, itemPersonId } from '@liveplanner/items';
 import { ANONYMISED_ITEM_PERSON } from '../db/items';
+import { anonymisePeopleText } from './anonymise-people';
 import { FORGET_ASSISTANTS_SQL } from './known-assistants';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import type { PlanEnv } from '../types';
 
 // A closed account as a card, its history and a sheet name them.
 const ANONYMISED_AUTHOR = JSON.stringify(ANONYMISED_ITEM_PERSON);
+
+// A row's history changes with `then` in place of each change `when` holds for (`j.value`, one change), in order.
+const changesWith = (when: string, then: string) =>
+  `(SELECT json_group_array(json(CASE WHEN ${when} THEN ${then} ELSE j.value END))
+      FROM json_each(item_history.changes) j)`;
+
+// A change set to them, as it reads once their account is closed.
+const CLOSED_CHANGE = `json_set(j.value, '$.value', ?1, '$.who', ?2)`;
 
 // The SQL that reads a JSON person column's hashed id, or nothing when the column is not JSON (a pre-person row
 // holds the raw id), so one odd row can't fail the whole batch.
@@ -57,7 +66,7 @@ export async function anonymisePlan(
       .prepare(
         `SELECT id, fields FROM items WHERE plan_id = ?1 AND ${mentionsAnySql('fields', '?2')}`,
       )
-      .bind(planId, idList),
+      .bind(planId, needles),
     // The cards' comment threads this plan stores: their comments, who started them, who resolved them and the
     // reactions on their comments (the last two by hashed id).
     db
@@ -75,11 +84,13 @@ export async function anonymisePlan(
   ]);
   const writes: D1PreparedStatement[] = [];
   for (const tab of (tabs?.results ?? []) as { id: string; data: string; rev: number }[]) {
-    // Their raw id where the tab names them, then the reactions they left on its comments, by hashed id.
+    // Their raw id where the tab names them, then the reactions they left on its comments and the people a Session
+    // tab holds, by hashed id.
     const named = anonymiseJsonText(tab.data, ids);
     const reacted = anonymiseReactionsText(named.value, hashes);
-    const { value } = reacted;
-    if (named.changed || reacted.changed) {
+    const people = anonymisePeopleText(reacted.value, hashes);
+    const { value } = people;
+    if (named.changed || reacted.changed || people.changed) {
       writes.push(
         db
           .prepare('UPDATE tabs SET data = ?, rev = ?, updated_at = ? WHERE id = ? AND rev = ?')
@@ -88,8 +99,11 @@ export async function anonymisePlan(
     }
   }
   for (const item of (items?.results ?? []) as { id: string; fields: string }[]) {
-    const { value, changed } = anonymiseJsonText(item.fields, ids);
-    if (changed) {
+    writes.push(...namedHistoryWrites(db, planId, item, hashes));
+    // A card's people are held by hashed id (Assignee, Person fields, Time Spent), an old card's by raw id.
+    const named = anonymiseJsonText(item.fields, ids);
+    const { value, changed } = anonymisePeopleText(named.value, hashes);
+    if (named.changed || changed) {
       writes.push(
         db
           .prepare('UPDATE items SET fields = ? WHERE plan_id = ? AND id = ?')
@@ -145,6 +159,13 @@ export async function anonymisePlan(
         `UPDATE item_history SET by = ?1 WHERE plan_id = ?2 AND ${isAnySql("by ->> '$.id'", '?3')}`,
       )
       .bind(ANONYMISED_AUTHOR, planId, hashList),
+    // The fields an entry says were set to them (Assignee, a Person field), by the hashed id kept beside the name.
+    db
+      .prepare(
+        `UPDATE item_history SET changes = ${changesWith(isAnySql("j.value ->> '$.who'", '?4'), CLOSED_CHANGE)}
+          WHERE plan_id = ?3 AND ${mentionsAnySql('changes', '?4')}`,
+      )
+      .bind(ANONYMISED_NAME, ANONYMISED_PERSON, planId, hashList),
     db
       .prepare(
         `UPDATE items
@@ -218,4 +239,46 @@ export async function anonymisePlan(
     name: ANONYMISED_NAME,
   });
   return results.reduce((sum, r) => sum + (r.meta.changes ?? 0), 0) + snapshots;
+}
+
+// An entry from before a change kept `who` names a person by name alone, which a namesake shares. It is certainly
+// them only where a card's field still holds them and the entry is the last one to say that field was set, to their
+// name: that write is what put them there. Any other such entry stays, and goes with its age (180 days).
+function namedHistoryWrites(
+  db: D1Database,
+  planId: string,
+  item: { id: string; fields: string },
+  hashes: readonly string[],
+): D1PreparedStatement[] {
+  let fields: unknown;
+  try {
+    fields = JSON.parse(item.fields);
+  } catch {
+    return [];
+  }
+  if (typeof fields !== 'object' || fields === null) return [];
+  return Object.entries(fields).flatMap(([field, held]) => {
+    if (!isItemPerson(held) || !hashes.includes(held.id)) return [];
+    return [
+      db
+        .prepare(
+          `UPDATE item_history SET changes = ${changesWith(
+            `j.value ->> '$.kind' = 'set' AND j.value ->> '$.field' = ?5 AND j.value ->> '$.value' = ?6
+              AND j.value ->> '$.who' IS NULL`,
+            CLOSED_CHANGE,
+          )}
+            WHERE id = (SELECT h.id FROM item_history h, json_each(h.changes) c
+                         WHERE h.plan_id = ?3 AND h.item_id = ?4 AND c.value ->> '$.field' = ?5
+                         ORDER BY h.id DESC LIMIT 1)`,
+        )
+        .bind(
+          ANONYMISED_NAME,
+          ANONYMISED_PERSON,
+          planId,
+          item.id,
+          field,
+          historyValueOf(field, held) ?? null,
+        ),
+    ];
+  });
 }

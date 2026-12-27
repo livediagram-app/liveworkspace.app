@@ -6,7 +6,7 @@ import {
   cardIsFaceDown,
   cardRef,
   dayLabel,
-  isDoneColumn,
+  finishedStatuses,
   itemStatus,
   itemTitle,
   normaliseBoardSetup,
@@ -14,6 +14,7 @@ import {
   rowsDrawnSetup,
   typeHasRowField,
   typeIn,
+  type IsDoneStatus,
   type Item,
   type ItemTypeDef,
 } from '@liveplanner/items';
@@ -22,7 +23,7 @@ import { plural } from '@liveworkspace/model-core/plural';
 import type { BoxedElement } from './index';
 import type { CanvasSurface } from './colors';
 import { planOwnColoursOf, planPalette } from './plan-palette';
-import { PLAN_BOARD_PAD } from './plan-board-layout';
+import { PLAN_BOARD_PAD, type PlanBoardNames } from './plan-board-layout';
 import { text, wrapLines } from './svg-render-face-kit';
 
 type Shape = BoxedElement & { type: 'shape' };
@@ -48,11 +49,19 @@ function sectionsOf(
   el: Shape,
   items: ReadonlyMap<string, Item> | undefined,
   types: readonly ItemTypeDef[],
+  plan: PlanBoardNames,
 ) {
   const full = normaliseBoardSetup(el.planBoard);
   if (!full) return null;
   const setup = rowsDrawnSetup(full);
-  const projection = projectBoard(setup, items ?? NO_ITEMS, undefined, types);
+  const projection = projectBoard(
+    setup,
+    items ?? NO_ITEMS,
+    undefined,
+    types,
+    plan.statusNames,
+    plan.itemsDone,
+  );
   const sections: DrawnSection[] = projection.swimlanes
     ? projection.lanes.map((lane) => {
         const rows = projection.columns.flatMap(
@@ -80,8 +89,9 @@ export function planRowsFitHeight(
   el: Shape,
   items: ReadonlyMap<string, Item> | undefined,
   types: readonly ItemTypeDef[],
+  plan: PlanBoardNames = {},
 ): number {
-  const drawn = sectionsOf(el, items, types);
+  const drawn = sectionsOf(el, items, types, plan);
   if (!drawn) return el.height;
   const body = drawn.sections.reduce((h, s) => h + GAP + BAR + s.items.length * ROW, 0);
   return Math.max(el.height, Math.ceil(HEAD + body + PAD * 2));
@@ -93,13 +103,20 @@ export function svgPlanBoardRows(
   surface: CanvasSurface,
   types: readonly ItemTypeDef[],
   viewerId = '',
+  plan: PlanBoardNames = {},
 ): string | null {
-  const drawn = sectionsOf(el, items, types);
+  const drawn = sectionsOf(el, items, types, plan);
   if (!drawn) return null;
   const { setup, projection, sections } = drawn;
   const p = planPalette(surface, planOwnColoursOf(el));
   const ticks = boardShowsTicks(setup);
-  const done = new Set(setup.columns.filter((c) => isDoneColumn(setup, c)).map((c) => c.status));
+  // An All Cards or Archive board's one column holds every state, so the plan says which are done (plan-board.md "Done
+  // columns").
+  const own = new Set(finishedStatuses(setup));
+  const isDone: IsDoneStatus =
+    (setup.allCards || setup.archive) && plan.itemsDone
+      ? plan.itemsDone
+      : (s) => s !== undefined && own.has(s);
   const left = el.x + PAD;
   const width = el.width - PAD * 2;
   const bottom = el.y + el.height - PAD;
@@ -141,7 +158,7 @@ export function svgPlanBoardRows(
     const room = Math.max(0, Math.floor((bottom - y) / ROW));
     const shown = s.items.length > room ? Math.max(0, room - 1) : s.items.length;
     for (const item of s.items.slice(0, shown)) {
-      const ticked = done.has(itemStatus(item) ?? '');
+      const ticked = isDone(itemStatus(item));
       const mid = y + ROW / 2;
       let x = left + 10;
       if (ticks) {

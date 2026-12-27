@@ -31,6 +31,12 @@ describe('classifySource', () => {
       kind: 'mermaid',
       body: { replace: { mermaid: 'flowchart LR\n  a --> b\n' } },
     });
+    for (const mermaid of [
+      'sequenceDiagram\n  A->>B: hi\n',
+      '---\ntitle: T\n---\nflowchart LR\n  a --> b\n',
+      '```mermaid\nstateDiagram-v2\n  A --> B\n```\n',
+    ])
+      expect(classifySource(mermaid)).toEqual({ kind: 'mermaid', body: { replace: { mermaid } } });
     const ops = 'add square id=web label=Web\nconnect web -> api\n';
     expect(classifySource(ops)).toEqual({ kind: 'operations', body: { operations: ops } });
     const jsonLines = '{"op":"rm","target":"a"}\n{"op":"rm","target":"b"}';

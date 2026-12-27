@@ -189,6 +189,26 @@ describe('Tidy Up on a flowchart', () => {
     expect(find(out, 'no').y).toBe(find(out, 'yes').y);
     expect(find(out, 'no').y).toBeGreaterThan(find(out, 'q').y + find(out, 'q').height);
   });
+
+  it('clears the bends of the old route when a mindmap makes its lines straight spokes', () => {
+    const els = [
+      box('hub', 300, 300),
+      box('a', 0, 0),
+      box('b', 700, 0),
+      box('c', 300, 700),
+      link('hub', 'n', 'a', 's', { arrowStyle: 'angled', curvePoints: [{ dx: 0, dy: 30 }] }),
+      link('hub', 'e', 'b', 'w', { arrowStyle: 'curved', curveOffset: { dx: 0, dy: 50 } }),
+      link('hub', 's', 'c', 'n', { arrowStyle: 'angled', elbowOffset: { dx: 20, dy: 0 } }),
+    ];
+    const spokes = tidy(els, { style: 'mindmap' }).filter((e) => e.type === 'arrow');
+    expect(spokes).toHaveLength(3);
+    for (const s of spokes) {
+      expect(s.arrowStyle).toBe('straight');
+      expect(s.curvePoints).toBeUndefined();
+      expect(s.curveOffset).toBeUndefined();
+      expect(s.elbowOffset).toBeUndefined();
+    }
+  });
 });
 
 describe('what moves together', () => {

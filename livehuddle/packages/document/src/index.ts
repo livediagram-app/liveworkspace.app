@@ -442,6 +442,7 @@ export { ELEMENT_FIELD_VALUES, fieldTakes, fieldValueIssue } from './element-fie
 export {
   inlineIconGap,
   inlineIconMetrics,
+  inlineMarkerMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 export {
   SKETCH_ART_FILTER_ID,
@@ -593,6 +594,7 @@ export * from './team-utility-kinds';
 export * from './office-team-utility';
 export * from './care-kinds';
 export * from './office-care';
+export { linkFromText } from '@liveworkspace/element-model/link-text';
 // Where an empty image frame's face sits (docs/specs/009-elements/images.md "Placeholder rendering").
 export {
   imageFaceRect,

@@ -315,7 +315,7 @@ answers after it cannot write it back as pending, whatever KV's cross-region sta
   by `replace { elements, name }` with no base (`WriteFlags.base: null`); a `412 stale_tab` prints
   `! stale tab "<name>"` and moves on; finally rewrites the file's revisions and hashes for the tabs that landed, and
   writes nothing on `--dry-run` (CLI28). An answer of `nothing changed` keeps the pulled revision.
-- Only elements travel. A tab whose other fields (name, theme, background) changed, and a tab the file no longer
+- Only elements travel. A tab whose other fields (name, writing, theme, background) changed, and a tab the file no longer
   holds, are each named on stderr as `not pushed: <what>`; nothing on the server is deleted.
 - Exit: 0 when every changed tab landed, 5 when any was refused as stale, else the highest other code (CLI83).
 
@@ -927,7 +927,7 @@ hosts) and sends the count to <host>. Turn it off: liveknowledge telemetry off, 
   - keychain: `no keychain here; the token is stored in <path> (readable only by you)`
   - loopback: `Opening <url> in your browser. If it does not open, open it yourself.`
   - device: `Open <verification_uri> and enter <XXXX-XXXX>. Waiting for approval…`
-  - not pushed: `not pushed: tab "<name>" <name|theme|background> changed; push sends elements only` and
+  - not pushed: `not pushed: tab "<name>" <name|writing|theme|background> changed; push sends elements only` and
     `not pushed: tab "<name>" is not in the file; nothing was deleted`
 - **`wait` timeout** (stdout): `nothing new in <n> s`.
 - **CLI errors**, final copy (each followed by its `hint:`):
@@ -950,6 +950,7 @@ hosts) and sends the count to <host>. Turn it off: liveknowledge telemetry off, 
 | Unpushed changes          | `<path> changed here and is not pushed; not overwritten`                   | `send it: liveknowledge push <path>, or drop it: liveknowledge pull "<doc>" --force`              |
 | Rate limited              | `<host> is rate limiting this token`                                       | `wait a minute, then retry`                                                                       |
 | Network                   | `could not reach <host> (<code>)`                                          | `check the connection, or choose another host with --host`                                        |
+| Slow upload               | `the upload to <host> was too slow: <n> MB did not finish in <s> s`        | `try again on a faster connection, or send a smaller file`                                        |
 | Server                    | `<host> failed (HTTP <status>)`                                            | `retry shortly`                                                                                   |
 
 ## Accessibility
@@ -1088,6 +1089,8 @@ below run them over this CLI's own modules.
 | `ICON_QUERY_MAX`                   | 60                     | The name cap, CLI74                                           | 20 to 120          |
 | `REF_MIN_PREFIX` (documents, tabs) | 4                      | The views' ref rule, CLI20                                    | fixed by views     |
 | `REQUEST_TIMEOUT_MS`               | 30000                  | CLI46                                                         | 10000 to 120000    |
+| `UPLOAD_BYTES_PER_MS`              | 125                    | What a request sends adds this much time, CLI46               | 50 to 1000         |
+| `REQUEST_TIMEOUT_MAX_MS`           | 120000                 | The most an upload may take, CLI46                            | 60000 to 300000    |
 | `CAPABILITIES_CACHE_TTL_MS`        | 3600000                | CLI8                                                          | 600000 to 86400000 |
 | `HELD_RETRY_INTERVAL_MS`           | 2000                   | CLI25                                                         | 500 to 10000       |
 | `WAIT_HELD_MAX_S`                  | 3600                   | `WAIT_MAX_TIMEOUT_S`, CLI25                                   | 600 to 86400       |

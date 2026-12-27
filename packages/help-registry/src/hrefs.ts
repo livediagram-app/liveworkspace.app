@@ -6,6 +6,7 @@
 // liveworkspace.app's for All Apps, both under `/help`. The origins are the sites' own (@liveworkspace/sites), so a dev
 // server links to the local routers and a build to the live sites.
 
+import { cutText } from '@liveworkspace/model-core/text-cut';
 import { APP_SITES, PLATFORM_SITE, type Site, type SiteId } from '@liveworkspace/sites';
 import { inAppOrder, type AppId, type HelpScope } from './apps';
 import type { Article } from './types';
@@ -109,7 +110,7 @@ export const QUERY_MAX = 200;
 
 /** `href` with the search box's text as `?q=`, trimmed and capped; unchanged when the box is empty. */
 export function withQuery(href: string, query: string): string {
-  const q = query.trim().slice(0, QUERY_MAX);
+  const q = cutText(query.trim(), QUERY_MAX);
   if (!q) return href;
   const hash = href.indexOf('#');
   const base = hash < 0 ? href : href.slice(0, hash);

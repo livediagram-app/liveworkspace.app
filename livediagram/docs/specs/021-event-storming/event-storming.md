@@ -709,7 +709,8 @@ then just two notes: the board keeps no relation between them.
 - **The added note is an ordinary note.** It lands one gutter (`ES_NOTE_GAP`)
   beside the note it was added from and CENTRED on it vertically, so the 180-tall
   prose kinds sit against a 200-tall square and still read as one row. If that
-  footprint is taken, the insertion ripple makes room in the same commit, so
+  footprint is taken, by a note standing closer than a gutter too, the insertion ripple makes room in the same commit
+  (a frame the note stands inside takes nothing), so
   the author sees the board behave exactly as the Alt gesture taught them. One
   click is ONE undoable step through the ordinary choke point.
 - **The buttons are paper tabs.** A small tab in the NEXT note's own colour
@@ -835,6 +836,16 @@ low-threshold capture surface can least afford.
   editable and every note tickable. "Add N notes" commits the included ones
   through the ordinary choke point in one step, so a single Undo takes the
   whole import back.
+- **The draft and Undo.** The notes land as a draft that Add keeps and Discard takes away. Discard removes the draft's
+  notes and nothing else: an edit the author made elsewhere meanwhile stays, and no Undo or Redo brings the discarded
+  notes back. After Add, undoing an edit made while the draft was open leaves the notes added. A draft also ends when
+  Undo takes the landing back or its last note is deleted, and the rest of the board, faded while the draft is open,
+  comes back to full strength; it is faded on the draft's own tab only. Whoever cannot change the tab sees the notes
+  without the Add and Discard bar.
+- **Everything already there.** When every note in the photo is on the board, nothing lands: the board frames the
+  matched notes and a notice says so, with how many read differently. There is no draft and no undo step.
+- **Add stops the reading.** Words still being read when Add is pressed are no longer read, so the next photo's words
+  do not wait behind them.
 - **Where a photo with nothing in common lands:** to the RIGHT of the board's
   bounding box, one note width clear, its top row aligned with the board's top
   row (on its lane). The x axis is time, and a fresh
@@ -924,7 +935,8 @@ Decisions from the operator:
     box, never up over the handwriting. Confidence is not shown: a note's box is one line of small text
     wide, and the number was the least actionable thing on it.
   - **click-to-edit, in place.** The words become an input over the photo;
-    Enter or blur commits, Escape reverts.
+    Enter or blur commits, Escape reverts. Cleared words stay cleared: the note
+    lands blank and is not read again.
   - **a tick** at its corner, on by default, which dims the box when cleared.
     Its accessible name carries the note's words, so the boxes can be told
     apart by ear as well as by eye.
@@ -1094,7 +1106,8 @@ Decisions from the operator:
   start, hidden until its turn. Drawn (manual) boxes appear at once.
 - **Drawing a box around an undetected sticky adds that note directly.** The box
   IS the detection: the paper colour under it decides the kind, and a blank note
-  is the fallback. It is not a re-run of the detector.
+  is the fallback. It is not a re-run of the detector. A drag let go past the
+  photo's edge draws up to the edge.
 - **The reader is PLUGGABLE, and the import needs no key either way.** Two
   readers behind one interface (`apps/editor/lib/reading/`), chosen by what the
   deployment HAS rather than by what the author asks for: a model configured on

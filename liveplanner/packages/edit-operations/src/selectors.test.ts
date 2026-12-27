@@ -30,6 +30,12 @@ const withElements = (...extra: Element[]): Tab => {
 };
 
 describe('selector rows', () => {
+  it('reads a label broken over lines as one line', () => {
+    const state = stateOf(withElements(view('two-lines', 'Order\nis  shipped')));
+    expect(ids('"order is shipped"', state)).toEqual(['two-lines']);
+    expect(ids('label~"is shipped"', state)).toEqual(['two-lines']);
+  });
+
   it('a ref, any unique prefix or the id', () => {
     expect(ids('w1')).toEqual(['w1']);
     const tab = withElements(view('7f3a2c91-0000-4000-8000-000000000001', 'Idea'));

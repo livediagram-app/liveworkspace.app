@@ -10,3 +10,4 @@ export * from './article-markdown';
 export * from './article-markdown-io';
 export * from './article-markdown-pictures';
 export * from './article-pictures';
+export * from './front-matter';

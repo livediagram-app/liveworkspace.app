@@ -139,6 +139,8 @@ describe('add <kind>', () => {
     });
     expect(added('add sticky below:n3', layered(false)).layerId).toBe('notes');
     expect(added('add sticky below:n3', layered(true)).layerId).toBe('base');
+    // n4 names no layer, so it is on the base one; the top layer is not where its neighbour goes.
+    expect(added('add sticky below:n4', layered(false)).layerId).toBe('base');
     expect(added('add sticky')).not.toHaveProperty('layerId');
   });
 
@@ -278,7 +280,15 @@ describe('add <kind>', () => {
     expect(lines(outcome)).toContain('f2  +below');
   });
 
-  it('makes room on whichever side the box goes, and grows without making room along the flow', () => {
+  // `after:` is one of the four sides (EO24), so it makes way as they do: it went past what lay outside the frame,
+  // which then grew over the gap.
+  it('places a box along the flow beside its neighbour, moving what lay past the frame on', () => {
+    const placed = (word: string) => lines(run(`add square label=Next ${word}:n5 width=100`));
+    expect(placed('after')).toEqual(placed('below'));
+    expect(placed('after')).toContain('» n6 n7 n8 t1  +0,+222 (make room)');
+  });
+
+  it('grows the frame on whichever side the box goes', () => {
     for (const op of [
       'add square label=L left-of:n4',
       'add square label=A above:n4',

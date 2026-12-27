@@ -15,6 +15,7 @@ import type { ChartRect } from './chart-frame';
 import { chartAxisLabel } from './chart-frame';
 import { barPath, chartLineWidth, smoothPath } from './chart-style';
 import { glyphWidth } from './glyph-width';
+import { barValueRoom } from './chart-values';
 import type { LineSeries, PieSlice } from './data-shapes';
 
 export type ChartPoint = { x: number; y: number };
@@ -133,6 +134,9 @@ export type BarMarks = {
   // Show Axis (pie-chart.md): each tick at its place along the value axis (a y on a column chart, an x on a bar
   // chart), its gridline running across the plot from `span` to its end. Empty without.
   axis: { ticks: { at: number; text: string }[]; span: [number, number] };
+  // Where a bar chart's names end: its plot's left edge, less the room the numbers of bars below zero take. A column
+  // chart's is its plot's left edge, unused.
+  nameEdge: number;
   // The room each bar's category name has: a column's slot across, or the column left of a bar chart's plot.
   nameRoom: number;
 };
@@ -141,6 +145,8 @@ export type BarMarks = {
 const NAME_GAP = 6;
 // The share of a bar chart's width its names may take at most.
 const NAME_COLUMN_SHARE = 0.3;
+// The share of it the numbers past one end of its bars may take at most.
+const NUMBER_SHARE = 0.25;
 
 // Upright columns from a zero baseline, or (horizontal) bars to the right of one; a value below zero hangs below it
 // (runs left of it), as standard charts draw them (docs/specs/009-elements/pie-chart.md "Below zero on a column or
@@ -156,6 +162,8 @@ export function barMarks(
   showAxis = false,
   // The tick labels' size (chart-style.ts chartTickPx).
   tickPx = AXIS_TICK_FONT_PX,
+  // Show Values' size (chart-style.ts chartValuePx), 0 without: a bar chart's plot leaves its numbers their room.
+  valuePx = 0,
 ): BarMarks {
   // The range always holds zero; one pass, as a chart may hold many data. A value that is not a number draws as
   // zero.
@@ -183,8 +191,12 @@ export function barMarks(
     // The names sit left of the plot, in a column as wide as the widest needs (up to 30% of the chart).
     const widest = Math.max(0, ...data.map((d) => glyphWidth(d.label, tickPx)));
     const nameCol = Math.min(area.w * NAME_COLUMN_SHARE, widest + NAME_GAP + 4);
-    const leftX = ox + area.x + Math.max(area.w * 0.06, nameCol);
-    const fullW = Math.max(1, ox + area.x + area.w * 0.94 - leftX);
+    const numbers = valuePx > 0 ? barValueRoom(data, valuePx) : { left: 0, right: 0 };
+    const most = area.w * NUMBER_SHARE;
+    const nameEdge = ox + area.x + Math.max(area.w * 0.06, nameCol);
+    const leftX = nameEdge + Math.min(most, numbers.left);
+    const rightPad = Math.max(area.w * 0.06, Math.min(most, numbers.right));
+    const fullW = Math.max(1, ox + area.x + area.w - rightPad - leftX);
     const xOf = (v: number) => leftX + at(v) * fullW;
     const zeroX = xOf(0);
     const innerH = Math.max(1, area.h - padY * 2 - tickRow);
@@ -210,7 +222,8 @@ export function barMarks(
       }),
       origin: { x: zeroX, y: y0 + innerH / 2 },
       floor: leftX,
-      nameRoom: Math.max(0, leftX - (ox + area.x) - NAME_GAP),
+      nameEdge,
+      nameRoom: Math.max(0, nameEdge - (ox + area.x) - NAME_GAP),
       axis: {
         ticks: scale?.ticks.map((t) => ({ at: xOf(t.value), text: t.text })) ?? [],
         span: [y0, y0 + innerH],
@@ -250,6 +263,7 @@ export function barMarks(
     }),
     origin: { x: ox + area.x + area.w / 2, y: zeroY },
     floor: footY,
+    nameEdge: x0,
     nameRoom: slot,
     axis: {
       ticks: scale?.ticks.map((t) => ({ at: yOf(t.value), text: t.text })) ?? [],

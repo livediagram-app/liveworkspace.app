@@ -39,7 +39,7 @@ import {
 } from './db';
 import { getPlanItemTypes } from './plan-room/plan-content';
 import type { ProjectDTO, PlanEnv } from './types';
-import { dashboardImageOf } from './thumbnail-dashboard';
+import { boardNamesOf, dashboardImageOf } from './thumbnail-dashboard';
 
 // The plan fields a drawing needs. `itemTypes`: a caller that read them passes them; one that did not leaves them
 // out, and they are read only when a drawing draws cards. Never defaulted to none: a board then takes no type and
@@ -266,7 +266,17 @@ async function renderTabBodyToSvg(
       })
     : undefined;
   const types = plan ? typesOf(catalogue) : undefined;
+  // A named tab's picture is what a link confined to that tab gets, so it reads no other tab's boards. A picture is
+  // still drawn, its rows named by the states alone, when the other boards cannot be read.
+  const boardNames =
+    plan && !laidOut && !scoped
+      ? await boardNamesOf(env, liveDoc.id, tab).catch((err: unknown) => {
+          console.warn('[thumbnail] board names unread', { error: String(err) });
+          return null;
+        })
+      : null;
   const drawWith = {
+    ...boardNames,
     resolveIconArt: resolveIconExportArt,
     resolveStickerArt,
     items,

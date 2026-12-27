@@ -148,10 +148,14 @@ who can build a course will mostly take them. The Courses view therefore has two
   page tree with a filter, each page ticked on or off, and beside it the Reading Order, the pages in the order ticked,
   each with Move Up, Move Down and Remove. At least one page is needed (Create Course stays off until then; it says
   how many when more than one). Create Course makes it as a Draft with those pages and opens it in Build.
+  If a page or setting could not be saved once the course is made, it opens in Build as far as it got and a toast says
+  so, so pressing again never makes a second course.
 - **Add Page** in Build opens **Course Pages** (Thomas, 2026-12-15): the wizard's own page step with the course's
   pages already ticked in their order. Tick more to add them, untick to take them out, reorder in Reading Order, then
   Save Pages; a page leaving with questions says so first. New pages join before any leave, so the course never
-  empties.
+  empties. A page someone else added meanwhile stays, after these. A page is in a course once: adding one already there
+  changes nothing.
+- **A change that could not be saved** says so and shows the course as it is now, so a choice never reads as made.
 - **Taking a course, the top row leaves out Call and Share** (Thomas, 2026-12-15): they are about the knowledgebase,
   not the course. Build keeps them.
 - **A course always keeps one page** (Thomas, 2026-12-15): its only page has no Remove in the rail, its ⋯ says A
@@ -192,7 +196,8 @@ who can build a course will mostly take them. The Courses view therefore has two
   cut there, never through an emoji.
 - An **agent** (over MCP or the CLI) may create and change courses and their questions too. Whatever it writes is a
   suggestion, as Draft for Me's, until an Editor adds it (decided, from [AI Editing](ai-editing.md)'s rule that agents
-  suggest).
+  suggest). So it changes and deletes suggestions alone: a question already in the course, and a page that has one, is an
+  Editor's to change or remove in person (`403 forbidden`), as removing it takes every learner's answers.
 
 ## Agents build, people answer
 
@@ -262,7 +267,8 @@ who can build a course will mostly take them. The Courses view therefore has two
 - Names and answers leave the api only for those rows; everyone else gets counts and their own state.
 - **Export**: Results' CSV, one row a learner (name, email, started, finished, score, passed,
   per-step marks). The email is filled for members of the knowledgebase's team, and only when the Editor exporting is in
-  that team themselves (its member list shows them already); it is empty otherwise, and always for an API token.
+  that team themselves (its member list shows them already); it is empty otherwise, and always for an API token. The
+  file starts with the UTF-8 mark, so a spreadsheet reads an accented name as it is.
 
 ## Where it shows
 

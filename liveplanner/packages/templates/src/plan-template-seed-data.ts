@@ -48,8 +48,10 @@ export type SeedCard = {
   // Dots on the card, one each from as many example voters.
   votes?: number;
   // A repeat rule (docs/specs/026-plan/items.md "Repeating cards"), less the stamps the made card takes: `from` is the
-  // day the project is made and `timeZone` its maker's (plan-template-seeds.ts).
-  repeat?: Omit<RepeatRule, 'from' | 'timeZone' | 'until'>;
+  // day the project is made (a later due day instead) and `timeZone` its maker's (plan-template-seeds.ts).
+  // `daysFromToday` names a dated card's weekdays by days from today, so its due day is one of them and every copy is
+  // due on the day it comes.
+  repeat?: Omit<RepeatRule, 'from' | 'timeZone' | 'until'> & { daysFromToday?: readonly number[] };
   archived?: true;
 };
 

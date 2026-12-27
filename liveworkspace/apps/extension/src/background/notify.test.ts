@@ -53,6 +53,18 @@ describe('badge', () => {
 });
 
 describe('notifyInbox', () => {
+  it('never notifies an unread row again, however many came after it', async () => {
+    await notifyInbox([row('old')]);
+    const told: string[] = [];
+    // Newest first, as the Inbox lists them, with the old one still unread at the end.
+    for (let i = 0; i < 12; i++) {
+      const newer = Array.from({ length: 20 }, (_, n) => row(`r${i}-${n}`));
+      told.push(...(await notifyInbox([row('old')])).map((r) => r.key));
+      await notifyInbox([...newer, row('old')]);
+    }
+    expect(told).toEqual([]);
+  });
+
   it('learns what is there on the first look, then notifies only new unread rows, three at most', async () => {
     expect(await notifyInbox([row('a')])).toEqual([]);
     expect(chromeStub.notifications.create).not.toHaveBeenCalled();

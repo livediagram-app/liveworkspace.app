@@ -11,19 +11,19 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
 
 ## The vocabulary
 
-| Operation | Line form                                                               | Does                                                                                          |
-| --------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `add`     | `add <kind> [id=<id>] key=value… [<placement>]`                         | Creates an element, sized for its label by the kind's factory                                 |
-| `set`     | `set <selector> key=value… [all]`                                       | Changes the named fields; `key=` unsets one                                                   |
-| `rm`      | `rm <selector> [all] [keep-arrows]`                                     | Removes; arrows pinned to it go too and are listed, or stay with free ends with `keep-arrows` |
-| `move`    | `move <selector> <placement> \| by=dx,dy [all]`                         | Moves; pinned arrows follow; a stack carries its members; membership changes are reported     |
-| `connect` | `connect <a> -> <b> [id=<id>] [label=…] [line=…] [again]`               | A pinned arrow, anchors chosen facing each other; a second arrow a→b needs `again`            |
-| `rewire`  | `rewire <arrow> from=<x> [to=<y>]` or `to=<y>`                          | Moves one or both ends of an arrow to other elements                                          |
-| `insert`  | `insert <kind> [id=<id>] key=value… between <a> <b>`                    | Puts a node on the a→b arrow: that arrow becomes a→new, a new arrow new→b copies its style    |
-| `unwrap`  | `unwrap <stack>`                                                        | Removes the stack and keeps its members where they are                                        |
-| `order`   | `order <selector> front\|back\|above=<x>\|below=<x>`                    | Changes stacking; stacks stay behind their contents                                           |
-| `layout`  | `layout <selector> [style=flow\|tree\|mindmap] [direction=down\|right]` | Lays out only the selection, keeping its top-left corner                                      |
-| `test`    | `test <selector> key=value…`                                            | Fails the changeset unless the element holds these values                                     |
+| Operation | Line form                                                               | Does                                                                                                                                               |
+| --------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `add`     | `add <kind> [id=<id>] key=value… [<placement>]`                         | Creates an element, sized for its label by the kind's factory                                                                                      |
+| `set`     | `set <selector> key=value… [all]`                                       | Changes the named fields; `key=` unsets one                                                                                                        |
+| `rm`      | `rm <selector> [all] [keep-arrows]`                                     | Removes; arrows pinned to it go too and are listed, or stay with free ends with `keep-arrows`; a badge, step number or pointer note on it goes too |
+| `move`    | `move <selector> <placement> \| by=dx,dy [all]`                         | Moves; pinned arrows follow; a stack carries its members; membership changes are reported                                                          |
+| `connect` | `connect <a> -> <b> [id=<id>] [label=…] [line=…] [again]`               | A pinned arrow, anchors chosen facing each other; a second arrow a→b needs `again`                                                                 |
+| `rewire`  | `rewire <arrow> from=<x> [to=<y>]` or `to=<y>`                          | Moves one or both ends of an arrow to other elements                                                                                               |
+| `insert`  | `insert <kind> [id=<id>] key=value… between <a> <b>`                    | Puts a node on the a→b arrow: that arrow becomes a→new, a new arrow new→b copies its style                                                         |
+| `unwrap`  | `unwrap <stack>`                                                        | Removes the stack and keeps its members where they are                                                                                             |
+| `order`   | `order <selector> front\|back\|above=<x>\|below=<x>`                    | Changes stacking; stacks stay behind their contents                                                                                                |
+| `layout`  | `layout <selector> [style=flow\|tree\|mindmap] [direction=down\|right]` | Lays out only the selection, keeping its top-left corner                                                                                           |
+| `test`    | `test <selector> key=value…`                                            | Fails the changeset unless the element holds these values                                                                                          |
 
 - **`replace`** is the other changeset body: a whole tab from `template` or `elements`, exactly
   as the MCP takes them ([MCP server](../015-api/mcp-server.md) §4.3). It is still a changeset: previewed, based,
@@ -54,6 +54,13 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   page are never rewritten.
 - **A new text is a Paragraph**: `add text` makes the Write palette's Paragraph (24 px, left and top aligned, its box
   sized to its label and wrapping at 600 px), not the diagram's 14 px centred label; a `set` field overrides any of it.
+- **Links.** `link=` takes a web or mail address as a [view](document-views.md) prints it (`link=https://…`, a bare host given
+  https) and stores it as a link; a link to a tab or document is its JSON object. Any other text is `invalid_value`.
+  Raw elements take an address the same way.
+- **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`) and as runs
+  (`richText`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
+  keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
+  the runs, and runs written alone set the plain words.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
   `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces: a family name such as "serif" drew in the tab's font in silence), and the diagram-building kinds'

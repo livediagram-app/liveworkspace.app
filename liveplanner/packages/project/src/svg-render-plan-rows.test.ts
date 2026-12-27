@@ -56,6 +56,27 @@ describe('a Rows board image', () => {
     expect(planBoardFitHeight(board(), new Map(), 'light')).toBe(420);
   });
 
+  // plan-board.md "All Cards" and "Done columns": the other boards name its rows and say which cards are done.
+  it('names an All Cards board’s rows from the plan, empty ones too, and strikes its done cards', () => {
+    const el = {
+      ...board(),
+      planBoard: { ...presetSetup('all-cards'), layout: 'rows' },
+    } as BoxedElement & { type: 'shape' };
+    const items = new Map([
+      ['a', item('a', 1, 'x1')],
+      ['b', item('b', 3, 'x2')],
+    ]);
+    const statusNames = new Map([
+      ['x1', 'Brewing'],
+      ['x2', 'Served'],
+      ['x3', 'Sent Back'],
+    ]);
+    const svg = svgBoxed(el, { items, statusNames, itemsDone: (s) => s === 'x2' });
+    for (const name of statusNames.values()) expect(svg).toContain(name);
+    const lines = (s: string) => (s.match(/<line/g) ?? []).length;
+    expect(lines(svg)).toBe(lines(svgBoxed(el, { items, statusNames })) + 1);
+  });
+
   // As on screen: a section over its WIP limit counts in the warning colour, and the foot is never drawn past.
   it('warns of a section over its limit, and draws nothing below the board', () => {
     const setup = presetSetup('kanban');

@@ -68,6 +68,8 @@ export function useDropSend(onSent: (sent: Sent) => void) {
         const result = await rpc.send({ place, payload });
         onSent({ result, place });
       } catch (error) {
+        // Its place may have gone (a column deleted, a page trashed) since it was read: the next drop reads it again.
+        placesHeld.delete(item.id);
         onSent({ error: failureText(error, 'It didn’t send') });
       } finally {
         setSending(null);

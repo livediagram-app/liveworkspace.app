@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@liveplanner/project';
 import { blankQuestion, type FormDefinition } from '@liveplanner/forms';
-import type { Item } from '@liveplanner/items';
+import { presetSetup, type Item } from '@liveplanner/items';
 import { emptyLayout, type SheetJson } from '@liveplanner/sheets';
 import { drawOfflinePlan, drawOfflinePlanIn } from './offline-preview';
 import { testRecord, testTab } from './offline-test-utils';
@@ -72,6 +72,22 @@ describe('an Offline plan’s preview', () => {
     expect(svg).toContain('Applied');
     expect(svg).toContain('Priya Shah');
     expect(svg).toContain('Sam Lee');
+  });
+
+  it('names an All Cards board’s rows as the plan’s other boards name them', () => {
+    const all = { ...board('b2'), planBoard: { ...presetSetup('all-cards'), layout: 'rows' } };
+    const svg = drawOfflinePlanIn(
+      testRecord({
+        tabs: [
+          testTab('t1', { elements: [all as never] }),
+          testTab('t2', { elements: [board('b1')] }),
+        ],
+        items: [card('i1', 'Priya Shah', 'todo')],
+      }),
+      'light',
+    );
+    expect(svg).toContain('Applied');
+    expect(svg).toContain('Hired');
   });
 
   it('draws a Sheet with its cells', () => {

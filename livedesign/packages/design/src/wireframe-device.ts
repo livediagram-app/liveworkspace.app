@@ -428,7 +428,9 @@ export function wireframeAddress(name: string | undefined): string {
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40);
+    .replace(/^-/, '')
+    .slice(0, 40)
+    // After the cut, which can land on a dash.
+    .replace(/-$/, '');
   return slug ? `example.com/${slug}` : 'example.com';
 }

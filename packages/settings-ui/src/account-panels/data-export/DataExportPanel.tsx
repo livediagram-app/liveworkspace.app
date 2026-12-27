@@ -197,8 +197,8 @@ export function DataExportPanel() {
                 Your Teams
               </h5>
               <p className="px-4 pt-1 text-xs text-slate-500 sm:px-5 dark:text-slate-400">
-                Everything each team you run owns, and every comment in it. Each member’s own
-                download holds their images.
+                Everything each team you run owns, every comment in it and the images in its
+                gallery.
               </p>
               <ul className="divide-y divide-slate-100 dark:divide-slate-700/70">
                 {load.data.teams.map((team) => (

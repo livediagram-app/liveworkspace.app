@@ -218,12 +218,20 @@ export async function addQuestionRoute(route: KnowledgeRoute, course: Course): P
   return json(builderQuestion((await questionOf(ctx.env, id))!), { status: 201 });
 }
 
+/** A question in the course is a person's to change or take out: whatever an agent writes is a suggestion (courses.md
+ *  "Writing questions"), and taking one out takes every learner's answer to it. */
+export const agentOnLive = (route: KnowledgeRoute, question: Pick<Question, 'status'>): boolean =>
+  isAgent(route.ctx) && question.status === 'live';
+export const LIVE_IS_A_PERSONS =
+  'An Editor changes or deletes a question that is in the course. Agents change suggestions.';
+
 export async function changeQuestionRoute(
   route: KnowledgeRoute,
   course: Course,
   question: Question,
 ): Promise<Response> {
   const { ctx } = route;
+  if (agentOnLive(route, question)) return refused('forbidden', { message: LIVE_IS_A_PERSONS });
   const body = await readBody(ctx.request);
   if (!body) return refused('invalid_change');
   const fields = parseQuestionFields(body, true);

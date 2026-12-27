@@ -38,8 +38,8 @@ const CONTINUED_TITLE_MAX = 120;
 const blockText = (b: ArticleBlock): string =>
   'runs' in b ? b.runs.map((r) => r.text).join('') : b.type === 'code' ? b.text : '';
 
-// A word: a run of letters or digits (an apostrophe or hyphen inside keeps it one word).
-const WORD = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
+// A word: a run of letters or digits with their marks (an apostrophe or hyphen inside keeps it one word).
+const WORD = /[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu;
 
 /** How many words a piece of plain text holds (a note card's, a block's). */
 export function spokenWordCount(text: string): number {

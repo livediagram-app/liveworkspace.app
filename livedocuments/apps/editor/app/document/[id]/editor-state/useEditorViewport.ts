@@ -11,7 +11,7 @@ import {
   useState,
   useEffectEvent,
 } from 'react';
-import { buildOf, presentedBuild, resolveSlide, slideFrame } from '@livedocuments/document';
+import { buildOf, presentedBuild, shownOnSlide, slideFrame } from '@livedocuments/document';
 import { useFollowMe } from '@liveworkspace/workbench/hooks/collab/useFollowMe';
 import { useShowFollowersMyView } from '@liveworkspace/workbench/hooks/collab/useShowFollowersMyView';
 import { commitUserPreferences } from '@/lib/user-preferences';
@@ -171,7 +171,7 @@ export function useEditorViewport({
   // The slide's elements, resolved fresh every render so an edit landing
   // underneath a presentation shows through (references, never copies).
   const presentingElements = useMemo(
-    () => (presentingStep ? resolveSlide(presentingStep.slide, presentingStep.tab) : null),
+    () => (presentingStep ? shownOnSlide(presentingStep.slide, presentingStep.tab) : null),
     [presentingStep],
   );
   // What the canvas draws of it (presentation-mode.md "Builds"): the slide less the builds still to come, and the

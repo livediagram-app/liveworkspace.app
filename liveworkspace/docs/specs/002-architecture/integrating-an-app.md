@@ -113,7 +113,7 @@ Who signed in comes from the ID token: `sub`, `email`, `name`, `given_name` and 
 In the browser, keep the access token in memory. Call `POST /auth/token` on load and again a
 minute before `expiresAt`, then send the token as `Authorization: Bearer …`.
 Refresh tokens rotate, and two tabs refreshing at once is fine: the accounts Worker replays the
-same answer for 30 seconds.
+same answer for five minutes.
 
 ## Deleting an account
 

@@ -48,7 +48,7 @@ export function axisScale(lo: number, hi: number, fromData = false): AxisScale {
   for (let i = 0; i <= count; i++) {
     // Rounded to the step's own precision, so 0.1 + 0.2 reads 0.3.
     const value = Number((min + i * step).toPrecision(12));
-    ticks.push({ value, text: shortNumber(value, decimals) });
+    ticks.push({ value, text: shortNumber(value, decimals, step) });
   }
   return { min, max, ticks };
 }

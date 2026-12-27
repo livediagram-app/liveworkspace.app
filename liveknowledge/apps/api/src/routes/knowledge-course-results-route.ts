@@ -23,6 +23,9 @@ import { builderQuestion } from './knowledge-course-views';
 
 // ---- Results ----
 
+// The UTF-8 byte order mark: without it Excel reads the file in its own code page, and "José" as "JosÃ©".
+const CSV_BOM = '\uFEFF';
+
 export async function resultsRoute(
   route: KnowledgeRoute,
   course: Course,
@@ -134,7 +137,7 @@ export async function resultsRoute(
       .replace(/\s+/g, '-')
       .toLowerCase() || 'course'
   }.csv`;
-  return new Response(lines.join('\n') + '\n', {
+  return new Response(CSV_BOM + lines.join('\n') + '\n', {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,

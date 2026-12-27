@@ -4,11 +4,11 @@
 // the projection's own sort, so a 500-card board draws in a few milliseconds (plan-diagram-graph.perf.test.ts).
 import { cutText } from '@liveworkspace/model-core/text-cut';
 import type { Item } from './item';
-import { itemTitle } from './item';
+import { itemStatus, itemTitle } from './item';
 import { projectBoard } from './board';
 import { blockerIdsOf } from './blocked-by';
 import type { PlanBoardSetup, QuickFilter } from './board-model';
-import { isDoneColumn } from './done-columns';
+import { isDoneColumn, type PlanFinished } from './done-columns';
 import type { ItemTypeDef } from './item-types';
 import { typeIn } from './type-catalogue';
 import { cardRefTitle } from './card-prefix';
@@ -99,7 +99,7 @@ export function criticalPathOf(
 }
 
 export type PlanGraphInput = {
-  setup: PlanBoardSetup;
+  setup: PlanBoardSetup & PlanFinished;
   items: ReadonlyMap<string, Item>;
   types: readonly ItemTypeDef[];
   // The board's own filter as it reads for this person today; none draws every card.
@@ -134,7 +134,8 @@ export function planDiagramGraph({
         seen.add(item.id);
         total += 1;
         if (placed.length >= max) continue;
-        placed.push({ item, lane, done });
+        const finished = done || !!setup.planFinished?.includes(itemStatus(item) ?? '');
+        placed.push({ item, lane, done: finished });
         any = true;
       }
     if (any) lanes.push({ id: lane, label: cutLabel(col.column.name || 'Untitled') });

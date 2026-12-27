@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 // Sending (feedback.md "Sending"): the request, and each answer's outcome.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { feedbackBase, outcomeOf, sendFeedback } from './send';
+import { feedbackBase, outcomeOf, sendFeedback, sendTimeoutMs } from './send';
 
 const INPUT = { app: 'livediagram', feeling: 'Okay', url: 'https://x.test/' } as const;
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('sendFeedback', () => {
@@ -33,6 +34,46 @@ describe('sendFeedback', () => {
       vi.fn(async () => Promise.reject(new Error('offline'))),
     );
     expect(await sendFeedback('https://c.test', INPUT, null)).toBe('failed');
+  });
+});
+
+describe('a send that stalls', () => {
+  // A connection that never answers, ended as a browser ends an aborted request.
+  const stall = () =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) =>
+            init.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
+          ),
+      ),
+    );
+
+  it('ends by itself, saying it timed out, and leaves no timer behind', async () => {
+    vi.useFakeTimers();
+    stall();
+    const ended = vi.fn();
+    void sendFeedback('https://c.test', INPUT, null).then(ended);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(ended).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(ended).toHaveBeenCalledWith('timed_out');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('gives a capture the time a slow line needs to carry it', async () => {
+    expect(sendTimeoutMs(0)).toBe(30_000);
+    expect(sendTimeoutMs(2_000_000)).toBe(80_000);
+    vi.useFakeTimers();
+    stall();
+    const ended = vi.fn();
+    const screenshot = { type: 'image/webp', data: 'A'.repeat(2_000_000) } as const;
+    void sendFeedback('https://c.test', { ...INPUT, screenshot }, null).then(ended);
+    await vi.advanceTimersByTimeAsync(79_000);
+    expect(ended).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(ended).toHaveBeenCalledWith('timed_out');
   });
 });
 

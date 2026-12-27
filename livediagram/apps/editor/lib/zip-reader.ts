@@ -41,8 +41,15 @@ function findEndRecord(view: DataView): number {
   return -1;
 }
 
-const decodeName = (bytes: Uint8Array, utf8: boolean) =>
-  new TextDecoder(utf8 ? 'utf-8' : 'latin1').decode(bytes);
+// A name with no UTF-8 flag is read as UTF-8 all the same when it is valid UTF-8 (macOS's Compress never sets the flag),
+// else as the old code page, byte for byte: as packages/office-files/src/zip.ts reads one.
+function decodeName(bytes: Uint8Array, utf8: boolean): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: !utf8 }).decode(bytes);
+  } catch {
+    return new TextDecoder('latin1').decode(bytes);
+  }
+}
 
 /** The Zip's entries from its central directory, or a named refusal. */
 export function listZip(

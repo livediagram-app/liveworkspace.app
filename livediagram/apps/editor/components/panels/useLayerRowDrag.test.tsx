@@ -78,6 +78,25 @@ describe('useLayerRowDrag', () => {
     expect(hook.result.current.dropEdge).toBe('bottom');
   });
 
+  it('restacks nothing when the browser takes the pointer, as a finger scrolling the list does', () => {
+    const { hook, onReorderLayer } = setup();
+    act(() => hook.result.current.rowPointerDown('bottom')(ev(100)));
+    act(() => hook.result.current.rowPointerMove(ev(90)));
+    act(() => hook.result.current.rowPointerMove(ev(20)));
+    expect(hook.result.current.dropTargetId).toBe('top');
+    act(() => hook.result.current.rowPointerCancel());
+    expect(onReorderLayer).not.toHaveBeenCalled();
+    expect(hook.result.current.dragId).toBeNull();
+    expect(hook.result.current.dropTargetId).toBeNull();
+  });
+
+  it('forgets a press let go off the list, so a pointer passing over never drags', () => {
+    const { hook } = setup();
+    act(() => hook.result.current.rowPointerDown('bottom')(ev(118)));
+    act(() => hook.result.current.rowPointerMove(ev(60, { buttons: 0 })));
+    expect(hook.result.current.dragId).toBeNull();
+  });
+
   it('never starts from a row button, or from the right button', () => {
     const { hook } = setup();
     const button = document.createElement('button');

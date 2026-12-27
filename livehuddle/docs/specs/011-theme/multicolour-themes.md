@@ -50,15 +50,19 @@ Multi-colour assignment needs the **whole element list** (to see the arrow graph
 
 - `recolourElementsForTheme(elements, theme)`: used when a template or Markdown import is painted with a theme.
 - `switchThemeElements(elements, prev, next)`: the Theme accordion / welcome picker "apply a theme" path. Preserves a field the user hand-customised away from the previous theme, same per-field rule as the single-colour `switchThemeElement`.
-- `resetThemeElementsToTheme(elements, theme)`: the "Reset elements to theme" button; force-repaints every branch from the palette, overwriting customs.
+- `resetThemeElementsToTheme(elements, theme)`: the hard reset a theme pick takes when the tab's old theme no longer resolves; force-repaints every branch from the palette, overwriting customs.
 
 Each computes the branch map once, then reuses the existing per-element transforms by handing them a **synthetic per-element theme** whose `elementFill / elementStroke / elementText` are that element's resolved branch colours. This keeps every existing rule (sticky notes keep their amber, `themeLockFill` fills survive, tables track the backdrop) working without a parallel code path. For a single-colour theme the wrappers fall straight through to the per-element helpers, so nothing changes for the other 21 single-colour themes. `resetArrowsToTheme` is the fourth wrapper: it repaints only arrows, each from its branch ([Canvas + Theme dialog](../../../../livediagram/docs/specs/011-theme/canvas-and-theme-dialog.md)).
 
 The branch walk itself never logs; it runs inside every wrapper. Each wrapper logs once per call on a palette theme, naming the operation, the theme, and the element and branch counts, so a theme apply leaves a trace without the walk flooding the console.
 
+### Switching themes
+
+A field counts as still on the old theme when it holds any of that theme's own colours for that field: the root's, any branch's or, on a per-shape theme such as UML, any kind's (`../packages/element-model/src/worn-theme.ts`). An element is painted by its branch as the tab stood then, and adding, deleting or connecting elements afterwards moves the branches, so comparing with today's branch alone left most of a changed tab in the old theme's hues. A colour set by hand that is none of the theme's is kept.
+
 ### Newly-added elements
 
-A brand-new element dropped on a multi-colour-themed tab has no place in the arrow graph yet, so `deriveNewBoxedColours` gives it the theme's `rootColor`. Once the user connects it into the hierarchy, **Reset elements to theme** (or re-picking the theme) re-runs the branch walk and gives the limb its proper hue. This is deliberate: silently re-rainbowing the whole canvas every time an arrow is drawn would be surprising and would fight a user who has hand-coloured things.
+A brand-new element dropped on a multi-colour-themed tab has no place in the arrow graph yet, so `deriveNewBoxedColours` gives it the theme's `rootColor`. Once the user connects it into the hierarchy, re-picking the theme re-runs the branch walk and gives the limb its proper hue. This is deliberate: silently re-rainbowing the whole canvas every time an arrow is drawn would be surprising and would fight a user who has hand-coloured things.
 
 ## UI
 

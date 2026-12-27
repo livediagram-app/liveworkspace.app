@@ -4,12 +4,15 @@
 // shapes down with it. They are render-free and unit-tested now; everything
 // that genuinely needs a rasteriser lives here.
 
-import type { ItemsResponse, SheetsResponse } from '@liveplanner/api-schema';
+import type { ItemsResponse, PlanResponse, SheetsResponse } from '@liveplanner/api-schema';
 import { renderModelsForTab, sheetFramesOf } from '@liveplanner/sheets';
 import {
+  boardSetupsOfTab,
   cardSourceOf,
+  doneStatusesOf,
   readItemTypeCatalogue,
   typesOf,
+  type IsDoneStatus,
   type Item,
   type ItemTypeCatalogue,
   type ItemTypeDef,
@@ -54,6 +57,9 @@ async function planContentFor(
 ): Promise<{
   items?: ReadonlyMap<string, Item>;
   itemTypes?: readonly ItemTypeDef[];
+  // The plan's status names and done rule, for an All Cards or Archive board (docs/specs/026-plan/plan-board.md).
+  statusNames?: ReadonlyMap<string, string>;
+  itemsDone?: IsDoneStatus;
   sheets?: ReadonlyMap<string, SheetRenderModel>;
   // The sheets read, for the charts linked to them to draw what their cells hold now.
   sheetJson?: SheetsResponse['sheets'];
@@ -87,7 +93,10 @@ async function planContentFor(
   );
   // The items, and the project's item types so custom types keep their colours
   // (docs/specs/026-plan/item-types.md).
-  const [items, doc] =
+  const wholeBoard = boardSetupsOfTab(tab.elements).some(
+    (b) => b.setup.allCards || b.setup.archive,
+  );
+  const [items, doc, outline] =
     plan || sheetCards
       ? await Promise.all([
           apiJson<ItemsResponse>(auth.env, auth.token, `${path}/items`).catch(() => null),
@@ -96,12 +105,21 @@ async function planContentFor(
             auth.token,
             path,
           ).catch(() => null),
+          wholeBoard
+            ? apiJson<PlanResponse>(auth.env, auth.token, `${path}/plan`).catch(() => null)
+            : null,
         ])
-      : [null, null];
+      : [null, null, null];
   const itemTypes = typesOf(readItemTypeCatalogue(doc?.project?.itemTypes ?? null));
   return {
     ...(items ? { items: new Map(items.items.map((i) => [i.id, i])) } : {}),
     ...(plan ? { itemTypes } : {}),
+    ...(outline
+      ? {
+          statusNames: new Map(outline.statuses.map((s) => [s.status, s.name])),
+          itemsDone: doneStatusesOf(outline.boards),
+        }
+      : {}),
     ...(sheets ? { sheetJson: sheets.sheets } : {}),
     ...(sheets
       ? {
@@ -138,6 +156,8 @@ export async function tabPreview(
         content.items,
         canvasSurface(drawn.backgroundColor ?? '#ffffff'),
         content.itemTypes,
+        content.itemsDone,
+        content.statusNames,
       );
       if (height <= el.height) return el;
       const grown = { ...el, height };

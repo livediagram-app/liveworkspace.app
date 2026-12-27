@@ -6,7 +6,7 @@
 // SLIDE_HEADLINE_MAX characters. Pure.
 import {
   LABEL_FONT_PX,
-  resolveSlide,
+  shownOnSlide,
   type Deck,
   type Slide,
   type Tab,
@@ -31,7 +31,7 @@ function sizeWeight(size: TextSize | undefined): number {
 export function slideHeadline(slide: Slide, tab: Tab | undefined): string | null {
   if (!tab) return null;
   let best: { label: string; size: number; y: number } | null = null;
-  for (const el of resolveSlide(slide, tab)) {
+  for (const el of shownOnSlide(slide, tab)) {
     if (el.type !== 'text') continue;
     const label = (el.label ?? '').replace(/\s+/g, ' ').trim();
     if (!label) continue;

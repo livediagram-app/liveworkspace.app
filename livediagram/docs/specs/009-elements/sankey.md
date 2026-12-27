@@ -29,7 +29,7 @@ flows, so nobody has to position a band by hand.
    would misread, `Phase [1]` or `'90s hits`, is written as a quoted CSV row, `"Phase [1]","Phase [2]",40`), and also reads
    `Salary -> Budget: 3200` and spreadsheet rows (`Salary, Budget, 3200` or tab-separated, a header row
    skipped). Pasting a column of rows from a spreadsheet just works. **Import CSV** reads a file the
-   same way.
+   same way. `3,200` is 3200 and `12,5` is 12.5.
 5. **Style it.** From the menu: the nodes' colours, how bands are coloured, how the columns align, what
    the labels say, the unit, the text size, a palette, and an animation (below).
 

@@ -315,8 +315,14 @@ function svgBoxedFace(source: BoxedElement, opts: BoxedExportOptions): string {
     !selfLabelled(el)
       ? opts.resolveIconArt?.(el.iconId)
       : undefined;
+  // A status marker hugs the label the same way (docs/specs/009-elements/shape-markers.md).
+  const drawsMarker =
+    el.type === 'shape' &&
+    !!el.marker &&
+    (shape.kind === 'rect' || shape.kind === 'ellipse' || shape.kind === 'diamond') &&
+    !selfLabelled(el);
   const inline =
-    iconArt && el.type === 'shape'
+    el.type === 'shape' && (iconArt || drawsMarker)
       ? inlineIconLayout(el, label, iconArt, labelColor, el.textSize ?? 'scale')
       : null;
   if (inline) label = inline.label;

@@ -132,7 +132,14 @@ export async function readPlanCards(
   const tab = tabs.find((t) => t.id === boardId);
   const setup = tab ? boardOf(tab) : null;
   if (!tab || !setup) return { status: 'not_found' };
-  const projection = projectBoard(setup, reads.items, {}, reads.types, reads.statusNames);
+  const projection = projectBoard(
+    setup,
+    reads.items,
+    {},
+    reads.types,
+    reads.statusNames,
+    reads.isDone,
+  );
   // Each card once, in board order (a card in several swimlanes is one card).
   const seen = new Set<string>();
   const records: PlanRecord[] = [];

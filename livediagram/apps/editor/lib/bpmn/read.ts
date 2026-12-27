@@ -16,6 +16,8 @@ export type BpmnNode = {
   name: string;
   /** The local names of its event definitions (`messageEventDefinition`, ...). */
   definitions: string[];
+  /** Runs more than once: a loop or multi-instance marker. */
+  repeats?: boolean;
   /** A flow's ends: the attributes, else the child elements a data association carries. */
   sourceRef?: string;
   targetRef?: string;
@@ -64,6 +66,11 @@ export const BPMN_REFUSALS = {
 const HEX = /^#[0-9a-f]{3,8}$/i;
 const hexOr = (v: string | null | undefined): string | undefined =>
   v && HEX.test(v.trim()) ? v.trim() : undefined;
+
+// A reference to an element: a QName, so one a tool wrote with its namespace's prefix (`tns:Task_1`) names `Task_1`
+// (an XML id never holds a colon).
+const refOf = (v: string | null | undefined): string | undefined =>
+  v ? v.slice(v.lastIndexOf(':') + 1).trim() || undefined : undefined;
 
 const num = (el: Element, attr: string): number => {
   const n = Number(el.getAttribute(attr));
@@ -154,24 +161,28 @@ export function readBpmn(text: string): BpmnFile {
         .map((c) => c.localName)
         .filter((n) => n.endsWith('EventDefinition')),
     };
-    const sourceRef =
-      el.getAttribute('sourceRef') ?? childByName(el, 'sourceRef')?.textContent?.trim();
-    const targetRef =
-      el.getAttribute('targetRef') ?? childByName(el, 'targetRef')?.textContent?.trim();
+    if (Array.from(el.children).some((c) => c.localName.endsWith('LoopCharacteristics')))
+      node.repeats = true;
+    const sourceRef = refOf(
+      el.getAttribute('sourceRef') ?? childByName(el, 'sourceRef')?.textContent,
+    );
+    const targetRef = refOf(
+      el.getAttribute('targetRef') ?? childByName(el, 'targetRef')?.textContent,
+    );
     if (sourceRef) node.sourceRef = sourceRef;
     if (targetRef) node.targetRef = targetRef;
     const parentId = el.parentElement?.getAttribute('id');
     if (parentId) node.parentId = parentId;
     const direction = el.getAttribute('associationDirection');
     if (direction) node.direction = direction;
-    const category = el.getAttribute('categoryValueRef');
+    const category = refOf(el.getAttribute('categoryValueRef'));
     if (category) node.categoryValueRef = category;
     nodes.set(id, node);
   }
 
   if (firstDiagram) {
     for (const el of Array.from(firstDiagram.getElementsByTagName('*'))) {
-      const ref = el.getAttribute('bpmnElement');
+      const ref = refOf(el.getAttribute('bpmnElement'));
       if (!ref) continue;
       if (el.localName === 'BPMNShape') {
         const bounds = boundsOf(childByName(el, 'Bounds'));

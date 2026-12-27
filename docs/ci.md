@@ -833,9 +833,24 @@ with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, whic
 tops up the internal service keys: before the first tier, the plan job generates and sets every internal key no
 holder has yet, on all its holders (below), so a new service key reaches its Workers with the deploy that needs it.
 Pasted secrets are never written by a deploy: they are typed in once at install. Secrets a Worker already holds
-survive a deploy untouched. The only credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
+survive a deploy untouched. The only credential is **`CLOUDFLARE_API_TOKEN`** (below): a token for the liveworkspace
 account with Workers Scripts, D1 and Workers R2 Storage edit rights (Workers Scripts edit covers a Worker's secrets;
 R2 edit lets Upload models put an editor's model into the media bucket).
+
+**The deploy token.** A repository secret can be read by a workflow on any branch, so anyone who can push one can take
+it. The token is kept as an environment secret instead, in three environments (Settings > Environments), each with
+**Deployment branches and tags** set to `main` alone, so a run from another branch never gets it:
+
+| Environment         | Read by                                               | Required reviewers |
+| ------------------- | ----------------------------------------------------- | ------------------ |
+| `staging`           | staging's plan and group jobs, and its key rotation   | none               |
+| `production`        | production's plan (its one approval) and key rotation | the owner          |
+| `production-deploy` | production's group jobs, which wait for that approval | none               |
+
+While an environment has no token of its own, its jobs fall back to a repository secret of the same name; once all three
+hold it, that one is deleted. A job with neither stops with an error before it deploys. The group jobs name their
+environment with `deployment: false`, so they record no deployment. **Deploy Production** ships only commits on `main`:
+its `ref` input refuses any other.
 
 **Service keys** ([liveworkspace/docs/specs/001-platform-scope/service-keys.md](../liveworkspace/docs/specs/001-platform-scope/service-keys.md)).
 Every Worker secret is in one manifest, `.github/scripts/service-keys-manifest.mjs`: its holders (the Workers that

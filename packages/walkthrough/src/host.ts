@@ -60,6 +60,6 @@ export type WalkthroughHost = {
   recordHere?: boolean | undefined;
   // Absent: canvas elements alone, and Hide From Recording always offered.
   hideable?: WalkthroughHideable | undefined;
-  // The showing tab's elements, for the arrows a hidden element takes with it (withAttachedArrows).
+  // The item's elements, every tab's, for the arrows a hidden element takes with it (withAttachedArrows).
   elements?: (() => readonly unknown[]) | undefined;
 };

@@ -15,9 +15,11 @@ import { mediaBoxes, paintBars, pixelate, textBoxes } from './redact';
 export { FEEDBACK_UI_ATTR };
 
 // The copy's one added style: every text transparent, in HTML and SVG, including generated content, placeholders and
-// a broken picture's alt text. Important, so it wins over the inline styles the copy carries.
+// a broken picture's alt text. A background clipped to the letters (gradient text) paints them however transparent
+// their colour is, so no background keeps that clip. Important, so it wins over the inline styles the copy carries.
 export const REDACT_CSS = [
   '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important;',
+  '-webkit-background-clip: border-box !important; background-clip: border-box !important;',
   'text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; }',
   '*::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; }',
   'text, tspan, textPath { fill: transparent !important; stroke: transparent !important; }',

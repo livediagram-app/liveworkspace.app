@@ -48,6 +48,7 @@ function renderRow(overrides: Partial<Parameters<typeof LayerRow>[0]> = {}) {
     rowPointerDown: () => () => {},
     rowPointerMove: () => {},
     rowPointerUp: () => {},
+    rowPointerCancel: () => {},
     openRowMenu: vi.fn(),
     onSelectLayer: vi.fn(),
     onToggleVisibility: vi.fn(),

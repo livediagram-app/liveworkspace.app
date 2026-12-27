@@ -8,7 +8,8 @@ import type { Element, Tab } from '@livediagram/document';
 // refusals, and the Tools row with its ways in.
 
 const api = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock('@/lib/api/core', () => ({
+vi.mock('@/lib/api/core', async (original) => ({
+  ...(await original<object>()),
   API_BASE: '/api',
   apiFetch: api.fetch,
   apiHeaders: async (_owner: string, opts: unknown) => ({ opts: JSON.stringify(opts) }),
@@ -57,6 +58,25 @@ describe('previewSvg', () => {
     expect(svg.endsWith('</svg>')).toBe(true);
     expect(svg.match(/stroke-dasharray="8 5"/g)).toHaveLength(1);
     expect(svg).toContain('<rect x="194" y="-6" width="112" height="62"');
+  });
+});
+
+describe('previewSvg, as the canvas draws it', () => {
+  const draft = (el: Element) => ({ preview: [el], touched: [el.id] }) as unknown as AiDrawDraft;
+  const tab: Tab = { id: 't', name: 'T', elements: [] };
+
+  it('takes the viewer’s half of the theme', () => {
+    const paper = (appearance: 'light' | 'dark') =>
+      /<rect [^>]*fill="([^"]+)"/.exec(previewSvg(tab, draft(box('a', 0)), { appearance }))![1]!;
+    expect(paper('light')).not.toBe(paper('dark'));
+  });
+
+  it('turns a turned box’s outline with it, and draws its photos', () => {
+    const turned = previewSvg(tab, draft({ ...box('a', 0), rotation: 90 } as Element));
+    expect(turned).toMatch(/stroke-dasharray="8 5" transform="rotate\(90 50 25\)"/);
+    const photo = { id: 'p', type: 'image', x: 0, y: 0, width: 9, height: 9, imageId: 'p' };
+    const images = new Map([['p', { href: 'data:image/png;base64,cGhvdG8=' }]]);
+    expect(previewSvg(tab, draft(photo as Element), { images })).toContain('cGhvdG8=');
   });
 });
 

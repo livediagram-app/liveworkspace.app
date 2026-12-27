@@ -98,16 +98,29 @@ export function dressed(body: ChangesetReplaceBody, look: TabLook): ChangesetRep
   };
 }
 
-// The graph a body's graph or Mermaid reads as here, or undefined: one this cannot read goes to the api as it is.
-function graphOf(body: ChangesetReplaceBody): GraphInput | undefined {
-  if (body.graph === undefined && body.mermaid === undefined) return undefined;
+// The graph a body's graph or Mermaid reads as here, or nothing: one this cannot read goes to the api as it is.
+function readGraph(body: ChangesetReplaceBody): ReturnType<typeof resolveGraphInput> {
+  if (body.graph === undefined && body.mermaid === undefined) return {};
   try {
     return resolveGraphInput(
       body.graph !== undefined ? { graph: body.graph as GraphInput } : { mermaid: body.mermaid! },
-    ).graph;
+    );
   } catch {
-    return undefined;
+    return {};
   }
+}
+
+/**
+ * What a created document's drawing leaves out of the graph given (docs/specs/015-api/mcp-server.md §4.7 "What a graph
+ * leaves out"), said on stderr: a create answers with the document alone, where a `replace` answers with its notes.
+ */
+export function sayLeftOut(
+  ctx: Pick<VerbContext, 'notice'>,
+  body: ChangesetReplaceBody,
+  name: string,
+): void {
+  for (const note of readGraph(body).notes ?? [])
+    ctx.notice(`tab ${JSON.stringify(name)}: ${note}`);
 }
 
 /**
@@ -124,7 +137,7 @@ export function laidOut(
   const layout = flags.layout ?? body.layout;
   const placed = layout ? { ...body, layout } : body;
   if (!flags.tidy) return placed;
-  const graph = graphOf(body);
+  const { graph } = readGraph(body);
   const step = untangleStep(graph, body.elements ?? null, { tidy: true, layout }, name);
   for (const note of step.notes) ctx.notice(note);
   if (graph) {

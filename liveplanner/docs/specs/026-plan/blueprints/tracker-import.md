@@ -32,7 +32,7 @@ Asana, Jira or Linear export, planning what it makes, and writing it from the ed
   comment JSON a thread is planned to, under project's `THREAD_BYTES` 131,072 with room for the authors);
   `TRACKER_CHOICE_MAX = 20` (`CUSTOM_CHOICE_OPTIONS_MAX`).
 - `TrackerSkipReason = 'archivedCards' | 'archivedLists' | 'untitledRows' | 'commentsOverCap' |
-'attachmentLinks' | 'attachmentsNoLink' | 'otherColumn' | 'shortened'`.
+'attachmentLinks' | 'attachmentsNoLink' | 'attachmentsOverCap' | 'otherColumn' | 'shortened'`.
 
 ### Text (`tracker-text.ts`)
 
@@ -109,9 +109,9 @@ random)` makes the setup; its columns give each source column its status.
   3. **People** (`trackerPerson(p, ctx, cache)`): an email in `members` → that person; else `personNamed(name,
 known)` where `known` grows with each new person, so one name is one person.
   4. **Cards** (`trackerCreate`): `{ id: newItemId(random), type, fields, place: { status } }` in board order;
-     fields as the spec's table; links appended to the description (`\n\nAttachments\n- {name}: {url}`); then
-     `fitFields(fields)` (`tracker-fit.ts`): while `validateFields(fields, 'create')` answers `fields_too_large`,
-     shorten the description to fit (binary search on its length, `…` at the cut), then drop checklist rows from the
+     fields as the spec's table; links as lines (`attachmentLines`: `Attachments\n- {name}: {url}`, whole
+     lines within the description's limit, the rest counted `attachmentsOverCap`); then `fitFields(fields, tail)` (`tracker-fit.ts`): while `validateFields(fields, 'create')` answers `fields_too_large`,
+     shorten the description before `tail` to fit (binary search on its length, `…` at the cut), then drop checklist rows from the
      end; `shortened` counts the cards changed.
   5. **Comments**: per card the newest `TRACKER_CARD_COMMENTS_MAX` that fit `TRACKER_THREAD_BUDGET` (each counted
      as `JSON.stringify(text).length + 160`), kept oldest first; a running total stops at `TRACKER_COMMENTS_MAX`;

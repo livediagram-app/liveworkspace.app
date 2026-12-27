@@ -278,7 +278,13 @@ export type PageLabelEditResult =
       /** The ids the page carries now, in its order then the order added. */
       ids: string[];
     }
-  | { refusal: PageLabelEditRefusal; name?: string };
+  | { refusal: LabelRefusal; name?: string }
+  | {
+      refusal: 'page_label_limit';
+      name?: undefined;
+      /** What the page carries, and how many labels the edit takes off and puts on it. */
+      counts: { carries: number; removes: number; adds: number };
+    };
 
 const labelNamed = (labels: readonly KnowledgeLabel[], value: string) => {
   const key = labelKey(value);
@@ -300,12 +306,14 @@ export function applyPageLabelEdit(
   let list = [...labels];
   const made: KnowledgeLabel[] = [];
   let ids = pageLabelsOf(pageIds, list).map((l) => l.id);
+  const carries = ids.length;
   for (const raw of edit.remove ?? []) {
     const value = raw.trim();
     const label = value ? labelNamed(list, value) : undefined;
     if (!label) return { refusal: 'unknown_label', name: value };
     ids = ids.filter((id) => id !== label.id);
   }
+  const left = ids.length;
   for (const raw of edit.add ?? []) {
     let label = labelNamed(list, raw.trim());
     if (!label) {
@@ -325,7 +333,11 @@ export function applyPageLabelEdit(
     }
     if (!ids.includes(label.id)) ids.push(label.id);
   }
-  if (ids.length > MAX_PAGE_LABELS) return { refusal: 'page_label_limit' };
+  if (ids.length > MAX_PAGE_LABELS)
+    return {
+      refusal: 'page_label_limit',
+      counts: { carries, removes: carries - left, adds: ids.length - left },
+    };
   return { labels: list, made, ids };
 }
 

@@ -10,8 +10,10 @@ import {
   isDoneName,
   setColumnDone,
   settleDoneColumns,
+  withPlanFinished,
 } from './done-columns';
 import { PLAN_BOARD_PRESETS } from './presets';
+import { normaliseBoardSetup } from './board-setup';
 
 const col = (id: string, name: string, extra: Partial<PlanColumn> = {}): PlanColumn => ({
   id,
@@ -159,5 +161,25 @@ describe('presets', () => {
       expect(setup.doneColumnId).toBe(done[0]?.id);
       expect(settleDoneColumns(setup, setup)).toEqual(setup);
     }
+  });
+});
+
+// plan-board.md "Done columns": an All Cards or Archive board's one column holds every state.
+describe('withPlanFinished', () => {
+  const phases = new Map([
+    ['todo', 'todo'],
+    ['shipped', 'done'],
+  ]);
+  it('gives a board of every card the plan’s done states, and leaves any other board alone', () => {
+    const all = { ...board([col('all', 'All')]), allCards: true };
+    expect(finishedStatuses(all)).toEqual([]);
+    expect(finishedStatuses(withPlanFinished(all, phases))).toEqual(['shipped']);
+    expect(finishedStatuses(withPlanFinished(all, undefined))).toEqual([]);
+    const own = board([col('todo', 'To Do'), col('done', 'Done')]);
+    expect(withPlanFinished(own, phases)).toBe(own);
+  });
+  it('is never kept in a stored set-up', () => {
+    const all = { ...board([col('all', 'All')]), allCards: true };
+    expect(normaliseBoardSetup(withPlanFinished(all, phases))).not.toHaveProperty('planFinished');
   });
 });

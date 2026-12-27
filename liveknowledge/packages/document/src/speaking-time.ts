@@ -6,8 +6,8 @@ export const SPEAKING_WORDS_PER_MINUTE = 130;
 // Under a minute, a card's time is said to the next this-many seconds.
 const SPEAKING_STEP_S = 5;
 
-// A word: a run of letters or digits (an apostrophe or hyphen inside keeps it one word).
-const WORD = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
+// A word: a run of letters or digits with their marks (an apostrophe or hyphen inside keeps it one word).
+const WORD = /[\p{L}\p{N}\p{M}]+(?:['’-][\p{L}\p{N}\p{M}]+)*/gu;
 
 /** How many words a piece of plain text holds (a note card's). */
 export function spokenWordCount(text: string): number {

@@ -221,6 +221,8 @@ export function boxedNeedsSvgRaster(
   if (el.type === 'shape' && shapeHasBespokeBody(el.shape)) return true;
   if (el.type === 'shape' && el.shape === 'icon' && el.iconId && resolveIconArt?.(el.iconId))
     return true;
+  // A status marker beside a label (docs/specs/009-elements/shape-markers.md) is drawn by the SVG alone.
+  if (el.type === 'shape' && el.marker) return true;
   // An inline icon beside a label (svg-render-inline-icon) is drawn by the SVG alone.
   if (el.type === 'shape' && acceptsInlineIcon(el) && el.iconId && resolveIconArt?.(el.iconId))
     return true;

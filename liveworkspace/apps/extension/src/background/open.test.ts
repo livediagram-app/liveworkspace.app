@@ -9,6 +9,8 @@ import {
   openTab,
   signInUrl,
   signOut,
+  signOutInPage,
+  takeForPanel,
   takePanelItem,
 } from './open';
 
@@ -41,6 +43,17 @@ describe('open', () => {
     expect(await takePanelItem()).toBeNull();
     await openPanel(5);
     expect(await takePanelItem()).toBeNull();
+  });
+
+  it('leaves an item for the panel of the window that asked, never another window’s', async () => {
+    await openPanel(5, 'item1');
+    // Window 8's open panel hears of it too.
+    expect(await takePanelItem(8)).toBeNull();
+    expect(await takePanelItem(5)).toBe('item1');
+    await chromeStub.storage.session.set({ pendingAsk: { question: 'Why?', at: 1 } });
+    // One that names no window is any panel's.
+    expect(await takeForPanel('pendingAsk', 8)).toEqual({ question: 'Why?', at: 1 });
+    expect(await takeForPanel('pendingAsk', 8)).toBeNull();
   });
 
   it('asks for the panel before anything awaits, so the click that asked still counts', async () => {
@@ -103,6 +116,44 @@ describe('open', () => {
     fetch.mockRejectedValueOnce(new TypeError('offline'));
     expect(await call.func()).toBe(false);
     fetch.mockRestore();
+  });
+
+  it('forgets this browser’s phone notifications before the session ends, as the site’s sign-out does', async () => {
+    const order: string[] = [];
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      order.push(`${init?.method} ${url as string} ${init?.body as string}`);
+      return new Response('{}');
+    });
+    const device = {
+      endpoint: 'https://push.example/1',
+      unsubscribe: async () => {
+        order.push('unsubscribe');
+        return true;
+      },
+    };
+    const getSubscription = vi.fn<() => Promise<typeof device | null>>(async () => device);
+    vi.stubGlobal('navigator', {
+      serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription } }) },
+    });
+    localStorage.setItem('liveworkspace:push-device:v1', 'd1');
+    try {
+      expect(await signOutInPage()).toBe(true);
+      expect(order).toEqual([
+        'DELETE /api/account/push/devices {"endpoint":"https://push.example/1"}',
+        'unsubscribe',
+        'POST /api/auth/sign-out {}',
+      ]);
+      expect(localStorage.getItem('liveworkspace:push-device:v1')).toBeNull();
+      // None here: the session alone. A browser that refuses the read signs out all the same.
+      getSubscription.mockResolvedValueOnce(null);
+      expect(await signOutInPage()).toBe(true);
+      getSubscription.mockRejectedValueOnce(new Error('blocked'));
+      expect(await signOutInPage()).toBe(true);
+      expect(order.slice(3)).toEqual(['POST /api/auth/sign-out {}', 'POST /api/auth/sign-out {}']);
+    } finally {
+      vi.unstubAllGlobals();
+      fetch.mockRestore();
+    }
   });
 
   it('opens a small page in the background to sign out when none is open, then closes it', async () => {

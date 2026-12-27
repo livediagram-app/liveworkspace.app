@@ -39,9 +39,9 @@ const COMMON = new Set(
 /** A question is ranked by at most this many words. */
 export const ASK_MAX_RANK_WORDS = 24;
 
-/** A question's content words: letters or digits, three or more, not common, each once, `max` at most. */
+/** A question's content words: letters or digits with their marks, three or more, not common, each once, `max` at most. */
 export function contentWords(question: string, max: number = ASK_MAX_RANK_WORDS): string[] {
-  const words = question.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
+  const words = question.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]{2,}/gu) ?? [];
   return [...new Set(words.filter((word) => !COMMON.has(word)))].slice(0, max);
 }
 

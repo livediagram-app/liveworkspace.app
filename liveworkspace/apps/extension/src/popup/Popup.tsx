@@ -10,7 +10,7 @@ import { readSettings, writeSettings } from '../shared/settings';
 import { inScope, scopeName, teamForNew, type Scope } from '../shared/scope';
 import { WorkspaceIcon, Wordmark } from '../ui/AppIcon';
 import { Button, IconButton, Kbd } from '../ui/Button';
-import { useDebounced, useLoad, useSession } from '../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad, useSession } from '../ui/hooks';
 import { CaptureIcon, PanelIcon, SearchIcon, SettingsIcon } from '../ui/icons';
 import { ItemCard, ItemRow } from '../ui/ItemCard';
 import { useItemMenu } from '../ui/ItemMenu';
@@ -157,7 +157,11 @@ function Body({
   };
 
   const searching = query.trim().length > 0;
-  const found = results.data ?? [];
+  // A search that failed is never "nothing matches", nor the last one's matches.
+  const found = results.error ? [] : (results.data ?? []);
+  const enter = useEnterWhenFound({ words: query, settled: q, loading: results.loading }, () => {
+    if (found[0]) open(found[0]);
+  });
   const calls = home.data?.live ?? [];
   const unread = inbox.data?.count ?? 0;
   const loading = tab === 'recent' ? home.loading : lists.loading;
@@ -165,12 +169,16 @@ function Body({
 
   const onKey = (e: React.KeyboardEvent) => {
     if (!searching || isComposingKey(e)) return;
+    enter.drop();
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelected((s) => Math.min(s + 1, found.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelected((s) => Math.max(s - 1, 0));
+    } else if (e.key === 'Enter' && enter.waiting) {
+      e.preventDefault();
+      enter.ask(null);
     } else if (e.key === 'Enter' && found[selected]) {
       e.preventDefault();
       open(found[selected]);
@@ -254,7 +262,10 @@ function Body({
               onContextMenu={menu.onContextMenu(item)}
             />
           ))}
-          {!results.loading && found.length === 0 && (
+          {results.error && (
+            <Failed message="Your search didn’t go through." onRetry={results.reload} />
+          )}
+          {!results.loading && !results.error && found.length === 0 && (
             <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nothing matches “{query.trim()}”.
             </p>

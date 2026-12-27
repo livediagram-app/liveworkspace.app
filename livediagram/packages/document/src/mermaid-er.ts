@@ -10,6 +10,7 @@ import type { ErShape } from '@liveworkspace/element-model/er-heads';
 import { hubFirst } from './er-hub-first';
 import type { GraphEdge, GraphNode } from './graph-authoring';
 import {
+  accessibilityLine,
   cleanLine,
   decodeLabel,
   directionOf,
@@ -18,36 +19,39 @@ import {
 } from './mermaid-shared';
 
 const HEADER_RE = /^erDiagram$/i;
-// A name: letters, digits, `_` and `-`, or anything in double quotes (`"Order line"`, Mermaid's way of naming an
+// A name: letters and digits in any script, `_` and `-` (a `.` joins words of one, `public.orders`), or anything in double quotes (`"Order line"`, Mermaid's way of naming an
 // entity with spaces). Then an optional alias in square brackets (`BOOK_AUTHOR[Book author]`, the title shown) and an
 // optional `:::class`, which is styling and skipped. Three groups: the bare name, the quoted name, the alias.
-const NAME = String.raw`(?:([A-Za-z0-9_-]+)|"([^"]+)")(?:\[([^\]]*)\])?(?::::[A-Za-z0-9_-]+)?`;
+const WORD = String.raw`[\p{L}\p{M}\p{N}_-]+`;
+const NAME = String.raw`(?:(${WORD}(?:\.${WORD})*)|"([^"]+)")(?:\[([^\]]*)\])?(?::::${WORD})?`;
 // `CUSTOMER ||--o{ ORDER : places` — left tokens |o || }o }| , right tokens
 // o| || o{ |{ , line -- (identifying) or .. (non-identifying), with or without spaces round it (`id1||--||id2`).
 // The label is `(\S.*)` rather than `(.+)`: after `\s*` the two both match a
 // space, and that overlap is what makes a failed match backtrack quadratically.
 const REL_RE = new RegExp(
   String.raw`^${NAME}\s*(\|o|\|\||\}o|\}\|)(--|\.\.)(o\||\|\||o\{|\|\{)\s*${NAME}\s*(?::\s*(\S.*))?$`,
+  'u',
 );
 // The words Mermaid allows for a cardinality, each read as its symbol.
 const CARD_WORDS = String.raw`only one|1|zero or one|one or zero|zero or more|zero or many|many\(0\)|0\+|one or more|one or many|many\(1\)|1\+`;
 // `CAR 1 to zero or more NAMED-DRIVER : allows`: the word form, `to` identifying, `optionally to` not.
 const REL_WORDS_RE = new RegExp(
   String.raw`^${NAME}\s+(${CARD_WORDS})\s+(to|optionally to)\s+(${CARD_WORDS})\s+${NAME}\s*(?::\s*(\S.*))?$`,
-  'i',
+  'iu',
 );
 // `CUSTOMER {` opens an attribute block; whatever follows the `{` on its line is the block's first attributes, and a
 // `}` ending it closes the block there (`CUSTOMER {}`, `CUSTOMER { string name int id PK }`), as Mermaid reads a block
 // across lines or on one.
-const BLOCK_OPEN_RE = new RegExp(String.raw`^${NAME}\s*\{(.*)$`);
+const BLOCK_OPEN_RE = new RegExp(String.raw`^${NAME}\s*\{(.*)$`, 'u');
 // A bare entity name declares it.
-const BARE_RE = new RegExp(String.raw`^${NAME}$`);
+const BARE_RE = new RegExp(String.raw`^${NAME}$`, 'u');
 // `string name PK, FK "comment"` — keep the type, name and key markers, drop
-// the comment. A type may be generic, as Mermaid writes one (`List~string~`), and hold a hyphen (`string-ish`); a
+// the comment. A type may be generic, as Mermaid writes one (`List~string~`), hold a hyphen (`string-ish`) or list its
+// arguments (`decimal(10,2)`), and either may be in any script; a
 // name may start with `*`, Mermaid's other way of marking a primary key (`string *id`). Sticky: a block's text is read
 // one attribute after another, so several may share a line.
 const ATTR_RE =
-  /\s*([A-Za-z0-9_()[\]~-]+)\s+(\*?)([A-Za-z0-9_-]+)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s*"[^"]*")?/y;
+  /\s*([\p{L}\p{M}\p{N}_()[\]~,.?-]+)\s+(\*?)([\p{L}\p{M}\p{N}_-]+)(?:\s+((?:PK|FK|UK)(?:\s*,\s*(?:PK|FK|UK))*))?(?:\s*"[^"]*")?/uy;
 
 export function parseErDiagram(rawLines: string[]): ParseMermaidResult {
   const nodes = new Map<string, GraphNode>();
@@ -55,6 +59,8 @@ export function parseErDiagram(rawLines: string[]): ParseMermaidResult {
   let block: { id: string; attrs: EntityField[] } | null = null;
   // Mermaid's `direction` line (TB by default, the layered flow that reads best).
   let direction: MermaidDirection = 'TB';
+
+  const accessibility = { block: false };
 
   // An alias, quoted or not, is the title; the first one given wins.
   const aliased = new Set<string>();
@@ -97,6 +103,8 @@ export function parseErDiagram(rawLines: string[]): ParseMermaidResult {
     const line = cleanLine(rawLine);
     if (!line) continue;
     if (HEADER_RE.test(line)) continue;
+    // `accDescr { … }` describes the diagram for a screen reader; it is never an entity.
+    if (!block && accessibilityLine(line, accessibility)) continue;
     const dir = !block && /^direction\s+([A-Za-z]{2})$/i.exec(line);
     if (dir) {
       direction = directionOf(dir[1]);

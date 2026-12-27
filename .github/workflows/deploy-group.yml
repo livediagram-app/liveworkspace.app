@@ -40,8 +40,9 @@ on:
         type: number
         required: true
     secrets:
+      # The job's environment holds it; a caller's own copy is only the fallback (docs/ci.md "The deploy token").
       CLOUDFLARE_API_TOKEN:
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -51,6 +52,12 @@ jobs:
     name: Workers
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout }}
+    # Where this job's deploy token comes from (docs/ci.md "The deploy token"). Production's is an environment of its
+    # own with no reviewers: `production` asks for approval once, on the plan these jobs wait for. No deployment is
+    # recorded for each job; the plan's and the record's are the ones that count.
+    environment:
+      name: ${{ inputs.environment == 'production' && 'production-deploy' || inputs.environment }}
+      deployment: false
     env:
       TURBO_TELEMETRY_DISABLED: '1'
     steps:
@@ -87,6 +94,10 @@ jobs:
         # This workflow's own script, as in deploy.yml's plan: its inputs are this workflow's contract.
         run: |
           set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo '::error::No CLOUDFLARE_API_TOKEN in this environment (docs/ci.md "The deploy token")'
+            exit 1
+          fi
           scripts="${RUNNER_TEMP}/workflow-scripts"
           mkdir -p "${scripts}"
           git cat-file -e "${WORKFLOW_SHA}^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "${WORKFLOW_SHA}"

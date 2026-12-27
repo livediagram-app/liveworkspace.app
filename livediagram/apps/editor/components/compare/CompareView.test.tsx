@@ -138,6 +138,21 @@ describe('CompareView', () => {
     expect(onRevert).toHaveBeenCalledTimes(1);
   });
 
+  it('never says another change was reverted', async () => {
+    api.apiListChangesets.mockResolvedValue([
+      CHANGE,
+      { ...CHANGE, id: 'cs_2', createdAt: CHANGE.createdAt + 1 },
+    ]);
+    view();
+    await screen.findByRole('img', { name: /7 changes/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Revert This Change' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Revert' }));
+    expect(await screen.findByText('Reverted.')).toBeTruthy();
+    fireEvent.change(picker('From'), { target: { value: 'change:cs_2' } });
+    expect(await screen.findByRole('button', { name: 'Revert This Change' })).toBeTruthy();
+    expect(screen.queryByText('Reverted.')).toBeNull();
+  });
+
   it('offers no revert for a change a later changeset already reverted', async () => {
     api.apiListChangesets.mockResolvedValue([
       CHANGE,

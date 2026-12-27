@@ -125,3 +125,15 @@ describe('a paste whose layer is now hidden or locked', () => {
     ).toEqual([undefined, undefined, 'open']);
   });
 });
+
+describe('pasting an element drawn before the tab had layers', () => {
+  it('keeps it on the base layer, not the active one', () => {
+    const h = harness(false, [
+      { id: 'layer:default', name: 'Layer 1' },
+      { id: 'top', name: 'Layer 2' },
+    ]);
+    act(() => h.result.current.copySelection());
+    act(() => h.result.current.pasteFromClipboard());
+    expect(h.elements().map((el) => el.layerId)).toEqual([undefined, 'layer:default']);
+  });
+});

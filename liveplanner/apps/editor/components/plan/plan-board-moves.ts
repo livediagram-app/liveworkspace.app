@@ -3,6 +3,7 @@
 // the board has rows).
 import {
   ARCHIVED_FIELD,
+  boardIsDone,
   boardSortComparator,
   doneFromChange,
   groupMoves,
@@ -10,6 +11,7 @@ import {
   laneDropPatch,
   type ItemMoveOf,
   type BoardProjection,
+  type IsDoneStatus,
   type ItemTypeDef,
   type Item,
   type ItemMove,
@@ -223,6 +225,10 @@ export function sortedSlot(
   item: Item | undefined,
   slot: PlanDropSlot,
   types: readonly ItemTypeDef[],
+  // The plan's cards and what counts as done there, as the board's own sort reads a calculated field (a Children
+  // Done, a Rollup).
+  items?: ReadonlyMap<string, Item>,
+  isDone: IsDoneStatus = boardIsDone(setup),
 ): PlanDropSlot {
   if (!projection.sorted || !setup.sortBy || !item) return slot;
   const lane = projection.lanes.find((l) => l.key === slot.laneKey);
@@ -239,7 +245,7 @@ export function sortedSlot(
       .find((c) => c.column.status === column)
       ?.lanes.find((l) => l.laneKey === slot.laneKey)
       ?.items.filter((x) => x.id !== item.id) ?? [];
-  const compare = boardSortComparator(setup.sortBy, types);
+  const compare = boardSortComparator(setup.sortBy, types, items, isDone);
   return { ...slot, beforeId: cell.find((x) => compare(landed, x) < 0)?.id ?? null };
 }
 

@@ -157,7 +157,7 @@ describe('PageContentsPanel reordering', () => {
     row.releasePointerCapture = () => {};
     const startY = fromIndex * 60 + 30;
     fireEvent.pointerDown(row, { button: 0, pointerType: 'mouse', clientX: 10, clientY: startY });
-    fireEvent.pointerMove(row, { pointerType: 'mouse', clientX: 10, clientY: toY });
+    fireEvent.pointerMove(row, { buttons: 1, pointerType: 'mouse', clientX: 10, clientY: toY });
     fireEvent.pointerUp(row, { pointerType: 'mouse', clientX: 10, clientY: toY });
     fireEvent.click(row);
     return h;

@@ -23,6 +23,8 @@ import { nameCurrentVersion } from '../versions/name-current';
 import { forbidden, json, notFound } from '../responses';
 import { frontDoorOf } from '../changesets/front-door';
 import type { DocumentDTO } from '../types';
+import { readStoredPages, tabParentRefusal } from '../document-room/page-tree-store';
+import { knowledgePagesMax, pageTreeConflict } from '../knowledge/tier-limits';
 import { copyVersion } from '../versions/copy';
 import { parseVersionBody } from '../versions/restore-tab';
 import { restoreVersion } from '../versions/restore';
@@ -127,11 +129,17 @@ export async function handleVersionRoutes(ctx: DocumentRouteContext): Promise<Re
   if ((grantOn(ctx, document.id)?.tabScope ?? null) !== null) return forbidden();
   const raw = await readOptionalBody(ctx.request);
   const name = typeof raw.name === 'string' ? raw.name : null;
+  // The copy is one more page, under the page's own parent, as Duplicate makes one.
+  const pages = await readStoredPages(ctx.env, document.id);
+  const parent = pages.find((p) => p.id === tabId)?.parent ?? undefined;
+  const full = tabParentRefusal(pages, crypto.randomUUID(), parent, false, knowledgePagesMax());
+  if (full) return pageTreeConflict(full);
   const result = await copyVersion({
     env: ctx.env,
     document,
     version,
     name,
+    parent,
     author,
     tokenId,
     tokenName: ctx.token?.name ?? null,

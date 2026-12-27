@@ -4,17 +4,9 @@
 // left of its label (or centred when there's no label). Three traffic-light
 // dots + a checkbox (unchecked / checked). Shared by the canvas renderer
 // (BoxedElementView) and the context-menu Markers tiles so both draw the same
-// glyph; the image export draws its own primitives (canvas/SVG strings).
+// glyph; an export draws it from the same fills (element-model's svg-render-inline-icon).
 
-import type { ShapeMarker } from '@liveworkspace/model-core/shape-marker';
-
-// Fixed fill for the traffic-light dots; checkboxes tint with the passed
-// colour (the element's text colour on canvas, currentColor in menu tiles).
-const CIRCLE_FILL: Partial<Record<ShapeMarker, string>> = {
-  'green-circle': '#22c55e',
-  'orange-circle': '#f59e0b',
-  'red-circle': '#ef4444',
-};
+import { SHAPE_MARKER_FILL, type ShapeMarker } from '@liveworkspace/model-core/shape-marker';
 
 // Human labels for the context-menu tiles.
 export const MARKER_LABELS: Record<ShapeMarker, string> = {
@@ -42,7 +34,7 @@ export function ShapeMarkerGlyph({
     viewBox: '0 0 24 24',
     'aria-hidden': true as const,
   };
-  const fill = CIRCLE_FILL[marker];
+  const fill = SHAPE_MARKER_FILL[marker];
   if (fill) {
     return (
       <svg {...common}>

@@ -165,7 +165,9 @@ shape library, named as the library is:
 - **Copied on first write.** The first tidy of a shape library's item or folder (rename or delete) copies that whole
   shape library into the person's Personal library first: every item, with fresh ids, in a folder of the library's name,
   remembering which shape library it came from. From then on the copy is what the Library shows; the old library stays
-  in its store, untouched, and keeps appearing in that app's Explorer Shape Libraries page as before.
+  in its store, untouched, and keeps appearing in that app's Explorer Shape Libraries page as before. It is copied once:
+  two first tidies at the same moment share one copy, and a delete sent again for an item already deleted answers `404`
+  rather than copying the library a second time.
 - An item read in place has the id `legacy~<app>~<libraryId>~<itemId>`; placing one reads it through the same door.
 
 ## The API
@@ -259,7 +261,7 @@ Library chart.
   later run, and one from before team galleries began is left to the unused-image sweep, which waits for every app's
   report ([media.md](media.md#references)). The media Worker's daily run finds them: it
   lists the teams it holds items or pictures for and asks accounts which of them are deleted (`POST
-/api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`). Only a
+/api/account/media/teams-deleted`, up to 100 ids a call, with the key the two share, `ACCOUNTS_KEY_MEDIA`, at most 5,000 teams a run, the next 5,000 the day after). Only a
   team accounts answers as deleted is touched: a live team, a team accounts doesn't know, or no answer at all leaves
   everything as it is, and the next day's run asks again. A member leaving, or being removed, deletes nothing; the
   team keeps its Library. Deleting a team's Library twice changes nothing.

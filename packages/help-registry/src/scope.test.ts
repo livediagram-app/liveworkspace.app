@@ -166,6 +166,10 @@ describe('addresses', () => {
     expect(withQuery('https://x.test/help/a/#b', 'x')).toBe('https://x.test/help/a/?q=x#b');
     const long = withQuery('/', 'a'.repeat(500));
     expect(long).toBe(`/?q=${'a'.repeat(QUERY_MAX)}`);
+    // An emoji across the cap goes whole: half of one can't be written into an address, and threw.
+    expect(withQuery('/', `${'a'.repeat(QUERY_MAX - 1)}🙂 more`)).toBe(
+      `/?q=${'a'.repeat(QUERY_MAX - 1)}`,
+    );
   });
 });
 

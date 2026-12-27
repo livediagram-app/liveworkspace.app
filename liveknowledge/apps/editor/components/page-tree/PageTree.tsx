@@ -77,6 +77,8 @@ export type PageTreeProps = {
   people?: ((id: string) => ReactNode) | undefined;
   // Bumped to rename the current page in place (the command palette's Rename Page).
   renameNonce?: number;
+  // Brings the open page's row on screen for a rename: its parents opened, a filter that hides it let go.
+  onRevealActive?: (() => void) | undefined;
   actions: PageTreeActions;
   // Each page's verified state and what may be done about it (verification.md); absent, the tree shows none.
   knowledge?: PageTreeKnowledge | undefined;

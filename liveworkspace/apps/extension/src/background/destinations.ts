@@ -164,7 +164,7 @@ const slug = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 
 // --- The places ----------------------------------------------------------------------------------------------------
 
-type Outline = { id: string; name: string }[];
+type Outline = { id: string; name: string; connection?: unknown }[];
 
 async function cardParts(api: Api, item: Item): Promise<{ part: string; partName: string }[]> {
   const plan = await api.app<{
@@ -214,7 +214,10 @@ async function tabParts(
   );
   // `{ document }` or `{ design }`, by the app's word for its item.
   const tabs = answer[APP_ITEMS[app].apiNoun]?.tabs ?? [];
-  return tabs.map((t) => ({ part: t.id, partName: t.name || 'Untitled' }));
+  // A connected tab shows another item: what landed on it would never be seen.
+  return tabs
+    .filter((t) => !t.connection)
+    .map((t) => ({ part: t.id, partName: t.name || 'Untitled' }));
 }
 
 function partsOf(api: Api, kind: PlaceKind, item: Item) {

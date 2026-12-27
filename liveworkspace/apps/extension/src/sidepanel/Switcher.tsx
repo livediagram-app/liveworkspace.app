@@ -5,10 +5,11 @@ import { isComposingKey } from '@liveworkspace/ui/composing-key';
 import type { ItemView } from '../shared/types';
 import { HELP } from '../shared/help';
 import { HelpClose } from '../ui/HelpClose';
-import { useDebounced, useLoad } from '../ui/hooks';
+import { useDebounced, useEnterWhenFound, useLoad } from '../ui/hooks';
 import { SearchIcon } from '../ui/icons';
 import { ItemRow } from '../ui/ItemCard';
 import { rpc } from '../ui/rpc';
+import { Failed } from '../ui/SignedOut';
 
 type Props = {
   mode: 'open' | 'pin';
@@ -24,19 +25,28 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
     () => (q.trim() ? rpc.search({ q }) : Promise.resolve([])),
     [q],
   );
-  const list = query.trim() ? (found.data ?? []) : recent;
+  // A search that failed is never "nothing matches", nor the last one's matches.
+  const failed = Boolean(query.trim() && found.error);
+  const list = failed ? [] : query.trim() ? (found.data ?? []) : recent;
   const [at, setAt] = useState(0);
+  const enter = useEnterWhenFound({ words: query, settled: q, loading: found.loading }, () => {
+    if (list[0]) onPick(list[0]);
+  });
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (isComposingKey(e)) return;
+    enter.drop();
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setAt((i) => Math.min(i + 1, list.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setAt((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Enter' && query.trim() && enter.waiting) {
+      e.preventDefault();
+      enter.ask(null);
     } else if (e.key === 'Enter' && list[at]) {
       e.preventDefault();
       onPick(list[at]);
@@ -100,7 +110,8 @@ export function Switcher({ mode, recent, onPick, onClose }: Props) {
             onHover={() => setAt(i)}
           />
         ))}
-        {query.trim() && !found.loading && list.length === 0 && (
+        {failed && <Failed message="Your search didn’t go through." onRetry={found.reload} />}
+        {query.trim() && !failed && !found.loading && list.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Nothing matches “{query.trim()}”.
           </p>

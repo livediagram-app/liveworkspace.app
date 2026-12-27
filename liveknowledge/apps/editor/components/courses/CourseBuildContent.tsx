@@ -16,6 +16,7 @@ import {
   apiChangeCourse,
   apiChangeQuestion,
   apiChangeStep,
+  apiCourse,
   apiDraftQuestions,
   apiRemoveQuestion,
   apiRemoveStep,
@@ -64,7 +65,12 @@ export function Content({
   const [going, setGoing] = useState<string | null>(null);
   // Draft for Me takes the AI a few seconds: its button spins and says so meanwhile (busy-buttons.md).
   const [drafting, setDrafting] = useState(false);
-  const [editing, setEditing] = useState<{ id: string | null; draft: QuestionDraft } | null>(null);
+  // `step` is the page a new question is for, whatever page is shown by the time it is saved.
+  const [editing, setEditing] = useState<{
+    id: string | null;
+    step: string;
+    draft: QuestionDraft;
+  } | null>(null);
   const step = data.steps.find((s) => s.id === selected) ?? data.steps[0];
   const questions = useMemo(
     () => (data.questions as BuilderQuestion[]).filter((q) => q.step === step?.id),
@@ -74,18 +80,24 @@ export function Content({
   const freshQuestions = useNewIds(questions.map((q) => q.id));
 
   // Course Pages: the pages ticked, in order. New ones join first (so the course never empties), unticked ones leave,
-  // then the order is set; one reload shows it all.
+  // then the order is set; one reload shows it all. Read afresh first: a page someone else added meanwhile stays (after
+  // these), and a save tried again after a failure never adds a page twice.
   const savePages = (tabs: string[]) =>
     run(
       async () => {
-        const had = new Map(data.steps.map((s) => [s.tab, s.id]));
-        let latest = data;
+        let latest = await apiCourse(who, documentId, courseId, true);
+        const had = new Set(latest.steps.map((s) => s.tab));
+        const shown = new Set(data.steps.map((s) => s.tab));
+        const others = latest.steps.filter((s) => !shown.has(s.tab) && !tabs.includes(s.tab));
         for (const tab of tabs)
           if (!had.has(tab)) latest = await apiAddStep(who, documentId, courseId, tab);
-        for (const s of data.steps)
-          if (!tabs.includes(s.tab)) await apiRemoveStep(who, documentId, courseId, s.id);
+        for (const s of latest.steps)
+          if (shown.has(s.tab) && !tabs.includes(s.tab))
+            await apiRemoveStep(who, documentId, courseId, s.id);
         const idOf = new Map(latest.steps.map((s) => [s.tab, s.id]));
-        const order = tabs.map((t) => idOf.get(t)).filter((x): x is string => !!x);
+        const order = [...tabs, ...others.map((s) => s.tab)]
+          .map((t) => idOf.get(t))
+          .filter((x): x is string => !!x);
         return apiChangeCourse(who, documentId, courseId, { steps: order });
       },
       (d) => {
@@ -94,14 +106,16 @@ export function Content({
         const added = d.steps.find((s) => !data.steps.some((x) => x.tab === s.tab));
         setSelected(
           (now) =>
-            added?.id ?? (d.steps.some((s) => s.id === now) ? now : (d.steps[0]?.id ?? null)),
+            // A question being written keeps its page open.
+            (editing && d.steps.some((s) => s.id === now) ? now : added?.id) ??
+            (d.steps.some((s) => s.id === now) ? now : (d.steps[0]?.id ?? null)),
         );
         setPicking(false);
       },
     );
 
   const save = (draft: QuestionDraft) => {
-    if (!step) return;
+    if (!editing) return;
     const body =
       draft.body.style === 'fill_the_gap'
         ? { ...draft.body, accepted: draft.body.accepted.map((a) => a.trim()).filter(Boolean) }
@@ -120,7 +134,7 @@ export function Content({
               passage: fields.passage ?? null,
               body,
             })
-          : apiAddQuestion(who, documentId, courseId, { step: step.id, ...fields, body }),
+          : apiAddQuestion(who, documentId, courseId, { step: editing.step, ...fields, body }),
       async () => {
         track('UI', 'Used', editing?.id ? 'QuestionEdited' : 'QuestionAdded');
         setEditing(null);
@@ -204,10 +218,16 @@ export function Content({
         }),
       (d) => {
         setData(d);
-        setSelected(d.steps[0]?.id ?? null);
+        // The page open stays open when another one goes.
+        setSelected((now) => (d.steps.some((s) => s.id === now) ? now : (d.steps[0]?.id ?? null)));
+        setEditing((now) => (now?.step === id ? null : now));
         setGoingStep(null);
       },
     );
+
+  const removingCount = (data.questions as BuilderQuestion[]).filter(
+    (q) => q.step === removing,
+  ).length;
 
   return (
     // Three panes, as Ask: the course's pages down a sidebar, the page in the middle, its questions down the right.
@@ -321,6 +341,7 @@ export function Content({
                         onEdit={() =>
                           setEditing({
                             id: q.id,
+                            step: q.step,
                             draft: {
                               prompt: q.prompt,
                               explanation: q.explanation ?? '',
@@ -448,7 +469,7 @@ export function Content({
       <ConfirmDialog
         open={removing !== null}
         title="Remove This Page?"
-        message={`${data.steps.find((x) => x.id === removing)?.title ?? 'The page'} leaves the course with its ${questions.length === 1 ? 'question' : `${questions.length} questions`} and everyone’s answers to them. The page itself stays in the knowledgebase.`}
+        message={`${data.steps.find((x) => x.id === removing)?.title ?? 'The page'} leaves the course with its ${removingCount === 1 ? 'question' : `${removingCount} questions`} and everyone’s answers to them. The page itself stays in the knowledgebase.`}
         confirmLabel="Remove Page"
         onConfirm={() => (removing ? removeStep(removing) : undefined)}
         onCancel={() => setRemoving(null)}
@@ -474,6 +495,7 @@ export function Content({
             setGallery(false);
             setEditing({
               id: null,
+              step: step.id,
               draft: { prompt: '', explanation: '', passage: '', body: emptyBody(style) },
             });
           }}

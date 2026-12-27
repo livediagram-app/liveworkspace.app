@@ -64,7 +64,9 @@ export function Learners({
                   if (!allowed) return;
                   setAudience(value);
                   // Chosen People waits for its people; the others save at once.
-                  if (value !== 'people') change({ audience: value });
+                  if (value !== 'people')
+                    // Not saved: back to who it is for now, so the choice never reads as made.
+                    change({ audience: value }, undefined, () => setAudience(course.audience));
                 }}
                 className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left motion-safe:transition-colors motion-safe:duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${!allowed ? 'cursor-not-allowed border-dashed border-slate-200 opacity-55 dark:border-slate-700' : on ? 'border-brand-500 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'}`}
               >

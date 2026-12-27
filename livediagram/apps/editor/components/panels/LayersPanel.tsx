@@ -205,13 +205,20 @@ export function LayersPanel({
   };
 
   // Row drag-to-restack — see useLayerRowDrag.
-  const { dragId, dropTargetId, dropEdge, rowPointerDown, rowPointerMove, rowPointerUp } =
-    useLayerRowDrag({
-      listRef,
-      layers,
-      renamingId,
-      onReorderLayer,
-    });
+  const {
+    dragId,
+    dropTargetId,
+    dropEdge,
+    rowPointerDown,
+    rowPointerMove,
+    rowPointerUp,
+    rowPointerCancel,
+  } = useLayerRowDrag({
+    listRef,
+    layers,
+    renamingId,
+    onReorderLayer,
+  });
 
   return (
     <MovablePanel
@@ -264,6 +271,7 @@ export function LayersPanel({
               rowPointerDown={rowPointerDown}
               rowPointerMove={rowPointerMove}
               rowPointerUp={rowPointerUp}
+              rowPointerCancel={rowPointerCancel}
               openRowMenu={openRowMenu}
               onSelectLayer={onSelectLayer}
               onToggleVisibility={onToggleVisibility}
