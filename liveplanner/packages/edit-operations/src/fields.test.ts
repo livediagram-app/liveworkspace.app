@@ -18,6 +18,14 @@ const refusal = (el: Element, fields: Fields) => {
 const nextOf = (out: FieldsWrite) => out.next as unknown as Record<string, unknown>;
 
 describe('writeFieldsOnto', () => {
+  it('keeps a label and its per-range formatting saying the same words', () => {
+    const rich = { ...byId('w1'), label: 'Hi', richText: [{ text: 'Hi', bold: true }] } as Element;
+    expect(nextOf(write(rich, { label: 'Hello' }))).toMatchObject({
+      label: 'Hello',
+      richText: [{ text: 'Hello', bold: true }],
+    });
+  });
+
   it("writes a Plan element's stored fields, and unsets with null", () => {
     const out = write(byId('w1'), { planView: { view: 'gantt' }, label: null, width: 600 });
     expect(nextOf(out)).toMatchObject({ planView: { view: 'gantt' }, width: 600 });

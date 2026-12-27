@@ -48,6 +48,10 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
   label is cut; a sticky's or a text's label is its content and is kept whole. Every style key a
   [view](design-views.md) prints (`stroke=`, `text-color=`, `border=`, `font=` beside `fill=`, `text=`, `line=`)
   writes back unchanged.
+- **Formatted words.** Text with per-range formatting stores its words twice, plain (`label`, `note`) and as runs
+  (`richText`, `noteRich`), and the canvas draws the runs. A write keeps the two saying the same thing: a new label
+  keeps the formatting of the words it leaves, its new words take that of the words they replace, unsetting it clears
+  the runs, and runs written alone set the plain words.
 - **Closed vocabularies.** A stored field with a closed list of values (`textSize`, `textAlignX`, `textAlignY`,
   `iconPosition`, `arrowStyle`, `arrowEnds`, `arrowheadShape`, `strokeStyle`, `strokeWidth`, `padding`, `borderRadius`, `iconWeight`, `font` (the editor's
   faces and the logo pages' display library: a family name such as "serif" drew in the tab's font in silence), and the card and block kinds'
