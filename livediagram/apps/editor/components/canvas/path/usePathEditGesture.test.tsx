@@ -298,6 +298,19 @@ describe('usePathEditGesture', () => {
     expect(s.onLeave).toHaveBeenCalled();
   });
 
+  it('counts no node an undo took away', () => {
+    const el = { ...open(), closed: true };
+    const s = setup(el);
+    s.click(300, 300);
+    expect([...s.hook.result.current.selected]).toEqual([2]);
+    const fewer = { ...createPath([corner(100, 100), corner(300, 100)], true), id: el.id };
+    s.hook.rerender({ element: fewer });
+    expect(s.hook.result.current.selected.size).toBe(0);
+    act(() => s.hook.result.current.toggleClosed());
+    act(() => s.hook.result.current.deleteSelected());
+    expect(s.commits).toEqual([]);
+  });
+
   it('selects a node held under a finger and brings the toolbar to it', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const s = setup(open());
