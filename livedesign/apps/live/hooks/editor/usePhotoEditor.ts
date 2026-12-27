@@ -24,7 +24,7 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedesign/design';
-import { PHOTO_MAX_PAGES, PHOTO_PREVIEW_DELAY_MS, type Photo } from '@livedesign/photo-engine';
+import { PHOTO_MAX_PAGES, type Photo } from '@livedesign/photo-engine';
 import type { MadeSize } from '@/lib/photo-editor/make-sizes';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -41,6 +41,7 @@ import type { PhotoSession } from '@/lib/photo-editor/session';
 import type { PhotoRuntime } from '@/lib/photo-editor/runtime';
 import { usePhotoEditSample } from './usePhotoEditSample';
 import { usePhotoFraming } from './usePhotoFraming';
+import { usePhotoPreviews } from './usePhotoPreviews';
 import type { PhotoPresence } from './usePhotoPresence';
 import { photoTools } from '@/lib/photo-editor/tool-state';
 import type { ToolCtx } from '@/lib/photo-editor/tools/tool-context';
@@ -172,12 +173,12 @@ export function usePhotoEditor<V extends PagesModeView>({
   const [sessionStore] = useState(() => createStateStore<PhotoSession | null>(null));
   const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get, sessionStore.get);
   const tabRef = useLatest(activeTab);
-  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { sessionNow } = useStableCallbacks({ sessionNow: () => sessionStore.get() });
+  const owePreview = usePhotoPreviews({ activeTab, depth, tickTabs, store, rt, sessionNow });
   useEffect(() => {
     // None in focus: the last one's cleanup already let it go.
     if (!focusId || !store || !rt) return;
     const pageId = focusId;
-    let previewRun = 0;
     const s: PhotoSession = new rt.PhotoSession(photoOfPage(tabRef.current, pageId), {
       tabId,
       pageId,
@@ -190,24 +191,8 @@ export function usePhotoEditor<V extends PagesModeView>({
         rt.announceCommit(label, s);
         if (gestureDepth.current !== null) history.record(label, pageId, gestureDepth.current);
         else if (undoable) history.record(label, pageId, depthRef.current + 1);
-        // A moment after the last commit, the preview is made again.
-        if (previewTimer.current) clearTimeout(previewTimer.current);
-        const run = ++previewRun;
-        previewTimer.current = setTimeout(() => {
-          void (async () => {
-            const r = await rt.previewRaster(s.photo, s.lookup(), () => run !== previewRun);
-            if (!r || run !== previewRun) return;
-            const entry = await rt.encodePreview(r);
-            if (!entry || run !== previewRun) return;
-            store.put(
-              entry.id,
-              r.data,
-              new Blob([entry.bytes as Uint8Array<ArrayBuffer>], { type: entry.type }),
-            );
-            photoUploads.enqueue(tabId, [entry]);
-            s.commitPreview(entry.id);
-          })();
-        }, PHOTO_PREVIEW_DELAY_MS);
+        // A moment after the last commit, the preview is made again (usePhotoPreviews.ts).
+        owePreview(tabId, pageId, photo);
       },
       checkpoint: () => {
         markCheckpoint();
@@ -226,13 +211,11 @@ export function usePhotoEditor<V extends PagesModeView>({
     const offSelection = rt.watchSelection(s);
     return () => {
       offSelection();
-      previewRun++;
-      if (previewTimer.current) clearTimeout(previewTimer.current);
       sessionStore.set(null);
       void s.settled().then(() => s.dispose());
     };
     // oxlint-disable-next-line react/exhaustive-deps -- a new session per page in focus (and per tab); the tab's photo reaches it below
-  }, [focusId, tabId, store, rt]);
+  }, [focusId, tabId, store, rt, owePreview]);
 
   const focusPage = pagesModeView?.focusPage;
   // Framed again as the photo starts and the page takes the picture's size (usePhotoFraming).
