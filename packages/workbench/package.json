@@ -1099,6 +1099,7 @@
     "./components/notes/NoteRichText": "./src/components/notes/NoteRichText.tsx",
     "./components/palette/ImageCreditRow": "./src/components/palette/ImageCreditRow.tsx",
     "./components/primitives/InlineRenameInput": "./src/components/primitives/InlineRenameInput.tsx",
+    "./components/notes/note-popover-box": "./src/components/notes/note-popover-box.ts",
     "./components/notes/note-run-style": "./src/components/notes/note-run-style.ts",
     "./components/dialogs/FocusInviteDialog": "./src/components/dialogs/FocusInviteDialog.tsx",
     "./components/find/find-bar-top": "./src/components/find/find-bar-top.ts",
