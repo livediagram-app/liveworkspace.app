@@ -58,6 +58,7 @@ const { useAutosave } = await import('./useAutosave');
 const { useRoomResync } = await import('./useRoomResync');
 const { createRemoteOpJournal, foldRemoteOpIntoBaseline } = await import('./save-baseline');
 const { applyRoomOpToTabs } = await import('./room-op-apply');
+const { keepUnsavedEdits } = await import('./rebase-local-edits');
 const { useTabRevisions } = await import('@liveworkspace/workbench/hooks/editor/useTabRevisions');
 
 const box = (id: string, label: string) => ({
@@ -195,5 +196,22 @@ describe('an editor that missed what someone else saved', () => {
     });
     expect(labels(view.result.current.tabs[0])).toEqual(['a', 'live']);
     expect(labels(refs.lastSavedTabsRef.current[0])).toEqual(['a', 'live']);
+  });
+});
+
+describe("a peer's whole-tab op", () => {
+  it('keeps what was edited here and not saved, on screen and to be saved', () => {
+    const saved = [tabOf('a', 'b')];
+    const screen = [
+      { ...tabOf('mine', 'b'), elements: [...tabOf('mine', 'b').elements, box('n', 'new')] } as Tab,
+    ];
+    const op = { kind: 'tab', tabId: 't1', tab: tabOf('a', 'theirs') } as never;
+    const shown = keepUnsavedEdits(screen, applyRoomOpToTabs(screen, op), saved, 't1');
+    expect(labels(shown[0])).toEqual(['mine', 'theirs', 'new']);
+    // Nothing unsaved: their tab as it is.
+    expect(labels(keepUnsavedEdits(saved, applyRoomOpToTabs(saved, op), saved, 't1')[0])).toEqual([
+      'a',
+      'theirs',
+    ]);
   });
 });

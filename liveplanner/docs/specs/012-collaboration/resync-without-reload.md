@@ -92,6 +92,9 @@ Three details it has to get right:
   (`useResyncRetry` in `@liveworkspace/workbench`).
 - **A peer's change that lands during the read is kept.** The copy may have been read before it was stored, so each
   element op that arrived since the read began goes onto it (`withElementOpsSince`, `save-baseline.ts`).
+- **A peer's whole-tab op keeps unsaved edits the same way** (`keepUnsavedEdits`). A change of more than 20 elements at
+  once (a paste, a tidy, a theme) goes out as the whole tab, which replaced everything on the receiver's screen and
+  save baseline: what they had edited and not saved yet was gone, and never saved.
 - **A refused autosave reads one tab this way too**
   ([A save over a newer copy](../006-project/delta-saves.md#a-save-over-a-newer-copy)).
 - **A copy older than this editor's own save is not applied.** A save from here

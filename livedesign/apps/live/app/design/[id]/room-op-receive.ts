@@ -1,3 +1,4 @@
+import { keepUnsavedEdits } from './rebase-local-edits';
 import { carryToExplorer } from '@liveworkspace/workbench/lib/offline-carry';
 import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
@@ -91,6 +92,7 @@ export function receiveRoomOp(
     }
     // A peer's tab list keeps what this editor has not saved yet: a tab added here, one deleted here
     // (keepUnsavedTabChanges), judged against the baseline as it was before the list arrived.
+    // And a peer's whole tab (a paste or a tidy of many elements) keeps what was edited on it here and not saved.
     const savedBefore = saveBaseline.tabs.current;
     // A list that took every saved tab away (a connected tab whose file went to the Trash, leaving an empty Tab 1)
     // opens no start over the session (replaced-tab-starts.ts).
@@ -99,7 +101,9 @@ export function receiveRoomOp(
     applyRemoteOp(
       op.kind === 'design-meta'
         ? (prev) => keepUnsavedTabChanges(prev, applyRoomOpToTabs(prev, op), savedBefore)
-        : remoteRoomOp(op),
+        : op.kind === 'tab'
+          ? (prev) => keepUnsavedEdits(prev, applyRoomOpToTabs(prev, op), savedBefore, op.tabId)
+          : remoteRoomOp(op),
     );
     foldRemoteOpIntoBaseline(saveBaseline, op);
     // In the same batch as the tabs update, so the render that shows the op also counts it.
