@@ -328,6 +328,7 @@ export function TableView({
     element,
     rows,
     cols,
+    cellsOnly,
     showControls,
     selectedCell,
     previewStyle: cellPreview,
