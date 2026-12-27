@@ -13,7 +13,7 @@ import {
   type Rect,
 } from '@livedesign/photo-engine';
 import { extentOf } from './layer-ops';
-import { pixelsLocked } from './layer-pixels';
+import { pixelsLocked, settingsLocked } from './layer-pixels';
 import type { PhotoSession } from './session';
 import { greyOver, selectionAt } from './selection-mask';
 
@@ -41,6 +41,8 @@ export function addMask(s: PhotoSession, id: string, how: AddMaskHow): string | 
   const layer = s.layer(id);
   if (!layer) return 'Choose a layer to mask.';
   if (layer.mask) return `${layer.name} already has a mask.`;
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   if (how === 'selection' && !s.selection) return 'Make a selection first.';
   const mask = new TiledRaster(1, 255);
   const o = offsetOf(layer);
@@ -102,15 +104,22 @@ export function applyMask(s: PhotoSession, id: string): string | null {
   return null;
 }
 
-export function deleteMask(s: PhotoSession, id: string): void {
-  if (!s.layer(id)?.mask) return;
+export function deleteMask(s: PhotoSession, id: string): string | null {
+  const layer = s.layer(id);
+  if (!layer?.mask) return 'This layer has no mask.';
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   s.target = 'layer';
   s.commitStack(setLayer(s.photo, id, { mask: undefined }), 'Delete Mask');
+  return null;
 }
 
-export function toggleMask(s: PhotoSession, id: string): void {
-  const mask = s.layer(id)?.mask;
-  if (!mask) return;
+export function toggleMask(s: PhotoSession, id: string): string | null {
+  const layer = s.layer(id);
+  const mask = layer?.mask;
+  if (!mask) return 'This layer has no mask.';
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   const on = mask.enabled === false;
   const { enabled: _e, ...rest } = mask;
   void _e;
@@ -118,11 +127,14 @@ export function toggleMask(s: PhotoSession, id: string): void {
     setLayer(s.photo, id, { mask: on ? rest : { ...rest, enabled: false } }),
     on ? 'Enable Mask' : 'Disable Mask',
   );
+  return null;
 }
 
-export function invertMask(s: PhotoSession, id: string): void {
+export function invertMask(s: PhotoSession, id: string): string | null {
   const layer = s.layer(id);
-  if (!layer?.mask) return;
+  if (!layer?.mask) return 'This layer has no mask.';
+  const locked = settingsLocked(layer);
+  if (locked) return locked;
   const rect = cover(s, layer);
   const mo = maskOffsetOf(layer);
   const local = { x: rect.x - mo.x, y: rect.y - mo.y, width: rect.width, height: rect.height };
@@ -132,6 +144,7 @@ export function invertMask(s: PhotoSession, id: string): void {
   raster.writeChannel(local, grey);
   s.changed();
   s.commitPixels('Invert Mask', [{ layerId: id, target: 'mask' }]);
+  return null;
 }
 
 /** Select Mask: the mask's grey as the selection, over the photo. */

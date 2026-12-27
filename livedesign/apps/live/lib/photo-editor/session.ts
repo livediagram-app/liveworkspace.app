@@ -76,6 +76,8 @@ export class PhotoSession {
   set active(id: string | null) {
     if (id === this.activeId) return;
     this.activeId = id;
+    // Another layer taken up lets the chosen ones go: what comes next is about it alone.
+    if (id && this.chosen.size && !this.chosen.has(id)) this.chosen = new Set();
     this.changed();
   }
   target: 'layer' | 'mask' = 'layer';

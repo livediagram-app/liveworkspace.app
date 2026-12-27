@@ -33,7 +33,10 @@ with the fields of its kind:
 - `opacity`: 0 to 1 in steps of 0.01; absent is 1.
 - `blend`: one of the blend modes below; absent is **Normal** (**Pass Through** for a group).
 - `locks`: any of `transparency` (painting keeps each pixel's alpha), `pixels` (no tool or operation changes its
-  pixels), `position` (no move or transform); `all` is all three plus no setting change but visibility.
+  pixels), `position` (no move or transform); `all` is all three plus no setting change but
+  visibility and its name: its blend mode, opacity, effects, clipping, mask, words and adjustment stay as they are
+  (its controls dimmed, a command refused as [Photo tools](photo-tools.md) "Locked layers" says), and it is not
+  deleted, on its own or with its group.
 - `clip`: `true` clips it to the nearest unclipped layer under it in the same group (its **base**).
 - `parent`: the id of the group it is in; absent is the photo's top level. Groups nest up to five deep: grouping, or
   dragging into a group, past that is refused with a toast ("Groups nest up to 5 deep.") and moves nothing. A stack that
@@ -125,7 +128,9 @@ The Photo panel's **Layers** tab ([Photo pages](photo-pages.md) "The Photo panel
   (double-click the name to rename; Enter or leaving keeps it, Escape drops it), and icons for clipping (a bent arrow,
   the row indented), locks, effects (`fx`, a press opens them) and a group's fold. Others' avatars on the right.
 - **Selecting**: a press makes the layer active; Shift and Ctrl/Cmd extend to several (for Group, Merge, Delete,
-  Duplicate, Link-free moves together); Alt+[ and Alt+] step the active layer down and up.
+  Duplicate, Link-free moves together), Ctrl/Cmd on one of them letting it go; a layer outside them made active any
+  way (a press, its menu, a new layer) lets them all go; Alt+[ and Alt+] step the active layer down and up (a folded group's layers
+  stepped over).
 - **Reordering**: dragging a row moves the layer (a line shows where it lands; onto the middle of a group's row puts
   it in the group), by the same pointer drag as the canvas's [Layers](../006-design/layers.md) panel, so it works by
   touch too (on a touch screen from a grip at the row's left, since a finger on the row scrolls the list); Ctrl/Cmd+[ and Ctrl/Cmd+] move it down and up one; with Shift, to the bottom and top.
@@ -151,7 +156,7 @@ The Photo panel's **Layers** tab ([Photo pages](photo-pages.md) "The Photo panel
   and Alt+[. With a row focused, the arrow keys step the active layer and Delete or Backspace deletes it.
 - **Rasterize Effects** (a row's menu, for a pixel layer with effects): the effects drawn into its pixels, gone
   as settings.
-- An empty stack shows the empty state: "No layers yet. Add one, or paint to make one." with
+- An empty stack shows the empty state: "No layers yet. Add one to start painting." with
   **New Layer**. Painting never makes a layer by itself ([Photo tools](photo-tools.md) "Painting and erasing").
 
 ## Layer operations

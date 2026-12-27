@@ -168,8 +168,11 @@ export function PhotoLayerAddMenus({
               onClick={() => {
                 onClose();
                 const fx = { ...('effects' in active ? active.effects : undefined) };
-                if (!(key in fx)) (fx as Record<string, unknown>)[key] = defaults;
-                commit(setLayer(s.photo, active.id, { effects: fx }), label);
+                // One it has already is only opened: nothing changed, so no step to undo.
+                if (!(key in fx)) {
+                  (fx as Record<string, unknown>)[key] = defaults;
+                  commit(setLayer(s.photo, active.id, { effects: fx }), label);
+                }
                 onEffectsOpen();
                 track('Element', 'Changed', `PhotoLayerEffect${label.replace(/\s/g, '')}`);
               }}

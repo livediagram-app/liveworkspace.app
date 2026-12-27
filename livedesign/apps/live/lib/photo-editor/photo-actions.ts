@@ -8,7 +8,6 @@ import {
   autoTone,
   histogramOf,
   maskBounds,
-  removeLayers,
   type AdjustmentId,
 } from '@livedesign/photo-engine';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
@@ -354,11 +353,11 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       }
     case 'delete-layer':
       if (!hand.length) return;
-      if (removeLayers(s.photo, hand).layers.length === 0)
-        return say('A photo keeps at least one layer: add another first.');
-      deleteLayers(s, hand);
-      letGo();
-      return layerOp('Delete', null);
+      {
+        const refused = deleteLayers(s, hand);
+        if (!refused) letGo();
+        return layerOp('Delete', refused);
+      }
     case 'group': {
       const refused = hand.length ? newGroup(s, hand) : null;
       if (!refused) letGo();
@@ -394,8 +393,7 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
       if (flattenDiscards(s.photo)) return photoDialogs.open({ kind: 'flatten' });
       return void flatten(s).then((r) => layerOp('Flatten', r));
     case 'clip':
-      if (active) toggleClip(s, active);
-      return layerOp('Clip', null);
+      return active ? layerOp('Clip', toggleClip(s, active)) : undefined;
     case 'add-mask':
       return active
         ? layerOp('AddMask', addMask(s, active, s.selection ? 'selection' : 'reveal'))
@@ -403,14 +401,11 @@ export function runPhotoAction(id: string, photo: PhotoEditorView): void {
     case 'apply-mask':
       return active ? layerOp('ApplyMask', applyMask(s, active)) : undefined;
     case 'delete-mask':
-      if (active) deleteMask(s, active);
-      return layerOp('DeleteMask', null);
+      return active ? layerOp('DeleteMask', deleteMask(s, active)) : undefined;
     case 'toggle-mask':
-      if (active) toggleMask(s, active);
-      return layerOp('ToggleMask', null);
+      return active ? layerOp('ToggleMask', toggleMask(s, active)) : undefined;
     case 'invert-mask':
-      if (active) invertMask(s, active);
-      return layerOp('InvertMask', null);
+      return active ? layerOp('InvertMask', invertMask(s, active)) : undefined;
     case 'select-mask':
       if (active) selectMask(s, active);
       return;

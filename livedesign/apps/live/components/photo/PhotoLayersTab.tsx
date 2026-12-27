@@ -69,6 +69,9 @@ const LOCK_NAMES: Record<keyof LayerLocks, string> = {
 const ACTION_BUTTON =
   'flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 
+// The settings of a layer held by Lock All: shown, dimmed, and out of reach.
+export const HELD = 'm-0 flex min-w-0 flex-col gap-2.5 border-0 p-0 disabled:opacity-50';
+
 type Patch = (p: Photo) => Photo;
 
 /** A setting changed by a slider: shown at once, committed once it rests (one edit). */
@@ -140,13 +143,25 @@ export function PhotoLayersTab({
     if (e.shiftKey || e.metaKey || e.ctrlKey) {
       const next = new Set(s.chosen);
       if (s.active) next.add(s.active);
-      if (next.has(l.id) && (e.metaKey || e.ctrlKey)) next.delete(l.id);
+      const letGo = next.has(l.id) && (e.metaKey || e.ctrlKey);
+      if (letGo) next.delete(l.id);
       else next.add(l.id);
       s.setChosen(next);
+      // One let go is no longer in hand, so the top one still chosen is the active layer (the last one stays).
+      if (letGo) {
+        const rest = rows.find((r) => next.has(r.layer.id));
+        if (rest && s.active === l.id) s.choose(rest.layer.id);
+        return;
+      }
     } else if (s.chosen.size) s.setChosen(new Set());
     s.choose(l.id, s.target);
   };
   const commit = (next: typeof s.photo, label: string) => s.commitStack(next, label);
+  // A mode as stored: a group passes through by default, any other layer is Normal, so that one is left out.
+  const asBlend = (m: BlendMode) =>
+    m === (active?.layerKind === 'group' ? 'pass-through' : 'normal') ? undefined : m;
+  // Lock All holds every setting but visibility and the name.
+  const held = !!active?.locks?.all;
   const act = (id: string) => runPhotoAction(id, photo);
   // A group passes through by default, so it offers that first.
   const blendGroups: readonly (readonly BlendMode[])[] =
@@ -156,39 +171,35 @@ export function PhotoLayersTab({
     <div className="flex min-h-0 flex-col" data-photo-layers="">
       {active && editable ? (
         <div className="mx-3 mb-2 flex flex-col gap-2.5 rounded-xl bg-white p-2.5 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-700">
-          <div className="flex items-center gap-2">
+          <fieldset disabled={held} className={HELD}>
             <PhotoBlendPicker
               value={active.blend ?? (active.layerKind === 'group' ? 'pass-through' : 'normal')}
               groups={blendGroups}
               onPreview={(m) => {
                 // The mode pointed at, shown over the photo as committed.
-                s.showing(
-                  m
-                    ? (p) => setLayer(p, active.id, { blend: m === 'normal' ? undefined : m })
-                    : null,
-                );
+                s.showing(m ? (p) => setLayer(p, active.id, { blend: asBlend(m) }) : null);
               }}
               onChange={(m) => {
-                commit(
-                  setLayer(s.photo, active.id, { blend: m === 'normal' ? undefined : m }),
-                  'Blend Mode',
-                );
+                commit(setLayer(s.photo, active.id, { blend: asBlend(m) }), 'Blend Mode');
                 track('Element', 'Changed', 'PhotoLayerBlend');
               }}
             />
-          </div>
-          <OptionSlider
-            label="Opacity"
-            value={active.opacity ?? 1}
-            min={0}
-            max={1}
-            step={0.01}
-            unit="%"
-            scale={100}
-            onChange={(v) =>
-              resting((p) => setLayer(p, active.id, { opacity: v >= 1 ? undefined : v }), 'Opacity')
-            }
-          />
+            <OptionSlider
+              label="Opacity"
+              value={active.opacity ?? 1}
+              min={0}
+              max={1}
+              step={0.01}
+              unit="%"
+              scale={100}
+              onChange={(v) =>
+                resting(
+                  (p) => setLayer(p, active.id, { opacity: v >= 1 ? undefined : v }),
+                  'Opacity',
+                )
+              }
+            />
+          </fieldset>
           <div className="flex items-center gap-2">
             <span className="w-14 shrink-0 text-[12.5px] font-medium text-slate-700 dark:text-slate-200">
               Lock
@@ -248,7 +259,7 @@ export function PhotoLayersTab({
           <CompactEmptyState
             icon={<LayersIcon />}
             title="No layers yet"
-            description={editable ? 'Add one, or paint to make one.' : 'This photo has no layers.'}
+            description={editable ? 'Add one to start painting.' : 'This photo has no layers.'}
             action={
               editable ? (
                 <button
@@ -315,7 +326,10 @@ export function PhotoLayersTab({
                     layer.visible === false ? 'Show Layer' : 'Hide Layer',
                   );
                 }}
-                onTarget={(t) => s.choose(layer.id, t)}
+                onTarget={(t) => {
+                  // A Ctrl or Cmd press may have let the layer go: only the active one's target changes.
+                  if (s.active === layer.id) s.choose(layer.id, t);
+                }}
                 onRename={(name) => commit(setLayer(s.photo, layer.id, { name }), 'Rename Layer')}
                 onFold={() =>
                   // A fold is the view of the stack, not an edit to undo.
@@ -331,6 +345,10 @@ export function PhotoLayersTab({
                   s.choose(layer.id, s.target);
                   if (id === 'export-layer') return void exportLayerPng(s, layer.id);
                   act(id);
+                }}
+                onEffects={() => {
+                  s.choose(layer.id, s.target);
+                  setEffectsOpen(true);
                 }}
                 dropAt={drag.dragId && drag.over?.id === layer.id ? drag.over.at : null}
                 drag={{
@@ -370,7 +388,7 @@ export function PhotoLayersTab({
               type="button"
               aria-label="Add Mask"
               className={ACTION_BUTTON}
-              disabled={!active || !!active.mask}
+              disabled={!active || !!active.mask || held}
               onClick={(e) => {
                 if (!active) return;
                 const r = addMask(
@@ -404,7 +422,9 @@ export function PhotoLayersTab({
               aria-label="Effects"
               aria-haspopup="menu"
               className={ACTION_BUTTON}
-              disabled={!active || (active.layerKind !== 'pixel' && active.layerKind !== 'text')}
+              disabled={
+                !active || held || (active.layerKind !== 'pixel' && active.layerKind !== 'text')
+              }
               onClick={() => setMenu(menu === 'effects' ? null : 'effects')}
             >
               <EffectsIcon />
