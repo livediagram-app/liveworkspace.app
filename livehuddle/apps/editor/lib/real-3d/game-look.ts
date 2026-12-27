@@ -305,7 +305,8 @@ const HEADS: Record<GamePack, Record<string, Head>> = {
     // The casual head's own hair is swept back into a short tail.
     ponytail: { head: 'head:casual', hair: ['Hair'] },
     bun: { head: 'head:casual', hair: ['Hair'], shape: 'bun' },
-    mohawk: { head: 'head:mohawk', hair: ['Red'] },
+    // The crest and the shaved sides, two materials in the men's pack.
+    mohawk: { head: 'head:mohawk', hair: ['Red', 'Red_Dark'] },
     bald: { head: 'head:casual', hair: ['Hair'], shape: null },
     pigtails: { head: 'head:casual', hair: ['Hair'], shape: 'pigtails' },
     afro: { head: 'head:casual', hair: ['Hair'], shape: 'afro' },

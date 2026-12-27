@@ -7,7 +7,13 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AVATAR_CLOTHING, AVATAR_GENDERS, AVATAR_SKIN_TONES } from '@livehuddle/avatar/config';
-import { gameLook, skinFactor, SKIN_MATERIALS, type GamePack } from '@/lib/real-3d/game-look';
+import {
+  gameHairStyles,
+  gameLook,
+  skinFactor,
+  SKIN_MATERIALS,
+  type GamePack,
+} from '@/lib/real-3d/game-look';
 import { GameFigure } from './game-figure';
 
 type GltfJson = {
@@ -148,6 +154,23 @@ describe('every Clothes option in 3D', () => {
         // The clothes' tints (a head's brow tint is the hair's business: a woman's Short head has no brows).
         for (const t of g.tints.filter((x) => !x.part.startsWith('head:')))
           expect(parts.get(t.part), `${clothing} ${t.part}/${t.material}`).toContain(t.material);
+      }
+    });
+
+    // A man's Mohawk kept the pack's crimson on its shaved sides, whatever the hair colour.
+    it(`${gender}: leaves none of a hairstyle in the pack's own colour`, () => {
+      const notHair = ['Skin', 'Skin_Darker', 'Eye', 'Earrings', 'Black'];
+      for (const hair of gameHairStyles(pack)) {
+        const g = gameLook({ gender, hair, shirt: SHIRT } as never);
+        const own = (parts.get(g.parts[0]) ?? []).filter((m) => !notHair.includes(m));
+        const done = [
+          ...g.tints.filter((t) => t.part === g.parts[0]).map((t) => t.material),
+          ...(g.hairdo?.bare ?? []),
+        ];
+        expect(
+          own.filter((m) => !done.includes(m)),
+          hair,
+        ).toEqual([]);
       }
     });
 
