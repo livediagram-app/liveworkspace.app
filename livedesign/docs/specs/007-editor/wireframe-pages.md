@@ -451,6 +451,9 @@ as a link.
   included), set and cleared the same way, and stored on the element as an additive field. An older build
   reads an element with one as an element with a link it does not know, and draws it unchanged.
 - A screen link on an element that is not on a wireframe page is kept and does nothing.
+- **On a copied page** (Duplicate, Bulk Create) a link to another screen still goes to that screen, so a copy of Cart
+  goes on to the same Checkout; a link to the page it was copied from goes to the copy, as an element link within the
+  page does.
 
 ### Setting a link
 

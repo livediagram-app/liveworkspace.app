@@ -48,7 +48,7 @@ export function remapElementRefs<E extends { type: string }>(
 }
 
 // A link as the walks below read it: every product's link union has these on the kinds that name a tab.
-type LinkLike = { kind: string; tabId?: string; elementId?: string };
+type LinkLike = { kind: string; tabId?: string; elementId?: string; pageId?: string };
 type Linked = { link?: LinkLike; cellStyles?: readonly (readonly unknown[] | null)[] };
 
 // An element with every link it holds put through `change`: its own, and each of a table's cells' (`cellStyles`,
@@ -97,6 +97,14 @@ export function remapElementLinks<E extends object>(
     if (mapped === undefined) return link;
     return { ...link, elementId: mapped, ...(tabId !== undefined ? { tabId } : {}) };
   });
+}
+
+// A screen link (an element's own, or a table cell's) to the page it was copied from goes to that page's copy
+// (livedesign/docs/specs/007-editor/wireframe-pages.md "Screen links"). A link to any other page is left alone.
+export function remapPageLinks<E extends object>(el: E, fromPageId: string, toPageId: string): E {
+  return withLinks(el, (link) =>
+    link.kind === 'page' && link.pageId === fromPageId ? { ...link, pageId: toPageId } : link,
+  );
 }
 
 // Re-point tab and element links after a whole file is copied with fresh tab ids (old to new in `tabIdMap`), so the
