@@ -14,6 +14,7 @@ import { PageMetaRow } from './PageMetaRow';
 import { PageComments } from '@/components/page-comments/PageComments';
 import { PageNotesLook } from '@/components/page-notes/PageNotesLook';
 import { PageIconHead } from '@/components/page-icon/PageIconHead';
+import { PageApprovalAsk } from './approval/PageHealthApproval';
 import { RequiredReadingAsk } from '@/components/required-reading/RequiredReadingAsk';
 import { RequiredReadingBanner } from '@/components/required-reading/RequiredReadingBanner';
 
@@ -31,6 +32,8 @@ export function PageKnowledgeSlots({ slots }: { slots: PageSlots }) {
           <RequiredReadingBanner />
           {/* The page menu's Require Reading opens its setup here, in a modal. */}
           <RequiredReadingAsk />
+          {/* And its Request Approval, whether or not the rail is on screen. */}
+          <PageApprovalAsk />
           <PageMetaRow />
         </>,
         slots.meta,

@@ -49,8 +49,8 @@ knowledgebase file and a revert to a snapshot, whose pages bring their fields wi
 ## Asking for approval
 
 - **Request Approval** starts only from the page's menu in the sidebar (owner 2026-11-21), for an Editor or a
-  Participant with an account, on a page that is not Pending Approval. It opens the page with Page Health's Approval
-  section showing the ask: "Request Approval?", "Signed-in members of this knowledgebase can approve or reject it.
+  Participant with an account, on a page that is not Pending Approval. It opens the page with the ask in a centred modal, whether
+  or not Page Info is on screen: "Request Approval?", "Signed-in members of this knowledgebase can approve or reject it.
   Approving also verifies it.", then **Cancel** and **Request Approval**.
   **Cancel** puts that ask away. A page already asked about has no Cancel in Page Health, only its actions (owner
   2026-11-21: it did nothing there).
