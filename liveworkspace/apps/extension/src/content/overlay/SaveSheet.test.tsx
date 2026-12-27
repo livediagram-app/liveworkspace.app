@@ -176,7 +176,7 @@ describe('SaveSheet', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Knowledge Page' }));
     expect(await screen.findByText('Market › Competitors')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Design' }));
-    expect(await screen.findByText('Your designs didn’t load.')).toBeTruthy();
+    expect(await screen.findByText('No designs to save to yet')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
   });
 
