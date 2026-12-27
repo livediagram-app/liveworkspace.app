@@ -110,6 +110,82 @@ describe('anonymisePlan', () => {
     expect(await anonymisePlan(db.env, 'P', 'user_gone')).toBe(0);
   });
 
+  // A card's people are held by hashed id beside a name (items.md "Created and Last Edited"): its Assignee, a Person
+  // field of one or several, a Time Spent field; and so are a Session tab's presenters.
+  it('names a closed account Deleted account where a card or a Session tab holds it as a person', async () => {
+    const db = sqliteD1();
+    db.sql.exec(`INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at)
+                 VALUES ('P', 'user_kept', 'Plan', 0, 1, 1)`);
+    const gone = { id: await itemPersonId('user_gone'), name: 'Gone Person', color: '#2563eb' };
+    const guest = { id: await itemPersonId('guest_gone'), name: 'Gone Guest', color: '#2563eb' };
+    const kept = { id: await itemPersonId('user_kept'), name: 'Kept Person', color: '#dc2626' };
+    const entry = { id: 'entry-1', by: gone.id, minutes: 30, at: 1 };
+    const fields = {
+      title: 'Card',
+      assignee: gone,
+      f_people: [gone, kept, guest],
+      f_owner: kept,
+      f_time: {
+        people: {
+          [gone.id]: { name: gone.name, color: gone.color },
+          [kept.id]: { name: kept.name },
+        },
+        entries: [entry, { ...entry, id: 'entry-2', by: kept.id }],
+        running: [],
+      },
+      votes: { [gone.id]: 2 },
+    };
+    const insert = db.sql.prepare(
+      `INSERT INTO items (plan_id, id, type, item_key, rank, fields, rev, created_at, updated_at, created_by,
+                          updated_by) VALUES ('P', ?, 'task', ?, 'i', ?, 1, 0, 0, '{}', '{}')`,
+    );
+    insert.run('theirs', 1, JSON.stringify(fields));
+    insert.run('other', 2, JSON.stringify({ assignee: kept }));
+    db.sql.exec(
+      `INSERT INTO tabs (id, name, data, updated_at, element_count, rev) VALUES ('t', 'T', '{}', 1, 0, 1)`,
+    );
+    db.sql.exec(
+      `INSERT INTO plan_tabs (plan_id, tab_id, order_index, added_at) VALUES ('P', 't', 0, 1)`,
+    );
+    db.sql
+      .prepare("UPDATE tabs SET data = ?, rev = rev + 1 WHERE id = 't'")
+      .run(
+        JSON.stringify({ elements: [], session: { presenters: { a: gone, b: kept, c: null } } }),
+      );
+
+    await anonymisePlan(db.env, 'P', 'user_gone', ['guest_gone']);
+
+    const closed = { id: 'deleted', name: ANONYMISED_NAME, color: '#94a3b8' };
+    const read = (id: string) =>
+      JSON.parse(
+        (db.sql.prepare('SELECT fields FROM items WHERE id = ?').get(id) as { fields: string })
+          .fields,
+      ) as unknown;
+    expect(read('theirs')).toEqual({
+      ...fields,
+      assignee: closed,
+      f_people: [closed, kept],
+      f_time: {
+        people: {
+          deleted: { name: ANONYMISED_NAME, color: '#94a3b8' },
+          [kept.id]: { name: kept.name },
+        },
+        entries: [
+          { ...entry, by: 'deleted' },
+          { ...entry, id: 'entry-2', by: kept.id },
+        ],
+        running: [],
+      },
+    });
+    expect(read('other')).toEqual({ assignee: kept });
+    const tab = db.sql.prepare("SELECT data FROM tabs WHERE id = 't'").get() as { data: string };
+    expect(JSON.parse(tab.data)).toMatchObject({
+      session: { presenters: { a: closed, b: kept, c: null } },
+    });
+    // Running it again changes nothing.
+    expect(await anonymisePlan(db.env, 'P', 'user_gone', ['guest_gone'])).toBe(0);
+  });
+
   // A card thread names its resolver and its comments' reactors by hashed id beside their names
   // (comment-reactions.md "On a card's comment threads"); a thread or reaction from before that holds only a name.
   it('names a closed account Deleted account where it resolved a thread or reacted, and leaves older rows', async () => {
